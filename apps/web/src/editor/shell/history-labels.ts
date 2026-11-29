@@ -57,7 +57,7 @@ function stageChanges(before: Stage, after: Stage): string[] {
     if (oldReveal !== newReveal) result.push(detail('reveal'));
     if (json(oldSettings) !== json(newSettings)) result.push(detail('minigame'));
   }
-  result.push(...groups([['music', ['track', 'mode']], ['mix', ['mix']], ['clip', ['clip']], ['timing', ['timing']]],
+  result.push(...groups([['music', ['track', 'mode']], ['mix', ['mix', 'crossfade']], ['clip', ['clip']], ['timing', ['timing']]],
     (before['music'] ?? {}) as Record<string, unknown>, (after['music'] ?? {}) as Record<string, unknown>));
   return result;
 }

@@ -214,7 +214,7 @@ describe('importing a game from text', () => {
       .toEqual({ showScores: false, reactions: true, reactionLimit: 30, breakVotes: false, breakPercent: 10, autoClose: true, autoCloseSeconds: 5 });
     expect(game({ showScores: 'no', chat: true, autoCloseSeconds: 'soon' }).room).toBeUndefined();
     expect(game(undefined).room).toBeUndefined();
-    expect(check(example).definition.room).toEqual({ showScores: false, autoCloseSeconds: 5, revealSound: 'percussion' });
+    expect(check(example).definition.room).toEqual({ showScores: false, autoCloseSeconds: 5, eventCues: { tick: 'off', end: 'ding', reveal: 'percussion' }, lobbyMusicAutoplay: true });
   });
 
   it('fills in names, the start, the order and defaults for a bare minimum game', () => {
@@ -335,20 +335,21 @@ describe('music in imported games', () => {
   it('keeps a playlist and a scene song from an exported game, and "quiet" or "stop" written as text', () => {
     const mix = { background: 25, scene: 65 };
     const timing = { start: 'question', end: 'reveal' };
-    const clip = { start: 12.5, end: 32, fadeIn: 1, fadeOut: 2 };
-    const playlistClip = { start: 2, end: 20, fadeOut: 3 };
+    const clip = { start: 12.5, end: 32, fadeIn: 1, fadeInCurve: -35, fadeOut: 2, fadeOutCurve: 50, loop: true };
+    const playlistClip = { start: 2, end: 20, fadeOut: 3, fadeOutCurve: 20 };
     const playlistTrack = { ...song, clip: playlistClip };
-    const { issues, definition } = check(JSON.stringify({ title: 'Music', room: { revealSound: 'percussion' }, music: { tracks: [playlistTrack] }, scenes: [
+    const eventCues = { winner: { kind: 'media', id: song.id, label: 'Final bell' } };
+    const { issues, definition } = check(JSON.stringify({ title: 'Music', room: { revealSound: 'percussion', lobbyMusicAutoplay: false, eventCues }, music: { tracks: [playlistTrack] }, scenes: [
       { id: 'one', type: 'quiz', question: 'Q1', answers: ['A', 'B'], correct: 'A', music: 'quiet' },
-      { id: 'two', type: 'quiz', question: 'Q2', answers: ['A', 'B'], correct: 'A', music: { mode: 'play', track: song, mix, timing, clip } },
+      { id: 'two', type: 'quiz', question: 'Q2', answers: ['A', 'B'], correct: 'A', music: { mode: 'play', track: song, mix, timing, clip, crossfade: true } },
       { id: 'three', type: 'cutscene', title: 'Hush', text: 'Silence', music: 'stop' },
       { id: 'four', type: 'cutscene', title: 'Bad', text: 'Not a song', music: { mode: 'play' } },
     ] }));
     expect(issues).toEqual([]);
     const game = definition as { music?: unknown; room?: unknown; nodes: { stages: Record<string, unknown>[] }[] };
     expect(game.music).toEqual({ tracks: [playlistTrack] });
-    expect(game.room).toEqual({ revealSound: 'percussion' });
-    expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([{ mode: 'quiet' }, { mode: 'play', track: song, mix, timing, clip }, { mode: 'stop' }, undefined]);
+    expect(game.room).toEqual({ revealSound: 'percussion', lobbyMusicAutoplay: false, eventCues });
+    expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([{ mode: 'quiet' }, { mode: 'play', track: song, mix, timing, clip, crossfade: true }, { mode: 'stop' }, undefined]);
   });
 });
 

@@ -230,7 +230,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     {hasPlay && <Section title={t('explanation')} memory="Explanation first" summary={introSummary(stage)}><ExplainFields definition={definition} stage={stage} onChange={(next, field) => edit(() => next, field)} /></Section>}
 
     {hasPlay && !graphRound && !(stage.kind === 'minigame' && isSharedPrediction(String(stage['game']))) && <Section title={t('whoPlays')} memory="Who plays" summary={playSummary(stage)}><PlayFields definition={definition} node={node} index={index} onChange={onChange} /></Section>}
-    <Section title={t('music')} memory="scene-music" summary={musicSummary(stage)}><SceneMusicFields stage={stage} onChange={next => edit(() => next, 'music')} /></Section>
+    <Section title={t('music')} memory="scene-music" summary={musicSummary(stage)}><SceneMusicFields stage={stage} definition={definition}
+      onChange={next => edit(() => next, 'music')} onPlaylistChange={onChange} /></Section>
   </div>;
 }
 

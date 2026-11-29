@@ -1,6 +1,8 @@
 import type { LibraryGame } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
+export const lockMediaLibrary = (tx: Pick<PrismaClient, '$executeRaw'>) => tx.$executeRaw`SELECT pg_advisory_xact_lock(519243091)`;
+
 // Which games use which library files, for grouping the media library by game. A game uses a file when
 // its draft or its latest published version mentions the file's id: the same rule that keeps a file
 // from being removed (library.ts). Each definition is scanned once for quoted ids, then matched.

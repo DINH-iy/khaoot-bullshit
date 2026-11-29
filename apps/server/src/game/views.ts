@@ -242,7 +242,8 @@ export function musicView(definition: { music?: GameMusic | undefined }, stage: 
   if (!playlist.length && !own) return null;
   return { playlist, scene: { mode: music.mode === 'play' && !own ? 'keep' : music.mode, track: own,
     ...('mix' in music && music.mix ? { mix: music.mix } : {}), ...(music.mode === 'play' && own && music.timing ? { timing: music.timing } : {}),
-    ...(music.mode === 'play' && own && music.clip ? { clip: music.clip } : {}) },
+    ...(music.mode === 'play' && own && music.clip ? { clip: music.clip } : {}),
+    ...(music.mode === 'play' && own && music.crossfade ? { crossfade: true } : {}) },
     duck: Boolean(stage?.youtube) || stage?.media?.kind === 'video' || stage?.media?.kind === 'audio',
     ...(definition.music?.shuffle ? { shuffle: true } : {}), ...(definition.music?.fade ? { fade: true } : {}) };
 }

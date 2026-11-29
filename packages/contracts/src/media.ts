@@ -120,6 +120,7 @@ export const MusicTimingSchema = z.object({ start: MusicStartSchema, end: MusicE
 export const SceneSongClipSchema = z.object({
   start: z.number().min(0).max(86400), end: z.number().positive().max(86400).optional(),
   fadeIn: z.number().min(0).max(120).optional(), fadeOut: z.number().min(0).max(120).optional(), loop: z.boolean().optional(),
+  fadeInCurve: z.number().int().min(-100).max(100).optional(), fadeOutCurve: z.number().int().min(-100).max(100).optional(),
 }).strict().refine(({ start, end }) => end === undefined || Math.round(end * 1000) - Math.round(start * 1000) >= 100, 'Choose at least 0.1 seconds');
 export type SceneSongClip = z.infer<typeof SceneSongClipSchema>;
 // `shuffle`: songs in a random order (new for each room); `fade`: songs fade in and out, and quieter or louder glides.
@@ -131,7 +132,7 @@ export function musicMixDefaults(mode: typeof SCENE_MUSIC_MODES[number]): MusicM
 }
 export const SceneMusicSchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('keep'), mix: MusicMixSchema.optional() }).strict(),
-  z.object({ mode: z.literal('play'), track: AudioRefSchema, mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), clip: SceneSongClipSchema.optional() }).strict(),
+  z.object({ mode: z.literal('play'), track: AudioRefSchema, mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional() }).strict(),
   z.object({ mode: z.literal('quiet'), mix: MusicMixSchema.optional() }).strict(),
   z.object({ mode: z.literal('stop') }).strict(),
 ]);
@@ -141,7 +142,7 @@ const PublicAudioSchema = z.object({ id: z.uuid(), url: z.string().regex(/^\/api
 /** What the room's music player needs: the playlist, and what the current scene does with it. */
 export const PublicMusicSchema = z.object({
   playlist: z.array(PublicAudioSchema.extend({ clip: SceneSongClipSchema.optional() })),
-  scene: z.object({ mode: z.enum(SCENE_MUSIC_MODES), track: PublicAudioSchema.nullable(), mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), clip: SceneSongClipSchema.optional() }).strict(),
+  scene: z.object({ mode: z.enum(SCENE_MUSIC_MODES), track: PublicAudioSchema.nullable(), mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional() }).strict(),
   // The scene has its own video or song: the music plays quieter under it.
   duck: z.boolean(),
   shuffle: z.boolean().optional(), fade: z.boolean().optional(),

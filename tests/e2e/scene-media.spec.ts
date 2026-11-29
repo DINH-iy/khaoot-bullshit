@@ -533,6 +533,14 @@ test('background playlist advances in order, repeats, and follows the scene and 
   if (await start.isVisible()) await start.click();
   const volume = () => music.evaluate(element => Math.round((element as HTMLAudioElement).volume * 100));
   await expect.poll(volume).toBe(60);
+  await openHostFold(page, 'Room settings');
+  const lobbyAutoplay = page.getByRole('dialog', { name: 'Room settings' }).getByLabel('Autoplay lobby music');
+  await expect(lobbyAutoplay).toBeChecked();
+  await lobbyAutoplay.uncheck();
+  await expect(music).toHaveJSProperty('paused', true);
+  await lobbyAutoplay.check();
+  await expect(music).toHaveJSProperty('paused', false);
+  await closeHostFold(page);
   await page.getByRole('button', { name: 'Music controls', exact: true }).click();
   const controls = page.getByRole('dialog', { name: 'Music controls' });
   await expect(controls).toContainText('Music plays on this screen.');
@@ -578,17 +586,35 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
   const gameId = new URL(page.url()).searchParams.get('edit')!;
 
+  const advanced = page.getByRole('dialog', { name: 'Advanced mix' });
+  const openSceneMusic = async () => {
+    const music = page.getByRole('group', { name: 'Music during this scene' }).first();
+    if (!(await music.isVisible())) await page.locator('.scene-props summary', { hasText: 'Music' }).first().click();
+    return music;
+  };
+  await page.getByRole('tab', { name: 'Scene editor' }).click();
+  await openSceneMusic();
+  await page.getByRole('button', { name: 'Advanced mix', exact: true }).first().click();
+  await expect(advanced).toContainText('The game playlist is empty.');
+  await advanced.screenshot({ path: testInfo.outputPath('empty-advanced-mix.png') });
+  await advanced.getByRole('button', { name: 'Add background song' }).click();
+  await page.getByRole('dialog', { name: 'Add background song' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await advanced.getByRole('button', { name: 'Close', exact: true }).click();
+
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
   const settings = page.locator('.game-settings-panel');
   await settings.locator('summary', { hasText: 'Music' }).click();
+  const autoplay = settings.getByLabel('Autoplay lobby music');
+  await expect(autoplay).toBeChecked();
+  await autoplay.uncheck();
   await settings.getByRole('button', { name: 'Add a song' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add a song' });
-  const waveformFixture = audibleWav(4);
+  const waveformFixture = audibleWav(20);
   await dialog.locator('input[type=file]').setInputFiles({ name: 'Quiz loop.wav', mimeType: 'audio/wav', buffer: waveformFixture });
   await expect(dialog).toHaveCount(0);
   await expect(settings.locator('.music-list')).toContainText('Quiz loop.wav');
   await expect(settings.locator('summary', { hasText: 'Music' })).toContainText('1 song');
-  await settings.getByRole('button', { name: /Audio player.*Quiz loop/ }).click();
+  await settings.getByRole('button', { name: /Advanced mix.*Quiz loop/ }).click();
   const playlistAudio = page.getByRole('dialog', { name: 'Quiz loop.wav' });
   await expect(playlistAudio.locator('.audio-waveform path')).toBeVisible();
   await playlistAudio.getByRole('spinbutton', { name: 'Fade out (seconds)' }).fill('0.4');
@@ -597,18 +623,30 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await page.keyboard.press('Escape');
   await expect(playlistAudio).toHaveCount(0);
   await expect(settings).toBeVisible();
+  await settings.locator('summary', { hasText: 'Room settings' }).click();
+  const authorCue = settings.getByRole('combobox', { name: 'Round end sound' });
+  const authorUpload = page.waitForEvent('filechooser');
+  await authorCue.selectOption('upload');
+  await (await authorUpload).setFiles({ name: 'Round bell.wav', mimeType: 'audio/wav', buffer: audibleWav(.4) });
+  await expect(authorCue.locator('option:checked')).toHaveText('Round bell');
   await settings.getByRole('button', { name: 'Close' }).first().click();
 
   await page.getByRole('tab', { name: 'Scene editor' }).click();
-  // A scene can have several parts, each with its own Music group: the first part's.
+  const sceneMusic = await openSceneMusic();
   const group = page.locator('.scene-props summary', { hasText: 'Music' }).first();
-  if (!(await page.getByRole('group', { name: 'Music during this scene' }).first().isVisible())) await group.click();
-  await page.getByRole('group', { name: 'Music during this scene' }).first().getByRole('button', { name: 'Its own song', exact: true }).click();
+  await page.getByRole('button', { name: 'Advanced mix', exact: true }).first().click();
+  await expect(advanced.getByRole('combobox', { name: 'Playlist track' })).toContainText('Quiz loop.wav');
+  await expect(advanced.getByRole('spinbutton', { name: 'Fade out (seconds)' })).toHaveValue('0.4');
+  await advanced.getByRole('slider', { name: 'Fade-out curve' }).press('End');
+  await advanced.screenshot({ path: testInfo.outputPath('scene-playlist-mix.png') });
+  await advanced.getByRole('button', { name: 'Close', exact: true }).click();
+  await sceneMusic.getByRole('button', { name: 'Its own song', exact: true }).click();
   const songPicker = page.getByRole('dialog', { name: 'Song for this scene' });
-  await songPicker.getByRole('listitem').filter({ hasText: 'Quiz loop.wav' }).getByRole('button', { name: 'Use this' }).click();
+  await songPicker.locator('input[type=file]').setInputFiles({
+    name: 'Scene theme.wav', mimeType: 'audio/wav', buffer: audibleWav(4, 1.1),
+  });
   await expect(page.locator('.scene-props')).not.toContainText('Fade out');
-  await page.getByRole('button', { name: /Advanced mix.*Quiz loop/ }).click();
-  const advanced = page.getByRole('dialog', { name: 'Advanced mix' });
+  await page.getByRole('button', { name: /Advanced mix.*Scene theme/ }).click();
   await advanced.getByLabel('Start scene song').selectOption('question');
   await advanced.getByLabel('End scene song').selectOption('reveal');
   for (const [label, seconds] of [['Song in (seconds)', '0.5'], ['Song out (seconds)', '3'], ['Fade in (seconds)', '1'], ['Fade out (seconds)', '0.7']] as const) {
@@ -616,15 +654,102 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
     await input.fill(seconds);
     await input.press('Enter');
   }
-  const preview = advanced.locator('.audio-player audio');
-  await expect(advanced.locator('.audio-waveform path')).toBeVisible();
-  await advanced.getByRole('button', { name: 'Preview clip' }).click();
+  const preview = advanced.locator('.audio-preview-source');
+  const backgroundPreview = advanced.locator('.audio-preview-backing');
+  await expect(advanced.locator('.audio-mix-waveforms > .audio-timeline .audio-waveform path')).toBeVisible();
+  await expect(advanced.locator('.audio-mix-backing .audio-waveform path')).toBeVisible();
+  expect(await preview.getAttribute('src')).not.toEqual(await backgroundPreview.getAttribute('src'));
+  const previewMode = advanced.getByRole('combobox', { name: 'Preview mode' });
+  const playTrack = advanced.getByRole('button', { name: 'Play track' });
+  await previewMode.selectOption('preview');
+  await playTrack.click();
   await expect.poll(async () => preview.evaluate(media => (media as HTMLAudioElement).volume)).toBeGreaterThan(0);
   expect(await preview.evaluate(media => (media as HTMLAudioElement).volume)).toBeLessThan(1);
-  await expect(advanced.getByRole('button', { name: 'Preview clip' })).toBeEnabled({ timeout: 5_000 });
+  await expect(playTrack).toBeEnabled({ timeout: 5_000 });
   expect(await preview.evaluate(media => (media as HTMLAudioElement).currentTime)).toBeCloseTo(3, 1);
-  await advanced.screenshot({ path: testInfo.outputPath('scene-song-timing.png') });
+  const track = advanced.locator('.audio-mix-waveforms > .audio-timeline .audio-timeline-track');
+  const trackWidth = (await track.boundingBox())!.width;
+  const scale = trackWidth / Number(await track.getByRole('slider', { name: 'Track position' }).getAttribute('max'));
+  const scroller = advanced.getByRole('region', { name: 'Audio timeline' });
+  expect(await scroller.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+  const outPoint = advanced.getByRole('slider', { name: 'Song out (seconds)', exact: true });
+  const trimHandle = (await outPoint.boundingBox())!;
+  await page.mouse.move(trimHandle.x + trimHandle.width / 2, trimHandle.y + trimHandle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(trimHandle.x + trimHandle.width / 2 - scale * .5, trimHandle.y + trimHandle.height / 2, { steps: 5 });
+  await page.mouse.up();
+  const editedEnd = Number(await advanced.getByRole('spinbutton', { name: 'Song out (seconds)' }).inputValue());
+  expect(editedEnd).toBeCloseTo(2.5, 1);
+  const backingTrack = advanced.locator('.audio-mix-backing .audio-timeline-track');
+  expect((await backingTrack.boundingBox())!.x).toBeCloseTo((await track.boundingBox())!.x);
+  expect((await backingTrack.boundingBox())!.width).toBeCloseTo(trackWidth);
+  expect((await backingTrack.boundingBox())!.height).toBeCloseTo((await track.boundingBox())!.height);
+  expect(await backingTrack.locator('.audio-timeline-selection').getAttribute('style')).toEqual(
+    await track.locator('.audio-timeline-selection').getAttribute('style'),
+  );
+  await expect(advanced.locator('.audio-mix-waveforms .audio-timeline-ruler')).toHaveCount(1);
+  const scrollbar = advanced.getByRole('slider', { name: 'Scroll timeline' });
+  await scrollbar.press('End');
+  await expect.poll(() => scroller.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  expect((await backingTrack.boundingBox())!.x).toBeCloseTo((await track.boundingBox())!.x);
+  await scroller.evaluate(element => { element.scrollLeft = 0; });
+  await expect(scrollbar).toHaveValue('0');
+  const backingWave = backingTrack.locator('.audio-waveform path');
+  const initialWave = (await backingWave.getAttribute('d'))!;
+  const inPoint = advanced.getByRole('slider', { name: 'Song in (seconds)', exact: true });
+  await inPoint.press('ArrowRight');
+  await expect(advanced.getByRole('spinbutton', { name: 'Song in (seconds)' })).toHaveValue('0.6');
+  await expect(backingWave).toHaveAttribute('d', initialWave);
+  await inPoint.press('ArrowLeft');
+  const playlistCue = advanced.getByRole('spinbutton', { name: /Playlist position at 0:00/ });
+  await playlistCue.fill('0.3');
+  await playlistCue.press('Enter');
+  await expect(backingWave).not.toHaveAttribute('d', initialWave);
+  await track.scrollIntoViewIfNeeded();
+  const fadePoint = advanced.getByRole('slider', { name: 'Fade in (seconds)', exact: true });
+  const fadeHandle = (await fadePoint.boundingBox())!;
+  await page.mouse.move(fadeHandle.x + fadeHandle.width / 2, fadeHandle.y + fadeHandle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(fadeHandle.x + fadeHandle.width / 2 - scale * .25, fadeHandle.y + fadeHandle.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect(Number(await advanced.getByRole('spinbutton', { name: 'Fade in (seconds)' }).inputValue())).toBeCloseTo(0.75, 1);
+  const curve = advanced.getByRole('slider', { name: 'Fade-in curve' });
+  const envelope = track.locator('polyline');
+  const straight = await envelope.getAttribute('points');
+  await curve.press('End');
+  await expect(envelope).not.toHaveAttribute('points', straight!);
+  await advanced.getByLabel('Loop the clip').check();
+  await preview.evaluate(element => {
+    element.addEventListener('seeked', () => {
+      element.dataset.seekCount = String(Number(element.dataset.seekCount ?? 0) + 1);
+    });
+  });
+  await advanced.getByLabel('Crossfade with the playlist').check();
+  await previewMode.selectOption('mixPreview');
+  await playTrack.click();
+  await expect(backgroundPreview).toHaveJSProperty('paused', false);
+  await expect.poll(() => backgroundPreview.evaluate(element => (element as HTMLAudioElement).volume)).toBeLessThan(.6);
+  await expect(preview).toHaveAttribute('data-seek-count', '2', { timeout: 5_000 });
+  await expect(preview).toHaveJSProperty('paused', false);
+  await advanced.getByRole('button', { name: 'Pause track' }).click();
+  await expect(backgroundPreview).toHaveJSProperty('paused', true);
   const wide = page.viewportSize()!;
+  await page.setViewportSize({ ...wide, height: 1440 });
+  await advanced.evaluate(dialog => { dialog.scrollTop = 0; });
+  const captureTimeline = async (name: string) => {
+    const dialog = (await advanced.boundingBox())!;
+    const transport = (await advanced.locator('.audio-preview-bar').boundingBox())!;
+    await page.screenshot({ path: testInfo.outputPath(name), clip: { x: dialog.x, y: dialog.y, width: dialog.width,
+      height: transport.y + transport.height - dialog.y + 12 } });
+  };
+  await captureTimeline('scene-song-timing.png');
+  const overlay = advanced.getByRole('button', { name: 'Overlay tracks' });
+  await overlay.click();
+  await expect(overlay).toHaveAttribute('aria-pressed', 'true');
+  await expect(track.locator('.audio-waveform[data-layer]')).toHaveCount(2);
+  const colors = await track.locator('.audio-waveform .wave-played').evaluateAll(stops => stops.map(stop => getComputedStyle(stop).stopColor));
+  expect(new Set(colors).size).toBe(2);
+  await captureTimeline('overlaid-audio-tracks.png');
   await page.setViewportSize({ width: 375, height: 740 });
   expect(await advanced.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   await expect(advanced.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
@@ -635,21 +760,22 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   expect(withTiming.definition.nodes.some((node: { stages: { music?: { timing?: { start: string; end: string } } }[] }) =>
     node.stages.some(stage => stage.music?.timing?.start === 'question' && stage.music.timing.end === 'reveal'))).toBe(true);
   expect(withTiming.definition.nodes.flatMap((node: { stages: { music?: object }[] }) => node.stages.map(stage => stage.music))).toContainEqual(expect.objectContaining({
-    clip: { start: 0.5, end: 3, fadeIn: 1, fadeOut: 0.7 },
+    clip: expect.objectContaining({ start: 0.5, end: editedEnd, fadeOut: 0.7, fadeInCurve: 100, loop: true }),
   }));
   await page.getByRole('group', { name: 'Music during this scene' }).first().getByRole('button', { name: 'Silence', exact: true }).click();
   await expect(group).toContainText('Silence');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
   const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers: { 'x-party-request': '1' } })).json()).data;
-  expect(draft.definition.music.tracks).toEqual([expect.objectContaining({ clip: { start: 0, fadeOut: 0.4 } })]);
+  expect(draft.definition.room).toMatchObject({ lobbyMusicAutoplay: false, eventCues: { end: { kind: 'media', label: 'Round bell' } } });
+  expect(draft.definition.music.tracks).toEqual([expect.objectContaining({ clip: { start: 0, fadeOut: 0.4, fadeOutCurve: 100 } })]);
   expect(draft.definition.nodes.some((node: { stages: { music?: { mode: string } }[] }) => node.stages.some(stage => stage.music?.mode === 'stop'))).toBe(true);
 });
 
-function audibleWav(seconds: number) {
+function audibleWav(seconds: number, beatRate = 2.4) {
   const wave = silentWav(seconds);
   for (let byte = 44; byte < wave.length; byte += 2) {
     const time = (byte - 44) / 88200;
-    const beat = Math.pow(Math.cos(time * Math.PI * 2.4), 4);
+    const beat = Math.pow(Math.cos(time * Math.PI * beatRate), 4);
     const envelope = (0.15 + 0.85 * beat) * (0.55 + 0.45 * Math.sin(time * 3.7) ** 2);
     wave.writeInt16LE(Math.round(Math.sin(time * 440 * Math.PI) * envelope * 18000), byte);
   }
@@ -676,7 +802,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
         input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] },
         scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '10000' },
         explain: { text: 'Listen when the round starts.' },
-        music: { mode: 'play', track: song(sceneSong), mix: { background: 40, scene: 80 }, timing: { start: 'question', end: 'reveal' },
+        music: { mode: 'play', track: song(sceneSong), mix: { background: 40, scene: 80 }, timing: { start: 'question', end: 'reveal' }, crossfade: true,
           clip: { start: 2, end: 27, fadeIn: 1, fadeOut: 2 } } }] },
       { key: 'scores', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Leaderboard', show: 'players', durationMs: null }] },
     ] };
@@ -721,6 +847,10 @@ test('the host mixes scene music on the shared display and the scene song stops 
     await expect(page.getByRole('button', { name: 'Start the round' })).toBeVisible();
     await expect(track(sceneSong)).toHaveCount(0);
     await page.getByRole('button', { name: 'Start the round' }).click();
+    await expect.poll(async () => {
+      const backgroundLevel = await volume(background);
+      return backgroundLevel > 31 && backgroundLevel < 57;
+    }, { intervals: [50, 50, 100] }).toBe(true);
     await expect.poll(() => volume(background)).toBe(24);
     await expect.poll(() => volume(sceneSong)).toBe(48);
     expect(await track(sceneSong).evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThanOrEqual(2);
@@ -728,9 +858,36 @@ test('the host mixes scene music on the shared display and the scene song stops 
     const settingsPath = `${baseURL}/api/rooms/${sessionId}/settings`;
     await openHostFold(page, 'Room settings');
     const settings = page.getByRole('dialog', { name: 'Room settings' });
-    await expect(settings.getByLabel('Reveal sound')).toHaveValue('percussion');
-    await settings.getByLabel('Reveal sound').selectOption('off');
-    await expect(settings.getByLabel('Reveal sound')).toHaveValue('off');
+    const revealSound = settings.getByRole('combobox', { name: /Reveal sound/ });
+    await expect(revealSound).toHaveValue('percussion');
+    await settings.getByRole('combobox', { name: /Round end sound/ }).selectOption('ding');
+    await settings.getByRole('button', { name: 'Preview Round end sound' }).click();
+    await revealSound.selectOption('off');
+    await expect(revealSound).toHaveValue('off');
+    await expect(settings.getByRole('button', { name: 'Preview Reveal sound' })).toBeDisabled();
+    const roundSounds = settings.getByRole('group', { name: 'Round sounds' });
+    const winnerSound = roundSounds.getByRole('combobox', { name: 'Winner sound' });
+    const savedCue = page.waitForResponse(response => response.url() === settingsPath && response.request().method() === 'POST' && response.ok());
+    const uploadCue = page.waitForEvent('filechooser');
+    await winnerSound.selectOption('upload');
+    await (await uploadCue).setFiles({ name: 'Final bell.wav', mimeType: 'audio/wav', buffer: audibleWav(.4) });
+    await savedCue;
+    await expect(winnerSound.locator('option:checked')).toHaveText('Final bell');
+    const winnerSoundId = await winnerSound.inputValue();
+    const previewDownload = page.waitForResponse(response => response.url().endsWith(`/api/media/${winnerSoundId}`) && response.ok());
+    await roundSounds.getByRole('button', { name: 'Preview Winner sound' }).click();
+    await previewDownload;
+    const removal = await page.request.post(`${baseURL}/api/host/media/${winnerSoundId}/remove`, { headers });
+    expect(await removal.json()).toMatchObject({ ok: false, error: { code: 'MEDIA_IN_USE' } });
+    const revealLabel = roundSounds.locator('label').filter({ hasText: 'Reveal sound' });
+    expect((await revealLabel.boundingBox())!.x).toBeLessThan((await revealSound.boundingBox())!.x);
+    await roundSounds.screenshot({ path: testInfo.outputPath('round-sounds.png') });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.setViewportSize({ width: 375, height: 760 });
+    expect(await roundSounds.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await roundSounds.screenshot({ path: testInfo.outputPath('round-sounds-dark.png') });
+    await page.setViewportSize(desktop);
+    await page.emulateMedia({ colorScheme: 'light' });
     await settings.getByText('Advanced mix', { exact: true }).click();
     await settings.locator('.audio-advanced').screenshot({ path: testInfo.outputPath('advanced-scene-mix.png') });
     const sceneVolume = settings.getByRole('slider', { name: /Scene song/ });

@@ -298,7 +298,7 @@
 .control-fold > summary { cursor: pointer; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); font-weight: 700; }
 .control-fold[open] > summary { margin-bottom: 10px; }
 .control-fold .room-settings { border: 0; padding: 0; margin: 0; }
-.control-fold .room-settings legend { display: none; }
+.control-fold .room-settings > legend { display: none; }
 .control-back { margin: 0; font-size: .9rem; }
 /* Narrow screens: the panel sits under the round, so it needs no scroll of its own. */
 @media (max-width: 860px) { .room-host .room-controls { max-height: none; position: static; } }

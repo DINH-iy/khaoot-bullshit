@@ -6,6 +6,7 @@ import { newId, roomApi } from './api.js';
 import { HOST_TEXTS } from './host.text.js';
 import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
 import { FaIcon } from '../presentation/icons.js';
+import { effectiveMusicTransport } from './music-player.js';
 
 export function HostMusicControls({ state, progress, onError }: { state: RoomSnapshot; progress: MusicProgress | null | undefined; onError: (message: string) => void }) {
   const t = useTexts(AUDIO_CONTROL_TEXTS);
@@ -21,7 +22,7 @@ export function HostMusicControls({ state, progress, onError }: { state: RoomSna
     if (pending && musicTransport?.paused === pending.paused && musicTransport.action?.id === pending.action?.id) setPending(undefined);
   }, [musicTransport, pending]);
   useEffect(() => { setVolume(undefined); }, [musicVolume]);
-  const paused = pending?.paused ?? musicTransport?.paused ?? false;
+  const paused = pending?.paused ?? effectiveMusicTransport(state)?.paused ?? false;
   const disabled = busy || !music;
   const save = async (values: { music?: boolean; musicVolume?: number; musicTransport?: RoomMusicTransport }) => {
     setBusy(true);

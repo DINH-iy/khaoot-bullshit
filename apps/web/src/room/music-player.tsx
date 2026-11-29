@@ -3,7 +3,7 @@ import { musicMixDefaults, type MusicMix, type MusicProgress, type PublicMusic, 
 import { useTexts } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 import { FaIcon } from '../presentation/icons.js';
-import { audioClipRange, updateAudioClip } from './audio-clip.js';
+import { audioClipGain, audioClipRange, backgroundMixLevel, updateAudioClip } from './audio-clip.js';
 
 const UNDER_MEDIA = 0.15;
 const CAPTION_MS = 8000;
@@ -12,6 +12,11 @@ const FADE_MS = 2000;
 
 type Stage = RoomSnapshot['view']['stage'];
 type ChannelControl = { start: () => void; seek: (seconds: number) => void; skip: (by: number) => void };
+const lobbyPaused = { paused: true } satisfies RoomMusicTransport;
+
+export function effectiveMusicTransport({ settings, view }: RoomSnapshot) {
+  return settings.musicTransport ?? (view.status === 'LOBBY' && settings.lobbyMusicAutoplay === false ? lobbyPaused : undefined);
+}
 
 export function MusicPlayer({ music, volume, override, stage, questionVisible, offset, transport, onProgress }: {
   music: PublicMusic; volume: number; override: MusicMix | null | undefined;
@@ -26,6 +31,7 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   const [passed, setPassed] = useState<string>();
   const [finishedClip, setFinishedClip] = useState<string>();
   const handled = useRef(transport?.action?.id);
+  const sceneGain = useRef<{ key: string | undefined; value: number }>(undefined);
   const timing = music.scene.timing;
   const countdownUntil = timing?.start === 'question' ? stage?.countdownUntil : undefined;
   useEffect(() => {
@@ -45,10 +51,16 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   const sceneSong = own && songStarted && !songEnded && !clipFinished ? own : null;
   const mix = override ?? music.scene.mix;
   const levels = mix ?? musicMixDefaults(music.scene.mode);
-  const mixed = Boolean(sceneSong && mix && music.playlist.length);
+  const crossfade = Boolean(sceneSong && music.scene.crossfade && clip && music.playlist.length);
+  const mixed = Boolean(sceneSong && (mix || crossfade) && music.playlist.length);
   const background = own && !sceneSong ? 100 : levels.background;
+  const currentBackgroundLevel = crossfade ? () => {
+    const read = sceneGain.current;
+    const gain = read && read.key === clipKey ? read.value : clip?.fadeIn ? 0 : 1;
+    return volume * backgroundMixLevel(background / 100, gain);
+  } : undefined;
   const primaryScene: PublicMusic['scene'] = sceneSong && !mixed ? { mode: 'play', track: sceneSong }
-    : { mode: music.scene.mode === 'stop' || background === 0 ? 'stop' : 'keep', track: null };
+    : { mode: music.scene.mode === 'stop' || (background === 0 && !crossfade) ? 'stop' : 'keep', track: null };
   const action = transport?.action;
   useEffect(() => {
     if (!action || action.id === handled.current) return;
@@ -62,21 +74,25 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   return <>
     <div className="music-captions">
       <MusicChannel ref={primary} music={{ ...music, scene: primaryScene }} level={volume * (primaryScene.track ? levels.scene : background) / 100}
+        dynamicLevel={currentBackgroundLevel}
         stageId={stage?.id} onBlocked={setPrimaryBlocked} paused={transport?.paused ?? false}
         sceneClip={primaryScene.track ? clip : undefined} onClipEnd={() => setFinishedClip(clipKey)} report={!mixed ? onProgress : undefined} />
       {mixed && sceneSong && <MusicChannel ref={secondary} music={{ ...music, playlist: [], scene: { mode: 'play', track: sceneSong } }}
         level={volume * levels.scene / 100} stageId={stage?.id} onBlocked={setSecondaryBlocked} paused={transport?.paused ?? false}
-        sceneClip={clip} onClipEnd={() => setFinishedClip(clipKey)} report={onProgress} />}
+        sceneClip={clip} onClipEnd={() => setFinishedClip(clipKey)} report={onProgress}
+        reportGain={crossfade ? value => { sceneGain.current = { key: clipKey, value }; } : undefined} />}
     </div>
     {(primaryBlocked || (mixed && secondaryBlocked)) && <button type="button" className="primary music-start"
       onClick={() => { primary.current?.start(); secondary.current?.start(); }}><FaIcon name="play" /> {t('startMusic')}</button>}
   </>;
 }
 
-function MusicChannel({ music, level: volume, stageId, onBlocked, paused, sceneClip, onClipEnd, report, ref }: {
+function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, paused, sceneClip, onClipEnd, report, reportGain, ref }: {
   music: PublicMusic; level: number; stageId: string | undefined; onBlocked: (blocked: boolean) => void; paused: boolean; ref: Ref<ChannelControl>;
   sceneClip: SceneSongClip | undefined; onClipEnd: () => void;
   report: ((progress: MusicProgress | null) => void) | undefined;
+  dynamicLevel?: (() => number) | undefined;
+  reportGain?: ((gain: number) => void) | undefined;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [index, setIndex] = useState(0);
@@ -100,7 +116,8 @@ function MusicChannel({ music, level: volume, stageId, onBlocked, paused, sceneC
   const url = target?.url;
   const key = target ? `${own ? `scene:${stageId ?? ''}` : `playlist:${index}`}:${target.id}:${JSON.stringify(clip ?? null)}` : null;
   const loop = !clip && (Boolean(own) || playlist.length === 1);
-  const level = Math.max(0, Math.min(1, volume * (music.duck ? UNDER_MEDIA : 1)));
+  const channelLevel = () => Math.max(0, Math.min(1, (dynamicLevel?.() ?? volume) * (music.duck ? UNDER_MEDIA : 1)));
+  const level = channelLevel();
   const completedClip = useRef<string | null>(null);
   const finishClip = () => {
     if (!key || completedClip.current === key) return;
@@ -109,7 +126,11 @@ function MusicChannel({ music, level: volume, stageId, onBlocked, paused, sceneC
     else setIndex(value => value + 1);
   };
   const syncClip = (element: HTMLAudioElement) => {
-    if (!clip || !updateAudioClip(element, clip, level, clip.loop ?? false)) return false;
+    if (!clip) return false;
+    if (!updateAudioClip(element, clip, channelLevel(), clip.loop ?? false)) {
+      if (Number.isFinite(element.duration)) reportGain?.(audioClipGain(clip, element.duration, element.currentTime));
+      return false;
+    }
     finishClip();
     return true;
   };
@@ -226,17 +247,28 @@ function MusicChannel({ music, level: volume, stageId, onBlocked, paused, sceneC
     fader.current = setInterval(() => { step++; element.volume = Math.max(0, Math.min(1, from + (target - from) * step / steps)); if (step >= steps) clearInterval(fader.current); }, 50);
   };
   useEffect(() => () => clearInterval(fader.current), []);
-  useEffect(() => { if (!audio.current || clip) return; if (music.fade) fadeTo(level, 700); else audio.current.volume = level; }, [level, key]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (music.fade && !clip && key && audio.current) { audio.current.volume = 0; fadeTo(level, FADE_MS); } return () => clearInterval(fader.current); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dynamic = Boolean(dynamicLevel);
+  useEffect(() => {
+    if (dynamic) clearInterval(fader.current);
+    if (!audio.current || clip) return;
+    if (music.fade && !dynamic) fadeTo(level, 700); else audio.current.volume = level;
+  }, [level, key, dynamic]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (music.fade && !clip && !dynamic && key && audio.current) { audio.current.volume = 0; fadeTo(level, FADE_MS); } return () => clearInterval(fader.current); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const getLevel = useRef(channelLevel);
+  getLevel.current = channelLevel;
   useEffect(() => {
     const element = audio.current;
-    if (!clip || paused || !key || !element) return;
-    const timer = setInterval(() => { if (!element.paused) syncClipRef.current(element); }, 25);
+    if ((!clip && !dynamic) || paused || !key || !element) return;
+    const timer = setInterval(() => {
+      if (element.paused) return;
+      if (clip) syncClipRef.current(element);
+      else element.volume = getLevel.current();
+    }, 25);
     return () => clearInterval(timer);
-  }, [clip, paused, key]);
+  }, [clip, paused, key, dynamic]);
   const fadingOut = useRef<string | null>(null);
   const nearEnd = () => {
-    const element = audio.current; if (clip || !music.fade || !element || loop || !key || fadingOut.current === key) return;
+    const element = audio.current; if (clip || dynamic || !music.fade || !element || loop || !key || fadingOut.current === key) return;
     if (Number.isFinite(element.duration) && element.duration - element.currentTime < FADE_MS / 1000) { fadingOut.current = key; fadeTo(0, Math.max(200, (element.duration - element.currentTime) * 1000)); }
   };
 

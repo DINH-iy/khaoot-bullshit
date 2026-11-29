@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { DEFAULT_MEDIA_LAYOUT, LIBRARY_ACCEPT, LIBRARY_LIMITS, LibraryItemSchema, MEDIA_POSITIONS, MEDIA_SIZES, MediaLibrarySchema, MediaLayoutSchema, SceneMediaSchema, sceneMediaUrl, youtubeWatchUrl, type MediaLayout, type SceneMedia, type YouTubeClip, type LibraryItem, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
 import { RoomApiError, roomApi } from '../../../room/api.js';
 import { AudioPlayerButton } from '../../../presentation/audio-player.js';
+import { uploadLibraryFile } from '../../../presentation/library-upload.js';
 import { Icon } from '../../controls/icons.js';
 import { NumberSetting } from '../../controls/number-setting.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
@@ -30,14 +31,6 @@ const problems: Record<string, () => string> = {
 };
 const explain = (cause: unknown) => problems[cause instanceof Error ? cause.message : '']?.() ?? t('unreachable');
 const size = (bytes: number) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
-
-/** Uploads one file as it is (streamed by the browser), named after the file. */
-async function uploadFile(file: File): Promise<LibraryItem> {
-  const response = await fetch(`/api/host/media?name=${encodeURIComponent(file.name)}`, { method: 'POST', credentials: 'same-origin', headers: { 'x-party-request': '1', 'content-type': 'application/octet-stream' }, body: file });
-  const reply = await response.json().catch(() => ({ ok: false, error: { code: response.status === 413 ? 'FILE_TOO_LARGE' : 'GAME_UNAVAILABLE' } })) as { ok: boolean; data?: unknown; error?: { code: string } };
-  if (!reply.ok) throw new Error(reply.error?.code ?? 'GAME_UNAVAILABLE');
-  return LibraryItemSchema.parse(reply.data);
-}
 
 /** A small preview of a library file. */
 function Preview({ kind, id, name, source }: { kind: SceneMediaKind; id: string; name: string; source?: SceneMedia }) {
@@ -200,7 +193,7 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
     const file = files?.[0];
     if (!file) return;
     setBusy(true); setError(''); setAdded(undefined);
-    void uploadFile(file).then(item => {
+    void uploadLibraryFile(file).then(item => {
       if ((only && item.kind !== only) || (freePicture && item.kind !== 'image')) {
         setError(t('wrongKind'));
       } else if (onPick || scene) {

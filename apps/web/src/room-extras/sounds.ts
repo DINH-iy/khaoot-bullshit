@@ -1,4 +1,4 @@
-import { SOUND_MAX_SECONDS, type BuiltinSound, type Sound } from '@party/contracts';
+import { SOUND_MAX_SECONDS, type BuiltinSound, type EventCueSettings, type Sound } from '@party/contracts';
 import { activeSoundContext, unlockSound } from './celebrate.js';
 
 // The soundboard's sounds on the screen that plays them. Built-in sounds are made here with the Web Audio
@@ -41,13 +41,16 @@ let playing: HTMLAudioElement | null = null;
 /** A sound file at an address: a team's own sound, uploaded in the room. */
 export type UrlSound = { kind: 'url'; url: string };
 /** Plays a sound here. Returns false when this browser does not allow sound yet (no tap on the page so far). */
-export function playSound(sound: Sound | UrlSound): boolean {
+export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS): boolean {
   if (sound.kind === 'media' || sound.kind === 'url') {
     playing?.pause();
     const element = new Audio(sound.kind === 'url' ? sound.url : `/api/media/${sound.id}`); playing = element;
-    const stop = setTimeout(() => element.pause(), SOUND_MAX_SECONDS * 1000);
-    element.addEventListener('ended', () => clearTimeout(stop));
-    void element.play().catch(() => clearTimeout(stop));
+    let stop: ReturnType<typeof setTimeout> | undefined;
+    const clear = () => clearTimeout(stop);
+    element.addEventListener('playing', () => { stop = setTimeout(() => element.pause(), seconds * 1000); }, { once: true });
+    element.addEventListener('ended', clear, { once: true });
+    element.addEventListener('pause', clear, { once: true });
+    void element.play().catch(clear);
     return true;
   }
   unlockSound();
@@ -76,4 +79,18 @@ export function playCue(cue: EventCue) {
   unlockSound();
   const audio = activeSoundContext(); if (!audio) return;
   CUES[cue](audio, audio.currentTime + 0.02);
+}
+
+export function playEventCue(cue: EventCue, choice: EventCueSettings[keyof EventCueSettings]) {
+  if (typeof choice === 'object') {
+    playSound(choice, cue === 'tick' ? 1 : SOUND_MAX_SECONDS);
+    return;
+  }
+  switch (choice) {
+    case 'off': return;
+    case 'percussion': return playCue('percussion');
+    case undefined:
+    case 'default': return playCue(cue);
+    default: playSound({ kind: 'builtin', name: choice });
+  }
 }

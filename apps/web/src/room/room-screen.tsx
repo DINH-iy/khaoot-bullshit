@@ -58,7 +58,7 @@ import { SlideTimer } from '../presentation/slide-timer.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
 import { MediaHostControls, StageMedia, StageYouTube } from './stage-media.js';
-import { MusicPlayer } from './music-player.js';
+import { effectiveMusicTransport, MusicPlayer } from './music-player.js';
 import { HostMusicControls } from './host-music-controls.js';
 import { translate, useTexts } from '../i18n/texts.js';
 import { COIN_TEXTS } from '../minigames/heads-or-tails/coin.text.js';
@@ -640,7 +640,7 @@ export function RoomScreen() {
     {state && role === 'display' && <WheelBadge wheel={state.view.wheel} />}
     {/* The music plays where sound plays: the shared screen, or the host's screen without one. */}
     {state?.view.music && state.settings.music && (role === 'display' || (role === 'host' && !state.displayConnected)) && <MusicPlayer music={state.view.music}
-      volume={state.settings.musicVolume / 100} override={state.settings.musicMix?.mix} transport={state.settings.musicTransport}
+      volume={state.settings.musicVolume / 100} override={state.settings.musicMix?.mix} transport={effectiveMusicTransport(state)}
       stage={state.view.stage} questionVisible={showingScene} offset={room.clockOffset}
       onProgress={role === 'display' ? room.sendMusicProgress : setLocalMusic} />}
     {state && <BreakOverlay state={state} host={host} disabled={disabled} onContinue={() => command('session.resume')} />}

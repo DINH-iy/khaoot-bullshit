@@ -23,10 +23,11 @@ export const MAX_SOUNDS = 12;
 export const SOUND_MAX_SECONDS = 6;
 /** A player waits this long between two sounds; the room plays at most one sound at a time. */
 export const SOUND_COOLDOWN_SECONDS = 20;
+/** A song from the media library, with the name shown beside its control. */
+export const LibrarySoundSchema = z.object({ kind: z.literal('media'), id: z.uuid(), label: z.string().trim().min(1).max(24) }).strict();
 export const SoundSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('builtin'), name: z.enum(BUILTIN_SOUNDS) }).strict(),
-  // A song from the media library, with the name on its button.
-  z.object({ kind: z.literal('media'), id: z.uuid(), label: z.string().trim().min(1).max(24) }).strict(),
+  LibrarySoundSchema,
 ]);
 export type Sound = z.infer<typeof SoundSchema>;
 /** The soundboard when a game sets none: four of the built-in sounds. */

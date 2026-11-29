@@ -1,4 +1,4 @@
-import { MAX_OWN_REACTIONS } from './party-extras.js';
+import { BUILTIN_SOUNDS, LibrarySoundSchema, MAX_OWN_REACTIONS } from './party-extras.js';
 import { HangmanWordSchema } from './minigames/hangman/hangman.js';
 import { UndercoverPairSchema } from './minigames/undercover/undercover.js';
 import { z } from 'zod';
@@ -12,6 +12,12 @@ export const AutoRevealSecondsSchema = z.number().int().min(0).max(120);
 export const MAX_IDLE_CLOSE_MINUTES = 1440;
 export const IdleCloseMinutesSchema = z.number().int().min(0).max(MAX_IDLE_CLOSE_MINUTES);
 export const RevealSoundSchema = z.enum(['soft', 'percussion', 'off']);
+const EventCueChoiceSchema = z.union([z.enum(['default', 'off', 'percussion', ...BUILTIN_SOUNDS]), LibrarySoundSchema]);
+export const EventCueSettingsSchema = z.object({
+  tick: EventCueChoiceSchema.optional(), end: EventCueChoiceSchema.optional(),
+  reveal: EventCueChoiceSchema.optional(), winner: EventCueChoiceSchema.optional(),
+}).strict();
+export type EventCueSettings = z.infer<typeof EventCueSettingsSchema>;
 export const RoomMusicMixSchema = z.object({ stageRunId: GameIdSchema, mix: MusicMixSchema.nullable() }).strict();
 export const RoomMusicTransportSchema = z.object({
   paused: z.boolean(),
@@ -61,6 +67,8 @@ export const GameRoomSettingsSchema = z.object({
   // `eventSounds`: the shared screen plays short cues: the last seconds of a round, its end, the reveal and the winner.
   eventSounds: z.boolean().optional(),
   revealSound: RevealSoundSchema.optional(),
+  eventCues: EventCueSettingsSchema.optional(),
+  lobbyMusicAutoplay: z.boolean().optional(),
   breakVotes: z.boolean().optional(), breakPercent: z.number().int().min(10).max(100).optional(),
   autoClose: z.boolean().optional(), autoCloseSeconds: z.number().int().min(1).max(30).optional(),
 }).strict();
@@ -80,7 +88,7 @@ export const RoomSnapshotSchema = z.object({
   settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
     // Settings the game fixed now that it has started; the host sees them but cannot change them.
     locked: z.array(z.enum(GAME_LOCKED_SETTINGS)).optional(), idleCloseMinutes: IdleCloseMinutesSchema.optional(), keepOpen: z.boolean().optional(),
-    revealSound: RevealSoundSchema.optional(), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional() }).strict(),
+    revealSound: RevealSoundSchema.optional(), eventCues: EventCueSettingsSchema.optional(), lobbyMusicAutoplay: z.boolean().optional(), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional() }).strict(),
   // A break: the game is paused for everyone until the host continues. `votes`/`needed`: the players' vote for one.
   break: z.object({ active: z.boolean(), startedAt: z.string().datetime().nullable(), votes: z.number().int().min(0), needed: z.number().int().min(1), voted: z.boolean() }).strict(),
   // Host only: new phones waiting to take over a seat. Empty for everyone else.
@@ -123,8 +131,8 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   // `quickTimeSeconds`: what the host's quick time button adds to a round.
   quickTimeSeconds: z.number().int().min(5).max(600),
   // `music`: the game's music plays (on the shared screen); `musicVolume`: how loud, 0 to 100.
-  music: z.boolean(), musicVolume: z.number().int().min(0).max(100),
-  musicMix: RoomMusicMixSchema, musicTransport: RoomMusicTransportSchema, revealSound: RevealSoundSchema,
+  music: z.boolean(), musicVolume: z.number().int().min(0).max(100), lobbyMusicAutoplay: z.boolean(),
+  musicMix: RoomMusicMixSchema, musicTransport: RoomMusicTransportSchema, revealSound: RevealSoundSchema, eventCues: EventCueSettingsSchema,
   // `signup`: a guest may make their own account while joining (and sees their personal key once).
   signup: z.boolean(),
   // `testBench`: phones on the test bench (several players in one browser) may join this room.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DEFAULT_SONGS, MediaLibrarySchema, musicMixDefaults, sceneMediaUrl, type GameMusic, type LibraryItem, type SceneMusic } from '@party/contracts';
+import { DEFAULT_SONGS, MediaLibrarySchema, musicMixDefaults, sceneMediaUrl, type GameMusic, type GameRoomSettings, type LibraryItem, type SceneMusic } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
 import { Segmented } from '../../controls/segmented.js';
 import { Icon } from '../../controls/icons.js';
@@ -9,7 +9,7 @@ import { AUDIO_CONTROL_TEXTS, MixLevels, MusicTimingFields } from '../../../room
 import { MEDIA_TEXTS } from './media.text.js';
 const t = (key: keyof typeof MEDIA_TEXTS.en, values?: Record<string, string | number>) => translate(MEDIA_TEXTS, key, values);
 import { MediaLibraryDialog } from './media-field.js';
-import { AudioDialogButton, AudioPlayerButton } from '../../../presentation/audio-player.js';
+import { AudioDialog, AudioPlayer, AudioPlayerButton } from '../../../presentation/audio-player.js';
 
 // Music (contracts/media.ts): the game's background playlist (Game settings) and what each scene does with it.
 type Track = GameMusic['tracks'][number];
@@ -30,7 +30,9 @@ function useSongNames(ids: string[]) {
 
 /** Game settings → Music: the background playlist, in play order. */
 export function GameMusicFields({ definition, onChange }: { definition: Definition; onChange: (next: Definition, group?: string) => void }) {
+  const controls = useTexts(AUDIO_CONTROL_TEXTS);
   const tracks = ((definition['music'] as { tracks?: Track[] } | undefined)?.tracks ?? []);
+  const room = (definition['room'] as GameRoomSettings | undefined) ?? {};
   const [adding, setAdding] = useState(false); const name = useSongNames(tracks.map(track => track.id));
   const music = definition['music'] as { tracks?: Track[]; shuffle?: boolean; fade?: boolean } | undefined;
   const options = { ...(music?.shuffle ? { shuffle: true } : {}), ...(music?.fade ? { fade: true } : {}) };
@@ -47,9 +49,18 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
   const move = (from: number, to: number) => { const next = [...tracks]; const [moved] = next.splice(from, 1); next.splice(to, 0, moved!); set(next); };
   return <div className="music-fields">
     <p className="hint">{t('playlistHint')}</p>
+    <label className="choice"><input type="checkbox" checked={room.lobbyMusicAutoplay ?? true} onChange={event => {
+      const nextRoom = { ...room };
+      if (event.currentTarget.checked) delete nextRoom.lobbyMusicAutoplay;
+      else nextRoom.lobbyMusicAutoplay = false;
+      const next = { ...definition };
+      if (Object.keys(nextRoom).length) next['room'] = nextRoom;
+      else delete next['room'];
+      onChange(next, 'music-autoplay');
+    }} />{controls('lobbyAutoplay')}</label>
     {tracks.length > 0 && <ol className="music-list">{tracks.map((track, position) => <li key={`${track.id}-${position}`}>
       <span className="music-name" title={name(track.id)}>{name(track.id)}</span>
-      <AudioPlayerButton url={sceneMediaUrl(track.id)} trackName={name(track.id)} clip={track.clip}
+      <AudioPlayerButton label={controls('advanced')} url={sceneMediaUrl(track.id)} trackName={name(track.id)} clip={track.clip}
         onChange={clip => set(tracks.map((entry, index) => index === position ? { ...entry, clip } : entry))} />
       <button type="button" className="icon-only" aria-label={t('moveUp', { name: name(track.id) })} disabled={position === 0} onClick={() => move(position, position - 1)}><span aria-hidden="true">↑</span></button>
       <button type="button" className="icon-only danger-icon" aria-label={t('takeOff', { name: name(track.id) })} onClick={() => set(tracks.filter((_, index) => index !== position))}><Icon name="trash" size={14} /></button>
@@ -66,29 +77,79 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
 }
 
 /** A scene's Music group: keep the background music, its own song, quieter, or silence. */
-export function SceneMusicFields({ stage, onChange }: { stage: Stage; onChange: (next: Stage) => void }) {
+export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange }: {
+  stage: Stage; definition: Definition; onChange: (next: Stage) => void; onPlaylistChange: (next: Definition, group?: string) => void;
+}) {
   const controls = useTexts(AUDIO_CONTROL_TEXTS);
   const music = (stage['music'] as SceneMusic | undefined) ?? { mode: 'keep' };
   const { mode } = music;
   const own = mode === 'play' ? music : undefined;
   const mix = 'mix' in music ? music.mix : undefined;
-  const [choosing, setChoosing] = useState(false); const name = useSongNames(own ? [own.track.id] : []);
+  const playlist = definition['music'] as GameMusic | undefined;
+  const tracks = playlist?.tracks ?? [];
+  const [open, setOpen] = useState(false);
+  const [choosing, setChoosing] = useState<'scene' | 'playlist'>();
+  const [sampleIndex, setSampleIndex] = useState(0);
+  const index = Math.min(sampleIndex, tracks.length - 1);
+  const sample = tracks[index];
+  const name = useSongNames([...(own ? [own.track.id] : []), ...tracks.map(track => track.id)]);
+  const setTracks = (next: Track[]) => onPlaylistChange({ ...definition, music: { ...playlist, tracks: next } }, 'music');
   const set = (next: SceneMusic) => { const copy: Stage = { ...stage }; if (next.mode === 'keep' && !next.mix) delete copy['music']; else copy['music'] = next; onChange(copy); };
+  const selectTrack = <label>{t('playlistTrack')}<select value={index} onChange={event => setSampleIndex(Number(event.currentTarget.value))}>
+    {tracks.map((track, i) => <option key={`${track.id}-${i}`} value={i}>{name(track.id)}</option>)}
+  </select></label>;
+  const levels = mix ?? musicMixDefaults(mode);
   const options = music.mode !== 'stop' && <div className="audio-mix-options">
-    <MixLevels mix={mix ?? musicMixDefaults(mode)} playlist ownSong={Boolean(own)} onChange={next => set({ ...music, mix: next })} />
+    <MixLevels mix={levels} playlist={tracks.length > 0} ownSong={Boolean(own)} onChange={next => set({ ...music, mix: next })} />
     {own && <MusicTimingFields timing={own.timing ?? { start: 'scene', end: 'next' }} onChange={timing => set({ ...own, timing })} />}
     {(mix || own?.timing) && <div className="actions"><button type="button" className="small-button"
-      onClick={() => set(music.mode === 'play' ? { mode: 'play', track: music.track, clip: music.clip } : { mode: music.mode })}>{controls('reset')}</button></div>}
+      onClick={() => set(music.mode === 'play' ? { mode: 'play', track: music.track, clip: music.clip, crossfade: music.crossfade } : { mode: music.mode })}>{controls('reset')}</button></div>}
   </div>;
+  const openMix = <button type="button" className="small-button audio-popup-trigger" aria-haspopup="dialog"
+    aria-label={own ? `${controls('advanced')} · ${name(own.track.id)}` : undefined}
+    onClick={() => setOpen(true)}>{controls('advanced')}</button>;
   return <div className="music-fields">
-    <Segmented label={t('duringScene')} stacked value={mode} choices={modes()} onChange={next => { if (next === 'play') { if (!own) setChoosing(true); } else if (next !== mode) set({ mode: next }); }} />
+    <Segmented label={t('duringScene')} stacked value={mode} choices={modes()} onChange={next => { if (next === 'play') { if (!own) setChoosing('scene'); } else if (next !== mode) set({ mode: next }); }} />
     {own ? <div className="music-own"><span className="music-name">{name(own.track.id)}</span>
-      <AudioPlayerButton label={controls('advanced')} title={controls('advanced')} trackName={name(own.track.id)}
-        url={sceneMediaUrl(own.track.id)} clip={own.clip} level={(mix?.scene ?? 100) / 100} onChange={clip => set({ ...own, clip })}>
-        {options}
-      </AudioPlayerButton>
-      <button type="button" className="small-button" onClick={() => setChoosing(true)}>{t('changeSong')}</button></div>
-      : mode !== 'stop' && <div className="actions"><AudioDialogButton label={controls('advanced')} title={controls('advanced')}>{options}</AudioDialogButton></div>}
-    {choosing && <MediaLibraryDialog current={own?.track.id} only="audio" title={t('songForScene')} onPick={item => { set({ ...own, mode: 'play', track: { id: item.id, kind: 'audio' }, clip: own?.track.id === item.id ? own.clip : undefined }); setChoosing(false); }} onClose={() => setChoosing(false)} />}
+      {openMix}
+      <button type="button" className="small-button" onClick={() => setChoosing('scene')}>{t('changeSong')}</button></div>
+      : mode !== 'stop' && <div className="actions">{openMix}</div>}
+    {open && !choosing && mode !== 'stop' && <AudioDialog title={controls('advanced')} close={() => setOpen(false)}>
+      {own ? <AudioPlayer key={`${own.track.id}:${index}`} trackName={name(own.track.id)} url={sceneMediaUrl(own.track.id)}
+        clip={own.clip} level={levels.scene / 100} onChange={clip => set({ ...own, clip })}
+        backing={sample && {
+          url: sceneMediaUrl(sample.id), name: name(sample.id), clip: sample.clip, level: levels.background / 100, crossfade: own.crossfade ?? false,
+          settings: <div className="audio-mix-source">
+            {selectTrack}
+            <label className="choice"><input type="checkbox" checked={own.crossfade ?? false}
+              onChange={event => set({ ...own, crossfade: event.currentTarget.checked || undefined })} />{controls('crossfade')}</label>
+            {own.crossfade && <p className="hint">{controls('crossfadeHint')}</p>}
+          </div>,
+        }}>{options}</AudioPlayer>
+        : <div className="audio-mix-source">
+          {sample ? <>
+            {selectTrack}
+            <p className="hint">{t('playlistClipScope')}</p>
+            <AudioPlayer key={`${sample.id}-${index}`} trackName={name(sample.id)} url={sceneMediaUrl(sample.id)} clip={sample.clip}
+              level={(mix?.background ?? musicMixDefaults(mode).background) / 100} showTrackName={false}
+              onChange={clip => setTracks(tracks.map((track, i) => i === index ? { ...track, clip } : track))}>{options}</AudioPlayer>
+          </> : <p>{t('emptyMix')}</p>}
+          <div className="actions">
+            {tracks.length < 30 && <button type="button" className="small-button" onClick={() => setChoosing('playlist')}>{t('addBackgroundTrack')}</button>}
+            <button type="button" className="small-button" onClick={() => setChoosing('scene')}>{t('songForScene')}</button>
+          </div>
+        </div>}
+    </AudioDialog>}
+    {choosing && <MediaLibraryDialog current={choosing === 'scene' ? own?.track.id : undefined} only="audio"
+      title={t(choosing === 'scene' ? 'songForScene' : 'addBackgroundTrack')} onPick={item => {
+        const track = { id: item.id, kind: 'audio' as const };
+        if (choosing === 'playlist') {
+          setTracks([...tracks, track]);
+          setSampleIndex(tracks.length);
+        } else {
+          set({ ...own, mode: 'play', track, clip: own?.track.id === item.id ? own.clip : undefined });
+        }
+        setChoosing(undefined);
+      }} onClose={() => setChoosing(undefined)} />}
   </div>;
 }

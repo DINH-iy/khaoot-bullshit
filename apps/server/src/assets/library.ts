@@ -12,7 +12,7 @@ import type { OwnerAccess } from '../hosting/owner-access.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/security.js';
 import { downloadGoogleFont, FONT_UPLOAD, googleFontFamily } from './fonts.js';
 import { withMp3, youtubeAudioSource } from './audio-tools.js';
-import { libraryUsage } from './usage.js';
+import { libraryUsage, lockMediaLibrary } from './usage.js';
 import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
 // The media library (contracts/media.ts): the owner and editors upload pictures, videos and songs,
@@ -41,6 +41,10 @@ export function sniffLibrary(head: Uint8Array): LibraryType | null {
   return null;
 }
 const RULES: UploadRules<LibraryType> = { sniff: sniffLibrary, limit: type => LIBRARY_LIMITS[type.kind], max: Math.max(LIBRARY_LIMITS.image, LIBRARY_LIMITS.video, LIBRARY_LIMITS.audio) };
+const AUDIO_UPLOAD: UploadRules<LibraryType> = {
+  sniff: head => { const type = sniffLibrary(head); return type?.kind === 'audio' ? type : null; },
+  limit: () => LIBRARY_LIMITS.audio, max: LIBRARY_LIMITS.audio,
+};
 export const cleanName = (value: unknown) => (typeof value === 'string' ? value : '').replace(/[\u0000-\u001f\u007f/\\]+/g, ' ').trim().slice(0, 120) || 'Untitled';
 
 class AudioAlreadyPresent extends RoomError {
@@ -64,19 +68,19 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
     LibraryItemSchema.parse({ id: row.id, kind: row.kind.toLowerCase(), name: row.name, credit: row.credit, contentType: row.contentType, byteSize: row.byteSize, createdAt: row.createdAt.toISOString() });
   const fontResult = ({ id, name, alreadyPresent }: FontUploadResult) => FontUploadResultSchema.parse({ id, name, alreadyPresent });
 
-  async function addFile(source: Readable, name: string, personId: string | null, credit: string | null = null, { font = false, youtubeVideoId }: {
-    font?: boolean; youtubeVideoId?: string;
+  async function addFile(source: Readable, name: string, personId: string | null, credit: string | null = null, { font = false, audioOnly = false, youtubeVideoId }: {
+    font?: boolean; audioOnly?: boolean; youtubeVideoId?: string;
   } = {}) {
     const id = randomUUID();
     const file = font
       ? await storeUpload(source, directory, LIBRARY_FOLDER, id, FONT_UPLOAD)
-      : await storeUpload(source, directory, LIBRARY_FOLDER, id, RULES);
+      : await storeUpload(source, directory, LIBRARY_FOLDER, id, audioOnly ? AUDIO_UPLOAD : RULES);
     roomAssert(file, 'UNSUPPORTED_MEDIA');
     let row;
     try {
       row = await client.$transaction(async tx => {
         // Uploads and derived clips share the same quota, even when their final writes overlap.
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(519243091)`;
+        await lockMediaLibrary(tx);
         if (youtubeVideoId) await rejectDuplicateAudio(tx, youtubeVideoId, file.sha256);
         if (font) {
           const existing = await tx.gameMedia.findFirst({ where: { kind: 'FONT', removedAt: null, sha256: file.sha256 },
@@ -134,13 +138,15 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
         const editor = await owner.requirePermission(request, 'media.manage', 'edit');
         roomAssert(limiter.allow(`library:${editor.personId ?? 'owner'}`, 30), 'RATE_LIMITED');
         const declared = Number(request.headers['content-length']);
-        const rules = font ? FONT_UPLOAD : RULES;
+        const query = request.query as { name?: unknown; kind?: unknown };
+        const audioOnly = !font && query.kind === 'audio';
+        const rules = font ? FONT_UPLOAD : audioOnly ? AUDIO_UPLOAD : RULES;
         if (Number.isFinite(declared) && declared > rules.max) throw new UploadTooLarge();
         roomAssert(active < MAX_ACTIVE_UPLOADS, 'RATE_LIMITED'); active++; counted = true;
         // Font duplicates reuse the existing file, so check their quota after fingerprinting.
         if (!font) roomAssert(await used() + (Number.isFinite(declared) ? declared : 0) <= LIBRARY_LIMITS.total, 'STORAGE_FULL');
-        const name = cleanName((request.query as { name?: unknown }).name);
-        const row = await addFile(request.body as Readable, font ? name.replace(/\.(woff2?|ttf|otf)$/i, '') || name : name, editor.personId, null, { font });
+        const name = cleanName(query.name);
+        const row = await addFile(request.body as Readable, font ? name.replace(/\.(woff2?|ttf|otf)$/i, '') || name : name, editor.personId, null, { font, audioOnly });
         return { ok: true, data: font ? fontResult(row) : item(row) };
       } catch (error) {
         // A refused upload must not leave its unread bytes on a reused connection.
@@ -219,24 +225,27 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       return { ok: true, data: item(await client.gameMedia.findUniqueOrThrow({ where: { id } })) };
     } catch (error) { return owner.fail(reply, error); }
   });
-  // Removing: refused while a game's draft or its latest published version still uses the file. Fonts
-  // are also kept while a saved scene prefab uses them, since a prefab carries its scenes' looks.
-  async function removeItem(id: string, font: boolean) {
-    const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: font ? 'FONT' : { not: 'FONT' } } }); roomAssert(row, 'NOT_FOUND');
+  // Keep files used by drafts, current published games or a running room's cues. Fonts in saved looks
+  // and scene prefabs are also kept.
+  const removeItem = (id: string, font: boolean) => client.$transaction(async tx => {
+    await lockMediaLibrary(tx);
+    const row = await tx.gameMedia.findFirst({ where: { id, removedAt: null, kind: font ? 'FONT' : { not: 'FONT' } } }); roomAssert(row, 'NOT_FOUND');
     const pattern = `%"${id}"%`;
-    const [drafts, versions, prefabs, styles] = await Promise.all([
-      client.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_drafts WHERE definition::text LIKE ${pattern}`,
-      client.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_versions v WHERE v.definition::text LIKE ${pattern}
+    const [drafts, versions, prefabs, styles, rooms] = await Promise.all([
+      tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_drafts WHERE definition::text LIKE ${pattern}`,
+      tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_versions v WHERE v.definition::text LIKE ${pattern}
         AND v.number = (SELECT max(w.number) FROM game_versions w WHERE w."gameId" = v."gameId")`,
-      font ? client.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM scene_prefabs WHERE content::text LIKE ${pattern}` : [],
-      font ? client.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM theme_styles WHERE theme::text LIKE ${pattern}` : [],
+      font ? tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM scene_prefabs WHERE content::text LIKE ${pattern}` : [],
+      font ? tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM theme_styles WHERE theme::text LIKE ${pattern}` : [],
+      row.kind === 'AUDIO' ? tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_sessions
+        WHERE status IN ('LOBBY', 'RUNNING', 'PAUSED') AND (state->'eventCues')::text LIKE ${pattern}` : [],
     ]);
-    roomAssert([drafts, versions, prefabs, styles].every(rows => Number(rows[0]?.count ?? 0) === 0), 'MEDIA_IN_USE');
+    roomAssert([drafts, versions, prefabs, styles, rooms].every(rows => Number(rows[0]?.count ?? 0) === 0), 'MEDIA_IN_USE');
     // The file goes first: a row marked removed never points at a file that still exists.
     await removeStored(directory, LIBRARY_FOLDER, id);
-    await client.gameMedia.update({ where: { id }, data: { removedAt: new Date() } });
+    await tx.gameMedia.update({ where: { id }, data: { removedAt: new Date() } });
     app.log.info({ event: 'library_media_removed', kind: row.kind.toLowerCase() }, 'Media removed from the library');
-  }
+  });
   for (const [path, font] of [['/api/host/media/:id/remove', false], ['/api/host/fonts/:id/remove', true]] as const) {
     app.post(path, async (request, reply) => {
       try {

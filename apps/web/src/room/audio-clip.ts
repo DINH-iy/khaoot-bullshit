@@ -10,16 +10,37 @@ export function audioClipRange(clip: SceneSongClip, duration: number) {
   return { start, end, fadeIn: inLength * scale, fadeOut: outLength * scale };
 }
 
+export function fadeProgress(progress: number, curve = 0) {
+  return Math.max(0, Math.min(1, progress)) ** (2 ** (curve / 50));
+}
+
+export function audioClipGain(clip: SceneSongClip, duration: number, time: number) {
+  const { start, end, fadeIn, fadeOut } = audioClipRange(clip, duration);
+  return Math.min(
+    fadeIn > 0 ? fadeProgress((time - start) / fadeIn, clip.fadeInCurve) : 1,
+    fadeOut > 0 ? 1 - fadeProgress((time - (end - fadeOut)) / fadeOut, clip.fadeOutCurve) : 1,
+  );
+}
+
+export function backgroundMixLevel(level: number, sceneGain: number) {
+  return 1 - (1 - level) * sceneGain;
+}
+
+export function loopSourceTime(time: number, start: number, end: number) {
+  const length = end - start;
+  return length > 0 ? start + ((time - start) % length + length) % length : start;
+}
+
 export function updateAudioClip(audio: HTMLAudioElement, clip: SceneSongClip, level: number, loop: boolean): boolean {
   if (!Number.isFinite(audio.duration)) return false;
-  const { start, end, fadeIn, fadeOut } = audioClipRange(clip, audio.duration);
+  const { start, end } = audioClipRange(clip, audio.duration);
   if (end <= start || (audio.currentTime >= end && !loop)) {
     audio.volume = 0;
     audio.pause();
     return true;
   }
-  if (audio.currentTime < start || audio.currentTime >= end) audio.currentTime = start;
-  const time = audio.currentTime;
-  audio.volume = level * Math.max(0, Math.min(1, fadeIn > 0 ? (time - start) / fadeIn : 1, fadeOut > 0 ? (end - time) / fadeOut : 1));
+  if (audio.currentTime < start) audio.currentTime = start;
+  if (audio.currentTime >= end) audio.currentTime = start + (audio.currentTime - end) % (end - start);
+  audio.volume = level * audioClipGain(clip, audio.duration, audio.currentTime);
   return false;
 }

@@ -4,7 +4,7 @@ import { RoomWords } from './room-words.js';
 import { CHAT_TEXTS } from './chat.text.js';
 import { useState } from 'react';
 import { MAX_OPEN_INVITES, REACTIONS, musicMixDefaults, type MusicMix, type PublicMusic, type RoomSnapshot } from '@party/contracts';
-import { AUDIO_CONTROL_TEXTS, MixLevels, RevealSoundControl } from './audio-controls.js';
+import { AUDIO_CONTROL_TEXTS, MixLevels, RoundSoundControls } from './audio-controls.js';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { ROUND_CONTROL_TEXTS } from '../room/round-control.text.js';
@@ -26,7 +26,7 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
   const shown = { ...state.settings, ...pending };
   // The game's own round-closing rule, once the game has started: shown, not changeable.
   const closeLocked = (state.settings.locked ?? []).includes('autoClose');
-  const change = <K extends Setting | 'chat' | 'reactionLimit' | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'music' | 'musicVolume' | 'musicMix' | 'revealSound' | 'keepOpen' | 'autoRevealSeconds'>(setting: K, value: RoomSnapshot['settings'][K]) => {
+  const change = <K extends Setting | 'chat' | 'reactionLimit' | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'eventCues' | 'keepOpen' | 'autoRevealSeconds'>(setting: K, value: RoomSnapshot['settings'][K]) => {
     setBusy(true); setPending(previous => ({ ...previous, [setting]: value }));
     void roomApi(`/api/rooms/${sessionId}/settings`, { [setting]: value }).catch(() => onError(h('settingFailed')))
       // The room update that follows carries the saved value; until then the chosen value stays visible.
@@ -35,7 +35,8 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
   return <fieldset className="room-settings"><legend>{h('duringGame')}</legend>
     {(Object.keys(LABELS) as Setting[]).map(setting => <SettingToggle key={setting} label={h(LABELS[setting])}
       checked={shown[setting] ?? true} disabled={busy || (setting === 'autoClose' && closeLocked)} {...(setting === 'autoClose' && closeLocked ? { hint: h('setByGame') } : {})} onChange={value => change(setting, value)} />)}
-    {state.role === 'host' && shown.eventSounds !== false && <RevealSoundControl value={shown.revealSound ?? 'soft'} disabled={busy} onChange={value => change('revealSound', value)} />}
+    {state.role === 'host' && shown.eventSounds !== false && <RoundSoundControls value={shown.eventCues} oldReveal={shown.revealSound}
+      disabled={busy} onChange={value => change('eventCues', value)} />}
     {state.role === 'host' && <>
       <SettingToggle label={chat('enable')} checked={shown.chat === true} disabled={busy} onChange={value => change('chat', value)} />
       {state.settings.chat && <ChatModeration state={state} />}
@@ -58,6 +59,8 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
     {/* Only for a game with music: it plays on the shared screen (or this screen without one). */}
     {state.view.music && <div className="music-settings">
       <SettingToggle label={h('musicPlays')} checked={shown.music} disabled={busy} onChange={value => change('music', value)} />
+      {state.role === 'host' && state.view.status === 'LOBBY' && <SettingToggle label={audio('lobbyAutoplay')} checked={shown.lobbyMusicAutoplay ?? true}
+        disabled={busy || !shown.music} onChange={value => change('lobbyMusicAutoplay', value)} />}
       {shown.music && <p className="hint">{audio(state.displayConnected ? 'playsThere' : 'playsHere')}</p>}
       {shown.music && <label>{h('musicVolume', { volume })}
         <input type="range" min={0} max={100} step={5} value={volume} onChange={event => setVolume(Number(event.target.value))}
