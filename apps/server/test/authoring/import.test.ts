@@ -18,7 +18,7 @@ describe('importing a game from text', () => {
     expect(issues).toEqual([]);
     const game = definition as { formatVersion: number; nodes: { key: string; stages: Record<string, unknown>[] }[]; edges: { from: string; to: string; option?: string }[] };
     expect(game.formatVersion).toBe(2);
-    expect(game).toMatchObject({ idleCloseMinutes: 30, autoRevealSeconds: 2, presentation: { theme: { preset: 'neptune', font: 'rounded', headingFont: 'condensed', sliderStyle: 'dial' }, translations: { nl: { 'answer.saved': 'Je antwoord is binnen!' } } } });
+    expect(game).toMatchObject({ idleCloseMinutes: 30, autoRevealSeconds: 2, presentation: { theme: { preset: 'neptune', font: 'rounded', headingFont: 'condensed', sliderStyle: 'dial', timerShowNumbers: false }, translations: { nl: { 'answer.saved': 'Je antwoord is binnen!' } } } });
     const stage = (key: string) => game.nodes.find(node => node.key === key)!.stages[0]!;
     expect(stage('welcome')).toMatchObject({ youtube: { videoId: 'M7lc1UVf-VE', startSeconds: 5, endSeconds: 15 }, mediaLayout: { position: 'left', size: 'wide' } });
     expect(inspectDefinition(definition).definition?.nodes.find(node => node.key === 'welcome')?.stages[0]).toMatchObject({

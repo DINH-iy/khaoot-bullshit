@@ -41,29 +41,33 @@ export function StageTimer({ stage, remaining }: { stage: Stage; remaining: numb
   if (stage.status !== 'ACTIVE' && !stage.deadlineAt && stage.pausedRemainingMs === null) return null;
   const paused = stage.pausedRemainingMs !== null;
   return <TimerReadout style={stage.sharedTimerStyle ?? theme.timerStyle} remaining={remaining}
-    total={Math.max(stage.timerMs ?? 0, longest.current.ms, 1)} paused={paused}
+    total={Math.max(stage.timerMs ?? 0, longest.current.ms, 1)} paused={paused} showNumbers={theme.timerShowNumbers}
     clockwise={theme.timerTurn !== 'counterclockwise'} text={t} live />;
 }
 
 type TimerText = (key: 'timer.none' | 'timer.paused' | 'timer.left' | 'timer.up', values?: { time: string }) => string;
 
+export const timerShowsNumbers = (style: TimerStyle, showNumbers?: boolean) =>
+  style === 'digits' || (showNumbers ?? style !== 'clock');
+
 /** The same countdown face in the editor, rehearsal and live room. */
-export function TimerReadout({ style, remaining, total, clockwise, text, paused = false, live = false, rehearsal = false }: {
+export function TimerReadout({ style, remaining, total, clockwise, text, showNumbers, paused = false, live = false, rehearsal = false }: {
   style: TimerStyle; remaining: number | null; total: number; clockwise: boolean; text: TimerText;
-  paused?: boolean; live?: boolean; rehearsal?: boolean;
+  showNumbers?: boolean | undefined; paused?: boolean; live?: boolean; rehearsal?: boolean;
 }) {
   const up = remaining === 0 && !paused;
   const ending = (live || rehearsal) && remaining !== null && remaining <= ENDING_MS && !paused;
   const time = remaining === null ? '' : formatRemaining(remaining);
   const label = remaining === null ? text('timer.none') : paused ? text('timer.paused', { time }) : up ? text('timer.up') : text('timer.left', { time });
   const kind = remaining === null ? 'digits' : style;
+  const numbers = timerShowsNumbers(kind, showNumbers);
   // The numeric readout provides the accessible timer for every face.
-  return <p className={`timer ${kind === 'clock' ? 'timer-as-clock' : `timer-${kind}`}${ending ? ' timer-ending' : ''}`}
-    title={kind === 'clock' ? label : undefined}>
+  return <p className={`timer ${kind === 'clock' ? 'timer-as-clock' : `timer-${kind}`}${ending ? ' timer-ending' : ''}${numbers ? ' timer-with-numbers' : ''}`}
+    title={kind === 'clock' && showNumbers === undefined ? label : undefined}>
     {remaining !== null && <TimerGraphic style={kind} left={remaining} total={total} ending={ending} up={up} paused={paused} clockwise={clockwise} />}
     <span role={live || rehearsal ? 'timer' : undefined} aria-label={live ? x('timeLeft') : undefined}
-      className={kind === 'clock' ? 'visually-hidden' : 'timer-text'}>{label}</span>
-    {live && kind !== 'clock' && remaining !== null && remaining > 0 && !paused && <span className="timer-short" aria-hidden="true">{time}</span>}
+      className={numbers ? 'timer-text' : 'visually-hidden'}>{label}</span>
+    {live && numbers && remaining !== null && remaining > 0 && !paused && <span className="timer-short" aria-hidden="true">{time}</span>}
     {live && <span className="visually-hidden" role="status">{up ? x('timeUp') : ''}</span>}
   </p>;
 }

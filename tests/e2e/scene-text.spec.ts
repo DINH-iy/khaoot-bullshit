@@ -314,7 +314,7 @@ test('the title, question and countdown can move independently while phone contr
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: {
     gameId, text: JSON.stringify({ title: 'Welcome and quiz', scenes: [
       { id: 'welcome', type: 'cutscene', title: 'Welcome!', text: 'Grab your phone.\n\nGet ready to play.', titleStyle: { color: '#ffcc55' } },
-      { id: 'first-question', type: 'quiz', question: 'What day is it?', answers: ['Friday', 'Saturday'], correct: 'Friday', seconds: 30 },
+      { id: 'first-question', type: 'quiz', question: 'What day is it?', answers: ['Friday', 'Saturday'], correct: 'Friday', seconds: 30, look: { theme: { timerShowNumbers: false } } },
     ] }),
   } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
@@ -446,6 +446,7 @@ test('the title, question and countdown can move independently while phone contr
   await expect(fill).toBeVisible();
   const initialFill = await fill.getAttribute('style');
   await expect(fill).not.toHaveAttribute('style', initialFill!);
+  await expect(liveTimer.getByRole('timer')).toHaveClass('visually-hidden');
   const initialTime = await liveTimer.getByRole('timer').innerText();
   await expect(liveTimer.getByRole('timer')).not.toHaveText(initialTime);
   await expect(host.locator('.round-info .chip-timer')).toHaveCount(0);

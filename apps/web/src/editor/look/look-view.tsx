@@ -62,7 +62,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
         onConfirm={() => { setAskReset(false); followGame(changedScenes.map(entry => ({ nodeKey: entry.node.key, stageIndex: entry.index })), t('resetDone')); }} onCancel={() => setAskReset(false)} />}
       <div className="tabs" role="tablist" aria-label={t('partOfLook')}>{(Object.keys(SECTIONS) as Section[]).map(key => <button key={key} role="tab" aria-selected={section === key} onClick={() => setSection(key)}>{t(SECTIONS[key])}</button>)}</div>
       <fieldset className="view-lock" disabled={d.readOnly}>
-      {section === 'theme' && <ThemePanel theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')} />}
+      {section === 'theme' && <LookContext.Provider value={look}><ThemePanel theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')} /></LookContext.Provider>}
       {section === 'texts' && <TranslatedTextsPanel layer={layer} below={below} language={textLanguage} onLanguageChange={setTextLanguage} onChange={update} />}
       {section === 'animations' && <AnimationPanel animations={layer.animations} below={below.animations ?? {}} onChange={animations => update({ animations }, 'animations')} />}
       {section === 'phoneMenu' && <PhoneMenuPanel icons={game.phoneMenuIcons} onChange={phoneMenuIcons => update({ phoneMenuIcons }, 'phoneMenuIcons')} />}

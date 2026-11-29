@@ -645,8 +645,9 @@
 /* The timer as a round clock (Look & feel → Timer): its slice empties; it pulses red at the end and flashes red when time is up. */
 .timer-as-clock { display: inline-flex; align-items: center; margin: 0; }
 .timer-clock { width: 1.9em; height: 1.9em; display: block; }
-.round-info .chip-timer:has(.timer-as-clock) { padding: 0; background: transparent; }
+.round-info .chip-timer:has(.timer-as-clock:not(.timer-with-numbers)) { padding: 0; background: transparent; }
 .round-info .timer-clock { width: 2.6rem; height: 2.6rem; }
+.room-player .round-info .timer-with-numbers .timer-clock { width: 1.2em; height: 1.2em; }
 /* The face is empty (time gone); only the slice left is filled. */
 .timer-clock-face { fill: transparent; stroke: var(--r-clock-face, var(--r-text)); stroke-width: 1.6; stroke-opacity: .85; }
 .timer-clock-slice { fill: var(--r-clock-time, var(--r-accent)); transition: fill .3s; }

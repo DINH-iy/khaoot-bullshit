@@ -99,7 +99,7 @@ export const ThemeSchema = z.object({
   font: ThemeFontSchema.optional(), headingFont: ThemeFontSchema.optional(),
   radius: z.number().int().min(0).max(40).optional(), textScale: z.number().min(.8).max(1.6).optional(),
   sliderStyle: z.enum(SLIDER_STYLES).optional(), timerStyle: TimerStyleSchema.optional(), timerTurn: z.enum(TIMER_TURNS).optional(),
-  timerColors: TimerColorsSchema.optional(),
+  timerColors: TimerColorsSchema.optional(), timerShowNumbers: z.boolean().optional(),
   background: z.enum(['gradient', 'solid', 'dots', 'stripes', 'glow', 'grid']).optional(), tiles: z.enum(['filled', 'outline', 'glass', 'flat']).optional(),
   backgroundMotion: z.enum(['none', 'starlight', 'light-lines']).optional(),
   // A shine and glow on answer tiles and main buttons; off unless chosen.
@@ -113,7 +113,7 @@ export const ThemeSchema = z.object({
   uppercaseHeadings: z.boolean().optional(),
 }).strict();
 export type Theme = z.infer<typeof ThemeSchema>;
-export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors'>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> };
+export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors' | 'timerShowNumbers'>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> } & Pick<Theme, 'timerShowNumbers'>;
 // Defaults shared by the built-in styles.
 const PRESET_DEFAULTS = { markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, sliderStyle: 'blade' as const, timerStyle: 'digits' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
 const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'condensed', radius: 14, textScale: 1, background: 'glow', backgroundMotion: 'starlight', tiles: 'glass', uppercaseHeadings: true, gradients: false,

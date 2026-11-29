@@ -38,3 +38,9 @@
 }
 :is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) .timer-track { inline-size: 100%; }
 :is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) > p.timer-ring { justify-content: center; }
+:is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) > p.timer-as-clock.timer-with-numbers {
+  display: flex; flex-wrap: wrap; justify-content: center; font-size: 14cqi;
+}
+:is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) .timer-with-numbers .timer-clock {
+  width: 1.8em; margin-inline: 0;
+}

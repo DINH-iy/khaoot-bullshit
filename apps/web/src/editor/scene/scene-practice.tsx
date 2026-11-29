@@ -14,7 +14,7 @@ import { PLAY_TEXTS } from '../../room/play.text.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { DrawBoard } from '../../room/minigame-draw.js';
 import { translate } from '../../i18n/texts.js';
-import { isDrawScene, type Definition, type Stage } from '../model.js';
+import { isDrawScene, isSharedDraw, type Definition, type Stage } from '../model.js';
 import { SETTINGS_TEXTS } from '../shell/settings.text.js';
 import { PRACTICE_TEXTS } from './scene-practice.text.js';
 
@@ -32,7 +32,7 @@ export function ScenePractice({ definition, stage, options, timerPlacement, time
   const wheel = (definition['wheels'] as Wheel[] | undefined)?.find(entry => entry.key === wheelKey);
 
   if (wheel?.entries.length) return <WheelPractice wheel={wheel} />;
-  if (isDrawScene(stage)) return <DrawPractice options={options} />;
+  if (isDrawScene(stage) || isSharedDraw(stage)) return options.length ? <DrawPractice options={options} /> : null;
   if (!translated && !['vote', 'teams', 'duel', 'challenge'].includes(stage.kind) && typeof stage.durationMs !== 'number') return null;
   return <div className="scene-practice">
     {attempt === undefined ? <button className="primary" type="button" onClick={() => setAttempt(Date.now())}>{t('start')}</button>
@@ -97,7 +97,7 @@ function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { 
   };
 
   const timer = remaining !== null && result === undefined && !answer && <TimerReadout style={timerStyle} remaining={remaining}
-    total={stage.durationMs ?? 1} clockwise={theme.timerTurn !== 'counterclockwise'} text={text} rehearsal />;
+    total={stage.durationMs ?? 1} showNumbers={theme.timerShowNumbers} clockwise={theme.timerTurn !== 'counterclockwise'} text={text} rehearsal />;
   return <Countdown startsAt={startsAt} offset={0}>
     {timerPlacement ? <SlideTimer placement={timerPlacement}>{timer}</SlideTimer> : timer}
     {stage.kind === 'vote' ? <>

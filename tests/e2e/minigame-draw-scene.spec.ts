@@ -5,20 +5,26 @@ import { expect, test } from '@playwright/test';
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
-test('a minigame draw in one scene: the editor lists its games, the pencil sets each one, and the room plays the drawn game', async ({ page: host, baseURL }) => {
+test('a minigame draw in one scene shows its games and saves each game’s configuration', async ({ page: host, baseURL }, testInfo) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The editor is desktop first.');
   await host.goto(`${baseURL}/?host=1#owner=${token}`);
   await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   const gameId = randomUUID(); const games = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
   const draft = (await (await host.request.post(games, { headers, data: { gameId, title: 'Lucky draw', startFrom: 'timed-quiz' } })).json()).data;
-  const definition = { formatVersion: 2, title: 'Lucky draw', startNodeKey: 'lucky', edges: [], nodes: [{ key: 'lucky', stages: [{ key: 'main', kind: 'minigame', prompt: 'Which minigame will it be?',
-    game: 'reaction', durationMs: 20_000, draw: [{ game: 'reaction', durationMs: 20_000 }, { game: 'cut-the-line', durationMs: 20_000 }] }] }] };
+  const graph = { visible: [16, 30, 50], hidden: [55, 60], yLabel: 'Books sold' };
+  const definition = { formatVersion: 2, title: 'Lucky draw', startNodeKey: 'lucky', edges: [],
+    graphLibrary: [{ key: `graph-${randomUUID()}`, question: 'How many books sold?', graph }], nodes: [{ key: 'lucky', stages: [{ key: 'main', kind: 'minigame', prompt: 'Which minigame will it be?',
+    game: 'reaction', durationMs: 20_000, draw: [{ game: 'reaction', durationMs: 20_000 }, { game: 'cut-the-line', durationMs: 20_000 }, { game: 'draw-the-graph', durationMs: 30_000 }] }] }] };
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  await expect(host.locator('.scene-props .ed-chosen').filter({ has: host.getByRole('button', { name: 'Configure minigame', exact: true }) }).locator('strong')).toHaveText('Minigame draw');
   await host.getByRole('button', { name: 'Configure minigame', exact: true }).click();
+  const configuration = host.getByRole('dialog', { name: 'Minigame draw', exact: true });
+  await expect(configuration.getByRole('combobox', { name: 'Phone model' })).toBeVisible();
+  await expect(configuration.locator('.configuration-preview')).toContainText('Draw the Graph');
   await expect(host.getByRole('button', { name: 'A draw', exact: true })).toHaveCount(0);
   const list = host.getByRole('group', { name: 'Games in the draw' });
-  await expect(list.getByRole('combobox')).toHaveCount(2);
+  await expect(list.getByRole('combobox')).toHaveCount(3);
   // The pencil comes before the (red) remove button and opens that game's own time and settings.
   await list.getByRole('button', { name: 'Change the settings of Cut the Line' }).click();
   const settings = host.getByRole('dialog', { name: 'Cut the Line in the draw' });
@@ -26,9 +32,18 @@ test('a minigame draw in one scene: the editor lists its games, the pencil sets 
   await settings.getByRole('group', { name: 'Target percentage' }).getByRole('button', { name: 'Exact' }).click();
   await settings.getByRole('spinbutton', { name: 'Target percentage' }).fill('42');
   await settings.getByRole('button', { name: 'Done' }).click();
+  await list.getByRole('button', { name: 'Change the settings of Draw the Graph' }).click();
+  const graphSettings = host.getByRole('dialog', { name: 'Draw the Graph in the draw' });
+  await graphSettings.getByLabel('Choose a saved graph').selectOption({ label: 'How many books sold?' });
+  await expect(graphSettings.getByRole('checkbox', { name: 'Use my own graph' })).toBeChecked();
+  await expect(graphSettings.getByText('Books sold', { exact: true })).toBeVisible();
+  await host.screenshot({ path: testInfo.outputPath('saved-graph-in-minigame-draw.png') });
+  await graphSettings.getByRole('button', { name: 'Done' }).click();
   await host.getByRole('button', { name: 'Apply changes' }).click();
   await expect.poll(async () => (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data.definition.nodes[0].stages[0].draw[1])
     .toMatchObject({ game: 'cut-the-line', durationMs: 35_000, settings: { target: { mode: 'exact', value: 42 } } });
+  const saved = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data.definition;
+  expect(saved.nodes[0].stages[0].draw[2]).toMatchObject({ game: 'draw-the-graph', settings: { graph } });
 });
 
 test('the Flow menu offers one shared continuation or a separate route per game', async ({ page, baseURL }) => {

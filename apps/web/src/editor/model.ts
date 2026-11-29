@@ -161,7 +161,7 @@ export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] =
 export const isWheelScene = (stage: Stage | undefined) => stage?.kind === 'info' && Boolean((stage['spin'] as { wheel?: string } | undefined)?.wheel);
 /** A Minigame draw scene: a party choice that a random draw decides; each route is one minigame's scene. */
 export const isDrawScene = (stage: Stage | undefined) => stage?.kind === 'route' && (stage['decide'] as { method?: string } | undefined)?.method === 'draw';
-const isSharedDraw = (stage: Stage) => stage.kind === 'minigame' && Array.isArray(stage['draw']);
+export const isSharedDraw = (stage: Stage) => stage.kind === 'minigame' && Array.isArray(stage['draw']);
 /** The minigames a new draw starts with: quick ones for any group, no teams needed. */
 export const DRAW_START: MinigameKey[] = ['tap-race', 'reaction', 'stop-clock'];
 const wheelEntries = () => (['w1', 'w2', 'w3', 'w4', 'w5', 'w6'] as const).map(key => t(key));

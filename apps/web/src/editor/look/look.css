@@ -261,3 +261,9 @@
 .look-panel .timer-colors .color-trigger:is(:hover, [aria-expanded=true]) > .color-chip {
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15), 0 0 0 1px var(--pick-border);
 }
+
+.timer-preview-box { display: grid; justify-items: center; gap: 8px; padding: 8px; border: 1px solid var(--e-border); border-radius: 10px; }
+.look-panel .timer-preview-face.room {
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; inline-size: 100%; min-height: 80px; padding: 8px; border-radius: 7px;
+}
+.timer-preview-face .timer { max-inline-size: 100%; margin: 0; text-align: center; overflow-wrap: anywhere; }

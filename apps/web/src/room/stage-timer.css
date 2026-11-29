@@ -23,3 +23,4 @@
 @media (prefers-reduced-motion: reduce) {
   .timer-track-fill, .timer-ring-fill { transition: none; }
 }
+.timer-as-clock.timer-with-numbers { gap: .4em; }

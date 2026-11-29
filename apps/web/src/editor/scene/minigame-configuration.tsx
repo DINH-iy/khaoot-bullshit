@@ -6,11 +6,12 @@ import { GRAPH_TEXTS } from '../../minigames/draw-the-graph/graph.text.js';
 import { gameName } from '../../presentation/catalog.text.js';
 import { ROUND_CONTROL_TEXTS } from '../../room/round-control.text.js';
 import { Icon } from '../controls/icons.js';
-import { updateStage, type Definition, type Node, type Stage } from '../model.js';
+import { isSharedDraw, updateStage, type Definition, type Node, type Stage } from '../model.js';
 import { FIELDS_TEXTS } from './fields.text.js';
 import { GraphDataImport, type GraphImport } from './fields/graph-data-import.js';
 import { storedGraphs } from '../graph-library/stored-graphs.js';
-import { GRAPH_EDITOR_TEXTS } from './fields/graph-editor.text.js';
+import { SavedGraphSelect } from './fields/saved-graph-select.js';
+import { MODEL_TEXTS } from '../model.text.js';
 import { MinigameFields } from './fields/minigame-fields.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
 import { ScenePreview } from './scene-preview.js';
@@ -31,12 +32,13 @@ type Props = { definition: Definition; node: Node; index: number; onApply: (stag
 
 export function MinigameConfiguration(props: Props) {
   const t = useTexts(TEXTS);
+  const model = useTexts(MODEL_TEXTS);
   const graphText = useTexts(GRAPH_TEXTS);
   const [open, setOpen] = useState<EntryPanel>();
   const stage = props.node.stages[props.index]!;
   const game = String(stage['game'] ?? '');
   return <div className="ed-chosen">
-    {isMinigameKey(game) && <strong>{gameName(game)}</strong>}
+    {isSharedDraw(stage) ? <strong>{model('kDraw')}</strong> : isMinigameKey(game) && <strong>{gameName(game)}</strong>}
     <div className="configuration-launch">
       {game === 'draw-the-graph' && !Array.isArray(stage['draw']) && <button type="button" className="small-button graph-import-launch" aria-haspopup="dialog" onClick={() => setOpen('import')}>
         <Icon name="bars" size={18} />{graphText('importData')}
@@ -49,8 +51,8 @@ export function MinigameConfiguration(props: Props) {
 
 function ConfigurationDialog({ definition, node, index, onApply, initial, initialPanel, onClose }: Props & { initial: Stage; initialPanel: EntryPanel; onClose: () => void }) {
   const t = useTexts(TEXTS);
+  const model = useTexts(MODEL_TEXTS);
   const fields = useTexts(FIELDS_TEXTS);
-  const graphEditor = useTexts(GRAPH_EDITOR_TEXTS);
   const graphText = useTexts(GRAPH_TEXTS);
   const inspector = useTexts(INSPECTOR_TEXTS);
   const rounds = useTexts(ROUND_CONTROL_TEXTS);
@@ -103,15 +105,7 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
   };
 
   const compactGraph = graph && device === 'sharedScreen';
-  const graphSource = graph && (saved.length > 0 || added.length > 0) && <label className="configuration-graph-source">{graphEditor('fromLibrary')}
-    <select value="" onChange={event => {
-      const picked = [...saved, ...added][Number(event.currentTarget.value)];
-      if (picked) setGraph(picked);
-    }}>
-      <option value="" disabled>{graphEditor('fromLibrary')}</option>
-      {[...saved, ...added].map((item, at) => <option key={at} value={at}>{item.question || item.graph.yLabel || graphText('trendQuestion')}</option>)}
-    </select>
-  </label>;
+  const graphSource = graph && <SavedGraphSelect entries={[...saved, ...added]} onPick={setGraph} />;
   const fieldsPanel = <div key="fields" className="configuration-fields" role="region" aria-label={panel === 'timing' ? t('timing') : t('settings')}>
     <div className="configuration-pane" hidden={panel === 'timing'}>
       {!compactGraph && graphSource}
@@ -160,7 +154,7 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
     onClick={event => { if (event.target === event.currentTarget) cancel(); }}>
     <div className="configuration-window">
       <header>
-        <h2 id={title}>{graph ? gameName('draw-the-graph') : t('title')}</h2>
+        <h2 id={title}>{isSharedDraw(draft) ? model('kDraw') : graph ? gameName('draw-the-graph') : t('title')}</h2>
         {importing && <button type="button" className="small-button configuration-import-action" onClick={cancel}>{t('cancel')}</button>}
         {graph && panel !== 'import' && <button type="button" className="small-button configuration-import-action" aria-label={graphText('importData')} onClick={() => {
           setReturnPanel(panel);

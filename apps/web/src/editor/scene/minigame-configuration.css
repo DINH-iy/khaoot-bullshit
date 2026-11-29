@@ -23,6 +23,15 @@
 .configuration-game .small-button { min-height: 44px; }
 .configuration-fields label:not(.choice, .check) { display: grid; gap: 5px; min-width: 0; font-size: .875rem; }
 .configuration-fields textarea { min-height: 44px; max-height: 8rem; resize: vertical; field-sizing: content; }
+.ed-dialog.draw-game-dialog {
+  box-sizing: border-box;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.draw-game-dialog::backdrop { background: rgb(0 0 0 / .45); }
 .configuration-timing { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 10px; }
 .configuration-preview {
   display: grid;

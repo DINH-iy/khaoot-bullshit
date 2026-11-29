@@ -64,14 +64,15 @@ export function MinigameDrawFields({ definition, node, index, onChange, settings
         <Icon name="plus" size={16} /> {t('add')}</button>
       <p className="hint">{t('hint')}</p>
     </fieldset>
-    {open && standIn && editing !== null && <div className="ed-dialog-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) setEditing(null); }}>
-      <div className="ed-dialog draw-game-dialog" role="dialog" aria-modal="true" aria-labelledby="draw-game-title" onKeyDown={event => { if (event.key === 'Escape') setEditing(null); }}>
+    {open && standIn && editing !== null && <dialog className="ed-dialog draw-game-dialog" aria-labelledby="draw-game-title"
+      ref={element => { if (element && !element.open) element.showModal(); }}
+      onCancel={event => { event.preventDefault(); event.stopPropagation(); setEditing(null); }}
+      onClick={event => { if (event.target === event.currentTarget) setEditing(null); }}>
         <h2 id="draw-game-title">{t('title', { game: name(open.game) })}</h2>
         <label>{t('seconds')}<input type="number" min={3} max={600} value={standIn.durationMs ? standIn.durationMs / 1000 : ''}
           onChange={event => { const value = Math.round(Number(event.currentTarget.value)); if (Number.isFinite(value) && value > 0) setDraw(draw.map((item, at) => at === editing ? { ...item, durationMs: Math.min(600, Math.max(3, value)) * 1000 } : item), `draw-${editing}-time`); }} /></label>
         {settingsFor(standIn, next => setDraw(draw.map((item, at) => at === editing ? { game: item.game, ...(next['settings'] ? { settings: next['settings'] as Record<string, unknown> } : {}), ...(item.durationMs !== undefined ? { durationMs: item.durationMs } : {}) } : item), `draw-${editing}-settings`))}
         <div className="actions"><button type="button" className="accent" onClick={() => setEditing(null)}>{t('done')}</button></div>
-      </div>
-    </div>}
+    </dialog>}
   </>;
 }

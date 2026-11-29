@@ -8,7 +8,8 @@ import { Section } from '../controls/section.js';
 import { Swatches } from '../controls/swatches.js';
 import { ColorPicker } from '../../ui/color-picker.js';
 import { useId, useRef, useState, type CSSProperties } from 'react';
-import { TimerGraphic } from '../../room/stage-timer.js';
+import { TimerPreview } from './timer-preview.js';
+import { TimerGraphic, timerShowsNumbers } from '../../room/stage-timer.js';
 import { translate } from '../../i18n/texts.js';
 import { LOOK_TEXTS, TIMER_STYLE_LABELS } from './look.text.js';
 const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
@@ -240,6 +241,10 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
           <span>{t(TIMER_STYLE_LABELS[key])}</span>
           {full.timerStyle === key && <Icon name="check" size={16} aria-hidden="true" />}
         </button>)}</div>
+      {full.timerStyle !== 'digits' && <label className="choice">
+        <input type="checkbox" checked={timerShowsNumbers(full.timerStyle, full.timerShowNumbers)}
+          onChange={event => set({ timerShowNumbers: event.currentTarget.checked })} />{t('timerNumbers')}
+      </label>}
       {(full.timerStyle === 'clock' || full.timerStyle === 'ring') && <><p className="field-title">{t('timerTurn')}</p>
         <div className="segmented" role="group" aria-label={t('timerTurn')}>{(['clockwise', 'counterclockwise'] as const).map(key =>
           <button key={key} type="button" aria-pressed={full.timerTurn === key} onClick={() => set({ timerTurn: key })}>{t(key === 'clockwise' ? 'timerClockwise' : 'timerCounter')}</button>)}</div></>}
@@ -252,7 +257,7 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
           </ColorPicker>;
         })}</div>
         {Object.keys(full.timerColors).length > 0 && <button type="button" className="small-button" onClick={() => set({ timerColors: undefined })}>{t('timerColoursReset')}</button>}</>}
-      {full.timerStyle === 'clock' && <p className="hint">{t('timerHint')}</p>}
+      <TimerPreview theme={full} />
     </Section>}
 
     {!noAnswers && <Section title={t('answerMarks')} memory="look:marks" summary={markName}>

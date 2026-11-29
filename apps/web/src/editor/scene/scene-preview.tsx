@@ -30,7 +30,7 @@ import { SceneComposition } from '../../presentation/scene-composition.js';
 import { StageMedia, StageYouTube } from '../../room/stage-media.js';
 import { answerFit } from '../../room/answer-fit.js';
 import { layerOf } from '../look/layer.js';
-import { isDrawScene, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
+import { isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
 import { FIELDS_TEXTS } from './fields.text.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
 import { SCENE_PRESENTATION_TEXTS } from './scene-presentation.text.js';
@@ -100,7 +100,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const timerPlacement = timerMs === null ? undefined : sceneTimerPlacement(stage);
   const sharedTimerStyle = sceneTimerStyle(stage) ?? theme.timerStyle;
   const previewTimer = (style: typeof sharedTimerStyle) => timerMs === null ? null : <TimerReadout style={style} remaining={timerMs}
-    total={timerMs} clockwise={theme.timerTurn !== 'counterclockwise'} text={look.text} />;
+    total={timerMs} showNumbers={theme.timerShowNumbers} clockwise={theme.timerTurn !== 'counterclockwise'} text={look.text} />;
   const timer = previewTimer(sharedTimerStyle);
 
   const input = stage['input'] as { kind?: string; options?: AnswerOption[]; items?: { key: string; label: string }[]; layout?: string } | undefined;
@@ -123,14 +123,18 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     : stage.kind === 'vote' ? 'pVote' : input?.kind === 'text' ? 'pType' : input?.kind === 'media' ? 'pUpload' : input?.kind === 'drawing' ? 'pDraw' : input?.kind === 'order' ? 'pOrder' : 'pChoose');
   const ordered = input?.kind === 'order';
   // A minigame draw shows its cards, as in the room.
-  const draw = isDrawScene(stage); const drawHint = translate(PLAY_TEXTS, 'drawWho');
+  const sharedDraw = isSharedDraw(stage);
+  const draw = isDrawScene(stage) || sharedDraw;
+  const drawOptions = sharedDraw ? (stage['draw'] as { game: string }[]).flatMap(({ game }) =>
+    isMinigameKey(game) ? [{ key: game, label: gameName(game) }] : []) : options;
+  const drawHint = translate(PLAY_TEXTS, 'drawWho');
   const scoring = stage['scoring'] as { kind?: string; correctChoiceKey?: string } | undefined;
   const choices = input?.kind === 'choice' ? input.options : undefined;
   const canPlaceAnswers = Boolean(canvas && !canvas.readOnly && choices?.length);
   const placedAnswerCount = choices?.filter(choice => choice.placement).length ?? 0;
   const sharedMedia = contentMedia('display');
   const game = stage['game'];
-  const minigame = stage.kind === 'minigame' && typeof game === 'string' && isMinigameKey(game) ? game : undefined;
+  const minigame = !sharedDraw && stage.kind === 'minigame' && typeof game === 'string' && isMinigameKey(game) ? game : undefined;
   const compactPhone = interactive && device === 'phone' && Boolean(minigame);
   const phoneLabel = compactPhone && minigame === 'draw-the-graph' && isDefaultGraphQuestion(label)
     ? graphText(GraphSettingsSchema.safeParse(stage['settings']).data?.graph ? 'trendQuestion' : 'sampleQuestion')
@@ -139,7 +143,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
       : minigame ? <MinigamePractice stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
-        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice definition={definition} stage={stage} options={options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
+        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice definition={definition} stage={stage} options={draw ? drawOptions : options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
   </LookContext.Provider> : null;
   const minigameCard = minigame && !interactive ? <>
     {minigameIntro}
@@ -244,7 +248,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           : editableTimer || timer)}
         {minigameCard}
         {practice}
-        {!interactive && draw && <DrawBoard options={options} drawn={null} at={null} seed="" waiting={drawHint} />}
+        {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
         {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? 'tv-options' : 'options-board'}${ordered || (canvas && input?.layout === 'list') ? ' order' : ''}`}
           style={canvas ? undefined : answerFit(options.map(option => option.label))}>
           {options.map((option, position) => choices?.[position]?.placement
@@ -269,7 +273,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {!interactive && previewTimer(theme.timerStyle)}
         {minigameCard}
         {practice}
-        {!interactive && draw && <DrawBoard options={options} drawn={null} at={null} seed="" waiting={drawHint} />}
+        {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
         {!interactive && !minigameCard && !draw && (['collect', 'vote', 'route'].includes(stage.kind) && options.length > 0 && !ordered
           ? (input?.layout === 'tiles' || stage.kind === 'route') ? <fieldset className="tiles" style={answerFit(options.map(option => option.label))}>
             <legend>{look.text('answer.legend')}</legend>
