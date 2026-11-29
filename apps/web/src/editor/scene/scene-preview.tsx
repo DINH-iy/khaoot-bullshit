@@ -22,6 +22,7 @@ import { GameSymbol } from '../../presentation/game-symbol.js';
 import { gameDescription, gameName } from '../../presentation/catalog.text.js';
 import { Mark } from '../../presentation/mark-icons.js';
 import { AnswerOptionLabel, withAnswerTranslation, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../../presentation/scene-text.js';
+import { SlideTimer } from '../../presentation/slide-timer.js';
 import { SlideImages } from '../../presentation/slide-images.js';
 import { SlideImageHandles } from './fields/slide-image-handles.js';
 import { sceneSlideImages, updateSlideImage } from './slide-image-edits.js';
@@ -41,7 +42,7 @@ import { PRACTICE_TEXTS } from './scene-practice.text.js';
 import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
 import { CanvasText } from './fields/text-boxes.js';
-import { placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneTextTarget } from './text-edits.js';
+import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget } from './text-edits.js';
 import { TEXT_BOX_TEXTS } from './fields/text-boxes.text.js';
 
 // `both`: the shared screen and the phone side by side (Look & feel's “This scene”).
@@ -50,8 +51,8 @@ interface PreviewProps { definition: Definition; node: Node; index: number }
 interface CanvasControls {
   readOnly: boolean;
   edit: (change: (stage: Stage) => Stage, field: string) => void;
-  selectText: (target: SceneTextTarget) => void;
-  selectedText: SceneTextTarget;
+  selectText: (target: SceneContentTarget) => void;
+  selectedText: SceneContentTarget;
   selectedImage: string | undefined;
   selectImage: (key?: string) => void;
   selectedAnswer: string | undefined;
@@ -96,7 +97,12 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const slideTypography = Boolean(promptStyle || promptPlacement) || usesSlideTypography(stage.kind);
   const label = stage.kind === 'info' ? title : prompt;
   const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : 'lQuestion');
-  const timer = typeof stage.durationMs === 'number' && !(stage.kind === 'minigame' && stage['game'] === 'stop-clock') ? look.text('timer.left', { time: formatRemaining(stage.durationMs) }) : null;
+  const timerMs = hasSlideTimer(stage) ? stage.durationMs ?? null : null;
+  const timerPlacement = timerMs === null ? undefined : sceneTimerPlacement(stage);
+  const timer = timerMs === null ? null : <p className="timer">{theme.timerStyle === 'clock'
+    ? <ClockFace left={timerMs} total={timerMs} ending={false} up={false} clockwise={theme.timerTurn !== 'counterclockwise'} />
+    : look.text('timer.left', { time: formatRemaining(timerMs) })}</p>;
+
   const input = stage['input'] as { kind?: string; options?: AnswerOption[]; items?: { key: string; label: string }[]; layout?: string } | undefined;
   const options = (stage.kind === 'route' ? optionsOf(node) : input?.options ?? input?.items ?? []).map(option =>
     withAnswerTranslation(option, translations?.labels?.[option.key] ?? option.label));
@@ -133,7 +139,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
       : minigame ? <MinigamePractice stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
-        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice definition={definition} stage={stage} options={options} />}
+        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice definition={definition} stage={stage} options={options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} />}
   </LookContext.Provider> : null;
   const minigameCard = minigame && !interactive ? <>
     {minigameIntro}
@@ -172,6 +178,14 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         if (measured) canvas.edit(current => placePrimaryText(current, target, { ...measured, rotation }), `${field}-placement`);
       }}>{content}</TextBoxHandles>;
   };
+  const editableTimer = timer && canvas && !canvas.readOnly && <TextBoxHandles boxKey="timer" label={fields('timer')} className="canvas-countdown"
+    placement={timerPlacement} lines={undefined} resizeLines={false} rotation={timerPlacement?.rotation}
+    selected={canvas.selectedText === 'timer' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('timer')}
+    onPlace={next => canvas.edit(current => placeSceneTimer(current, { ...timerPlacement, ...next }), 'timer-placement')}
+    onRotate={rotation => {
+      const measured = timerPlacement ?? measureTextPlacement(slideRef.current, 'timer');
+      if (measured) canvas.edit(current => placeSceneTimer(current, { ...measured, rotation }), 'timer-placement');
+    }}>{timer}</TextBoxHandles>;
   const positionedTitle = titlePlacement && <PositionedSlideText position={titlePlacement} text={title} format={visibleTitleStyle}
     size="heading" rotation={titlePlacement.rotation ?? 0} />;
   const positionedPrompt = (text: string) => promptPlacement && <PositionedSlideText position={promptPlacement} text={text}
@@ -203,7 +217,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {labels(media || clip ? 'editMedia' : 'addMedia')}
       </button>}
     </figcaption>
-      <div ref={slideRef} className={`tv-screen room room-display ${classes}`} style={style}
+      <div ref={slideRef} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} style={style}
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
         } : undefined}>
@@ -215,6 +229,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <SlideTextLayer boxes={boxes} placeText={editorPlaceText} {...(renderBox ? { renderBox } : {})}>
           {titlePlacement && (renderBox ? primaryCanvasText('titleStyle') : positionedTitle)}
           {promptPlacement && (renderBox ? primaryCanvasText('promptStyle') : positionedPrompt(prompt))}
+          {!interactive && timerPlacement && (editableTimer || <SlideTimer placement={timerPlacement}>{timer}</SlideTimer>)}
         </SlideTextLayer>
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !titlePlacement && (canvas ? primaryCanvasText('titleStyle')
@@ -224,7 +239,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           <SceneTextBoxes boxes={boxes} placeText={editorPlaceText} phoneColumns={stage['textBoxPhoneColumns'] === true}
             {...(renderBox ? { renderBox } : {})} />
         </SceneComposition>
-        {!interactive && timer && <p className="timer">{theme.timerStyle === 'clock' && typeof stage.durationMs === 'number' ? <ClockFace left={stage.durationMs} total={stage.durationMs} ending={false} up={false} clockwise={theme.timerTurn !== 'counterclockwise'} /> : timer}</p>}
+        {!interactive && (timerPlacement
+          ? <div className="countdown-slot-placeholder" aria-hidden="true">{timer}</div>
+          : editableTimer || timer)}
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={options} drawn={null} at={null} seed="" waiting={drawHint} />}
@@ -243,18 +260,13 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {stage.kind === 'scoreboard' && <ol className="tv-scores"><li>{t('playerOne')} <b>30</b></li><li>{t('playerTwo')} <b>20</b></li><li>{t('playerThree')} <b>10</b></li></ol>}
       </div></figure>}
     {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}><div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
-        <SlideImages images={images} />
-        <SlideTextLayer boxes={boxes} placeText={placeText}>
-          {positionedTitle}
-          {positionedPrompt(stage.kind === 'info' ? prompt : phoneLabel)}
-        </SlideTextLayer>
         <SceneComposition layout={layout} media={contentMedia('player')}>
-          {stage.kind === 'info' && !titlePlacement && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}
-          {!promptPlacement && (slideTypography ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={stage.kind === 'info' ? prompt : phoneLabel}
+          {stage.kind === 'info' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}
+          {((promptStyle || usesSlideTypography(stage.kind)) ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={stage.kind === 'info' ? prompt : phoneLabel}
             format={stage.kind === 'info' || phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} /></p> : <p className="phone-prompt">{phoneLabel}</p>)}
-          <SceneTextBoxes boxes={boxes} placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />
+          <SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />
         </SceneComposition>
-        {!interactive && timer && <p className="timer">{theme.timerStyle === 'clock' && typeof stage.durationMs === 'number' ? <ClockFace left={stage.durationMs} total={stage.durationMs} ending={false} up={false} clockwise={theme.timerTurn !== 'counterclockwise'} /> : timer}</p>}
+        {!interactive && timer}
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={options} drawn={null} at={null} seed="" waiting={drawHint} />}
@@ -267,6 +279,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             })}
           </fieldset> : <div className="phone-list">{options.map(option => <span key={option.key}><AnswerOptionLabel option={option} /></span>)}</div>
           : <p className="phone-hint">{phoneHint}</p>)}
+        <SlideImages images={images} responsive />
       </div></PhoneFrame>}
   </div>;
 }

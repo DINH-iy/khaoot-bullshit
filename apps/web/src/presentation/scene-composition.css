@@ -98,3 +98,11 @@
   --slide-small-size: calc(.024 * var(--slide-copy-width) * var(--r-scale));
 }
 .scene-positioned-text-box p[tabindex] { pointer-events: auto; }
+
+/* Scene copy follows the available phone width, even when its slide box is fixed or unwrapped. */
+.room-player .composition-copy :is(p, h2).scene-slide-text {
+  block-size: auto; white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible;
+}
+.room-player .composition-media:has(.stage-media.image) { --composition-width: var(--preset-width); }
+.room-player .scene-composition .stage-media.image { rotate: none; }
+.room-player .scene-composition[data-image-width] .stage-media.image:not(.cropped) img { max-height: var(--composition-height); }

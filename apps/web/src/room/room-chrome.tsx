@@ -62,7 +62,7 @@ const KIND_ICON: Partial<Record<Stage['kind'], IconName>> = { minigame: 'stopwat
  * The round in one line: what to do now, your team (a coloured flag), the time; everything
  * else (team rules, how a team decides, sips…) behind the (i).
  */
-export function RoundBar({ state, stage, phase, remaining, timerRef, tools }: { state: RoomSnapshot; stage: Stage; phase: string | null; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; tools?: ReactNode }) {
+export function RoundBar({ state, stage, phase, remaining, timerRef, positionedTimer, tools }: { state: RoomSnapshot; stage: Stage; phase: string | null; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; positionedTimer?: boolean; tools?: ReactNode }) {
   const forming = Boolean(stage.teams?.forming); const teams = stage.teams;
   const mine = state.role === 'player' && teams && !forming ? teams.teams.find(team => team.memberIds.includes(state.selfPlayerId ?? '')) : undefined;
   const t = useText(); const details = roundDetails(stage, t);
@@ -80,7 +80,7 @@ export function RoundBar({ state, stage, phase, remaining, timerRef, tools }: { 
     {mine && <p className="chip team-flag" style={{ '--team': mine.color } as React.CSSProperties} title={r('yourTeam', { team: mine.name })}>
       <FaIcon name="flag" /><span className="visually-hidden">{r('yourTeamHidden')}{mine.name}</span>{mine.captainId === state.selfPlayerId && <span className="team-captain" title={r('youCaptain')}><FaIcon name="star" label={r('captain')} /></span>}</p>}
     {stage.input?.kind === 'drawing' && stage.input.blind && <p className="chip chip-warn"><span aria-hidden="true">🙈</span> {r('blind')}</p>}
-    {!forming && !stage.explain && stage.minigame?.game !== 'stop-clock' && <div ref={timerRef} className={`chip chip-timer${remaining === null ? ' no-limit' : ''}`}><StageTimer stage={stage} remaining={remaining} /></div>}
+    {!positionedTimer && !forming && !stage.explain && stage.minigame?.game !== 'stop-clock' && <div ref={timerRef} className={`chip chip-timer${remaining === null ? ' no-limit' : ''}`}><StageTimer stage={stage} remaining={remaining} /></div>}
     {stage.minigame?.game === 'stop-clock' && stage.status === 'ACTIVE' && !stage.explain &&
       stage.pausedRemainingMs === null && remaining === 0 && <p className="chip" role="status">{t('timer.up')}</p>}
     {details.length > 0 && <Popover label={r('aboutRound')} icon="circle-info" className="round-about" align="end">

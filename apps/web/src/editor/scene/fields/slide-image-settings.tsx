@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { MAX_SLIDE_IMAGES, type SlideImage } from '@party/contracts';
+import { type SlideImage } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
 import { NumberSetting } from '../../controls/number-setting.js';
-import { uniqueKey, type Stage } from '../../model.js';
+import { type Stage } from '../../model.js';
 import { sceneSlideImages, setSlideImages, updateSlideImage } from '../slide-image-edits.js';
-import { MediaLibraryDialog } from './media-field.js';
 import { SLIDE_IMAGE_TEXTS } from './slide-images.text.js';
 
 const fields = [
@@ -24,7 +23,6 @@ export function SlideImageSettings({ stage, selected, select, edit }: {
   const images = sceneSlideImages(stage);
   const index = images.findIndex(image => image.key === selected);
   const picture = images[index];
-  const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<string>();
   const change = (image: SlideImage, patch: Partial<SlideImage>) =>
     edit(current => updateSlideImage(current, image.key, patch), `slide-image-${image.key}`);
@@ -35,15 +33,14 @@ export function SlideImageSettings({ stage, selected, select, edit }: {
     next.splice(index + direction, 0, picture);
     edit(current => setSlideImages(current, next), 'slide-image-order');
   };
+  if (!images.length) return null;
   return <fieldset className="slide-image-settings"><legend>{t('images')}</legend>
-    <button type="button" className="small-button" aria-haspopup="dialog" disabled={images.length >= MAX_SLIDE_IMAGES}
-      onClick={() => setAdding(true)}>+ {t('add')}</button>
-    {images.length > 0 && <label>{t('select')}<Dropdown value={picture?.key ?? ''} placeholder={t('select')} onChange={select}
-      options={images.map((image, index) => ({ value: image.key, label: image.alt?.trim() || t('picture', { number: index + 1 }) }))} /></label>}
+    <label>{t('select')}<Dropdown value={picture?.key ?? ''} placeholder={t('select')} onChange={select}
+      options={images.map((image, index) => ({ value: image.key, label: image.alt?.trim() || t('picture', { number: index + 1 }) }))} /></label>
     {picture && <>
       <div className="slide-position-values">
         {fields.map(({ name, min, max, step }) => <label key={name}>{t(name)}
-          <NumberSetting key={picture.key} value={picture[name]} min={min} max={max} step={step} placeholder={String(picture[name])}
+          <NumberSetting live key={picture.key} value={picture[name]} min={min} max={max} step={step} placeholder={String(picture[name])}
             onChange={value => { if (value !== undefined) change(picture, { [name]: value }); }} />
         </label>)}
       </div>
@@ -61,13 +58,5 @@ export function SlideImageSettings({ stage, selected, select, edit }: {
         if (selected === removing) select();
         setRemoving(undefined);
       }} />}
-    {adding && <MediaLibraryDialog only="image" onClose={() => setAdding(false)} onPick={item => {
-      const key = uniqueKey('picture', images.map(image => image.key));
-      const offset = images.length % 4 * 7;
-      edit(current => setSlideImages(current, [...sceneSlideImages(current),
-        { key, id: item.id, x: 65 - offset, y: 48 + offset, width: 25, rotation: 0 }]), 'slide-images');
-      select(key);
-      setAdding(false);
-    }} />}
   </fieldset>;
 }

@@ -345,6 +345,7 @@ export const PublicStageSchema = z.object({
   titleStyle: SceneTextStyleSchema.optional(),
   promptPlacement: ScenePrimaryTextPlacementSchema.optional(),
   titlePlacement: ScenePrimaryTextPlacementSchema.optional(),
+  timerPlacement: ScenePrimaryTextPlacementSchema.optional(),
   hostNotes: HostNotesSchema.optional(),
   input: InputSchema.nullable(), status: z.enum(['ACTIVE', 'CLOSED', 'VOID']),
   // Server clock. A running timed stage has deadlineAt; a paused one keeps the

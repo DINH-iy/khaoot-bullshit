@@ -234,8 +234,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await page.getByLabel('Describe the picture (for screen readers)').fill('The Eiffel tower at night');
   await page.getByLabel('Caption (shown under it on every screen)').fill('Paris, 1889');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
-  await field.getByRole('button', { name: 'Media settings' }).click();
-  await crop.getByRole('button', { name: 'Back to library' }).click();
+  await field.getByRole('button', { name: 'Add media' }).click();
   await expect(library.getByText('In this scene', { exact: true })).toBeVisible();
   await expect(library.getByLabel('Credit', { exact: true })).toBeHidden();
   await library.locator('summary').getByText('Details', { exact: true }).click();
@@ -264,7 +263,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
     for (const screen of [page, phone]) {
       const picture = screen.locator('.media-above.media-wide .stage-media.image.cropped img');
       await expect(picture).toBeVisible();
-      await expect(screen.locator('.stage-media.image.cropped')).toHaveCSS('rotate', '15deg');
+      await expect(screen.locator('.stage-media.image.cropped')).toHaveCSS('rotate', screen === phone ? 'none' : '15deg');
       await expect(screen.locator('.scene-composition')).toHaveCSS('--image-width', '56%');
       await expect(screen.locator('.canvas-box-handle')).toHaveCount(0);
       expect(await picture.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(1);

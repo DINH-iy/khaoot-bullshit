@@ -2,7 +2,7 @@ import { AnswerPlacementSettings } from './fields/answer-placement-settings.js';
 import { setAnswerLabel, setAnswerPlacement } from './answer-edits.js';
 import { ROUND_CONTROL_TEXTS } from '../../room/round-control.text.js';
 import { useEffect, useState } from 'react';
-import { isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, pointsAtStake, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, type AnswerOption, type AnswerPlacement } from '@party/contracts';
+import { MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, pointsAtStake, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
 import { SceneTranslationFields } from './fields/translation-fields.js';
 import { Section } from '../controls/section.js';
 import { ExplainFields, stakeSummary } from './fields/explain-fields.js';
@@ -23,8 +23,9 @@ import { DrawingFields } from './fields/drawing-fields.js';
 import { DuelFields } from './fields/duel-fields.js';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
-import type { SceneTextTarget } from './text-edits.js';
+import type { SceneContentTarget } from './text-edits.js';
 import { SceneTextSettings } from './fields/text-boxes.js';
+import { sceneSlideImages, setSlideImages } from './slide-image-edits.js';
 import { SlideImageSettings } from './fields/slide-image-settings.js';
 import { MediaField } from './fields/media-field.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
@@ -72,10 +73,20 @@ const scoreboardShows = () => [{ value: 'players', label: t('showPlayers') }, { 
  * (open), the points, and who plays. The kind of scene (which minigame, how a
  * duel is won) is chosen when adding it, so it is shown here, not asked again.
  */
-export function StageFields({ definition, node, index, onChange, addTeams, mediaOpen, openMedia, closeMedia, textTarget, selectText, measureTextPlacement, selectedImage, selectImage, selectedAnswer, selectAnswer, measureAnswer, readOnly }: { definition: Definition; node: Node; index: number; onChange: Change; addTeams: (stage: Stage) => void; mediaOpen: boolean; openMedia: () => void; closeMedia: () => void; textTarget: SceneTextTarget; selectText: (target: SceneTextTarget) => void; measureTextPlacement: (key: string) => SceneTextBoxPlacement | undefined; selectedImage: string | undefined; selectImage: (key?: string) => void; selectedAnswer: string | undefined; selectAnswer: (key: string) => void; measureAnswer: (key: string) => AnswerPlacement | undefined; readOnly: boolean }) {
+export function StageFields({ definition, node, index, onChange, addTeams, mediaOpen, editCurrentMedia, openMedia, closeMedia, textTarget, selectText, measureTextPlacement, selectedImage, selectImage, selectedAnswer, selectAnswer, measureAnswer, readOnly }: { definition: Definition; node: Node; index: number; onChange: Change; addTeams: (stage: Stage) => void; mediaOpen: boolean; editCurrentMedia: boolean; openMedia: () => void; closeMedia: () => void; textTarget: SceneContentTarget; selectText: (target: SceneContentTarget) => void; measureTextPlacement: (key: string) => SceneTextBoxPlacement | undefined; selectedImage: string | undefined; selectImage: (key?: string) => void; selectedAnswer: string | undefined; selectAnswer: (key: string) => void; measureAnswer: (key: string) => AnswerPlacement | undefined; readOnly: boolean }) {
   const rounds = useTexts(ROUND_CONTROL_TEXTS);
   const stage = node.stages[index]!; const group = `${node.key}:${index}`;
   const edit = (change: (current: Stage) => Stage, field = '') => onChange(updateStage(definition, node.key, index, change), `${group}:${field}`);
+  const inlineMedia = ['collect', 'challenge', 'info'].includes(stage.kind);
+  const images = sceneSlideImages(stage);
+  const addSlidePicture = (item: LibraryItem) => {
+    const key = uniqueKey('picture', images.map(image => image.key));
+    const offset = images.length % 4 * 7;
+    edit(current => setSlideImages(current, [...sceneSlideImages(current),
+      { key, id: item.id, x: 65 - offset, y: 48 + offset, width: 25, rotation: 0 }]), 'slide-images');
+    selectImage(key);
+    closeMedia();
+  };
   const input = stage['input'] as { kind?: string; options?: AnswerOption[]; items?: Option[]; layout?: string; maxLength?: number; accept?: string[] } | undefined;
   const scoring = stage['scoring'] as { kind?: string; correctChoiceKey?: string; correctOrder?: string[]; awardMilli?: string; places?: Places } | undefined;
   // Optional points by place on a stage (or its scoring): left out entirely when switched off.
@@ -99,17 +110,16 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       definition.nodes.find(candidate => candidate.key === edge.from)?.stages.some(part => part.kind === 'teams')));
   return <div className="stage-fields">
     <Section title={t('content')} memory="Content" open>
-      {stage.kind === 'info' && <label>{t('title')}<input value={String(stage.title ?? '')} maxLength={120} onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
-      {stage.kind !== 'minigame' && <label>{t(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : 'lQuestion')}
-        <textarea rows={3} value={String(stage.prompt ?? '')} maxLength={2000} onChange={event => edit(current => ({ ...current, prompt: event.target.value }), 'prompt')} /></label>}
-      {stage.kind === 'collect' && input?.kind === 'text' && <details className="writing-starters">
+      <SceneTextSettings key={group} stage={stage} selectedTarget={textTarget} onSelect={selectText} measurePlacement={measureTextPlacement} edit={edit} readOnly={readOnly} />
+      {stage.kind === 'collect' && input?.kind === 'text' && textTarget === 'promptStyle' && <details className="writing-starters">
         <summary>{t('writingStarters')}</summary>
         <div>{WRITING_STARTERS.map(starter => <button key={starter.key} type="button" className="small-button" title={starter.prompt}
           onClick={() => edit(current => ({ ...current, prompt: starter.prompt }), 'writing-starter')}>{starter.name}</button>)}</div>
       </details>}
-      {!readOnly && <SceneTextSettings key={group} stage={stage} selectedTarget={textTarget} onSelect={selectText} measurePlacement={measureTextPlacement} edit={edit} />}
-      {!readOnly && <SlideImageSettings key={`pictures-${group}`} stage={stage} selected={selectedImage} select={selectImage} edit={edit} />}
-      {['collect', 'challenge', 'info'].includes(stage.kind) && <MediaField stage={stage} open={mediaOpen} onOpen={openMedia} onClose={closeMedia} onChange={next => edit(() => next, 'media')} />}
+      {(inlineMedia || !readOnly) && <MediaField stage={stage} inline={inlineMedia} open={mediaOpen} editCurrent={editCurrentMedia} onOpen={openMedia} onClose={closeMedia}
+        onSlideImage={images.length < MAX_SLIDE_IMAGES ? addSlidePicture : undefined} onChange={next => edit(() => next, 'media')}>
+        {!readOnly && <SlideImageSettings key={`pictures-${group}`} stage={stage} selected={selectedImage} select={selectImage} edit={edit} />}
+      </MediaField>}
       {timed && stage.kind !== 'minigame' && <label className="ed-inline">{t(stage.kind === 'duel' ? 'bettingTime' : isDrawScene(stage) ? 'drawTimer' : 'timer')}
         <span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
           placeholder={t('none')} value={toSeconds(stage.durationMs)}

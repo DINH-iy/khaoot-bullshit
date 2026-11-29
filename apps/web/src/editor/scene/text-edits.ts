@@ -5,6 +5,18 @@ import { moveTextMarks } from './text-marks.js';
 
 export type PrimaryTextTarget = 'promptStyle' | 'titleStyle';
 export type SceneTextTarget = PrimaryTextTarget | `box:${string}`;
+export type SceneContentTarget = SceneTextTarget | 'timer';
+
+export const hasSlideTimer = (stage: Stage) => typeof stage.durationMs === 'number' && stage.durationMs > 0
+  && !(stage.kind === 'minigame' && stage['game'] === 'stop-clock');
+export const sceneTimerPlacement = (stage: Stage) => ScenePrimaryTextPlacementSchema.safeParse(stage['timerPlacement']).data;
+
+export function placeSceneTimer(stage: Stage, placement?: ScenePrimaryTextPlacement): Stage {
+  const next = { ...stage };
+  if (placement) next['timerPlacement'] = placement;
+  else delete next['timerPlacement'];
+  return next;
+}
 export const sceneTextBoxes = (stage: Stage) => SceneTextBoxesSchema.safeParse(stage['textBoxes']).data ?? [];
 export const sceneTextStyle = (stage: Stage, field: 'promptStyle' | 'titleStyle') => SceneTextStyleSchema.safeParse(stage[field]).data;
 

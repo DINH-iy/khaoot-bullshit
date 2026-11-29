@@ -73,8 +73,10 @@ test('two pictures can be positioned freely and the points box follows the scene
       art.fillStyle = '#f9e6b7'; art.fillRect(153, 81, 14, 83); art.fillRect(104, 113, 112, 9);
       return canvas.toDataURL().split(',')[1]!;
     }, { background, paper });
-    await settings.getByRole('button', { name: 'Add picture' }).click();
+    await page.locator('.scene-props').getByRole('button', { name: 'Add media', exact: true }).click();
     const library = page.getByRole('dialog', { name: 'Media library' });
+    await library.getByLabel('Place pictures freely on the slide').check();
+    if (name === 'Gold gift') await page.screenshot({ path: testInfo.outputPath('unified-media-picker.png') });
     await library.locator('input[type=file]').setInputFiles({ name: `${name}.png`, mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
     await expect(library).toHaveCount(0);
     await settings.getByRole('textbox', { name: 'Picture description' }).fill(name);
@@ -120,14 +122,17 @@ test('two pictures can be positioned freely and the points box follows the scene
   const host = bench.frameLocator('.bench-host');
   await expect(host.getByText(/Player 1 · connected/)).toBeVisible();
   await host.getByRole('button', { name: 'Start the game' }).click();
-  for (const screen of [host, bench.frameLocator('iframe[title="Phone of Player 1"]')]) {
-    const actual = screen.locator('.scene-slide-images .scene-slide-image');
-    await expect(actual).toHaveCount(2);
-    await expect(actual.first().locator('img')).toHaveAttribute('alt', 'Pink gift');
-    await expect(actual.first()).toHaveAttribute('style', /left: 76.5%; top: 72.5%; width: 24.2%/);
-    await expect(actual.first().locator('div')).toHaveCSS('rotate', '9deg');
-    await expect(screen.locator('.scene-positioned-text-box p')).toHaveText(awards);
-    await expect(screen.locator('.canvas-box-handle')).toHaveCount(0);
-  }
+  const actual = host.locator('.scene-slide-images .scene-slide-image');
+  await expect(actual).toHaveCount(2);
+  await expect(actual.first().locator('img')).toHaveAttribute('alt', 'Pink gift');
+  await expect(actual.first()).toHaveAttribute('style', /left: 76.5%; top: 72.5%; width: 24.2%/);
+  await expect(actual.first().locator('div')).toHaveCSS('rotate', '9deg');
+  await expect(host.locator('.scene-positioned-text-box p')).toHaveText(awards);
+  await expect(host.locator('.canvas-box-handle')).toHaveCount(0);
+  const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');
+  await expect(phone.locator('.phone-slide-pictures img')).toHaveCount(2);
+  await expect(phone.locator('.phone-slide-pictures img').first()).toHaveAttribute('alt', 'Pink gift');
+  await expect(phone.locator('.scene-slide-layer')).toHaveCount(0);
+  await expect(phone.locator('.scene-text-cell')).toHaveText(awards);
   await host.locator('.stage-card').screenshot({ path: testInfo.outputPath('live-slide.png') });
 });

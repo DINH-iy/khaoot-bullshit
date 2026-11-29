@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import type { DefinitionIssue, EditorPeer } from '@party/contracts';
 import { peersOn, PeerTags } from '../live/presence.js';
 import { Icon, sceneIcon } from '../controls/icons.js';
-import type { SceneTextTarget } from './text-edits.js';
+import type { SceneContentTarget } from './text-edits.js';
 import { StageFields } from './inspector.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
 import { ReplaceSceneDialog, REPLACE_TEXTS } from './replace-scene.js';
@@ -117,10 +117,10 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
     const stage = current.stages[index];
     setPreviewDevice(stage?.kind === 'minigame' ? (stage['game'] === 'count-the-dots' ? 'sharedScreen' : 'phone') : canvasDevice);
   };
-  const [mediaKey, setMediaKey] = useState<string>();
+  const [mediaDialog, setMediaDialog] = useState<{ part: string; editCurrent: boolean }>();
   const scenePart = `${current.key}:${index}`;
   const preview = useRef<HTMLElement>(null);
-  const [textSelection, setTextSelection] = useState<{ part: string; target: SceneTextTarget }>();
+  const [textSelection, setTextSelection] = useState<{ part: string; target: SceneContentTarget }>();
   const selectedText = textSelection?.part === scenePart ? textSelection.target : 'promptStyle';
   const [pictureSelection, setPictureSelection] = useState<{ part: string; key: string }>();
   const [answerSelection, setAnswerSelection] = useState<{ part: string; key: string }>();
@@ -134,12 +134,12 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
     if (key) setAnswerSelection(undefined);
     setPictureSelection(current => key ? { part: scenePart, key } : current?.part === scenePart ? undefined : current);
   };
-  const selectText = (target: SceneTextTarget) => {
+  const selectText = (target: SceneContentTarget) => {
     selectImage();
     setAnswerSelection(undefined);
     setTextSelection({ part: scenePart, target });
   };
-  const editMedia = () => { if (!readOnly) setMediaKey(scenePart); };
+  const editMedia = (editCurrent: boolean) => { if (!readOnly) setMediaDialog({ part: scenePart, editCurrent }); };
   const problemsFor = (key: string) => d.issues.filter(issue => issue.nodeKey === key).length;
   const onChange = (next: Definition, group?: string) => change(next, undefined, group);
 
@@ -278,7 +278,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
       </div>
       <ScenePreview key={`${scenePart}:${canvasDevice}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
         canvas={canvasDevice === 'sharedScreen' ? {
-          readOnly, selectedText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, editMedia, edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
+          readOnly, selectedText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, editMedia: () => editMedia(true), edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
         } : undefined} />
       {previewDevice && <ScenePreviewDialog definition={definition} node={current} index={index} initialDevice={previewDevice} returnToEditor onClose={() => setPreviewDevice(undefined)} />}
       {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
@@ -309,7 +309,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
         <fieldset className="view-lock" disabled={readOnly}><StageFields definition={definition} node={current} index={index} onChange={onChange}
           textTarget={selectedText} selectText={selectText} measureTextPlacement={key => measureTextPlacement(preview.current, key)} selectedImage={selectedImage} selectImage={selectImage} readOnly={readOnly}
           selectedAnswer={selectedAnswer} selectAnswer={selectAnswer} measureAnswer={key => measureAnswerPlacement(preview.current, key)}
-          addTeams={addTeamSetup} mediaOpen={!readOnly && mediaKey === scenePart} openMedia={editMedia} closeMedia={() => setMediaKey(undefined)} /></fieldset>
+          addTeams={addTeamSetup} mediaOpen={!readOnly && mediaDialog?.part === scenePart} editCurrentMedia={mediaDialog?.editCurrent ?? false} openMedia={() => editMedia(false)} closeMedia={() => setMediaDialog(undefined)} /></fieldset>
       </div>
       <fieldset className="view-lock" disabled={readOnly}>{!isWheelScene(current.stages[index]) && (definition['wheels'] as unknown[] | undefined)?.length ? <Section key={'spin-' + current.key} title={t('wheel')} memory="Wheel of fortune" summary={t((current.stages[index]?.['spin'] as { wheel?: string } | undefined)?.wheel ? 'spunHere' : 'notHere')}><SpinFields definition={definition} node={current} index={index} onChange={onChange} /></Section> : null}</fieldset>
       {confirming && <ConfirmDialog title={t('deleteAsk', { title: cardText(definition, current).title })} text={t('deleteText')} confirm={t('deleteConfirm')}

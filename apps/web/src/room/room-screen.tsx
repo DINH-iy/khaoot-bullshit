@@ -54,6 +54,7 @@ import { useSiteThemeState } from '../presentation/site-look.js';
 import { LeaveRoom } from '../room-extras/leave-room.js';
 import { AnswerOptionLabel, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../presentation/scene-text.js';
 import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
+import { SlideTimer } from '../presentation/slide-timer.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
 import { MediaHostControls, StageMedia, StageYouTube } from './stage-media.js';
@@ -381,8 +382,10 @@ export function RoomScreen() {
       ? graphText(state.tryout || stage.minigame.graph.chart.yLabel === 'Books lent (thousands)' ? 'sampleQuestion' : 'trendQuestion')
       : stage.prompt));
   const headingStyle = stageHeading === stage?.prompt ? stage?.promptStyle : withoutMarks(stage?.promptStyle);
-  const titlePlacement = showingScene && stage?.info ? stage.titlePlacement : undefined;
-  const promptPlacement = showingScene ? stage?.promptPlacement : undefined;
+  const sharedSlide = showingScene && role !== 'player';
+  const timerPlacement = sharedSlide && !stage?.revealed && (stage?.deadlineAt || stage?.pausedRemainingMs != null) ? stage?.timerPlacement : undefined;
+  const titlePlacement = sharedSlide && stage?.info ? stage.titlePlacement : undefined;
+  const promptPlacement = sharedSlide ? stage?.promptPlacement : undefined;
   const positionedHeading = Boolean(titlePlacement || (!stage?.info && promptPlacement));
   // Teams are made first; then the explanation; then the round itself.
   const explaining = !forming && Boolean(stage?.explain);
@@ -435,7 +438,7 @@ export function RoomScreen() {
           }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} /></label>}
       </Popover>
     </div>}
-    {stage && state && <RoundBar state={state} stage={stage} phase={phase} remaining={remaining} timerRef={timerRef} tools={state.arcade?.leader && role === 'player' && state.view.status !== 'FINISHED' ? <ArcadeLeaderMenu state={state} disabled={disabled} /> : undefined} />}
+    {stage && state && <RoundBar state={state} stage={stage} phase={phase} remaining={remaining} timerRef={timerRef} positionedTimer={Boolean(timerPlacement)} tools={state.arcade?.leader && role === 'player' && state.view.status !== 'FINISHED' ? <ArcadeLeaderMenu state={state} disabled={disabled} /> : undefined} />}
     {/* Messages float over the page instead of pushing it down. An action still being sent only shows the spinner above;
         the retry choice appears once it is really stuck (sending stopped without a confirmation). */}
     <div className="room-toasts">
@@ -469,14 +472,15 @@ export function RoomScreen() {
               </div></>}
         </section>}
         {stage && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
-          {showingScene && <SlideImages images={stage.slideImages} />}
-          {showingScene && <SlideTextLayer boxes={stage.textBoxes} placeText={placeText}>
+          {sharedSlide && <SlideImages images={stage.slideImages} />}
+          {sharedSlide && <SlideTextLayer boxes={stage.textBoxes} placeText={placeText}>
             {titlePlacement && stage.info && <PositionedSlideText position={titlePlacement} text={stage.info.title} format={stage.titleStyle}
               size="heading" rotation={titlePlacement.rotation ?? 0} as="h2" id="stage-heading" />}
             {promptPlacement && <PositionedSlideText position={promptPlacement} text={stage.info ? stage.prompt : stageHeading ?? ''}
               format={stage.info ? stage.promptStyle : headingStyle} rotation={promptPlacement.rotation ?? 0}
               {...(stage.info ? {} : { as: 'h2' as const, id: 'stage-heading' })} />}
           </SlideTextLayer>}
+          {timerPlacement && <SlideTimer placement={timerPlacement} timerRef={timerRef}><StageTimer stage={stage} remaining={remaining} /></SlideTimer>}
           {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
             <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
           <SceneComposition layout={stage.mediaLayout} media={showingScene && (stage.youtube || stage.media) ? <div ref={mediaRef}>
@@ -497,7 +501,7 @@ export function RoomScreen() {
               <SceneTextContent text={stageHeading ?? ''} format={headingStyle} />
             </h2>}<div ref={setActionSlot} className="stage-action-slot" /></div>
             {stage.info && !promptPlacement && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
-            {showingScene && <SceneTextBoxes boxes={stage.textBoxes} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
+            {showingScene && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
           </SceneComposition>
           {forming && role === 'player' && <p className="wait-note">{t('wait.forming')}</p>}
           {stage.teams && <div ref={teamMomentRef}>
@@ -541,6 +545,7 @@ export function RoomScreen() {
               <AnswerInput sessionId={state.view.sessionId} input={stage.input} draft={draft} onChange={setDraft} legend={stage.kind === 'route' ? t('vote.legend') : t('answer.legend')} route={stage.kind === 'route'} />
               <button className="primary" disabled={disabled || !draftValue(stage.input, draft) || timeUp}>{timeUp ? t('timer.up') : stage.kind === 'route' ? t('vote.submit') : t('answer.submit')}</button></form>
             : role === 'player' && !poolDuel ? <p className="wait-note">{stage.kind === 'challenge' ? t('wait.challenge') : stage.kind === 'vote' || showOnly || (stage.kind === 'duel' && !state.screenConnected) ? '' : t('wait.screen')}</p> : null}</div></>}
+          {showingScene && role === 'player' && <SlideImages images={stage.slideImages} responsive />}
         </section>}
         {role !== 'display' && <WheelBadge wheel={state.view.wheel} />}
         {state.view.status === 'FINISHED' && <div ref={finaleRef}><FinaleShow state={state} /></div>}

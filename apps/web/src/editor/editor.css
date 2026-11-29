@@ -1319,3 +1319,8 @@
 .room .scene-positioned-answer .canvas-box-handle.resize { right: -23px; }
 
 .answer-placement-settings { display: grid; gap: 8px; }
+
+.scene-canvas .canvas-countdown { justify-self: start; }
+.scene-canvas .canvas-countdown > .timer { margin: 0; }
+.countdown-slot-placeholder { visibility: hidden; }
+.preview .phone-screen { grid-template-columns: minmax(0, 1fr); }

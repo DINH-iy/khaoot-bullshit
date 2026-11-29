@@ -12,7 +12,7 @@ const textLines = (value: number) => Math.min(MAX_SCENE_TEXT_LINES, Math.max(1, 
 function measureBox(element: HTMLElement) {
   const slide = element.closest<HTMLElement>('.tv-screen');
   const layer = slide?.querySelector<HTMLElement>(':scope > .scene-slide-text-layer');
-  const field = element.querySelector('textarea');
+  const field = element.querySelector<HTMLElement>('textarea, .timer');
   if (!slide || !layer || !field) return;
   const board = layer.getBoundingClientRect();
   if (!board.width || !board.height || !layer.offsetWidth || !layer.offsetHeight) return;
@@ -32,8 +32,8 @@ export function measureTextPlacement(preview: HTMLElement | null, key: string) {
   return element ? measureBox(element)?.placement : undefined;
 }
 
-export function TextBoxHandles({ boxKey, label, placement, lines, rotation = 0, selected, onSelect, onPlace, onRotate, children }: {
-  boxKey: string; label: string; placement: SceneTextBoxPlacement | undefined; lines: number | undefined; rotation?: number | undefined;
+export function TextBoxHandles({ boxKey, label, className, placement, lines, resizeLines = true, rotation = 0, selected, onSelect, onPlace, onRotate, children }: {
+  boxKey: string; label: string; className?: string; placement: SceneTextBoxPlacement | undefined; lines: number | undefined; resizeLines?: boolean; rotation?: number | undefined;
   selected: boolean; onSelect: () => void; onPlace: (placement: SceneTextBoxPlacement, lines?: number) => void;
   onRotate: (degrees: number) => void; children: ReactNode;
 }) {
@@ -70,7 +70,7 @@ export function TextBoxHandles({ boxKey, label, placement, lines, rotation = 0, 
       const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
       const change = Math.round(localY / lineHeight);
       return { placement: { ...initial, width: slidePercent(initial.width + localX * 200 / board.width, 2) },
-        ...(change ? { lines: textLines(initialLines + change) } : {}) };
+        ...(resizeLines && change ? { lines: textLines(initialLines + change) } : {}) };
     };
     const cancel = () => { setOutline(undefined); setPositionPreview(undefined); };
     return {
@@ -98,11 +98,11 @@ export function TextBoxHandles({ boxKey, label, placement, lines, rotation = 0, 
       commit(geometry.slide, action, { placement: { ...initial, x: slidePercent(initial.x + x * step), y: slidePercent(initial.y + y * step) } });
     } else {
       commit(geometry.slide, action, { placement: { ...initial, width: slidePercent(initial.width + x * step, 2) },
-        ...(y ? { lines: textLines((lines ?? Math.round(geometry.height / geometry.lineHeight)) + y) } : {}) });
+        ...(resizeLines && y ? { lines: textLines((lines ?? Math.round(geometry.height / geometry.lineHeight)) + y) } : {}) });
     }
   };
   const editor = outline && wrapper.current?.closest('.editor');
-  const frame = <div ref={wrapper} className="canvas-box-frame" data-text-box-key={boxKey} data-selected={selected || undefined}
+  const frame = <div ref={wrapper} className={className ? `canvas-box-frame ${className}` : "canvas-box-frame"} data-text-box-key={boxKey} data-selected={selected || undefined} onPointerDown={onSelect}
     data-dragging={Boolean(outline || positionPreview || previewRotation !== undefined) || undefined}
     style={{ rotate: (previewRotation ?? rotation) ? `${previewRotation ?? rotation}deg` : undefined }}>
     {children}

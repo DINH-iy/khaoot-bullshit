@@ -93,11 +93,15 @@ function boxContent(box: SceneTextBox, placeText: string) {
   return box.source === 'places' ? { ...box, text: placeText, marks: undefined } : box;
 }
 
-export function SceneTextBoxes({ boxes, phoneColumns, renderBox, placeText = '' }: TextBoxContentProps & {
+export function SceneTextBoxes({ boxes, phoneColumns, responsive = false, renderBox, placeText = '' }: TextBoxContentProps & {
   phoneColumns?: boolean | undefined;
+  responsive?: boolean;
 }) {
   if (!boxes?.length) return null;
-  const flow = boxes.filter(box => !box.placement).map(box => boxContent(box, placeText));
+  const flow = boxes.filter(box => responsive || !box.placement).map(box => {
+    const content = boxContent(box, placeText);
+    return responsive ? { ...content, placement: undefined } : content;
+  });
   const explicitLayout = flow.some(box => box.layout !== undefined);
   const displayed = renderBox || explicitLayout ? flow : flow.filter(box => box.text.trim());
   if (!displayed.length) return null;
@@ -106,7 +110,7 @@ export function SceneTextBoxes({ boxes, phoneColumns, renderBox, placeText = '' 
     {placeTextBoxes(displayed).map(({ box, row, column, width }) => {
       const empty = !renderBox && !box.text.trim();
       return <div key={box.key} className="scene-text-cell" data-empty={empty || undefined} aria-hidden={empty || undefined}
-        style={{ gridColumn: `${column} / span ${width}`, gridRow: row, rotate: !renderBox && box.layout?.rotation ? `${box.layout.rotation}deg` : undefined }}>
+        style={{ gridColumn: `${column} / span ${width}`, gridRow: row, rotate: !responsive && !renderBox && box.layout?.rotation ? `${box.layout.rotation}deg` : undefined }}>
         {renderBox ? renderBox(box, boxes.findIndex(entry => entry.key === box.key))
           : !empty && <p {...sceneTextProps(box)}><SceneTextContent text={box.text} format={box} /></p>}
       </div>;

@@ -134,15 +134,18 @@ test('slide text, blank lines and selected letters survive editing, publishing a
       await expect(livePoints).toHaveCSS('text-align', 'center');
       await expect(livePoints).toHaveCSS('align-content', 'safe center');
       await expect(livePoints).toHaveCSS('white-space', 'pre-wrap');
-      await expect(livePoints).toHaveCSS('overflow-wrap', 'normal');
-      await expect(livePoints).toHaveCSS('overflow', 'auto');
+      await expect(livePoints).toHaveCSS('overflow-wrap', surface === phone ? 'anywhere' : 'normal');
+      await expect(livePoints).toHaveCSS('overflow', surface === phone ? 'visible' : 'auto');
       const marked = livePoints.getByText('1e', { exact: true });
       await expect(marked).toHaveCSS('font-style', 'italic');
       await expect(marked).toHaveCSS('font-family', 'ui-monospace, Menlo, Consolas, monospace');
       await expect(marked).toHaveCSS('color', 'rgb(225, 154, 48)');
       await expect(marked).toHaveCSS('text-decoration-line', 'underline');
       await expect(livePoints.locator('span').last()).toHaveCSS('font-style', 'normal');
-      expect((await marked.boundingBox())!.y).toBeGreaterThan((await livePoints.boundingBox())!.y + 6);
+      const textBounds = (await marked.boundingBox())!;
+      const boxBounds = (await livePoints.boundingBox())!;
+      if (surface === phone) expect(textBounds.y + textBounds.height).toBeLessThanOrEqual(boxBounds.y + boxBounds.height);
+      else expect(textBounds.y).toBeGreaterThan(boxBounds.y + 6);
     }
     await page.getByRole('button', { name: 'Close answers' }).click();
     await page.getByRole('button', { name: 'Reveal results' }).click();
@@ -193,6 +196,8 @@ test('authors can place two or three text boxes in a row and delete a selected b
   await testInfo.attach('three-text-boxes', { body: await page.screenshot({ path: testInfo.outputPath('three-text-boxes.png') }), contentType: 'image/png' });
 
   await chooseOption(settings.getByLabel('Selected text box'), 'box:three');
+  await expect(settings.locator('.canvas-text-controls').getByRole('textbox')).toHaveCount(1);
+  await expect(settings.locator('.canvas-text-controls').getByRole('textbox')).toHaveValue('Start playing');
   await settings.getByLabel('Start a new row').check();
   await chooseOption(settings.getByLabel('Start column'), '7');
   [first, second, third] = await getPositions();
@@ -288,19 +293,19 @@ test('authors can place two or three text boxes in a row and delete a selected b
   const host = bench.frameLocator('.bench-host');
   await expect(host.getByText(/Player 1 · connected/)).toBeVisible();
   await host.getByRole('button', { name: 'Start the game' }).click();
-  for (const frame of [host, bench.frameLocator('iframe[title="Phone of Player 1"]')]) {
-    const live = frame.locator('.scene-text-cell');
-    await expect(live).toHaveText('Get ready');
-    const free = frame.locator('.scene-positioned-text-box');
-    await expect(free).toHaveText('Warm up');
-    await expect(free).toHaveAttribute('style', /left: 28.4%; top: 70.3%; width: 38.5%/);
-    await expect(free.locator('p')).toHaveCSS('rotate', '15deg');
-    await expect(frame.locator('.canvas-box-handle')).toHaveCount(0);
-  }
+  await expect(host.locator('.scene-text-cell')).toHaveText('Get ready');
+  const free = host.locator('.scene-positioned-text-box');
+  await expect(free).toHaveText('Warm up');
+  await expect(free).toHaveAttribute('style', /left: 28.4%; top: 70.3%; width: 38.5%/);
+  await expect(free.locator('p')).toHaveCSS('rotate', '15deg');
+  const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');
+  await expect(phone.locator('.scene-text-cell')).toHaveText(['Warm up', 'Get ready']);
+  await expect(phone.locator('.scene-positioned-text-box')).toHaveCount(0);
+  await expect(host.locator('.canvas-box-handle')).toHaveCount(0);
 
 });
 
-test('the title and question can be positioned independently and keep their roles in play', async ({ page, baseURL }, testInfo) => {
+test('the title, question and countdown can move independently while phone controls fit', async ({ page, baseURL }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
@@ -337,6 +342,8 @@ test('the title and question can be positioned independently and keep their role
   };
 
   await chooseOption(selected, 'titleStyle');
+  await expect(settings.getByRole('textbox')).toHaveCount(1);
+  await expect(settings.getByRole('textbox', { name: 'Title' })).toHaveValue('Welcome!');
   await drag('Move Title', -43, 36);
   const title = canvas.locator('.scene-positioned-text-box').filter({ has: page.getByRole('textbox', { name: 'Title', exact: true }) });
   await expect(title.getByRole('textbox')).toHaveValue('Welcome!');
@@ -345,6 +352,8 @@ test('the title and question can be positioned independently and keep their role
   await expect(title).toHaveAttribute('style', /left: 28.5%; top: 25.2%; width: 45%/);
 
   await chooseOption(selected, 'promptStyle');
+  await expect(settings.getByRole('textbox')).toHaveCount(1);
+  await expect(settings.getByRole('textbox', { name: 'Text on every screen' })).toHaveValue(/Grab your phone/);
   await drag('Move Text on every screen', 53, 88);
   const instruction = canvas.locator('.scene-positioned-text-box').filter({ has: page.getByRole('textbox', { name: 'Text on every screen', exact: true }) });
   await expect(instruction.getByRole('textbox')).toHaveValue('Grab your phone.\n\nGet ready to play.');
@@ -356,12 +365,45 @@ test('the title and question can be positioned independently and keep their role
   await page.screenshot({ path: testInfo.outputPath('movable-title-and-instruction.png') });
 
   await page.getByRole('navigation', { name: 'Scenes in play order' }).getByRole('button', { name: /What day is it/ }).click();
-  await place('59.2', '44.7', '70.5');
+  await place('59.2', '9.5', '70.5');
   const question = canvas.locator('.scene-positioned-text-box').getByRole('textbox', { name: 'Question or instruction' });
   await expect(question).toHaveValue('What day is it?');
   await settings.getByRole('button', { name: 'Return to automatic layout' }).click();
   await expect(question).toHaveCount(0);
-  await place('59.2', '44.7', '70.5');
+  await place('59.2', '9.5', '70.5');
+  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+
+  await chooseOption(selected, 'timer');
+  await drag('Move Timer', 63, 14);
+  const placedTimer = canvas.locator('.scene-positioned-text-box').filter({ has: page.locator('[data-text-box-key="timer"]') });
+  const xPosition = settings.getByRole('spinbutton', { name: 'Horizontal position (%)' });
+  const yPosition = settings.getByRole('spinbutton', { name: 'Vertical position (%)' });
+  await xPosition.fill('78.5');
+  await yPosition.fill('74.2');
+  await setNumber('Timer width (%)', '18');
+  await canvas.getByRole('button', { name: 'Rotate Timer' }).press('ArrowRight');
+  await expect(placedTimer.locator('.canvas-countdown')).toHaveCSS('rotate', '1deg');
+  await yPosition.press('ArrowDown');
+  await yPosition.press('ArrowDown');
+  await expect(yPosition).toBeFocused();
+  await expect(placedTimer).toHaveAttribute('style', /left: 78.5%; top: 74%; width: 18%/);
+  await xPosition.press('ArrowUp');
+  await xPosition.press('ArrowUp');
+  await expect(xPosition).toBeFocused();
+  await expect(placedTimer).toHaveAttribute('style', /left: 78.7%; top: 74%; width: 18%/);
+  await setNumber('Rotation (degrees)', '0');
+  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('positioned-countdown.png') });
+
+  const devices = page.getByRole('group', { name: 'Preview device' });
+  await devices.getByRole('button', { name: 'Phone', exact: true }).click();
+  await chooseOption(page.getByRole('combobox', { name: 'Phone model' }), 'galaxy-s24');
+  const preview = page.locator('.scene-stage .phone-screen');
+  await expect(preview.locator('.composition-copy')).toContainText('What day is it?');
+  await expect(preview.locator('.timer')).toHaveText('0:30 left');
+  await expect(preview.locator('.scene-slide-layer')).toHaveCount(0);
+  await expect.poll(() => preview.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: testInfo.outputPath('phone-layout-preview.png') });
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 
   const popup = page.waitForEvent('popup');
@@ -372,20 +414,37 @@ test('the title and question can be positioned independently and keep their role
   const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');
   await expect(host.getByText(/Player 1 · connected/)).toBeVisible();
   await host.getByRole('button', { name: 'Start the game' }).click();
-  for (const screen of [host, phone]) {
-    const heading = screen.locator('#stage-heading');
-    await expect(heading).toHaveText('Welcome!');
-    await expect(heading).toHaveCSS('color', 'rgb(255, 204, 85)');
-    await expect(screen.locator('.scene-positioned-text-box')).toHaveCount(2);
-    await expect(screen.locator('.scene-positioned-text-box').filter({ hasText: 'Get ready to play.' })).toHaveAttribute('style', /left: 65.4%; top: 59.8%; width: 55%/);
-  }
+  await expect(host.locator('#stage-heading')).toHaveText('Welcome!');
+  await expect(host.locator('#stage-heading')).toHaveCSS('color', 'rgb(255, 204, 85)');
+  await expect(host.locator('.scene-positioned-text-box')).toHaveCount(2);
+  await expect(host.locator('.scene-positioned-text-box').filter({ hasText: 'Get ready to play.' })).toHaveAttribute('style', /left: 65.4%; top: 59.8%; width: 55%/);
+  await expect(phone.locator('.scene-composition .scene-text-heading')).toHaveText('Welcome!');
+  await expect(phone.locator('.scene-composition .scene-text-heading')).toHaveCSS('color', 'rgb(255, 204, 85)');
+  await expect(phone.locator('.composition-copy')).toContainText('Get ready to play.');
+  await expect(phone.locator('.scene-slide-layer')).toHaveCount(0);
+
   await host.getByRole('button', { name: 'Next', exact: true }).click();
-  for (const screen of [host, phone]) {
-    const heading = screen.locator('.scene-positioned-text-box #stage-heading');
-    await expect(heading).toHaveText('What day is it?');
-    await expect(screen.locator('#stage-heading')).toHaveCount(1);
-    await expect(screen.locator('.scene-positioned-text-box')).toHaveAttribute('style', /left: 59.2%; top: 44.7%; width: 70.5%/);
+  await expect(host.locator('.scene-positioned-text-box #stage-heading')).toHaveText('What day is it?');
+  await expect(host.locator('.scene-positioned-text-box')).toHaveAttribute('style', /left: 59.2%; top: 9.5%; width: 70.5%/);
+  const liveTimer = host.locator('.scene-positioned-timer');
+  await expect(liveTimer).toHaveAttribute('style', /left: 78.7%; top: 74%; width: 18%/);
+  const initialTime = await liveTimer.getByRole('timer').innerText();
+  await expect(liveTimer.getByRole('timer')).not.toHaveText(initialTime);
+  await expect(host.locator('.round-info .chip-timer')).toHaveCount(0);
+  await expect(phone.locator('.round-info').getByRole('timer')).toBeVisible();
+  await expect(phone.locator('.scene-positioned-timer')).toHaveCount(0);
+  await expect(phone.locator('#stage-heading')).toHaveText('What day is it?');
+  await expect(phone.locator('.composition-copy #stage-heading')).toBeVisible();
+  const phoneStage = phone.locator('.stage-card');
+  await expect.poll(() => phoneStage.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  const phoneBounds = (await phoneStage.boundingBox())!;
+  for (const option of await phone.locator('.answer-form label').all()) {
+    const bounds = (await option.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(phoneBounds.x);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(phoneBounds.x + phoneBounds.width);
   }
+  await host.locator('.stage-card').screenshot({ path: testInfo.outputPath('countdown-during-play.png') });
+  await phone.locator('main.room').screenshot({ path: testInfo.outputPath('phone-round-during-play.png') });
   await phone.locator('.answer-form label').filter({ hasText: 'Friday' }).click();
   await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();

@@ -687,3 +687,7 @@
 .own-verdict { margin: 6px 0 0; font-weight: 700; }
 
 .answer-label { --slide-text-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+
+.room-player :is(.room-main, .stage-card, .answer-form) { grid-template-columns: minmax(0, 1fr); }
+.room-player :is(.answers-slot, .tiles, .tile, .answer-form fieldset) { min-width: 0; }
+.room-player :is(.tile, .answer-form label) { overflow-wrap: anywhere; }
