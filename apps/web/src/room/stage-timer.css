@@ -1,0 +1,25 @@
+.timer-graphic {
+  --timer-track-color: color-mix(in srgb, var(--r-clock-face, var(--r-text)) 20%, transparent);
+  --timer-fill: var(--r-clock-time, var(--r-accent));
+}
+.timer-graphic.paused { --timer-fill: var(--r-muted); }
+.timer-graphic:is(.ending, .up) { --timer-fill: var(--r-clock-ending, var(--r-bad)); }
+.timer-graphic.up { --timer-track-color: color-mix(in srgb, var(--timer-fill) 46%, transparent); }
+.timer-track { display: flex; inline-size: 8em; max-inline-size: 100%; block-size: .32em; }
+.timer-track-segments { gap: .18em; }
+.timer-track-cell { flex: 1; min-inline-size: 0; overflow: hidden; border-radius: 1em; background: var(--timer-track-color); }
+.timer-track-segments .timer-track-cell { border-radius: .12em; }
+.timer-track-fill { display: block; block-size: 100%; background: var(--timer-fill); transform-origin: left; transition: transform .25s linear; }
+.timer-ring-face { display: block; inline-size: 1.8em; block-size: 1.8em; flex: none; }
+.timer-ring-face circle { fill: none; stroke-width: 3.25; }
+.timer-ring-track { stroke: var(--timer-track-color); }
+.timer-ring-fill { stroke: var(--timer-fill); stroke-linecap: round; transform-origin: center; transition: stroke-dasharray .25s linear; }
+.timer:is(.timer-bar, .timer-segments) { display: flex; flex-direction: column-reverse; align-items: center; gap: .3em; }
+.timer.timer-ring { display: inline-flex; align-items: center; gap: .4em; }
+.timer > .timer-text { min-inline-size: 0; }
+.room-player .round-info .timer-track { inline-size: 5ch; block-size: .25em; }
+.room-player .round-info .timer-track-segments { gap: .07em; }
+.room-player .round-info .timer-ring-face { inline-size: .95em; block-size: .95em; }
+@media (prefers-reduced-motion: reduce) {
+  .timer-track-fill, .timer-ring-fill { transition: none; }
+}

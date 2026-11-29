@@ -93,7 +93,7 @@
 .answers-slot:has(.ballot) .answer-in { margin-top: 12px; }
 .answer-form { display: grid; gap: 16px; }
 .room .timer { font-size: 1.8rem; margin: 0; }
-.room .timer-ending { color: var(--r-bad); }
+.room .timer-ending { color: var(--r-clock-ending, var(--r-bad)); }
 
 /* Phone answer tiles: one colour each, big touch targets */
 .room .tiles { border: 0; padding: 0; gap: 12px; }
@@ -265,7 +265,7 @@
 @media (max-width: 400px) { .round-info { gap: 6px; padding-inline: 12px; } .round-info .chip { padding: 4px 8px; gap: 4px; font-size: .85rem; } .round-info :is(.phase-pill, .chip-count) > svg { display: none; } }
 .round-info .chip-timer .timer { font-size: 1.05rem; font-weight: 800; }
 .round-info .chip-timer.no-limit .timer { font-size: .9rem; font-weight: 600; color: var(--r-muted); }
-.round-info .chip-timer:has(.timer-ending) { background: color-mix(in srgb, var(--r-bad) 25%, var(--r-card)); }
+.round-info .chip-timer:has(.timer-ending) { background: color-mix(in srgb, var(--r-clock-ending, var(--r-bad)) 25%, var(--r-card)); }
 /* The shared screen is read from across the room: a bigger timer there. */
 .room-display .round-info .chip-timer .timer { font-size: 1.8rem; }
 .room-display .round-info .chip { font-size: 1.1rem; padding: 8px 16px; }

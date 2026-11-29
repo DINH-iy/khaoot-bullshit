@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { translate } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
-import type { RoomSnapshot } from '@party/contracts';
+import './stage-timer.css';
+import type { RoomSnapshot, TimerStyle } from '@party/contracts';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 export function formatRemaining(ms: number): string {
@@ -39,17 +40,55 @@ export function StageTimer({ stage, remaining }: { stage: Stage; remaining: numb
   if (remaining !== null) longest.current.ms = Math.max(longest.current.ms, remaining);
   if (stage.status !== 'ACTIVE' && !stage.deadlineAt && stage.pausedRemainingMs === null) return null;
   const paused = stage.pausedRemainingMs !== null;
-  const text = remaining === null ? t('timer.none') : paused ? t('timer.paused', { time: formatRemaining(remaining) }) : remaining > 0 ? t('timer.left', { time: formatRemaining(remaining) }) : t('timer.up');
-  const ending = remaining !== null && remaining <= ENDING_MS && !paused;
-  const clock = theme.timerStyle === 'clock' && remaining !== null;
-  // role=timer is not announced on every tick; the ending is announced separately.
-  return <p className={`timer${ending ? ' timer-ending' : ''}${clock ? ' timer-as-clock' : ''}`} title={clock ? text : undefined}>
-    {clock && <ClockFace left={remaining} total={Math.max(stage.timerMs ?? 0, longest.current.ms, 1)} ending={ending} up={remaining === 0 && !paused} paused={paused} clockwise={theme.timerTurn !== 'counterclockwise'} />}
-    <span role="timer" aria-label={x('timeLeft')} className={clock ? 'visually-hidden' : 'timer-text'}>{text}</span>
-    {/* Narrow phones: just the time (“1:27”), so the top bar stays on one line; the full text is still read out. */}
-    {!clock && remaining !== null && remaining > 0 && !paused && <span className="timer-short" aria-hidden="true">{formatRemaining(remaining)}</span>}
-    <span className="visually-hidden" role="status">{remaining === 0 && !paused ? x('timeUp') : ''}</span>
+  return <TimerReadout style={stage.sharedTimerStyle ?? theme.timerStyle} remaining={remaining}
+    total={Math.max(stage.timerMs ?? 0, longest.current.ms, 1)} paused={paused}
+    clockwise={theme.timerTurn !== 'counterclockwise'} text={t} live />;
+}
+
+type TimerText = (key: 'timer.none' | 'timer.paused' | 'timer.left' | 'timer.up', values?: { time: string }) => string;
+
+/** The same countdown face in the editor, rehearsal and live room. */
+export function TimerReadout({ style, remaining, total, clockwise, text, paused = false, live = false, rehearsal = false }: {
+  style: TimerStyle; remaining: number | null; total: number; clockwise: boolean; text: TimerText;
+  paused?: boolean; live?: boolean; rehearsal?: boolean;
+}) {
+  const up = remaining === 0 && !paused;
+  const ending = (live || rehearsal) && remaining !== null && remaining <= ENDING_MS && !paused;
+  const time = remaining === null ? '' : formatRemaining(remaining);
+  const label = remaining === null ? text('timer.none') : paused ? text('timer.paused', { time }) : up ? text('timer.up') : text('timer.left', { time });
+  const kind = remaining === null ? 'digits' : style;
+  // The numeric readout provides the accessible timer for every face.
+  return <p className={`timer ${kind === 'clock' ? 'timer-as-clock' : `timer-${kind}`}${ending ? ' timer-ending' : ''}`}
+    title={kind === 'clock' ? label : undefined}>
+    {remaining !== null && <TimerGraphic style={kind} left={remaining} total={total} ending={ending} up={up} paused={paused} clockwise={clockwise} />}
+    <span role={live || rehearsal ? 'timer' : undefined} aria-label={live ? x('timeLeft') : undefined}
+      className={kind === 'clock' ? 'visually-hidden' : 'timer-text'}>{label}</span>
+    {live && kind !== 'clock' && remaining !== null && remaining > 0 && !paused && <span className="timer-short" aria-hidden="true">{time}</span>}
+    {live && <span className="visually-hidden" role="status">{up ? x('timeUp') : ''}</span>}
   </p>;
+}
+
+const remainingShare = (left: number, total: number) => Math.max(0, Math.min(1, left / Math.max(total, 1)));
+
+export function TimerGraphic({ style, left, total, ending, up, paused = false, clockwise = true }: {
+  style: TimerStyle; left: number; total: number; ending: boolean; up: boolean; paused?: boolean; clockwise?: boolean;
+}) {
+  if (style === 'digits') return null;
+  if (style === 'clock') return <ClockFace left={left} total={total} ending={ending} up={up} paused={paused} clockwise={clockwise} />;
+  const share = remainingShare(left, total);
+  const status = paused ? ' paused' : up ? ' up' : ending ? ' ending' : '';
+  if (style === 'ring') return <svg className={`timer-graphic timer-ring-face${status}`} viewBox="0 0 32 32" aria-hidden="true">
+    <circle className="timer-ring-track" cx="16" cy="16" r="13" />
+    <circle className="timer-ring-fill" cx="16" cy="16" r="13" pathLength="1" strokeDasharray={`${share} 1`}
+      style={{ transform: clockwise ? 'rotate(-90deg) scaleY(-1)' : 'rotate(-90deg)', opacity: share === 0 ? 0 : undefined }} />
+  </svg>;
+
+  const count = style === 'segments' ? 8 : 1;
+  return <span className={`timer-graphic timer-track timer-track-${style}${status}`} aria-hidden="true">
+    {Array.from({ length: count }, (_, index) => <span key={index} className="timer-track-cell">
+      <span className="timer-track-fill" style={{ transform: `scaleX(${Math.max(0, Math.min(1, share * count - index))})` }} />
+    </span>)}
+  </span>;
 }
 
 /**
@@ -58,7 +97,7 @@ export function StageTimer({ stage, remaining }: { stage: Stage; remaining: numb
  * empty clock flashes red. Shown instead of the numbers when the look asks for it.
  */
 export function ClockFace({ left, total, ending, up, paused = false, clockwise = true }: { left: number; total: number; ending: boolean; up: boolean; paused?: boolean; clockwise?: boolean }) {
-  const share = Math.max(0, Math.min(1, left / total));
+  const share = remainingShare(left, total);
   const r = 13; const point = (turn: number) => `${(16 + r * Math.sin(turn * 2 * Math.PI)).toFixed(2)} ${(16 - r * Math.cos(turn * 2 * Math.PI)).toFixed(2)}`;
   const large = share > .5 ? 1 : 0;
   // Clockwise: the gone part grows clockwise from the top, so what is left runs from the hand on to the top.

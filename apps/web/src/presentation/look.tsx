@@ -15,6 +15,13 @@ export const useLook = () => useContext(LookContext);
 export const useText = () => useContext(LookContext).text;
 
 const shine = (text: string) => contrast(text, '#ffffff') > contrast(text, '#000000') ? '#ffffff' : '#000000';
+/** Neutral timer colours with enough contrast on either a light or a dark slide. */
+export function defaultTimerColors({ background }: ReturnType<typeof resolveTheme>['colors']) {
+  const onDark = { face: '#e3e4e7', time: '#c2c4c9', ending: '#dbbd94' };
+  const onLight = { face: '#56595f', time: '#43474d', ending: '#805a35' };
+  return contrast(onDark.time, background) >= contrast(onLight.time, background) ? onDark : onLight;
+}
+
 /** CSS variables and classes for a resolved theme; the room styles read only these. */
 export function themeStyle(theme: ReturnType<typeof resolveTheme>): CSSProperties {
   const colors = theme.colors; const vars: Record<string, string> = {
@@ -24,10 +31,10 @@ export function themeStyle(theme: ReturnType<typeof resolveTheme>): CSSPropertie
     '--a-shine': shine(colors.answerText), '--r-accent-shine': shine(colors.accentText),
     '--r-radius': `${theme.radius}px`, '--r-font': fontCssFamily(theme.font), '--r-heading-font': fontCssFamily(theme.headingFont), '--r-scale': String(theme.textScale),
   };
-  // The clock's own colours, only when chosen (the room styles fall back to text, accent and danger).
-  if (theme.timerColors.face) vars['--r-clock-face'] = theme.timerColors.face;
-  if (theme.timerColors.time) vars['--r-clock-time'] = theme.timerColors.time;
-  if (theme.timerColors.ending) vars['--r-clock-ending'] = theme.timerColors.ending;
+  const clock = defaultTimerColors(colors);
+  vars['--r-clock-face'] = theme.timerColors.face ?? clock.face;
+  vars['--r-clock-time'] = theme.timerColors.time ?? clock.time;
+  vars['--r-clock-ending'] = theme.timerColors.ending ?? clock.ending;
   colors.answers.forEach((color, index) => { vars[`--a${index + 1}`] = color; });
   for (let index = colors.answers.length; index < 8; index++) vars[`--a${index + 1}`] = colors.answers[index % colors.answers.length]!;
   return vars as CSSProperties;

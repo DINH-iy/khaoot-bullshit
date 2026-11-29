@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { emptyDrawing, InputSchema, VotingModeSchema, voteChoices, type SubmissionValue, type ScenePrimaryTextPlacement } from '@party/contracts';
+import { emptyDrawing, InputSchema, VotingModeSchema, voteChoices, type SubmissionValue, type ScenePrimaryTextPlacement, type TimerStyle } from '@party/contracts';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { DrawingView } from '../../drawing/drawing-view.js';
 import { useTexts } from '../../i18n/texts.js';
@@ -8,7 +8,7 @@ import { useLook, useText } from '../../presentation/look.js';
 import { AnswerInput, draftValue, emptyDraft } from '../../room/answer-input.js';
 import { formatPoints } from '../../room/results.js';
 import { SlideTimer } from '../../presentation/slide-timer.js';
-import { ClockFace, formatRemaining } from '../../room/stage-timer.js';
+import { TimerReadout } from '../../room/stage-timer.js';
 import { Ballot } from '../../room/vote.js';
 import { PLAY_TEXTS } from '../../room/play.text.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
@@ -22,7 +22,7 @@ type Option = { key: string; label: string };
 interface Wheel { key: string; title: string; spinSeconds: number; entries: { label: string }[]; colors?: string[] }
 const mediaTypes = { image: 'image/png,image/jpeg,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm,video/quicktime' };
 
-export function ScenePractice({ definition, stage, options, timerPlacement }: { definition: Definition; stage: Stage; options: Option[]; timerPlacement?: ScenePrimaryTextPlacement | undefined }) {
+export function ScenePractice({ definition, stage, options, timerPlacement, timerStyle }: { definition: Definition; stage: Stage; options: Option[]; timerPlacement?: ScenePrimaryTextPlacement | undefined; timerStyle: TimerStyle }) {
   const t = useTexts(PRACTICE_TEXTS);
   const [attempt, setAttempt] = useState<number>();
   const parsed = InputSchema.safeParse(stage.kind === 'route' ? { kind: 'choice', options } : stage['input']);
@@ -37,13 +37,13 @@ export function ScenePractice({ definition, stage, options, timerPlacement }: { 
   return <div className="scene-practice">
     {attempt === undefined ? <button className="primary" type="button" onClick={() => setAttempt(Date.now())}>{t('start')}</button>
       : <>
-        <RoundPractice key={attempt} stage={stage} input={translated} attempt={attempt} timerPlacement={timerPlacement} />
+        <RoundPractice key={attempt} stage={stage} input={translated} attempt={attempt} timerPlacement={timerPlacement} timerStyle={timerStyle} />
         <button className="small-button" type="button" onClick={() => setAttempt(previous => Math.max(Date.now(), previous! + 1))}>{t('replay')}</button>
       </>}
   </div>;
 }
 
-function RoundPractice({ stage, input, attempt, timerPlacement }: { stage: Stage; input: typeof InputSchema['_output'] | undefined; attempt: number; timerPlacement: ScenePrimaryTextPlacement | undefined }) {
+function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { stage: Stage; input: typeof InputSchema['_output'] | undefined; attempt: number; timerPlacement: ScenePrimaryTextPlacement | undefined; timerStyle: TimerStyle }) {
   const t = useTexts(PRACTICE_TEXTS);
   const text = useText();
   const { theme } = useLook();
@@ -96,11 +96,8 @@ function RoundPractice({ stage, input, attempt, timerPlacement }: { stage: Stage
       ? `${t('correct')} · ${t('points', { points: formatPoints(scoring.awardMilli) })}` : t(correct ? 'correct' : 'incorrect'));
   };
 
-  const countdownText = remaining === null ? '' : expired ? text('timer.up') : text('timer.left', { time: formatRemaining(remaining) });
-  const timer = remaining !== null && result === undefined && !answer && <p className="timer" role="timer" aria-label={countdownText}>
-    {timerPlacement && theme.timerStyle === 'clock' ? <ClockFace left={remaining} total={stage.durationMs ?? 1} ending={remaining <= 5000}
-      up={expired} clockwise={theme.timerTurn !== 'counterclockwise'} /> : countdownText}
-  </p>;
+  const timer = remaining !== null && result === undefined && !answer && <TimerReadout style={timerStyle} remaining={remaining}
+    total={stage.durationMs ?? 1} clockwise={theme.timerTurn !== 'counterclockwise'} text={text} rehearsal />;
   return <Countdown startsAt={startsAt} offset={0}>
     {timerPlacement ? <SlideTimer placement={timerPlacement}>{timer}</SlideTimer> : timer}
     {stage.kind === 'vote' ? <>

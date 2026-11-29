@@ -3,7 +3,7 @@ import { TeamColorSchema } from './team-colors.js';
 import { PhoneMenuIconsSchema } from './phone-menu.js';
 import { z } from 'zod';
 import { HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHeadViewSchema } from './head-to-head.js';
-import { ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
+import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
 import { MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema } from './minigames/shared/catalog.js';
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
@@ -346,6 +346,7 @@ export const PublicStageSchema = z.object({
   promptPlacement: ScenePrimaryTextPlacementSchema.optional(),
   titlePlacement: ScenePrimaryTextPlacementSchema.optional(),
   timerPlacement: ScenePrimaryTextPlacementSchema.optional(),
+  sharedTimerStyle: TimerStyleSchema.optional(),
   hostNotes: HostNotesSchema.optional(),
   input: InputSchema.nullable(), status: z.enum(['ACTIVE', 'CLOSED', 'VOID']),
   // Server clock. A running timed stage has deadlineAt; a paused one keeps the

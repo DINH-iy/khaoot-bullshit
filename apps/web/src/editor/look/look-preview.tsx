@@ -10,7 +10,7 @@ import { LOOK_TEXTS } from './look.text.js';
 const tx = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
 import { Mark } from '../../presentation/mark-icons.js';
 import { ScenePreview } from '../scene/scene-preview.js';
-import { ClockFace } from '../../room/stage-timer.js';
+import { TimerReadout } from '../../room/stage-timer.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
 import { FIELDS_TEXTS } from '../scene/fields.text.js';
 
@@ -62,7 +62,7 @@ export function LookPreview({ definition, scope, style, className, selected, own
             {shown === 'lobby' && <ul className="players preview-players">{players.map(name => <li key={name}>{name}</li>)}</ul>}</section>
             : shown === 'scores' ? <section className="stage-card"><h2>{t('scores.title')}</h2><ol className="scoreboard plain-list">{players.map((name, index) => <li key={name}>{name} · {40 - index * 10}</li>)}</ol><p>{t('scores.note')}</p></section>
             : <section className="stage-card"><h2>{sample.prompt}</h2>
-              {shown === 'question' || shown === 'saved' ? <><p className="timer">{look.theme.timerStyle === 'clock' ? <ClockFace left={15000} total={20000} ending={false} up={false} clockwise={look.theme.timerTurn !== 'counterclockwise'} /> : t('timer.left', { time: '0:15' })}</p>
+              {shown === 'question' || shown === 'saved' ? <><TimerReadout style={look.theme.timerStyle} remaining={15000} total={20000} clockwise={look.theme.timerTurn !== 'counterclockwise'} text={t} />
                 <ol className="options-board" style={answerFit(sample.options)}>{sample.options.map((option, index) => { const mark = answerMark(look.theme, index, sample.options.length); return <li key={index}>{mark !== null && <span className="answer-mark"><Mark text={mark} /></span>}{option}</li>; })}</ol>
                 <p className="progress-line">{t('progress.answered', { count: shown === 'saved' ? 3 : 2, total: 4 })}</p></>
                 : <RoundResultsCard title={t('results.title')}>
@@ -78,7 +78,7 @@ export function LookPreview({ definition, scope, style, className, selected, own
             <label>{t('join.code')}<input className="code-input" readOnly value="ABC-123" /></label><label>{t('join.name')}<input readOnly value="Sam" /></label><button className="primary" type="button">{t('join.button')}</button></section>
             : shown === 'lobby' ? <section className="lobby"><h2>{t('lobby.playerTitle')}</h2><p>{t('lobby.playerText')}</p></section>
             : <section className="stage-card"><h2>{sample.prompt}</h2>
-              {shown === 'question' ? <><p className="timer">{look.theme.timerStyle === 'clock' ? <ClockFace left={15000} total={20000} ending={false} up={false} clockwise={look.theme.timerTurn !== 'counterclockwise'} /> : t('timer.left', { time: '0:15' })}</p><fieldset className="tiles" style={answerFit(sample.options)}><legend>{t('answer.legend')}</legend>
+              {shown === 'question' ? <><TimerReadout style={look.theme.timerStyle} remaining={15000} total={20000} clockwise={look.theme.timerTurn !== 'counterclockwise'} text={t} /><fieldset className="tiles" style={answerFit(sample.options)}><legend>{t('answer.legend')}</legend>
                 {sample.options.map((option, index) => { const mark = answerMark(look.theme, index, sample.options.length); return <label key={index} className="tile">{mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>}{option}</label>; })}</fieldset>
                 <button className="primary" type="button">{t('answer.submit')}</button></>
                 : shown === 'saved' ? <p className="answer-in">{t('answer.saved')}</p>

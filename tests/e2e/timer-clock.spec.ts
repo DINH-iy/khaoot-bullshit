@@ -16,7 +16,7 @@ const definition = {
   edges: [{ key: 'one-two', from: 'one', to: 'two' }],
 };
 
-test('the timer can be a round clock that empties and turns red at the end, per game and per scene', async ({ page: host, browser, baseURL }) => {
+test('the timer can be a round clock that empties and signals the end, per game and per scene', async ({ page: host, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The phone uses a separate narrow context.');
   await host.goto(`${baseURL}/?host=1#owner=${token}`);
   await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
@@ -46,7 +46,7 @@ test('the timer can be a round clock that empties and turns red at the end, per 
     await expect(phone.getByRole('timer')).toHaveText(/left/);
     await expect(phone.locator('.chip-timer .timer')).toHaveAttribute('title', /left/);
     await shoot(phone, 'clock-1-running');
-    // The last seconds: red; then time is up: it flashes.
+    // The last seconds use the warning colour. The clock flashes when time is up.
     await expect(phone.locator('.timer-clock.ending')).toBeVisible({ timeout: 5000 });
     await shoot(phone, 'clock-2-ending');
     await expect(phone.locator('.timer-clock.up')).toBeVisible({ timeout: 8000 });

@@ -1320,7 +1320,9 @@
 
 .answer-placement-settings { display: grid; gap: 8px; }
 
-.scene-canvas .canvas-countdown { justify-self: start; }
+.scene-canvas .tv-screen > .canvas-countdown { justify-self: start; }
 .scene-canvas .canvas-countdown > .timer { margin: 0; }
+.room .scene-positioned-text-box .canvas-countdown > .canvas-box-handle.move { left: -38px; }
+.room .scene-positioned-text-box .canvas-countdown > .canvas-box-handle.resize { right: -38px; }
 .countdown-slot-placeholder { visibility: hidden; }
 .preview .phone-screen { grid-template-columns: minmax(0, 1fr); }

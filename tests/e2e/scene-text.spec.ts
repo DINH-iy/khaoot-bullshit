@@ -392,6 +392,19 @@ test('the title, question and countdown can move independently while phone contr
   await expect(xPosition).toBeFocused();
   await expect(placedTimer).toHaveAttribute('style', /left: 78.7%; top: 74%; width: 18%/);
   await setNumber('Rotation (degrees)', '0');
+  const styles = settings.getByRole('combobox', { name: 'Timer style' });
+  await expect(styles).toHaveText('Use Look & feel');
+  await chooseOption(styles, 'clock');
+  await expect(placedTimer.locator('.timer-clock')).toBeVisible();
+  await chooseOption(styles, 'ring');
+  await expect(placedTimer.locator('.timer-ring-face')).toBeVisible();
+  await chooseOption(styles, 'segments');
+  await expect(placedTimer.locator('.timer-track-cell')).toHaveCount(8);
+  await chooseOption(styles, '');
+  await expect(placedTimer.locator('.timer-digits')).toBeVisible();
+  await chooseOption(styles, 'bar');
+  await expect(placedTimer.locator('.timer-track-bar')).toBeVisible();
+  expect((await placedTimer.locator('.timer-track-bar').boundingBox())!.width).toBeCloseTo((await placedTimer.boundingBox())!.width, 0);
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('positioned-countdown.png') });
 
@@ -400,7 +413,8 @@ test('the title, question and countdown can move independently while phone contr
   await chooseOption(page.getByRole('combobox', { name: 'Phone model' }), 'galaxy-s24');
   const preview = page.locator('.scene-stage .phone-screen');
   await expect(preview.locator('.composition-copy')).toContainText('What day is it?');
-  await expect(preview.locator('.timer')).toHaveText('0:30 left');
+  await expect(preview.locator('.timer-digits')).toHaveText('0:30 left');
+  await expect(preview.locator('.timer-graphic')).toHaveCount(0);
   await expect(preview.locator('.scene-slide-layer')).toHaveCount(0);
   await expect.poll(() => preview.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: testInfo.outputPath('phone-layout-preview.png') });
@@ -428,11 +442,16 @@ test('the title, question and countdown can move independently while phone contr
   await expect(host.locator('.scene-positioned-text-box')).toHaveAttribute('style', /left: 59.2%; top: 9.5%; width: 70.5%/);
   const liveTimer = host.locator('.scene-positioned-timer');
   await expect(liveTimer).toHaveAttribute('style', /left: 78.7%; top: 74%; width: 18%/);
+  const fill = liveTimer.locator('.timer-track-bar .timer-track-fill');
+  await expect(fill).toBeVisible();
+  const initialFill = await fill.getAttribute('style');
+  await expect(fill).not.toHaveAttribute('style', initialFill!);
   const initialTime = await liveTimer.getByRole('timer').innerText();
   await expect(liveTimer.getByRole('timer')).not.toHaveText(initialTime);
   await expect(host.locator('.round-info .chip-timer')).toHaveCount(0);
   await expect(phone.locator('.round-info').getByRole('timer')).toBeVisible();
   await expect(phone.locator('.scene-positioned-timer')).toHaveCount(0);
+  await expect(phone.locator('.round-info .timer-digits')).toBeVisible();
   await expect(phone.locator('#stage-heading')).toHaveText('What day is it?');
   await expect(phone.locator('.composition-copy #stage-heading')).toBeVisible();
   const phoneStage = phone.locator('.stage-card');

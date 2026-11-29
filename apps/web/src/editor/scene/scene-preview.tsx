@@ -14,7 +14,7 @@ import { brickMap, BrickSettingsSchema, GraphSettingsSchema, SAMPLE_GRAPH, MINIG
 import { useLanguage } from '../../i18n/language.js';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { DrawBoard } from '../../room/minigame-draw.js';
-import { ClockFace } from '../../room/stage-timer.js';
+import { TimerReadout } from '../../room/stage-timer.js';
 import { HOST_TEXTS } from '../../room/host.text.js';
 import { PLAY_TEXTS } from '../../room/play.text.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
@@ -28,7 +28,6 @@ import { SlideImageHandles } from './fields/slide-image-handles.js';
 import { sceneSlideImages, updateSlideImage } from './slide-image-edits.js';
 import { SceneComposition } from '../../presentation/scene-composition.js';
 import { StageMedia, StageYouTube } from '../../room/stage-media.js';
-import { formatRemaining } from '../../room/stage-timer.js';
 import { answerFit } from '../../room/answer-fit.js';
 import { layerOf } from '../look/layer.js';
 import { isDrawScene, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
@@ -42,7 +41,7 @@ import { PRACTICE_TEXTS } from './scene-practice.text.js';
 import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
 import { CanvasText } from './fields/text-boxes.js';
-import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget } from './text-edits.js';
+import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget } from './text-edits.js';
 import { TEXT_BOX_TEXTS } from './fields/text-boxes.text.js';
 
 // `both`: the shared screen and the phone side by side (Look & feel's “This scene”).
@@ -99,9 +98,10 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : 'lQuestion');
   const timerMs = hasSlideTimer(stage) ? stage.durationMs ?? null : null;
   const timerPlacement = timerMs === null ? undefined : sceneTimerPlacement(stage);
-  const timer = timerMs === null ? null : <p className="timer">{theme.timerStyle === 'clock'
-    ? <ClockFace left={timerMs} total={timerMs} ending={false} up={false} clockwise={theme.timerTurn !== 'counterclockwise'} />
-    : look.text('timer.left', { time: formatRemaining(timerMs) })}</p>;
+  const sharedTimerStyle = sceneTimerStyle(stage) ?? theme.timerStyle;
+  const previewTimer = (style: typeof sharedTimerStyle) => timerMs === null ? null : <TimerReadout style={style} remaining={timerMs}
+    total={timerMs} clockwise={theme.timerTurn !== 'counterclockwise'} text={look.text} />;
+  const timer = previewTimer(sharedTimerStyle);
 
   const input = stage['input'] as { kind?: string; options?: AnswerOption[]; items?: { key: string; label: string }[]; layout?: string } | undefined;
   const options = (stage.kind === 'route' ? optionsOf(node) : input?.options ?? input?.items ?? []).map(option =>
@@ -139,7 +139,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
       : minigame ? <MinigamePractice stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
-        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice definition={definition} stage={stage} options={options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} />}
+        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice definition={definition} stage={stage} options={options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
   </LookContext.Provider> : null;
   const minigameCard = minigame && !interactive ? <>
     {minigameIntro}
@@ -266,7 +266,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             format={stage.kind === 'info' || phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} /></p> : <p className="phone-prompt">{phoneLabel}</p>)}
           <SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />
         </SceneComposition>
-        {!interactive && timer}
+        {!interactive && previewTimer(theme.timerStyle)}
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={options} drawn={null} at={null} seed="" waiting={drawHint} />}

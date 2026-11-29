@@ -191,6 +191,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           titleStyle: entry.stage.kind === 'info' ? entry.stage.titleStyle : undefined,
           promptPlacement: sharedScreen ? entry.stage.promptPlacement : undefined,
           timerPlacement: sharedScreen ? entry.stage.timerPlacement : undefined,
+          sharedTimerStyle: sharedScreen ? entry.stage.sharedTimerStyle : undefined,
           titlePlacement: sharedScreen && entry.stage.kind === 'info' ? entry.stage.titlePlacement : undefined,
           media: entry.stage.media ? { ...entry.stage.media, url: sceneMediaUrl(entry.stage.media.id) } : null,
           info: entry.stage.kind === 'info' ? { title: entry.stage.title } : null, scoreboard: entry.stage.kind === 'scoreboard' ? { show: entry.stage.show } : null,

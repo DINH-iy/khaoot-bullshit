@@ -1,4 +1,4 @@
-import { scenePlaceAwards } from '@party/contracts';
+import { scenePlaceAwards, TIMER_STYLES, TimerStyleSchema } from '@party/contracts';
 import { useScenePlaceAwards } from '../../../presentation/scene-place-awards.js';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -11,12 +11,12 @@ import { ColorPicker } from '../../../ui/color-picker.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { NumberSetting } from '../../controls/number-setting.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
-import { LOOK_TEXTS } from '../../look/look.text.js';
+import { LOOK_TEXTS, TIMER_STYLE_LABELS } from '../../look/look.text.js';
 import { formatSelection } from '../text-marks.js';
 import { TEXT_BOX_TEXTS } from './text-boxes.text.js';
 import { INSPECTOR_TEXTS } from '../inspector.text.js';
 import { uniqueKey, withRemappedText, type Stage } from '../../model.js';
-import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, placePrimaryText, primaryTextPlacement, placeSlideTextBox, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
+import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
 
 const presets = ['blank', 'heading', 'instructions', 'points'] as const;
 type Preset = typeof presets[number];
@@ -32,6 +32,7 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
 }) {
   const t = useTexts(TEXT_BOX_TEXTS);
   const fields = useTexts(INSPECTOR_TEXTS);
+  const lookText = useTexts(LOOK_TEXTS);
   const boxes = sceneTextBoxes(stage);
   const pointsText = useScenePlaceAwards(scenePlaceAwards(stage), true);
   const selected = boxes.find(box => selectedTarget === `box:${box.key}`);
@@ -132,6 +133,16 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
       {!timerSelected && <button type="button" className="small-button" aria-expanded={formatting} onClick={() => setFormatting(!formatting)}>{t('format')}</button>}
     </div>}
     {!readOnly && (targets.length > 1 || formatting) && <label>{t('edit')}<Dropdown label={t('edit')} value={contentTarget} onChange={value => onSelect(value as SceneContentTarget)} options={targets} /></label>}
+    {timerSelected && <label>{lookText('timerStyle')}<Dropdown label={lookText('timerStyle')} value={sceneTimerStyle(stage) ?? ''}
+      options={[{ value: '', label: lookText('timerInherited') },
+        ...TIMER_STYLES.map(value => ({ value, label: lookText(TIMER_STYLE_LABELS[value]) }))]}
+      onChange={value => edit(current => {
+        const next = { ...current };
+        const style = TimerStyleSchema.safeParse(value).data;
+        if (style) next['sharedTimerStyle'] = style;
+        else delete next['sharedTimerStyle'];
+        return next;
+      }, 'shared-timer-style')} /></label>}
     {!timerSelected && (selected || primaryField === 'title' || stage.kind !== 'minigame') && <label>{textLabel}<textarea key={target} rows={selected ? 2 : 3}
       maxLength={primaryField === 'title' ? MAX_SCENE_TITLE_LENGTH : MAX_SCENE_TEXT_LENGTH} value={textValue} disabled={readOnly}
       readOnly={selected?.source === 'places'} onChange={event => editText(event.currentTarget.value, event.currentTarget.selectionEnd)} /></label>}

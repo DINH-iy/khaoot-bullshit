@@ -33,3 +33,8 @@
 :is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) .timer-clock {
   width: 100%; height: auto; margin-inline: auto;
 }
+:is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) > p.timer:is(.timer-bar, .timer-ring, .timer-segments) {
+  inline-size: 100%; font-size: 14cqi;
+}
+:is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) .timer-track { inline-size: 100%; }
+:is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) > p.timer-ring { justify-content: center; }

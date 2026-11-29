@@ -1,4 +1,4 @@
-import { SCENE_TEXT_GRID_COLUMNS, ScenePrimaryTextPlacementSchema, type ScenePrimaryTextPlacement, SceneTextBoxesSchema, SceneTextStyleSchema, type SceneTextBox, type SceneTextBoxLayout, type SceneTextBoxPlacement, type SceneTextStyle } from '@party/contracts';
+import { TimerStyleSchema, SCENE_TEXT_GRID_COLUMNS, ScenePrimaryTextPlacementSchema, type ScenePrimaryTextPlacement, SceneTextBoxesSchema, SceneTextStyleSchema, type SceneTextBox, type SceneTextBoxLayout, type SceneTextBoxPlacement, type SceneTextStyle } from '@party/contracts';
 import type { Stage } from '../model.js';
 import { placeTextBoxes, type PlacedTextBox, type TextBoxPosition } from '../../presentation/scene-text-layout.js';
 import { moveTextMarks } from './text-marks.js';
@@ -9,6 +9,7 @@ export type SceneContentTarget = SceneTextTarget | 'timer';
 
 export const hasSlideTimer = (stage: Stage) => typeof stage.durationMs === 'number' && stage.durationMs > 0
   && !(stage.kind === 'minigame' && stage['game'] === 'stop-clock');
+export const sceneTimerStyle = (stage: Stage) => TimerStyleSchema.safeParse(stage['sharedTimerStyle']).data;
 export const sceneTimerPlacement = (stage: Stage) => ScenePrimaryTextPlacementSchema.safeParse(stage['timerPlacement']).data;
 
 export function placeSceneTimer(stage: Stage, placement?: ScenePrimaryTextPlacement): Stage {

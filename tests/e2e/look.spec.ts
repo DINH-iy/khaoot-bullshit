@@ -200,31 +200,71 @@ test('answer marks can be numbers, square and after the answer, and answers neve
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
 });
 
-test("the clock timer's example stays small, and its own colours reach the clock", async ({ page, baseURL }) => {
+test("compact timer controls apply colours to the shared-screen preview", async ({ page, baseURL }, testInfo) => {
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
   const section = page.getByRole('dialog', { name: 'Import a game from text' });
-  await section.getByLabel('Game text').fill(JSON.stringify({ title: `Clock colours ${Date.now()}`, scenes: [
+  await section.getByLabel('Game text').fill(JSON.stringify({ title: `Clock colours ${Date.now()}`, look: { theme: { colors: { accent: '#00ff00' } } }, scenes: [
     { id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris', seconds: 60 },
   ] }));
   await section.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('tab', { name: 'Look & feel' }).click();
+  await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
+  const previewTimer = page.locator('.look-tv .timer');
   const timer = page.locator('details.ed-section').filter({ has: page.locator('summary', { hasText: /^Timer/ }) });
   await timer.locator('summary').click();
   await timer.getByRole('button', { name: 'Shrinking clock' }).click();
-  const sample = timer.getByRole('img', { name: 'Timer example' });
-  // Reported: the example took a whole screen's height.
-  expect((await sample.boundingBox())!.height).toBeLessThan(80);
+  await expect(previewTimer.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(194, 196, 201)');
   await timer.getByRole('button', { name: /^Time left Standard/ }).click();
   const picker = page.getByRole('dialog', { name: 'Time left' });
   await picker.getByRole('button', { name: 'HEX', exact: true }).click();
   await picker.getByLabel('Hex code').fill('#00ff00');
   await picker.getByLabel('Hex code').press('Enter');
   await picker.getByLabel('Hex code').press('Escape');
-  await expect(sample.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(0, 255, 0)');
-  await timer.screenshot({ path: 'test-results/timer-colours.png' });
+  await expect(previewTimer.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(0, 255, 0)');
+  await timer.getByRole('button', { name: 'Progress ring' }).click();
+  await expect(previewTimer.locator('.timer-ring-face')).toHaveCount(1);
+  await expect(previewTimer.locator('.timer-ring-fill').first()).toHaveCSS('stroke', 'rgb(0, 255, 0)');
+  await timer.getByRole('button', { name: 'Arcade segments' }).click();
+  await expect(previewTimer.locator('.timer-track-cell')).toHaveCount(8);
+  await timer.getByRole('button', { name: 'Progress bar' }).click();
+  await expect(previewTimer.locator('.timer-track-bar')).toHaveCount(1);
+  await timer.getByRole('button', { name: 'Standard clock colours', exact: true }).click();
+  await expect(previewTimer.locator('.timer-track-fill').first()).toHaveCSS('background-color', 'rgb(194, 196, 201)');
+  await expect(timer.getByRole('button', { name: /^Almost up Standard/ }).locator('.color-chip > i')).toHaveCSS('background-color', 'rgb(219, 189, 148)');
+  await page.setViewportSize({ width: 1024, height: 900 });
+  for (const mode of ['light', 'dark']) {
+    if (mode === 'dark') {
+      await page.getByRole('button', { name: 'Game menu' }).click();
+      await page.getByRole('menuitem', { name: 'Dark mode' }).click();
+    }
+    const thumbnails = timer.locator('.timer-style-thumbnail');
+    await expect(thumbnails.first()).toHaveCSS('background-color', mode === 'light' ? 'rgb(225, 226, 229)' : 'rgb(54, 55, 60)');
+    const bounds = (await timer.boundingBox())!;
+    for (const item of await timer.locator('.timer-style-option').all()) {
+      const itemBounds = (await item.boundingBox())!;
+      expect(itemBounds.x + itemBounds.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+    }
+    for (const thumbnail of await thumbnails.filter({ has: page.locator('.timer-track') }).all()) {
+      const previewBounds = (await thumbnail.boundingBox())!;
+      const trackBounds = (await thumbnail.locator('.timer-track').boundingBox())!;
+      expect(trackBounds.x + trackBounds.width).toBeLessThanOrEqual(previewBounds.x + previewBounds.width);
+    }
+    const endingSwatch = timer.getByRole('button', { name: /^Almost up Standard/ });
+    await page.mouse.move(880, 150);
+    const restingBorder = await endingSwatch.locator('.color-chip').evaluate(element => getComputedStyle(element).boxShadow);
+    await endingSwatch.hover();
+    await expect(endingSwatch.locator('.color-chip')).toHaveCSS('box-shadow', restingBorder);
+    await endingSwatch.click();
+    await expect(page.getByRole('dialog', { name: 'Almost up' })).toBeVisible();
+    await expect(endingSwatch.locator('.color-chip')).toHaveCSS('box-shadow', restingBorder);
+    await page.keyboard.press('Escape');
+    await page.mouse.move(880, 150);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await timer.screenshot({ path: testInfo.outputPath(`timer-styles-${mode}.png`) });
+  }
 });
 
 test('scenes with their own look are tagged, explained in the preview, and can follow the game again', async ({ page, baseURL }) => {

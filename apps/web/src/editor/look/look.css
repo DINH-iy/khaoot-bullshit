@@ -210,11 +210,7 @@
 .style-change-actions { display: grid; gap: 8px; }
 .style-change-actions button { min-height: 44px; }
 .ed-dialog .style-change-actions button.primary { background: var(--e-accent); border-color: var(--e-accent); color: light-dark(#fff, #1d1730); font-weight: 700; }
-/* The example borrows the room's look (class room) but none of its page size: no full-screen height or bottom padding. */
-.look-panel .timer-samples.room { display: flex; gap: 12px; align-items: center; min-height: 0; padding: 10px 12px; border-radius: 12px; background: var(--r-bg1, #241a4d); font-size: 1rem; }
-.look-panel .timer-samples .timer-clock { width: 36px; height: 36px; flex: none; }
 .timer-colors { display: grid; gap: 8px; }
-.timer-samples .timer-clock.up { animation: none; }
 /* "This scene" uses the same frame as the other moments: the shared screen two thirds, the phone one third, same captions. */
 .look-scene .preview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .look-scene .preview > figure { min-width: 0; gap: 6px; }
@@ -234,3 +230,34 @@
 .own-look-banner .small-button:hover:not(:disabled) { border-color: var(--e-accent); }
 /* The banner takes its own row above the preview (the preview keeps the rest of the height). */
 .look-preview:has(> .own-look-banner) { grid-template-rows: auto auto minmax(0, 1fr); }
+
+.look-panel .ed-section-body:has(> .timer-style-options) { grid-template-columns: minmax(0, 1fr); }
+.timer-style-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.look-panel button.timer-style-option {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) 16px; align-items: center; gap: 10px;
+  padding: 4px 9px; min-width: 0; min-height: 44px; text-align: start; overflow-wrap: anywhere;
+  font-weight: 600; color: var(--e-text); border: 1px solid transparent; background: transparent;
+}
+.look-panel button.timer-style-option:hover { background: var(--e-panel); }
+.look-panel button.timer-style-option[aria-pressed=true] { border-color: var(--e-border); background: light-dark(#e9e9ec, #2c2d31); }
+.timer-style-option > svg { color: var(--e-accent); }
+.timer-style-thumbnail {
+  --r-text: light-dark(#535861, #c2c5cc);
+  --r-clock-face: var(--r-text);
+  --r-clock-time: var(--r-text);
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 3px 7px; min-width: 0; min-height: 28px;
+  color: var(--r-text); background: light-dark(#e1e2e5, #36373c); border-radius: 6px; overflow: hidden;
+  font-size: .8rem; font-variant-numeric: tabular-nums;
+}
+.timer-style-thumbnail .timer-track { inline-size: 100%; min-inline-size: 0; }
+.timer-style-thumbnail :is(.timer-clock, .timer-ring-face) { width: 20px; height: 20px; }
+
+.look-panel .timer-colors .color-trigger {
+  --pick-accent: light-dark(#686b72, #a7abb3);
+}
+.look-panel .timer-colors .color-trigger:is(:hover, [aria-expanded=true]) {
+  background: color-mix(in srgb, var(--e-text) 6%, transparent);
+}
+.look-panel .timer-colors .color-trigger:is(:hover, [aria-expanded=true]) > .color-chip {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15), 0 0 0 1px var(--pick-border);
+}

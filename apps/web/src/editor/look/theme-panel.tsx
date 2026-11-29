@@ -1,16 +1,16 @@
-import { contrast, resolveTheme, SLIDER_STYLES, THEME_PRESETS, type FullTheme, type Theme } from '@party/contracts';
+import { contrast, resolveTheme, SLIDER_STYLES, TIMER_STYLES, THEME_PRESETS, type FullTheme, type Theme } from '@party/contracts';
 import { FontFields, fontLabel } from './font-fields.js';
 import { fontCssFamily } from '../../presentation/theme-fonts.js';
-import { themeStyle } from '../../presentation/look.js';
+import { defaultTimerColors, themeStyle } from '../../presentation/look.js';
 import { DialSlider } from '../../ui/dial-slider.js';
 import '../../ui/game-slider.css';
 import { Section } from '../controls/section.js';
 import { Swatches } from '../controls/swatches.js';
 import { ColorPicker } from '../../ui/color-picker.js';
 import { useId, useRef, useState, type CSSProperties } from 'react';
-import { ClockFace } from '../../room/stage-timer.js';
+import { TimerGraphic } from '../../room/stage-timer.js';
 import { translate } from '../../i18n/texts.js';
-import { LOOK_TEXTS } from './look.text.js';
+import { LOOK_TEXTS, TIMER_STYLE_LABELS } from './look.text.js';
 const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
 /** A style's name in the editor's language (an unknown preset keeps its own name). */
 const styleName = (key: string) => `s.${key}` in LOOK_TEXTS.en ? t(`s.${key}` as keyof typeof LOOK_TEXTS.en) : THEME_PRESETS[key]?.name ?? key;
@@ -92,6 +92,7 @@ export function contrastWarnings(theme: FullTheme): string[] {
 export function ThemePanel({ theme, below, title = '', onChange, noAnswers = false }: { theme: Theme | undefined; below: (Theme | undefined)[]; title?: string; onChange: (theme: Theme | undefined) => void; noAnswers?: boolean }) {
   const [palette, setPalette] = useState<'import' | 'export' | null>(null);
   const layer = theme ?? {}; const full = resolveTheme(...below, theme);
+  const timerDefaults = defaultTimerColors(full.colors);
   const saved = useSavedStyles();
   // The style this look is exactly (nothing changed yet): a built-in one, or a saved one.
   const keys = Object.entries(layer).filter(([, value]) => value !== undefined).map(([key]) => key);
@@ -229,25 +230,29 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
       {full.sliderStyle === 'dial' && <DialPreview colors={full.colors} />}
     </Section>}
 
-    {!noAnswers && <Section title={t('timerTitle')} memory="look:timer" summary={t(full.timerStyle === 'clock' ? 'timerClock' : 'timerDigits')}>
-      <div className="segmented" role="group" aria-label={t('timerTitle')}>{(['digits', 'clock'] as const).map(key =>
-        <button key={key} type="button" aria-pressed={full.timerStyle === key} onClick={() => set({ timerStyle: key })}>{t(key === 'clock' ? 'timerClock' : 'timerDigits')}</button>)}</div>
-      {full.timerStyle === 'clock' && <><p className="field-title">{t('timerTurn')}</p>
+    {!noAnswers && <Section title={t('timerTitle')} memory="look:timer" summary={t(TIMER_STYLE_LABELS[full.timerStyle])}>
+      <div className="timer-style-options" role="group" aria-label={t('timerTitle')}>{TIMER_STYLES.map(key =>
+        <button key={key} type="button" className="timer-style-option" aria-pressed={full.timerStyle === key} onClick={() => set({ timerStyle: key })}>
+          <span className="timer-style-thumbnail" aria-hidden="true">
+            {key === 'digits' ? '0:14' : <TimerGraphic style={key} left={14000} total={20000} ending={false} up={false}
+              clockwise={full.timerTurn !== 'counterclockwise'} />}
+          </span>
+          <span>{t(TIMER_STYLE_LABELS[key])}</span>
+          {full.timerStyle === key && <Icon name="check" size={16} aria-hidden="true" />}
+        </button>)}</div>
+      {(full.timerStyle === 'clock' || full.timerStyle === 'ring') && <><p className="field-title">{t('timerTurn')}</p>
         <div className="segmented" role="group" aria-label={t('timerTurn')}>{(['clockwise', 'counterclockwise'] as const).map(key =>
-          <button key={key} type="button" aria-pressed={full.timerTurn === key} onClick={() => set({ timerTurn: key })}>{t(key === 'clockwise' ? 'timerClockwise' : 'timerCounter')}</button>)}</div>
-        {/* A live example: full, then emptying, then the red end. */}
-        <div className="timer-samples room" role="img" aria-label={t('timerSample')} style={themeStyle(full)}>
-          {[[20, 20], [14, 20], [3, 20], [0, 20]].map(([left, total]) => <ClockFace key={left} left={left! * 1000} total={total! * 1000} ending={left! <= 5} up={left === 0} clockwise={full.timerTurn !== 'counterclockwise'} />)}</div>
-        {/* The clock's colours: its rim, the time left and the last seconds (standard: the look's text, accent and danger colours). */}
+          <button key={key} type="button" aria-pressed={full.timerTurn === key} onClick={() => set({ timerTurn: key })}>{t(key === 'clockwise' ? 'timerClockwise' : 'timerCounter')}</button>)}</div></>}
+      {full.timerStyle !== 'digits' && <>
         <p className="field-title">{t('timerColours')}</p>
-        <div className="color-grid timer-colors">{([['face', 'text', 'timerFace'], ['time', 'accent', 'timerTime'], ['ending', 'danger', 'timerEnding']] as const).map(([name, standard, label]) => {
-          const value = full.timerColors[name] ?? full.colors[standard];
+        <div className="color-grid timer-colors">{([['face', 'timerFace'], ['time', 'timerTime'], ['ending', 'timerEnding']] as const).map(([name, label]) => {
+          const value = full.timerColors[name] ?? timerDefaults[name];
           return <ColorPicker key={name} className="color-field" value={value} label={t(label)} suggestions={lookColors} onChange={color => set({ timerColors: { ...full.timerColors, [name]: color } })}>
             <span className="color-field-text"><span>{t(label)}</span><code>{full.timerColors[name] ? value.toUpperCase() : t('timerStandard')}</code></span>
           </ColorPicker>;
         })}</div>
         {Object.keys(full.timerColors).length > 0 && <button type="button" className="small-button" onClick={() => set({ timerColors: undefined })}>{t('timerColoursReset')}</button>}</>}
-      <p className="hint">{t('timerHint')}</p>
+      {full.timerStyle === 'clock' && <p className="hint">{t('timerHint')}</p>}
     </Section>}
 
     {!noAnswers && <Section title={t('answerMarks')} memory="look:marks" summary={markName}>

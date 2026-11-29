@@ -86,7 +86,9 @@ const FullColorsSchema = z.object({
 export const ColorsSchema = FullColorsSchema.partial().strict();
 export const SLIDER_STYLES = ['blade', 'notch', 'ring', 'dial'] as const;
 /** How a round's time left shows: as numbers (“1:25 left”) or as a round clock that empties and flashes red at the end. */
-export const TIMER_STYLES = ['digits', 'clock'] as const;
+export const TIMER_STYLES = ['digits', 'clock', 'bar', 'ring', 'segments'] as const;
+export const TimerStyleSchema = z.enum(TIMER_STYLES);
+export type TimerStyle = z.infer<typeof TimerStyleSchema>;
 /** Which way the clock's time runs out: clockwise like a clock hand (standard), or the other way. */
 export const TIMER_TURNS = ['clockwise', 'counterclockwise'] as const;
 /** The clock's own colours (left out: the look's text, accent and danger colours): its rim and hub, the time left, and the last seconds. */
@@ -96,7 +98,7 @@ export const ThemeSchema = z.object({
   colors: ColorsSchema.optional(),
   font: ThemeFontSchema.optional(), headingFont: ThemeFontSchema.optional(),
   radius: z.number().int().min(0).max(40).optional(), textScale: z.number().min(.8).max(1.6).optional(),
-  sliderStyle: z.enum(SLIDER_STYLES).optional(), timerStyle: z.enum(TIMER_STYLES).optional(), timerTurn: z.enum(TIMER_TURNS).optional(),
+  sliderStyle: z.enum(SLIDER_STYLES).optional(), timerStyle: TimerStyleSchema.optional(), timerTurn: z.enum(TIMER_TURNS).optional(),
   timerColors: TimerColorsSchema.optional(),
   background: z.enum(['gradient', 'solid', 'dots', 'stripes', 'glow', 'grid']).optional(), tiles: z.enum(['filled', 'outline', 'glass', 'flat']).optional(),
   backgroundMotion: z.enum(['none', 'starlight', 'light-lines']).optional(),
