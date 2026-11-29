@@ -10,7 +10,7 @@ import { refusalText } from './refusals.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
-import { MediaControlSchema, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot } from '@party/contracts';
+import { MediaControlSchema, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot } from '@party/contracts';
 
 export function useRoom(sessionId: string | undefined, display = false) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot>(); const [connection, setConnection] = useState('Connecting');
@@ -19,6 +19,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   const [pending, setPending] = useState<GameCommand>(); const [saving, setSaving] = useState(false); const [clockOffset, setClockOffset] = useState(0); const [confirmMs, setConfirmMs] = useState<number | null>(null);
   // Live minigame signals: GO the moment it happens, and the running tap counts of a race.
   // Counts challenge updates pushed to this phone; the challenges sheet reloads when it changes.
+  const [displayMusic, setDisplayMusic] = useState<MusicProgress>();
   const [challengeTick, setChallengeTick] = useState(0);
   const [go, setGo] = useState<{ stageRunId: string; goAt: string; receivedAt: number } | null>(null); const [progress, setProgress] = useState<{ stageRunId: string; counts: { playerId: string; count: number }[] } | null>(null);
   // The soundboard: the latest sound to play (screens), and until when this phone waits before its next one (server time).
@@ -39,6 +40,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   useEffect(() => {
     // Another room (back to the lobby): nothing of the previous room may show or act in the meantime.
     setSnapshot(undefined);
+    setDisplayMusic(undefined);
     setDeniedSession(undefined);
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); } } } catch { /* Online submission remains available. */ }
@@ -157,6 +159,10 @@ export function useRoom(sessionId: string | undefined, display = false) {
     socket.on('minigame.go', (data: { stageRunId?: unknown; goAt?: unknown }) => { if (mounted && typeof data?.stageRunId === 'string' && typeof data.goAt === 'string') { setGo({ stageRunId: data.stageRunId, goAt: data.goAt, receivedAt: performance.now() }); requestSync(); } });
     socket.on('drawing.live', (data: unknown) => { if (mounted) liveStrokes.apply(data); });
     socket.on('room.reaction', (data: unknown) => { if (mounted) reactions.add(data); });
+    socket.on('room.music-progress', (data: unknown) => {
+      const progress = MusicProgressSchema.nullable().safeParse(data);
+      if (mounted && progress.success) setDisplayMusic(progress.data ?? undefined);
+    });
     socket.on('room.mediaControl', (data: unknown) => {
       const parsed = MediaControlSchema.safeParse(data && typeof data === 'object' ? { stageRunId: (data as { stageRunId?: unknown }).stageRunId, action: (data as { action?: unknown }).action } : null);
       const id = (data as { id?: unknown } | null)?.id;
@@ -180,7 +186,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     document.addEventListener('visibilitychange', foreground); window.addEventListener('online', foreground); socket.connect();
     return () => { mounted = false; setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
-  return { snapshot, denied: deniedSession !== undefined && deniedSession === sessionId, connection, message, samples, reconnects, pending, saving, clockOffset, confirmMs, go, progress, challengeTick,
+  return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, connection, message, samples, reconnects, pending, saving, clockOffset, confirmMs, go, progress, challengeTick,
     /** A tap race's running count; fire-and-forget, the final result is the saved one. */
     // Not volatile: a report waits for a busy connection instead of being dropped, so the server sees every tap it can.
     sendTaps(stageRunId: string, count: number) { socketRef.current?.emit('minigame.taps', { stageRunId, count }); },
@@ -190,6 +196,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     /** A sound of the game's soundboard on the shared screen; the server says when this phone may play the next. */
     sendSound(sound: number) { socketRef.current?.emit('room.sound', { sound }); },
     /** The 8-ball shooter's aim while lining up; dropped when the connection is busy, the next one replaces it. */
+    sendMusicProgress(progress: MusicProgress | null) { socketRef.current?.volatile.emit('room.music-progress', progress); },
     sendPoolAim(aim: PoolAim) { socketRef.current?.volatile.emit('room.pool-aim', aim); },
     /** An emoji or sticker for the shared screen; fire-and-forget (the server limits the pace). */
     sendReaction(reaction: number) { socketRef.current?.volatile.emit('room.react', { reaction }); },

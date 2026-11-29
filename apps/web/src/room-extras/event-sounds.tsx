@@ -9,17 +9,19 @@ import { playCue } from './sounds.js';
  */
 export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: number }) {
   const stage = state.view.stage; const on = state.settings.eventSounds !== false;
+  const revealSound = state.settings.revealSound ?? 'soft';
   const seen = useRef<{ stage?: string | undefined; status?: string | undefined; revealed?: boolean; game?: string | undefined; ticked: Set<string> }>({ ticked: new Set() });
   // Round end, reveal and winner: when the state changes, not when a screen first loads it.
   useEffect(() => {
     const before = seen.current; const status = state.view.status;
     if (on && before.stage === stage?.id) {
-      if (before.status === 'ACTIVE' && stage?.status === 'CLOSED') playCue('end');
-      if (before.revealed === false && stage?.revealed) playCue(stage.reveal?.answer?.kind === 'choice' && stage.reveal.answer.correctChoiceKey ? 'correct' : 'reveal');
+      if (before.revealed === false && stage?.revealed && revealSound !== 'off') {
+        playCue(revealSound === 'percussion' ? 'percussion' : stage.reveal?.answer?.kind === 'choice' && stage.reveal.answer.correctChoiceKey ? 'correct' : 'reveal');
+      } else if (before.status === 'ACTIVE' && stage?.status === 'CLOSED') playCue('end');
     }
     if (on && before.game !== undefined && before.game !== 'FINISHED' && status === 'FINISHED') playCue('winner');
     seen.current = { ...before, stage: stage?.id, status: stage?.status, revealed: stage?.revealed ?? false, game: status };
-  }, [on, stage?.id, stage?.status, stage?.revealed, state.view.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [on, revealSound, stage?.id, stage?.status, stage?.revealed, state.view.status]); // eslint-disable-line react-hooks/exhaustive-deps
   // The last five seconds of a running round.
   useEffect(() => {
     if (!on || !stage?.deadlineAt || stage.status !== 'ACTIVE' || state.view.status !== 'RUNNING') return;

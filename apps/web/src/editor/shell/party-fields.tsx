@@ -10,6 +10,7 @@ import { OwnReactionView } from '../../room-extras/reactions.js';
 import { playSound } from '../../room-extras/sounds.js';
 import { SOUND_TEXTS } from '../../room-extras/sounds.text.js';
 import { PARTY_FIELDS_TEXTS } from './party-fields.text.js';
+import { AudioPlayerButton } from '../../presentation/audio-player.js';
 
 /**
  * Game settings → Reactions & sounds: the game's own reactions (`ownReactions`) and its soundboard (`soundboard`;
@@ -44,7 +45,7 @@ export function PartyFields({ definition, onChange }: { definition: Definition; 
     <p className="hint">{t('soundsHint')}</p>
     <ol className="sound-list">{sounds.map((sound, index) => <li key={`${index}-${nameOf(sound)}`}>
       <span className="music-name">{nameOf(sound)}</span>
-      {sound.kind === 'media' ? <audio src={sceneMediaUrl(sound.id)} controls preload="none" aria-label={t('listen', { name: nameOf(sound) })} />
+      {sound.kind === 'media' ? <AudioPlayerButton url={sceneMediaUrl(sound.id)} trackName={nameOf(sound)} />
         : <button type="button" className="icon-only" aria-label={t('listen', { name: nameOf(sound) })} onClick={() => playSound(sound)}><Icon name="play" size={14} /></button>}
       <button type="button" className="icon-only danger-icon" aria-label={t('remove', { name: nameOf(sound) })} onClick={() => setSounds(sounds.filter((_, at) => at !== index))}><Icon name="trash" size={14} /></button>
     </li>)}</ol>

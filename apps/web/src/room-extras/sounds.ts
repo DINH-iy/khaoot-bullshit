@@ -57,12 +57,19 @@ export function playSound(sound: Sound | UrlSound): boolean {
 }
 
 /** The shared screen's short cues: the last seconds of a round, its end, the reveal (a right answer) and the winner. */
-export type EventCue = 'tick' | 'end' | 'reveal' | 'correct' | 'winner';
+export type EventCue = 'tick' | 'end' | 'reveal' | 'correct' | 'percussion' | 'winner';
 const CUES: Record<EventCue, (audio: AudioContext, start: number) => void> = {
-  tick: (audio, start) => tone(audio, start, { at: 0, frequency: 1046.5, length: 0.08, type: 'square', volume: 0.08 }),
-  end: (audio, start) => { tone(audio, start, { at: 0, frequency: 196, length: 1.4, type: 'sine', volume: 0.3 }); tone(audio, start, { at: 0, frequency: 392, length: 1, type: 'sine', volume: 0.1 }); },
-  reveal: (audio, start) => [0, 0.09, 0.18].forEach((at, index) => tone(audio, start, { at, frequency: [523.25, 659.25, 783.99][index]!, length: 0.3, type: 'triangle', volume: 0.16 })),
-  correct: (audio, start) => [0, 0.1, 0.2, 0.3].forEach((at, index) => tone(audio, start, { at, frequency: [659.25, 783.99, 987.77, 1318.51][index]!, length: 0.4, type: 'triangle', volume: 0.16 })),
+  tick: (audio, start) => noise(audio, start, 0, 0.055, 0.14, 1450),
+  end: (audio, start) => {
+    noise(audio, start, 0, 0.14, 0.18, 620);
+    tone(audio, start, { at: 0, frequency: 165, to: 124, length: 0.22, type: 'sine', volume: 0.12 });
+  },
+  reveal: (audio, start) => tone(audio, start, { at: 0, frequency: 440, length: 0.24, type: 'sine', volume: 0.13 }),
+  correct: (audio, start) => {
+    tone(audio, start, { at: 0, frequency: 440, length: 0.18, type: 'sine', volume: 0.11 });
+    tone(audio, start, { at: 0.065, frequency: 659.25, length: 0.25, type: 'sine', volume: 0.12 });
+  },
+  percussion: (audio, start) => { noise(audio, start, 0, 0.10, 0.18, 900); noise(audio, start, 0.10, 0.15, 0.15, 1450); },
   winner: (audio, start) => SYNTH.fanfare(audio, start),
 };
 export function playCue(cue: EventCue) {

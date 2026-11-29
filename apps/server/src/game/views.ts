@@ -1,6 +1,6 @@
 import { ballotTally } from './scoring/ballot.js';
 import { introView, readExplain } from './explain.js';
-import { scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -231,12 +231,18 @@ async function songInfo(tx: { gameMedia: { findMany: (args: { where: { id: { in:
  * The room's music: the game's playlist and what the scene on screen does with it (contracts/media.ts).
  * Null when nothing would ever play: no playlist and no song of the scene's own.
  */
-export function musicView(definition: { music?: { tracks: { id: string }[]; shuffle?: boolean | undefined; fade?: boolean | undefined } | undefined }, stage: { music?: SceneMusic | undefined; media?: SceneMedia | undefined; youtube?: YouTubeClip | undefined } | null, songs: SongInfo): PublicMusic | null {
+export function musicView(definition: { music?: GameMusic | undefined }, stage: { music?: SceneMusic | undefined; media?: SceneMedia | undefined; youtube?: YouTubeClip | undefined } | null, songs: SongInfo): PublicMusic | null {
   const song = (id: string) => { const info = songs.get(id); return info ? { id, url: sceneMediaUrl(id), title: info.title, credit: info.credit } : null; };
-  const playlist = (definition.music?.tracks ?? []).map(track => song(track.id)).filter(entry => entry !== null);
+  const playlist = (definition.music?.tracks ?? []).flatMap(track => {
+    const entry = song(track.id);
+    return entry ? [{ ...entry, ...(track.clip ? { clip: track.clip } : {}) }] : [];
+  });
   const music = stage?.music ?? { mode: 'keep' as const };
   const own = music.mode === 'play' ? song(music.track.id) : null;
   if (!playlist.length && !own) return null;
-  return { playlist, scene: { mode: music.mode === 'play' && !own ? 'keep' : music.mode, track: own }, duck: Boolean(stage?.youtube) || stage?.media?.kind === 'video' || stage?.media?.kind === 'audio',
+  return { playlist, scene: { mode: music.mode === 'play' && !own ? 'keep' : music.mode, track: own,
+    ...('mix' in music && music.mix ? { mix: music.mix } : {}), ...(music.mode === 'play' && own && music.timing ? { timing: music.timing } : {}),
+    ...(music.mode === 'play' && own && music.clip ? { clip: music.clip } : {}) },
+    duck: Boolean(stage?.youtube) || stage?.media?.kind === 'video' || stage?.media?.kind === 'audio',
     ...(definition.music?.shuffle ? { shuffle: true } : {}), ...(definition.music?.fade ? { fade: true } : {}) };
 }

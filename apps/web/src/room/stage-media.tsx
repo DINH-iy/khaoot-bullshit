@@ -5,6 +5,7 @@ import { useTexts } from '../i18n/texts.js';
 import { YOUTUBE_TEXTS } from '../presentation/youtube.text.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 import { FaIcon } from '../presentation/icons.js';
+import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
 import { AudioWaveform } from './audio-waveform.js';
 import { formatRemaining } from './stage-timer.js';
 
@@ -170,6 +171,16 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
   const clipLength = Math.max(0, endAt - start);
   const elapsed = Math.min(clipLength, Math.max(0, audio.time - start));
   const toggle = () => { if (element.current?.paused) play(); else element.current?.pause(); };
+  const seek = (time: number) => {
+    const player = element.current;
+    if (!player) return;
+    player.currentTime = Math.min(endAt, Math.max(start, time));
+    readAudio();
+  };
+  const volume = <label className="scene-audio-volume"><span>{t('songVolume')}</span>
+    <input type="range" min={0} max={1} step={.02} value={audio.volume}
+      onChange={event => { if (element.current) element.current.volume = event.currentTarget.valueAsNumber; }} />
+  </label>;
   return <figure className={`stage-media ${media.kind}`}>
     {media.kind === 'video'
       ? <video ref={element} src={media.url} controls playsInline preload={preview ? 'metadata' : 'auto'} onPlay={hold} {...clipEvents} aria-label={t('video', { label })} />
@@ -179,19 +190,32 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
           onPlay={() => { hold(); readAudio(); }} onPlaying={readAudio} onPause={readAudio} onEnded={readAudio}
           onSeeking={seekToStart} onSeeked={readAudio} onVolumeChange={readAudio}
           onTimeUpdate={() => { stopAtEnd(); readAudio(); }} />
-        {media.waveform !== false && <AudioWaveform url={media.url} duration={audio.duration} currentTime={audio.time} start={start} end={end} />}
+        {media.waveform !== false && <AudioWaveform url={media.url} duration={audio.duration} currentTime={audio.time} start={start} end={end} bars />}
         <div className="scene-audio-transport">
           <button type="button" className="scene-audio-toggle" onClick={toggle} disabled={paused} aria-label={t(audio.playing ? 'pauseSong' : 'playSong')}>
             <FaIcon name={audio.playing ? 'pause' : 'play'} />
           </button>
           <div className="scene-audio-timeline">
             <input type="range" aria-label={t('seekSong')} aria-valuetext={formatRemaining(elapsed * 1000)} min={0} max={clipLength} step={.01} value={elapsed}
-              disabled={clipLength === 0} onChange={event => { if (element.current) { element.current.currentTime = start + Number(event.target.value); readAudio(); } }} />
+              disabled={clipLength === 0} onChange={event => seek(start + event.currentTarget.valueAsNumber)} />
             <span className="scene-audio-time">{formatRemaining(elapsed * 1000)} / {formatRemaining(clipLength * 1000)}</span>
           </div>
         </div>
-        <label className="scene-audio-volume"><span>{t('songVolume')}</span><input type="range" min={0} max={1} step={.02} value={audio.volume}
-          onChange={event => { if (element.current) element.current.volume = Number(event.target.value); }} /></label>
+        <div className="scene-audio-controls">
+          {volume}
+          {!preview && <AudioDialogButton title={t('song', { label })}>
+            <div className="audio-player">
+              <AudioTimeline url={media.url} duration={audio.duration} position={audio.time} onSeek={seek}
+                {...(media.trim && { clip: { start, ...(end !== undefined && { end }) } })} />
+              <div className="audio-player-transport">
+                <button type="button" className="small-button" onClick={toggle} disabled={paused}>
+                  <FaIcon name={audio.playing ? 'pause' : 'play'} /> {t(audio.playing ? 'pauseSong' : 'playSong')}
+                </button>
+                {volume}
+              </div>
+            </div>
+          </AudioDialogButton>}
+        </div>
       </div>}
     {media.kind === 'video' && blocked && !paused && <button type="button" className="primary stage-media-play" onClick={play}><FaIcon name="play" /> {t('playVideo')}</button>}
   </figure>;

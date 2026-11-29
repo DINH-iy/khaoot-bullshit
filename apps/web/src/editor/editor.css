@@ -1032,9 +1032,9 @@
 .music-fields { display: grid; gap: 8px; }
 .music-list { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 6px; }
 .music-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name up remove" "player player player"; gap: 4px 6px; align-items: center; }
-.music-list .music-name { grid-area: name; } .music-list audio { grid-area: player; width: 100%; height: 36px; }
+.music-list .music-name { grid-area: name; } .music-list li > button[aria-haspopup=dialog] { grid-area: player; justify-self: start; }
 .music-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.music-own { display: grid; gap: 6px; } .music-own audio { width: 100%; height: 36px; }
+.music-own { display: grid; gap: 6px; }
 /* A scene's intro (explain-fields.tsx): the points it will show next to the switch, and its picture with Change and remove. */
 .hint-inline { color: var(--e-muted); font-weight: 400; }
 .intro-picture { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -1214,7 +1214,7 @@
 /* The soundboard list in Reactions & sounds looks like the playlist. */
 .sound-list { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 6px; }
 .sound-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name up remove" "player player player"; gap: 4px 6px; align-items: center; }
-.sound-list .music-name { grid-area: name; } .sound-list audio { grid-area: player; width: 100%; height: 36px; }
+.sound-list .music-name { grid-area: name; } .sound-list li > button[aria-haspopup=dialog] { grid-area: player; justify-self: start; }
 .sound-list li { grid-template-columns: minmax(0, 1fr) auto auto; }
 
 .canvas-text-controls { display: grid; gap: 8px; }

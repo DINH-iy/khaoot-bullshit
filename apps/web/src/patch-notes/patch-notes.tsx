@@ -20,7 +20,7 @@ export function PatchNotesButton() {
       if (!response.ok) return;
       const additions: PatchNoteDay[] = await response.json();
       const days = new Map(PATCH_NOTES.map(({ date, changes }) => [date, changes]));
-      for (const { date, changes } of additions) days.set(date, [...changes, ...(days.get(date) ?? [])]);
+      for (const { date, changes } of additions) days.set(date, [...new Set([...changes, ...(days.get(date) ?? [])])]);
       if (!controller.signal.aborted) {
         setNotes([...days].sort(([left], [right]) => right.localeCompare(left)).map(([date, changes]) => ({ date, changes })));
       }

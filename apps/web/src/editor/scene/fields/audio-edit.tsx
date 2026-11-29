@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ImportYouTubeAudioSchema, MAX_AUDIO_CLIP_SECONDS, TrimAudioSchema, sceneMediaUrl, type LibraryItem } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { AUDIO_EDIT_TEXTS } from './audio-edit.text.js';
+import { AudioTimeline } from '../../../presentation/audio-player.js';
 
 export type AudioEdit = { kind: 'youtube' } | { kind: 'trim'; item: LibraryItem };
 
@@ -18,6 +19,7 @@ export function AudioEditForm({ edit, busy, save, back }: {
   const [start, setStart] = useState('0');
   const [end, setEnd] = useState('');
   const [duration, setDuration] = useState<number>();
+  const [position, setPosition] = useState(0);
   const [previewing, setPreviewing] = useState(false);
   const [previewFailed, setPreviewFailed] = useState(false);
   const player = useRef<HTMLAudioElement>(null);
@@ -45,12 +47,16 @@ export function AudioEditForm({ edit, busy, save, back }: {
     <div className="media-audio-fields">
       <p className="hint">{t(item ? 'trimHelp' : 'importHelp')}</p>
       {!item && <label>{t('url')}<input autoFocus type="url" maxLength={2048} value={link} onChange={event => setLink(event.target.value)} disabled={busy} required /></label>}
-      {item && <audio ref={player} className="media-preview audio" controls src={sceneMediaUrl(item.id)} preload="metadata" aria-label={item.name}
+      {item && <><audio ref={player} hidden src={sceneMediaUrl(item.id)} preload="metadata" aria-hidden="true"
         onLoadedMetadata={event => {
           const seconds = Math.floor(event.currentTarget.duration * 1000) / 1000;
           if (Number.isFinite(seconds)) { setDuration(seconds); setEnd(String(Math.min(seconds, MAX_AUDIO_CLIP_SECONDS))); }
-        }} onTimeUpdate={event => { if (previewing && event.currentTarget.currentTime >= Number(end)) stopPreview(); }}
-        onPause={() => setPreviewing(false)} onEnded={() => setPreviewing(false)} onError={() => setPreviewFailed(true)} />}
+        }} onTimeUpdate={event => { setPosition(event.currentTarget.currentTime); if (previewing && event.currentTarget.currentTime >= Number(end)) stopPreview(); }}
+        onPause={() => setPreviewing(false)} onEnded={() => setPreviewing(false)} onError={() => setPreviewFailed(true)} />
+        <AudioTimeline url={sceneMediaUrl(item.id)} position={position} duration={duration ?? 0} onSeek={seconds => {
+          setPosition(seconds);
+          if (player.current) player.current.currentTime = seconds;
+        }} /></>}
       <label>{t('name')}<input autoFocus={Boolean(item)} value={name} maxLength={120} onChange={event => setName(event.target.value)} disabled={busy} required /></label>
       {item ? <>
         <div className="media-trim-times">

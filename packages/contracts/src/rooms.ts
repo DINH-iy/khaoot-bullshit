@@ -6,10 +6,24 @@ import { GameIdSchema, GameErrorCodeSchema, SessionViewSchema } from './game.js'
 import { PlayerLookSchema } from './players.js';
 import { ArcadeLinkSchema } from './arcade.js';
 import { TranslatedTextsSchema } from './presentation.js';
+import { MusicMixSchema } from './media.js';
 
 export const AutoRevealSecondsSchema = z.number().int().min(0).max(120);
 export const MAX_IDLE_CLOSE_MINUTES = 1440;
 export const IdleCloseMinutesSchema = z.number().int().min(0).max(MAX_IDLE_CLOSE_MINUTES);
+export const RevealSoundSchema = z.enum(['soft', 'percussion', 'off']);
+export const RoomMusicMixSchema = z.object({ stageRunId: GameIdSchema, mix: MusicMixSchema.nullable() }).strict();
+export const RoomMusicTransportSchema = z.object({
+  paused: z.boolean(),
+  action: z.discriminatedUnion('kind', [
+    z.object({ id: GameIdSchema, kind: z.enum(['previous', 'next']) }).strict(),
+    z.object({ id: GameIdSchema, kind: z.literal('seek'), seconds: z.number().min(0).max(86400) }).strict(),
+  ]).optional(),
+}).strict();
+export type RoomMusicTransport = z.infer<typeof RoomMusicTransportSchema>;
+export const MusicProgressSchema = z.object({ trackId: GameIdSchema, scene: z.boolean(), playlistIndex: z.number().int().min(0).max(29).optional(),
+  position: z.number().min(0).max(86400), duration: z.number().positive().max(86400) }).strict();
+export type MusicProgress = z.infer<typeof MusicProgressSchema>;
 
 export const ROOM_CODE_LENGTH = 6;
 export const RoomCodeSchema = z.string().trim().toUpperCase().regex(/^[A-Z2-9]{6}$/);
@@ -28,11 +42,11 @@ export const ClaimRoomSchema = z.object({ token: z.string().regex(/^[A-Za-z0-9_-
 export const ConnectRoomSchema = z.object({ sessionId: GameIdSchema, display: z.literal(true).optional(), seat: z.number().int().min(1).max(16).optional() }).strict();
 export const NetworkErrorCodeSchema = z.enum([
   ...GameErrorCodeSchema.options, 'UNAUTHORIZED', 'CREDENTIAL_EXPIRED', 'AUTH_UNAVAILABLE', 'ROOM_NOT_AVAILABLE', 'RATE_LIMITED', 'ORIGIN_REJECTED', 'FILE_TOO_LARGE', 'UNSUPPORTED_MEDIA', 'STORAGE_FULL', 'SEAT_UNAVAILABLE', 'SEAT_DENIED', 'SIDE_GAMES_OFF', 'CHIPS_OFF', 'SIDE_GAMES_PAUSED', 'NOT_ENOUGH_CHIPS', 'NAME_TAKEN', 'PREFAB_LIMIT', 'SAVE_POINT_LIMIT', 'STYLE_LIMIT', 'GROUP_FULL',
-  'AUDIO_TOOLS_UNAVAILABLE', 'AUDIO_IMPORT_FAILED', 'AUDIO_TRIM_FAILED', 'FONT_IMPORT_FAILED',
+  'AUDIO_TOOLS_UNAVAILABLE', 'AUDIO_IMPORT_FAILED', 'AUDIO_ALREADY_PRESENT', 'AUDIO_TRIM_FAILED', 'FONT_IMPORT_FAILED',
   'LOBBY_PASSWORD_REQUIRED', 'LOBBY_LOCKED', 'LOBBY_FULL', 'ARCADE_FULL', 'ROUND_ON', 'NOT_ENOUGH_PLAYERS', 'MEDIA_IN_USE',
 ]);
 export type NetworkErrorCode = z.infer<typeof NetworkErrorCodeSchema>;
-export type RoomReply<T> = { ok: true; data: T } | { ok: false; error: { code: NetworkErrorCode } };
+export type RoomReply<T> = { ok: true; data: T } | { ok: false; error: { code: NetworkErrorCode; existingName?: string } };
 /**
  * A game's own starting room settings (editor → Game settings → Room settings, or `"room"` in an imported game).
  * A room of the game starts with them; the host can still change them in the room, except the round-closing
@@ -46,6 +60,7 @@ export const GameRoomSettingsSchema = z.object({
   soundboard: z.boolean().optional(),
   // `eventSounds`: the shared screen plays short cues: the last seconds of a round, its end, the reveal and the winner.
   eventSounds: z.boolean().optional(),
+  revealSound: RevealSoundSchema.optional(),
   breakVotes: z.boolean().optional(), breakPercent: z.number().int().min(10).max(100).optional(),
   autoClose: z.boolean().optional(), autoCloseSeconds: z.number().int().min(1).max(30).optional(),
 }).strict();
@@ -64,7 +79,8 @@ export const RoomSnapshotSchema = z.object({
   players: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40), connected: z.boolean(), look: PlayerLookSchema, canBan: z.boolean().optional() }).strict()),
   settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
     // Settings the game fixed now that it has started; the host sees them but cannot change them.
-    locked: z.array(z.enum(GAME_LOCKED_SETTINGS)).optional(), idleCloseMinutes: IdleCloseMinutesSchema.optional(), keepOpen: z.boolean().optional() }).strict(),
+    locked: z.array(z.enum(GAME_LOCKED_SETTINGS)).optional(), idleCloseMinutes: IdleCloseMinutesSchema.optional(), keepOpen: z.boolean().optional(),
+    revealSound: RevealSoundSchema.optional(), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional() }).strict(),
   // A break: the game is paused for everyone until the host continues. `votes`/`needed`: the players' vote for one.
   break: z.object({ active: z.boolean(), startedAt: z.string().datetime().nullable(), votes: z.number().int().min(0), needed: z.number().int().min(1), voted: z.boolean() }).strict(),
   // Host only: new phones waiting to take over a seat. Empty for everyone else.
@@ -108,6 +124,7 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   quickTimeSeconds: z.number().int().min(5).max(600),
   // `music`: the game's music plays (on the shared screen); `musicVolume`: how loud, 0 to 100.
   music: z.boolean(), musicVolume: z.number().int().min(0).max(100),
+  musicMix: RoomMusicMixSchema, musicTransport: RoomMusicTransportSchema, revealSound: RevealSoundSchema,
   // `signup`: a guest may make their own account while joining (and sees their personal key once).
   signup: z.boolean(),
   // `testBench`: phones on the test bench (several players in one browser) may join this room.

@@ -360,24 +360,26 @@ test('a song plays in one place only: the host screen when no shared screen is c
   const cut = page.getByRole('dialog', { name: 'Cut clip' });
   await cut.getByLabel('Start time (seconds)').fill('2');
   await cut.getByLabel('End time (seconds)').fill('5');
-  const waveform = cut.locator('.audio-waveform');
+  await cut.getByRole('button', { name: /Audio player.*Thinking music/ }).click();
+  const preview = page.getByRole('dialog', { name: 'Thinking music.wav' });
+  const waveform = preview.locator('.audio-waveform');
   await expect(waveform).toBeVisible();
   const path = (await waveform.locator('path').getAttribute('d'))!;
-  expect(new Set([...path.matchAll(/,([\d.]+)/g)].map(point => point[1])).size).toBeGreaterThan(2);
+  expect(new Set([...path.matchAll(/v([\d.]+)h-/g)].map(point => point[1])).size).toBeGreaterThan(2);
+  await page.keyboard.press('Escape');
+  await expect(cut).toBeVisible();
   await cut.getByLabel('Show waveform').uncheck();
-  await expect(waveform).toHaveCount(0);
   await cut.getByLabel('Show waveform').check();
   await cut.getByRole('button', { name: 'Use this', exact: true }).click();
   const canvasAudio = page.locator('.scene-canvas .scene-audio-player');
   const sidebar = page.getByRole('group', { name: 'Picture, video or song' });
   await expect(canvasAudio).toBeVisible();
-  const play = sidebar.getByRole('button', { name: 'Play the song' });
-  await expect(play).toHaveCSS('height', '44px');
-  await expect(play.locator('svg')).toHaveCSS('width', '16px');
-  await expect(play.locator('svg')).toHaveCSS('height', '16px');
-  await play.click();
-  await sidebar.getByRole('button', { name: 'Pause the song' }).click();
-  await expect(sidebar.getByRole('button', { name: 'Play the song' })).toBeVisible();
+  const openPlayer = sidebar.getByRole('button', { name: /Audio player.*Thinking music/ });
+  await openPlayer.click();
+  await preview.getByRole('button', { name: 'Play track' }).click();
+  await preview.getByRole('button', { name: 'Pause track' }).click();
+  await expect(preview.getByRole('button', { name: 'Play track' })).toBeVisible();
+  await preview.getByRole('button', { name: 'Close', exact: true }).click();
   const size = (await sidebar.getByRole('combobox', { name: 'Media size' }).boundingBox())!;
   const checkbox = (await sidebar.getByLabel('Show waveform').boundingBox())!;
   expect(checkbox.y + checkbox.height / 2).toBeCloseTo(size.y + size.height / 2, 0);
@@ -385,7 +387,7 @@ test('a song plays in one place only: the host screen when no shared screen is c
   await expect(canvasAudio.locator('.audio-waveform')).toHaveCount(0);
   await sidebar.getByLabel('Show waveform').check();
   await expect(canvasAudio.locator('.audio-waveform')).toBeVisible();
-  await sidebar.getByRole('button', { name: 'Media settings' }).click();
+  await page.locator('.scene-canvas').getByRole('button', { name: 'Media settings' }).click();
   await page.getByRole('button', { name: 'Back to library' }).click();
   await expect(item.locator('.media-item-info')).toContainText('In this scene');
   const actions = await item.locator('.media-item-actions button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().y));
@@ -417,12 +419,20 @@ test('a song plays in one place only: the host screen when no shared screen is c
     await expect(audio).toHaveJSProperty('paused', false);
     await expect(audio).toHaveJSProperty('paused', true, { timeout: 7_000 });
     await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeCloseTo(5, 1);
+    const songPlayer = page.locator('.stage-media.audio');
+    await songPlayer.getByRole('button', { name: 'Audio player' }).click();
+    const livePlayer = songPlayer.getByRole('dialog');
+    await expect(livePlayer.locator('.audio-waveform')).toBeVisible();
+    await livePlayer.getByRole('slider', { name: 'Track position' }).focus();
+    await page.keyboard.press('Home');
+    await expect(audio).toHaveJSProperty('currentTime', 2);
+    await livePlayer.getByRole('button', { name: 'Close' }).click();
     await expect(phone.locator('.stage-media.note')).toHaveText(/Listen: the song plays on the shared screen/);
     await expect(phone.locator('audio')).toHaveCount(0);
   } finally { await phoneContext.close(); }
 });
 
-test('authors can import audio, trim it, and add the clip to the playlist from the editor', async ({ page, baseURL }) => {
+test('authors can import audio, trim it, and add the clip to the playlist from the editor', async ({ page, baseURL }, testInfo) => {
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first.');
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
@@ -439,8 +449,14 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
     expect(saved.ok()).toBe(true);
     return saved.json();
   }
+  let sourceStored = false;
   await page.route('**/api/host/media/youtube', async route => {
     expect(route.request().postDataJSON()).toEqual({ url: 'https://youtu.be/a1_bc-DEF23', name: 'Sound source' });
+    if (sourceStored) {
+      await route.fulfill({ status: 409, json: { ok: false, error: { code: 'AUDIO_ALREADY_PRESENT', existingName: 'Sound source' } } });
+      return;
+    }
+    sourceStored = true;
     await route.fulfill({ json: await storeFixture('Sound source', 3) });
   });
   let clipId: string | undefined;
@@ -469,6 +485,15 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await expect(library.getByRole('checkbox')).toHaveCount(0);
   await library.getByRole('button', { name: 'Import MP3' }).click();
   if (desktop) await page.setViewportSize(desktop);
+  await expect(library.getByRole('listitem').filter({ hasText: 'Sound source' })).toHaveCount(1);
+  await library.getByRole('button', { name: 'Import from YouTube' }).click();
+  await library.getByLabel('YouTube video link').fill('https://youtu.be/a1_bc-DEF23');
+  await library.getByLabel('Track name').fill('Sound source');
+  await library.getByRole('button', { name: 'Import MP3' }).click();
+  await expect(library.getByRole('alert')).toHaveText('This audio is already in the media library as “Sound source”. Use the existing track.');
+  await library.screenshot({ path: testInfo.outputPath('duplicate-youtube-import.png') });
+  await library.getByRole('button', { name: 'Back to library' }).click();
+  await expect(library.getByRole('listitem').filter({ hasText: 'Sound source' })).toHaveCount(1);
   await library.getByRole('listitem').filter({ hasText: 'Sound source' }).getByRole('button', { name: 'Trim', exact: true }).click();
   await expect(library.getByLabel('End (seconds)')).toHaveValue('3');
   await library.getByLabel('Start (seconds)').fill('0.5');
@@ -508,6 +533,23 @@ test('background playlist advances in order, repeats, and follows the scene and 
   if (await start.isVisible()) await start.click();
   const volume = () => music.evaluate(element => Math.round((element as HTMLAudioElement).volume * 100));
   await expect.poll(volume).toBe(60);
+  await page.getByRole('button', { name: 'Music controls', exact: true }).click();
+  const controls = page.getByRole('dialog', { name: 'Music controls' });
+  await expect(controls).toContainText('Music plays on this screen.');
+  await expect(controls.getByRole('slider', { name: 'Track position' })).toBeVisible();
+  await controls.getByRole('button', { name: 'Pause music' }).click();
+  await expect(music).toHaveJSProperty('paused', true);
+  await controls.getByRole('button', { name: 'Next track' }).click();
+  await expect(music).toHaveAttribute('src', `/api/media/${next.id}`);
+  await controls.getByRole('button', { name: 'Previous track' }).click();
+  await expect(music).toHaveAttribute('src', `/api/media/${song.id}`);
+  await controls.getByText('Exact position', { exact: true }).click();
+  await controls.getByRole('spinbutton', { name: 'Seconds' }).fill('0.5');
+  await controls.getByRole('button', { name: 'Seek to' }).click();
+  await expect.poll(() => music.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeCloseTo(0.5);
+  await controls.getByRole('button', { name: 'Restart track' }).click();
+  await expect(music).toHaveJSProperty('paused', false);
+  await controls.getByRole('button', { name: 'Close', exact: true }).click();
   // The song is named as it starts (its file name without the extension; no credit set).
   await expect(page.locator('.music-caption')).toContainText('Lobby loop');
   await expect(music).toHaveJSProperty('loop', false);
@@ -523,7 +565,7 @@ test('background playlist advances in order, repeats, and follows the scene and 
   await expect(music).toHaveCount(0);
 });
 
-test('in the editor, a song goes on the game’s playlist and a scene chooses silence', async ({ page, baseURL }) => {
+test('in the editor, a song goes on the game’s playlist and a scene chooses its music', async ({ page, baseURL }, testInfo) => {
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
@@ -541,20 +583,186 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses si
   await settings.locator('summary', { hasText: 'Music' }).click();
   await settings.getByRole('button', { name: 'Add a song' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add a song' });
-  await dialog.locator('input[type=file]').setInputFiles({ name: 'Quiz loop.wav', mimeType: 'audio/wav', buffer: silentWav() });
+  const waveformFixture = audibleWav(4);
+  await dialog.locator('input[type=file]').setInputFiles({ name: 'Quiz loop.wav', mimeType: 'audio/wav', buffer: waveformFixture });
   await expect(dialog).toHaveCount(0);
   await expect(settings.locator('.music-list')).toContainText('Quiz loop.wav');
   await expect(settings.locator('summary', { hasText: 'Music' })).toContainText('1 song');
+  await settings.getByRole('button', { name: /Audio player.*Quiz loop/ }).click();
+  const playlistAudio = page.getByRole('dialog', { name: 'Quiz loop.wav' });
+  await expect(playlistAudio.locator('.audio-waveform path')).toBeVisible();
+  await playlistAudio.getByRole('spinbutton', { name: 'Fade out (seconds)' }).fill('0.4');
+  await playlistAudio.getByRole('spinbutton', { name: 'Fade out (seconds)' }).press('Enter');
+  await playlistAudio.screenshot({ path: testInfo.outputPath('playlist-audio-player.png') });
+  await page.keyboard.press('Escape');
+  await expect(playlistAudio).toHaveCount(0);
+  await expect(settings).toBeVisible();
   await settings.getByRole('button', { name: 'Close' }).first().click();
 
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   // A scene can have several parts, each with its own Music group: the first part's.
   const group = page.locator('.scene-props summary', { hasText: 'Music' }).first();
   if (!(await page.getByRole('group', { name: 'Music during this scene' }).first().isVisible())) await group.click();
+  await page.getByRole('group', { name: 'Music during this scene' }).first().getByRole('button', { name: 'Its own song', exact: true }).click();
+  const songPicker = page.getByRole('dialog', { name: 'Song for this scene' });
+  await songPicker.getByRole('listitem').filter({ hasText: 'Quiz loop.wav' }).getByRole('button', { name: 'Use this' }).click();
+  await expect(page.locator('.scene-props')).not.toContainText('Fade out');
+  await page.getByRole('button', { name: /Advanced mix.*Quiz loop/ }).click();
+  const advanced = page.getByRole('dialog', { name: 'Advanced mix' });
+  await advanced.getByLabel('Start scene song').selectOption('question');
+  await advanced.getByLabel('End scene song').selectOption('reveal');
+  for (const [label, seconds] of [['Song in (seconds)', '0.5'], ['Song out (seconds)', '3'], ['Fade in (seconds)', '1'], ['Fade out (seconds)', '0.7']] as const) {
+    const input = advanced.getByRole('spinbutton', { name: label });
+    await input.fill(seconds);
+    await input.press('Enter');
+  }
+  const preview = advanced.locator('.audio-player audio');
+  await expect(advanced.locator('.audio-waveform path')).toBeVisible();
+  await advanced.getByRole('button', { name: 'Preview clip' }).click();
+  await expect.poll(async () => preview.evaluate(media => (media as HTMLAudioElement).volume)).toBeGreaterThan(0);
+  expect(await preview.evaluate(media => (media as HTMLAudioElement).volume)).toBeLessThan(1);
+  await expect(advanced.getByRole('button', { name: 'Preview clip' })).toBeEnabled({ timeout: 5_000 });
+  expect(await preview.evaluate(media => (media as HTMLAudioElement).currentTime)).toBeCloseTo(3, 1);
+  await advanced.screenshot({ path: testInfo.outputPath('scene-song-timing.png') });
+  const wide = page.viewportSize()!;
+  await page.setViewportSize({ width: 375, height: 740 });
+  expect(await advanced.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+  await expect(advanced.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
+  await page.setViewportSize(wide);
+  await advanced.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+  const withTiming = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers: { 'x-party-request': '1' } })).json()).data;
+  expect(withTiming.definition.nodes.some((node: { stages: { music?: { timing?: { start: string; end: string } } }[] }) =>
+    node.stages.some(stage => stage.music?.timing?.start === 'question' && stage.music.timing.end === 'reveal'))).toBe(true);
+  expect(withTiming.definition.nodes.flatMap((node: { stages: { music?: object }[] }) => node.stages.map(stage => stage.music))).toContainEqual(expect.objectContaining({
+    clip: { start: 0.5, end: 3, fadeIn: 1, fadeOut: 0.7 },
+  }));
   await page.getByRole('group', { name: 'Music during this scene' }).first().getByRole('button', { name: 'Silence', exact: true }).click();
   await expect(group).toContainText('Silence');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
   const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers: { 'x-party-request': '1' } })).json()).data;
-  expect(draft.definition.music.tracks).toHaveLength(1);
+  expect(draft.definition.music.tracks).toEqual([expect.objectContaining({ clip: { start: 0, fadeOut: 0.4 } })]);
   expect(draft.definition.nodes.some((node: { stages: { music?: { mode: string } }[] }) => node.stages.some(stage => stage.music?.mode === 'stop'))).toBe(true);
+});
+
+function audibleWav(seconds: number) {
+  const wave = silentWav(seconds);
+  for (let byte = 44; byte < wave.length; byte += 2) {
+    const time = (byte - 44) / 88200;
+    const beat = Math.pow(Math.cos(time * Math.PI * 2.4), 4);
+    const envelope = (0.15 + 0.85 * beat) * (0.55 + 0.45 * Math.sin(time * 3.7) ** 2);
+    wave.writeInt16LE(Math.round(Math.sin(time * 440 * Math.PI) * envelope * 18000), byte);
+  }
+  return wave;
+}
+
+test('the host mixes scene music on the shared display and the scene song stops at reveal', async ({ page, browser, baseURL }, testInfo) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'The host and display open side by side.');
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const addSong = async (name: string, seconds: number) => (await (await page.request.post(`${baseURL}/api/host/media?name=${name}`, {
+    headers: { ...headers, 'content-type': 'application/octet-stream' }, data: audibleWav(seconds),
+  })).json()).data.id as string;
+  const background = await addSong('Background', 10);
+  const sceneSong = await addSong('Scene song', 30);
+  const gameId = randomUUID();
+  const gameRoute = `${baseURL}/api/host/games`;
+  const created = (await (await page.request.post(gameRoute, { headers, data: { gameId, title: 'Mix test', startFrom: 'timed-quiz' } })).json()).data;
+  const song = (id: string) => ({ id, kind: 'audio' });
+  const definition = { formatVersion: 2, title: 'Mix test', startNodeKey: 'quiz', edges: [{ key: 'to-scores', from: 'quiz', to: 'scores' }],
+    music: { tracks: [song(background)] }, room: { revealSound: 'percussion' }, nodes: [
+      { key: 'quiz', stages: [{ key: 'main', kind: 'collect', prompt: 'Which sound?', durationMs: null,
+        input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] },
+        scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '10000' },
+        explain: { text: 'Listen when the round starts.' },
+        music: { mode: 'play', track: song(sceneSong), mix: { background: 40, scene: 80 }, timing: { start: 'question', end: 'reveal' },
+          clip: { start: 2, end: 27, fadeIn: 1, fadeOut: 2 } } }] },
+      { key: 'scores', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Leaderboard', show: 'players', durationMs: null }] },
+    ] };
+  const saved = await page.request.put(`${gameRoute}/${gameId}/draft`, { headers, data: { expectedRevision: created.revision, definition } });
+  expect(saved.ok()).toBe(true);
+  const revision = (await saved.json()).data.revision;
+  expect((await page.request.post(`${gameRoute}/${gameId}/publish`, { headers, data: { expectedRevision: revision } })).ok()).toBe(true);
+  const sessionId = randomUUID();
+  expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId, commandId: randomUUID() } })).ok()).toBe(true);
+  await page.goto(`${baseURL}/?room=${sessionId}`);
+  await openHostFold(page, 'Shared screen & invite');
+  await page.getByRole('button', { name: 'Create display link' }).click();
+  const displayHref = await page.getByRole('link', { name: 'Open shared display' }).getAttribute('href');
+  await closeHostFold(page);
+  const screenContext = await browser.newContext();
+  try {
+    const display = await screenContext.newPage();
+    await display.goto(displayHref!);
+    const track = (id: string) => display.locator(`audio[src="/api/media/${id}"]`);
+    const volume = (id: string) => track(id).evaluate(element => Math.round((element as HTMLAudioElement).volume * 100));
+    await expect(track(background)).toHaveCount(1);
+    await expect(track(sceneSong)).toHaveCount(0);
+    const start = display.getByRole('button', { name: 'Start the music' });
+    await expect.poll(async () => await start.isVisible() || await track(background).evaluate(element => !(element as HTMLAudioElement).paused)).toBe(true);
+    if (await start.isVisible()) await start.click();
+    const openMusic = () => page.getByRole('button', { name: 'Music controls', exact: true }).click();
+    const controls = page.getByRole('dialog', { name: 'Music controls' });
+    await openMusic();
+    await expect(controls).toContainText('Music plays on the connected shared screen.');
+    await expect(controls.getByRole('slider', { name: 'Track position' })).toBeVisible();
+    await expect(controls.locator('.audio-waveform path')).toBeVisible();
+    await expect.poll(async () => Number(await controls.getByRole('slider', { name: 'Track position' }).inputValue())).toBeGreaterThan(1);
+    await controls.screenshot({ path: testInfo.outputPath('host-music-controls.png') });
+    const desktop = page.viewportSize()!;
+    await page.setViewportSize({ width: 375, height: 750 });
+    expect(await controls.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+    await controls.screenshot({ path: testInfo.outputPath('host-music-controls-narrow.png') });
+    await page.setViewportSize(desktop);
+    await controls.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.locator('audio[aria-hidden=true]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Start the game' }).click();
+    await expect(page.getByRole('button', { name: 'Start the round' })).toBeVisible();
+    await expect(track(sceneSong)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Start the round' }).click();
+    await expect.poll(() => volume(background)).toBe(24);
+    await expect.poll(() => volume(sceneSong)).toBe(48);
+    expect(await track(sceneSong).evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThanOrEqual(2);
+
+    const settingsPath = `${baseURL}/api/rooms/${sessionId}/settings`;
+    await openHostFold(page, 'Room settings');
+    const settings = page.getByRole('dialog', { name: 'Room settings' });
+    await expect(settings.getByLabel('Reveal sound')).toHaveValue('percussion');
+    await settings.getByLabel('Reveal sound').selectOption('off');
+    await expect(settings.getByLabel('Reveal sound')).toHaveValue('off');
+    await settings.getByText('Advanced mix', { exact: true }).click();
+    await settings.locator('.audio-advanced').screenshot({ path: testInfo.outputPath('advanced-scene-mix.png') });
+    const sceneVolume = settings.getByRole('slider', { name: /Scene song/ });
+    await sceneVolume.focus();
+    await sceneVolume.press('Home');
+    await sceneVolume.press('ArrowRight');
+    await settings.getByRole('button', { name: 'Apply mix' }).click();
+    await expect.poll(() => volume(sceneSong)).toBe(1);
+    await expect.poll(() => volume(background)).toBe(24);
+    await closeHostFold(page);
+    const rejected = await page.request.post(settingsPath, { headers, data: { musicMix: { stageRunId: randomUUID(), mix: null } } });
+    expect(rejected.ok()).toBe(false);
+
+    await openMusic();
+    await expect(controls.locator('.audio-track-name')).toHaveText('Scene song');
+    await controls.getByRole('button', { name: 'Pause music' }).click();
+    await expect(track(background)).toHaveJSProperty('paused', true);
+    await expect(track(sceneSong)).toHaveJSProperty('paused', true);
+    await controls.getByRole('button', { name: 'Play music' }).click();
+    await expect(track(sceneSong)).toHaveJSProperty('paused', false);
+    await controls.getByText('Exact position', { exact: true }).click();
+    await controls.getByRole('spinbutton', { name: 'Seconds' }).fill('24.75');
+    await controls.getByRole('button', { name: 'Seek to' }).click();
+    await expect(track(sceneSong)).toHaveCount(0);
+    await expect.poll(() => volume(background)).toBe(60);
+    await controls.getByRole('button', { name: 'Restart track' }).click();
+    await expect(track(sceneSong)).toHaveJSProperty('paused', false);
+    await controls.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Close answers' }).click();
+    await expect(track(sceneSong)).toHaveCount(1);
+    await page.getByRole('button', { name: 'Reveal results' }).click();
+    await expect(track(sceneSong)).toHaveCount(0);
+    await expect.poll(() => volume(background)).toBe(60);
+  } finally { await screenContext.close(); }
 });

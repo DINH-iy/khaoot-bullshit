@@ -33,8 +33,8 @@ function filePeaks(url: string) {
   return pending;
 }
 
-export function AudioWaveform({ url, duration, currentTime, start, end }: {
-  url: string; duration: number; currentTime: number; start: number; end?: number | undefined;
+export function AudioWaveform({ url, duration, currentTime, start, end, bars = false }: {
+  url: string; duration: number; currentTime: number; start: number; end?: number | undefined; bars?: boolean;
 }) {
   const [peaks, setPeaks] = useState<number[] | null>(null);
   const gradient = useId();
@@ -52,11 +52,18 @@ export function AudioWaveform({ url, duration, currentTime, start, end }: {
     const track = peaks.slice(first, last);
     if (!track.length) return null;
     if (track.length === 1) track.push(track[0]!);
+    if (bars) {
+      const width = 100 / track.length;
+      return track.map((value, index) => {
+        const height = Math.max(2, value * 44);
+        return `M${(index * width).toFixed(2)} ${((48 - height) / 2).toFixed(2)}h${(width * .66).toFixed(2)}v${height.toFixed(2)}h-${(width * .66).toFixed(2)}Z`;
+      }).join(' ');
+    }
     const points = track.map((amplitude, index) => ({ x: index / (track.length - 1) * 100, y: amplitude * 22 }));
     const top = points.map(({ x, y }) => `${x.toFixed(2)},${(24 - y).toFixed(2)}`);
     const bottom = points.reverse().map(({ x, y }) => `${x.toFixed(2)},${(24 + y).toFixed(2)}`);
     return `M${top.join(' L')} L${bottom.join(' L')} Z`;
-  }, [peaks, start, clipEnd, duration]);
+  }, [bars, peaks, start, clipEnd, duration]);
   if (!shape) return null;
   const progress = Math.max(0, Math.min(1, (currentTime - start) / (clipEnd - start)));
   const offset = `${progress * 100}%`;

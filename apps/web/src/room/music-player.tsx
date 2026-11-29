@@ -1,20 +1,86 @@
-import { useEffect, useRef, useState } from 'react';
-import type { PublicMusic } from '@party/contracts';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { musicMixDefaults, type MusicMix, type MusicProgress, type PublicMusic, type RoomMusicTransport, type RoomSnapshot, type SceneSongClip } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 import { FaIcon } from '../presentation/icons.js';
+import { audioClipRange, updateAudioClip } from './audio-clip.js';
 
-const QUIET = 0.3;
 const UNDER_MEDIA = 0.15;
 const CAPTION_MS = 8000;
 /** How long a song takes to fade in or out when the game fades its music. */
 const FADE_MS = 2000;
 
-export function MusicPlayer({ music, volume }: { music: PublicMusic; volume: number }) {
+type Stage = RoomSnapshot['view']['stage'];
+type ChannelControl = { start: () => void; seek: (seconds: number) => void; skip: (by: number) => void };
+
+export function MusicPlayer({ music, volume, override, stage, questionVisible, offset, transport, onProgress }: {
+  music: PublicMusic; volume: number; override: MusicMix | null | undefined;
+  stage: Stage; questionVisible: boolean; offset: number; transport: RoomMusicTransport | undefined;
+  onProgress: (progress: MusicProgress | null) => void;
+}) {
   const t = useTexts(EXTRAS_TEXTS);
+  const primary = useRef<ChannelControl>(null);
+  const secondary = useRef<ChannelControl>(null);
+  const [primaryBlocked, setPrimaryBlocked] = useState(false);
+  const [secondaryBlocked, setSecondaryBlocked] = useState(false);
+  const [passed, setPassed] = useState<string>();
+  const [finishedClip, setFinishedClip] = useState<string>();
+  const handled = useRef(transport?.action?.id);
+  const timing = music.scene.timing;
+  const countdownUntil = timing?.start === 'question' ? stage?.countdownUntil : undefined;
+  useEffect(() => {
+    if (!countdownUntil) return;
+    const delay = Math.max(0, Date.parse(countdownUntil) - (Date.now() + offset));
+    const timer = setTimeout(() => setPassed(countdownUntil), delay);
+    return () => clearTimeout(timer);
+  }, [countdownUntil, offset]);
+
+  const own = music.scene.mode === 'play' && music.scene.track;
+  const questionStarted = questionVisible && (!countdownUntil || passed === countdownUntil || Date.parse(countdownUntil) <= Date.now() + offset);
+  const songStarted = timing?.start === 'question' ? questionStarted : timing?.start === 'reveal' ? Boolean(stage?.revealed) : true;
+  const songEnded = timing?.end === 'closed' ? stage?.status === 'CLOSED' : timing?.end === 'reveal' && stage?.revealed;
+  const clip = music.scene.clip;
+  const clipKey = clip && own ? JSON.stringify([stage?.id, own.id, clip]) : undefined;
+  const clipFinished = clipKey !== undefined && finishedClip === clipKey;
+  const sceneSong = own && songStarted && !songEnded && !clipFinished ? own : null;
+  const mix = override ?? music.scene.mix;
+  const levels = mix ?? musicMixDefaults(music.scene.mode);
+  const mixed = Boolean(sceneSong && mix && music.playlist.length);
+  const background = own && !sceneSong ? 100 : levels.background;
+  const primaryScene: PublicMusic['scene'] = sceneSong && !mixed ? { mode: 'play', track: sceneSong }
+    : { mode: music.scene.mode === 'stop' || background === 0 ? 'stop' : 'keep', track: null };
+  const action = transport?.action;
+  useEffect(() => {
+    if (!action || action.id === handled.current) return;
+    handled.current = action.id;
+    if (action.kind === 'seek') {
+      if (clipFinished && songStarted && !songEnded && !transport?.paused && action.seconds === 0) setFinishedClip(undefined);
+      else (secondary.current ?? primary.current)?.seek(action.seconds);
+    }
+    else primary.current?.skip(action.kind === 'next' ? 1 : -1);
+  }, [action, clipFinished, songStarted, songEnded, transport?.paused]);
+  return <>
+    <div className="music-captions">
+      <MusicChannel ref={primary} music={{ ...music, scene: primaryScene }} level={volume * (primaryScene.track ? levels.scene : background) / 100}
+        stageId={stage?.id} onBlocked={setPrimaryBlocked} paused={transport?.paused ?? false}
+        sceneClip={primaryScene.track ? clip : undefined} onClipEnd={() => setFinishedClip(clipKey)} report={!mixed ? onProgress : undefined} />
+      {mixed && sceneSong && <MusicChannel ref={secondary} music={{ ...music, playlist: [], scene: { mode: 'play', track: sceneSong } }}
+        level={volume * levels.scene / 100} stageId={stage?.id} onBlocked={setSecondaryBlocked} paused={transport?.paused ?? false}
+        sceneClip={clip} onClipEnd={() => setFinishedClip(clipKey)} report={onProgress} />}
+    </div>
+    {(primaryBlocked || (mixed && secondaryBlocked)) && <button type="button" className="primary music-start"
+      onClick={() => { primary.current?.start(); secondary.current?.start(); }}><FaIcon name="play" /> {t('startMusic')}</button>}
+  </>;
+}
+
+function MusicChannel({ music, level: volume, stageId, onBlocked, paused, sceneClip, onClipEnd, report, ref }: {
+  music: PublicMusic; level: number; stageId: string | undefined; onBlocked: (blocked: boolean) => void; paused: boolean; ref: Ref<ChannelControl>;
+  sceneClip: SceneSongClip | undefined; onClipEnd: () => void;
+  report: ((progress: MusicProgress | null) => void) | undefined;
+}) {
   const audio = useRef<HTMLAudioElement>(null);
   const [index, setIndex] = useState(0);
-  const [blocked, setBlocked] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [caption, setCaption] = useState(false);
   const failures = useRef(0);
   const playbackAttempt = useRef(0);
@@ -24,35 +90,91 @@ export function MusicPlayer({ music, volume }: { music: PublicMusic; volume: num
   const { playlist } = music;
   // Shuffle: a random order, drawn once for this screen (each song still plays before any repeats).
   const [order] = useState(() => { const list = playlist.map((_, at) => at); for (let at = list.length - 1; at > 0; at--) { const other = Math.floor(Math.random() * (at + 1)); [list[at], list[other]] = [list[other]!, list[at]!]; } return list; });
-  const position = index % Math.max(1, playlist.length);
+  const length = Math.max(1, playlist.length);
+  const position = ((index % length) + length) % length;
   const own = mode === 'play' && track ? track : null;
-  const target = mode === 'stop' ? null : own ?? playlist[music.shuffle && order.length === playlist.length ? order[position]! : position] ?? null;
+  const playlistIndex = music.shuffle && order.length === playlist.length ? order[position]! : position;
+  const playlistTrack = playlist[playlistIndex];
+  const target = mode === 'stop' ? null : own ?? playlistTrack ?? null;
+  const clip = target ? own ? sceneClip : playlistTrack?.clip : undefined;
   const url = target?.url;
-  const key = target ? (own ? `scene:${target.id}` : `playlist:${index}:${target.id}`) : null;
-  const loop = Boolean(own) || playlist.length === 1;
-  const level = Math.max(0, Math.min(1, volume * (mode === 'quiet' ? QUIET : 1) * (music.duck ? UNDER_MEDIA : 1)));
+  const key = target ? `${own ? `scene:${stageId ?? ''}` : `playlist:${index}`}:${target.id}:${JSON.stringify(clip ?? null)}` : null;
+  const loop = !clip && (Boolean(own) || playlist.length === 1);
+  const level = Math.max(0, Math.min(1, volume * (music.duck ? UNDER_MEDIA : 1)));
+  const completedClip = useRef<string | null>(null);
+  const finishClip = () => {
+    if (!key || completedClip.current === key) return;
+    completedClip.current = key;
+    if (own) onClipEnd();
+    else setIndex(value => value + 1);
+  };
+  const syncClip = (element: HTMLAudioElement) => {
+    if (!clip || !updateAudioClip(element, clip, level, clip.loop ?? false)) return false;
+    finishClip();
+    return true;
+  };
+  const syncClipRef = useRef(syncClip);
+  syncClipRef.current = syncClip;
+  const reportRef = useRef(report);
+  reportRef.current = report;
+  const reporting = Boolean(report);
+  useEffect(() => {
+    if (!reporting) return;
+    const publish = () => {
+      const element = audio.current;
+      if (!target || !element || !(element.duration > 0) || !Number.isFinite(element.duration)) return;
+      reportRef.current?.({ trackId: target.id, scene: Boolean(own), ...(!own ? { playlistIndex } : {}), position: element.currentTime, duration: element.duration });
+    };
+    if (!key) { reportRef.current?.(null); return; }
+    const element = audio.current;
+    element?.addEventListener('loadedmetadata', publish);
+    element?.addEventListener('seeked', publish);
+    const interval = setInterval(publish, 1000);
+    return () => {
+      clearInterval(interval);
+      element?.removeEventListener('loadedmetadata', publish);
+      element?.removeEventListener('seeked', publish);
+    };
+  }, [key, reporting]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function start(element: HTMLAudioElement) {
     const attempt = ++playbackAttempt.current;
     void element.play().then(() => {
       if (playbackAttempt.current !== attempt) return;
       failures.current = 0;
-      setBlocked(false);
+      setPlaying(true);
+      onBlocked(false);
     }).catch((error: unknown) => {
-      if (playbackAttempt.current === attempt && error instanceof DOMException && error.name === 'NotAllowedError') setBlocked(true);
+      if (playbackAttempt.current === attempt && error instanceof DOMException && error.name === 'NotAllowedError') onBlocked(true);
     });
   }
 
   useEffect(() => {
-    if (!key || blocked) { setCaption(false); return; }
+    if (!key || !playing) { setCaption(false); return; }
     setCaption(true);
     const timer = setTimeout(() => setCaption(false), CAPTION_MS);
     return () => clearTimeout(timer);
-  }, [key, blocked]);
+  }, [key, playing]);
+  useImperativeHandle(ref, () => ({
+    start: () => { if (!paused && key && audio.current?.paused) start(audio.current); },
+    seek: seconds => {
+      const element = audio.current;
+      if (!key || !element) return;
+      const range = clip && Number.isFinite(element.duration) ? audioClipRange(clip, element.duration) : undefined;
+      const start = range?.start ?? clip?.start ?? 0;
+      const end = range?.end ?? (Number.isFinite(element.duration) ? element.duration : Infinity);
+      element.currentTime = Math.min(start + seconds, end);
+      if (clip && !paused) syncClip(element);
+    },
+    skip: by => { if (playlist.length > 1) setIndex(value => value + by); },
+  }));
 
   useEffect(() => {
     const element = audio.current;
     if (!element) return;
+    completedClip.current = null;
+    setPlaying(false);
+    onBlocked(false);
     const previous = current.current;
     if (previous?.background && previous.key !== key && !element.ended && Number.isFinite(element.currentTime)) {
       resume.current = { key: previous.key, time: element.currentTime };
@@ -64,19 +186,36 @@ export function MusicPlayer({ music, volume }: { music: PublicMusic; volume: num
     }
 
     const savedTime = resume.current?.key === key ? resume.current.time : 0;
-    const restore = () => { element.currentTime = Math.min(savedTime, element.duration || savedTime); };
+    const restore = () => {
+      if (clip) syncClipRef.current(element);
+      else element.currentTime = Math.min(savedTime, element.duration || savedTime);
+    };
     current.current = { key, background: !own };
+    if (clip) element.volume = 0;
     if (element.getAttribute('src') === url) element.load();
     else element.src = url;
-    if (savedTime > 0) element.addEventListener('loadedmetadata', restore, { once: true });
+    if (clip || savedTime > 0) element.addEventListener('loadedmetadata', restore, { once: true });
     if (!own) resume.current = null;
-    start(element);
+    if (!paused) start(element);
     return () => {
       playbackAttempt.current++;
       element.removeEventListener('loadedmetadata', restore);
       element.pause();
     };
   }, [key, url, own?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastPaused = useRef(paused);
+  useEffect(() => {
+    if (lastPaused.current === paused) return;
+    lastPaused.current = paused;
+    const element = audio.current;
+    if (!element || !key) return;
+    if (paused) {
+      playbackAttempt.current++;
+      element.pause();
+      setPlaying(false);
+      onBlocked(false);
+    } else start(element);
+  }, [paused]); // source changes are handled by the playback effect
 
   // Fades: a new song comes in from silence, the end of a song goes out, and quieter or louder glides.
   const fader = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
@@ -87,22 +226,32 @@ export function MusicPlayer({ music, volume }: { music: PublicMusic; volume: num
     fader.current = setInterval(() => { step++; element.volume = Math.max(0, Math.min(1, from + (target - from) * step / steps)); if (step >= steps) clearInterval(fader.current); }, 50);
   };
   useEffect(() => () => clearInterval(fader.current), []);
-  useEffect(() => { if (!audio.current) return; if (music.fade) fadeTo(level, 700); else audio.current.volume = level; }, [level]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (music.fade && key && audio.current) { audio.current.volume = 0; fadeTo(level, FADE_MS); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!audio.current || clip) return; if (music.fade) fadeTo(level, 700); else audio.current.volume = level; }, [level, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (music.fade && !clip && key && audio.current) { audio.current.volume = 0; fadeTo(level, FADE_MS); } return () => clearInterval(fader.current); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const element = audio.current;
+    if (!clip || paused || !key || !element) return;
+    const timer = setInterval(() => { if (!element.paused) syncClipRef.current(element); }, 25);
+    return () => clearInterval(timer);
+  }, [clip, paused, key]);
   const fadingOut = useRef<string | null>(null);
   const nearEnd = () => {
-    const element = audio.current; if (!music.fade || !element || loop || !key || fadingOut.current === key) return;
+    const element = audio.current; if (clip || !music.fade || !element || loop || !key || fadingOut.current === key) return;
     if (Number.isFinite(element.duration) && element.duration - element.currentTime < FADE_MS / 1000) { fadingOut.current = key; fadeTo(0, Math.max(200, (element.duration - element.currentTime) * 1000)); }
   };
 
   return <>
-    <audio ref={audio} loop={loop} preload="auto" aria-hidden="true" onTimeUpdate={nearEnd}
-      onEnded={() => { if (key && !loop) setIndex(value => value + 1); }}
+    <audio ref={audio} loop={loop} preload="auto" aria-hidden="true"
+      onTimeUpdate={event => { if (clip && !paused && !event.currentTarget.paused) syncClip(event.currentTarget); else nearEnd(); }}
+      onEnded={event => {
+        if (clip) { if (!syncClip(event.currentTarget) && !paused) start(event.currentTarget); }
+        else if (key && !loop) setIndex(value => value + 1);
+      }}
       onError={() => {
         // Try each playlist entry at most once until a song actually plays.
-        if (key && !loop && ++failures.current < playlist.length) setIndex(value => value + 1);
+        if (clip && own) finishClip();
+        else if (key && !loop && ++failures.current < playlist.length) setIndex(value => value + 1);
       }} />
     {caption && target && <p className="music-caption" role="status"><span aria-hidden="true">♪</span> <strong>{target.title}</strong>{target.credit ? <span className="music-credit"> · {target.credit}</span> : null}</p>}
-    {blocked && target && <button type="button" className="primary music-start" onClick={() => { if (audio.current) start(audio.current); }}><FaIcon name="play" /> {t('startMusic')}</button>}
   </>;
 }

@@ -1,17 +1,17 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { recordAction } from '../admin/actions.js';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type SceneMediaKind } from '@party/contracts';
+import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { GameMediaKind, PrismaClient } from '../generated/prisma/client.js';
 import type { OwnerAccess } from '../hosting/owner-access.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/security.js';
 import { downloadGoogleFont, FONT_UPLOAD, googleFontFamily } from './fonts.js';
-import { withMp3, youtubeVideoUrl } from './audio-tools.js';
+import { withMp3, youtubeAudioSource } from './audio-tools.js';
 import { libraryUsage } from './usage.js';
 import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
@@ -43,6 +43,18 @@ export function sniffLibrary(head: Uint8Array): LibraryType | null {
 const RULES: UploadRules<LibraryType> = { sniff: sniffLibrary, limit: type => LIBRARY_LIMITS[type.kind], max: Math.max(LIBRARY_LIMITS.image, LIBRARY_LIMITS.video, LIBRARY_LIMITS.audio) };
 export const cleanName = (value: unknown) => (typeof value === 'string' ? value : '').replace(/[\u0000-\u001f\u007f/\\]+/g, ' ').trim().slice(0, 120) || 'Untitled';
 
+class AudioAlreadyPresent extends RoomError {
+  constructor(readonly existingName: string) { super('AUDIO_ALREADY_PRESENT'); }
+}
+
+async function rejectDuplicateAudio(db: Pick<PrismaClient, 'gameMedia'>, youtubeVideoId: string, sha256?: string) {
+  const existing = await db.gameMedia.findFirst({
+    where: { kind: 'AUDIO', removedAt: null, ...(sha256 ? { OR: [{ youtubeVideoId }, { sha256 }] } : { youtubeVideoId }) },
+    select: { name: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+  if (existing) throw new AudioAlreadyPresent(existing.name);
+}
+
 export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient, config: Config, owner: OwnerAccess) {
   const directory = config.MEDIA_DIR ?? defaultMediaDirectory; const limiter = new RateLimiter(2048); let active = 0;
   let audioJobActive = false;
@@ -52,7 +64,9 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
     LibraryItemSchema.parse({ id: row.id, kind: row.kind.toLowerCase(), name: row.name, credit: row.credit, contentType: row.contentType, byteSize: row.byteSize, createdAt: row.createdAt.toISOString() });
   const fontResult = ({ id, name, alreadyPresent }: FontUploadResult) => FontUploadResultSchema.parse({ id, name, alreadyPresent });
 
-  async function addFile(source: Readable, name: string, personId: string | null, credit: string | null = null, font = false) {
+  async function addFile(source: Readable, name: string, personId: string | null, credit: string | null = null, { font = false, youtubeVideoId }: {
+    font?: boolean; youtubeVideoId?: string;
+  } = {}) {
     const id = randomUUID();
     const file = font
       ? await storeUpload(source, directory, LIBRARY_FOLDER, id, FONT_UPLOAD)
@@ -63,6 +77,7 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       row = await client.$transaction(async tx => {
         // Uploads and derived clips share the same quota, even when their final writes overlap.
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(519243091)`;
+        if (youtubeVideoId) await rejectDuplicateAudio(tx, youtubeVideoId, file.sha256);
         if (font) {
           const existing = await tx.gameMedia.findFirst({ where: { kind: 'FONT', removedAt: null, sha256: file.sha256 },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
@@ -71,7 +86,7 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
         const total = await tx.gameMedia.aggregate({ where: { removedAt: null }, _sum: { byteSize: true } });
         roomAssert((total._sum.byteSize ?? 0) + file.byteSize <= LIBRARY_LIMITS.total, 'STORAGE_FULL');
         return tx.gameMedia.create({ data: { id, kind: KIND[file.kind], contentType: file.contentType, byteSize: file.byteSize,
-          sha256: file.sha256, name, credit, personId } });
+          sha256: file.sha256, name, credit, personId, ...(youtubeVideoId ? { youtubeVideoId } : {}) } });
       }, { isolationLevel: 'ReadCommitted' });
     } catch (error) {
       await removeStored(directory, LIBRARY_FOLDER, id).catch(() => undefined);
@@ -125,7 +140,7 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
         // Font duplicates reuse the existing file, so check their quota after fingerprinting.
         if (!font) roomAssert(await used() + (Number.isFinite(declared) ? declared : 0) <= LIBRARY_LIMITS.total, 'STORAGE_FULL');
         const name = cleanName((request.query as { name?: unknown }).name);
-        const row = await addFile(request.body as Readable, font ? name.replace(/\.(woff2?|ttf|otf)$/i, '') || name : name, editor.personId, null, font);
+        const row = await addFile(request.body as Readable, font ? name.replace(/\.(woff2?|ttf|otf)$/i, '') || name : name, editor.personId, null, { font });
         return { ok: true, data: font ? fontResult(row) : item(row) };
       } catch (error) {
         // A refused upload must not leave its unread bytes on a reused connection.
@@ -148,7 +163,7 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       roomAssert(active < MAX_ACTIVE_UPLOADS && limiter.allow(`fonts:${editor.personId ?? 'owner'}`, 15), 'RATE_LIMITED');
       active++; counted = true;
       const source = await downloadGoogleFont(family);
-      const row = await addFile(source, family, editor.personId, `https://fonts.google.com/specimen/${encodeURIComponent(family).replace(/%20/g, '+')}`, true);
+      const row = await addFile(source, family, editor.personId, `https://fonts.google.com/specimen/${encodeURIComponent(family).replace(/%20/g, '+')}`, { font: true });
       return { ok: true, data: fontResult(row) };
     } catch (error) { return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error); }
     finally { if (counted) active--; }
@@ -159,12 +174,22 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       const editor = await owner.requirePermission(request, 'media.manage', 'edit');
       const input = ImportYouTubeAudioSchema.safeParse(request.body);
       roomAssert(input.success, 'INVALID_COMMAND');
-      const url = youtubeVideoUrl(input.data.url);
-      roomAssert(url, 'INVALID_COMMAND');
-      const data = item(await processAudio(editor.personId, () => withMp3({ url },
-        path => addFile(createReadStream(path), cleanName(input.data.name), editor.personId, url))));
+      const source = youtubeAudioSource(input.data.url);
+      roomAssert(source, 'INVALID_COMMAND');
+      const { url, videoId } = source;
+      await rejectDuplicateAudio(client, videoId);
+      const data = item(await processAudio(editor.personId, () => withMp3({ url }, async path => {
+        // Compare converted bytes before copying to the media volume, including for older uploads without a source ID.
+        const hash = createHash('sha256');
+        for await (const chunk of createReadStream(path)) hash.update(chunk);
+        await rejectDuplicateAudio(client, videoId, hash.digest('hex'));
+        return addFile(createReadStream(path), cleanName(input.data.name), editor.personId, url, { youtubeVideoId: videoId });
+      })));
       return { ok: true, data };
-    } catch (error) { return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error); }
+    } catch (error) {
+      if (error instanceof AudioAlreadyPresent) return reply.code(409).send({ ok: false, error: { code: error.code, existingName: error.existingName } } satisfies RoomReply<never>);
+      return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error);
+    }
   });
 
   app.post('/api/host/media/:id/trim', async (request, reply) => {

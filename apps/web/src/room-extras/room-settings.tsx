@@ -3,7 +3,8 @@ import { RoomChat } from './chat.js';
 import { RoomWords } from './room-words.js';
 import { CHAT_TEXTS } from './chat.text.js';
 import { useState } from 'react';
-import { MAX_OPEN_INVITES, REACTIONS, type RoomSnapshot } from '@party/contracts';
+import { MAX_OPEN_INVITES, REACTIONS, musicMixDefaults, type MusicMix, type PublicMusic, type RoomSnapshot } from '@party/contracts';
+import { AUDIO_CONTROL_TEXTS, MixLevels, RevealSoundControl } from './audio-controls.js';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { ROUND_CONTROL_TEXTS } from '../room/round-control.text.js';
@@ -17,6 +18,7 @@ const LABELS = { showScores: 'sShowScores', reactions: 'sReactions', soundboard:
 /** Host: how the room behaves. Changes apply straight away for everyone. */
 export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapshot; sessionId: string; onError: (message: string) => void }) {
   const chat = useTexts(CHAT_TEXTS);
+  const audio = useTexts(AUDIO_CONTROL_TEXTS);
   const [busy, setBusy] = useState(false); const h = useTexts(HOST_TEXTS); const management = useTexts(ROOM_MANAGEMENT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS);
   const [limit, setLimit] = useState(state.settings.reactionLimit); const [volume, setVolume] = useState(state.settings.musicVolume);
   // A change shows at once and is confirmed by the server; if the server refuses, it goes back.
@@ -24,7 +26,7 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
   const shown = { ...state.settings, ...pending };
   // The game's own round-closing rule, once the game has started: shown, not changeable.
   const closeLocked = (state.settings.locked ?? []).includes('autoClose');
-  const change = (setting: Setting | 'chat' | 'reactionLimit' | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'music' | 'musicVolume' | 'keepOpen' | 'autoRevealSeconds', value: boolean | number | number[] | null) => {
+  const change = <K extends Setting | 'chat' | 'reactionLimit' | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'music' | 'musicVolume' | 'musicMix' | 'revealSound' | 'keepOpen' | 'autoRevealSeconds'>(setting: K, value: RoomSnapshot['settings'][K]) => {
     setBusy(true); setPending(previous => ({ ...previous, [setting]: value }));
     void roomApi(`/api/rooms/${sessionId}/settings`, { [setting]: value }).catch(() => onError(h('settingFailed')))
       // The room update that follows carries the saved value; until then the chosen value stays visible.
@@ -33,6 +35,7 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
   return <fieldset className="room-settings"><legend>{h('duringGame')}</legend>
     {(Object.keys(LABELS) as Setting[]).map(setting => <SettingToggle key={setting} label={h(LABELS[setting])}
       checked={shown[setting] ?? true} disabled={busy || (setting === 'autoClose' && closeLocked)} {...(setting === 'autoClose' && closeLocked ? { hint: h('setByGame') } : {})} onChange={value => change(setting, value)} />)}
+    {state.role === 'host' && shown.eventSounds !== false && <RevealSoundControl value={shown.revealSound ?? 'soft'} disabled={busy} onChange={value => change('revealSound', value)} />}
     {state.role === 'host' && <>
       <SettingToggle label={chat('enable')} checked={shown.chat === true} disabled={busy} onChange={value => change('chat', value)} />
       {state.settings.chat && <ChatModeration state={state} />}
@@ -55,9 +58,13 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
     {/* Only for a game with music: it plays on the shared screen (or this screen without one). */}
     {state.view.music && <div className="music-settings">
       <SettingToggle label={h('musicPlays')} checked={shown.music} disabled={busy} onChange={value => change('music', value)} />
+      {shown.music && <p className="hint">{audio(state.displayConnected ? 'playsThere' : 'playsHere')}</p>}
       {shown.music && <label>{h('musicVolume', { volume })}
         <input type="range" min={0} max={100} step={5} value={volume} onChange={event => setVolume(Number(event.target.value))}
           onPointerUp={() => { if (volume !== state.settings.musicVolume) change('musicVolume', volume); }} onKeyUp={() => { if (volume !== state.settings.musicVolume) change('musicVolume', volume); }} /></label>}
+      {shown.music && state.role === 'host' && state.view.stage && state.view.music.scene.mode !== 'stop' && <LiveMusicMix
+        key={state.view.stage.id} music={state.view.music} current={shown.musicMix?.mix} busy={busy}
+        onChange={mix => change('musicMix', { stageRunId: state.view.stage!.id, mix })} />}
     </div>}
     {shown.breakVotes && <label className="inline-setting">{h('mustAgree')}
       <input type="number" inputMode="numeric" min={10} max={100} step={10} value={shown.breakPercent} onChange={event => { const value = Math.round(Number(event.target.value)); if (value >= 10 && value <= 100) change('breakPercent', value); }} /></label>}
@@ -74,6 +81,22 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
     {!shown.showScores && <p className="hint">{h('scoresSecret')}</p>}
     {state.role === 'host' && <RoomWords state={state} sessionId={sessionId} />}
   </fieldset>;
+}
+
+function LiveMusicMix({ music, current, busy, onChange }: {
+  music: PublicMusic; current: MusicMix | null | undefined; busy: boolean; onChange: (mix: MusicMix | null) => void;
+}) {
+  const t = useTexts(AUDIO_CONTROL_TEXTS);
+  const [draft, setDraft] = useState<MusicMix>();
+  const active = current ?? music.scene.mix ?? musicMixDefaults(music.scene.mode);
+  return <details className="audio-advanced"><summary>{t('advanced')}</summary>
+    <p className="hint">{t('live')}</p>
+    <MixLevels mix={draft ?? active} playlist={music.playlist.length > 0} ownSong={Boolean(music.scene.track)} onChange={setDraft} />
+    <div className="actions">
+      <button type="button" className="small-button" disabled={busy || !draft} onClick={() => { if (draft) onChange(draft); setDraft(undefined); }}>{t('apply')}</button>
+      <button type="button" className="small-button" disabled={busy || (!current && !draft)} onClick={() => { setDraft(undefined); if (current) onChange(null); }}>{t('reset')}</button>
+    </div>
+  </details>;
 }
 
 /**

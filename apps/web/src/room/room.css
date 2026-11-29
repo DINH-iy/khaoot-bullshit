@@ -530,6 +530,7 @@
 .stage-media.image.cropped img { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; object-position: var(--media-crop-position); }
 .stage-media.audio { width: 100%; padding: clamp(8px, 2vw, 14px); border-radius: var(--r-radius, 12px); background: var(--r-card-strong, var(--e-bg)); box-sizing: border-box; }
 .scene-audio-player { --audio-accent: var(--r-accent, var(--e-accent)); width: 100%; min-width: 0; display: grid; gap: 7px; }
+.scene-audio-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
 .audio-waveform { display: block; width: 100%; height: 48px; }
 .audio-waveform .wave-played { stop-color: var(--audio-accent); }
 .audio-waveform .wave-unplayed { stop-color: var(--audio-accent); stop-opacity: .48; }
@@ -542,14 +543,51 @@
 .scene-audio-timeline { min-width: 0; display: grid; align-items: center; gap: 1px; }
 .scene-audio-time, .scene-audio-volume { color: var(--r-muted, var(--e-muted)); font-size: .75rem; font-variant-numeric: tabular-nums; }
 .scene-audio-volume { display: flex; gap: 6px; align-items: center; max-width: 135px; }
-.stage-media .scene-audio-player input[type=range] { display: block; width: 100%; min-width: 0; min-height: 18px; height: 18px; padding: 0; accent-color: var(--audio-accent); border: 0; background: transparent; }
+.stage-media .scene-audio-player input[type=range]:not(.audio-timeline-track input) { display: block; width: 100%; min-width: 0; min-height: 18px; height: 18px; padding: 0; accent-color: var(--audio-accent); border: 0; background: transparent; }
 .stage-media.youtube iframe { display: block; width: 100%; min-width: 200px; min-height: 200px; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-radius); background: #000; }
 .stage-media.note { margin: 0; display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--r-muted); font-weight: 600; }
 .stage-media-play { min-height: 48px; }
 /* The music's start button, when the browser wants a tap before playing sound (music-player.tsx). */
 .music-start { position: fixed; right: 16px; bottom: 16px; z-index: 40; min-height: 48px; box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
 /* "Now playing" for a few seconds when a song starts, with its credit (music-player.tsx). */
-.music-caption { position: fixed; left: 16px; bottom: 16px; z-index: 35; max-width: min(640px, calc(100vw - 32px)); margin: 0; padding: 8px 14px; border-radius: 12px; background: rgb(0 0 0 / .55); color: #fff; font-size: .85rem; line-height: 1.35; backdrop-filter: blur(6px); animation: music-caption-in .4s ease-out; }
+.music-captions { position: fixed; left: 16px; bottom: 16px; z-index: 35; max-width: min(640px, calc(100vw - 32px)); display: grid; gap: 6px; justify-items: start; pointer-events: none; }
+.music-caption { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgb(0 0 0 / .55); color: #fff; font-size: .85rem; line-height: 1.35; backdrop-filter: blur(6px); animation: music-caption-in .4s ease-out; }
+.host-music-controls { display: grid; gap: 16px; }
+.host-music-controls .audio-timeline-track {
+  background: color-mix(in srgb, var(--audio-panel) 72%, var(--audio-background));
+  height: clamp(76px, 17vh, 128px);
+}
+.host-music-track { display: grid; gap: 4px; }
+.host-music-track > .audio-track-name { font-size: 1.2rem; line-height: 1.25; }
+.host-music-output { margin: 0; display: flex; align-items: baseline; gap: 8px; color: var(--audio-dim); font-size: .875rem; }
+.host-music-output > .fa-icon { flex: none; }
+.host-music-transport { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+.host-music-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.room .host-music-buttons > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 9px; }
+.host-music-buttons > button:not(.primary) { background: transparent; }
+.host-music-buttons > button:not(.primary):hover:enabled { background: var(--r-card-strong); }
+.host-music-skip { display: inline-flex; align-items: center; gap: 2px; font-size: .86em; }
+.host-music-skip::before { content: ''; width: 2px; height: .85em; border-radius: 1px; background: currentColor; }
+.host-music-skip.next::before { order: 1; }
+.host-music-volume { flex: 1 1 142px; max-width: 184px; min-width: min(142px, 100%); font-size: .875rem; }
+.host-music-volume > span { display: flex; justify-content: space-between; gap: 8px; color: var(--audio-dim); }
+.host-music-volume > span > span { color: var(--audio-ink); font-variant-numeric: tabular-nums; }
+.room .audio-dialog .host-music-volume > input[type=range] { --volume-rail: linear-gradient(to right, var(--audio-highlight) var(--volume-fill), var(--audio-border) var(--volume-fill));
+  display: block; width: 100%; margin: 0; padding: 0; height: 44px; appearance: none; border: 0; background: transparent; cursor: pointer; }
+.host-music-volume > input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--volume-rail); }
+.host-music-volume > input::-moz-range-track { height: 4px; border-radius: 4px; background: var(--volume-rail); }
+.host-music-volume > input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; border: 0; background: var(--audio-highlight); }
+.host-music-volume > input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 0; background: var(--audio-highlight); }
+.host-music-position { border-top: 1px solid var(--audio-border); }
+.host-music-position > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; cursor: pointer; color: var(--audio-dim); font-size: .875rem; }
+.host-music-position > summary::-webkit-details-marker { display: none; }
+.host-music-position[open] > summary > .fa-icon { rotate: 180deg; }
+.host-music-seek { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.host-music-seek > label { display: grid; gap: 4px; font-size: .875rem; }
+.host-music-seek input { width: 9ch; }
+@media (max-width: 520px) {
+  .host-music-volume { max-width: none; }
+}
 .music-credit { opacity: .85; }
 @keyframes music-caption-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .music-caption { animation: none; } }

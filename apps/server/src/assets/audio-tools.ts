@@ -15,9 +15,9 @@ const AUDIO_FORMATS = 'mov,matroska,webm,mp3,ogg,wav,flac';
 const localTools = fileURLToPath(new URL('../../../../.local/tools/audio/', import.meta.url));
 
 /** Only a video ID crosses the boundary into the downloader's URL. */
-export function youtubeVideoUrl(value: string): string | null {
-  const id = youtubeVideoId(value);
-  return id ? youtubeWatchUrl(id) : null;
+export function youtubeAudioSource(value: string): { videoId: string; url: string } | null {
+  const videoId = youtubeVideoId(value);
+  return videoId ? { videoId, url: youtubeWatchUrl(videoId) } : null;
 }
 
 // No shell, inherited app credentials, user config or downloader plugins.

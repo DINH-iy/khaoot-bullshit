@@ -266,4 +266,9 @@
 .look-panel .timer-preview-face.room {
   display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; inline-size: 100%; min-height: 80px; padding: 8px; border-radius: 7px;
 }
-.timer-preview-face .timer { max-inline-size: 100%; margin: 0; text-align: center; overflow-wrap: anywhere; }
+.timer-preview-face .timer { max-inline-size: 100%; margin: 0; text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.timer-preview-face :is(.timer-track-fill, .timer-ring-fill) { transition: none; }
+.timer-preview-face .timer-label-space { display: inline-grid; vertical-align: top; }
+.timer-preview-face .timer-label-space > span { grid-area: 1 / 1; }
+.timer-preview-face .timer-label-space > [aria-hidden] { visibility: hidden; }
+.timer-preview-face .timer-label-space > [data-label]::before { content: attr(data-label); }

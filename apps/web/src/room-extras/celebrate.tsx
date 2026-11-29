@@ -13,13 +13,15 @@ export const activeSoundContext = () => audio?.state === 'running' && soundOn() 
 /** A short rising chime, made on the phone (no sound files): bigger wins ring a little longer. */
 export function playChime(strength: number, effect: SoundEffect = 'chime') {
   if (!soundOn() || !audio || audio.state !== 'running') return;
-  const melody = { chime: [523.25, 659.25, 783.99, 1046.5], arcade: [330, 440, 660, 880], bell: [880, 1174.66, 880, 1318.51] }[effect];
-  const notes = melody.slice(0, strength > 1 ? 4 : 3); const start = audio.currentTime;
+  const melody = { chime: [392, 523.25, 659.25], arcade: [330, 440, 660, 880], bell: [880, 1174.66, 880, 1318.51] }[effect];
+  const soft = effect === 'chime';
+  const notes = melody.slice(0, soft ? (strength > 1 ? 3 : 2) : strength > 1 ? 4 : 3); const start = audio.currentTime;
   notes.forEach((frequency, index) => {
     const oscillator = audio!.createOscillator(); const gain = audio!.createGain(); const at = start + index * 0.08;
-    oscillator.type = effect === 'bell' ? 'sine' : 'triangle'; oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, at); gain.gain.exponentialRampToValueAtTime(0.22, at + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
-    oscillator.connect(gain).connect(audio!.destination); oscillator.start(at); oscillator.stop(at + 0.5);
+    oscillator.type = effect === 'arcade' ? 'triangle' : 'sine'; oscillator.frequency.value = frequency;
+    const length = soft ? 0.21 : 0.45;
+    gain.gain.setValueAtTime(0.0001, at); gain.gain.exponentialRampToValueAtTime(soft ? 0.13 : 0.22, at + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    oscillator.connect(gain).connect(audio!.destination); oscillator.start(at); oscillator.stop(at + length + 0.05);
   });
 }
 

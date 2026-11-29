@@ -229,9 +229,30 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   await picker.getByLabel('Hex code').press('Enter');
   await picker.getByLabel('Hex code').press('Escape');
   await expect(previewTimer.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(0, 255, 0)');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const clockFace = interactive.locator('.timer-clock');
+  const clockPosition = () => clockFace.evaluate(face => {
+    const bounds = face.getBoundingClientRect();
+    const preview = face.closest('.timer-preview-face')!.getBoundingClientRect();
+    return { x: bounds.x - preview.x, y: bounds.y - preview.y };
+  });
+  const clockBounds = await clockPosition();
+  await interactive.getByRole('button', { name: 'Play preview' }).click();
+  const sliceChanges = await clockFace.locator('path.timer-clock-slice').evaluate(slice => new Promise<number>(resolve => {
+    let changes = 0;
+    const observer = new MutationObserver(records => { changes += records.length; });
+    observer.observe(slice, { attributeFilter: ['d'] });
+    setTimeout(() => { observer.disconnect(); resolve(changes); }, 250);
+  }));
+  expect(sliceChanges).toBeGreaterThan(4);
+  await expect(clockFace).toHaveClass(/\bup\b/, { timeout: 12_000 });
+  const expiredBounds = await clockPosition();
+  expect(expiredBounds.x).toBeCloseTo(clockBounds.x, 0);
+  expect(expiredBounds.y).toBeCloseTo(clockBounds.y, 0);
   await timer.getByRole('button', { name: 'Progress ring' }).click();
   await expect(previewTimer.locator('.timer-ring-face')).toHaveCount(1);
   await expect(previewTimer.locator('.timer-ring-fill').first()).toHaveCSS('stroke', 'rgb(0, 255, 0)');
+  await interactive.getByRole('button', { name: 'Replay preview' }).click();
   await expect(interactive.locator('.timer-ring-fill')).toHaveCSS('stroke', 'rgb(0, 255, 0)');
   await timer.getByRole('button', { name: 'Arcade segments' }).click();
   await expect(previewTimer.locator('.timer-track-cell')).toHaveCount(8);
@@ -241,7 +262,7 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   await expect(previewTimer.locator('.timer-text')).toHaveCount(0);
   const readout = interactive.getByRole('timer');
   await expect(readout).toHaveClass('visually-hidden');
-  await interactive.getByRole('button', { name: 'Play preview' }).click();
+  await interactive.getByRole('button', { name: 'Replay preview' }).click();
   await expect(readout).not.toHaveText('0:10 left');
   await expect(interactive.locator('.timer-track.ending .timer-track-fill')).toHaveCSS('background-color', 'rgb(219, 189, 148)', { timeout: 7_000 });
   await interactive.getByRole('button', { name: 'Replay preview' }).click();

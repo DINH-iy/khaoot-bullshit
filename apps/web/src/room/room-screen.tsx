@@ -4,7 +4,7 @@ import { Loader } from '../ui/loader.js';
 import { PoolAimContext } from '../head-to-head/eight-ball/live-aim.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { testSeat } from './test-seat.js';
-import { isSharedPrediction, answerMark, cleanRoomCode, formatRoomCode, GameCommandSchema, GameIdSchema, PLAYER_COMMANDS, ROOM_CODE_LENGTH, RoomLookSchema, type TextKey } from '@party/contracts';
+import { isSharedPrediction, answerMark, cleanRoomCode, formatRoomCode, GameCommandSchema, GameIdSchema, PLAYER_COMMANDS, ROOM_CODE_LENGTH, RoomLookSchema, type MusicProgress, type TextKey } from '@party/contracts';
 import { newId, roomApi } from './api.js';
 import { useRoom } from './use-room.js';
 import { isUnavailablePageError } from '../navigation.js';
@@ -59,6 +59,7 @@ import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
 import { MediaHostControls, StageMedia, StageYouTube } from './stage-media.js';
 import { MusicPlayer } from './music-player.js';
+import { HostMusicControls } from './host-music-controls.js';
 import { translate, useTexts } from '../i18n/texts.js';
 import { COIN_TEXTS } from '../minigames/heads-or-tails/coin.text.js';
 import { useLanguage } from '../i18n/language.js';
@@ -166,6 +167,7 @@ export function RoomScreen() {
   const [roomCode, setRoomCode] = useState(cleanRoomCode(initial.searchParams.get('code') ?? '')); const [name, setName] = useState('');
   const [error, setError] = useState(''); const [closedMessage, setClosedMessage] = useState(''); const [busy, setBusy] = useState(Boolean(access)); const [ready, setReady] = useState(!access);
   const [claimDenied, setClaimDenied] = useState(false);
+  const [localMusic, setLocalMusic] = useState<MusicProgress | null>(null);
   const [draft, setDraft] = useState(emptyDraft(null)); const [editingLook, setEditingLook] = useState(false); const [displayUrl, setDisplayUrl] = useState(''); const [timerSeconds, setTimerSeconds] = useState('30'); const [reclaiming, setReclaiming] = useState(false);
   const room = useRoom(ready ? sessionId : undefined, initial.searchParams.get('display') === '1'); const language = useLanguage();
   const snapshot = room.snapshot;
@@ -623,6 +625,8 @@ export function RoomScreen() {
         {sheet === 'lobby' && hostAccess?.role === 'owner' && <div className="host-sheet reset-confirm" role="group" aria-label={h('backToLobby')}>
           <p>{h('lobbyAsk')}</p>
           <div className="actions"><button className="danger" onClick={backToLobby}>{h('yesBackToLobby')}</button><button className="ghost" onClick={() => setSheet(null)}>{h('cancel')}</button></div></div>}
+        {state.view.music && <HostMusicControls key={state.view.sessionId} state={state}
+          progress={state.displayConnected ? room.displayMusic : localMusic} onError={setError} />}
         {/* The scores, small and foldable, at the bottom of the panel (big only at a scoreboard scene and the end). */}
         {!scoreMoment && state.view.status !== 'LOBBY' && <FloatingScores docked leader={leaderLine(state)}><Scoreboard state={state} disabled={disabled} send={command} compact /></FloatingScores>}
         <div className="host-leave"><LeaveRoom host hostMenu={hostHref} /></div>
@@ -635,7 +639,10 @@ export function RoomScreen() {
     {state && <WheelOverlay wheel={state.view.wheel} offset={room.clockOffset} />}
     {state && role === 'display' && <WheelBadge wheel={state.view.wheel} />}
     {/* The music plays where sound plays: the shared screen, or the host's screen without one. */}
-    {state?.view.music && state.settings.music && (role === 'display' || (role === 'host' && !state.displayConnected)) && <MusicPlayer music={state.view.music} volume={state.settings.musicVolume / 100} />}
+    {state?.view.music && state.settings.music && (role === 'display' || (role === 'host' && !state.displayConnected)) && <MusicPlayer music={state.view.music}
+      volume={state.settings.musicVolume / 100} override={state.settings.musicMix?.mix} transport={state.settings.musicTransport}
+      stage={state.view.stage} questionVisible={showingScene} offset={room.clockOffset}
+      onProgress={role === 'display' ? room.sendMusicProgress : setLocalMusic} />}
     {state && <BreakOverlay state={state} host={host} disabled={disabled} onContinue={() => command('session.resume')} />}
     {state && role === 'player' && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} challengeTick={room.challengeTick} canSeeScores={canSeeScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}
       onBreak={vote => { void roomApi(`/api/rooms/${sessionId}/break`, { vote }).catch(() => setError(r('voteFailed'))); }}

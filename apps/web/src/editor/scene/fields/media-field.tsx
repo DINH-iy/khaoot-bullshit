@@ -3,8 +3,8 @@ import { Loader } from '../../../ui/loader.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { DEFAULT_MEDIA_LAYOUT, LIBRARY_ACCEPT, LIBRARY_LIMITS, LibraryItemSchema, MEDIA_POSITIONS, MEDIA_SIZES, MediaLibrarySchema, MediaLayoutSchema, SceneMediaSchema, sceneMediaUrl, youtubeWatchUrl, type MediaLayout, type SceneMedia, type YouTubeClip, type LibraryItem, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
-import { roomApi } from '../../../room/api.js';
-import { StageMedia } from '../../../room/stage-media.js';
+import { RoomApiError, roomApi } from '../../../room/api.js';
+import { AudioPlayerButton } from '../../../presentation/audio-player.js';
 import { Icon } from '../../controls/icons.js';
 import { NumberSetting } from '../../controls/number-setting.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
@@ -44,7 +44,8 @@ function Preview({ kind, id, name, source }: { kind: SceneMediaKind; id: string;
   const url = sceneMediaUrl(id);
   if (kind === 'image') return <img className="media-preview" src={url} alt={name} />;
   if (kind === 'video') return <video className="media-preview" src={url} controls preload="metadata" aria-label={name} />;
-  return <StageMedia media={{ ...source, id, kind, url }} label={name} role="display" displayConnected={false} preview />;
+  return <AudioPlayerButton url={url} trackName={name}
+    clip={source?.trim ? { start: source.trim.startSeconds, end: source.trim.endSeconds } : undefined} />;
 }
 
 /** In a scene's Content group: the picture, video or song shown with its text, and where it plays. */
@@ -187,6 +188,9 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
       if (code === 'INVALID_COMMAND') setError(audioText(edit?.kind === 'youtube' ? 'invalidLink' : 'invalidTrim'));
       else if (code === 'AUDIO_TOOLS_UNAVAILABLE') setError(audioText('toolsMissing'));
       else if (code === 'AUDIO_IMPORT_FAILED') setError(audioText('importFailed'));
+      else if (cause instanceof RoomApiError && code === 'AUDIO_ALREADY_PRESENT') {
+        setError(cause.existingName ? audioText('alreadyPresent', { name: cause.existingName }) : audioText('alreadyPresentUnnamed'));
+      }
       else if (code === 'AUDIO_TRIM_FAILED') setError(audioText('trimFailed'));
       else if (code === 'RATE_LIMITED') setError(audioText('busy'));
       else setError(explain(cause));
@@ -263,6 +267,7 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
             <span className="hint media-item-games">{item.gameIds.length ? t('usedIn', { games: item.gameIds.map(gameId => gameId === thisGame ? t('thisGame') : gameTitle(gameId)).join(', ') }) : t('noGame')}</span>
           </div>
           <div className="media-item-actions">
+            {item.kind === 'audio' && <AudioPlayerButton url={sceneMediaUrl(item.id)} trackName={item.name} />}
             {!readOnly && <>
               {(onPick || scene) && (!active || freePicture) && <button type="button" className="small-button" disabled={busy} onClick={() => useItem(item)}>{t('useThis')}</button>}
               {scene && !freePicture && <button type="button" className="small-button" disabled={busy} onClick={() => setSceneFile(active && scene.media ? scene.media : { id: item.id, kind: item.kind })}>{sceneText(item.kind === 'image' ? 'crop' : 'cut')}</button>}
@@ -280,7 +285,7 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
             });
           }}>
             <summary>{t('details')}</summary>
-            {item.kind !== 'image' && detailIds.has(item.id) && <Preview kind={item.kind} id={item.id} name={item.name} />}
+            {item.kind === 'video' && detailIds.has(item.id) && <Preview kind={item.kind} id={item.id} name={item.name} />}
             {readOnly ? item.credit && <p className="hint">{item.credit}</p>
               : <label className="media-credit">{t('credit')}<input defaultValue={item.credit ?? ''} maxLength={300} placeholder={t('creditPlaceholder')} disabled={busy}
                 onBlur={event => { const credit = event.target.value.trim(); if (credit !== (item.credit ?? '')) void roomApi(`/api/host/media/${item.id}`, { credit }, 'PUT').then(load).catch(cause => setError(explain(cause))); }} /></label>}

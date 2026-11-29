@@ -1,13 +1,46 @@
 export type PatchNoteDay = { date: string; changes: string[] };
 export const COMMIT_NOTES_PATH = 'patch-notes/commits.json';
 
-// The curated history covers commits through 39aa19b. Newer entries come from Git.
+// The bundled history is also available when the build has no Git history.
 export const PATCH_NOTES: PatchNoteDay[] = [
+  {
+    date: '2026-11-29',
+    changes: [
+      'In the Scene editor, one sidebar field follows the title, question or text box you select. Position and size changes appear on the shared screen as you adjust the controls, while phone previews keep their responsive layout.',
+      'Add inline media and freely placed pictures from the same media picker.',
+      'Move the countdown on the shared slide. In Look & feel, try a shrinking clock, progress bar, ring or arcade segments, preview the colours and choose whether to show the numbers.',
+      'The route-free Minigame Draw preview lists the possible games. Use the pencil next to Draw the Graph to pick a saved chart from the game’s Graph Library.',
+      'When you try to import the same YouTube audio again, the media library names the existing track and skips saving a second copy.',
+      'Open Music controls on the host screen to see the track’s waveform, seek, play or pause, change tracks and adjust volume, including when the music plays on the shared display.',
+      'In Scene editor → Music → Advanced mix, set separate music levels and cue the scene song by round phase. Open the waveform player to seek, pick excerpts and add fades for scene songs and playlist tracks.',
+      'The countdown and round-close cues are softer. Hosts can switch the reveal sound to soft percussion or silence.',
+      'Editor History names what changed in a scene, such as the answer choices, time limit, host notes or song fades.',
+    ],
+  },
+  {
+    date: '2026-11-28',
+    changes: [
+      'Your games shows when each draft was last saved, who saved it and who has it open. The phone Test Bench has a Back to editor button.',
+      'Add private host notes to a scene so the host can read the script or reminders during the round.',
+      'Add, move, resize and rotate text boxes, pictures and answer cards on the shared slide. Select text to format individual words or letters. Answer cards grow to fit their text.',
+      'Add a placement breakdown that takes its points from the scene’s scoring settings.',
+    ],
+  },
+  {
+    date: '2026-11-27',
+    changes: [
+      'Brick Rally gained more map editing and round rules for hosted games, Arcade and phone challenges.',
+      'Admin Health can retry stalled room updates and mark reported problems as reviewed. The reports stay available in Device logs.',
+    ],
+  },
   {
     date: '2026-11-26',
     changes: [
       'Hangman players can guess the whole word. A wrong guess costs a life and appears alongside the wrong letters.',
       'Teams can use their own emoji and upload or record a short sound for their celebration.',
+      'The host menu has separate lists for your games and built-in games. The top-bar Editor link reopens the last draft you edited in this browser.',
+      'Save and reuse charts from the Graph Library. The Flow editor can group related scenes and collapse them into a single card.',
+      'Added Brick Rally for hosted games, Arcade solo play and player challenges.',
     ],
   },
   {

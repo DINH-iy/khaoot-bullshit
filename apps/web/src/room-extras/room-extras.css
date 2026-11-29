@@ -243,3 +243,12 @@
 /* The winning team on its award slide: its name with its colour, above its members. */
 .finale-team { margin: 0; display: inline-flex; align-items: center; justify-self: center; gap: 10px; font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 900; }
 .finale-team-dot { width: .8em; height: .8em; border-radius: 50%; background: var(--team); box-shadow: 0 0 0 3px rgb(255 255 255 / .6); flex: none; }
+
+.audio-advanced { margin-block: 8px; }
+.audio-advanced > summary { cursor: pointer; }
+.audio-advanced[open] { display: grid; }
+.audio-advanced > :not(summary) { margin-block: 8px; }
+.audio-mix-levels { display: grid; gap: 6px; }
+.audio-mix-levels label { display: grid; width: 100%; min-width: 0; }
+.audio-mix-levels label > span { display: flex; justify-content: space-between; gap: 8px; }
+.audio-mix-levels input { width: 100%; min-height: 32px; }

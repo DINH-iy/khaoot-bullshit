@@ -696,6 +696,8 @@ model GameMedia {
   name        String        @db.VarChar(120)
   // Who made it and under which licence, shown when it plays ("Hotrock" Kevin MacLeod (incompetech.com), CC BY 4.0). Null: nothing to credit.
   credit      String?       @db.VarChar(300)
+  // The source of a full YouTube import, independent of the editable credit.
+  youtubeVideoId String?    @db.VarChar(11)
   // Who uploaded it: an editor, or null for the owner.
   personId    String?       @db.Uuid
   createdAt   DateTime      @default(now()) @db.Timestamptz(3)
@@ -704,6 +706,7 @@ model GameMedia {
   person Person? @relation(fields: [personId], references: [id], onDelete: Restrict)
 
   @@index([removedAt, createdAt])
+  @@index([youtubeVideoId, removedAt])
   @@map("game_media")
 }
 

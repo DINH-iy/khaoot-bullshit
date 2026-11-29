@@ -17,18 +17,21 @@ export function TimerPreview({ theme }: { theme: FullTheme }) {
   const [remaining, setRemaining] = useState(PREVIEW_DURATION_MS);
   useEffect(() => {
     if (startedAt === undefined) return;
-    const interval = setInterval(() => {
-      const next = Math.max(0, PREVIEW_DURATION_MS - (performance.now() - startedAt));
-      setRemaining(next);
-      if (next === 0) clearInterval(interval);
-    }, 250);
-    return () => clearInterval(interval);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame: number;
+    const tick = (now: number) => {
+      const next = Math.max(0, PREVIEW_DURATION_MS - Math.max(0, now - startedAt));
+      setRemaining(reducedMotion.matches ? Math.ceil(next / 1000) * 1000 : next);
+      if (next > 0) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [startedAt]);
 
   return <div className="timer-preview-box" role="group" aria-label={t('timerPreview')}>
     <div className="timer-preview-face room" style={{ ...style, background }}>
       <TimerReadout style={theme.timerStyle} remaining={remaining} total={PREVIEW_DURATION_MS} showNumbers={theme.timerShowNumbers}
-        clockwise={theme.timerTurn !== 'counterclockwise'} text={text} rehearsal />
+        clockwise={theme.timerTurn !== 'counterclockwise'} text={text} rehearsal reserveLabelSpace />
     </div>
     <button type="button" className="small-button" onClick={() => {
       setRemaining(PREVIEW_DURATION_MS);

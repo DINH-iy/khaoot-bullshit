@@ -4,6 +4,7 @@ import { CROP_RATIOS, MediaTrimSchema, sceneMediaUrl, type SceneMedia } from '@p
 import { useTexts } from '../../../i18n/texts.js';
 import { YOUTUBE_TEXTS } from '../../../presentation/youtube.text.js';
 import { StageMedia } from '../../../room/stage-media.js';
+import { AudioPlayerButton } from '../../../presentation/audio-player.js';
 import { MEDIA_TEXTS } from './media.text.js';
 import { SCENE_MEDIA_EDIT_TEXTS } from './scene-media-edit.text.js';
 
@@ -30,7 +31,9 @@ export function SceneMediaEdit({ source, label, save, back }: { source: SceneMed
   };
   return <div className="scene-media-edit">
     <div className="scene-media-edit-preview">
-      <StageMedia key={picture ? source.id : JSON.stringify(next.trim)} media={{ ...next, url: sceneMediaUrl(source.id) }} role="display" displayConnected={false} label={label} preview />
+      {source.kind === 'audio' ? <AudioPlayerButton url={sceneMediaUrl(source.id)} trackName={label}
+        clip={next.trim ? { start: next.trim.startSeconds, end: next.trim.endSeconds } : undefined} />
+        : <StageMedia key={picture ? source.id : JSON.stringify(next.trim)} media={{ ...next, url: sceneMediaUrl(source.id) }} role="display" displayConnected={false} label={label} preview />}
     </div>
     {picture ? <>
       <label>{t('ratio')}<Dropdown value={ratio} onChange={value => setRatio(value as typeof ratio)}

@@ -867,8 +867,9 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await list.getByRole('button', { name: /FRIDAY NIGHT/ }).click();
   const props = page.getByRole('complementary', { name: 'Cutscene' });
   await expect(page.getByRole('tab', { name: /Part 2 · Quiz/ })).toBeVisible();
-  await props.getByLabel('Title').fill('FRIDAY NIGHT LIVE');
-  await expect(page.locator('.tv-banner')).toHaveValue('FRIDAY NIGHT LIVE');
+  const sceneTitle = page.locator('.scene-canvas').getByRole('textbox', { name: 'Title', exact: true });
+  await sceneTitle.fill('FRIDAY NIGHT LIVE');
+  await expect(sceneTitle).toHaveValue('FRIDAY NIGHT LIVE');
   // Add a scoreboard part, which becomes part 3, and see its preview. Parts are a small group, closed until opened.
   await expect(props.locator('summary', { hasText: 'Parts' })).toContainText('2 parts');
   await props.locator('summary', { hasText: 'Parts' }).click();
@@ -905,6 +906,28 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await page.reload();
   await expect(page.getByRole('tab', { name: 'Flow editor' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.scene-card')).toHaveCount(6);
+});
+
+test('editor History names the changed scene fields', async ({ page, baseURL }, testInfo) => {
+  test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
+  await openCopy(page, baseURL!, `History ${Date.now()}`);
+  await page.getByRole('tab', { name: 'Scene editor' }).click();
+  await page.getByRole('button', { name: /FRIDAY NIGHT/ }).click();
+  await page.locator('.scene-canvas').getByRole('textbox', { name: 'Title', exact: true }).fill('FRIDAY NIGHT LIVE');
+  const props = page.getByRole('complementary', { name: 'Cutscene' });
+  await props.locator('summary', { hasText: 'Parts' }).click();
+  await props.getByRole('button', { name: 'Add a part' }).click();
+  await props.getByRole('tab', { name: 'Between rounds' }).click();
+  await props.getByRole('menuitem', { name: /^Scoreboard/ }).click();
+  await saved(page);
+  const history = page.getByRole('button', { name: /^History/ });
+  if (await history.getAttribute('aria-expanded') !== 'true') await history.click();
+  const list = page.locator('.history-list');
+  await expect(list).toContainText('Changed title in “FRIDAY NIGHT LIVE”');
+  await expect(list).toContainText('Changed scene parts in “FRIDAY NIGHT LIVE”');
+  await list.screenshot({ path: testInfo.outputPath('scene-edit-history.png') });
+  await page.reload();
+  await expect(list).toContainText('Changed scene parts in “FRIDAY NIGHT LIVE”');
 });
 
 test('scenes can be duplicated, copied into another game, found on the minimap, and rehearsed without publishing', async ({ page, baseURL, context }) => {

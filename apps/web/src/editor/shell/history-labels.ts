@@ -1,7 +1,9 @@
-import type { Definition, Positions } from '../model.js';
+import type { Definition, Node, Positions, Stage } from '../model.js';
 import { isBendKey, isCardKey, isGroupKey } from '../model.js';
 import { translate } from '../../i18n/texts.js';
 import { SHELL_TEXTS } from './shell.text.js';
+import { currentLanguage } from '../../i18n/language.js';
+import { HISTORY_FIELDS } from './history-fields.text.js';
 
 // Named in the language chosen when the edit was made.
 const t = (key: keyof typeof SHELL_TEXTS.en, values?: Record<string, string | number>) => translate(SHELL_TEXTS, key, values);
@@ -15,6 +17,60 @@ export function sceneName(definition: Definition, key: string) {
 }
 
 const json = (value: unknown) => JSON.stringify(value ?? null);
+const detail = (key: keyof typeof HISTORY_FIELDS.en, values?: Record<string, string | number>) => translate(HISTORY_FIELDS, key, values);
+const list = (fields: string[]) => new Intl.ListFormat(currentLanguage()).format([...new Set(fields)]);
+type FieldGroup = [label: keyof typeof HISTORY_FIELDS.en, keys: string[]];
+const sceneFields: FieldGroup[] = [
+  ['type', ['kind']], ['title', ['title']], ['prompt', ['prompt']], ['answers', ['input', 'voteMode', 'voteLimit']],
+  ['points', ['places', 'placementMilli', 'maxAwardMilli', 'awardPerVoteMilli', 'betMilli', 'teamResult', 'tiebreak']],
+  ['timer', ['countdownSeconds', 'timerPlacement', 'sharedTimerStyle']],
+  ['textLayout', ['textBoxes', 'textBoxPhoneColumns', 'promptStyle', 'promptPlacement', 'titleStyle', 'titlePlacement']],
+  ['media', ['media', 'mediaLayout', 'youtube']], ['slides', ['slideImages']], ['notes', ['hostNotes']], ['intro', ['explain']],
+  ['look', ['presentation']], ['translation', ['translations']], ['participants', ['play', 'teamMode', 'pick']],
+  ['minigame', ['game', 'draw', 'contest', 'decide', 'voteSeconds']], ['result', ['resultCards', 'show']],
+  ['wheel', ['spin', 'wheelClear']], ['route', ['route', 'source']],
+];
+const gameFields: FieldGroup[] = [
+  ['playlist', ['music']], ['room', ['room', 'idleCloseMinutes', 'quickTimeSeconds', 'autoRevealSeconds']],
+  ['graph', ['graphLibrary']], ['wheel', ['wheels']], ['sound', ['soundboard']], ['reactions', ['ownReactions']],
+];
+const groups = (fields: FieldGroup[], before: Record<string, unknown>, after: Record<string, unknown>) => fields
+  .filter(([, keys]) => keys.some(key => json(before[key]) !== json(after[key])))
+  .map(([label]) => detail(label));
+
+function stageChanges(before: Stage, after: Stage): string[] {
+  const result = groups(sceneFields, before, after);
+  if (before.durationMs !== after.durationMs) {
+    const seconds = (ms: number | null | undefined) => ms == null ? detail('unlimited') : detail('seconds', { value: new Intl.NumberFormat(currentLanguage()).format(ms / 1000) });
+    result.push(detail('duration', { before: seconds(before.durationMs), after: seconds(after.durationMs) }));
+  }
+  if (json(before['scoring']) !== json(after['scoring'])) {
+    const { correctChoiceKey: oldAnswer, ...oldScoring } = (before['scoring'] ?? {}) as Record<string, unknown>;
+    const { correctChoiceKey: newAnswer, ...newScoring } = (after['scoring'] ?? {}) as Record<string, unknown>;
+    if (oldAnswer !== newAnswer) result.push(detail('correct'));
+    if (json(oldScoring) !== json(newScoring)) result.push(detail('points'));
+  }
+  if (json(before['settings']) !== json(after['settings'])) {
+    const { graph: oldGraph, revealEasing: oldReveal, ...oldSettings } = (before['settings'] ?? {}) as Record<string, unknown>;
+    const { graph: newGraph, revealEasing: newReveal, ...newSettings } = (after['settings'] ?? {}) as Record<string, unknown>;
+    if (json(oldGraph) !== json(newGraph)) result.push(detail('graphData'));
+    if (oldReveal !== newReveal) result.push(detail('reveal'));
+    if (json(oldSettings) !== json(newSettings)) result.push(detail('minigame'));
+  }
+  result.push(...groups([['music', ['track', 'mode']], ['mix', ['mix']], ['clip', ['clip']], ['timing', ['timing']]],
+    (before['music'] ?? {}) as Record<string, unknown>, (after['music'] ?? {}) as Record<string, unknown>));
+  return result;
+}
+
+function nodeChanges(before: Node, after: Node): string[] {
+  const result = json(before.stages.map(stage => stage.key)) !== json(after.stages.map(stage => stage.key)) ? [detail('parts')] : [];
+  const previous = new Map(before.stages.map(stage => [stage.key, stage]));
+  for (const stage of after.stages) {
+    const old = previous.get(stage.key);
+    if (old) result.push(...stageChanges(old, stage));
+  }
+  return result;
+}
 
 /**
  * One undo step in words, for the history list: what changed between the game before and after it
@@ -28,12 +84,22 @@ export function describeStep(before: { definition: Definition; positions: Positi
   if (added.length) return added.length === 1 ? t('added', { scene: name(after.definition, added[0]!.key) }) : t('addedMany', { count: added.length });
   if (removed.length) return removed.length === 1 ? t('removed', { scene: name(before.definition, removed[0]!.key) }) : t('removedMany', { count: removed.length });
   const changed = after.definition.nodes.filter(node => json(node) !== json(was.get(node.key)));
-  if (changed.length) return changed.length === 1 ? t('changed', { scene: name(after.definition, changed[0]!.key) }) : t('changedMany', { count: changed.length });
+  if (changed.length) {
+    const fields = changed.flatMap(node => nodeChanges(was.get(node.key)!, node));
+    if (changed.length === 1) {
+      const scene = name(after.definition, changed[0]!.key);
+      return fields.length ? detail('inScene', { fields: list(fields), scene }) : t('changed', { scene });
+    }
+    return fields.length ? detail('inScenes', { fields: list(fields), count: changed.length }) : t('changedMany', { count: changed.length });
+  }
   if (json(before.definition.edges) !== json(after.definition.edges)) return t('changedConnections');
   if (before.definition.startNodeKey !== after.definition.startNodeKey) return t('startsAt', { scene: name(after.definition, after.definition.startNodeKey) });
   if (before.definition.title !== after.definition.title) return t('renamed', { title: after.definition.title.slice(0, 40) });
   if (json(before.definition['presentation']) !== json(after.definition['presentation'])) return t('changedLook');
-  if (json(before.definition) !== json(after.definition)) return t('changedSettings');
+  if (json(before.definition) !== json(after.definition)) {
+    const fields = groups(gameFields, before.definition, after.definition);
+    return fields.length ? detail('inGame', { fields: list(fields) }) : t('changedSettings');
+  }
   // Only the map: cards moved, or arrows bent or straightened.
   const keys = new Set([...Object.keys(before.positions), ...Object.keys(after.positions)]);
   if ([...keys].some(key => {

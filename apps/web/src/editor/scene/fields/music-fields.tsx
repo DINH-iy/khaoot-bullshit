@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
-import { DEFAULT_SONGS, MediaLibrarySchema, sceneMediaUrl, type LibraryItem } from '@party/contracts';
+import { DEFAULT_SONGS, MediaLibrarySchema, musicMixDefaults, sceneMediaUrl, type GameMusic, type LibraryItem, type SceneMusic } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
 import { Segmented } from '../../controls/segmented.js';
 import { Icon } from '../../controls/icons.js';
 import type { Definition, Stage } from '../../model.js';
-import { translate } from '../../../i18n/texts.js';
+import { translate, useTexts } from '../../../i18n/texts.js';
+import { AUDIO_CONTROL_TEXTS, MixLevels, MusicTimingFields } from '../../../room-extras/audio-controls.js';
 import { MEDIA_TEXTS } from './media.text.js';
 const t = (key: keyof typeof MEDIA_TEXTS.en, values?: Record<string, string | number>) => translate(MEDIA_TEXTS, key, values);
 import { MediaLibraryDialog } from './media-field.js';
+import { AudioDialogButton, AudioPlayerButton } from '../../../presentation/audio-player.js';
 
 // Music (contracts/media.ts): the game's background playlist (Game settings) and what each scene does with it.
-type Track = { id: string; kind: 'audio' };
+type Track = GameMusic['tracks'][number];
 const modes = () => [
   { value: 'keep', label: t('keep'), hint: t('keepHint') }, { value: 'play', label: t('own'), hint: t('ownHint') },
   { value: 'quiet', label: t('quiet'), hint: t('quietHint') }, { value: 'stop', label: t('stop'), hint: t('stopHint') },
@@ -47,7 +49,8 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
     <p className="hint">{t('playlistHint')}</p>
     {tracks.length > 0 && <ol className="music-list">{tracks.map((track, position) => <li key={`${track.id}-${position}`}>
       <span className="music-name" title={name(track.id)}>{name(track.id)}</span>
-      <audio src={sceneMediaUrl(track.id)} controls preload="none" aria-label={t('listen', { name: name(track.id) })} />
+      <AudioPlayerButton url={sceneMediaUrl(track.id)} trackName={name(track.id)} clip={track.clip}
+        onChange={clip => set(tracks.map((entry, index) => index === position ? { ...entry, clip } : entry))} />
       <button type="button" className="icon-only" aria-label={t('moveUp', { name: name(track.id) })} disabled={position === 0} onClick={() => move(position, position - 1)}><span aria-hidden="true">↑</span></button>
       <button type="button" className="icon-only danger-icon" aria-label={t('takeOff', { name: name(track.id) })} onClick={() => set(tracks.filter((_, index) => index !== position))}><Icon name="trash" size={14} /></button>
     </li>)}</ol>}
@@ -64,14 +67,28 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
 
 /** A scene's Music group: keep the background music, its own song, quieter, or silence. */
 export function SceneMusicFields({ stage, onChange }: { stage: Stage; onChange: (next: Stage) => void }) {
-  const music = stage['music'] as { mode: Mode; track?: Track } | undefined; const mode = music?.mode ?? 'keep';
-  const [choosing, setChoosing] = useState(false); const name = useSongNames(music?.track ? [music.track.id] : []);
-  const set = (next: { mode: Mode; track?: Track } | null) => { const copy: Stage = { ...stage }; if (next && next.mode !== 'keep') copy['music'] = next; else delete copy['music']; onChange(copy); };
+  const controls = useTexts(AUDIO_CONTROL_TEXTS);
+  const music = (stage['music'] as SceneMusic | undefined) ?? { mode: 'keep' };
+  const { mode } = music;
+  const own = mode === 'play' ? music : undefined;
+  const mix = 'mix' in music ? music.mix : undefined;
+  const [choosing, setChoosing] = useState(false); const name = useSongNames(own ? [own.track.id] : []);
+  const set = (next: SceneMusic) => { const copy: Stage = { ...stage }; if (next.mode === 'keep' && !next.mix) delete copy['music']; else copy['music'] = next; onChange(copy); };
+  const options = music.mode !== 'stop' && <div className="audio-mix-options">
+    <MixLevels mix={mix ?? musicMixDefaults(mode)} playlist ownSong={Boolean(own)} onChange={next => set({ ...music, mix: next })} />
+    {own && <MusicTimingFields timing={own.timing ?? { start: 'scene', end: 'next' }} onChange={timing => set({ ...own, timing })} />}
+    {(mix || own?.timing) && <div className="actions"><button type="button" className="small-button"
+      onClick={() => set(music.mode === 'play' ? { mode: 'play', track: music.track, clip: music.clip } : { mode: music.mode })}>{controls('reset')}</button></div>}
+  </div>;
   return <div className="music-fields">
-    <Segmented label={t('duringScene')} stacked value={mode} choices={modes()} onChange={next => { if (next === 'play') { if (music?.track) set({ mode: 'play', track: music.track }); else setChoosing(true); } else set({ mode: next }); }} />
-    {mode === 'play' && music?.track && <div className="music-own"><span className="music-name">{name(music.track.id)}</span>
-      <audio src={sceneMediaUrl(music.track.id)} controls preload="none" aria-label={t('listen', { name: name(music.track.id) })} />
-      <button type="button" className="small-button" onClick={() => setChoosing(true)}>{t('changeSong')}</button></div>}
-    {choosing && <MediaLibraryDialog current={music?.track?.id} only="audio" title={t('songForScene')} onPick={item => { set({ mode: 'play', track: { id: item.id, kind: 'audio' } }); setChoosing(false); }} onClose={() => setChoosing(false)} />}
+    <Segmented label={t('duringScene')} stacked value={mode} choices={modes()} onChange={next => { if (next === 'play') { if (!own) setChoosing(true); } else if (next !== mode) set({ mode: next }); }} />
+    {own ? <div className="music-own"><span className="music-name">{name(own.track.id)}</span>
+      <AudioPlayerButton label={controls('advanced')} title={controls('advanced')} trackName={name(own.track.id)}
+        url={sceneMediaUrl(own.track.id)} clip={own.clip} level={(mix?.scene ?? 100) / 100} onChange={clip => set({ ...own, clip })}>
+        {options}
+      </AudioPlayerButton>
+      <button type="button" className="small-button" onClick={() => setChoosing(true)}>{t('changeSong')}</button></div>
+      : mode !== 'stop' && <div className="actions"><AudioDialogButton label={controls('advanced')} title={controls('advanced')}>{options}</AudioDialogButton></div>}
+    {choosing && <MediaLibraryDialog current={own?.track.id} only="audio" title={t('songForScene')} onPick={item => { set({ ...own, mode: 'play', track: { id: item.id, kind: 'audio' }, clip: own?.track.id === item.id ? own.clip : undefined }); setChoosing(false); }} onClose={() => setChoosing(false)} />}
   </div>;
 }

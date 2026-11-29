@@ -1,4 +1,5 @@
 import type { Snapshot } from '../live/document.js';
+import { describeStep } from './history-labels.js';
 
 export interface HistoryStep { before: Snapshot; after: Snapshot; label: string; at: number }
 export interface EditHistory { undo: HistoryStep[]; redo: HistoryStep[] }
@@ -8,12 +9,16 @@ const keyOf = (identity: string, gameId: string) => `party.editor.history.v1:${i
 const snapshot = (value: Snapshot | undefined) => Array.isArray(value?.definition?.nodes)
   && Array.isArray(value.definition.edges) && value.positions !== null && typeof value.positions === 'object';
 const valid = (step: HistoryStep) => step && snapshot(step.before) && snapshot(step.after) && typeof step.label === 'string' && Number.isFinite(step.at);
+const restoreSteps = (steps: HistoryStep[]) => steps.slice(-HISTORY_LIMIT).filter(valid).map(step => {
+  try { return { ...step, label: describeStep(step.before, step.after) }; }
+  catch { return step; }
+});
 
 export function readEditHistory(identity: string, gameId: string): EditHistory {
   try {
     const saved = JSON.parse(localStorage.getItem(keyOf(identity, gameId)) ?? 'null') as EditHistory | null;
     if (saved && Array.isArray(saved.undo) && Array.isArray(saved.redo)) {
-      return { undo: saved.undo.slice(-HISTORY_LIMIT).filter(valid), redo: saved.redo.slice(-HISTORY_LIMIT).filter(valid) };
+      return { undo: restoreSteps(saved.undo), redo: restoreSteps(saved.redo) };
     }
   } catch { /* The browser can disable storage. */ }
   return { undo: [], redo: [] };

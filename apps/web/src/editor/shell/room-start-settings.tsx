@@ -4,17 +4,18 @@ import type { Definition } from '../model.js';
 import { useTexts } from '../../i18n/texts.js';
 import { HOST_TEXTS } from '../../room/host.text.js';
 import { SETTINGS_TEXTS } from './settings.text.js';
+import { RevealSoundControl } from '../../room-extras/audio-controls.js';
 
 // The room's standard settings; the game stores only what differs from them (`room` in the definition).
-const STANDARD = { showScores: true, reactions: true, reactionLimit: 10, soundboard: true, eventSounds: true, breakVotes: true, breakPercent: 50, autoClose: true, autoCloseSeconds: 3 } satisfies Required<GameRoomSettings>;
+const STANDARD = { showScores: true, reactions: true, reactionLimit: 10, soundboard: true, eventSounds: true, revealSound: 'soft', breakVotes: true, breakPercent: 50, autoClose: true, autoCloseSeconds: 3 } satisfies Required<GameRoomSettings>;
 type Key = keyof typeof STANDARD;
 
 /** Game settings → Room settings: what a room of this game starts with. The host can change them in the room (closing a round only in the lobby). */
 export function RoomStartSettings({ definition, onChange, problems }: { definition: Definition; onChange: (next: Definition) => void; problems: string[] }) {
   const t = useTexts(SETTINGS_TEXTS); const h = useTexts(HOST_TEXTS);
   const room = (definition['room'] ?? {}) as GameRoomSettings;
-  const value = <K extends Key>(key: K) => (room[key] ?? STANDARD[key]) as typeof STANDARD[K];
-  const set = (key: Key, next: boolean | number) => {
+  const value = <K extends Key>(key: K) => (room[key] ?? STANDARD[key]) as NonNullable<GameRoomSettings[K]>;
+  const set = (key: Key, next: boolean | number | string) => {
     const changed: Record<string, unknown> = { ...room, [key]: next };
     if (next === STANDARD[key]) delete changed[key];
     const copy = { ...definition };
@@ -32,6 +33,7 @@ export function RoomStartSettings({ definition, onChange, problems }: { definiti
     {value('reactions') && number('reactionLimit', t('reactionLimit'), 1, 30)}
     {toggle('soundboard', h('sSoundboard'))}
     {toggle('eventSounds', h('sEventSounds'))}
+    {value('eventSounds') && <RevealSoundControl value={value('revealSound')} onChange={next => set('revealSound', next)} />}
     {toggle('breakVotes', h('sBreakVotes'))}
     {value('breakVotes') && number('breakPercent', h('mustAgree'), 10, 100, 10)}
     {toggle('autoClose', h('sAutoClose'))}

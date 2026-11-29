@@ -51,9 +51,9 @@ export const timerShowsNumbers = (style: TimerStyle, showNumbers?: boolean) =>
   style === 'digits' || (showNumbers ?? style !== 'clock');
 
 /** The same countdown face in the editor, rehearsal and live room. */
-export function TimerReadout({ style, remaining, total, clockwise, text, showNumbers, paused = false, live = false, rehearsal = false }: {
+export function TimerReadout({ style, remaining, total, clockwise, text, showNumbers, paused = false, live = false, rehearsal = false, reserveLabelSpace = false }: {
   style: TimerStyle; remaining: number | null; total: number; clockwise: boolean; text: TimerText;
-  showNumbers?: boolean | undefined; paused?: boolean; live?: boolean; rehearsal?: boolean;
+  showNumbers?: boolean | undefined; paused?: boolean; live?: boolean; rehearsal?: boolean; reserveLabelSpace?: boolean;
 }) {
   const up = remaining === 0 && !paused;
   const ending = (live || rehearsal) && remaining !== null && remaining <= ENDING_MS && !paused;
@@ -66,7 +66,11 @@ export function TimerReadout({ style, remaining, total, clockwise, text, showNum
     title={kind === 'clock' && showNumbers === undefined ? label : undefined}>
     {remaining !== null && <TimerGraphic style={kind} left={remaining} total={total} ending={ending} up={up} paused={paused} clockwise={clockwise} />}
     <span role={live || rehearsal ? 'timer' : undefined} aria-label={live ? x('timeLeft') : undefined}
-      className={numbers ? 'timer-text' : 'visually-hidden'}>{label}</span>
+      className={numbers ? 'timer-text' : 'visually-hidden'}>{numbers && reserveLabelSpace ? <span className="timer-label-space">
+        <span aria-hidden="true" data-label={text('timer.left', { time: formatRemaining(total) })} />
+        <span aria-hidden="true" data-label={text('timer.up')} />
+        <span>{label}</span>
+      </span> : label}</span>
     {live && numbers && remaining !== null && remaining > 0 && !paused && <span className="timer-short" aria-hidden="true">{time}</span>}
     {live && <span className="visually-hidden" role="status">{up ? x('timeUp') : ''}</span>}
   </p>;
