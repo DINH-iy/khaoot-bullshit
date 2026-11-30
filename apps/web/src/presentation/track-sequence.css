@@ -35,3 +35,11 @@
 .sequence-readout { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-size:.85rem }
 .sequence-readout strong { overflow-wrap:anywhere }
 .sequence-readout span { white-space:nowrap }
+.sequence-tools { justify-self:start; width:fit-content; max-width:100%; box-sizing:border-box; display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; padding:.25rem; border:1px solid var(--audio-border); border-radius:9px }
+.sequence-tools .sequence-toolset { display:inline-flex; align-items:center; gap:.15rem; padding-inline-start:.45rem; border-inline-start:1px solid var(--audio-border) }
+.sequence-tools button { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-width:38px; min-height:38px; padding:.4rem .65rem; margin:0; border:0; border-radius:6px; color:inherit; background:transparent; font-size:.85rem }
+.sequence-tools svg { width:1rem; height:1rem; flex:none }
+.sequence-tools button:hover:enabled { background:color-mix(in srgb,currentColor 10%,transparent) }
+.sequence-tools button.sequence-play { background:color-mix(in srgb,var(--audio-highlight) 18%,var(--audio-panel)); font-weight:650 }
+.sequence-tools button.sequence-remove { color:var(--e-danger,#c76570) }
+.sequence-tools button:disabled { opacity:.45 }

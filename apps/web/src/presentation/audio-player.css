@@ -132,3 +132,4 @@
   .audio-clip-times, .audio-mix-options .audio-mix-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .audio-player-volume { margin-inline-start: 0; }
 }
+.audio-dialog-wide { width:min(1440px,calc(100% - 24px)) }

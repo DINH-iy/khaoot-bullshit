@@ -6,6 +6,7 @@ import { AudioWaveform } from '../room/audio-waveform.js';
 import { audioClipRange } from '../room/audio-clip.js';
 import { sequenceLayout } from '../room/sequence-layout.js';
 import { SequenceTransport } from '../room/sequence-transport.js';
+import { FaIcon } from './icons.js';
 import { fadeEnvelope } from './audio-player.js';
 import './track-sequence.css';
 
@@ -88,7 +89,7 @@ export function TrackSequence({ tracks, name, save }: {
     <label className="sequence-zoom">{t('zoom')} <select value={zoom} onChange={event => setZoom(Number(event.target.value))}>
       {[1, 2, 4, 8].map(scale => <option key={scale} value={scale}>{scale}×</option>)}
     </select></label></div>
-    <div className="sequence-scroll" ref={scroll}><div className="sequence-content" style={{width: timelineWidth}}>
+    <div className="sequence-scroll" ref={scroll}><div className="sequence-content" style={{width: `max(${zoom * 100}%, ${timelineWidth}px)`}}>
       <div className="sequence-ruler" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{left: tick / total * 100 + "%"}}>{stamp(tick)}</span>)}</div>
       <div className="sequence-strip" style={{ height: (Math.max(1, laneEnds.length) * 4.25) + "rem" }}>
       {layout.entries.map((entry, i) => {
@@ -137,28 +138,29 @@ export function TrackSequence({ tracks, name, save }: {
         value={current.gapBefore ?? 0} onChange={e => setGap(index, Number(e.target.value))} />
       <small>{(current.gapBefore ?? 0) < 0 ? t('overlap') : t('gap')} · {stamp(Math.abs(current.gapBefore ?? 0))}</small>
     </label>}
-    <div className="actions">
-      <button type="button" disabled={!total} onClick={() => { if (cursor >= total) seek(0); play(!playing); }}>{playing ? t('pause') : t('preview')}</button>
-      <button type="button" disabled={index <= 0} onClick={() => move(index, index - 1)}>{t('earlier')}</button>
-      <button type="button" disabled={index >= tracks.length - 1} onClick={() => move(index, index + 1)}>{t('later')}</button>
-      <button type="button" disabled={!range || cut - range.start < .1 || range.end - cut < .1 || tracks.length >= 30} onClick={() => {
+    <div className="sequence-tools" role="group" aria-label={t('sequence')}>
+      <button className="sequence-play" type="button" disabled={!total} onClick={() => { if (cursor >= total) seek(0); play(!playing); }}><FaIcon name={playing ? 'pause' : 'play'} />{playing ? t('pause') : t('preview')}</button>
+      <span className="sequence-toolset"><button type="button" aria-label={t('earlier')} title={t('earlier')} disabled={index <= 0} onClick={() => move(index, index - 1)}><FaIcon name="arrow-right" turn={180} /></button>
+      <button type="button" aria-label={t('later')} title={t('later')} disabled={index >= tracks.length - 1} onClick={() => move(index, index + 1)}><FaIcon name="arrow-right" /></button></span>
+      <span className="sequence-toolset"><button type="button" disabled={!range || cut - range.start < .1 || range.end - cut < .1 || tracks.length >= 30} onClick={() => {
         if (!current) return;
         play(false);
         const clips = [...tracks];
         clips.splice(index, 1, { ...current, clip: { ...current.clip, start: range!.start, end: cut, fadeOut: 0, loop: false } },
           { ...current, gapBefore: 0, clip: { ...current.clip, start: cut, fadeIn: 0 } });
         save(clips);
-      }}>{t('split')}</button>
-      <button type="button" disabled={tracks.length < 2} onClick={() => {
-        play(false); select(0); seek(0); save(tracks.filter((_, i) => i !== index));
-      }}>{t('remove')}</button>
+      }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="5" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><path d="m7 8 14 13M7 16 21 3"/></svg>{t('split')}</button>
       <button type="button" disabled={!joinable} title={t('joinHint')} onClick={() => {
         if (!current || !next) return;
         play(false);
         const clips = [...tracks];
         clips.splice(index, 2, { ...current, clip: { ...current.clip, start: range!.start, end: ranges[index+1]!.end, fadeOut: next.clip?.fadeOut, fadeOutCurve: next.clip?.fadeOutCurve, loop: next.clip?.loop } });
         save(clips);
-      }}>{t('join')}</button>
+      }}><FaIcon name="link" />{t('join')}</button></span>
+      <button className="sequence-remove" type="button" aria-label={t('remove')} title={t('remove')} disabled={tracks.length < 2} onClick={() => {
+        play(false); select(0); seek(0); save(tracks.filter((_, i) => i !== index));
+      }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+
     </div>{error && <p role="alert">{error}</p>}
   </section>;
 }

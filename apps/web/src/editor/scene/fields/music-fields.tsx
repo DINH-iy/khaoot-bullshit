@@ -78,7 +78,7 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
       <label className="choice"><input type="checkbox" checked={Boolean(music?.shuffle)} onChange={event => option('shuffle', event.target.checked)} />{t('shuffle')}</label>
       <label className="choice"><input type="checkbox" checked={Boolean(music?.fade)} onChange={event => option('fade', event.target.checked)} />{t('fadeSongs')}</label></div>}
     {note && <p className="hint" role="status">{note}</p>}
-    {arranging && <AudioDialog title={seq('timeline')} close={() => setArranging(false)}>
+    {arranging && <AudioDialog wide title={seq('timeline')} close={() => setArranging(false)}>
       <TrackSequence tracks={tracks} name={name} save={list => set(list, { ...options, shuffle: false })} />
     </AudioDialog>}
     {adding && <MediaLibraryDialog current={undefined} only="audio" title={t('addSong')} onPick={(item: LibraryItem) => { set([...tracks, { id: item.id, kind: 'audio' }]); setAdding(false); }} onClose={() => setAdding(false)} />}
@@ -124,7 +124,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
       {openMix}
       <button type="button" className="small-button" onClick={() => setChoosing('scene')}>{t('changeSong')}</button></div>
       : mode !== 'stop' && <div className="actions">{openMix}</div>}
-    {open && !choosing && mode !== 'stop' && <AudioDialog title={controls('advanced')} close={() => setOpen(false)}>
+    {open && !choosing && mode !== 'stop' && <AudioDialog wide title={controls('advanced')} close={() => setOpen(false)}>
       {own && <details open={Boolean(own.sequence)}><summary>{seq('arrangeScene')}</summary>
         <TrackSequence tracks={own.sequence ?? [{ ...own.track, clip: own.clip }, ...(sample ? [sample] : [])]} name={name}
           save={sequence => set({ ...own, sequence })} />

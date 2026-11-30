@@ -800,7 +800,9 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await page.emulateMedia({ colorScheme: 'dark' });
   await sequence.screenshot({ path: testInfo.outputPath('crossfade-dark.png') });
   await page.setViewportSize({ width: 1920, height: 1200 });
+  await expect.poll(async () => (await advanced.boundingBox())!.width).toBeGreaterThan(1300);
   await page.screenshot({ path: testInfo.outputPath('full-editor.png') });
+  await sequence.locator('.sequence-tools').screenshot({ path: testInfo.outputPath('clip-toolbar.png') });
   await page.emulateMedia({ colorScheme: 'light' });
   await advanced.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();

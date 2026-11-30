@@ -70,13 +70,13 @@ type AudioPlayerProps = {
 type PreviewMode = 'fromPlayhead' | 'preview' | 'previewEnd' | 'mixPreview';
 type WaveformLayer = { url: string; duration: number; start?: number; end?: number; cue?: number; repeat?: boolean | undefined };
 
-export function AudioDialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function AudioDialog({ title, close, children, wide = false }: { wide?: boolean; title: string; close: () => void; children: ReactNode }) {
   const t = useTexts(TEXTS);
   const headingId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
   const dismiss = () => { dialog.current?.close(); close(); };
-  return <dialog className="audio-dialog" aria-labelledby={headingId}
+  return <dialog className={wide ? "audio-dialog audio-dialog-wide" : "audio-dialog"} aria-labelledby={headingId}
     ref={dialog}
     onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); dismiss(); }}>
@@ -87,19 +87,19 @@ export function AudioDialog({ title, close, children }: { title: string; close: 
   </dialog>;
 }
 
-export function AudioDialogButton({ label, title, accessibleLabel, children }: { label?: string; title: string; accessibleLabel?: string; children: ReactNode }) {
+export function AudioDialogButton({ label, title, accessibleLabel, children, wide = false }: { wide?: boolean; label?: string; title: string; accessibleLabel?: string; children: ReactNode }) {
   const t = useTexts(TEXTS);
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className="small-button audio-popup-trigger" aria-haspopup="dialog" aria-label={accessibleLabel}
       onClick={() => setOpen(true)}>{label ?? t('open')}</button>
-    {open && <AudioDialog title={title} close={() => setOpen(false)}>{children}</AudioDialog>}
+    {open && <AudioDialog wide={wide} title={title} close={() => setOpen(false)}>{children}</AudioDialog>}
   </>;
 }
 
 export function AudioPlayerButton({ label, title, ...props }: AudioPlayerProps & { label?: string; title?: string }) {
   const t = useTexts(TEXTS);
-  return <AudioDialogButton label={label ?? t('open')} title={title ?? props.trackName}
+  return <AudioDialogButton wide={Boolean(props.onChange)} label={label ?? t('open')} title={title ?? props.trackName}
     accessibleLabel={`${label ?? t('open')} · ${props.trackName}`}><AudioPlayer key={props.url} {...props} /></AudioDialogButton>;
 }
 
