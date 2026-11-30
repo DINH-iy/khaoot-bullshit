@@ -222,7 +222,7 @@ type SongInfo = Map<string, { title: string; credit: string | null }>;
 /** Titles and credits of the songs the room may play now, from the library (removed songs are left out). */
 async function songInfo(tx: { gameMedia: { findMany: (args: { where: { id: { in: string[] }; removedAt: null }; select: { id: true; name: true; credit: true } }) => Promise<{ id: string; name: string; credit: string | null }[]> } },
   definition: { music?: { tracks: { id: string }[] } | undefined }, stage: { music?: SceneMusic | undefined } | null): Promise<SongInfo> {
-  const ids = [...(definition.music?.tracks ?? []).map(track => track.id), ...(stage?.music?.mode === 'play' ? [stage.music.track.id] : [])];
+  const ids = [...(definition.music?.tracks ?? []).map(track => track.id), ...(stage?.music?.mode === 'play' ? [stage.music.track.id, ...(stage.music.sequence ?? []).map(entry => entry.id)] : [])];
   if (!ids.length) return new Map();
   const rows = await tx.gameMedia.findMany({ where: { id: { in: [...new Set(ids)] }, removedAt: null }, select: { id: true, name: true, credit: true } });
   return new Map(rows.map(row => [row.id, { title: row.name.replace(/\.(mp3|m4a|ogg|wav|flac)$/i, ''), credit: row.credit }]));
@@ -235,13 +235,17 @@ export function musicView(definition: { music?: GameMusic | undefined }, stage: 
   const song = (id: string) => { const info = songs.get(id); return info ? { id, url: sceneMediaUrl(id), title: info.title, credit: info.credit } : null; };
   const playlist = (definition.music?.tracks ?? []).flatMap(track => {
     const entry = song(track.id);
-    return entry ? [{ ...entry, ...(track.clip ? { clip: track.clip } : {}) }] : [];
+    return entry ? [{ ...entry, ...(track.gapBefore ? { gapBefore: track.gapBefore } : {}), ...(track.clip ? { clip: track.clip } : {}) }] : [];
   });
   const music = stage?.music ?? { mode: 'keep' as const };
   const own = music.mode === 'play' ? song(music.track.id) : null;
   if (!playlist.length && !own) return null;
   return { playlist, scene: { mode: music.mode === 'play' && !own ? 'keep' : music.mode, track: own,
     ...('mix' in music && music.mix ? { mix: music.mix } : {}), ...(music.mode === 'play' && own && music.timing ? { timing: music.timing } : {}),
+    ...(music.mode === 'play' && own && music.sequence ? { sequence: music.sequence.flatMap(entry => {
+      const source = song(entry.id);
+      return source ? [{ ...source, gapBefore: entry.gapBefore, clip: entry.clip }] : [];
+    }) } : {}),
     ...(music.mode === 'play' && own && music.clip ? { clip: music.clip } : {}),
     ...(music.mode === 'play' && own && music.crossfade ? { crossfade: true } : {}) },
     duck: Boolean(stage?.youtube) || stage?.media?.kind === 'video' || stage?.media?.kind === 'audio',

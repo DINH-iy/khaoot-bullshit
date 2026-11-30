@@ -345,7 +345,7 @@ export function AudioPlayer({ url, trackName, clip, level = 1, onChange, childre
   </div>;
 }
 
-function fadeEnvelope(clip: SceneSongClip, range: ReturnType<typeof audioClipRange>, background?: number) {
+export function fadeEnvelope(clip: SceneSongClip, range: ReturnType<typeof audioClipRange>, background?: number) {
   const length = Math.max(.001, range.end - range.start);
   const points = (start: number, width: number, curve: number | undefined, outgoing: boolean) =>
     Array.from({ length: 17 }, (_, index) => {

@@ -1,8 +1,11 @@
+import { SEQUENCE_TEXTS } from '../presentation/track-sequence.text.js';
 import { BUILTIN_SOUNDS, type EventCueSettings, type MusicMix, type MusicTimingSchema, type RevealSoundSchema } from '@party/contracts';
 import { useId, useRef, useState } from 'react';
 import { defineTexts, useTexts } from '../i18n/texts.js';
 import { FaIcon } from '../presentation/icons.js';
 import { uploadLibraryFile } from '../presentation/library-upload.js';
+import { CueLibrary } from './cue-library.js';
+import { CueTrim } from './cue-trim.js';
 import { playEventCue } from './sounds.js';
 import { SOUND_TEXTS } from './sounds.text.js';
 
@@ -120,8 +123,10 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled }: {
   onChange: (value: EventCueSettings) => void; disabled?: boolean;
 }) {
   const t = useTexts(AUDIO_CONTROL_TEXTS);
+  const seq = useTexts(SEQUENCE_TEXTS);
   const s = useTexts(SOUND_TEXTS);
   const id = useId();
+  const [libraryCue, setLibraryCue] = useState<keyof EventCueSettings>();
   const filePicker = useRef<HTMLInputElement>(null);
   const pendingCue = useRef<keyof EventCueSettings>(undefined);
   const [uploading, setUploading] = useState(false);
@@ -156,6 +161,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled }: {
           <div className="round-sound-picker">
             <select id={selectId} value={typeof selected === 'object' ? selected.id : selected} disabled={disabled || uploading} onChange={event => {
               const choice = event.currentTarget.value;
+              if (choice === 'library') { setLibraryCue(cue); return; }
               if (choice === 'upload') {
                 pendingCue.current = cue;
                 filePicker.current?.click();
@@ -171,6 +177,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled }: {
               {uploads.size > 0 && <optgroup label={t('customCue')}>
                 {[...uploads.values()].map(sound => <option value={sound.id} key={sound.id}>{sound.label}</option>)}
               </optgroup>}
+              <option value="library">{seq('library')}</option>
               <option value="upload">{t('uploadCue')}</option>
             </select>
             <FaIcon name="chevron-down" />
@@ -179,8 +186,14 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled }: {
             aria-label={t('previewSound', { sound: t(label) })} title={t('previewSound', { sound: t(label) })}
             onClick={() => playEventCue(cue, selected)}><FaIcon name="play" /></button>
         </div>
+        {typeof selected === 'object' && <CueTrim key={selected.id} sound={selected} limit={cue === 'tick' ? 1 : 6}
+          disabled={disabled} change={sound => onChange({ ...value, [cue]: sound })} />}
       </div>;
     })}
+    {libraryCue && <CueLibrary close={() => setLibraryCue(undefined)} onPick={item => {
+      onChange({ ...value, [libraryCue]: { kind: 'media', id: item.id, label: item.name.slice(0, 24).trim() } });
+      setLibraryCue(undefined);
+    }} />}
     {uploading && <p className="round-sound-hint" role="status">{t('uploadingCue')}</p>}
     {uploadError && <p className="round-sound-hint" role="alert">{t(uploadError)}</p>}
   </div>;

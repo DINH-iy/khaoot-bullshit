@@ -338,10 +338,10 @@ describe('music in imported games', () => {
     const clip = { start: 12.5, end: 32, fadeIn: 1, fadeInCurve: -35, fadeOut: 2, fadeOutCurve: 50, loop: true };
     const playlistClip = { start: 2, end: 20, fadeOut: 3, fadeOutCurve: 20 };
     const playlistTrack = { ...song, clip: playlistClip };
-    const eventCues = { winner: { kind: 'media', id: song.id, label: 'Final bell' } };
+    const eventCues = { winner: { kind: 'media', id: song.id, label: 'Final bell', start: 5, length: 0.6 } };
     const { issues, definition } = check(JSON.stringify({ title: 'Music', room: { revealSound: 'percussion', lobbyMusicAutoplay: false, eventCues }, music: { tracks: [playlistTrack] }, scenes: [
       { id: 'one', type: 'quiz', question: 'Q1', answers: ['A', 'B'], correct: 'A', music: 'quiet' },
-      { id: 'two', type: 'quiz', question: 'Q2', answers: ['A', 'B'], correct: 'A', music: { mode: 'play', track: song, mix, timing, clip, crossfade: true } },
+      { id: 'two', type: 'quiz', question: 'Q2', answers: ['A', 'B'], correct: 'A', music: { mode: 'play', track: song, mix, timing, sequence: [song, { ...playlistTrack, gapBefore: -1.5 }], clip, crossfade: true } },
       { id: 'three', type: 'cutscene', title: 'Hush', text: 'Silence', music: 'stop' },
       { id: 'four', type: 'cutscene', title: 'Bad', text: 'Not a song', music: { mode: 'play' } },
     ] }));
@@ -349,7 +349,7 @@ describe('music in imported games', () => {
     const game = definition as { music?: unknown; room?: unknown; nodes: { stages: Record<string, unknown>[] }[] };
     expect(game.music).toEqual({ tracks: [playlistTrack] });
     expect(game.room).toEqual({ revealSound: 'percussion', lobbyMusicAutoplay: false, eventCues });
-    expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([{ mode: 'quiet' }, { mode: 'play', track: song, mix, timing, clip, crossfade: true }, { mode: 'stop' }, undefined]);
+    expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([{ mode: 'quiet' }, { mode: 'play', track: song, mix, timing, sequence: [song, { ...playlistTrack, gapBefore: -1.5 }], clip, crossfade: true }, { mode: 'stop' }, undefined]);
   });
 });
 

@@ -36,10 +36,11 @@ export function HostMusicControls({ state, progress, onError }: { state: RoomSna
     void save({ musicTransport: { paused: nextPaused, ...(action ? { action } : {}) } });
   const position = Number(seek);
   const playback = state.view.music;
-  const playlist = (playback?.playlist.length ?? 0) > 1;
+  const playlist = ((progress?.scene ? playback?.scene.sequence?.length : undefined) ?? playback?.playlist.length ?? 0) > 1;
   const playlistTrack = progress?.playlistIndex !== undefined ? playback?.playlist[progress.playlistIndex] : undefined;
-  const track = progress?.scene ? playback?.scene.track : playlistTrack;
-  const clip = progress?.scene ? playback?.scene.clip : playlistTrack?.clip;
+  const sequenceTrack = progress?.scene && progress.playlistIndex !== undefined ? playback?.scene.sequence?.[progress.playlistIndex] : undefined;
+  const track = progress?.scene ? sequenceTrack ?? playback?.scene.track : playlistTrack;
+  const clip = progress?.scene ? (sequenceTrack ? sequenceTrack.clip : playback?.scene.clip) : playlistTrack?.clip;
   const showPlay = !music || paused;
   const level = volume ?? musicVolume;
   useEffect(() => { if (!scrubbing.current) setScrub(undefined); }, [progress]);

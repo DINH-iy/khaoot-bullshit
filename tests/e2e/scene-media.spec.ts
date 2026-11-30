@@ -619,6 +619,10 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await expect(playlistAudio.locator('.audio-waveform path')).toBeVisible();
   await playlistAudio.getByRole('spinbutton', { name: 'Fade out (seconds)' }).fill('0.4');
   await playlistAudio.getByRole('spinbutton', { name: 'Fade out (seconds)' }).press('Enter');
+  await playlistAudio.getByRole('button', { name: 'Arrange playlist' }).click();
+  const gameTimeline = page.getByRole('dialog', { name: 'Playlist timeline' });
+  await expect(gameTimeline.locator('.sequence-strip button')).toContainText('Quiz loop.wav');
+  await gameTimeline.getByRole('button', { name: 'Close', exact: true }).click();
   await playlistAudio.screenshot({ path: testInfo.outputPath('playlist-audio-player.png') });
   await page.keyboard.press('Escape');
   await expect(playlistAudio).toHaveCount(0);
@@ -629,6 +633,15 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await authorCue.selectOption('upload');
   await (await authorUpload).setFiles({ name: 'Round bell.wav', mimeType: 'audio/wav', buffer: audibleWav(.4) });
   await expect(authorCue.locator('option:checked')).toHaveText('Round bell');
+  const winnerCue = settings.getByRole('combobox', { name: 'Winner sound' });
+  await winnerCue.selectOption('library');
+  await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Quiz loop.wav' }).click();
+  const cueRow = settings.locator('.round-sound-field').filter({ hasText: 'Winner sound' });
+  await cueRow.locator('summary').click();
+  await cueRow.getByLabel('Start (s)').fill('2');
+  await cueRow.getByLabel('Length (s)').fill('0.5');
+  await cueRow.getByLabel('Length (s)').press('Tab');
+  await settings.locator('.round-sound-fields').screenshot({ path: testInfo.outputPath('library-cue.png') });
   await settings.getByRole('button', { name: 'Close' }).first().click();
 
   await page.getByRole('tab', { name: 'Scene editor' }).click();
@@ -754,9 +767,48 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   expect(await advanced.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   await expect(advanced.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
   await page.setViewportSize(wide);
+  await advanced.getByText('Arrange tracks on a timeline', { exact: true }).click();
+  const sequence = advanced.getByRole('region', { name: 'Track sequence' });
+  await sequence.locator('.sequence-strip button').first().click();
+  await sequence.getByRole('button', { name: 'Split at playhead' }).click();
+  await expect(sequence.locator('.sequence-strip button')).toHaveCount(3);
+  await sequence.getByRole('button', { name: 'Join next' }).click();
+  await expect(sequence.locator('.sequence-strip button')).toHaveCount(2);
+  await sequence.locator('.sequence-strip button').last().dragTo(sequence.locator('.sequence-strip button').first());
+  await expect(sequence.locator('.sequence-strip button').first()).toContainText('Quiz loop');
+  await sequence.getByRole('slider', { name: 'Gap before selected clip (seconds)' }).press('ArrowRight');
+  await expect(sequence.getByRole('slider', { name: 'Gap before selected clip (seconds)' })).toHaveValue('0.1');
+  await sequence.screenshot({ path: testInfo.outputPath('track-sequence.png') });
+  const clips = sequence.locator('.sequence-strip button');
+  const grip = (await clips.last().locator('.sequence-position-grip').boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 34, grip.y + grip.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(sequence).toContainText('Overlap');
+  expect((await clips.last().boundingBox())!.y).toBeGreaterThan((await clips.first().boundingBox())!.y);
+  const point = clips.last().getByRole('slider', { name: 'Fade-in point' });
+  const before = await point.getAttribute('aria-valuenow');
+  const handle = (await point.boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 15, handle.y + handle.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(point).not.toHaveAttribute('aria-valuenow', before!);
+  await sequence.getByLabel('Timeline zoom').selectOption('4');
+  await sequence.locator('.sequence-surface').screenshot({ path: testInfo.outputPath('crossfade-timeline.png') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await sequence.screenshot({ path: testInfo.outputPath('crossfade-dark.png') });
+  await page.setViewportSize({ width: 1920, height: 1200 });
+  await page.screenshot({ path: testInfo.outputPath('full-editor.png') });
+  await page.emulateMedia({ colorScheme: 'light' });
   await advanced.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   const withTiming = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers: { 'x-party-request': '1' } })).json()).data;
+  expect(withTiming.definition.room.eventCues.winner).toMatchObject({ label: 'Quiz loop.wav', start: 2, length: 0.5 });
+  expect(withTiming.definition.nodes.flatMap((node: { stages: { music?: object }[] }) => node.stages.map(stage => stage.music))).toContainEqual(expect.objectContaining({
+    sequence: [expect.objectContaining({ gapBefore: 0.1 }), expect.objectContaining({ kind: 'audio' })],
+  }));
   expect(withTiming.definition.nodes.some((node: { stages: { music?: { timing?: { start: string; end: string } } }[] }) =>
     node.stages.some(stage => stage.music?.timing?.start === 'question' && stage.music.timing.end === 'reveal'))).toBe(true);
   expect(withTiming.definition.nodes.flatMap((node: { stages: { music?: object }[] }) => node.stages.map(stage => stage.music))).toContainEqual(expect.objectContaining({
@@ -804,7 +856,11 @@ test('the host mixes scene music on the shared display and the scene song stops 
         explain: { text: 'Listen when the round starts.' },
         music: { mode: 'play', track: song(sceneSong), mix: { background: 40, scene: 80 }, timing: { start: 'question', end: 'reveal' }, crossfade: true,
           clip: { start: 2, end: 27, fadeIn: 1, fadeOut: 2 } } }] },
-      { key: 'scores', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Leaderboard', show: 'players', durationMs: null }] },
+      { key: 'scores', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Leaderboard', show: 'players', durationMs: null,
+        music: { mode: 'play', track: song(sceneSong), sequence: [
+          { ...song(sceneSong), clip: { start: 12, end: 13.4 } },
+          { ...song(background), gapBefore: -1, clip: { start: 7, end: 9 } },
+        ] } }] },
     ] };
   const saved = await page.request.put(`${gameRoute}/${gameId}/draft`, { headers, data: { expectedRevision: created.revision, definition } });
   expect(saved.ok()).toBe(true);
@@ -921,5 +977,10 @@ test('the host mixes scene music on the shared display and the scene song stops 
     await page.getByRole('button', { name: 'Reveal results' }).click();
     await expect(track(sceneSong)).toHaveCount(0);
     await expect.poll(() => volume(background)).toBe(60);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect.poll(() => track(sceneSong).evaluateAll(elements => (elements[0] as HTMLAudioElement | undefined)?.currentTime ?? 0)).toBeGreaterThanOrEqual(12);
+    await expect(track(background)).toHaveCount(1);
+    await expect.poll(() => track(background).evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThanOrEqual(7);
+    await expect.poll(() => display.locator('audio').evaluateAll(elements => elements.filter(el => !el.paused && el.volume > 0).length), { intervals: [30, 50] }).toBe(2);
   } finally { await screenContext.close(); }
 });

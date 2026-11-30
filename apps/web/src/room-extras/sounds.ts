@@ -41,10 +41,11 @@ let playing: HTMLAudioElement | null = null;
 /** A sound file at an address: a team's own sound, uploaded in the room. */
 export type UrlSound = { kind: 'url'; url: string };
 /** Plays a sound here. Returns false when this browser does not allow sound yet (no tap on the page so far). */
-export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS): boolean {
+export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS, start = 0): boolean {
   if (sound.kind === 'media' || sound.kind === 'url') {
     playing?.pause();
     const element = new Audio(sound.kind === 'url' ? sound.url : `/api/media/${sound.id}`); playing = element;
+    if (start > 0) element.currentTime = start;
     let stop: ReturnType<typeof setTimeout> | undefined;
     const clear = () => clearTimeout(stop);
     element.addEventListener('playing', () => { stop = setTimeout(() => element.pause(), seconds * 1000); }, { once: true });
@@ -83,7 +84,7 @@ export function playCue(cue: EventCue) {
 
 export function playEventCue(cue: EventCue, choice: EventCueSettings[keyof EventCueSettings]) {
   if (typeof choice === 'object') {
-    playSound(choice, cue === 'tick' ? 1 : SOUND_MAX_SECONDS);
+    playSound(choice, Math.min(choice.length ?? SOUND_MAX_SECONDS, cue === 'tick' ? 1 : SOUND_MAX_SECONDS), choice.start);
     return;
   }
   switch (choice) {

@@ -5,6 +5,8 @@ import { EXTRAS_TEXTS } from './extras.text.js';
 import { FaIcon } from '../presentation/icons.js';
 import { audioClipGain, audioClipRange, backgroundMixLevel, updateAudioClip } from './audio-clip.js';
 
+import { SequenceTransport } from './sequence-transport.js';
+
 const UNDER_MEDIA = 0.15;
 const CAPTION_MS = 8000;
 /** How long a song takes to fade in or out when the game fades its music. */
@@ -46,13 +48,14 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   const songStarted = timing?.start === 'question' ? questionStarted : timing?.start === 'reveal' ? Boolean(stage?.revealed) : true;
   const songEnded = timing?.end === 'closed' ? stage?.status === 'CLOSED' : timing?.end === 'reveal' && stage?.revealed;
   const clip = music.scene.clip;
-  const clipKey = clip && own ? JSON.stringify([stage?.id, own.id, clip]) : undefined;
+  const sequence = music.scene.sequence;
+  const clipKey = (clip || sequence?.length) && own ? JSON.stringify([stage?.id, own.id, clip, sequence]) : undefined;
   const clipFinished = clipKey !== undefined && finishedClip === clipKey;
   const sceneSong = own && songStarted && !songEnded && !clipFinished ? own : null;
   const mix = override ?? music.scene.mix;
   const levels = mix ?? musicMixDefaults(music.scene.mode);
-  const crossfade = Boolean(sceneSong && music.scene.crossfade && clip && music.playlist.length);
-  const mixed = Boolean(sceneSong && (mix || crossfade) && music.playlist.length);
+  const crossfade = Boolean(!sequence?.length && sceneSong && music.scene.crossfade && clip && music.playlist.length);
+  const mixed = Boolean(!sequence?.length && sceneSong && (mix || crossfade) && music.playlist.length);
   const background = own && !sceneSong ? 100 : levels.background;
   const currentBackgroundLevel = crossfade ? () => {
     const read = sceneGain.current;
@@ -73,7 +76,9 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   }, [action, clipFinished, songStarted, songEnded, transport?.paused]);
   return <>
     <div className="music-captions">
-      <MusicChannel ref={primary} music={{ ...music, scene: primaryScene }} level={volume * (primaryScene.track ? levels.scene : background) / 100}
+      <MusicChannel key={sceneSong && sequence?.length ? stage?.id + JSON.stringify(sequence) : 'primary'} ref={primary}
+        sequence={Boolean(sceneSong && sequence?.length)}
+        music={sceneSong && sequence?.length ? { ...music, shuffle: false, playlist: sequence, scene: { mode: 'keep', track: null } } : { ...music, scene: primaryScene }} level={volume * (primaryScene.track ? levels.scene : background) / 100}
         dynamicLevel={currentBackgroundLevel}
         stageId={stage?.id} onBlocked={setPrimaryBlocked} paused={transport?.paused ?? false}
         sceneClip={primaryScene.track ? clip : undefined} onClipEnd={() => setFinishedClip(clipKey)} report={!mixed ? onProgress : undefined} />
@@ -87,10 +92,29 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   </>;
 }
 
-function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, paused, sceneClip, onClipEnd, report, reportGain, ref }: {
+type MusicChannelProps = Parameters<typeof SerialMusicChannel>[0];
+function MusicChannel(props: MusicChannelProps) {
+  const { music, sequence, report, ref } = props;
+  const [current, setCurrent] = useState(0);
+  const lastReport = useRef(0);
+  if (music.scene.mode !== 'keep' || music.shuffle || !music.playlist.some(track => (track.gapBefore ?? 0) < 0)) return <SerialMusicChannel {...props} />;
+  const track = music.playlist[current];
+  return <><SequenceTransport ref={ref} tracks={music.playlist} paused={props.paused} repeat={!sequence} onEnd={props.onClipEnd}
+    onBlocked={props.onBlocked} level={() => (props.dynamicLevel?.() ?? props.level) * (music.duck ? UNDER_MEDIA : 1)}
+    onTime={(_, index, el) => {
+      if (index !== current) setCurrent(index);
+      if (el && performance.now() - lastReport.current > 500) {
+        lastReport.current = performance.now();
+        report?.({ trackId: music.playlist[index]!.id, scene: Boolean(sequence), playlistIndex: index, duration: el.duration, position: el.currentTime });
+      }
+    }} />{track && <p className="music-caption"><strong>{track.title}</strong> {track.credit}</p>}</>;
+}
+
+function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, paused, sceneClip, onClipEnd, report, reportGain, sequence, ref }: {
   music: PublicMusic; level: number; stageId: string | undefined; onBlocked: (blocked: boolean) => void; paused: boolean; ref: Ref<ChannelControl>;
   sceneClip: SceneSongClip | undefined; onClipEnd: () => void;
   report: ((progress: MusicProgress | null) => void) | undefined;
+  sequence?: boolean;
   dynamicLevel?: (() => number) | undefined;
   reportGain?: ((gain: number) => void) | undefined;
 }) {
@@ -112,22 +136,26 @@ function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, 
   const playlistIndex = music.shuffle && order.length === playlist.length ? order[position]! : position;
   const playlistTrack = playlist[playlistIndex];
   const target = mode === 'stop' ? null : own ?? playlistTrack ?? null;
+  const gap = !own ? playlistTrack?.gapBefore ?? 0 : 0;
+  const remainingGap = useRef(0);
+  const gapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const gapSince = useRef(0);
   const clip = target ? own ? sceneClip : playlistTrack?.clip : undefined;
   const url = target?.url;
   const key = target ? `${own ? `scene:${stageId ?? ''}` : `playlist:${index}`}:${target.id}:${JSON.stringify(clip ?? null)}` : null;
-  const loop = !clip && (Boolean(own) || playlist.length === 1);
+  const loop = !clip && (Boolean(own) || (!sequence && playlist.length === 1));
   const channelLevel = () => Math.max(0, Math.min(1, (dynamicLevel?.() ?? volume) * (music.duck ? UNDER_MEDIA : 1)));
   const level = channelLevel();
   const completedClip = useRef<string | null>(null);
   const finishClip = () => {
     if (!key || completedClip.current === key) return;
     completedClip.current = key;
-    if (own) onClipEnd();
+    if (own || (sequence && position === length - 1)) onClipEnd();
     else setIndex(value => value + 1);
   };
   const syncClip = (element: HTMLAudioElement) => {
     if (!clip) return false;
-    if (!updateAudioClip(element, clip, channelLevel(), clip.loop ?? false)) {
+    if (!updateAudioClip(element, clip, channelLevel(), !sequence && (clip.loop ?? false))) {
       if (Number.isFinite(element.duration)) reportGain?.(audioClipGain(clip, element.duration, element.currentTime));
       return false;
     }
@@ -144,7 +172,7 @@ function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, 
     const publish = () => {
       const element = audio.current;
       if (!target || !element || !(element.duration > 0) || !Number.isFinite(element.duration)) return;
-      reportRef.current?.({ trackId: target.id, scene: Boolean(own), ...(!own ? { playlistIndex } : {}), position: element.currentTime, duration: element.duration });
+      reportRef.current?.({ trackId: target.id, scene: Boolean(own || sequence), ...(!own ? { playlistIndex } : {}), position: element.currentTime, duration: element.duration });
     };
     if (!key) { reportRef.current?.(null); return; }
     const element = audio.current;
@@ -159,6 +187,17 @@ function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, 
   }, [key, reporting]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function start(element: HTMLAudioElement) {
+    if (remainingGap.current > 0) {
+      if (gapTimer.current === undefined) {
+        gapSince.current = performance.now();
+        gapTimer.current = setTimeout(() => {
+          gapTimer.current = undefined;
+          remainingGap.current = 0;
+          start(element);
+        }, remainingGap.current);
+      }
+      return;
+    }
     const attempt = ++playbackAttempt.current;
     void element.play().then(() => {
       if (playbackAttempt.current !== attempt) return;
@@ -193,6 +232,7 @@ function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, 
   useEffect(() => {
     const element = audio.current;
     if (!element) return;
+    remainingGap.current = gap * 1000;
     completedClip.current = null;
     setPlaying(false);
     onBlocked(false);
@@ -219,6 +259,8 @@ function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, 
     if (!own) resume.current = null;
     if (!paused) start(element);
     return () => {
+      clearTimeout(gapTimer.current);
+      gapTimer.current = undefined;
       playbackAttempt.current++;
       element.removeEventListener('loadedmetadata', restore);
       element.pause();
@@ -231,6 +273,11 @@ function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, 
     const element = audio.current;
     if (!element || !key) return;
     if (paused) {
+      if (gapTimer.current !== undefined) {
+        clearTimeout(gapTimer.current);
+        gapTimer.current = undefined;
+        remainingGap.current = Math.max(0, remainingGap.current - (performance.now() - gapSince.current));
+      }
       playbackAttempt.current++;
       element.pause();
       setPlaying(false);
@@ -277,11 +324,11 @@ function MusicChannel({ music, level: volume, dynamicLevel, stageId, onBlocked, 
       onTimeUpdate={event => { if (clip && !paused && !event.currentTarget.paused) syncClip(event.currentTarget); else nearEnd(); }}
       onEnded={event => {
         if (clip) { if (!syncClip(event.currentTarget) && !paused) start(event.currentTarget); }
-        else if (key && !loop) setIndex(value => value + 1);
+        else if (key && !loop) finishClip();
       }}
       onError={() => {
         // Try each playlist entry at most once until a song actually plays.
-        if (clip && own) finishClip();
+        if (sequence || (clip && own)) finishClip();
         else if (key && !loop && ++failures.current < playlist.length) setIndex(value => value + 1);
       }} />
     {caption && target && <p className="music-caption" role="status"><span aria-hidden="true">♪</span> <strong>{target.title}</strong>{target.credit ? <span className="music-credit"> · {target.credit}</span> : null}</p>}

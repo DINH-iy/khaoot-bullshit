@@ -1,5 +1,6 @@
-import { expect, test, vi } from 'vitest';
-import { updateAudioClip } from '../../src/room/audio-clip.js';
+import { sequenceLayout } from '../../src/room/sequence-layout.js';
+import { describe, expect, it, test, vi } from 'vitest';
+import { audioClipGain, updateAudioClip } from '../../src/room/audio-clip.js';
 
 test('plays the authored fade curves and loops within the chosen source times', () => {
   const audio = { duration: 20, currentTime: 4, volume: 1, pause: vi.fn() };
@@ -20,4 +21,25 @@ test('plays the authored fade curves and loops within the chosen source times', 
   expect(update(false)).toBe(true);
   expect(audio.volume).toBe(0);
   expect(audio.pause).toHaveBeenCalledOnce();
+});
+
+describe('overlapping sequence clips', () => {
+  it('aligns two trimmed cuts of one recording and fades both sides of their overlap', () => {
+    const { entries, total } = sequenceLayout([
+      { id: 'song', clip: { start: 7, end: 12 } },
+      { id: 'song', gapBefore: -2, clip: { start: 20, end: 24 } },
+    ], { song: 30 });
+    expect(total).toBe(7);
+    expect(entries.map(entry => entry.at)).toEqual([0, 3]);
+    expect(audioClipGain(entries[0]!.clip, 30, 11)).toBe(.5);
+    expect(audioClipGain(entries[1]!.clip, 30, 21)).toBe(.5);
+  });
+  it('limits overlap to the shorter clip and preserves a manually placed fade point', () => {
+    const { entries, total } = sequenceLayout([
+      { id: 'a' }, { id: 'b', gapBefore: -8, clip: { start: 0, fadeIn: .25 } },
+    ], { a: 5, b: 1 });
+    expect(total).toBe(5);
+    expect(entries[0]!.range.fadeOut).toBe(1);
+    expect(entries[1]!.range.fadeIn).toBe(.25);
+  });
 });

@@ -12,7 +12,7 @@ export const AutoRevealSecondsSchema = z.number().int().min(0).max(120);
 export const MAX_IDLE_CLOSE_MINUTES = 1440;
 export const IdleCloseMinutesSchema = z.number().int().min(0).max(MAX_IDLE_CLOSE_MINUTES);
 export const RevealSoundSchema = z.enum(['soft', 'percussion', 'off']);
-const EventCueChoiceSchema = z.union([z.enum(['default', 'off', 'percussion', ...BUILTIN_SOUNDS]), LibrarySoundSchema]);
+const EventCueChoiceSchema = z.union([z.enum(['default', 'off', 'percussion', ...BUILTIN_SOUNDS]), LibrarySoundSchema.extend({ start: z.number().min(0).max(86400).optional(), length: z.number().min(0.1).max(6).optional() })]);
 export const EventCueSettingsSchema = z.object({
   tick: EventCueChoiceSchema.optional(), end: EventCueChoiceSchema.optional(),
   reveal: EventCueChoiceSchema.optional(), winner: EventCueChoiceSchema.optional(),
