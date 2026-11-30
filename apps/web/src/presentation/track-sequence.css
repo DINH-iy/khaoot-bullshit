@@ -41,5 +41,11 @@
 .sequence-tools svg { width:1rem; height:1rem; flex:none }
 .sequence-tools button:hover:enabled { background:color-mix(in srgb,currentColor 10%,transparent) }
 .sequence-tools button.sequence-play { background:color-mix(in srgb,var(--audio-highlight) 18%,var(--audio-panel)); font-weight:650 }
-.sequence-tools button.sequence-remove { color:var(--e-danger,#c76570) }
 .sequence-tools button:disabled { opacity:.45 }
+
+.sequence-library-tools { display:inline-flex; align-items:center; gap:1px; border:1px solid #505c69; border-radius:6px; overflow:hidden }
+.sequence-library-tools button { display:grid; place-items:center; width:36px; min-height:34px; padding:0; border:0; border-radius:0; color:#edf1f6; background:#2b333e }
+.sequence-library-tools svg { width:14px; height:14px }
+.sequence-library-tools button:hover:enabled { background:#414c5a }
+.sequence-library-tools button:disabled { opacity:.45 }
+.sequence-library-tools button:focus-visible { outline-offset:-3px }

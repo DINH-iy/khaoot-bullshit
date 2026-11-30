@@ -622,6 +622,11 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await playlistAudio.getByRole('button', { name: 'Arrange playlist' }).click();
   const gameTimeline = page.getByRole('dialog', { name: 'Playlist timeline' });
   await expect(gameTimeline.locator('.sequence-strip button')).toContainText('Quiz loop.wav');
+  await gameTimeline.getByRole('button', { name: 'Add a song' }).click();
+  await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Quiz loop.wav' }).click();
+  await expect(gameTimeline.locator('.sequence-strip button')).toHaveCount(2);
+  await gameTimeline.getByRole('button', { name: 'Remove clip' }).click();
+  await expect(gameTimeline.locator('.sequence-strip button')).toHaveCount(1);
   await gameTimeline.getByRole('button', { name: 'Close', exact: true }).click();
   await playlistAudio.screenshot({ path: testInfo.outputPath('playlist-audio-player.png') });
   await page.keyboard.press('Escape');

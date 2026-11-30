@@ -98,7 +98,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
   const playlist = definition['music'] as GameMusic | undefined;
   const tracks = playlist?.tracks ?? [];
   const [open, setOpen] = useState(false);
-  const [choosing, setChoosing] = useState<'scene' | 'playlist' | 'sequence'>();
+  const [choosing, setChoosing] = useState<'scene' | 'playlist'>();
   const [sampleIndex, setSampleIndex] = useState(0);
   const index = Math.min(sampleIndex, tracks.length - 1);
   const sample = tracks[index];
@@ -127,8 +127,10 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
     {open && !choosing && mode !== 'stop' && <AudioDialog wide title={controls('advanced')} close={() => setOpen(false)}>
       {own && <details open={Boolean(own.sequence)}><summary>{seq('arrangeScene')}</summary>
         <TrackSequence tracks={own.sequence ?? [{ ...own.track, clip: own.clip }, ...(sample ? [sample] : [])]} name={name}
-          save={sequence => set({ ...own, sequence })} />
-        <button type="button" disabled={(own.sequence?.length ?? 2) >= 30} onClick={() => setChoosing('sequence')}>{t('addSong')}</button>
+          save={sequence => {
+            if (sequence.length) set({ ...own, sequence });
+            else { setOpen(false); set({ mode: 'stop' }); }
+          }} />
         {own.sequence ? <button type="button" onClick={() => set({ ...own, sequence: undefined })}>{seq('layers')}</button>
           : <button type="button" onClick={() => set({ ...own, sequence: [{ ...own.track, clip: own.clip }, ...(sample ? [sample] : [])] })}>{seq('use')}</button>}
       </details>}
@@ -160,9 +162,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
     {choosing && <MediaLibraryDialog current={choosing === 'scene' ? own?.track.id : undefined} only="audio"
       title={t(choosing === 'scene' ? 'songForScene' : 'addBackgroundTrack')} onPick={item => {
         const track = { id: item.id, kind: 'audio' as const };
-        if (choosing === 'sequence' && own) {
-          set({ ...own, sequence: [...(own.sequence ?? [{ ...own.track, clip: own.clip }, ...(sample ? [sample] : [])]), track] });
-        } else if (choosing === 'playlist') {
+        if (choosing === 'playlist') {
           setTracks([...tracks, track]);
           setSampleIndex(tracks.length);
         } else {

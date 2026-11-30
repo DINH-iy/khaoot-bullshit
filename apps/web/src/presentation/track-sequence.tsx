@@ -7,6 +7,8 @@ import { audioClipRange } from '../room/audio-clip.js';
 import { sequenceLayout } from '../room/sequence-layout.js';
 import { SequenceTransport } from '../room/sequence-transport.js';
 import { FaIcon } from './icons.js';
+import { CueLibrary } from '../room-extras/cue-library.js';
+import { MEDIA_TEXTS } from '../editor/scene/fields/media.text.js';
 import { fadeEnvelope } from './audio-player.js';
 import './track-sequence.css';
 
@@ -18,6 +20,8 @@ export function TrackSequence({ tracks, name, save }: {
   tracks: Track[]; name: (id: string) => string; save: (next: Track[]) => void;
 }) {
   const t = useTexts(SEQUENCE_TEXTS);
+  const mediaText = useTexts(MEDIA_TEXTS);
+  const [adding, setAdding] = useState(false);
   const [durations, setDurations] = useState<Record<string, number>>({});
   const [selected, select] = useState(0);
   const [cursor, seek] = useState(0);
@@ -86,6 +90,16 @@ export function TrackSequence({ tracks, name, save }: {
       }} />}
     <div className="sequence-surface"><div className="sequence-topbar">
       <div className="sequence-legend">{ids.map((id, i) => <span key={id} data-tone={i % 4}><b aria-hidden="true" />{name(id)}</span>)}</div>
+      <div className="sequence-library-tools">
+        <button type="button" title={mediaText('addSong')} aria-label={mediaText('addSong')} disabled={tracks.length >= 30}
+          onClick={() => { play(false); setAdding(true); }}><FaIcon name="plus" /></button>
+        <button type="button" title={t('remove')} aria-label={t('remove')} disabled={!current} onClick={() => {
+          play(false); select(Math.max(0, index - 1)); seek(0); save(tracks.filter((_, i) => i !== index));
+        }}><FaIcon name="minus" /></button>
+      </div>
+      {adding && <CueLibrary close={() => setAdding(false)} onPick={item => {
+        save([...tracks, { id: item.id, kind: 'audio' }]); select(tracks.length); seek(total); setAdding(false);
+      }} />}
     <label className="sequence-zoom">{t('zoom')} <select value={zoom} onChange={event => setZoom(Number(event.target.value))}>
       {[1, 2, 4, 8].map(scale => <option key={scale} value={scale}>{scale}×</option>)}
     </select></label></div>
@@ -157,9 +171,7 @@ export function TrackSequence({ tracks, name, save }: {
         clips.splice(index, 2, { ...current, clip: { ...current.clip, start: range!.start, end: ranges[index+1]!.end, fadeOut: next.clip?.fadeOut, fadeOutCurve: next.clip?.fadeOutCurve, loop: next.clip?.loop } });
         save(clips);
       }}><FaIcon name="link" />{t('join')}</button></span>
-      <button className="sequence-remove" type="button" aria-label={t('remove')} title={t('remove')} disabled={tracks.length < 2} onClick={() => {
-        play(false); select(0); seek(0); save(tracks.filter((_, i) => i !== index));
-      }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+
 
     </div>{error && <p role="alert">{error}</p>}
   </section>;
