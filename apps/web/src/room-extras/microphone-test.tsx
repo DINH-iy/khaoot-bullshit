@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { listenToMicrophone, microphoneAvailable } from './microphone-level.js';
 import { useTexts } from '../i18n/texts.js';
 import { PHONE_FEEDBACK_TEXTS } from './phone-feedback.text.js';
+import { Icon } from '../presentation/icons.js';
+
+const BARS = 18;
 
 export function MicrophoneTest() {
   const t = useTexts(PHONE_FEEDBACK_TEXTS);
@@ -29,13 +32,22 @@ export function MicrophoneTest() {
     }
   }
 
+  // Listening starts as soon as the test opens (the player asked for it); the circle stops and starts it again.
+  useEffect(() => { if (microphoneAvailable()) void start(); }, []);
+  const [heard, setHeard] = useState(false);
+  useEffect(() => { if (level > .2) setHeard(true); }, [level]);
   if (!microphoneAvailable()) return <p className="hint">{t('micFailed')}</p>;
   const active = status === 'asking' || status === 'listening';
-  return <section className="mic-test">
-    <h3>{t('microphone')}</h3>
-    <p className="hint">{t('micHint')}</p>
-    {status === 'listening' && <meter min={0} max={1} value={level} aria-label={t('inputLevel')} />}
-    {status === 'error' && <p role="status">{t('micFailed')}</p>}
-    <button type="button" onClick={() => { if (!active) void start(); else { stop(); setStatus('idle'); } }}>{t(active ? 'micStop' : 'micStart')}</button>
+  // 18 bars (canvas board DockMic): the first ten green, then four yellow, the rest red when loud.
+  const lit = status === 'listening' ? Math.round(level * BARS) : 0;
+  return <section className="mic-test" aria-label={t('microphone')}>
+    <button type="button" className={`mic-test-button${active ? ' on' : ''}`} aria-pressed={active} aria-label={t(active ? 'micStop' : 'micStart')}
+      onClick={() => { if (!active) void start(); else { stop(); setStatus('idle'); } }}><Icon name="mic" size={32} /></button>
+    <strong className="mic-test-prompt">{t('micPrompt')}</strong>
+    <div className="mic-test-bars" role="meter" aria-label={t('inputLevel')} aria-valuemin={0} aria-valuemax={1} aria-valuenow={Math.round(level * 100) / 100}>
+      {Array.from({ length: BARS }, (_, index) => <span key={index} className={index < lit ? (index < 10 ? 'ok' : index < 14 ? 'warn' : 'loud') : ''} />)}</div>
+    {status === 'error' ? <p role="status" className="mic-test-status bad">{t('micFailed')}</p>
+      : heard && <p role="status" className="mic-test-status good">{t('micWorks')}</p>}
+    <p className="mic-test-note">{t('micNote')}</p>
   </section>;
 }

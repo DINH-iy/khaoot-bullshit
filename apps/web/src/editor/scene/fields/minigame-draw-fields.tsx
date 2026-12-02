@@ -56,9 +56,9 @@ export function MinigameDrawFields({ definition, node, index, onChange, settings
           onChange={game => setDraw(draw.map((item, at) => at === position ? { game, durationMs: MINIGAMES[game as MinigameKey].defaultSeconds * 1000 } : item), `draw-${position}`)}
           options={MINIGAME_KEYS.filter(playable).map(key => ({ value: key, label: TEAM_MINIGAMES.includes(key) ? `${gameName(key)} ${t('teams')}` : gameName(key), disabled: key !== entry.game && draw.some(item => item.game === key) }))} />
         {/* Change its settings (before the remove button, which is red and last). */}
-        <button type="button" className="small-button icon-only" aria-label={t('edit', { game: name(entry.game) })} title={t('edit', { game: name(entry.game) })} onClick={() => setEditing(position)}><Icon name="edit" size={16} /></button>
+        <button type="button" className="small-button icon-only" aria-label={t('edit', { game: name(entry.game) })} title={t('edit', { game: name(entry.game) })} onClick={() => setEditing(position)}><Icon name="pencil" size={16} /></button>
         <button type="button" className="small-button icon-only danger-icon" disabled={draw.length <= 2} aria-label={t('remove', { game: name(entry.game) })} title={t('remove', { game: name(entry.game) })}
-          onClick={() => setDraw(draw.filter((_, at) => at !== position), 'draw')}><Icon name="trash" size={16} /></button>
+          onClick={() => setDraw(draw.filter((_, at) => at !== position), 'draw')}><Icon name="trash-2" size={16} /></button>
       </div>)}
       <button type="button" className="small-button" disabled={draw.length >= 8 || !unused} onClick={() => unused && setDraw([...draw, { game: unused, durationMs: MINIGAMES[unused].defaultSeconds * 1000 }], 'draw')}>
         <Icon name="plus" size={16} /> {t('add')}</button>

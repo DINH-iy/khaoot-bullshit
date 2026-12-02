@@ -10,13 +10,15 @@ function preference<T extends string>(setting: string, values: readonly T[]): T 
   } catch { return values[0]!; }
 }
 
-export function setPhoneFeedback(setting: 'sound' | 'screen' | 'rumble', value: string) {
+export function setPhoneFeedback(setting: 'sound' | 'screen' | 'rumble' | 'text', value: string) {
   try { localStorage.setItem(`party-phone-${setting}`, value); } catch { /* Storage can be disabled. */ }
 }
 
 export const soundEffect = () => preference('sound', SOUND_EFFECTS);
 export const screenEffect = () => preference('screen', SCREEN_EFFECTS);
 export const rumbleOn = () => preference('rumble', ['on', 'off']) === 'on';
+/** Bigger text for this phone's round (questions and answers): a setting of this phone only. */
+export const biggerText = () => preference('text', ['normal', 'big']) === 'big';
 export const rumbleAvailable = () => typeof navigator.vibrate === 'function';
 export function rumble(pattern: number | number[]) {
   if (!rumbleAvailable()) return;

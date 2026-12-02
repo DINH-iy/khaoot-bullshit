@@ -4,6 +4,22 @@ import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { CHAT_TEXTS } from './chat.text.js';
+import { Icon } from '../presentation/icons.js';
+import { seatHeaders } from '../room/test-seat.js';
+
+/**
+ * A chat photo as the phone sends it: drawn again on a canvas at most 1280 px wide or high, as a JPEG. That keeps it
+ * small and leaves out what the camera stored in the file (such as where it was taken).
+ */
+async function chatJpeg(file: File): Promise<{ blob: Blob; width: number; height: number }> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale)); const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, width, height); bitmap.close();
+  const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', .85));
+  if (!blob) throw new Error('UNSUPPORTED_MEDIA'); return { blob, width, height };
+}
 
 type Channel = ChatSend['channel'];
 const CHANNELS = ['room', 'team', 'private'] as const;
@@ -22,6 +38,8 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState('');
   const [reported, setReported] = useState<string[]>([]);
+  const [viewing, setViewing] = useState<ReturnType<typeof ChatViewSchema.parse>['messages'][number] | null>(null);
+  const pictureUrl = (id: string) => `${path}/picture/${id}`;
   const polling = useRef<() => void>(() => {});
   useEffect(() => {
     let mounted = true;
@@ -53,6 +71,16 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
     catch { setNotice(t('failure')); }
     finally { setPending(false); }
   };
+  const sendPhoto = async (file: File) => {
+    setPending(true); setNotice('');
+    try {
+      const { blob, width, height } = await chatJpeg(file);
+      const response = await fetch(`${path}/picture?width=${width}&height=${height}`, { method: 'POST', credentials: 'same-origin', headers: { 'x-party-request': '1', ...seatHeaders(), 'content-type': 'image/jpeg' }, body: blob });
+      if (!(await response.json() as { ok: boolean }).ok) throw new Error('FAILED');
+      polling.current();
+    } catch { setNotice(t('pictureFailed')); }
+    finally { setPending(false); }
+  };
   return <div className="room-chat">
     <p className="hint">{t('retention')}</p>
     {!host && <div className="chat-channels" role="group" aria-label={t('title')}>
@@ -71,7 +99,9 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
       {list.length === 0 && <p className="hint">{t('empty')}</p>}
       <ul>{list.map(message => <li key={message.id}>
         <strong>{message.name}</strong>{host && message.reported && <small>{t('reported')} · {t(message.channel)}</small>}
-        <p>{message.text}</p>
+        {message.picture ? <button type="button" className="chat-picture" aria-label={t('picture', { name: message.name })} onClick={() => setViewing(message)}>
+          <img src={pictureUrl(message.picture.id)} width={message.picture.width} height={message.picture.height} alt="" loading="lazy" /></button>
+          : <p>{message.text}</p>}
         {host && state.view.status === 'FINISHED' && state.settings.reactions && message.channel === 'room' &&
           <button type="button" className="small-button" disabled={pending}
             onClick={() => void submit(`${path}/moderation`, { action: 'show', messageId: message.id }, () => {})}>{t('show')}</button>}
@@ -87,9 +117,26 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
       const data = { channel: active, text: draft, ...(active === 'private' ? { recipientId: recipient } : {}) };
       void submit(path, data, () => setDraft(''));
     }}>
+      {/* A photo goes to the whole room (canvas page 21); it is kept as long as the chat keeps messages. */}
+      {active === 'room' && <label className="chat-photo-button" title={t('photo')}><Icon name="image" size={20} /><span className="visually-hidden">{t('photo')}</span>
+        <input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/heic" disabled={pending}
+          onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void sendPhoto(file); }} /></label>}
       <input aria-label={t('message')} maxLength={240} value={draft} onChange={event => setDraft(event.target.value)} />
       <button className="primary" disabled={pending || !view || !draft.trim() || (active === 'private' && !recipient)}>{t('send')}</button>
     </form>)}
     {notice && <p role="status">{notice}</p>}
+    {/* The picture viewer: big, with Download (it is gone when the room closes), Report, and Remove for the host. */}
+    {viewing?.picture && <div className="chat-viewer" role="dialog" aria-modal="true" aria-label={t('picture', { name: viewing.name })}
+      onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setViewing(null); } }}>
+      <img src={pictureUrl(viewing.picture.id)} width={viewing.picture.width} height={viewing.picture.height} alt={t('picture', { name: viewing.name })} />
+      <div className="chat-viewer-actions">
+        <a className="button-like" href={pictureUrl(viewing.picture.id)} download={`photo-${viewing.name}.jpg`.replace(/[^\p{L}\p{N} ._-]/gu, '')}><Icon name="download" size={18} />{t('download')}</a>
+        {!host && viewing.from !== me && <button type="button" disabled={pending || reported.includes(viewing.id)}
+          onClick={() => void submit(`${path}/moderation`, { action: 'report', messageId: viewing.id }, () => setReported(previous => [...previous, viewing.id]))}>{t(reported.includes(viewing.id) ? 'reported' : 'report')}</button>}
+        {host && <button type="button" className="danger" disabled={pending} onClick={() => void submit(`${path}/moderation`, { action: 'remove', messageId: viewing.id }, () => setViewing(null))}>
+          <Icon name="trash-2" size={18} />{t('removePicture')}</button>}
+        <button type="button" autoFocus onClick={() => setViewing(null)}>{t('closePicture')}</button>
+      </div>
+    </div>}
   </div>;
 }

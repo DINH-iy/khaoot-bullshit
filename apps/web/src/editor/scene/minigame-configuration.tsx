@@ -41,7 +41,7 @@ export function MinigameConfiguration(props: Props) {
     {isSharedDraw(stage) ? <strong>{model('kDraw')}</strong> : isMinigameKey(game) && <strong>{gameName(game)}</strong>}
     <div className="configuration-launch">
       {game === 'draw-the-graph' && !Array.isArray(stage['draw']) && <button type="button" className="small-button graph-import-launch" aria-haspopup="dialog" onClick={() => setOpen('import')}>
-        <Icon name="bars" size={18} />{graphText('importData')}
+        <Icon name="chart-column" size={18} />{graphText('importData')}
       </button>}
       <button type="button" className="small-button" aria-haspopup="dialog" onClick={() => setOpen('settings')}>{t('title')}</button>
     </div>

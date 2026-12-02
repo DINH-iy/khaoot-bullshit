@@ -1,3 +1,4 @@
+import type { IconName } from '../presentation/icon-paths.js';
 import { HOSTED_POOL_TEXTS } from '../head-to-head/eight-ball/hosted.text.js';
 import { HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
 import { translate } from '../i18n/texts.js';
@@ -132,24 +133,24 @@ export function closestPointOnRoute(segments: Point[][], pointer: Point): { inde
 // ---------- scene types ----------
 export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'challenge' | 'vote' | 'route' | 'teams' | 'scoreboard' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.
-export const SCENE_TYPES: { type: SceneType; name: string; icon: string; hint: string }[] = [
-  { type: 'intro', icon: 'start', get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
-  { type: 'info', icon: 'info', get name() { return t('tInfo'); }, get hint() { return t('hInfo'); } },
-  { type: 'quiz', icon: 'quiz', get name() { return t('tQuiz'); }, get hint() { return t('hQuiz'); } },
-  { type: 'writing', icon: 'writing', get name() { return t('tWriting'); }, get hint() { return t('hWriting'); } },
-  { type: 'upload', icon: 'upload', get name() { return t('tUpload'); }, get hint() { return t('hUpload'); } },
-  { type: 'drawing', icon: 'drawing', get name() { return t('tDrawing'); }, get hint() { return t('hDrawing'); } },
-  { type: 'order', icon: 'order', get name() { return t('tOrder'); }, get hint() { return t('hOrder'); } },
-  { type: 'challenge', icon: 'challenge', get name() { return t('tChallenge'); }, get hint() { return t('hChallenge'); } },
-  { type: 'vote', icon: 'vote', get name() { return t('tVote'); }, get hint() { return t('hVote'); } },
-  { type: 'route', icon: 'route', get name() { return t('tRoute'); }, get hint() { return t('hRoute'); } },
-  { type: 'teams', icon: 'teams', get name() { return t('tTeams'); }, get hint() { return t('hTeams'); } },
-  { type: 'scoreboard', icon: 'scoreboard', get name() { return t('tScoreboard'); }, get hint() { return t('hScoreboard'); } },
-  { type: 'minigame', icon: 'minigame', get name() { return t('tMinigame'); }, get hint() { return t('hMinigame'); } },
-  { type: 'draw', icon: 'draw', get name() { return t('tDraw'); }, get hint() { return t('hDraw'); } },
-  { type: 'draw-routes', icon: 'draw', get name() { return t('tDrawRoutes'); }, get hint() { return t('hDrawRoutes'); } },
-  { type: 'duel', icon: 'duel', get name() { return t('tDuel'); }, get hint() { return t('hDuel'); } },
-  { type: 'wheel', icon: 'wheel', get name() { return t('tWheel'); }, get hint() { return t('hWheel'); } },
+export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint: string }[] = [
+  { type: 'intro', icon: 'flag-triangle-right' as const, get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
+  { type: 'info', icon: 'info' as const, get name() { return t('tInfo'); }, get hint() { return t('hInfo'); } },
+  { type: 'quiz', icon: 'circle-help' as const, get name() { return t('tQuiz'); }, get hint() { return t('hQuiz'); } },
+  { type: 'writing', icon: 'pencil-line' as const, get name() { return t('tWriting'); }, get hint() { return t('hWriting'); } },
+  { type: 'upload', icon: 'upload' as const, get name() { return t('tUpload'); }, get hint() { return t('hUpload'); } },
+  { type: 'drawing', icon: 'brush' as const, get name() { return t('tDrawing'); }, get hint() { return t('hDrawing'); } },
+  { type: 'order', icon: 'list-ordered' as const, get name() { return t('tOrder'); }, get hint() { return t('hOrder'); } },
+  { type: 'challenge', icon: 'flag' as const, get name() { return t('tChallenge'); }, get hint() { return t('hChallenge'); } },
+  { type: 'vote', icon: 'vote' as const, get name() { return t('tVote'); }, get hint() { return t('hVote'); } },
+  { type: 'route', icon: 'split' as const, get name() { return t('tRoute'); }, get hint() { return t('hRoute'); } },
+  { type: 'teams', icon: 'users' as const, get name() { return t('tTeams'); }, get hint() { return t('hTeams'); } },
+  { type: 'scoreboard', icon: 'trophy' as const, get name() { return t('tScoreboard'); }, get hint() { return t('hScoreboard'); } },
+  { type: 'minigame', icon: 'gamepad-2' as const, get name() { return t('tMinigame'); }, get hint() { return t('hMinigame'); } },
+  { type: 'draw', icon: 'dices' as const, get name() { return t('tDraw'); }, get hint() { return t('hDraw'); } },
+  { type: 'draw-routes', icon: 'dices' as const, get name() { return t('tDrawRoutes'); }, get hint() { return t('hDrawRoutes'); } },
+  { type: 'duel', icon: 'swords' as const, get name() { return t('tDuel'); }, get hint() { return t('hDuel'); } },
+  { type: 'wheel', icon: 'ferris-wheel' as const, get name() { return t('tWheel'); }, get hint() { return t('hWheel'); } },
 ];
 /** The add menu's tabs: every scene type is in exactly one group. */
 export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] = [

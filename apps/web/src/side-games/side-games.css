@@ -259,10 +259,6 @@
 .room button.side-picker-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 0; background: var(--r-card-strong); color: var(--r-text); font-weight: 800; max-width: 100%; }
 .side-picker-button > .phone-menu-icon { flex: none; }
 .side-picker-caret { font-size: .75em; color: var(--r-muted); }
-.side-picker-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr)); gap: 8px; }
-.side-picker-grid li { margin: 0; }
-.room .side-picker-grid button { width: 100%; height: 100%; display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 84px; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-card); color: var(--r-text); font-size: .85rem; font-weight: 700; text-align: center; }
-.room .side-picker-grid button[aria-current=true] { border-color: var(--r-accent); }
 
 .room button.challenge-settings-trigger { display: inline-flex; align-items: center; gap: 8px; }
 .challenge-pool-settings { display: grid; gap: 14px; }
@@ -278,3 +274,55 @@
   background: var(--felt); border: 2px solid var(--felt-edge);
 }
 .room .challenge-pool-settings button.pool-felt-swatch[aria-pressed="true"] { outline: 2px solid var(--r-accent); outline-offset: 2px; }
+
+/* All side games (canvas board LobbyPhoneGames): search, mode filters (dot + word: Solo teal, Against someone orange,
+   Chips yellow), then one row per game with its modes. Colours from the game's style except the three mode dots. */
+.side-list { display: flex; flex-direction: column; gap: 10px; }
+.side-list-title { margin: 0; font-size: calc(18px * var(--r-scale, 1)); font-weight: 650; }
+.side-list-search { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: min(12px, var(--r-radius, 12px)); background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); }
+.room .side-list-search input { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--r-text); font-size: calc(15px * var(--r-scale, 1)); }
+.side-list-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.room .side-list-filters button { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 11px; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-text); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.room .side-list-filters button[aria-checked=true] { background: var(--r-text); color: var(--r-bg1, #000); }
+.mode-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.mode-dot.solo { background: #14b8a6; } .mode-dot.versus { background: #f97316; } .mode-dot.chips { background: #eab308; }
+.side-list-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-radius: min(16px, var(--r-radius, 16px)); overflow: hidden;
+  background: color-mix(in srgb, var(--r-text) 5%, transparent); }
+.side-list-rows li { margin: 0; }
+.room .side-list-rows button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 12px; border: 0; border-radius: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--r-text) 8%, transparent); background: transparent; color: var(--r-text); text-align: left; }
+.room .side-list-rows li:last-child button { border-bottom: 0; }
+.room .side-list-rows button[aria-current=true] { background: color-mix(in srgb, var(--r-accent) 14%, transparent); }
+.side-list-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--r-text) 8%, transparent); }
+.side-list-icon .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; color: inherit; }
+.side-list-icon .app-icon { width: 22px; height: 22px; }
+.side-list-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.side-list-text strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-list-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.mode-tag { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--r-text) 8%, transparent);
+  color: var(--r-muted); font-size: calc(11px * var(--r-scale, 1)); font-weight: 600; white-space: nowrap; }
+/* An open side game fills the screen (canvas page 25): Back, its name, the chips and the (i) on top, the game below. */
+.side-page { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; color: var(--r-text);
+  background: linear-gradient(var(--r-bg1, #111), var(--r-bg2, var(--r-bg1, #111))); }
+.side-page-bar { flex: none; display: flex; align-items: center; gap: 6px; height: 56px; padding: env(safe-area-inset-top, 0px) 8px 0; }
+.side-page-bar h2 { flex: 1; min-width: 0; margin: 0; font-size: calc(18px * var(--r-scale, 1)); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-page-bar .chip-pill { margin: 0; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--r-text) 10%, transparent); font-size: calc(14px * var(--r-scale, 1)); font-variant-numeric: tabular-nums; }
+.side-page-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.side-page-body .side-games { max-width: 520px; margin: 0 auto; }
+/* The page's main action, pinned at the bottom (Challenge someone, Send challenge). */
+.side-page-foot { flex: none; padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.room .side-page-foot > button { width: 100%; min-height: 56px; border-radius: min(16px, var(--r-radius, 16px)); font-size: calc(17px * var(--r-scale, 1)); }
+/* Challenges (Side_challenges): an incoming one stands out in the accent; yours as rows with their action on the right. */
+.challenge-page .challenge-group h3 { margin: 8px 0 8px; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.challenge-page #incoming-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.challenge-page .challenge-card { margin: 0 0 8px; padding: 12px 14px; border-radius: min(16px, var(--r-radius, 16px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
+.challenge-page [aria-labelledby="incoming-heading"] .challenge-card { box-shadow: inset 0 0 0 1.5px var(--r-accent); background: color-mix(in srgb, var(--r-accent) 12%, transparent); }
+.challenge-page .challenge-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.challenge-page .challenge-card-line { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.challenge-page .challenge-card .actions { margin: 0; display: flex; gap: 8px; }
+.challenge-page [aria-labelledby="incoming-heading"] .challenge-card .actions { flex-basis: 100%; }
+.challenge-page [aria-labelledby="incoming-heading"] .challenge-card .actions > button { flex: 1; min-height: 44px; }
+.challenge-page .challenge-meta { margin: 2px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.challenge-page .challenge-kept { margin: 8px 0 0; }

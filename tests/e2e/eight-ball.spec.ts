@@ -3,7 +3,7 @@ import { join as joinPath } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { POOL_CANVAS_WIDTH, POOL_RAIL, poolPocketCenter } from '../../apps/web/src/head-to-head/eight-ball/table.js';
 import { POOL_HEIGHT, POOL_START_LINE, POOL_WIDTH } from '@party/contracts';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -49,7 +49,7 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
   expect((await host.request.post(`${url}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
   await openHostFold(host, 'Shared screen');
   await host.getByRole('button', { name: 'Create display link' }).click();
@@ -63,12 +63,12 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
   await tv.setViewportSize({ width: 960, height: 540 });
   await tv.emulateMedia({ reducedMotion: 'no-preference' });
   await tv.goto(link);
-  await expect(tv.getByRole('heading', { name: `Room ${code}` })).toBeVisible();
+  await expect(tv.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
   const join = async (name: string) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 667 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     await page.goto(`${baseURL}/?code=${code}`);
     await page.getByLabel('Your name').fill(name);
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Menu/ })).toBeVisible();
     return page;
   };

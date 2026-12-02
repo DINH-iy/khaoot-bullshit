@@ -4,7 +4,7 @@ import { newId, roomApi } from '../room/api.js';
 import { navigate } from '../navigation.js';
 import { CopyButton } from '../room/join-qr.js';
 import { Popover } from '../room/room-chrome.js';
-import { FaIcon, type IconName } from '../presentation/icons.js';
+import { Icon, type IconName } from '../presentation/icons.js';
 import { arcadeProblem } from './arcade-text.js';
 import './arcade.css';
 
@@ -12,7 +12,7 @@ import './arcade.css';
 // only when the round waits for them; the occasional tools (shuffle, end now, stop) sit in a menu in the round bar.
 
 const HERE_MS = 15_000;
-const NEXT_ICON: Partial<Record<ArcadeAction, IconName>> = { begin: 'play', resume: 'play', 'confirm-teams': 'check', start: 'play', reveal: 'trophy', end: 'arrow-rotate-left' };
+const NEXT_ICON: Partial<Record<ArcadeAction, IconName>> = { begin: 'play', resume: 'play', 'confirm-teams': 'check', start: 'play', reveal: 'trophy', end: 'undo-2' };
 
 /** Keeps this phone's member present in the lobby, and brings everyone back to the lobby when the round ends. */
 export function useArcadeRound(state: RoomSnapshot | undefined) {
@@ -61,7 +61,7 @@ export function ArcadeLeaderNext({ state, disabled }: { state: RoomSnapshot; dis
   return <div className="arcade-round" role="group" aria-label="Leader">
     {error && <p role="alert" className="error">{error}</p>}
     {next && <button type="button" className="primary arcade-next" disabled={disabled || busy || next.blocked} onClick={() => act(next.action)}>
-      {NEXT_ICON[next.action] && <FaIcon name={NEXT_ICON[next.action]!} />}{next.label}</button>}
+      {NEXT_ICON[next.action] && <Icon name={NEXT_ICON[next.action]!} />}{next.label}</button>}
     {/* After the results: the same game once more, with new values (another graph, new dots, a new target…). */}
     {next?.action === 'end' && <PlayAgain lobbyId={arcade.lobbyId} disabled={disabled || busy} />}
   </div>;
@@ -72,7 +72,7 @@ function PlayAgain({ lobbyId, disabled }: { lobbyId: string; disabled: boolean }
   // The room ends and every phone goes through the lobby straight into the new round.
   const again = () => { setBusy(true); setError(''); void roomApi(`/api/arcade/lobbies/${lobbyId}/again`, { roundId: newId() }).catch(cause => { setError(arcadeProblem(cause)); setBusy(false); }); };
   return <>{error && <p role="alert" className="error">{error}</p>}
-    <button type="button" className="ghost arcade-next" disabled={disabled || busy} onClick={again}><FaIcon name="rotate" /> {busy ? 'Starting…' : 'Play again'}</button></>;
+    <button type="button" className="ghost arcade-next" disabled={disabled || busy} onClick={again}><Icon name="refresh-cw" /> {busy ? 'Starting…' : 'Play again'}</button></>;
 }
 
 function ArcadeDisplayLink({ sessionId }: { sessionId: string }) {
@@ -90,7 +90,7 @@ function ArcadeDisplayLink({ sessionId }: { sessionId: string }) {
   };
   return <div className="actions">
     {url ? <><a className="link-button" href={url} target="_blank" rel="noreferrer">Open shared screen</a><CopyButton text={url} label="Copy screen link" /></>
-      : <button type="button" className="ghost" data-keep-open disabled={busy} onClick={() => void create()}><FaIcon name="tv" /> Set up shared screen</button>}
+      : <button type="button" className="ghost" data-keep-open disabled={busy} onClick={() => void create()}><Icon name="tv" /> Set up shared screen</button>}
     {error && <p role="alert" className="error">{error}</p>}
   </div>;
 }
@@ -103,15 +103,15 @@ export function ArcadeLeaderMenu({ state, disabled }: { state: RoomSnapshot; dis
   // A shared screen: a TV button in the round bar, for minigames drawn on a screen and for duels.
   const screen = Boolean(stage?.duel || (stage?.minigame && SHARED_SCREEN_MINIGAMES.includes(stage.minigame.game)));
   return <>{screen && <Popover label="Shared screen" icon="tv" className="round-tools round-screen">
-    <p className="arcade-round-label"><FaIcon name="tv" /> Show this round on a TV or laptop</p>
+    <p className="arcade-round-label"><Icon name="tv" /> Show this round on a TV or laptop</p>
     <ArcadeDisplayLink sessionId={state.view.sessionId} />
   </Popover>}
-  <Popover label="Leader tools" icon="bars" className="round-tools" closeOnAction>
-    <p className="arcade-round-label"><FaIcon name="star" /> You lead this round</p>
+  <Popover label="Leader tools" icon="menu" className="round-tools" closeOnAction>
+    <p className="arcade-round-label"><Icon name="star" /> You lead this round</p>
     {error && <p role="alert" className="error">{error}</p>}
-    {stage?.teams?.forming && stage.teams.formation === 'random' && <button type="button" disabled={off} onClick={() => act('shuffle-teams')}><FaIcon name="rotate" /> Shuffle the teams</button>}
-    {playing && !stage?.duel && <button type="button" disabled={off} onClick={() => act('close')}><FaIcon name="stopwatch" /> End now and count the results</button>}
-    {!stopping ? <button type="button" className="ghost" data-keep-open disabled={off} onClick={() => setStopping(true)}><FaIcon name="xmark" /> Stop the round</button>
+    {stage?.teams?.forming && stage.teams.formation === 'random' && <button type="button" disabled={off} onClick={() => act('shuffle-teams')}><Icon name="refresh-cw" /> Shuffle the teams</button>}
+    {playing && !stage?.duel && <button type="button" disabled={off} onClick={() => act('close')}><Icon name="timer" /> End now and count the results</button>}
+    {!stopping ? <button type="button" className="ghost" data-keep-open disabled={off} onClick={() => setStopping(true)}><Icon name="x" /> Stop the round</button>
       // Stopping asks first: one tap too many must not end everyone's round.
       : <div className="arcade-round-confirm" role="group" aria-label="Stop the round"><p>Stop this round for everyone and go back to the lobby?</p>
         <div className="actions"><button type="button" className="danger" disabled={off} onClick={() => { setStopping(false); act('end'); }}>Yes, stop</button><button type="button" className="ghost" data-keep-open onClick={() => setStopping(false)}>Keep playing</button></div></div>}

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AdminActionListSchema, AdminHealthSchema, AdminRoomsSchema, AdminStorageSchema, type AdminActionList, type AdminHealth, type AdminRooms, type AdminStorage } from '@party/contracts';
+import { AdminActionListSchema, AdminHealthSchema, AdminRoomsSchema, AdminStorageSchema, type AdminActionList, type AdminHealth, type AdminRooms, type AdminStorage, formatRoomCode } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { SIGNED_OUT_TEXT } from '../owner/owner-session.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 
 // Admin → Live rooms, Storage and Action log: the owner's view of what the server is doing and what changed.
 const explain = (cause: unknown) => cause instanceof Error && cause.message === 'UNAUTHORIZED' ? SIGNED_OUT_TEXT : 'The server could not be reached. Check that it is running and try again.';
@@ -27,12 +27,12 @@ export function LiveRoomsPanel() {
     {data && !data.rooms.length && <p className="admin-empty">No open rooms right now.</p>}
     {data && data.rooms.length > 0 && <ol className="admin-list">{data.rooms.map(room => <li key={room.sessionId} className="admin-item">
       <div className="admin-item-head"><span className="admin-kind">{KINDS[room.kind]}</span><h2>{room.title}</h2></div>
-      <p className="admin-meta">Room <strong>{room.roomCode ?? '—'}</strong> · {STATUS[room.status]} · {room.players} {room.players === 1 ? 'player' : 'players'} · opened {when(room.openedAt)} · last activity {ago(room.lastActiveAt)}</p>
+      <p className="admin-meta">Room <strong>{room.roomCode ? formatRoomCode(room.roomCode) : '—'}</strong> · {STATUS[room.status]} · {room.players} {room.players === 1 ? 'player' : 'players'} · opened {when(room.openedAt)} · last activity {ago(room.lastActiveAt)}</p>
       <div className="actions">
-        {room.yours && room.kind === 'game' && <button type="button" disabled={busy} onClick={() => enter(room.sessionId)}><FaIcon name="tv" /> Open as host</button>}
+        {room.yours && room.kind === 'game' && <button type="button" disabled={busy} onClick={() => enter(room.sessionId)}><Icon name="tv" /> Open as host</button>}
         {closing === room.sessionId
-          ? <><button type="button" className="danger" disabled={busy} onClick={() => close(room.sessionId)}>Yes, close room {room.roomCode}</button><button type="button" onClick={() => setClosing(null)}>Keep it open</button></>
-          : <button type="button" className="danger" onClick={() => setClosing(room.sessionId)}><FaIcon name="xmark" /> Close room</button>}
+          ? <><button type="button" className="danger" disabled={busy} onClick={() => close(room.sessionId)}>Yes, close room {room.roomCode ? formatRoomCode(room.roomCode) : ''}</button><button type="button" onClick={() => setClosing(null)}>Keep it open</button></>
+          : <button type="button" className="danger" onClick={() => setClosing(room.sessionId)}><Icon name="x" /> Close room</button>}
       </div>
     </li>)}</ol>}
   </>;
@@ -62,7 +62,7 @@ export function StoragePanel() {
         <div><dt>Device logs</dt><dd>{data.deviceLogs} (kept 7 days)</dd></div>
         <div><dt>Database</dt><dd>{bytes(data.databaseBytes)}</dd></div>
       </dl>
-      <div className="actions"><button type="button" disabled={busy} onClick={clean}><FaIcon name="rotate" /> {busy ? 'Cleaning up…' : 'Clean up now'}</button></div>
+      <div className="actions"><button type="button" disabled={busy} onClick={clean}><Icon name="refresh-cw" /> {busy ? 'Cleaning up…' : 'Clean up now'}</button></div>
       {note && <p role="status" className="admin-meta">{note}</p>}
     </>}
   </>;
@@ -148,7 +148,7 @@ export function HealthPanel() {
           {Boolean(recovery?.unreviewed) && <button type="button" className="quiet" disabled={busy} onClick={() => recover('review-problems')}>Mark reports as reviewed</button>}
         </div>}
       </section>)}</div>
-      <div className="actions"><button type="button" className="quiet" onClick={() => void load()}><FaIcon name="rotate" /> Check again</button></div>
+      <div className="actions"><button type="button" className="quiet" onClick={() => void load()}><Icon name="refresh-cw" /> Check again</button></div>
     </>}
   </>;
 }

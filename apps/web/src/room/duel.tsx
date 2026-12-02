@@ -10,7 +10,7 @@ import { PLAY_TEXTS } from './play.text.js';
 import { gameName } from '../presentation/catalog.text.js';
 const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
 import { formatPoints } from './results.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { h } from '../head-to-head/h2h.text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -51,9 +51,9 @@ export function DuelPanel({ state, stage, disabled, send }: { state: RoomSnapsho
     : <div className="duel-stakes-row">
       {/* What is at stake, as small chips; how the game is played only while bets are still open. */}
       <ul className="duel-chips" aria-label={p('stakesLabel')}>
-        <li><FaIcon name="trophy" /> {p('chipWinner', { points: winnerPoints })}</li>
+        <li><Icon name="trophy" /> {p('chipWinner', { points: winnerPoints })}</li>
         {duel.placesMilli[1] && duel.placesMilli[1] !== '0' && <li>{p('chipRunnerUp', { points: formatPoints(duel.placesMilli[1]) })}</li>}
-        {duel.betMilli !== '0' && <li><FaIcon name="check" /> {p('chipBet', { points: votePoints })}</li>}
+        {duel.betMilli !== '0' && <li><Icon name="check" /> {p('chipBet', { points: votePoints })}</li>}
       </ul>
       {duel.contest.kind === 'game' && stage.status === 'ACTIVE' && <p className="hint">{p('playedAs', { game: gameName(duel.contest.game) || HEAD_TO_HEAD_GAMES[duel.contest.game].name }).trim()}</p>}
     </div>;
@@ -90,7 +90,7 @@ export function DuelPanel({ state, stage, disabled, send }: { state: RoomSnapsho
         onClick={() => send('duel.decide', { stageRunId: stage.id, winnerId: id })}>{p('wins', { name: name(id) })}</button>)}</div>}
     </div> : winner ? <div className="duel-result" role="status">
       {/* One winner banner: who won (and who gave up), then this phone's own news (points, a bet). */}
-      <span className="duel-result-icon" aria-hidden="true"><FaIcon name="trophy" /></span>
+      <span className="duel-result-icon" aria-hidden="true"><Icon name="trophy" /></span>
       <strong>{duel.teamIds ? poolText('wonTeam', { team: teamName(state, duel.teamIds[winner === b ? 1 : 0]), points: winnerPoints }) : t('duel.won', { name: name(winner) })}</strong>
       {gaveUp && <small>{h('gaveUp', { name: gaveUp })}</small>}
       {((pool && !teamPool && me === winner && winnerPoints !== '0') || (own && state.role === 'player')) && <small className="duel-result-mine">

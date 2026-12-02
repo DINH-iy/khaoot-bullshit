@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeHostFold, openHostFold, openPhoneMenu } from './helpers.js';
+import { closeHostFold, openHostFold, openPhoneMenu, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -11,19 +11,19 @@ test('the host keeps scores secret, players react on the big screen, and a round
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
     await expect(host.getByText('about', { exact: false }).first()).toBeVisible();
-    await expect(host.getByRole('button', { name: 'Open room for Timed quiz' })).toBeVisible();
+    await expect(host.getByRole('heading', { name: 'Choose a game' })).toBeVisible();
     expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);
-    await host.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Timed quiz');
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await openHostFold(host, 'Room settings');
     await host.getByLabel('Players see the scores during the game').uncheck();
 
     await page.goto(`/?code=${roomCode}`);
     await page.getByLabel('Your name').fill('Rea');
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
     const dock = await openPhoneMenu(page);
-    await expect(dock.getByRole('button', { name: 'Players · 1' })).toBeVisible();
-    await expect(dock.getByRole('button', { name: 'Scoreboard' })).toHaveCount(0); // scores are secret
+    await expect(dock.getByRole('button', { name: 'Players', exact: true })).toBeVisible();
+    await expect(dock.getByRole('button', { name: 'Scores', exact: true })).toHaveCount(0); // scores are secret
 
     // A reaction from the phone floats up on the host screen.
     await (await openPhoneMenu(page)).getByRole('button', { name: 'React' }).click();
@@ -59,7 +59,7 @@ test('the host keeps scores secret, players react on the big screen, and a round
     // Allowed again: the phone gets the scoreboard button and an overlay, no scrolling.
     await openHostFold(host, 'Room settings');
     await host.getByLabel('Players see the scores during the game').check();
-    await (await openPhoneMenu(page)).getByRole('button', { name: 'Scoreboard' }).click();
+    await (await openPhoneMenu(page)).getByRole('button', { name: 'Scores', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Scoreboard' })).toContainText('Rea');
   } finally { await hostContext.close(); }
 });

@@ -49,8 +49,8 @@
   .app-feedback span, .app-owner-button > span:nth-child(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .app-main a, .app-header .app-main button { padding: 0 8px; }
 }
-.app-header .fa-icon, .app-menu .fa-icon { width: 1em; height: 1em; flex: none; }
-.app-avatar .fa-icon { width: 15px; height: 15px; }
+.app-header .text-icon, .app-menu .text-icon { width: 1em; height: 1em; flex: none; }
+.app-avatar .text-icon { width: 15px; height: 15px; }
 /* The language of the host, editor and admin screens (i18n/language-picker.tsx). */
 .app-menu-language { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 6px; margin-top: 4px; padding: 8px 6px 2px 10px; border-top: 1px solid var(--e-border); color: var(--e-muted); font-size: .8rem; }
 .app-menu-language select { width: 100%; min-height: 36px; border-radius: 8px; }

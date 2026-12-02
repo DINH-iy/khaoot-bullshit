@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -11,14 +11,14 @@ test('a player builds their own look and plays minigames on the phone; the scree
   const earlyContext = await browser.newContext({ viewport: { width: 375, height: 667 } }); const early = await earlyContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await host.getByRole('button', { name: 'Open room for Minigame madness' }).click();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Minigame madness');
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
 
     // Joining, then a look made from parts.
     await page.goto(`/?code=${roomCode}`);
     await page.getByLabel('Your name').fill('Speedy');
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
     await page.getByRole('button', { name: 'Change my look' }).click();
     const builder = page.getByRole('dialog', { name: 'Your look' });
     await builder.getByRole('tab', { name: 'Character' }).click();
@@ -37,7 +37,7 @@ test('a player builds their own look and plays minigames on the phone; the scree
 
     await early.goto(`${baseURL}/?code=${roomCode}`);
     await early.getByLabel('Your name').fill('Early bird');
-    await early.getByRole('button', { name: 'Join room', exact: true }).click();
+    await early.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByRole('list', { name: 'Players who joined' })).toContainText('Early bird');
     await host.getByRole('button', { name: 'Start the game' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();

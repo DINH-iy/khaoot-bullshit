@@ -1,4 +1,4 @@
-import { chooseOption } from './helpers.js';
+import { chooseOption, openRoomFor } from './helpers.js';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -38,8 +38,8 @@ test('the owner creates a game, sees its problems per scene, publishes it and op
   await page.reload();
   await mine.getByRole('button', { name: `Publish ${name}` }).click();
   await expect(mine).toContainText('Published v1Ready to publish');
-  await mine.getByRole('button', { name: `Open room for ${name}` }).click();
-  await expect(page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ })).toBeVisible();
+  await openRoomFor(mine, name);
+  await expect(page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ })).toBeVisible();
   await expect(page.getByText(`${name} · waiting to start`)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

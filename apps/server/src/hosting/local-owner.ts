@@ -2,7 +2,7 @@ import { gameFacts } from './game-facts.js';
 import { recordAction } from '../admin/actions.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Draft } from '@party/contracts';
-import { ClaimRoomSchema, GameActivitySchema, GameIdSchema, HostAccessSchema, HostGameSchema, HostMenuSchema, HostRoomSchema, MAX_DRAFT_BYTES, RestartRoomSchema } from '@party/contracts';
+import { ClaimRoomSchema, GameActivitySchema, GameIdSchema, HostAccessSchema, HostGameSchema, HostMenuSchema, HostRoomSchema, MAX_DRAFT_BYTES, RestartRoomSchema, formatRoomCode } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { contentHash } from '../game/definition.js';
@@ -164,7 +164,7 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
       const creator = await ownerCreator();
       const session = await client.gameSession.findUnique({ where: { id: id.data }, select: { hostId: true, roomCode: true } });
       roomAssert(session && session.hostId === creator.id && session.roomCode, 'ROOM_NOT_AVAILABLE');
-      if (await client.$transaction(tx => closeRoom(tx, id.data))) await recordAction(client, access, 'room.closed', `Room ${session.roomCode}`);
+      if (await client.$transaction(tx => closeRoom(tx, id.data))) await recordAction(client, access, 'room.closed', `Room ${formatRoomCode(session.roomCode)}`);
       return { ok: true, data: { sessionId: id.data } };
     } catch (error) { return fail(reply, error); }
   });

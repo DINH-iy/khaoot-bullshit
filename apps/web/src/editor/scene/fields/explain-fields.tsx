@@ -54,7 +54,7 @@ export function ExplainFields({ definition, stage, onChange }: { definition: Def
         {intro.picture ? <>
           <img src={sceneMediaUrl(intro.picture.id)} alt="" />
           <button type="button" className="small-button" onClick={() => setChoosing(true)}>{t('changePicture')}</button>
-          <button type="button" className="icon-only danger-icon" aria-label={t('removePicture')} title={t('removePicture')} onClick={() => set({ picture: undefined }, 'explain-picture')}><Icon name="trash" size={14} /></button>
+          <button type="button" className="icon-only danger-icon" aria-label={t('removePicture')} title={t('removePicture')} onClick={() => set({ picture: undefined }, 'explain-picture')}><Icon name="trash-2" size={14} /></button>
         </> : <button type="button" className="small-button with-icon" onClick={() => setChoosing(true)}><Icon name="plus" size={16} />{t('addPicture')}</button>}
       </div>
       <label className="choice"><input type="checkbox" checked={Boolean(intro.screenOnly)} onChange={event => set({ screenOnly: event.target.checked }, 'explain-screen')} />

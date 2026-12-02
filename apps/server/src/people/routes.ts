@@ -39,7 +39,12 @@ export function registerPeopleRoutes(app: FastifyInstance, client: PrismaClient,
       guard(request, 120);
       const found = await personFromCookie(client, request.headers.cookie);
       const look = PlayerLookSchema.safeParse(found?.person.look);
-      return { ok: true, data: MeSchema.parse({ person: found ? { id: found.person.id, name: found.person.name, look: look.success ? look.data : null, canEdit: found.person.canEdit } : null }) };
+      // Only this phone's own person: their chips (once they have a wallet) and how many rooms they played in.
+      const stats = found ? await client.$transaction(async tx => {
+        const [chips, games] = await Promise.all([tx.chipEntry.aggregate({ where: { personId: found.person.id }, _sum: { amount: true }, _count: { _all: true } }), tx.sessionPlayer.count({ where: { personId: found.person.id } })]);
+        return { ...(chips._count._all ? { chips: chips._sum.amount ?? 0 } : {}), games };
+      }) : undefined;
+      return { ok: true, data: MeSchema.parse({ person: found ? { id: found.person.id, name: found.person.name, look: look.success ? look.data : null, canEdit: found.person.canEdit } : null, ...(stats ? { stats } : {}) }) };
     } catch (error) { return owner.fail(reply, error); }
   });
   // "Not me": this phone stops being that person (other phones stay signed in).

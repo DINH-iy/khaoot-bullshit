@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { packPrice, PackResultSchema, RARITY_KEYS, type PackItemView, type PackResult, type PackSetView, type RarityKey } from '@party/contracts';
 import { newId } from '../room/api.js';
 import { chips, sideApi, sideProblem, st } from './side-api.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 
 const rarityName = (key: string) => { const index = RARITY_KEYS.indexOf(key as RarityKey); return index < 0 ? key : st('rarities').split('|')[index] ?? key; };
 const rankOf = (found: PackItemView | undefined) => RARITY_KEYS.indexOf(found?.rarity ?? 'common');
@@ -175,6 +175,6 @@ function RevealStack({ opening, item, onNext, onShowAll }: { opening: Opening; i
       </button>
     </div>
     <p className="pack-hint" role="status">{current ? `${rarityName(rarity)}: ${found?.name}. ` : ''}{last ? st('tapAll') : st('tapNext', { count: left })}</p>
-    {!last && <button type="button" className="small-button pack-skip" onClick={onShowAll}><FaIcon name="bolt" /> {st('showAll')}</button>}
+    {!last && <button type="button" className="small-button pack-skip" onClick={onShowAll}><Icon name="zap" /> {st('showAll')}</button>}
   </div>;
 }

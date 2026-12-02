@@ -1,3 +1,4 @@
+import type { IconName } from '../../presentation/icons.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons.js';
 
@@ -7,8 +8,8 @@ import { Icon } from './icons.js';
  * it). Keeps long explanations out of the way of short option names.
  * `align` says which edge of the button the bubble lines up with.
  */
-export function InfoTip({ label, children, icon = 'about', text, align = 'end', clickOnly = false }: {
-  label: string; children: ReactNode | ((close: () => void) => ReactNode); icon?: string; text?: string; align?: 'start' | 'end'; clickOnly?: boolean;
+export function InfoTip({ label, children, icon = 'info', text, align = 'end', clickOnly = false }: {
+  label: string; children: ReactNode | ((close: () => void) => ReactNode); icon?: IconName; text?: string; align?: 'start' | 'end'; clickOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false); const id = useId(); const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {

@@ -5,9 +5,13 @@ import type { Principal } from './gateway.js';
 import { readRoomState } from './reclaim.js';
 import { roomAssert } from './security.js';
 
-interface Message { public: ChatMessage; audience?: Set<string>; lineup?: string; expires: number }
+interface Message { public: ChatMessage; audience?: Set<string>; lineup?: string; expires: number; picture?: Buffer }
 interface Chat { messages: Message[]; muted: Set<string> }
 const TTL = 30 * 60_000;
+// Photos live only with their message, in this process: at most 16 per room and 64 MB for all rooms together (oldest go first).
+const PICTURES_PER_ROOM = 16; const PICTURE_BYTES = 64 * 1024 * 1024;
+/** A JPEG starts with FF D8 FF; anything else is not served as a picture. */
+export const isJpeg = (data: Buffer) => data.length > 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
 
 /** Live conversations have a bounded replay for reconnects within the life of this server. */
 export function createRoomChat(client: PrismaClient) {
@@ -26,6 +30,18 @@ export function createRoomChat(client: PrismaClient) {
     const chat = rooms.get(principal.sessionId)!;
     chat.messages = chat.messages.filter(message => message.expires > Date.now());
     return { actor, host, chat };
+  }
+
+  /** Drops the oldest photos (message and all) while a room has too many or all rooms together weigh too much. */
+  function trimPictures() {
+    const all = [...rooms.values()].flatMap(chat => chat.messages.filter(message => message.picture).map(message => ({ chat, message })))
+      .sort((a, b) => a.message.public.at.localeCompare(b.message.public.at));
+    let total = all.reduce((sum, entry) => sum + entry.message.picture!.length, 0);
+    const perRoom = new Map<Chat, number>(); for (const entry of all) perRoom.set(entry.chat, (perRoom.get(entry.chat) ?? 0) + 1);
+    for (const { chat, message } of all) {
+      if (total <= PICTURE_BYTES && (perRoom.get(chat) ?? 0) <= PICTURES_PER_ROOM) continue;
+      chat.messages = chat.messages.filter(entry => entry !== message); total -= message.picture!.length; perRoom.set(chat, (perRoom.get(chat) ?? 1) - 1);
+    }
   }
 
   async function team(sessionId: string, playerId: string) {
@@ -83,6 +99,33 @@ export function createRoomChat(client: PrismaClient) {
         ...(audience ? { audience } : {}), ...(lineup ? { lineup } : {}), expires: now + TTL,
       });
       chat.messages = chat.messages.slice(-100);
+    },
+    /** A photo to the whole room (a JPEG the phone made smaller); the message holds it until it expires. */
+    async sendPicture(principal: Principal, data: Buffer, size: { width: number; height: number }) {
+      const { actor, chat } = await access(principal);
+      roomAssert(actor && !chat.muted.has(actor) && isJpeg(data), 'FORBIDDEN');
+      const player = await client.sessionPlayer.findFirst({ where: { id: actor, sessionId: principal.sessionId }, select: { displayName: true } });
+      roomAssert(player, 'FORBIDDEN');
+      const now = Date.now();
+      roomAssert(chat.messages.filter(message => message.public.from === actor && message.picture && message.expires > now + TTL - 60_000).length < 3, 'RATE_LIMITED');
+      chat.messages.push({ public: { id: randomUUID(), from: actor, name: player.displayName, channel: 'room', text: '', at: new Date(now).toISOString(), picture: { id: randomUUID(), ...size } },
+        expires: now + TTL, picture: data });
+      chat.messages = chat.messages.slice(-100);
+      trimPictures();
+    },
+    /** A photo for someone who can see its message. */
+    async picture(principal: Principal, pictureId: string) {
+      const { actor, host, chat } = await access(principal);
+      const message = chat.messages.find(entry => entry.public.picture?.id === pictureId);
+      const membership = actor && message?.lineup ? await team(principal.sessionId, actor) : null;
+      roomAssert(message?.picture && visible(message, actor, host, membership?.lineup), 'FORBIDDEN');
+      return message.picture;
+    },
+    /** The host takes a photo out of the chat. */
+    async remove(principal: Principal, messageId: string) {
+      const { host, chat } = await access(principal);
+      roomAssert(host && chat.messages.some(entry => entry.public.id === messageId && entry.picture), 'FORBIDDEN');
+      chat.messages = chat.messages.filter(entry => entry.public.id !== messageId);
     },
     async report(principal: Principal, messageId: string) {
       const { actor, chat } = await access(principal);

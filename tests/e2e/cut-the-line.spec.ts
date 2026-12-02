@@ -66,7 +66,7 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
 
   const mobile = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
@@ -74,7 +74,7 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
     const phone = await mobile.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await host.getByRole('button', { name: 'Start the game' }).click();
     const marker = phone.getByRole('slider', { name: 'Cut position' });
     await expect(marker).toBeVisible();

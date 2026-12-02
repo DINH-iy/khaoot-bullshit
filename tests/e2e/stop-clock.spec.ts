@@ -23,7 +23,7 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await openHostFold(host, 'Shared screen');
   await host.getByRole('button', { name: 'Create display link' }).click();
   const href = (await host.getByRole('link', { name: 'Open shared display' }).getAttribute('href'))!;
@@ -37,7 +37,7 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
     const phone = await phoneContext.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada · connected')).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
     const stop = phone.getByRole('button', { name: 'Stop', exact: true });
@@ -61,7 +61,7 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
     await expect(result.getByText('Points this round', { exact: true })).toHaveCount(0);
     for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375]] as const) {
       await phone.setViewportSize({ width, height });
-      const fits = await result.evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector('.phone-dock-buttons')!.getBoundingClientRect().top);
+      const fits = await result.evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top);
       expect(fits, `${width} × ${height}`).toBe(true);
     }
     await expect(display.locator('.mg-podium .first')).toContainText('10 pts');

@@ -12,10 +12,9 @@ import { ChallengeMapPicker, OpponentPicker, type ChallengePlayer, type Challeng
 import { BRICK_CHALLENGE_TEXTS } from './brick-challenge.text.js';
 import { BrickRaceRuleFields } from '../minigames/brick-rally/rule-fields.js';
 import { GameSymbol } from '../presentation/game-symbol.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { InviteSettings } from './challenge-invite-settings.js';
 import { PoolChallengeSettings } from './challenge-pool-settings.js';
-import { BottomSheet } from '../room-extras/bottom-sheet.js';
 
 // The boards (and chess) load only when a game is opened.
 const HeadToHead = lazy(() => import('../head-to-head/boards.js').then(module => ({ default: module.HeadToHead })));
@@ -27,15 +26,17 @@ const STATUS = { INVITED: 'stInvited', PLAYING: 'stPlaying', FINISHED: 'stFinish
  * game (rock paper scissors, tic-tac-toe, chess…), optionally for chips; answer
  * invitations; play; and watch or save the replay. The challenge list updates over the room connection.
  */
-export function Challenges({ sessionId, selfId, players, state, withChips, offset, title, onClose }: {
+export function Challenges({ sessionId, selfId, players, state, withChips, offset, title, onClose, startWith = null }: {
   sessionId: string; selfId: string | null; players: ChallengePlayer[];
   state: ReturnType<typeof useChallenges>; withChips: boolean; offset: number; title: string; onClose: () => void;
+  /** Open straight on a new challenge for this game (from the side games list). */
+  startWith?: ChallengeGame | null;
 }) {
   const race = useTexts(BRICK_CHALLENGE_TEXTS);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const viewStart = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState<ChallengeGame | null>(null);
+  const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState<ChallengeGame | null>(startWith);
   const list = state.data?.challenges ?? [];
   const balance = state.data?.balance ?? 0;
   const name = (id: string) => players.find(player => player.id === id)?.displayName ?? st('someone');
@@ -51,15 +52,22 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
   };
   const current = list.find(entry => entry.id === open && (entry.status === 'PLAYING' || entry.status === 'FINISHED'));
   useEffect(() => {
-    viewStart.current?.closest('.sheet-body')?.scrollTo(0, 0);
+    viewStart.current?.closest('.side-page-body')?.scrollTo(0, 0);
     backButton.current?.focus({ preventScroll: true });
   }, [current?.id, creating]);
   const backLabel = st('allChallenges');
-  const sheet = (children: ReactNode) => <BottomSheet title={title} onClose={onClose} roomy
-    leadingAction={(current || creating) && <button ref={backButton} type="button" className="ghost small-button challenge-back"
-      aria-label={backLabel} onClick={() => { setOpen(null); setCreating(null); }}><FaIcon name="arrow-right" turn={180} /></button>}>
-    {children}
-  </BottomSheet>;
+  // A full page (canvas page 25, Side_challenges / Side_newChallenge): Back to all challenges (or close), the title, the chips;
+  // the main action pinned at the bottom.
+  const sheet = (children: ReactNode, foot?: ReactNode) => <div className="side-page challenge-page" role="dialog" aria-modal="true" aria-label={title}
+    onKeyDown={event => { if (event.key !== 'Escape') return; event.preventDefault(); event.stopPropagation(); if (current || creating) { setOpen(null); setCreating(null); } else onClose(); }}>
+    <header className="side-page-bar">
+      <button ref={backButton} type="button" className="sheet-back" aria-label={current || creating ? backLabel : st('closeGames')} onClick={() => { if (current || creating) { setOpen(null); setCreating(null); } else onClose(); }}><Icon name="chevron-left" size={22} /></button>
+      <h2>{creating ? st('challengeSomeone') : title}</h2>
+      {withChips && state.data && <p className="chip-pill"><Icon name="coins" size={16} /><strong>{balance.toLocaleString()}</strong></p>}
+    </header>
+    <div className="side-page-body">{children}</div>
+    {foot && <div className="side-page-foot">{foot}</div>}
+  </div>;
   if (current) {
     const names: [string, string] = [name(current.challengerId), name(current.opponentId)];
     return sheet(<div ref={viewStart} className="challenges challenge-match">
@@ -74,7 +82,6 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
     </div>);
   }
   if (creating) return sheet(<div ref={viewStart} className="challenges">
-    <h3 className="challenge-heading">{st('challengeSomeone')}</h3>
     {error && <p role="alert" className="error">{error}</p>}
     <NewChallenge initialGame={creating} players={players.filter(player => player.id !== selfId)} balance={balance} busy={busy} withChips={withChips}
       onSend={body => act('/challenges', body, () => setCreating(null))} />
@@ -82,9 +89,6 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
   const incoming = list.filter(entry => entry.status === 'INVITED' && entry.mine === 'opponent');
   const rest = list.filter(entry => !incoming.includes(entry));
   return sheet(<div ref={viewStart} className="challenges challenge-hub">
-    <button type="button" className="primary challenge-create" onClick={() => setCreating('rps')}>
-      <FaIcon name="user-plus" /> {st('challengeSomeone')} <FaIcon name="arrow-right" />
-    </button>
     {error && <p role="alert" className="error">{error}</p>}
     {incoming.length > 0 && <section aria-labelledby="incoming-heading" className="challenge-group"><h3 id="incoming-heading">{st('challenged')}</h3>
       <ul className="plain-list">{incoming.map(entry => <li key={entry.id} className="challenge-card">
@@ -112,10 +116,8 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
               {entry.status === 'INVITED' && <button type="button" className="ghost small-button" disabled={busy} onClick={() => act(`/challenges/${entry.id}/close`)}>{st('takeBack')}</button>}
             </div></li>; })}</ul>}
     </section>
-    <section aria-labelledby="challenge-games-heading" className="challenge-group"><h3 id="challenge-games-heading">{st('games')}</h3>
-      <GameChoices onChoose={setCreating} />
-    </section>
-  </div>);
+    <p className="hint challenge-kept">{st('keptWhileOn')}</p>
+  </div>, <button type="button" className="primary challenge-create" onClick={() => setCreating('rps')}>{st('challengeSomeone')}</button>);
 }
 
 function NewChallenge({ initialGame, players, balance, busy, onSend, withChips }: { initialGame: ChallengeGame; players: ChallengePlayer[]; balance: number; busy: boolean; onSend: (body: unknown) => void; withChips: boolean }) {

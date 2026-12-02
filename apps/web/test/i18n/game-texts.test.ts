@@ -4,7 +4,7 @@ import { buildLook, standardText } from '../../src/presentation/look.js';
 
 describe('the game’s texts in the phone’s language', () => {
   it('shows the standard texts in the chosen language, with placeholders filled', () => {
-    expect(buildLook(undefined, 'nl').text('lobby.playerTitle')).toBe('Je doet mee!');
+    expect(buildLook(undefined, 'nl').text('lobby.playerTitle')).toBe('Je doet mee, {name}!');
     expect(buildLook(undefined, 'de').text('progress.answered', { count: 2, total: 5 })).toBe('2 von 5 haben geantwortet');
     expect(buildLook(undefined, 'en').text('answer.saved')).toBe(TEXT_DEFAULTS['answer.saved']);
   });

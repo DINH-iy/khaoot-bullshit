@@ -23,7 +23,7 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
   expect((await host.request.post(`${url}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
   await openHostFold(host, 'Room settings');
   await host.getByLabel('Allow player chat').check();
@@ -34,10 +34,10 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
   try {
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
-    await (await openPhoneMenu(phone)).getByRole('button', { name: 'Settings', exact: true }).click();
-    const effects = phone.getByRole('dialog', { name: 'Settings', exact: true });
-    await expect(effects.getByRole('button', { name: 'Sound', exact: true })).toBeVisible();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await (await openPhoneMenu(phone)).getByRole('button', { name: 'This phone', exact: true }).click();
+    const effects = phone.getByRole('dialog', { name: 'This phone', exact: true });
+    await expect(effects.getByRole('switch', { name: 'Sound', exact: true })).toBeVisible();
     await chooseOption(effects.getByLabel('Score effect'), 'glow');
     await phone.keyboard.press('Escape');
 

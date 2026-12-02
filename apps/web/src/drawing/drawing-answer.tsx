@@ -1,4 +1,4 @@
-import { Icon } from '../presentation/line-icons.js';
+import { Icon } from '../presentation/icons.js';
 import { StageAction } from '../room/stage-action.js';
 import { useEffect, useState } from 'react';
 import { DrawingSchema, emptyDrawing, type Drawing } from '@party/contracts';

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -11,8 +11,8 @@ test('a player whose phone dies continues on a new phone, after the host approve
   const newContext = await browser.newContext({ viewport: { width: 390, height: 844 } }); const newPhone = await newContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await host.getByRole('button', { name: 'Open room for First reliable game' }).click();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'First reliable game');
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
     await openHostFold(host, 'Room settings');
     const ask = host.getByRole('switch', { name: 'Ask me before a new phone takes over a seat' });
@@ -24,7 +24,7 @@ test('a player whose phone dies continues on a new phone, after the host approve
 
     await oldPhone.goto(`${baseURL}/?code=${roomCode}`);
     await oldPhone.getByLabel('Your name').fill('Sam');
-    await oldPhone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await oldPhone.getByRole('button', { name: 'Join', exact: true }).click();
     await host.getByRole('button', { name: 'Start the game' }).click();
     await oldPhone.getByRole('radio', { name: 'Canberra', exact: true }).check();
     await oldPhone.getByRole('button', { name: 'Save answer', exact: true }).click();
@@ -32,22 +32,27 @@ test('a player whose phone dies continues on a new phone, after the host approve
 
     // While the old phone is connected, its seat is not offered.
     await newPhone.goto(`${baseURL}/?code=${roomCode}`);
-    await newPhone.getByText('More options', { exact: true }).click();
-    const signIn = newPhone.getByRole('button', { name: /^Sign in(?! as owner)/ });
+    const signIn = newPhone.getByRole('button', { name: 'Have a personal key? Sign in' });
+    // The personal key has its own page; “I don’t have a key” comes back to the link that opened it.
     await signIn.click();
-    await expect(newPhone.getByLabel('Your personal key')).toBeFocused();
+    await expect(newPhone.getByRole('heading', { name: 'Sign in with your key' })).toBeVisible();
+    await expect(newPhone.getByLabel('Personal key')).toBeFocused();
     expect(await newPhone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await newPhone.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await newPhone.getByRole('button', { name: 'I don’t have a key' }).click();
     await expect(signIn).toBeFocused();
     await newPhone.getByRole('button', { name: 'Take over my seat' }).click();
-    await expect(newPhone.getByText('No seat is free right now.')).toBeVisible();
+    await expect(newPhone.getByRole('heading', { name: 'Which seat is yours?' })).toBeVisible();
+    await expect(newPhone.getByText('No seat is free right now')).toBeVisible();
     // The battery dies.
     await oldContext.close();
     await openHostFold(host, 'Players');
     await expect(host.getByText('Sam · disconnected', { exact: false })).toBeVisible();
     await closeHostFold(host);
     await newPhone.getByRole('button', { name: 'Refresh seats' }).click();
-    await newPhone.getByRole('button', { name: 'I am Sam' }).click();
+    // The only free seat is picked already; the row says how long ago its phone left.
+    await expect(newPhone.getByRole('radio', { name: /I am Sam/ })).toBeChecked();
+    await expect(newPhone.getByText(/left (just now|\d+ min ago)/)).toBeVisible();
+    await newPhone.getByRole('button', { name: 'Take over this seat' }).click();
     await expect(newPhone.getByText('Waiting for the host to approve taking over Sam’s seat…')).toBeVisible();
     expect((await new AxeBuilder({ page: newPhone }).analyze()).violations).toEqual([]);
 
@@ -57,7 +62,7 @@ test('a player whose phone dies continues on a new phone, after the host approve
     await requests.getByRole('button', { name: 'Approve for Sam' }).click();
     await expect(requests).toHaveCount(0);
 
-    await expect(newPhone.getByRole('heading', { name: `Room ${roomCode}` })).toBeVisible();
+    await expect(newPhone.getByRole('heading', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
     // The player list is behind the phone's bottom bar now.
     await (await openPhoneMenu(newPhone)).getByRole('button', { name: /^Players/ }).click();
     await expect(newPhone.getByRole('dialog', { name: /^Players/ })).toContainText('Sam (you)');

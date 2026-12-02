@@ -65,7 +65,7 @@ function EconomyCard({ economy, onSave }: { economy: Economy; onSave: (economy: 
       <NumberField label="🙂 Everyone else" value={draft.earn.played} onChange={played => earn({ played })} />
       <NumberField label="🎮 Minigame won" value={draft.earn.roundWin} onChange={roundWin => earn({ roundWin })} />
       <NumberField label="🕹️ Arcade win" value={draft.earn.arcadeWin} onChange={arcadeWin => earn({ arcadeWin })} />
-      <div className="packs-economy-save">{changed && <button type="button" className="icon-only" aria-label="Undo changes" title="Undo changes" onClick={() => setDraft(economy)}><Icon name="undo" size={18} /></button>}
+      <div className="packs-economy-save">{changed && <button type="button" className="icon-only" aria-label="Undo changes" title="Undo changes" onClick={() => setDraft(economy)}><Icon name="undo-2" size={18} /></button>}
         <button type="button" className="primary" disabled={!changed} onClick={() => onSave(draft)}><Icon name="check" size={18} /> Save</button></div>
     </div>
   </section>;
@@ -98,8 +98,8 @@ function SetCard({ set, send, upload }: { set: PackSetAdmin; send: Send; upload:
           {/* Toggle buttons: filled while on, outlined while off. */}
           <button type="button" className={`packs-toggle${set.active ? ' on' : ''}`} aria-pressed={set.active} title={set.active ? 'Players see this set: click to hide it' : 'Hidden from players: click to make it active'} onClick={toggleActive}><Icon name="eye" size={18} /> Active</button>
           <button type="button" className={`packs-toggle sale${set.onSale ? ' on' : ''}`} aria-pressed={set.onSale} title={set.onSale ? `${set.salePercent}% off: click to end the sale` : `Click to put it on sale (${set.salePercent}% off)`} onClick={toggleSale}>% On sale</button>
-          <button type="button" className="icon-only" aria-label={`Edit ${set.name}`} aria-expanded={editing} title={editing ? 'Close' : 'Edit'} onClick={() => setEditing(!editing)}><Icon name="edit" size={18} /></button>
-          <button type="button" className="danger icon-only" aria-label={`Remove ${set.name}`} title="Remove this set" onClick={() => setRemoving(true)}><Icon name="trash" size={18} /></button>
+          <button type="button" className="icon-only" aria-label={`Edit ${set.name}`} aria-expanded={editing} title={editing ? 'Close' : 'Edit'} onClick={() => setEditing(!editing)}><Icon name="pencil" size={18} /></button>
+          <button type="button" className="danger icon-only" aria-label={`Remove ${set.name}`} title="Remove this set" onClick={() => setRemoving(true)}><Icon name="trash-2" size={18} /></button>
         </span>}
     </div>
     {editing && <div className="packs-set-body">
@@ -112,7 +112,7 @@ function SetCard({ set, send, upload }: { set: PackSetAdmin; send: Send; upload:
       </div>
       <div className="packs-set-save">
         <p className={`packs-total${total === 100 ? '' : ' bad'}`} aria-live="polite">{total === 100 ? 'Chances add up to 100%' : `Chances add up to ${total}%, need 100%`}</p>
-        {changed && <button type="button" className="icon-only" aria-label="Undo changes" title="Undo changes" onClick={() => setDraft(stored)}><Icon name="undo" size={18} /></button>}
+        {changed && <button type="button" className="icon-only" aria-label="Undo changes" title="Undo changes" onClick={() => setDraft(stored)}><Icon name="undo-2" size={18} /></button>}
         <button type="button" className="primary" disabled={!changed || total !== 100 || !draft.name.trim()} onClick={() => void send(`/sets/${set.id}`, { ...draft, active: set.active, onSale: set.onSale }, `${draft.name} saved.`)}><Icon name="check" size={18} /> Save</button>
       </div>
       {missing.length > 0 && <p className="packs-warning">No {missing.map(key => RARITY_NAMES[key].toLowerCase()).join(' or ')} items yet: those draws give the nearest rarity instead.</p>}
@@ -148,8 +148,8 @@ function ItemRow({ item, onSave, onRemove, onPicture, onRemovePicture }: { item?
       {(!item || changed) && <button type="button" className="primary icon-only" disabled={!changed || !draft.name.trim()} aria-label={item ? `Save ${label}` : 'Add this item'} title={item ? 'Save' : 'Add'}
         onClick={() => void onSave(draft)}><Icon name={item ? 'check' : 'plus'} size={18} /></button>}
       {onPicture && <label className="packs-upload" title={item?.image ? 'Choose another picture' : 'Use a picture instead of the emoji'}>
-        <input type="file" accept="image/*" className="visually-hidden" aria-label={`Picture of ${label}`} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) onPicture(file); }} /><Icon name="upload" size={18} /></label>}
-      {onRemove && <button type="button" className="danger icon-only" aria-label={`Remove ${label} from packs`} title="Remove from packs (collections keep it)" onClick={onRemove}><Icon name="trash" size={18} /></button>}
+        <input type="file" accept="image/*" className="visually-hidden" aria-label={`Picture of ${label}`} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) onPicture(file); }} /><Icon name="image-up" size={18} /></label>}
+      {onRemove && <button type="button" className="danger icon-only" aria-label={`Remove ${label} from packs`} title="Remove from packs (collections keep it)" onClick={onRemove}><Icon name="trash-2" size={18} /></button>}
     </span>
   </li>;
 }

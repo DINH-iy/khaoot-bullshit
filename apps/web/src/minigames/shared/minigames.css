@@ -85,7 +85,7 @@
 .mg-done > p, .step-phone > p { margin: 0; text-align: center; }
 .mg-done { width: 100%; }
 .mg-done > .mg-waiting { display: inline-flex; align-items: center; gap: 6px; color: var(--r-muted); }
-.mg-waiting .fa-icon, .mg-waiting svg { flex: none; color: var(--r-ok); }
+.mg-waiting .text-icon, .mg-waiting svg { flex: none; color: var(--r-ok); }
 .mg-waiting strong { font-size: clamp(1.5rem, 6vw, 2rem); color: var(--r-accent); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .mg-results h3 { margin-block: 0 8px; font-size: 1rem; }
 .mg-perfect-circle .drawing-pad { width: min(100%, clamp(10rem, 50svh, 34rem)); }

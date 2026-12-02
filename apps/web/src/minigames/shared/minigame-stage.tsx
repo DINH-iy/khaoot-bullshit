@@ -1,5 +1,5 @@
 import { useCallback, useRef, type ReactNode } from 'react';
-import { FaIcon } from '../../presentation/icons.js';
+import { Icon } from '../../presentation/icons.js';
 import type { Stroke } from '@party/contracts';
 import type { LiveStrokes } from '../../drawing/live-strokes.js';
 import { defaultLook, isStepMinigame, MinigameValueSchema, ROULETTE_BET_FLOOR, rouletteBetLimit, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
@@ -141,5 +141,5 @@ const nameOf = (state: RoomSnapshot, playerId: string | null) => state.players.f
 
 /** A phone's locked-in answer while the others play: what it sent (when there is something to show) and a ✓ line. */
 function MinigameWaiting({ note, className, children }: { note: ReactNode; className?: string | undefined; children?: ReactNode }) {
-  return <div className={`mg-done${className ? ` ${className}` : ''}`} role="status">{children}<p className="mg-waiting"><FaIcon name="check" /><span>{note}</span></p></div>;
+  return <div className={`mg-done${className ? ` ${className}` : ''}`} role="status">{children}<p className="mg-waiting"><Icon name="check" /><span>{note}</span></p></div>;
 }

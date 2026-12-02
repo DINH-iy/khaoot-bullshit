@@ -43,7 +43,7 @@ export function ImportGame() {
       <button className="primary" disabled={busy || text.trim().length < 2}>{t(busy ? 'importing' : 'import')}</button>
     </form>
     {/* The whole guide, behind a labelled toggle (no browser disclosure triangle). */}
-    <button type="button" className="guide-toggle" aria-expanded={guideOpen} onClick={() => setGuideOpen(!guideOpen)}><Icon name={guideOpen ? 'fold-all' : 'unfold-all'} size={18} /> {t('fullGuide')}</button>
+    <button type="button" className="guide-toggle" aria-expanded={guideOpen} onClick={() => setGuideOpen(!guideOpen)}><Icon name={guideOpen ? 'chevrons-down-up' : 'chevrons-up-down'} size={18} /> {t('fullGuide')}</button>
     {guideOpen && <pre className="guide">{guide.replace(/<!-- ai-instructions:(start|end) -->\n?/g, '')}</pre>}
   </div>;
 }

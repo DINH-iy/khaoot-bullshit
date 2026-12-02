@@ -105,13 +105,13 @@ test('slide text, blank lines and selected letters survive editing, publishing a
   const sessionId = randomUUID();
   expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId, commandId: randomUUID() } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?room=${sessionId}`);
-  const code = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const phone = await phoneContext.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Guest');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(page.getByText('Guest · connected')).toBeVisible();
     await page.getByRole('button', { name: 'Start the game' }).click();
     await openHostFold(page, 'Shared screen & invite');

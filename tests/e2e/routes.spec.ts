@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -10,13 +10,13 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
   const [host, ada, ben, cleo, late] = await Promise.all(contexts.map(context => context.newPage())) as [Page, Page, Page, Page, Page];
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await host.getByRole('button', { name: 'Open room for Friday Night Chaos' }).click();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Friday Night Chaos');
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
     for (const [phone, name] of [[ada, 'Ada'], [ben, 'Ben'], [cleo, 'Cleo']] as const) {
       await phone.goto(`${baseURL}/?code=${roomCode}`);
       await phone.getByLabel('Your name').fill(name);
-      await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
       await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
     }
     await host.getByRole('button', { name: 'Start the game' }).click();
@@ -57,7 +57,7 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
     // A player who joins during the vote does not vote on it.
     await late.goto(`${baseURL}/?code=${roomCode}`);
     await late.getByLabel('Your name').fill('Late');
-    await late.getByRole('button', { name: 'Join room', exact: true }).click();
+    await late.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(late.getByText('You joined after voting opened')).toBeVisible();
     expect((await new AxeBuilder({ page: ada }).analyze()).violations).toEqual([]);
     expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);

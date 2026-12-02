@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 import { createDatabase } from '../../apps/server/src/database/client.js';
 import { provisionRehearsal } from '../../apps/server/src/rooms/rehearsal.js';
 import { preparedGame } from '../../apps/server/src/game/prepared-game.js';
-import { closeHostFold, connectionStatus, openHostFold } from './helpers.js';
+import { closeHostFold, connectionStatus, openHostFold, dashedCode } from './helpers.js';
 
 const url = process.env['DATABASE_URL'];
 if (!url || !new URL(url).pathname.endsWith('_test') || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E test database required');
@@ -21,7 +21,7 @@ test('host and phone verify access, save privately, refresh and recover after a 
     await openHostFold(host, 'Room settings');
     await expect(host.getByRole('link', { name: 'Back to host menu' })).toHaveCount(0);
     await closeHostFold(host);
-    const qr = host.getByRole('img', { name: `Scan to join room ${f.roomCode}` });
+    const qr = host.getByRole('img', { name: `Scan to join room ${dashedCode(f.roomCode)}` });
     await expect(qr).toBeVisible();
     const pixels = await qr.evaluate(async element => {
       const image = element as HTMLImageElement; await image.decode();
@@ -33,8 +33,8 @@ test('host and phone verify access, save privately, refresh and recover after a 
     await page.goto(`/?code=${f.roomCode}`);
     await page.getByLabel('Your name').fill('Phone player');
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
-    await expect(page.getByRole('heading', { name: `Room ${f.roomCode}` })).toBeVisible();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(page.getByRole('heading', { name: `Room ${dashedCode(f.roomCode)}` })).toBeVisible();
     await expect(host.getByText('Phone player · connected', { exact: false })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
     await page.getByRole('radio', { name: 'Canberra', exact: true }).check();
@@ -74,7 +74,7 @@ test('display stays read-only without replacing host credentials in another tab'
     const href = await host.getByRole('link', { name: 'Open shared display' }).getAttribute('href'); expect(href).toBeTruthy();
     await closeHostFold(host);
     const display = await context.newPage(); await display.goto(href!);
-    await expect(display.getByRole('heading', { name: `Room ${f.roomCode}` })).toBeVisible();
+    await expect(display.getByRole('heading', { name: `Room ${dashedCode(f.roomCode)}` })).toBeVisible();
     await expect(display.getByRole('button', { name: 'Start the game' })).toHaveCount(0);
     await connectionStatus(host);
     await host.getByRole('button', { name: 'Reconnect and sync' }).click();
@@ -89,12 +89,46 @@ test('the join form keeps the code readable and capped, and says what is missing
   // Lower case, spaces and a paste that is too long all become the code itself, shown as ABC-123.
   await code.pressSequentially(`${f.roomCode.slice(0, 2).toLowerCase()} ${f.roomCode.slice(2)}XYZ`);
   await expect(code).toHaveValue(`${f.roomCode.slice(0, 3)}-${f.roomCode.slice(3)}`);
-  await page.getByRole('button', { name: 'Join room', exact: true }).click();
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
   await expect(page.getByText('Type a name so the others know who you are.')).toBeVisible();
   await expect(page.getByLabel('Your name')).toBeFocused();
   await page.getByLabel('Your name').fill('Dash tester');
-  await page.getByRole('button', { name: 'Join room', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `Room ${f.roomCode}` })).toBeVisible();
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  await expect(page.getByRole('heading', { name: `Room ${dashedCode(f.roomCode)}` })).toBeVisible();
+});
+
+test('the join screen says a wrong code at once, names the room before joining, and puts a taken name under its field', async ({ browser, page, baseURL }) => {
+  const f = await provisionRehearsal(db.client); const title = preparedGame.title;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const code = page.getByLabel('Room code');
+  // A code no open room has: said under the boxes without pressing Join.
+  const wrong = [...'ABCDEFGHJKMNPQRSTVWXYZ'].map(letter => `${f.roomCode.slice(0, 5)}${letter}`).find(candidate => candidate !== f.roomCode)!;
+  await code.fill(wrong);
+  await expect(page.getByText('No open room has that code. Check the code on the shared screen.')).toBeVisible();
+  await expect(code).toHaveAttribute('aria-invalid', 'true');
+  await code.fill(f.roomCode);
+  await expect(code).not.toHaveAttribute('aria-invalid');
+  await expect(page.getByRole('status').filter({ hasText: `${title} · Nobody in the lobby yet` })).toBeVisible();
+  await page.getByLabel('Your name').fill('Twin');
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  await expect(page.getByRole('heading', { name: `Room ${dashedCode(f.roomCode)}` })).toBeVisible();
+
+  // A second phone from the QR link: the room is named, with one player in it; the same name is said under the name field.
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } }); const phone = await context.newPage();
+  try {
+    await phone.goto(`${baseURL}/?code=${f.roomCode}`);
+    await expect(phone.getByRole('heading', { name: `You’re joining ${title}` })).toBeVisible();
+    await expect(phone.getByRole('status').filter({ hasText: '1 player in the lobby' })).toBeVisible();
+    // A name an account already uses (when making an account): said under the name field.
+    await phone.route('**/api/rooms/join', route => route.fulfill({ status: 400, json: { ok: false, error: { code: 'NAME_TAKEN' } } }));
+    await phone.getByLabel('Your name').fill('Twin');
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(phone.getByLabel('Your name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(phone.getByRole('alert').filter({ hasText: 'Someone already has that name' })).toBeVisible();
+    expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await new AxeBuilder({ page: phone }).include('.room-join').analyze()).violations).toEqual([]);
+  } finally { await context.close(); }
 });
 
 test('the room header keeps the full logo and puts the connection button at the right on narrow screens', async ({ page }) => {
@@ -103,8 +137,8 @@ test('the room header keeps the full logo and puts the connection button at the 
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto(`/?code=${f.roomCode}`);
   await page.getByLabel('Your name').fill('Phone player');
-  await page.getByRole('button', { name: 'Join room', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `Room ${f.roomCode}` })).toBeVisible();
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  await expect(page.getByRole('heading', { name: `Room ${dashedCode(f.roomCode)}` })).toBeVisible();
 
   const bar = page.locator('.session-bar');
   await expect(bar.locator('.room-game')).toContainText(title);

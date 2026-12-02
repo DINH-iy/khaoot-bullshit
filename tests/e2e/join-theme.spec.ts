@@ -39,6 +39,7 @@ test('an invite waits for its room look instead of painting the site look first'
   } finally {
     release();
   }
-  await expect(page.getByText('Themed room', { exact: true })).toBeVisible();
+  // From a link, the screen names the room and only asks for a name.
+  await expect(page.getByRole('heading', { name: 'You’re joining Themed room' })).toBeVisible();
   await expect(page.locator('.room-join')).toHaveAttribute('style', /--r-bg1: #173963/);
 });

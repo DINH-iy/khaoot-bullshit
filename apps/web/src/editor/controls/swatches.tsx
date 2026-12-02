@@ -20,8 +20,8 @@ export function Swatches({ colors, name, removeName, onChange, min = 2, max = 8,
       <ColorPicker className="swatch-pick" value={color} label={name(index)} suggestions={[...colors, ...suggestions]}
         onChange={next => onChange(colors.map((entry, at) => at === index ? next : entry))} />
       <span className="swatch-tools">
-        <span className="swatch-tool swatch-hint" aria-hidden="true"><Icon name="edit" size={14} /></span>
-        {colors.length > min && <button type="button" className="swatch-tool swatch-remove" aria-label={removeName(index)} title={removeName(index)} onClick={() => onChange(colors.filter((_, at) => at !== index))}><Icon name="trash" size={14} /></button>}
+        <span className="swatch-tool swatch-hint" aria-hidden="true"><Icon name="pencil" size={14} /></span>
+        {colors.length > min && <button type="button" className="swatch-tool swatch-remove" aria-label={removeName(index)} title={removeName(index)} onClick={() => onChange(colors.filter((_, at) => at !== index))}><Icon name="trash-2" size={14} /></button>}
       </span>
     </span>)}
     {colors.length < max && <button type="button" className="swatch-add" aria-label={addName} title={addName} onClick={() => onChange([...colors, colors[colors.length % 2]!])}><Icon name="plus" size={18} /></button>}

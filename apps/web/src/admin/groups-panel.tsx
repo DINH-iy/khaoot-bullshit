@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MAX_GROUP_MEMBERS, PersonGroupListSchema, PersonGroupSchema, type PersonGroup } from '@party/contracts';
 import { roomApi } from '../room/api.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { SIGNED_OUT_TEXT } from '../owner/owner-session.js';
 import { usePeoplePage } from '../people/use-people-page.js';
 import { PeoplePager } from '../people/people-pager.js';
@@ -41,11 +41,11 @@ export function GroupsPanel() {
       const expanded = open === group.id; const members = group.names;
       return <li key={group.id} className="group-card">
         <div className="group-head">
-          <div className="group-heading"><span className="group-icon"><FaIcon name="users" /></span>
+          <div className="group-heading"><span className="group-icon"><Icon name="users" /></span>
             <div><h3 className="group-name">{group.name}</h3><p className="group-count">{group.personIds.length} {group.personIds.length === 1 ? 'person' : 'people'}</p></div></div>
           <div className="admin-actions">
             <button type="button" className="quiet group-toggle" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : group.id)}>
-              {expanded ? 'Done' : group.personIds.length ? 'Edit members' : 'Add people'}<FaIcon name={expanded ? 'chevron-up' : 'chevron-down'} /></button>
+              {expanded ? 'Done' : group.personIds.length ? 'Edit members' : 'Add people'}<Icon name={expanded ? 'chevron-up' : 'chevron-down'} /></button>
             <button type="button" className="quiet" disabled={busy} onClick={() => { const next = prompt(`New name for ${group.name}`, group.name)?.trim(); if (next && next !== group.name) void run(() => roomApi(`/api/host/groups/${group.id}`, { name: next }, 'PUT')); }}>Rename</button>
             <button type="button" className="danger" disabled={busy} onClick={() => { if (confirm(`Delete the group ${group.name}? The people in it stay; only the group goes.`)) void run(() => roomApi(`/api/host/groups/${group.id}/remove`, {})); }}>Delete</button>
           </div>

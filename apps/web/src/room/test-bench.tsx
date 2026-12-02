@@ -3,7 +3,7 @@ import { GameIdSchema, RoomSnapshotSchema, formatRoomCode } from '@party/contrac
 import { roomApi } from './api.js';
 import { isUnavailablePageError, previewEditorId, replaceWithHome } from '../navigation.js';
 import { hostMenuHref, useHostAccess } from '../owner/use-host-access.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { TryoutControls } from './tryout/controls.js';
 import { PhoneDevicePicker, usePhoneDevice } from '../ui/phone-devices.js';
 import { useTexts } from '../i18n/texts.js';
@@ -79,16 +79,16 @@ export function TestBench({ sessionId }: { sessionId: string }) {
             event.preventDefault();
             window.close();
           } catch { /* The same-origin editor link also works when its original tab is gone. */ }
-        }}><FaIcon name="arrow-right" turn={180} />{t('backToEditor')}</a>
+        }}><Icon name="arrow-right" turn={180} />{t('backToEditor')}</a>
         : benchRoom.tryout ? hostHref && <a className="bench-mode bench-back" href={hostHref}>{hostAccess?.role === 'owner' ? 'Back to host menu' : 'Back to your games'}</a>
-        : <a className="bench-mode bench-back" href={`/?room=${sessionId}`}><FaIcon name="arrow-right" turn={180} />{t('backToRoom')}</a>}
+        : <a className="bench-mode bench-back" href={`/?room=${sessionId}`}><Icon name="arrow-right" turn={180} />{t('backToRoom')}</a>}
       {/* Every phone takes the chosen model's screen size (the same choice as the editor's phone previews). */}
       <PhoneDevicePicker className="bench-device" label="Phone model" />
       <label className="bench-real"><input type="checkbox" checked={real} onChange={event => changeReal(event.target.checked)} />Real phones can join too</label>
       <div className="bench-count" role="group" aria-label="Phones">
-        <button type="button" className="bench-icon" aria-label="One phone less" disabled={count <= 1} onClick={() => changeCount(count - 1)}><FaIcon name="minus" /></button>
+        <button type="button" className="bench-icon" aria-label="One phone less" disabled={count <= 1} onClick={() => changeCount(count - 1)}><Icon name="minus" /></button>
         <span aria-live="polite">{count} {count === 1 ? 'phone' : 'phones'}</span>
-        <button type="button" className="bench-icon" aria-label="One phone more" disabled={count >= MAX_PHONES} onClick={() => changeCount(count + 1)}><FaIcon name="plus" /></button>
+        <button type="button" className="bench-icon" aria-label="One phone more" disabled={count >= MAX_PHONES} onClick={() => changeCount(count + 1)}><Icon name="plus" /></button>
       </div>
     </header>
     {benchRoom?.tryout && <TryoutControls key={`controls:${benchRoom.id}`} sessionId={benchRoom.id} phones={count} />}
@@ -120,7 +120,7 @@ function BenchPhone({ seat, code, reloadKey, onReload }: { seat: number; code: s
   return <figure className={`bench-phone${landscape ? ' bench-phone-landscape' : ''}`} style={{ '--phone-ratio': width / height, '--bench-native-width': `${width}px` } as React.CSSProperties} title={device.name}>
     <figcaption><span>{name}</span><div className="bench-phone-actions">
       <button type="button" className="bench-icon bench-orientation" aria-label={`Landscape for ${name}`} aria-pressed={landscape} onClick={() => setLandscape(value => !value)}>Landscape</button>
-      <button type="button" className="bench-icon" aria-label={`Reload ${name}`} title="Reload this phone" onClick={onReload}><FaIcon name="rotate" /></button>
+      <button type="button" className="bench-icon" aria-label={`Reload ${name}`} title="Reload this phone" onClick={onReload}><Icon name="refresh-cw" /></button>
     </div></figcaption>
     <div ref={screen} className="bench-screen" style={{ aspectRatio: `${width} / ${height}` }}>
       <iframe key={reloadKey} name={`party-seat-${seat}`} title={`Phone of ${name}`} style={{ transform: `scale(${scale})`, '--bench-w': `${width}px`, '--bench-h': `${height}px` } as React.CSSProperties} src={`/?code=${code}&name=${encodeURIComponent(name)}`} />

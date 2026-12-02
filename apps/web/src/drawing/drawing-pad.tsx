@@ -4,7 +4,7 @@ import { useTexts } from '../i18n/texts.js';
 import { DRAWING_TEXTS } from './drawing.text.js';
 import { useText } from '../presentation/look.js';
 import { Strokes } from './drawing-view.js';
-import { Icon } from '../presentation/line-icons.js';
+import { Icon } from '../presentation/icons.js';
 
 const COLOR_NAMES = ["black","white","grey","red","orange","yellow","green","teal","blue","indigo","purple","pink","brown","skin","darkGreen","wine"] as const;
 const WIDTH_NAMES = ["fine","medium","thick","huge"] as const;
@@ -22,13 +22,15 @@ export const countPoints = (drawing: Drawing) => drawing.strokes.reduce((sum, st
  * a single stroke (Perfect circle). The eraser paints in the paper's white, so it also
  * rubs out what is `under` (every drawing is shown on white).
  */
-export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false }: {
+export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, namedSizes = false }: {
   value: Drawing; onChange: (drawing: Drawing) => void; under?: readonly Drawing[]; blind?: boolean; maxStrokes?: number; tools?: boolean; oneStroke?: boolean; disabled?: boolean; label: string;
   onStrokeEnd?: (stroke: Stroke, drawing: Drawing) => void;
   /** The stroke being drawn, as it grows (number `strokeId` in the drawing): for showing it live elsewhere. */
   onStrokeProgress?: (stroke: Stroke, strokeId: number) => void;
   /** Scrolls the pad onto the screen when it appears: for timed drawing, where every second counts. */
   bringIntoView?: boolean;
+  /** The sizes show their name next to the dot (Fine, Medium…), as in the look builder. Off everywhere else. */
+  namedSizes?: boolean;
 }) {
   const t = useText(); const d = useTexts(DRAWING_TEXTS); const surface = useRef<SVGSVGElement>(null); const hintId = useId();
   const pad = useRef<HTMLDivElement>(null); const toolbox = useRef<HTMLDivElement>(null);
@@ -108,10 +110,10 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
           as icons (names stay as tooltips and for screen readers), so the drawing keeps its room. */}
       <div className="drawing-row">
         <div className="drawing-widths" role="radiogroup" aria-label={t('drawing.size')}>{DRAWING_WIDTHS.map((size, index) => <button key={size} type="button" role="radio" aria-checked={width === index} aria-label={d(WIDTH_NAMES[index]!)} onClick={() => setWidth(index)}>
-          <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), background: DRAWING_COLORS[ink] }} /></button>)}
+          <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), background: DRAWING_COLORS[ink] }} />{namedSizes && <b className="size-name">{d(WIDTH_NAMES[index]!)}</b>}</button>)}
           <button type="button" className="drawing-eraser" aria-pressed={erasing} disabled={disabled} title={d('eraser')} onClick={() => setErasing(!erasing)}><Icon name="eraser" size={18} /><span className="tool-label">{d('eraser')}</span></button></div>
-        <div className="drawing-actions"><button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.undo')} onClick={undo}><Icon name="undo" size={18} /><span className="tool-label">{t('drawing.undo')}</span></button>
-          <button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.clear')} onClick={clear}><Icon name="restart" size={18} /><span className="tool-label">{t('drawing.clear')}</span></button></div>
+        <div className="drawing-actions"><button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.undo')} onClick={undo}><Icon name="undo-2" size={18} /><span className="tool-label">{t('drawing.undo')}</span></button>
+          <button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.clear')} onClick={clear}><Icon name="rotate-ccw" size={18} /><span className="tool-label">{t('drawing.clear')}</span></button></div>
       </div>
     </div>}
   </div>;
@@ -130,7 +132,7 @@ function useFitToScreen(pad: React.RefObject<HTMLDivElement | null>, surface: Re
     const box = pad.current; if (!box?.closest('.room-player')) return;
     const measure = () => {
       const square = surface.current; if (!square) return;
-      const dock = document.querySelector('.phone-dock-buttons')?.getBoundingClientRect();
+      const dock = document.querySelector('.phone-dock-bar')?.getBoundingClientRect();
       const bottom = (dock && dock.height ? dock.top : innerHeight) - PHONE_MARGIN;
       const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
       const below = (toolbox.current?.getBoundingClientRect().height ?? 0) + (toolbox.current ? gap : 0);

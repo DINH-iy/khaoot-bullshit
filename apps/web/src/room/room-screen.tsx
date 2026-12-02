@@ -11,13 +11,16 @@ import { isUnavailablePageError } from '../navigation.js';
 import { BigCode, CopyIcon, JoinLink, JoinQr, publicJoinUrl } from './join-qr.js';
 import { StageTimer, useRemaining } from './stage-timer.js';
 import { ConnectionMenu, FloatingScores, HostDialog, Popover, RoundBar } from './room-chrome.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { AnswerInput, draftValue, emptyDraft } from './answer-input.js';
 import { AnswerChecks } from './answer-checks.js';
 import { JudgePanel, leaderLine, Scoreboard, StageResults } from './results.js';
 import { VoteBallot } from './vote.js';
 import { SeatApprovalSetting, SeatReclaim, SeatRequests } from './seat-reclaim.js';
-import { ExpectedPeople, NameRequests, NewKeyCard, PickYourName, SignupSetting, TestBenchSetting } from './room-people.js';
+import { ExpectedPeople, NameRequests, SignupSetting, TestBenchSetting } from './room-people.js';
+import { KeyLinkedPage, KeySignInPage, NewKeyPage } from '../people/key-pages.js';
+import { PlayerLobby } from './lobby-phone.js';
+import type { SideGame } from '../side-games/side-games.js';
 import { TeamForming, TeamSummary, captainAnswers, ownTeam } from './teams.js';
 import { RouteChoice } from './route-choice.js';
 import { MinigameDraw } from './minigame-draw.js';
@@ -39,17 +42,14 @@ import { RoomSettings, SideGamesSwitch } from '../room-extras/room-settings.js';
 import { PointsCelebration } from '../room-extras/celebrate.js';
 import { BreakOverlay, FinaleShow, WheelBadge, WheelOverlay } from '../room-extras/show-extras.js';
 import { formatPoints } from './results.js';
-import { Avatar, RoomSessionContext } from '../players/avatar.js';
+import { RoomSessionContext } from '../players/avatar.js';
 import { LookBuilder, rememberLook, savedLook } from '../players/look-builder.js';
-import { useMe, type Person } from '../people/use-me.js';
+import { useMe } from '../people/use-me.js';
+import { JoinScreen, type JoinProblems } from './join-screen.js';
 import { hostMenuHref, useHostAccess } from '../owner/use-host-access.js';
-import { OWNER_TEXTS } from '../owner/owner.text.js';
-import { KeySignIn } from '../people/key-sign-in.js';
-import { JoinOption } from './join-option.js';
-import { PatchNotesButton } from '../patch-notes/patch-notes.js';
 import { ArcadeLeaderMenu, ArcadeLeaderNext, useArcadeRound } from '../arcade/arcade-round.js';
 import './room.css';
-import { LookContext, themeClass, useThemeStyle, useBuiltLook, useLook, useMoment, useText, type LookInput } from '../presentation/look.js';
+import { LookContext, themeClass, useThemeStyle, useBuiltLook, useLook, useMoment, type LookInput } from '../presentation/look.js';
 import { useSiteThemeState } from '../presentation/site-look.js';
 import { LeaveRoom } from '../room-extras/leave-room.js';
 import { AnswerOptionLabel, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../presentation/scene-text.js';
@@ -64,9 +64,6 @@ import { translate, useTexts } from '../i18n/texts.js';
 import { COIN_TEXTS } from '../minigames/heads-or-tails/coin.text.js';
 import { useLanguage } from '../i18n/language.js';
 import { localizeStage } from '../presentation/scene-translations.js';
-import { LanguagePicker } from '../i18n/language-picker.js';
-import { rich } from '../i18n/rich.js';
-import { PHONE_TEXTS } from './phone.text.js';
 import { ROOM_TEXTS } from './room.text.js';
 // The room's own words in this device's language (the game's texts are `t`, the host's controls `h`).
 const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
@@ -77,88 +74,12 @@ import { previewEditorId } from '../navigation.js';
 import { HOST_TEXTS } from './host.text.js';
 import { answerFit } from './answer-fit.js';
 import { Mark } from '../presentation/mark-icons.js';
+import { LobbySeats } from './lobby-seats.js';
 
 const first = new URL(location.href);
 // A host/display access token arrives once, in the first address; it is taken out of the address at once.
 let pendingAccess = new URLSearchParams(first.hash.slice(1)).get('access');
 if (pendingAccess) history.replaceState(null, '', `${first.pathname}${first.search}`);
-
-/** Joining from a phone: room code and name, plus seat takeover and a way to host instead. */
-function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, onJoin, onReclaim, style, className, title, person, linked, onForget, onSignIn, signup, makeAccount, setMakeAccount, expected, onPicked }: {
-  roomCode: string; setRoomCode: (value: string) => void; name: string; setName: (value: string) => void; busy: boolean; error: string; onJoin: () => void; onReclaim: () => void;
-  style: React.CSSProperties; className: string; title: string | null;
-  person: Person | null | undefined; linked: { name: string | null } | null; onForget: () => void; onSignIn: (key: string) => Promise<void>;
-  // People in the room: whether a guest may make an account here, and the people the host added (pick your name).
-  signup: boolean; makeAccount: boolean; setMakeAccount: (value: boolean) => void; expected: { id: string; name: string }[]; onPicked: (name: string) => void;
-}) {
-  const t = useText();
-  const access = useHostAccess({ enabled: person !== undefined, identity: person ?? null, refreshOnFocus: true });
-  const [signingInOwner, setSigningInOwner] = useState(false);
-  const [ownerSignInFailed, setOwnerSignInFailed] = useState(false);
-  const hostHref = hostMenuHref(access?.role);
-  const signInOwner = () => {
-    setSigningInOwner(true);
-    setOwnerSignInFailed(false);
-    void roomApi('/api/host/claim-local', {}).then(() => location.assign('/?host=1')).catch(() => {
-      setSigningInOwner(false);
-      setOwnerSignInFailed(true);
-    });
-  };
-  // Our own messages under the field, instead of the browser's small "fill in this field" bubble.
-  const [problems, setProblems] = useState<{ code?: string; name?: string }>({});
-  const codeRef = useRef<HTMLInputElement>(null); const nameRef = useRef<HTMLInputElement>(null);
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const found = { ...(roomCode.length !== ROOM_CODE_LENGTH ? { code: t('join.codeMissing') } : {}), ...(!person && !name.trim() ? { name: t('join.nameMissing') } : {}) };
-    setProblems(found);
-    if (found.code) codeRef.current?.focus(); else if (found.name) nameRef.current?.focus(); else onJoin();
-  };
-  return <main className={`room room-join ${className}`} style={style}>
-    {/* The phone's own language (the game's standard texts follow it; the author's own texts stay as written). */}
-    <LanguagePicker label={translate(PHONE_TEXTS, 'language')} className="join-language" />
-    <section className="join-card" aria-labelledby="join-heading">
-      <div className="join-brand-row">
-        <p className="brand">party<span>.</span></p>
-        <PatchNotesButton />
-      </div>
-      <div className="join-head"><h1 id="join-heading">{t('join.title')}</h1>{title && <p className="room-game">{title}</p>}</div>
-      {error && <p role="alert" className="join-error">{error}</p>}
-      {linked && <p role="status" className={linked.name ? 'person-linked' : 'join-error'}>{linked.name ? r('linked', { name: linked.name }) : r('linkBroken')}</p>}
-      <form className="join-form" noValidate onSubmit={submit}>
-        <label>{t('join.code')}
-          {/* Shown as ABC-123 and always in capitals; only the six code characters are kept, so it can never get longer than a code. */}
-          <input ref={codeRef} className="code-input" autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} inputMode="text" enterKeyHint="next"
-            value={formatRoomCode(roomCode)} maxLength={ROOM_CODE_LENGTH + 1} placeholder="ABC-123" aria-invalid={problems.code ? true : undefined} aria-describedby={problems.code ? 'join-code-problem' : undefined}
-            onChange={event => { setRoomCode(cleanRoomCode(event.target.value)); setProblems(({ code: _code, ...rest }) => rest); }} /></label>
-        {problems.code && <p id="join-code-problem" className="field-problem" role="alert">{problems.code}</p>}
-        {person ? <div className="person-badge"><span>{rich(r('playingAs'), { name: <strong>{person.name}</strong> })}</span><button type="button" className="small-button" onClick={onForget}>{r('notYou', { name: person.name })}</button></div>
-          : <><label>{t('join.name')}<input ref={nameRef} autoComplete="nickname" enterKeyHint="go" value={name} maxLength={40} aria-invalid={problems.name ? true : undefined} aria-describedby={problems.name ? 'join-name-problem' : undefined}
-            onChange={event => { setName(event.target.value); setProblems(({ name: _name, ...rest }) => rest); }} /></label>
-            {problems.name && <p id="join-name-problem" className="field-problem" role="alert">{problems.name}</p>}
-            {signup && <label className="choice make-account"><input type="checkbox" checked={makeAccount} onChange={event => setMakeAccount(event.target.checked)} />
-              <span>{r('makeAccount')} <small>{r('makeAccountHint')}</small></span></label>}</>}
-        <button className="primary big" disabled={busy} type="submit">{busy ? t('join.joining') : t('join.button')}</button>
-      </form>
-      {person === null && roomCode.length === ROOM_CODE_LENGTH && <PickYourName roomCode={roomCode} people={expected} onSignedIn={onPicked} />}
-      {access?.localSignIn && <button type="button" className="join-option join-owner" disabled={signingInOwner} onClick={signInOwner}>
-        <JoinOption icon="gear" title={translate(OWNER_TEXTS, 'ownerSignIn')} />
-      </button>}
-      {ownerSignInFailed && <p role="alert" className="join-error">{translate(OWNER_TEXTS, 'ownerSignInFailed')}</p>}
-      {/* Everything else stays folded away, so joining is just the code, a name and one button. */}
-      <details className="join-more">
-        <summary>{r('moreOptions')}<FaIcon name="chevron-down" /></summary>
-        <div className="join-options">
-          {person === null && <KeySignIn onSignIn={onSignIn} />}
-          <button type="button" className="join-option" onClick={onReclaim}><JoinOption icon="arrow-rotate-left" title={t('join.reclaimButton')} detail={t('join.reclaim')} /></button>
-          <a className="join-option" href="/?arcade"><JoinOption icon="play" title={r('arcade')} detail={r('arcadeDetail')} /></a>
-          {hostHref && <a className="join-option" href={hostHref}>
-            <JoinOption icon={access?.role === 'owner' ? 'tv' : 'gear'} title={r(access?.role === 'owner' ? 'hostInstead' : 'editGames')} />
-          </a>}
-        </div>
-      </details>
-    </section>
-  </main>;
-}
 
 export function RoomScreen() {
   // The address when this screen opened: the arcade switches rooms without reloading the page (navigation.ts).
@@ -220,8 +141,14 @@ export function RoomScreen() {
   };
   // People in the room: make an account while joining (when allowed), then the new personal code is shown once before going in.
   const [makeAccount, setMakeAccount] = useState(false); const [newKey, setNewKey] = useState<{ name: string; key: string } | null>(null);
+  // The personal-key page, and which “This phone now plays as …” the player has already moved on from.
+  const [keyPage, setKeyPage] = useState(false); const [linkedSeen, setLinkedSeen] = useState<object | null>(null);
+  const [returnFocus, setReturnFocus] = useState<'key' | 'seat' | null>(null);
+  // The lobby's “Your games” asks the dock to open a side game.
+  const [openGames, setOpenGames] = useState<{ game: SideGame | null; at: number } | null>(null);
+  const [fieldProblems, setFieldProblems] = useState<JoinProblems>({});
   const join = async (displayName?: string) => {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setFieldProblems({});
     try {
       if (makeAccount && !account.person && !displayName) {
         const made = await roomApi<{ name: string; key: string }>('/api/rooms/signup', { roomCode, name });
@@ -242,7 +169,14 @@ export function RoomScreen() {
         return roomApi<{ sessionId: string }>('/api/rooms/join', { ...admission, joinId: next });
       });
       history.replaceState(null, '', `/?room=${result.sessionId}`); setReady(true); setSessionId(result.sessionId); setNewKey(null);
-    } catch (cause) { setError(cause instanceof Error && cause.message === 'ROOM_NOT_AVAILABLE' ? look.text('join.notFound') : cause instanceof Error && cause.message === 'NAME_TAKEN' ? r('nameTaken') : cause instanceof Error && cause.message === 'SEAT_DENIED' ? management('banDenied') : r('joinFailed')); } finally { setBusy(false); }
+    } catch (cause) {
+      // A gone room or a taken name is said under its own field; anything else above the form.
+      const code = cause instanceof Error ? cause.message : '';
+      if (code === 'ROOM_NOT_AVAILABLE') setFieldProblems({ code: look.text('join.notFound') });
+      // Under the name: “tap your name below” only when the people the host added are listed there.
+      else if (code === 'NAME_TAKEN' && !displayName) setFieldProblems({ name: r(joinLook?.expected?.length && !account.person ? 'nameTakenBelow' : 'nameTakenOnly') });
+      else setError(code === 'NAME_TAKEN' ? r('nameTaken') : code === 'SEAT_DENIED' ? management('banDenied') : r('joinFailed'));
+    } finally { setBusy(false); }
   };
   // A test bench phone joins by itself under the name it was opened with (Player 1, Player 2…).
   const autoJoined = useRef(false);
@@ -271,7 +205,9 @@ export function RoomScreen() {
     if (value) command('submission.submit', { stageRunId: stage.id, value });
   }, [timeUp]);
   // The game's look: from the room once joined, or (on the join screen) the look of the room whose code was entered.
-  const [roomLook, setRoomLook] = useState<{ code: string; look: typeof RoomLookSchema['_output'] | null }>();
+  const [roomLook, setRoomLook] = useState<{ code: string; look: typeof RoomLookSchema['_output'] | null; missing?: boolean }>();
+  // A code from a QR link (or a shared link): the join screen then only asks for a name.
+  const [linkCode] = useState(roomCode);
   const firstCode = useRef(/^[A-Z2-9]{6}$/.test(roomCode) ? roomCode : null);
   const joinLook = roomLook?.code === roomCode ? roomLook.look : null;
   useEffect(() => {
@@ -280,8 +216,10 @@ export function RoomScreen() {
     let mounted = true;
     const fetchLook = () => { void roomApi(`/api/rooms/look/${code}`).then(data => {
       if (mounted) { firstCode.current = null; setRoomLook({ code, look: RoomLookSchema.safeParse(data).data ?? null }); }
-    }).catch(() => {
-      if (mounted) { firstCode.current = null; setRoomLook(previous => previous?.code === code ? previous : { code, look: null }); }
+    }).catch((cause: unknown) => {
+      // Only "no open room" counts as a wrong code; a network hiccup keeps what was known.
+      const missing = cause instanceof Error && cause.message === 'ROOM_NOT_AVAILABLE';
+      if (mounted) { firstCode.current = null; setRoomLook(previous => missing ? { code, look: null, missing } : previous?.code === code ? previous : { code, look: null }); }
     }); };
     // Looked at again now and then: the host may add people (or allow accounts) while someone waits on this screen.
     fetchLook(); const again = setInterval(fetchLook, 10_000);
@@ -336,10 +274,15 @@ export function RoomScreen() {
   if (roomUnavailable) return null;
   if (sessionId && !state && !error && !room.message) return <Loader full className="join-startup" label={r('connecting')} />;
   if (!sessionId && (waitingForRoomLook || (!joinLook && !siteLook))) return <Loader full className="join-startup" label={r('connecting')} />;
-  if (!sessionId && reclaiming) return <main className={`room room-join ${lookClass}`} style={lookStyle}><h1 className="visually-hidden">{r('joinGame')}</h1><div className="join-card"><SeatReclaim roomCode={roomCode.trim().toUpperCase()} onCancel={() => setReclaiming(false)} onJoined={id => { history.replaceState(null, '', `/?room=${id}`); setReady(true); setSessionId(id); }} /></div></main>;
-  if (!sessionId && newKey) return <main className={`room room-join ${lookClass}`} style={lookStyle}><h1 className="visually-hidden">{r('yourCode')}</h1><div className="join-card"><NewKeyCard name={newKey.name} personalKey={newKey.key} busy={busy} onContinue={() => { void join(newKey.name); }} />{error && <p role="alert" className="join-error">{error}</p>}</div></main>;
-  if (!sessionId) return <LookContext.Provider value={look}><JoinScreen style={lookStyle} className={lookClass} title={joinLook?.title ?? null} roomCode={roomCode} setRoomCode={setRoomCode} name={name} setName={setName} busy={busy} error={error} onJoin={() => { void join(); }} onReclaim={() => { setError(''); setReclaiming(true); }}
-    person={account.person} linked={account.linked} onForget={() => { void account.forget().catch(() => setError(r('signOutFailed'))); }} onSignIn={account.signIn}
+  const onJoined = (id: string) => { history.replaceState(null, '', `/?room=${id}`); setReady(true); setSessionId(id); };
+  if (!sessionId && reclaiming) return <SeatReclaim style={lookStyle} className={lookClass} roomCode={roomCode.trim().toUpperCase()} roomTitle={joinLook?.title} onCancel={() => { setReclaiming(false); setReturnFocus('seat'); }} onJoined={onJoined} />;
+  if (!sessionId && newKey) return <NewKeyPage style={lookStyle} className={lookClass} name={newKey.name} personalKey={newKey.key} busy={busy} error={error} onContinue={() => { void join(newKey.name); }} />;
+  if (!sessionId && keyPage) return <KeySignInPage style={lookStyle} className={lookClass} onBack={() => { setKeyPage(false); setReturnFocus('key'); }} onSignIn={key => account.signIn(key).then(() => setKeyPage(false))} />;
+  if (!sessionId && account.linked?.name && account.person && account.linked !== linkedSeen) return <KeyLinkedPage style={lookStyle} className={lookClass} name={account.person.name} stats={account.stats} onContinue={() => setLinkedSeen(account.linked)} />;
+  if (!sessionId) return <LookContext.Provider value={look}><JoinScreen style={lookStyle} className={lookClass} roomCode={roomCode}
+    room={joinLook ? { title: joinLook.title, players: joinLook.players, started: Boolean(joinLook.started) } : null} roomMissing={roomLook?.code === roomCode && Boolean(roomLook.missing)}
+    fromLink={linkCode.length === ROOM_CODE_LENGTH && roomCode === linkCode} fieldProblems={fieldProblems} onFieldEdited={field => setFieldProblems(({ [field]: _gone, ...rest }) => rest)} setRoomCode={setRoomCode} name={name} setName={setName} busy={busy} error={error} onJoin={() => { void join(); }} onReclaim={() => { setError(''); setReturnFocus(null); setReclaiming(true); }}
+    person={account.person} linked={account.linked} onForget={() => { void account.forget().catch(() => setError(r('signOutFailed'))); }} onKey={() => { setError(''); setReturnFocus(null); setKeyPage(true); }} returnFocus={returnFocus}
     signup={Boolean(joinLook?.signup)} makeAccount={makeAccount} setMakeAccount={setMakeAccount} expected={joinLook?.expected ?? []} onPicked={picked => { void account.refresh().then(() => join(picked)); }} /></LookContext.Provider>;
 
   const sorted = [...room.samples].sort((a, b) => a - b); const p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)];
@@ -419,7 +362,7 @@ export function RoomScreen() {
       <p className="brand">party<span>.</span></p>
       <div>
         <p className="room-game">{state?.view.title ?? r('connecting')}{state ? ` · ${t(state.view.status === 'LOBBY' ? 'status.waiting' : state.view.status === 'PAUSED' ? 'status.paused' : state.view.status === 'FINISHED' ? 'status.finished' : 'status.playing')}` : ''}</p>
-        {state && <h2 id="room-heading" className="room-code">Room {state.roomCode}</h2>}
+        {state && <h2 id="room-heading" className="room-code">Room {formatRoomCode(state.roomCode)}</h2>}
       </div>
       <ConnectionMenu status={room.connection} ok={connected} slow={slowConnection(room.samples)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
         <dl className="metrics"><div><dt>{r('latest')}</dt><dd>{room.samples.length ? `${Math.round(room.samples.at(-1)!)} ms` : r('measuring')}</dd></div>
@@ -454,9 +397,9 @@ export function RoomScreen() {
     {state && <div className="room-grid">
       <div className="room-main">
         {state.arcade && role === 'player' && <ArcadeLeaderNext state={state} disabled={disabled} />}
-        {state.view.status === 'LOBBY' && !state.arcade && <section className="lobby" aria-labelledby="lobby-heading">
-          {role === 'player' ? <><h2 id="lobby-heading">{t('lobby.playerTitle')}</h2><p>{t('lobby.playerText')}</p>
-            {me && <div className="my-look"><Avatar look={me.look} size={96} /><button className="ghost" onClick={() => setEditingLook(true)}>{t('players.changeLook')}</button></div>}</>
+        {state.view.status === 'LOBBY' && !state.arcade && <section className={role === 'player' && me ? 'lobby lobby-phone' : 'lobby'} aria-labelledby="lobby-heading">
+          {role === 'player' ? (me ? <PlayerLobby state={state} me={me} onChangeLook={() => setEditingLook(true)} onOpenGames={game => setOpenGames({ game, at: Date.now() })} />
+            : <><h2 id="lobby-heading">{t('lobby.playerTitle', { name: '' })}</h2><p>{t('lobby.playerText')}</p></>)
             : <>{/* Like a party game's lobby: how to join across the top, then a stage of seats that fill up as people join. */}
               {/* On the test bench the phones are added with its + and the room code is in its bar: no join strip there. */}
               {!onBench && <div className="lobby-band">
@@ -466,11 +409,8 @@ export function RoomScreen() {
                 <JoinQr origin={location.origin} roomCode={state.roomCode} link={false} />
               </div>}
               <div className="lobby-stage">
-                <p className="lobby-count" aria-label={`${state.players.length} ${state.players.length === 1 ? 'player' : 'players'} joined`}><FaIcon name="users" /> {state.players.length}</p>
-                <ul ref={playersRef} className="lobby-seats" aria-label={r('playersJoined')}>
-                  {state.players.map(player => <li key={player.id} className="seat taken"><Avatar look={player.look} size={88} /><span>{player.displayName}</span></li>)}
-                  {Array.from({ length: emptySeats(state.players.length) }, (_, index) => <li key={`empty-${index}`} className="seat empty" aria-hidden="true"><span className="seat-ring"><FaIcon name="user-plus" /></span></li>)}
-                </ul>
+                <p className="lobby-count" aria-label={`${state.players.length} ${state.players.length === 1 ? 'player' : 'players'} joined`}><Icon name="users" /> {state.players.length}</p>
+                <LobbySeats players={state.players} listRef={playersRef} label={r('playersJoined')} />
               </div></>}
         </section>}
         {stage && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
@@ -567,33 +507,33 @@ export function RoomScreen() {
         {running && stage && state.view.wheel.canSpin && <button disabled={disabled} onClick={() => command('wheel.spin', { stageRunId: stage.id })}>{state.view.wheel.spin ? t('wheel.again') : t('wheel.spin')}</button>}
         {/* The round's tools in one row of icons (names on hover and for screen readers). */}
         <div className="host-toolbar" role="toolbar" aria-label={h('roundTools')}>
-          {running && <button type="button" className="icon-tool" aria-label={t('host.pause')} title={t('host.pause')} disabled={disabled} onClick={() => command('session.pause')}><FaIcon name="pause" /></button>}
-          {running && <button type="button" className="icon-tool" aria-label={t('break.vote')} title={t('break.vote')} disabled={disabled} onClick={() => { void roomApi(`/api/rooms/${sessionId}/break`, {}).catch(() => setError(h('breakFailed'))); }}><FaIcon name="smoking" /></button>}
+          {running && <button type="button" className="icon-tool" aria-label={t('host.pause')} title={t('host.pause')} disabled={disabled} onClick={() => command('session.pause')}><Icon name="pause" /></button>}
+          {running && <button type="button" className="icon-tool" aria-label={t('break.vote')} title={t('break.vote')} disabled={disabled} onClick={() => { void roomApi(`/api/rooms/${sessionId}/break`, {}).catch(() => setError(h('breakFailed'))); }}><Icon name="cigarette" /></button>}
           {stage && stage.status === 'ACTIVE' && !stage.teams?.forming && <>
             {remaining !== null && <button type="button" className="icon-tool text" title={h('addSeconds', { seconds: state.settings.quickTimeSeconds })} disabled={disabled} onClick={() => timer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 })}>+{quickTime(state.settings.quickTimeSeconds)}<span className="visually-hidden">{h('addSecondsHidden', { seconds: state.settings.quickTimeSeconds })}</span></button>}
-            <Popover label={h('setTheTime')} icon="stopwatch" className="icon-tool">
+            <Popover label={h('setTheTime')} icon="timer" className="icon-tool">
               {remaining !== null && <div className="actions"><button type="button" className="ghost small-button" disabled={disabled} onClick={() => timer({ kind: 'add', ms: 60_000 })}>+1 min</button>
-                <button type="button" className="ghost small-button" disabled={disabled} onClick={() => timer({ kind: 'clear' })}><FaIcon name="infinity" /> {h('removeLimit')}</button></div>}
+                <button type="button" className="ghost small-button" disabled={disabled} onClick={() => timer({ kind: 'clear' })}><Icon name="infinity" /> {h('removeLimit')}</button></div>}
               <form className="inline-form time-set" onSubmit={event => { event.preventDefault(); if (validSeconds) timer({ kind: 'set', ms: seconds * 1000 }); }}>
                 <label>{h('timeLeft')}<input type="number" inputMode="numeric" min={1} max={3600} step={1} value={timerSeconds} onChange={event => setTimerSeconds(event.target.value)} /></label>
                 <button className="ghost small-button" disabled={disabled || !validSeconds}>{h('setTime')}</button></form>
             </Popover></>}
-          {running && stage?.status === 'CLOSED' && !stage.revealed && !poolDuel && !showOnly && !stage.route?.decision && stage.route?.method !== 'host' && <Popover label={h('reopenAnswers')} icon="arrow-rotate-left" className="icon-tool">
+          {running && stage?.status === 'CLOSED' && !stage.revealed && !poolDuel && !showOnly && !stage.route?.decision && stage.route?.method !== 'host' && <Popover label={h('reopenAnswers')} icon="undo-2" className="icon-tool">
             <button className="ghost" disabled={disabled} onClick={() => command('stage.reopen', { stageRunId: stage.id, durationMs: 30_000 })}>{h('reopen30')}</button>
             <button className="ghost" disabled={disabled} onClick={() => command('stage.reopen', { stageRunId: stage.id, durationMs: null })}>{h('reopenNoLimit')}</button></Popover>}
         </div>
         {stage?.hostNotes && <details className="host-notes" key={stage.id} open>
-          <summary>{h('hostNotes')} <FaIcon name="chevron-down" /></summary>
+          <summary>{h('hostNotes')} <Icon name="chevron-down" /></summary>
           <p tabIndex={0}>{stage.hostNotes}</p>
         </details>}
         <SeatRequests state={state} sessionId={state.view.sessionId} onError={setError} />
         <NameRequests state={state} sessionId={state.view.sessionId} onError={setError} />
         {/* Everything less frequent behind four icons; one sheet at a time, under the icons. */}
         <div className="host-tabs" role="group" aria-label={h('more')}>
-          {([['settings', 'gear', h('roomSettings')], ['invite', 'tv', h('sharedAndInvite')], ['players', 'users', h('playersCount', { count: state.players.length })], ['lobby', 'arrow-rotate-left', h('backToLobby')]] as const).map(([key, icon, label]) =>
-            (key !== 'lobby' || (!state.tryout && hostAccess?.role === 'owner')) && (state.view.status !== 'LOBBY' || (key !== 'lobby' && key !== 'players')) && <button key={key} type="button" className="icon-tool" aria-label={key === 'players' ? undefined : label} title={label} aria-expanded={sheet === key} onClick={() => setSheet(sheet === key ? null : key)}><FaIcon name={icon} />{key === 'players' && <><span className="visually-hidden">{h('playersHidden')}</span><span className="tool-count">{state.players.length}</span></>}</button>)}
+          {([['settings', 'settings', h('roomSettings')], ['invite', 'tv', h('sharedAndInvite')], ['players', 'users', h('playersCount', { count: state.players.length })], ['lobby', 'undo-2', h('backToLobby')]] as const).map(([key, icon, label]) =>
+            (key !== 'lobby' || (!state.tryout && hostAccess?.role === 'owner')) && (state.view.status !== 'LOBBY' || (key !== 'lobby' && key !== 'players')) && <button key={key} type="button" className="icon-tool" aria-label={key === 'players' ? undefined : label} title={label} aria-expanded={sheet === key} onClick={() => setSheet(sheet === key ? null : key)}><Icon name={icon} />{key === 'players' && <><span className="visually-hidden">{h('playersHidden')}</span><span className="tool-count">{state.players.length}</span></>}</button>)}
         </div>
-        {sheet === 'settings' && <HostDialog portal={roomRoot.current} title={h('roomSettings')} icon="gear" onClose={() => setSheet(null)}><div className="settings-layout">
+        {sheet === 'settings' && <HostDialog portal={roomRoot.current} title={h('roomSettings')} icon="settings" onClose={() => setSheet(null)}><div className="settings-layout">
           <div className="settings-col"><h3>{h('phonesWaiting')}</h3><SideGamesSwitch state={state} sessionId={state.view.sessionId} onError={setError} />
             <h3>{h('joining')}</h3><SeatApprovalSetting state={state} sessionId={state.view.sessionId} onError={setError} /><SignupSetting state={state} sessionId={state.view.sessionId} onError={setError} /><TestBenchSetting state={state} sessionId={state.view.sessionId} onError={setError} />
             {hostHref && <p className="control-back"><a className="link-button" href={hostHref}>
@@ -609,9 +549,9 @@ export function RoomScreen() {
           <div className="invite-join"><JoinQr origin={location.origin} roomCode={state.roomCode} link={false} />
             <div className="invite-code"><h3>{h('invitePlayers')}</h3><BigCode roomCode={state.roomCode} copy /><JoinLink url={publicJoinUrl(location.origin, state.roomCode)} copy /></div></div>
           {/* Testing alone: the host screen with phones next to it, each its own player (virtual phones; real ones can join too). */}
-          <div className="invite-display"><FaIcon name="users" /><p><strong>{h('testWithPhones')}</strong> {h('testWithPhonesText')}</p>
+          <div className="invite-display"><Icon name="users" /><p><strong>{h('testWithPhones')}</strong> {h('testWithPhonesText')}</p>
             <a className="invite-bench invite-action" href={`/?bench=${sessionId}${fromEditor ? `&fromEditor=${fromEditor}` : ''}`} target="_blank" rel="noreferrer">{h('openTestBench')}</a></div>
-          <div className="invite-display"><FaIcon name="tv" /><p><strong>{h('sharedScreen')}</strong> {h('sharedScreenText')}</p>
+          <div className="invite-display"><Icon name="tv" /><p><strong>{h('sharedScreen')}</strong> {h('sharedScreenText')}</p>
             {displayUrl ? <span className="invite-display-open"><a className="invite-action" href={displayUrl} target="_blank" rel="noreferrer">{h('openDisplay')}</a><CopyIcon text={displayUrl} label={h('copyDisplayLink')} icon="link" /></span>
               : <button className="ghost" onClick={() => { void roomApi<{ token: string }>(`/api/rooms/${sessionId}/display`, {}).then(result => setDisplayUrl(`${location.origin}/?room=${sessionId}&display=1#access=${result.token}`)).catch(() => setError(h('displayFailed'))); }}>{h('createDisplayLink')}</button>}</div>
         </HostDialog>}
@@ -644,7 +584,7 @@ export function RoomScreen() {
       stage={state.view.stage} questionVisible={showingScene} offset={room.clockOffset}
       onProgress={role === 'display' ? room.sendMusicProgress : setLocalMusic} />}
     {state && <BreakOverlay state={state} host={host} disabled={disabled} onContinue={() => command('session.resume')} />}
-    {state && role === 'player' && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} challengeTick={room.challengeTick} canSeeScores={canSeeScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}
+    {state && role === 'player' && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} openGames={openGames} challengeTick={room.challengeTick} canSeeScores={canSeeScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}
       onBreak={vote => { void roomApi(`/api/rooms/${sessionId}/break`, { vote }).catch(() => setError(r('voteFailed'))); }}
       scores={<Scoreboard state={state} disabled={disabled} send={command} />} />}
     {state && role === 'player' && <PointsCelebration customizable={state.view.phoneEffects === true} roundId={stage?.revealed ? stage.id : null} points={ownPoints ? Number(ownPoints) / 1000 : null} label={ownPoints ? formatPoints(ownPoints) : ''} />}
@@ -685,8 +625,6 @@ const onBench = first.searchParams.get('bench') === '1' && typeof window !== 'un
 /** Slow: the last three round trips took more than 400 ms on average (the connection dot turns orange). */
 const slowConnection = (samples: number[]) => { const recent = samples.slice(-3); return recent.length > 0 && recent.reduce((sum, ms) => sum + ms, 0) / recent.length > 400; };
 
-/** Empty seats on the lobby stage, so it reads as "waiting for more": at least 8 seats, then always a few more than joined. */
-const emptySeats = (joined: number) => Math.max(8 - joined, joined < 24 ? 4 - (joined % 4) : 0);
 
 /** The quick time button's text: “30 s”, “1 min”, “1:30”. */
 function quickTime(seconds: number) { return seconds < 60 ? `${seconds} s` : seconds % 60 === 0 ? `${seconds / 60} min` : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }

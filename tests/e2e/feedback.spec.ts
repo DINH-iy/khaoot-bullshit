@@ -10,10 +10,8 @@ test('a tester points at a button and reports it; the owner finds it with its fi
   const title = `Join button feels slow (${test.info().project.name})`;
   if (test.info().project.name === 'android-chrome') await page.setViewportSize({ width: 320, height: 670 });
   await page.goto('/');
-  await page.getByText('More options', { exact: true }).click();
   await expect(page.getByRole('link', { name: /Arcade/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByText('More options', { exact: true }).click();
   await page.getByRole('button', { name: 'Feedback' }).click();
   const panel = page.getByRole('dialog', { name: 'Feedback' });
   await expect(panel).toBeVisible();
@@ -25,10 +23,10 @@ test('a tester points at a button and reports it; the owner finds it with its fi
   // Pointing picks the element instead of pressing it: the join form is not sent.
   await panel.getByRole('button', { name: 'Point at something' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Tap or click the thing you mean' })).toBeVisible();
-  await page.getByRole('button', { name: 'Join room', exact: true }).click();
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
   await expect(panel).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(panel.getByRole('listitem')).toContainText('JoinScreen@room/room-screen.tsx');
+  await expect(panel.getByRole('listitem')).toContainText('JoinScreen@room/join-screen.tsx');
   const remove = panel.getByRole('button', { name: 'Remove pointed element 1' });
   expect((await remove.boundingBox())!.width).toBeLessThan(120);
   await panel.getByLabel(/Image or short video/).setInputFiles({
@@ -90,7 +88,7 @@ test('a tester points at a button and reports it; the owner finds it with its fi
     await expect(item.locator('.admin-report-id code')).toHaveText(reportId);
     await expect(item).toContainText('Tester Tess');
     await expect(item).toContainText('join screen');
-    await expect(item).toContainText(/JoinScreen in apps\/web\/src\/room\/room-screen\.tsx:\d+/);
+    await expect(item).toContainText(/JoinScreen in apps\/web\/src\/room\/join-screen\.tsx:\d+/);
     expect((await new AxeBuilder({ page: owner }).analyze()).violations).toEqual([]);
     await item.getByRole('button', { name: 'View attachment' }).click();
     const preview = item.getByRole('img', { name: 'Feedback attachment' });

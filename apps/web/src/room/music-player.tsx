@@ -2,7 +2,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'reac
 import { musicMixDefaults, type MusicMix, type MusicProgress, type PublicMusic, type RoomMusicTransport, type RoomSnapshot, type SceneSongClip } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { audioClipGain, audioClipRange, backgroundMixLevel, updateAudioClip } from './audio-clip.js';
 
 import { SequenceTransport } from './sequence-transport.js';
@@ -88,7 +88,7 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
         reportGain={crossfade ? value => { sceneGain.current = { key: clipKey, value }; } : undefined} />}
     </div>
     {(primaryBlocked || (mixed && secondaryBlocked)) && <button type="button" className="primary music-start"
-      onClick={() => { primary.current?.start(); secondary.current?.start(); }}><FaIcon name="play" /> {t('startMusic')}</button>}
+      onClick={() => { primary.current?.start(); secondary.current?.start(); }}><Icon name="play" /> {t('startMusic')}</button>}
   </>;
 }
 

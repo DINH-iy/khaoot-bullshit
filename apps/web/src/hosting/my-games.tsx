@@ -80,7 +80,7 @@ export function MyGames({ menu, reload, openRoom, builtIn = null }: { menu: Host
     <div className="my-games-head"><h2 id="my-games-heading">{t('yourGames')}</h2>{menu.myGames.length > 0 && <span className="my-games-count">{menu.myGames.length}</span>}
       {make && <span className="my-games-tools">
         <button type="button" className="primary" onClick={() => setDialog('new')}><Icon name="plus" size={18} /> {t('newGame')}</button>
-        <button type="button" onClick={() => setDialog('import')}><Icon name="paste" size={18} /> {t('importOpen')}</button>
+        <button type="button" onClick={() => setDialog('import')}><Icon name="clipboard-paste" size={18} /> {t('importOpen')}</button>
         <button type="button" onClick={copyAi}><Icon name={copied ? 'check' : 'copy'} size={18} /> {t(copied ? 'instructionsCopied' : 'copyAi')}</button></span>}</div>
     {error && <p role="alert" className="error">{error}</p>}
     {menu.myGames.length === 0 ? <p className="my-games-empty">{t('noGamesYet')}</p> : <ul className="plain-list my-games">{menu.myGames.map(game => {

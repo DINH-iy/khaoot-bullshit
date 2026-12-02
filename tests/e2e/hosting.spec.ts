@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openHostTool } from './helpers.js';
+import { chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openHostTool, dashedCode, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -21,7 +21,7 @@ test('the start page signs in the local owner on both loopback addresses', async
     expect((await claiming).ok()).toBe(true);
     await expect(page).toHaveURL(new URL('/?host=1', local).href);
     await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Open room for Timed quiz' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Choose a game' })).toBeVisible();
     expect((await (await page.request.get(new URL('/api/host/access', local).href, { headers })).json()).data).toMatchObject({ role: 'owner', localSignIn: false });
     const cookie = (await page.context().cookies(`${local.origin}/api/host`)).find(item => item.name === 'party_owner');
     expect(cookie?.httpOnly).toBe(true);
@@ -36,7 +36,7 @@ test('the test bench caps at four phones in two columns and keeps reactions insi
   test.skip(test.info().project.name === 'android-chrome', 'The four-phone bench is exercised on the desktop.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('button', { name: 'Open room for Timed quiz' }).click();
+  await openRoomFor(page, 'Timed quiz');
   await openHostFold(page, 'Shared screen & invite');
   const url = await page.getByRole('link', { name: 'Open test bench ↗' }).getAttribute('href');
   await page.evaluate(() => localStorage.setItem('party_bench_phones', '8'));
@@ -60,10 +60,10 @@ test('the test bench caps at four phones in two columns and keeps reactions insi
   expect(await page.locator('.bench-phones').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 
   const first = page.frameLocator('iframe[title="Phone of Player 1"]');
-  await first.getByRole('button', { name: 'Send a reaction', exact: true }).click();
+  await first.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: 'React', exact: true }).click();
   const tray = first.getByRole('dialog', { name: 'Send a reaction' });
   await expect(tray).toBeVisible();
-  expect(await tray.locator('.reaction-grid').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  expect(await tray.locator('.reaction-grid').last().evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   await tray.getByRole('button', { name: /TY FOR TUTORIAL/ }).click();
   const host = page.frameLocator('iframe[title="Host screen"]');
   await page.setViewportSize({ width: 1050, height: 900 });
@@ -94,12 +94,12 @@ test('an assigned host phone still answers and can close a round with immediate 
   const host = await hostContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await host.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Timed quiz');
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
     await page.goto(`/?code=${roomCode}`);
     await page.getByLabel('Your name').fill('Playing host');
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
 
     await expect(host.getByText('Playing host · connected', { exact: false })).toBeVisible();
     const phonePicker = host.getByRole('combobox', { name: 'Host phone', exact: true });
@@ -143,7 +143,7 @@ test('ranked ballots preserve the saved choices and advance result cards on the 
   const sessionId = randomUUID();
   expect((await host.request.post('/api/host/rooms', { headers, data: { gameId, sessionId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`/?room=${sessionId}`);
-  const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
 
   const contexts = await Promise.all(Array.from({ length: 3 }, () => browser.newContext({ viewport: { width: 375, height: 667 } })));
@@ -153,8 +153,8 @@ test('ranked ballots preserve the saved choices and advance result cards on the 
     await Promise.all(phones.map(async (phone, i) => {
       await phone.goto(`${baseURL}/?code=${roomCode}`);
       await phone.getByLabel('Your name').fill(['Ada', 'Bo', 'Voter'][i]!);
-      await phone.getByRole('button', { name: 'Join room', exact: true }).click();
-      await expect(phone.getByRole('heading', { name: `Room ${roomCode}` })).toBeVisible();
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
+      await expect(phone.getByRole('heading', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
     }));
     await host.getByRole('button', { name: 'Start the game' }).click();
     for (const [phone, joke] of [[ada, 'A joke about a seal'], [bo, 'A joke about a crab']] as const) {
@@ -198,14 +198,14 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await expect(host).not.toHaveURL(/owner=/);
     expect(await host.evaluate(() => document.cookie)).not.toContain('party_');
     expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);
-    await host.getByRole('button', { name: 'Open room for Timed quiz' }).click();
+    await openRoomFor(host, 'Timed quiz');
     await expect(host.getByRole('button', { name: 'Start the game' })).toBeVisible();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
 
     await page.goto(`/?code=${roomCode}`);
     await page.getByLabel('Your name').fill('Phone player');
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Phone player · connected', { exact: false })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
     const playerTimer = page.getByRole('timer', { name: 'Time left' });
@@ -321,12 +321,12 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     const leave = host.getByRole('alertdialog', { name: 'Leave the room?' });
     await expect(leave).toContainText('The room stays open');
     await leave.getByRole('button', { name: 'Stay' }).click();
-    await expect(host.getByRole('heading', { name: `Room ${roomCode}` })).toBeVisible();
+    await expect(host.getByRole('heading', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
     await host.getByRole('button', { name: 'Leave room', exact: true }).click();
     await leave.getByRole('link', { name: 'OK, leave' }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
-    await host.getByRole('button', { name: `Return to room ${roomCode}` }).click();
-    await expect(host.getByRole('heading', { name: `Room ${roomCode}` })).toBeVisible();
+    await host.getByRole('button', { name: `Return to room ${dashedCode(roomCode)}` }).click();
+    await expect(host.getByRole('heading', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
     await expect(host.getByRole('button', { name: 'Close answers' })).toBeVisible();
   } finally { await hostContext.close(); }
 });
@@ -335,11 +335,11 @@ test('the host goes back to the lobby: a fresh room with a new code, and the pho
   const hostContext = await browser.newContext(); const host = await hostContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await host.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-    const firstCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Timed quiz');
+    const firstCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await page.goto(`/?code=${firstCode}`);
     await page.getByLabel('Your name').fill('Stays along');
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Stays along · connected', { exact: false })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
     await expect(page.getByRole('timer', { name: 'Time left' })).toBeVisible();
@@ -347,9 +347,9 @@ test('the host goes back to the lobby: a fresh room with a new code, and the pho
     await host.getByRole('button', { name: 'Back to lobby' }).click();
     await host.getByRole('button', { name: 'Yes, back to lobby' }).click();
     await expect(host.getByRole('button', { name: 'Start the game' })).toBeVisible();
-    const secondCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    const secondCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     expect(secondCode).not.toBe(firstCode);
-    await expect(page.getByRole('heading', { name: `Room ${secondCode}` })).toBeVisible();
+    await expect(page.getByRole('heading', { name: `Room ${dashedCode(secondCode)}` })).toBeVisible();
     await expect(host.getByText('Stays along · connected', { exact: false })).toBeVisible();
   } finally { await hostContext.close(); }
 });
@@ -359,15 +359,15 @@ test('players can save the active look, leave the room, and see host moderation 
   const host = await hostContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await host.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-    const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Timed quiz');
+    const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await openHostFold(host, 'Room settings');
     await host.getByRole('switch', { name: /Players confirm their look/ }).check();
     await host.getByRole('dialog', { name: 'Room settings' }).getByRole('button', { name: 'Close', exact: true }).click();
     await page.goto(`/?code=${code}`);
     await page.getByLabel('Your name').fill('Draw and leave');
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
-    await expect(page.getByRole('heading', { name: `Room ${code}` })).toBeVisible();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(page.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
     const room = page.url();
     const settings = () => page.getByRole('dialog', { name: 'Your look' });
     await page.getByRole('button', { name: 'Change my look' }).click();
@@ -385,7 +385,7 @@ test('players can save the active look, leave the room, and see host moderation 
     const picture = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') };
     await page.getByRole('button', { name: 'Change my look' }).click();
     await settings().getByRole('tab', { name: 'Photo' }).click();
-    await settings().locator('input[type=file]').setInputFiles(picture);
+    await settings().getByLabel('Choose a photo').setInputFiles(picture);
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('tab', { name: 'Character' }).click();
     await settings().getByRole('button', { name: 'Save my look' }).click();
@@ -393,7 +393,7 @@ test('players can save the active look, leave the room, and see host moderation 
 
     await page.getByRole('button', { name: 'Change my look' }).click();
     await settings().getByRole('tab', { name: 'Photo' }).click();
-    await settings().locator('input[type=file]').setInputFiles(picture);
+    await settings().getByLabel('Choose a photo').setInputFiles(picture);
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('button', { name: 'Save my look' }).click();
     await expect(host.locator('.lobby-seats .avatar-picture img')).toBeVisible();
@@ -407,11 +407,14 @@ test('players can save the active look, leave the room, and see host moderation 
     await host.getByRole('button', { name: 'Replace photo', exact: true }).click();
     await expect(host.locator('.lobby-seats .avatar-picture img')).not.toHaveAttribute('src', oldPhoto!);
 
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ }).click();
     const footer = page.locator('.phone-menu-footer');
-    await expect(footer.getByRole('button')).toHaveText(['Settings', 'English', 'Leave room']);
-    const leave = footer.getByRole('button', { name: 'Leave room', exact: true });
-    await expect(leave).toHaveCSS('background-color', 'rgb(168, 32, 55)');
+    await expect(footer.getByRole('button')).toHaveText(['This phone', 'English', 'Leave']);
+    const leave = footer.getByRole('button', { name: 'Leave', exact: true });
+    // Leave is said in the style's “bad” colour (canvas board DockMenu).
+    const bad = await page.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--r-bad)'; document.querySelector('.room')!.append(probe);
+      const color = getComputedStyle(probe).color; probe.remove(); return color; });
+    await expect(leave).toHaveCSS('color', bad);
     await leave.click();
     const confirmation = page.getByRole('alertdialog', { name: 'Leave the room?' });
     await expect(confirmation.getByRole('button', { name: 'Stay' })).toBeFocused();
@@ -421,12 +424,12 @@ test('players can save the active look, leave the room, and see host moderation 
     await confirmation.getByRole('link', { name: 'OK, leave' }).click();
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     await page.goto(room);
-    await expect(page.getByRole('heading', { name: `Room ${code}` })).toBeVisible();
+    await expect(page.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
     await openHostFold(host, 'Room settings');
     host.once('dialog', dialog => dialog.accept());
     await host.getByRole('button', { name: 'Close room', exact: true }).click();
     await expect(host).toHaveURL(new URL('/', baseURL).href);
     await expect(page).toHaveURL(new URL('/', baseURL).href);
-    await expect(page.getByRole('button', { name: 'Join room', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
   } finally { await hostContext.close(); }
 });

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, expectPhoneScores } from './helpers.js';
+import { closeRoundsByHand, expectPhoneScores, dashedCode, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -12,14 +12,14 @@ test('a player answers with a picture, the room votes on it without names, then 
   const otherContext = await browser.newContext(); const other = await otherContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await host.getByRole('button', { name: 'Open room for Picture party' }).click();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Picture party');
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
     for (const [device, name] of [[page, 'Uploader'], [other, 'Watcher']] as const) {
       await device.goto(`${baseURL}/?code=${roomCode}`);
       await device.getByLabel('Your name').fill(name);
-      await device.getByRole('button', { name: 'Join room', exact: true }).click();
-      await expect(device.getByRole('heading', { name: `Room ${roomCode}` })).toBeVisible();
+      await device.getByRole('button', { name: 'Join', exact: true }).click();
+      await expect(device.getByRole('heading', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
     }
     await host.getByRole('button', { name: 'Start the game' }).click();
 

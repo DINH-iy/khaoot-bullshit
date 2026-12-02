@@ -1,3 +1,4 @@
+import { openRoomFor } from './helpers.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -33,7 +34,7 @@ test('the owner groups people in admin and adds a whole group to a room at once'
 
   // In a room: Add people, tick the group, and both are on the list (Cy is not).
   await page.goto(`${baseURL}/?host=1`);
-  await page.getByRole('button', { name: 'Open room for Timed quiz' }).click();
+  await openRoomFor(page, 'Timed quiz');
   await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
   await page.getByRole('button', { name: 'Add people', exact: true }).click();
   // The room's list is the server's: the tick shows once the room has saved it.

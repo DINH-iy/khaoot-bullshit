@@ -1,3 +1,4 @@
+import type { IconName } from '../../presentation/icons.js';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from './icons.js';
 
@@ -5,7 +6,7 @@ import { Icon } from './icons.js';
  * One item: `icon` before it, `shortcut` (as the Help panel writes it, "Ctrl + Shift + L") after it; `problems`: how
  * many problems are behind it (a red count, and a red dot on the menu's button); `separated`: a line above it.
  */
-export interface MenuAction { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean; icon?: string; shortcut?: string; problems?: number; separated?: boolean }
+export interface MenuAction { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean; icon?: IconName; shortcut?: string; problems?: number; separated?: boolean }
 
 /**
  * The list of a menu: its items, focus on the first one when it opens, arrow keys to move through them.
@@ -45,7 +46,7 @@ function MenuList({ id, label, actions, intro, className = '', style, onPick, on
  * With `text` the button is labelled ("Play & publish ▾"), with `icon` too; `align`
  * says which edge of the button the list lines up with (the end by default).
  */
-export function ActionMenu({ label, actions, text, icon, intro, align = 'end' }: { label: string; actions: MenuAction[]; text?: string; icon?: string; intro?: ReactNode | undefined; align?: 'start' | 'end' }) {
+export function ActionMenu({ label, actions, text, icon, intro, align = 'end' }: { label: string; actions: MenuAction[]; text?: string; icon?: IconName; intro?: ReactNode | undefined; align?: 'start' | 'end' }) {
   const [open, setOpen] = useState(false); const id = useId();
   const box = useRef<HTMLDivElement>(null); const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {

@@ -69,6 +69,10 @@ export const GameSummarySchema = z.object({
   issueCount: z.number().int().min(0), published: Published,
   // Who made the game: an editor's name (`you`: the one looking), or null when the owner made it. `shared`: shared with the one looking.
   author: z.object({ name: z.string(), you: z.boolean() }).strict().nullable().optional(), shared: z.boolean().optional(),
+  // For the host menu's card (optional, newer servers): from the published version, else the draft.
+  card: z.object({ stageCount: z.number().int().min(0), minutes: z.number().int().min(1), timed: z.boolean(), branches: z.boolean(),
+    features: z.array(z.enum(['quiz', 'order', 'writing', 'drawing', 'uploads', 'votes', 'minigames', 'challenges', 'teams', 'routes', 'duels'])),
+    colors: z.object({ from: z.string(), to: z.string(), accent: z.string(), answers: z.array(z.string()).max(8).optional() }).strict() }).strict().optional(),
   // What the one looking may do with this game (contracts/roles.ts game permissions): everything as its maker or the owner.
   can: z.array(z.string()).optional(),
 }).strict();

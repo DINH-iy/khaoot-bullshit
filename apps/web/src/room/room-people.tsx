@@ -4,14 +4,14 @@ import { PersonGroupListSchema, PersonKeyViewSchema, type PersonGroup, type Room
 import { usePeoplePage } from '../people/use-people-page.js';
 import { PeoplePager } from '../people/people-pager.js';
 import { newId, roomApi } from './api.js';
-import { FaIcon } from '../presentation/icons.js';
-import { CopyIcon } from './join-qr.js';
+import { Icon } from '../presentation/icons.js';
 import { rich } from '../i18n/rich.js';
 import { useTexts } from '../i18n/texts.js';
 import { translate } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
 import { HOST_TEXTS } from './host.text.js';
+import { faceColour, initial } from '../ui/faces.js';
 
 // People in a room, for players without their personal key at hand (server: rooms/room-people.ts).
 // Phones: pick your name from the people the host added (the host approves), or make an account
@@ -25,8 +25,12 @@ type Waiting = { requestId: string; personId: string; name: string };
 const storageKey = (code: string) => `party_pick_${code}`;
 
 /** Join screen: "Played here before?" — the people the host added. Tapping one asks the host; once approved this phone is them. */
-export function PickYourName({ roomCode, people, onSignedIn }: { roomCode: string; people: { id: string; name: string }[]; onSignedIn: (name: string) => void }) {
+export function PickYourName({ roomCode, people, onSignedIn, onAsking }: { roomCode: string; people: { id: string; name: string }[]; onSignedIn: (name: string) => void; onAsking?: (name: string | null) => void }) {
   const [waiting, setWaiting] = useState<Waiting>(); const [error, setError] = useState('');
+  // While the host is asked, the join screen steps aside for the waiting card.
+  const asking = useRef(onAsking); asking.current = onAsking;
+  useEffect(() => { asking.current?.(waiting?.name ?? null); }, [waiting]);
+  useEffect(() => () => asking.current?.(null), []);
   const done = useRef(onSignedIn); done.current = onSignedIn;
   useEffect(() => { try { const saved = JSON.parse(localStorage.getItem(storageKey(roomCode)) ?? 'null') as Waiting | null; if (saved?.requestId) setWaiting(saved); } catch { /* optional */ } }, [roomCode]);
   const forget = () => { try { localStorage.removeItem(storageKey(roomCode)); } catch { /* optional */ } };
@@ -44,25 +48,21 @@ export function PickYourName({ roomCode, people, onSignedIn }: { roomCode: strin
     setWaiting(request);
   };
   if (!people.length && !waiting) return null;
+  // The face in the player's own colour (the same colour everywhere they appear), with a ring that turns while waiting.
+  if (waiting) return <>
+    <div className="asking-host" role="status">
+      <span className="asking-host-face" aria-hidden="true" style={{ background: faceColour(waiting.name) }}>{initial(waiting.name)}<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6" /></svg></span>
+      <strong>{rich(x('askingHost'), { name: <>{waiting.name}</> })}</strong>
+      <span className="asking-host-hint">{x('keepOpen')}</span>
+    </div>
+    <button type="button" className="big asking-host-other" onClick={() => { forget(); setWaiting(undefined); }}>{x('useOtherName')}</button>
+  </>;
   return <div className="pick-name" role="group" aria-labelledby="pick-name-heading">
     <h2 id="pick-name-heading">{x('playedBefore')}</h2>
     {error && <p role="alert" className="join-error">{error}</p>}
-    {waiting ? <><p role="status">{rich(x('askingHost'), { name: <strong>{waiting.name}</strong> })}</p>
-      <button type="button" className="small-button" onClick={() => { forget(); setWaiting(undefined); }}><FaIcon name="xmark" />{x('stopAsking')}</button></>
-      : <><p className="pick-name-hint">{x('tapName')}</p>
-        <ul className="pick-name-list">{people.map(person => <li key={person.id}><button type="button" onClick={() => pick(person)}>{person.name}</button></li>)}</ul></>}
-  </div>;
-}
-
-/** After making an account: the personal key, shown once, to write down. */
-export function NewKeyCard({ name, personalKey, busy, onContinue }: { name: string; personalKey: string; busy: boolean; onContinue: () => void }) {
-  return <div className="new-key" role="group" aria-labelledby="new-key-heading">
-    <p className="new-key-icon" aria-hidden="true"><FaIcon name="user-plus" /></p>
-    <h2 id="new-key-heading">{x('welcome', { name })}</h2>
-    <p>{x('codeIntro', { name })}</p>
-    <div className="new-key-code"><code aria-label={x('personalCode', { code: personalKey })}>{personalKey}</code><CopyIcon text={personalKey} label={x('copyCode')} /></div>
-    <p className="new-key-note">{x('codeNote')}</p>
-    <button type="button" className="primary big" disabled={busy} onClick={onContinue}>{x('continueGame')}</button>
+    <ul className="pick-name-list">{people.map(person => <li key={person.id}><button type="button" onClick={() => pick(person)}>
+      <span className="pick-name-initial" aria-hidden="true" style={{ background: faceColour(person.name) }}>{initial(person.name)}</span>{person.name}</button></li>)}</ul>
+    <p className="pick-name-hint">{x('tapName')}</p>
   </div>;
 }
 
@@ -94,8 +94,8 @@ export function NameRequests({ state, sessionId, onError }: { state: RoomSnapsho
   return <div className="seat-requests" role="region" aria-label={h('nameRequests')}><h3>{h('whoIsThis')}</h3><ul className="plain-list">{requests.map(request => {
     const label = name(request.personId);
     return <li key={request.requestId}>{h('phoneSays', { name: label })}
-      <div className="actions"><button disabled={busy} onClick={() => act(`/api/rooms/${sessionId}/name-requests`, { requestId: request.requestId, approve: true }, h('requestExpired'))}><FaIcon name="check" /> {h('yesItIs', { name: label })}</button>
-        <button disabled={busy} className="ghost icon-button" aria-label={h('noItIsNot', { name: label })} title={h('no')} onClick={() => act(`/api/rooms/${sessionId}/name-requests`, { requestId: request.requestId, approve: false }, h('requestExpired'))}><FaIcon name="xmark" /></button></div></li>;
+      <div className="actions"><button disabled={busy} onClick={() => act(`/api/rooms/${sessionId}/name-requests`, { requestId: request.requestId, approve: true }, h('requestExpired'))}><Icon name="check" /> {h('yesItIs', { name: label })}</button>
+        <button disabled={busy} className="ghost icon-button" aria-label={h('noItIsNot', { name: label })} title={h('no')} onClick={() => act(`/api/rooms/${sessionId}/name-requests`, { requestId: request.requestId, approve: false }, h('requestExpired'))}><Icon name="x" /></button></div></li>;
   })}</ul></div>;
 }
 
@@ -114,13 +114,13 @@ export function ExpectedPeople({ state, sessionId, onError }: { state: RoomSnaps
   }, [expected]);
   const save = (personIds: string[]) => act(`/api/rooms/${sessionId}/expected`, { personIds }, h('listFailed'));
   return <div className="expected-people">
-    <div className="expected-head"><h3>{h('peopleAdded')}</h3><button type="button" className="icon-button" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label={h(picking ? 'doneAdding' : 'addPeople')} title={h(picking ? 'done' : 'addPeopleTitle')}><FaIcon name={picking ? 'check' : 'user-plus'} /></button></div>
+    <div className="expected-head"><h3>{h('peopleAdded')}</h3><button type="button" className="icon-button" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label={h(picking ? 'doneAdding' : 'addPeople')} title={h(picking ? 'done' : 'addPeopleTitle')}><Icon name={picking ? 'check' : 'user-plus'} /></button></div>
     {!expected.length && !picking && <p className="hint">{h('addPeopleHint')}</p>}
     {expected.length > 0 && <ul className="plain-list expected-list">{expected.map(person => <li key={person.personId}>
       <span className="expected-name">{person.name}</span>
       <code className="expected-key" aria-label={h('codeOf', { name: person.name })}>{keys[person.personId] || '…'}</code>
       <span className={`expected-state${person.joined ? ' in' : ''}`}>{h(person.joined ? 'inTheRoom' : 'notYet')}</span>
-      <button type="button" className="icon-button danger" disabled={busy} aria-label={h('takeOff', { name: person.name })} title={h('takeOff', { name: person.name })} onClick={() => save(expected.filter(other => other.personId !== person.personId).map(other => other.personId))}><FaIcon name="boot" /></button></li>)}</ul>}
+      <button type="button" className="icon-button danger" disabled={busy} aria-label={h('takeOff', { name: person.name })} title={h('takeOff', { name: person.name })} onClick={() => save(expected.filter(other => other.personId !== person.personId).map(other => other.personId))}><Icon name="user-x" /></button></li>)}</ul>}
     {picking && <PeoplePicker chosen={expected.map(person => person.personId)} busy={busy} onChange={save} />}
   </div>;
 }

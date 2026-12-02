@@ -8,7 +8,7 @@ import { Avatar } from '../players/avatar.js';
 import { savedLook } from '../players/look-builder.js';
 import { useMe } from '../people/use-me.js';
 import { gameName, gameDescription } from '../presentation/catalog.text.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { GameSymbol } from '../presentation/game-symbol.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { useSiteLookFrame } from '../presentation/site-look.js';
@@ -74,14 +74,14 @@ export function ArcadeLobby({ lobbyId }: { lobbyId: string }) {
   const status = lobby.locked ? 'Locked' : lobby.protected ? 'Open · password' : 'Open';
   return <main className={`room arcade arcade-lobby ${frame.className}`} style={frame.style}>
     <header className="arcade-lobby-bar">
-      <a className="arcade-icon-button" href="/?arcade" aria-label="All lobbies"><FaIcon name="arrow-right" turn={180} /></a>
+      <a className="arcade-icon-button" href="/?arcade" aria-label="All lobbies"><Icon name="arrow-right" turn={180} /></a>
       <div className="arcade-lobby-name"><h1>{lobby.title}</h1>
-        <p>{lobby.locked && <FaIcon name="lock" />}{status}</p></div>
+        <p>{lobby.locked && <Icon name="lock" />}{status}</p></div>
       <button type="button" className="arcade-players-button" aria-haspopup="dialog" onClick={() => setSheet('players')}>
         <span className="arcade-avatar-stack" aria-hidden="true">{lobby.members.slice(0, 2).map(member => <Avatar key={member.id} look={member.look} size={26} />)}</span>
         <span className="arcade-count"><span className="visually-hidden">Players </span>{lobby.members.length}</span></button>
-      <button type="button" className="arcade-icon-button" aria-label="Invite players" aria-haspopup="dialog" onClick={() => setSheet('invite')}><FaIcon name="user-plus" /></button>
-      <button type="button" className="arcade-icon-button" aria-label="Lobby settings" aria-haspopup="dialog" onClick={() => setSheet('settings')}><FaIcon name="gear" /></button>
+      <button type="button" className="arcade-icon-button" aria-label="Invite players" aria-haspopup="dialog" onClick={() => setSheet('invite')}><Icon name="user-plus" /></button>
+      <button type="button" className="arcade-icon-button" aria-label="Lobby settings" aria-haspopup="dialog" onClick={() => setSheet('settings')}><Icon name="settings" /></button>
     </header>
 
     <div className="arcade-lobby-main">
@@ -103,13 +103,13 @@ export function ArcadeLobby({ lobbyId }: { lobbyId: string }) {
       {lobby.round ? me.leader && !lobby.round.seated ? <button type="button" className="ghost big" onClick={() => act('round/end')}>End this round</button>
         : <p className="arcade-waiting" role="status">{lobby.round.seated ? 'Going to the round…' : 'Round in progress'}</p>
         : me.leader ? null
-        : <p className="arcade-waiting" role="status"><FaIcon name="star" /> Waiting for {leader?.displayName ?? 'the leader'} to start</p>}
+        : <p className="arcade-waiting" role="status"><Icon name="star" /> Waiting for {leader?.displayName ?? 'the leader'} to start</p>}
     </div>}
 
     {sheet === 'players' && <BottomSheet title={`Players (${lobby.members.length})`} onClose={close}>
       <ul className="sheet-players arcade-member-list">{lobby.members.map(member => <li key={member.id} className={member.connected ? 'online' : 'offline'}>
         <Avatar look={member.look} size={40} /><span>{member.displayName}{member.id === me.memberId ? ' (you)' : ''}</span>
-        {member.leader && <span className="arcade-badge"><FaIcon name="star" /> Leader</span>}{member.playing && <span className="arcade-badge">Playing</span>}
+        {member.leader && <span className="arcade-badge"><Icon name="star" /> Leader</span>}{member.playing && <span className="arcade-badge">Playing</span>}
         <span className={`dot${member.connected ? '' : ' off'}`} role="img" aria-label={member.connected ? 'Online' : 'Away'} /></li>)}</ul>
     </BottomSheet>}
     {sheet === 'invite' && <BottomSheet title="Invite players" onClose={close}><InviteCard url={url} locked={lobby.locked} protected={lobby.protected} /></BottomSheet>}
@@ -179,10 +179,10 @@ function RoundHistory({ rounds, me, index, onIndex, onScores }: { rounds: RoundR
       {rounds.map((round, position) => <RoundCard key={round.number} round={round} me={me} newest={position === 0} hidden={position !== index} />)}
     </div>
     <div className="arcade-rounds-nav">
-      <button type="button" className="arcade-round-arrow" aria-label="Newer round" disabled={index === 0} onClick={() => go(index - 1)}><FaIcon name="chevron-down" turn={90} /></button>
+      <button type="button" className="arcade-round-arrow" aria-label="Newer round" disabled={index === 0} onClick={() => go(index - 1)}><Icon name="chevron-down" turn={90} /></button>
       <span className="arcade-round-dots" aria-hidden="true">{rounds.length <= 10 ? rounds.map((round, position) => <span key={round.number} className={position === index ? 'on' : undefined} />)
         : `${index + 1} / ${rounds.length}`}</span>
-      <button type="button" className="arcade-round-arrow" aria-label="Older round" disabled={index === rounds.length - 1} onClick={() => go(index + 1)}><FaIcon name="chevron-down" turn={-90} /></button>
+      <button type="button" className="arcade-round-arrow" aria-label="Older round" disabled={index === rounds.length - 1} onClick={() => go(index + 1)}><Icon name="chevron-down" turn={-90} /></button>
       <button type="button" className="arcade-last-more" aria-haspopup="dialog" onClick={onScores}>Scores</button>
     </div>
   </section>;
@@ -194,7 +194,7 @@ function RoundCard({ round, me, newest, hidden }: { round: RoundResults; me: str
   const measured = (row: RoundResults['results'][number]) => round.teams || !isMinigameKey(round.game) ? '' : arcadeResult(round.game, row.value);
   const id = `round-${round.number}-heading`;
   return <article className="arcade-round-slide" aria-labelledby={id} aria-hidden={hidden || undefined}>
-    <div className="arcade-last-head"><FaIcon name="trophy" /><h2 id={id}>Round {round.number}: {gameName(round.game)}</h2>{newest && <span className="arcade-badge">Latest</span>}</div>
+    <div className="arcade-last-head"><Icon name="trophy" /><h2 id={id}>Round {round.number}: {gameName(round.game)}</h2>{newest && <span className="arcade-badge">Latest</span>}</div>
     {rows.length ? <ol className="arcade-podium">{rows.map(row => <li key={row.memberId} className={row.memberId === me ? 'mine' : undefined}>
       <span className={`arcade-place${row.place === 1 ? ' first' : ''}`}>{row.place ?? '–'}</span><Avatar look={row.look} size={28} />
       <span className="arcade-podium-name"><strong>{row.displayName}{row.memberId === me ? ' (you)' : ''}</strong>{measured(row) && <small>{measured(row)}</small>}</span>
@@ -256,7 +256,7 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
   return <form id="arcade-pick" className="arcade-next" aria-labelledby="pick-heading"
     onSubmit={event => { event.preventDefault(); if (enough) onStart?.(game, count ? { count, formation } : null, game === 'draw-the-graph' ? graph : undefined, chosen); }}>
     <h2 id="pick-heading" className="arcade-kicker">Next round</h2>
-    {watching && <p className="arcade-meta" role="status"><FaIcon name="star" /> {chooser} is choosing</p>}
+    {watching && <p className="arcade-meta" role="status"><Icon name="star" /> {chooser} is choosing</p>}
     {watching ? <div className="arcade-game-tile static">{tile}</div>
       : <button type="button" className="arcade-game-tile" aria-haspopup="dialog" onClick={() => setChoosing(true)}>
         {tile}<span className="arcade-change">Change</span></button>}
@@ -264,9 +264,9 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
     {hasArcadeSettings(game) && <button type="button" className="arcade-settings-row" aria-haspopup="dialog" data-changed={Boolean(arcadeSettingsSummary(game, chosen)) || undefined}
       onClick={() => setSetting(true)}>
       {/* The spoken name starts with what is visible ("Game settings Standard"), then says which game. */}
-      <FaIcon name="gear" /><span>Game settings</span><small>{arcadeSettingsSummary(game, chosen) || 'Standard'}</small><span className="visually-hidden">, {gameName(game)}</span><FaIcon name="chevron-down" turn={-90} /></button>}
+      <Icon name="settings" /><span>Game settings</span><small>{arcadeSettingsSummary(game, chosen) || 'Standard'}</small><span className="visually-hidden">, {gameName(game)}</span><Icon name="chevron-down" turn={-90} /></button>}
     {setting && <BottomSheet title={`${gameName(game)} settings`} onClose={() => setSetting(false)}>
-      {watching && <p className="arcade-meta"><FaIcon name="star" /> {chooser} sets these</p>}
+      {watching && <p className="arcade-meta"><Icon name="star" /> {chooser} sets these</p>}
       <ArcadeGameSettingsFields game={game} chosen={chosen} disabled={watching}
         onChange={next => { const { [game]: _old, ...others } = settings; choose({ settings: next.seconds === undefined && !Object.keys(next.values ?? {}).length ? others : { ...others, [game]: next } }); }} />
     </BottomSheet>}
@@ -284,7 +284,7 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
     {isMinigameKey(game) && SHARED_SCREEN_MINIGAMES.includes(game) && <p className="arcade-meta">No TV needed: the phones show the game too.</p>}
     {!enough && <p className="arcade-meta">{duel ? 'A duel needs two players.' : `${count} teams need at least ${count} players.`}</p>}
     {/* The leader's Play: pinned at the bottom of the screen (see .arcade-lobby-action). */}
-    {onStart && <div className="arcade-lobby-action arcade-play"><button type="submit" className="primary big" disabled={!enough}><FaIcon name="play" /> Play {gameName(game)}</button></div>}
+    {onStart && <div className="arcade-lobby-action arcade-play"><button type="submit" className="primary big" disabled={!enough}><Icon name="play" /> Play {gameName(game)}</button></div>}
     {choosing && <BottomSheet title="Choose a game" onClose={() => setChoosing(false)} resizable>
       {([['Minigames', MINIGAME_KEYS], ['Head-to-head', HEAD_TO_HEAD_KEYS]] as const).map(([group, keys]) =>
         <div key={group} role="group" aria-label={group} className="arcade-game-group"><h3>{group}</h3>

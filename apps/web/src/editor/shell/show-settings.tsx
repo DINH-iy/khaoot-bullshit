@@ -56,7 +56,7 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
     {/* The wheel's actions side by side: try it, and (in Game settings) remove it. */}
     <div className="wheel-actions">
       <button type="button" className="small-button with-icon" onClick={() => setTesting(true)}><Icon name="play" size={14} />{t('testSpin')}</button>
-      {onRemove && <button type="button" className="small-button icon-only danger-icon" aria-label={t('removeWheelLabel', { wheel: wheel.title || t('thisWheel') })} title={t('removeWheel')} onClick={onRemove}><Icon name="trash" size={18} /></button>}
+      {onRemove && <button type="button" className="small-button icon-only danger-icon" aria-label={t('removeWheelLabel', { wheel: wheel.title || t('thisWheel') })} title={t('removeWheel')} onClick={onRemove}><Icon name="trash-2" size={18} /></button>}
     </div>
     {testing && <WheelTest definition={definition} wheel={wheel} onClose={() => setTesting(false)} />}
   </>;
@@ -117,7 +117,7 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
       <button className="icon-button" aria-label={t('remove', { award: shown(award) })} onClick={() => set(chosen.filter((_, at) => at !== position))}>×</button></li>)}</ol>
     {chosen.length === 0 && <p className="hint">{t('noAwards')}</p>}
     {available.length > 0 && chosen.length < 16 && <button type="button" className="small-button" onClick={() => setPicking(true)}>{t('addAward')}</button>}
-    {picking && <ChoiceDialog title={t('addAwardTitle')} intro={t('addAwardIntro')} choices={available.map(rule => ({ value: rule, label: standard(rule), description: t(AWARD_RULES[rule]), icon: 'scoreboard' }))}
+    {picking && <ChoiceDialog title={t('addAwardTitle')} intro={t('addAwardIntro')} choices={available.map(rule => ({ value: rule, label: standard(rule), description: t(AWARD_RULES[rule]), icon: 'trophy' as const }))}
       onPick={rule => { setPicking(false); const first = definition.nodes[0]?.key; set([...chosen, rule === 'scene' && first ? { rule: 'scene', nodeKey: first } : { rule: rule as AwardRule }]); }} onClose={() => setPicking(false)} />}
   </Section>;
 }

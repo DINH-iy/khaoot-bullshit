@@ -108,7 +108,12 @@ export const RoomSnapshotSchema = z.object({
 // Seat takeover from a new phone. The request ID is created by that phone and
 // kept while it waits; repeating the request checks on it.
 export const ReclaimSeatSchema = z.object({ roomCode: RoomCodeSchema, playerId: GameIdSchema, requestId: GameIdSchema }).strict();
-export const SeatListSchema = z.object({ approval: z.boolean(), seats: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40) }).strict()) }).strict();
+/**
+ * The seats a new phone may take over. Optional (newer servers): each seat's team and points (points only when the room
+ * shows scores), the whole minutes since its phone left (unknown after a server restart), and whether the game has started.
+ */
+export const SeatListSchema = z.object({ approval: z.boolean(), started: z.boolean().optional(), seats: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40),
+  team: z.string().max(60).optional(), points: z.number().int().optional(), awayMinutes: z.number().int().min(0).optional() }).strict()) }).strict();
 export const SeatDecisionSchema = z.object({ requestId: GameIdSchema, approve: z.boolean() }).strict();
 /** Emoji and stickers players can send to the shared screen. A reaction is its position in this list. */
 export const REACTIONS = ['👍', '😂', '🔥', '😮', '😱', '👏', '❤️', '🎉', '🤔', '💀', '🙈', '🍻', 'GG EZ', 'LOL', 'NOOO', 'YES!', 'WOW', 'BOO', 'GO NEXT', 'TY FOR TUTORIAL'] as const;
@@ -164,7 +169,7 @@ export type HostAccess = z.infer<typeof HostAccessSchema>;
 export const HostGameSchema = z.object({ key: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/), title: z.string().min(1).max(160), description: z.string().max(240), stageCount: z.number().int().min(1), timed: z.boolean(), branches: z.boolean(),
   // For the menu: what is in the game, about how long it takes, and its colours (for the cover).
   features: z.array(z.enum(['quiz', 'order', 'writing', 'drawing', 'uploads', 'votes', 'minigames', 'challenges', 'teams', 'routes', 'duels'])), minutes: z.number().int().min(1),
-  colors: z.object({ from: z.string(), to: z.string(), accent: z.string() }).strict(),
+  colors: z.object({ from: z.string(), to: z.string(), accent: z.string(), answers: z.array(z.string()).max(8).optional() }).strict(),
   // The owner's own version of this built-in game, if any: `inUse` once it is published (the menu and rooms then use it),
   // `unpublished` while its draft has changes that are not published yet.
   custom: z.object({ gameId: GameIdSchema, inUse: z.boolean(), unpublished: z.boolean() }).strict().nullable().optional() }).strict();
@@ -188,7 +193,9 @@ export const RestartRoomSchema = z.object({ sessionId: GameIdSchema, commandId: 
 // The public look of a room, for its join screen: title, texts and theme only.
 export const RoomLookSchema = z.object({ title: z.string().min(1).max(160), presentation: z.object({ texts: z.record(z.string(), z.string()), translations: TranslatedTextsSchema.optional(), animations: z.record(z.string(), z.unknown()), themes: z.array(z.unknown()).max(2) }).strict(),
   // For the join screen: whether a guest may make an account here, and the people the host added who have no seat yet ("Are you one of these?").
-  signup: z.boolean().optional(), expected: z.array(z.object({ id: GameIdSchema, name: z.string() }).strict()).max(100).optional() }).strict();
+  signup: z.boolean().optional(), expected: z.array(z.object({ id: GameIdSchema, name: z.string() }).strict()).max(100).optional(),
+  // Shown before joining ("8 players in the lobby"): the players in the room now, and whether the game has started.
+  players: z.number().int().min(0).optional(), started: z.boolean().optional() }).strict();
 /** A guest makes their own account while joining (only when the room allows it). The key is shown once on the phone. */
 export const SignupSchema = z.object({ roomCode: RoomCodeSchema, name: z.string().trim().min(1).max(40) }).strict();
 /** A phone asks to sign in as one of the people the host added; the request ID is made by that phone and repeated while it waits. */

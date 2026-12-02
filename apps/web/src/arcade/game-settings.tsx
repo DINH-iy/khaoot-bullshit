@@ -5,7 +5,7 @@ import {
   ARCADE_SECONDS_MAX, ARCADE_SECONDS_MIN, BRICK_MAX_SECONDS, DOT_COUNT_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, POOL_FELTS, POOL_SHOT_SECONDS, ROULETTE_BET_FLOOR, arcadeSettings,
   isHeadToHeadKey, type ArcadeGame, type ArcadeGameSettings, type BrickSettings,
 } from '@party/contracts';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { POOL_FELT_COLORS } from '../head-to-head/eight-ball/table.js';
 
 // A game's own settings in the arcade: the main ones of each game (as an author sets them on a scene), in phone-sized
@@ -32,9 +32,9 @@ function Stepper({ label, value, min, max, step = 1, unit = '', disabled, onChan
   const set = (next: number) => onChange(Math.min(max, Math.max(min, Math.round(next / step) * step)));
   return <div className="arcade-stepper" role="group" aria-label={label}>
     <span className="arcade-stepper-label">{label}</span>
-    <button type="button" aria-label={`Less ${label.toLowerCase()}`} disabled={disabled || value <= min} onClick={() => set(value - step)}><FaIcon name="minus" /></button>
+    <button type="button" aria-label={`Less ${label.toLowerCase()}`} disabled={disabled || value <= min} onClick={() => set(value - step)}><Icon name="minus" /></button>
     <output aria-live="polite">{shown}{unit && ` ${unit}`}</output>
-    <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={disabled || value >= max} onClick={() => set(value + step)}><FaIcon name="plus" /></button>
+    <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={disabled || value >= max} onClick={() => set(value + step)}><Icon name="plus" /></button>
   </div>;
 }
 
@@ -151,6 +151,6 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
   return <div className="arcade-game-settings">
     {fields}
     {!isHeadToHeadKey(game) && fields.length === 1 && <p className="arcade-meta">This game has no other settings.</p>}
-    {!disabled && <button type="button" className="ghost" disabled={!changed} onClick={() => onChange({})}><FaIcon name="arrow-rotate-left" /> Standard settings</button>}
+    {!disabled && <button type="button" className="ghost" disabled={!changed} onClick={() => onChange({})}><Icon name="undo-2" /> Standard settings</button>}
   </div>;
 }

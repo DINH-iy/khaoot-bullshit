@@ -18,11 +18,11 @@ export const TEXT_DEFAULTS = {
   'explain.title': 'How it works', 'explain.ok': 'Got it!', 'explain.waiting': 'Waiting for the host to start…', 'explain.ready': '{count} of {total} ready', 'explain.start': 'Start the round',
   'explain.atStake': 'At stake', 'explain.points': '{points} points', 'explain.upTo': 'Up to {points} points', 'explain.perVote': '{points} points per vote', 'explain.mostVotes': '+{points} for the most votes',
   'explain.lookUp': 'Look at the screen: the round starts soon.',
-  'join.title': 'Join a game', 'join.code': 'Room code', 'join.name': 'Your name', 'join.button': 'Join room', 'join.joining': 'Joining…',
-  'join.reclaim': 'Phone died during a game?', 'join.reclaimButton': 'Take over my seat', 'join.notFound': 'No open room has that code. Check the code on the shared screen.',
+  'join.title': 'Join a game', 'join.code': 'Room code', 'join.name': 'Your name', 'join.button': 'Join', 'join.joining': 'Joining…',
+  'join.reclaim': 'Phone died during a game?', 'join.reclaimButton': 'Take over my seat', 'join.notFound': 'No open room has that code. Check the big screen.',
   'join.codeMissing': 'Type the 6-character room code from the shared screen.', 'join.nameMissing': 'Type a name so the others know who you are.',
   'status.waiting': 'waiting to start', 'status.playing': 'playing', 'status.paused': 'paused', 'status.finished': 'finished',
-  'lobby.playerTitle': 'You’re in!', 'lobby.playerText': 'Waiting for the host to start. Keep this screen open.',
+  'lobby.playerTitle': 'You’re in, {name}!', 'lobby.playerText': 'Waiting for the host to start. Keep this screen open.',
   'lobby.screenTitle': 'Join on your phone', 'lobby.screenGo': 'Go to {host} and enter',
   'answer.legend': 'Your private answer', 'answer.submit': 'Save answer', 'answer.saved': 'Your answer is in!', 'answer.savedTeam': 'Your team’s answer is in!',
   'vote.legend': 'Your private vote', 'vote.submit': 'Save vote', 'vote.saved': 'Your vote is in!', 'vote.savedTeam': 'Your team’s vote is in!',
@@ -295,3 +295,14 @@ export function mergePresentationTexts(game?: Presentation, scene?: Presentation
  */
 export const SiteLookSchema = z.object({ theme: ThemeSchema.optional() }).strict();
 export type SiteLook = z.infer<typeof SiteLookSchema>;
+
+/** A portable snapshot of the Look & feel layers, keyed by scene and part. */
+export const GameStyleFileSchema = z.object({
+  format: z.literal('party-game-style'),
+  version: z.literal(1),
+  game: PresentationSchema,
+  scenes: z.array(z.object({
+    key: z.string(),
+    parts: z.array(PresentationSchema),
+  }).strict()),
+}).strict().refine(file => new Set(file.scenes.map(scene => scene.key)).size === file.scenes.length, 'Duplicate scene key');

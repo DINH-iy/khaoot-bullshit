@@ -4,7 +4,7 @@ import type { LiveState } from './use-live.js';
 import { useTexts } from '../../i18n/texts.js';
 import { SETTINGS_TEXTS } from '../shell/settings.text.js';
 import { SHELL_TEXTS } from '../shell/shell.text.js';
-import { FaIcon } from '../../presentation/icons.js';
+import { Icon } from '../../presentation/icons.js';
 import './presence.css';
 
 // One colour per person, each dark enough for white text.
@@ -45,7 +45,7 @@ export function PeerBar({ live }: { live: LiveState }) {
         <span className="peer-dot" aria-hidden="true">{(live.name || '?').slice(0, 1).toUpperCase()}</span></button>
       <button type="button" className="peer-compact-button" aria-expanded={panel === 'people'} aria-label={t('everyoneEditing')}
         onClick={event => { trigger.current = event.currentTarget; setPanel(panel === 'people' ? undefined : 'people'); }}>
-        <FaIcon name="users" /><span aria-hidden="true">{live.peers.length + 1}</span>
+        <Icon name="users" /><span aria-hidden="true">{live.peers.length + 1}</span>
       </button>
       <span className="peer-you" aria-hidden="true">You</span>
       {panel && <div className="peer-me-popover" onKeyDown={event => {

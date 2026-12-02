@@ -141,7 +141,7 @@ export function FontFields({ theme, full, inherited, onChange }: {
           <span className="theme-font-name" title={font.name}>{font.name}</span>
           {inLook && <span className="hint">{t('fontInLook')}</span>}
           <button type="button" className="small-button icon-only danger-icon" disabled={busy || inLook} aria-label={t('fontRemoveLabel', { name: font.name })}
-            title={t(inLook ? 'fontInLookTitle' : 'fontRemoveTitle')} onClick={() => setRemoving(font)}><Icon name="trash" size={16} /></button>
+            title={t(inLook ? 'fontInLookTitle' : 'fontRemoveTitle')} onClick={() => setRemoving(font)}><Icon name="trash-2" size={16} /></button>
         </li>;
       })}</ul>}
     </>}

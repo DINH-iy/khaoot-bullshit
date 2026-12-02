@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeHostFold, openHostFold, openPhoneMenu } from './helpers.js';
+import { closeHostFold, openHostFold, openPhoneMenu, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -28,8 +28,8 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     await host.getByRole('button', { name: 'Done' }).click();
 
     await host.goto(`${baseURL}/?host=1`);
-    await host.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Timed quiz');
+    const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     // Side games are on and chips off in a new room; the host switches chips on in the lobby.
     await openHostFold(host, 'Room settings');
     await expect(host.getByRole('switch', { name: 'Side games', exact: true })).toHaveAttribute('aria-checked', 'true');
@@ -40,8 +40,9 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
 
     // The phone opens its personal link once; the key leaves the address bar at once.
     await page.goto(link);
-    await expect(page.getByText(`This phone now plays as ${name}`)).toBeVisible();
+    await expect(page.getByRole('heading', { name: `This phone now plays as ${name}` })).toBeVisible();
     await expect(page).not.toHaveURL(/person=/);
+    await page.getByRole('button', { name: 'Join a game' }).click();
     await page.getByLabel('Room code').fill(roomCode);
     await expect(page.getByText(`Playing as ${name}`)).toBeVisible();
     let releaseChallenges!: () => void;
@@ -50,7 +51,8 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
       await challengeGate;
       await route.continue();
     }, { times: 1 });
-    await page.getByRole('button', { name: 'Join room', exact: true }).click();
+    // A phone that is someone joins under that name (“Join as …”, canvas page 06).
+    await page.getByRole('button', { name: `Join as ${name}`, exact: true }).click();
     await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
 
     await (await openPhoneMenu(page)).getByRole('button', { name: 'Challenge', exact: true }).click();
@@ -74,7 +76,7 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     expect(await reels.evaluateAll(elements => elements.map(element => getComputedStyle(element).animationDuration)))
       .toEqual(['0.95s', '1.45s', '1.96s']);
     await expect(sheet.getByRole('status').filter({ hasText: /You win|No luck/ })).toBeVisible();
-    expect((await new AxeBuilder({ page }).include('.bottom-sheet').analyze()).violations).toEqual([]);
+    expect((await new AxeBuilder({ page }).include('.side-page').analyze()).violations).toEqual([]);
     // One button names the game being played and opens all games.
     await sheet.getByRole('button', { name: /choose another game/ }).click();
     await sheet.getByRole('list', { name: 'Side games' }).getByRole('button', { name: 'Leaderboard' }).click();

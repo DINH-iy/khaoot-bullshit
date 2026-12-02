@@ -1,4 +1,4 @@
-import { chooseOption, removeForkedStyles } from './helpers.js';
+import { chooseOption, removeForkedStyles, openRoomFor } from './helpers.js';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -98,8 +98,8 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   await page.getByRole('button', { name: 'Play & publish' }).click(); await page.getByRole('menuitem', { name: 'Publish', exact: true }).click();
   await page.getByRole('button', { name: 'Play & publish' }).click(); await expect(page.getByRole('menuitem', { name: 'Play the published version ↗' })).toBeEnabled(); await page.keyboard.press('Escape');
   await page.goto(`${baseURL}/?host=1`);
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: `Open room for ${name}` }).click();
-  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  await openRoomFor(page, name);
+  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await expect(page.locator('main.room')).toHaveCSS('--r-accent', '#00f0ff');
 
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' }); const phone = await phoneContext.newPage();
@@ -109,7 +109,7 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
     await expect(phone.getByText(name)).toBeVisible();
     await expect(phone.locator('main.room')).toHaveCSS('--r-accent', '#00f0ff');
     await phone.getByLabel('Your name').fill('Styled player');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await page.getByRole('button', { name: 'Start the game' }).click();
     await expect(phone.getByRole('timer', { name: 'Time left' })).toHaveText(/^Hurry! 0:\d\d$/);
     await expect(phone.getByRole('heading', { name: 'Capital of France?' })).toHaveCSS('font-family', /Didot/);
@@ -334,4 +334,57 @@ test('scenes with their own look are tagged, explained in the preview, and can f
   await ask.getByRole('button', { name: 'Use the game’s look' }).click();
   await expect(controls.getByText(/own look/)).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Every scene now follows the game’s look.' })).toBeVisible();
+});
+
+test('export and import the game style as JSON', async ({ page, baseURL }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Import a game from text' });
+  await dialog.getByLabel('Game text').fill(JSON.stringify({ title: 'Style transfer', scenes: [
+    { id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris' },
+  ] }));
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByRole('tab', { name: 'Look & feel' }).click();
+  await page.getByText('Game style JSON', { exact: true }).click();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export JSON' }).click();
+  const download = await pending;
+  const path = info.outputPath('game.style.json');
+  await download.saveAs(path);
+  const input = page.getByLabel('Paste style JSON');
+  await input.fill('{}');
+  await page.getByRole('button', { name: 'Apply style' }).click();
+  await expect(page.getByText(/version 1 game style JSON object is required/)).toBeVisible();
+  await page.getByLabel('Open JSON file').setInputFiles(path);
+  await expect(input).toHaveValue(/party-game-style/);
+  const style = JSON.parse(await input.inputValue());
+  style.game.theme = { colors: { accent: '#773355' } };
+  await input.fill(JSON.stringify(style));
+  await page.getByRole('button', { name: 'Apply style' }).click();
+  await expect(page.getByText('Game style imported.')).toBeVisible();
+  const exported = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export JSON' }).click();
+  await (await exported).saveAs(path);
+  await page.getByLabel('Open JSON file').setInputFiles(path);
+  await expect(input).toHaveValue(/#773355/);
+  const expected = await input.inputValue();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy JSON' }).click();
+  await expect(page.getByText('Style JSON copied.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await dialog.getByLabel('Game text').fill(JSON.stringify({ title: 'Destination game', scenes: [
+    { id: 'end', type: 'scoreboard', title: 'Final scores' },
+  ] }));
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByRole('tab', { name: 'Look & feel' }).click();
+  await page.getByText('Game style JSON', { exact: true }).click();
+  await page.getByRole('button', { name: 'Paste JSON', exact: true }).click();
+  await expect(input).toHaveValue(expected);
+  await page.screenshot({ path: info.outputPath('paste-style.png') });
+  await page.getByRole('button', { name: 'Apply style' }).click();
+  await expect(page.getByText('Game style imported.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('style-json.png') });
 });

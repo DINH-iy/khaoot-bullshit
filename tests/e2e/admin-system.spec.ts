@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { dashedCode, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -8,18 +9,18 @@ test('the owner sees open rooms and closes one, checks storage, and finds it in 
   test.skip(test.info().project.name === 'android-chrome', 'Admin is checked on the desktop.');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-  const code = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  await openRoomFor(page, 'Timed quiz');
+  const code = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
 
   await page.goto(`${baseURL}/?admin=rooms`);
   await expect(page.getByRole('heading', { name: 'Live rooms', level: 1 })).toBeVisible();
-  const room = page.locator('.admin-item').filter({ hasText: `Room ${code}` });
+  const room = page.locator('.admin-item').filter({ hasText: `Room ${dashedCode(code)}` });
   await expect(room).toContainText('Waiting to start');
   expect((await new AxeBuilder({ page }).include('.admin-page').analyze()).violations).toEqual([]);
   if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/admin-rooms.png` });
   await room.getByRole('button', { name: 'Close room' }).click();
-  await room.getByRole('button', { name: `Yes, close room ${code}` }).click();
-  await expect(page.locator('.admin-item').filter({ hasText: `Room ${code}` })).toHaveCount(0);
+  await room.getByRole('button', { name: `Yes, close room ${dashedCode(code)}` }).click();
+  await expect(page.locator('.admin-item').filter({ hasText: `Room ${dashedCode(code)}` })).toHaveCount(0);
 
   await page.goto(`${baseURL}/?admin=storage`);
   await expect(page.getByText('Players\' uploads', { exact: true })).toBeVisible();

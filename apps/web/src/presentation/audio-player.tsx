@@ -4,7 +4,7 @@ import { defineTexts, useTexts } from '../i18n/texts.js';
 import { audioClipGain, audioClipRange, backgroundMixLevel, fadeProgress, loopSourceTime, updateAudioClip } from '../room/audio-clip.js';
 import { AudioWaveform } from '../room/audio-waveform.js';
 import { AudioClipHandles } from './audio-clip-handles.js';
-import { FaIcon } from './icons.js';
+import { Icon } from './icons.js';
 import './audio-player.css';
 
 const TEXTS = defineTexts('scene song clip', {
@@ -300,7 +300,7 @@ export function AudioPlayer({ url, trackName, clip, level = 1, onChange, childre
     <div className="audio-player-transport audio-preview-bar">
       <button type="button" className="primary" aria-label={t(playing ? 'pauseTrack' : 'playTrack')} title={t(playing ? 'pauseTrack' : 'playTrack')}
         disabled={!playing && (range.end <= range.start || (previewMode === 'mixPreview' && !playlistDuration))}
-        onClick={playing ? stop : playSelection}><FaIcon name={playing ? 'pause' : 'play'} /></button>
+        onClick={playing ? stop : playSelection}><Icon name={playing ? 'pause' : 'play'} /></button>
       {onChange && <select aria-label={t('previewMode')} value={previewMode} disabled={playing}
         onChange={event => setPreviewMode(event.currentTarget.value as PreviewMode)}>
         {backing && <option value="mixPreview" disabled={!playlistDuration}>{t('mixPreview')}</option>}

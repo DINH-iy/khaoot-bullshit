@@ -30,6 +30,10 @@ export const BUILDER_TEXTS = defineTexts('look-builder.text', {
     unsupported: "That picture could not be used. Try another one.",
     limited: "Too many pictures in a short time. Wait a moment.",
     failed: "The picture could not be sent. Try again.",
+    takeSelfie: "Take a selfie",
+    photoCut: "Take a selfie or pick a photo. It’s cut to a circle.",
+    photoSeen: "Everyone in the room sees it. The host can remove it.",
+    saveShort: "Save",
 }, {
   nl: {
     body: "Personage",
@@ -61,6 +65,10 @@ export const BUILDER_TEXTS = defineTexts('look-builder.text', {
     unsupported: "Deze afbeelding kan niet worden gebruikt. Probeer een andere.",
     limited: "Te veel afbeeldingen in korte tijd. Wacht even.",
     failed: "De afbeelding kon niet worden verstuurd. Probeer opnieuw.",
+    takeSelfie: "Maak een selfie",
+    photoCut: "Maak een selfie of kies een foto. Hij wordt rond bijgesneden.",
+    photoSeen: "Iedereen in de kamer ziet hem. De host kan hem weghalen.",
+    saveShort: "Bewaar",
   },
   de: {
     body: "Figur",
@@ -92,6 +100,10 @@ export const BUILDER_TEXTS = defineTexts('look-builder.text', {
     unsupported: "Dieses Bild kann nicht verwendet werden. Versuch ein anderes.",
     limited: "Zu viele Bilder in kurzer Zeit. Warte einen Moment.",
     failed: "Das Bild konnte nicht gesendet werden. Versuch es erneut.",
+    takeSelfie: "Selfie aufnehmen",
+    photoCut: "Nimm ein Selfie auf oder wähle ein Foto. Es wird rund zugeschnitten.",
+    photoSeen: "Alle im Raum sehen es. Der Host kann es entfernen.",
+    saveShort: "Speichern",
   },
   ro: {
     body: "Personaj",
@@ -123,5 +135,9 @@ export const BUILDER_TEXTS = defineTexts('look-builder.text', {
     unsupported: "Imaginea nu poate fi folosită. Încearcă alta.",
     limited: "Prea multe imagini într-un timp scurt. Așteaptă puțin.",
     failed: "Imaginea nu a putut fi trimisă. Încearcă din nou.",
+    takeSelfie: "Fă un selfie",
+    photoCut: "Fă un selfie sau alege o poză. Se decupează în cerc.",
+    photoSeen: "Toată lumea din cameră o vede. Gazda o poate șterge.",
+    saveShort: "Salvează",
   },
 });

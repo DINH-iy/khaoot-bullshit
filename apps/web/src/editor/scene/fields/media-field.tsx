@@ -89,7 +89,7 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
         <Icon name="plus" size={16} />{layoutText('addMedia')}
       </button>
       {sourceKey && <button type="button" className="small-button icon-only danger-icon" aria-label={t('removeFromScene')} title={t('removeFromScene')}
-        onClick={() => setPendingRemoval(sourceKey)}><Icon name="trash" size={16} /></button>}
+        onClick={() => setPendingRemoval(sourceKey)}><Icon name="trash-2" size={16} /></button>}
     </div>
     {inline && <div className="scene-media-layout">
       <div className="media-placement" role="group" aria-label={layoutText('position')}>
@@ -223,7 +223,7 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
       if (event.key === 'Escape') { event.stopPropagation(); if (editorOpen && !busy) back(); else close(); }
     }}>
       <div className="media-dialog-head"><h2 id={`${id}-title`}>{youtube ? yt(scene?.clip ? 'edit' : 'add') : sceneFile ? sceneText(sceneFile.kind === 'image' ? 'crop' : 'cut') : edit ? audioText(edit.kind === 'youtube' ? 'fromYouTube' : 'trimTitle') : title ?? mediaText('library')}</h2>
-        <button type="button" className="small-button icon-only media-dialog-close" aria-label={mediaText('close')} title={mediaText('close')} disabled={busy} onClick={close}><Icon name="close" size={16} /></button>
+        <button type="button" className="small-button icon-only media-dialog-close" aria-label={mediaText('close')} title={mediaText('close')} disabled={busy} onClick={close}><Icon name="x" size={16} /></button>
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       {youtube && scene ? <YouTubeField clip={scene.clip} save={scene.onYouTube} cancel={back} />
@@ -234,7 +234,7 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
       <div className="actions media-upload">
         {!readOnly && <>
         <input ref={input} type="file" accept={only === 'audio' ? 'audio/*,.mp3,.m4a,.ogg,.wav,.flac' : (only === 'image' || freePicture) ? 'image/png,image/jpeg,image/webp,image/gif' : LIBRARY_ACCEPT} hidden onChange={event => upload(event.target.files)} />
-        <button type="button" className="primary with-icon" disabled={busy} onClick={() => input.current?.click()}><Icon name="upload" size={16} />{t(busy ? 'uploading' : 'upload')}</button>
+        <button type="button" className="primary with-icon" disabled={busy} onClick={() => input.current?.click()}><Icon name="image-up" size={16} />{t(busy ? 'uploading' : 'upload')}</button>
         {scene && !freePicture && <button type="button" disabled={busy} onClick={() => setYouTube(true)}>{yt('add')}</button>}
         {!freePicture && (!only || only === 'audio') && <button type="button" disabled={busy} onClick={() => openAudio({ kind: 'youtube' })}>{audioText('fromYouTube')}</button>}
         </>}
@@ -251,7 +251,7 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
         const active = item.id === current;
         return <li key={item.id} className={active ? 'current' : undefined}>
           <div className="media-item-thumb">{item.kind === 'image' ? <Preview kind={item.kind} id={item.id} name={item.name} />
-            : <Icon name={item.kind === 'video' ? 'play' : 'sound'} size={20} />}</div>
+            : <Icon name={item.kind === 'video' ? 'play' : 'volume-2'} size={20} />}</div>
           <div className="media-item-info">
             <span className="media-item-name" title={item.name}>{item.name}</span>
             <div className="media-item-meta"><span className="hint">{kindName(item.kind)} · {size(item.byteSize)}</span>
@@ -265,7 +265,7 @@ export function MediaLibraryDialog({ current, only, title, onPick, scene, onSlid
               {(onPick || scene) && (!active || freePicture) && <button type="button" className="small-button" disabled={busy} onClick={() => useItem(item)}>{t('useThis')}</button>}
               {scene && !freePicture && <button type="button" className="small-button" disabled={busy} onClick={() => setSceneFile(active && scene.media ? scene.media : { id: item.id, kind: item.kind })}>{sceneText(item.kind === 'image' ? 'crop' : 'cut')}</button>}
               {item.kind === 'audio' && <button type="button" className="small-button" disabled={busy} onClick={() => openAudio({ kind: 'trim', item })}>{audioText('trim')}</button>}
-              <button type="button" className="small-button icon-only danger-icon" disabled={busy} aria-label={t('removeLabel', { name: item.name })} title={t('removeTitle')} onClick={() => remove(item)}><Icon name="trash" size={16} /></button>
+              <button type="button" className="small-button icon-only danger-icon" disabled={busy} aria-label={t('removeLabel', { name: item.name })} title={t('removeTitle')} onClick={() => remove(item)}><Icon name="trash-2" size={16} /></button>
             </>}
           </div>
           {(item.kind !== 'image' || !readOnly || item.credit) && <details className="media-item-details" onToggle={event => {

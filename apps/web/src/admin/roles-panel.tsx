@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { APP_PERMISSIONS, GAME_PERMISSIONS, RoleListSchema, type Permission, type Role } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { SIGNED_OUT_TEXT } from '../owner/owner-session.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 
 // Admin → Roles: the owner's own roles and what each may do. People get a role in People; a shared game gets a
 // role per person in the editor's Invite people panel. The server checks every permission on every request.
@@ -54,7 +54,7 @@ export function RolesPanel() {
     {(error || loadError) && <p role="alert" className="error">{error || loadError}</p>}
     <form className="role-add" onSubmit={event => { event.preventDefault(); run(roomApi('/api/host/roles', { name, permissions: [] }).then(() => setName(''))); }}>
       <label>New role<input value={name} maxLength={40} placeholder="Quizmaster" onChange={event => setName(event.target.value)} /></label>
-      <button type="submit" className="primary" disabled={busy || !name.trim()}><FaIcon name="plus" /> Add role</button>
+      <button type="submit" className="primary" disabled={busy || !name.trim()}><Icon name="plus" /> Add role</button>
     </form>
     {!roles && !loadError && <p role="status">Loading roles…</p>}
     <div className="role-cards">{roles?.map(role => <RoleCard key={`${role.id}:${role.permissions.join(',')}:${role.name}`} role={role} busy={busy} run={run} />)}</div>
@@ -83,7 +83,7 @@ function RoleCard({ role, busy, run }: { role: Role; busy: boolean; run: (work: 
     {!role.builtIn && <div className="actions">
       {removing ? <><button type="button" className="danger" disabled={busy} onClick={() => run(roomApi(`/api/host/roles/${role.id}/delete`, {}))}>Yes, remove {role.name}</button>
         <button type="button" onClick={() => setRemoving(false)}>Keep it</button></>
-        : <button type="button" className="danger" disabled={busy || inUse} title={inUse ? 'Give its people another role first, and change the games shared in it.' : undefined} onClick={() => setRemoving(true)}><FaIcon name="xmark" /> Remove role</button>}
+        : <button type="button" className="danger" disabled={busy || inUse} title={inUse ? 'Give its people another role first, and change the games shared in it.' : undefined} onClick={() => setRemoving(true)}><Icon name="x" /> Remove role</button>}
     </div>}
   </section>;
 }

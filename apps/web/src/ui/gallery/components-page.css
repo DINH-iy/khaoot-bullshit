@@ -1,0 +1,25 @@
+/* The components page (?components): canvas page 00 built from the real components, light and dark side by side. */
+.components-page { max-width: none; margin: 0; padding: var(--ui-space-7) var(--ui-space-5); background: var(--ui-bg); color: var(--ui-text); font-family: var(--ui-font); min-height: 100dvh; }
+.components-page > header { max-width: 1440px; margin: 0 auto var(--ui-space-6); }
+.components-page > header h1 { margin: 0 0 6px; font: var(--ui-text-page); }
+.components-page > header p { margin: 0; font: 400 .875rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.components-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 640px), 1fr)); gap: var(--ui-space-7); max-width: 1440px; margin: 0 auto; }
+.components-half { margin: 0; padding: var(--ui-space-6); border: 0; border-radius: var(--ui-radius-dialog); background: var(--ui-bg); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.components-half > h2 { margin: 0 0 var(--ui-space-5); }
+.components-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--ui-space-5); }
+.components-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: var(--ui-space-6); border-radius: 14px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.components-card.wide { grid-column: 1 / -1; }
+.components-card h3 { margin: 0; }
+.components-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.components-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -10px; }
+.components-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+.components-swatches span { display: flex; flex-direction: column; gap: 6px; font: 600 .75rem/1.2 var(--ui-font); }
+.components-swatches i { height: 44px; border-radius: var(--ui-radius-card); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.components-card .ui-toast { animation: none; }
+@media (max-width: 480px) { .components-page { padding: var(--ui-space-5) var(--ui-space-5); } .components-half { padding: var(--ui-space-5) var(--ui-space-4); } }
+.components-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.components-covers figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.components-covers figcaption { font: 600 .8125rem/1.3 var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.components-points { font: 700 1.5rem/1 var(--ui-font); font-variant-numeric: tabular-nums; }
+.components-scores { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 4px; }
+.components-scores li { margin: 0; padding: 6px 10px; border-radius: var(--ui-radius-control); background: var(--ui-soft); font: var(--ui-text-body); }

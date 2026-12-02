@@ -14,13 +14,13 @@
 .room .room-connection .popover-button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 12px; }
 .conn-details .metrics { margin: 8px 0; display: grid; gap: 4px; font-size: .85rem; }
 .conn-details .metrics div { display: flex; justify-content: space-between; gap: 12px; } .conn-details dd { margin: 0; font-variant-numeric: tabular-nums; }
-.room .fa-icon { width: 1em; height: 1em; fill: currentColor; flex: none; }
+.room .text-icon { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 /* The round bar: one line of chips. */
 .room .round-info .phase-pill { background: var(--r-accent); color: var(--r-accent-ink); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: .8rem; letter-spacing: .05em; padding: 6px 12px; }
 /* Your team as its colour: a chip filled with it (the name is read out, not shown). */
 .round-info .chip.team-flag { background: var(--team); border: 2px solid color-mix(in srgb, var(--team) 70%, #fff); color: #fff; white-space: nowrap; padding-inline: 10px; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
-.round-info .team-flag > .fa-icon { color: #fff; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
+.round-info .team-flag > .text-icon { color: #fff; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
 /* A round that has closed has no clock: no empty pill. */
 .round-info .chip-timer:empty { display: none; }
 .team-captain { display: inline-flex; color: var(--r-accent); }
@@ -35,11 +35,11 @@
 .round-tools .popover-panel { right: 16px; left: auto; top: calc(100% + 4px); }
 .round-tools .popover-panel button { display: inline-flex; gap: 10px; align-items: center; justify-content: flex-start; width: 100%; }
 .round-details { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.round-details li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; } .round-details .fa-icon { margin-top: 3px; color: var(--r-accent); }
+.round-details li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; } .round-details .text-icon { margin-top: 3px; color: var(--r-accent); }
 
 /* Numbers with icons. */
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--r-card-strong); font-weight: 800; font-variant-numeric: tabular-nums; }
-.badge-points .fa-icon { color: var(--r-accent); } .badge-sips .fa-icon { color: #ffb347; } .badge-muted { opacity: .7; }
+.badge-points .text-icon { color: var(--r-accent); } .badge-sips .text-icon { color: #ffb347; } .badge-muted { opacity: .7; }
 
 /* The host panel: big buttons, a row of icon tools, then icon tabs with one sheet open. */
 .room .room-controls { gap: 10px; }
@@ -65,7 +65,7 @@
 /* Scores as a small floating card (host and shared screen), foldable to one line. */
 .floating-scores { position: fixed; right: 16px; bottom: 16px; z-index: 40; width: min(280px, calc(100vw - 32px)); border-radius: 16px; border: 1px solid var(--r-line); background: color-mix(in srgb, var(--r-surface) 94%, transparent); backdrop-filter: blur(8px); box-shadow: 0 12px 32px rgb(0 0 0 / .3); color: var(--r-text); }
 .room .floating-scores-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 8px 14px; border: 0; border-radius: 16px; background: none; color: var(--r-text); font: inherit; font-weight: 800; cursor: pointer; text-align: left; }
-.floating-scores-head .fa-icon:first-child { color: var(--r-accent); }
+.floating-scores-head .text-icon:first-child { color: var(--r-accent); }
 .floating-scores-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .floating-scores-body { max-height: min(50vh, 360px); overflow-y: auto; padding: 0 10px 10px; }
 .room .floating-scores .scoreboard-compact { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }

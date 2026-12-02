@@ -9,10 +9,13 @@ test('a phone sends its log by itself when the server fails, without what was ty
   const secretName = `Secret Sam ${test.info().project.name}`;
   // The server fails to join anyone, as an internal error would.
   await page.route('**/api/rooms/join', route => route.fulfill({ status: 500, contentType: 'application/json', headers: { 'x-request-id': '0f0f0f0f-0000-4000-8000-000000000000' }, body: JSON.stringify({ ok: false, error: { code: 'GAME_UNAVAILABLE' } }) }));
+  // The code belongs to an open room (a code without a room is said at once, without asking the server to join).
+  await page.route('**/api/rooms/look/ZZZ999', route => route.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ok: true, data: { title: 'Log test', presentation: { texts: {}, animations: {}, themes: [] }, players: 0, started: false } }) }));
   await page.goto('/?code=ZZZ999');
   await page.getByLabel('Your name').fill(secretName);
   const sent = page.waitForRequest(request => request.url().endsWith('/api/diagnostics') && request.method() === 'POST');
-  await page.getByRole('button', { name: 'Join room', exact: true }).click();
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
 
   // The player only sees the usual message; the log goes to the server a few seconds later.
   await expect(page.getByRole('alert')).toBeVisible();
@@ -21,7 +24,7 @@ test('a phone sends its log by itself when the server fails, without what was ty
   expect(body.reason).toBe('problem');
   expect(body.summary).toContain('GAME_UNAVAILABLE');
   expect(body.events).toEqual(expect.arrayContaining([
-    expect.objectContaining({ kind: 'tap', what: 'Join room (button)' }),
+    expect.objectContaining({ kind: 'tap', what: 'Join (button)' }),
     expect.objectContaining({ kind: 'request', what: 'POST /api/rooms/join', code: 'GAME_UNAVAILABLE', requestId: '0f0f0f0f-0000-4000-8000-000000000000' }),
   ]));
   expect(request.postData()).not.toContain('Secret Sam');

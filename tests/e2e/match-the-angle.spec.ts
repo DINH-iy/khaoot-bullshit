@@ -35,7 +35,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
 
   const mobile = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
@@ -43,7 +43,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
     const phone = await mobile.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada', { exact: true }).first()).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
     const dial = phone.getByRole('slider', { name: 'Ray angle' });
@@ -82,7 +82,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
     await expect(recap.locator('dd')).toHaveText([`${target}°`, '91°']);
     await phone.setViewportSize({ width: 320, height: 568 });
     expect(await recap.evaluate(node =>
-      node.getBoundingClientRect().bottom <= document.querySelector('.phone-dock-buttons')!.getBoundingClientRect().top)).toBe(true);
+      node.getBoundingClientRect().bottom <= document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top)).toBe(true);
   } finally {
     await mobile.close();
   }

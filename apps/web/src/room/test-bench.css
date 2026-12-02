@@ -28,7 +28,7 @@
   .bench-phones { --phone-height: 660px; overflow: visible; }
   .bench-phones:is([data-count="3"], [data-count="4"]) { --phone-height: 660px; }
 }
-.bench .fa-icon { width: 1em; height: 1em; display: block; }
+.bench .text-icon { width: 1em; height: 1em; display: block; }
 .bench .bench-mode, .bench-tryout button {
   min-height: 38px; padding: 0 12px; border: 1px solid #50496a; border-radius: 8px; background: #29263b; color: inherit; font-weight: 700;
 }

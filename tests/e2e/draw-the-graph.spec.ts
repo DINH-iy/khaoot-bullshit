@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { GRAPH_SAMPLES } from '@party/contracts';
-import { closeHostFold, closeRoundsByHand, openHostFold } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, dashedCode } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -126,7 +126,7 @@ test('players finish the same graph in their own colors and the host reveals all
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
   await openHostFold(host, 'Shared screen');
   await host.getByRole('button', { name: 'Create display link' }).click();
@@ -135,7 +135,7 @@ test('players finish the same graph in their own colors and the host reveals all
   const display = await host.context().newPage();
   await display.emulateMedia({ reducedMotion: 'no-preference' });
   await display.goto(displayUrl);
-  await expect(display.getByRole('heading', { name: `Room ${code}` })).toBeVisible();
+  await expect(display.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
 
   const touchContext = await browser.newContext({ viewport: { width: 390, height: 720 }, isMobile: true, hasTouch: true });
   const keyboardContext = await browser.newContext({ viewport: { width: 320, height: 720 } });
@@ -146,8 +146,8 @@ test('players finish the same graph in their own colors and the host reveals all
     await Promise.all(phones.map(async ([phone, name]) => {
       await phone.goto(`${baseURL}/?code=${code}`);
       await phone.getByLabel('Your name').fill(name);
-      await phone.getByRole('button', { name: 'Join room', exact: true }).click();
-      await expect(phone.getByRole('heading', { name: 'You’re in!' })).toBeVisible();
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
+      await expect(phone.getByRole('heading', { name: /^You’re in/ })).toBeVisible();
     }));
     await host.getByRole('button', { name: 'Start the game' }).click();
     const drawing = (phone: typeof touchPhone) => phone.getByRole('group', { name: 'Partial line graph' });

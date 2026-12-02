@@ -69,10 +69,10 @@ export function ScenePalette({ label, onPick, onCancel, onPrefab, only, inline }
       {shown.map(type => {
         const info = SCENE_TYPES.find(entry => entry.type === type)!; const variants = SCENE_VARIANTS[type];
         return <button key={type} role="menuitem" aria-haspopup={variants ? 'menu' : undefined} onClick={() => variants ? setView({ kind: 'variants', tab: view.tab, type }) : onPick({ type })}>
-          <Icon name={info.icon} /><span><strong>{info.name}</strong><small>{info.hint}</small></span>{variants && <span className="add-more" aria-hidden="true">›</span>}</button>;
+          <Icon size={20} name={info.icon} /><span><strong>{info.name}</strong><small>{info.hint}</small></span>{variants && <span className="add-more" aria-hidden="true">›</span>}</button>;
       })}
       {(category?.variants ?? variants).map(variant => <button key={variant.key} role="menuitem" onClick={() => onPick({ type: current!.type, variant: variant.key })}>
-        <Icon name={current!.icon} /><span><strong>{variant.name}</strong><small>{variant.hint}</small></span></button>)}
+        <Icon size={20} name={current!.icon} /><span><strong>{variant.name}</strong><small>{variant.hint}</small></span></button>)}
       {view.kind === 'list' && view.tab === 'prefabs' && onPrefab && <PrefabMenu onInsert={onPrefab} />}
     </div>
     <div className="add-menu-foot">
@@ -99,7 +99,7 @@ function PrefabMenu({ onInsert }: { onInsert: (content: PrefabContent) => void }
   if (!prefabs) return <p role="status" className="add-note">{t('loadingPrefabs')}</p>;
   if (!prefabs.length) return <p className="add-note">{marked(t('noPrefabs'))}</p>;
   return <>{prefabs.map(prefab => <div key={prefab.id} className="prefab-row">
-    <button role="menuitem" disabled={busy} onClick={() => insert(prefab)}><Icon name="prefab" /><span><strong>{prefab.name}</strong><small>{prefab.sceneCount === 1 ? t('sceneOne') : t('sceneMany', { count: prefab.sceneCount })}</small></span></button>
+    <button role="menuitem" disabled={busy} onClick={() => insert(prefab)}><Icon size={20} name="layers" /><span><strong>{prefab.name}</strong><small>{prefab.sceneCount === 1 ? t('sceneOne') : t('sceneMany', { count: prefab.sceneCount })}</small></span></button>
     <button type="button" className="prefab-delete" disabled={busy} aria-label={t('deletePrefab', { name: prefab.name })} onClick={() => remove(prefab)}>×</button>
   </div>)}</>;
 }

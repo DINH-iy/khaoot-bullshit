@@ -34,7 +34,7 @@ export function PartyFields({ definition, onChange }: { definition: Definition; 
     <p className="hint">{t('reactionsHint')}</p>
     {reactions.length > 0 && <ul className="party-reactions">{reactions.map((reaction, index) => { const name = reaction.kind === 'picture' ? t('picture', { number: index + 1 }) : reaction.text;
       return <li key={index}><span className={`party-reaction own-${reaction.kind}`}><OwnReactionView reaction={reaction} /></span>
-        <button type="button" className="icon-only danger-icon" aria-label={t('remove', { name })} onClick={() => setReactions(reactions.filter((_, at) => at !== index))}><Icon name="trash" size={14} /></button></li>; })}</ul>}
+        <button type="button" className="icon-only danger-icon" aria-label={t('remove', { name })} onClick={() => setReactions(reactions.filter((_, at) => at !== index))}><Icon name="trash-2" size={14} /></button></li>; })}</ul>}
     {reactions.length < MAX_OWN_REACTIONS ? <div className="party-add">
       <input value={text} maxLength={16} aria-label={t('newReaction')} placeholder={t('newReaction')} onChange={event => setText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addText(); } }} />
       <button type="button" className="small-button with-icon" disabled={!text.trim()} onClick={addText}><Icon name="plus" size={16} />{t('add')}</button>
@@ -47,7 +47,7 @@ export function PartyFields({ definition, onChange }: { definition: Definition; 
       <span className="music-name">{nameOf(sound)}</span>
       {sound.kind === 'media' ? <AudioPlayerButton url={sceneMediaUrl(sound.id)} trackName={nameOf(sound)} />
         : <button type="button" className="icon-only" aria-label={t('listen', { name: nameOf(sound) })} onClick={() => playSound(sound)}><Icon name="play" size={14} /></button>}
-      <button type="button" className="icon-only danger-icon" aria-label={t('remove', { name: nameOf(sound) })} onClick={() => setSounds(sounds.filter((_, at) => at !== index))}><Icon name="trash" size={14} /></button>
+      <button type="button" className="icon-only danger-icon" aria-label={t('remove', { name: nameOf(sound) })} onClick={() => setSounds(sounds.filter((_, at) => at !== index))}><Icon name="trash-2" size={14} /></button>
     </li>)}</ol>
     <div className="actions">
       {unused.length > 0 && sounds.length < MAX_SOUNDS && <Dropdown value="" placeholder={t('addBuiltin')} label={t('addBuiltin')} options={unused.map(name => ({ value: name, label: s(name) }))}

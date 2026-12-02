@@ -31,9 +31,9 @@ export function ProblemsPanel({ issues, definition, onGo, onGame }: { issues: De
         <h3>{key === null ? t('wholeGame') : sceneName(definition, key)}</h3>
         <ul>{list.map((issue, index) => <li key={index}>{key === null
           // A problem of the whole game opens the game settings, where those are set.
-          ? <button type="button" onClick={onGame} title={t('openSettings')}><span>{issue.message}</span><Icon name="gear" size={16} /></button>
+          ? <button type="button" onClick={onGame} title={t('openSettings')}><span>{issue.message}</span><Icon name="settings" size={16} /></button>
           : <button type="button" onClick={() => onGo(key)} title={t('goToScene')}>
-            <span>{issue.stageIndex !== null && (definition.nodes.find(node => node.key === key)?.stages.length ?? 1) > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}{issue.message}</span><Icon name="next" size={16} /></button>}</li>)}</ul>
+            <span>{issue.stageIndex !== null && (definition.nodes.find(node => node.key === key)?.stages.length ?? 1) > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}{issue.message}</span><Icon name="arrow-right" size={16} /></button>}</li>)}</ul>
       </div>)}
     </div>}
   </section>;

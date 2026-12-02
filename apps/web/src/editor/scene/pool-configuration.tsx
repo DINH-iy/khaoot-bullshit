@@ -25,7 +25,7 @@ export function PoolConfiguration(props: Props) {
   const [open, setOpen] = useState(false);
   return <div className="pool-configuration-launch">
     <button type="button" className="pool-configure" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-      <Icon name="gear" size={18} /> {t('configure')}
+      <Icon name="settings" size={18} /> {t('configure')}
     </button>
     <DuelFields part="contest" stage={props.stage} onChange={props.onChange} />
     {open && <PoolDialog {...props} close={() => setOpen(false)} />}

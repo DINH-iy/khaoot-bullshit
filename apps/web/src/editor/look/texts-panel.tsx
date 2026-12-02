@@ -31,7 +31,7 @@ export function TranslatedTextsPanel({ layer, below, language, onLanguageChange,
 }
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]!);
-const PLACEHOLDER_HELP: Record<string, keyof typeof LOOK_TEXTS.en> = { time: 'hTime', host: 'hHost', captain: 'hCaptain', team: 'hTeam', count: 'hCount', total: 'hTotal', answer: 'hAnswer', points: 'hPoints', route: 'hRoute' };
+const PLACEHOLDER_HELP: Record<string, keyof typeof LOOK_TEXTS.en> = { time: 'hTime', host: 'hHost', captain: 'hCaptain', team: 'hTeam', name: 'hName', count: 'hCount', total: 'hTotal', answer: 'hAnswer', points: 'hPoints', route: 'hRoute' };
 // A long text's short name (a minigame's “how to play”), in the editor's language.
 const labelOf = (key: TextKey) => { const game = key.startsWith('minigame.how.') ? key.slice('minigame.how.'.length) : null; return game ? t('howToPlay', { game: gameName(game) }) : TEXT_LABELS[key]; };
 const groupTitle = (prefix: string, fallback: string) => `g.${prefix}` in LOOK_TEXTS.en ? t(`g.${prefix}` as keyof typeof LOOK_TEXTS.en) : fallback;

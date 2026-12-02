@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { MINIGAME_KEYS, SAMPLE_GRAPH_QUESTION, TRYOUT_GAME_KEYS } from '@party/contracts';
-import { openHostFold } from './helpers.js';
+import { openHostFold, dashedCode, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -15,8 +15,8 @@ test('Tryout switches and replays minigames without rejoining the phones or repl
   expect(denied.status()).toBe(401);
 
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-  const originalRoom = await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent();
+  await openRoomFor(page, 'Timed quiz');
+  const originalRoom = await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent();
   await openHostFold(page, 'Shared screen & invite');
   const benchHref = await page.getByRole('link', { name: 'Open test bench ↗' }).getAttribute('href');
   await page.goto(benchHref!);
@@ -65,11 +65,11 @@ test('the Host menu bar can open a tryout bench directly', async ({ page, baseUR
   await expect(page.getByRole('region', { name: 'Minigame Tryout' }).getByRole('button', { name: 'Play selected' })).toBeEnabled();
   await expect(page.getByRole('link', { name: 'Back to host menu' })).toBeVisible();
   const host = page.frameLocator('iframe[title="Host screen"]');
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await host.getByRole('button', { name: 'Leave room', exact: true }).click();
   await host.getByRole('alertdialog', { name: 'Leave the room?' }).getByRole('link', { name: 'OK, leave' }).click();
   await expect(page).toHaveURL(/\?host=1$/);
-  await expect(page.getByRole('button', { name: `Return to room ${code}` })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Return to room ${dashedCode(code)}` })).toBeVisible();
 });
 
 test('every hosted minigame opens and reveals a compact phone result in the bench', async ({ page, baseURL }) => {
@@ -95,7 +95,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
   };
   const overflow = (node: Element) => ({
     horizontal: node.scrollWidth - node.clientWidth,
-    underMenu: Math.max(0, Math.ceil(node.getBoundingClientRect().bottom - document.querySelector('.phone-dock-buttons')!.getBoundingClientRect().top)),
+    underMenu: Math.max(0, Math.ceil(node.getBoundingClientRect().bottom - document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top)),
   });
   for (const game of MINIGAME_KEYS) {
     const name = await picker.locator(`option[value="${game}"]`).textContent();
@@ -298,7 +298,7 @@ test('the host types their own Galgje words and Undercover pairs in Room setting
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('button', { name: 'Open room for Timed quiz' }).click();
+  await openRoomFor(page, 'Timed quiz');
   await openHostFold(page, 'Room settings');
   await page.getByText('Your words (Galgje, Undercover)').click();
   await page.getByLabel('Galgje: one word or short phrase per line').fill('q\nquiz');

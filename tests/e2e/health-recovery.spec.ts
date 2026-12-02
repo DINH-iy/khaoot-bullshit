@@ -1,3 +1,4 @@
+import { openRoomFor } from './helpers.js';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -18,8 +19,8 @@ test('Health can retry active updates, clear old finished-room updates and revie
     expect(denied.status()).toBe(401);
     expect((await page.request.post('/api/host/claim', { headers, data: { token } })).ok()).toBe(true);
     await page.goto('/?host=1');
-    await page.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-    await expect(page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ })).toBeVisible();
+    await openRoomFor(page, 'Timed quiz');
+    await expect(page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ })).toBeVisible();
     const open = new URL(page.url()).searchParams.get('room')!;
     const closed = randomUUID();
     await page.goto('/?admin=health');

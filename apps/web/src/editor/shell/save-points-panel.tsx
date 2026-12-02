@@ -74,7 +74,7 @@ export function SavePointsPanel({ gameId, d, onClose }: { gameId: string; d: Dra
       {d.readOnly ? <p className="hint">{t('viewing')}</p> : waiting && <p className="hint" role="status">{t('waitSaving')}</p>}
     </form>
     {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'hint warn' : 'hint'}>{message.text}</p>}
-    {loadFailed ? <div className="save-point-empty"><p role="alert" className="hint warn">{t('loadFailed')}</p><button type="button" className="small-button" onClick={load}><Icon name="restart" size={16} />{t('retry')}</button></div>
+    {loadFailed ? <div className="save-point-empty"><p role="alert" className="hint warn">{t('loadFailed')}</p><button type="button" className="small-button" onClick={load}><Icon name="rotate-ccw" size={16} />{t('retry')}</button></div>
       : !list ? <Loader label={t('loading')} />
       : !points.length ? <p className="hint save-point-empty">{t('empty')}</p>
       : <>
@@ -83,8 +83,8 @@ export function SavePointsPanel({ gameId, d, onClose }: { gameId: string; d: Dra
           <span className="save-point-text"><strong>{point.name}</strong>
             <small><time dateTime={point.createdAt}>{when.format(new Date(point.createdAt))}</time> · {t(point.sceneCount === 1 ? 'sceneOne' : 'sceneMany', { count: point.sceneCount })} · {point.automatic ? t('automatic') : point.savedBy ? t('by', { name: point.savedBy }) : t('byYou')}</small></span>
           <span className="save-point-actions">
-            <button type="button" className="small-button" disabled={locked} aria-label={t('goBackLabel', { name: point.name })} title={t('goBackLabel', { name: point.name })} onClick={() => setConfirming({ kind: 'back', point })}><Icon name="undo" size={16} />{t('goBack')}</button>
-            <button type="button" className="small-button icon-only danger-icon" disabled={busy || d.readOnly} aria-label={t('removeLabel', { name: point.name })} title={t('removeLabel', { name: point.name })} onClick={() => setConfirming({ kind: 'remove', point })}><Icon name="trash" size={16} /></button>
+            <button type="button" className="small-button" disabled={locked} aria-label={t('goBackLabel', { name: point.name })} title={t('goBackLabel', { name: point.name })} onClick={() => setConfirming({ kind: 'back', point })}><Icon name="undo-2" size={16} />{t('goBack')}</button>
+            <button type="button" className="small-button icon-only danger-icon" disabled={busy || d.readOnly} aria-label={t('removeLabel', { name: point.name })} title={t('removeLabel', { name: point.name })} onClick={() => setConfirming({ kind: 'remove', point })}><Icon name="trash-2" size={16} /></button>
           </span>
         </li>)}</ul>
       </>}

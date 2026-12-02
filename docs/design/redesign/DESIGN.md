@@ -1,6 +1,6 @@
 # Party game redesign — design rules
 
-The one place for tokens, components, motion and the rules we agreed while designing. Canvas: "Party game redesign". Page numbers here match the screen map (01–28).
+The rules we agreed while designing. Tokens and motion now live in [docs/design/style.md](../style.md); the other sections move there as their build steps land. Canvas: "Party game redesign". Page numbers here match the screen map (01–28).
 
 ## 1. Principles
 
@@ -13,126 +13,15 @@ The one place for tokens, components, motion and the rules we agreed while desig
 
 ## 2. Tokens
 
-### App chrome (editor, host, settings)
-
-| Token | Light | Dark |
-|---|---|---|
-| bg | #F6F6F7 | #131316 |
-| chrome (bars) | #FBFBFC | #17171B |
-| panel (cards, dialogs) | #FFFFFF | #1D1D22 |
-| soft (segmented track, chips) | #F0F0F2 | #26262C |
-| hover | #F1F1F3 | #26262C |
-| border | #E4E4E8 | #2C2C33 |
-| borderSoft | #EEEEF1 | #25252B |
-| borderStrong (switch off) | #CFCFD6 | #3A3A42 |
-| text | #18181B | #EDEDF0 |
-| muted | #63636D | #A1A1AB |
-| accent | #6D4FE0 | #8B74FF |
-| accentHover | #5F42D2 | #9C88FF |
-| accentText | #5638C9 | #B9A8FF |
-| accentSoft | #EFEBFF | rgb(139 116 255 / .16) |
-| onAccent | #FFFFFF | #120B2E |
-| warn / warnBg | #B45309 / #FEF3C7 | #FBBF24 / #3A2C0C |
-| danger | #DC2626 | #F87171 |
-| ok (live, connected) | #16A34A | #22C55E |
-| scrim | rgb(24 24 27 / .18) | rgb(0 0 0 / .45) |
-| shadow (popover, dialog) | 0 12px 40px rgb(24 24 27/.14), 0 2px 6px rgb(24 24 27/.06) | 0 12px 40px rgb(0 0 0/.5), 0 2px 6px rgb(0 0 0/.3) |
-
-### Stage (placeholder — real values come from the game style)
-
-- Answer colours, in order: #E11D48, #2563EB, #D97706, #059669, #7C3AED, #0891B2, #DB2777, #65A30D. Each answer also has a shape (▲ ◆ ● ■ …) so colour is never the only cue.
-- Drawing: the 16 app colours from DRAWING_COLORS, brushes Fine / Medium / Thick / Huge, plus eraser, undo, clear.
-- Stage background placeholder: #0E0E13 → #272043 gradient.
-
-### Type (Inter)
-
-| Use | Size / weight |
-|---|---|
-| Page title | 24 / 700 |
-| Dialog title | 18 / 650 |
-| Section label | 11 / 600 caps, muted, letter-spacing .04em |
-| Body / row title | 14 / 500 |
-| Hint / sub | 12 / 400 muted, line-height 1.45 |
-| Button | 13 desktop, 15–16 phone / 600 |
-| Room code | 18–20 / 800 mono-like, letter-spacing .12em |
-| Stage question | 40–56 TV, 22–26 phone / 800 |
-
-Numbers that change (timers, scores, counts) use tabular-nums.
-
-### Space, size, radius
-
-- Spacing: 4, 6, 8, 12, 16, 20, 24, 32.
-- Control height: 32 desktop, 44 phone (min tap target 44).
-- Radius: 6 (badge), 8 (button, input desktop), 10 (segmented track, card), 12 (popover, phone button), 16 (dialog), 20 (phone sheet top).
+Merged into the app's style guide (step 1.1): [docs/design/style.md › Tokens](../style.md#tokens). Colours (light/dark), type, space, size and radius are there with their CSS names (`--ui-*` in apps/web/src/ui/tokens.css), together with the stage placeholders. That is the one source; the canvas boards use the same values.
 
 ## 3. Motion
 
-| What | Timing |
-|---|---|
-| Press | scale .97, 100ms cubic-bezier(.2,.8,.2,1) |
-| Hover / colour | 150ms ease-out |
-| Switch knob | 180ms cubic-bezier(.2,.8,.2,1) |
-| Popover / menu in | 160–200ms, from scale .96 + 4px, cubic-bezier(.2,.8,.2,1) |
-| Tab content swap | 180ms ease-out fade |
-| Scrim fade | 160ms ease-out |
-| Phone sheet | 400ms cubic-bezier(.32,.72,0,1) |
-| Toast in | 200ms, stays 4s, Undo toasts 6s |
-| Stage reveal | 400–600ms; scores count up over 800ms |
-
-Out is faster than in (about 70%). Everything respects prefers-reduced-motion (no transform, instant swaps).
-
-### Motion follows where things come from
-
-- **Menus, popovers and dropdowns grow out of what opened them.** The transform origin is the trigger’s corner: a menu under a top-left button opens down and to the right from its top-left corner; a menu above a bottom-right button grows up and to the left. In: scale .96 → 1, fade, 4 px slide away from the trigger, 180 ms. Out: back into the same corner, 120 ms.
-- **Sidebars and panels slide from their edge** and the content next to them reflows smoothly (220 ms), never jumps. Folding to a rail shrinks the width; labels fade before the width moves.
-- **Phone sheets rise from the bottom** with the sheet curve and follow your finger when dragged; let go past a third and they close.
-- **Dialogs** scale from the button that opened them when there is one, otherwise from the centre.
-- **Tabs and segmented controls**: the selected background slides to the new tab; the content crossfades with a 6 px shift in the direction you moved.
-
-### Icons show the state they control
-
-- Chevrons on dropdowns, accordions and “More options” rotate 180° when open.
-- The menu icon morphs to ✕ while its menu is open; Add (+) turns 45° into ✕ while its picker is open.
-- Sidebar toggles swap between “panel open” and “panel closed” icons (Lucide panel-left-open / panel-left-close) with a quick crossfade; same for the right panel and the scene-list rail.
-- Play ↔ Pause and Mute ↔ Sound morph in place; volume waves follow the level.
-- Copy → a check for 1.5 s; Save → a check after saving; Refresh spins while loading; Upload shows a progress ring around its icon.
-- Switches slide their knob; checkboxes draw their tick; stars, hearts and bookmarks fill with a small pop.
-- Notification-style icons (feedback, challenges, chat) get a short nudge when something new arrives, once, not looping.
-
-### Small things that make it feel alive
-
-- Lists: new rows slide in (staggered 30 ms, at most 6), removed rows collapse; reordering (scores, playlists, scenes) animates rows to their new place instead of jumping.
-- Numbers that change (scores, points, timers, counts) tick or count up; the place change ↑1 / ↓1 slides in.
-- Hover lifts cards 1 px with a slightly stronger shadow; press scales .97; focus rings fade in.
-- Loading shows a shimmer in the shape of what is coming, not a spinner, when the shape is known.
-- Drag and drop: the dragged item lifts (shadow + 2° tilt), the drop place opens up.
-- Success moments draw (check marks, confetti only on the stage), errors shake once (3 px).
-
-### Rules for all motion
-
-- Animate transform and opacity only (60 fps on a cheap phone and a Raspberry Pi shared screen).
-- Never block input: you can click the next thing while something animates.
-- One set of curves: standard cubic-bezier(.2,.8,.2,1), sheet cubic-bezier(.32,.72,0,1), bounce cubic-bezier(.34,1.56,.64,1) only for small pops.
-- prefers-reduced-motion: no movement or scaling, only short crossfades; icon state changes still swap.
-- Game styles keep their own stage animations (Look & feel › Animations); these rules are for the app around them.
+Merged into [docs/design/style.md › Motion](../style.md#motion): timings and curves with their tokens, reduced motion, “motion follows where things come from”, icons that show their state, and the small things that make it feel alive.
 
 ## 4. Components (shared files on the canvas, page "00 Components")
 
-| Component | File | Props |
-|---|---|---|
-| Button | UiButton | label, kind primary/secondary/ghost/danger, size sm/md/lg, icon, kbd, busy, disabled |
-| Switch row | UiSwitch | label, hint, on, disabled, locked |
-| Segmented | UiSeg | options, cur, full, hint |
-| Stepper | UiStepper | label, hint, value, unit, step |
-| List row | UiRow | icon, title, sub, trail chevron/check/badge/switch/more, badge, selected, disabled |
-| Toast | UiToast | tone info/ok/warn/error, text, action, undo |
-| Dialog shell | UiDialog | title, sub, tabs, rows, primary, secondary, surface desktop/phone (phone = bottom sheet with grabber) |
-| Avatar stack | UiFaces | names, max, size — shows first N and "+N" |
-
-Rules for components:
-- A board that needs one of these imports it. Copying the markup is not allowed for new boards; older boards move over when touched.
-- Every component has hover, press, focus (3px accent ring at 18%), disabled and loading where it applies.
-- Labels never wrap to 2 lines. Tabs and segments truncate with … and get a tooltip; settings tab names stay 1–2 words.
+Merged into [docs/design/style.md › Components](../style.md#components) (step 1.3): the eight components live in apps/web/src/ui/, one file each, and `/?components` shows them as on page 00. A board or screen that needs one uses it; copying the markup is not allowed.
 
 ## 5. Keys
 
@@ -141,13 +30,7 @@ Rules for components:
 
 ## 6. Growing lists (no hard limits)
 
-- Shared screen seats: 4/5/6 per row as the room grows; past 30 it turns into a name-chip wall, newest first, "and N more".
-- Open-answer walls: up to 18 seats visible, then "+N more".
-- Host player list: 3 columns, search and filters appear past 12.
-- Face stacks: first 5 faces then "+N".
-- Answers: 2–8 tiles. 2/4 as a 2×2 grid, 3 as a row, 5+ as 3 columns on the TV and a scrolling list on phones.
-- Side games on phone: 3 personal quick picks (last or most played) plus "All N games" sheet. A game can be solo, against someone, or both — shown as tags and filters. List rows, never clipped tiles.
-- Vote ballots past ~8 entries page on the TV and scroll on phones.
+Merged into [docs/design/style.md › Growing lists](../style.md#growing-lists-no-hard-limits) (step 1.4); the rules are code in apps/web/src/ui/growing-lists.ts.
 
 ## 7. Agreed screen rules
 
@@ -160,8 +43,8 @@ Rules for components:
 
 ## 8. Formats and fixed patterns (from the app)
 
-- Room code: 6 characters (A–Z, 2–9), shown as KX7-Q2M. The dash is only for reading. Code entry = 3 boxes, a dash, 3 boxes.
-- Personal key: 12 characters in 3 groups, like K7QM-4XPT-9RWD (Crockford letters, no I, L, O, U). Never confused with the room code.
+Room code and personal key formats are merged into [docs/design/style.md › Codes and keys](../style.md#codes-and-keys) (step 1.6).
+
 - Phone dock: always at the bottom (lobby, between rounds, during a round). During a round it is slimmer: Menu, React, Break.
 - Break vote uses the game’s break icon (🚬 Smoke break by default, editable in Look → Texts).
 - Reactions: Recent first, then the game’s own (up to 12: emoji, short text, GIF), then the 20 standard ones (12 emoji + 8 text stickers). The host picks which are allowed; 6 per 10 s. Sounds are a separate tab (8 built-in, 6 s max, 20 s wait).
@@ -181,8 +64,6 @@ The full spec is the “Game kit” board on page 22. In short:
 
 ## 10. Icons and covers
 
-- Icons come from one icon pack: **Lucide** (24 px grid, 2 px stroke, round caps). Never use emoji as UI icons: not in navigation, buttons, list rows, tiles, badges or headers.
-- Icon sizes: 16 in desktop rows and buttons, 18–20 on phones, 20–24 inside a tile. In lists, put the icon in a tinted rounded square (accentSoft background, accentText icon, radius about 28% of the size), like the editor’s scene list.
-- Emoji stay only where they are content: reactions, chat, a game’s own sound marks, card suits, chess pieces, team mascots, creature cards and slot symbols.
-- In the app this replaces the Font Awesome solid set in presentation/icons.tsx with Lucide (outline). One icon component, one set.
-- Every minigame and head-to-head game has a **cover** (16:10, at least 640 × 400). The default cover is the game’s colour and its Lucide icon. The owner can upload their own picture per game in Admin › Content › Minigames (32). Covers show in game pickers, the lobby (the game being played), round headers and the shared-screen intro.
+Icons are merged into [docs/design/style.md › Icons, buttons, and gestures](../style.md#icons-buttons-and-gestures) (step 1.2): Lucide everywhere through one `Icon` component, emoji only as content, list icons in tinted rounded squares.
+
+Covers are merged into [docs/design/style.md › Game covers](../style.md#game-covers) (step 1.5): `GameCover` draws the 24 defaults; uploading your own picture per game comes with Admin › Content › Minigames (32, step 9.3).

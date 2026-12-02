@@ -6,7 +6,7 @@ import { AudioWaveform } from '../room/audio-waveform.js';
 import type { audioClipRange } from '../room/audio-clip.js';
 import { sequenceLayout } from '../room/sequence-layout.js';
 import { SequenceTransport } from '../room/sequence-transport.js';
-import { FaIcon } from './icons.js';
+import { Icon } from './icons.js';
 import { CueLibrary } from '../room-extras/cue-library.js';
 import { fadeEnvelope } from './audio-player.js';
 import { VolumePoints } from './volume-points.js';
@@ -184,11 +184,11 @@ export function TrackSequence({ tracks, name, save }: {
       {dropTime !== undefined && <span className="sequence-drop-marker" style={{left: dropTime / (total || 30) * 100 + '%'}}>{stamp(dropTime)}</span>}
       {current && <button type="button" className="sequence-delete" aria-label={t('remove')} title={t('remove')}
         style={{top: lanes[index]! * 4.25 + 2.3 + 'rem', left: `clamp(0px, calc(${(offsets[index]! + lengths[index]!) / (total || 1) * 100}% - 24px), calc(100% - 24px))`}}
-        onClick={() => { selectAt(Math.max(0, index-1), 0); save(tracks.filter((_, i) => i !== index)); }}><FaIcon name="minus" /></button>}
+        onClick={() => { selectAt(Math.max(0, index-1), 0); save(tracks.filter((_, i) => i !== index)); }}><Icon name="minus" /></button>}
       {total > 0 && <i style={{left: `${cursor / total * 100}%`}} />}
     </div></div></div>
     <button className="sequence-add-lane" type="button" aria-expanded={adding} disabled={tracks.length >= 30}
-      onClick={() => { play(false); setAdding(!adding); setDropTime(undefined); }}><FaIcon name="plus" />{t('addLane')}</button>
+      onClick={() => { play(false); setAdding(!adding); setDropTime(undefined); }}><Icon name="plus" />{t('addLane')}</button>
     {adding && <CueLibrary close={() => setAdding(false)} onDrag={item => { libraryDrag.current = item; setDropTime(undefined); }}
       onPick={item => addSong(item, cursor, laneCount)} />}
     </div>
@@ -204,10 +204,10 @@ export function TrackSequence({ tracks, name, save }: {
       {current.timelineStart === undefined && <small>{(current.gapBefore ?? 0) < 0 ? t('overlap') : t('gap')} · {stamp(Math.abs(current.gapBefore ?? 0))}</small>}
     </label>}
     <div className="sequence-tools" role="group" aria-label={t('sequence')}>
-      <button className="sequence-play" type="button" disabled={!total} onClick={() => { if (cursor >= total) seek(0); play(!playing); }}><FaIcon name={playing ? 'pause' : 'play'} />{playing ? t('pause') : t('preview')}</button>
+      <button className="sequence-play" type="button" disabled={!total} onClick={() => { if (cursor >= total) seek(0); play(!playing); }}><Icon name={playing ? 'pause' : 'play'} />{playing ? t('pause') : t('preview')}</button>
       <button type="button" aria-pressed={editing} disabled={!current} onClick={() => { play(false); setEditing(!editing); }}>{t('volumePoints')}</button>
-      <span className="sequence-toolset"><button type="button" aria-label={t('earlier')} title={t('earlier')} disabled={index <= 0} onClick={() => move(index, index - 1)}><FaIcon name="arrow-right" turn={180} /></button>
-      <button type="button" aria-label={t('later')} title={t('later')} disabled={index >= tracks.length - 1} onClick={() => move(index, index + 1)}><FaIcon name="arrow-right" /></button></span>
+      <span className="sequence-toolset"><button type="button" aria-label={t('earlier')} title={t('earlier')} disabled={index <= 0} onClick={() => move(index, index - 1)}><Icon name="arrow-right" turn={180} /></button>
+      <button type="button" aria-label={t('later')} title={t('later')} disabled={index >= tracks.length - 1} onClick={() => move(index, index + 1)}><Icon name="arrow-right" /></button></span>
       <span className="sequence-toolset"><button type="button" disabled={!range || cut - range.start < .1 || range.end - cut < .1 || tracks.length >= 30} onClick={() => {
         if (!current) return;
         play(false);
@@ -222,7 +222,7 @@ export function TrackSequence({ tracks, name, save }: {
         const clips = [...tracks];
         clips.splice(index, 2, { ...current, clip: { ...current.clip, start: range!.start, end: ranges[index+1]!.end, fadeOut: next.clip?.fadeOut, fadeOutCurve: next.clip?.fadeOutCurve, loop: next.clip?.loop } });
         save(clips);
-      }}><FaIcon name="link" />{t('join')}</button></span>
+      }}><Icon name="link" />{t('join')}</button></span>
 
 
     </div>{editing && <small>{t('pointHelp')}</small>}{error && <p role="alert">{error}</p>}

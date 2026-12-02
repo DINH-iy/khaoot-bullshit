@@ -28,7 +28,7 @@ test('an Arcade lobby can require a password, and its leader can remove it', asy
   const codeLink = page.getByRole('link', { name: 'Join a game with a code' });
   await expect(codeLink).toHaveCSS('text-decoration-line', 'none');
   await codeLink.click();
-  await expect(page.getByRole('button', { name: 'Join room', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
   await page.goto('/?arcade');
   await page.getByLabel('Your name').fill('Lobby leader');
   const title = `Password lobby ${randomUUID().slice(0, 6)}`;

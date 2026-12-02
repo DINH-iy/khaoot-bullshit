@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -11,13 +11,13 @@ test('Bar games: teams drive the bus by voting on each guess, then everyone pick
   const open = async (size: { width: number; height: number }) => (await browser.newContext({ viewport: size, reducedMotion: 'reduce' })).newPage();
   const host = await open({ width: 1280, height: 900 });
   await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await host.getByRole('button', { name: 'Open room for Bar games' }).click();
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  await openRoomFor(host, 'Bar games');
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
   const phones: Page[] = [];
   for (const name of ['Ada', 'Bo']) {
     const phone = await open({ width: 390, height: 844 }); await phone.goto(`${baseURL}/?code=${code}`);
-    await phone.getByLabel('Your name').fill(name); await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByLabel('Your name').fill(name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(phone.getByRole('button', { name: 'Change my look' })).toBeVisible(); phones.push(phone);
   }
   const [ada, bo] = phones as [Page, Page];

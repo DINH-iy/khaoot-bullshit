@@ -19,6 +19,8 @@ const EditorShell = lazyPage(() => import('./editor/shell/editor-shell.js').then
 const ArcadePage = lazyPage(() => import('./arcade/arcade-page.js').then(module => module.ArcadePage));
 const AdminPage = lazyPage(() => import('./admin/admin-page.js').then(module => module.AdminPage));
 const TestBench = lazyPage(() => import('./room/test-bench.js').then(module => module.TestBench));
+// The shared components as on canvas page 00 (?components), for checking the redesign; no data, loaded only when opened.
+const ComponentsPage = lazyPage(() => import('./ui/gallery/components-page.js').then(module => module.ComponentsPage));
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
 // The organiser's light or dark choice; players' phones follow their device and the game's look.
@@ -46,7 +48,7 @@ function App() {
   useEffect(() => { if (arcade && GameIdSchema.safeParse(arcade).success) setLogLobby(arcade); else if (room === null) setLogLobby(null); }, [arcade, room]);
   // Another screen (or another room or lobby) starts fresh, as if the page had loaded there; within the admin
   // menu or one editor the screen stays and reads the address itself.
-  const screen = editing ? `edit:${editing}` : params.has('admin') ? 'admin' : params.has('host') ? 'host' : params.has('bench') ? `bench:${params.get('bench')}`
+  const screen = editing ? `edit:${editing}` : params.has('components') ? 'components' : params.has('admin') ? 'admin' : params.has('host') ? 'host' : params.has('bench') ? `bench:${params.get('bench')}`
     : params.has('arcade') ? `arcade:${params.get('arcade')}` : `room:${address}`;
   // Parts this person is likely to open next are fetched ahead while idle: the owner's pages fetch the editor and
   // the admin menu; the start page (no room yet) fetches the arcade. A player in a game fetches nothing extra.
@@ -58,6 +60,7 @@ function App() {
   if (invalid) return null;
   return <Fragment key={screen}>{editing
     ? <OnDemand what="editor"><EditorShell gameId={editing} /></OnDemand>
+    : params.has('components') ? <OnDemand what="components"><ComponentsPage /></OnDemand>
     : params.has('admin') ? <OnDemand what="admin menu"><AdminPage /></OnDemand>
     : params.has('host') ? <HostMenu />
     : !room && benchId ? <OnDemand what="test bench"><TestBench sessionId={benchId} /></OnDemand>

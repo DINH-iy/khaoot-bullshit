@@ -16,25 +16,25 @@ export interface SceneMenuHandlers { open: () => void; startHere: () => void; du
  */
 export function sceneMenuActions(facts: SceneMenuFacts, on: SceneMenuHandlers, shortcuts?: ZoomShortcuts): MenuAction[] {
   const single = facts.count === 1;
-  const open = facts.openInFlow ? { label: facts.openInFlow, icon: 'route', onSelect: on.open }
-    : { label: t(facts.readOnly ? 'menuView' : 'menuOpen'), icon: facts.readOnly ? 'eye' : 'next', onSelect: on.open };
+  const open = facts.openInFlow ? { label: facts.openInFlow, icon: 'split' as const, onSelect: on.open }
+    : { label: t(facts.readOnly ? 'menuView' : 'menuOpen'), icon: facts.readOnly ? 'eye' as const : 'arrow-right' as const, onSelect: on.open };
   if (facts.readOnly) return single ? [open] : [];
   const edits = shortcuts?.edits;
   const key = (name: 'duplicate' | 'copy' | 'paste' | 'remove') => edits
     ? { shortcut: name === 'remove' && !edits.remove ? 'Delete' : editingLabel(name, edits[name]) } : {};
   return [
     ...(single ? [open] : []),
-    ...(on.rename ? [{ label: t('renameGroup'), icon: 'edit', onSelect: on.rename }] : []),
-    ...(on.colour ? [{ label: t('groupColour'), icon: 'drawing', onSelect: on.colour }] : []),
-    ...(single && !facts.isStart ? [{ label: t('menuStart'), icon: 'start', onSelect: on.startHere }] : []),
-    { label: single ? t('menuDuplicate') : t('duplicateN', { count: facts.count }), icon: 'copy', ...key('duplicate'), onSelect: on.duplicate },
-    { label: t('menuCopy'), icon: 'clipboard', ...key('copy'), onSelect: on.copy },
-    ...(facts.canPaste ? [{ label: t('menuPaste'), icon: 'paste', ...key('paste'), onSelect: on.paste }] : []),
-    ...(!single && !facts.oneGroup && on.group ? [{ label: t('groupThese'), icon: 'group', shortcut: `${modLabel} + G`, onSelect: on.group }] : []),
-    ...(!single && facts.anyGrouped && on.ungroup ? [{ label: t('ungroup'), icon: 'ungroup', shortcut: `${modLabel} + Shift + G`, onSelect: on.ungroup }] : []),
-    ...(single ? [{ label: t('menuReplace'), icon: 'edit', onSelect: on.replace }] : []),
-    { label: t('menuPrefab'), icon: 'prefab', onSelect: on.savePrefab },
-    { label: single ? t('menuDelete') : t('menuDeleteN', { count: facts.count }), icon: 'trash', danger: true, separated: true, ...key('remove'), onSelect: on.remove },
+    ...(on.rename ? [{ label: t('renameGroup'), icon: 'pencil' as const, onSelect: on.rename }] : []),
+    ...(on.colour ? [{ label: t('groupColour'), icon: 'brush' as const, onSelect: on.colour }] : []),
+    ...(single && !facts.isStart ? [{ label: t('menuStart'), icon: 'flag-triangle-right' as const, onSelect: on.startHere }] : []),
+    { label: single ? t('menuDuplicate') : t('duplicateN', { count: facts.count }), icon: 'copy' as const, ...key('duplicate'), onSelect: on.duplicate },
+    { label: t('menuCopy'), icon: 'clipboard-list' as const, ...key('copy'), onSelect: on.copy },
+    ...(facts.canPaste ? [{ label: t('menuPaste'), icon: 'clipboard-paste' as const, ...key('paste'), onSelect: on.paste }] : []),
+    ...(!single && !facts.oneGroup && on.group ? [{ label: t('groupThese'), icon: 'group' as const, shortcut: `${modLabel} + G`, onSelect: on.group }] : []),
+    ...(!single && facts.anyGrouped && on.ungroup ? [{ label: t('ungroup'), icon: 'ungroup' as const, shortcut: `${modLabel} + Shift + G`, onSelect: on.ungroup }] : []),
+    ...(single ? [{ label: t('menuReplace'), icon: 'pencil' as const, onSelect: on.replace }] : []),
+    { label: t('menuPrefab'), icon: 'layers' as const, onSelect: on.savePrefab },
+    { label: single ? t('menuDelete') : t('menuDeleteN', { count: facts.count }), icon: 'trash-2' as const, danger: true, separated: true, ...key('remove'), onSelect: on.remove },
   ];
 }
 
@@ -42,8 +42,8 @@ export function sceneMenuActions(facts: SceneMenuFacts, on: SceneMenuHandlers, s
 export function arrowMenuActions(facts: { readOnly: boolean; bent: boolean }, on: { addHere: () => void; straighten: () => void; remove: () => void }): MenuAction[] {
   if (facts.readOnly) return [];
   return [
-    { label: t('addOnArrow'), icon: 'plus', onSelect: on.addHere },
-    ...(facts.bent ? [{ label: t('straighten'), icon: 'straighten', onSelect: on.straighten }] : []),
-    { label: t('removeConnection'), icon: 'trash', danger: true, separated: true, shortcut: 'Delete', onSelect: on.remove },
+    { label: t('addOnArrow'), icon: 'plus' as const, onSelect: on.addHere },
+    ...(facts.bent ? [{ label: t('straighten'), icon: 'move-right' as const, onSelect: on.straighten }] : []),
+    { label: t('removeConnection'), icon: 'trash-2' as const, danger: true, separated: true, shortcut: 'Delete', onSelect: on.remove },
   ];
 }

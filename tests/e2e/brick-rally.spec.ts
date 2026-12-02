@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { BRICK_COLUMNS, BRICK_ROWS } from '@party/contracts';
-import { openPhoneMenu } from './helpers.js';
+import { openPhoneMenu, openRoomFor } from './helpers.js';
 
 test('Brick Rally solo plays and remembers a custom map on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
@@ -180,12 +180,12 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
   };
   try {
     await host.goto(`${baseURL}/?host=1#owner=${token}`);
-    await host.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-    const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    await openRoomFor(host, 'Timed quiz');
+    const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await Promise.all(([[ada, 'Ada'], [bo, 'Bo'], [cy, 'Cy']] as const).map(async ([phone, name]) => {
       await phone.goto(`${baseURL}/?code=${code}`);
       await phone.getByLabel('Your name').fill(name);
-      await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
       await expect(phone.getByRole('button', { name: /^Menu/ })).toBeVisible();
     }));
     const challenges = async (page: Page) => {

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
 import { translate } from '../i18n/texts.js';
-import { Icon } from '../presentation/line-icons.js';
+import { Icon } from '../presentation/icons.js';
 import { Popover } from './room-chrome.js';
 import { PLAY_TEXTS } from './play.text.js';
 import './minigame-draw.css';
@@ -70,7 +70,7 @@ export function DrawBoard({ options, drawn, at, seed, waiting, children }: { opt
       {options.map((option, index) => {
         const won = moment.phase === 'done' && index === drawn;
         return <li key={option.key} className={`draw-card${lit === index ? ' is-lit' : ''}${won ? ' is-drawn' : ''}${moment.phase === 'done' && !won ? ' is-out' : ''}`}>
-          <span className="draw-badge" aria-hidden="true"><Icon name="minigame" size={30} /></span><strong>{option.label}</strong>
+          <span className="draw-badge" aria-hidden="true"><Icon name="gamepad-2" size={30} /></span><strong>{option.label}</strong>
         </li>;
       })}
     </ul>

@@ -10,7 +10,7 @@ export function HostDialog({ id, title, wide = false, onClose, children }: { id:
   return <dialog ref={dialog} className={`host-dialog${wide ? ' wide' : ''}`} aria-labelledby={id}
     onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="host-dialog-head"><h2 id={id}>{title}</h2>
-      <button type="button" className="host-dialog-close" aria-label={t('closeDialog')} onClick={onClose}><Icon name="close" size={20} /></button></div>
+      <button type="button" className="host-dialog-close" aria-label={t('closeDialog')} onClick={onClose}><Icon name="x" size={20} /></button></div>
     <div className="host-dialog-body">{children}</div>
   </dialog>;
 }

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { packPrice, REFILL_CHIPS, type PhoneMenuAction, type PhoneMenuIcons, type Wallet } from '@party/contracts';
-import { Icon } from '../presentation/line-icons.js';
+import { HEAD_TO_HEAD_GAMES, packPrice, REFILL_CHIPS, type HeadToHeadKey, type PhoneMenuAction, type PhoneMenuIcons, type Wallet } from '@party/contracts';
+import { GameSymbol } from '../presentation/game-symbol.js';
+import { Icon } from '../presentation/icons.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { PhoneMenuIcon } from '../room-extras/phone-menu-icon.js';
 import { SlotPays, Slots } from './slots.js';
@@ -22,11 +23,16 @@ const TABS = [
   { key: 'board', icon: 'leaderboard', label: 'nBoard', short: 'tBoard' },
 ] as const satisfies readonly { key: string; icon: PhoneMenuAction; label: Parameters<typeof st>[0]; short: Parameters<typeof st>[0] }[];
 export type SideGame = typeof TABS[number]['key'];
+/** The side games themselves (not the packs or the leaderboard), with their icon and name: the lobby's quick picks. */
+export const PLAYABLE_SIDE_GAMES = TABS.filter(entry => entry.key !== 'packs' && entry.key !== 'board');
+export const sideGameName = (game: SideGame) => st(TABS.find(entry => entry.key === game)!.label);
 
 /** Show the picker immediately. Chip balances, packs and open hands still come from the server. */
-export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, onSelect, withChips, icons, state }: {
+export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, onSelect, withChips, icons, state, onChallenge }: {
   title: string; onClose: () => void; sessionId: string; selfId: string | null; selected: SideGame | null; onSelect: (game: SideGame) => void;
   withChips: boolean; icons: PhoneMenuIcons | undefined; state: ReturnType<typeof useSideWallet>;
+  /** The head-to-head games in the list open the challenges (play them against someone). */
+  onChallenge?: (game: HeadToHeadKey) => void;
 }) {
   const [info, setInfo] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -54,35 +60,24 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
   const enabled = wallet?.enabled !== false;
   const about = <button type="button" className="side-info-button" disabled={!wallet} aria-expanded={info}
     aria-controls={info && wallet ? 'side-info' : undefined} aria-label={st('about')} title={st('about')}
-    onClick={() => setInfo(!info)}><Icon name="about" /></button>;
+    onClick={() => setInfo(!info)}><Icon size={20} name="info" /></button>;
 
-  return <BottomSheet title={title} onClose={onClose} resizable actions={enabled ? about : undefined}>
-    {enabled ? <div className="side-games" onKeyDown={event => {
+  const body = enabled ? <div className="side-games" onKeyDown={event => {
       if (event.key === 'Escape' && picking && current) {
         event.preventDefault();
         moveFocus.current = true;
         setPicking(false);
       }
     }}>
-      {(current || (withChips && wallet)) && <div className="side-top">
-        {current && <button ref={switcher} type="button" className="side-picker-button" aria-expanded={showingPicker}
-          onClick={() => { moveFocus.current = true; setPicking(!showingPicker); setInfo(false); }}>
-          <PhoneMenuIcon action={current.icon} icons={icons} /><span>{st(current.short)}</span><span className="side-picker-caret" aria-hidden="true">▾</span>
-          <span className="visually-hidden">{st('chooseOther')}</span>
-        </button>}
-        {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coin" size={18} /> <strong><span className="visually-hidden">{st('chipsLabel')}</span>{wallet.balance.toLocaleString()}</strong>{wallet.account === 'guest' && <span className="visually-hidden">{st('roomOnly')}</span>}</p>}
+      {showingPicker && withChips && wallet && <div className="side-top">
+        
+        {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={18} /> <strong><span className="visually-hidden">{st('chipsLabel')}</span>{wallet.balance.toLocaleString()}</strong>{wallet.account === 'guest' && <span className="visually-hidden">{st('roomOnly')}</span>}</p>}
       </div>}
       {withChips && wallet?.canRefill && <button type="button" className="small-button refill" onClick={refill}>{st('refill', { count: REFILL_CHIPS })}</button>}
       {info && wallet && <SideInfo wallet={wallet} tab={showingPicker ? undefined : tab} />}
       {error && <p role="alert" className="error">{error}</p>}
-      {showingPicker && <ul ref={picker} className="side-picker-grid" aria-label={st('sideGames')}>{tabs.map(entry => <li key={entry.key}>
-        <button type="button" aria-current={tab === entry.key ? 'true' : undefined} onClick={() => {
-          moveFocus.current = true;
-          onSelect(entry.key);
-          setPicking(false);
-          setInfo(false);
-        }}><PhoneMenuIcon action={entry.icon} icons={icons} /><span>{st(entry.label)}</span></button>
-      </li>)}</ul>}
+      {showingPicker && <SideGameList picker={picker} tabs={tabs} current={tab} icons={icons} withChips={withChips} onChallenge={onChallenge}
+        onPick={key => { moveFocus.current = true; onSelect(key); setPicking(false); setInfo(false); }} />}
       {!showingPicker && current && <div role="region" aria-label={st(current.label)} aria-busy={!wallet && !state.error}>
         {!wallet && (state.error ? <><p role="alert" className="error">{state.error}</p>
           <button type="button" className="small-button" onClick={state.retry}>{st('retry')}</button></> : <p className="hint" role="status">{st('openingGame')}</p>)}
@@ -102,8 +97,64 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
           {tab === 'board' && <Board sessionId={sessionId} self={selfId} />}
         </>}
       </div>}
-    </div> : <p>{st('hostOff')}</p>}
+    </div> : <p>{st('hostOff')}</p>;
+  // A game that is open fills the screen (canvas page 25): Back to the list, its name, the chips and the (i) on top.
+  if (enabled && !showingPicker && current) return <div className="side-page" role="dialog" aria-modal="true" aria-label={`${title}: ${st(current.label)}`}
+    onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); moveFocus.current = true; setPicking(true); } }}>
+    <header className="side-page-bar">
+      <button ref={switcher} type="button" className="sheet-back" aria-label={`${st(current.label)}${st('chooseOther')}`} title={st('chooseOther').replace(/[()]/g, '').trim()} onClick={() => { moveFocus.current = true; setPicking(true); setInfo(false); }}>
+        <Icon name="chevron-left" size={22} /><span hidden><PhoneMenuIcon action={current.icon} icons={icons} /></span></button>
+      <h2>{st(current.label)}</h2>
+      {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={16} /><strong>{wallet.balance.toLocaleString()}</strong></p>}
+      {about}
+      <button type="button" className="sheet-close" aria-label={st('closeGames')} onClick={onClose}><Icon name="x" size={20} /></button>
+    </header>
+    <div className="side-page-body">{body}</div>
+  </div>;
+  return <BottomSheet title={title} onClose={onClose} resizable actions={enabled ? about : undefined}>
+    {body}
   </BottomSheet>;
+}
+
+type Mode = 'solo' | 'versus' | 'chips';
+const MODE_TEXT = { solo: 'modeSolo', versus: 'modeVersus', chips: 'modeChips' } as const;
+/** What each side game is: alone, against someone, for chips (canvas page 15, LobbyPhoneGames). */
+const MODES: Record<SideGame, Mode[]> = { slots: ['solo', 'chips'], blackjack: ['solo', 'chips'], 'red-or-black-roulette': ['solo', 'chips'], 'heads-or-tails': ['solo', 'chips'], packs: ['solo'], board: [] };
+
+/**
+ * All side games as a list (canvas board LobbyPhoneGames): find a game, filter by Solo / Against someone / Chips (a coloured
+ * dot and the word, never colour alone), each row with its icon, name and modes. Head-to-head games open the challenges.
+ */
+function SideGameList({ picker, tabs, current, icons, withChips, onPick, onChallenge }: { picker: React.RefObject<HTMLUListElement | null>; tabs: readonly (typeof TABS)[number][];
+  current: SideGame | undefined; icons: PhoneMenuIcons | undefined; withChips: boolean; onPick: (game: SideGame) => void; onChallenge: ((game: HeadToHeadKey) => void) | undefined }) {
+  const [query, setQuery] = useState(''); const [mode, setMode] = useState<Mode | null>(null);
+  type Row = { key: string; name: string; modes: Mode[]; icon: React.ReactNode; open: () => void; current?: boolean };
+  const rows: Row[] = [
+    ...tabs.map(entry => ({ key: entry.key, name: st(entry.label), modes: MODES[entry.key].filter(value => value !== 'chips' || withChips), icon: <PhoneMenuIcon action={entry.icon} icons={icons} />,
+      open: () => onPick(entry.key), current: entry.key === current })),
+    ...(onChallenge ? (Object.keys(HEAD_TO_HEAD_GAMES) as HeadToHeadKey[]).map(game => ({ key: game, name: HEAD_TO_HEAD_GAMES[game].name, modes: ['versus' as Mode],
+      icon: <GameSymbol game={game} />, open: () => onChallenge(game) })) : []),
+  ];
+  const needle = query.trim().toLocaleLowerCase();
+  const shown = rows.filter(row => (!mode || row.modes.includes(mode)) && (!needle || row.name.toLocaleLowerCase().includes(needle)));
+  const filters: Mode[] = withChips ? ['solo', 'versus', 'chips'] : ['solo', 'versus'];
+  return <div className="side-list">
+    <label className="side-list-search"><Icon name="search" size={16} /><input type="search" value={query} placeholder={st('findGame')} aria-label={st('findGame')} onChange={event => setQuery(event.target.value)} /></label>
+    <div className="side-list-filters" role="radiogroup" aria-label={st('sideGames')}>
+      <button type="button" role="radio" aria-checked={mode === null} onClick={() => setMode(null)}>{st('modeAll')}</button>
+      {filters.map(value => <button key={value} type="button" role="radio" aria-checked={mode === value} onClick={() => setMode(mode === value ? null : value)}>
+        <span className={`mode-dot ${value}`} aria-hidden="true" />{st(MODE_TEXT[value])}</button>)}
+    </div>
+    <ul ref={picker} className="side-list-rows" aria-label={st('sideGames')}>{shown.map(row => <li key={row.key}>
+      {/* The name is the button's name; the modes are read as its description. */}
+      <button type="button" aria-current={row.current ? 'true' : undefined} aria-describedby={row.modes.length ? `side-modes-${row.key}` : undefined} onClick={row.open}>
+        <span className="side-list-icon" aria-hidden="true">{row.icon}</span>
+        <span className="side-list-text"><strong>{row.name}</strong>{row.modes.length > 0 && <span className="side-list-tags" aria-hidden="true">{row.modes.map(value =>
+          <span key={value} className="mode-tag"><span className={`mode-dot ${value}`} />{st(MODE_TEXT[value])}</span>)}</span>}</span>
+        <Icon name="chevron-right" size={18} /></button>
+      {row.modes.length > 0 && <span id={`side-modes-${row.key}`} className="visually-hidden">{row.modes.map(value => st(MODE_TEXT[value])).join(', ')}</span>}</li>)}</ul>
+    {shown.length === 0 && <p className="hint" role="status">{st('noGame')}</p>}
+  </div>;
 }
 
 /** The (i): short blocks with icons and numbers (no paragraphs): the open game's payouts, how to earn chips, prices. */

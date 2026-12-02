@@ -19,11 +19,15 @@ export function describeTap(target: Element): string | null {
   return `${labelled || '(no name)'} (${kind})`;
 }
 
-/** An element's own words, without anything inside a field it contains (a textarea's text is what was typed). */
+/**
+ * An element's own words, without anything inside a field it contains (a textarea's text is what was typed) and
+ * without what is hidden from screen readers (a key chip like ↵), so the log names a button as people hear it.
+ */
 function textOutsideFields(element: Element | undefined): string {
   if (!element) return '';
-  if (!element.querySelector('input, textarea, select, [contenteditable]')) return element.textContent ?? '';
-  const copy = element.cloneNode(true) as Element; copy.querySelectorAll('input, textarea, select, [contenteditable]').forEach(field => field.remove());
+  const skip = 'input, textarea, select, [contenteditable], [aria-hidden="true"]';
+  if (!element.querySelector(skip)) return element.textContent ?? '';
+  const copy = element.cloneNode(true) as Element; copy.querySelectorAll(skip).forEach(part => part.remove());
   return copy.textContent ?? '';
 }
 

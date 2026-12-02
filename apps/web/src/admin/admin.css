@@ -295,7 +295,7 @@ a.person-name:hover .person-name-text { color: light-dark(#5b31bf, #c9b6ff); }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 44px;
   padding: 6px 12px; font-size: .9rem; font-weight: 600; line-height: 1.2; white-space: nowrap;
 }
-.admin-page button.log-action .fa-icon { flex: none; width: 1em; height: 1em; }
+.admin-page button.log-action .text-icon { flex: none; width: 1em; height: 1em; }
 .admin-page button.log-action:hover { border-color: light-dark(#6d3fd6, #b9a2ff); }
 .log-toggle { grid-area: toggle; justify-self: end; }
 @media (max-width: 540px) {
@@ -332,7 +332,7 @@ a.person-name:hover .person-name-text { color: light-dark(#5b31bf, #c9b6ff); }
 .action-who { font-weight: 700; } .action-subject { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .action-log li, .storage-list div { grid-template-columns: 1fr; gap: 2px; } }
 .admin-page .actions button { display: inline-flex; align-items: center; gap: 8px; }
-.admin-page .actions button .fa-icon, .admin-page .actions button svg { width: 1em; height: 1em; flex: none; }
+.admin-page .actions button .text-icon, .admin-page .actions button svg { width: 1em; height: 1em; flex: none; }
 .storage-list dt, .storage-list dd { font-size: .95rem; }
 /* Health: the verdict and one card per part. */
 .health-summary { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; border-width: 2px; border-style: solid; }

@@ -6,6 +6,7 @@ import { Avatar } from '../players/avatar.js';
 import { translate } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from '../room/extras.text.js';
 const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+import { Icon } from '../presentation/icons.js';
 import './room-extras.css';
 
 type View = RoomSnapshot['view'];
@@ -17,11 +18,13 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
   if (!state.break.active) return null;
   const minutes = state.break.startedAt ? Math.max(0, Math.floor((now - Date.parse(state.break.startedAt)) / 60_000)) : 0;
   return <div className="break-overlay" role="dialog" aria-modal="true" aria-labelledby="break-title">
-    <p className="break-icon" aria-hidden="true">{t('break.icon')}</p>
+    {/* Canvas page 21 (Rm_breakPhone, Rm_breakHost, Rm_breakTv): the game's break mark in a tile, how long it has been, and only the host's Continue. */}
+    <p className="break-icon" aria-hidden="true"><span>{t('break.icon')}</span></p>
     <h2 id="break-title">{t('break.title')}</h2>
     <p>{t('break.text')}</p>
-    {minutes > 0 && <p className="break-time">{minutes} min</p>}
+    {minutes > 0 && <p className="break-time"><Icon name="clock" size={16} />{minutes} min</p>}
     {host && <button className="primary big" disabled={disabled} onClick={onContinue}>{t('break.host')}</button>}
+    {host && <p className="break-host-note">{state.break.votes > 0 ? x('breakHostVotes', { votes: state.break.votes, count: state.players.length }) : x('breakHostOnly')}</p>}
   </div>;
 }
 

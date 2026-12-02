@@ -161,7 +161,7 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
       <h2 id={title} ref={heading} tabIndex={-1}>{deleting ? t('deleteTitle') : importing ? graphText('importData') : edit ? t(canEdit ? 'edit' : 'viewing') : t('title')}</h2>
       <div className="graph-library-header-actions">
         {!edit && !importing && !deleting && !d.readOnly && <button type="button" className="accent with-icon" onClick={() => { setNotice(undefined); setImporting(true); }}>
-          <Icon name="bars" size={18} />{graphText('importShort')}
+          <Icon name="chart-column" size={18} />{graphText('importShort')}
         </button>}
         {edit && d.definition && <GraphPreviewButton definition={(edit.source?.definition ?? d.definition) as Definition} graph={edit.graph} question={edit.question} />}
         <button type="button" className="small-button" disabled={busy}
@@ -230,11 +230,11 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
                 </button>
                 {editable && <>
                   <button type="button" className="small-button icon-only" disabled={busy} aria-label={t('editNamed', { name })} title={t('edit')} onClick={() => void open(entry, 'edit')}>
-                    <Icon name="edit" size={20} />
+                    <Icon name="pencil" size={20} />
                   </button>
                   <button type="button" className="small-button icon-only danger-icon" disabled={busy} aria-label={t('deleteNamed', { name })} title={t('deleteTitle')}
                     onClick={() => { setNotice(undefined); setIssue(undefined); setDeleting(entry); }}>
-                    <Icon name="trash" size={20} />
+                    <Icon name="trash-2" size={20} />
                   </button>
                 </>}
               </div>

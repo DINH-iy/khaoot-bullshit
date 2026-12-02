@@ -169,7 +169,7 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
         {saved.styles.map(style => <div key={style.id} className="saved-style">
           <StyleCard name={style.name} theme={resolveTheme(...below, style.theme)} on={current?.own?.id === style.id} onClick={() => chooseStyle(style.theme)} />
           <button type="button" className="small-button icon-only danger-icon" aria-label={t('styleRemoveLabel', { name: style.name })} title={t('styleRemoveLabel', { name: style.name })}
-            onClick={() => setRemoving(style)}><Icon name="trash" size={16} /></button>
+            onClick={() => setRemoving(style)}><Icon name="trash-2" size={16} /></button>
         </div>)}
         {/* Saving this look as a new style: a tile like the styles, with a dashed edge. */}
         <button type="button" className="preset-card new-style-card" aria-label={t('styleSaveNew')} title={t('styleSaveNew')} onClick={() => setNaming(true)}><Icon name="plus" size={22} /><span>{t('newStyle')}</span></button>

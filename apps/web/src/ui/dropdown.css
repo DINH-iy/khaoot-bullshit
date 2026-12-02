@@ -1,6 +1,8 @@
 .editor .ed-dropdown, .room .ed-dropdown, .ed-dropdown { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px 6px 12px; border-radius: 8px; border: 1px solid var(--e-border, var(--r-line, light-dark(#928b9f, #655e74))); background: var(--e-panel, var(--r-surface, light-dark(#fff, #252130))); color: var(--e-text, var(--r-text, light-dark(#221f2a, #f4efff))); font: inherit; font-weight: 400; text-align: left; cursor: pointer; }
 .ed-dropdown > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ed-dropdown svg { flex: none; color: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3))); transition: transform .15s; }
+.ed-dropdown svg { flex: none; color: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3))); transition: rotate var(--ui-dur-pop) var(--ui-ease); }
+/* The chevron turns while the list is open. */
+.ed-dropdown[aria-expanded=true] > svg { rotate: 180deg; }
 .ed-dropdown[aria-expanded=true] { border-color: var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); box-shadow: 0 0 0 1px var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); } .ed-dropdown[aria-expanded=true] svg { transform: rotate(180deg); }
 .ed-dropdown-placeholder { color: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3))); }
 .ed-dropdown-list { position: fixed; z-index: 1400; overflow: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 1px; padding: 6px; border-radius: 12px; border: 1px solid var(--e-border, var(--r-line, light-dark(#928b9f, #655e74))); background: var(--e-panel, var(--r-surface, light-dark(#fff, #252130))); color: var(--e-text, var(--r-text, light-dark(#221f2a, #f4efff))); box-shadow: 0 12px 32px rgb(0 0 0 / .3); }
@@ -17,4 +19,5 @@
 .ed-dropdown:disabled { cursor: default; opacity: .55; }
 .ed-dropdown:focus-visible { outline: 2px solid var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); outline-offset: 2px; }
 .language-picker .ed-dropdown, .room .language-picker .ed-dropdown { min-height: 40px; width: auto; padding: 6px 10px 6px 12px; border-radius: 999px; font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .ed-dropdown svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ed-dropdown svg { transition: none; } .ed-dropdown-list.ui-pop-in { animation-name: ui-fade-in; } }
+@keyframes ui-fade-in { from { opacity: 0; } }

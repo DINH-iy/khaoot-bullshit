@@ -8,7 +8,7 @@ type Feature = 'quiz' | 'order' | 'writing' | 'drawing' | 'uploads' | 'votes' | 
  * how long it takes, and the colours of its look (for its cover). Never
  * prompts, answers or anything else from inside the rounds.
  */
-export function gameFacts(definition: GameDefinition): { features: Feature[]; minutes: number; colors: { from: string; to: string; accent: string } } {
+export function gameFacts(definition: GameDefinition): { features: Feature[]; minutes: number; colors: { from: string; to: string; accent: string; answers: string[] } } {
   const stages = allStages(definition).map(entry => entry.stage); const found = new Set<Feature>();
   for (const stage of stages) {
     if (stage.kind === 'collect') found.add(({ choice: 'quiz', order: 'order', text: 'writing', drawing: 'drawing', media: 'uploads' } as const)[stage.input.kind]);
@@ -24,5 +24,5 @@ export function gameFacts(definition: GameDefinition): { features: Feature[]; mi
   const average = stages.reduce((sum, stage) => sum + (stage.durationMs ?? 60_000) + 20_000, 0) / Math.max(1, stages.length);
   const minutes = Math.max(1, Math.round(maxPathStages(definition) * average / 60_000));
   const theme = resolveTheme(definition.presentation?.theme);
-  return { features: [...found], minutes, colors: { from: theme.colors.background, to: theme.colors.answers[1] ?? theme.colors.accent, accent: theme.colors.accent } };
+  return { features: [...found], minutes, colors: { from: theme.colors.background, to: theme.colors.answers[1] ?? theme.colors.accent, accent: theme.colors.accent, answers: theme.colors.answers.slice(0, 4) } };
 }

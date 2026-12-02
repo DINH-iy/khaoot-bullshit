@@ -5,6 +5,7 @@ import { useLanguage, type Language } from '../../i18n/language.js';
 import { cardText, type Definition } from '../model.js';
 import type { DraftState } from '../shell/use-draft.js';
 import { layerOf, withLayer, type Scope } from './layer.js';
+import { StyleTransfer } from './style-transfer.js';
 import { ThemePanel } from './theme-panel.js';
 import { TranslatedTextsPanel } from './texts-panel.js';
 import { AnimationPanel } from './animation-panel.js';
@@ -67,6 +68,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       {section === 'animations' && <AnimationPanel animations={layer.animations} below={below.animations ?? {}} onChange={animations => update({ animations }, 'animations')} />}
       {section === 'phoneMenu' && <PhoneMenuPanel icons={game.phoneMenuIcons} onChange={phoneMenuIcons => update({ phoneMenuIcons }, 'phoneMenuIcons')} />}
       </fieldset>
+      {live.kind === 'game' && <StyleTransfer definition={definition} readOnly={d.readOnly} apply={next => d.change(next)} />}
     </aside>
     <section className="look-preview-area" aria-label={t('previewLabel')}>
       <LookContext.Provider value={look}><LookPreview definition={definition} scope={live} style={style} className={themeClass(look.theme)} selected={selected.length === 1 ? selected[0] : undefined}

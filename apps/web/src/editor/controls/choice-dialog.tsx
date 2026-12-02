@@ -1,10 +1,11 @@
+import type { IconName } from '../../presentation/icons.js';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { translate } from '../../i18n/texts.js';
 import { CONTROLS_TEXTS } from './controls.text.js';
 const t = (key: keyof typeof CONTROLS_TEXTS.en, values?: Record<string, string | number>) => translate(CONTROLS_TEXTS, key, values);
 import { Icon } from './icons.js';
 
-export interface CardChoice { value: string; label: string; description: string; icon?: string }
+export interface CardChoice { value: string; label: string; description: string; icon?: IconName }
 /** A tab of choices in the popup; choices in no group are under "Other". */
 export interface ChoiceGroup { key: string; name: string; values: readonly string[] }
 
@@ -74,7 +75,7 @@ export function ChoiceDialog({ title, intro, choices, value, groups, onPick, onC
     </header>
     <div ref={cards} className="choice-cards">
       {pageCards.map(choice => <button key={choice.value} type="button" className="choice-card" aria-pressed={value !== undefined ? choice.value === value : undefined} onClick={() => onPick(choice.value)}>
-        {choice.icon && <Icon name={choice.icon} />}<span className="choice-copy"><span className="choice-title"><strong>{choice.label}</strong>
+        {choice.icon && <Icon size={20} name={choice.icon} />}<span className="choice-copy"><span className="choice-title"><strong>{choice.label}</strong>
           {choice.value === value && <span className="choice-current">{t('chosen')}</span>}</span><small>{choice.description}</small></span>
       </button>)}
     </div>

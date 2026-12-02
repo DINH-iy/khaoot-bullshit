@@ -5,7 +5,7 @@ import { PoolFeltFields } from '../head-to-head/eight-ball/felt-fields.js';
 import { HOSTED_POOL_TEXTS } from '../head-to-head/eight-ball/hosted.text.js';
 import { PoolStartFields } from '../head-to-head/eight-ball/start-fields.js';
 import { useTexts } from '../i18n/texts.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { PickerDialog } from './challenge-pickers.js';
 import { st } from './side-api.js';
 
@@ -18,7 +18,7 @@ export function PoolChallengeSettings({ value, onChange }: { value: PoolSettings
 
   return <div>
     <button type="button" className="challenge-settings-trigger" aria-haspopup="dialog" onClick={() => setDraft(value)}>
-      <FaIcon name="gear" /> {st('gameSettings')}
+      <Icon name="settings" /> {st('gameSettings')}
     </button>
     {draft && <PickerDialog title={st('gameSettings')} onClose={close}
       footer={<button type="button" className="primary" onClick={() => { onChange(draft); close(); }}>{st('applySettings')}</button>}>

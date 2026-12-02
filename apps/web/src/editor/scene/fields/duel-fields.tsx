@@ -20,8 +20,8 @@ const points = (milli: unknown) => typeof milli === 'string' ? String(Number(mil
 const milli = (text: string) => { const value = Math.round(Number(text)); return Number.isFinite(value) && value >= 0 ? String(Math.min(value, 999_999_999) * 1000) : '0'; };
 
 // Every way a duel can be won: a contest in the room, or a game on the two phones.
-const duelChoices = (): CardChoice[] => [{ value: 'host', label: t('anyContest'), description: t('anyContestText'), icon: 'duel' },
-  ...HEAD_TO_HEAD_KEYS.map(key => ({ value: key, label: gameName(key), description: t('onPhones', { description: gameDescription(key) }), icon: 'duel' }))];
+const duelChoices = (): CardChoice[] => [{ value: 'host', label: t('anyContest'), description: t('anyContestText'), icon: 'swords' as const },
+  ...HEAD_TO_HEAD_KEYS.map(key => ({ value: key, label: gameName(key), description: t('onPhones', { description: gameDescription(key) }), icon: 'swords' as const }))];
 
 /**
  * A duel's settings: who duels (a random pair or the host's pick), how it is won
@@ -68,7 +68,7 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
       <Segmented label={t('whoDuels')} value={String(stage['pick'] ?? 'random')} choices={[{ value: 'random', label: t('twoRandom') }, { value: 'host', label: t('hostPicks') },
         ...(game === 'eight-ball' ? [{ value: 'teams', label: pool('teams') }] : [])]} onChange={pick => set({ pick }, 'pick')} />
       {teamPool && (addTeams ? <button type="button" className="pool-team-setup" onClick={addTeams}>
-        <span className="pool-team-setup-icon"><Icon name="teams" size={18} /></span>
+        <span className="pool-team-setup-icon"><Icon name="users" size={18} /></span>
         <span>{pool('addTeams')}</span>
         <Icon name="plus" size={18} />
       </button> : <p className="pool-team-setup" role="status">

@@ -22,12 +22,12 @@ test('the host counts a wrong answer as correct after the reveal, and the player
     expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
     expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
     await host.goto(`${baseURL}/?room=${roomId}`);
-    const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+    const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
     for (const [phone, name] of [[ada, 'Ada'], [ben, 'Ben']] as const) {
       await phone.goto(`${baseURL}/?code=${code}`);
       await phone.getByLabel('Your name').fill(name);
-      await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
       await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
     }
     await host.getByRole('button', { name: 'Start the game' }).click();

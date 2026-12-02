@@ -383,11 +383,11 @@ export function Inspector({ definition, node, problems, onChange, onDelete, onCl
   useEffect(() => { if (!asked || readOnly) return; if (asked === 'replace') setReplacing(true); else setSaving(true); onAsked?.(); }, [asked, readOnly, onAsked]);
   const text = cardText(definition, node); const start = definition.startNodeKey === node.key;
   const actions: MenuAction[] = [
-    ...(start ? [] : [{ label: t('startHere'), icon: 'start', onSelect: () => onChange({ ...definition, startNodeKey: node.key }) }]),
-    ...(onDuplicate ? [{ label: t('duplicate'), icon: 'copy', onSelect: onDuplicate }] : []),
-    ...(prefab ? [{ label: t('savePrefab'), icon: 'prefab', onSelect: () => setSaving(true) }] : []),
-    { label: replacement('action'), icon: 'edit', onSelect: () => setReplacing(true) },
-    { label: t('deleteScene'), icon: 'trash', danger: true, onSelect: () => setConfirming(true) }];
+    ...(start ? [] : [{ label: t('startHere'), icon: 'flag-triangle-right' as const, onSelect: () => onChange({ ...definition, startNodeKey: node.key }) }]),
+    ...(onDuplicate ? [{ label: t('duplicate'), icon: 'copy' as const, onSelect: onDuplicate }] : []),
+    ...(prefab ? [{ label: t('savePrefab'), icon: 'layers' as const, onSelect: () => setSaving(true) }] : []),
+    { label: replacement('action'), icon: 'pencil' as const, onSelect: () => setReplacing(true) },
+    { label: t('deleteScene'), icon: 'trash-2' as const, danger: true, onSelect: () => setConfirming(true) }];
   return <aside className="inspector" aria-labelledby="inspector-heading">
     <div className="inspector-head">
       <span className={`ed-kind thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`} aria-hidden="true"><Icon name={sceneIcon(text.kind, text.input)} size={18} /></span>
@@ -446,7 +446,7 @@ function DrawGames({ definition, node, onChange }: { definition: Definition; nod
         onChange={game => onChange(withDrawGame(definition, node.key, option.key, game as MinigameKey), `${node.key}:draw-${option.key}`)}
         options={MINIGAME_KEYS.map(key => ({ value: key, label: TEAM_MINIGAMES.includes(key) ? t('teamGameRound', { game: gameName(key) }) : gameName(key), disabled: key !== games[position] && games.includes(key) }))} />
       <button type="button" className="small-button icon-only danger-icon" disabled={options.length <= 2} aria-label={t('removeGame', { number: position + 1 })} title={t('removeGame', { number: position + 1 })}
-        onClick={() => onChange(setRouteOptions(definition, node.key, options.filter(entry => entry.key !== option.key)))}><Icon name="trash" size={16} /></button></div>)}
+        onClick={() => onChange(setRouteOptions(definition, node.key, options.filter(entry => entry.key !== option.key)))}><Icon name="trash-2" size={16} /></button></div>)}
     <button type="button" className="small-button" disabled={options.length >= 8 || !unused} onClick={() => unused && onChange(setRouteOptions(definition, node.key,
       [...options, { key: uniqueKey('game', options.map(entry => entry.key)), label: gameName(unused) }]))}><Icon name="plus" size={16} /> {t('addGame')}</button>
   </fieldset>;

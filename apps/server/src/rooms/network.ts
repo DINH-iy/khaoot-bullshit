@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { RoomWordsSchema, ChatModerationSchema, ChatSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -85,7 +85,16 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     return { role: 'host' as const, creatorId: room.hostId, actingPlayerId: principal.actor.playerId, credentialProof: principal.actor.credentialProof };
   };
   const people = createRoomPeople(client, config);
-  const seats = createSeatReclaim(client, config, connectedPlayers, (id, playerId) => { io.in(`player:${id}:${playerId}`).disconnectSockets(true); });
+  // When each seat's last phone left, for “left 4 min ago” on the take-over screen. Presence only (never game state),
+  // so it lives in this process: forgotten on a restart and capped, oldest first.
+  const awayAt = new Map<string, number>(); const AWAY_LIMIT = 5000;
+  const markAway = (id: string, playerId: string) => {
+    if (connectedPlayers(id).has(playerId)) return;
+    const key = `${id}:${playerId}`; awayAt.delete(key); awayAt.set(key, Date.now());
+    while (awayAt.size > AWAY_LIMIT) awayAt.delete(awayAt.keys().next().value!);
+  };
+  const seats = createSeatReclaim(client, config, connectedPlayers, (id, playerId) => { io.in(`player:${id}:${playerId}`).disconnectSockets(true); },
+    (id, playerId) => awayAt.get(`${id}:${playerId}`));
   const snapshot = async (principal: Principal) => {
     const selfId = principal.actor.role === 'player' ? principal.actor.playerId : null;
     const screen = screenConnected(principal.sessionId);
@@ -133,8 +142,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       roomAssert(room && room.status !== 'FINISHED', 'ROOM_NOT_AVAILABLE');
       const definition = parseDefinition(room.gameVersion.definition);
       const look = definition.presentation;
-      const joining = await people.joinInfo(room.id, readRoomState(room.state));
-      return { ok: true, data: RoomLookSchema.parse({ title: definition.title, presentation: { texts: look?.texts ?? {}, translations: look?.translations, animations: look?.animations ?? {}, themes: look?.theme ? [look.theme] : [] }, ...joining }) };
+      const [joining, players] = await Promise.all([people.joinInfo(room.id, readRoomState(room.state)), client.sessionPlayer.count({ where: { sessionId: room.id, leftAt: null } })]);
+      return { ok: true, data: RoomLookSchema.parse({ title: definition.title, presentation: { texts: look?.texts ?? {}, translations: look?.translations, animations: look?.animations ?? {}, themes: look?.theme ? [look.theme] : [] }, ...joining, players, started: room.status !== 'LOBBY' }) };
     } catch (error) { return reply.code(error instanceof RoomError && error.code === 'RATE_LIMITED' ? 429 : 404).send(failure(error, reply.request)); }
   });
   app.get('/api/rooms/seats/:roomCode', async (request, reply) => {
@@ -239,12 +248,34 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       roomAssert(input.success, 'INVALID_COMMAND');
       const action = input.data;
       if (action.action === 'report') await chat.report(principal, action.messageId);
+      else if (action.action === 'remove') await chat.remove(principal, action.messageId);
       else if (action.action === 'show') {
-        const message = await chat.quote(principal, action.messageId);
+        const message = await chat.quote(principal, action.messageId); roomAssert(message.text, 'FORBIDDEN');
         roomAssert(await reactions.showText(principal.sessionId, message.from, message.text), 'FORBIDDEN');
       } else await chat.mute(principal, action.playerId, action.muted);
       return { ok: true, data: {} };
     } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+  });
+  // Chat photos (canvas page 21): a JPEG the phone made smaller, to the whole room; fetched only by people who can see it.
+  void app.register(async scope => {
+    scope.addContentTypeParser('image/jpeg', { parseAs: 'buffer', bodyLimit: CHAT_PICTURE_MAX_BYTES }, (_request, body, done) => { done(null, body); });
+    scope.post('/api/rooms/:sessionId/chat/picture', async (request, reply) => {
+      try {
+        const principal = await chatPrincipal(request);
+        const size = z.object({ width: z.coerce.number().int().min(1).max(4096), height: z.coerce.number().int().min(1).max(4096) }).safeParse(request.query);
+        roomAssert(size.success && Buffer.isBuffer(request.body), 'INVALID_COMMAND');
+        await chat.sendPicture(principal, request.body, size.data);
+        return { ok: true, data: {} };
+      } catch (error) { return reply.code(error instanceof RoomError && error.code === 'RATE_LIMITED' ? 429 : 403).send(failure(error, reply.request)); }
+    });
+    scope.get('/api/rooms/:sessionId/chat/picture/:pictureId', async (request, reply) => {
+      try {
+        const principal = await chatPrincipal(request);
+        const pictureId = z.uuid().safeParse((request.params as { pictureId?: string }).pictureId); roomAssert(pictureId.success, 'INVALID_COMMAND');
+        const data = await chat.picture(principal, pictureId.data);
+        return reply.header('cache-control', 'private, no-store').header('x-content-type-options', 'nosniff').type('image/jpeg').send(data);
+      } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+    });
   });
   // A break: a player votes for (or withdraws from) one, the host calls one. The host ends it by continuing the game.
   app.post('/api/rooms/:sessionId/break', async (request, reply) => {
@@ -403,7 +434,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   io.on('connection', socket => {
     const original = socket.data['principal'] as Principal; const id = original.sessionId;
     void socket.join([`session:${id}`, `${original.role}:${id}`, `credential:${original.id}`]);
-    if (original.actor.role === 'player') void socket.join(`player:${id}:${original.actor.playerId}`);
+    if (original.actor.role === 'player') { void socket.join(`player:${id}:${original.actor.playerId}`); awayAt.delete(`${id}:${original.actor.playerId}`); }
     if (original.role !== 'display') void client.gameSession.updateMany({
       where: { id, idleCloseAt: { not: null } }, data: { idleCloseAt: null },
     }).catch(() => app.log.warn({ event: 'idle_room_reset_failed' }, 'Could not reset empty room timer'));
@@ -461,7 +492,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
         .then(data => ack({ ok: true, data })).catch(error => { ack(failure(error, socketPlace('room.heartbeat'))); if (error instanceof RoomError && ['UNAUTHORIZED', 'CREDENTIAL_EXPIRED'].includes(error.code)) socket.disconnect(true); }).finally(() => { heartbeating = false; });
     });
     io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_connected', role: original.role }, 'Room connected');
-    socket.on('disconnect', reason => { clearTimeout(expiry); stopMinigames(); io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_disconnected', reason }, 'Room disconnected'); });
+    socket.on('disconnect', reason => { clearTimeout(expiry); stopMinigames(); if (original.actor.role === 'player') markAway(id, original.actor.playerId); io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_disconnected', reason }, 'Room disconnected'); });
   });
 
   const connectedRoomIds = () => [...new Set([...io.sockets.sockets.values()].map(socket => (socket.data['principal'] as Principal).sessionId))];

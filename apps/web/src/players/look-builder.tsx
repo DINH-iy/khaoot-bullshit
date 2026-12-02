@@ -7,6 +7,7 @@ import { useTexts } from '../i18n/texts.js';
 import { describeLook, partName } from './character-parts.text.js';
 import { BUILDER_TEXTS } from './look-builder.text.js';
 import { Avatar } from './avatar.js';
+import { Icon } from '../presentation/icons.js';
 
 const SAVED = 'party_look';
 /** The look this phone used last, so a new game starts with it. */
@@ -102,45 +103,58 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
     firstSignal.current = finishSignal;
     void finish();
   }, [finishSignal, confirm, working]);
+  const pickFile = (file: File | undefined) => { if (file) void attempt(() => sendPhoto(sessionId, file), 'photo'); };
+  const finishLabel = tab === 'draw' && drawn && drawing.strokes.length ? t('useDrawing') : t(confirm ? 'save' : 'done');
+  // Canvas page 08 (boards LookChar, LookColour, LookHat, LookPhoto, LookPhotoSending, LookDraw): a full page with
+  // Cancel · Your look · Save on top, the three kinds as a segmented control, and Save my look pinned at the bottom.
   return <section className="look-builder" aria-labelledby="look-builder-heading">
-    <header className="look-header">
+    <header className="look-bar">
+      {confirm ? <button type="button" className="look-bar-cancel" disabled={working} onClick={onCancel}>{t('cancel')}</button> : <span />}
       <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{t('yourLook')}</h2>
-      <div className="look-tabs look-modes" role="tablist" aria-label={t('style')}>{MODES.map(entry =>
-        <button key={entry} type="button" role="tab" disabled={working} aria-selected={mode === entry}
-          onClick={() => setTab(entry === 'body' ? lastPart.current : entry)}>{t(entry)}</button>)}</div>
+      {/* Save on top only where the look waits for it; where every choice is used at once, Done at the bottom is enough. */}
+      {confirm ? <button type="button" className="look-bar-save" disabled={busy || working} onClick={() => void finish()}>{t('saveShort')}</button> : <span />}
     </header>
-    <div className="look-content">
-      {mode !== 'draw' && <div className="look-hero"><Avatar look={shown} size={90} label={`${name}: ${describeLook(shown)}`} />
-        <div className="actions">{shown.picture ? <button type="button" className="ghost" onClick={() => { setDraftPhoto(undefined); setLook(character); }}>{t('character')}</button>
-          : <button type="button" className="ghost" onClick={() => setLook(surprise())}>{t('surprise')}</button>}</div></div>}
-      {mode === 'body' && <div className="look-tabs look-parts" role="tablist" aria-label={t('part')}>{PARTS.map(entry =>
-        <button key={entry} type="button" role="tab" aria-selected={tab === entry} onClick={() => {
-          lastPart.current = entry;
-          setTab(entry);
-        }}>{t(entry === 'body' ? 'shape' : entry)}</button>)}</div>}
-      {options.length > 0 && <div className={`look-options${tab === 'color' ? ' colors' : ''}`} role="radiogroup" aria-label={t(tab)}>
-        {options.map(option => <button key={option.key} type="button" role="radio" aria-checked={chosen === option.key} aria-label={option.label} onClick={() => setLook(option.look)}>
-          {tab === 'color' ? <span className="swatch" style={{ background: LOOK_COLORS[Number(option.key)] }} /> : <Avatar look={option.look} size={56} />}
-          {tab !== 'color' && <span className="option-name">{option.label}</span>}</button>)}
+    <div className="look-tabs look-modes" role="tablist" aria-label={t('style')}>{MODES.map(entry =>
+      <button key={entry} type="button" role="tab" disabled={working} aria-selected={mode === entry}
+        onClick={() => setTab(entry === 'body' ? lastPart.current : entry)}>{t(entry)}</button>)}</div>
+    <div className={`look-content look-${mode}`}>
+      {mode === 'body' && <>
+        <div className="look-hero">
+          <Avatar look={shown} size={150} label={`${name}: ${describeLook(shown)}`} />
+          {shown.picture ? <button type="button" className="look-surprise" onClick={() => { setDraftPhoto(undefined); setLook(character); }}>{t('character')}</button>
+            : <button type="button" className="look-surprise" onClick={() => setLook(surprise())}><Icon name="dices" size={14} />{t('surprise')}</button>}
+        </div>
+        <div className="look-tabs look-parts" role="tablist" aria-label={t('part')}>{PARTS.map(entry =>
+          <button key={entry} type="button" role="tab" aria-selected={tab === entry} onClick={() => { lastPart.current = entry; setTab(entry); }}>{t(entry === 'body' ? 'shape' : entry)}</button>)}</div>
+        {options.length > 0 && <div className={`look-options${tab === 'color' ? ' colors' : ''}`} role="radiogroup" aria-label={t(tab === 'body' ? 'shape' : tab as Exclude<Tab, 'body'>)}>
+          {options.map(option => <button key={option.key} type="button" role="radio" aria-checked={chosen === option.key} aria-label={option.label} onClick={() => setLook(option.look)}>
+            {tab === 'color' ? <span className="swatch" style={{ background: LOOK_COLORS[Number(option.key)] }} /> : <Avatar look={option.look} size={54} />}
+            {tab !== 'color' && <span className="option-name">{option.label}</span>}</button>)}
+        </div>}
+      </>}
+      {mode === 'photo' && <div className="look-picture">
+        <div className={`look-hero look-photo-circle${working ? ' sending' : ''}`}><Avatar look={shown} size={200} label={`${name}: ${describeLook(shown)}`} />
+          {working && <span className="look-photo-busy" aria-hidden="true"><Icon name="loader-circle" size={44} className="join-spinner" /></span>}</div>
+        <p className="look-note">{working ? t('sending') : t('photoCut')}</p>
+        <div className="look-photo-buttons">
+          <label className="look-file"><Icon name="camera" size={18} />{t('takeSelfie')}<input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" capture="user" disabled={working}
+            onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; pickFile(file); }} /></label>
+          <label className="look-file"><Icon name="image" size={18} />{t('choosePhoto')}<input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" disabled={working}
+            onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; pickFile(file); }} /></label>
+        </div>
+        <p className="look-small">{t('photoSeen')}</p>
       </div>}
-      {tab === 'photo' && <div className="look-picture">
-        <p>{t('photoHint')}</p>
-        <label className="button-like">{t('choosePhoto')}<input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" capture="user" disabled={working}
-          onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void attempt(() => sendPhoto(sessionId, file), 'photo'); }} /></label>
-      </div>}
-      {tab === 'draw' && <div className="look-picture">
-        <DrawingPad value={drawing} onChange={setDrawing} maxStrokes={200} label={t('drawPicture')} disabled={working} />
+      {mode === 'draw' && <div className="look-picture look-draw-pad">
+        <DrawingPad value={drawing} onChange={setDrawing} maxStrokes={200} label={t('drawPicture')} disabled={working} namedSizes />
       </div>}
     </div>
     <footer className="look-footer">
-      {working && <p role="status">{t('sending')}</p>}
+      {/* The button itself says “Sending your picture…”; screen readers hear it once. */}
+      {working && <p role="status" className="visually-hidden">{t('sending')}</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <div className="actions">
-        {confirm && <button type="button" className="ghost" disabled={working} onClick={onCancel}>{t('cancel')}</button>}
-        <button type="button" className="primary" disabled={busy || working} onClick={() => void finish()}>
-          {tab === 'draw' && drawn && drawing.strokes.length ? t('useDrawing') : t(confirm ? 'save' : 'done')}
-        </button>
-      </div>
+      <button type="button" className="primary look-save" disabled={busy} aria-busy={working || undefined} onClick={() => void finish()}>
+        {working && <Icon name="loader-circle" size={18} className="join-spinner" />}<span>{working ? t('sending') : finishLabel}</span>
+      </button>
     </footer>
   </section>;
 }

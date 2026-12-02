@@ -1,4 +1,4 @@
-import { FaIcon } from '../../presentation/icons.js';
+import { Icon } from '../../presentation/icons.js';
 import { COURSE_WIDTH, SPEED_RUN_COURSE, SPEED_RUN_START, type MinigameSettings, type RaceDirection } from '@party/contracts';
 import { defineTexts, translate, useTexts } from '../../i18n/texts.js';
 import type { StepRenderer } from '../shared/steps/step-game.js';
@@ -20,7 +20,7 @@ export function SpeedRunBoard({ cell = SPEED_RUN_START, course = SPEED_RUN_COURS
     {/* A little track: raised walls, a start pad, a checkered finish with its flag, and the runner as a glowing ball. */}
     {course.join('').split('').map((tile, index) => <span key={index} aria-hidden="true"
       className={`race-cell${tile === '#' ? ' wall' : ''}${index === cell ? ' runner' : ''}${tile === 'F' ? ' finish' : ''}${tile === 'S' ? ' start' : ''}`}>
-      {index === cell ? <span className="race-ball" /> : tile === 'F' ? <FaIcon name="flag" /> : null}
+      {index === cell ? <span className="race-ball" /> : tile === 'F' ? <Icon name="flag" /> : null}
     </span>)}
   </div>;
 }

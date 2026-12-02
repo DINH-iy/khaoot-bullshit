@@ -69,6 +69,9 @@ describe('people: a phone always joins as the same person', () => {
     expect(seats).toHaveLength(1); expect(seats[0]).toMatchObject({ displayName: name, personId: person.id });
     expect((await call('GET', `/api/rooms/${room.sessionId}`, undefined, second)).json().data.selfPlayerId).toBe(seats[0]!.id);
     expect((await call('GET', `/api/rooms/${room.sessionId}`, undefined, first)).json().data.selfPlayerId).toBe(seats[0]!.id);
+    // “This phone now plays as …” shows the person's own stats: one room so far, no wallet yet (so no chips). A guest gets none.
+    expect((await call('GET', '/api/people/me', undefined, person.cookie)).json().data.stats).toEqual({ games: 1 });
+    expect((await call('GET', '/api/people/me')).json().data).not.toHaveProperty('stats');
 
     // Signing phones out (or "not me" on one phone) makes them guests again; history stays.
     expect((await call('POST', '/api/people/forget', {}, secondPhone)).statusCode).toBe(200);

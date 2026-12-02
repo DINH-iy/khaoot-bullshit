@@ -122,6 +122,8 @@ A game can have a background playlist of songs from the media library (Game sett
 
 ### Look & feel
 
+In the editor, **Look & feel → The whole game → Game style JSON** exports the game and scene presentation layers. Use **Copy JSON** to transfer the same style through the clipboard. In the destination game choose **Paste JSON**, or open the exported file, then choose **Apply style**. Scene overrides match by scene key and part index. Shared fonts and media must already be available in the destination library.
+
 Leave `look` out for the standard look. Everything in it is optional, and a scene's `look` changes only that scene:
 
 ```json

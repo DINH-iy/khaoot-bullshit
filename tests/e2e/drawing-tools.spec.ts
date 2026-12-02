@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openRoomFor } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -28,7 +28,7 @@ async function line(page: Page, from: [number, number], to: [number, number]) {
 async function fits(page: Page) {
   for (const part of ['.drawing-surface', '.drawing-colors', '.drawing-widths', '.drawing-actions']) await expect(page.locator(part)).toBeInViewport({ ratio: 1 });
   // …and above the floating menu bar.
-  const tools = (await page.locator('.drawing-tools').boundingBox())!; const dock = (await page.locator('.phone-dock-buttons').boundingBox())!;
+  const tools = (await page.locator('.drawing-tools').boundingBox())!; const dock = (await page.locator('.phone-dock-bar').boundingBox())!;
   expect(tools.y + tools.height).toBeLessThanOrEqual(dock.y);
   // The send button too, wherever it is.
   const send = (await page.getByRole('button', { name: 'Send my drawing' }).boundingBox())!;
@@ -47,7 +47,7 @@ test('every drawing has the full toolbox with an eraser, and the host can give p
   expect((await host.request.post(`${api}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
 
   const big = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -57,7 +57,7 @@ test('every drawing has the full toolbox with an eraser, and the host can give p
     for (const [phone, name] of [[ada, 'Ada'], [bo, 'Bo']] as const) {
       await phone.goto(`${baseURL}/?code=${code}`);
       await phone.getByLabel('Your name').fill(name);
-      await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
       await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
     }
     await host.getByRole('button', { name: 'Start the game' }).click();
@@ -118,12 +118,12 @@ test('the look sheet and its drawing tools fit a narrow phone', async ({ browser
   test.skip(test.info().project.name === 'android-chrome', 'The phone is emulated in its own context below.');
   const host = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await host.goto(`${baseURL}/?host=1#owner=${token}`);
-  await host.getByRole('button', { name: 'Open room for Draw party' }).click();
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  await openRoomFor(host, 'Draw party');
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   for (const size of [{ width: 320, height: 640 }, { width: 360, height: 800 }]) {
     const phone = await (await browser.newContext({ viewport: size })).newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
-    await phone.getByLabel('Your name').fill(`Narrow ${size.width}`); await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByLabel('Your name').fill(`Narrow ${size.width}`); await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await phone.getByRole('button', { name: 'Change my look' }).click();
     await phone.getByRole('dialog', { name: 'Your look' }).getByRole('tab', { name: 'Draw' }).click();
     // Every tool stays inside the sheet's content, so nothing is cut off or needs sideways scrolling.

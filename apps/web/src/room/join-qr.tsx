@@ -4,7 +4,7 @@ import { formatRoomCode, RoomCodeSchema } from '@party/contracts';
 import { translate } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 
 export function publicJoinUrl(origin: string, code: string): string {
   const parsed = new URL(origin);
@@ -36,7 +36,7 @@ export function CopyIcon({ text, label, icon = 'copy' }: { text: string; label: 
   const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
   useEffect(() => { if (!copied) return; const timer = setTimeout(() => setCopied(null), 1600); return () => clearTimeout(timer); }, [copied]);
   return <button type="button" className={`icon-button copy-icon${copied === 'yes' ? ' copied' : ''}`} title={label} aria-label={copied === 'yes' ? x('copiedShort') : copied === 'no' ? x('couldNotCopy') : label}
-    onClick={() => { navigator.clipboard.writeText(text).then(() => setCopied('yes'), () => setCopied('no')); }}><FaIcon name={copied === 'yes' ? 'check' : copied === 'no' ? 'xmark' : icon} /></button>;
+    onClick={() => { navigator.clipboard.writeText(text).then(() => setCopied('yes'), () => setCopied('no')); }}><Icon name={copied === 'yes' ? 'check' : copied === 'no' ? 'x' : icon} /></button>;
 }
 
 /** The join link as a QR code, and (with `link`) the address under it with a copy button. */
@@ -44,7 +44,7 @@ export function JoinQr({ origin, roomCode, copy = true, link = true }: { origin:
   const url = publicJoinUrl(origin, roomCode);
   const image = useQr(url);
   return <div className="join-qr">
-    {image ? <img src={image.src} width={image.pixels} height={image.pixels} alt={x('scanToJoin', { code: roomCode })} /> : <p>{x('qrUnavailable')}</p>}
+    {image ? <img src={image.src} width={image.pixels} height={image.pixels} alt={x('scanToJoin', { code: formatRoomCode(roomCode) })} /> : <p>{x('qrUnavailable')}</p>}
     {link && <JoinLink url={url} copy={copy} />}
   </div>;
 }
@@ -54,5 +54,5 @@ export function JoinLink({ url, copy }: { url: string; copy: boolean }) {
 }
 /** The room code in big letters, with a copy button for the host. */
 export function BigCode({ roomCode, copy }: { roomCode: string; copy: boolean }) {
-  return <p className="big-code-row"><span className="big-code" aria-label={x('roomCode', { code: roomCode })}>{formatRoomCode(roomCode)}</span>{copy && <CopyIcon text={roomCode} label={x('copyRoomCode')} />}</p>;
+  return <p className="big-code-row"><span className="big-code" aria-label={x('roomCode', { code: formatRoomCode(roomCode) })}>{formatRoomCode(roomCode)}</span>{copy && <CopyIcon text={roomCode} label={x('copyRoomCode')} />}</p>;
 }

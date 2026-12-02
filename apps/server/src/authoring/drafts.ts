@@ -3,6 +3,15 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 import { contentHash, GameDefinitionSchema, unplayable, type GameDefinition } from '../game/definition.js';
 import { requireGame } from '../game/errors.js';
 import { builtInGames } from '../game/templates.js';
+import { allStages, maxPathStages } from '../game/graph.js';
+import { gameFacts } from '../hosting/game-facts.js';
+
+/** The host menu card of one of your games (rounds, time, what is in it, its colours); left out when the definition cannot be read. */
+function cardFacts(stored: unknown) {
+  const parsed = GameDefinitionSchema.safeParse(stored); if (!parsed.success) return {};
+  const definition = parsed.data; const stages = allStages(definition);
+  return { card: { stageCount: maxPathStages(definition), timed: stages.some(entry => entry.stage.durationMs !== null), branches: stages.some(entry => entry.stage.kind === 'route'), ...gameFacts(definition) } };
+}
 import { friendlyMessage } from './messages.js';
 import { importDefinition, parseText } from './import.js';
 import { EditorLayoutSchema } from '@party/contracts';
@@ -101,10 +110,10 @@ export function createAuthoring(client: PrismaClient) {
     return { name: person?.name ?? 'Former editor', you: game.authorPersonId === access.personId };
   }
   function summary(game: { id: string; title: string }, draft: DraftActivity & { revision: number; definition: unknown }, latest: { number: number; createdAt: Date; contentHash: string } | null, inspected = inspectDefinition(draft.definition),
-    who: { author?: GameSummary['author']; shared?: boolean; can?: ReadonlySet<GamePermission> } = {}): GameSummary {
+    who: { author?: GameSummary['author']; shared?: boolean; can?: ReadonlySet<GamePermission>; card?: GameSummary['card'] } = {}): GameSummary {
     return { gameId: game.id, title: game.title, revision: draft.revision, ...draftActivity(draft), issueCount: inspected.issues.length,
       published: latest ? { number: latest.number, publishedAt: latest.createdAt.toISOString(), matchesDraft: inspected.definition !== null && contentHash(inspected.definition) === latest.contentHash } : null,
-      ...(who.author !== undefined ? { author: who.author } : {}), ...(who.shared ? { shared: true } : {}), ...(who.can ? { can: [...who.can] } : {}) };
+      ...(who.author !== undefined ? { author: who.author } : {}), ...(who.shared ? { shared: true } : {}), ...(who.can ? { can: [...who.can] } : {}), ...(who.card ? { card: who.card } : {}) };
   }
   const draftView = (game: { id: string; title: string; builtInKey?: string | null }, draft: DraftActivity & { revision: number; definition: unknown }, latest: Parameters<typeof summary>[2]): Draft => {
     const inspected = inspectDefinition(draft.definition);
@@ -125,6 +134,7 @@ export function createAuthoring(client: PrismaClient) {
       return games.map(game => summary(game, game.draft!, game.versions[0] ?? null, undefined, {
         author: game.authorPersonId ? { name: game.author?.name ?? 'Former editor', you: game.authorPersonId === access.personId } : null,
         shared: access.personId !== null && game.authorPersonId !== access.personId,
+        ...cardFacts((game.versions[0] as { definition?: unknown } | undefined)?.definition ?? game.draft!.definition),
         can: seesAll(access) || game.authorPersonId === access.personId ? ALL_GAME : new Set((game.shares[0]?.role.permissions ?? []).filter((permission): permission is GamePermission => (GAME_PERMISSIONS as readonly string[]).includes(permission))) }));
     },
     async activity(creatorId: string, access: EditorAccess) {

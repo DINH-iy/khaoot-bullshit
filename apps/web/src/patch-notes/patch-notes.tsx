@@ -4,7 +4,8 @@ import './patch-notes.css';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
-export function PatchNotesButton() {
+/** The button that opens the patch notes; `label` replaces “Patch notes” (the join screen says “What’s new” in the player's language). */
+export function PatchNotesButton({ label, className = '' }: { label?: string; className?: string } = {}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [notes, setNotes] = useState(PATCH_NOTES);
@@ -29,9 +30,9 @@ export function PatchNotesButton() {
     }
   }
 
-  return <div className="patch-notes">
-    <button className="patch-notes-trigger" type="button" lang="en" aria-haspopup="dialog" onClick={() => void open()}>
-      Patch notes
+  return <div className={`patch-notes ${className}`}>
+    <button className="patch-notes-trigger" type="button" lang={label ? undefined : 'en'} aria-haspopup="dialog" onClick={() => void open()}>
+      {label ?? 'Patch notes'}
     </button>
     <dialog ref={dialog} className="patch-notes-dialog" lang="en" aria-labelledby={title}>
       <header className="patch-notes-header">

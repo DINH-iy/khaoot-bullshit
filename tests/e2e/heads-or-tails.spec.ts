@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -25,7 +25,7 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
   await openHostFold(host, 'Shared screen');
   await host.getByRole('button', { name: 'Create display link' }).click();
@@ -35,11 +35,11 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
   const mobile = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   try {
     await display.goto(href);
-    await expect(display.getByRole('heading', { name: `Room ${code}` })).toBeVisible();
+    await expect(display.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
     const phone = await mobile.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada', { exact: true }).first()).toBeVisible();
 
     await (await openPhoneMenu(phone)).getByRole('button', { name: 'Games', exact: true }).click();
@@ -106,14 +106,14 @@ test('Heads or Tails can wait for the host to flip the coin after the guesses cl
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
   const mobile = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   try {
     const phone = await mobile.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Bo');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await host.getByRole('button', { name: 'Start the game' }).click();
     await phone.getByRole('button', { name: 'Heads', exact: true }).tap();
     await host.getByRole('button', { name: 'Close answers' }).click();

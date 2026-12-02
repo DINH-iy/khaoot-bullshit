@@ -96,7 +96,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
     {!compact && (known && !inDraw ? <div className="configuration-game"><strong>{gameName(game)}</strong>{gameButton}</div> : gameButton)}
     {/* A new minigame starts from its own defaults and a fitting timer; a team minigame gets round-only teams of two, which the host can change. */}
     {picking && <ChoiceDialog title={t('chooseTitle')} intro={t('chooseIntro')} value={known ? game : undefined}
-      choices={MINIGAME_KEYS.map(key => ({ value: key, label: gameName(key), description: gameDescription(key), icon: 'minigame' }))}
+      choices={MINIGAME_KEYS.map(key => ({ value: key, label: gameName(key), description: gameDescription(key), icon: 'gamepad-2' as const }))}
       groups={MINIGAME_GROUPS.map(group => ({ key: group.key, name: group.name, values: group.games }))}
       onPick={next => { setPicking(false); if (next !== game) edit(current => withMinigame(current, next as MinigameKey, definition), 'game'); }} onClose={() => setPicking(false)} />}
     {known && !settings && <p className="hint warn" role="alert">{t('misfit')} <button type="button" className="small-button" onClick={() => edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'reset')}>{t('standardSettings')}</button></p>}

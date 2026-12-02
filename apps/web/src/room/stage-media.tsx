@@ -4,7 +4,7 @@ import { MEDIA_CONTROL_TEXTS } from './media-control.text.js';
 import { useTexts } from '../i18n/texts.js';
 import { YOUTUBE_TEXTS } from '../presentation/youtube.text.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
 import { AudioWaveform } from './audio-waveform.js';
 import { formatRemaining } from './stage-timer.js';
@@ -17,7 +17,7 @@ const canPlayHere = (role: Role, displayConnected: boolean) => role === 'display
 
 function MediaNote({ role, song = false }: { role: Role; song?: boolean }) {
   const t = useTexts(EXTRAS_TEXTS);
-  return <p className="stage-media note"><FaIcon name="tv" /> {t(song
+  return <p className="stage-media note"><Icon name="tv" /> {t(song
     ? role === 'player' ? 'listenScreen' : 'songScreen'
     : role === 'player' ? 'watchScreen' : 'videoScreen')}</p>;
 }
@@ -31,7 +31,7 @@ export function StageYouTube({ clip, role, displayConnected, label, paused = fal
   if (!canPlayHere(role, displayConnected)) return <MediaNote role={role} />;
   return <figure className="stage-media youtube">
     {preview && !opened
-      ? <button type="button" className="primary" onClick={() => setOpened(true)}><FaIcon name="play" /> {x('playVideo')}</button>
+      ? <button type="button" className="primary" onClick={() => setOpened(true)}><Icon name="play" /> {x('playVideo')}</button>
       : <YouTubeFrame clip={clip} title={`${t('title')} · ${label}`} paused={paused} autoPlay={preview || !paused} preview={preview} control={control} />}
     <a className="hint" href={youtubeWatchUrl(clip.videoId, clip.startSeconds)} target="_blank" rel="noreferrer">{t('open')}</a>
   </figure>;
@@ -193,7 +193,7 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
         {media.waveform !== false && <AudioWaveform url={media.url} duration={audio.duration} currentTime={audio.time} start={start} end={end} bars />}
         <div className="scene-audio-transport">
           <button type="button" className="scene-audio-toggle" onClick={toggle} disabled={paused} aria-label={t(audio.playing ? 'pauseSong' : 'playSong')}>
-            <FaIcon name={audio.playing ? 'pause' : 'play'} />
+            <Icon name={audio.playing ? 'pause' : 'play'} />
           </button>
           <div className="scene-audio-timeline">
             <input type="range" aria-label={t('seekSong')} aria-valuetext={formatRemaining(elapsed * 1000)} min={0} max={clipLength} step={.01} value={elapsed}
@@ -209,7 +209,7 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
                 {...(media.trim && { clip: { start, ...(end !== undefined && { end }) } })} />
               <div className="audio-player-transport">
                 <button type="button" className="small-button" onClick={toggle} disabled={paused}>
-                  <FaIcon name={audio.playing ? 'pause' : 'play'} /> {t(audio.playing ? 'pauseSong' : 'playSong')}
+                  <Icon name={audio.playing ? 'pause' : 'play'} /> {t(audio.playing ? 'pauseSong' : 'playSong')}
                 </button>
                 {volume}
               </div>
@@ -217,7 +217,7 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
           </AudioDialogButton>}
         </div>
       </div>}
-    {media.kind === 'video' && blocked && !paused && <button type="button" className="primary stage-media-play" onClick={play}><FaIcon name="play" /> {t('playVideo')}</button>}
+    {media.kind === 'video' && blocked && !paused && <button type="button" className="primary stage-media-play" onClick={play}><Icon name="play" /> {t('playVideo')}</button>}
   </figure>;
 }
 
@@ -226,8 +226,8 @@ export function MediaHostControls({ onControl }: { onControl: (action: MediaCont
   const c = useTexts(MEDIA_CONTROL_TEXTS);
   return <div className="media-host-controls" role="group" aria-label={c('controls')}>
     <span>{c('controls')}</span>
-    <button type="button" aria-label={`${c('play')} · ${c('controls')}`} onClick={() => onControl('play')}><FaIcon name="play" /> {c('play')}</button>
-    <button type="button" aria-label={`${c('pause')} · ${c('controls')}`} onClick={() => onControl('pause')}><FaIcon name="pause" /> {c('pause')}</button>
-    <button type="button" aria-label={`${c('restart')} · ${c('controls')}`} onClick={() => onControl('restart')}><FaIcon name="arrow-rotate-left" /> {c('restart')}</button>
+    <button type="button" aria-label={`${c('play')} · ${c('controls')}`} onClick={() => onControl('play')}><Icon name="play" /> {c('play')}</button>
+    <button type="button" aria-label={`${c('pause')} · ${c('controls')}`} onClick={() => onControl('pause')}><Icon name="pause" /> {c('pause')}</button>
+    <button type="button" aria-label={`${c('restart')} · ${c('controls')}`} onClick={() => onControl('restart')}><Icon name="undo-2" /> {c('restart')}</button>
   </div>;
 }

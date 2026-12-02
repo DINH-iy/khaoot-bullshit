@@ -176,6 +176,15 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     const another = await player(f, 'Same name'); expect(another.cookie).not.toBe(first.cookie);
     expect((await prisma.playerCredential.findMany({ where: { sessionId: f.sessionId } })).every(row => /^[0-9a-f]{64}$/.test(row.tokenHash))).toBe(true);
   });
+  it('tells the join screen how many players are in the room and whether it started, and nothing for a wrong code', async () => {
+    const f = await room();
+    const look = async (code: string) => app.inject({ method: 'GET', url: `/api/rooms/look/${code}`, headers });
+    expect((await look(f.roomCode)).json()).toMatchObject({ ok: true, data: { players: 0, started: false } });
+    await player(f, 'One'); await player(f, 'Two');
+    expect((await look(f.roomCode)).json()).toMatchObject({ ok: true, data: { players: 2, started: false } });
+    const unknown = f.roomCode === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ';
+    const missing = await look(unknown); expect(missing.statusCode).toBe(404); expect(missing.json()).toMatchObject({ ok: false, error: { code: 'ROOM_NOT_AVAILABLE' } });
+  });
   it.each(['websocket', 'polling'] as const)('authenticates %s transport and measures round trips', async transport => {
     const f = await room(); const p = await player(f); const client = await socketFor(f.sessionId, p.cookie, { transports: [transport] });
     expect((await sync(client, f.sessionId)).role).toBe('player');
@@ -289,7 +298,7 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
 });
 
 describe('taking over a seat from a new phone', () => {
-  const seatsOf = async (code: string) => (await app.inject({ method: 'GET', url: `/api/rooms/seats/${code}`, headers })).json().data as { approval: boolean; seats: { id: string; displayName: string }[] };
+  const seatsOf = async (code: string) => (await app.inject({ method: 'GET', url: `/api/rooms/seats/${code}`, headers })).json().data as { approval: boolean; started?: boolean; seats: { id: string; displayName: string; team?: string; points?: number; awayMinutes?: number }[] };
   const reclaim = (roomCode: string, playerId: string, requestId: string) => api('/api/rooms/reclaim', { roomCode, playerId, requestId });
   const hostPost = (f: Awaited<ReturnType<typeof room>>, path: string, body: unknown) => api(`/api/rooms/${f.sessionId}/${path}`, body, f.cookie);
   const seatOf = async (f: Awaited<ReturnType<typeof room>>, name: string) => (await prisma.sessionPlayer.findFirstOrThrow({ where: { sessionId: f.sessionId, displayName: name } })).id;
@@ -307,7 +316,9 @@ describe('taking over a seat from a new phone', () => {
     expect((await reclaim(f.roomCode, adaId, randomUUID())).json()).toEqual({ ok: false, error: { code: 'SEAT_UNAVAILABLE' } });
 
     const gone = socketEvent(adaSocket, 'disconnect'); adaSocket.disconnect(); await gone;
-    await expect.poll(async () => (await seatsOf(f.roomCode)).seats).toEqual([{ id: adaId, displayName: 'Ada' }]);
+    // The free seat with what the take-over screen shows: its points so far and how long ago its phone left.
+    await expect.poll(async () => (await seatsOf(f.roomCode)).seats).toEqual([{ id: adaId, displayName: 'Ada', points: 0, awayMinutes: 0 }]);
+    expect((await seatsOf(f.roomCode)).started).toBe(true);
     // Approval is off by default: the new phone gets the seat at once.
     const requestId = randomUUID(); const taken = await reclaim(f.roomCode, adaId, requestId);
     expect(taken.json()).toEqual({ ok: true, data: { status: 'approved', sessionId: f.sessionId } });
@@ -329,6 +340,18 @@ describe('taking over a seat from a new phone', () => {
     await hostPost(f, 'revoke', { playerId: benId });
     await expect.poll(async () => (await seatsOf(f.roomCode)).seats).toEqual([]);
     expect((await reclaim(f.roomCode, benId, randomUUID())).json().error.code).toBe('SEAT_UNAVAILABLE');
+  });
+
+  it('leaves the points out of the seat list when the room hides scores from players', async () => {
+    const f = await room(); const ada = await player(f, 'Ada');
+    const adaSocket = await socketFor(f.sessionId, ada.cookie);
+    expect((await hostPost(f, 'settings', { showScores: false })).statusCode).toBe(200);
+    const gone = socketEvent(adaSocket, 'disconnect'); adaSocket.disconnect(); await gone;
+    await expect.poll(async () => (await seatsOf(f.roomCode)).seats.map(seat => seat.displayName)).toEqual(['Ada']);
+    const [seat] = (await seatsOf(f.roomCode)).seats;
+    expect(seat).not.toHaveProperty('points');
+    expect(seat?.awayMinutes).toBe(0);
+    expect((await seatsOf(f.roomCode)).started).toBe(false);
   });
 
   it('waits for the host when approval is switched on, and lets only the host decide', async () => {
@@ -394,4 +417,31 @@ it('keeps room chat opt-in, limits team and private messages to their audiences,
   expect((await get(cal.cookie)).statusCode).toBe(403);
   expect((await api(settings, { chat: true }, f.cookie)).statusCode).toBe(200);
   expect(await messages(cal.cookie)).toEqual([]);
+});
+
+it('sends a chat photo to the room as a JPEG only, shows it to the room only, and lets the host remove it', async () => {
+  const f = await room();
+  const [ada, bo] = await Promise.all([player(f, 'Ada'), player(f, 'Bo')]);
+  const chat = `/api/rooms/${f.sessionId}/chat`;
+  expect((await api(`/api/rooms/${f.sessionId}/settings`, { chat: true }, f.cookie)).statusCode).toBe(200);
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+  const upload = (cookie: string, body: Buffer, type = 'image/jpeg') => app.inject({ method: 'POST', url: `${chat}/picture?width=640&height=480`, headers: { ...headers, cookie, 'content-type': type }, payload: body });
+  // Only a real JPEG, only from a player.
+  expect((await upload(ada.cookie, Buffer.from('<svg/>'))).statusCode).toBe(403);
+  expect((await upload(ada.cookie, jpeg, 'image/png')).statusCode).toBe(415);
+  expect((await upload(f.cookie, jpeg)).statusCode).toBe(403);
+  expect((await upload(ada.cookie, jpeg)).statusCode).toBe(200);
+  const read = async (cookie: string) => (await app.inject({ method: 'GET', url: chat, headers: { ...headers, cookie } })).json().data.messages as { id: string; picture?: { id: string; width: number } }[];
+  const [message] = (await read(bo.cookie)).filter(entry => entry.picture);
+  expect(message?.picture?.width).toBe(640);
+  const fetchPicture = (cookie: string) => app.inject({ method: 'GET', url: `${chat}/picture/${message!.picture!.id}`, headers: { ...headers, cookie } });
+  const seen = await fetchPicture(bo.cookie);
+  expect(seen.statusCode).toBe(200); expect(seen.headers['content-type']).toBe('image/jpeg'); expect(seen.headers['cache-control']).toBe('private, no-store');
+  expect(seen.rawPayload.equals(jpeg)).toBe(true);
+  // Someone outside the room cannot fetch it; a player cannot remove it; the host can, and then it is gone.
+  expect((await app.inject({ method: 'GET', url: `${chat}/picture/${message!.picture!.id}`, headers })).statusCode).toBe(403);
+  expect((await api(`${chat}/moderation`, { action: 'remove', messageId: message!.id }, bo.cookie)).statusCode).toBe(403);
+  expect((await api(`${chat}/moderation`, { action: 'remove', messageId: message!.id }, f.cookie)).statusCode).toBe(200);
+  expect((await fetchPicture(bo.cookie)).statusCode).toBe(403);
+  expect((await read(bo.cookie)).some(entry => entry.picture)).toBe(false);
 });

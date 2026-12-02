@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { defaultLook, type RoomSnapshot, type UndercoverRole, type UndercoverView } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
-import { FaIcon } from '../../presentation/icons.js';
+import { Icon } from '../../presentation/icons.js';
 import { useServerNow } from '../shared/clock.js';
 import { UNDERCOVER_TEXTS } from './undercover.text.js';
 import './undercover.css';
@@ -36,9 +36,9 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
   const act: UndercoverAct = (action, round, extra) => { if (live) onAct(action, round, extra); };
   // Moving on: the host at any time, anyone else once the time is up.
   const next = (label: string) => live && view.phase !== 'done' && (host || (me && timeUp)) ? <button type="button" className="ghost uc-next" disabled={disabled} onClick={() => act('next', view.round)}>
-    <FaIcon name="arrow-right" /> {host && !timeUp ? u('hostNext') : label}</button> : null;
+    <Icon name="arrow-right" /> {host && !timeUp ? u('hostNext') : label}</button> : null;
   const role = (value: UndercoverRole) => u(value === 'civilian' ? 'civilian' : value === 'undercover' ? 'undercover' : 'white');
-  const timer = left !== null && view.phase !== 'done' ? <span className="uc-time" role="timer"><FaIcon name="stopwatch" /> {u('timeLeft', { seconds: left })}</span> : null;
+  const timer = left !== null && view.phase !== 'done' ? <span className="uc-time" role="timer"><Icon name="timer" /> {u('timeLeft', { seconds: left })}</span> : null;
 
   return <div className={`uc-table phase-${view.phase}`}>
     {me && data?.own !== undefined && <OwnWord word={data.own.word} />}
@@ -49,7 +49,7 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
 
     {view.phase === 'clues' && <>
       <p className="uc-ask">{view.speakerId === me ? <strong>{u('yourTurn')}</strong> : u('speaking', { name: nameOf(state, view.speakerId) })}</p>
-      {view.speakerId === me && live && <button type="button" className="primary big uc-main" disabled={disabled} onClick={() => act('clued', view.round)}><FaIcon name="check" /> {u('clued')}</button>}
+      {view.speakerId === me && live && <button type="button" className="primary big uc-main" disabled={disabled} onClick={() => act('clued', view.round)}><Icon name="check" /> {u('clued')}</button>}
       {view.speakerId !== me && next(u('nextPlayer'))}
     </>}
 
@@ -85,7 +85,7 @@ function OwnWord({ word }: { word: string | null }) {
   const u = useTexts(UNDERCOVER_TEXTS); const [shown, setShown] = useState(false);
   return <div className="uc-word" role="group" aria-label={u('yourWord')}>
     {shown ? <><p className="uc-word-text">{word === null ? <><strong>{u('mrWhite')}</strong><small>{u('mrWhiteHint')}</small></> : <strong>{word}</strong>}</p>
-      <button type="button" className="ghost" onClick={() => setShown(false)}><FaIcon name="lock" /> {u('hideWord')}</button></>
+      <button type="button" className="ghost" onClick={() => setShown(false)}><Icon name="lock" /> {u('hideWord')}</button></>
       : <button type="button" className="uc-reveal" onClick={() => setShown(true)}>{u('showWord')}</button>}
   </div>;
 }

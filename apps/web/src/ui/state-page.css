@@ -1,0 +1,10 @@
+/* StatePage (canvas page 11): the board's sizes, the app's tokens. */
+.state-page { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px 28px; background: var(--ui-bg); color: var(--ui-text); font-family: var(--ui-font); text-align: center; }
+.state-page-icon { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 4px; border-radius: 18px; background: var(--ui-accent-soft); color: var(--ui-text); }
+.state-page-icon.warn { background: var(--ui-warn-bg); } .state-page-icon.neutral { background: var(--ui-soft); }
+.state-page h1 { margin: 0; font: 800 1.75rem/1.15 var(--ui-font); letter-spacing: -.02em; }
+.state-page > p { max-width: 22rem; margin: 0; color: var(--ui-muted); font: 400 .9375rem/1.5 var(--ui-font); }
+.state-page-actions { width: min(100%, 22rem); display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.state-page > p.state-page-detail { margin-top: 16px; display: flex; align-items: center; gap: 8px; font: 400 .75rem/1.4 var(--ui-font); }
+.state-page-detail code { font: .75rem ui-monospace, Menlo, monospace; }

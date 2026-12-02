@@ -2,31 +2,34 @@
 .room .phase-pill { justify-self: start; margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--r-accent); color: var(--r-accent-ink); font-weight: 800; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
 .room .phase-pill.teams { font-size: 1rem; }
 
-/* Phone: the round fills the screen; one Menu button holds scores, players, reactions, break, side games and sound. */
-.room-player { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-.phone-dock-buttons { position: fixed; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; align-items: center; gap: 8px; }
-.room .dock-button { display: inline-flex; align-items: center; gap: 8px;
-  min-height: 52px; padding: 0 20px; border-radius: 999px; font-weight: 800; background: color-mix(in srgb, var(--r-surface) 92%, black); color: var(--r-text);
-  border: 1px solid var(--r-line); box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
-.room .dock-button.dock-react, .room .dock-button.dock-menu { min-height: 44px; width: 44px; padding: 0; justify-content: center; }
-.room .dock-button.dock-menu { position: relative; }
-.room .dock-menu .dock-dot { position: absolute; top: 6px; right: 6px; }
+/* Phone: the dock (phone-dock.tsx, canvas page 21) is always at the bottom: the full bar in the lobby and between rounds,
+   the slim one (Menu, React, Break) while this phone is needed. Colours from the game's style. */
+.room-player { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.phone-dock-bar { position: fixed; z-index: 15; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(calc(100% - 24px), 440px); box-sizing: border-box;
+  display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: min(22px, var(--r-radius, 22px));
+  background: color-mix(in srgb, var(--r-surface) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 26px rgb(0 0 0 / .35); }
+.room .phone-dock-bar .dock-item { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; min-height: 0; padding: 0 2px;
+  border: 0; border-radius: min(16px, var(--r-radius, 16px)); background: transparent; color: var(--r-text); box-shadow: none; }
+.room .phone-dock-bar .dock-item:is(:hover, [aria-expanded=true], [aria-pressed=true]) { background: color-mix(in srgb, var(--r-text) 9%, transparent); }
+.phone-dock-bar .dock-item small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(11px * var(--r-scale, 1)); font-weight: 600; line-height: 1.2; }
+.phone-dock-bar .dock-icon { position: relative; display: grid; place-items: center; width: 24px; height: 22px; }
+.phone-dock-bar .dock-icon .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; color: inherit; font-size: 18px; }
+.phone-dock-bar .dock-icon .app-icon { width: 20px; height: 20px; }
+.phone-dock-bar .dock-dot { position: absolute; top: -1px; right: -3px; width: 8px; height: 8px; margin: 0; border-radius: 50%; background: #ff3d7f; }
+/* Short phones (SE): the dock sits closer to the edge so the round keeps its room. */
+@media (max-height: 600px) { .phone-dock-bar { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: no-preference) { .room .phone-dock-bar .dock-item { transition: background-color 150ms ease-out, transform 100ms cubic-bezier(.2, .8, .2, 1); } .room .phone-dock-bar .dock-item:active { transform: scale(.97); } }
 .dock-react .phone-menu-icon { background: transparent; }
-.room .dock-button > span[aria-hidden] { font-size: 1.2rem; line-height: 1; }
-.room .dock-button .dock-dot { width: 10px; height: 10px; margin-left: 0; }
+/* The lobby's quick picks show the game's icon on its own, 28 px (canvas page 15). */
+.lobby-game-icon .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; color: inherit; }
+.lobby-game-icon .phone-menu-icon .app-icon { width: 28px; height: 28px; }
+.lobby-games-all .lobby-game-icon .phone-menu-icon .app-icon { width: 16px; height: 16px; }
 /* Inside the menu: big tiles in a grid, easy to hit with a thumb. */
 .phone-dock { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .room :is(.phone-dock, .phone-menu-footer) > button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border-radius: 16px; background: var(--r-card); border: 1px solid var(--r-line); }
 .room .phone-dock > button:is(:active, [aria-pressed=true]) { background: var(--r-card-strong); }
 .phone-menu-footer { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 10px; margin-top: 2px; border-top: 1px solid var(--r-line); }
-.room .phone-menu-footer > :is(.menu-settings, .menu-language) {
-  min-height: 72px; gap: 4px; color: var(--menu-ink); background: var(--menu-fill); border-color: var(--menu-edge);
-}
-.menu-settings { --menu-ink: #cbd9ff; --menu-fill: #293655; --menu-edge: #576b9b; }
-.menu-language { --menu-ink: #b9eedf; --menu-fill: #214740; --menu-edge: #498277; }
-.room .phone-menu-footer > :is(.menu-settings, .menu-language) :is(small, .phone-menu-icon) { color: inherit; }
-.room .phone-menu-footer > :is(.menu-settings, .menu-language) .phone-menu-icon { background: transparent; }
-.room .phone-menu-footer > :is(.menu-settings, .menu-language):hover { background: color-mix(in srgb, var(--menu-edge) 35%, var(--menu-fill)); }
+.room .phone-menu-footer > :is(.menu-settings, .menu-language, .leave-room):hover { background: color-mix(in srgb, var(--r-text) 12%, transparent); }
 .phone-menu-footer > .leave-room { grid-column: 3; }
 .room .leave-room, .room .phone-menu-footer > .leave-room {
   border-color: #ff7c8a; background: #a82037; color: #fff; text-decoration: none;
@@ -130,13 +133,13 @@
   border: 0; border-radius: 8px 0 0 8px; background: transparent; color: var(--cue-text); font: inherit; font-size: .85rem;
   text-overflow: ellipsis;
 }
-.round-sound-picker > .fa-icon { position: absolute; right: 8px; top: 50%; translate: 0 -50%; width: 11px; height: 11px;
+.round-sound-picker > .text-icon { position: absolute; right: 8px; top: 50%; translate: 0 -50%; width: 11px; height: 11px;
   pointer-events: none; color: var(--cue-muted); }
 .round-sound-fields .round-sound-preview {
   display: grid; place-items: center; min-width: 44px; width: 44px; min-height: 44px; margin: 0; padding: 0;
   border: 0; border-left: 1px solid var(--cue-line); border-radius: 0 8px 8px 0; background: transparent; color: var(--cue-text);
 }
-.round-sound-preview > .fa-icon { width: 13px; height: 13px; }
+.round-sound-preview > .text-icon { width: 13px; height: 13px; }
 .round-sound-fields .round-sound-preview:hover:enabled { background: color-mix(in srgb, var(--cue-focus) 12%, transparent); }
 .round-sound-fields :is(button, select):focus-visible { z-index: 1; outline: 2px solid var(--cue-focus); outline-offset: 1px; }
 .round-sound-hint { margin: 4px 0 7px; color: var(--cue-muted); font-size: .85rem; }
@@ -158,9 +161,13 @@
 /* Break: a calm full-screen pause for everyone. */
 .break-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
   background: color-mix(in srgb, var(--r-bg2) 94%, transparent); backdrop-filter: blur(8px); color: var(--r-text); }
-.break-overlay .break-icon { margin: 0; font-size: clamp(6rem, 30vw, 12rem); line-height: 1; animation: break-sway 4s ease-in-out infinite; }
-.break-overlay h2 { margin: 0; font-size: clamp(2.2rem, 8vw, 5rem); } .break-overlay p { margin: 0; font-size: 1.2rem; }
-.break-time { color: var(--r-muted); } .room .break-overlay button.big { width: auto; padding: 12px 32px; margin-top: 12px; }
+.break-overlay .break-icon { margin: 0 0 8px; display: grid; place-items: center; width: clamp(110px, 14vw, 180px); aspect-ratio: 1; border-radius: min(28px, var(--r-radius, 28px));
+  background: color-mix(in srgb, var(--r-accent) 22%, transparent); font-size: clamp(3.2rem, 7vw, 6rem); line-height: 1; }
+.break-overlay .break-icon span { display: block; animation: break-sway 4s ease-in-out infinite; }
+.break-overlay h2 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.5rem); font-weight: 800; } .break-overlay p { margin: 0; color: var(--r-muted); font-size: clamp(calc(15px * var(--r-scale, 1)), 2vw, 1.6rem); }
+.break-overlay .break-time { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); font-size: calc(16px * var(--r-scale, 1)); font-weight: 700; }
+.room .break-overlay button.big { width: auto; min-height: 56px; padding: 0 28px; margin-top: 16px; border-radius: min(16px, var(--r-radius, 16px)); font-size: calc(17px * var(--r-scale, 1)); }
+.break-overlay .break-host-note { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
 @keyframes break-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 
 /* Wheel of fortune. */
@@ -194,7 +201,7 @@
 /* The shared screen stays minimal: the round, nothing else. Connection tools appear only when something is wrong. */
 .room-display .room-connection .ghost, .room-display .conn-details, .room-display .conn.conn-ok { display: none; }
 .room-display .room-bar { padding-block: 10px; }
-@media (prefers-reduced-motion: reduce) { .break-icon, .wheel-disc, .finale-slide, .wheel-result.shown { animation: none; } .wheel-disc { transform: rotate(var(--turn)); } }
+@media (prefers-reduced-motion: reduce) { .break-icon, .break-icon span, .wheel-disc, .finale-slide, .wheel-result.shown { animation: none; } .wheel-disc { transform: rotate(var(--turn)); } }
 .room .phone-dock :is(button, a)[aria-disabled=true] { opacity: .5; }
 
 /* Host: the chips & side games switch, always visible in the host panel. */
@@ -223,11 +230,8 @@
 .music-settings { display: grid; gap: 6px; }
 .music-settings input[type=range] { width: 100%; }
 
-.phone-feedback-panel, .mic-test { display: grid; gap: .65rem; }
+.phone-feedback-panel { display: grid; gap: .65rem; }
 .phone-feedback-panel > label:not(.check) { display: grid; gap: .35rem; }
-.mic-test { border-top: 1px solid var(--line); padding-top: .65rem; }
-.mic-test h3, .mic-test p { margin: 0; }
-.mic-test meter { width: 100%; }
 .celebration-glow .celebration-points { box-shadow: 0 0 60px color-mix(in srgb, var(--r-accent) 65%, transparent); }
 .celebration-plain .celebration-points { animation-name: fade-only; }
 
@@ -299,3 +303,88 @@
 .cue-window span { position:absolute; inset-block:0; border-inline:2px solid var(--cue-focus); background:color-mix(in srgb,var(--cue-focus) 25%,transparent); pointer-events:none }
 .cue-library-list { list-style:none; padding:0; display:grid; gap:.35rem; max-height:50dvh; overflow-y:auto }
 .cue-library-list button { width:100%; text-align:start; padding:.6rem .8rem }
+
+/* The dock's sheets (canvas page 21: DockMenu, DockSettings, DockLanguage, DockMic): back arrow, “you” card, tiles four a row,
+   This phone as switch rows. Colours from the game's style; sizes times its text size. */
+.room button.sheet-back, .room button.sheet-close { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--r-text); }
+.room button.sheet-back { margin-left: -8px; }
+.menu-me { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 10px 12px; border-radius: min(16px, var(--r-radius, 16px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
+.menu-me-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.menu-me-text strong { font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; overflow-wrap: anywhere; }
+.menu-me-text small { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.room button.menu-me-look { flex: none; min-height: 40px; padding: 0 8px; border: 0; background: transparent; color: var(--r-accent); font-size: calc(14px * var(--r-scale, 1)); font-weight: 600; }
+.room .phone-dock { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.room .phone-dock > button { min-height: 76px; padding: 8px 4px; gap: 6px; border: 0; border-radius: min(16px, var(--r-radius, 16px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
+.room .phone-dock > button small { font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.room .phone-dock > button .phone-menu-icon { background: transparent; }
+.room .phone-dock > button[aria-disabled=true] { opacity: .45; }
+.menu-note { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.room .phone-menu-footer { border-top: 0; padding-top: 6px; }
+.room .phone-menu-footer > :is(.menu-settings, .menu-language, .leave-room) { min-height: 44px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; padding: 0 8px;
+  border: 0; border-radius: min(14px, var(--r-radius, 14px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); color: var(--r-text); }
+.room .phone-menu-footer > :is(.menu-settings, .menu-language) :is(small, .phone-menu-icon) { color: var(--r-text); }
+.room .phone-menu-footer small { font-size: calc(14px * var(--r-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room .phone-menu-footer > button .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; }
+.room .phone-menu-footer > button .app-icon { width: 16px; height: 16px; }
+.room .phone-menu-footer > .leave-room, .room .phone-menu-footer > .leave-room :is(small, .phone-menu-icon) { color: var(--r-bad); background: transparent; }
+.room .phone-menu-footer > .leave-room { background: color-mix(in srgb, var(--r-text) 6%, transparent); }
+.room .phone-menu-footer > .leave-room .phone-menu-icon { display: none; }
+/* This phone: settings as rows with a switch. */
+.phone-switches { display: flex; flex-direction: column; }
+.phone-switch-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); text-align: left; }
+.phone-switch-row:last-child { border-bottom: 0; }
+.room button.phone-switch-link { width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-radius: 0; background: transparent; font: inherit; }
+.phone-switch-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.phone-switch-text > span { font-size: calc(16px * var(--r-scale, 1)); font-weight: 600; }
+.phone-switch-text small { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.room button.phone-switch { position: relative; flex: none; width: 44px; height: 26px; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 25%, transparent); }
+.room button.phone-switch[aria-checked=true] { background: var(--r-accent); }
+.room button.phone-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform 180ms cubic-bezier(.2, .8, .2, 1); }
+.room button.phone-switch[aria-checked=true]::after { transform: translateX(18px); }
+.room button.phone-switch::before { content: ""; position: absolute; inset: -9px -4px; }
+@media (prefers-reduced-motion: reduce) { .room button.phone-switch::after { transition: none; } }
+.phone-settings-effects { margin-top: 12px; }
+/* Language: each language in its own words, with its name in yours. */
+.room .language-choices { display: flex; flex-direction: column; gap: 4px; }
+.room .language-choices > button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px; border: 0; border-radius: min(14px, var(--r-radius, 14px)); background: transparent; color: var(--r-text); text-align: left; }
+.room .language-choices > button[aria-pressed=true] { background: color-mix(in srgb, var(--r-accent) 16%, transparent); }
+.room .language-choices > button .app-icon { color: var(--r-accent); }
+.language-names { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.language-names strong { font-size: calc(16px * var(--r-scale, 1)); font-weight: 700; } .language-names small { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.sheet-note { margin: 12px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.45; }
+/* Bigger text (This phone): the round's questions and answers a size up on this phone only. */
+.phone-big-text .room-player .room-main { zoom: 1.15; }
+/* Microphone test (canvas board DockMic): a big round mic, 18 level bars, “Works! We can hear you.” */
+.mic-test { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.room button.mic-test-button { display: grid; place-items: center; width: 124px; height: 124px; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--r-ok) 22%, transparent); color: var(--r-text); box-shadow: inset 0 0 0 14px color-mix(in srgb, var(--r-ok) 12%, transparent); }
+.room button.mic-test-button:not(.on) { background: color-mix(in srgb, var(--r-text) 10%, transparent); box-shadow: none; }
+.mic-test-prompt { font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; }
+.mic-test-bars { width: 100%; display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 5px; }
+.mic-test-bars span { height: 26px; border-radius: 4px; background: color-mix(in srgb, var(--r-text) 14%, transparent); }
+.mic-test-bars span.ok { background: #22c55e; } .mic-test-bars span.warn { background: #facc15; } .mic-test-bars span.loud { background: #ef4444; }
+.mic-test-status { margin: 0; font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
+.mic-test-status.good { color: var(--r-ok); } .mic-test-status.bad { color: var(--r-bad); }
+.mic-test-note { margin: 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.45; }
+.sheet-player-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sheet-player-text small { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+/* React (canvas board DockReact): segmented React · Sounds, Recent / This game's own / All as labelled groups, 52-high tiles,
+   text stickers two wide in the accent, the count left at the bottom. Colours from the game's style. */
+.room .tray-tabs { margin-bottom: 6px; padding: 3px; border: 0; border-radius: min(12px, var(--r-radius, 12px)); background: color-mix(in srgb, var(--r-text) 8%, transparent); }
+.room .tray-tabs button { min-height: 38px; border-radius: min(10px, var(--r-radius, 10px)); font-size: calc(14px * var(--r-scale, 1)); font-weight: 600; }
+.room .tray-tabs button[aria-pressed=true] { background: var(--r-surface); color: var(--r-text); box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
+.reaction-heading { margin: 4px 0 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.reaction-grid { gap: 8px; }
+.room .reaction-grid button { min-height: 52px; border: 0; border-radius: min(12px, var(--r-radius, 12px)); background: color-mix(in srgb, var(--r-text) 8%, transparent); font-size: 1.5rem; }
+.room .reaction-grid button.sticker { font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; }
+.reaction-grid.own { margin-bottom: 0; }
+.reaction-foot { margin: 6px 0 0; display: flex; justify-content: space-between; gap: 12px; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
+/* Chat photos: a thumbnail in the message, the viewer over the sheet with Download, Report and (host) Remove. */
+.room button.chat-picture { display: block; max-width: min(100%, 240px); min-height: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: transparent; }
+.chat-picture img { display: block; width: 100%; height: auto; }
+.room label.chat-photo-button { display: grid; place-items: center; width: 44px; min-height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-text); cursor: pointer; }
+.room label.chat-photo-button:focus-within { outline: 3px solid var(--r-accent); outline-offset: 2px; }
+.chat-viewer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgb(0 0 0 / .85); }
+.chat-viewer img { max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto; border-radius: 12px; object-fit: contain; }
+.chat-viewer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.room .chat-viewer-actions :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; }

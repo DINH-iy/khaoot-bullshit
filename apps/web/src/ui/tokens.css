@@ -1,0 +1,78 @@
+/*
+ * The app's own design tokens (editor, host, admin, menus): docs/design/style.md › Tokens.
+ * The shared screen and player phones do not use these; they take everything from the game's style (--r-*).
+ * Light or dark follows the root's color-scheme (theme.ts), through light-dark(). An element with the class
+ * ui-scheme works the tokens out again for its own color-scheme (a light or dark area inside the page).
+ */
+:root, .ui-scheme {
+  /* Colours */
+  --ui-bg: light-dark(#f6f6f7, #131316);
+  --ui-chrome: light-dark(#fbfbfc, #17171b);
+  --ui-panel: light-dark(#ffffff, #1d1d22);
+  --ui-soft: light-dark(#f0f0f2, #26262c);
+  --ui-hover: light-dark(#f1f1f3, #26262c);
+  --ui-border: light-dark(#e4e4e8, #2c2c33);
+  --ui-border-soft: light-dark(#eeeef1, #25252b);
+  --ui-border-strong: light-dark(#cfcfd6, #3a3a42);
+  --ui-text: light-dark(#18181b, #ededf0);
+  --ui-muted: light-dark(#63636d, #a1a1ab);
+  --ui-accent: light-dark(#6d4fe0, #8b74ff);
+  --ui-accent-hover: light-dark(#5f42d2, #9c88ff);
+  --ui-accent-text: light-dark(#5638c9, #b9a8ff);
+  --ui-accent-soft: light-dark(#efebff, rgb(139 116 255 / .16));
+  --ui-on-accent: light-dark(#ffffff, #120b2e);
+  --ui-warn: light-dark(#b45309, #fbbf24);
+  --ui-warn-bg: light-dark(#fef3c7, #3a2c0c);
+  --ui-danger: light-dark(#dc2626, #f87171);
+  --ui-ok: light-dark(#16a34a, #22c55e);
+  --ui-scrim: light-dark(rgb(24 24 27 / .18), rgb(0 0 0 / .45));
+  --ui-shadow-far: light-dark(rgb(24 24 27 / .14), rgb(0 0 0 / .5));
+  --ui-shadow-near: light-dark(rgb(24 24 27 / .06), rgb(0 0 0 / .3));
+  --ui-shadow: 0 12px 40px var(--ui-shadow-far), 0 2px 6px var(--ui-shadow-near);
+  --ui-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent), 0 0 0 1px var(--ui-accent);
+
+  /* Type: rem, so browser text zoom keeps working (16px = 1rem). Changing numbers use tabular-nums. */
+  --ui-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ui-text-page: 700 1.5rem/1.25 var(--ui-font);         /* page title 24 */
+  --ui-text-dialog: 650 1.125rem/1.3 var(--ui-font);      /* dialog title 18 */
+  --ui-text-body: 500 .875rem/1.45 var(--ui-font);        /* body, row title 14 */
+  --ui-text-hint: 400 .75rem/1.45 var(--ui-font);         /* hint, sub 12 (muted) */
+  --ui-text-section: 600 .6875rem/1.3 var(--ui-font);     /* section label 11, caps, muted */
+  --ui-section-tracking: .04em;
+  --ui-size-button: .8125rem;                             /* 13 desktop */
+  --ui-size-button-phone: .9375rem;                       /* 15 phone */
+  --ui-text-code: 800 1.25rem/1.2 ui-monospace, "SF Mono", Menlo, monospace; /* room code */
+  --ui-code-tracking: .12em;
+
+  /* Space, size, radius */
+  --ui-space-1: 4px; --ui-space-2: 6px; --ui-space-3: 8px; --ui-space-4: 12px;
+  --ui-space-5: 16px; --ui-space-6: 20px; --ui-space-7: 24px; --ui-space-8: 32px;
+  --ui-control: 32px; --ui-control-phone: 44px; --ui-target: 44px;
+  --ui-radius-badge: 6px; --ui-radius-control: 8px; --ui-radius-card: 10px; --ui-radius-popover: 12px;
+  --ui-radius-dialog: 16px; --ui-radius-sheet: 20px;
+
+  /* Motion: transform and opacity only; out is about 70% of in. */
+  --ui-ease: cubic-bezier(.2, .8, .2, 1);
+  --ui-ease-sheet: cubic-bezier(.32, .72, 0, 1);
+  --ui-ease-bounce: cubic-bezier(.34, 1.56, .64, 1);      /* small pops only */
+  --ui-ease-out: ease-out;
+  --ui-dur-press: 100ms; --ui-dur-hover: 150ms; --ui-dur-switch: 180ms;
+  --ui-dur-pop: 180ms; --ui-dur-pop-out: 120ms;
+  --ui-dur-tab: 180ms; --ui-dur-scrim: 160ms; --ui-dur-panel: 220ms;
+  --ui-dur-sheet: 400ms; --ui-dur-sheet-out: 280ms;
+  --ui-dur-toast: 200ms; --ui-dur-reveal: 500ms; --ui-dur-count: 800ms;
+  --ui-toast-stay: 4s; --ui-toast-undo-stay: 6s;
+  --ui-press-scale: .97; --ui-pop-scale: .96; --ui-pop-shift: 4px; --ui-tab-shift: 6px;
+  --ui-lift: -1px; --ui-sheet-from: 100%; --ui-shake: 3px;
+}
+
+/* Reduced motion: nothing moves or scales, only short crossfades; icon state changes still swap. */
+@media (prefers-reduced-motion: reduce) {
+  :root, .ui-scheme {
+    --ui-press-scale: 1; --ui-pop-scale: 1; --ui-pop-shift: 0px; --ui-tab-shift: 0px;
+    --ui-lift: 0px; --ui-sheet-from: 0%; --ui-shake: 0px;
+    --ui-dur-press: 0ms; --ui-dur-switch: 0ms; --ui-dur-pop: 120ms; --ui-dur-pop-out: 80ms;
+    --ui-dur-tab: 120ms; --ui-dur-panel: 0ms; --ui-dur-sheet: 120ms; --ui-dur-sheet-out: 80ms;
+    --ui-dur-toast: 120ms; --ui-dur-reveal: 120ms; --ui-dur-count: 0ms;
+  }
+}

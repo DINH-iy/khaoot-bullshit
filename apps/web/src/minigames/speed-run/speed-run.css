@@ -32,7 +32,7 @@
   background: repeating-conic-gradient(#f4f4f4 0 25%, #1b1b1f 0 50%) 0 0 / 50% 50%;
   box-shadow: 0 0 0 2px var(--r-accent, #baa4ff), 0 0 12px color-mix(in srgb, var(--r-accent, #baa4ff) 60%, transparent);
 }
-.speed-run-board .race-cell.finish .fa-icon { width: 64%; height: 64%; box-sizing: border-box; padding: 10%; border-radius: 50%; background: #111c; color: var(--r-accent, #baa4ff); }
+.speed-run-board .race-cell.finish .text-icon { width: 64%; height: 64%; box-sizing: border-box; padding: 10%; border-radius: 50%; background: #111c; color: var(--r-accent, #baa4ff); }
 .speed-run-board .race-cell.runner { background: var(--race-floor); }
 .speed-run-board .race-ball {
   width: 70%; aspect-ratio: 1; border-radius: 50%;

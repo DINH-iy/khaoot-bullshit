@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { DEVICE_LOG_BODY_MAX, GameIdSchema, LogDetailSchema, LogListSchema, NewDeviceLogSchema, ServerProblemSchema, type LogSummary } from '@party/contracts';
+import { DEVICE_LOG_BODY_MAX, GameIdSchema, LogDetailSchema, LogListSchema, NewDeviceLogSchema, ServerProblemSchema, type LogSummary, formatRoomCode } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { DeviceLog, PrismaClient } from '../generated/prisma/client.js';
 import type { OwnerAccess } from '../hosting/owner-access.js';
@@ -44,7 +44,7 @@ async function summaries(client: PrismaClient, rows: SummaryRow[]): Promise<LogS
     const lobby = row.lobbyId ? lobbyName.get(row.lobbyId) : undefined; const code = row.sessionId ? roomCode.get(row.sessionId) : undefined;
     return {
       id: row.id, source: row.source === 'SERVER' ? 'server' : 'device', reason: row.reason, summary: row.summary,
-      sessionId: row.sessionId, lobbyId: row.lobbyId, place: [lobby && `Arcade ${lobby}`, code && `Room ${code}`].filter(Boolean).join(' · ') || null,
+      sessionId: row.sessionId, lobbyId: row.lobbyId, place: [lobby && `Arcade ${lobby}`, code && `Room ${formatRoomCode(code)}`].filter(Boolean).join(' · ') || null,
       who: `${ROLE_NAMES[row.role] ?? 'Device'}${name}`, requestId: row.requestId, createdAt: row.createdAt.toISOString(),
     };
   });

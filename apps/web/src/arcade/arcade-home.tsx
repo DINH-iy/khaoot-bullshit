@@ -9,7 +9,7 @@ import { ARCADE_PASSWORD_MIN, ARCADE_PASSWORD_MAX, ArcadeLeaderboardSchema, Arca
 import { newId, roomApi } from '../room/api.js';
 import { savedLook } from '../players/look-builder.js';
 import { useMe } from '../people/use-me.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { useSiteLookFrame } from '../presentation/site-look.js';
 import { arcadeProblem, arcadeResult, points } from './arcade-text.js';
 
@@ -47,7 +47,7 @@ export function ArcadeHome() {
   };
 
   return <main className={`room arcade ${frame.className}`} style={frame.style}>
-    <header className="room-bar"><div className="room-id"><p className="brand">party<span>.</span></p><p className="room-game">Arcade</p></div><a className="arcade-nav-button" href="/"><FaIcon name="arrow-right" turn={180} />Join a game with a code</a></header>
+    <header className="room-bar"><div className="room-id"><p className="brand">party<span>.</span></p><p className="room-game">Arcade</p></div><a className="arcade-nav-button" href="/"><Icon name="arrow-right" turn={180} />Join a game with a code</a></header>
     <div className="arcade-page">
       <h1>Arcade</h1>
       <p className="arcade-lead">Play the minigames with friends, without a host or a game: open a lobby and send its link, or join one below.</p>
@@ -84,7 +84,7 @@ function Leaderboards({ board, signedIn }: { board: ArcadeLeaderboard | null; si
   const [game, setGame] = useState<string | null>(null);
   const shown = board?.best.find(entry => entry.game === game) ?? board?.best[0];
   return <section className="arcade-card" aria-labelledby="boards-heading">
-    <h2 id="boards-heading"><FaIcon name="trophy" /> Leaderboards</h2>
+    <h2 id="boards-heading"><Icon name="trophy" /> Leaderboards</h2>
     <p className="arcade-meta">{signedIn ? 'Your results count here because this phone plays as you.' : 'Only people with a personal key are on these boards. Sign in with your key on the start page to be on them.'}</p>
     {!board ? <Loader label="Loading leaderboards…" /> : !board.wins.length ? <p>No results yet.</p> : <>
       <h3>Most wins</h3>

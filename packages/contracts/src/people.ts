@@ -15,7 +15,9 @@ export const PersonKeySchema = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJ
 /** A typed key (any case, spaces or dashes) or an older 43-character personal link. The server normalises it. */
 export const ClaimPersonSchema = z.object({ token: z.string().min(1).max(64) }).strict();
 /** Who this phone is, if anyone. */
-export const MeSchema = z.object({ person: z.object({ id: z.uuid(), name: z.string(), look: PlayerLookSchema.nullable(), canEdit: z.boolean() }).strict().nullable() }).strict();
+/** Who this phone is. `stats` (optional, newer servers): the person's chips (once they have a wallet) and how many rooms they played in. */
+export const MeSchema = z.object({ person: z.object({ id: z.uuid(), name: z.string(), look: PlayerLookSchema.nullable(), canEdit: z.boolean() }).strict().nullable(),
+  stats: z.object({ chips: z.number().int().optional(), games: z.number().int().min(0) }).strict().optional() }).strict();
 export type Me = z.infer<typeof MeSchema>;
 
 // `roleId`: the person's role (what they may do besides playing); `canEdit` (older form) gives the Editor role.

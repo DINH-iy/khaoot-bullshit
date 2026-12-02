@@ -2,7 +2,7 @@ import { SEQUENCE_TEXTS } from '../presentation/track-sequence.text.js';
 import { BUILTIN_SOUNDS, type EventCueSettings, type MusicMix, type MusicTimingSchema, type RevealSoundSchema } from '@party/contracts';
 import { useId, useRef, useState } from 'react';
 import { defineTexts, useTexts } from '../i18n/texts.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { uploadLibraryFile } from '../presentation/library-upload.js';
 import { CueLibrary } from './cue-library.js';
 import { CueTrim } from './cue-trim.js';
@@ -180,11 +180,11 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled }: {
               <option value="library">{seq('library')}</option>
               <option value="upload">{t('uploadCue')}</option>
             </select>
-            <FaIcon name="chevron-down" />
+            <Icon name="chevron-down" />
           </div>
           <button type="button" className="round-sound-preview" disabled={disabled || uploading || selected === 'off'}
             aria-label={t('previewSound', { sound: t(label) })} title={t('previewSound', { sound: t(label) })}
-            onClick={() => playEventCue(cue, selected)}><FaIcon name="play" /></button>
+            onClick={() => playEventCue(cue, selected)}><Icon name="play" /></button>
         </div>
         {typeof selected === 'object' && <CueTrim key={selected.id} sound={selected} limit={cue === 'tick' ? 1 : 6}
           disabled={disabled} change={sound => onChange({ ...value, [cue]: sound })} />}

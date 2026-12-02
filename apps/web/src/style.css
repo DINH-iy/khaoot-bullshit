@@ -1,3 +1,5 @@
+/* The app's design tokens (--ui-*): docs/design/style.md › Tokens. */
+@import "./ui/tokens.css";
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: light-dark(#f5f5f5, #161616); color: light-dark(#202020, #f4f4f4); }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -92,7 +94,7 @@ li { margin-bottom: 12px; } .small-button { margin-left: 12px; }
 /* A small secondary action: always a real button (outlined pill, often with an icon), never underlined text. */
 .link-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid light-dark(#c9c4d8, #4a4466); background: light-dark(#fff, #24212f); color: inherit; font: inherit; font-size: .95rem; font-weight: 600; text-decoration: none; cursor: pointer; }
 .link-button:hover:not(:disabled) { border-color: currentColor; }
-.link-button .fa-icon, .link-button svg { width: 1em; height: 1em; flex: none; }
+.link-button .text-icon, .link-button svg { width: 1em; height: 1em; flex: none; }
 .seat-requests { margin: 16px 0; }
 .team-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 12px; }
 .team-card { margin: 0; padding: 12px; border: 1px solid light-dark(#bbb, #777); border-radius: 12px; }
@@ -113,8 +115,6 @@ li { margin-bottom: 12px; } .small-button { margin-left: 12px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
 
 /* A part of the app that could not load (lazy-page.tsx). */
-.load-problem { max-width: 28rem; margin: 15vh auto; padding: 0 16px; display: grid; gap: 12px; justify-items: start; }
-.load-problem h1 { margin: 0; font-size: 1.5rem; } .load-problem p { margin: 0; }
 
 /* The loader while a part of the app downloads (lazy-page.tsx): appears only after a moment, then fades in. */
 .page-loader { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px; opacity: 0; transition: opacity .25s; }
@@ -125,6 +125,15 @@ li { margin-bottom: 12px; } .small-button { margin-left: 12px; }
 .loader-inline .page-loader-dots i { width: 7px; height: 7px; }
 .loader-label { margin: 0; opacity: .75; }
 .page-loader-mark { margin: 0; font-weight: 900; font-size: 2.6rem; letter-spacing: -.03em; animation: loader-pulse 1.4s ease-in-out infinite; }
+/* The full-screen loader (canvas board StLoader): calm app colours, light or dark with the device. */
+.page-loader { background: var(--ui-bg); color: var(--ui-muted); font-family: var(--ui-font); gap: 12px; }
+.page-loader-tile { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: var(--ui-muted); color: var(--ui-panel); font: 700 26px/1 Georgia, serif;
+  animation: loader-pulse 1.4s ease-in-out infinite; }
+.page-loader .loader-label { margin: 0; font: var(--ui-text-body); font-weight: 400; color: var(--ui-muted); }
+.page-loader-bar { position: fixed; top: 0; left: 0; width: 100%; height: 3px; overflow: hidden; }
+.page-loader-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--ui-accent); animation: loader-bar 1.6s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes loader-bar { from { translate: -100% 0; } to { translate: 340% 0; } }
+@media (prefers-reduced-motion: reduce) { .page-loader-tile, .page-loader-bar::after { animation: none; } .page-loader-bar::after { width: 100%; opacity: .5; } }
 .page-loader-mark span { color: #ffb400; }
 .page-loader-dots { display: flex; gap: 8px; margin: 0; }
 .page-loader-dots i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; opacity: .35; animation: loader-dot 1.2s ease-in-out infinite; }

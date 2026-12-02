@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LogDetailSchema, LogListSchema, type DeviceEvent, type LogDetail, type LogSummary } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { SIGNED_OUT_TEXT } from '../owner/owner-session.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { UNEXPECTED_CODES } from '../diagnostics/device-log.js';
 import { logText } from './logs-text.js';
 
@@ -37,7 +37,7 @@ export function LogsPanel() {
             {key === 'problems' ? 'Problems' : key === 'game_over' ? 'Finished games' : 'Everything'} <span>{count(key)}</span></button>)}
         </div>
         <label>Search<input type="search" placeholder="Room code, player, error code" value={search} onChange={event => setSearch(event.target.value)} /></label>
-        <button type="button" className="quiet log-action" onClick={() => void load()}><FaIcon name="rotate" /> Refresh</button>
+        <button type="button" className="quiet log-action" onClick={() => void load()}><Icon name="refresh-cw" /> Refresh</button>
       </div>
       {!shown.length && <p className="admin-empty">{items.length ? 'Nothing with these filters.' : 'Nothing yet. That is good news.'}</p>}
       <ol className="admin-list">{shown.map(item => <LogItem key={item.id} item={item} />)}</ol>
@@ -59,7 +59,7 @@ function LogItem({ item }: { item: LogSummary }) {
       <span className="admin-kind">{REASONS[item.reason] ?? item.reason}</span>
       <h2>{item.summary || '(no summary)'}</h2>
       <button type="button" className="quiet log-action log-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <FaIcon name={open ? 'chevron-up' : 'chevron-down'} /> {open ? 'Hide' : 'Show'}</button>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} /> {open ? 'Hide' : 'Show'}</button>
     </div>
     <p className="admin-meta">{new Date(item.createdAt).toLocaleString()} · {item.who}{item.place && <> · {item.place}</>}{item.requestId && <> · request <code>{item.requestId.slice(0, 8)}</code></>}</p>
     {open && (failed ? <p role="alert" className="error">Could not load this log.</p> : !detail ? <p role="status">Loading…</p> : <>
@@ -71,7 +71,7 @@ function LogItem({ item }: { item: LogSummary }) {
       </section>}
       {detail.events.length > 0 && <Timeline events={detail.events} />}
       <div className="admin-actions">
-        <button type="button" className="quiet log-action" onClick={() => void copyAll()}><FaIcon name="copy" /> {copied || 'Copy as text'}</button>
+        <button type="button" className="quiet log-action" onClick={() => void copyAll()}><Icon name="copy" /> {copied || 'Copy as text'}</button>
       </div>
     </>)}
   </li>;

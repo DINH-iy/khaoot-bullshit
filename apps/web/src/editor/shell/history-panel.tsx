@@ -27,7 +27,7 @@ export function HistoryPanel({ steps, disabled, onRestore }: { steps: { undo: En
       {!total && <p className="history-empty">{t('historyEmpty')}</p>}
       {total > 0 && <ol>
         {/* Gone back by accident? One click redoes everything up to the latest edit. */}
-        {redo.length > 0 && <li className="history-latest"><button type="button" disabled={disabled} onClick={() => onRestore('redo', redo.length)} title={t('redoAll')}><span><Icon name="redo" size={16} /> {t('backToLatest')}</span></button></li>}
+        {redo.length > 0 && <li className="history-latest"><button type="button" disabled={disabled} onClick={() => onRestore('redo', redo.length)} title={t('redoAll')}><span><Icon name="redo-2" size={16} /> {t('backToLatest')}</span></button></li>}
         {/* Undone steps, the furthest first: clicking one redoes up to it. */}
         {redo.map((entry, index) => row(entry, 'redo', redo.length - index, true))}
         <li className="history-now" aria-label={t('now')}>{t('now')}</li>

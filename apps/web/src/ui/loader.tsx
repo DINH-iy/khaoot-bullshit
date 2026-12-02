@@ -8,10 +8,14 @@ import { useEffect, useState } from 'react';
 export function Loader({ label, full = false, className }: { label: string; full?: boolean; className?: string }) {
   const [shown, setShown] = useState(false);
   useEffect(() => { const timer = setTimeout(() => setShown(true), 180); return () => clearTimeout(timer); }, []);
-  const inside = <>
-    {full && <p className="page-loader-mark" aria-hidden="true">party<span>.</span></p>}
+  // A whole screen (canvas board StLoader): a thin bar along the top, the p. mark in its tile and the words under it.
+  const inside = full ? <>
+    <span className="page-loader-bar" aria-hidden="true" />
+    <span className="page-loader-tile" aria-hidden="true">p.</span>
+    <p role="status" className="loader-label">{label}</p>
+  </> : <>
     <p className="page-loader-dots" aria-hidden="true"><i /><i /><i /></p>
-    <p role="status" className={full ? 'visually-hidden' : 'loader-label'}>{label}</p>
+    <p role="status" className="loader-label">{label}</p>
   </>;
   return full ? <main className={`page-loader${shown ? ' shown' : ''}${className ? ` ${className}` : ''}`} aria-busy="true">{inside}</main>
     : <div className={`loader-inline${shown ? ' shown' : ''}${className ? ` ${className}` : ''}`} aria-busy="true">{inside}</div>;

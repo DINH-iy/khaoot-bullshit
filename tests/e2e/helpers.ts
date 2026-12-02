@@ -2,8 +2,15 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 /** The phone keeps everything else behind one Menu button: opens it (if it is not open yet) and returns its tiles. */
 export async function openPhoneMenu(page: Page): Promise<Locator> {
-  const menu = page.getByRole('navigation', { name: 'More' });
-  if (!(await menu.isVisible())) await page.getByRole('button', { name: /^Menu/ }).click();
+  // Exact: the join screen's “More options” links must not count as the open menu.
+  const menu = page.getByRole('navigation', { name: 'More', exact: true });
+  // The dock's first button: “More” in the lobby, “Menu” in the game (canvas page 21). Right after joining the dock can
+  // be drawn again once the phone knows its seat, which drops a menu opened a moment before: try again until it is open.
+  const button = page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ });
+  for (let attempt = 0; attempt < 4 && !(await menu.isVisible()); attempt++) {
+    await button.click();
+    await menu.waitFor({ state: 'visible', timeout: 2500 }).catch(() => undefined);
+  }
   return menu;
 }
 
@@ -42,7 +49,7 @@ export async function closeRoundsByHand(host: Page) {
 }
 /** Phones keep the scoreboard behind the bottom bar: open it, check what it lists, close it again. */
 export async function expectPhoneScores(page: Page, expected: string[] | string) {
-  await (await openPhoneMenu(page)).getByRole('button', { name: 'Scoreboard' }).click();
+  await (await openPhoneMenu(page)).getByRole('button', { name: 'Scores', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: 'Scoreboard' });
   if (Array.isArray(expected)) await expect(sheet.getByRole('listitem')).toContainText(expected); else await expect(sheet).toContainText(expected);
   await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);
@@ -64,4 +71,13 @@ export async function removeForkedStyles(page: Page, baseURL: string, builtIn: s
   const styles = (await (await page.request.get(`${baseURL}/api/host/styles`, { headers })).json()).data as { id: string; name: string }[];
   for (const style of styles.filter(entry => entry.name === `My ${builtIn}` || entry.name.startsWith(`My ${builtIn} `)))
     await page.request.post(`${baseURL}/api/host/styles/${style.id}/delete`, { headers, data: {} });
+}
+
+/** A room code as the app shows it: KX7Q2M → KX7-Q2M (the dash is only for reading). */
+export const dashedCode = (code: string) => `${code.slice(0, 3)}-${code.slice(3)}`;
+
+/** Host menu (canvas pages 12–14): pick the game's card, then Open room in its panel. */
+export async function openRoomFor(page: Page, title: string) {
+  await page.locator('.host-card').filter({ has: page.locator('.host-cover strong').getByText(title, { exact: true }) }).first().click();
+  await page.getByRole('complementary', { name: title }).getByRole('button', { name: `Open room for ${title}` }).click();
 }

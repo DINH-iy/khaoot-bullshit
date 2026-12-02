@@ -104,7 +104,6 @@ test('the start page shows only links allowed by the current server role', async
   const checking = page.waitForRequest('**/api/host/access');
   await page.goto('/');
   await checking;
-  await page.getByText('More options', { exact: true }).click();
   await expect(ownerLink).toHaveCount(0);
   await expect(editorLink).toHaveCount(0);
   const checked = page.waitForResponse('**/api/host/access');

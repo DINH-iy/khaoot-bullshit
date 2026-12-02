@@ -1,4 +1,4 @@
-import { chooseOption } from './helpers.js';
+import { chooseOption, openRoomFor } from './helpers.js';
 import { expect, test } from '@playwright/test';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
@@ -86,8 +86,8 @@ test('the editor’s frame in Dutch: tabs, menus, help and game settings', async
 test('a phone chooses its own language: the game’s standard texts follow it, the host keeps English', async ({ browser, page, baseURL }) => {
   test.skip(test.info().project.name === 'android-chrome', 'Set up from the desktop; the phone is its own context below.');
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('button', { name: 'Open room for Timed quiz' }).click();
-  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  await openRoomFor(page, 'Timed quiz');
+  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } }); const phone = await phoneContext.newPage();
   try {
     await phone.goto(`${baseURL}/?code=${roomCode}`);

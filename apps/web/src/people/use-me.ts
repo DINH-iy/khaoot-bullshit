@@ -18,12 +18,14 @@ export type Person = NonNullable<Me['person']>;
 export function useMe() {
   const [person, setPerson] = useState<Person | null>();
   const [linked, setLinked] = useState<{ name: string | null } | null>(null);
+  // The person's chips and rooms played, for “This phone now plays as …” (newer servers only).
+  const [stats, setStats] = useState<Me['stats']>();
   useEffect(() => {
     let mounted = true;
     void (async () => {
       if (claiming) { const name = await claiming; claiming = null; if (mounted) setLinked({ name }); }
       const me = MeSchema.parse(await roomApi('/api/people/me'));
-      if (mounted) setPerson(me.person);
+      if (mounted) { setPerson(me.person); setStats(me.stats); }
     })().catch(() => { if (mounted) setPerson(null); });
     return () => { mounted = false; };
   }, []);
@@ -31,10 +33,10 @@ export function useMe() {
   /** Signs this phone in with a typed personal key. Throws UNAUTHORIZED for a key that does not work. */
   const signIn = useCallback(async (key: string) => {
     const result = await roomApi<{ name: string }>('/api/people/claim', { token: key.trim().slice(0, 64) });
-    setLinked({ name: result.name });
-    setPerson(MeSchema.parse(await roomApi('/api/people/me')).person);
+    const me = MeSchema.parse(await roomApi('/api/people/me'));
+    setPerson(me.person); setStats(me.stats); setLinked({ name: result.name });
   }, []);
   /** Asks the server again who this phone is (after it was signed in another way: a new account, an approved name). */
-  const refresh = useCallback(async () => { const me = MeSchema.parse(await roomApi('/api/people/me')).person; setPerson(me); return me; }, []);
-  return { person, linked, forget, signIn, refresh };
+  const refresh = useCallback(async () => { const me = MeSchema.parse(await roomApi('/api/people/me')); setPerson(me.person); setStats(me.stats); return me.person; }, []);
+  return { person, linked, stats, forget, signIn, refresh };
 }

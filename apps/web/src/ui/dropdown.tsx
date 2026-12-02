@@ -3,6 +3,8 @@ import { translate } from '../i18n/texts.js';
 import { CONTROLS_TEXTS } from '../editor/controls/controls.text.js';
 const t = (key: keyof typeof CONTROLS_TEXTS.en, values?: Record<string, string | number>) => translate(CONTROLS_TEXTS, key, values);
 import { createPortal } from 'react-dom';
+import { popoverOrigin } from './motion.js';
+import './motion.css';
 import './dropdown.css';
 
 /**
@@ -16,8 +18,8 @@ function swallowStrayClick() {
   setTimeout(() => { document.removeEventListener('click', stop, true); document.removeEventListener('dblclick', stop, true); }, 400);
 }
 
-/** `badge`: a short tag after the label ("Own look"), in the list and on the button. */
-export interface DropdownOption { value: string; label: string; group?: string; disabled?: boolean; lang?: string; style?: CSSProperties; badge?: string }
+/** `badge`: a short tag after the label ("Own look"), in the list and on the button. `short`: what the button shows instead of the label ("EN"). */
+export interface DropdownOption { value: string; label: string; group?: string; disabled?: boolean; lang?: string; style?: CSSProperties; badge?: string; short?: string }
 
 /**
  * A themed single-select control for the app. It follows the standard "select-only
@@ -68,8 +70,13 @@ export function Dropdown({ id: buttonId, value, options, onChange, placeholder =
       // the frame's corner really is and correct for it, so the list always opens right at its button.
       const origin = frameOrigin(list.current);
       const left = Math.max(8, Math.min(box.left, window.innerWidth - width - 8)) - origin.left;
-      setPlace({ left, width, maxHeight: Math.max(0, Math.min(320, up ? above : below)),
-        ...(up ? { top: box.top - 4 - origin.top, transform: 'translateY(-100%)' } : { top: box.bottom + 4 - origin.top }) });
+      const maxHeight = Math.max(0, Math.min(320, up ? above : below));
+      // The list grows out of the button's corner: down from under it, up from above it (ui/motion.ts).
+      const height = Math.min(list.current?.scrollHeight ?? 0, maxHeight);
+      const grows = popoverOrigin(box, { left: left + origin.left, top: up ? box.top - 4 - height : box.bottom + 4, width, height });
+      const style: Record<string, string | number> = { left, width, maxHeight, transformOrigin: grows, '--pop-direction': up ? 1 : -1,
+        ...(up ? { top: box.top - 4 - origin.top, transform: 'translateY(-100%)' } : { top: box.bottom + 4 - origin.top }) };
+      setPlace(style as CSSProperties);
     };
     position();
     window.addEventListener('resize', position); window.addEventListener('scroll', position, true);
@@ -130,10 +137,10 @@ export function Dropdown({ id: buttonId, value, options, onChange, placeholder =
     <button ref={button} id={triggerId} type="button" role="combobox" value={value} aria-label={label} title={title} disabled={disabled} className={`ed-dropdown${className ? ` ${className}` : ''}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-list` : undefined}
       aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined} onKeyDown={onKey}
       onClick={event => { event.preventDefault(); if (open) setOpen(false); else show(); }} onBlur={() => setOpen(false)}>
-      <span lang={options[selected]?.lang} className={selected < 0 ? 'ed-dropdown-placeholder' : undefined} style={selected >= 0 ? options[selected]!.style : undefined}>{selected >= 0 ? options[selected]!.label : placeholder}{selected >= 0 && options[selected]!.badge && <span className="ed-dropdown-badge"> {options[selected]!.badge}</span>}</span>
+      <span lang={options[selected]?.lang} className={selected < 0 ? 'ed-dropdown-placeholder' : undefined} style={selected >= 0 ? options[selected]!.style : undefined}>{selected >= 0 ? options[selected]!.short ?? options[selected]!.label : placeholder}{selected >= 0 && options[selected]!.badge && <span className="ed-dropdown-badge"> {options[selected]!.badge}</span>}</span>
       <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
-    {open && createPortal(<div ref={list} id={`${id}-list`} role="listbox" aria-labelledby={triggerId} className="ed-dropdown-list" style={place} tabIndex={-1} onPointerDown={event => event.preventDefault()}>
+    {open && createPortal(<div ref={list} id={`${id}-list`} role="listbox" aria-labelledby={triggerId} className="ed-dropdown-list ui-pop-in" style={place} tabIndex={-1} onPointerDown={event => event.preventDefault()}>
       {groups.map((group, position) => group.name ? <div key={position} role="group" aria-label={group.name}><div className="ed-dropdown-group" aria-hidden="true">{group.name}</div>{group.items.map(optionEl)}</div> : group.items.map(optionEl))}
     </div>, root)}
   </>;

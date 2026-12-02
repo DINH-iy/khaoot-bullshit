@@ -8,7 +8,7 @@ import { PagedResultList } from '../../ui/paged-result-list.js';
 import { useText } from '../../presentation/look.js';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { DRAWING_TEXTS } from '../../drawing/drawing.text.js';
-import { Icon } from '../../presentation/line-icons.js';
+import { Icon } from '../../presentation/icons.js';
 import { StageAction } from '../../room/stage-action.js';
 import { DrawingView, uploadDrawing, useDrawings } from '../../drawing/drawing-view.js';
 import { ANIMATION_TEXTS, DrawingAnimation, useAnimationWords } from './animation-relay.js';

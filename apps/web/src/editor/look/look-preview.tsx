@@ -76,7 +76,7 @@ export function LookPreview({ definition, scope, style, className, selected, own
         <div className={`room room-player room-preview ${className}`} style={style}><div ref={phoneRef} className="preview-body">
           {shown === 'join' ? <section className="join-card"><p className="brand">party<span>.</span></p><h2>{t('join.title')}</h2><p className="room-game">{definition.title}</p>
             <label>{t('join.code')}<input className="code-input" readOnly value="ABC-123" /></label><label>{t('join.name')}<input readOnly value="Sam" /></label><button className="primary" type="button">{t('join.button')}</button></section>
-            : shown === 'lobby' ? <section className="lobby"><h2>{t('lobby.playerTitle')}</h2><p>{t('lobby.playerText')}</p></section>
+            : shown === 'lobby' ? <section className="lobby"><h2>{t('lobby.playerTitle', { name: 'Sam' })}</h2><p>{t('lobby.playerText')}</p></section>
             : <section className="stage-card"><h2>{sample.prompt}</h2>
               {shown === 'question' ? <><TimerReadout style={look.theme.timerStyle} remaining={15000} total={20000} showNumbers={look.theme.timerShowNumbers} clockwise={look.theme.timerTurn !== 'counterclockwise'} text={t} /><fieldset className="tiles" style={answerFit(sample.options)}><legend>{t('answer.legend')}</legend>
                 {sample.options.map((option, index) => { const mark = answerMark(look.theme, index, sample.options.length); return <label key={index} className="tile">{mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>}{option}</label>; })}</fieldset>

@@ -250,7 +250,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
     <nav className="scene-list" aria-label={t('playOrder')} onPointerLeave={() => setHoveredScene(undefined)}>
       <div className="scene-list-head"><h2>{t('scenes')}</h2>
         {routeIds.length > 0 && <button type="button" className="small-button icon-only" aria-label={t(allFolded ? 'unfoldAll' : 'foldAll')} title={t(allFolded ? 'unfoldAll' : 'foldAll')}
-          onClick={() => setFolded(allFolded ? new Set() : new Set(routeIds))}><Icon name={allFolded ? 'unfold-all' : 'fold-all'} size={16} /></button>}
+          onClick={() => setFolded(allFolded ? new Set() : new Set(routeIds))}><Icon name={allFolded ? 'chevrons-up-down' : 'chevrons-down-up'} size={16} /></button>}
         <button ref={addButton} type="button" className="scene-add-after with-icon small-button" title={t('addAfter')} aria-label={t('addAfter')}
           disabled={readOnly} aria-expanded={adding === 'scene'} onClick={() => setAdding(adding === 'scene' ? null : 'scene')}><Icon name="plus" size={16} /><span>{t('addShort')}</span></button></div>
       <ol className="scene-track">{listed}
@@ -285,9 +285,9 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
     </section>
     <aside className="scene-props" aria-labelledby="scene-props-heading">
       <div className="inspector-head"><h2 id="scene-props-heading">{cardText(definition, current).label}</h2>
-        <button type="button" className="small-button with-icon try-scene" aria-haspopup="dialog" title={t('tryScene')} onClick={tryScene}><Icon name="try" size={16} /><span>{t('tryScene')}</span></button>
-        <ActionMenu label={t('sceneActions')} actions={[...(definition.startNodeKey === current.key || readOnly ? [] : [{ label: t('startHere'), icon: 'start', onSelect: () => change({ ...definition, startNodeKey: current.key }) }]),
-          { label: t('changeLeads'), icon: 'route', onSelect: () => onOpenFlow(current.key) }, ...(readOnly ? [] : [{ label: replacement('action'), icon: 'edit', onSelect: () => setReplacing(true) }, { label: t('deleteScene'), icon: 'trash', danger: true, onSelect: () => setConfirming(true) }])]} /></div>
+        <button type="button" className="small-button with-icon try-scene" aria-haspopup="dialog" title={t('tryScene')} onClick={tryScene}><Icon name="flask-conical" size={16} /><span>{t('tryScene')}</span></button>
+        <ActionMenu label={t('sceneActions')} actions={[...(definition.startNodeKey === current.key || readOnly ? [] : [{ label: t('startHere'), icon: 'flag-triangle-right' as const, onSelect: () => change({ ...definition, startNodeKey: current.key }) }]),
+          { label: t('changeLeads'), icon: 'split' as const, onSelect: () => onOpenFlow(current.key) }, ...(readOnly ? [] : [{ label: replacement('action'), icon: 'pencil' as const, onSelect: () => setReplacing(true) }, { label: t('deleteScene'), icon: 'trash-2' as const, danger: true, onSelect: () => setConfirming(true) }])]} /></div>
       {replacing && !readOnly && <ReplaceSceneDialog key={current.key} definition={definition} node={current} onChange={next => { change(next); setPart(0); }} onClose={() => setReplacing(false)} />}
       {prefabRequest > 0 && !readOnly && <SavePrefab key={prefabRequest} startOpen
         content={() => prefabFrom(definition, positions, [current.key])} defaultName={cardText(definition, current).title}

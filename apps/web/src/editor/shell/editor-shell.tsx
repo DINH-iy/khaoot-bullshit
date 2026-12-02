@@ -15,7 +15,7 @@ import { ActionMenu } from '../controls/action-menu.js';
 import { readMemory, rememberPlace } from './editor-memory.js';
 import { editingAction, editingLabel, modLabel, readZoomShortcuts, rememberZoomShortcuts, type ZoomShortcuts } from '../flow/zoom-shortcuts.js';
 import { HelpPanel } from './help-panel.js';
-import { Icon } from '../controls/icons.js';
+import { Icon, type IconName } from '../controls/icons.js';
 import { pendingClaim, useMe } from '../../people/use-me.js';
 import { chooseTheme, currentTheme } from '../../theme.js';
 import { ProblemsPanel } from './problems-panel.js';
@@ -34,7 +34,7 @@ import '../editor.css';
 const SAVE_TEXT = { saved: 'saved', pending: 'pending', saving: 'saving', error: 'saveError' } as const satisfies Record<SaveState, keyof typeof SHELL_TEXTS.en>;
 type View = 'flow' | 'scene' | 'look';
 const VIEW_NAMES = { flow: 'viewFlow', scene: 'viewScene', look: 'viewLook' } as const satisfies Record<View, keyof typeof SHELL_TEXTS.en>;
-const VIEW_ICONS = { flow: 'route', scene: 'edit', look: 'tidy' } as const satisfies Record<View, string>;
+const VIEW_ICONS = { flow: 'split', scene: 'pencil', look: 'wand-sparkles' } as const satisfies Record<View, IconName>;
 const COMPACT_HEADER = '(max-width: 1320px)';
 
 /**
@@ -138,17 +138,17 @@ function EditorBody({ gameId, role, allowed, historyIdentity }: { gameId: string
       <div className="editor-actions">
         {!compactHeader && <>
         <div className="history-buttons">
-          <button type="button" className="icon-only" aria-label={t('undo')} title={`${t('undo')} (${editingLabel('undo', zoomShortcuts.edits.undo)})`} disabled={!d.canUndo} onClick={d.undo}><Icon name="undo" size={18} /></button>
-          <button type="button" className="icon-only" aria-label={t('redo')} title={`${t('redo')} (${editingLabel('redo', zoomShortcuts.edits.redo)})`} disabled={!d.canRedo} onClick={d.redo}><Icon name="redo" size={18} /></button></div>
+          <button type="button" className="icon-only" aria-label={t('undo')} title={`${t('undo')} (${editingLabel('undo', zoomShortcuts.edits.undo)})`} disabled={!d.canUndo} onClick={d.undo}><Icon name="undo-2" size={18} /></button>
+          <button type="button" className="icon-only" aria-label={t('redo')} title={`${t('redo')} (${editingLabel('redo', zoomShortcuts.edits.redo)})`} disabled={!d.canRedo} onClick={d.redo}><Icon name="redo-2" size={18} /></button></div>
         {/* View mode: look through the game without changing anything by accident. One button switches. */}
 {d.mayEdit ?         <button type="button" className={`mode-toggle${d.readOnly ? ' viewing' : ''}`} aria-label={modeLabel}
           title={t(d.readOnly ? 'viewingTitle' : 'editingTitle')} onClick={toggleMode}>
-          <Icon name={d.readOnly ? 'eye' : 'edit'} size={18} /><span>{t(d.readOnly ? 'viewing' : 'editing')}</span></button> : <span className="mode-toggle viewing view-only"><Icon name="eye" size={18} /><span>{t('viewOnly')}</span></span>}
+          <Icon name={d.readOnly ? 'eye' : 'pencil'} size={18} /><span>{t(d.readOnly ? 'viewing' : 'editing')}</span></button> : <span className="mode-toggle viewing view-only"><Icon name="eye" size={18} /><span>{t('viewOnly')}</span></span>}
         </>}
         {/* Trying out, publishing and playing: one menu. Each item says why when it cannot be used yet. */}
         {/* A game with problems cannot be rehearsed or published: the menu says so, and the problems are in the box at the bottom left. */}
-        <ActionMenu label={t('playPublish')} text={t('playPublishText')} {...(d.issues.length || compactHeader ? { icon: compactHeader ? 'play' : 'warning' } : {})}
-          intro={d.issues.length ? <span className="menu-warning" title={t('problemsTip')}><Icon name="warning" size={16} />{t('toFixFirst', { problems: problemCount })}</span> : t('rehearseIntro')} actions={[
+        <ActionMenu label={t('playPublish')} text={t('playPublishText')} {...(d.issues.length || compactHeader ? { icon: compactHeader ? 'play' as const : 'triangle-alert' as const } : {})}
+          intro={d.issues.length ? <span className="menu-warning" title={t('problemsTip')}><Icon name="triangle-alert" size={16} />{t('toFixFirst', { problems: problemCount })}</span> : t('rehearseIntro')} actions={[
           // Rehearsing, the test bench, publishing and playing: each only when one's role allows it (the server checks again).
           ...(d.can('game.rehearse') ? [{ label: t('rehearse'), disabled: d.busy || d.save !== 'saved', onSelect: () => setRehearsing(true) },
           // The test bench: the draft from the start, with the host screen and virtual phones side by side in one tab.
@@ -158,13 +158,13 @@ function EditorBody({ gameId, role, allowed, historyIdentity }: { gameId: string
           // Opening a real room is hosting: the owner's alone. Editors rehearse instead.
           ...(allowed.host ? [{ label: draft.published ? t('playPublished') : t('playFirst'), disabled: d.busy || !draft.published, onSelect: d.play }] : []),
         ]} />
-        <ActionMenu label={t('gameMenu')} actions={[{ label: t('gameSettings'), icon: 'gear', onSelect: () => openPanel('settings'), problems: gameProblems },
-          ...(role ? [{ label: mediaText('library'), icon: 'upload', onSelect: () => setLibraryOpen(true) }] : []),
-          ...(role ? [{ label: graphText('title'), icon: 'bars' as const, onSelect: () => setGraphsOpen(true) }] : []),
+        <ActionMenu label={t('gameMenu')} actions={[{ label: t('gameSettings'), icon: 'settings' as const, onSelect: () => openPanel('settings'), problems: gameProblems },
+          ...(role ? [{ label: mediaText('library'), icon: 'image-up' as const, onSelect: () => setLibraryOpen(true) }] : []),
+          ...(role ? [{ label: graphText('title'), icon: 'chart-column' as const, onSelect: () => setGraphsOpen(true) }] : []),
           ...(compactHeader ? [
-            { label: t('undo'), icon: 'undo', disabled: !d.canUndo, onSelect: d.undo },
-            { label: t('redo'), icon: 'redo', disabled: !d.canRedo, onSelect: d.redo },
-            ...(d.mayEdit ? [{ label: modeLabel, icon: d.readOnly ? 'eye' as const : 'edit' as const, onSelect: toggleMode }] : []),
+            { label: t('undo'), icon: 'undo-2' as const, disabled: !d.canUndo, onSelect: d.undo },
+            { label: t('redo'), icon: 'redo-2' as const, disabled: !d.canRedo, onSelect: d.redo },
+            ...(d.mayEdit ? [{ label: modeLabel, icon: d.readOnly ? 'eye' as const : 'pencil' as const, onSelect: toggleMode }] : []),
           ] : []),
           ...(d.can('game.savePoints') ? [{ label: savePointText('menu'), icon: 'save' as const, shortcut: `${modLabel} + S`, onSelect: () => openPanel('savePoints') }] : []),
           // A copy of the whole game (saved first), opened in the editor; the original stays as it is.
@@ -173,7 +173,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity }: { gameId: string
             void d.saveNow().then(() => roomApi('/api/host/games', { gameId: copy, title: t('copyTitle', { title: d.definition?.title ?? '' }).slice(0, 160), startFrom: null, copyOf: gameId }))
               .then(() => { location.href = `/?edit=${copy}`; }).catch(() => d.setNotice(t('copyFailed')));
           } }] : []),
-          { label: t('invitePeople'), icon: 'invite', onSelect: () => openPanel('invite') }, { label: t('exportText'), icon: 'export', onSelect: () => openPanel('export') }, { label: t('help'), icon: 'help', shortcut: editingLabel('help', zoomShortcuts.edits.help), onSelect: () => setHelping(true) },
+          { label: t('invitePeople'), icon: 'user-plus' as const, onSelect: () => openPanel('invite') }, { label: t('exportText'), icon: 'upload' as const, onSelect: () => openPanel('export') }, { label: t('help'), icon: 'circle-help' as const, shortcut: editingLabel('help', zoomShortcuts.edits.help), onSelect: () => setHelping(true) },
           { label: t(theme === 'dark' ? 'lightMode' : 'darkMode'), icon: theme === 'dark' ? 'sun' : 'moon', onSelect: () => { const next = theme === 'dark' ? 'light' : 'dark'; chooseTheme(next); setTheme(next); } }]} />
         {/* Who is here, you last: at the far right, as in most editors. */}
         <PeerBar live={live} />

@@ -8,7 +8,7 @@ import { preloadPoolSounds } from './impact-sound.js';
 import { isPoolCueShaftAt, poolCueOffset } from './aim.js';
 import { unlockSound } from '../../room-extras/celebrate.js';
 import { PotTrays, type ShotClockShown } from './pot-trays.js';
-import { FaIcon } from '../../presentation/icons.js';
+import { Icon } from '../../presentation/icons.js';
 import { PoolSpinButton, PoolSpinPicker } from './spin-picker.js';
 import { PoolPowerBar } from './power-bar.js';
 import { PoolFineTune } from './fine-tune.js';
@@ -252,9 +252,9 @@ export function PoolBoard({ view, board, names, canMove, onMove, statusLabel, li
         setPowerRight(!powerRight);
         try { localStorage.setItem(CONTROLS_KEY, powerRight ? 'power-left' : 'power-right'); } catch { /* optional preference */ }
       }}><span aria-hidden="true">⇄</span>{targetText('shortSwap')}</button>}
-      {view.seat !== null && !orientation.landscape && <button type="button" className="pool-landscape-button" onClick={() => void orientation.open()}><FaIcon name="rotate" />{t('rotate')}</button>}
+      {view.seat !== null && !orientation.landscape && <button type="button" className="pool-landscape-button" onClick={() => void orientation.open()}><Icon name="refresh-cw" />{t('rotate')}</button>}
       {orientation.landscape && <button type="button" className="ghost pool-landscape-exit" aria-label={t('exitLandscape')} autoFocus onClick={orientation.close}>
-        <FaIcon name="xmark" />
+        <Icon name="x" />
       </button>}
     </div>;
   // The power bar and the aim wheel sit either side of the table; the player chooses which goes where.
@@ -309,7 +309,7 @@ export function PoolBoard({ view, board, names, canMove, onMove, statusLabel, li
     {/* Ball in hand: a bright button (it is easy to miss), and while placing, what to do. */}
     {board.ballInHand && ready && !editingSpin && <div className="pool-place-row">
       <button className="pool-place" type="button" aria-pressed={placing} onClick={() => setPlacing(!placing)}>
-        <FaIcon name={placing ? 'arrow-right' : 'circle'} />{t(placing ? 'aimCue' : 'placeCue')}</button>
+        <Icon name={placing ? 'arrow-right' : 'circle'} />{t(placing ? 'aimCue' : 'placeCue')}</button>
       {placing && <p className="pool-place-hint" role="status">{t('placeHint')}</p>}
     </div>}
     {view.seat !== null && !view.outcome && <div className="pool-controls">

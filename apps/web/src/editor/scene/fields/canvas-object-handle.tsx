@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Icon } from '../../../presentation/line-icons.js';
+import { Icon } from '../../../presentation/icons.js';
 
 export interface CanvasPoint { x: number; y: number; shiftKey: boolean }
 interface Gesture { update: (point: CanvasPoint) => void; commit: (point: CanvasPoint) => void; cancel: () => void }
@@ -71,6 +71,6 @@ export function CanvasObjectHandle({ action, label, description, select, start, 
       event.stopPropagation();
       arrow(x, y, event.shiftKey);
     }}>
-    <span><Icon name={action === 'move' ? 'move' : action === 'resize' ? 'resize-corner' : 'restart'} size={16} /></span>
+    <span><Icon name={action === 'move' ? 'move' : action === 'resize' ? 'move-diagonal-2' : 'rotate-ccw'} size={16} /></span>
   </button>;
 }

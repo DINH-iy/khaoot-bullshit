@@ -15,8 +15,8 @@ import './graph-data-import.css';
 
 const METHODS = [
   ['url', 'linkMethod', 'globe'],
-  ['file', 'fileMethod', 'file'],
-  ['paste', 'pasteMethod', 'writing'],
+  ['file', 'fileMethod', 'file-text'],
+  ['paste', 'pasteMethod', 'pencil-line'],
 ] as const;
 
 export type GraphImport = { graph: GraphData; question?: string };
@@ -199,7 +199,7 @@ export function GraphDataImport({ definition, gameId, pending = [], destination,
           </>}
           {method === 'file' && <>
             <label className="graph-import-file">
-              <Icon name="file" size={24} />
+              <Icon name="file-text" size={24} />
               <span>{t('csvFile')}</span>
               <small>CSV / TSV</small>
               <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" aria-label={t('csvFile')}

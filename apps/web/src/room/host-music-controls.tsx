@@ -5,7 +5,7 @@ import { AUDIO_CONTROL_TEXTS } from '../room-extras/audio-controls.js';
 import { newId, roomApi } from './api.js';
 import { HOST_TEXTS } from './host.text.js';
 import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { effectiveMusicTransport } from './music-player.js';
 
 export function HostMusicControls({ state, progress, onError }: { state: RoomSnapshot; progress: MusicProgress | null | undefined; onError: (message: string) => void }) {
@@ -47,7 +47,7 @@ export function HostMusicControls({ state, progress, onError }: { state: RoomSna
   return <AudioDialogButton label={t('controls')} title={t('controls')}><div className="host-music-controls">
     <div className="host-music-track">
       <p className="audio-track-name">{music && progress && track?.id === progress.trackId ? track.title : t('noTrack')}</p>
-      <p className="host-music-output"><FaIcon name="tv" /> {t(state.displayConnected ? 'playsThere' : 'playsHere')}</p>
+      <p className="host-music-output"><Icon name="tv" /> {t(state.displayConnected ? 'playsThere' : 'playsHere')}</p>
     </div>
     {music && progress && track?.id === progress.trackId &&
       <AudioTimeline url={track.url} duration={progress.duration} position={scrub ?? progress.position}
@@ -59,17 +59,17 @@ export function HostMusicControls({ state, progress, onError }: { state: RoomSna
     <div className="host-music-transport">
       <div role="group" aria-label={t('controls')} className="host-music-buttons">
         {playlist && <button type="button" disabled={disabled} aria-label={t('previous')} title={t('previous')}
-          onClick={() => send({ id: newId(), kind: 'previous' })}><span className="host-music-skip"><FaIcon name="play" turn={180} /></span></button>}
+          onClick={() => send({ id: newId(), kind: 'previous' })}><span className="host-music-skip"><Icon name="play" turn={180} /></span></button>}
         <button type="button" disabled={busy} className="primary" onClick={() => {
           if (!music) void save({ music: true, musicTransport: { paused: false } });
           else send(undefined, !paused);
-        }}><FaIcon name={showPlay ? 'play' : 'pause'} /> {t(showPlay ? 'play' : 'pause')}</button>
+        }}><Icon name={showPlay ? 'play' : 'pause'} /> {t(showPlay ? 'play' : 'pause')}</button>
         {playlist && <button type="button" disabled={disabled} aria-label={t('nextTrack')} title={t('nextTrack')}
-          onClick={() => send({ id: newId(), kind: 'next' })}><span className="host-music-skip next"><FaIcon name="play" /></span></button>}
+          onClick={() => send({ id: newId(), kind: 'next' })}><span className="host-music-skip next"><Icon name="play" /></span></button>}
         <button type="button" disabled={disabled} aria-label={t('stopMusic')} title={t('stopMusic')}
-          onClick={() => send({ id: newId(), kind: 'seek', seconds: 0 }, true)}><FaIcon name="square" /></button>
+          onClick={() => send({ id: newId(), kind: 'seek', seconds: 0 }, true)}><Icon name="square" /></button>
         <button type="button" disabled={disabled} aria-label={t('restart')} title={t('restart')}
-          onClick={() => send({ id: newId(), kind: 'seek', seconds: 0 }, false)}><FaIcon name="arrow-rotate-left" /></button>
+          onClick={() => send({ id: newId(), kind: 'seek', seconds: 0 }, false)}><Icon name="undo-2" /></button>
       </div>
       <label className="host-music-volume"><span>{t('volume')} <span aria-hidden="true">{level}%</span></span>
         <input type="range" min={0} max={100} value={level} aria-valuetext={`${level}%`} disabled={busy}
@@ -79,7 +79,7 @@ export function HostMusicControls({ state, progress, onError }: { state: RoomSna
       </label>
     </div>
     <details className="host-music-position">
-      <summary><FaIcon name="chevron-down" /> {t('exactPosition')}</summary>
+      <summary><Icon name="chevron-down" /> {t('exactPosition')}</summary>
       <form className="host-music-seek" onSubmit={event => {
         event.preventDefault();
         if (seek && Number.isFinite(position) && position >= 0 && position <= 86400) send({ id: newId(), kind: 'seek', seconds: position });

@@ -4,7 +4,7 @@ import { useTexts } from '../i18n/texts.js';
 import { BRICK_TEXTS } from '../minigames/brick-rally/brick-rally.text.js';
 import { BrickMapPreview } from '../minigames/brick-rally/board.js';
 import { Avatar } from '../players/avatar.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { PagedResultList } from '../ui/paged-result-list.js';
 import { st } from './side-api.js';
 
@@ -40,7 +40,7 @@ export function OpponentPicker({ players, value, onChange }: { players: Challeng
   return <fieldset className="challenge-options">
     <legend>{st('who')}</legend>
     <button type="button" className="challenge-picker-trigger" aria-label={st('opponentPicker', { name: value.displayName })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-      <Avatar look={value.look} size={34} /><span>{value.displayName}</span><FaIcon name="arrow-right" />
+      <Avatar look={value.look} size={34} /><span>{value.displayName}</span><Icon name="arrow-right" />
     </button>
     {open && <PickerDialog title={st('choosePlayer')} onClose={() => setOpen(false)}>
       <PagedResultList className="challenge-opponent-list" pageSize={9} rows={players.map(player => <li key={player.id}>
@@ -58,7 +58,7 @@ export function ChallengeMapPicker({ value, onChange }: { value: ChallengePreset
   return <fieldset className="challenge-options">
     <legend>{t('map')}</legend>
     <button type="button" className="challenge-picker-trigger" aria-label={st('mapPicker', { name: t(value) })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-      <BrickMapPreview map={BRICK_MAPS[value]} /><span>{t(value)}</span><FaIcon name="arrow-right" />
+      <BrickMapPreview map={BRICK_MAPS[value]} /><span>{t(value)}</span><Icon name="arrow-right" />
     </button>
     {open && <PickerDialog title={st('chooseMap')} onClose={() => setOpen(false)}>
       <PagedResultList className="challenge-map-list" pageSize={6} rows={BRICK_PRESETS.map(preset => <li key={preset}>

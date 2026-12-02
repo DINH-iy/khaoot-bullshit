@@ -60,8 +60,8 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await expect(page.locator('.room-preview.motion-starlight')).toHaveCount(2);
   await page.getByRole('tab', { name: 'Texts', exact: true }).click();
   await chooseOption(page.getByLabel('Text language'), 'nl');
-  await page.getByRole('searchbox', { name: 'Find a text' }).fill('Join room');
-  await page.getByLabel('Join room', { exact: true }).fill('Speel deze quiz');
+  await page.getByRole('searchbox', { name: 'Find a text' }).fill('Join');
+  await page.getByLabel('Join', { exact: true }).fill('Speel deze quiz');
   await page.getByRole('button', { name: 'Joining', exact: true }).click();
   await expect(page.locator('.room-preview').getByRole('button', { name: 'Speel deze quiz' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
@@ -80,7 +80,7 @@ test('scene translations, background motion and a YouTube clip work from editor 
   expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId, commandId: randomUUID() } })).ok()).toBe(true);
   const response = await page.goto(`${baseURL}/?room=${sessionId}`);
   expect(response?.headers()['content-security-policy']).toContain('https://www.youtube-nocookie.com');
-  const code = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', locale: 'nl-NL' });
   const phone = await phoneContext.newPage();
   try {
@@ -251,12 +251,12 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   const sessionId = randomUUID();
   expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers: { 'x-party-request': '1', origin: baseURL! }, data: { gameId, sessionId, commandId: randomUUID() } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?room=${sessionId}`);
-  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } }); const phone = await phoneContext.newPage();
   try {
     await phone.goto(`${baseURL}/?code=${roomCode}`);
     await phone.getByLabel('Your name').fill('Picture fan');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     // The host starts once the player shows up (as a host would); a start sent while the room changes is refused.
     await expect(page.getByText('Picture fan · connected', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Start the game' }).click();
@@ -399,12 +399,12 @@ test('a song plays in one place only: the host screen when no shared screen is c
   const sessionId = randomUUID();
   expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId, commandId: randomUUID() } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?room=${sessionId}`);
-  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } }); const phone = await phoneContext.newPage();
   try {
     await phone.goto(`${baseURL}/?code=${roomCode}`);
     await phone.getByLabel('Your name').fill('Listener');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     // The host starts once the player shows up (as a host would); a start sent while the room changes is refused.
     await expect(page.getByText('Listener · connected', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Start the game' }).click();

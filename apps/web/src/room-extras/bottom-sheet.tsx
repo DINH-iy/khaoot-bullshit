@@ -1,3 +1,4 @@
+import { Icon } from '../presentation/icons.js';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { defineTexts, useTexts } from '../i18n/texts.js';
 
@@ -55,7 +56,7 @@ export function BottomSheet({ title, onClose, children, actions, leadingAction, 
         <div className="sheet-head-title">{leadingAction}<h2 id={titleId} ref={heading} tabIndex={-1}>{title}</h2></div>
         <div className="sheet-head-actions">
           {actions}
-          <button type="button" className="ghost small-button" onClick={onClose} aria-label={t('close')}>✕</button>
+          <button type="button" className="ghost small-button sheet-close" onClick={onClose} aria-label={t('close')}><Icon name="x" size={20} /></button>
         </div>
       </div>
       <div className="sheet-body">{children}</div>

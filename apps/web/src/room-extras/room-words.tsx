@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { HangmanWordSchema, UndercoverPairSchema, type RoomSnapshot } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { ROOM_WORDS_TEXTS } from './room-words.text.js';
 
 const lines = (text: string) => text.split('\n').map(line => line.trim()).filter(Boolean);
@@ -32,8 +32,8 @@ export function RoomWords({ state, sessionId }: { state: RoomSnapshot; sessionId
     <label>{w('words')}<textarea rows={4} value={words} autoComplete="off" spellCheck={false} onChange={event => setWords(event.target.value)} /></label>
     <label>{w('pairs')}<textarea rows={4} value={pairs} autoComplete="off" spellCheck={false} onChange={event => setPairs(event.target.value)} /></label>
     <div className="actions">
-      <button type="button" disabled={busy} onClick={() => save({ words, pairs })}><FaIcon name="check" /> {w('save')}</button>
-      {using && <button type="button" className="danger" disabled={busy} onClick={() => { setWords(''); setPairs(''); save({ words: '', pairs: '' }); }}><FaIcon name="xmark" /> {w('clear')}</button>}
+      <button type="button" disabled={busy} onClick={() => save({ words, pairs })}><Icon name="check" /> {w('save')}</button>
+      {using && <button type="button" className="danger" disabled={busy} onClick={() => { setWords(''); setPairs(''); save({ words: '', pairs: '' }); }}><Icon name="x" /> {w('clear')}</button>}
     </div>
     {note && <p role={note.error ? 'alert' : 'status'} className={note.error ? 'error' : 'hint'}>{note.text}</p>}
   </details>;

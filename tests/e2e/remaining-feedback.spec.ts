@@ -41,7 +41,7 @@ test('Clap the beat scores synthetic microphone input and taps, then releases th
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
   await closeRoundsByHand(host);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 820 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   try {
@@ -69,7 +69,7 @@ test('Clap the beat scores synthetic microphone input and taps, then releases th
     const phone = await mobile.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(phone.getByRole('button', { name: 'Change my look' })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
     await expect(host.locator('html')).toHaveAttribute('data-test-minigame-animation', 'blur');

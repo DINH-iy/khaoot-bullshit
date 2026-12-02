@@ -46,7 +46,7 @@
 .room .pool-place { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 0 20px; border-radius: 999px;
   border: 2px solid var(--r-accent); background: color-mix(in srgb, var(--r-accent) 22%, var(--r-card-strong)); color: var(--r-text); font-weight: 850; font-size: 1.05rem;
   animation: pool-place-pulse 1.6s ease-in-out infinite; }
-.room .pool-place .fa-icon { color: #fff; filter: drop-shadow(0 0 3px #0008); }
+.room .pool-place .text-icon { color: #fff; filter: drop-shadow(0 0 3px #0008); }
 .room .pool-place[aria-pressed="true"] { animation: none; background: var(--r-accent); color: var(--r-accent-ink); }
 .pool-place-hint { margin: 0; color: var(--r-accent); font-weight: 750; text-align: center; }
 @keyframes pool-place-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--r-accent) 30%, transparent); } }

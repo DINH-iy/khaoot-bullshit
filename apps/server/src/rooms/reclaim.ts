@@ -7,6 +7,7 @@ import { lockRoom, recordRoomChange, type Principal } from './gateway.js';
 import { lockedRoomSettings } from '../game/room-settings.js';
 import { lockMediaLibrary } from '../assets/usage.js';
 import { joinToken, roomAssert, tokenHash } from './security.js';
+import { playerTotals } from '../game/teams/carryover.js';
 
 // Seat takeover: a player whose phone died continues on another phone. Only a
 // seat with no phone connected can be requested. Whether the host must approve
@@ -70,7 +71,9 @@ export function isHostPhone(state: RoomState, actor: TrustedActor): boolean {
 const live = (state: RoomState, now: number) => state.seatRequests.filter(request => now - Date.parse(request.requestedAt) < REQUEST_MS);
 export const pendingRequests = (state: RoomState, now = Date.now()) => live(state, now).filter(request => request.status === 'PENDING');
 
-export function createSeatReclaim(client: PrismaClient, config: Config, connected: (sessionId: string) => Set<string>, kick: (sessionId: string, playerId: string) => void) {
+/** `awaySince`: when a seat's last phone left (this process's memory only; undefined when not known). */
+export function createSeatReclaim(client: PrismaClient, config: Config, connected: (sessionId: string) => Set<string>, kick: (sessionId: string, playerId: string) => void,
+  awaySince: (sessionId: string, playerId: string) => number | undefined = () => undefined) {
   const save = (tx: Transaction, sessionId: string, state: RoomState) => tx.gameSession.update({ where: { id: sessionId }, data: { state: { ...state } } });
   async function grant(tx: Transaction, sessionId: string, playerId: string, token: string) {
     await tx.playerCredential.updateMany({ where: { sessionId, playerId, revokedAt: null }, data: { revokedAt: new Date() } });
@@ -85,8 +88,19 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
     async seats(roomCode: string) {
       const room = await client.gameSession.findUnique({ where: { roomCode }, select: { id: true, status: true, state: true, arcadeRound: { select: { id: true } }, players: { where: { leftAt: null }, select: { id: true, displayName: true }, orderBy: { joinedAt: 'asc' } } } });
       roomAssert(room && room.status !== 'FINISHED' && !room.arcadeRound, 'ROOM_NOT_AVAILABLE');
-      const online = connected(room.id);
-      return { approval: readRoomState(room.state).reclaimApproval, seats: room.players.filter(player => !online.has(player.id)) };
+      const online = connected(room.id); const state = readRoomState(room.state);
+      const free = room.players.filter(player => !online.has(player.id));
+      // What the boards show per seat (“Llamas · 1,950 points · left 1 min ago”): the team in the latest lineup, the
+      // points only when this room shows scores to players, and how long ago the phone left when this process saw it.
+      const [totals, lineup] = await client.$transaction(async tx => [state.showScores ? await playerTotals(tx, room.id) : null,
+        await tx.teamLineup.findFirst({ where: { sessionId: room.id }, orderBy: { number: 'desc' }, select: { members: { where: { playerId: { in: free.map(player => player.id) } }, select: { playerId: true, team: { select: { name: true } } } } } })] as const);
+      const teams = new Map(lineup?.members.map(member => [member.playerId, member.team.name]));
+      const now = Date.now();
+      return { approval: state.reclaimApproval, started: room.status !== 'LOBBY', seats: free.map(player => {
+        const team = teams.get(player.id); const left = awaySince(room.id, player.id);
+        return { ...player, ...(team ? { team } : {}), ...(totals ? { points: Math.round(Number(totals.get(player.id) ?? 0n) / 1000) } : {}),
+          ...(left !== undefined ? { awayMinutes: Math.max(0, Math.floor((now - left) / 60_000)) } : {}) };
+      }) };
     },
     /**
      * Asks for a seat, or checks on an earlier ask: the same request ID always

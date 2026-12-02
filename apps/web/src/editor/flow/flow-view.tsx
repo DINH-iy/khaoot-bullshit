@@ -537,26 +537,26 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
   const deleteSelected = () => { let next = definition; for (const key of selected) next = deleteScene(next, key); const kept = ungrouped(positions, selected); for (const key of selected) delete kept[key]; change(next, kept); select([]); };
   return <div className={`editor-body${selected.length ? ' with-inspector' : ''}${readOnly ? ' viewing' : ''}`}>
     <div className="flow-tools" role="toolbar" aria-label={t('flowTools')}>
-      <button className="with-icon" aria-label={t('addScene')} disabled={readOnly} onClick={() => { const rect = canvas.current?.getBoundingClientRect(); setAdding({ from: null, option: undefined, at: { x: (-view.x + (rect?.width ?? 800) / 3) / view.zoom, y: (-view.y + 120) / view.zoom } }); }}><Icon name="plus" /><span className="tool-label">{t('addScene')}</span></button>
+      <button className="with-icon" aria-label={t('addScene')} disabled={readOnly} onClick={() => { const rect = canvas.current?.getBoundingClientRect(); setAdding({ from: null, option: undefined, at: { x: (-view.x + (rect?.width ?? 800) / 3) / view.zoom, y: (-view.y + 120) / view.zoom } }); }}><Icon size={20} name="plus" /><span className="tool-label">{t('addScene')}</span></button>
       {/* Everything that tidies the map, in one menu; each item says its shortcut (also in Help & shortcuts). */}
-      <ActionMenu label={t('tidyUp')} text={t('tidyUp')} icon="tidy" align="start" actions={[
-        { label: t('tidyRows'), icon: 'rows', shortcut: `${MOD} + Shift + ${zoomShortcuts.tidy}`, disabled: readOnly, onSelect: () => tidy.rows() },
-        { label: t('tidyLine'), icon: 'line', disabled: readOnly, onSelect: () => tidy.line() },
+      <ActionMenu label={t('tidyUp')} text={t('tidyUp')} icon="wand-sparkles" align="start" actions={[
+        { label: t('tidyRows'), icon: 'layout-grid', shortcut: `${MOD} + Shift + ${zoomShortcuts.tidy}`, disabled: readOnly, onSelect: () => tidy.rows() },
+        { label: t('tidyLine'), icon: 'gallery-horizontal-end', disabled: readOnly, onSelect: () => tidy.line() },
         // Shown greyed out until two or more scenes are selected (the intro says how).
-        { label: t('lineRow'), icon: 'align-row', shortcut: `Alt + Shift + ${zoomShortcuts.row}`, disabled: readOnly || selected.length < 2, onSelect: () => tidy.lineUp('row') },
-        { label: t('lineColumn'), icon: 'align-column', shortcut: `Alt + Shift + ${zoomShortcuts.column}`, disabled: readOnly || selected.length < 2, onSelect: () => tidy.lineUp('column') },
-        { label: t('straightenAll'), icon: 'straighten', disabled: readOnly || !Object.keys(positions).some(isBendKey), onSelect: () => tidy.straighten() },
+        { label: t('lineRow'), icon: 'align-horizontal-justify-start', shortcut: `Alt + Shift + ${zoomShortcuts.row}`, disabled: readOnly || selected.length < 2, onSelect: () => tidy.lineUp('row') },
+        { label: t('lineColumn'), icon: 'align-vertical-justify-start', shortcut: `Alt + Shift + ${zoomShortcuts.column}`, disabled: readOnly || selected.length < 2, onSelect: () => tidy.lineUp('column') },
+        { label: t('straightenAll'), icon: 'move-right', disabled: readOnly || !Object.keys(positions).some(isBendKey), onSelect: () => tidy.straighten() },
       ]} intro={selected.length > 1 ? undefined : t('lineUpIntro')} />
       {/* Zooming, as in design tools: the zoom level opens the menu. */}
-      <ActionMenu label={t('zoom')} text={`${Math.round(view.zoom * 100)}%`} icon="zoom" align="start" actions={[
+      <ActionMenu label={t('zoom')} text={`${Math.round(view.zoom * 100)}%`} icon="search" align="start" actions={[
         { label: t('zoomIn'), icon: 'zoom-in', onSelect: () => zoomBy(1.2) },
         { label: t('zoomOut'), icon: 'zoom-out', onSelect: () => zoomBy(1 / 1.2) },
-        { label: t('zoom100'), icon: 'actual-size', onSelect: () => zoomBy(1 / view.zoom) },
-        { label: t('showAll'), icon: 'fit', shortcut: `Shift + ${zoomShortcuts.all}`, onSelect: fit },
-        { label: t('zoomSelected'), icon: 'zoom', shortcut: `Shift + ${zoomShortcuts.selection}`, disabled: !selected.length, onSelect: () => fitTo(selected) },
+        { label: t('zoom100'), icon: 'proportions', onSelect: () => zoomBy(1 / view.zoom) },
+        { label: t('showAll'), icon: 'scan', shortcut: `Shift + ${zoomShortcuts.all}`, onSelect: fit },
+        { label: t('zoomSelected'), icon: 'search', shortcut: `Shift + ${zoomShortcuts.selection}`, disabled: !selected.length, onSelect: () => fitTo(selected) },
       ]} />
       {/* The ways to work the map, behind one ⓘ instead of a line of text (A selected arrow's actions are on the arrow itself). */}
-      <InfoTip label={t('tipsLabel')} icon="tips" text={t('tips')} align="start" clickOnly>
+      <InfoTip label={t('tipsLabel')} icon="lightbulb" text={t('tips')} align="start" clickOnly>
         {close => <span className="tip-list">
           {readOnly && <strong>{t('viewingLong')}</strong>}
           {(['tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tip6'] as const).map(key => <span key={key}>{marked(t(key))}</span>)}
@@ -609,7 +609,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
             </> : <button type="button" className="flow-group-name" onClick={() => select(members)}
               aria-pressed={on} title={t('groupTitle')}><Icon name="group" size={14} /><span>{groupName}</span></button>}
             <button type="button" className="flow-group-toggle" onPointerDown={event => event.stopPropagation()} onClick={() => toggleGroup(group)}
-              aria-label={toggleLabel} aria-expanded={!closed} title={toggleLabel}><Icon name={closed ? 'unfold-all' : 'fold-all'} size={16} /></button>
+              aria-label={toggleLabel} aria-expanded={!closed} title={toggleLabel}><Icon name={closed ? 'chevrons-up-down' : 'chevrons-down-up'} size={16} /></button>
           </div>;
         })}
         <svg className="flow-lines" width="1" height="1" overflow="visible" aria-hidden="true">
@@ -756,11 +756,11 @@ function MultiPanel({ count, asked, onAsked, onDelete, onClear, onDuplicate, onG
   return <aside className="inspector multi-inspector" aria-labelledby="multi-heading">
     <div className="inspector-head">
       <h2 id="multi-heading">{t('selectedN', { count })}</h2>
-      <button type="button" className="multi-clear" aria-label={t('clear')} title={t('clear')} onClick={onClear}><Icon name="close" size={18} /></button>
+      <button type="button" className="multi-clear" aria-label={t('clear')} title={t('clear')} onClick={onClear}><Icon name="x" size={18} /></button>
     </div>
     <div className="multi-selection-actions">
-      {onGroup && <button type="button" className="with-icon" onClick={onGroup} title={`${MOD} + G`}><Icon name="group" />{t('groupThese')}</button>}
-      {onUngroup && <button type="button" className="with-icon" onClick={onUngroup} title={`${MOD} + Shift + G`}><Icon name="ungroup" />{t('ungroup')}</button>}
+      {onGroup && <button type="button" className="with-icon" onClick={onGroup} title={`${MOD} + G`}><Icon size={20} name="group" />{t('groupThese')}</button>}
+      {onUngroup && <button type="button" className="with-icon" onClick={onUngroup} title={`${MOD} + Shift + G`}><Icon size={20} name="ungroup" />{t('ungroup')}</button>}
       <button type="button" onClick={onDuplicate}>{t('duplicateN', { count })}</button>
       {savePrefab(opened)}
       {confirming ? <div className="actions multi-confirm">

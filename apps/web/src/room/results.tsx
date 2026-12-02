@@ -1,5 +1,7 @@
 import { useReactions, type ReactionStore } from '../room-extras/reactions.js';
 import { PagedResultList } from '../ui/paged-result-list.js';
+import { scoreboardLayout } from '../ui/growing-lists.js';
+import { GROWING_TEXTS } from '../ui/growing-lists.text.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { useText } from '../presentation/look.js';
 import { cloneElement, isValidElement, useEffect, useState, type ReactNode } from 'react';
@@ -12,7 +14,7 @@ import { GraphReplayControls } from '../minigames/draw-the-graph/replay-controls
 import { MinigamePhoneResult } from '../minigames/shared/phone-result.js';
 import { MinigameResults } from '../minigames/shared/shared-result.js';
 import { StoredDrawing } from '../drawing/drawing-view.js';
-import { FaIcon } from '../presentation/icons.js';
+import { Icon } from '../presentation/icons.js';
 import { Avatar } from '../players/avatar.js';
 import { translate, useTexts } from '../i18n/texts.js';
 import { ROUND_CONTROL_TEXTS } from './round-control.text.js';
@@ -26,7 +28,7 @@ type Send = (type: string, extra: Record<string, unknown>) => void;
 
 export function RoundResultsCard({ title, label, hideHeading = false, children }: { title: string; label?: string; hideHeading?: boolean; children: ReactNode }) {
   return <div className="results round-results" role={label ? 'region' : undefined} aria-label={label}>
-    {!hideHeading && <header className="results-head"><span aria-hidden="true"><FaIcon name="trophy" /></span><h3>{title}</h3></header>}
+    {!hideHeading && <header className="results-head"><span aria-hidden="true"><Icon name="trophy" /></span><h3>{title}</h3></header>}
     {children}
   </div>;
 }
@@ -39,7 +41,7 @@ export function OwnRoundPoints({ message, points }: { message: string; points?: 
 }
 
 export function CorrectRoundAnswer({ children }: { children: ReactNode }) {
-  return <p className="result-answer"><FaIcon name="check" />{children}</p>;
+  return <p className="result-answer"><Icon name="check" />{children}</p>;
 }
 
 /** Exact fixed-point display: 1,000 milli-points are one point. No floating point. */
@@ -184,7 +186,7 @@ export function leaderLine(state: RoomSnapshot): string {
 
 /** The standings. `compact`: the small floating card (no heading or note, small faces). */
 export function Scoreboard({ state, disabled, send, compact = false, reactions }: { state: RoomSnapshot; disabled: boolean; send: Send; compact?: boolean; reactions?: ReactionStore | undefined }) {
-  const t = useText();
+  const t = useText(); const g = useTexts(GROWING_TEXTS);
   const recent = useReactions(reactions);
   const bubbles = new Map(recent.map(reaction => [reaction.playerId, reaction]));
   const [edit, setEdit] = useState(''); const [correcting, setCorrecting] = useState(false);
@@ -198,13 +200,16 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
   // A scoreboard scene puts the standings centre stage, with its own heading and selection.
   const scene = state.view.stage?.status === 'ACTIVE' ? state.view.stage.scoreboard : null;
   const players = !scene || scene.show !== 'teams'; const teams = !scene || scene.show !== 'players';
+  // On the shared screen a big room shows two columns and “and N more”; the host and the phones list everyone.
+  const layout = scoreboardLayout(rows.length, state.role === 'display' && !compact);
   if (state.view.status === 'LOBBY' || (!rows.length && !state.view.teamStandings.length)) return null;
   return <section aria-labelledby="scores-heading" className={scene ? 'scoreboard-scene' : compact ? 'scoreboard-compact' : undefined}><h2 id="scores-heading" className={compact ? 'visually-hidden' : undefined}>{scene ? state.view.stage!.prompt : finished ? t('scores.final') : t('scores.title')}</h2>
     {scene && teams && !state.view.teamStandings.length && scene.show === 'teams' && <p>{p('noTeams')}</p>}
-    {players && <ol className="scoreboard">{rows.map(row =>
+    {players && <ol className={layout.columns === 2 ? 'scoreboard scoreboard-two' : 'scoreboard'}>{rows.slice(0, layout.shown).map(row =>
       <li key={row.id}><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={compact ? 22 : 32} /><span className="score-name">{row.name}{row.id === state.selfPlayerId ? p('you') : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
         className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span><span className="score-points">{formatPoints(row.milli)}</span></li>
     )}</ol>}
+    {players && layout.more > 0 && <p className="scoreboard-more">{g('andMore', { count: layout.more })} · {g('ownPlace')}</p>}
     {teams && <TeamStandings state={state} />}
     {state.role === 'host' && players && rows.length > 0 && <>
       <button className="small-button ghost" aria-expanded={correcting} onClick={() => { if (!correcting && selected) setPlayerId(selected.id); setCorrecting(!correcting); }}>{p(correcting ? 'doneCorrecting' : 'correctScores')}</button>

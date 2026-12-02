@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -31,7 +31,7 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);
-  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{6}$/ }).textContent())!.slice(5);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
   await openHostFold(host, 'Shared screen');
   await host.getByRole('button', { name: 'Create display link' }).click();
@@ -41,11 +41,11 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
   const mobile = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   try {
     await display.goto(href);
-    await expect(display.getByRole('heading', { name: `Room ${code}` })).toBeVisible();
+    await expect(display.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
     const phone = await mobile.newPage();
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
-    await phone.getByRole('button', { name: 'Join room', exact: true }).click();
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada', { exact: true }).first()).toBeVisible();
     let releaseWallet!: () => void;
     const walletGate = new Promise<void>(resolve => { releaseWallet = resolve; });
@@ -63,7 +63,8 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
       await sheet.getByRole('button', { name: /choose another game/ }).click();
       await sheet.getByRole('button', { name, exact: true }).click();
     };
-    await expect(sheet.getByRole('list', { name: 'Side games' }).getByRole('button')).toHaveCount(5);
+    // Five side games without chips (no leaderboard), then the five head-to-head games (canvas board LobbyPhoneGames).
+    await expect(sheet.getByRole('list', { name: 'Side games' }).getByRole('button')).toHaveCount(10);
     await expect(sheet.getByRole('button', { name: 'Packs', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'sparkles');
     await expect(sheet.getByRole('button', { name: 'Blackjack', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'cards');
     await expect(sheet.getByRole('button', { name: 'Spin', exact: true })).toHaveCount(0);
