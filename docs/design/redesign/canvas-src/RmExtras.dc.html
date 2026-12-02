@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room: draw, break, words, about this round</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.rx button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.rx .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1)}
+.rx .press:active{transform:scale(.97)}
+.rx :focus-visible{outline:3px solid var(--gText);outline-offset:2px;border-radius:12px}
+.rx svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rx .muted{color:var(--gMuted)}
+@keyframes rx-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.rx .hop{animation:rx-hop 900ms ease-in-out infinite}
+@keyframes rx-pop{from{transform:scale(.9);opacity:.6}to{transform:scale(1);opacity:1}}
+.rx .pop{animation:rx-pop 420ms cubic-bezier(.34,1.56,.64,1) both}
+@media (prefers-reduced-motion: reduce){.rx .hop,.rx .pop{animation:none}}
+</style>
+</helmet>
+<div class="rx" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--gBgCss); color: var(--gText); font-family: Inter, system-ui, sans-serif">
+  <sc-if value="{{ statusBar }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div></sc-if>
+
+  <!-- ===== TV: minigame draw ===== -->
+  <sc-if value="{{ k.drawTv }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; padding: 40px 56px">
+    <div style="display: flex; justify-content: space-between"><span style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--gSurface); font-size: 16px; font-weight: 600" class="muted">Minigame draw</span><span class="muted" style="font-size: 16px">Round 6 of 12</span></div>
+    <span style="margin-top: 36px; text-align: center; font-size: 44px; font-weight: 800">{{ drawTitle }}</span>
+    <span class="muted" style="text-align: center; margin-top: 8px; font-size: 20px">{{ drawSub }}</span>
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 22px"><sc-for list="{{ cards }}" as="c" hint-placeholder-count="5"><div class="{{ c.cls }}" style="display: flex; flex-direction: column; gap: 10px; width: {{ c.w }}px; padding: 8px 8px 14px; border-radius: 20px; background: var(--gSurface); box-shadow: {{ c.ring }}; opacity: {{ c.op }}; transform: translateY({{ c.y }}px)"><img src="{{ c.src }}" alt="" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px"><span style="padding: 0 6px; font-size: {{ c.fs }}px; font-weight: 800">{{ c.n }}</span></div></sc-for></div>
+  </div></sc-if>
+
+  <!-- ===== Phone: minigame draw ===== -->
+  <sc-if value="{{ k.drawPhone }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; padding: 60px 16px 28px; gap: 14px">
+    <span class="muted" style="font-size: 13px; font-weight: 600">Minigame draw</span>
+    <span style="font-size: 26px; font-weight: 800">{{ drawTitle }}</span>
+    <span class="muted" style="font-size: 15px">{{ drawSub }}</span>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px"><sc-for list="{{ cards }}" as="c" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 6px; padding: 5px 5px 8px; border-radius: 14px; background: var(--gSurface); box-shadow: {{ c.ringS }}; opacity: {{ c.op }}"><img src="{{ c.src }}" alt="" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px"><span style="padding: 0 4px; font-size: 13px; font-weight: 700">{{ c.n }}</span></div></sc-for></div>
+    <span style="flex: 1"></span>
+    <sc-if value="{{ hostPhone }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 10px; justify-content: center"><button type="button" class="press" style="height: 52px; padding: 0 18px; border-radius: 14px; background: var(--gSurface); font-size: 16px; font-weight: 700">Choose it myself</button><button type="button" class="press" style="height: 52px; padding: 0 22px; border-radius: 14px; background: var(--gAccent); color: var(--gOnAccent); font-size: 16px; font-weight: 800">Draw a game</button></div></sc-if>
+  </div></sc-if>
+
+  <!-- ===== Break: TV / phone / host ===== -->
+  <sc-if value="{{ k.brk }}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-modal="true" aria-labelledby="bt" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: {{ bGap }}px; padding: 24px; text-align: center; background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, #F59E0B 18%, transparent), transparent 70%)">
+    <span class="hop" style="display: grid; place-items: center; width: {{ bIcon }}px; height: {{ bIcon }}px; border-radius: 30%; background: color-mix(in srgb, #F59E0B 22%, var(--gSurface)); color: #FBBF24"><svg class="i" viewBox="0 0 24 24" style="width: 55%; height: 55%"><path d="{{ I.cig }}"></path></svg></span>
+    <span id="bt" style="font-size: {{ bT }}px; font-weight: 900">Smoke break!</span>
+    <span class="muted" style="font-size: {{ bS }}px">The game is paused. Back soon.</span>
+    <span style="display: inline-flex; align-items: center; gap: 8px; height: {{ bChip }}px; padding: 0 16px; border-radius: 999px; background: var(--gSurface); font-size: {{ bS }}px; font-weight: 700; font-variant-numeric: tabular-nums"><svg class="i" viewBox="0 0 24 24" style="width: 1em; height: 1em"><path d="{{ I.clock }}"></path></svg>4 min</span>
+    <sc-if value="{{ bHost }}" hint-placeholder-val="{{ false }}"><button type="button" class="press" style="margin-top: 10px; height: 56px; padding: 0 28px; border-radius: 16px; background: var(--gAccent); color: var(--gOnAccent); font-size: 17px; font-weight: 800">Continue the game</button><span class="muted" style="font-size: 13px">Only you see this button. 6 of 9 voted for the break.</span></sc-if>
+  </div></sc-if>
+
+  <!-- ===== About this round (phone sheet) ===== -->
+  <sc-if value="{{ k.about }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Mg19" game="tap" hint-size="390px,844px"></dc-import>
+    <div style="position: absolute; inset: 0; background: rgb(0 0 0 / .55)"></div>
+    <div role="dialog" aria-label="About this round" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 14px; padding: 10px 16px 30px; border-radius: 24px 24px 0 0; background: var(--gSurface)">
+      <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--gText) 25%, transparent)"></span>
+      <div style="display: flex; align-items: center; gap: 12px"><img src="{{ tapCover }}" alt="" style="width: 72px; height: 45px; object-fit: cover; border-radius: 10px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 19px; font-weight: 800">Tap race</span><span class="muted" style="font-size: 13px">Round 6 of 12 · Minigame</span></span><button type="button" class="press" aria-label="Close" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--gText) 9%, transparent)"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.x }}"></path></svg></button></div>
+      <span style="font-size: 15px; line-height: 1.5">Tap the big button as often as you can until the time runs out.</span>
+      <div style="display: flex; flex-direction: column; border-radius: 14px; background: var(--gBg); padding: 0 14px"><sc-for list="{{ facts }}" as="f" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 12px; min-height: 46px; box-shadow: {{ f.line }}"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: var(--gMuted)"><path d="{{ f.i }}"></path></svg><span style="flex: 1; font-size: 14px" class="muted">{{ f.n }}</span><span style="font-size: 14px; font-weight: 700; color: {{ f.c }}">{{ f.v }}</span></div></sc-for></div>
+    </div>
+  </sc-if>
+
+  <!-- ===== Host: own words for this room (desktop dialog) ===== -->
+  <sc-if value="{{ k.words }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="HostRoom" hint-size="1440px,900px"></dc-import>
+    <div style="position: absolute; inset: 0; background: rgb(24 24 27 / .25)"></div>
+    <div role="dialog" aria-label="Your words for this room" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 680px; display: flex; flex-direction: column; border-radius: 16px; background: #FFFFFF; color: #18181B; box-shadow: 0 24px 70px rgb(0 0 0 / .3); overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #E4E4E8"><span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #EFEBFF; color: #5638C9"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.text }}"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 650">Your words for this room</span><span style="font-size: 12px; color: #63636D">Only you see them; a round already playing keeps its word.</span></span><button type="button" class="press" aria-label="Close" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #63636D"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.x }}"></path></svg></button></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 18px 20px">
+        <div style="display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650">Hangman words<span style="height: 20px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 6px; background: #DCFCE7; color: #15803D; font-size: 11px">In use next round</span></span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; min-height: 110px; align-content: flex-start; border-radius: 10px; box-shadow: inset 0 0 0 1px #E4E4E8"><sc-for list="{{ hw }}" as="w" hint-placeholder-count="6"><span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 10px; border-radius: 7px; background: #F0F0F2; font-size: 13px; font-weight: 600; letter-spacing: .04em">{{ w.t }}<svg class="i" viewBox="0 0 24 24" style="width: 12px; height: 12px; color: #63636D"><path d="{{ I.x }}"></path></svg></span></sc-for><span style="height: 28px; display: inline-flex; align-items: center; padding: 0 6px; font-size: 13px; color: #9C9CAE">Type a word, Enter</span></div>
+          <span style="font-size: 12px; color: #63636D">3 to 12 letters. Picked at random, never twice.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 650">Undercover pairs</span>
+          <sc-for list="{{ pairs }}" as="pr" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 6px; align-items: center"><span style="height: 32px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px #E4E4E8; font-size: 13px">{{ pr.a }}</span><span style="font-size: 12px; color: #9C9CAE">vs</span><span style="height: 32px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px #E4E4E8; font-size: 13px">{{ pr.b }}</span><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px; color: #9C9CAE"><path d="{{ I.x }}"></path></svg></div></sc-for>
+          <button type="button" class="press" style="align-self: flex-start; font-size: 13px; font-weight: 600; color: #5638C9">+ Add a pair</button>
+          <span style="font-size: 12px; color: #63636D">Most players get the first word, the undercover gets the second.</span></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid #E4E4E8; background: #FBFBFC"><button type="button" class="press" style="height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #DC2626">Clear all</button><span style="flex: 1"></span><span style="font-size: 12px; color: #63636D">1 word skipped: too long</span><button type="button" class="press" style="height: 32px; padding: 0 14px; border-radius: 8px; background: #6D4FE0; color: #fff; font-size: 13px; font-weight: 600">Save</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["drawTv","drawTvDone","drawPhone","drawHost","breakTv","breakPhone","breakHost","about","words"],"default":"drawTv"},"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.view || 'drawTv';
+    const COVER = { tap: '/_blob/cfb8092eba137f2dafe8aefbfda05e65', doors: '/_blob/3f9c9a789796df9a4c7f90233702815a', clock: '/_blob/f4f37370a430de9a65f2c14d1d16743b', angle: '/_blob/d23712efa6c89ca38de99fd89cd63780', coin: '/_blob/2b966aa05e13bc1697c9a74b08910294' };
+    const L = { gBg: '#0E0E13', gBgCss: 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', gSurface: '#1C1B25', gText: '#F4F4F6', gMuted: '#9C9CAE', gAccent: '#A796FF', gOnAccent: '#0E0E13' };
+    const vars = Object.entries(L).map(([a, b]) => '--' + a + ':' + b).join(';');
+    const I = { cig: 'M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14 M18 8c0-2.5-2-2.5-2-5 M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1 M22 8c0-2.5-2-2.5-2-5 M7 12v4', clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2', x: 'M18 6 6 18 M6 6l12 12', text: 'M4 7V4h16v3 M9 20h6 M12 4v16', timer: 'M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', trophy: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z', users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75', wifi: 'M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.86a10 10 0 0 1 14 0 M8.5 16.43a5 5 0 0 1 7 0' };
+    const tv = v.startsWith('drawTv') || v === 'breakTv';
+    const done = v === 'drawTvDone';
+    const host = v === 'drawHost';
+    const G = [['Tap race', 'tap'], ['Lucky doors', 'doors'], ['Stop the clock', 'clock'], ['Match the Angle', 'angle'], ['Heads or Tails', 'coin']];
+    const hi = done ? 0 : 2;
+    const cards = G.map(([n, kk], i) => { const on = i === hi; return { n, src: COVER[kk], w: done ? (on ? 340 : 190) : (on ? 230 : 210), fs: on && done ? 22 : 16, ring: on ? '0 0 0 4px var(--gAccent), 0 24px 60px rgb(0 0 0 / .45)' : 'none', ringS: on ? '0 0 0 3px var(--gAccent)' : 'none', op: done && !on ? .35 : 1, y: on ? -12 : 0, cls: on && done ? 'pop' : '' }; });
+    const k = { drawTv: v.startsWith('drawTv'), drawPhone: v === 'drawPhone' || host, brk: v.startsWith('break'), about: v === 'about', words: v === 'words' };
+    const W = v === 'words' ? 1440 : tv ? 1440 : 390, H = v === 'words' ? 900 : tv ? 810 : 844;
+    const big = v === 'breakTv';
+    return { statusBar: W === 390 && v !== 'about', vars, I, k, W, H, cards, hostPhone: host, tapCover: COVER.tap,
+      drawTitle: done ? 'Next up: Tap race' : host ? 'A draw decides which game you play.' : 'Drawing…', drawSub: done ? 'Get ready: how to play comes next.' : host ? 'The games in the draw' : 'The games in the draw',
+      bIcon: big ? 160 : 110, bT: big ? 64 : 34, bS: big ? 24 : 16, bChip: big ? 48 : 36, bGap: big ? 18 : 12, bHost: v === 'breakHost',
+      facts: [['Time', '0:10', I.timer, 'var(--gText)'], ['Scoring', 'Most taps wins', I.trophy, 'var(--gText)'], ['Playing', '9 players, alone', I.users, 'var(--gText)'], ['Connection', 'Good · 32 ms', I.wifi, '#4ADE80']].map(([n, val, i, c], j) => ({ n, v: val, i, c, line: j ? 'inset 0 1px 0 color-mix(in srgb, var(--gText) 7%, transparent)' : 'none' })),
+      hw: ['PIZZA', 'GIRAFFE', 'KARAOKE', 'BIRTHDAY', 'TROMBONE', 'OMA'].map(t => ({ t })),
+      pairs: [['Coffee', 'Tea'], ['Beach', 'Pool'], ['Guitar', 'Violin']].map(([a, b]) => ({ a, b })) };
+  }
+}
+</script>
+</body>
+</html>

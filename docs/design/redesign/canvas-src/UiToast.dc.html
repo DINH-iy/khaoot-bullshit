@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toast</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ui{font-family:Inter,system-ui,sans-serif;color:var(--text,#18181B);-webkit-font-smoothing:antialiased}
+button.ui{border:0;margin:0;font:inherit;cursor:pointer}
+.ui button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ui button:disabled{cursor:default}
+.ui input{font:inherit;color:inherit}
+.ui .ui-press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ui .ui-press:not(:disabled):active{transform:scale(.97)}
+.ui .ui-press:focus-visible,.ui .ui-field:focus-within{outline:0;box-shadow:0 0 0 3px rgb(109 79 224 / .18),0 0 0 1px var(--accent,#6D4FE0)}
+.ui .ui-hov:not(:disabled):hover{background:var(--hover,#F1F1F3)}
+.ui .ui-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes ui-sheet{from{transform:translateY(100%)}}
+@keyframes ui-fade{from{opacity:0}}
+.ui .ui-spin{animation:ui-spin 900ms linear infinite}
+.ui .ui-in{animation:ui-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.ui .ui-sheet{animation:ui-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.ui .ui-fade{animation:ui-fade 160ms ease-out both}
+@media (prefers-reduced-motion: reduce){.ui *{animation:none!important;transition:none!important}.ui .ui-press:active{transform:none}}
+</style>
+</helmet>
+<div class="ui ui-in" role="status" aria-live="polite" style="display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 560px; min-height: 44px; padding: 6px 6px 6px 14px; border-radius: 12px; background: {{ bg }}; color: {{ ink }}; box-shadow: 0 12px 40px rgb(24 24 27 / .18), 0 2px 6px rgb(24 24 27 / .08)">
+  <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><svg class="ui-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></sc-if>
+  <sc-if value="{{ showIcon }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ iconInk }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ icon }}"></path></svg></sc-if>
+  <span style="flex: 1; font-size: 13px; font-weight: 500; line-height: 1.4; padding: 6px 0; min-width: 0">{{ text }}</span>
+  <sc-if value="{{ action }}" hint-placeholder-val="{{ true }}"><button type="button" class="ui-press" style="flex: none; height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; background: {{ actBg }}; color: {{ actInk }}">{{ action }}</button></sc-if>
+  <sc-if value="{{ countdown }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; position: relative; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: conic-gradient(currentColor {{ pct }}%, rgb(127 127 127 / .3) 0); opacity: .7"></span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone": {"editor": "enum", "options": ["undo", "ok", "warn", "error", "busy"], "default": "undo"}, "text": {"editor": "string", "default": "Mila removed from the room"}, "action": {"editor": "string", "default": "Undo"}, "left": {"editor": "number", "default": 70}, "$preview": {"width": 440, "height": 64}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+renderVals() {
+    const p = this.props; const tone = p.tone || 'undo';
+    const T = {
+      undo: ['#18181B', '#FFFFFF', '#A796FF', 'M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3', 'rgb(255 255 255 / .14)', '#FFFFFF'],
+      ok: ['#18181B', '#FFFFFF', '#4ADE80', 'M5 12.5l4.5 4.5L19 7.5', 'rgb(255 255 255 / .14)', '#FFFFFF'],
+      warn: ['#FFFBEB', '#18181B', '#B45309', 'M12 4l9 16H3z M12 10v4 M12 17h.01', '#18181B', '#FFFFFF'],
+      error: ['#FEF2F2', '#18181B', '#DC2626', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15 9l-6 6 M9 9l6 6', '#18181B', '#FFFFFF'],
+      busy: ['#18181B', '#FFFFFF', '#FFFFFF', '', 'rgb(255 255 255 / .14)', '#FFFFFF'],
+    }[tone];
+    return { text: p.text || '', action: p.action || '', bg: T[0], ink: T[1], iconInk: T[2], icon: T[3], showIcon: tone !== 'busy', busy: tone === 'busy', actBg: T[4], actInk: T[5], countdown: tone === 'undo', pct: p.left ?? 70 };
+  }
+}
+</script>
+</body>
+</html>

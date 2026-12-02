@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try this scene</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tr button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.tr .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,filter 150ms ease-out}
+.tr .press:active{transform:scale(.96)}
+.tr .tile:hover{filter:brightness(1.08)}
+.tr :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.tr .pop{animation:tr-pop 220ms cubic-bezier(.2,.8,.2,1) both}
+.tr .burst{animation:tr-burst 420ms cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tr-pop{from{opacity:0;transform:scale(.97)}}
+@keyframes tr-burst{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion: reduce){.tr .pop,.tr .burst{animation:none}.tr .press{transition:none}.tr .press:active{transform:none}}
+</style>
+</helmet>
+<div class="tr" style="{{ vars }}; width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(90deg, var(--chrome) 0 252px, transparent 252px, transparent calc(100% - 352px), var(--panel) calc(100% - 352px))"></div>
+  <div aria-hidden="true" inert style="position: absolute; left: 0; right: 0; top: 0; height: 56px; display: grid"><header style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 0 12px; background: var(--chrome); border-bottom: 1px solid var(--border); position: relative; z-index: 30">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+      <button type="button" class="press ghost" aria-label="p. Menu" style="display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px 0 4px; border-radius: 8px">
+        <span aria-hidden="true" style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--text); color: var(--bg); font: 700 15px Georgia, serif">p.</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+        <div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600; padding: 0 6px">Friday Night Chaos</span><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 500">Draft</span></div>
+        <div style="display: flex; align-items: center; gap: 6px; padding-left: 6px; font-size: 12px; color: var(--muted); white-space: nowrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Saved<span aria-hidden="true">·</span>about 25 min<span aria-hidden="true">·</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg>1 problem</span>
+        </div>
+      </div>
+    </div>
+    <div role="tablist" aria-label="Editor view" style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)">
+      <button type="button" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6v5H4z M14 14h6v5h-6z M10 7.5h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"></path></svg>Flow</button>
+      <button type="button" role="tab" aria-selected="true" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13v10H3z M19 8v10H7"></path></svg>Scene</button>
+      <button type="button" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01"></path></svg>Look</button>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px">
+      <button type="button" class="press sec" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); font-size: 13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>Search<kbd style="font: 500 11px Inter, sans-serif; padding: 2px 5px; border-radius: 5px; background: var(--soft); color: var(--muted)">{{ hdrSearch }}</kbd></button>
+      <button type="button" class="press ghost" aria-label="Undo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+      <button type="button" class="press ghost" aria-label="Redo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5 M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <span role="img" aria-label="Sam and you are editing" style="display: flex; padding-left: 6px">
+        <span style="display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: #DB2777; color: #FFFFFF; font-size: 11px; font-weight: 600; box-shadow: 0 0 0 2px var(--chrome)">S</span>
+        <span style="display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: #6D4FE0; color: #FFFFFF; font-size: 11px; font-weight: 600; box-shadow: 0 0 0 2px var(--chrome)">D</span>
+      </span>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <button type="button" class="press sec" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg>Rehearse</button>
+      <button type="button" class="press prim" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--accent); color: var(--onAccent); font-size: 13px; font-weight: 600">Publish<span aria-hidden="true" style="display: grid; place-items: center; min-width: 18px; height: 18px; margin-right: -4px; border-radius: 999px; background: #FDE68A; color: #78350F; font-size: 11px; font-weight: 700">1</span></button>
+    </div>
+  </header></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: var(--scrim)"></div>
+
+  <div class="pop" role="dialog" aria-modal="true" aria-labelledby="tr-title" style="position: absolute; left: 40px; right: 40px; top: 76px; bottom: 24px; display: grid; grid-template-rows: 60px minmax(0, 1fr) 64px; border-radius: 18px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 30px 80px rgb(0 0 0 / .3); overflow: hidden">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--borderSoft)">
+      <h2 id="tr-title" style="margin: 0; font-size: 17px; font-weight: 700">Try: Music Mayhem</h2>
+      <span style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--accentSoft); color: var(--accentText); font-size: 12px; font-weight: 600">Solo practice · scores stay here</span>
+      <span style="flex: 1"></span>
+      <button type="button" class="press" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px">Phone model <strong style="font-weight: 600">iPhone 16 / 15</strong><span style="color: var(--muted); font-variant-numeric: tabular-nums">393 × 852</span></button>
+      <button type="button" class="press" style="height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; font-weight: 600">Back to editing</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: center; padding: 24px 32px; min-height: 0">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">Shared screen</span>
+        <div style="position: relative; aspect-ratio: 16 / 9; border-radius: 14px; background: #16161D; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px; box-sizing: border-box; box-shadow: 0 12px 40px rgb(0 0 0 / .2)">
+          <span style="position: absolute; left: 22px; top: 18px; height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: 999px; background: rgb(255 255 255 / .1); font-size: 12px; font-weight: 600">4 / 8</span>
+          <span style="position: absolute; right: 22px; top: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #8B74FF; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{ secs }}</span>
+          <span style="font-size: 32px; font-weight: 800; text-align: center">Which year did “Thriller” come out?</span>
+          <span style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%">
+            <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+              <span style="display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px; border-radius: 10px; background: {{ t.color }}; opacity: {{ t.dim }}; font-size: 18px; font-weight: 700; box-shadow: {{ t.ring }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{ t.shape }}"></path></svg>{{ t.label }}<sc-if value="{{ t.count }}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums">{{ t.count }}</span></sc-if></span>
+            </sc-for>
+          </span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">Your phone · tap an answer</span>
+        <div style="width: 262px; height: 568px; padding: 8px; box-sizing: border-box; border-radius: 46px; background: #0B0B0F; box-shadow: 0 0 0 1.5px #2A2A31, 0 20px 50px rgb(0 0 0 / .3)">
+          <div style="position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: #16161D; color: #FFFFFF; display: flex; flex-direction: column; padding: 52px 14px 22px; box-sizing: border-box; gap: 12px">
+            <span aria-hidden="true" style="position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 84px; height: 24px; border-radius: 999px; background: #000000"></span>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: rgb(255 255 255 / .7)"><span>Question 4 of 8</span><span style="font-variant-numeric: tabular-nums">{{ secs }} s</span></div>
+            <span style="font-size: 18px; font-weight: 800; line-height: 1.25">Which year did “Thriller” come out?</span>
+            <sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+              <div class="burst" role="status" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: 16px; background: {{ res.bg }}">
+                <span style="display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #FFFFFF; color: {{ res.bg }}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ res.icon }}"></path></svg></span>
+                <span style="font-size: 22px; font-weight: 800">{{ res.title }}</span>
+                <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ res.pts }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+              <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+                  <button type="button" class="press tile" onClick="{{ t.pick }}" aria-label="Answer {{ t.label }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; background: {{ t.color }}; color: #FFFFFF; font-size: 15px; font-weight: 700"><svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{ t.shape }}"></path></svg>{{ t.label }}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 20px; border-top: 1px solid var(--borderSoft)">
+      <button type="button" class="press" aria-label="Previous part" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <span style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">Question 4 of 8</span>
+      <button type="button" class="press" aria-label="Next part" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 22px; background: var(--border); margin: 0 6px"></span>
+      <button type="button" class="press" onClick="{{ restart }}" style="height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; font-weight: 600">Restart</button>
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span role="switch" aria-checked="true" aria-label="Add sample players" style="position: relative; width: 36px; height: 22px; border-radius: 999px; background: var(--accent)"><span style="position: absolute; top: 3px; left: 17px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF"></span></span>3 sample players answer too</label>
+      <span style="flex: 1"></span>
+      <span style="font-size: 12px; color: var(--muted)">Nothing is saved or published. Changes you make in the editor show here right away.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"answered":{"editor":"enum","options":["none","right","wrong"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark ? { hover:'#26262C', warn:'#FBBF24', onAccent:'#120B2E', bg:'#131316', chrome:'#17171B', panel:'#1D1D22', soft:'#26262C', border:'#2C2C33', borderSoft:'#25252B', text:'#EDEDF0', muted:'#A1A1AB', accent:'#8B74FF', accentSoft:'#2A2440', accentText:'#B9A8FF', scrim:'rgb(0 0 0 / .55)' }
+      : { hover:'#F2F2F4', warn:'#B45309', onAccent:'#FFFFFF', bg:'#F6F6F7', chrome:'#FBFBFC', panel:'#FFFFFF', soft:'#F0F0F2', border:'#E4E4E8', borderSoft:'#EEEEF1', text:'#18181B', muted:'#63636D', accent:'#6D4FE0', accentSoft:'#EFEBFF', accentText:'#5638C9', scrim:'rgb(24 24 27 / .3)' };
+    const hdrMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const pickedInit = this.props.answered === 'right' ? 1 : this.props.answered === 'wrong' ? 3 : null;
+    const picked = this.state.picked !== undefined ? this.state.picked : pickedInit;
+    const correct = 1;
+    const colors = ['#E11D48', '#2563EB', '#D97706', '#059669'];
+    const shapes = ['M12 4l9 16H3z', 'M12 2l10 10-10 10L2 12z', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M4 4h16v16H4z'];
+    const counts = ['0', '3', '1', '0'];
+    const done = picked !== null;
+    const tiles = ['1979', '1982', '1984', '1987'].map((label, i) => ({ label, color: colors[i], shape: shapes[i],
+      dim: done && i !== correct ? 0.35 : 1, ring: done && i === correct ? '0 0 0 3px #FFFFFF, 0 0 0 6px #4ADE80' : 'none', count: done ? counts[i] : '',
+      pick: () => this.setState({ picked: i }) }));
+    const right = picked === correct;
+    return {
+      hdrSearch: hdrMac ? '⌘K' : 'Ctrl K', vars, tiles, answered: done, open: !done, secs: done ? '0' : '14',
+      res: right ? { bg: '#16A34A', icon: 'M5 12.5l4.5 4.5L19 7.5', title: 'Correct!', pts: '+1 300 points · fastest' } : { bg: '#DC2626', icon: 'M6 6l12 12 M18 6L6 18', title: 'Not this time', pts: 'It was 1982' },
+      restart: () => this.setState({ picked: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minigame frame</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mg button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.mg .press{transition:transform 90ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,opacity 150ms ease-out}
+.mg .press:active{transform:scale(.95)}
+.mg :focus-visible{outline:3px solid var(--gText);outline-offset:2px;border-radius:12px}
+.mg .count{animation:mg-count 1s cubic-bezier(.2,.8,.2,1) infinite}
+.mg .pop{animation:mg-pop 420ms cubic-bezier(.34,1.56,.64,1) both}
+.mg .rise{animation:mg-rise 360ms cubic-bezier(.2,.8,.2,1) both}
+.mg .pulse{animation:mg-pulse 1.6s ease-in-out infinite}
+.mg .bar{transition:width 300ms cubic-bezier(.2,.8,.2,1)}
+@keyframes mg-count{0%{opacity:0;transform:scale(1.5)}25%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(.94)}}
+@keyframes mg-pop{from{opacity:0;transform:scale(.6)}}
+@keyframes mg-rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes mg-pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.mg .count,.mg .pop,.mg .rise,.mg .pulse{animation:none}.mg .press{transition:none}.mg .press:active{transform:none}.mg .bar{transition:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="⏱"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2L14 2 M12 14L15 11 M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2L14 2 M12 14L15 11 M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="⏱"]::before{content:none}
+.ic[data-i="✓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✓"]::before{content:none}
+.ic[data-i="🏆"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🏆"]::before{content:none}
+.ic[data-i="👆"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 14a8 8 0 0 1-8 8 M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1 M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 14a8 8 0 0 1-8 8 M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1 M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="👆"]::before{content:none}
+.ic[data-i="🥇"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15 M11 12 5.12 2.2 M0 0m13 12 5.88-9.8 M8 7h8 M7 17a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M12 18v-2h-.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15 M11 12 5.12 2.2 M0 0m13 12 5.88-9.8 M8 7h8 M7 17a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M12 18v-2h-.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🥇"]::before{content:none}
+.ic[data-i="🥈"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15 M11 12 5.12 2.2 M0 0m13 12 5.88-9.8 M8 7h8 M7 17a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M12 18v-2h-.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15 M11 12 5.12 2.2 M0 0m13 12 5.88-9.8 M8 7h8 M7 17a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M12 18v-2h-.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🥈"]::before{content:none}
+</style>
+</helmet>
+<div class="mg" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--gBgCss); color: var(--gText); font-family: Inter, system-ui, sans-serif">
+
+  <!-- ===== SHARED SCREEN ===== -->
+  <sc-if value="{{ isTv }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 20px; padding: 36px 56px 32px; box-sizing: border-box">
+      <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 40px">
+        <span style="height: 34px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border-radius: 999px; background: var(--gSurface); font-size: 16px; font-weight: 600; color: var(--gMuted)"><img src="{{ g.cv }}" alt="" style="width: 38px; height: 24px; object-fit: cover; border-radius: 999px; margin-left: -8px">Minigame · {{ g.name }}</span>
+        <span style="font-size: 17px; font-weight: 600; color: var(--gMuted); font-variant-numeric: tabular-nums">{{ tvRight }}</span>
+      </div>
+
+      <!-- how to play -->
+      <sc-if value="{{ p.intro }}" hint-placeholder-val="{{ true }}">
+        <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center">
+          <div style="display: flex; flex-direction: column; gap: 22px">
+            <img class="pop" src="{{ g.cv }}" alt="" style="width: 224px; height: 140px; object-fit: cover; border-radius: 24px; box-shadow: 0 20px 50px rgb(0 0 0 / .35)">
+            <span class="rise" style="font-size: 72px; font-weight: 800; letter-spacing: -.02em; line-height: 1">{{ g.name }}</span>
+            <span class="rise" style="font-size: 24px; line-height: 1.45; color: var(--gMuted); max-width: 560px; animation-delay: 120ms">{{ g.how }}</span>
+            <div class="rise" style="display: flex; flex-wrap: wrap; gap: 10px; animation-delay: 220ms"><sc-for list="{{ g.facts }}" as="f" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--gSurface); font-size: 17px; font-weight: 600"><span class="ic" data-i="{{ f.i }}"></span>{{ f.t }}</span></sc-for></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 18px; padding: 30px; border-radius: 28px; background: var(--gSurface)">
+            <span style="font-size: 18px; font-weight: 600; color: var(--gMuted)">On your phone</span>
+            <div style="display: flex; align-items: center; gap: 22px"><span aria-hidden="true" style="display: grid; place-items: center; width: 110px; height: 190px; flex: none; border-radius: 22px; border: 3px solid color-mix(in srgb, var(--gText) 30%, transparent); font-size: 40px"><span class="ic" data-i="👆"></span></span><span style="font-size: 22px; line-height: 1.45">{{ g.phoneLine }}</span></div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px"><span style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 600"><span>Ready</span><span style="font-variant-numeric: tabular-nums">{{ readyLine }}</span></span><span style="height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--gText) 10%, transparent); overflow: hidden"><span class="bar" style="display: block; width: {{ readyPct }}%; height: 100%; border-radius: 999px; background: #4ADE80"></span></span><span style="font-size: 15px; color: var(--gMuted)">Starts when everyone taps Ready, or in 15 s</span></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- countdown -->
+      <sc-if value="{{ p.countdown }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin-top: -60px">
+          <span style="font-size: 26px; font-weight: 700; color: var(--gMuted)">Get ready…</span>
+          <span class="count" style="font-size: 280px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums">3</span>
+          <span style="font-size: 20px; color: var(--gMuted)">{{ g.name }} · same moment on every phone</span>
+        </div>
+      </sc-if>
+
+      <!-- playing: team race -->
+      <sc-if value="{{ teamPlay }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+          <sc-for list="{{ teamLanes }}" as="t" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 16px; height: 96px">
+              <span style="width: 34px; text-align: right; font-size: 22px; font-weight: 800; color: var(--gMuted)">{{ t.place }}</span>
+              <span style="display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 16px; background: {{ t.c }}; font-size: 28px"><span class="ic" data-i="{{ t.e }}"></span></span>
+              <span style="width: 150px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 22px; font-weight: 800">{{ t.n }}</span><span style="display: flex; padding-left: 6px"><sc-for list="{{ t.m }}" as="m" hint-placeholder-count="4"><span style="display: grid; place-items: center; width: 24px; height: 24px; margin-left: -6px; border-radius: 50%; background: {{ m.c }}; color: #FFFFFF; font-size: 10px; font-weight: 700; box-shadow: 0 0 0 2px var(--gBg)">{{ m.i }}</span></sc-for></span></span>
+              <span style="position: relative; flex: 1; height: 64px; border-radius: 16px; background: color-mix(in srgb, var(--gText) 7%, transparent); overflow: hidden"><span class="bar" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ t.pct }}%; border-radius: 16px; background: {{ t.c }}"></span><span style="position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums">{{ t.v }}</span></span>
+            </div>
+          </sc-for>
+          <span style="align-self: center; font-size: 17px; color: var(--gMuted)">Team score = the average of its players’ taps</span>
+        </div>
+      </sc-if>
+
+      <!-- playing: live race -->
+      <sc-if value="{{ soloPlay }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="8">
+            <div style="display: flex; align-items: center; gap: 14px; height: {{ laneH }}px">
+              <span style="width: 34px; text-align: right; font-size: 18px; font-weight: 800; color: var(--gMuted); font-variant-numeric: tabular-nums">{{ l.place }}</span>
+              <span style="display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: {{ l.c }}; color: #FFFFFF; font-size: 14px; font-weight: 700">{{ l.i }}</span>
+              <span style="width: 120px; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ l.n }}</span>
+              <span style="position: relative; flex: 1; height: 100%; border-radius: 12px; background: color-mix(in srgb, var(--gText) 7%, transparent); overflow: hidden"><span class="bar" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ l.pct }}%; border-radius: 12px; background: {{ l.c }}"></span><span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums">{{ l.v }}</span></span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ moreLanes }}" hint-placeholder-val="{{ false }}"><span style="align-self: center; height: 36px; padding: 0 16px; display: flex; align-items: center; border-radius: 999px; background: var(--gSurface); font-size: 16px; font-weight: 600; color: var(--gMuted)">{{ moreLanes }}</span></sc-if>
+        </div>
+      </sc-if>
+
+      <!-- team result -->
+      <sc-if value="{{ teamResult }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 18px">
+          <sc-for list="{{ teamPodium }}" as="d" hint-placeholder-count="4"><div style="width: 220px; display: flex; flex-direction: column; align-items: center; gap: 10px"><span class="pop" style="display: grid; place-items: center; width: 84px; height: 84px; border-radius: 24px; background: {{ d.c }}; font-size: 44px; animation-delay: {{ d.dl }}ms"><span class="ic" data-i="{{ d.e }}"></span></span><span style="font-size: 24px; font-weight: 800">{{ d.n }}</span><span style="font-size: 16px; color: var(--gMuted)">avg {{ d.v }} taps · {{ d.pts }}</span><div style="width: 100%; height: {{ d.h }}px; border-radius: 16px 16px 0 0; background: var(--gSurface); display: grid; place-items: start center; padding-top: 14px; box-sizing: border-box; font-size: 40px; font-weight: 800; color: {{ d.medal }}">{{ d.place }}</div></div></sc-for>
+        </div>
+      </sc-if>
+
+      <!-- shared result -->
+      <sc-if value="{{ soloResult }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center">
+          <div style="display: flex; align-items: flex-end; justify-content: center; gap: 16px; height: 100%">
+            <sc-for list="{{ podium }}" as="d" hint-placeholder-count="3"><div style="width: 180px; display: flex; flex-direction: column; align-items: center; gap: 10px"><span class="pop" style="display: grid; place-items: center; width: {{ d.av }}px; height: {{ d.av }}px; border-radius: 50%; background: {{ d.c }}; color: #FFFFFF; font-size: 30px; font-weight: 800; box-shadow: 0 0 0 4px var(--gBg), 0 0 0 7px {{ d.medal }}; animation-delay: {{ d.dl }}ms">{{ d.i }}</span><span style="font-size: 22px; font-weight: 800">{{ d.n }}</span><span style="font-size: 18px; font-weight: 700; color: var(--gMuted); font-variant-numeric: tabular-nums">{{ d.v }}</span><div style="width: 100%; height: {{ d.h }}px; border-radius: 16px 16px 0 0; background: var(--gSurface); display: grid; place-items: start center; padding-top: 14px; box-sizing: border-box; font-size: 44px; font-weight: 800; color: {{ d.medal }}">{{ d.place }}</div></div></sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ rest }}" as="r" hint-placeholder-count="6"><div class="rise" style="display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px 0 8px; border-radius: 14px; background: var(--gSurface); animation-delay: {{ r.dl }}ms"><span style="width: 30px; text-align: center; font-size: 17px; font-weight: 800; color: var(--gMuted)">{{ r.place }}</span><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: {{ r.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700">{{ r.i }}</span><span style="flex: 1; font-size: 18px; font-weight: 700">{{ r.n }}</span><span style="font-size: 17px; font-weight: 700; color: var(--gMuted); font-variant-numeric: tabular-nums">{{ r.v }}</span><span style="min-width: 64px; text-align: right; font-size: 17px; font-weight: 800; color: #4ADE80; font-variant-numeric: tabular-nums">{{ r.pts }}</span></div></sc-for>
+            <span style="padding: 6px 4px 0; font-size: 15px; color: var(--gMuted)">{{ restMore }}</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- paused -->
+      <sc-if value="{{ p.paused }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; margin-top: -40px">
+          <span class="pulse" style="display: grid; place-items: center; width: 120px; height: 120px; border-radius: 50%; background: var(--gSurface)"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6z M14 4h4v16h-4z"></path></svg></span>
+          <span style="font-size: 48px; font-weight: 800">Paused</span>
+          <span style="font-size: 20px; color: var(--gMuted)">The game freezes for everyone. Time left: 0:06</span>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ===== PHONE ===== -->
+  <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+      <div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+      <div style="flex: none; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--gMuted)"><span style="display: flex; align-items: center; gap: 8px"><img src="{{ g.cv }}" alt="" style="width: 32px; height: 20px; object-fit: cover; border-radius: 6px">{{ g.name }}</span><span style="font-variant-numeric: tabular-nums">{{ phoneRight }}</span></div>
+
+      <sc-if value="{{ team }}" hint-placeholder-val="{{ false }}"><div style="flex: none; margin: 0 16px 8px; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 14px; background: color-mix(in srgb, #0891B2 22%, var(--gSurface))"><span aria-hidden="true" style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #0891B2; font-size: 16px">🦈</span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">You play for Sharks</span><span style="font-size: 11px; color: var(--gMuted)">{{ teamRule }}</span></span><span style="font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums">{{ teamNow }}</span></div></sc-if>
+      <!-- intro -->
+      <sc-if value="{{ p.intro }}" hint-placeholder-val="{{ true }}">
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 0 24px">
+          <img class="pop" src="{{ g.cv }}" alt="" style="width: 160px; height: 100px; object-fit: cover; border-radius: 18px; box-shadow: 0 14px 36px rgb(0 0 0 / .35)">
+          <span style="font-size: 34px; font-weight: 800; letter-spacing: -.02em">{{ g.name }}</span>
+          <span style="font-size: 16px; line-height: 1.5; color: var(--gMuted)">{{ g.how }}</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ g.facts }}" as="f" hint-placeholder-count="3"><span style="height: 30px; padding: 0 12px; display: flex; align-items: center; border-radius: 999px; background: var(--gSurface); font-size: 13px; font-weight: 600"><span class="ic" data-i="{{ f.i }}"></span>{{ f.t }}</span></sc-for></div>
+        </div>
+        <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 0 16px 30px">
+          <button type="button" class="press" onClick="{{ ready }}" style="height: 58px; border-radius: 18px; background: {{ readyBg }}; color: {{ readyInk }}; font-size: 18px; font-weight: 800; text-align: center">{{ readyLabel }}</button>
+          <span style="font-size: 12px; text-align: center; color: var(--gMuted)">{{ readyLine }} ready · starts by itself in 15 s</span>
+        </div>
+      </sc-if>
+
+      <!-- countdown -->
+      <sc-if value="{{ p.countdown }}" hint-placeholder-val="{{ false }}">
+        <div role="timer" aria-label="Starts in 3" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-bottom: 60px">
+          <span style="font-size: 18px; font-weight: 700; color: var(--gMuted)">Get ready…</span>
+          <span class="count" style="font-size: 180px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums">3</span>
+          <span style="font-size: 14px; color: var(--gMuted)">Keep your thumb near the button</span>
+        </div>
+      </sc-if>
+
+      <!-- play: tap race as the example -->
+      <sc-if value="{{ p.play }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: none; padding: 0 16px"><span role="progressbar" aria-label="Time left" aria-valuenow="{{ timePct }}" style="display: block; height: 6px; border-radius: 999px; background: var(--gSurface); overflow: hidden"><span style="display: block; width: {{ timePct }}%; height: 100%; border-radius: 999px; background: var(--gAccent)"></span></span></div>
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 0 20px 30px">
+          <span style="font-size: 76px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1">{{ taps }}</span>
+          <span style="font-size: 14px; font-weight: 600; color: var(--gMuted)">taps · you’re 2nd right now</span>
+          <button type="button" class="press" onClick="{{ tap }}" aria-label="Tap" style="position: relative; width: 100%; flex: 1; max-height: 440px; display: grid; place-items: center; border-radius: 32px; background: var(--gAccent); color: var(--gOnAccent); overflow: hidden"><span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--gOnAccent) 25%, transparent)"></span><span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--gOnAccent) 12%, transparent)"></span><span style="position: relative; font-size: 44px; font-weight: 900; letter-spacing: .02em">TAP</span></button>
+        </div>
+      </sc-if>
+
+      <!-- done, waiting -->
+      <sc-if value="{{ p.waiting }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 28px 60px; text-align: center">
+          <span class="pop" style="display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: color-mix(in srgb, #22C55E 22%, var(--gSurface)); color: #4ADE80"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+          <span style="font-size: 28px; font-weight: 800">Done! 142 taps</span>
+          <span style="font-size: 15px; color: var(--gMuted)">Waiting for the others… 6 of 9 done</span>
+          <div style="display: flex; padding-left: 8px; margin-top: 4px"><sc-for list="{{ doneFaces }}" as="f" hint-placeholder-count="9"><span style="display: grid; place-items: center; width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; background: {{ f.bg }}; border: {{ f.border }}; color: #FFFFFF; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px var(--gBg); box-sizing: border-box">{{ f.i }}</span></sc-for></div>
+        </div>
+      </sc-if>
+
+      <!-- phone result -->
+      <sc-if value="{{ p.result }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0 20px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+            <span class="pop" style="font-size: 64px; line-height: 1">{{ res.g }}</span>
+            <span style="font-size: 32px; font-weight: 800">{{ res.t }}</span>
+            <span style="font-size: 52px; font-weight: 800; color: #4ADE80; font-variant-numeric: tabular-nums">{{ res.p }}</span>
+            <sc-if value="{{ res.sub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: var(--gMuted)">{{ res.sub }}</span></sc-if>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+            <sc-for list="{{ facts }}" as="f" hint-placeholder-count="4"><span style="display: flex; flex-direction: column; gap: 3px; padding: 14px; border-radius: 16px; background: var(--gSurface)"><span style="font-size: 12px; color: var(--gMuted)">{{ f.k }}</span><span style="font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums">{{ f.v }}</span></span></sc-for>
+          </div>
+        </div>
+        <div style="flex: none; padding: 0 16px 30px"><span style="display: block; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--gText) 6%, transparent); font-size: 13px; line-height: 1.45; color: var(--gMuted); text-align: center">Look at the screen for everyone’s places</span></div>
+      </sc-if>
+
+      <!-- paused -->
+      <sc-if value="{{ p.paused }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 28px 60px; text-align: center">
+          <span class="pulse" style="display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--gSurface)"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6z M14 4h4v16h-4z"></path></svg></span>
+          <span style="font-size: 26px; font-weight: 800">Paused</span>
+          <span style="font-size: 15px; line-height: 1.45; color: var(--gMuted)">Waiting for the host to continue… Your 98 taps so far are kept.</span>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["tv","phone"],"default":"tv"},"phase":{"editor":"enum","options":["intro","countdown","play","waiting","result","paused"],"default":"intro"},"players":{"editor":"enum","options":["9","40"],"default":"9"},"team":{"editor":"boolean","default":false},"look":{"editor":"enum","options":["studio","clean"],"default":"studio"},"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const pr = this.props; const S = this.state; const tv = (pr.surface || 'tv') === 'tv'; const phase = pr.phase || 'intro'; const N = Number(pr.players || 9);
+    const LOOKS = {
+      studio: { gBg: '#0E0E13', gBgCss: 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', gSurface: '#1C1B25', gText: '#F4F4F6', gMuted: '#9C9CAE', gAccent: '#A796FF', gOnAccent: '#0E0E13' },
+      clean: { gBg: '#F7F7F5', gBgCss: '#F7F7F5', gSurface: '#FFFFFF', gText: '#18181B', gMuted: '#63636D', gAccent: '#6D4FE0', gOnAccent: '#FFFFFF' },
+    };
+    const vars = Object.entries(LOOKS[pr.look || 'studio']).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const names = ['Sam', 'Dinny', 'Mila', 'Joris', 'Noor', 'Eva', 'Tom', 'Daan', 'Lotte', 'Bram', 'Fatima', 'Luuk', 'Yara', 'Jesse', 'Iris', 'Milan'];
+    const cols = ['#3B82F6', '#6D4FE0', '#F59E0B', '#22C55E', '#EC4899', '#8B5CF6', '#14B8A6', '#EA580C', '#0EA5E9', '#DB2777'];
+    const people = Array.from({ length: N }, (_, i) => ({ n: names[i % 16] + (i >= 16 ? ' ' + 'BCD'[Math.floor(i / 16) - 1] + '.' : ''), i: names[i % 16][0], c: cols[i % 10], v: Math.max(20, 151 - i * (N > 9 ? 3 : 11)) }));
+    const COVER = {"reaction": "/_blob/e2fe8cf2d6d1149791d97f4c6ad7044f", "clap": "/_blob/708b92e1201c1bbef326d4d22503a1fc", "tap": "/_blob/cfb8092eba137f2dafe8aefbfda05e65", "speed": "/_blob/073b8050c4d8a2ed6a1d4d5f51dabf7d", "brick": "/_blob/a296ddbd6236c12ce1eaedbb15ab5080", "clock": "/_blob/f4f37370a430de9a65f2c14d1d16743b", "doors": "/_blob/3f9c9a789796df9a4c7f90233702815a", "circle": "/_blob/4f8330d1aaee2b991b22289d60de9299", "cut": "/_blob/64048387268b00eb1d291bdd9e579e95", "angle": "/_blob/d23712efa6c89ca38de99fd89cd63780", "dots": "/_blob/32ebf65cd6a98e0813e13a47b51bead2", "graph": "/_blob/0493acca8435180c1eb498a488d52be3", "coin": "/_blob/2b966aa05e13bc1697c9a74b08910294", "roulette": "/_blob/9627971d0101f23328307644ec0e349f", "relay": "/_blob/ccccd3b0707eefb3097b99590d668322", "hangman": "/_blob/8159dbf21db91f62895931a3e62cf28e", "bus": "/_blob/b4766d709e239f34b53a7faaef475b81", "majority": "/_blob/76929abac20820c764ad587279147ccd", "undercover": "/_blob/9bb4c094656267915e79b051556d8172", "rps": "/_blob/af789812c2b7d6a9030720884273817b", "ttt": "/_blob/ea49ab145613f79281a415c9005861db", "chess": "/_blob/3539479894fa78e5efcfe2b7890a1f9f", "creature": "/_blob/4dee65d95a6f4015ffcb49deacdb3152", "pool": "/_blob/d26f73d2565b27e1ec343fc9280ae5dd"}; const g = { icon: '👆', cv: COVER.tap, name: 'Tap race', how: 'When it starts, tap the big button as often as you can until the time runs out.', phoneLine: 'One big button. Tap it as fast as you can for 10 seconds.',
+      facts: [{ i: '⏱', t: '10 seconds' }, { i: '🏆', t: 'Most taps wins' }, { i: '🥇', t: '1st 1,000 · 2nd 800 · 3rd 600' }] };
+    const readyN = S.ready ? 8 : 7;
+    const maxLanes = N > 9 ? 8 : 9;
+    const taps = S.taps ?? 98;
+    return {
+      vars, isTv: tv, isPhone: !tv, W: tv ? 1440 : 390, H: tv ? 810 : 844,
+      p: { intro: phase === 'intro', countdown: phase === 'countdown', play: phase === 'play' || (tv && phase === 'waiting'), waiting: !tv && phase === 'waiting', result: phase === 'result', paused: phase === 'paused' },
+      g, tvRight: { intro: 'Round 6 of 12', countdown: '', play: '0:04 left · ' + N + ' players', waiting: '6 of 9 done', result: 'Results', paused: '' }[phase],
+      phoneRight: { intro: 'How to play', countdown: '', play: '0:04', waiting: '', result: 'Results', paused: '' }[phase],
+      readyLine: readyN + ' of ' + N, readyPct: Math.round(readyN / N * 100),
+      ready: () => this.setState({ ready: !S.ready }), readyLabel: S.ready ? '✓ Ready! Waiting for the others' : 'I’m ready', readyBg: S.ready ? 'color-mix(in srgb, #22C55E 24%, var(--gSurface))' : 'var(--gAccent)', readyInk: S.ready ? '#4ADE80' : 'var(--gOnAccent)',
+      lanes: people.slice(0, maxLanes).map((x, k) => ({ n: x.n, i: x.i, c: x.c, place: String(k + 1), v: String(x.v), pct: Math.round(x.v / 160 * 100) })), laneH: N > 9 ? 44 : 50,
+      moreLanes: N > maxLanes ? 'and ' + (N - maxLanes) + ' more tapping · everyone sees their own place on their phone' : '',
+      timePct: 40, taps: String(taps), tap: () => this.setState({ taps: taps + 1 }),
+      doneFaces: people.slice(0, 9).map((x, k) => ({ i: x.i, bg: k < 6 ? x.c : 'transparent', border: k < 6 ? 'none' : '2px dashed color-mix(in srgb, var(--gMuted) 60%, transparent)' })),
+      res: pr.team ? { g: '🥇', t: 'Sharks win!', p: '+1,000', sub: 'for each of you · team average 131 taps' } : { g: '🥈', t: 'Place 2', p: '+800', sub: '' },
+      facts: pr.team ? [{ k: 'Your taps', v: '142' }, { k: 'Best in your team', v: 'Mila · 151' }, { k: 'Team average', v: '131' }, { k: 'Ahead of Rockets', v: '+7 avg' }] : [{ k: 'Taps', v: '142' }, { k: 'Fastest stretch', v: '15.2 / s' }, { k: 'Behind Sam', v: '9 taps' }, { k: 'Your best ever', v: '151' }],
+      team: !!pr.team, teamRule: 'Team score = your average · 4 players', teamNow: phase === 'play' ? '1st · avg 131' : '',
+      teamPlay: !!pr.team && tv && (phase === 'play' || phase === 'waiting'), soloPlay: !pr.team && (phase === 'play' || (tv && phase === 'waiting')), teamResult: !!pr.team && tv && phase === 'result', soloResult: phase === 'result' && !(pr.team && tv),
+      teamLanes: [['Sharks', '🦈', '#0891B2', 131, [0, 1, 2, 3]], ['Rockets', '🚀', '#7C3AED', 124, [4, 5]], ['Llamas', '🦙', '#D97706', 118, [6, 7]], ['Pickles', '🥒', '#65A30D', 97, [8]]].map(([n, e, c, v, idx], k) => ({ n, e, c, v: 'avg ' + v, place: String(k + 1), pct: Math.round(v / 140 * 100), m: idx.map(j => ({ i: people[j].i, c: people[j].c })) })),
+      teamPodium: [['Rockets', '🚀', '#7C3AED', 124, '+800 each', '#E5E7EB', 120, '2', 300], ['Sharks', '🦈', '#0891B2', 131, '+1,000 each', '#FBBF24', 170, '1', 600], ['Llamas', '🦙', '#D97706', 118, '+600 each', '#D97706', 90, '3', 0], ['Pickles', '🥒', '#65A30D', 97, '0', '#9C9CAE', 60, '4', 0]].map(([n, e, c, v, pts, medal, h, place, dl]) => ({ n, e, c, v, pts, medal, h, place, dl })),
+      podium: [[1, '#E5E7EB', 120, 300], [0, '#FBBF24', 170, 600], [2, '#D97706', 90, 0]].map(([k, medal, h, dl]) => ({ n: people[k].n, i: people[k].i, c: people[k].c, v: people[k].v + ' taps', medal, h, dl, place: String(k + 1), av: k === 0 ? 92 : 76 })),
+      rest: people.slice(3, 9).map((x, k) => ({ place: String(k + 4), n: x.n, i: x.i, c: x.c, v: x.v + ' taps', pts: k < 2 ? '+' + (400 - k * 200) : '0', dl: 200 + k * 60 })),
+      restMore: N > 9 ? 'and ' + (N - 9) + ' more' : '',
+    };
+  }
+}
+</script>
+</body>
+</html>

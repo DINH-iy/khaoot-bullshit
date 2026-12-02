@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avatar stack</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ui{font-family:Inter,system-ui,sans-serif;color:var(--text,#18181B);-webkit-font-smoothing:antialiased}
+button.ui{border:0;margin:0;font:inherit;cursor:pointer}
+.ui button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ui button:disabled{cursor:default}
+.ui input{font:inherit;color:inherit}
+.ui .ui-press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ui .ui-press:not(:disabled):active{transform:scale(.97)}
+.ui .ui-press:focus-visible,.ui .ui-field:focus-within{outline:0;box-shadow:0 0 0 3px rgb(109 79 224 / .18),0 0 0 1px var(--accent,#6D4FE0)}
+.ui .ui-hov:not(:disabled):hover{background:var(--hover,#F1F1F3)}
+.ui .ui-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes ui-sheet{from{transform:translateY(100%)}}
+@keyframes ui-fade{from{opacity:0}}
+.ui .ui-spin{animation:ui-spin 900ms linear infinite}
+.ui .ui-in{animation:ui-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.ui .ui-sheet{animation:ui-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.ui .ui-fade{animation:ui-fade 160ms ease-out both}
+@media (prefers-reduced-motion: reduce){.ui *{animation:none!important;transition:none!important}.ui .ui-press:active{transform:none}}
+</style>
+</helmet>
+<span class="ui" role="img" aria-label="{{ aria }}" style="display: inline-flex; align-items: center; gap: 8px">
+  <span style="display: flex; padding-left: {{ ov }}px">
+    <sc-for list="{{ faces }}" as="f" hint-placeholder-count="4"><span style="display: grid; place-items: center; width: {{ sz }}px; height: {{ sz }}px; margin-left: -{{ ov }}px; border-radius: 50%; background: {{ f.bg }}; color: #FFFFFF; font-size: {{ fs }}px; font-weight: 700; box-shadow: 0 0 0 2px {{ ringC }}">{{ f.i }}</span></sc-for>
+    <sc-if value="{{ more }}" hint-placeholder-val="{{ true }}"><span style="display: grid; place-items: center; min-width: {{ sz }}px; height: {{ sz }}px; padding: 0 6px; margin-left: -{{ ov }}px; border-radius: 999px; background: {{ moreBg }}; color: {{ moreInk }}; font-size: {{ fs }}px; font-weight: 700; box-shadow: 0 0 0 2px {{ ringC }}; font-variant-numeric: tabular-nums">{{ more }}</span></sc-if>
+  </span>
+  <sc-if value="{{ label }}" hint-placeholder-val="{{ false }}"><span style="font-size: {{ lfs }}px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums">{{ label }}</span></sc-if>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"names": {"editor": null}, "total": {"editor": "number", "default": 9}, "max": {"editor": "number", "default": 5}, "size": {"editor": "number", "default": 28}, "label": {"editor": "string", "default": "8 of 9 answered"}, "on": {"editor": "enum", "options": ["light", "dark"], "default": "light"}, "$preview": {"width": 300, "height": 44}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+renderVals() {
+    const p = this.props; const names = p.names || ['Mila', 'Joris', 'Sam', 'Noor', 'Eva', 'Tom', 'Daan', 'Lotte', 'Bram'];
+    const total = p.total ?? names.length; const max = p.max ?? 5; const sz = p.size ?? 28;
+    const C = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6', '#EA580C', '#0EA5E9', '#65A30D'];
+    const shown = names.slice(0, Math.min(max, total));
+    const dark = p.on === 'dark';
+    return {
+      faces: shown.map((n, i) => ({ i: n[0], bg: C[i % C.length] })), more: total > shown.length ? '+' + (total - shown.length) : '',
+      sz, ov: Math.round(sz * .28), fs: Math.round(sz * .4), lfs: Math.max(12, Math.round(sz * .5)), label: p.label || '',
+      ringC: dark ? '#0E0E13' : 'var(--panel, #FFFFFF)', moreBg: dark ? 'rgb(255 255 255 / .16)' : 'var(--soft, #F0F0F2)', moreInk: dark ? '#FFFFFF' : 'var(--text, #18181B)',
+      aria: total + ' players',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.fb button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.fb input,.fb textarea{font:inherit;color:inherit}
+.fb .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,box-shadow 150ms ease-out}
+.fb .press:active{transform:scale(.97)}
+.fb .field:focus-within{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px rgb(109 79 224 / .15)!important}
+.fb ::placeholder{color:var(--muted);opacity:.75}
+.fb .panel{animation:fb-panel 240ms cubic-bezier(.2,.8,.2,1) both}
+.fb .sheet{animation:fb-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.fb .pulse{animation:fb-pulse 1.6s ease-in-out infinite}
+.fb .pop{animation:fb-pop 420ms cubic-bezier(.34,1.56,.64,1) both}
+@keyframes fb-panel{from{opacity:0;transform:translateX(16px)}}
+@keyframes fb-sheet{from{transform:translateY(100%)}}
+@keyframes fb-pulse{50%{box-shadow:0 0 0 6px rgb(109 79 224 / .25),0 0 0 2px #6D4FE0}}
+@keyframes fb-pop{from{opacity:0;transform:scale(.7)}}
+@media (prefers-reduced-motion: reduce){.fb .panel,.fb .sheet,.fb .pulse,.fb .pop{animation:none}.fb .press{transition:none}.fb .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="🎮"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11L10 11 M8 9L8 13 M15 12L15.01 12 M18 10L18.01 10 M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11L10 11 M8 9L8 13 M15 12L15.01 12 M18 10L18.01 10 M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎮"]::before{content:none}
+.ic[data-i="🎯"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎯"]::before{content:none}
+.ic[data-i="🐞"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m8 2 1.88 1.88 M14.12 3.88 16 2 M9 7.13v-1a3.003 3.003 0 1 1 6 0v1 M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6 M12 20v-9 M6.53 9C4.6 8.8 3 7.1 3 5 M6 13H2 M3 21c0-2.1 1.7-3.9 3.8-4 M20.97 5c0 2.1-1.6 3.8-3.5 4 M22 13h-4 M17.2 17c2.1.1 3.8 1.9 3.8 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m8 2 1.88 1.88 M14.12 3.88 16 2 M9 7.13v-1a3.003 3.003 0 1 1 6 0v1 M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6 M12 20v-9 M6.53 9C4.6 8.8 3 7.1 3 5 M6 13H2 M3 21c0-2.1 1.7-3.9 3.8-4 M20.97 5c0 2.1-1.6 3.8-3.5 4 M22 13h-4 M17.2 17c2.1.1 3.8 1.9 3.8 4'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🐞"]::before{content:none}
+.ic[data-i="👆"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 14a8 8 0 0 1-8 8 M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1 M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 14a8 8 0 0 1-8 8 M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1 M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="👆"]::before{content:none}
+.ic[data-i="💡"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5 M9 18h6 M10 22h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5 M9 18h6 M10 22h4'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="💡"]::before{content:none}
+.ic[data-i="📎"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="📎"]::before{content:none}
+</style>
+</helmet>
+<div class="fb" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif">
+
+  <!-- page behind (a simplified host screen / player phone) -->
+  <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="{{ behindHidden }}" style="position: absolute; inset: 0; display: grid; grid-template-rows: 56px 1fr">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--chrome); border-bottom: 1px solid var(--border)"><span style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--text); color: var(--bg); font: 700 15px Georgia, serif">p.</span><span style="font-size: 14px; font-weight: 600">Friday Night Chaos</span><span style="font-size: 12px; color: var(--muted)">Room KX7-Q2M · live</span></div>
+      <div style="display: grid; grid-template-columns: 1fr 380px; gap: 0">
+        <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <span style="font-size: 18px; font-weight: 700">Players are answering</span>
+          <div style="flex: 1; border-radius: 16px; background: radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%); display: grid; place-items: center; color: #FFFFFF; font-size: 34px; font-weight: 800">Which year did “Thriller” come out?</div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px"><span style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); background: var(--panel); font-size: 14px; font-weight: 600">Reveal straight away</span><span class="{{ targetClass }}" style="position: relative; height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 10px; background: #6D4FE0; color: #FFFFFF; font-size: 14px; font-weight: 700; box-shadow: {{ targetRing }}">Close answers<sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; bottom: calc(100% + 10px); right: 0; white-space: nowrap; height: 28px; padding: 0 10px; display: flex; align-items: center; border-radius: 8px; background: #18181B; color: #FFFFFF; font-size: 12px; font-weight: 600">Close answers button · host screen</span></sc-if></span></div>
+        </div>
+        <div style="border-left: 1px solid var(--border); background: var(--chrome); padding: 20px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: var(--muted)">Players · 9</span><sc-for list="{{ ghostRows }}" as="g" hint-placeholder-count="6"><span style="height: 40px; border-radius: 10px; background: var(--soft)"></span></sc-for></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%); color: #F4F4F6">
+      <div aria-hidden="true" style="height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+      <div style="padding: 10px 16px; font-size: 22px; font-weight: 800">Which year did “Thriller” come out?</div>
+      <div style="position: absolute; left: 16px; right: 16px; top: 150px; bottom: 120px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><span style="border-radius: 20px; background: #E11D48"></span><span class="{{ targetClass }}" style="border-radius: 20px; background: #2563EB; box-shadow: {{ targetRing }}"></span><span style="border-radius: 20px; background: #D97706"></span><span style="border-radius: 20px; background: #059669"></span></div>
+    </div>
+  </sc-if>
+
+  <!-- floating feedback button -->
+  <sc-if value="{{ showFab }}" hint-placeholder-val="{{ true }}">
+    <button type="button" class="press" aria-label="Send feedback" style="position: absolute; z-index: 20; left: {{ fabX }}px; bottom: {{ fabY }}px; display: flex; align-items: center; gap: 8px; height: {{ fabH }}px; padding: 0 {{ fabPad }}px; border-radius: 999px; background: #18181B; color: #FFFFFF; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgb(0 0 0 / .25)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z M9 10h6"></path></svg><sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}"><span>Feedback</span></sc-if></button>
+  </sc-if>
+
+  <!-- picking -->
+  <sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; z-index: 25; left: 50%; {{ pickPos }}; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 8px 0 16px; border-radius: 999px; background: #18181B; color: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / .3)"><span><span class="ic" data-i="👆"></span> {{ pickText }}</span><button type="button" class="press" style="height: 32px; padding: 0 12px; border-radius: 999px; background: rgb(255 255 255 / .15); font-size: 13px">{{ cancelText }}</button></div>
+  </sc-if>
+
+  <!-- panel / sheet -->
+  <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; z-index: 29; background: rgb(0 0 0 / .5)"></div></sc-if>
+    <div role="dialog" aria-modal="false" aria-labelledby="fb-title" class="{{ panelAnim }}" style="position: absolute; z-index: 30; {{ panelPlace }}; display: flex; flex-direction: column; background: var(--panel); color: var(--text); border-radius: {{ panelRad }}; box-shadow: 0 12px 40px rgb(24 24 27 / .2), 0 0 0 1px var(--border)">
+      <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="align-self: center; width: 36px; height: 5px; margin-top: 8px; border-radius: 3px; background: var(--borderStrong)"></span></sc-if>
+      <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 16px 10px 20px"><h2 id="fb-title" style="flex: 1; margin: 0; font-size: 18px; font-weight: 700">{{ panelTitle }}</h2><button type="button" class="press" aria-label="Close" style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button></div>
+
+      <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px 24px 40px; text-align: center">
+          <span class="pop" style="display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #DCFCE7; color: #16A34A"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+          <span style="font-size: 17px; font-weight: 700">Thanks! It’s in the inbox.</span>
+          <span style="font-size: 13px; line-height: 1.5; color: var(--muted)">We included what you pointed at and which screen you were on. No names or answers are sent.</span>
+          <div style="display: flex; gap: 8px; margin-top: 6px"><dc-import name="UiButton" label="Send another" kind="secondary" hint-size="120px,32px"></dc-import><dc-import name="UiButton" label="Done" kind="primary" hint-size="70px,32px"></dc-import></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
+        <div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 14px; display: flex; flex-direction: column; gap: 14px">
+          <div role="radiogroup" aria-label="Kind of feedback" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ k.on }}" onClick="{{ k.pick }}" class="press" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: {{ k.bg }}; box-shadow: {{ k.ring }}"><span style="font-size: 20px"><span class="ic" data-i="{{ k.e }}"></span></span><span style="font-size: 12px; font-weight: 600; white-space: nowrap">{{ k.n }}</span></button></sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="fb-t" style="font-size: 13px; font-weight: 600">{{ titleLabel }}</label><span class="field" style="display: flex; height: 40px; padding: 0 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border)"><input id="fb-t" type="text" value="{{ title }}" onInput="{{ onTitle }}" placeholder="In a few words" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 14px"></span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="fb-d" style="font-size: 13px; font-weight: 600">Details</label><span class="field" style="display: flex; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border)"><textarea id="fb-d" rows="4" placeholder="{{ detailsHint }}" style="flex: 1; border: 0; outline: 0; resize: none; background: transparent; font-size: 14px; line-height: 1.45">{{ details }}</textarea></span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">About</span>
+            <sc-if value="{{ hasTarget }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px 0 12px; border-radius: 10px; background: var(--accentSoft); color: var(--accentText); font-size: 13px; font-weight: 600"><span><span class="ic" data-i="🎯"></span></span><span style="flex: 1">{{ targetLabel }}</span><button type="button" class="press" style="height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px">Change</button></span></sc-if>
+            <sc-if value="{{ noTarget }}" hint-placeholder-val="{{ false }}"><button type="button" class="press" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px dashed var(--border); border: 1px dashed var(--borderStrong); font-size: 13px; font-weight: 600"><span class="ic" data-i="👆"></span> Point at something on the screen</button></sc-if>
+          </div>
+          <button type="button" class="press" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px dashed var(--borderStrong); font-size: 13px; font-weight: 600; color: var(--muted)"><span class="ic" data-i="📎"></span> Add a screenshot or video <span style="margin-left: auto; font-size: 11px; font-weight: 400">2 MB / 5 MB</span></button>
+        </div>
+        <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 20px {{ footB }}px; border-top: 1px solid var(--borderSoft)"><span style="flex: 1; font-size: 12px; color: var(--muted)">Goes to the organiser</span><dc-import name="UiButton" label="Send" kind="primary" size="{{ bsize }}" disabled="{{ sendDis }}" kbd="{{ sendKbd }}" hint-size="100px,40px"></dc-import></div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"step":{"editor":"enum","options":["button","picking","panel","idea","sent"],"default":"button"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const p = this.props; const S = this.state; const phone = p.surface === 'phone'; const step = p.step || 'button';
+    const c = { bg: '#F6F6F7', chrome: '#FBFBFC', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#F1F1F3', border: '#E4E4E8', borderSoft: '#EEEEF1', borderStrong: '#CFCFD6', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentText: '#5638C9', accentSoft: '#EFEBFF', onAccent: '#FFFFFF' };
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const kind = S.kind ?? (step === 'idea' ? 'idea' : 'broken');
+    const KINDS = { broken: ['🐞', 'Broken', 'What went wrong?', 'What did you do, what did you expect, and what happened instead?'], idea: ['💡', 'Idea', 'What would you like?', 'How would it work? Why would it make the game better?'], minigame: ['🎮', 'Minigame', 'Name of the minigame', 'How do you play it? Alone, 1 against 1, or in teams? How do you win?'] };
+    const title = S.title ?? (step === 'panel' ? 'Close answers did nothing' : '');
+    const details = step === 'panel' ? 'I pressed Close answers twice while 2 players were still typing. Nothing happened until the timer ran out.' : '';
+    const panelOpen = ['panel', 'idea', 'sent'].includes(step);
+    const hasTarget = step === 'panel';
+    return {
+      vars, desktop: !phone, phone, W: phone ? 390 : 1440, H: phone ? 844 : 900, behindHidden: panelOpen ? 'true' : 'false',
+      ghostRows: Array.from({ length: 6 }, () => ({})),
+      showFab: step === 'button', fabX: phone ? 16 : 16, fabY: phone ? 40 : 16, fabH: phone ? 44 : 36, fabPad: phone ? 12 : 14,
+      picking: step === 'picking', pickPos: phone ? 'bottom: 36px' : 'top: 70px', pickText: phone ? 'Tap what it’s about' : 'Point at what it’s about', cancelText: phone ? 'Cancel' : 'Esc to cancel',
+      targetClass: step === 'picking' ? 'pulse' : '', targetRing: step === 'picking' ? '0 0 0 3px rgb(109 79 224 / .25), 0 0 0 2px #6D4FE0' : 'none',
+      panelOpen, panelAnim: phone ? 'sheet' : 'panel', panelPlace: phone ? 'left: 0; right: 0; bottom: 0; max-height: 88%' : 'right: 16px; top: 72px; width: 400px; max-height: calc(100% - 88px)', panelRad: phone ? '20px 20px 0 0' : '16px',
+      panelTitle: step === 'sent' ? 'Feedback' : 'Send feedback', sent: step === 'sent', form: step !== 'sent',
+      kinds: Object.entries(KINDS).map(([k, v]) => { const on = k === kind; return { e: v[0], n: v[1], on: on ? 'true' : 'false', bg: on ? 'var(--accentSoft)' : 'var(--panel)', ring: on ? 'inset 0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--border)', pick: () => this.setState({ kind: k }) }; }),
+      titleLabel: KINDS[kind][2], detailsHint: KINDS[kind][3], title, details, onTitle: (e) => this.setState({ title: e.target.value }),
+      hasTarget, noTarget: !hasTarget, targetLabel: phone ? 'Answer tile 1982 · player phone' : 'Close answers button · host screen',
+      sendDis: !title.trim(), sendKbd: phone ? '' : 'Ctrl ↵', bsize: phone ? 'lg' : 'md', footB: phone ? 28 : 14,
+    };
+  }
+}
+</script>
+</body>
+</html>

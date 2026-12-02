@@ -16,6 +16,7 @@
     "test": "npm run db:generate && npm run build -w @party/contracts && vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm test && npm run build",
+    "design:compare": "node scripts/design/compare.mjs",
     "db:env": "node scripts/database/init-env.mjs",
     "db:up": "node scripts/database/compose.mjs up -d --wait postgres",
     "db:test:up": "node scripts/database/compose.mjs up -d --wait postgres-test",

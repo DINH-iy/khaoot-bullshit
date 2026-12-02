@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>List row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ui{font-family:Inter,system-ui,sans-serif;color:var(--text,#18181B);-webkit-font-smoothing:antialiased}
+button.ui{border:0;margin:0;font:inherit;cursor:pointer}
+.ui button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ui button:disabled{cursor:default}
+.ui input{font:inherit;color:inherit}
+.ui .ui-press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ui .ui-press:not(:disabled):active{transform:scale(.97)}
+.ui .ui-press:focus-visible,.ui .ui-field:focus-within{outline:0;box-shadow:0 0 0 3px rgb(109 79 224 / .18),0 0 0 1px var(--accent,#6D4FE0)}
+.ui .ui-hov:not(:disabled):hover{background:var(--hover,#F1F1F3)}
+.ui .ui-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes ui-sheet{from{transform:translateY(100%)}}
+@keyframes ui-fade{from{opacity:0}}
+.ui .ui-spin{animation:ui-spin 900ms linear infinite}
+.ui .ui-in{animation:ui-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.ui .ui-sheet{animation:ui-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.ui .ui-fade{animation:ui-fade 160ms ease-out both}
+@media (prefers-reduced-motion: reduce){.ui *{animation:none!important;transition:none!important}.ui .ui-press:active{transform:none}}
+</style>
+</helmet>
+<button type="button" class="ui ui-press ui-hov" disabled="{{ dis }}" aria-pressed="{{ selStr }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: {{ h }}px; padding: 8px {{ pad }}px; border-radius: 10px; background: {{ bg }}; box-shadow: {{ ring }}; opacity: {{ op }}; text-align: left">
+  <sc-if value="{{ hasIcon }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: {{ isz }}px; height: {{ isz }}px; border-radius: 8px; background: {{ iconBg }}; color: {{ iconInk }}; font-size: 16px">
+    <sc-if value="{{ glyph }}" hint-placeholder-val="{{ false }}">{{ glyph }}</sc-if>
+    <sc-if value="{{ icon }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ icon }}"></path></svg></sc-if>
+  </span></sc-if>
+  <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+    <span class="ui-ell" style="font-size: {{ fs }}px; font-weight: 500">{{ title }}</span>
+    <sc-if value="{{ sub }}" hint-placeholder-val="{{ true }}"><span class="ui-ell" style="font-size: 12px; color: var(--muted, #63636D)">{{ sub }}</span></sc-if>
+  </span>
+  <sc-if value="{{ badge }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; background: {{ badgeBg }}; color: {{ badgeInk }}">{{ badge }}</span></sc-if>
+  <sc-if value="{{ t.chevron }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--muted, #63636D)"><path d="M9 6l6 6-6 6"></path></svg></sc-if>
+  <sc-if value="{{ t.check }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: {{ chkBg }}; box-shadow: {{ chkRing }}; color: #FFFFFF"><sc-if value="{{ selected }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span></sc-if>
+  <sc-if value="{{ t.more }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="flex: none; color: var(--muted, #63636D)"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg></sc-if>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title": {"editor": "string", "default": "Quiz questions"}, "sub": {"editor": "string", "default": "Tiles, lists, typed answers"}, "icon": {"editor": "string", "default": "M4 5h7v6H4z M13 5h7v6h-7z M4 13h7v6H4z M13 13h7v6h-7z"}, "glyph": {"editor": "string", "default": ""}, "iconBg": {"editor": "string", "default": ""}, "iconInk": {"editor": "string", "default": ""}, "trail": {"editor": "enum", "options": ["chevron", "check", "more", "none"], "default": "chevron"}, "badge": {"editor": "string", "default": ""}, "badgeTone": {"editor": "enum", "options": ["muted", "accent", "ok", "warn"], "default": "muted"}, "selected": {"editor": "boolean", "default": false}, "disabled": {"editor": "boolean", "default": false}, "surface": {"editor": "enum", "options": ["desktop", "phone"], "default": "desktop"}, "$preview": {"width": 360, "height": 56}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+renderVals() {
+    const p = this.props; const sel = !!p.selected; const phone = p.surface === 'phone'; const trail = p.trail || 'chevron';
+    const tones = { accent: ['var(--accentSoft, #EFEBFF)', 'var(--accentText, #5638C9)'], ok: ['#DCFCE7', '#166534'], warn: ['var(--warnBg, #FEF3C7)', 'var(--warn, #B45309)'], muted: ['var(--soft, #F0F0F2)', 'var(--muted, #63636D)'] }[p.badgeTone || 'muted'];
+    return {
+      title: p.title || '', sub: p.sub || '', icon: p.glyph ? '' : (p.icon || ''), glyph: p.glyph || '', hasIcon: !!(p.icon || p.glyph),
+      iconBg: p.iconBg || 'var(--soft, #F0F0F2)', iconInk: p.iconInk || 'var(--text, #18181B)', isz: phone ? 36 : 30, fs: phone ? 15 : 14, h: phone ? 56 : 44, pad: phone ? 12 : 10,
+      badge: p.badge || '', badgeBg: tones[0], badgeInk: tones[1],
+      t: { chevron: trail === 'chevron', check: trail === 'check', more: trail === 'more' }, selected: sel, selStr: sel ? 'true' : 'false',
+      bg: sel ? 'var(--accentSoft, #EFEBFF)' : 'transparent', ring: sel ? 'inset 0 0 0 1px var(--accent, #6D4FE0)' : 'none',
+      chkBg: sel ? 'var(--accent, #6D4FE0)' : 'transparent', chkRing: sel ? 'none' : 'inset 0 0 0 1.5px var(--borderStrong, #CFCFD6)',
+      dis: p.disabled ? 'true' : 'false', op: p.disabled ? .5 : 1,
+    };
+  }
+}
+</script>
+</body>
+</html>

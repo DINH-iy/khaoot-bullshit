@@ -6,6 +6,18 @@ How the canvas “Party game redesign” (screens 00–34) gets into the app, st
 - **★ New** = something the app doesn’t do yet (the full list is in FEATURES.md).
 - Screen numbers match the screen map and canvas pages.
 
+## Match the board (definition of done)
+
+Claude Code (or anyone building) works from the boards, not from memory or the words in this plan. Every board is in the repo: `docs/design/redesign/boards/<page>/<Board>.jpg` (the board at its real size), its source in `canvas-src/<Board>.dc.html` (exact sizes, colours, spacing and texts), and the list in `BOARDS.md`.
+
+For every screen or state a step touches:
+
+1. **Name the boards first.** Before writing code, list the boards from BOARDS.md that the step must match, and read their `.dc.html` sources for the exact values.
+2. **Build it, then compare.** Run `npm run design:compare -- <Board> "<url of that screen in the running app>"` for each board. It screenshots the app at the board’s size and writes board | app | difference to `test-results/design-compare/`.
+3. **Fix until it matches.** Layout, sizes, spacing, type, colours, icons, texts and states must match. Differences that are only real content (names, numbers, the game’s own style on the stage) are fine.
+4. **Name every deliberate difference.** If something can’t match (an existing game style must stay, the app lacks the data, a text differs per language), list it with the reason in the step’s summary. Silent changes to the design are not allowed.
+5. **Show the side-by-sides.** The step is done when the comparison images are shared and the owner says OK.
+
 ## Rule one: nothing that exists today may break
 
 Every game and every style that exists now must keep working and look the way its maker set it up. This rule beats everything else in this plan.
@@ -22,7 +34,7 @@ Every game and every style that exists now must keep working and look the way it
 - Build phone and desktop together from the same parts; phone previews keep the shared Phone model picker (AGENTS.md).
 - All texts in en, nl, de and ro (the app’s defineTexts).
 - Author-facing changes (scene types, settings, look options…) also update the AI instructions in docs/guides/importing-games.md and the text import.
-- Each step: npm run check + tests for permissions, scoring and recovery where they change; compare with the canvas board before calling it done.
+- Each step: npm run check + tests for permissions, scoring and recovery where they change, and the board comparison above.
 - **Motion is part of done.** A screen isn’t finished until its menus open from the right corner, its panels slide, its icons show their state and its reduced-motion version works (DESIGN.md §3). Each step checks this on the canvas board and on a real phone.
 - No new runtime packages for visuals: icons are copied paths (like presentation/icons.tsx today), covers are images.
 

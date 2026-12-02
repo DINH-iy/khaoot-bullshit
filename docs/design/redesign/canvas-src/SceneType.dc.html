@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene editor, one scene type</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5638C9}a:hover{color:#3F25A0}
+.st button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.st input,.st textarea{font:inherit;color:inherit}
+.st .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,border-color 150ms ease-out}
+.st .press:active{transform:scale(.97)}
+.st .ghost:hover,.st .row:hover{background:var(--hover)}
+.st .field{transition:border-color 150ms ease-out,box-shadow 150ms ease-out}
+.st .field:hover{border-color:var(--borderStrong)}
+.st .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.st :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.st .swap{animation:st-swap 180ms ease-out both}
+@keyframes st-swap{from{opacity:0;transform:translateY(4px)}}
+.st .ptabs{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.st .ptabs::-webkit-scrollbar{display:none}
+.st *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.st *:hover{scrollbar-color:var(--scroll) transparent}
+@media (prefers-reduced-motion: reduce){.st .swap{animation:none}.st .press{transition:none}.st .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="→"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14 M0 0m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14 M0 0m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="→"]::before{content:none}
+.ic[data-i="♪"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="♪"]::before{content:none}
+.ic[data-i="⚑"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z M4 22L4 15'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z M4 22L4 15'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="⚑"]::before{content:none}
+.ic[data-i="⚡"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="⚡"]::before{content:none}
+.ic[data-i="✎"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z M0 0m15 5 4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z M0 0m15 5 4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✎"]::before{content:none}
+</style>
+</helmet>
+<div class="st" style="{{ vars }}; width: {{ rootW }}px; height: {{ rootH }}px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px">
+<sc-if value="{{ isDesk }}" hint-placeholder-val="{{ true }}">
+<div style="width: 1440px; height: 900px; display: grid; grid-template-rows: 56px minmax(0, 1fr)">
+
+  <header style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 0 12px; background: var(--chrome); border-bottom: 1px solid var(--border); position: relative; z-index: 30">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+      <button type="button" class="press ghost" aria-label="p. Menu" style="display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px 0 4px; border-radius: 8px">
+        <span aria-hidden="true" style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--text); color: var(--bg); font: 700 15px Georgia, serif">p.</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+        <div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600; padding: 0 6px">Friday Night Chaos</span><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 500">Draft</span></div>
+        <div style="display: flex; align-items: center; gap: 6px; padding-left: 6px; font-size: 12px; color: var(--muted); white-space: nowrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Saved<span aria-hidden="true">·</span>about 25 min<span aria-hidden="true">·</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg>1 problem</span>
+        </div>
+      </div>
+    </div>
+    <div role="tablist" aria-label="Editor view" style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)">
+      <button type="button" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6v5H4z M14 14h6v5h-6z M10 7.5h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"></path></svg>Flow</button>
+      <button type="button" role="tab" aria-selected="true" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13v10H3z M19 8v10H7"></path></svg>Scene</button>
+      <button type="button" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01"></path></svg>Look</button>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px">
+      <button type="button" class="press sec" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); font-size: 13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>Search<kbd style="font: 500 11px Inter, sans-serif; padding: 2px 5px; border-radius: 5px; background: var(--soft); color: var(--muted)">{{ hdrSearch }}</kbd></button>
+      <button type="button" class="press ghost" aria-label="Undo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+      <button type="button" class="press ghost" aria-label="Redo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5 M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <span role="img" aria-label="Sam and you are editing" style="display: flex; padding-left: 6px">
+        <span style="display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: #DB2777; color: #FFFFFF; font-size: 11px; font-weight: 600; box-shadow: 0 0 0 2px var(--chrome)">S</span>
+        <span style="display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: #6D4FE0; color: #FFFFFF; font-size: 11px; font-weight: 600; box-shadow: 0 0 0 2px var(--chrome)">D</span>
+      </span>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <button type="button" class="press sec" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg>Rehearse</button>
+      <button type="button" class="press prim" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--accent); color: var(--onAccent); font-size: 13px; font-weight: 600">Publish<span aria-hidden="true" style="display: grid; place-items: center; min-width: 18px; height: 18px; margin-right: -4px; border-radius: 999px; background: #FDE68A; color: #78350F; font-size: 11px; font-weight: 700">1</span></button>
+    </div>
+  </header>
+
+  <div style="display: grid; grid-template-columns: 252px minmax(0, 1fr) 368px; min-height: 0">
+    <nav aria-label="Scenes in play order" style="display: flex; flex-direction: column; background: var(--chrome); border-right: 1px solid var(--border); min-height: 0">
+      <div style="display: flex; align-items: center; height: 48px; padding: 0 16px"><h2 style="margin: 0; font-size: 13px; font-weight: 600">Scenes <span style="color: var(--muted); font-weight: 500">{{ listCount }}</span></h2></div>
+      <ol style="list-style: none; margin: 0; padding: 0 8px; display: flex; flex-direction: column; gap: 2px; overflow: auto">
+        <sc-for list="{{ list }}" as="s" hint-placeholder-count="12">
+          <li><button type="button" class="row" aria-current="{{ s.cur }}" onClick="{{ s.pick }}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 8px; border-radius: 9px; box-sizing: border-box; background: {{ s.bg }}">
+            <span style="width: 16px; text-align: right; font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums">{{ s.n }}</span>
+            <span style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: {{ s.tint }}; color: {{ s.ink }}; flex: none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ s.icon }}"></path></svg></span>
+            <span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span style="font-size: 13px; font-weight: {{ s.weight }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.name }}</span><span style="font-size: 11px; color: var(--muted)">{{ s.typeName }}</span></span>
+          </button></li>
+        </sc-for>
+      </ol>
+    </nav>
+
+    <section aria-label="Preview" style="display: grid; grid-template-rows: 52px minmax(0, 1fr); min-width: 0">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 0 16px">
+        <div role="radiogroup" aria-label="Show the" style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)">
+          <button type="button" role="radio" aria-checked="true" style="height: 30px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)">Shared screen</button>
+          <button type="button" role="radio" aria-checked="false" style="height: 30px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted)">Phone</button>
+        </div>
+        <span style="flex: 1"></span>
+        <button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 500"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ ic.play }}"></path></svg>Try this scene<kbd style="font: 500 11px Inter, sans-serif; color: var(--muted)">T</kbd></button>
+      </div>
+      <div style="display: grid; place-items: center; padding: 0 24px 24px">
+        <div class="swap" style="position: relative; width: 760px; height: 428px; border-radius: 14px; background: #16161D; color: #FFFFFF; box-shadow: 0 12px 40px rgb(0 0 0 / .18); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 32px; box-sizing: border-box">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #A78BFA">{{ pv.kicker }}</span>
+          <span style="max-width: 600px; font-size: {{ pv.size }}; font-weight: 800; line-height: 1.15; text-align: center; letter-spacing: -.01em">{{ pv.title }}</span>
+          <sc-if value="{{ pv.sub }}" hint-placeholder-val="{{ false }}"><span style="max-width: 520px; font-size: 16px; line-height: 1.45; text-align: center; color: rgb(255 255 255 / .75)">{{ pv.sub }}</span></sc-if>
+          <sc-if value="{{ pv.k.counter }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 14px"><span style="display: flex"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; background: {{ d }}; box-shadow: 0 0 0 3px #16161D"></span></sc-for></span><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ pv.count }}</span></span></sc-if>
+          <sc-if value="{{ pv.k.items }}" hint-placeholder-val="{{ false }}"><span style="display: grid; grid-template-columns: repeat({{ pv.cols }}, minmax(0, 1fr)); gap: 10px; width: {{ pv.w }}px"><sc-for list="{{ pv.items }}" as="it" hint-placeholder-count="3"><span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: {{ pv.h }}px; padding: 8px; box-sizing: border-box; border-radius: 10px; background: {{ it.bg }}; color: {{ it.ink }}; font-size: 14px; font-weight: 700; text-align: center"><span style="font-size: {{ pv.big }}; line-height: 1">{{ it.big }}</span>{{ it.label }}</span></sc-for></span></sc-if>
+          <sc-if value="{{ pv.k.bars }}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; gap: 8px; width: 520px"><sc-for list="{{ pv.items }}" as="it" hint-placeholder-count="4"><span style="display: grid; grid-template-columns: 24px 140px minmax(0, 1fr) 60px; align-items: center; gap: 10px; font-size: 14px; font-weight: 600"><span style="color: rgb(255 255 255 / .6); font-variant-numeric: tabular-nums">{{ it.big }}</span><span>{{ it.label }}</span><span style="height: 14px; border-radius: 4px; background: rgb(255 255 255 / .08)"><span style="display: block; width: {{ it.pct }}%; height: 100%; border-radius: 4px; background: {{ it.bg }}"></span></span><span style="text-align: right; font-variant-numeric: tabular-nums">{{ it.v }}</span></span></sc-for></span></sc-if>
+          <sc-if value="{{ pv.k.wheel }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(#E11D48 0 60deg, #2563EB 0 120deg, #D97706 0 180deg, #059669 0 240deg, #8B5CF6 0 300deg, #0EA5E9 0 360deg); box-shadow: 0 0 0 6px #FFFFFF"><span style="position: absolute; left: 50%; top: -16px; margin-left: -10px; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 22px solid #FFFFFF"></span><span style="position: absolute; inset: 80px; border-radius: 50%; background: #FFFFFF"></span></span></sc-if>
+          <sc-if value="{{ pv.k.duel }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 26px"><span style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="width: 72px; height: 72px; border-radius: 50%; background: #F59E0B"></span><span style="font-weight: 700">Mila</span><span style="font-size: 13px; color: rgb(255 255 255 / .65)">7 bets</span></span><span style="font-size: 26px; font-weight: 800; color: #A78BFA">VS</span><span style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="width: 72px; height: 72px; border-radius: 50%; background: #22C55E"></span><span style="font-weight: 700">Joris</span><span style="font-size: 13px; color: rgb(255 255 255 / .65)">4 bets</span></span></span></sc-if>
+          <sc-if value="{{ pv.k.join }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 18px; padding: 14px 18px; border-radius: 14px; background: rgb(255 255 255 / .08)"><span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 8px; background: repeating-conic-gradient(#FFFFFF 0 25%, #16161D 0 50%) 0 0 / 14px 14px"></span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: rgb(255 255 255 / .7)">Join with code</span><span style="font-size: 34px; font-weight: 800; letter-spacing: .12em">KX7-Q2M</span></span></span></sc-if>
+        </div>
+      </div>
+    </section>
+
+    <aside aria-labelledby="st-title" style="display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 1px solid var(--border)">
+      <div style="padding: 14px 16px 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 7px; background: {{ cur.tint }}; color: {{ cur.ink }}; font-size: 12px; font-weight: 600"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ cur.icon }}"></path></svg>{{ cur.typeName }}</span>
+          <button type="button" class="press ghost" aria-label="Scene actions: start here, replace scene type, delete" style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.more }}"></path></svg></button>
+        </div>
+        <h2 id="st-title" style="margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.01em">{{ cur.name }}</h2>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted)"><span>{{ cur.where }}</span><a href="#" style="text-decoration: none; font-weight: 600; color: var(--accentText)">Show in Flow</a></div>
+        <div role="tablist" aria-label="Settings for" style="display: flex; gap: 2px; margin: 4px -4px 0; border-bottom: 1px solid var(--borderSoft)">
+          <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4">
+            <button type="button" role="tab" aria-selected="{{ tb.on }}" title="{{ tb.tip }}" onClick="{{ tb.pick }}" class="press" style="position: relative; flex: none; height: 38px; padding: 0 7px; font-size: 13px; font-weight: 600; white-space: nowrap; color: {{ tb.color }}">{{ tb.label }}<span aria-hidden="true" style="position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: {{ tb.bar }}"></span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="swap" style="flex: 1; overflow: auto; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+          <sc-if value="{{ r.k.head }}" hint-placeholder-val="{{ false }}"><h3 style="margin: 8px 0 -4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">{{ r.label }}</h3></sc-if>
+          <sc-if value="{{ r.k.hint }}" hint-placeholder-val="{{ false }}"><p style="margin: -8px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted)">{{ r.label }}</p></sc-if>
+          <sc-if value="{{ r.k.seg }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <div role="radiogroup" aria-label="{{ r.label }}" style="display: grid; grid-template-columns: repeat({{ r.n }}, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="height: 30px; padding: 0 4px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.sw }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px"><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 500">{{ r.label }}</span><sc-if value="{{ r.hint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: var(--muted)">{{ r.hint }}</span></sc-if></span>
+              <button type="button" role="switch" aria-checked="{{ r.on }}" aria-label="{{ r.label }}" onClick="{{ r.toggle }}" style="position: relative; flex: none; width: 36px; height: 22px; border-radius: 999px; background: {{ r.bg }}; transition: background-color 150ms ease-out"><span style="position: absolute; top: 3px; left: {{ r.x }}px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: left 180ms cubic-bezier(.2,.8,.2,1)"></span></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.num }}" hint-placeholder-val="{{ false }}">
+            <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500">{{ r.label }}
+              <span class="field" style="display: flex; align-items: center; width: 116px; height: 36px; padding: 0 10px; box-sizing: border-box; border-radius: 9px; border: 1px solid var(--border)"><input type="text" inputmode="numeric" aria-label="{{ r.label }}" value="{{ r.v }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"><span style="font-size: 12px; font-weight: 400; color: var(--muted)">{{ r.u }}</span></span>
+            </label>
+          </sc-if>
+          <sc-if value="{{ r.k.text }}" hint-placeholder-val="{{ false }}">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}
+              <span class="field" style="display: block; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border)"><textarea rows="{{ r.rows }}" value="{{ r.v }}" onChange="{{ r.onText }}" placeholder="{{ r.ph }}" style="width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font-size: 14px; line-height: 1.4"></textarea></span>
+            </label>
+          </sc-if>
+          <sc-if value="{{ r.k.select }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <button type="button" class="field press" aria-haspopup="listbox" style="display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); font-size: 14px">{{ r.v }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.chev }}"></path></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.list }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--muted)"><span>{{ r.label }}</span><span>{{ r.note }}</span></span>
+              <sc-for list="{{ r.items }}" as="li" hint-placeholder-count="3">
+                <div class="field" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 4px; border-radius: 9px; border: 1px solid {{ li.border }}; box-shadow: {{ li.ring }}">
+                  <span aria-hidden="true" style="display: grid; place-items: center; width: 16px; color: var(--muted)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="{{ ic.grip }}"></path></svg></span>
+                  <sc-if value="{{ li.dot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: {{ li.dot }}"></span></sc-if>
+                  <input type="text" aria-label="{{ li.label }}" value="{{ li.v }}" placeholder="{{ li.ph }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px">
+                  <sc-if value="{{ li.side }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--muted); white-space: nowrap">{{ li.side }}</span></sc-if>
+                  <button type="button" class="press ghost" aria-label="Remove {{ li.v }}" style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--muted)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.x }}"></path></svg></button>
+                </div>
+              </sc-for>
+              <button type="button" class="press ghost" onClick="{{ r.onAdd }}" title="{{ r.addTip }}" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 9px; border: 1px dashed var(--borderStrong); color: var(--muted); font-size: 13px; font-weight: 500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.plus }}"></path></svg>{{ r.add }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.chips }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <div role="group" aria-label="{{ r.label }}" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="checkbox" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid {{ o.border }}; background: {{ o.bg }}; color: {{ o.ink }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{ o.tick }}"><path d="{{ ic.check }}"></path></svg>{{ o.label }}</button></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.places }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{ r.items }}" as="pl" hint-placeholder-count="3">
+                  <label class="field" style="display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border)"><span style="font-size: 11px; font-weight: 600; color: var(--muted)">{{ pl.place }}</span><input type="text" inputmode="numeric" aria-label="{{ pl.place }} place points" value="{{ pl.v }}" style="width: 100%; border: 0; outline: 0; background: transparent; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums"></label>
+                </sc-for>
+                <button type="button" class="press ghost" aria-label="Add a place" style="display: grid; place-items: center; border-radius: 9px; border: 1px dashed var(--borderStrong); color: var(--muted); min-height: 48px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.plus }}"></path></svg></button>
+              </div>
+              <sc-if value="{{ r.hint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: var(--muted)">{{ r.hint }}</span></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.card }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--chrome)">
+              <div style="display: flex; align-items: center; gap: 12px"><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: {{ r.tint }}; color: {{ r.ink }}; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"></path></svg></span><span style="font-size: 15px; font-weight: 650">{{ r.label }}</span></div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted)">{{ r.v }}</p>
+              <button type="button" class="press" style="height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel); font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap">{{ r.action }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.media }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="press ghost" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px dashed var(--borderStrong); color: var(--muted); font-size: 13px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.image }}"></path></svg>{{ r.label }}</button>
+          </sc-if>
+          <sc-if value="{{ r.k.musicblock }}" hint-placeholder-val="{{ false }}"><dc-import name="MinigameRule" r="{{ r.rule }}" hint-size="100%,420px"></dc-import></sc-if>
+          <sc-if value="{{ r.k.button }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="press" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 36px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ ic.play }}"></path></svg>{{ r.label }}</button>
+          </sc-if>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+<div style="width: 390px; height: 844px; display: grid; grid-template-rows: 56px 56px minmax(0, 1fr); font-size: 15px">
+  <header style="display: flex; align-items: center; gap: 2px; padding: 0 4px; background: var(--chrome); border-bottom: 1px solid var(--border)">
+    <a href="#" aria-label="Back to your games" class="press" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--text)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-left: 2px"><span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Friday Night Chaos</span><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Saved · Draft</span></div>
+    <button type="button" class="press" aria-label="Undo" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+    <button type="button" class="press" aria-label="Game menu" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg></button>
+  </header>
+  <div style="display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--borderSoft)">
+    <button type="button" class="press" onClick="{{ prevType }}" aria-label="Previous scene" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <button type="button" class="press" style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px">
+      <span style="display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: {{ cur.tint }}; color: {{ cur.ink }}; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ cur.icon }}"></path></svg></span>
+      <span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ curN }} · {{ cur.name }}</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex: none"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <button type="button" class="press" onClick="{{ nextType }}" aria-label="Next scene" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+  </div>
+  <main style="position: relative; overflow: auto; padding-bottom: 110px">
+    <div style="padding: 12px 16px 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="swap" role="img" aria-label="Shared screen preview" style="height: 196px; border-radius: 14px; background: #16161D; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; box-sizing: border-box; text-align: center">
+        <span style="font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #A78BFA">{{ pv.kicker }}</span>
+        <span style="font-size: 20px; font-weight: 800; line-height: 1.2">{{ pv.title }}</span>
+        <sc-if value="{{ pv.sub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.4; color: rgb(255 255 255 / .75)">{{ pv.sub }}</span></sc-if>
+        <sc-if value="{{ pv.k.counter }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><span style="display: flex"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="width: 18px; height: 18px; margin-left: -5px; border-radius: 50%; background: {{ d }}; box-shadow: 0 0 0 2px #16161D"></span></sc-for></span><span style="font-size: 12px; font-weight: 600">{{ pv.count }}</span></span></sc-if>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div role="radiogroup" aria-label="Preview" style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)"><button type="button" role="radio" aria-checked="true" style="height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)">Screen</button><button type="button" role="radio" aria-checked="false" style="height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted)">Phone</button></div>
+        <button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg>Try it</button>
+      </div>
+    </div>
+    <div role="tablist" aria-label="Settings for" class="ptabs" style="position: sticky; top: 0; z-index: 3; display: flex; margin-top: 12px; padding: 0 8px; background: var(--bg); border-bottom: 1px solid var(--border); overflow-x: auto">
+      <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{ tb.on }}" onClick="{{ tb.pick }}" class="press" style="position: relative; flex: none; height: 46px; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; color: {{ tb.color }}">{{ tb.label }}<span aria-hidden="true" style="position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; border-radius: 2px; background: {{ tb.bar }}"></span></button>
+      </sc-for>
+    </div>
+    <div class="swap" style="padding: 18px 16px; display: flex; flex-direction: column; gap: 16px">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+          <sc-if value="{{ r.k.head }}" hint-placeholder-val="{{ false }}"><h3 style="margin: 8px 0 -4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">{{ r.label }}</h3></sc-if>
+          <sc-if value="{{ r.k.hint }}" hint-placeholder-val="{{ false }}"><p style="margin: -8px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted)">{{ r.label }}</p></sc-if>
+          <sc-if value="{{ r.k.seg }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <div role="radiogroup" aria-label="{{ r.label }}" style="display: grid; grid-template-columns: repeat({{ r.n }}, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="height: 30px; padding: 0 4px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.sw }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px"><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 500">{{ r.label }}</span><sc-if value="{{ r.hint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: var(--muted)">{{ r.hint }}</span></sc-if></span>
+              <button type="button" role="switch" aria-checked="{{ r.on }}" aria-label="{{ r.label }}" onClick="{{ r.toggle }}" style="position: relative; flex: none; width: 36px; height: 22px; border-radius: 999px; background: {{ r.bg }}; transition: background-color 150ms ease-out"><span style="position: absolute; top: 3px; left: {{ r.x }}px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: left 180ms cubic-bezier(.2,.8,.2,1)"></span></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.num }}" hint-placeholder-val="{{ false }}">
+            <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500">{{ r.label }}
+              <span class="field" style="display: flex; align-items: center; width: 116px; height: 36px; padding: 0 10px; box-sizing: border-box; border-radius: 9px; border: 1px solid var(--border)"><input type="text" inputmode="numeric" aria-label="{{ r.label }}" value="{{ r.v }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"><span style="font-size: 12px; font-weight: 400; color: var(--muted)">{{ r.u }}</span></span>
+            </label>
+          </sc-if>
+          <sc-if value="{{ r.k.text }}" hint-placeholder-val="{{ false }}">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}
+              <span class="field" style="display: block; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border)"><textarea rows="{{ r.rows }}" value="{{ r.v }}" onChange="{{ r.onText }}" placeholder="{{ r.ph }}" style="width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font-size: 14px; line-height: 1.4"></textarea></span>
+            </label>
+          </sc-if>
+          <sc-if value="{{ r.k.select }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <button type="button" class="field press" aria-haspopup="listbox" style="display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); font-size: 14px">{{ r.v }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.chev }}"></path></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.list }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--muted)"><span>{{ r.label }}</span><span>{{ r.note }}</span></span>
+              <sc-for list="{{ r.items }}" as="li" hint-placeholder-count="3">
+                <div class="field" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 4px; border-radius: 9px; border: 1px solid {{ li.border }}; box-shadow: {{ li.ring }}">
+                  <span aria-hidden="true" style="display: grid; place-items: center; width: 16px; color: var(--muted)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="{{ ic.grip }}"></path></svg></span>
+                  <sc-if value="{{ li.dot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: {{ li.dot }}"></span></sc-if>
+                  <input type="text" aria-label="{{ li.label }}" value="{{ li.v }}" placeholder="{{ li.ph }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px">
+                  <sc-if value="{{ li.side }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--muted); white-space: nowrap">{{ li.side }}</span></sc-if>
+                  <button type="button" class="press ghost" aria-label="Remove {{ li.v }}" style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--muted)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.x }}"></path></svg></button>
+                </div>
+              </sc-for>
+              <button type="button" class="press ghost" onClick="{{ r.onAdd }}" title="{{ r.addTip }}" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 9px; border: 1px dashed var(--borderStrong); color: var(--muted); font-size: 13px; font-weight: 500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.plus }}"></path></svg>{{ r.add }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.chips }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <div role="group" aria-label="{{ r.label }}" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="checkbox" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid {{ o.border }}; background: {{ o.bg }}; color: {{ o.ink }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{ o.tick }}"><path d="{{ ic.check }}"></path></svg>{{ o.label }}</button></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.places }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ r.label }}</span>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{ r.items }}" as="pl" hint-placeholder-count="3">
+                  <label class="field" style="display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border)"><span style="font-size: 11px; font-weight: 600; color: var(--muted)">{{ pl.place }}</span><input type="text" inputmode="numeric" aria-label="{{ pl.place }} place points" value="{{ pl.v }}" style="width: 100%; border: 0; outline: 0; background: transparent; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums"></label>
+                </sc-for>
+                <button type="button" class="press ghost" aria-label="Add a place" style="display: grid; place-items: center; border-radius: 9px; border: 1px dashed var(--borderStrong); color: var(--muted); min-height: 48px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.plus }}"></path></svg></button>
+              </div>
+              <sc-if value="{{ r.hint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: var(--muted)">{{ r.hint }}</span></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.card }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--chrome)">
+              <div style="display: flex; align-items: center; gap: 12px"><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: {{ r.tint }}; color: {{ r.ink }}; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"></path></svg></span><span style="font-size: 15px; font-weight: 650">{{ r.label }}</span></div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted)">{{ r.v }}</p>
+              <button type="button" class="press" style="height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel); font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap">{{ r.action }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ r.k.media }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="press ghost" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px dashed var(--borderStrong); color: var(--muted); font-size: 13px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.image }}"></path></svg>{{ r.label }}</button>
+          </sc-if>
+          <sc-if value="{{ r.k.musicblock }}" hint-placeholder-val="{{ false }}"><dc-import name="MinigameRule" r="{{ r.rule }}" hint-size="100%,420px"></dc-import></sc-if>
+          <sc-if value="{{ r.k.button }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="press" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 36px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ ic.play }}"></path></svg>{{ r.label }}</button>
+          </sc-if>
+        </sc-for>
+    </div>
+  </main>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 10">
+    <button type="button" class="press" aria-label="No problems" style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 6px 20px rgb(0 0 0 / .1); color: #15803D"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+    <div role="tablist" aria-label="Editor view" style="position: relative; display: flex; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 6px 20px rgb(0 0 0 / .1)">
+      <span aria-hidden="true" style="position: absolute; top: 4px; left: 78px; width: 74px; height: 44px; border-radius: 999px; background: var(--accentSoft)"></span>
+      <button type="button" role="tab" aria-selected="false" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; height: 44px; font-size: 11px; font-weight: 600; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6v5H4z M14 14h6v5h-6z M10 7.5h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"></path></svg>Flow</button>
+      <button type="button" role="tab" aria-selected="true" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; height: 44px; font-size: 11px; font-weight: 600; color: var(--accentText)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13v10H3z M19 8v10H7"></path></svg>Scene</button>
+      <button type="button" role="tab" aria-selected="false" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; height: 44px; font-size: 11px; font-weight: 600; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01"></path></svg>Look</button>
+    </div>
+    <button type="button" class="press" aria-label="Play and publish" style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--onAccent)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg></button>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"justAdded":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"type":{"editor":"enum","options":["intro","info","writing","drawing","upload","order","challenge","vote","route","teams","scoreboard","minigame","draw","duel","wheel"],"default":"writing"},"tab":{"editor":"enum","options":["Content","Points","Players & time","Music","Teams","Deciding","Notes"],"default":"Content"},"device":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark ? {
+      bg:'#131316', chrome:'#17171B', panel:'#1D1D22', soft:'#26262C', hover:'#26262C', border:'#2C2C33', borderSoft:'#25252B', borderStrong:'#3D3D46',
+      text:'#EDEDF0', warn:'#FBBF24', muted:'#A1A1AB', accent:'#8B74FF', accentSoft:'#2A2440', accentText:'#B9A8FF', onAccent:'#120B2E', scroll:'rgb(255 255 255 / .18)'
+    } : {
+      bg:'#F6F6F7', chrome:'#FBFBFC', panel:'#FFFFFF', soft:'#F0F0F2', hover:'#F2F2F4', border:'#E4E4E8', borderSoft:'#EEEEF1', borderStrong:'#CFCFD6',
+      text:'#18181B', warn:'#B45309', muted:'#63636D', accent:'#6D4FE0', accentSoft:'#EFEBFF', accentText:'#5638C9', onAccent:'#FFFFFF', scroll:'rgb(24 24 27 / .22)'
+    };
+    const hdrMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const ic = {
+      chev:'M6 9l6 6 6-6', check:'M5 12.5l4.5 4.5L19 7.5', plus:'M12 5v14 M5 12h14', x:'M6 6l12 12 M18 6L6 18', more:'M5 12h.01 M12 12h.01 M19 12h.01', play:'M7 4.5l13 7.5-13 7.5z',
+      image:'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4',
+      grip:'M9 6a1.5 1.5 0 1 0 0 .01z M15 6a1.5 1.5 0 1 0 0 .01z M9 12a1.5 1.5 0 1 0 0 .01z M15 12a1.5 1.5 0 1 0 0 .01z M9 18a1.5 1.5 0 1 0 0 .01z M15 18a1.5 1.5 0 1 0 0 .01z',
+      flag:'M5 21V4 M5 4h11l-2 4 2 4H5', film:'M4 5h16v14H4z M8 5v14 M16 5v14 M4 9h4 M4 15h4 M16 9h4 M16 15h4', pen:'M4 20h4L19 9l-4-4L4 16z',
+      brush:'M18 3l3 3-9 9-3-3z M9 12c-3 0-5 2-5 5 0 1-1 2-2 2 2 2 7 2 8-1 .5-1.5.5-3-1-6z', photo:'M4 7h4l2-2h4l2 2h4v12H4z M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+      order:'M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01', trophy:'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 20h8',
+      vote:'M5 4h14v16H5z M9 12l2 2 4-4', route:'M6 20V10a4 4 0 0 1 4-4h8 M14 2l4 4-4 4', teams:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-3 3-5 6-5s6 2 6 5 M14 15c3 0 8 1 8 5',
+      bars:'M5 20V10 M12 20V4 M19 20v-7', game:'M6 9h12a3 3 0 0 1 3 3v3a2 2 0 0 1-3.5 1.3L16 15H8l-1.5 1.3A2 2 0 0 1 3 15v-3a3 3 0 0 1 3-3z M8 11v3 M6.5 12.5h3 M16 12h.01',
+      dice:'M5 5h14v14H5z M9 9h.01 M15 15h.01 M15 9h.01 M9 15h.01 M12 12h.01', duel:'M5 19l6-6 M3 21l2-2 M14.5 4.5l5 5L11 18l-5-5z M19 19l-6-6 M21 21l-2-2',
+      wheel:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 3v18 M3 12h18', bolt:'M13 2L4 14h7l-1 8 9-12h-7z'
+    };
+    const tint = {
+      rounds: { tint: dark ? '#3B1D2A' : '#FFE4EC', ink: dark ? '#FDA4BE' : '#BE185D' },
+      games: { tint: dark ? '#13301F' : '#DCFCE7', ink: dark ? '#86EFAC' : '#15803D' },
+      between: { tint: dark ? '#2A2440' : '#EFEBFF', ink: dark ? '#B9A8FF' : '#5638C9' },
+    };
+    const sel = this.state.sel || {};
+    const seg = (key, label, def, opts) => { const cur = sel[key] ?? def; return { k: { seg: true }, label, n: opts.length, opts: opts.map(([k2, l]) => ({ label: l, on: k2 === cur ? 'true' : 'false', color: k2 === cur ? 'var(--text)' : 'var(--muted)', bg: k2 === cur ? 'var(--panel)' : 'transparent', shadow: k2 === cur ? '0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)' : 'none', pick: () => this.setState({ sel: Object.assign({}, sel, { [key]: k2 }) }) })) }; };
+    const sw = (key, label, def, hint) => { const on = sel[key] ?? def; return { k: { sw: true }, label, hint: hint || '', on: on ? 'true' : 'false', bg: on ? 'var(--accent)' : 'var(--borderStrong)', x: on ? 17 : 3, toggle: () => this.setState({ sel: Object.assign({}, sel, { [key]: !on }) }) }; };
+    const chips = (key, label, def, opts) => { const cur = sel[key] ?? def; return { k: { chips: true }, label, opts: opts.map(([k2, l]) => { const on = cur.includes(k2); return { label: l, on: on ? 'true' : 'false', tick: on ? 1 : 0, border: on ? 'var(--accent)' : 'var(--border)', bg: on ? 'var(--accentSoft)' : 'transparent', ink: on ? 'var(--accentText)' : 'var(--muted)', pick: () => this.setState({ sel: Object.assign({}, sel, { [key]: on ? cur.filter(x => x !== k2) : cur.concat(k2) }) }) }; }) }; };
+    const H = (label) => ({ k: { head: true }, label });
+    const hint = (label) => ({ k: { hint: true }, label });
+    const num = (label, v, u) => ({ k: { num: true }, label, v, u: u || '' });
+    const text = (label, v, rows) => ({ k: { text: true }, label, v, rows: rows || 2 });
+    const select = (label, v) => ({ k: { select: true }, label, v });
+    const list = (label, items, add, note) => ({ k: { list: true }, label, add, note: note || '', items: items.map(x => typeof x === 'string' ? { v: x } : x) });
+    const places = (label, vals, h) => ({ k: { places: true }, label, hint: h || '', items: vals.map((v, i) => ({ place: ['1st', '2nd', '3rd', '4th'][i], v })) });
+    const card = (label, v, icon, action, t) => Object.assign({ k: { card: true }, label, v, icon, action }, t);
+    const media = (label) => ({ k: { media: true }, label });
+    const button = (label) => ({ k: { button: true }, label });
+    const intro = sw('intro', 'Intro before the round', true, 'Everyone sees a short explanation first; you start when all are ready.');
+    const who = seg('who', 'Who plays', 'solo', [['solo', 'Solo'], ['teams', 'In the teams'], ['round', 'Special teams']]);
+    const music = { k: { musicblock: true }, label: 'Music', rule: { kind: 'music' } };
+    const colors = ['#E11D48', '#2563EB', '#D97706', '#059669'];
+
+    const T = {
+      intro: { name: 'Welcome', typeName: 'Intro', icon: ic.flag, ...tint.between, where: 'Start of the game, then Opening',
+        pv: { kicker: 'Friday Night Chaos', title: 'Welcome! Grab your phone.', sub: 'Scan the code or go to party.example and type the code.', k: { join: true }, size: '40px' },
+        rows: [H('Content'), text('Title', 'Welcome! Grab your phone.', 1), text('Text on every screen', 'Scan the code or go to party.example and type the code.', 2), sw('qr', 'Show the join code and QR', true), media('Add a picture, video or song'), H('Sound'), music] },
+      info: { name: 'Opening', typeName: 'Cutscene or info', icon: ic.film, ...tint.between, where: 'After Welcome, then Choose your challenge',
+        pv: { kicker: 'Round 1', title: 'FRIDAY NIGHT.', sub: 'Five rounds. Two routes. One winner.', size: '56px', k: {} },
+        rows: [H('Content'), text('Title', 'FRIDAY NIGHT.', 1), text('Text on every screen', 'Five rounds. Two routes. One winner.', 2), media('Add a picture, video or song'), H('Moving on'), seg('moves', 'Moves on', 'host', [['host', 'Host continues'], ['timer', 'After a timer']]), num('Shown for', '30', 'sec'), H('Sound'), music] },
+      writing: { name: 'Worst excuse', typeName: 'Writing round', icon: ic.pen, ...tint.rounds, where: 'After Opening, then Vote: funniest excuse',
+        pv: { kicker: 'Writing round', title: 'Give the worst excuse for being late.', size: '34px', k: { counter: true }, count: '7 of 9 answered' },
+        rows: [H('Content'), text('Question or instruction', 'Give the worst excuse for being late.'), chips('starters', 'Prompt starters', [], [['worst', 'The worst…'], ['finish', 'Finish the sentence…'], ['caption', 'Caption this picture']]), num('Longest answer', '240', 'chars'), media('Add a picture to caption'), H('Points'), seg('pts', 'Points', 'none', [['none', 'No points'], ['host', 'Host gives points']]), hint('A Vote scene votes on this round, so the host does not give points here.'), H('Players'), num('Timer', '60', 'sec'), who, intro] },
+      drawing: { name: 'Dream holiday', typeName: 'Drawing round', icon: ic.brush, ...tint.rounds, where: 'Then Vote: best drawing',
+        pv: { kicker: 'Drawing round', title: 'Draw your dream holiday.', size: '34px', k: { items: true }, cols: 3, w: 420, h: 110, big: '40px', items: [{ big: '〰', label: 'Mila', bg: '#FFFFFF', ink: '#18181B' }, { big: '◠◡', label: 'Joris', bg: '#FFFFFF', ink: '#18181B' }, { big: '✎', label: 'Sam', bg: '#FFFFFF', ink: '#18181B' }] },
+        rows: [H('Content'), text('Question or instruction', 'Draw your dream holiday.'), num('Most strokes per drawing', '400'), sw('blind', 'Draw blind', false, 'Players can’t see their own lines until the end.'), card('A doodle to finish', 'Optional: every player gets this start and finishes it their own way.', ic.brush, 'Draw a doodle', tint.rounds), H('Points'), seg('pts', 'Points', 'none', [['none', 'No points'], ['host', 'Host gives points']]), H('Players'), num('Timer', '60', 'sec'), who, intro] },
+      upload: { name: 'Pet photos', typeName: 'Picture or video round', icon: ic.photo, ...tint.rounds, where: 'Then Vote: cutest pet',
+        pv: { kicker: 'Picture round', title: 'Show us your pet (or your plant).', size: '34px', k: { items: true }, cols: 4, w: 520, h: 96, big: '28px', items: [{ big: '▣', label: '', bg: '#2563EB', ink: '#FFFFFF' }, { big: '▣', label: '', bg: '#D97706', ink: '#FFFFFF' }, { big: '▶', label: 'GIF', bg: '#059669', ink: '#FFFFFF' }, { big: '…', label: '', bg: 'rgb(255 255 255 / .1)', ink: '#FFFFFF' }] },
+        rows: [H('Content'), text('Question or instruction', 'Show us your pet (or your plant).'), chips('kinds', 'Players may upload', ['pic', 'gif'], [['pic', 'Pictures'], ['gif', 'GIFs'], ['vid', 'Videos']]), H('Points'), seg('pts', 'Points', 'none', [['none', 'No points'], ['host', 'Host gives points']]), H('Players'), num('Timer', '90', 'sec'), who, intro] },
+      order: { name: 'MJ timeline', typeName: 'Put in order', icon: ic.order, ...tint.rounds, where: 'Then Shared finale',
+        pv: { kicker: 'Put in order', title: 'Oldest to newest', size: '34px', k: { bars: true }, items: [{ big: '1', label: 'Thriller', pct: 100, v: '', bg: '#8B74FF' }, { big: '2', label: 'Bad', pct: 100, v: '', bg: '#8B74FF' }, { big: '3', label: 'Dangerous', pct: 100, v: '', bg: '#8B74FF' }] },
+        rows: [H('Content'), text('Question or instruction', 'Oldest to newest'), list('Items, in the correct order', ['Thriller', 'Bad', 'Dangerous'], 'Add item', 'Players see them shuffled'), H('Points'), num('Points for the exact order', '1000'), places('Extra for the fastest correct orders', ['300', '200', '100'], 'On top of the points above, given when the answer is shown.'), H('Players'), num('Timer', '30', 'sec'), who, intro] },
+      challenge: { name: 'Living Sculpture', typeName: 'Host-judged challenge', icon: ic.trophy, ...tint.rounds, where: 'After Choose your challenge (Physical), then Shared finale',
+        pv: { kicker: 'Challenge', title: 'LET’S MOVE.', sub: 'Build a living sculpture of a famous painting. You have two minutes.', size: '56px', k: {} },
+        rows: [H('Content'), text('Question or instruction', 'Build a living sculpture of a famous painting. You have two minutes.', 3), media('Add a picture or video'), H('Points'), seg('cpts', 'How the host gives points', 'max', [['max', 'Up to a maximum'], ['place', 'By place']]), num('Most the host can give', '10', 'pts'), H('Players'), seg('cwho', 'Who plays', 'teams', [['solo', 'Solo'], ['teams', 'In the teams'], ['round', 'Special teams']]), num('Timer', '120', 'sec'), sw('notimer', 'No timer, the host ends it', false), intro] },
+      vote: { name: 'Funniest excuse', typeName: 'Vote on answers', icon: ic.vote, ...tint.rounds, where: 'After Worst excuse, then Scoreboard',
+        pv: { kicker: 'Vote', title: 'Which excuse is the worst?', size: '30px', k: { bars: true }, items: [{ big: 'A', label: '“My cat locked me in”', pct: 80, v: '5', bg: '#E11D48' }, { big: 'B', label: '“Time zones”', pct: 45, v: '3', bg: '#2563EB' }, { big: 'C', label: '“I was early, elsewhere”', pct: 15, v: '1', bg: '#D97706' }] },
+        rows: [H('Content'), text('Question or instruction', 'Which excuse is the worst?'), select('Answers to vote on', 'Worst excuse · writing round'), seg('mode', 'Votes per player', 'single', [['single', 'One'], ['multi', 'Several'], ['ranked', 'Ranked']]), sw('teamvote', 'The team votes', false, 'Each member votes; who does not vote in time is not counted.'), H('Points'), num('Points per vote received', '500'), places('Extra for the most-voted answers', ['1000', '500'], 'On top of the points per vote, given when the votes are shown.'), H('Players'), num('Timer', '45', 'sec'), intro] },
+      route: { name: 'Choose your challenge', typeName: 'Party choice', icon: ic.route, ...tint.between, where: 'After Opening, splits into 2 routes',
+        pv: { kicker: 'Party choice', title: 'What do we play next?', size: '36px', k: { items: true }, cols: 2, w: 420, h: 110, big: '26px', items: [{ big: '♪', label: 'Music', bg: '#F59E0B', ink: '#1C1917' }, { big: '⚡', label: 'Physical', bg: '#22C55E', ink: '#052E16' }] },
+        rows: [H('Content'), text('Question to the party', 'What do we play next?'), list('Options', [{ v: 'Music', dot: '#F59E0B', side: '→ Music Mayhem' }, { v: 'Physical', dot: '#22C55E', side: '→ Living Sculpture' }], 'Add option'), H('Deciding'), seg('dec', 'Who decides', 'players', [['players', 'Everyone'], ['captains', 'Captains'], ['host', 'Host'], ['draw', 'Random']]), num('Vote time', '20', 'sec'), select('On a tie', 'Random pick'), sw('live', 'Show live vote counts', false), H('Sound'), music] },
+      teams: { name: 'Make teams', typeName: 'Pick teams', icon: ic.teams, ...tint.between, where: 'Rounds after this play in these teams',
+        pv: { kicker: 'Pick teams', title: 'Sharks vs Jets', size: '40px', k: { items: true }, cols: 2, w: 460, h: 120, big: '30px', items: [{ big: '● ● ● ●', label: 'Sharks · 4', bg: '#2563EB', ink: '#FFFFFF' }, { big: '● ● ● ●', label: 'Jets · 4', bg: '#E11D48', ink: '#FFFFFF' }] },
+        rows: [H('Teams'), seg('split', 'Split', 'equal', [['equal', 'Equal teams'], ['sizes', 'Exact sizes']]), num('Number of teams', '2'), seg('made', 'Teams are made', 'players', [['random', 'At random'], ['skill', 'By skill'], ['host', 'By host'], ['players', 'Players']]), hint('Whichever you choose, the host sees the teams first and can change them before starting.'), seg('capt', 'Captains', 'none', [['none', 'None'], ['assigned', 'Assigned'], ['elected', 'Elected']]), list('Team names', [{ v: 'Sharks', dot: '#2563EB' }, { v: 'Jets', dot: '#E11D48' }], 'Add team'), seg('colorsBy', 'Team colours chosen by', 'host', [['host', 'The host'], ['teams', 'Teams and host']]), select('Team scores when teams are made again', 'Keep each team’s score')] },
+      scoreboard: { name: 'Halfway scores', typeName: 'Scoreboard', icon: ic.bars, ...tint.between, where: 'After Funniest excuse',
+        pv: { kicker: 'Scoreboard', title: 'Halfway scores', size: '30px', k: { bars: true }, items: [{ big: '1', label: 'Mila', pct: 92, v: '4 200', bg: '#FACC15' }, { big: '2', label: 'Joris', pct: 74, v: '3 380', bg: '#9A9AA6' }, { big: '3', label: 'Sam', pct: 60, v: '2 750', bg: '#B45309' }, { big: '4', label: 'Noor', pct: 41, v: '1 900', bg: '#3F3F49' }] },
+        rows: [H('Content'), text('Heading', 'Halfway scores', 1), seg('show', 'Show', 'players', [['players', 'Player scores'], ['teams', 'Team scores'], ['both', 'Both']]), H('Sound'), music] },
+      minigame: { name: 'Tap race', typeName: 'Minigame', icon: ic.game, ...tint.games, where: 'After Make teams, then Halfway scores',
+        pv: { kicker: 'Minigame', title: 'TAP RACE', sub: 'Tap as often as you can in 10 seconds.', size: '56px', k: {} },
+        rows: [card('Tap race', 'Tap as often as you can until the time runs out. Speed game.', ic.bolt, 'Change minigame…', tint.games), H('Content'), text('Title on the screens', 'Tap race'), H('Rules'), num('Race length', '10', 'sec'), button('Try Tap race alone'), H('Points'), places('Points by place', ['1000', '600', '300'], 'The best results get these, given when the results are shown.'), seg('curve', 'Points are given as', 'even', [['even', 'Even steps'], ['steep', 'Top-heavy'], ['equal', 'Same for all']]), seg('tie', 'On a tie', 'faster', [['faster', 'First to lock in'], ['share', 'Share the place']]), H('Players'), who, select('In a team round, a team’s result is', 'Its average'), intro] },
+      draw: { name: 'Which minigame?', typeName: 'Minigame draw', icon: ic.dice, ...tint.games, where: 'Then one shared route',
+        pv: { kicker: 'Minigame draw', title: 'Which minigame will it be?', size: '34px', k: { items: true }, cols: 3, w: 480, h: 110, big: '30px', items: [{ big: '⚡', label: 'Tap race', bg: 'rgb(255 255 255 / .1)', ink: '#FFFFFF' }, { big: '◎', label: 'Stop the clock', bg: '#8B74FF', ink: '#FFFFFF' }, { big: '⚑', label: 'Reaction duel', bg: 'rgb(255 255 255 / .1)', ink: '#FFFFFF' }] },
+        rows: [H('Content'), text('Question on the screens', 'Which minigame will it be?'), list('Games in the draw', [{ v: 'Tap race', side: 'Speed' }, { v: 'Stop the clock', side: 'Speed' }, { v: 'Reaction duel', side: 'Speed' }], 'Add a minigame', 'Draws 1 of 3'), hint('Each game keeps its own settings: select it in the list on the left to change them.'), sw('splitRoutes', 'Give each game its own route', false, 'Turns this into a minigame draw with routes.')] },
+      duel: { name: 'Showdown', typeName: 'Head-to-head duel', icon: ic.duel, ...tint.games, where: 'After Halfway scores',
+        pv: { kicker: 'Duel · place your bets', title: 'Who wins the tap race?', size: '30px', k: { duel: true } },
+        rows: [card('Tap race on the two phones', 'They play once betting closes; on a draw the host names the winner.', ic.bolt, 'Change how it’s won…', tint.games), H('Content'), text('Question on the screens', 'Who wins the tap race?'), H('Duelists'), seg('pick', 'Who duels', 'random', [['random', 'Two at random'], ['host', 'Host picks'], ['teams', 'One per team']]), num('Wins needed', '1'), H('Betting'), num('Betting time', '30', 'sec'), num('Points for each right bet', '500'), num('Minimum stake', '100', 'pts'), hint('Players bet their own points. Anyone with fewer points may still bet this many.'), H('Points'), places('Points for the duelists', ['1000', '300'], '1st place is the winner, 2nd the runner-up.')] },
+      wheel: { name: 'Bonus spin', typeName: 'Wheel of fortune', icon: ic.wheel, ...tint.games, where: 'Before Shared finale',
+        pv: { kicker: 'Wheel of fortune', title: 'Spin for a bonus!', size: '30px', k: { wheel: true } },
+        rows: [H('Content'), text('Title', 'Spin for a bonus!', 1), select('Which wheel', 'Bonus wheel · 6 slices'), list('Slices on this wheel', [{ v: 'Double points', dot: '#E11D48' }, { v: 'Swap seats', dot: '#2563EB' }, { v: 'Sing a line', dot: '#D97706' }, { v: '+500 points', dot: '#059669' }], 'Add slice', 'Edits the wheel everywhere'), hint('Wheels live in Game settings, so several scenes can spin the same one.'), button('Test spin'), H('Sound'), music] },
+    };
+    Object.keys(T).forEach(key => { if (!T[key].rows.some(r => r.k && r.k.musicblock)) T[key].rows = T[key].rows.concat([H('Sound'), music]); });
+    const typeOrder = ['intro', 'info', 'writing', 'drawing', 'upload', 'order', 'challenge', 'vote', 'route', 'teams', 'scoreboard', 'minigame', 'draw', 'duel', 'wheel'];
+    const type = this.state.type ?? this.props.type ?? 'writing';
+    const cur = T[type];
+    const pv = Object.assign({ sub: '', k: {}, count: '', items: [], cols: 3, w: 400, h: 100, big: '24px' }, cur.pv);
+    pv.k = Object.assign({ counter: false, items: false, bars: false, wheel: false, duel: false, join: false }, pv.k);
+    const SECTION_TAB = { Content: 'Content', Rules: 'Content', Teams: 'Teams', Deciding: 'Deciding', Points: 'Points', Betting: 'Points', Players: 'Players & time', Duelists: 'Players & time', 'Moving on': 'Players & time', Sound: 'Music' };
+    const groups = {}; const tabOrder = []; let tabName = 'Content'; let section = 'Content';
+    cur.rows.forEach(r => {
+      if (r.k.head) { section = r.label; tabName = SECTION_TAB[r.label] || r.label; }
+      if (!groups[tabName]) { groups[tabName] = []; tabOrder.push(tabName); }
+      groups[tabName].push(Object.assign({}, r, { section }));
+    });
+    // a tab shows a sub-heading only when it gathers more than one section
+    Object.keys(groups).forEach(t => { const secs = new Set(groups[t].filter(r => !r.k.head).map(r => r.section)); groups[t] = groups[t].filter(r => !r.k.head || secs.size > 1); });
+    const order = ['Content', 'Teams', 'Deciding', 'Points', 'Players & time', 'Music'];
+    const tabList = tabOrder.sort((a, b) => order.indexOf(a) - order.indexOf(b)).concat('Notes');
+    const texts = this.state.texts || {};
+    groups.Notes = [text('Host notes', '', 4), hint('Only the host sees these during play.'), select('Languages', 'Nederlands 8 of 8 · Deutsch 3 of 8')];
+    groups.Notes[0].ph = 'What should the host say or do on this slide?';
+    const tabKey = tabList.includes(this.state.tab) ? this.state.tab : tabList.includes(this.props.tab) ? this.props.tab : tabList[0];
+    const TIPS = { Content: 'Text, answers and pictures', Music: 'Music and sound during this scene', Points: 'How points are given', 'Players & time': 'Who plays, timer and the intro', Notes: 'Host notes and languages', Teams: 'How teams are made', Deciding: 'Who picks the route and how', Game: 'The game, its title and its rules' };
+    const tabs = tabList.map(t => ({ label: t, tip: TIPS[t] || '', on: t === tabKey ? 'true' : 'false', color: t === tabKey ? 'var(--text)' : 'var(--muted)', bar: t === tabKey ? 'var(--text)' : 'transparent', pick: () => this.setState({ tab: t }) }));
+    const rows = groups[tabKey].map((r, i) => { const key = type + ':' + tabKey + ':' + i; return Object.assign({ hint: '', ph: '' }, r, {
+      v: r.k.text ? (texts[key] ?? r.v) : r.v, onText: (e) => this.setState({ texts: Object.assign({}, this.state.texts || {}, { [key]: e.target.value }) }),
+      ...(r.k && r.k.list ? (() => { const n = (this.state.added || {})[key] ?? (this.props.justAdded ? 1 : 0); const noun = (r.add || '').replace(/^Add (a |an |the )?/, '').toLowerCase();
+        const base = r.items.map(x => Object.assign({ label: x.v, ph: '', border: 'var(--border)', ring: 'none' }, x));
+        const extra = Array.from({ length: n }, (_, j) => ({ v: '', label: 'New ' + noun, ph: 'New ' + noun + ' — type to name it', dot: base[0] && base[0].dot ? ['#16A34A', '#F59E0B', '#7C3AED'][j % 3] : '', side: '', border: j === n - 1 ? 'var(--accent)' : 'var(--border)', ring: j === n - 1 ? '0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)' : 'none' }));
+        return { items: base.concat(extra), addTip: 'Adds an empty ' + noun + ' at the end, ready to type', onAdd: () => this.setState({ added: Object.assign({}, this.state.added || {}, { [key]: n + 1 }) }) }; })() : {}),
+      k: Object.assign({ head: false, hint: false, seg: false, sw: false, num: false, text: false, select: false, list: false, chips: false, places: false, card: false, media: false, button: false, musicblock: false }, r.k) }); });
+    return {
+      hdrSearch: hdrMac ? '⌘K' : 'Ctrl K',
+      isDesk: (this.props.device ?? 'desktop') !== 'phone', isPhone: (this.props.device ?? 'desktop') === 'phone',
+      rootW: (this.props.device ?? 'desktop') === 'phone' ? 390 : 1440, rootH: (this.props.device ?? 'desktop') === 'phone' ? 844 : 900,
+      curN: String(typeOrder.indexOf(type) + 1),
+      prevType: () => this.setState({ type: typeOrder[(typeOrder.indexOf(type) + typeOrder.length - 1) % typeOrder.length], sel: {}, tab: null }),
+      nextType: () => this.setState({ type: typeOrder[(typeOrder.indexOf(type) + 1) % typeOrder.length], sel: {}, tab: null }),
+      vars, ic, cur, pv, rows, tabs, listCount: String(typeOrder.length),
+      dots: ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6'],
+      list: typeOrder.map((key, i) => { const d = T[key]; const on = key === type; return { n: i + 1, name: d.name, typeName: d.typeName, icon: d.icon, tint: d.tint, ink: d.ink, cur: on ? 'page' : 'false', bg: on ? 'var(--accentSoft)' : 'transparent', weight: on ? 600 : 500, pick: () => this.setState({ type: key, sel: {}, tab: null }) }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

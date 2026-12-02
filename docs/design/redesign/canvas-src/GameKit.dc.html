@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game kit: the standard for every minigame</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.gk h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#63636D}
+.gk .card{display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:16px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E4E4E8}
+.gk .cap{font-size:13px;line-height:1.5;color:#63636D}
+.gk .lbl{font-size:12px;font-weight:600;color:#18181B}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="←"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m12 19-7-7 7-7 M19 12H5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m12 19-7-7 7-7 M19 12H5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="←"]::before{content:none}
+.ic[data-i="→"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14 M0 0m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14 M0 0m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="→"]::before{content:none}
+.ic[data-i="✂"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M8.12 8.12 12 12 M20 4 8.12 15.88 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M14.8 14.8 20 20'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M8.12 8.12 12 12 M20 4 8.12 15.88 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M14.8 14.8 20 20'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✂"]::before{content:none}
+.ic[data-i="✓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✓"]::before{content:none}
+.ic[data-i="👥"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="👥"]::before{content:none}
+.ic[data-i="🔒"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🔒"]::before{content:none}
+.ic[data-i="🗳️"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m9 12 2 2 4-4 M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z M22 19H2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m9 12 2 2 4-4 M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z M22 19H2'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🗳️"]::before{content:none}
+</style>
+</helmet>
+<div class="gk" style="box-sizing: border-box; width: 1440px; min-height: 2160px; padding: 48px; background: #F6F6F7; color: #18181B; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 30px; font-weight: 800; letter-spacing: -.02em">Game kit</span><span style="font-size: 16px; color: #63636D; max-width: 900px">The standard every minigame follows, now and for new ones. A new game only designs its play area and picks a control pattern; everything around it is fixed. Colours on the stage come from the host’s style; the roles below stay.</span></div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px">
+    <div class="card">
+      <h2>Phone: anatomy</h2>
+      <div style="display: flex; gap: 24px; align-items: flex-start">
+        <div style="position: relative; width: 220px; height: 476px; flex: none; border-radius: 30px; background: #0E0E13; overflow: hidden; box-shadow: 0 0 0 6px #1C1B25">
+          <sc-for list="{{ zones }}" as="z" hint-placeholder-count="6"><div style="position: absolute; left: 10px; right: 10px; top: {{ z.top }}px; height: {{ z.h }}px; border-radius: 8px; background: {{ z.bg }}; border: 1.5px dashed {{ z.line }}; display: grid; place-items: center; color: #F4F4F6; font-size: 11px; font-weight: 700; box-sizing: border-box">{{ z.n }}</div></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{ zones }}" as="z" hint-placeholder-count="6"><div style="display: flex; gap: 10px"><span style="flex: none; width: 12px; height: 12px; margin-top: 3px; border-radius: 3px; background: {{ z.line }}"></span><span style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">{{ z.n }} · {{ z.size }}</span><span class="cap">{{ z.d }}</span></span></div></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Shared screen: anatomy</h2>
+      <div style="position: relative; height: 330px; border-radius: 14px; background: #0E0E13; overflow: hidden">
+        <sc-for list="{{ tvZones }}" as="z" hint-placeholder-count="5"><div style="position: absolute; left: {{ z.l }}%; top: {{ z.t }}%; width: {{ z.w }}%; height: {{ z.h }}%; border-radius: 8px; background: {{ z.bg }}; border: 1.5px dashed {{ z.line }}; display: grid; place-items: center; color: #F4F4F6; font-size: 12px; font-weight: 700; box-sizing: border-box">{{ z.n }}</div></sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px"><sc-for list="{{ tvZones }}" as="z" hint-placeholder-count="5"><span style="display: flex; gap: 10px"><span style="flex: none; width: 12px; height: 12px; margin-top: 3px; border-radius: 3px; background: {{ z.line }}"></span><span class="cap"><b style="color: #18181B">{{ z.n }}</b> · {{ z.d }}</span></span></sc-for></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Every game, the same moments</h2>
+    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px">
+      <sc-for list="{{ phases }}" as="ph" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 120px; border-radius: 12px; background: {{ ph.bg }}; display: grid; place-items: center; color: #F4F4F6; font-size: {{ ph.fs }}; font-weight: 800; text-align: center; padding: 0 8px">{{ ph.vis }}</div><span class="lbl">{{ ph.n }}</span><span class="cap">{{ ph.d }}</span></div></sc-for>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pick one control pattern</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px">
+      <sc-for list="{{ patterns }}" as="pt" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #F6F6F7"><div style="height: 130px; border-radius: 12px; background: #0E0E13; padding: 10px; box-sizing: border-box; display: grid; grid-template-columns: repeat({{ pt.cols }}, 1fr); grid-auto-rows: 1fr; gap: 6px"><sc-for list="{{ pt.cells }}" as="c" hint-placeholder-count="4"><span style="border-radius: 8px; background: {{ c.bg }}; display: grid; place-items: center; color: {{ c.ink }}; font-size: 12px; font-weight: 800">{{ c.t }}</span></sc-for></div><span class="lbl">{{ pt.n }}</span><span class="cap">{{ pt.d }}</span><span style="font-size: 12px; color: #5638C9; font-weight: 600">{{ pt.used }}</span></div></sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+    <div class="card">
+      <h2>Playing in teams</h2>
+      <sc-for list="{{ teamModes }}" as="t" hint-placeholder-count="3"><div style="display: flex; gap: 14px; padding: 14px; border-radius: 12px; background: #F6F6F7"><span style="flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #0891B2; color: #FFFFFF; font-size: 18px"><span class="ic" data-i="{{ t.e }}"></span></span><span style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">{{ t.n }}</span><span class="cap">{{ t.d }}</span><span style="font-size: 12px; color: #5638C9; font-weight: 600">{{ t.games }}</span></span></div></sc-for>
+      <span class="cap">On the phone a team banner sits under the time bar (team, how it scores, current place). The shared screen races teams, not players. Results show the team place and “+1,000 each”.</span>
+    </div>
+
+    <div class="card">
+      <h2>Roles, sizes and motion</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px"><sc-for list="{{ roles }}" as="r" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 40px; border-radius: 10px; background: {{ r.c }}"></span><span class="lbl">{{ r.n }}</span><span class="cap" style="font-size: 11px">{{ r.d }}</span></div></sc-for></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin-top: 6px"><sc-for list="{{ sizes }}" as="sz" hint-placeholder-count="8"><span class="cap"><b style="color: #18181B">{{ sz.k }}</b> · {{ sz.v }}</span></sc-for></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Checklist for a new game</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px"><sc-for list="{{ checks }}" as="ck" hint-placeholder-count="12"><span style="display: flex; gap: 10px; font-size: 14px; line-height: 1.45"><span style="flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px #CFCFD6; font-size: 11px; font-weight: 800; color: #5638C9">{{ ck.n }}</span>{{ ck.t }}</span></sc-for></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      zones: [
+        ['Status bar', 0, 26, 'transparent', '#4B5563', 'system', 'Never draw here.'],
+        ['Header', 28, 22, 'rgb(167 150 255 / .12)', '#A796FF', '36 px', 'Icon and game name left, time or round right. Always the same.'],
+        ['Time bar', 52, 10, 'rgb(167 150 255 / .25)', '#A796FF', '6 px', 'Empties with the time. Turns red in the last 3 s.'],
+        ['Team banner', 66, 30, 'rgb(8 145 178 / .25)', '#22D3EE', '48 px, optional', 'Only in team rounds: team, how it scores, current place.'],
+        ['Play area', 100, 290, 'rgb(255 255 255 / .05)', '#9CA3AF', 'the rest', 'The game itself. One focus. Nothing scrolls while playing.'],
+        ['Action zone', 396, 64, 'rgb(74 222 128 / .18)', '#4ADE80', '58–76 px + 28 px', 'The main button (Lock in, STOP, Ready), in thumb reach. Left out when a tap already counts.'],
+      ].map(([n, top, h, bg, line, size, d]) => ({ n, top, h, bg, line, size, d })),
+      tvZones: [
+        ['Header', 4, 4, 92, 10, 'rgb(167 150 255 / .12)', '#A796FF', 'game chip left, status right (time, “6 of 9 done”)'],
+        ['Title', 20, 17, 60, 12, 'rgb(255 255 255 / .06)', '#E5E7EB', 'one line, 40 px: the question or what to look at'],
+        ['Stage', 4, 33, 92, 52, 'rgb(255 255 255 / .04)', '#9CA3AF', 'the live race, the board, the reveal'],
+        ['Footer', 25, 88, 50, 8, 'rgb(74 222 128 / .15)', '#4ADE80', 'counts and “and N more”'],
+        ['Safe margin', 0, 0, 0, 0, 'transparent', '#F59E0B', '56 px sides, 36 px top: TVs crop edges'],
+      ].map(([n, l, t, w, h, bg, line, d]) => ({ n, l, t, w, h, bg, line, d })),
+      phases: [
+        ['How to play', 'Tap race', '18px', '#272043', 'Icon, name, one sentence, chips: time · how to win · points.'],
+        ['Ready', '7 of 9 ready', '16px', '#1C1B25', 'Phones tap I’m ready. Starts when all are, or after 15 s.'],
+        ['3-2-1', '3', '54px', '#1C1B25', 'Same moment on every phone (server clock).'],
+        ['Play', 'TAP', '28px', '#6D4FE0', 'The play area. The screen shows the live race.'],
+        ['Done', '✓ 6 of 9', '18px', '#14532D', 'Your result and who is still playing.'],
+        ['Result', 'Place 2 · +800', '18px', '#272043', 'Phone: you. Screen: podium and places.'],
+        ['Paused', 'II', '34px', '#3F3F46', 'Freezes everyone and keeps progress.'],
+      ].map(([n, vis, fs, bg, d]) => ({ n, vis, fs, bg, d })),
+      patterns: [
+        ['One big pad', 'The whole play area is the button. Count or state above it.', 'Tap race, Reaction, Clap the beat', 1, [['TAP', '#6D4FE0', '#FFFFFF']]],
+        ['Choices', '2–5 buttons, each with a colour and a symbol or word, sized to their content (about 96–170 px tall), in the thumb zone. Never stretched to fill the screen: the free space goes to the cards or the question.', 'Doors, Heads or Tails, Left or right, Bus', 2, [['←', '#2563EB', '#FFFFFF'], ['→', '#E11D48', '#FFFFFF']]],
+        ['Aim, then lock in', 'Drag to aim; nothing counts until Lock in. The value shows live.', 'Cut the Line, Match the Angle, Graph', 1, [['── ✂ ──', '#1C1B25', '#A796FF'], ['Lock in', '#A796FF', '#0E0E13']]],
+        ['Number pick', 'Big number, − and +, nudges (−10 −1 +1 +10), Lock in.', 'Count the Dots', 3, [['−', '#1C1B25', '#FFFFFF'], ['47', '#0E0E13', '#FFFFFF'], ['+', '#1C1B25', '#FFFFFF']]],
+        ['Draw', 'White canvas, tools row (sizes, eraser, undo, clear), all 16 colours.', 'Perfect circle, Pass the pencil, Graph', 1, [['canvas', '#FFFFFF', '#9CA3AF'], ['sizes · eraser · undo · clear', '#1C1B25', '#FFFFFF']]],
+        ['Board or keys', 'A grid you tap: letters, a betting table, arrows for a maze.', 'Hangman, Roulette, Speed run', 4, [['A', '#1C1B25', '#FFFFFF'], ['B', '#1C1B25', '#FFFFFF'], ['C', '#14532D', '#FFFFFF'], ['D', '#7F1D1D', '#FFFFFF']]],
+        ['Stop the moment', 'Something runs; one big button stops it.', 'Stop the clock', 1, [['3.42', '#1C1B25', '#FFFFFF'], ['STOP', '#E11D48', '#FFFFFF']]],
+        ['Turns', 'A turn list; your turn is highlighted with a timer; the others watch.', 'Undercover, Pass the pencil', 1, [['Mila · speaking', '#3F3A1C', '#FBBF24'], ['You · next', '#1C1B25', '#FFFFFF']]],
+      ].map(([n, d, used, cols, cells]) => ({ n, d, used, cols, cells: cells.map(([t, bg, ink]) => ({ t, bg, ink })) })),
+      teamModes: [
+        ['👥', 'Everyone plays, the team scores', 'Each player plays their own game. The team result is the best, the average or the total of its players (a scene setting).', 'Tap race, Clap, Stop the clock, Circle, Cut, Angle, Dots, Reaction'],
+        ['🗳️', 'One shared move: anyone, vote or captain', 'The team has one door, one runner, one letter. Anyone may tap it, the team votes (most votes wins), or only the captain taps.', 'Lucky doors, Left or right, Speed run, Hangman, Drive the bus'],
+        ['🔒', 'Team-only and solo-only', 'Pass the pencil and Drive the bus need teams. Graph, Heads or Tails, Roulette, Undercover and Brick Rally are always played alone.', ''],
+      ].map(([e, n, d, games]) => ({ e, n, d, games })),
+      roles: [['Go / right', '#22C55E', 'GO!, correct, done'], ['Stop / wrong', '#E11D48', 'STOP, wrong, out'], ['Lock in', '#A796FF', 'the game accent'], ['Hurry', '#FBBF24', 'last seconds, your turn'], ['Choice A', '#2563EB', 'always with a symbol'], ['Choice B', '#E11D48', 'always with a symbol'], ['Team', '#0891B2', 'the team’s own colour'], ['Surface', '#1C1B25', 'quiet controls']].map(([n, c, d]) => ({ n, c, d })),
+      sizes: [['Big number', '64–76 px, tabular'], ['Question', '22–26 px phone, 40 px screen'], ['Labels', '13 px, muted'], ['Pads and choices', 'radius 20–32 px, at least 64 px tall'], ['Buttons', '58 px, radius 18'], ['Press', 'scale .95, 90 ms'], ['3-2-1', '1 s per number'], ['Result', 'pop 420 ms, then the facts']].map(([k, v]) => ({ k, v })),
+      checks: [
+        'Name, icon and a one-sentence how-to-play (the app’s own text)',
+        'Pick one control pattern; no new kinds of controls',
+        'The main action is in thumb reach and at least 58 px',
+        'Colour never alone: add a symbol, arrow or word',
+        'Works at 2 players and at 40 (“and N more” on the screen)',
+        'Decide: solo, team score (best, average, total) or one shared team move',
+        'What the shared screen shows while playing (or the live race)',
+        'The 4 result facts on the phone (your value, the best, the gap, your record)',
+        'Too soon, out and time’s up states',
+        'Pause keeps progress; reconnecting keeps your result',
+        'Setting chips for the editor (time, target, points)',
+        'Check it in the Clean (light) style too',
+      ].map((t, i) => ({ n: String(i + 1), t })),
+    };
+  }
+}
+</script>
+</body>
+</html>

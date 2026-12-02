@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patch notes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pn button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.pn input{font:inherit;color:inherit}
+.pn .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out}
+.pn .press:active{transform:scale(.97)}
+.pn .in{animation:pn-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.pn .sheet{animation:pn-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.pn .scroll{scrollbar-width:thin}
+@keyframes pn-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes pn-sheet{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion: reduce){.pn .in,.pn .sheet{animation:none}.pn .press{transition:none}.pn .press:active{transform:none}}
+</style>
+</helmet>
+<div class="pn" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: var(--scrim)"></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="pn-title" class="{{ anim }}" style="position: absolute; {{ place }}; display: flex; flex-direction: column; background: var(--panel); border-radius: {{ rad }}; box-shadow: 0 12px 40px rgb(24 24 27 / .14), 0 2px 6px rgb(24 24 27 / .06); overflow: hidden">
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="align-self: center; flex: none; width: 36px; height: 5px; margin-top: 8px; border-radius: 3px; background: var(--borderStrong)"></span></sc-if>
+    <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: {{ headPad }}; border-bottom: 1px solid var(--borderSoft)">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h2 id="pn-title" style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em">What’s new</h2><span style="font-size: 13px; color: var(--muted)">{{ subLine }}</span></span>
+        <button type="button" class="press" aria-label="Close" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: {{ wrap }}">
+        <span style="flex: {{ searchFlex }}; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; background: var(--soft); color: var(--muted); font-size: 13px; min-width: 200px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg><input type="text" aria-label="Search the updates" placeholder="Search the updates" value="{{ q }}" onInput="{{ onQ }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 13px; color: var(--text)"></span>
+        <div role="radiogroup" aria-label="Area" style="display: flex; gap: 6px; overflow-x: auto"><sc-for list="{{ areas }}" as="a" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ a.on }}" onClick="{{ a.pick }}" class="press" style="flex: none; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; background: {{ a.bg }}; color: {{ a.ink }}; box-shadow: {{ a.ring }}">{{ a.n }}</button></sc-for></div>
+      </div>
+    </div>
+    <div class="scroll" style="flex: 1; min-height: 0; overflow: auto; padding: 0 {{ px }}px 20px">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="3">
+        <sc-if value="{{ d.divider }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted)"><span style="flex: 1; height: 1px; background: var(--border)"></span>Seen before<span style="flex: 1; height: 1px; background: var(--border)"></span></div></sc-if>
+        <section aria-label="{{ d.label }}">
+          <div style="position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 16px 0 8px; background: var(--panel)"><span style="font-size: 14px; font-weight: 700">{{ d.label }}</span><sc-if value="{{ d.isNew }}" hint-placeholder-val="{{ false }}"><span style="height: 20px; padding: 0 7px; display: flex; align-items: center; border-radius: 6px; background: var(--accentSoft); color: var(--accentText); font-size: 11px; font-weight: 700">New</span></sc-if><span style="margin-left: auto; font-size: 12px; color: var(--muted)">{{ d.count }}</span></div>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
+            <sc-for list="{{ d.items }}" as="it" hint-placeholder-count="3"><li style="display: flex; gap: 12px; padding: 8px 0; align-items: flex-start"><span style="flex: none; width: {{ tagW }}px; display: flex; align-items: center; justify-content: center; height: 22px; border-radius: 6px; background: {{ it.tagBg }}; color: {{ it.tagInk }}; font-size: 11px; font-weight: 600">{{ it.tag }}</span><span style="font-size: 14px; line-height: 1.5">{{ it.t }}</span></li></sc-for>
+          </ul>
+        </section>
+      </sc-for>
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding: 40px 0; text-align: center; font-size: 14px; color: var(--muted)">Nothing matches “{{ q }}”. Try another word.</div></sc-if>
+      <button type="button" class="press" style="display: block; margin: 14px auto 0; height: 36px; padding: 0 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); font-size: 13px; font-weight: 600">Show older updates</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"area":{"editor":"enum","options":["all","Editor","Host","Players","Games"],"default":"all"},"search":{"editor":"string","default":""},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const p = this.props; const S = this.state; const phone = p.surface === 'phone';
+    const c = { bg: '#F6F6F7', panel: '#FFFFFF', soft: '#F0F0F2', border: '#E4E4E8', borderSoft: '#EEEEF1', borderStrong: '#CFCFD6', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentText: '#5638C9', accentSoft: '#EFEBFF', scrim: 'rgb(24 24 27 / .18)' };
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const TAG = { Editor: ['#EFEBFF', '#5638C9'], Host: ['#E0F2FE', '#075985'], Players: ['#DCFCE7', '#166534'], Games: ['#FEF3C7', '#92400E'] };
+    const D = [
+      ['Sunday 29 November', true, [['Editor', 'In the Scene editor, one sidebar field follows the title, question or text box you select. Position and size changes show on the shared screen as you adjust them.'], ['Editor', 'Add inline media and freely placed pictures from the same media picker.'], ['Editor', 'Move the countdown on the shared slide. In Look & feel, try a shrinking clock, progress bar, ring or arcade segments.'], ['Host', 'Open Music controls on the host screen to see the track’s waveform, seek, play or pause, change tracks and adjust volume.'], ['Editor', 'Importing the same YouTube audio again names the existing track instead of saving a second copy.']]],
+      ['Saturday 28 November', true, [['Editor', 'Your games shows when each draft was last saved, who saved it and who has it open.'], ['Host', 'Add private host notes to a scene, to read the script or reminders during the round.'], ['Editor', 'Add, move, resize and rotate text boxes, pictures and answer cards on the shared slide.'], ['Games', 'Add a placement breakdown that takes its points from the scene’s scoring settings.']]],
+      ['Friday 27 November', false, [['Games', 'Brick Rally gained more map editing and round rules for hosted games, Arcade and phone challenges.'], ['Host', 'Admin Health can retry stalled room updates and mark reported problems as reviewed.']]],
+      ['Thursday 26 November', false, [['Games', 'Hangman players can guess the whole word. A wrong guess costs a life.'], ['Players', 'Teams can use their own emoji and upload or record a short sound for their celebration.'], ['Host', 'The host menu has separate lists for your games and built-in games.'], ['Games', 'Added Brick Rally for hosted games, Arcade solo play and player challenges.']]],
+    ];
+    const area = S.area ?? p.area ?? 'all'; const q = S.q ?? p.search ?? '';
+    const ql = q.trim().toLowerCase();
+    let seenDivider = false;
+    const days = D.map(([label, isNew, items]) => {
+      const f = items.filter(([t, x]) => (area === 'all' || t === area) && (!ql || x.toLowerCase().includes(ql)));
+      if (!f.length) return null;
+      const divider = !isNew && !seenDivider; if (divider) seenDivider = true;
+      return { label, isNew, divider, count: f.length + (f.length === 1 ? ' change' : ' changes'), items: f.map(([tag, t]) => ({ tag, t, tagBg: TAG[tag][0], tagInk: TAG[tag][1] })) };
+    }).filter(Boolean);
+    return {
+      vars, phone, W: phone ? 390 : 1440, H: phone ? 844 : 900,
+      place: phone ? 'left: 0; right: 0; bottom: 0; top: 56px' : 'left: 50%; top: 50%; width: 680px; height: 760px; transform: translate(-50%, -50%)',
+      anim: phone ? 'sheet' : 'in', rad: phone ? '20px 20px 0 0' : '16px', headPad: phone ? '10px 16px 12px' : '20px 24px 14px', px: phone ? 16 : 24,
+      wrap: phone ? 'wrap' : 'nowrap', searchFlex: phone ? '1 1 100%' : '1', tagW: 62,
+      subLine: '2 new days since your last visit',
+      q, onQ: (e) => this.setState({ q: e.target.value }),
+      areas: [['all', 'All'], ['Editor', 'Editor'], ['Host', 'Host'], ['Players', 'Players'], ['Games', 'Games']].map(([k, n]) => { const on = k === area; return { n, on: on ? 'true' : 'false', bg: on ? 'var(--text)' : 'transparent', ink: on ? 'var(--panel)' : 'var(--text)', ring: on ? 'none' : 'inset 0 0 0 1px var(--border)', pick: () => this.setState({ area: k }) }; }),
+      days, empty: days.length === 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

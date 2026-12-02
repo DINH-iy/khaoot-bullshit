@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media stages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ms button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ms .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ms .press:active{transform:scale(.96)}
+.ms :focus-visible{outline:3px solid var(--gText);outline-offset:2px;border-radius:12px}
+.ms .eq span{display:block;width:100%;border-radius:999px;background:currentColor;transform-origin:bottom;animation:ms-eq 900ms ease-in-out infinite alternate}
+.ms .spin{animation:ms-spin 900ms linear infinite}
+.ms .rise{animation:ms-rise 320ms cubic-bezier(.2,.8,.2,1) both}
+.ms .beat{animation:ms-beat 1s cubic-bezier(.2,.8,.2,1) infinite}
+.ms .slowzoom{animation:ms-zoom 10s linear both}
+@keyframes ms-eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes ms-spin{to{transform:rotate(360deg)}}
+@keyframes ms-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes ms-beat{0%{transform:scale(1.08)}30%{transform:scale(1)}}
+@keyframes ms-zoom{from{transform:scale(2.6)}to{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.ms .eq span,.ms .spin,.ms .rise,.ms .beat,.ms .slowzoom{animation:none}.ms .press{transition:none}.ms .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="⚠️"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3 M12 9v4 M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3 M12 9v4 M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="⚠️"]::before{content:none}
+.ic[data-i="✏️"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z M0 0m15 5 4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z M0 0m15 5 4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✏️"]::before{content:none}
+.ic[data-i="❓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="❓"]::before{content:none}
+.ic[data-i="🎬"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z M0 0m6.2 5.3 3.1 3.9 M0 0m12.4 3.4 3.1 4 M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z M0 0m6.2 5.3 3.1 3.9 M0 0m12.4 3.4 3.1 4 M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎬"]::before{content:none}
+.ic[data-i="👀"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="👀"]::before{content:none}
+.ic[data-i="👏"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 12.5V10a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1.4 M14 11V9a2 2 0 1 0-4 0v2 M10 10.5V5a2 2 0 1 0-4 0v9 M0 0m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 12.5V10a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1.4 M14 11V9a2 2 0 1 0-4 0v2 M10 10.5V5a2 2 0 1 0-4 0v9 M0 0m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="👏"]::before{content:none}
+.ic[data-i="🔊"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z M16 9a5 5 0 0 1 0 6 M19.364 18.364a9 9 0 0 0 0-12.728'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z M16 9a5 5 0 0 1 0 6 M19.364 18.364a9 9 0 0 0 0-12.728'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🔊"]::before{content:none}
+.ic[data-i="🔍"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M0 0m21 21-4.3-4.3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M0 0m21 21-4.3-4.3'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🔍"]::before{content:none}
+</style>
+</helmet>
+<div class="ms" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: {{ pageBg }}; color: {{ pageInk }}; font-family: Inter, system-ui, sans-serif">
+
+  <!-- SHARED SCREEN -->
+  <sc-if value="{{ isTv }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 20px; padding: 36px 56px 32px; box-sizing: border-box">
+      <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 66px">
+        <span style="height: 34px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border-radius: 999px; background: var(--gSurface); font-size: 16px; font-weight: 600; color: var(--gMuted)">{{ k.label }}<sc-if value="{{ k.src }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">·</span><span style="color: var(--gText)">{{ k.src }}</span></sc-if></span>
+        <sc-if value="{{ showRing }}" hint-placeholder-val="{{ true }}"><span style="display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: conic-gradient(var(--gAccent) 0 {{ pct }}%, var(--gSurface) {{ pct }}% 100%)"><span style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--gBg); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums">{{ secsLeft }}</span></span></sc-if>
+      </div>
+
+      <sc-if value="{{ k.q }}" hint-placeholder-val="{{ true }}"><span style="flex: none; margin-top: -54px; font-size: 40px; font-weight: 800; line-height: 1.15; text-align: center; max-width: 1000px; align-self: center">{{ k.q }}</span></sc-if>
+
+      <!-- picture / video / youtube frame -->
+      <sc-if value="{{ is.frame }}" hint-placeholder-val="{{ true }}">
+        <div style="flex: 1; min-height: 0; display: flex; justify-content: center">
+          <div style="position: relative; height: 100%; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 22px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgb(0 0 0 / .45)">
+            <div class="{{ zoomClass }}" aria-label="{{ k.alt }}" role="img" style="position: absolute; inset: 0; display: grid; place-items: center; background: {{ k.art }}; font-size: 150px"><span class="ic" data-i="{{ k.glyph }}"></span></div>
+            <sc-if value="{{ is.zoom }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 16px; top: 16px; height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 999px; background: rgb(0 0 0 / .55); color: #FFFFFF; font-size: 14px; font-weight: 600"><span class="ic" data-i="🔍"></span> Zooms out over 10 s</span></sc-if>
+            <sc-if value="{{ is.playable }}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 20px 16px; display: flex; align-items: center; gap: 14px; background: linear-gradient(transparent, rgb(0 0 0 / .65)); color: #FFFFFF">
+                <span style="font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{ clipNow }}</span>
+                <span style="position: relative; flex: 1; height: 6px; border-radius: 999px; background: rgb(255 255 255 / .25)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ clipPct }}%; border-radius: 999px; background: #FFFFFF"></span></span>
+                <span style="font-size: 15px; font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums">{{ clipLen }}</span>
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; opacity: .9"><span class="ic" data-i="🔊"></span> Sound on</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ st.buffering }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .45)"><span style="display: flex; flex-direction: column; align-items: center; gap: 14px; color: #FFFFFF"><svg class="spin" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg><span style="font-size: 18px; font-weight: 600">Loading the clip…</span></span></div></sc-if>
+            <sc-if value="{{ st.error }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .72); backdrop-filter: blur(6px)"><span style="display: flex; flex-direction: column; align-items: center; gap: 12px; color: #FFFFFF"><svg class="spin" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg><span style="font-size: 22px; font-weight: 700">One moment…</span></span></div></sc-if>
+            <sc-if value="{{ st.paused }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .4)"><span style="display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 24px; border-radius: 999px; background: rgb(0 0 0 / .6); color: #FFFFFF; font-size: 22px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6z M14 4h4v16h-4z"></path></svg>Paused by the host</span></div></sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- music: listen -->
+      <sc-if value="{{ is.music }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 64px">
+          <div style="position: relative; width: 300px; height: 300px; flex: none">
+            <div class="beat" style="position: absolute; inset: 0; border-radius: 28px; background: conic-gradient(from 200deg, #E11D48, #7C3AED, #2563EB, #059669, #D97706, #E11D48); filter: blur(30px); opacity: .55"></div>
+            <div style="position: absolute; inset: 0; display: grid; place-items: center; border-radius: 28px; background: var(--gSurface); font-size: 120px"><span class="ic" data-i="❓"></span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 22px; width: 560px">
+            <div class="eq" aria-hidden="true" style="display: flex; align-items: flex-end; gap: 8px; height: 120px; color: var(--gAccent)"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="16"><span style="flex: 1; height: {{ b.h }}%; animation-delay: {{ b.d }}ms"></span></sc-for></div>
+            <div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{ clipNow }}</span><span style="position: relative; flex: 1; height: 8px; border-radius: 999px; background: var(--gSurface)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ clipPct }}%; border-radius: 999px; background: var(--gAccent)"></span></span><span style="font-size: 16px; color: var(--gMuted); font-variant-numeric: tabular-nums">{{ clipLen }}</span></div>
+            <span style="font-size: 18px; color: var(--gMuted)">Answer on your phone while it plays. Faster answers score more.</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- sound clip: waveform -->
+      <sc-if value="{{ is.audio }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px">
+          <div role="img" aria-label="Sound clip, {{ clipPct }}% played" style="position: relative; display: flex; align-items: center; gap: 5px; height: 220px; padding: 0 30px; border-radius: 26px; background: var(--gSurface)">
+            <sc-for list="{{ wave }}" as="w" hint-placeholder-count="60"><span style="flex: 1; height: {{ w.h }}%; border-radius: 999px; background: {{ w.c }}"></span></sc-for>
+            <span aria-hidden="true" style="position: absolute; top: 18px; bottom: 18px; left: calc(30px + (100% - 60px) * {{ clipFrac }}); width: 3px; border-radius: 2px; background: var(--gText); box-shadow: 0 0 0 4px rgb(0 0 0 / .25)"></span>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 18px; color: var(--gMuted)"><span style="font-weight: 700; color: var(--gText); font-variant-numeric: tabular-nums">{{ clipNow }} / {{ clipLen }}</span><span aria-hidden="true">·</span><span>Plays twice</span><span aria-hidden="true">·</span><span>Answer on your phone</span></div>
+        </div>
+      </sc-if>
+
+      <!-- get ready timer -->
+      <sc-if value="{{ is.timer }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; margin-top: -60px">
+          <span style="font-size: 22px; font-weight: 600; color: var(--gMuted)">Up next</span>
+          <span style="font-size: 64px; font-weight: 800; letter-spacing: -.02em"><span class="ic" data-i="✏️"></span> Drawing round</span>
+          <div style="position: relative; width: 240px; height: 240px">
+            <span style="position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--gAccent) 0 {{ pct }}%, var(--gSurface) {{ pct }}% 100%)"></span>
+            <span class="beat" style="position: absolute; inset: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--gBg); font-size: 110px; font-weight: 800; font-variant-numeric: tabular-nums">{{ secsLeft }}</span>
+          </div>
+          <span style="font-size: 20px; color: var(--gMuted)">Grab your phone · 9 of 9 ready</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ st.error }}" hint-placeholder-val="{{ false }}"><span style="flex: none; align-self: center; height: 40px; padding: 0 18px; display: flex; align-items: center; border-radius: 999px; background: var(--gSurface); font-size: 17px; font-weight: 600; color: var(--gMuted)">The host is fixing the clip. Your points are safe.</span></sc-if>
+    </div>
+  </sc-if>
+
+  <!-- PLAYER PHONE -->
+  <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+      <div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+      <div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 0; font-size: 13px; font-weight: 600; color: var(--gMuted)"><span>{{ k.label }}</span><span style="font-variant-numeric: tabular-nums">{{ phoneTime }}</span></div>
+
+      <!-- watch the screen -->
+      <sc-if value="{{ phoneWatch }}" hint-placeholder-val="{{ true }}">
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 28px; text-align: center">
+          <div style="position: relative; width: 120px; height: 120px; display: grid; place-items: center; border-radius: 36px; background: var(--gSurface); font-size: 60px">{{ phoneGlyph }}</div>
+          <span style="font-size: 26px; font-weight: 800; line-height: 1.2">{{ phoneTitle }}</span>
+          <span style="font-size: 15px; line-height: 1.45; color: var(--gMuted)">{{ phoneSub }}</span>
+          <sc-if value="{{ phoneBar }}" hint-placeholder-val="{{ true }}"><span style="width: 220px; height: 6px; border-radius: 999px; background: var(--gSurface); overflow: hidden"><span style="display: block; width: {{ clipPct }}%; height: 100%; border-radius: 999px; background: var(--gAccent)"></span></span></sc-if>
+        </div>
+        <div style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 0 16px 30px">
+          <span style="font-size: 12px; font-weight: 600; color: var(--gMuted); text-align: center">Your recent reactions · ••• for all</span>
+          <div role="group" aria-label="Reactions" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ reacts }}" as="r" hint-placeholder-count="6"><button type="button" class="press" aria-label="{{ r.n }}" onClick="{{ r.act }}" style="height: 52px; border-radius: 16px; background: {{ r.bg }}; color: {{ r.ink }}; font-size: {{ r.fs }}; font-weight: 850; text-align: center"><span class="ic" data-i="{{ r.e }}"></span></button></sc-for>
+          </div>
+          <span style="height: 16px; font-size: 12px; color: var(--gMuted); text-align: center">{{ reactLeft }}</span>
+        </div>
+      </sc-if>
+
+      <!-- music: answer while it plays -->
+      <sc-if value="{{ phoneMusic }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 12px">
+          <span style="font-size: 22px; font-weight: 800; line-height: 1.2">Who sings this?</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--gSurface)">
+            <span class="eq" aria-hidden="true" style="flex: none; display: flex; align-items: flex-end; gap: 3px; width: 26px; height: 22px; color: var(--gAccent)"><span style="flex: 1; height: 60%"></span><span style="flex: 1; height: 100%; animation-delay: 200ms"></span><span style="flex: 1; height: 45%; animation-delay: 400ms"></span><span style="flex: 1; height: 80%; animation-delay: 100ms"></span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 5px"><span style="font-size: 13px; font-weight: 600">Playing on the screen</span><span style="height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--gText) 15%, transparent); overflow: hidden"><span style="display: block; width: {{ clipPct }}%; height: 100%; background: var(--gAccent)"></span></span></span>
+            <span style="font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums">{{ clipNow }}</span>
+          </div>
+        </div>
+        <div role="radiogroup" aria-label="Answers" style="flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 10px; padding: 4px 16px 30px">
+          <sc-for list="{{ songs }}" as="a" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ a.on }}" onClick="{{ a.pick }}" class="press" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 20px; background: {{ a.c }}; color: #FFFFFF; opacity: {{ a.op }}; box-shadow: {{ a.ring }}; text-align: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{ a.shape }}"></path></svg><span style="font-size: 18px; font-weight: 800; line-height: 1.2">{{ a.t }}</span></button></sc-for>
+        </div>
+      </sc-if>
+
+      <!-- get ready -->
+      <sc-if value="{{ phoneReady }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 28px 60px; text-align: center">
+          <span style="font-size: 15px; font-weight: 600; color: var(--gMuted)">Up next</span>
+          <span style="font-size: 30px; font-weight: 800"><span class="ic" data-i="✏️"></span> Drawing round</span>
+          <span class="beat" style="display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; background: var(--gSurface); font-size: 72px; font-weight: 800; font-variant-numeric: tabular-nums">{{ secsLeft }}</span>
+          <span style="font-size: 15px; line-height: 1.45; color: var(--gMuted)">Turn your phone upright. You’ll draw with your finger.</span>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- HOST PHONE · media controls -->
+  <sc-if value="{{ isHost }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+      <div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+      <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 16px 12px; border-bottom: 1px solid var(--border)">
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Movie night · 6 of 12</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span style="width: 7px; height: 7px; border-radius: 50%; background: #16A34A"></span>Room KX7-Q2M · live</span></span>
+        <dc-import name="UiButton" icon="M6 4h4v16H6z M14 4h4v16h-4z" aria="Pause the game" kind="secondary" hint-size="32px,32px"></dc-import>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">On the screen now</span>
+        <div style="position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000">
+          <div aria-hidden="true" style="position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(135deg, #0F172A, #1E3A8A 60%, #F59E0B); font-size: 64px"><span class="ic" data-i="🎬"></span></div>
+          <sc-if value="{{ st.error }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .7); color: #FFFFFF; text-align: center"><span style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 24px"><span style="font-size: 24px"><span class="ic" data-i="⚠️"></span></span><span style="font-size: 15px; font-weight: 700">The video can’t play</span><span style="font-size: 12px; opacity: .8">YouTube blocked it on this screen (age limit or region).</span></span></div></sc-if>
+          <sc-if value="{{ st.buffering }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .45); color: #FFFFFF"><svg class="spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></div></sc-if>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600"><span>Jaws · trailer</span><span style="color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums">{{ clipNow }} / {{ clipLen }}</span></span>
+          <span style="position: relative; height: 6px; border-radius: 999px; background: var(--soft)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ clipPct }}%; border-radius: 999px; background: var(--accent)"></span><span style="position: absolute; top: 50%; left: {{ clipPct }}%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgb(0 0 0 / .3), 0 0 0 1px var(--border)"></span></span>
+          <span style="font-size: 12px; color: var(--muted)">YouTube · plays 1:05 to 1:35, set in the editor</span>
+        </div>
+        <sc-if value="{{ st.error }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <dc-import name="UiButton" label="Try again" kind="primary" size="lg" full="{{ true }}" icon="M4 12a8 8 0 0 1 14-5.3L20 9 M20 4v5h-5 M20 12a8 8 0 0 1-14 5.3L4 15 M4 20v-5h5" hint-size="100%,48px"></dc-import>
+            <dc-import name="UiButton" label="Skip to the question" kind="secondary" size="lg" full="{{ true }}" hint-size="100%,48px"></dc-import>
+            <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">Players see “One moment” on the screen. Skipping keeps the question and its points.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hostControls }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px">
+            <dc-import name="UiButton" label="Replay" kind="secondary" size="lg" full="{{ true }}" icon="M4 12a8 8 0 1 0 2.3-5.7L4 8.6 M4 4v4.6h4.6" hint-size="100%,48px"></dc-import>
+            <dc-import name="UiButton" label="{{ playLabel }}" kind="dark" size="lg" full="{{ true }}" icon="{{ playIcon }}" busy="{{ st.buffering }}" busyLabel="Loading…" hint-size="100%,48px"></dc-import>
+            <dc-import name="UiButton" label="+10 s" kind="secondary" size="lg" full="{{ true }}" hint-size="100%,48px"></dc-import>
+          </div>
+          <div style="padding: 4px 2px; border-top: 1px solid var(--borderSoft)">
+            <dc-import name="UiSwitch" label="Sound on the screen" hint="Music fades under the clip" on="{{ true }}" surface="phone" hint-size="100%,56px"></dc-import>
+          </div>
+          <dc-import name="UiButton" label="Skip the clip, show the question" kind="ghost" size="lg" full="{{ true }}" hint-size="100%,48px"></dc-import>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["tv","phone","host"],"default":"tv"},"kind":{"editor":"enum","options":["picture","zoom","video","youtube","music","audio","timer"],"default":"video"},"state":{"editor":"enum","options":["playing","paused","buffering","error"],"default":"playing"},"look":{"editor":"enum","options":["studio","clean"],"default":"studio"},"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const p = this.props; const S = this.state; const setS = (o) => this.setState(o);
+    const surface = p.surface || 'tv'; const kind = p.kind || 'video'; const stName = S.playing === false ? 'paused' : S.playing === true ? 'playing' : (p.state || 'playing');
+    const LOOKS = {
+      studio: { gBg: '#0E0E13', gBgCss: 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', gSurface: '#1C1B25', gText: '#F4F4F6', gMuted: '#9C9CAE', gAccent: '#A796FF', gOnAccent: '#0E0E13' },
+      clean: { gBg: '#F7F7F5', gBgCss: '#F7F7F5', gSurface: '#FFFFFF', gText: '#18181B', gMuted: '#63636D', gAccent: '#6D4FE0', gOnAccent: '#FFFFFF' },
+    };
+    const L = LOOKS[p.look || 'studio'];
+    const app = { bg: '#FFFFFF', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#F1F1F3', border: '#E4E4E8', borderSoft: '#EEEEF1', borderStrong: '#CFCFD6', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentSoft: '#EFEBFF', onAccent: '#FFFFFF' };
+    const vars = Object.entries(Object.assign({}, L, app)).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const K = {
+      picture: { label: 'Picture round', src: '', q: 'Where was this photo taken?', art: 'linear-gradient(160deg, #0EA5E9, #1E3A8A 70%)', glyph: '🗼', alt: 'A tall iron tower at dusk', len: 15 },
+      zoom: { label: 'Zoom-out picture', src: '', q: 'What is this? It gets clearer…', art: 'radial-gradient(circle at 50% 45%, #FDE68A, #F59E0B 40%, #7C2D12)', glyph: '🍍', alt: 'A close-up that slowly zooms out', len: 10 },
+      video: { label: 'Video round', src: '', q: 'What happens next?', art: 'linear-gradient(135deg, #111827, #4C1D95 55%, #DB2777)', glyph: '🎬', alt: 'A short video clip', len: 20 },
+      youtube: { label: 'Movie night', src: 'YouTube · 1:05–1:35', q: 'Name the movie', art: 'linear-gradient(135deg, #0F172A, #1E3A8A 60%, #F59E0B)', glyph: '🦈', alt: 'A movie trailer', len: 30 },
+      music: { label: 'Music round · Song 3 of 10', src: '', q: 'Who sings this?', len: 20 },
+      audio: { label: 'Sound round', src: '', q: 'What makes this sound?', len: 8 },
+      timer: { label: 'Get ready', src: '', q: '', len: 5 },
+    }[kind];
+    const played = { picture: 6, zoom: 4, video: 12, youtube: 9, music: 8, audio: 5, timer: 2 }[kind];
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const pctPlayed = Math.round(played / K.len * 100);
+    const react = S.react ?? -1;
+    const songs = ['Adele', 'Duffy', 'Amy Winehouse', 'Lana Del Rey'];
+    const pick = S.pick ?? -1;
+    const COLORS = ['#E11D48', '#2563EB', '#D97706', '#059669'];
+    const SHAPES = ['M12 4l9 16H3z', 'M12 2l10 10-10 10L2 12z', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M4 4h16v16H4z'];
+    const seed = [30, 55, 80, 45, 90, 65, 35, 70, 95, 60, 40, 75, 50, 85, 30, 60];
+    const isFrame = ['picture', 'zoom', 'video', 'youtube'].includes(kind);
+    const st = { buffering: stName === 'buffering', paused: stName === 'paused', error: stName === 'error' };
+    return {
+      vars, W: surface === 'tv' ? 1440 : 390, H: surface === 'tv' ? 810 : 844,
+      isTv: surface === 'tv', isPhone: surface === 'phone', isHost: surface === 'host',
+      pageBg: surface === 'host' ? '#FFFFFF' : L.gBgCss, pageInk: surface === 'host' ? '#18181B' : L.gText,
+      k: K, st,
+      is: { frame: isFrame, zoom: kind === 'zoom', playable: kind === 'video' || kind === 'youtube', music: kind === 'music', audio: kind === 'audio', timer: kind === 'timer' },
+      zoomClass: kind === 'zoom' ? 'slowzoom' : '',
+      showRing: kind !== 'timer', pct: Math.round((1 - played / K.len) * 100), secsLeft: String(K.len - played),
+      clipNow: fmt(played), clipLen: fmt(K.len), clipPct: pctPlayed, clipFrac: (played / K.len).toFixed(3),
+      bars: seed.map((h, i) => ({ h, d: (i * 137) % 900 })),
+      wave: Array.from({ length: 60 }, (_, i) => { const h = 18 + Math.abs(Math.sin(i * .55) * 50 + Math.sin(i * 1.7) * 25); return { h: Math.min(96, Math.round(h)), c: i / 60 <= played / K.len ? 'var(--gAccent)' : 'color-mix(in srgb, var(--gText) 22%, transparent)' }; }),
+      phoneWatch: surface === 'phone' && kind !== 'music' && kind !== 'timer', phoneMusic: surface === 'phone' && kind === 'music', phoneReady: surface === 'phone' && kind === 'timer',
+      phoneTime: kind === 'timer' ? '' : (K.len - played) + ' s left',
+      phoneGlyph: kind === 'audio' ? '👂' : '👀', phoneTitle: kind === 'audio' ? 'Listen closely' : 'Eyes on the screen',
+      phoneSub: { picture: 'The question opens here in a moment.', zoom: 'The picture zooms out. Answer early for more points.', video: 'Answers open when the clip ends.', youtube: 'Answers open when the clip ends.', audio: 'The sound plays twice. Answers open after.' }[kind] || '',
+      phoneBar: kind !== 'picture',
+      reacts: [['Laugh', '😂', 0], ['Fire', '🔥', 0], ['LOL', 'LOL', 1], ['Clap', '👏', 0], ['Wow', '😮', 0], ['More reactions', '•••', 2]].map(([n, e, k], i) => ({ n, e, fs: k ? '13px' : '26px', ink: k === 1 ? 'var(--gOnAccent)' : 'var(--gText)', bg: k === 1 ? 'var(--gAccent)' : i === react ? 'color-mix(in srgb, var(--gAccent) 30%, var(--gSurface))' : 'var(--gSurface)', act: () => setS({ react: i }) })),
+      reactLeft: react >= 0 ? '5 reactions left this round' : '',
+      songs: songs.map((t, i) => { const on = pick === i; return { t, c: COLORS[i], shape: SHAPES[i], on: on ? 'true' : 'false', op: pick >= 0 && !on ? .45 : 1, ring: on ? '0 0 0 4px var(--gText)' : 'none', pick: () => setS({ pick: i }) }; }),
+      hostControls: !st.error, playLabel: stName === 'paused' ? 'Play' : 'Pause', playIcon: stName === 'paused' ? 'M7 4.5l13 7.5-13 7.5z' : 'M6 4h4v16H6z M14 4h4v16h-4z',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mixer (one advanced mixer, used everywhere)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mx button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.mx .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out}
+.mx .press:active{transform:scale(.96)}
+.mx .press:hover{background-color:var(--hover)}
+.mx :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:1px;border-radius:8px}
+.mx svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mx .tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--h);min-width:var(--h);padding:0 9px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;box-sizing:border-box}
+.mx .tb[disabled]{opacity:.4;cursor:default}
+.mx .grp{display:flex;align-items:center;gap:2px;padding:2px;border-radius:10px;background:var(--soft)}
+.mx .pri{background:var(--accent);color:var(--onAccent)}
+.mx .sub{font-size:12px;color:var(--muted)}
+.mx .lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.mx .num{display:flex;align-items:center;justify-content:space-between;gap:6px;height:32px;padding:0 10px;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--border);font-size:13px;font-variant-numeric:tabular-nums}
+.mx .seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--soft)}
+.mx .seg button{height:30px;padding:0 14px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted)}
+.mx .seg button[aria-selected=true]{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.mx .wave{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px);-webkit-mask:var(--wmask);mask:var(--wmask);opacity:.55}
+</style>
+</helmet>
+<div class="mx" style="{{ vars }}; --h: {{ h }}px; position: relative; width: {{ W }}px; height: {{ H }}px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: var(--text); background: var(--bg)">
+  <sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><dc-import name="HostRoom" dark="{{ dark }}" hint-size="1440px,900px"></dc-import></sc-if>
+  <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><dc-import name="HostRoom" device="phone" dark="{{ dark }}" hint-size="390px,844px"></dc-import></sc-if>
+  <div style="position: absolute; inset: 0; background: var(--scrim)"></div>
+
+  <div role="dialog" aria-label="Mixer" style="position: absolute; {{ box }}; display: flex; flex-direction: column; background: var(--panel); box-shadow: 0 24px 70px rgb(0 0 0 / .35); overflow: hidden">
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="align-self: center; margin-top: 8px; width: 40px; height: 5px; border-radius: 3px; background: var(--border)"></span></sc-if>
+    <!-- header -->
+    <div style="display: flex; align-items: center; gap: 10px; padding: {{ pad }}; border-bottom: 1px solid var(--border)">
+      <span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accentSoft); color: var(--accentText)"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.sliders }}"></path></svg></span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 650">Mixer</span><sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><span class="sub" style="white-space: nowrap">{{ ctx }}</span></sc-if></span>
+      <div class="seg" role="tablist"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ t.on }}">{{ t.n }}</button></sc-for></div>
+      <button type="button" class="press tb" aria-label="Close" style="color: var(--muted)"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.x }}"></path></svg></button>
+    </div>
+
+    <sc-if value="{{ tracksTab }}" hint-placeholder-val="{{ true }}">
+    <!-- toolbar: one row, every tool sized to content -->
+    <div style="display: flex; align-items: center; gap: 8px; padding: 10px {{ px }}px; border-bottom: 1px solid var(--border); flex-wrap: {{ wrap }}">
+      <div class="grp"><button type="button" class="press tb" aria-label="Add a track" title="Add a track"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.plus }}"></path></svg></button><button type="button" class="press tb" aria-label="Remove the selected clip" title="Remove the selected clip"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.minus }}"></path></svg></button></div>
+      <div class="grp"><button type="button" class="press tb pri" aria-label="Preview"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.play }}"></path></svg></button><span class="tb" style="font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 500">{{ timeL }}</span></div>
+      <sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="grp"><button type="button" class="press tb" title="Split at playhead"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.scissors }}"></path></svg>Split</button><button type="button" class="press tb" disabled title="Join adjacent parts of the same recording"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.link }}"></path></svg>Join</button><button type="button" class="press tb" aria-label="Move earlier"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.left }}"></path></svg></button><button type="button" class="press tb" aria-label="Move later"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.right }}"></path></svg></button></div></sc-if>
+      <span style="flex: 1"></span>
+      <div class="grp" aria-label="Zoom"><button type="button" class="press tb" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.zout }}"></path></svg></button><sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><span class="tb" style="font-weight: 500; color: var(--muted)">2×</span></sc-if><button type="button" class="press tb" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.zin }}"></path></svg></button></div>
+    </div>
+
+    <!-- tracks: headers left, timeline right -->
+    <div style="display: grid; grid-template-columns: {{ headW }}px 1fr; flex: 1; min-height: 0">
+      <div style="border-right: 1px solid var(--border); background: var(--chrome)">
+        <div style="height: 30px; border-bottom: 1px solid var(--border)"></div>
+        <sc-for list="{{ tracks }}" as="t" hint-placeholder-count="4"><div style="height: {{ laneH }}px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 10px 0 12px; border-bottom: 1px solid var(--border); box-shadow: inset 3px 0 0 {{ t.c }}; background: {{ t.sel }}">
+          <div style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.n }}</span><sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><button type="button" class="press" aria-pressed="{{ t.m }}" title="Mute" style="width: 22px; height: 20px; border-radius: 5px; font-size: 11px; font-weight: 800; background: {{ t.mbg }}; color: {{ t.mink }}">M</button><button type="button" class="press" aria-pressed="false" title="Solo" style="width: 22px; height: 20px; border-radius: 5px; font-size: 11px; font-weight: 800; background: var(--soft)">S</button></sc-if></div>
+          <div style="display: flex; align-items: center; gap: 8px"><div role="slider" aria-label="{{ t.n }} volume" aria-valuenow="{{ t.v }}" style="position: relative; flex: 1; height: 16px"><div style="position: absolute; left: 0; right: 0; top: 7px; height: 3px; border-radius: 2px; background: var(--border)"></div><div style="position: absolute; left: 0; top: 7px; height: 3px; width: {{ t.v }}%; border-radius: 2px; background: {{ t.c }}"></div><div style="position: absolute; top: 1px; left: calc({{ t.v }}% - 7px); width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .35)"></div></div><sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><span class="sub" style="width: 34px; text-align: right; font-variant-numeric: tabular-nums">{{ t.vt }}</span></sc-if></div>
+        </div></sc-for>
+        <button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--accentText)"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.plus }}"></path></svg>{{ addL }}</button>
+      </div>
+      <div style="position: relative; overflow: hidden">
+        <!-- ruler + scene moments -->
+        <div style="position: relative; height: 30px; border-bottom: 1px solid var(--border); background: var(--chrome)">
+          <sc-for list="{{ ticks }}" as="k" hint-placeholder-count="8"><span style="position: absolute; left: {{ k.x }}%; top: 0; height: 30px; border-left: 1px solid var(--border); padding-left: 4px; font-size: 11px; line-height: 30px; color: var(--muted); font-variant-numeric: tabular-nums">{{ k.t }}</span></sc-for>
+        </div>
+        <sc-for list="{{ moments }}" as="m" hint-placeholder-count="4"><span style="position: absolute; left: {{ m.x }}%; top: 30px; bottom: 0; border-left: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); z-index: 2"></span><span style="position: absolute; left: calc({{ m.x }}% + 4px); bottom: 6px; z-index: 3; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--accentSoft); color: var(--accentText); font-size: 11px; font-weight: 650; line-height: 20px; white-space: nowrap">{{ m.n }}</span></sc-for>
+        <!-- lanes -->
+        <sc-for list="{{ tracks }}" as="t" hint-placeholder-count="4"><div style="position: relative; height: {{ laneH }}px; border-bottom: 1px solid var(--border); background: {{ t.sel }}">
+          <sc-for list="{{ t.clips }}" as="c" hint-placeholder-count="2"><div style="position: absolute; left: {{ c.x }}%; width: {{ c.w }}%; top: 8px; bottom: 8px; border-radius: 8px; background: color-mix(in srgb, {{ t.c }} 22%, var(--panel)); box-shadow: {{ c.ring }}; color: {{ t.c }}; overflow: hidden; opacity: {{ t.op }}">
+            <div class="wave" style="--wmask: {{ c.mask }}"></div>
+            
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><polygon points="{{ c.fill }}" fill="color-mix(in srgb, currentColor 16%, transparent)"></polygon><polyline points="{{ c.env }}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg>
+            <sc-for list="{{ c.pts }}" as="p" hint-placeholder-count="4"><span role="slider" aria-label="Volume point {{ p.i }}" title="{{ p.tip }}" style="position: absolute; left: calc({{ p.x }}% - {{ p.r }}px); top: calc({{ p.y }}% - {{ p.r }}px); width: {{ p.d }}px; height: {{ p.d }}px; border-radius: 50%; background: {{ p.bg }}; box-shadow: 0 0 0 2px currentColor; z-index: 2"></span></sc-for>
+            <sc-if value="{{ c.lab }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 6px; bottom: 4px; z-index: 3; max-width: calc(100% - 12px); height: 18px; padding: 0 6px; border-radius: 5px; background: color-mix(in srgb, var(--panel) 88%, transparent); font-size: 11px; font-weight: 700; line-height: 18px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.n }}</span></sc-if>
+          </div></sc-for>
+          <sc-if value="{{ t.xf }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: {{ t.xfx }}%; width: {{ t.xfw }}%; top: 4px; bottom: 4px; border-radius: 6px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 10%, transparent) 0 4px, transparent 4px 8px)"></span></sc-if>
+        </div></sc-for>
+        <!-- playhead -->
+        <span style="position: absolute; left: 23%; top: 0; bottom: 0; width: 2px; background: #EF4444; z-index: 4"></span><span style="position: absolute; left: calc(23% - 6px); top: 0; width: 14px; height: 12px; border-radius: 0 0 4px 4px; background: #EF4444; z-index: 4"></span>
+      </div>
+    </div>
+
+    <!-- selected clip -->
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px {{ px }}px; border-top: 1px solid var(--border); background: var(--chrome)">
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 150px"><span class="lbl">Selected clip</span><span style="font-size: 13px; font-weight: 650">Dancing Queen · chorus</span></span>
+      <sc-for list="{{ fields }}" as="f" hint-placeholder-count="4"><label style="display: flex; flex-direction: column; gap: 4px; width: {{ f.w }}px"><span class="sub" style="font-weight: 600; white-space: nowrap">{{ f.n }}</span><span class="num">{{ f.v }}<span class="sub">s</span></span></label></sc-for>
+      <span style="display: flex; flex-direction: column; gap: 4px"><span class="sub" style="font-weight: 600; white-space: nowrap">Volume points · 4</span><span class="grp"><button type="button" class="press tb" style="--h: 28px" aria-label="Add a point at the playhead" title="Add a point at the playhead"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.plus }}"></path></svg></button><button type="button" class="press tb" style="--h: 28px" aria-label="Remove the selected point" title="Remove the selected point"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.minus }}"></path></svg></button></span></span>
+    </div>
+    </sc-if>
+
+    <!-- sounds tab -->
+    <sc-if value="{{ soundsTab }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 16px {{ px }}px">
+      <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 6px"><span class="lbl" style="flex: 1">Round sounds</span><button type="button" class="press tb" style="color: var(--accentText)"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.upload }}"></path></svg>Upload audio…</button></div>
+      <sc-for list="{{ sounds }}" as="c" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--border)"><span style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accentSoft); color: var(--accentText)"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ c.icon }}"></path></svg></span><span style="flex: 1; font-size: 14px; font-weight: 500">{{ c.n }}</span><span class="num" style="width: 170px">{{ c.v }}<svg class="i" viewBox="0 0 24 24" style="color: var(--muted)"><path d="{{ I.down }}"></path></svg></span><button type="button" class="press tb" aria-label="Preview {{ c.n }}" style="box-shadow: inset 0 0 0 1px var(--border)"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.play }}"></path></svg></button></div></sc-for>
+      <span class="sub" style="padding-top: 8px">An uploaded sound opens in this same mixer to trim it and set its fades.</span>
+    </div></sc-if>
+
+    <div style="display: flex; align-items: center; gap: 10px; padding: 12px {{ px }}px {{ footB }}px; border-top: 1px solid var(--border)">
+      <span class="sub" style="flex: 1; min-width: 0; white-space: nowrap">{{ footNote }}</span>
+      <button type="button" class="press tb" style="--h: 34px">Reset</button>
+      <button type="button" class="press tb pri" style="--h: 34px; padding: 0 14px">{{ apply }}</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"tab":{"editor":"enum","options":["tracks","sounds"],"default":"tracks"},"where":{"editor":"enum","options":["room","editor","playlist"],"default":"room"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props; const dark = p.dark === true || p.dark === 'true'; const phone = p.surface === 'phone'; const tab = p.tab || 'tracks'; const where = p.where || 'room';
+    const T = dark ? { bg: '#131316', chrome: '#17171B', panel: '#1D1D22', soft: '#26262C', hover: '#2C2C33', border: '#34343C', text: '#EDEDF0', muted: '#A1A1AB', accent: '#8B74FF', accentText: '#B9A8FF', accentSoft: 'rgb(139 116 255 / .16)', onAccent: '#120B2E', scrim: 'rgb(0 0 0 / .55)' }
+      : { bg: '#F6F6F7', chrome: '#FBFBFC', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#E9E9EC', border: '#E4E4E8', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentText: '#5638C9', accentSoft: '#EFEBFF', onAccent: '#FFFFFF', scrim: 'rgb(24 24 27 / .28)' };
+    const vars = Object.entries(T).map(([a, b]) => '--' + a + ':' + b).join(';');
+    const I = { sliders: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6', x: 'M18 6 6 18 M6 6l12 12', play: 'M6 3l14 9-14 9z', plus: 'M12 5v14 M5 12h14', minus: 'M5 12h14', scissors: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M20 4 8.12 15.88 M14.47 14.48 20 20 M8.12 8.12 12 12', link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71', left: 'M15 18l-6-6 6-6', right: 'M9 18l6-6-6-6', zin: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35 M11 8v6 M8 11h6', zout: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35 M8 11h6', upload: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12', down: 'M6 9l6 6 6-6',
+      timer: 'M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', flag: 'M4 22V4 M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1', eye: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', trophy: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z' };
+    // waveform mask from a seeded shape
+    const wave = seed => { let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const pts = Array.from({ length: 40 }, (_, i) => { const h = 18 + r() * 30; return [(i / 39 * 100).toFixed(1), (50 - h).toFixed(1), (50 + h).toFixed(1)]; }); const top = pts.map(([x, a]) => x + ' ' + a).join(' L'); const bot = pts.slice().reverse().map(([x, , b]) => x + ' ' + b).join(' L'); return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M" + top + ' L' + bot + "Z' fill='black'/%3E%3C/svg%3E\") center/100% 100% no-repeat"; };
+    const clip = (n, x, w, env, seed, sel) => { const pts = env.map(([px, py], i) => ({ i: i + 1, x: px, y: py, tip: Math.round((100 - py) * 1.15) + '% at ' + px + '%', r: sel && i === 2 ? 6 : 4, d: sel && i === 2 ? 12 : 8, bg: sel && i === 2 ? 'currentColor' : '#fff' })); return { n, x, w, lab: !phone || w >= 40, mask: wave(seed), env: env.map(([a, b]) => a + ',' + b).join(' '), fill: '0,100 ' + env.map(([a, b]) => a + ',' + b).join(' ') + ' 100,100', pts: phone ? pts.map(q => ({ ...q, r: q.r + 3, d: q.d + 6 })) : pts, ring: sel ? '0 0 0 2px currentColor' : 'inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent)' }; };
+    const tracks = [
+      { n: phone ? 'Playlist' : 'Playlist · Party mix', c: '#0EA5E9', v: 35, clips: [clip('Party mix (24 songs)', 0, 100, [[0, 25], [17, 25], [24, 78], [70, 78], [78, 25], [100, 25]], 3, false)] },
+      { n: 'Scene song', c: '#8B5CF6', v: 80, sel: true, clips: [clip('Dancing Queen · chorus', 17, 36, [[0, 100], [12, 18], [70, 18], [85, 40], [100, 100]], 7, true), clip('Dancing Queen · outro', 50, 22, [[0, 100], [20, 30], [80, 30], [100, 100]], 11, false)], xf: true, xfx: 50, xfw: 3 },
+      { n: 'Drumroll', c: '#F59E0B', v: 60, clips: [clip('Drumroll', 66, 6, [[0, 60], [100, 20]], 5, false)] },
+      { n: 'Applause', c: '#22C55E', v: 70, clips: [clip('Applause', 72, 14, [[0, 100], [15, 25], [75, 25], [100, 100]], 9, false)] },
+    ].map((t, i) => ({ ...t, vt: t.v + '%', m: 'false', mbg: 'var(--soft)', mink: 'var(--text)', op: 1, sel: t.sel ? 'color-mix(in srgb, var(--accent) 6%, transparent)' : 'transparent', xf: !!t.xf, xfx: t.xfx || 0, xfw: t.xfw || 0 }));
+    const ctx = { room: 'Music Mayhem · this scene in this room', editor: 'Scene 3 · Music Mayhem · the scene’s default mix', playlist: 'Game playlist · plays between scenes' }[where];
+    const W = phone ? 390 : 1440, H = phone ? 844 : 900;
+    return { vars, I, dark, desk: !phone, phone, W, H, h: phone ? 40 : 32, px: phone ? 12 : 20, pad: phone ? '10px 12px' : '14px 20px', wrap: phone ? 'wrap' : 'nowrap', headW: phone ? 116 : 220, laneH: phone ? 74 : 84, footB: phone ? 28 : 12,
+      box: phone ? 'left: 0; right: 0; bottom: 0; height: 790px; border-radius: 20px 20px 0 0' : 'left: 40px; right: 40px; top: 50%; transform: translateY(-50%); height: 720px; border-radius: 16px',
+      timeL: phone ? '0:41' : '0:41.2 / 2:58', addL: phone ? 'Add' : 'Add a track', ctx, tabs: [['Tracks', 'tracks'], ['Sounds', 'sounds']].map(([n, k]) => ({ n, on: k === tab ? 'true' : 'false' })), tracksTab: tab === 'tracks', soundsTab: tab === 'sounds',
+      tracks, ticks: Array.from({ length: phone ? 4 : 8 }, (_, i) => ({ x: (i * (phone ? 25 : 12.5)).toFixed(1), t: '0:' + String(Math.round(i * (phone ? 44.5 : 22.25))).padStart(2, '0').replace(/^(\d)(\d\d)$/, '$1:$2') })).map(k => ({ ...k, t: (() => { const s = parseFloat(k.x) / 100 * 178; return Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'); })() })),
+      moments: (phone ? [['Question', 17], ['Reveal', 70]] : [['Scene opens', 0], ['Question starts', 17], ['Answers close', 53], ['Reveal', 70]]).map(([n, x]) => ({ n, x })),
+      fields: (phone ? [['Starts at', '0:31.0', 92], ['Length', '64.0', 80]] : [['Starts at', '0:31.0', 100], ['Length', '64.0', 90], ['Gap before', '−4.0', 90], ['Trim start', '1:02.5', 100]]).map(([n, v, w]) => ({ n, v, w })),
+      sounds: [['Countdown', I.timer, 'Standard'], ['Round end', I.flag, 'Soft percussion'], ['Reveal', I.eye, 'Soft chime'], ['Winner', I.trophy, 'Fanfare']].map(([n, icon, v]) => ({ n, icon, v })),
+      footNote: phone ? (where === 'playlist' ? 'Game playlist' : 'This scene · this room') : where === 'room' ? 'Changes apply to this scene in this room.' : where === 'editor' ? 'Saved with the game; hosts can still change it live.' : 'The playlist under every scene unless a scene says otherwise.',
+      apply: where === 'room' ? 'Apply mix' : 'Done' };
+  }
+}
+</script>
+</body>
+</html>

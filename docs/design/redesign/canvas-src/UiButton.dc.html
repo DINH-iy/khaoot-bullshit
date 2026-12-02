@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Button</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ui{font-family:Inter,system-ui,sans-serif;color:var(--text,#18181B);-webkit-font-smoothing:antialiased}
+button.ui{border:0;margin:0;font:inherit;cursor:pointer}
+.ui button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ui button:disabled{cursor:default}
+.ui input{font:inherit;color:inherit}
+.ui .ui-press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ui .ui-press:not(:disabled):active{transform:scale(.97)}
+.ui .ui-press:focus-visible,.ui .ui-field:focus-within{outline:0;box-shadow:0 0 0 3px rgb(109 79 224 / .18),0 0 0 1px var(--accent,#6D4FE0)}
+.ui .ui-hov:not(:disabled):hover{background:var(--hover,#F1F1F3)}
+.ui .ui-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes ui-sheet{from{transform:translateY(100%)}}
+@keyframes ui-fade{from{opacity:0}}
+.ui .ui-spin{animation:ui-spin 900ms linear infinite}
+.ui .ui-in{animation:ui-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.ui .ui-sheet{animation:ui-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.ui .ui-fade{animation:ui-fade 160ms ease-out both}
+@media (prefers-reduced-motion: reduce){.ui *{animation:none!important;transition:none!important}.ui .ui-press:active{transform:none}}
+</style>
+</helmet>
+<button type="button" class="ui ui-press" disabled="{{ dis }}" aria-busy="{{ busyStr }}" aria-label="{{ aria }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: {{ width }}; height: {{ h }}px; padding: 0 {{ pad }}px; border-radius: {{ radius }}px; font-size: {{ fs }}px; font-weight: 600; white-space: nowrap; background: {{ bg }}; color: {{ ink }}; box-shadow: {{ ring }}; opacity: {{ op }}">
+  <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><svg class="ui-spin" width="{{ isz }}" height="{{ isz }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></sc-if>
+  <sc-if value="{{ showIcon }}" hint-placeholder-val="{{ false }}"><svg width="{{ isz }}" height="{{ isz }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ icon }}"></path></svg></sc-if>
+  <sc-if value="{{ showLabel }}" hint-placeholder-val="{{ true }}"><span class="ui-ell">{{ text }}</span></sc-if>
+  <sc-if value="{{ kbd }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font-size: 11px; font-weight: 600; background: {{ kbdBg }}; color: inherit; opacity: .85">{{ kbd }}</span></sc-if>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "string", "default": ""}, "kind": {"editor": "enum", "options": ["primary", "dark", "secondary", "ghost", "danger"], "default": "primary"}, "size": {"editor": "enum", "options": ["sm", "md", "lg"], "default": "md"}, "icon": {"editor": "string", "default": ""}, "kbd": {"editor": "string", "default": ""}, "busy": {"editor": "boolean", "default": false}, "busyLabel": {"editor": "string", "default": ""}, "disabled": {"editor": "boolean", "default": false}, "full": {"editor": "boolean", "default": false}, "aria": {"editor": "string", "default": ""}, "$preview": {"width": 200, "height": 56}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+renderVals() {
+    const p = this.props;
+    const kind = p.kind || 'primary', size = p.size || 'md';
+    const S = { sm: [28, 10, 7, 12, 14], md: [32, 12, 8, 13, 15], lg: [48, 18, 12, 16, 18] }[size];
+    const K = {
+      primary: ['var(--accent, #6D4FE0)', 'var(--onAccent, #FFFFFF)', 'none'],
+      dark: ['var(--text, #18181B)', 'var(--bg, #FFFFFF)', 'none'],
+      secondary: ['var(--panel, #FFFFFF)', 'var(--text, #18181B)', 'inset 0 0 0 1px var(--border, #E4E4E8)'],
+      ghost: ['transparent', 'var(--text, #18181B)', 'none'],
+      danger: ['var(--panel, #FFFFFF)', 'var(--danger, #DC2626)', 'inset 0 0 0 1px color-mix(in srgb, var(--danger, #DC2626) 40%, transparent)'],
+    }[kind];
+    const busy = !!p.busy;
+    const onlyIcon = !!p.icon && !p.label;
+    return {
+      busy, busyStr: busy ? 'true' : 'false', dis: p.disabled || busy ? 'true' : 'false',
+      text: busy && p.busyLabel ? p.busyLabel : (p.label || ''), showLabel: !!(p.label || (busy && p.busyLabel)),
+      icon: p.icon || '', showIcon: !!p.icon && !busy, kbd: busy ? '' : (p.kbd || ''), aria: onlyIcon ? (p.aria || 'Button') : (p.label || ''),
+      h: S[0], pad: onlyIcon ? 0 : S[1], radius: S[2], fs: S[3], isz: S[4], width: onlyIcon ? S[0] + 'px' : (p.full ? '100%' : 'auto'),
+      bg: K[0], ink: K[1], ring: K[2], op: p.disabled ? .45 : 1,
+      kbdBg: kind === 'primary' || kind === 'dark' ? 'rgb(255 255 255 / .2)' : 'var(--soft, #F0F0F2)',
+    };
+  }
+}
+</script>
+</body>
+</html>

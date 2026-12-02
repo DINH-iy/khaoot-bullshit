@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Segmented control</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ui{font-family:Inter,system-ui,sans-serif;color:var(--text,#18181B);-webkit-font-smoothing:antialiased}
+button.ui{border:0;margin:0;font:inherit;cursor:pointer}
+.ui button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ui button:disabled{cursor:default}
+.ui input{font:inherit;color:inherit}
+.ui .ui-press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ui .ui-press:not(:disabled):active{transform:scale(.97)}
+.ui .ui-press:focus-visible,.ui .ui-field:focus-within{outline:0;box-shadow:0 0 0 3px rgb(109 79 224 / .18),0 0 0 1px var(--accent,#6D4FE0)}
+.ui .ui-hov:not(:disabled):hover{background:var(--hover,#F1F1F3)}
+.ui .ui-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes ui-sheet{from{transform:translateY(100%)}}
+@keyframes ui-fade{from{opacity:0}}
+.ui .ui-spin{animation:ui-spin 900ms linear infinite}
+.ui .ui-in{animation:ui-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.ui .ui-sheet{animation:ui-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.ui .ui-fade{animation:ui-fade 160ms ease-out both}
+@media (prefers-reduced-motion: reduce){.ui *{animation:none!important;transition:none!important}.ui .ui-press:active{transform:none}}
+</style>
+</helmet>
+<div class="ui" style="display: flex; flex-direction: column; gap: 6px; width: {{ width }}">
+  <sc-if value="{{ label }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 500; color: var(--muted, #63636D)">{{ label }}</span></sc-if>
+  <div role="radiogroup" aria-label="{{ aria }}" style="display: {{ disp }}; grid-template-columns: repeat({{ n }}, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft, #F0F0F2)">
+    <sc-for list="{{ opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" title="{{ o.label }}" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="ui-press ui-ell" style="height: {{ o.h }}px; padding: 0 12px; border-radius: 8px; font-size: {{ o.fs }}px; font-weight: 600; text-align: center; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for>
+  </div>
+  <sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: var(--muted, #63636D)">{{ hint }}</span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "string", "default": ""}, "options": {"editor": null}, "cur": {"editor": "string", "default": ""}, "hint": {"editor": "string", "default": ""}, "full": {"editor": "boolean", "default": true}, "surface": {"editor": "enum", "options": ["desktop", "phone"], "default": "desktop"}, "$preview": {"width": 360, "height": 70}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+renderVals() {
+    const p = this.props; const options = p.options || ['All at once', 'I advance', 'Timed'];
+    const cur = this.state.cur ?? (p.cur || options[0]); const phone = p.surface === 'phone';
+    return {
+      label: p.label || '', hint: p.hint || '', aria: p.label || 'Options', n: options.length, disp: p.full === false ? 'inline-grid' : 'grid', width: p.full === false ? 'auto' : '100%',
+      opts: options.map(label => { const on = label === cur; return { label, h: phone ? 38 : 30, fs: phone ? 14 : 12, on: on ? 'true' : 'false', color: on ? 'var(--text, #18181B)' : 'var(--muted, #63636D)', bg: on ? 'var(--panel, #FFFFFF)' : 'transparent', shadow: on ? '0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border, #E4E4E8)' : 'none', pick: () => this.setState({ cur: label }) }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

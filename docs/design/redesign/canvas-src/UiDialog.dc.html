@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialog / sheet shell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ui{font-family:Inter,system-ui,sans-serif;color:var(--text,#18181B);-webkit-font-smoothing:antialiased}
+button.ui{border:0;margin:0;font:inherit;cursor:pointer}
+.ui button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ui button:disabled{cursor:default}
+.ui input{font:inherit;color:inherit}
+.ui .ui-press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ui .ui-press:not(:disabled):active{transform:scale(.97)}
+.ui .ui-press:focus-visible,.ui .ui-field:focus-within{outline:0;box-shadow:0 0 0 3px rgb(109 79 224 / .18),0 0 0 1px var(--accent,#6D4FE0)}
+.ui .ui-hov:not(:disabled):hover{background:var(--hover,#F1F1F3)}
+.ui .ui-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes ui-sheet{from{transform:translateY(100%)}}
+@keyframes ui-fade{from{opacity:0}}
+.ui .ui-spin{animation:ui-spin 900ms linear infinite}
+.ui .ui-in{animation:ui-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.ui .ui-sheet{animation:ui-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.ui .ui-fade{animation:ui-fade 160ms ease-out both}
+@media (prefers-reduced-motion: reduce){.ui *{animation:none!important;transition:none!important}.ui .ui-press:active{transform:none}}
+</style>
+</helmet>
+<div class="ui" style="position: relative; width: 100%; height: 100%; min-height: 100%; overflow: hidden; background: {{ back }}">
+  <div class="ui-fade" aria-hidden="true" style="position: absolute; inset: 0; background: var(--scrim, rgb(24 24 27 / .18))"></div>
+  <div role="dialog" aria-modal="true" aria-label="{{ title }}" class="{{ anim }}" style="position: absolute; {{ place }}; display: flex; flex-direction: column; max-height: {{ maxH }}; background: var(--panel, #FFFFFF); border-radius: {{ rad }}; box-shadow: 0 12px 40px rgb(24 24 27 / .14), 0 2px 6px rgb(24 24 27 / .06)">
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="align-self: center; flex: none; width: 36px; height: 5px; margin-top: 8px; border-radius: 3px; background: var(--borderStrong, #CFCFD6)"></span></sc-if>
+    <div style="flex: none; display: flex; align-items: flex-start; gap: 12px; padding: {{ headPad }}">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><h2 class="ui-ell" style="margin: 0; font-size: {{ tfs }}px; font-weight: 650; letter-spacing: -.01em">{{ title }}</h2><sc-if value="{{ sub }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted, #63636D)">{{ sub }}</p></sc-if></div>
+      <button type="button" class="ui-press ui-hov" aria-label="Close" style="flex: none; display: grid; place-items: center; width: {{ cz }}px; height: {{ cz }}px; margin: -4px -6px 0 0; border-radius: 8px; color: var(--muted, #63636D)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+    </div>
+    <sc-if value="{{ hasTabs }}" hint-placeholder-val="{{ false }}">
+      <div role="tablist" aria-label="Sections" style="flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 {{ px }}px 12px; border-bottom: 1px solid var(--borderSoft, #EEEEF1)">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" class="ui-press" style="height: {{ t.h }}px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; background: {{ t.bg }}; color: {{ t.ink }}; box-shadow: {{ t.ring }}">{{ t.label }}</button></sc-for>
+      </div>
+    </sc-if>
+    <div style="flex: 1; min-height: 0; overflow: auto; padding: 8px {{ px }}px 12px; display: flex; flex-direction: column">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+        <sc-if value="{{ r.isSection }}" hint-placeholder-val="{{ false }}"><span style="padding: 14px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, #63636D)">{{ r.label }}</span></sc-if>
+        <sc-if value="{{ r.isSwitch }}" hint-placeholder-val="{{ true }}"><dc-import name="UiSwitch" label="{{ r.label }}" hint="{{ r.hint }}" on="{{ r.on }}" locked="{{ r.locked }}" surface="{{ r.surface }}" hint-size="100%,56px"></dc-import></sc-if>
+        <sc-if value="{{ r.isSeg }}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 0"><dc-import name="UiSeg" label="{{ r.label }}" options="{{ r.options }}" cur="{{ r.cur }}" hint="{{ r.hint }}" surface="{{ r.surface }}" hint-size="100%,70px"></dc-import></div></sc-if>
+        <sc-if value="{{ r.isStepper }}" hint-placeholder-val="{{ false }}"><dc-import name="UiStepper" label="{{ r.label }}" hint="{{ r.hint }}" value="{{ r.value }}" unit="{{ r.unit }}" step="{{ r.step }}" hint-size="100%,56px"></dc-import></sc-if>
+        <sc-if value="{{ r.isRow }}" hint-placeholder-val="{{ false }}"><div style="margin: 0 -10px"><dc-import name="UiRow" title="{{ r.label }}" sub="{{ r.hint }}" icon="{{ r.icon }}" glyph="{{ r.glyph }}" trail="{{ r.trail }}" badge="{{ r.badge }}" badgeTone="{{ r.badgeTone }}" selected="{{ r.selected }}" surface="{{ r.surface }}" hint-size="100%,48px"></dc-import></div></sc-if>
+      </sc-for>
+    </div>
+    <sc-if value="{{ hasFoot }}" hint-placeholder-val="{{ true }}">
+      <div style="flex: none; display: flex; flex-direction: {{ footDir }}; align-items: stretch; justify-content: flex-end; gap: 8px; padding: 12px {{ px }}px {{ footB }}px; border-top: 1px solid var(--borderSoft, #EEEEF1)">
+        <sc-if value="{{ secondary }}" hint-placeholder-val="{{ true }}"><dc-import name="UiButton" label="{{ secondary }}" kind="secondary" size="{{ bsize }}" full="{{ phone }}" hint-size="120px,40px"></dc-import></sc-if>
+        <sc-if value="{{ primary }}" hint-placeholder-val="{{ true }}"><dc-import name="UiButton" label="{{ primary }}" kind="{{ primaryKind }}" size="{{ bsize }}" kbd="{{ pkbd }}" full="{{ phone }}" hint-size="120px,40px"></dc-import></sc-if>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface": {"editor": "enum", "options": ["desktop", "phone"], "default": "desktop"}, "title": {"editor": "string", "default": "Room settings"}, "sub": {"editor": "string", "default": "Changes apply to this room right away."}, "tabs": {"editor": null}, "tab": {"editor": "string", "default": ""}, "rows": {"editor": null}, "primary": {"editor": "string", "default": "Done"}, "secondary": {"editor": "string", "default": ""}, "kbd": {"editor": "string", "default": ""}, "danger": {"editor": "boolean", "default": false}, "width": {"editor": "number", "default": 520}, "$preview": {"width": 960, "height": 640}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+renderVals() {
+    const p = this.props; const phone = p.surface === 'phone';
+    const tabs = p.tabs || []; const tab = this.state.tab ?? (p.tab || tabs[0]);
+    const rowsAll = p.rows || [
+      { kind: 'switch', label: 'Players see the scores', hint: 'Hidden until a scoreboard when off', on: true },
+      { kind: 'switch', label: 'Reactions', hint: '6 per player every 10 s', on: true },
+      { kind: 'seg', label: 'Result cards', options: ['All at once', 'I advance', 'Timed'], cur: 'I advance' },
+      { kind: 'stepper', label: 'Quick time button adds', value: 30, unit: 's', step: 5 },
+    ];
+    const rows = rowsAll.filter(r => !r.tab || r.tab === tab).map(r => Object.assign({ hint: '', on: false, locked: '', options: [], cur: '', value: 0, unit: '', step: 1, icon: '', glyph: '', trail: 'chevron', badge: '', badgeTone: 'muted', selected: false }, r, {
+      surface: phone ? 'phone' : 'desktop', isSection: r.kind === 'section', isSwitch: r.kind === 'switch', isSeg: r.kind === 'seg', isStepper: r.kind === 'stepper', isRow: r.kind === 'row' }));
+    const w = p.width || 520;
+    return {
+      phone, title: p.title || 'Room settings', sub: p.sub || '',
+      back: phone ? '#0E0E13' : 'var(--bg, #F6F6F7)',
+      place: phone ? 'left: 0; right: 0; bottom: 0' : `left: 50%; top: 50%; width: ${w}px; transform: translate(-50%, -50%)`,
+      anim: phone ? 'ui-sheet' : 'ui-in', maxH: phone ? '92%' : '86%', rad: phone ? '20px 20px 0 0' : '16px',
+      headPad: phone ? '12px 20px 12px' : '20px 24px 14px', px: phone ? 20 : 24, tfs: phone ? 20 : 18, cz: phone ? 40 : 32,
+      hasTabs: tabs.length > 0, tabs: tabs.map(label => { const on = label === tab; return { label, h: phone ? 36 : 30, on: on ? 'true' : 'false', bg: on ? 'var(--text, #18181B)' : 'transparent', ink: on ? 'var(--bg, #FFFFFF)' : 'var(--text, #18181B)', ring: on ? 'none' : 'inset 0 0 0 1px var(--border, #E4E4E8)', pick: () => this.setState({ tab: label }) }; }),
+      rows, primary: p.primary || '', secondary: p.secondary ?? '', primaryKind: p.danger ? 'danger' : 'primary', pkbd: phone ? '' : (p.kbd || ''),
+      hasFoot: !!p.primary || !!p.secondary, footDir: phone ? 'column-reverse' : 'row', footB: phone ? 28 : 16, bsize: phone ? 'lg' : 'md',
+    };
+  }
+}
+</script>
+</body>
+</html>
