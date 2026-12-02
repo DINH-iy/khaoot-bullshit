@@ -235,7 +235,7 @@ export function musicView(definition: { music?: GameMusic | undefined }, stage: 
   const song = (id: string) => { const info = songs.get(id); return info ? { id, url: sceneMediaUrl(id), title: info.title, credit: info.credit } : null; };
   const playlist = (definition.music?.tracks ?? []).flatMap(track => {
     const entry = song(track.id);
-    return entry ? [{ ...entry, ...(track.gapBefore ? { gapBefore: track.gapBefore } : {}), ...(track.clip ? { clip: track.clip } : {}) }] : [];
+    return entry ? [{ ...entry, timelineStart: track.timelineStart, lane: track.lane, ...(track.gapBefore ? { gapBefore: track.gapBefore } : {}), ...(track.clip ? { clip: track.clip } : {}) }] : [];
   });
   const music = stage?.music ?? { mode: 'keep' as const };
   const own = music.mode === 'play' ? song(music.track.id) : null;
@@ -244,7 +244,7 @@ export function musicView(definition: { music?: GameMusic | undefined }, stage: 
     ...('mix' in music && music.mix ? { mix: music.mix } : {}), ...(music.mode === 'play' && own && music.timing ? { timing: music.timing } : {}),
     ...(music.mode === 'play' && own && music.sequence ? { sequence: music.sequence.flatMap(entry => {
       const source = song(entry.id);
-      return source ? [{ ...source, gapBefore: entry.gapBefore, clip: entry.clip }] : [];
+      return source ? [{ ...source, timelineStart: entry.timelineStart, lane: entry.lane, gapBefore: entry.gapBefore, clip: entry.clip }] : [];
     }) } : {}),
     ...(music.mode === 'play' && own && music.clip ? { clip: music.clip } : {}),
     ...(music.mode === 'play' && own && music.crossfade ? { crossfade: true } : {}) },

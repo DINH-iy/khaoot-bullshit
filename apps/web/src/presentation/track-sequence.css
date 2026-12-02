@@ -43,9 +43,11 @@
 .sequence-tools button.sequence-play { background:color-mix(in srgb,var(--audio-highlight) 18%,var(--audio-panel)); font-weight:650 }
 .sequence-tools button:disabled { opacity:.45 }
 
-.sequence-library-tools { display:inline-flex; align-items:center; gap:1px; border:1px solid #505c69; border-radius:6px; overflow:hidden }
-.sequence-library-tools button { display:grid; place-items:center; width:36px; min-height:34px; padding:0; border:0; border-radius:0; color:#edf1f6; background:#2b333e }
-.sequence-library-tools svg { width:14px; height:14px }
-.sequence-library-tools button:hover:enabled { background:#414c5a }
-.sequence-library-tools button:disabled { opacity:.45 }
-.sequence-library-tools button:focus-visible { outline-offset:-3px }
+.sequence-surface .sequence-add-lane { display:flex; align-items:center; justify-content:center; gap:.5rem; width:calc(100% - 1.3rem); margin:0 .65rem .6rem; border:1px dashed #617080; border-radius:5px; background:transparent; color:#d4dfe9 }
+.sequence-add-lane svg,.sequence-delete svg { width:.8rem; height:.8rem }
+.sequence-strip .sequence-delete { position:absolute; z-index:3; display:grid; place-items:center; width:22px; height:21px; min-height:0; padding:0; border:1px solid #647081; border-radius:4px; color:#fff; background:#242c37 }
+.sequence-drop-lane { position:absolute; inset-inline:0; height:3.8rem; display:grid; place-items:center; border:1px dashed #738998; color:#b6c5cf; pointer-events:none }
+.sequence-drop-marker { position:absolute; inset-block:0; z-index:4; border-left:2px solid #ffc879; color:#ffc879; pointer-events:none }
+.sequence-library { padding:.75rem; background:var(--audio-panel); color:var(--audio-ink) }
+.sequence-library .cue-library-list { max-height:12rem }
+.sequence-library .cue-library-list button { cursor:grab }

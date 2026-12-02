@@ -15,6 +15,14 @@ export function fadeProgress(progress: number, curve = 0) {
 }
 
 export function audioClipGain(clip: SceneSongClip, duration: number, time: number) {
+  const points = clip.envelope;
+  if (points?.length) {
+    const right = points.findIndex(point => point.time >= time);
+    if (right < 0) return points[points.length-1]!.gain;
+    if (right === 0) return points[0]!.gain;
+    const a = points[right-1]!, b = points[right]!;
+    return a.gain + (b.gain - a.gain) * fadeProgress((time - a.time) / (b.time - a.time), a.curve);
+  }
   const { start, end, fadeIn, fadeOut } = audioClipRange(clip, duration);
   return Math.min(
     fadeIn > 0 ? fadeProgress((time - start) / fadeIn, clip.fadeInCurve) : 1,

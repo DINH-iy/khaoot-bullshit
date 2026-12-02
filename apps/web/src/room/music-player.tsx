@@ -97,7 +97,7 @@ function MusicChannel(props: MusicChannelProps) {
   const { music, sequence, report, ref } = props;
   const [current, setCurrent] = useState(0);
   const lastReport = useRef(0);
-  if (music.scene.mode !== 'keep' || music.shuffle || !music.playlist.some(track => (track.gapBefore ?? 0) < 0)) return <SerialMusicChannel {...props} />;
+  if (music.scene.mode !== 'keep' || music.shuffle || !music.playlist.some(track => track.timelineStart !== undefined || (track.gapBefore ?? 0) < 0)) return <SerialMusicChannel {...props} />;
   const track = music.playlist[current];
   return <><SequenceTransport ref={ref} tracks={music.playlist} paused={props.paused} repeat={!sequence} onEnd={props.onClipEnd}
     onBlocked={props.onBlocked} level={() => (props.dynamicLevel?.() ?? props.level) * (music.duck ? UNDER_MEDIA : 1)}

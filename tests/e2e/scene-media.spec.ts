@@ -621,12 +621,23 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await playlistAudio.getByRole('spinbutton', { name: 'Fade out (seconds)' }).press('Enter');
   await playlistAudio.getByRole('button', { name: 'Arrange playlist' }).click();
   const gameTimeline = page.getByRole('dialog', { name: 'Playlist timeline' });
-  await expect(gameTimeline.locator('.sequence-strip button')).toContainText('Quiz loop.wav');
-  await gameTimeline.getByRole('button', { name: 'Add a song' }).click();
-  await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Quiz loop.wav' }).click();
-  await expect(gameTimeline.locator('.sequence-strip button')).toHaveCount(2);
+  await expect(gameTimeline.locator('.sequence-strip button[data-tone]')).toContainText('Quiz loop.wav');
+  await gameTimeline.getByRole('button', { name: 'Add timeline lane' }).click();
+  await expect(gameTimeline.getByRole('region', { name: 'Media library' }).getByRole('button', { name: 'Quiz loop.wav' })).toBeVisible();
+  await gameTimeline.screenshot({ path: testInfo.outputPath('add-timeline-lane.png') });
+  const dropLane = gameTimeline.locator('.sequence-drop-lane');
+  const dropBounds = (await dropLane.boundingBox())!;
+  await gameTimeline.getByRole('region', { name: 'Media library' }).getByRole('button', { name: 'Quiz loop.wav' })
+    .dragTo(gameTimeline.locator('.sequence-strip'), { targetPosition: { x: dropBounds.width * .25, y: dropBounds.height + 25 } });
+  await expect.poll(async () => Number(await gameTimeline.getByRole('slider', { name: 'Clip starts at', exact: true }).inputValue())).toBeCloseTo(5, 1);
+  await expect(gameTimeline.locator('.sequence-strip button[data-tone]')).toHaveCount(2);
+  await expect.poll(async () => {
+    const saved = await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers: { 'x-party-request': '1' } });
+    return (await saved.json()).data.definition.music?.tracks[1]?.timelineStart ?? -1;
+  }).toBeCloseTo(5, 1);
+  await gameTimeline.screenshot({ path: testInfo.outputPath('library-song-placed.png') });
   await gameTimeline.getByRole('button', { name: 'Remove clip' }).click();
-  await expect(gameTimeline.locator('.sequence-strip button')).toHaveCount(1);
+  await expect(gameTimeline.locator('.sequence-strip button[data-tone]')).toHaveCount(1);
   await gameTimeline.getByRole('button', { name: 'Close', exact: true }).click();
   await playlistAudio.screenshot({ path: testInfo.outputPath('playlist-audio-player.png') });
   await page.keyboard.press('Escape');
@@ -774,17 +785,17 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await page.setViewportSize(wide);
   await advanced.getByText('Arrange tracks on a timeline', { exact: true }).click();
   const sequence = advanced.getByRole('region', { name: 'Track sequence' });
-  await sequence.locator('.sequence-strip button').first().click();
+  await sequence.locator('.sequence-strip button[data-tone]').first().click();
   await sequence.getByRole('button', { name: 'Split at playhead' }).click();
-  await expect(sequence.locator('.sequence-strip button')).toHaveCount(3);
+  await expect(sequence.locator('.sequence-strip button[data-tone]')).toHaveCount(3);
   await sequence.getByRole('button', { name: 'Join next' }).click();
-  await expect(sequence.locator('.sequence-strip button')).toHaveCount(2);
-  await sequence.locator('.sequence-strip button').last().dragTo(sequence.locator('.sequence-strip button').first());
-  await expect(sequence.locator('.sequence-strip button').first()).toContainText('Quiz loop');
+  await expect(sequence.locator('.sequence-strip button[data-tone]')).toHaveCount(2);
+  await sequence.locator('.sequence-strip button[data-tone]').last().dragTo(sequence.locator('.sequence-strip button[data-tone]').first());
+  await expect(sequence.locator('.sequence-strip button[data-tone]').first()).toContainText('Quiz loop');
   await sequence.getByRole('slider', { name: 'Gap before selected clip (seconds)' }).press('ArrowRight');
   await expect(sequence.getByRole('slider', { name: 'Gap before selected clip (seconds)' })).toHaveValue('0.1');
   await sequence.screenshot({ path: testInfo.outputPath('track-sequence.png') });
-  const clips = sequence.locator('.sequence-strip button');
+  const clips = sequence.locator('.sequence-strip button[data-tone]');
   const grip = (await clips.last().locator('.sequence-position-grip').boundingBox())!;
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
   await page.mouse.down();
@@ -866,7 +877,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
       { key: 'scores', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Leaderboard', show: 'players', durationMs: null,
         music: { mode: 'play', track: song(sceneSong), sequence: [
           { ...song(sceneSong), clip: { start: 12, end: 13.4 } },
-          { ...song(background), gapBefore: -1, clip: { start: 7, end: 9 } },
+          { ...song(background), timelineStart: 0.4, lane: 1, clip: { start: 7, end: 9 } },
         ] } }] },
     ] };
   const saved = await page.request.put(`${gameRoute}/${gameId}/draft`, { headers, data: { expectedRevision: created.revision, definition } });
