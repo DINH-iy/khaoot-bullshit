@@ -1,0 +1,53 @@
+# New features from the redesign (to build later)
+
+Things the redesign shows that the app doesn’t do yet, or does differently. Screen numbers match the screen map. “Check” = it may partly exist already; compare with the app before building.
+
+## Players and phones
+
+- **Chat: pictures and GIFs (21).** Photo and GIF buttons in the chat composer (no video). GIFs from KLIPY (search, Stickers, Trending, “Powered by KLIPY”; needs a free API key). Nothing is kept after the room closes. Tap a picture to open it: **Download** and Report. The host can remove any picture.
+- **Recent reactions (19, 21).** Your last used reactions come first, in the React sheet and in the row on “Eyes on the screen”, with ••• for all.
+- **Dock always at the bottom (21).** During a round, a slim bar (Menu, React, 🚬 Break); between rounds, the full bar. Break uses the game’s break icon.
+- **Phone settings (21).** Vibrate and Bigger text, next to Sound and Effects. Check.
+- **Join screen (06).** Code entered in boxes (KX7-Q2M style). After a QR link or a valid code, show the room’s name, host and player count before joining.
+- **Your result first (20).** After a reveal the phone shows your verdict, points, place and movement (↑1) big; everyone’s points folded below. Your own row pinned at the bottom of the scores.
+- **Profile pictures everywhere.** Use the player’s look/photo instead of coloured dots (answered rows, seats, scoreboards).
+
+## Host
+
+- **Undo toasts.** Host actions that can be undone (remove player, close answers…) show an Undo toast for 6 s instead of a confirm.
+- **Room settings in 6 tabs (16).** During the game, Sounds & music, Host tools, While waiting, Joining & invite, This room.
+- **Clip problems (19).** If a video can’t play: Try again or Skip to the question on the host phone; the screen says “One moment”. Check.
+- **Shared screen reconnecting (11).** Keeps the room code and QR visible while it reconnects.
+- **Growing rooms (15, 17, 20).** No player limit: seats shrink in steps, then a name wall “and N more”; host list gets search and filters after 12; scoreboards go to 2 columns then “and N more”.
+
+## Side games
+
+- **Mode colours and filters (15).** Solo (teal), Against someone (orange), With chips (yellow) on tags and filter chips. 3 personal quick picks (last or most played) + “All N games”.
+
+## Editor and admin
+
+- **Simple editor (34).** The same editor with fewer choices for less technical people: templates, plain words, advanced options behind “More options”. Switched on per person in **Admin: people (31)**.
+- **Patch notes (09).** Area tags (Editor, Host, Players, Games) as filters, search, and “New since your last visit”.
+- **Every Add shows its result (01–05).** Check each add button matches the boards.
+
+## Formats (keep the same everywhere)
+
+- Room code: 6 characters, shown as KX7-Q2M.
+- Personal key: 12 characters, K7QM-4XPT-9RWD.
+
+## Minigames (22, 23)
+
+- **Scrambled arrows (Speed run).** Option: the arrow buttons sit in a shuffled order per player. Check.
+- **Real roulette.** European wheel (0–36, green 0) on the screen with the last numbers; on the phone a real table: number grid, dozens, red/black, odd/even, 1–18/19–36, chip sizes, undo last chip.
+- **Drive the bus, all 4 cards.** Red/black → higher/lower → inside/outside → suit, with Rainbow when the first three are different suits.
+- **Pass the pencil tools.** Brush sizes, eraser, undo, clear, all 16 colours.
+- **Team rounds for every minigame.** Team banner on phones; team race and team podium on the screen; shared moves by anyone, vote or captain (doors vote shown).
+- **Game kit.** Every new minigame follows the kit on page 22.
+- **Roulette: your own chip amount.** A 5th chip (✎) where the player types any amount from 1 to their points; it stays as their own chip.
+- **Any minigame alone or as a challenge (no Brick Rally special case).** Today the app has a Brick Rally-only solo button on the arcade home, Brick Rally as its own side game, and Brick Rally as the only minigame you can challenge someone to. Make it generic: Arcade home → “Play alone” opens the game picker and runs any of the 19 minigames just for you (best results still count); side games list “Minigames · 19” (solo or against someone); the challenge picker gets “Minigame…” next to the head-to-head games (same game, both play, best result wins).
+- **Simple editor details (34).** Parts in a plain list (no routes), 9 pre-filled templates, only question/answers/time up front, “More options” for points/picture/music/notes, one “Start a room” button (publish + open). Parts that use full-editor features show read-only. Turning it on/off is logged in the action log.
+- **Test bench without a 4-phone cap (29).** Keep adding phones; past 4 the phones column scrolls.
+- **Admin sidebar (31–33).** One sidebar grouped People / Content / System with counts that need attention (open reports, health warnings), replacing the long owner-bar list.
+- **Lucide icons everywhere.** Swap the Font Awesome solid icons (presentation/icons.tsx) and every emoji used as an icon for Lucide outline icons. Emoji only for content (reactions, chat, cards).
+- **Minigame covers (32).** Each of the 24 games gets a 16:10 cover: a default made from its colour and icon, or a picture the owner uploads in Admin › Minigames (drop or choose a file, drag to pick what stays in view, Use default cover). Shown in game pickers, open lobbies, round headers and the shared-screen intro.
+- **One mixer everywhere (16).** The track sequence becomes the single mixer used in the host’s Music tab, the editor’s Music tab, the game playlist and sound trimming. New on top of today’s timeline: per-track volume, Mute and Solo; volume lines with any number of points (+ adds one at the playhead, − removes the selected one) instead of only a fade-in and fade-out; scene moments (Question starts, Reveal…) as markers on the timeline.

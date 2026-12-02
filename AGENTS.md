@@ -19,6 +19,8 @@
 
 - Before implementing a new screen or minigame, read [docs/design/style.md](docs/design/style.md) and review the planned states against its visual standards. Apply the same rules to affected states when changing an existing screen.
 
+- The redesign is planned in [docs/design/redesign/](docs/design/redesign/): follow [BUILD_PLAN.md](docs/design/redesign/BUILD_PLAN.md) step by step, with the rules in [DESIGN.md](docs/design/redesign/DESIGN.md) and the new features in [FEATURES.md](docs/design/redesign/FEATURES.md). The screens are on the Claude Design canvas “Party game redesign” (https://claude.ai/artifact/2TCKpVVQTisGX2jFagATCk); page numbers match the screen map. Existing games and styles must never break.
+
 - Every phone preview must show the shared **Phone model** picker and preserve the selected model’s native logical dimensions and aspect ratio. Scale the full phone uniformly to fit, including on small screens. Follow [Phone previews (required)](docs/design/style.md#phone-previews-required).
 
 ## Verification
