@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Question stages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.qs button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.qs input,.qs textarea{font:inherit;color:inherit}
+.qs .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.qs .press:active{transform:scale(.96)}
+.qs :focus-visible{outline:3px solid var(--gText);outline-offset:2px;border-radius:12px}
+.qs .pop{animation:qs-pop 360ms cubic-bezier(.34,1.56,.64,1) both}
+.qs .rise{animation:qs-rise 320ms cubic-bezier(.2,.8,.2,1) both}
+.qs .tick{animation:qs-tick 1s steps(1) infinite}
+@keyframes qs-pop{from{opacity:0;transform:scale(.6)}}
+@keyframes qs-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes qs-tick{50%{opacity:.6}}
+@media (prefers-reduced-motion: reduce){.qs .pop,.qs .rise,.qs .tick{animation:none}.qs .press{transition:none}.qs .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="↑"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m5 12 7-7 7 7 M12 19V5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m5 12 7-7 7 7 M12 19V5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="↑"]::before{content:none}
+.ic[data-i="↓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14 M0 0m19 12-7 7-7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14 M0 0m19 12-7 7-7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="↓"]::before{content:none}
+.ic[data-i="✓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✓"]::before{content:none}
+.ic[data-i="👑"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z M5 21h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z M5 21h14'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="👑"]::before{content:none}
+</style>
+</helmet>
+<div class="qs" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--gBgCss); color: var(--gText); font-family: Inter, system-ui, sans-serif">
+
+  <!-- PHONE -->
+  <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+      <div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 12px">
+        <span style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--gMuted)"><span>{{ k.label }} · {{ k.where }}</span><span class="{{ tickClass }}" style="font-variant-numeric: tabular-nums; color: {{ timeInk }}">{{ timeText }}</span></span>
+        <span role="progressbar" aria-label="Time left" aria-valuenow="{{ timePct }}" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 999px; background: var(--gSurface); overflow: hidden"><span style="display: block; width: {{ timePct }}%; height: 100%; border-radius: 999px; background: {{ timeBar }}; transition: width 1s linear"></span></span>
+        <span style="font-size: {{ qSize }}; font-weight: 800; line-height: 1.2">{{ k.q }}</span>
+        <sc-if value="{{ k.hint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: var(--gMuted)">{{ k.hint }}</span></sc-if>
+        <sc-if value="{{ team.on }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 2px; padding: 8px 10px 8px 8px; border-radius: 14px; background: var(--gSurface)">
+            <span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: {{ team.c }}; font-size: 17px"><span class="ic" data-i="{{ team.glyph }}"></span></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ team.line }}</span><span style="font-size: 12px; color: var(--gMuted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ team.sub }}</span></span>
+            <span style="flex: none; display: flex; padding-left: 6px"><sc-for list="{{ team.mates }}" as="m" hint-placeholder-count="4"><span title="{{ m.n }}" style="position: relative; display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: {{ m.c }}; color: #FFFFFF; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px var(--gSurface)">{{ m.i }}<sc-if value="{{ m.cap }}" hint-placeholder-val="{{ false }}"><span aria-label="Captain" style="position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 11px"><span class="ic" data-i="👑"></span></span></sc-if></span></sc-for></span>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+        <sc-if value="{{ is.tiles }}" hint-placeholder-val="{{ true }}">
+          <div role="radiogroup" aria-label="Answers" style="flex: 1; display: grid; grid-template-columns: repeat({{ tileCols }}, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; min-height: 380px">
+            <sc-for list="{{ choices }}" as="a" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ a.on }}" disabled="{{ a.dis }}" onClick="{{ a.pick }}" class="press" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 20px; background: {{ a.c }}; color: #FFFFFF; opacity: {{ a.op }}; box-shadow: {{ a.ring }}; text-align: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{ a.shape }}"></path></svg><span style="font-size: 20px; font-weight: 800">{{ a.t }}</span><sc-if value="{{ a.capPick }}" hint-placeholder-val="{{ false }}"><span class="pop" style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; color: #18181B; font-size: 12px; font-weight: 700"><span class="ic" data-i="👑"></span> Mila picked this</span></sc-if><sc-if value="{{ a.isOn }}" hint-placeholder-val="{{ false }}"><span class="pop" aria-hidden="true" style="position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; color: {{ a.c }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if></button></sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ is.list }}" hint-placeholder-val="{{ false }}">
+          <div role="radiogroup" aria-label="Answers" style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ listChoices }}" as="a" hint-placeholder-count="8"><button type="button" role="radio" aria-checked="{{ a.on }}" onClick="{{ a.pick }}" class="press" style="display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 12px; border-radius: 16px; background: var(--gSurface); box-shadow: {{ a.ring }}; opacity: {{ a.op }}; text-align: left"><span aria-hidden="true" style="display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; background: {{ a.c }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="#FFFFFF"><path d="{{ a.shape }}"></path></svg></span><span style="flex: 1; font-size: 16px; font-weight: 650; line-height: 1.3">{{ a.t }}</span><span aria-hidden="true" style="display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid {{ a.dotBorder }}; background: {{ a.dotBg }}; color: var(--gOnAccent)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.tick }}"></path></svg></span></button></sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ is.text }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: var(--gSurface); box-shadow: 0 0 0 2px var(--gAccent)">
+            <textarea aria-label="Your answer" value="{{ textVal }}" onChange="{{ onText }}" placeholder="Type something funny…" style="height: 150px; resize: none; border: 0; outline: 0; background: transparent; font-size: 19px; font-weight: 600; line-height: 1.4; color: var(--gText)"></textarea>
+            <span style="display: flex; justify-content: space-between; font-size: 12px; color: var(--gMuted)"><span>Answers are shown without names</span><span style="font-variant-numeric: tabular-nums">{{ textCount }} / 240</span></span>
+          </div>
+          <span style="font-size: 12px; color: var(--gMuted)">Tip: you can change it until time is up.</span>
+        </sc-if>
+
+        <sc-if value="{{ is.order }}" hint-placeholder-val="{{ false }}">
+          <div role="list" aria-label="Put these in order" style="display: flex; flex-direction: column; gap: 8px">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--gMuted)"><span><span class="ic" data-i="↑"></span> Oldest</span><span>Drag, or use the arrows</span></span>
+            <sc-for list="{{ orderItems }}" as="o" hint-placeholder-count="5"><div role="listitem" style="display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 6px 6px 10px; border-radius: 16px; background: var(--gSurface); box-shadow: {{ o.ring }}; translate: 0 {{ o.y }}"><span aria-hidden="true" style="display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 8px; background: color-mix(in srgb, var(--gText) 10%, transparent); font-size: 13px; font-weight: 800">{{ o.n }}</span><span style="flex: 1; font-size: 16px; font-weight: 650">{{ o.t }}</span><span style="display: flex; flex-direction: column"><button type="button" class="press" onClick="{{ o.up }}" aria-label="Move {{ o.t }} up" style="display: grid; place-items: center; width: 40px; height: 22px; border-radius: 6px; opacity: {{ o.upOp }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button><button type="button" class="press" onClick="{{ o.down }}" aria-label="Move {{ o.t }} down" style="display: grid; place-items: center; width: 40px; height: 22px; border-radius: 6px; opacity: {{ o.downOp }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></span><span aria-hidden="true" style="display: grid; place-items: center; width: 22px; color: var(--gMuted); cursor: grab"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="3" r="1.4"></circle><circle cx="8" cy="3" r="1.4"></circle><circle cx="2" cy="8" r="1.4"></circle><circle cx="8" cy="8" r="1.4"></circle><circle cx="2" cy="13" r="1.4"></circle><circle cx="8" cy="13" r="1.4"></circle></svg></span></div></sc-for>
+            <span style="font-size: 12px; font-weight: 600; color: var(--gMuted)"><span class="ic" data-i="↓"></span> Newest</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ is.drawing }}" hint-placeholder-val="{{ false }}">
+          <div style="position: relative; aspect-ratio: 1 / 1; border-radius: 20px; background: #FFFFFF; overflow: hidden; box-shadow: 0 0 0 2px var(--gAccent)">
+            <svg viewBox="0 0 300 300" width="100%" height="100%" aria-label="Your drawing" role="img"><path d="M70 220 C 60 150, 90 90, 150 85 C 215 80, 245 140, 230 200 C 220 240, 170 255, 140 248" fill="none" stroke="#18181B" stroke-width="7" stroke-linecap="round"></path><path d="M110 140 l8 0 M180 140 l8 0" stroke="#18181B" stroke-width="10" stroke-linecap="round"></path><path d="M120 190 C 140 205, 165 205, 185 188" fill="none" stroke="#E11D48" stroke-width="7" stroke-linecap="round"></path><path d="M95 80 L 120 40 L 150 78 L 180 38 L 205 82" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span style="position: absolute; left: 10px; top: 10px; height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: 999px; background: rgb(0 0 0 / .6); color: #FFFFFF; font-size: 12px; font-weight: 600">{{ blindText }}</span>
+          </div>
+          <div role="radiogroup" aria-label="Colour" style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{ inks }}" as="ik" hint-placeholder-count="16"><button type="button" role="radio" class="press" aria-label="{{ ik.n }}" aria-checked="{{ ik.on }}" title="{{ ik.n }}" onClick="{{ ik.pick }}" style="aspect-ratio: 1 / 1; border-radius: 50%; background: {{ ik.c }}; box-shadow: {{ ik.ring }}"></button></sc-for>
+          </div>
+          <div style="display: flex; gap: 6px">
+            <div role="radiogroup" aria-label="Brush size" style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 12px; background: var(--gSurface)"><sc-for list="{{ brushes }}" as="b" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ b.on }}" aria-label="{{ b.n }}" title="{{ b.n }}" onClick="{{ b.pick }}" class="press" style="display: grid; place-items: center; height: 36px; border-radius: 9px; background: {{ b.bg }}"><span style="width: {{ b.s }}px; height: {{ b.s }}px; border-radius: 50%; background: {{ b.dot }}"></span></button></sc-for></div>
+            <sc-for list="{{ drawTools }}" as="dt" hint-placeholder-count="3"><button type="button" class="press" aria-label="{{ dt.n }}" aria-pressed="{{ dt.on }}" title="{{ dt.n }}" onClick="{{ dt.act }}" style="display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; background: {{ dt.bg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ dt.i }}"></path></svg></button></sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ is.upload }}" hint-placeholder-val="{{ false }}">
+          <div style="position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, #F59E0B, #DB2777)">
+            <span aria-hidden="true" style="position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px">🐶</span>
+            <span style="position: absolute; left: 10px; top: 10px; height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: 999px; background: rgb(0 0 0 / .6); color: #FFFFFF; font-size: 12px; font-weight: 600">Picture · 1.2 MB</span>
+            <button type="button" class="press" style="position: absolute; right: 10px; top: 10px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgb(0 0 0 / .6); color: #FFFFFF; font-size: 12px; font-weight: 600">Replace</button>
+            <span style="position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgb(0 0 0 / .3)"><span style="display: block; width: {{ upPct }}%; height: 100%; background: var(--gAccent)"></span></span>
+          </div>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gMuted)">{{ upText }}</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" class="press" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; border-radius: 16px; background: var(--gSurface); font-size: 14px; font-weight: 650"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>Camera</button><button type="button" class="press" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; border-radius: 16px; background: var(--gSurface); font-size: 14px; font-weight: 650"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4"></path></svg>Photos</button></div>
+          <span style="font-size: 12px; color: var(--gMuted)">Pictures up to 8 MB, GIFs 12 MB, videos 40 MB.</span>
+        </sc-if>
+
+        <sc-if value="{{ is.number }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; border-radius: 20px; background: var(--gSurface)">
+            <span style="font-size: 13px; font-weight: 600; color: var(--gMuted)">Your guess</span>
+            <span style="font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em">{{ numVal }}</span>
+            <span style="font-size: 13px; color: var(--gMuted)">metres</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 6px 4px">
+            <input type="range" min="0" max="1000" step="10" value="{{ numVal }}" onChange="{{ onNum }}" aria-label="Your guess in metres" style="width: 100%; height: 36px; accent-color: var(--gAccent)">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--gMuted); font-variant-numeric: tabular-nums"><span>0</span><span>500</span><span>1 000</span></span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ nudges }}" as="nd" hint-placeholder-count="4"><button type="button" class="press" onClick="{{ nd.act }}" style="height: 46px; border-radius: 14px; background: var(--gSurface); font-size: 15px; font-weight: 700; text-align: center">{{ nd.t }}</button></sc-for></div>
+          <span style="font-size: 12px; color: var(--gMuted)">The slider looks like the game’s style (Blade, Notch, Ring or Dial). You can also type: tap the number.</span>
+        </sc-if>
+      </div>
+
+      <div style="padding: 10px 16px 26px; display: flex; flex-direction: column; gap: 8px">
+        <sc-if value="{{ team.waiting }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--gSurface)">
+            <span aria-hidden="true" class="tick" style="display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: #F59E0B; font-size: 17px"><span class="ic" data-i="👑"></span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Mila is choosing…</span><span style="font-size: 12px; color: var(--gMuted)">Talk it over. Only the captain’s tap counts.</span></span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ team.locked }}" hint-placeholder-val="{{ false }}">
+          <div role="status" class="rise" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, #22C55E 18%, var(--gSurface))">
+            <span class="pop" aria-hidden="true" style="display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: #22C55E; color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Mila answered 1982 for Sharks</span><span style="font-size: 12px; color: var(--gMuted)">3 of 4 teams answered · she can still change it</span></span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+          <div role="status" class="rise" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, #22C55E 18%, var(--gSurface))">
+            <span class="pop" aria-hidden="true" style="display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: #22C55E; color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">{{ savedTitle }}</span><span style="font-size: 12px; color: var(--gMuted)">{{ savedSub }}</span></span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ showSend }}" hint-placeholder-val="{{ true }}"><button type="button" class="press" onClick="{{ send }}" style="height: 56px; border-radius: 18px; background: var(--gAccent); color: var(--gOnAccent); font-size: 17px; font-weight: 750; text-align: center; opacity: {{ sendOp }}">{{ sendText }}</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SHARED SCREEN -->
+  <sc-if value="{{ isTv }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 22px; padding: 40px 56px 36px; box-sizing: border-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px">
+        <span style="height: 34px; padding: 0 14px; display: flex; align-items: center; border-radius: 999px; background: var(--gSurface); font-size: 16px; font-weight: 600; color: var(--gMuted)">{{ k.label }} · {{ k.where }}</span>
+        <sc-if value="{{ noTeam }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 14px"><span style="display: flex"><sc-for list="{{ faces }}" as="f" hint-placeholder-count="7"><span style="width: 34px; height: 34px; margin-left: -10px; border-radius: 50%; background: {{ f.c }}; box-shadow: 0 0 0 3px var(--gBg)"></span></sc-for></span><span style="font-size: 19px; font-weight: 700">{{ answeredLine }}</span></span></sc-if>
+        <sc-if value="{{ team.on }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><sc-for list="{{ tvTeams }}" as="t" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border-radius: 999px; background: {{ t.bg }}; box-shadow: {{ t.ring }}; opacity: {{ t.op }}"><span aria-hidden="true" style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: {{ t.c }}; font-size: 15px"><span class="ic" data-i="{{ t.glyph }}"></span></span><span style="font-size: 16px; font-weight: 700">{{ t.n }}</span><span style="font-size: 15px; font-weight: 800; color: {{ t.tickC }}">{{ t.tick }}</span></span></sc-for><span style="margin-left: 6px; font-size: 19px; font-weight: 700">{{ teamLine }}</span></span></sc-if>
+        <span class="{{ tickClass }}" style="display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: conic-gradient(var(--gAccent) 0 {{ timePct }}%, var(--gSurface) {{ timePct }}% 100%)"><span style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--gBg); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums">{{ timeNum }}</span></span>
+      </div>
+      <span style="font-size: 44px; font-weight: 800; line-height: 1.15; text-align: center; max-width: 1100px; align-self: center">{{ k.q }}</span>
+      <sc-if value="{{ team.on }}" hint-placeholder-val="{{ false }}"><span style="align-self: center; margin-top: -10px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--gSurface); font-size: 17px; font-weight: 600; color: var(--gMuted)"><span class="ic" data-i="👑"></span> Team round · only captains answer. Talk it over!</span></sc-if>
+      <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center">
+        <sc-if value="{{ is.tiles }}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: repeat({{ tvTileCols }}, minmax(0, 1fr)); gap: 16px"><sc-for list="{{ choices }}" as="a" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 18px; height: {{ tvTileH }}; padding: 0 28px; border-radius: 22px; background: {{ a.c }}; color: #FFFFFF; font-size: 34px; font-weight: 800"><svg width="34" height="34" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{ a.shape }}"></path></svg>{{ a.t }}</span></sc-for></div></sc-if>
+        <sc-if value="{{ is.list }}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px"><sc-for list="{{ listChoices }}" as="a" hint-placeholder-count="8"><span style="display: flex; align-items: center; gap: 14px; height: 62px; padding: 0 18px; border-radius: 16px; background: var(--gSurface); font-size: 24px; font-weight: 700"><span style="display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: {{ a.c }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{ a.shape }}"></path></svg></span>{{ a.t }}</span></sc-for></div></sc-if>
+        <sc-if value="{{ is.order }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 14px; justify-content: center"><sc-for list="{{ orderItems }}" as="o" hint-placeholder-count="5"><span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 200px; height: 170px; border-radius: 22px; background: var(--gSurface); font-size: 24px; font-weight: 750; text-align: center; padding: 12px; box-sizing: border-box">{{ o.t }}</span></sc-for></div><span style="margin-top: 18px; text-align: center; font-size: 19px; color: var(--gMuted)">Put them in order on your phone: oldest first</span></sc-if>
+        <sc-if value="{{ is.number }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 14px; padding: 0 80px"><span style="height: 18px; border-radius: 999px; background: var(--gSurface)"></span><span style="display: flex; justify-content: space-between; font-size: 24px; font-weight: 700; color: var(--gMuted)"><span>0 m</span><span>500 m</span><span>1 000 m</span></span></div><span style="margin-top: 26px; text-align: center; font-size: 19px; color: var(--gMuted)">Slide to your guess on your phone. Closest wins.</span></sc-if>
+        <sc-if value="{{ is.open }}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 18px 14px">
+            <sc-for list="{{ openSeats }}" as="s" hint-placeholder-count="9"><span style="display: flex; flex-direction: column; align-items: center; gap: 10px"><span class="{{ s.anim }}" style="position: relative; width: {{ seatSize }}; height: {{ seatSize }}; border-radius: 20px; background: {{ s.bg }}; border: {{ s.border }}; box-sizing: border-box; display: grid; place-items: center; font-size: {{ s.iconSize }}; font-weight: 800">{{ s.icon }}</span><span style="max-width: 110px; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: {{ s.op }}">{{ s.n }}</span></span></sc-for>
+          </div>
+          <span style="margin-top: 26px; text-align: center; font-size: 19px; color: var(--gMuted)">{{ k.tvHint }}</span>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["phone","tv"],"default":"phone"},"kind":{"editor":"enum","options":["tiles","list","text","order","drawing","upload","number"],"default":"tiles"},"state":{"editor":"enum","options":["answering","saved","late"],"default":"answering"},"team":{"editor":"enum","options":["none","captain","member"],"default":"none"},"count":{"editor":"enum","options":["2","3","4","5","6"],"default":"4"},"players":{"editor":"enum","options":["9","18","40"],"default":"9"},"look":{"editor":"enum","options":["studio","clean"],"default":"studio"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const st = this.state; const setS = (o) => this.setState(o);
+    const LOOKS = {
+      studio: { gBg: '#0E0E13', gBgCss: 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', gSurface: '#1C1B25', gText: '#F4F4F6', gMuted: '#9C9CAE', gAccent: '#A796FF', gOnAccent: '#0E0E13' },
+      clean: { gBg: '#F7F7F5', gBgCss: '#F7F7F5', gSurface: '#FFFFFF', gText: '#18181B', gMuted: '#63636D', gAccent: '#6D4FE0', gOnAccent: '#FFFFFF' },
+    };
+    const vars = Object.entries(LOOKS[this.props.look ?? 'studio']).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const tv = (this.props.surface ?? 'phone') === 'tv';
+    const kind = this.props.kind ?? 'tiles';
+    const stateK = st.saved ? 'saved' : (this.props.state ?? 'answering');
+    const late = stateK === 'late';
+    const COLORS = ['#E11D48', '#2563EB', '#D97706', '#059669', '#7C3AED', '#0891B2', '#DB2777', '#65A30D'];
+    const SHAPES = ['M12 4l9 16H3z', 'M12 2l10 10-10 10L2 12z', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M4 4h16v16H4z', 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z', 'M7 3h10l5 9-5 9H7l-5-9z', 'M12 2a10 10 0 0 0 0 20z', 'M4 10h16v4H4z'];
+    const K = {
+      tiles: { label: 'Question 4 of 8', where: 'Music Mayhem', q: 'Which year did “Thriller” come out?', hint: '', answers: ['1979', '1982', '1984', '1987', '1991', '1995'].slice(0, Number(this.props.count ?? 4)) },
+      list: { label: 'Question 5 of 8', where: 'Music Mayhem', q: 'Which of these was not a Beatle?', hint: 'One answer. 8 options, so they show as a list.', answers: ['John Lennon', 'Paul McCartney', 'George Harrison', 'Ringo Starr', 'Pete Best', 'Mick Jagger', 'Stuart Sutcliffe', 'Brian Epstein'] },
+      text: { label: 'Writing round', where: 'Caption this', q: 'Finish it: My boss walks in and…', hint: 'Everyone votes on the funniest afterwards.', tvHint: 'Write your answer on your phone. Everyone votes next.' },
+      order: { label: 'Put in order', where: 'Music Mayhem', q: 'Oldest to newest: which came out first?', hint: '', items: ['Thriller', 'Bohemian Rhapsody', 'Smells Like Teen Spirit', 'Hey Jude', 'Rolling in the Deep'] },
+      drawing: { label: 'Drawing round', where: 'Draw it', q: 'Draw your boss as an animal', hint: '', tvHint: 'Draw on your phone. The drawings show here after time is up.' },
+      upload: { label: 'Picture round', where: 'Show us', q: 'Show us the cutest pet on your phone', hint: 'A picture, GIF or short video.', tvHint: 'Uploads show here at the reveal, without names.' },
+      number: { label: 'Guess the number', where: 'Trivia', q: 'How tall is the Eiffel Tower?', hint: 'Closest guess gets the most points.' },
+    }[kind];
+    const pick = st.pick ?? (stateK === 'answering' ? (kind === 'tiles' ? -1 : -1) : 1);
+    const teamMode = this.props.team ?? 'none'; const member = teamMode === 'member'; const captain = teamMode === 'captain';
+    const capPick = member && stateK === 'saved' ? 1 : -1;
+    const choices = (K.answers || []).slice(0, 6).map((t, i) => { const on = member ? capPick === i : pick === i; return { t, c: COLORS[i], shape: SHAPES[i], on: on ? 'true' : 'false', isOn: on && !member, capPick: member && on, dis: member ? 'true' : 'false', op: member ? (capPick >= 0 ? (on ? 1 : .3) : .55) : (pick >= 0 && !on ? .45 : 1), ring: on ? '0 0 0 4px var(--gText)' : 'none', pick: () => { if (!member) setS({ pick: i, saved: true }); } }; });
+    const mates = [['Mila', '#F59E0B', true], ['Joris', '#22C55E'], ['Sam', '#3B82F6'], ['Noor', '#EC4899']];
+    const team = { on: teamMode !== 'none', c: '#0891B2', glyph: '🦈', waiting: member && stateK !== 'saved', locked: member && stateK === 'saved',
+      line: captain ? 'You answer for Sharks' : 'Mila answers for Sharks', sub: captain ? 'Talk it over with your team' : 'Help out loud · only Mila taps',
+      mates: mates.map(([n, c, cap]) => ({ n: n + (cap ? ' (captain)' : ''), i: n[0], c, cap: !!cap })) };
+    const TEAMS = [['Sharks', '🦈', '#0891B2', true], ['Llamas', '🦙', '#D97706', true], ['Rockets', '🚀', '#7C3AED', true], ['Pickles', '🥒', '#65A30D', false]];
+    const listChoices = (K.answers || []).map((t, i) => { const on = pick === i; return { t, c: COLORS[i % 8], shape: SHAPES[i % 8], on: on ? 'true' : 'false', op: pick >= 0 && !on ? .55 : 1, ring: on ? '0 0 0 2px var(--gAccent)' : 'none', dotBorder: on ? 'var(--gAccent)' : 'color-mix(in srgb, var(--gText) 25%, transparent)', dotBg: on ? 'var(--gAccent)' : 'transparent', tick: on ? 'M5 12.5l4.5 4.5L19 7.5' : '', pick: () => setS({ pick: i, saved: true }) }; });
+    const ord = st.ord ?? [0, 1, 2, 3, 4];
+    const move = (i, d) => { const n = ord.slice(); const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; setS({ ord: n }); };
+    const textVal = st.text ?? (kind === 'text' ? '…pretends to be very interested in the printer' : '');
+    const numVal = st.num ?? 320;
+    const timeNum = late ? 0 : 14;
+    const ink = st.ink ?? 0;
+    const brush = st.brush ?? 1;
+    const eraser = st.eraser ?? false;
+    const sendable = kind === 'text' ? textVal.trim().length > 0 : true;
+    return {
+      vars, isPhone: !tv, isTv: tv, W: tv ? 1440 : 390, H: tv ? 810 : 844,
+      is: { tiles: kind === 'tiles', list: kind === 'list', text: kind === 'text', order: kind === 'order', drawing: kind === 'drawing', upload: kind === 'upload', number: kind === 'number', open: ['text', 'drawing', 'upload'].includes(kind) },
+      k: K, qSize: kind === 'list' ? '20px' : '22px',
+      timeText: late ? 'Time’s up' : '0:' + timeNum + ' left', timeNum: String(timeNum), timePct: late ? 0 : 70, timeBar: late ? '#F87171' : 'var(--gAccent)', timeInk: late ? '#F87171' : 'var(--gMuted)', tickClass: late ? '' : 'tick',
+      choices, listChoices, tileCols: choices.length === 3 ? 1 : 2, tvTileCols: choices.length >= 5 ? 3 : choices.length === 3 ? 3 : 2, tvTileH: choices.length >= 5 ? '120px' : '110px',
+      orderItems: ord.map((idx, i) => ({ t: K.items ? K.items[idx] : '', n: String(i + 1), ring: i === 1 && !st.ord ? '0 0 0 2px var(--gAccent)' : 'none', y: '0px', up: () => move(i, -1), down: () => move(i, 1), upOp: i === 0 ? .3 : 1, downOp: i === ord.length - 1 ? .3 : 1 })),
+      textVal, onText: (e) => setS({ text: e.target.value }), textCount: String(textVal.length),
+      blindText: 'You can see your drawing',
+      inks: [['Black', '#1d1b2e'], ['White', '#ffffff'], ['Grey', '#8a8a99'], ['Red', '#e8505b'], ['Orange', '#f28c28'], ['Yellow', '#f2c230'], ['Green', '#7bc950'], ['Teal', '#2bb3a3'], ['Blue', '#36a2eb'], ['Indigo', '#4f6ae0'], ['Purple', '#8e5be8'], ['Pink', '#f07aa8'], ['Brown', '#8d6e63'], ['Skin', '#f2c79b'], ['Dark green', '#0b6e4f'], ['Wine', '#7a1f3d']].map(([n, c], i) => ({ n, c, on: i === ink && !eraser ? 'true' : 'false', ring: i === ink && !eraser ? '0 0 0 3px var(--gBg), 0 0 0 5px var(--gText)' : (c === '#ffffff' ? 'inset 0 0 0 2px #D4D4D8' : 'none'), pick: () => setS({ ink: i, eraser: false }) })),
+      drawTools: [['Eraser', 'M16 3l5 5-11 11H5v-5z M4 21h16', 'eraser'], ['Undo', 'M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3', ''], ['Clear', 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13', '']].map(([n, i, k]) => ({ n, i, on: k && eraser ? 'true' : 'false', bg: k && eraser ? 'color-mix(in srgb, var(--gText) 18%, transparent)' : 'var(--gSurface)', act: () => k && setS({ eraser: !eraser }) })),
+      brushes: [[3, 'Fine'], [7, 'Medium'], [12, 'Thick'], [20, 'Huge']].map(([s2, n], i) => ({ s: s2, n, on: i === brush ? 'true' : 'false', bg: i === brush ? 'color-mix(in srgb, var(--gText) 16%, transparent)' : 'transparent', dot: eraser ? 'transparent' : 'var(--gText)', pick: () => setS({ brush: i }) })),
+      upPct: stateK === 'saved' ? 100 : 64, upText: stateK === 'saved' ? 'Uploaded. Choose another file to replace it.' : 'Uploading… 64%',
+      numVal: String(numVal), onNum: (e) => setS({ num: Number(e.target.value) }),
+      nudges: [['−10', -10], ['−1', -1], ['+1', 1], ['+10', 10]].map(([t, d]) => ({ t, act: () => setS({ num: Math.max(0, numVal + d) }) })),
+      team, noTeam: !team.on, teamLine: '3 of 4 teams answered',
+      tvTeams: TEAMS.map(([n, glyph, c, done]) => ({ n, glyph, c, tick: done ? '✓' : '…', tickC: done ? '#4ADE80' : 'var(--gMuted)', bg: 'var(--gSurface)', ring: done ? '0 0 0 2px ' + c : 'none', op: done ? 1 : .6 })),
+      savedTitle: captain ? 'Saved for Sharks!' : 'Answer saved!', savedSub: captain ? '3 of 4 teams answered · you can still change it' : '7 of 9 answered · you can still change it',
+      saved: stateK === 'saved' && !member, showSend: (!['tiles', 'list'].includes(kind) || late) && !member,
+      sendText: late ? 'Time’s up. Answer not sent' : stateK === 'saved' ? 'Change my answer' : { text: 'Send answer', order: 'Lock in this order', drawing: 'Send drawing', upload: stateK === 'saved' ? 'Send this picture' : 'Uploading… 64%', number: 'Lock in ' + numVal + ' m', tiles: '', list: '' }[kind],
+      sendOp: late || !sendable || (kind === 'upload' && stateK !== 'saved') ? .45 : 1, send: () => setS({ saved: true }),
+      faces: ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6', '#EA580C'].map(c => ({ c })),
+      ...(() => { const N = Number(this.props.players ?? 9); const names = ['Mila', 'Joris', 'Sam', 'Noor', 'Daan', 'Lisa', 'Ahmed', 'Eva', 'Tom', 'Fatima', 'Bram', 'Sophie', 'Luuk', 'Yara', 'Jesse', 'Lotte', 'Milan', 'Zoë', 'Thijs', 'Iris'];
+        const cols = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6', '#EA580C', '#0EA5E9', '#DB2777', '#65A30D'];
+        const all = Array.from({ length: N }, (_, i) => ({ n: names[i % names.length] + (i >= names.length ? ' ' + 'BCDE'[Math.floor(i / names.length) - 1] + '.' : ''), c: cols[i % cols.length], done: N === 9 ? i < 7 : (i % 5 !== 3) }));
+        const doneCount = all.filter(a => a.done).length; const MAX = 18; const shown = N > MAX ? all.slice(0, MAX - 1) : all;
+        const seats = shown.map((a, i) => ({ n: a.n, bg: a.done ? a.c : 'transparent', border: a.done ? 'none' : '3px dashed color-mix(in srgb, var(--gMuted) 50%, transparent)', icon: a.done ? '✓' : '…', iconSize: '28px', op: a.done ? 1 : .6, anim: i === 6 ? 'pop' : '' }));
+        if (N > MAX) seats.push({ n: (N - MAX + 1) + ' more', bg: 'var(--gSurface)', border: 'none', icon: '+' + (N - MAX + 1), iconSize: '22px', op: 1, anim: '' });
+        return { openSeats: seats, seatSize: N > 9 ? '72px' : '84px', answeredLine: doneCount + ' of ' + N + ' answered' }; })(),
+    };
+  }
+}
+</script>
+</body>
+</html>

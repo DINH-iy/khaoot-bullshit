@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personal key and seat reclaim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ks button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ks input{font:inherit;color:inherit}
+.ks .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,box-shadow 150ms ease-out}
+.ks .press:active{transform:scale(.97)}
+.ks .field:focus-within{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px rgb(109 79 224 / .15)!important}
+.ks .rise{animation:ks-rise 320ms cubic-bezier(.2,.8,.2,1) both}
+.ks .pop{animation:ks-pop 420ms cubic-bezier(.34,1.56,.64,1) both}
+.ks .spin{animation:ks-spin 900ms linear infinite}
+@keyframes ks-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes ks-pop{from{opacity:0;transform:scale(.7)}}
+@keyframes ks-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.ks .rise,.ks .pop,.ks .spin{animation:none}.ks .press{transition:none}.ks .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="⚠️"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3 M12 9v4 M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3 M12 9v4 M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="⚠️"]::before{content:none}
+.ic[data-i="✓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✓"]::before{content:none}
+.ic[data-i="🎨"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 6.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M17 10.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M8 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M6 12.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 6.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M17 10.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M8 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M6 12.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0 M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎨"]::before{content:none}
+.ic[data-i="📱"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="📱"]::before{content:none}
+.ic[data-i="🪑"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3 M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z M5 18v2 M19 18v2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3 M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z M5 18v2 M19 18v2'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🪑"]::before{content:none}
+.ic[data-i="🪙"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M18.09 10.37A6 6 0 1 1 10.34 18 M7 6h1v4 M0 0m16.71 13.88.7.71-2.82 2.82'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M18.09 10.37A6 6 0 1 1 10.34 18 M7 6h1v4 M0 0m16.71 13.88.7.71-2.82 2.82'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🪙"]::before{content:none}
+</style>
+</helmet>
+<div class="ks" style="{{ vars }}; width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+  <div style="flex: none; display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 8px">
+    <sc-if value="{{ back }}" hint-placeholder-val="{{ true }}"><button type="button" class="press" aria-label="Back" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
+    <span style="font-size: 16px; font-weight: 600">{{ bar }}</span>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 20px; padding: 12px 20px 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15">{{ title }}</span><span style="font-size: 15px; line-height: 1.5; color: var(--muted)">{{ sub }}</span></div>
+
+    <!-- new personal code -->
+    <sc-if value="{{ v.welcome }}" hint-placeholder-val="{{ true }}">
+      <div class="pop" style="position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; border-radius: 22px; background: linear-gradient(135deg, #6D4FE0, #3B2A8C); color: #FFFFFF; box-shadow: 0 18px 40px rgb(109 79 224 / .35)">
+        <span aria-hidden="true" style="position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%; background: rgb(255 255 255 / .08)"></span>
+        <span style="display: flex; align-items: center; gap: 10px"><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; color: #6D4FE0; font-size: 16px; font-weight: 800">D</span><span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">Dinny</span><span style="font-size: 12px; opacity: .75">Personal code</span></span></span>
+        <span aria-label="Personal code K7QM-4XPT-9RWD" style="font: 800 30px ui-monospace, Menlo, monospace; letter-spacing: .06em">K7QM-4XPT-9RWD</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" class="press" onClick="{{ copy }}" style="flex: 1; height: 44px; border-radius: 12px; background: rgb(255 255 255 / .18); font-size: 14px; font-weight: 700; text-align: center">{{ copyLabel }}</button>
+          <button type="button" class="press" style="flex: 1; height: 44px; border-radius: 12px; background: rgb(255 255 255 / .18); font-size: 14px; font-weight: 700; text-align: center">Save as picture</button>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--warnBg); color: var(--warnInk); font-size: 13px; line-height: 1.45"><span aria-hidden="true"><span class="ic" data-i="⚠️"></span></span><span>It’s shown only now. Lost it? The host can look it up for you.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--muted)">
+        <span style="display: flex; gap: 10px"><span><span class="ic" data-i="🎨"></span></span>Your look comes along</span>
+        <span style="display: flex; gap: 10px"><span><span class="ic" data-i="🪙"></span></span>Your chips and stats are kept</span>
+        <span style="display: flex; gap: 10px"><span><span class="ic" data-i="📱"></span></span>Works on any phone, in any room</span>
+      </div>
+    </sc-if>
+
+    <!-- sign in with key -->
+    <sc-if value="{{ v.signin }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="ks-key" style="font-size: 13px; font-weight: 600">Personal key</label>
+        <span class="field" style="display: flex; align-items: center; height: 56px; padding: 0 16px; border-radius: 14px; background: var(--panel); box-shadow: {{ keyRing }}"><input id="ks-key" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" value="{{ key }}" onInput="{{ onKey }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 700 19px ui-monospace, Menlo, monospace; letter-spacing: .06em"></span>
+        <sc-if value="{{ keyErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; line-height: 1.45; color: var(--danger)">{{ keyErr }}</span></sc-if>
+        <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">12 characters, like K7QM-4XPT-9RWD. Paste it or type it; dashes, spaces and capitals don’t matter. No I, L, O or U, so 0 and 1 can’t be mixed up.</span>
+      </div>
+    </sc-if>
+
+    <!-- linked -->
+    <sc-if value="{{ v.linked }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 30px 0 10px; text-align: center">
+        <span class="pop" style="position: relative; display: grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; background: #6D4FE0; color: #FFFFFF; font-size: 44px; font-weight: 800">D<span style="position: absolute; right: 0; bottom: 2px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #16A34A; box-shadow: 0 0 0 4px var(--bg)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>
+        <span style="font-size: 13px; color: var(--muted)">2,480 chips · 31 games played</span>
+      </div>
+    </sc-if>
+
+    <!-- seat reclaim -->
+    <sc-if value="{{ v.reclaim }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A"></span><span style="flex: 1"><b>Friday Night Chaos</b> · room KX7-Q2M</span><span style="color: var(--muted)">Question 6</span></div>
+      <div role="radiogroup" aria-label="Free seats" style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ seats }}" as="s" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ s.on }}" onClick="{{ s.pick }}" class="press" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border-radius: 16px; background: {{ s.bg }}; box-shadow: {{ s.ring }}; text-align: left"><span style="position: relative; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: {{ s.c }}; color: #FFFFFF; font-size: 16px; font-weight: 700">{{ s.i }}<span style="position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; background: #A1A1AA; box-shadow: 0 0 0 2px var(--panel)"></span></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">I am {{ s.n }}</span><span style="font-size: 12px; color: var(--muted)">{{ s.sub }}</span></span><span style="display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: {{ s.dot }}"></span></button></sc-for>
+      </div>
+      <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">Only seats without a connected phone are shown. Your score and answers stay with your seat; the old phone stops playing.</span>
+    </sc-if>
+
+    <!-- waiting for host -->
+    <sc-if value="{{ v.waiting }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 26px 16px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); text-align: center">
+        <span style="position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #14B8A6; color: #FFFFFF; font-size: 28px; font-weight: 800">T<svg class="spin" width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; inset: -7px"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></span>
+        <span style="font-size: 16px; font-weight: 700">Waiting for the host to approve taking over Tom’s seat…</span>
+        <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">The host sees “Is this Tom?” on their screen.</span>
+      </div>
+    </sc-if>
+
+    <!-- no seat -->
+    <sc-if value="{{ v.noSeat }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 30px 16px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); text-align: center">
+        <span style="font-size: 44px"><span class="ic" data-i="🪑"></span></span>
+        <span style="font-size: 16px; font-weight: 700">No seat is free right now</span>
+        <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">A seat shows here once its phone disconnects. If your old phone is still on, close the game there first.</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px 20px 30px">
+    <dc-import name="UiButton" label="{{ primary }}" kind="{{ primaryKind }}" size="lg" full="{{ true }}" disabled="{{ primaryDis }}" busy="{{ primaryBusy }}" busyLabel="{{ busyLabel }}" hint-size="100%,48px"></dc-import>
+    <sc-if value="{{ secondary }}" hint-placeholder-val="{{ true }}"><dc-import name="UiButton" label="{{ secondary }}" kind="ghost" size="lg" full="{{ true }}" hint-size="100%,48px"></dc-import></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["welcome","signin","wrongKey","linked","reclaim","waiting","noSeat"],"default":"welcome"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const p = this.props; const S = this.state; const view = p.view || 'welcome';
+    const c = { bg: '#F6F6F7', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#F1F1F3', border: '#E4E4E8', borderStrong: '#CFCFD6', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentText: '#5638C9', accentSoft: '#EFEBFF', onAccent: '#FFFFFF', danger: '#DC2626', warnBg: '#FEF3C7', warnInk: '#78350F' };
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const v = { welcome: view === 'welcome', signin: view === 'signin' || view === 'wrongKey', linked: view === 'linked', reclaim: view === 'reclaim', waiting: view === 'waiting', noSeat: view === 'noSeat' };
+    const T = {
+      welcome: ['', 'Welcome, Dinny!', 'This is your personal code. With it you’re always Dinny, on any phone, with your look, chips and stats.', 'I saved it, let’s play', ''],
+      signin: ['Sign in', 'Sign in with your key', 'You got it when you made your account. The host can look it up if you lost it.', 'Sign in', 'I don’t have a key'],
+      wrongKey: ['Sign in', 'Sign in with your key', 'You got it when you made your account. The host can look it up if you lost it.', 'Sign in', 'I don’t have a key'],
+      linked: ['', 'This phone now plays as Dinny', 'Join any room and you’re Dinny. To play as someone else, tap “Not Dinny?” on the join screen.', 'Join a game', ''],
+      reclaim: ['Take over your seat', 'Which seat is yours?', 'Use this if your phone died or you switched phones.', 'Take over this seat', 'Back to joining'],
+      waiting: ['Take over your seat', 'Almost back', 'Your score and answers are waiting for you.', 'Cancel', ''],
+      noSeat: ['Take over your seat', 'Which seat is yours?', 'Use this if your phone died or you switched phones.', 'Refresh seats', 'Back to joining'],
+    }[view];
+    const pick = S.pick ?? 1;
+    const key = S.key ?? (view === 'wrongKey' ? 'K7QM-4XPT-9RWB' : view === 'signin' ? 'K7QM-4XP' : '');
+    return {
+      vars, v, back: !!T[0], bar: T[0], title: T[1], sub: T[2], primary: T[3], secondary: T[4],
+      primaryKind: view === 'waiting' ? 'secondary' : 'primary', primaryDis: view === 'signin' && key.replace(/[^0-9A-Z]/g, '').length < 12, primaryBusy: false, busyLabel: '',
+      copyLabel: S.copied ? 'Copied ✓' : 'Copy code', copy: () => this.setState({ copied: true }),
+      key, onKey: (e) => this.setState({ key: e.target.value.toUpperCase() }),
+      keyErr: view === 'wrongKey' ? 'That key doesn’t work. Check it, or ask the organiser.' : '', keyRing: view === 'wrongKey' ? 'inset 0 0 0 2px var(--danger)' : 'inset 0 0 0 1px var(--border)',
+      seats: [['Eva', '#8B5CF6', 'Llamas · 2,240 points · left 4 min ago'], ['Tom', '#14B8A6', 'Pickles · 1,950 points · left 1 min ago'], ['Lisa', '#EA580C', 'No team · 820 points · left 12 min ago']].map(([n, c2, sub], i) => { const on = i === pick; return { n, i: n[0], c: c2, sub, on: on ? 'true' : 'false', bg: on ? 'var(--accentSoft)' : 'var(--panel)', ring: on ? 'inset 0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--border)', dot: on ? 'inset 0 0 0 7px var(--accent)' : 'inset 0 0 0 1.5px var(--borderStrong)', pick: () => this.setState({ pick: i }) }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Host menu, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fredoka:wght@600;700&amp;family=Oswald:wght@600;700&amp;family=Roboto+Slab:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.hm button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.hm input,.hm textarea{font:inherit;color:inherit}
+.hm .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,border-color 150ms ease-out,box-shadow 150ms ease-out}
+.hm .press:active{transform:scale(.97)}
+.hm .ghost:hover,.hm .row:hover{background:var(--hover)}
+.hm .card{transition:transform 160ms cubic-bezier(.2,.8,.2,1),box-shadow 160ms ease-out,border-color 160ms ease-out}
+.hm .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgb(0 0 0 / .08)}
+.hm .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.hm :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.hm .fade{animation:hm-fade 160ms ease-out both}
+.hm .pop{animation:hm-pop 200ms cubic-bezier(.2,.8,.2,1) both}
+.hm .slide{animation:hm-slide 260ms cubic-bezier(.2,.8,.2,1) both}
+.hm .hov-show{opacity:0;transition:opacity 120ms ease-out}
+.hm .row:hover .hov-show,.hm .row:focus-within .hov-show{opacity:1}
+.hm .live{animation:hm-live 1.6s ease-in-out infinite}
+@keyframes hm-fade{from{opacity:0}}
+@keyframes hm-pop{from{opacity:0;transform:scale(.97)}}
+@keyframes hm-slide{from{opacity:0;transform:translateX(16px)}}
+@keyframes hm-live{50%{opacity:.35}}
+.hm *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.hm *:hover{scrollbar-color:var(--scroll) transparent}
+.hm kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:5px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);font:600 11px Inter,system-ui,sans-serif;opacity:.8}
+@media (prefers-reduced-motion: reduce){.hm .fade,.hm .pop,.hm .slide,.hm .live{animation:none}.hm .press,.hm .card{transition:none}.hm .press:active,.hm .card:hover{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="✓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✓"]::before{content:none}
+</style>
+</helmet>
+<div class="hm" style="{{ vars }}; width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; display: grid; grid-template-rows: 47px 56px minmax(0, 1fr)">
+  <div aria-hidden="true" style="display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: var(--chrome); font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+  <header style="display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; background: var(--chrome); border-bottom: 1px solid var(--border)">
+    <span aria-hidden="true" style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--bg); font: 700 17px Georgia, serif">p.</span>
+    <span style="flex: 1; font-size: 17px; font-weight: 650">{{ phoneTitle }}</span>
+    <button type="button" class="press" aria-label="Language: English" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--muted)">EN</button>
+    <span role="img" aria-label="Signed in as Dinny" style="display: grid; place-items: center; width: 32px; height: 32px; margin-right: 6px; border-radius: 50%; background: #6D4FE0; color: #FFFFFF; font-size: 13px; font-weight: 600">D</span>
+  </header>
+  <main style="overflow: auto; padding: 16px 16px 110px; display: flex; flex-direction: column; gap: 18px">
+    <sc-if value="{{ isHost }}" hint-placeholder-val="{{ true }}">
+      <section aria-labelledby="hp-rooms" style="display: flex; flex-direction: column; gap: 8px">
+        <h2 id="hp-rooms" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted)"><span class="live" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E"></span>Your open rooms · 2</h2>
+        <sc-for list="{{ rooms }}" as="rm" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border)">
+            <span style="display: flex; align-items: center; gap: 12px"><button type="button" class="press" onClick="{{ rm.copy }}" aria-label="Copy room code {{ rm.code }}" style="display: flex; flex-direction: column; gap: 1px"><span style="font: 800 24px ui-monospace, Menlo, monospace; letter-spacing: .12em">{{ rm.code }}</span><span style="font-size: 11px; font-weight: 600; color: {{ rm.copyInk }}">{{ rm.copyText }}</span></button><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-end"><span style="height: 20px; padding: 0 7px; display: flex; align-items: center; gap: 5px; border-radius: 6px; background: {{ rm.statusBg }}; color: {{ rm.statusInk }}; font-size: 12px; font-weight: 600"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: currentColor"></span>{{ rm.status }}</span><span style="font-size: 12px; color: var(--muted)">{{ rm.players }}</span></span></span>
+            <span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ rm.game }}</span>
+            <span style="display: flex; gap: 8px"><button type="button" class="press" style="flex: 1; height: 44px; border-radius: 11px; background: var(--ink); color: var(--onInk); font-size: 14px; font-weight: 600; text-align: center">Return to room</button><button type="button" class="press" onClick="{{ rm.askClose }}" aria-label="Close room {{ rm.code }}" style="width: 44px; height: 44px; display: grid; place-items: center; border-radius: 11px; border: 1px solid var(--border); color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button></span>
+          </div>
+        </sc-for>
+      </section>
+      <section aria-labelledby="hp-games" style="display: flex; flex-direction: column; gap: 10px">
+        <h2 id="hp-games" style="margin: 0; font-size: 18px; font-weight: 650">Choose a game</h2>
+        <div role="group" aria-label="Show games with" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px">
+          <sc-for list="{{ filters }}" as="fl" hint-placeholder-count="8"><button type="button" class="press" aria-pressed="{{ fl.on }}" onClick="{{ fl.pick }}" style="flex: none; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid {{ fl.border }}; background: {{ fl.bg }}; color: {{ fl.ink }}">{{ fl.label }}</button></sc-for>
+        </div>
+        <sc-for list="{{ shelves }}" as="sh" hint-placeholder-count="2">
+          <span style="padding-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted)">{{ sh.name }}</span>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ sh.games }}" as="g" hint-placeholder-count="4">
+              <button type="button" class="press" onClick="{{ g.pick }}" style="display: flex; align-items: stretch; gap: 0; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); overflow: hidden; text-align: left">
+                <span aria-hidden="true" style="width: 92px; flex: none; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box; background: {{ g.cover }}; gap: 3px"><sc-for list="{{ g.swatches }}" as="sw" hint-placeholder-count="4"><span style="flex: 1; height: 6px; border-radius: 3px; background: {{ sw.c }}"></span></sc-for></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600">{{ g.title }}<sc-if value="{{ g.badge }}" hint-placeholder-val="{{ false }}"><span style="height: 18px; padding: 0 5px; display: flex; align-items: center; border-radius: 5px; background: var(--accentSoft); color: var(--accentText); font-size: 9px; font-weight: 700">{{ g.badge }}</span></sc-if></span>
+                  <span style="font-size: 12px; color: var(--muted)">{{ g.meta }}</span>
+                  <span style="display: flex; gap: 4px; overflow: hidden"><sc-for list="{{ g.tags }}" as="tg" hint-placeholder-count="2"><span style="height: 20px; padding: 0 7px; display: flex; align-items: center; border-radius: 6px; background: var(--soft); font-size: 11px; font-weight: 600; white-space: nowrap">{{ tg.t }}</span></sc-for></span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+    <sc-if value="{{ isGames }}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button type="button" class="press" onClick="{{ openNew }}" style="height: 46px; border-radius: 12px; background: var(--accent); color: var(--onAccent); font-size: 14px; font-weight: 600; text-align: center">+ New game</button>
+        <button type="button" class="press" onClick="{{ openImport }}" style="height: 46px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); font-size: 14px; font-weight: 600; text-align: center">Import from text</button>
+      </div>
+      <div role="radiogroup" aria-label="Show" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ gameTabsShort }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="height: 34px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for></div>
+      <div style="display: flex; flex-direction: column; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); overflow: hidden">
+        <sc-for list="{{ myGames }}" as="mg" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--borderSoft)">
+            <span style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 40px; height: 30px; flex: none; border-radius: 7px; background: {{ mg.cover }}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ mg.title }}</span><span style="font-size: 12px; color: var(--muted)">{{ mg.edited }}</span></span><button type="button" class="press" aria-label="More for {{ mg.title }}" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg></button></span>
+            <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="height: 22px; padding: 0 8px; display: flex; align-items: center; gap: 6px; border-radius: 6px; background: {{ mg.stBg }}; color: {{ mg.stInk }}; font-size: 12px; font-weight: 600"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: currentColor"></span>{{ mg.status }}</span><sc-if value="{{ mg.problems }}" hint-placeholder-val="{{ false }}"><span style="height: 22px; padding: 0 8px; display: flex; align-items: center; border-radius: 6px; background: var(--warnBg); color: var(--warnText); font-size: 12px; font-weight: 600">{{ mg.problems }}</span></sc-if></span>
+            <span style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" class="press" style="height: 40px; border-radius: 10px; border: 1px solid var(--border); font-size: 14px; font-weight: 600; text-align: center">Edit</button><button type="button" class="press" style="height: 40px; border-radius: 10px; font-size: 14px; font-weight: 600; text-align: center; background: {{ mg.mainBg }}; color: {{ mg.mainInk }}; border: 1px solid {{ mg.mainBorder }}; opacity: {{ mg.mainOp }}">{{ mg.main }}</button></span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </main>
+  <nav aria-label="Go to" style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--border); box-shadow: 0 6px 20px rgb(24 24 27 / .12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px)">
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4"><button type="button" onClick="{{ n.pick }}" aria-current="{{ n.on }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 48px; border-radius: 999px; font-size: 11px; font-weight: 600; color: {{ n.phoneInk }}; background: {{ n.phoneBg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"></path></svg>{{ n.label }}</button></sc-for>
+  </nav>
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+    <div class="fade" onClick="{{ unselect }}" style="position: absolute; inset: 0; z-index: 40; background: var(--scrim)"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="hs-title" class="pop" style="position: absolute; z-index: 50; left: 0; right: 0; bottom: 0; max-height: 760px; display: flex; flex-direction: column; border-radius: 22px 22px 0 0; background: var(--panel); overflow: hidden">
+      <div style="position: relative; height: 170px; flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 16px 18px; box-sizing: border-box; background: {{ sel.cover }}; color: {{ sel.coverInk }}">
+        <span aria-hidden="true" style="position: absolute; top: 8px; left: 50%; translate: -50% 0; width: 36px; height: 5px; border-radius: 999px; background: rgb(255 255 255 / .6)"></span>
+        <h2 id="hs-title" style="margin: 0; font-family: {{ sel.font }}; font-size: 26px; font-weight: 800; line-height: 1.05; text-transform: {{ sel.caps }}">{{ sel.title }}</h2>
+        <span style="font-size: 13px; opacity: .85">{{ sel.meta }}</span>
+      </div>
+      <div style="flex: 1; overflow: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+        <sc-if value="{{ sel.own }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--accentSoft); color: var(--accentText); font-size: 12px; line-height: 1.45; font-weight: 500">{{ sel.own }}</p></sc-if>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55">{{ sel.desc }}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ sel.features }}" as="ft" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 8px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 600"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ft.icon }}"></path></svg>{{ ft.label }}</span></sc-for></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 18px 28px; border-top: 1px solid var(--borderSoft)">
+        <button type="button" class="press" style="height: 52px; border-radius: 14px; background: var(--accent); color: var(--onAccent); font-size: 16px; font-weight: 650; text-align: center">Open room</button>
+        <button type="button" class="press" style="height: 44px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; font-weight: 600; text-align: center">{{ sel.editLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ dlg.any }}" hint-placeholder-val="{{ false }}"><div class="fade" onClick="{{ closeDlg }}" style="position: absolute; inset: 0; z-index: 40; background: var(--scrim)"></div></sc-if>
+  <sc-if value="{{ dlg.new }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="pn-title" class="pop" style="position: absolute; z-index: 50; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; border-radius: 22px 22px 0 0; background: var(--panel); overflow: hidden">
+      <div aria-hidden="true" style="width: 36px; height: 5px; margin: 8px auto 2px; border-radius: 999px; background: var(--border)"></div>
+      <div style="display: flex; align-items: center; padding: 4px 10px 8px 18px"><h2 id="pn-title" style="flex: 1; margin: 0; font-size: 17px; font-weight: 650">New game</h2><button type="button" class="press" onClick="{{ closeDlg }}" aria-label="Close" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button></div>
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 4px 18px 16px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted)">Name<span class="field" style="display: flex; align-items: center; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)"><input type="text" value="Quiz night" enterkeyhint="done" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; color: var(--text)"></span></label>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: var(--muted)">Start from</span>
+          <div role="radiogroup" aria-label="Start from" style="display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--border); overflow: hidden">
+            <sc-for list="{{ starts }}" as="sf" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ sf.on }}" onClick="{{ sf.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border-bottom: 1px solid var(--borderSoft); background: {{ sf.phoneBg }}"><span aria-hidden="true" style="display: grid; place-items: center; width: 44px; height: 32px; flex: none; border-radius: 8px; background: {{ sf.cover }}; color: var(--muted); font-size: 18px"><span class="ic" data-i="{{ sf.glyph }}"></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ sf.label }}</span><span style="font-size: 12px; color: var(--muted)">{{ sf.sub }}</span></span><span aria-hidden="true" style="display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid {{ sf.border }}"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ sf.dot }}"></span></span></button></sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 12px 18px 28px; border-top: 1px solid var(--borderSoft)"><button type="button" class="press" style="width: 100%; height: 52px; border-radius: 14px; background: var(--accent); color: var(--onAccent); font-size: 16px; font-weight: 650; text-align: center">Create and open</button></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ dlg.import }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="pi-title" class="pop" style="position: absolute; z-index: 50; left: 0; right: 0; top: 54px; bottom: 0; display: flex; flex-direction: column; border-radius: 22px 22px 0 0; background: var(--panel); overflow: hidden">
+      <div aria-hidden="true" style="width: 36px; height: 5px; margin: 8px auto 2px; border-radius: 999px; background: var(--border)"></div>
+      <div style="display: flex; align-items: center; padding: 4px 10px 8px 18px; border-bottom: 1px solid var(--borderSoft)"><h2 id="pi-title" style="flex: 1; margin: 0; font-size: 17px; font-weight: 650">Import from text</h2><button type="button" class="press" onClick="{{ closeDlg }}" aria-label="Close" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button></div>
+      <div style="flex: 1; overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 14px">
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ steps }}" as="sp" hint-placeholder-count="4"><li style="display: flex; gap: 10px"><span style="display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: {{ sp.bg }}; color: {{ sp.ink }}; font-size: 11px; font-weight: 700">{{ sp.n }}</span><span style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45"><span>{{ sp.t }}</span><sc-if value="{{ sp.btn }}" hint-placeholder-val="{{ false }}"><button type="button" class="press" style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: var(--onInk); font-size: 14px; font-weight: 600">{{ sp.btn }}</button></sc-if></span></li></sc-for>
+        </ol>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; justify-content: space-between"><label for="pi-text" style="font-size: 13px; font-weight: 500; color: var(--muted)">Game text</label><button type="button" class="press" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 600">Paste</button></span>
+          <div class="field" style="height: 200px; border-radius: 12px; border: 1px solid var(--border); background: var(--soft); overflow: hidden"><textarea id="pi-text" spellcheck="false" placeholder="Paste the AI’s whole answer here" value="{{ importText }}" onChange="{{ onImport }}" style="width: 100%; height: 100%; box-sizing: border-box; resize: none; border: 0; outline: 0; padding: 12px 14px; background: transparent; font: 500 12px/1.55 ui-monospace, Menlo, monospace"></textarea></div>
+          <sc-if value="{{ importOk }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; color: var(--ok)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Looks like a game: “Quiz night”, 6 scenes.</span></sc-if>
+        </div>
+        <a href="#" style="font-size: 13px; font-weight: 600; text-decoration: none; color: var(--accentText)">Full guide with an example</a>
+      </div>
+      <div style="padding: 12px 18px 28px; border-top: 1px solid var(--borderSoft)"><button type="button" class="press" style="width: 100%; height: 52px; border-radius: 14px; background: var(--accent); color: var(--onAccent); font-size: 16px; font-weight: 650; text-align: center; opacity: {{ importOp }}">Import and open</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"page":{"editor":"enum","options":["host","games"],"default":"host"},"sel":{"editor":"enum","options":["none","friday","quiz","minigame","bar","draw","picture","team","pictureParty"],"default":"none"},"dialog":{"editor":"enum","options":["none","new","import"],"default":"none"},"closing":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark ? {
+      bg:'#131316', chrome:'#17171B', panel:'#1D1D22', soft:'#26262C', hover:'#26262C', border:'#2C2C33', borderSoft:'#25252B', borderStrong:'#3D3D46',
+      text:'#EDEDF0', muted:'#A1A1AB', accent:'#8B74FF', onAccent:'#120B2E', accentSoft:'#2A2440', accentText:'#B9A8FF', ink:'#EDEDF0', onInk:'#17171B', warnBg:'#33280D', warnText:'#FCD34D', ok:'#22A355', scrim:'rgb(0 0 0 / .55)', scroll:'rgb(255 255 255 / .18)'
+    } : {
+      bg:'#F6F6F7', chrome:'#FBFBFC', panel:'#FFFFFF', soft:'#F0F0F2', hover:'#F2F2F4', border:'#E4E4E8', borderSoft:'#EEEEF1', borderStrong:'#CFCFD6',
+      text:'#18181B', muted:'#63636D', accent:'#6D4FE0', onAccent:'#FFFFFF', accentSoft:'#EFEBFF', accentText:'#5638C9', ink:'#18181B', onInk:'#FFFFFF', warnBg:'#FFF6DD', warnText:'#8A3A06', ok:'#15803D', scrim:'rgb(24 24 27 / .32)', scroll:'rgb(24 24 27 / .22)'
+    };
+    const st = this.state; const setS = (o) => this.setState(o);
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const page = st.page ?? this.props.page ?? 'host';
+    const seg = (cur, defs, set) => defs.map(([k, label]) => ({ label, on: k === cur ? 'true' : 'false', color: k === cur ? 'var(--text)' : 'var(--muted)', bg: k === cur ? 'var(--panel)' : 'transparent', shadow: k === cur ? '0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)' : 'none', pick: () => set(k) }));
+    const NAV = [['host', 'Host', 'M7 4.5l13 7.5-13 7.5z', 'Open rooms and host games'], ['games', 'Games', 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', 'Your games'], ['editor', 'Editor', 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4', 'Back to the last game you edited'], ['admin', 'Admin', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', 'People, roles, rooms and logs']];
+    const FI = { quiz: 'M4 5h7v6H4z M13 5h7v6h-7z M4 13h7v6H4z M13 13h7v6h-7z', order: 'M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01', writing: 'M4 20h4L19 9l-4-4L4 16z', drawing: 'M3 21c3 0 7-1 9-5l7-9-2-2-9 7c-4 2-5 6-5 9z', uploads: 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4', votes: 'M5 12.5l4.5 4.5L19 7.5', minigames: 'M6 9h12a3 3 0 0 1 3 3v3a2 2 0 0 1-3.5 1.3L16 15H8l-1.5 1.3A2 2 0 0 1 3 15v-3a3 3 0 0 1 3-3z', teams: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-3 3-5 6-5s6 2 6 5 M17 11a2.5 2.5 0 1 0 0-5', routes: 'M6 20V10a4 4 0 0 1 4-4h8 M14 2l4 4-4 4', duels: 'M5 19l6-6 M14.5 4.5l5 5L11 18l-5-5z', challenges: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' };
+    const FL = { quiz: 'Quiz questions', order: 'Put in order', writing: 'Writing & jokes', drawing: 'Drawing', uploads: 'Photos & videos', votes: 'Voting', minigames: 'Minigames', teams: 'Teams', routes: 'The party picks a route', duels: 'Duels with bets', challenges: 'Challenges' };
+    const G = [
+      { id: 'friday', title: 'Friday Night Chaos', shelf: 'built', rounds: 12, min: 25, cover: 'radial-gradient(120% 90% at 50% 0%, #5B21B6, #1E1036 70%)', ink: '#FFFFFF', font: 'Fredoka, sans-serif', caps: 'none', sw: ['#E11D48', '#2563EB', '#D97706', '#059669'], f: ['routes', 'quiz', 'minigames', 'teams', 'votes'], badge: 'YOUR VERSION', own: 'Your own version, with changes not published yet. Rooms still play your last published version.', desc: 'The party votes on a route: Music Mayhem or Living Sculpture. Both routes end in the same finale.', timed: 'Timed rounds' },
+      { id: 'quiz', title: 'Timed quiz', shelf: 'built', rounds: 6, min: 15, cover: '#F7F7F5', ink: '#18181B', font: 'Inter, sans-serif', caps: 'none', sw: ['#334155', '#1D4ED8', '#B45309', '#047857'], f: ['quiz', 'order', 'writing'], desc: 'Timed questions with tiles and a list, an ordering round and a writing round. The host can add time, change it or close early.', timed: 'Timed rounds' },
+      { id: 'minigame', title: 'Minigame madness', shelf: 'built', rounds: 5, min: 12, cover: 'repeating-linear-gradient(135deg, #3B0764 0 10px, #12002B 10px 22px)', ink: '#FEF9C3', font: '"IBM Plex Mono", monospace', caps: 'uppercase', sw: ['#FACC15', '#F472B6', '#22D3EE', '#A3E635'], f: ['minigames', 'duels'], desc: 'Reaction duel, tap race, stop the clock and lucky doors, then one player against everyone in a final tap race.', timed: 'Timed rounds' },
+      { id: 'bar', title: 'Bar games', shelf: 'built', rounds: 8, min: 30, cover: 'linear-gradient(160deg, #2D4030, #1C2A1E)', ink: '#FDF6E3', font: '"Roboto Slab", serif', caps: 'uppercase', sw: ['#FBBF24', '#F59E0B', '#FDE68A', '#D6D3D1'], f: ['teams', 'votes', 'routes', 'challenges'], desc: 'Teams drive the bus, voting on every guess (red or black, higher or lower, inside or outside, the suit), then everyone picks left or right.', timed: 'No time limits' },
+      { id: 'draw', title: 'Draw party', shelf: 'built', rounds: 5, min: 20, cover: 'radial-gradient(#F59E0B 1.2px, #FEF3C7 1.4px) 0 0 / 14px 14px', ink: '#1F2937', font: 'Fredoka, sans-serif', caps: 'none', sw: ['#F97316', '#8B5CF6', '#0EA5E9', '#10B981'], f: ['drawing', 'votes', 'teams'], desc: 'A blind portrait of the host and a vote, a doodle to finish, the roundest circle, then teams pass the pencil and vote for the best drawing.', timed: 'Timed rounds' },
+      { id: 'picture', title: 'Picture party', shelf: 'built', rounds: 4, min: 15, cover: 'linear-gradient(160deg, #0E7490, #083344)', ink: '#ECFEFF', font: 'Fredoka, sans-serif', caps: 'none', sw: ['#5EEAD4', '#67E8F9', '#93C5FD', '#FDE68A'], f: ['uploads', 'votes'], desc: 'Players answer by uploading pictures, GIFs or short videos, shown to everyone at the reveal.', timed: 'Timed rounds' },
+      { id: 'team', title: 'Team party', shelf: 'built', rounds: 7, min: 25, cover: 'linear-gradient(160deg, #1E1B4B, #0B1026)', ink: '#E0E7FF', font: 'Oswald, sans-serif', caps: 'uppercase', sw: ['#6366F1', '#0EA5E9', '#A855F7', '#14B8A6'], f: ['teams', 'quiz', 'votes', 'duels'], desc: 'Teams picked at the start (two random teams with captains), a solo round, one player against the rest, then players pick new teams and vote.', timed: 'Timed rounds' },
+      { id: 'pictureParty', title: 'Quiz night', shelf: 'own', rounds: 6, min: 18, cover: 'linear-gradient(160deg, #FCE7F3, #FDF2F8)', ink: '#500724', font: 'Fredoka, sans-serif', caps: 'none', sw: ['#DB2777', '#7C3AED', '#F59E0B', '#0891B2'], f: ['quiz', 'writing'], desc: 'Six rounds about the office, made with an AI and tidied up in the editor.', timed: 'Timed rounds', badge: 'BY YOU' },
+    ];
+    const filter = st.filter ?? 'all';
+    const selId = st.sel ?? this.props.sel ?? 'none';
+    const sel = G.find(g => g.id === selId);
+    const hasSel = page === 'host' && Boolean(sel);
+    const card = (g) => ({ title: g.title, cover: g.cover, coverInk: g.ink, font: g.font, caps: g.caps, swatches: g.sw.map(c2 => ({ c: c2 })), badge: g.badge || '', meta: g.rounds + ' rounds · about ' + g.min + ' min', tags: g.f.slice(0, 3).map(k => ({ t: FL[k] })), more: g.f.length > 3 ? '+' + (g.f.length - 3) : '',
+      on: g.id === selId ? 'true' : 'false', border: g.id === selId ? 'var(--accent)' : 'var(--border)', ring: g.id === selId ? '0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)' : 'none', pick: () => setS({ sel: g.id }) });
+    const shown = G.filter(g => filter === 'all' || g.f.includes(filter));
+    const roomCopied = st.copied;
+    const closing = st.closing ?? (this.props.closing ? 'KX7-Q2M' : '');
+    const status = (k) => ({ lobby: ['In the lobby', 'var(--accentSoft)', 'var(--accentText)'], playing: ['Playing', 'color-mix(in srgb, #16A34A 16%, transparent)', 'var(--ok)'], paused: ['Paused', 'var(--warnBg)', 'var(--warnText)'] })[k];
+    const rooms = [['KX7-Q2M', 'Friday Night Chaos · question 4 of 8', 'playing', 9, ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899']], ['BM2-P7K', 'Bar games', 'lobby', 3, ['#8B5CF6', '#14B8A6', '#EA580C']]].map(([code, game, s, n, faces]) => { const [label, bg, ink] = status(s); return { code, game, status: label, statusBg: bg, statusInk: ink, players: n + ' players', faces: faces.map(c2 => ({ c: c2 })),
+      copyText: roomCopied === code ? 'Copied ✓' : 'Click to copy', copyInk: roomCopied === code ? 'var(--ok)' : 'var(--muted)', copy: () => setS({ copied: code }), confirm: closing === code, askClose: () => setS({ closing: code }), keep: () => setS({ closing: '' }) }; });
+    const myGames = [
+      { title: 'Friday Night Chaos', meta: 'Your version of a built-in game · 12 scenes', status: 'Published v4 · newer draft', st: 'draft', problems: '2 problems', list: [['Scene “Floor is lava”:', 'No minigame chosen.'], ['Game settings:', 'The wheel “Punishments” is not used.']], edited: 'Today, 09:12', editors: [['Sam', 'S', '#DB2777'], ['Dinny', 'D', '#6D4FE0']], main: 'Publish', mainOff: true },
+      { title: 'Quiz night', meta: '6 scenes · made with an AI', status: 'Ready to publish', st: 'ready', edited: 'Yesterday', editors: [], main: 'Publish' },
+      { title: 'Office party 2026', meta: '9 scenes', status: 'Published v2', st: 'pub', edited: '24 Nov', editors: [], main: 'Open room' },
+      { title: 'Birthday Mila', meta: '4 scenes', status: 'Not published', st: 'none', problems: '1 problem', list: [['Scene “Quiz”, part 2:', 'This question has no correct answer.']], edited: '12 Nov', editors: [['Joris', 'J', '#16A34A']], main: 'Publish', mainOff: true },
+      { title: 'Christmas quiz (copy)', meta: '11 scenes', status: 'Not published', st: 'none', edited: '2 Nov', editors: [], main: 'Publish' },
+    ];
+    const openP = st.openP ?? 0;
+    const tab = st.gtab ?? 'mine';
+    const STS = { draft: ['var(--accentSoft)', 'var(--accentText)'], ready: ['color-mix(in srgb, #16A34A 16%, transparent)', 'var(--ok)'], pub: ['color-mix(in srgb, #16A34A 16%, transparent)', 'var(--ok)'], none: ['var(--soft)', 'var(--muted)'] };
+    const dialog = st.dialog ?? this.props.dialog ?? 'none';
+    const startK = st.start ?? 'blank';
+    const importText = st.importText ?? '{\n  "title": "Quiz night",\n  "look": { "style": "birthday" },\n  "scenes": [\n    { "type": "intro", "title": "Welcome to quiz night!" },\n    { "type": "quiz", "title": "The office",\n      "questions": [\n        { "q": "Who brings the most cake?",\n          "answers": ["Mila", "Joris", "Sam", "Noor"], "correct": 0 }\n      ] },\n    { "type": "writing", "title": "Caption this" },\n    …\n  ]\n}';
+    return {
+      phoneTitle: page === 'games' ? 'Your games' : 'Host a game',
+      gameTabsShort: seg(st.gtab ?? 'mine', [['mine', 'Yours · 5'], ['shared', 'Shared · 2'], ['built', 'Built-in']], (v) => setS({ gtab: v })),
+      vars, isHost: page === 'host', isGames: page === 'games',
+      nav: NAV.map(([k, label, icon, tip]) => ({ phoneInk: k === page ? 'var(--accentText)' : 'var(--muted)', phoneBg: k === page ? 'var(--accentSoft)' : 'transparent', label, icon, tip, on: k === page ? 'true' : 'false', color: k === page ? 'var(--text)' : 'var(--muted)', bg: k === page ? 'var(--panel)' : 'transparent', shadow: k === page ? '0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)' : 'none', pick: () => (k === 'host' || k === 'games') && setS({ page: k }) })),
+      rooms,
+      filters: [['all', 'All']].concat(Object.keys(FL).map(k => [k, FL[k]])).map(([k, label]) => ({ label, on: k === filter ? 'true' : 'false', border: k === filter ? 'var(--text)' : 'var(--border)', bg: k === filter ? 'var(--text)' : 'var(--panel)', ink: k === filter ? 'var(--bg)' : 'var(--text)', pick: () => setS({ filter: k }) })),
+      shelves: [['Your games', 'own'], ['Built-in games', 'built']].map(([name, k]) => ({ name, games: shown.filter(g => g.shelf === k).map(card) })).filter(s => s.games.length),
+      cols: hasSel ? 3 : 4, roomCols: hasSel ? 1 : 2, panelW: hasSel ? '400px' : '0px', hasSel,
+      sel: sel ? { title: sel.title, cover: sel.cover, coverInk: sel.ink, font: sel.font, caps: sel.caps, meta: sel.rounds + ' rounds · about ' + sel.min + ' minutes', own: sel.own || '', desc: sel.desc,
+        stats: [{ v: String(sel.rounds), l: 'rounds' }, { v: '~' + sel.min + ' min', l: 'to play' }, { v: sel.timed === 'Timed rounds' ? 'Timed' : 'Untimed', l: sel.timed === 'Timed rounds' ? 'rounds' : 'host closes' }],
+        features: sel.f.map(k => ({ label: FL[k], icon: FI[k] })), editLabel: sel.shelf === 'own' ? 'Edit' : sel.own ? 'Edit your version' : 'Make your own version', canRestore: Boolean(sel.own) } : { title: '', features: [], stats: [] },
+      unselect: () => setS({ sel: 'none' }),
+      gameTabs: seg(tab, [['mine', 'Your games · 5'], ['shared', 'Shared with you · 2'], ['built', 'Built-in · 7']], (v) => setS({ gtab: v })),
+      myGames: myGames.map((g, i) => ({ title: g.title, meta: g.meta, status: g.status, stBg: STS[g.st][0], stInk: STS[g.st][1], problems: g.problems || '', list: (g.list || []).map(([where, what]) => ({ where, what })), isOpen: i === openP && Boolean(g.problems), open: i === openP ? 'true' : 'false', rot: i === openP ? 180 : 0, toggle: () => setS({ openP: i === openP ? -1 : i }),
+        edited: g.edited, editors: g.editors.map(([n, i2, col]) => ({ n, i: i2, c: col })), cover: G[[0, 7, 6, 4, 1][i]].cover,
+        main: g.main, mainLabel: g.main + ' ' + g.title + (g.mainOff ? ' (fix the problems first)' : ''), mainBg: g.mainOff ? 'transparent' : g.main === 'Open room' ? 'var(--accent)' : 'var(--ink)', mainInk: g.mainOff ? 'var(--muted)' : g.main === 'Open room' ? 'var(--onAccent)' : 'var(--onInk)', mainBorder: g.mainOff ? 'var(--border)' : 'transparent', mainOp: g.mainOff ? .7 : 1 })),
+      dlg: { any: dialog !== 'none', new: dialog === 'new', import: dialog === 'import' }, closeDlg: () => setS({ dialog: 'none' }), openNew: () => setS({ dialog: 'new' }), openImport: () => setS({ dialog: 'import' }),
+      starts: [['blank', 'A blank game', 'Just an intro scene', '+', 'var(--soft)']].concat(G.filter(g => ['friday', 'quiz', 'draw'].includes(g.id)).map(g => [g.id, 'A copy of ' + g.title, g.rounds + ' rounds', '', g.cover])).map(([k, label, sub, glyph, cover]) => ({ label, sub, glyph, cover, phoneBg: k === startK ? 'var(--accentSoft)' : 'transparent', dot: k === startK ? 'var(--accent)' : 'transparent', on: k === startK ? 'true' : 'false', border: k === startK ? 'var(--accent)' : 'var(--border)', ring: k === startK ? '0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)' : 'none', pick: () => setS({ start: k }) })),
+      steps: [['1', 'Copy the instructions and paste them into the AI chat.', 'Copy instructions for an AI'], ['2', 'Describe your game in a sentence or two. The AI asks a few short questions first; answer them, or say “just make it”.', ''], ['3', 'Copy the AI’s whole answer, paste it here and press Import. The editor opens with your game as a draft.', ''], ['4', 'Check it there: problems are explained on the scene they concern. Rehearse, then publish.', '']].map(([n, t, btn], i) => ({ n, t, btn, bg: i < 2 ? 'var(--accent)' : 'var(--soft)', ink: i < 2 ? 'var(--onAccent)' : 'var(--muted)' })),
+      importText, onImport: (e) => setS({ importText: e.target.value }), importOk: importText.trim().startsWith('{'), importOp: importText.trim() ? 1 : .5, modEnter: mac ? '⌘↵' : 'Ctrl ↵',
+    };
+  }
+}
+</script>
+</body>
+</html>

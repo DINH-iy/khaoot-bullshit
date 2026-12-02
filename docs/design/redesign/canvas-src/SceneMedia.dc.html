@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5638C9}a:hover{color:#3F25A0}
+.md button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.md input{font:inherit;color:inherit}
+.md .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,border-color 150ms ease-out}
+.md .press:active{transform:scale(.97)}
+.md .ghost:hover{background:var(--hover)}
+.md .file{transition:box-shadow 150ms ease-out,transform 150ms ease-out}
+.md .file:hover{transform:translateY(-2px)}
+.md .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.md :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.md .pop{animation:md-pop 200ms cubic-bezier(.2,.8,.2,1) both}
+.md .fade{animation:md-fade 160ms ease-out both}
+@keyframes md-fade{from{opacity:0}}
+.md .swap{animation:md-swap 180ms ease-out both}
+@keyframes md-pop{from{opacity:0;transform:scale(.97)}}
+@keyframes md-swap{from{opacity:0;transform:translateY(4px)}}
+.md *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.md *:hover{scrollbar-color:var(--scroll) transparent}
+@media (prefers-reduced-motion: reduce){.md .pop,.md .swap{animation:none}.md .press,.md .file{transition:none}.md .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="→"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14 M0 0m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14 M0 0m12 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="→"]::before{content:none}
+.ic[data-i="♪"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="♪"]::before{content:none}
+.ic[data-i="♫"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M12 18V2l7 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M12 18V2l7 4'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="♫"]::before{content:none}
+</style>
+</helmet>
+<div class="md" style="{{ vars }}; width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: var(--bg); background-image: linear-gradient(90deg, var(--chrome) 0 252px, transparent 252px, transparent calc(100% - 352px), var(--panel) calc(100% - 352px))"></div>
+  <div aria-hidden="true" inert style="position: absolute; left: 0; right: 0; top: 0; height: 56px; display: grid"><header style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 0 12px; background: var(--chrome); border-bottom: 1px solid var(--border); position: relative; z-index: 30">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+      <button type="button" class="press ghost" aria-label="p. Menu" style="display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px 0 4px; border-radius: 8px">
+        <span aria-hidden="true" style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--text); color: var(--bg); font: 700 15px Georgia, serif">p.</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+        <div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600; padding: 0 6px">Friday Night Chaos</span><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 500">Draft</span></div>
+        <div style="display: flex; align-items: center; gap: 6px; padding-left: 6px; font-size: 12px; color: var(--muted); white-space: nowrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Saved<span aria-hidden="true">·</span>about 25 min<span aria-hidden="true">·</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg>1 problem</span>
+        </div>
+      </div>
+    </div>
+    <div role="tablist" aria-label="Editor view" style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)">
+      <button type="button" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6v5H4z M14 14h6v5h-6z M10 7.5h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"></path></svg>Flow</button>
+      <button type="button" role="tab" aria-selected="true" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13v10H3z M19 8v10H7"></path></svg>Scene</button>
+      <button type="button" role="tab" aria-selected="false" style="display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01"></path></svg>Look</button>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px">
+      <button type="button" class="press sec" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); font-size: 13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>Search<kbd style="font: 500 11px Inter, sans-serif; padding: 2px 5px; border-radius: 5px; background: var(--soft); color: var(--muted)">{{ hdrSearch }}</kbd></button>
+      <button type="button" class="press ghost" aria-label="Undo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+      <button type="button" class="press ghost" aria-label="Redo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5 M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <span role="img" aria-label="Sam and you are editing" style="display: flex; padding-left: 6px">
+        <span style="display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: #DB2777; color: #FFFFFF; font-size: 11px; font-weight: 600; box-shadow: 0 0 0 2px var(--chrome)">S</span>
+        <span style="display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: #6D4FE0; color: #FFFFFF; font-size: 11px; font-weight: 600; box-shadow: 0 0 0 2px var(--chrome)">D</span>
+      </span>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <button type="button" class="press sec" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg>Rehearse</button>
+      <button type="button" class="press prim" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--accent); color: var(--onAccent); font-size: 13px; font-weight: 600">Publish<span aria-hidden="true" style="display: grid; place-items: center; min-width: 18px; height: 18px; margin-right: -4px; border-radius: 999px; background: #FDE68A; color: #78350F; font-size: 11px; font-weight: 700">1</span></button>
+    </div>
+  </header></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: var(--scrim)"></div>
+
+  <div class="pop" role="dialog" aria-modal="true" aria-labelledby="md-title" style="position: absolute; left: 50%; top: 50%; width: 1080px; height: 720px; margin: -360px 0 0 -540px; display: grid; grid-template-rows: 60px auto minmax(0, 1fr) 52px; border-radius: 18px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 30px 80px rgb(0 0 0 / .3); overflow: hidden">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--borderSoft)">
+      <h2 id="md-title" style="margin: 0; font-size: 17px; font-weight: 700">Media library</h2>
+      <span style="font-size: 12px; color: var(--muted)">For “Music Mayhem” · question 4</span>
+      <span style="flex: 1"></span>
+      <div role="tablist" aria-label="Add from" style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)">
+        <sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ v.on }}" onClick="{{ v.pick }}" class="press" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: {{ v.color }}; background: {{ v.bg }}; box-shadow: {{ v.shadow }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ v.icon }}"></path></svg>{{ v.label }}</button></sc-for>
+      </div>
+      <button type="button" class="press ghost" aria-label="Close" style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: var(--muted)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.x }}"></path></svg></button>
+    </div>
+
+    <sc-if value="{{ is.lib }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--borderSoft)">
+        <label class="field" style="display: flex; align-items: center; gap: 8px; width: 260px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.search }}"></path></svg><input type="search" placeholder="Search files" aria-label="Search files" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px"></label>
+        <div role="radiogroup" aria-label="Kind of file" style="display: flex; gap: 4px"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ k.on }}" onClick="{{ k.pick }}" class="press" style="height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid {{ k.border }}; background: {{ k.bg }}; color: {{ k.ink }}">{{ k.label }}</button></sc-for></div>
+        <span style="flex: 1"></span>
+        <button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px">Game: This game<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.chev }}"></path></svg></button>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0">
+        <div style="padding: 16px 20px; overflow: auto">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 72px; margin-bottom: 16px; border-radius: 12px; border: 1.5px dashed var(--borderStrong); color: var(--muted); font-size: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.upload }}"></path></svg>Drop files here, or <button type="button" class="press" style="height: 30px; padding: 0 12px; border-radius: 8px; background: var(--ink); color: var(--onInk); font-size: 13px; font-weight: 600">Upload a file</button><span style="font-size: 12px">Pictures, GIFs, videos, songs</span></div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{ files }}" as="f" hint-placeholder-count="8">
+              <button type="button" class="file" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; border: 1px solid {{ f.border }}; box-shadow: {{ f.ring }}; text-align: left">
+                <span aria-hidden="true" style="position: relative; height: 100px; border-radius: 8px; background: {{ f.bg }}; display: grid; place-items: center; color: #FFFFFF; font-size: 22px"><span class="ic" data-i="{{ f.glyph }}"></span><sc-if value="{{ f.badge }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 6px; bottom: 6px; height: 18px; padding: 0 6px; display: flex; align-items: center; border-radius: 5px; background: rgb(0 0 0 / .55); font-size: 10px; font-weight: 700">{{ f.badge }}</span></sc-if></span>
+                <span style="padding: 0 4px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.name }}</span>
+                <span style="padding: 0 4px 2px; font-size: 11px; color: var(--muted)">{{ f.meta }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <aside aria-label="Details" class="swap" style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-left: 1px solid var(--borderSoft); background: var(--chrome)">
+          <span aria-hidden="true" style="height: 150px; border-radius: 10px; background: {{ cur.bg }}; display: grid; place-items: center; color: #FFFFFF; font-size: 34px"><span class="ic" data-i="{{ cur.glyph }}"></span></span>
+          <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 650">{{ cur.name }}</span><span style="font-size: 12px; color: var(--muted)">{{ cur.meta }}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 600; color: var(--text)">In this game</span>{{ cur.used }}</div>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted)">Credit
+            <span class="field" style="display: flex; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel)"><input type="text" placeholder="Composer, licence" value="{{ cur.credit }}" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px; color: var(--text)"></span>
+          </label>
+          <span style="flex: 1"></span>
+          <button type="button" class="press" style="height: 40px; border-radius: 10px; background: var(--ink); color: var(--onInk); font-size: 14px; font-weight: 600; text-align: center">Use this</button>
+          <button type="button" class="press" style="height: 34px; border-radius: 9px; border: 1px solid #DC2626; color: #B91C1C; font-size: 13px; font-weight: 600; text-align: center">Remove from the library</button>
+          <span style="font-size: 11px; color: var(--muted); text-align: center">Only possible when no game uses it.</span>
+        </aside>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ is.yt }}" hint-placeholder-val="{{ false }}">
+      <div></div>
+      <div class="swap" style="display: grid; place-items: center; padding: 32px">
+        <div style="width: 560px; display: flex; flex-direction: column; gap: 16px">
+          <h3 style="margin: 0; font-size: 18px; font-weight: 700">Import a song from YouTube</h3>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted)">Use a single public YouTube video of up to 20 minutes. Only the audio is kept, as an MP3 in your library.</p>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted)">YouTube video link
+            <span class="field" style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)"><input type="url" value="https://www.youtube.com/watch?v=…" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text)"></span>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted)">Track name
+            <span class="field" style="display: flex; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border)"><input type="text" value="Intro riff" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text)"></span>
+          </label>
+          <div style="display: flex; gap: 8px; align-items: center"><button type="button" class="press" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: var(--ink); color: var(--onInk); font-size: 14px; font-weight: 600"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .35); border-top-color: #FFFFFF"></span>Importing audio…</button><span style="font-size: 12px; color: var(--muted)">Usually a few seconds</span></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ is.trim }}" hint-placeholder-val="{{ false }}">
+      <div></div>
+      <div class="swap" style="display: flex; flex-direction: column; gap: 14px; padding: 20px 28px; min-height: 0">
+        <div style="display: flex; align-items: baseline; justify-content: space-between"><h3 style="margin: 0; font-size: 18px; font-weight: 700">Trim “Intro riff”</h3><span style="font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums">Whole song 3:42</span></div>
+
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted)">Whole song · drag the purple edges</span>
+          <div style="position: relative; height: 84px; border-radius: 10px; background: var(--soft); overflow: hidden">
+            <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 8px 0; width: 100%; height: calc(100% - 16px)">
+              <defs><clipPath id="trim-sel"><rect x="{{ selX }}" y="0" width="{{ selW }}" height="120"></rect></clipPath></defs>
+              <line x1="0" x2="1000" y1="60" y2="60" stroke="var(--borderStrong)" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+              <path d="{{ wavePath }}" fill="var(--borderStrong)"></path>
+              <path d="{{ wavePath }}" fill="var(--accent)" clip-path="url(#trim-sel)"></path>
+            </svg>
+            <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 22%; right: 45%; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); box-sizing: border-box; background: color-mix(in srgb, var(--accent) 8%, transparent)"></span>
+            <button type="button" aria-label="Start of the clip, 0:48.6" style="position: absolute; top: 0; bottom: 0; left: 22%; width: 12px; margin-left: -6px; border-radius: 4px; background: var(--accent); cursor: ew-resize"></button>
+            <button type="button" aria-label="End of the clip, 1:01.0" style="position: absolute; top: 0; bottom: 0; right: 45%; width: 12px; margin-right: -6px; border-radius: 4px; background: var(--accent); cursor: ew-resize"></button>
+          </div>
+          <div aria-hidden="true" style="position: relative; height: 14px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums">
+            <sc-for list="{{ ticks }}" as="tk" hint-placeholder-count="8"><span style="position: absolute; left: {{ tk.x }}%; translate: {{ tk.shift }} 0">{{ tk.t }}</span></sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted)">The clip, zoomed in · drag the round handles to fade</span>
+            <span style="display: flex; align-items: center; gap: 8px">
+              <button type="button" class="press" onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--onInk); font-size: 13px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ playIcon }}"></path></svg>{{ playText }}<kbd style="font: 500 11px Inter, sans-serif; opacity: .6">Space</kbd></button>
+              <button type="button" class="press" role="switch" aria-checked="{{ loopOn }}" onClick="{{ toggleLoop }}" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{ loopBorder }}; background: {{ loopBg }}; color: {{ loopInk }}; font-size: 13px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4 M3 11V9a3 3 0 0 1 3-3h15 M7 22l-4-4 4-4 M21 13v2a3 3 0 0 1-3 3H3"></path></svg>Loop</button>
+            </span>
+          </div>
+          <div style="position: relative; flex: 1; min-height: 150px; border-radius: 12px; background: var(--soft); overflow: hidden">
+            <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 14px 0; width: 100%; height: calc(100% - 28px)">
+              <defs><clipPath id="trim-played"><rect x="0" y="0" width="{{ zoomPlayed }}" height="120"></rect></clipPath></defs>
+              <line x1="0" x2="1000" y1="60" y2="60" stroke="var(--borderStrong)" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+              <path d="{{ zoomPath }}" fill="var(--accent)" fill-opacity=".45"></path>
+              <path d="{{ zoomPath }}" fill="var(--accent)" clip-path="url(#trim-played)"></path>
+              <polygon points="{{ fadeTop }}" fill="var(--soft)" fill-opacity=".82"></polygon>
+              <polygon points="{{ fadeBottom }}" fill="var(--soft)" fill-opacity=".82"></polygon>
+              <polyline points="{{ fadeLine }}" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"></polyline>
+            </svg>
+            <button type="button" aria-label="Fade in, 0.5 seconds" style="position: absolute; top: 9px; left: {{ fadeInPct }}%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--panel); border: 2px solid var(--text); cursor: ew-resize"></button>
+            <button type="button" aria-label="Fade out, 1.0 seconds" style="position: absolute; top: 9px; left: {{ fadeOutPct }}%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--panel); border: 2px solid var(--text); cursor: ew-resize"></button>
+            <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{ zoomPlayedPct }}%; border-left: 2px solid var(--text)"></span>
+            <span style="position: absolute; bottom: 8px; left: {{ zoomPlayedPct }}%; translate: -50% 0; height: 18px; padding: 0 6px; display: flex; align-items: center; border-radius: 5px; background: var(--text); color: var(--panel); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums">0:53.2</span>
+            <span style="position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums">0:48.6</span>
+            <span style="position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums">1:01.0</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border)">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted)"><span style="color: var(--text)">Clip</span><span style="font-variant-numeric: tabular-nums">12.4 s long</span><span style="flex: 1"></span><span style="font-weight: 500">Playhead at 0:53.2</span></span>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{ clipFields }}" as="cf" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-left: {{ cf.pad }}px; border-left: {{ cf.rule }}">
+                <span style="display: flex; align-items: center; gap: 6px; height: 18px; font-size: 12px; color: var(--muted)">
+                  <sc-if value="{{ cf.icon }}" hint-placeholder-val="{{ false }}"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="{{ cf.icon }}"></path></svg></sc-if>
+                  <span style="flex: 1">{{ cf.label }}</span>
+                  <sc-if value="{{ cf.snap }}" hint-placeholder-val="{{ false }}"><button type="button" class="press ghost" title="Set {{ cf.label }} to the playhead (0:53.2)" aria-label="Set {{ cf.label }} to the playhead" style="display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--accentText); white-space: nowrap"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M0 0h10L5 5z M4.25 4h1.5v8h-1.5z"></path></svg>Playhead</button></sc-if>
+                </span>
+                <span class="field" style="display: flex; align-items: center; height: 36px; border-radius: 9px; border: 1px solid var(--border)">
+                  <button type="button" class="press ghost" aria-label="{{ cf.label }} 0.1 s less" style="width: 30px; height: 34px; border-radius: 8px 0 0 8px; text-align: center; color: var(--muted)">−</button>
+                  <input type="text" inputmode="decimal" aria-label="{{ cf.label }} in seconds" value="{{ cf.v }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; text-align: right; font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums">
+                  <span style="padding-left: 3px; font-size: 12px; color: var(--muted)">s</span>
+                  <button type="button" class="press ghost" aria-label="{{ cf.label }} 0.1 s more" style="width: 30px; height: 34px; border-radius: 0 8px 8px 0; text-align: center; color: var(--muted)">+</button>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: var(--muted)">Arrow keys move a selected edge by 0.1 s, Shift by 1 s. A clip is at least 0.1 s. The original song stays in the library.</p>
+      </div>
+    </sc-if>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 20px; border-top: 1px solid var(--borderSoft); font-size: 12px; color: var(--muted)">
+      <span aria-hidden="true" style="width: 160px; height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden"><span style="display: block; width: 16%; height: 100%; background: var(--accent)"></span></span><span style="font-variant-numeric: tabular-nums">312 MB of 2 GB used</span>
+      <span style="flex: 1"></span>
+      <sc-if value="{{ is.trim }}" hint-placeholder-val="{{ false }}"><button type="button" class="press" onClick="{{ openSave }}" aria-haspopup="dialog" style="height: 34px; padding: 0 14px; border-radius: 9px; background: var(--ink); color: var(--onInk); font-size: 13px; font-weight: 600">Save as new song…</button></sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ save.form }}" hint-placeholder-val="{{ false }}">
+    <div class="fade" onClick="{{ closeSave }}" style="position: absolute; inset: 0; z-index: 90; background: var(--scrim)"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="sv-title" class="pop" style="position: absolute; z-index: 100; left: 50%; top: 50%; translate: -50% -50%; width: 460px; display: flex; flex-direction: column; border-radius: 16px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 24px 60px rgb(0 0 0 / .22); overflow: hidden">
+      <div style="display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 6px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><h2 id="sv-title" style="margin: 0; font-size: 16px; font-weight: 650">Save as a new song</h2><span style="font-size: 13px; line-height: 1.45; color: var(--muted)">Makes an MP3 of just this part. The full song stays in your library.</span></span>
+        <button type="button" class="press ghost" onClick="{{ closeSave }}" aria-label="Close" style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 12px 18px 18px">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--soft)">
+          <span aria-hidden="true" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: #5B21B6; color: #FFFFFF; font-size: 18px"><span class="ic" data-i="♪"></span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; font-weight: 600">0:48.6 <span class="ic" data-i="→"></span> 1:01.0</span><span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums">12.4 s · fade in 0.5 s · fade out 1.0 s</span></span>
+          <button type="button" class="press" aria-label="Listen to the clip" style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--panel); border: 1px solid var(--border)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg></button>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted)">Name
+          <span class="field" style="display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)"><input type="text" value="Thriller · chorus" aria-label="Name" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text)"></span>
+        </label>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">Sound quality</span>
+          <div role="radiogroup" aria-label="Sound quality" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft)">
+            <sc-for list="{{ qualities }}" as="q" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ q.on }}" onClick="{{ q.pick }}" class="press" style="height: 30px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; color: {{ q.color }}; background: {{ q.bg }}; box-shadow: {{ q.shadow }}">{{ q.label }}</button></sc-for>
+          </div>
+          <span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums">About {{ qSize }} · plenty for a party speaker</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Use it in this question</span><span style="font-size: 12px; color: var(--muted)">Swaps it in for “Thriller” in Music Mayhem · question 4</span></span>
+          <button type="button" role="switch" aria-checked="{{ useOn }}" aria-label="Use it in this question" onClick="{{ toggleUse }}" style="position: relative; flex: none; width: 36px; height: 22px; border-radius: 999px; background: {{ useBg }}"><span style="position: absolute; top: 3px; left: {{ useX }}px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: left 180ms cubic-bezier(.2,.8,.2,1)"></span></button>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--borderSoft); background: var(--chrome)">
+        <span style="flex: 1; font-size: 12px; color: var(--muted)">Uses {{ qSize }} of your 1.7 GB left</span>
+        <button type="button" class="press ghost" onClick="{{ closeSave }}" style="height: 34px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 600">Cancel <span style="font-weight: 500; color: var(--muted)">Esc</span></button>
+        <button type="button" class="press" onClick="{{ doSave }}" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 9px; background: var(--accent); color: var(--onAccent); font-size: 13px; font-weight: 600">Save song <span style="font-weight: 500; opacity: .75">{{ saveKey }}</span></button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ save.done }}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="pop" style="position: absolute; z-index: 100; right: 24px; bottom: 24px; width: 360px; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 12px 32px rgb(0 0 0 / .16)">
+      <span aria-hidden="true" style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, #16A34A 16%, transparent); color: #15803D"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; font-weight: 600">Saved “Thriller · chorus”</span><span style="font-size: 12px; color: var(--muted)">Now playing in question 4</span></span>
+      <button type="button" class="press ghost" onClick="{{ closeSave }}" style="height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600">Undo</button>
+      <button type="button" class="press" onClick="{{ toLib }}" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 600">Show</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"view":{"editor":"enum","options":["lib","yt","trim"],"default":"lib"},"save":{"editor":"enum","options":["none","form","done"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark ? { warn:'#FBBF24', onAccent:'#120B2E',
+      bg:'#131316', chrome:'#17171B', panel:'#1D1D22', soft:'#26262C', hover:'#26262C', border:'#2C2C33', borderSoft:'#25252B', borderStrong:'#3D3D46',
+      text:'#EDEDF0', muted:'#A1A1AB', accent:'#8B74FF', accentSoft:'#2A2440', accentText:'#B9A8FF', ink:'#EDEDF0', onInk:'#17171B', scrim:'rgb(0 0 0 / .5)', scroll:'rgb(255 255 255 / .18)'
+    } : { warn:'#B45309', onAccent:'#FFFFFF',
+      bg:'#F6F6F7', chrome:'#FBFBFC', panel:'#FFFFFF', soft:'#F0F0F2', hover:'#F2F2F4', border:'#E4E4E8', borderSoft:'#EEEEF1', borderStrong:'#CFCFD6',
+      text:'#18181B', muted:'#63636D', accent:'#6D4FE0', accentSoft:'#EFEBFF', accentText:'#5638C9', ink:'#18181B', onInk:'#FFFFFF', scrim:'rgb(24 24 27 / .3)', scroll:'rgb(24 24 27 / .22)'
+    };
+    const hdrMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const ic = { x:'M6 6l12 12 M18 6L6 18', chev:'M6 9l6 6 6-6', search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4', play:'M7 4.5l13 7.5-13 7.5z', upload:'M12 15V3 M7 8l5-5 5 5 M5 14v6h14v-6', folder:'M3 6h6l2 2h10v11H3z', yt:'M3 7h18v10H3z M10 9.5l5 2.5-5 2.5z', cut:'M6 4a2 2 0 1 0 0 .01z M6 16a2 2 0 1 0 0 .01z M8 6l12 12 M8 18L20 6' };
+    const view = this.state.view ?? this.props.view ?? 'lib';
+    const segd = (key, label, icon) => ({ label, icon, on: key === view ? 'true' : 'false', color: key === view ? 'var(--text)' : 'var(--muted)', bg: key === view ? 'var(--panel)' : 'transparent', shadow: key === view ? '0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)' : 'none', pick: () => this.setState({ view: key }) });
+    const kind = this.state.kind ?? 'all';
+    const F = [
+      { id: 1, k: 'pic', name: 'record.png', meta: 'Picture · 84 KB', bg: '#2A2340', glyph: '◉', used: 'Music Mayhem · question 4', credit: '' },
+      { id: 2, k: 'pic', name: 'stage-lights.jpg', meta: 'Picture · 1.2 MB', bg: '#1E3A8A', glyph: '✦', used: 'Opening', credit: 'Unsplash' },
+      { id: 3, k: 'vid', name: 'opening.mp4', meta: 'Video · 0:45 · 18 MB', bg: '#111827', glyph: '▶', badge: '0:45', used: 'Opening', credit: '' },
+      { id: 4, k: 'gif', name: 'dance.gif', meta: 'GIF · 2.4 MB', bg: '#9D174D', glyph: '✺', badge: 'GIF', used: 'Not used yet', credit: '' },
+      { id: 5, k: 'song', name: 'Intro riff', meta: 'Song · 0:12 · from YouTube', bg: '#5B21B6', glyph: '♪', badge: '0:12', used: 'Music Mayhem · question 4', credit: 'Own recording' },
+      { id: 6, k: 'song', name: 'Quiz bed · upbeat', meta: 'Song · 2:30 · standard', bg: '#0F766E', glyph: '♫', badge: '2:30', used: 'Game playlist', credit: 'Standard song' },
+      { id: 7, k: 'pic', name: 'podium.png', meta: 'Picture · 220 KB', bg: '#78350F', glyph: '▟', used: 'Shared finale', credit: '' },
+      { id: 8, k: 'song', name: 'Tick-tock', meta: 'Song · 1:00 · standard', bg: '#1F2937', glyph: '◷', badge: '1:00', used: 'Not used yet', credit: 'Standard song' },
+    ];
+    const shown = F.filter(f => kind === 'all' || f.k === kind || (kind === 'pic' && f.k === 'gif'));
+    const curId = this.state.cur ?? 1;
+    const cur = F.find(f => f.id === curId) || F[0];
+    return {
+      ...(() => { const sv = this.state.save ?? this.props.save ?? 'none'; const q = this.state.q ?? 'std'; const use = this.state.use ?? true;
+        const QS = { std: ['Standard', '0.2 MB'], high: ['High', '0.3 MB'], best: ['Best', '0.5 MB'] };
+        return { save: { form: sv === 'form', done: sv === 'done' }, openSave: () => this.setState({ save: 'form' }), closeSave: () => this.setState({ save: 'none' }), doSave: () => this.setState({ save: 'done' }), toLib: () => this.setState({ save: 'none', view: 'lib' }),
+          saveKey: hdrMac ? '⌘↵' : 'Ctrl ↵', qSize: QS[q][1], useOn: use ? 'true' : 'false', useBg: use ? 'var(--accent)' : 'var(--borderStrong)', useX: use ? 17 : 3, toggleUse: () => this.setState({ use: !use }),
+          qualities: Object.keys(QS).map(k => ({ label: QS[k][0], on: k === q ? 'true' : 'false', color: k === q ? 'var(--text)' : 'var(--muted)', bg: k === q ? 'var(--panel)' : 'transparent', shadow: k === q ? '0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)' : 'none', pick: () => this.setState({ q: k }) })) }; })(),
+      hdrSearch: hdrMac ? '⌘K' : 'Ctrl K', vars, ic, is: { lib: view === 'lib', yt: view === 'yt', trim: view === 'trim' },
+      views: [segd('lib', 'Library', ic.folder), segd('yt', 'From YouTube', ic.yt), segd('trim', 'Trim a song', ic.cut)],
+      kinds: [['all', 'All'], ['pic', 'Pictures'], ['vid', 'Videos'], ['song', 'Songs']].map(([k, label]) => ({ label, on: k === kind ? 'true' : 'false', border: k === kind ? 'var(--ink)' : 'var(--border)', bg: k === kind ? 'var(--ink)' : 'transparent', ink: k === kind ? 'var(--onInk)' : 'var(--text)', pick: () => this.setState({ kind: k }) })),
+      files: shown.map(f => Object.assign({ badge: '' }, f, { on: f.id === cur.id ? 'true' : 'false', border: f.id === cur.id ? 'var(--accent)' : 'var(--border)', ring: f.id === cur.id ? '0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)' : 'none', pick: () => this.setState({ cur: f.id }) })),
+      cur,
+      playText: this.state.playing ? 'Pause' : 'Play clip', playLabel: this.state.playing ? 'Pause' : 'Play the clip', playIcon: this.state.playing ? 'M7 5h3v14H7z M14 5h3v14h-3z' : 'M7 4.5l13 7.5-13 7.5z', togglePlay: () => this.setState({ playing: !this.state.playing }),
+      loopOn: this.state.loop ? 'true' : 'false', loopBorder: this.state.loop ? 'var(--accent)' : 'var(--border)', loopBg: this.state.loop ? 'var(--accentSoft)' : 'transparent', loopInk: this.state.loop ? 'var(--accentText)' : 'var(--text)', toggleLoop: () => this.setState({ loop: !this.state.loop }),
+      clipFields: [{ label: 'Start', v: '48.6', snap: true, icon: '', pad: 0, rule: 'none' }, { label: 'End', v: '61.0', snap: true, icon: '', pad: 0, rule: 'none' }, { label: 'Fade in', v: '0.5', snap: false, icon: 'M1 11L8 2h9', pad: 12, rule: '1px solid var(--borderSoft)' }, { label: 'Fade out', v: '1.0', snap: false, icon: 'M1 2h9l7 9', pad: 0, rule: 'none' }],
+      fadeFields: [{ label: 'Fade in', v: '0.5', icon: 'M1 11L8 2h9' }, { label: 'Fade out', v: '1.0', icon: 'M1 2h9l7 9' }],
+      ...(() => {
+        // 192 peaks, like the app: a seeded, music-like envelope (quiet intro, verses, louder choruses)
+        let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        const N = 192; const peaks = [];
+        for (let i = 0; i < N; i++) {
+          const t = i / N;
+          const env = t < .06 ? t / .06 * .45 : t > .95 ? (1 - t) / .05 * .5 : (Math.sin(t * Math.PI * 5.2) > .2 ? .92 : .58);
+          const beat = .72 + .28 * Math.abs(Math.sin(i * 1.9));
+          peaks.push(Math.max(.04, Math.min(1, env * beat * (.7 + .3 * rnd()))));
+        }
+        const top = peaks.map((p, i) => (i / (N - 1) * 1000).toFixed(1) + ',' + (60 - p * 56).toFixed(1));
+        const bottom = peaks.map((p, i) => (i / (N - 1) * 1000).toFixed(1) + ',' + (60 + p * 56).toFixed(1)).reverse();
+        const Z = 160; const zoom = [];
+        for (let i = 0; i < Z; i++) { const src = 42 + i / (Z - 1) * 64; const lo = Math.floor(src); const fr = src - lo; const base = peaks[lo] * (1 - fr) + peaks[Math.min(N - 1, lo + 1)] * fr; zoom.push(Math.max(.05, Math.min(1, base * (.78 + .22 * Math.abs(Math.sin(i * 2.7))) ))); }
+        const zt = zoom.map((p, i) => (i / (Z - 1) * 1000).toFixed(1) + ',' + (60 - p * 56).toFixed(1));
+        const zb = zoom.map((p, i) => (i / (Z - 1) * 1000).toFixed(1) + ',' + (60 + p * 56).toFixed(1)).reverse();
+        const fi = 0.5 / 12.4 * 1000, fo = 1000 - 1.0 / 12.4 * 1000;
+        const zoomExtra = {
+          zoomPath: 'M' + zt.join(' L') + ' L' + zb.join(' L') + ' Z',
+          fadeTop: '0,0 1000,0 1000,60 ' + fo.toFixed(1) + ',4 ' + fi.toFixed(1) + ',4 0,60',
+          fadeBottom: '0,120 1000,120 1000,60 ' + fo.toFixed(1) + ',116 ' + fi.toFixed(1) + ',116 0,60',
+          fadeLine: '0,60 ' + fi.toFixed(1) + ',4 ' + fo.toFixed(1) + ',4 1000,60',
+          fadeInPct: (fi / 10).toFixed(2), fadeOutPct: (fo / 10).toFixed(2), zoomPlayed: 370, zoomPlayedPct: 37,
+        };
+        const total = 222;
+        return {
+          wavePath: 'M' + top.join(' L') + ' L' + bottom.join(' L') + ' Z',
+          selX: 220, selW: 330,
+          ...zoomExtra,
+          ticks: [0, 30, 60, 90, 120, 150, 180, 210].map(sec => ({ x: (sec / total * 100).toFixed(2), t: Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'), shift: sec === 0 ? '0' : '-50%' })),
+        };
+      })(),
+    };
+  }
+}
+</script>
+</body>
+</html>

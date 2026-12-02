@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Switch row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ui{font-family:Inter,system-ui,sans-serif;color:var(--text,#18181B);-webkit-font-smoothing:antialiased}
+button.ui{border:0;margin:0;font:inherit;cursor:pointer}
+.ui button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.ui button:disabled{cursor:default}
+.ui input{font:inherit;color:inherit}
+.ui .ui-press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.ui .ui-press:not(:disabled):active{transform:scale(.97)}
+.ui .ui-press:focus-visible,.ui .ui-field:focus-within{outline:0;box-shadow:0 0 0 3px rgb(109 79 224 / .18),0 0 0 1px var(--accent,#6D4FE0)}
+.ui .ui-hov:not(:disabled):hover{background:var(--hover,#F1F1F3)}
+.ui .ui-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+@keyframes ui-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes ui-sheet{from{transform:translateY(100%)}}
+@keyframes ui-fade{from{opacity:0}}
+.ui .ui-spin{animation:ui-spin 900ms linear infinite}
+.ui .ui-in{animation:ui-in 200ms cubic-bezier(.2,.8,.2,1) both}
+.ui .ui-sheet{animation:ui-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.ui .ui-fade{animation:ui-fade 160ms ease-out both}
+@media (prefers-reduced-motion: reduce){.ui *{animation:none!important;transition:none!important}.ui .ui-press:active{transform:none}}
+</style>
+</helmet>
+<div class="ui" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: {{ padY }}px 0; opacity: {{ op }}">
+  <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+    <span style="display: flex; align-items: center; gap: 6px; font-size: {{ fs }}px; font-weight: 500"><span class="ui-ell">{{ label }}</span><sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; border-radius: 6px; background: var(--soft, #F0F0F2); color: var(--muted, #63636D); font-size: 11px; font-weight: 600; white-space: nowrap"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>{{ locked }}</span></sc-if></span>
+    <sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: var(--muted, #63636D)">{{ hint }}</span></sc-if>
+  </span>
+  <button type="button" role="switch" class="ui-press" aria-checked="{{ onStr }}" aria-label="{{ label }}" disabled="{{ dis }}" onClick="{{ flip }}" style="position: relative; flex: none; margin-top: 1px; width: {{ w }}px; height: {{ hgt }}px; border-radius: 999px; background: {{ bg }}"><span style="position: absolute; top: 3px; left: {{ x }}px; width: {{ k }}px; height: {{ k }}px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: left 180ms cubic-bezier(.2,.8,.2,1)"></span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "string", "default": "Players see the scores"}, "hint": {"editor": "string", "default": "Hidden until a scoreboard when off"}, "on": {"editor": "boolean", "default": true}, "disabled": {"editor": "boolean", "default": false}, "locked": {"editor": "string", "default": ""}, "surface": {"editor": "enum", "options": ["desktop", "phone"], "default": "desktop"}, "$preview": {"width": 380, "height": 64}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+renderVals() {
+    const p = this.props; const on = this.state.on ?? !!p.on; const phone = p.surface === 'phone';
+    const w = phone ? 44 : 36, hgt = phone ? 26 : 22, k = hgt - 6;
+    const off = !!p.disabled || !!p.locked;
+    return {
+      label: p.label || '', hint: p.hint || '', locked: p.locked || '', onStr: on ? 'true' : 'false', dis: off ? 'true' : 'false',
+      bg: on ? 'var(--accent, #6D4FE0)' : 'var(--borderStrong, #CFCFD6)', x: on ? w - k - 3 : 3, w, hgt, k,
+      fs: phone ? 15 : 14, padY: phone ? 10 : 8, op: p.disabled ? .5 : 1,
+      flip: () => { if (!off) this.setState({ on: !on }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

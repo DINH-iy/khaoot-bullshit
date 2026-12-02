@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test bench + minigame tryout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bn button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.bn .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out}
+.bn .press:active{transform:scale(.97)}
+.bn .press:hover{background-color:var(--hover)}
+.bn :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:1px;border-radius:8px}
+.bn .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.bn .sec{background:var(--panel);box-shadow:inset 0 0 0 1px var(--border)}
+.bn .pri{background:var(--accent);color:var(--onAccent)}
+.bn .pri:hover{background:var(--accentHover)}
+.bn .sel{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--border);font-size:13px;font-weight:500;white-space:nowrap}
+.bn .lbl{font-size:12px;color:var(--muted);white-space:nowrap}
+.bn .ico{display:grid;place-items:center;width:28px;height:28px;border-radius:7px}
+.bn .frame{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px var(--border),0 8px 24px rgb(0 0 0 / .12);background:#000}
+.bn .frame > .in{position:absolute;left:0;top:0;transform-origin:0 0}
+.bn .cap{display:flex;align-items:center;gap:4px;height:28px;font-size:12px;font-weight:600}
+.bn .sw{position:relative;width:30px;height:18px;border-radius:999px;flex:none}
+.bn .sw span{position:absolute;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .3)}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="↻"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8 M21 3v5h-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8 M21 3v5h-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="↻"]::before{content:none}
+.ic[data-i="🎱"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎱"]::before{content:none}
+.ic[data-i="👆"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 14a8 8 0 0 1-8 8 M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1 M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 14a8 8 0 0 1-8 8 M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1 M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="👆"]::before{content:none}
+.ic[data-i="📱"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="📱"]::before{content:none}
+</style>
+</helmet>
+<div class="bn" style="{{ vars }}; width: 1440px; height: 900px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <!-- top bar -->
+  <header style="flex: none; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px 0 10px; background: var(--chrome); border-bottom: 1px solid var(--border)">
+    <button type="button" class="press btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>{{ back }}</button>
+    <span style="width: 1px; height: 20px; background: var(--border)"></span>
+    <span style="font-size: 14px; font-weight: 650">{{ title }}</span>
+    <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--soft); font-size: 12px; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums">KX7-Q2M</span>
+    <span style="flex: 1"></span>
+    <span class="lbl">Phone model</span>
+    <button type="button" class="press sel"><span class="ic" data-i="📱"></span> iPhone 15 · 393 × 852<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M6 9l6 6 6-6"></path></svg></button>
+    <button type="button" role="switch" aria-checked="{{ realOn }}" class="press" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 13px; font-weight: 500"><span class="sw" style="background: {{ realBg }}"><span style="left: {{ realX }}px"></span></span>Real phones too</button>
+    <div role="group" aria-label="Phones" style="display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 2px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border); background: var(--panel)"><button type="button" class="press ico" aria-label="One phone less">−</button><span aria-live="polite" style="min-width: 64px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">{{ count }} {{ countWord }}</span><button type="button" class="press ico" aria-label="One phone more">+</button></div>
+  </header>
+
+  <!-- tryout strip (30) -->
+  <sc-if value="{{ tryout }}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; background: var(--chrome); border-bottom: 1px solid var(--border)">
+    <span class="lbl">Minigame</span>
+    <button type="button" class="press sel" style="min-width: 190px; justify-content: space-between"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="ic" data-i="{{ gameI }}"></span>{{ game }}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M6 9l6 6 6-6"></path></svg></button>
+    <sc-if value="{{ pool }}" hint-placeholder-val="{{ false }}">
+      <span class="lbl" style="margin-left: 6px">Balls</span><div role="group" aria-label="Ball behaviour" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--soft)"><sc-for list="{{ presets }}" as="b" hint-placeholder-count="3"><button type="button" aria-pressed="{{ b.on }}" style="height: 28px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 600; background: {{ b.bg }}; color: {{ b.ink }}; box-shadow: {{ b.sh }}">{{ b.n }}</button></sc-for></div>
+      <span class="lbl" style="margin-left: 6px">Start</span><button type="button" class="press sel">Racked<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M6 9l6 6 6-6"></path></svg></button>
+    </sc-if>
+    <span style="flex: 1; padding-left: 8px; font-size: 13px; color: var(--muted)">{{ status }}</span>
+    <button type="button" class="press btn sec"><span class="ic" data-i="↻"></span> Replay</button>
+    <button type="button" class="press btn pri">▶ {{ playLabel }}</button>
+  </div></sc-if>
+
+  <!-- stage: host or shared screen + phones -->
+  <div style="flex: 1; min-height: 0; display: flex; gap: 20px; padding: 16px 20px 20px; background: var(--bg)">
+    <div style="flex: none; display: flex; flex-direction: column; gap: 4px">
+      <div class="cap"><span>{{ hostCap }}</span><span style="flex: 1"></span><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ hostSub }}</span></div>
+      <sc-if value="{{ hostRoom }}" hint-placeholder-val="{{ true }}"><div class="frame" style="width: {{ hostW }}px; height: {{ hostH }}px"><div class="in" style="transform: scale({{ hostS }})"><dc-import name="HostRoom" hint-size="1440px,900px"></dc-import></div></div></sc-if>
+      <sc-if value="{{ tvTap }}" hint-placeholder-val="{{ false }}"><div class="frame" style="width: {{ hostW }}px; height: {{ hostH }}px"><div class="in" style="transform: scale({{ hostS }})"><dc-import name="MgStage" surface="tv" phase="play" hint-size="1440px,810px"></dc-import></div></div></sc-if>
+      <sc-if value="{{ tvPool }}" hint-placeholder-val="{{ false }}"><div class="frame" style="width: {{ hostW }}px; height: {{ hostH }}px"><div class="in" style="transform: scale({{ hostS }})"><dc-import name="H2HTv_pool" hint-size="1440px,810px"></dc-import></div></div></sc-if>
+      <span style="padding-top: 8px; font-size: 12px; color: var(--muted); max-width: {{ hostW }}px">{{ hint }}</span>
+    </div>
+    <div style="flex: 1; min-width: 0; display: grid; grid-template-columns: repeat({{ cols }}, max-content); align-content: start; justify-content: end; gap: 14px 16px">
+      <sc-for list="{{ phones }}" as="ph" hint-placeholder-count="4"><figure style="margin: 0; display: flex; flex-direction: column; gap: 4px">
+        <figcaption class="cap"><span style="flex: 1">{{ ph.n }}</span><button type="button" class="press ico" aria-label="Landscape for {{ ph.n }}" title="Landscape" style="width: 26px; height: 26px; color: var(--muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v10H3z"></path></svg></button><button type="button" class="press ico" aria-label="Reload {{ ph.n }}" title="Reload this phone" style="width: 26px; height: 26px; color: var(--muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7 M20 4v7h-7"></path></svg></button></figcaption>
+        <div class="frame" style="width: {{ pw }}px; height: {{ ph2 }}px; border-radius: 16px">
+          <div class="in" style="transform: scale({{ ps }})">
+            <sc-if value="{{ ph.tiles }}" hint-placeholder-val="{{ false }}"><dc-import name="QPhone_tiles" hint-size="390px,844px"></dc-import></sc-if>
+            <sc-if value="{{ ph.saved }}" hint-placeholder-val="{{ false }}"><dc-import name="QPhone_tilesSaved" hint-size="390px,844px"></dc-import></sc-if>
+            <sc-if value="{{ ph.tap }}" hint-placeholder-val="{{ false }}"><dc-import name="MgStage" surface="phone" phase="play" hint-size="390px,844px"></dc-import></sc-if>
+            <sc-if value="{{ ph.pool }}" hint-placeholder-val="{{ false }}"><dc-import name="H2H_pool" hint-size="390px,844px"></dc-import></sc-if>
+          </div>
+        </div>
+      </figure></sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["bench","tryout","pool"],"default":"bench"},"phones":{"editor":"number","default":4},"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props; const mode = p.mode || 'bench'; const n = Math.max(1, Number(p.phones) || 4); const dark = p.dark === true || p.dark === 'true';
+    const T = dark ? { bg: '#131316', chrome: '#17171B', panel: '#1D1D22', soft: '#26262C', hover: '#26262C', border: '#2C2C33', text: '#EDEDF0', muted: '#A1A1AB', accent: '#8B74FF', accentHover: '#9C88FF', onAccent: '#120B2E' }
+      : { bg: '#F6F6F7', chrome: '#FBFBFC', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#F1F1F3', border: '#E4E4E8', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentHover: '#5F42D2', onAccent: '#FFFFFF' };
+    const vars = Object.entries(T).map(([a, b]) => '--' + a + ':' + b).join(';');
+    const tryout = mode !== 'bench'; const pool = mode === 'pool';
+    // host frame: 16:10 host room or 16:9 shared screen; phones fill the rest
+    const cols = n === 1 ? 1 : 2; const availH = tryout ? 900 - 52 - 52 - 36 : 900 - 52 - 36; const rows = Math.ceil(n / cols);
+    const ph2 = Math.min(560, Math.floor((availH - rows * 32 - (rows - 1) * 14) / rows)); const ps = ph2 / 844; const pw = Math.round(390 * ps);
+    const ratio = tryout ? 810 / 1440 : 900 / 1440;
+    const hostW = Math.floor(Math.min(1440 - 40 - 24 - (cols * pw + (cols - 1) * 16), (availH - 80) / ratio)); const hostS = hostW / 1440; const hostH = Math.round(hostW * ratio);
+    const names = ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6'];
+    const phones = Array.from({ length: Math.min(n, 4) }, (_, i) => ({ n: names[i], tiles: mode === 'bench' && i % 2 === 0, saved: mode === 'bench' && i % 2 === 1, tap: mode === 'tryout', pool: pool }));
+    const presets = ['Arcade', 'Real', 'Slow'].map((x, i) => ({ n: x, on: i === 0 ? 'true' : 'false', bg: i === 0 ? 'var(--panel)' : 'transparent', ink: i === 0 ? 'var(--text)' : 'var(--muted)', sh: i === 0 ? '0 1px 2px rgb(0 0 0 / .12)' : 'none' }));
+    return {
+      vars, tryout, pool, presets, phones, cols, pw, ph2, ps: ps.toFixed(4), hostW, hostH, hostS: hostS.toFixed(4),
+      back: tryout ? 'Back to host menu' : 'Back to editor',
+      title: tryout ? 'Minigame tryout' : 'Test bench · Friday Night Chaos',
+      count: String(n), countWord: n === 1 ? 'phone' : 'phones',
+      realOn: 'false', realBg: 'var(--soft)', realX: 2,
+      game: pool ? '8-ball pool' : 'Tap race', gameI: pool ? '🎱' : '👆',
+      status: pool ? 'One phone: free play, just you at the table.' : 'Current round: Tap race',
+      playLabel: pool ? 'Free play' : 'Play selected',
+      hostRoom: !tryout, tvTap: mode === 'tryout', tvPool: pool,
+      hostCap: tryout ? 'Shared screen' : 'Host screen', hostSub: tryout ? 'what the TV shows' : 'you, hosting',
+      hint: tryout ? 'Pick any minigame, press Play. Each phone is its own player; Replay runs the same game again.' : 'Each phone is its own player and joins by itself. Turn on Real phones too to join with your own phone as well.',
+    };
+  }
+}
+</script>
+</body>
+</html>

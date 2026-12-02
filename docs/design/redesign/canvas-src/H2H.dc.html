@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Head-to-head</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.hh button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.hh .press{transition:transform 90ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out}
+.hh .press:active{transform:scale(.95)}
+.hh :focus-visible{outline:3px solid var(--gText);outline-offset:2px;border-radius:12px}
+.hh .pulse{animation:hh-pulse 1.4s ease-in-out infinite}
+.hh .pop{animation:hh-pop 420ms cubic-bezier(.34,1.56,.64,1) both}
+@keyframes hh-pulse{50%{opacity:.45}}
+@keyframes hh-pop{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion: reduce){.hh .pulse,.hh .pop{animation:none}.hh .press{transition:none}.hh .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="⏱"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2L14 2 M12 14L15 11 M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2L14 2 M12 14L15 11 M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="⏱"]::before{content:none}
+.ic[data-i="⏸"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1Z M7 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1Z M7 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="⏸"]::before{content:none}
+.ic[data-i="♟️"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z M5 21h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z M5 21h14'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="♟️"]::before{content:none}
+.ic[data-i="✊"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11.5V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1.4 M14 10V8a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2 M10 9.9V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v5 M6 14a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11.5V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1.4 M14 10V8a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2 M10 9.9V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v5 M6 14a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✊"]::before{content:none}
+.ic[data-i="✋"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2 M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8 M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2 M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8 M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✋"]::before{content:none}
+.ic[data-i="✌️"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M8.12 8.12 12 12 M20 4 8.12 15.88 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M14.8 14.8 20 20'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M8.12 8.12 12 12 M20 4 8.12 15.88 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M14.8 14.8 20 20'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✌️"]::before{content:none}
+.ic[data-i="✕"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18 M0 0m6 6 12 12'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18 M0 0m6 6 12 12'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="✕"]::before{content:none}
+.ic[data-i="❌"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z M3 9h18 M3 15h18 M9 3v18 M15 3v18'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z M3 9h18 M3 15h18 M9 3v18 M15 3v18'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="❌"]::before{content:none}
+.ic[data-i="🎱"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎱"]::before{content:none}
+.ic[data-i="🏆"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🏆"]::before{content:none}
+.ic[data-i="🐢"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z M4.82 7.9 8 10 M15.18 7.9 12 10 M16.93 10H20a2 2 0 0 1 0 4H2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z M4.82 7.9 8 10 M15.18 7.9 12 10 M16.93 10H20a2 2 0 0 1 0 4H2'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🐢"]::before{content:none}
+.ic[data-i="🐾"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M18 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M18 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🐾"]::before{content:none}
+.ic[data-i="🔁"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m17 2 4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M0 0m7 22-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m17 2 4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M0 0m7 22-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🔁"]::before{content:none}
+.ic[data-i="🛡️"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🛡️"]::before{content:none}
+</style>
+</helmet>
+<div class="hh" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--gBgCss); color: var(--gText); font-family: Inter, system-ui, sans-serif">
+
+<!-- ============ PHONE ============ -->
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+    <div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+    <div style="flex: none; display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--gMuted)"><span style="display: flex; align-items: center; gap: 8px"><img src="{{ g.cv }}" alt="" style="width: 32px; height: 20px; object-fit: cover; border-radius: 6px">{{ g.name }}</span><span style="font-variant-numeric: tabular-nums">{{ g.right }}</span></div>
+    <!-- versus bar -->
+    <div style="flex: none; margin: 0 16px 10px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 8px; border-radius: 16px; background: var(--gSurface)">
+      <span style="display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px; border-radius: 12px; box-shadow: {{ me.ring }}"><span style="flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #6D4FE0; color: #FFFFFF; font-size: 13px; font-weight: 800">D</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 14px; font-weight: 700">You</span><span style="font-size: 11px; color: var(--gMuted); white-space: nowrap">{{ me.sub }}</span></span></span>
+      <span style="font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums">{{ score }}</span>
+      <span style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; padding: 4px; border-radius: 12px; box-shadow: {{ them.ring }}"><span style="display: flex; flex-direction: column; align-items: flex-end; min-width: 0"><span style="font-size: 14px; font-weight: 700">Sam</span><span style="font-size: 11px; color: var(--gMuted); white-space: nowrap">{{ them.sub }}</span></span><span style="flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #3B82F6; color: #FFFFFF; font-size: 13px; font-weight: 800">S</span></span>
+    </div>
+    <div style="flex: none; text-align: center; font-size: 15px; font-weight: 800; color: {{ turnInk }}; padding-bottom: 8px" class="{{ turnCls }}">{{ turn }}</div>
+
+    <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 16px 28px">
+
+      <!-- rock paper scissors -->
+      <sc-if value="{{ k.rps }}" hint-placeholder-val="{{ false }}">
+        <span style="text-align: center; font-size: 13px; color: var(--gMuted)">Last round: <span class="ic" data-i="✊"></span> against <span class="ic" data-i="✌️"></span> · you won it</span>
+        <div role="radiogroup" aria-label="Your pick" style="flex: 1; display: grid; grid-template-rows: repeat(3, 1fr); gap: 10px"><sc-for list="{{ rps }}" as="r" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" class="press" style="display: flex; align-items: center; gap: 18px; padding: 0 22px; border-radius: 24px; background: {{ r.bg }}; box-shadow: {{ r.ring }}"><span style="font-size: 54px"><span class="ic" data-i="{{ r.e }}"></span></span><span style="display: flex; flex-direction: column"><span style="font-size: 24px; font-weight: 800">{{ r.n }}</span><span style="font-size: 12px; color: var(--gMuted)">{{ r.beats }}</span></span></button></sc-for></div>
+        <span style="text-align: center; font-size: 13px; color: var(--gMuted)">Both pick at once · a tie is played again</span>
+      </sc-if>
+
+      <!-- tic-tac-toe -->
+      <sc-if value="{{ k.ttt }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center"><div role="grid" aria-label="Tic-tac-toe board" style="display: grid; grid-template-columns: repeat(3, 104px); grid-template-rows: repeat(3, 104px); gap: 8px"><sc-for list="{{ ttt }}" as="c" hint-placeholder-count="9"><button type="button" class="press" aria-label="{{ c.label }}" style="display: grid; place-items: center; border-radius: 18px; background: {{ c.bg }}; color: {{ c.ink }}; font-size: 56px; font-weight: 900; box-shadow: {{ c.ring }}">{{ c.m }}</button></sc-for></div></div>
+        <span style="text-align: center; font-size: 13px; color: var(--gMuted)">You are <span class="ic" data-i="✕"></span> · three in a row wins</span>
+      </sc-if>
+
+      <!-- chess -->
+      <sc-if value="{{ k.chess }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--gMuted)"><span>Sam took: ♙ ♙ ♘</span><span>You took: ♟ ♝</span></div>
+        <div role="grid" aria-label="Chess board, you are white" style="display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 10px; overflow: hidden; aspect-ratio: 1"><sc-for list="{{ chess }}" as="c" hint-placeholder-count="64"><button type="button" aria-label="{{ c.label }}" style="position: relative; display: grid; place-items: center; background: {{ c.bg }}; color: {{ c.ink }}; font-size: 30px; line-height: 1; text-shadow: {{ c.shadow }}; box-shadow: {{ c.ring }}">{{ c.p }}<sc-if value="{{ c.dot }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; width: 14px; height: 14px; border-radius: 50%; background: rgb(0 0 0 / .25)"></span></sc-if></button></sc-for></div>
+        <span style="text-align: center; font-size: 13px; color: var(--gMuted)">Knight selected · tap a dot to move · last move e7–e5</span>
+        <div style="margin-top: auto; display: flex; gap: 8px"><button type="button" class="press" style="flex: 1; height: 46px; border-radius: 14px; background: var(--gSurface); font-size: 14px; font-weight: 700; text-align: center">Offer a draw</button><button type="button" class="press" style="flex: 1; height: 46px; border-radius: 14px; background: var(--gSurface); color: #F87171; font-size: 14px; font-weight: 700; text-align: center">Give up</button></div>
+      </sc-if>
+
+      <!-- creature duel -->
+      <sc-if value="{{ k.creature }}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{ sides }}" as="sd" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; color: var(--gMuted)">{{ sd.n }}</span><div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 6px"><sc-for list="{{ sd.team }}" as="c" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 14px; background: var(--gSurface); box-shadow: {{ c.ring }}; opacity: {{ c.op }}"><span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: {{ c.fs }}px"><span class="ic" data-i="{{ c.e }}"></span></span><sc-if value="{{ c.tag }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: #FBBF24">{{ c.tag }}</span></sc-if></span><span style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.n }}</span><span style="height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--gText) 12%, transparent)"><span style="display: block; width: {{ c.hp }}%; height: 100%; border-radius: 999px; background: {{ c.hc }}"></span></span><span style="font-size: 11px; color: var(--gMuted); font-variant-numeric: tabular-nums">{{ c.hpt }}</span></div></sc-for></div></div>
+        </sc-for>
+        <span style="font-size: 13px; font-weight: 700">Pick a move for Ember</span>
+        <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px"><sc-for list="{{ cmoves }}" as="m" hint-placeholder-count="4"><button type="button" class="press" style="grid-column: span {{ m.span }}; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 14px; border-radius: 18px; background: {{ m.bg }}; color: #FFFFFF"><span style="font-size: 18px; font-weight: 800">{{ m.e }} {{ m.n }}</span><span style="font-size: 12px; opacity: .85">{{ m.d }}</span></button></sc-for></div>
+      </sc-if>
+
+      <!-- 8-ball pool -->
+      <sc-if value="{{ k.pool }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700"><span style="display: flex; align-items: center; gap: 6px">You · solids <span style="display: flex; gap: 3px"><sc-for list="{{ myBalls }}" as="b" hint-placeholder-count="7"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{ b.c }}; opacity: {{ b.op }}"></span></sc-for></span></span><span style="color: #FBBF24"><span class="ic" data-i="⏱"></span> 0:14</span></div>
+        <div style="flex: 1; min-height: 0; display: flex; justify-content: center"><img src="/_blob/23a0d64c25837731ab6540eeca285860" alt="Pool table from the game, aiming the cue ball at the 3" style="height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 24px rgb(0 0 0 / .45))"></div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700"><span>Power</span><span style="font-variant-numeric: tabular-nums">62%</span></span><span style="height: 14px; border-radius: 999px; background: linear-gradient(90deg, #22C55E, #FBBF24 60%, #EF4444); position: relative"><span style="position: absolute; left: 62%; top: -4px; width: 6px; height: 22px; margin-left: -3px; border-radius: 3px; background: #FFFFFF; box-shadow: 0 0 0 2px #0E0E13"></span></span></div>
+          <button type="button" class="press" aria-label="Spin: top-left" style="flex: none; position: relative; width: 52px; height: 52px; border-radius: 50%; background: #FFFFFF"><span style="position: absolute; left: 16px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: #E11D48"></span></button>
+        </div>
+        <div style="display: flex; gap: 8px"><button type="button" class="press" style="flex: 1; height: 46px; border-radius: 14px; background: var(--gSurface); font-size: 14px; font-weight: 700; text-align: center">◀ Fine aim ▶</button><button type="button" class="press" style="flex: 1.3; height: 46px; border-radius: 14px; background: var(--gAccent); color: var(--gOnAccent); font-size: 16px; font-weight: 800; text-align: center">Shoot</button></div>
+      </sc-if>
+
+      <!-- result + replay -->
+      <sc-if value="{{ k.result }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+          <span class="pop" style="font-size: 80px; line-height: 1"><span class="ic" data-i="🏆"></span></span>
+          <span style="font-size: 32px; font-weight: 800">You win!</span>
+          <span style="font-size: 15px; color: var(--gMuted)">Checkmate in 24 moves · +250 chips</span>
+          <div role="img" aria-label="Replay, move 24 of 24" style="width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 12px; border-radius: 18px; background: var(--gSurface)">
+            <div style="display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 2.2; border-radius: 8px; overflow: hidden"><sc-for list="{{ mini }}" as="c" hint-placeholder-count="32"><span style="background: {{ c }}"></span></sc-for></div>
+            <span style="display: flex; align-items: center; gap: 10px"><span style="font-size: 18px">▶</span><span style="flex: 1; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--gText) 15%, transparent)"><span style="display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--gAccent)"></span></span><span style="font-size: 12px; color: var(--gMuted); font-variant-numeric: tabular-nums">24 / 24</span></span>
+          </div>
+          <span style="font-size: 12px; color: var(--gMuted)">The replay disappears when the room ends.</span>
+        </div>
+        <div style="display: flex; gap: 8px"><button type="button" class="press" style="flex: 1; height: 52px; border-radius: 16px; background: var(--gSurface); font-size: 15px; font-weight: 700; text-align: center">Save as video</button><button type="button" class="press" style="flex: 1; height: 52px; border-radius: 16px; background: var(--gAccent); color: var(--gOnAccent); font-size: 15px; font-weight: 800; text-align: center">Rematch</button></div>
+      </sc-if>
+
+      <!-- audience pick -->
+      <sc-if value="{{ k.pick }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px">
+          <span style="text-align: center; font-size: 22px; font-weight: 800">Who wins this pool match?</span>
+          <span style="text-align: center; font-size: 14px; color: var(--gMuted)">Watch the shared screen · 100 points per correct pick</span>
+          <div role="radiogroup" aria-label="Pick the winner" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 260px"><sc-for list="{{ picks }}" as="p" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ p.on }}" onClick="{{ p.pick }}" class="press" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: 24px; background: {{ p.bg }}; box-shadow: {{ p.ring }}"><span style="display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: {{ p.c }}; color: #FFFFFF; font-size: 30px; font-weight: 800">{{ p.i }}</span><span style="font-size: 20px; font-weight: 800">{{ p.n }}</span><span style="font-size: 12px; color: var(--gMuted)">{{ p.votes }}</span></button></sc-for></div>
+          <span style="text-align: center; font-size: 12px; color: var(--gMuted)">Voting closes when the break shot is played</span>
+        </div>
+      </sc-if>
+
+      <!-- give up -->
+      <sc-if value="{{ k.giveup }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px">
+          <div style="padding: 20px; border-radius: 22px; background: var(--gSurface); display: flex; flex-direction: column; gap: 12px">
+            <span style="font-size: 20px; font-weight: 800">Give up against Sam?</span>
+            <span style="font-size: 14px; line-height: 1.5; color: var(--gMuted)">Sam wins the match and the 250 chips. You can’t undo this.</span>
+            <button type="button" class="press" style="height: 52px; border-radius: 16px; background: #E11D48; color: #FFFFFF; font-size: 16px; font-weight: 800; text-align: center">Yes, give up</button>
+            <button type="button" class="press" style="height: 52px; border-radius: 16px; background: color-mix(in srgb, var(--gText) 8%, transparent); font-size: 16px; font-weight: 700; text-align: center">Keep playing</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ============ SHARED SCREEN ============ -->
+<sc-if value="{{ isTv }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 18px; padding: 36px 56px 32px; box-sizing: border-box">
+    <div style="flex: none; display: flex; align-items: center; justify-content: space-between"><span style="height: 34px; padding: 0 14px 0 4px; display: flex; align-items: center; gap: 10px; border-radius: 999px; background: var(--gSurface); font-size: 16px; font-weight: 600; color: var(--gMuted)"><img src="{{ g.cv }}" alt="" style="width: 42px; height: 26px; object-fit: cover; border-radius: 999px">Head-to-head · {{ g.name }}</span><span style="font-size: 17px; font-weight: 600; color: var(--gMuted)">{{ g.tvRight }}</span></div>
+    <div style="flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 30px">
+      <span style="display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 20px; background: var(--gSurface); box-shadow: {{ tvA.ring }}"><span style="display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: {{ tvA.c }}; color: #FFFFFF; font-size: 24px; font-weight: 800">{{ tvA.i }}</span><span style="display: flex; flex-direction: column"><span style="font-size: 26px; font-weight: 800">{{ tvA.n }}</span><span style="font-size: 15px; color: var(--gMuted)">{{ tvA.sub }}</span></span></span>
+      <span style="font-size: 44px; font-weight: 900; font-variant-numeric: tabular-nums">{{ tvScore }}</span>
+      <span style="display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 10px 16px; border-radius: 20px; background: var(--gSurface); box-shadow: {{ tvB.ring }}"><span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 26px; font-weight: 800">{{ tvB.n }}</span><span style="font-size: 15px; color: var(--gMuted)">{{ tvB.sub }}</span></span><span style="display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: {{ tvB.c }}; color: #FFFFFF; font-size: 24px; font-weight: 800">{{ tvB.i }}</span></span>
+    </div>
+
+    <sc-if value="{{ k.pool }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 260px; gap: 24px"><div style="min-height: 0; display: flex; align-items: center; justify-content: center"><img src="/_blob/adc61a0803c605cd6f1298bb570f03ce" alt="Pool table from the game: Sam aims the cue ball at the 3" style="width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 20px 40px rgb(0 0 0 / .5))"></div><div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 18px; font-weight: 800">The room picked</span><sc-for list="{{ tvPicks }}" as="p" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 700"><span>{{ p.n }}</span><span>{{ p.v }}</span></span><span style="height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--gText) 10%, transparent)"><span style="display: block; width: {{ p.pct }}%; height: 100%; border-radius: 999px; background: {{ p.c }}"></span></span></div></sc-for><span style="margin-top: auto; font-size: 14px; line-height: 1.5; color: var(--gMuted)">Shot clock 20 s. Sam aims on their phone; everyone watches here.</span></div></div></sc-if>
+
+    <sc-if value="{{ k.chess }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 48px"><div style="height: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 14px; overflow: hidden"><sc-for list="{{ chess }}" as="c" hint-placeholder-count="64"><span style="display: grid; place-items: center; background: {{ c.bg }}; color: {{ c.ink }}; font-size: 46px; text-shadow: {{ c.shadow }}; box-shadow: {{ c.last }}">{{ c.p }}</span></sc-for></div><div style="display: flex; flex-direction: column; gap: 10px; width: 300px"><span style="font-size: 18px; font-weight: 800">Moves</span><sc-for list="{{ moveList }}" as="m" hint-placeholder-count="6"><span style="display: flex; gap: 14px; height: 36px; padding: 0 12px; align-items: center; border-radius: 10px; background: var(--gSurface); font-size: 16px; font-variant-numeric: tabular-nums"><span style="color: var(--gMuted)">{{ m.n }}</span><span style="font-weight: 700">{{ m.w }}</span><span>{{ m.b }}</span></span></sc-for></div></div></sc-if>
+
+    <sc-if value="{{ k.creature }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center"><sc-for list="{{ tvCreatures }}" as="c" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; align-items: center; gap: 16px"><span class="{{ c.cls }}" style="font-size: 170px; line-height: 1"><span class="ic" data-i="{{ c.e }}"></span></span><span style="font-size: 30px; font-weight: 800">{{ c.n }}</span><span style="width: 360px; height: 18px; border-radius: 999px; background: color-mix(in srgb, var(--gText) 10%, transparent)"><span style="display: block; width: {{ c.hp }}%; height: 100%; border-radius: 999px; background: {{ c.hc }}"></span></span><span style="font-size: 18px; color: var(--gMuted)">{{ c.hpt }}</span><sc-if value="{{ c.hit }}" hint-placeholder-val="{{ false }}"><span class="pop" style="height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: 999px; background: #E11D48; font-size: 18px; font-weight: 800">{{ c.hit }}</span></sc-if></div></sc-for></div></sc-if>
+
+    <sc-if value="{{ k.replay }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 16px"><div style="flex: 1; min-height: 0; aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px"><sc-for list="{{ ttt }}" as="c" hint-placeholder-count="9"><span style="display: grid; place-items: center; border-radius: 22px; background: {{ c.bg }}; color: {{ c.ink }}; font-size: 90px; font-weight: 900; box-shadow: {{ c.ring }}">{{ c.m }}</span></sc-for></div><div style="width: 640px; display: flex; align-items: center; gap: 16px"><span style="font-size: 22px"><span class="ic" data-i="⏸"></span></span><span style="flex: 1; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--gText) 12%, transparent)"><span style="display: block; width: 71%; height: 100%; border-radius: 999px; background: var(--gAccent)"></span></span><span style="font-size: 16px; color: var(--gMuted); font-variant-numeric: tabular-nums">Move 5 of 7</span></div></div></sc-if>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["phone","tv"],"default":"phone"},"game":{"editor":"enum","options":["rps","ttt","chess","creature","pool","result","pick","giveup","replay"],"default":"rps"},"look":{"editor":"enum","options":["studio","clean"],"default":"studio"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const COVER = {"reaction": "/_blob/e2fe8cf2d6d1149791d97f4c6ad7044f", "clap": "/_blob/708b92e1201c1bbef326d4d22503a1fc", "tap": "/_blob/cfb8092eba137f2dafe8aefbfda05e65", "speed": "/_blob/073b8050c4d8a2ed6a1d4d5f51dabf7d", "brick": "/_blob/a296ddbd6236c12ce1eaedbb15ab5080", "clock": "/_blob/f4f37370a430de9a65f2c14d1d16743b", "doors": "/_blob/3f9c9a789796df9a4c7f90233702815a", "circle": "/_blob/4f8330d1aaee2b991b22289d60de9299", "cut": "/_blob/64048387268b00eb1d291bdd9e579e95", "angle": "/_blob/d23712efa6c89ca38de99fd89cd63780", "dots": "/_blob/32ebf65cd6a98e0813e13a47b51bead2", "graph": "/_blob/0493acca8435180c1eb498a488d52be3", "coin": "/_blob/2b966aa05e13bc1697c9a74b08910294", "roulette": "/_blob/9627971d0101f23328307644ec0e349f", "relay": "/_blob/ccccd3b0707eefb3097b99590d668322", "hangman": "/_blob/8159dbf21db91f62895931a3e62cf28e", "bus": "/_blob/b4766d709e239f34b53a7faaef475b81", "majority": "/_blob/76929abac20820c764ad587279147ccd", "undercover": "/_blob/9bb4c094656267915e79b051556d8172", "rps": "/_blob/af789812c2b7d6a9030720884273817b", "ttt": "/_blob/ea49ab145613f79281a415c9005861db", "chess": "/_blob/3539479894fa78e5efcfe2b7890a1f9f", "creature": "/_blob/4dee65d95a6f4015ffcb49deacdb3152", "pool": "/_blob/d26f73d2565b27e1ec343fc9280ae5dd"};
+    const p = this.props; const S = this.state; const setS = (o) => this.setState(o); const tv = p.surface === 'tv'; const game = p.game || 'rps';
+    const LOOKS = {
+      studio: { gBg: '#0E0E13', gBgCss: 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', gSurface: '#1C1B25', gText: '#F4F4F6', gMuted: '#9C9CAE', gAccent: '#A796FF', gOnAccent: '#0E0E13' },
+      clean: { gBg: '#F7F7F5', gBgCss: '#F7F7F5', gSurface: '#FFFFFF', gText: '#18181B', gMuted: '#63636D', gAccent: '#6D4FE0', gOnAccent: '#FFFFFF' },
+    };
+    const vars = Object.entries(LOOKS[p.look || 'studio']).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const G = {
+      rps: ['✊', 'Rock paper scissors', 'first to 2', 'Round 3: pick one', 'You 1 · Sam 1'],
+      ttt: ['❌', 'Tic-tac-toe', '', 'Your move', ''], chess: ['♟️', 'Chess', '12:04', 'Your move', ''], creature: ['🐾', 'Creature duel', 'Team of three', 'Your move', ''],
+      pool: ['🎱', '8-ball pool', 'Shot clock 0:14', 'Your shot', ''], result: ['♟️', 'Chess', 'Finished', '', ''], pick: ['🎱', '8-ball pool', 'Room match', '', ''], giveup: ['♟️', 'Chess', '12:04', 'Your move', ''], replay: ['❌', 'Tic-tac-toe', 'Replay', '', ''],
+    }[game];
+    const k = {}; ['rps', 'ttt', 'chess', 'creature', 'pool', 'result', 'pick', 'giveup', 'replay'].forEach(x => { k[x] = x === game; });
+    const myTurn = ['ttt', 'chess', 'creature', 'pool', 'giveup'].includes(game);
+    const rpsPick = S.rps ?? -1;
+    const board = ['✕', '', '◯', '', '✕', '', '◯', '', ''];
+    const win = game === 'replay' ? [0, 4, 8] : [];
+    const tttB = game === 'replay' ? ['✕', '◯', '◯', '', '✕', '', '', '', '✕'] : board;
+    // chess position
+    const rows = ['♜♞♝♛♚♝ ♜', '♟♟♟♟ ♟♟♟', '     ♞  ', '    ♟   ', '    ♙   ', '     ♘  ', '♙♙♙♙ ♙♙♙', '♖ ♗♕♔♗ ♖'];
+    const files = 'abcdefgh';
+    const sel = '6,5'; const dots = new Set(['3,4', '3,6', '4,7', '7,6', '4,3']);
+    const chess = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const ch = [...rows[r]][c] || ' '; const dark = (r + c) % 2 === 1; const key = r + ',' + c; const white = '♙♘♗♖♕♔'.includes(ch);
+      const fill = { '♙': '♟', '♘': '♞', '♗': '♝', '♖': '♜', '♕': '♛', '♔': '♚' }; chess.push({ p: (fill[ch] || ch).trim(), shadow: white ? '0 1px 2px rgb(0 0 0 / .9), 0 0 1px #000, 0 0 1px #000' : 'none', label: files[c] + (8 - r) + (ch.trim() ? ' ' + ch : ''), bg: key === (tv ? 'x' : '5,5') ? '#FBBF24' : dark ? '#7C6A9C' : '#E9E3F5', ink: white ? '#FFFFFF' : '#1A1A1A', ring: !tv && key === '5,5' ? 'inset 0 0 0 3px #F59E0B' : 'none', dot: !tv && dots.has(key), last: tv && (key === '3,4' || key === '1,4') ? 'inset 0 0 0 4px #FBBF24' : 'none' }); }
+    chess.forEach(c => { if (c.ink === '#FFFFFF') c.ink = '#FFFFFF'; });
+    const crt = (team, active, mine) => team.map(([e, n, hp], i) => ({ e, n, hp: Math.round(hp / 30 * 100), hpt: hp ? hp + ' / 30' : 'Knocked out', hc: hp > 15 ? '#22C55E' : hp > 7 ? '#FBBF24' : '#EF4444', ring: i === 0 ? '0 0 0 2px ' + (mine ? 'var(--gAccent)' : '#F87171') : 'none', op: hp ? 1 : .4, fs: i === 0 ? 34 : 22, tag: i === 0 && !mine ? 'Guarding' : '' }));
+    return {
+      vars, isPhone: !tv, isTv: tv, W: tv ? 1440 : 390, H: tv ? 810 : 844, k,
+      g: { icon: G[0], cv: COVER[{ result: 'rps', giveup: 'chess', pick: 'pool', replay: 'pool' }[game] || game] || COVER.pool, name: G[1], right: G[2], tvRight: { pool: 'Room match · 18 picks', chess: 'Move 9 · Dinny to move', creature: 'Turn 6', replay: 'Replay' }[game] || '' },
+      turn: G[3], turnInk: myTurn ? '#4ADE80' : 'var(--gMuted)', turnCls: myTurn ? 'pulse' : '',
+      score: game === 'rps' ? '1 – 1' : 'vs', me: { sub: { rps: '1 win', ttt: '✕', chess: 'white · 11:58', creature: '3 creatures', pool: 'solids · 5 left', result: 'white', pick: '', giveup: 'white · 11:58' }[game] || '', ring: myTurn ? '0 0 0 2px #4ADE80' : 'none' },
+      them: { sub: { rps: '1 win', ttt: '◯', chess: 'black · 9:40', creature: '2 left', pool: 'stripes · 5 left', result: 'black', pick: '', giveup: 'black · 9:40' }[game] || '', ring: 'none' },
+      rps: [['✊', 'Rock', 'beats scissors'], ['✋', 'Paper', 'beats rock'], ['✌️', 'Scissors', 'beats paper']].map(([e, n, beats], i) => ({ e, n, beats, on: rpsPick === i ? 'true' : 'false', bg: rpsPick === i ? 'color-mix(in srgb, var(--gAccent) 24%, var(--gSurface))' : 'var(--gSurface)', ring: rpsPick === i ? '0 0 0 3px var(--gAccent)' : 'none', pick: () => setS({ rps: i }) })),
+      ttt: tttB.map((m, i) => ({ m, label: 'Row ' + (Math.floor(i / 3) + 1) + ', column ' + (i % 3 + 1) + (m ? ': ' + m : ': empty'), bg: win.includes(i) ? 'color-mix(in srgb, #22C55E 30%, var(--gSurface))' : 'var(--gSurface)', ink: m === '✕' ? '#A796FF' : '#FBBF24', ring: !m && i === 5 && !tv ? 'inset 0 0 0 2px color-mix(in srgb, var(--gAccent) 50%, transparent)' : 'none' })),
+      chess,
+      sides: [{ n: 'Sam’s team', team: crt([['🐊', 'Gnasher', 9], ['🦅', 'Talon', 30], ['🐢', 'Shell', 0]], 0, false) }, { n: 'Your team', team: crt([['🐉', 'Ember', 22], ['🐺', 'Howl', 30], ['🦂', 'Sting', 14]], 0, true) }],
+      cmoves: [['👊', 'Jab', '4 damage', '#475569'], ['💥', 'Crush', '8 damage', '#B91C1C'], ['🛡️', 'Guard', 'halve the next hit', '#1D4ED8'], ['🔁', 'Switch', 'to Howl or Sting', '#374151']].map(([e, n, d, bg]) => ({ e, n, d, bg, span: 1 })),
+      myBalls: ['#f6c942', '#477bdd', '#df463d', '#9161cf', '#ff9d45', '#37b879', '#af424c'].map((c, i) => ({ c, op: [1, 4].includes(i) ? .25 : 1 })),
+      pockets: [[0, 0], [100, 0], [0, 50], [100, 50], [0, 100], [100, 100]].map(([x, y]) => ({ x, y })),
+      balls: [[50, 78, '#FFFFFF', ''], [38, 40, '#DC2626', '3'], [62, 30, '#7C3AED', '4'], [30, 62, '#FACC15', '9'], [70, 55, '#111111', '8'], [44, 22, '#16A34A', '6'], [56, 46, '#2563EB', '10'], [24, 30, '#F97316', '13'], [80, 20, '#7F1D1D', '7'], [76, 80, '#2563EB', '2']].map(([x, y, c, n]) => ({ x, y, c, n })),
+      tvPockets: [[0, 0], [50, 0], [100, 0], [0, 100], [50, 100], [100, 100]].map(([x, y]) => ({ x, y })),
+      tvBalls: [[62, 62, '#FFFFFF', ''], [40, 40, '#DC2626', '3'], [30, 62, '#7C3AED', '4'], [62, 30, '#FACC15', '9'], [55, 55, '#111111', '8'], [22, 44, '#16A34A', '6'], [46, 46, '#2563EB', '10'], [30, 24, '#F97316', '13'], [80, 20, '#7F1D1D', '7'], [76, 80, '#2563EB', '2']].map(([x, y, c, n]) => ({ x, y, c, n })),
+      tvPicks: [['Dinny', '11 picks', 61, '#6D4FE0'], ['Sam', '7 picks', 39, '#3B82F6']].map(([n, v, pct, c]) => ({ n, v, pct, c })),
+      picks: [['Dinny', 'D', '#6D4FE0', '11 picks'], ['Sam', 'S', '#3B82F6', '7 picks']].map(([n, i, c, votes], j) => { const on = (S.pk ?? 0) === j; return { n, i, c, votes, on: on ? 'true' : 'false', bg: on ? 'color-mix(in srgb, var(--gAccent) 22%, var(--gSurface))' : 'var(--gSurface)', ring: on ? '0 0 0 3px var(--gAccent)' : 'none', pick: () => setS({ pk: j }) }; }),
+      mini: Array.from({ length: 32 }, (_, i) => ((Math.floor(i / 8) + i) % 2 ? '#7C6A9C' : '#E9E3F5')),
+      tvA: { n: 'Dinny', i: 'D', c: '#6D4FE0', sub: { pool: 'solids · 4 left', chess: 'white · 11:58', creature: 'Ember, Howl, Sting', replay: '✕' }[game] || '', ring: game === 'chess' ? '0 0 0 3px #4ADE80' : 'none' },
+      tvB: { n: 'Sam', i: 'S', c: '#3B82F6', sub: { pool: 'stripes · 5 left · shooting', chess: 'black · 9:40', creature: 'Gnasher, Talon, Shell', replay: '◯' }[game] || '', ring: game === 'pool' ? '0 0 0 3px #4ADE80' : 'none' },
+      tvScore: game === 'replay' ? 'win' : 'vs',
+      moveList: [['6.', 'Nf3', 'Nf6'], ['7.', 'Bc4', 'Bc5'], ['8.', 'O-O', 'd6'], ['9.', 'e4…', '']].map(([n, w, b]) => ({ n, w, b })),
+      tvCreatures: [{ e: '🐉', n: 'Ember', hp: 73, hc: '#22C55E', hpt: '22 / 30', hit: '', cls: '' }, { e: '🐊', n: 'Gnasher', hp: 30, hc: '#EF4444', hpt: '9 / 30 · Guarding', hit: 'Crush! −4 (guarded)', cls: 'pulse' }],
+    };
+  }
+}
+</script>
+</body>
+</html>

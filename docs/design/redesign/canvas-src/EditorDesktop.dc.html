@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Editor shell, desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5638C9}a:hover{color:#3F25A0}
+.es button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.es .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,color 150ms ease-out,box-shadow 150ms ease-out}
+.es .press:active{transform:scale(.97)}
+.es .ghost:hover{background:var(--hover)}
+.es .row:hover,.es .row.on{background:var(--hover)}
+.es .prim:hover{background:var(--accentHover)}
+.es .sec:hover{background:var(--hover)}
+.es .title:hover{background:var(--hover)}
+.es .tt{position:relative}
+.es .tip{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-2px);transition:opacity 120ms ease-out,transform 120ms ease-out;transition-delay:0ms;z-index:60}
+.es .tt:hover .tip{opacity:1;transform:none;transition-delay:450ms}
+.es .tools:hover .tt:hover .tip{transition-delay:120ms}
+.es :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.es .pop{animation:es-pop 170ms cubic-bezier(.2,.8,.2,1) both}
+.es .fade{animation:es-fade 170ms ease-out both}
+.es .pill{transition:left 220ms cubic-bezier(.2,.8,.2,1)}
+.es .pulse{animation:es-pulse 1s ease-in-out infinite}
+@keyframes es-pop{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+@keyframes es-fade{from{opacity:0}}
+@keyframes es-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.es .pop,.es .fade,.es .pulse{animation:none}.es .pill,.es .press{transition:none}.es .press:active{transform:none}}
+.es *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.es *:hover{scrollbar-color:var(--scroll) transparent}
+.es *::-webkit-scrollbar{width:10px;height:10px}
+.es *::-webkit-scrollbar-track{background:transparent}
+.es *::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+.es *:hover::-webkit-scrollbar-thumb{background-color:var(--scroll)}
+.es *::-webkit-scrollbar-thumb:hover{background-color:var(--scrollHover)}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="↑"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m5 12 7-7 7 7 M12 19V5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m5 12 7-7 7 7 M12 19V5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="↑"]::before{content:none}
+.ic[data-i="↓"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14 M0 0m19 12-7 7-7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14 M0 0m19 12-7 7-7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="↓"]::before{content:none}
+</style>
+</helmet>
+<div class="es" style="{{ vars }}; width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; display: grid; grid-template-rows: 56px minmax(0, 1fr)">
+
+  <header style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 0 12px; background: var(--chrome); border-bottom: 1px solid var(--border); position: relative; z-index: 20">
+    <div style="display: flex; align-items: center; gap: 6px; min-width: 0">
+      <button type="button" class="press ghost tt" onClick="{{ openMore }}" aria-expanded="{{ is.more }}" aria-label="p. Menu: this game, go to, your settings" style="display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px 0 4px; border-radius: 8px">
+        <span aria-hidden="true" style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--text); color: var(--bg); font: 700 15px Georgia, serif">p.</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.chev }}"></path></svg>
+        <span class="tip" style="left: 0; translate: none; padding: 5px 8px; border-radius: 6px; background: var(--tipBg); color: var(--tipText); font-size: 12px">Menu</span>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+        <div style="display: flex; align-items: center; gap: 6px; min-width: 0">
+          <button type="button" class="title" aria-label="Game name: Friday Night Chaos. Click to rename" style="height: 24px; padding: 0 6px; border-radius: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px">Friday Night Chaos</button>
+          <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap">Draft</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; padding-left: 6px; font-size: 12px; color: var(--muted); white-space: nowrap">
+          <span role="status" style="display: inline-flex; align-items: center; gap: 5px; color: {{ save.color }}">
+            <sc-if value="{{ save.ok }}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.check }}"></path></svg></sc-if>
+            <sc-if value="{{ save.busy }}" hint-placeholder-val="{{ false }}"><span class="pulse" aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span></sc-if>
+            <sc-if value="{{ save.bad }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.warn }}"></path></svg></sc-if>
+            {{ save.label }}
+          </span>
+          <span aria-hidden="true">·</span><span>about 25 min</span><span aria-hidden="true">·</span>
+          <button type="button" class="ghost" onClick="{{ openProblems }}" aria-expanded="{{ is.problems }}" style="display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 4px; margin-left: -2px; border-radius: 5px; color: var(--warn); font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.warn }}"></path></svg>2 problems</button>
+        </div>
+      </div>
+    </div>
+
+    <div role="tablist" aria-label="Editor view" style="position: relative; display: flex; padding: 3px; border-radius: 10px; background: var(--soft)">
+      <span aria-hidden="true" class="pill" style="position: absolute; top: 3px; left: {{ pillX }}px; width: 104px; height: 30px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)"></span>
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{ tab.sel }}" onClick="{{ tab.pick }}" class="press tt" style="position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; border-radius: 8px; font-size: 13px; font-weight: 500; color: {{ tab.color }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ tab.icon }}"></path></svg>{{ tab.label }}
+          <span class="tip" style="display: flex; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 6px; background: var(--tipBg); color: var(--tipText); font-size: 12px">{{ tab.full }}<span style="opacity: .7">G then {{ tab.key }}</span></span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div class="tools" style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0">
+      <button type="button" class="press sec" onClick="{{ openCommand }}" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); font-size: 13px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.search }}"></path></svg>Search
+        <kbd style="font: 500 11px Inter, sans-serif; padding: 2px 5px; border-radius: 5px; background: var(--soft); color: var(--muted)">{{ k.search }}</kbd>
+      </button>
+      <button type="button" class="press ghost tt" aria-label="Undo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.undo }}"></path></svg>
+        <span class="tip" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--tipBg); color: var(--tipText); font-size: 12px">Undo<span style="opacity: .7">{{ k.undo }}</span></span>
+      </button>
+      <button type="button" class="press ghost tt" aria-label="Redo" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.redo }}"></path></svg>
+        <span class="tip" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--tipBg); color: var(--tipText); font-size: 12px">Redo<span style="opacity: .7">{{ k.redo }}</span></span>
+      </button>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <button type="button" class="press tt" aria-label="Editing now: Sam, Noor and you" style="display: flex; align-items: center; padding: 2px; border-radius: 999px">
+        <sc-for list="{{ peers }}" as="p" hint-placeholder-count="3">
+          <span aria-hidden="true" style="display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: {{ p.bg }}; color: #FFFFFF; font-size: 11px; font-weight: 600; box-shadow: 0 0 0 2px var(--chrome)">{{ p.i }}</span>
+        </sc-for>
+        <span class="tip" style="padding: 5px 8px; border-radius: 6px; background: var(--tipBg); color: var(--tipText); font-size: 12px">Sam, Noor and you are editing</span>
+      </button>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); margin: 0 4px"></span>
+      <button type="button" class="press sec" onClick="{{ openRehearse }}" aria-expanded="{{ is.rehearse }}" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 500">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ ic.play }}"></path></svg>Rehearse
+      </button>
+      <button type="button" class="press prim" onClick="{{ openPublish }}" aria-expanded="{{ is.publish }}" aria-label="Publish, 2 problems to fix first" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: var(--accent); color: var(--onAccent); font-size: 13px; font-weight: 600">
+        Publish<span aria-hidden="true" style="display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #FDE68A; color: #78350F; font-size: 11px; font-weight: 700">2</span>
+      </button>
+    </div>
+  </header>
+
+  <main style="position: relative; overflow: hidden; background-color: var(--bg); background-image: radial-gradient(var(--dot) 1.1px, transparent 1.2px); background-size: 22px 22px">
+    <sc-if value="{{ isFlow }}" hint-placeholder-val="{{ true }}">
+      <svg width="1440" height="816" viewBox="0 0 1440 816" fill="none" aria-hidden="true" style="position: absolute; inset: 0">
+        <path d="M352 362 C 400 362, 400 362, 452 362" stroke="var(--line)" stroke-width="1.6"></path>
+        <path d="M672 362 C 730 362, 720 222, 782 222" stroke="var(--accent)" stroke-width="1.8"></path>
+        <path d="M672 362 C 730 362, 720 502, 782 502" stroke="var(--accent)" stroke-width="1.8"></path>
+        <path d="M1002 222 C 1060 222, 1050 362, 1112 362" stroke="var(--line)" stroke-width="1.6"></path>
+        <path d="M1002 502 C 1060 502, 1050 362, 1112 362" stroke="var(--line)" stroke-width="1.6"></path>
+      </svg>
+      <span style="position: absolute; left: 700px; top: 262px; font-size: 12px; font-weight: 600; color: var(--accentText); background: var(--bg); padding: 0 4px">Music</span>
+      <span style="position: absolute; left: 700px; top: 446px; font-size: 12px; font-weight: 600; color: var(--accentText); background: var(--bg); padding: 0 4px">Physical</span>
+      <sc-for list="{{ cards }}" as="card" hint-placeholder-count="5">
+        <div style="position: absolute; left: {{ card.x }}px; top: {{ card.y }}px; width: 220px; box-sizing: border-box; padding: 10px; border-radius: 12px; background: var(--panel); border: 1px solid {{ card.border }}; box-shadow: {{ card.shadow }}; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">{{ card.type }}</span>
+            <sc-if value="{{ card.problem }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Has a problem" style="display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--warnBg); color: var(--warn)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.warn }}"></path></svg></span></sc-if>
+          </div>
+          <div aria-hidden="true" style="height: 44px; border-radius: 7px; background: {{ card.thumb }}"></div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600">{{ card.name }}</span>
+            <span style="font-size: 12px; color: var(--muted)">{{ card.sum }}</span>
+          </div>
+          <span aria-hidden="true" style="position: absolute; left: -5px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--panel); border: 1.5px solid var(--line)"></span>
+          <span aria-hidden="true" style="position: absolute; right: -5px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--panel); border: 1.5px solid var(--line)"></span>
+        </div>
+      </sc-for>
+      <div aria-hidden="true" style="position: absolute; left: 930px; top: 280px; display: flex; align-items: flex-start; gap: 2px">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M1 1l5 13 2-5 5-2z" fill="#0E9F6E" stroke="#FFFFFF" stroke-width="1.2"></path></svg>
+        <span style="margin-top: 12px; padding: 2px 6px; border-radius: 5px; background: #0E9F6E; color: #FFFFFF; font-size: 11px; font-weight: 600">Sam</span>
+      </div>
+      <button type="button" class="press" style="position: absolute; left: 16px; top: 16px; z-index: 12; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 12px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / .12)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{ ic.plus }}"></path></svg>Add scene<kbd style="font: 600 11px Inter, sans-serif; padding: 2px 6px; border-radius: 5px; background: rgb(255 255 255 / .16); color: inherit">A</kbd></button>
+      <div style="position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 2px 8px rgb(0 0 0 / .06)">
+        <button type="button" class="press ghost tt" style="display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 13px; font-variant-numeric: tabular-nums">100%<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.chev }}"></path></svg><span class="tip" style="top: auto; bottom: calc(100% + 8px); display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--tipBg); color: var(--tipText); font-size: 12px">Zoom · show whole game<span style="opacity: .7">{{ k.fit }}</span></span></button>
+        <span aria-hidden="true" style="width: 1px; height: 18px; background: var(--border); margin: 0 2px"></span>
+        <button type="button" class="press ghost tt" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.tidy }}"></path></svg>Tidy up<span class="tip" style="top: auto; bottom: calc(100% + 8px); display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--tipBg); color: var(--tipText); font-size: 12px">Wrap into rows, line up, straighten arrows<span style="opacity: .7">{{ k.tidy }}</span></span></button>
+        <button type="button" class="press ghost" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.help }}"></path></svg>Tips</button>
+      </div>
+      <div role="img" aria-label="Minimap of the whole game" style="position: absolute; right: 16px; bottom: 16px; width: 150px; height: 92px; box-sizing: border-box; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 2px 8px rgb(0 0 0 / .06); overflow: hidden">
+        <span style="position: absolute; left: 14px; top: 40px; width: 20px; height: 12px; border-radius: 3px; background: var(--soft)"></span>
+        <span style="position: absolute; left: 44px; top: 40px; width: 20px; height: 12px; border-radius: 3px; background: var(--accent)"></span>
+        <span style="position: absolute; left: 76px; top: 22px; width: 20px; height: 12px; border-radius: 3px; background: var(--soft)"></span>
+        <span style="position: absolute; left: 76px; top: 58px; width: 20px; height: 12px; border-radius: 3px; background: var(--soft)"></span>
+        <span style="position: absolute; left: 108px; top: 40px; width: 20px; height: 12px; border-radius: 3px; background: var(--soft)"></span>
+        <span style="position: absolute; left: 8px; top: 12px; width: 128px; height: 66px; border-radius: 5px; border: 1.5px solid var(--text); opacity: .55"></span>
+      </div>
+      <p style="position: absolute; right: 16px; top: 20px; margin: 0; font-size: 12px; color: var(--muted)">5 scenes · 1 party choice</p>
+    </sc-if>
+    <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; inset: 0; display: grid; place-items: center">
+        <p style="margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); font-size: 13px">{{ otherLabel }}</p>
+      </div>
+    </sc-if>
+  </main>
+
+
+  <sc-if value="{{ is.rehearse }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ close }}" style="position: absolute; inset: 0; z-index: 40"></div>
+    <div class="pop" role="menu" aria-label="Rehearse" style="transform-origin: 85% 0; position: absolute; z-index: 50; top: 48px; right: 148px; width: 300px; padding: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow)">
+      <p style="margin: 6px 8px 8px; font-size: 12px; line-height: 1.45; color: var(--muted)">Plays the draft in a practice room. Nothing is published.</p>
+      <sc-for list="{{ rehearseItems }}" as="it" hint-placeholder-count="3">
+        <button type="button" role="menuitem" class="row" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 6px 8px; border-radius: 8px; text-align: left; box-sizing: border-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex: none"><path d="{{ it.icon }}"></path></svg>
+          <span style="display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0"><span style="font-size: 13px; font-weight: 500">{{ it.label }}</span><span style="font-size: 12px; color: var(--muted)">{{ it.sub }}</span></span>
+          <kbd style="font: 500 11px Inter, sans-serif; color: var(--muted)">{{ it.kbd }}</kbd>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ is.publish }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ close }}" style="position: absolute; inset: 0; z-index: 40"></div>
+    <div class="pop" role="dialog" aria-label="Publish" style="transform-origin: 80% 0; position: absolute; z-index: 50; top: 48px; right: 44px; width: 340px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden">
+      <div style="padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; font-weight: 600">2 problems to fix before publishing</span>
+        <span style="font-size: 12px; color: var(--muted)">Rooms keep playing v3 until you publish.</span>
+      </div>
+      <div style="padding: 0 6px 6px; display: flex; flex-direction: column">
+        <sc-for list="{{ problems }}" as="pr" hint-placeholder-count="2">
+          <button type="button" class="row" style="display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; padding: 8px; border-radius: 8px; text-align: left; box-sizing: border-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warn); margin-top: 1px"><path d="{{ ic.warn }}"></path></svg>
+            <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">{{ pr.scene }}</span><span style="font-size: 12px; line-height: 1.4; color: var(--muted)">{{ pr.msg }}</span></span>
+            <span style="font-size: 12px; font-weight: 500; color: var(--accentText); margin-top: 1px">Go to</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--borderSoft)">
+        <button type="button" disabled style="flex: 1; height: 34px; border-radius: 8px; background: var(--soft); color: var(--muted); font-size: 13px; font-weight: 600; cursor: not-allowed">Publish v4</button>
+        <button type="button" class="press sec" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 500">Play v3<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ic.ext }}"></path></svg></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ is.more }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ close }}" style="position: absolute; inset: 0; z-index: 40"></div>
+    <div class="pop" role="menu" aria-label="Menu" style="transform-origin: 0 0; position: absolute; z-index: 50; top: 50px; left: 10px; width: 290px; padding: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow)">
+      <sc-for list="{{ moreItems }}" as="it" hint-placeholder-count="8">
+        <sc-if value="{{ it.sep }}" hint-placeholder-val="{{ false }}"><div role="separator" style="height: 1px; margin: 5px 6px; background: var(--borderSoft)"></div></sc-if>
+        <sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 8px 2px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">{{ it.head }}</p></sc-if>
+        <button type="button" role="menuitem" class="row" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 6px 8px; border-radius: 7px; text-align: left; box-sizing: border-box; font-size: 13px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ it.icon }}"></path></svg>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span>{{ it.label }}</span><sc-if value="{{ it.sub }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; color: var(--muted)">{{ it.sub }}</span></sc-if></span>
+          <kbd style="font: 500 11px Inter, sans-serif; color: var(--muted)">{{ it.kbd }}</kbd>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ is.problems }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ close }}" style="position: absolute; inset: 0; z-index: 40"></div>
+    <div class="pop" role="dialog" aria-label="Problems" style="transform-origin: 20% 0; position: absolute; z-index: 50; left: 150px; top: 50px; width: 340px; padding: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow)">
+      <p style="margin: 6px 8px 6px; font-size: 12px; font-weight: 600; color: var(--muted)">Problems · click one to go there</p>
+      <sc-for list="{{ problems }}" as="pr" hint-placeholder-count="2">
+        <button type="button" class="row" style="display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; width: 100%; padding: 8px; border-radius: 8px; text-align: left; box-sizing: border-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warn)"><path d="{{ ic.warn }}"></path></svg>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">{{ pr.scene }}</span><span style="font-size: 12px; line-height: 1.4; color: var(--muted)">{{ pr.msg }}</span></span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ is.command }}" hint-placeholder-val="{{ false }}">
+    <div class="fade" onClick="{{ close }}" style="position: absolute; inset: 0; z-index: 40; background: var(--scrim)"></div>
+    <div class="pop" role="dialog" aria-label="Command menu" style="transform-origin: 50% 0; position: absolute; z-index: 50; top: 108px; left: 50%; margin-left: -320px; width: 640px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden">
+      <label style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--borderSoft)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ ic.search }}"></path></svg>
+        <span class="visually-hidden" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search scenes and commands</span>
+        <input type="text" placeholder="Search scenes, add a scene, or run a command…" style="flex: 1; border: 0; outline: 0; background: transparent; color: var(--text); font: 400 15px Inter, sans-serif">
+        <kbd style="font: 500 11px Inter, sans-serif; padding: 2px 6px; border-radius: 5px; background: var(--soft); color: var(--muted)">Esc</kbd>
+      </label>
+      <div style="padding: 6px; max-height: 460px; overflow: auto">
+        <sc-for list="{{ commandGroups }}" as="g" hint-placeholder-count="3">
+          <p style="margin: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">{{ g.title }}</p>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <button type="button" class="row {{ it.on }}" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; padding: 0 10px; border-radius: 8px; text-align: left; box-sizing: border-box; font-size: 14px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="{{ it.icon }}"></path></svg>
+              <span style="flex: 1">{{ it.label }}</span>
+              <span style="font-size: 12px; color: var(--muted)">{{ it.hint }}</span>
+              <kbd style="font: 500 11px Inter, sans-serif; min-width: 20px; text-align: center; padding: 2px 5px; border-radius: 5px; background: var(--soft); color: var(--muted)">{{ it.kbd }}</kbd>
+            </button>
+          </sc-for>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; padding: 8px 16px; border-top: 1px solid var(--borderSoft); font-size: 12px; color: var(--muted)">
+        <span><span class="ic" data-i="↑"></span><span class="ic" data-i="↓"></span> to move</span><span>↵ to run</span><span>Esc to close</span>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"open":{"editor":"enum","options":["none","command","rehearse","publish","more","problems"],"default":"none"},"save":{"editor":"enum","options":["saved","saving","offline"],"default":"saved"},"view":{"editor":"enum","options":["flow","scene","look"],"default":"flow"},"keys":{"editor":"enum","options":["auto","mac","windows"],"default":"auto"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: null, view: null }; }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark ? {
+      bg:'#131316', chrome:'#17171B', panel:'#1D1D22', soft:'#26262C', hover:'#26262C', border:'#2C2C33', borderSoft:'#25252B',
+      text:'#EDEDF0', muted:'#A1A1AB', accent:'#8B74FF', accentHover:'#9C88FF', accentText:'#B9A8FF', onAccent:'#120B2E',
+      line:'#55555F', scroll:'rgb(255 255 255 / .18)', scrollHover:'rgb(255 255 255 / .32)', dot:'#2A2A31', warn:'#FBBF24', warnBg:'#3A2C0C', tipBg:'#EDEDF0', tipText:'#17171B',
+      scrim:'rgb(0 0 0 / .45)', shadow:'0 12px 40px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3)'
+    } : {
+      bg:'#F6F6F7', chrome:'#FBFBFC', panel:'#FFFFFF', soft:'#F0F0F2', hover:'#F1F1F3', border:'#E4E4E8', borderSoft:'#EEEEF1',
+      text:'#18181B', muted:'#63636D', accent:'#6D4FE0', accentHover:'#5F42D2', accentText:'#5638C9', onAccent:'#FFFFFF',
+      line:'#A3A3AD', scroll:'rgb(24 24 27 / .22)', scrollHover:'rgb(24 24 27 / .38)', dot:'#D8D8DE', warn:'#B45309', warnBg:'#FEF3C7', tipBg:'#18181B', tipText:'#FFFFFF',
+      scrim:'rgb(24 24 27 / .18)', shadow:'0 12px 40px rgb(24 24 27 / .14), 0 2px 6px rgb(24 24 27 / .06)'
+    };
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const ic = {
+      chev:'M6 9l6 6 6-6', check:'M5 12.5l4.5 4.5L19 7.5', warn:'M12 4l9 16H3z M12 10v4 M12 17h.01', search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4',
+      undo:'M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3', redo:'M15 14l5-5-5-5 M20 9H9a5 5 0 0 0 0 10h3', play:'M7 4.5l13 7.5-13 7.5z', more:'M5 12h.01 M12 12h.01 M19 12h.01',
+      plus:'M12 5v14 M5 12h14', clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2', pencil:'M4 20h4L19 9l-4-4L4 16z M14 6l4 4', ext:'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
+      flow:'M4 5h6v5H4z M14 14h6v5h-6z M10 7.5h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2', scene:'M3 6h13v10H3z M19 8v10H7', look:'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01',
+      sliders:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M16 4v4 M10 10v4 M18 16v4', image:'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4', bars:'M5 20V10 M12 20V4 M19 20v-7',
+      save:'M6 4h12v16l-6-4-6 4z', copy:'M8 8h11v11H8z M5 16V5h11', invite:'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M3 20c0-3.5 3-6 7-6s7 2.5 7 6 M19 8v6 M16 11h6',
+      export:'M12 15V3 M7 8l5-5 5 5 M5 14v6h14v-6', help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6 M12 17h.01', moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+      sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
+      monitor:'M3 5h18v11H3z M8 20h8 M12 16v4', back2:'M15 6l-6 6 6 6', sliders2:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z', globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z', tidy:'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', arrow:'M5 12h14 M13 6l6 6-6 6', quiz:'M4 5h7v6H4z M13 5h7v6h-7z M4 13h7v6H4z M13 13h7v6h-7z', vote:'M5 4h14v16H5z M9 12l2 2 4-4',
+      game:'M6 9h12a3 3 0 0 1 3 3v3a2 2 0 0 1-3.5 1.3L16 15H8l-1.5 1.3A2 2 0 0 1 3 15v-3a3 3 0 0 1 3-3z M8 11v3 M6.5 12.5h3 M16 12h.01', eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'
+    };
+    const want = this.props.keys ?? 'auto';
+    const mac = want === 'mac' || (want === 'auto' && /Mac|iPhone|iPad/.test(navigator.platform || ''));
+    const k = mac
+      ? { search:'⌘K', undo:'⌘Z', redo:'⌘⇧Z', settings:'⌘,', save:'⌘S', view:'⇧V', publish:'⇧P', rehearse:'R', fromScene:'⇧R', help:'?', fit:'⇧1', tidy:'⌘⇧L', addQuiz:'A Q', addVote:'A V', addGame:'A M' }
+      : { search:'Ctrl K', undo:'Ctrl Z', redo:'Ctrl Y', settings:'Ctrl ,', save:'Ctrl S', view:'Shift V', publish:'Shift P', rehearse:'R', fromScene:'Shift R', help:'?', fit:'Shift 1', tidy:'Ctrl Shift L', addQuiz:'A Q', addVote:'A V', addGame:'A M' };
+    const open = this.state.open ?? this.props.open ?? 'none';
+    const view = this.state.view ?? this.props.view ?? 'flow';
+    const set = (o) => () => this.setState({ open: open === o ? 'none' : o });
+    const is = { command: open === 'command', rehearse: open === 'rehearse', publish: open === 'publish', more: open === 'more', problems: open === 'problems' };
+    const saveKind = this.props.save ?? 'saved';
+    const save = saveKind === 'saving' ? { busy: true, label: 'Saving…', color: 'var(--muted)' }
+      : saveKind === 'offline' ? { bad: true, label: 'Not saved · retrying', color: 'var(--warn)' }
+      : { ok: true, label: 'Saved', color: 'var(--muted)' };
+    const tabDefs = [['flow','Flow','Flow editor','F',ic.flow],['scene','Scene','Scene editor','S',ic.scene],['look','Look','Look & feel','L',ic.look]];
+    const idx = tabDefs.findIndex(t => t[0] === view);
+    const tabs = tabDefs.map(([k, label, full, key, icon]) => ({ label, full, key, icon, sel: k === view ? 'true' : 'false', color: k === view ? 'var(--text)' : 'var(--muted)', pick: () => this.setState({ view: k }) }));
+    const sel = { border: 'var(--accent)', shadow: '0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 4px 14px rgb(0 0 0 / .06)' };
+    const norm = { border: 'var(--border)', shadow: '0 1px 2px rgb(0 0 0 / .04)' };
+    const cards = [
+      { x: 132, y: 304, type: 'Cutscene', name: 'Opening', sum: 'Video · 45 s', thumb: 'linear-gradient(135deg,#F59E0B,#EF4444)', ...norm },
+      { x: 452, y: 304, type: 'Party choice', name: 'Pick tonight’s route', sum: 'Everyone votes · 20 s', thumb: 'linear-gradient(135deg,#8B5CF6,#6366F1)', ...sel },
+      { x: 782, y: 164, type: 'Music route', name: 'Name that tune', sum: 'Quiz · 6 questions', thumb: 'linear-gradient(135deg,#06B6D4,#3B82F6)', ...norm },
+      { x: 782, y: 444, type: 'Physical route', name: 'Floor is lava', sum: 'Challenge · host judges', thumb: 'linear-gradient(135deg,#10B981,#84CC16)', problem: true, ...norm },
+      { x: 1112, y: 304, type: 'Rejoin · Results', name: 'Grand finale', sum: 'Scoreboard · awards', thumb: 'linear-gradient(135deg,#EC4899,#F97316)', ...norm },
+    ];
+    const problems = [
+      { scene: 'Floor is lava', msg: 'The challenge has no points to give. Set a maximum score.' },
+      { scene: 'Name that tune', msg: 'Question 4 has no correct answer marked.' },
+    ];
+    const C = (icon, label, hint, kbd, on) => ({ icon, label, hint: hint || '', kbd: kbd || '', on: on ? 'on' : '' });
+    return {
+      vars, ic, k, is, save, tabs, cards, problems,
+      pillX: 3 + idx * 104,
+      isFlow: view === 'flow', isOther: view !== 'flow',
+      otherLabel: view === 'scene' ? 'Scene editor content is screen 03' : 'Look & feel content is screen 04',
+      peers: [{ i: 'S', bg: '#0E9F6E' }, { i: 'N', bg: '#DB2777' }, { i: 'D', bg: '#6D4FE0' }],
+      openCommand: set('command'), openRehearse: set('rehearse'), openPublish: set('publish'), openMore: set('more'), openProblems: set('problems'),
+      close: () => this.setState({ open: 'none' }),
+      rehearseItems: [
+        { icon: ic.play, label: 'From the start', sub: 'Skips scenes it can’t reach yet', kbd: k.rehearse },
+        { icon: ic.arrow, label: 'From “Pick tonight’s route”', sub: 'The selected scene', kbd: k.fromScene },
+        { icon: ic.monitor, label: 'Test bench', sub: 'Host screen + virtual phones, new tab', kbd: '' },
+      ],
+      moreItems: [
+        { head: 'This game', icon: ic.sliders, label: 'Game settings', sub: 'Teams, room, music, wheels, awards', kbd: k.settings },
+        { icon: ic.invite, label: 'Share & invite', sub: 'Who can work on this game', kbd: '' },
+        { icon: ic.clock, label: 'Versions', sub: 'Save a copy, or go back', kbd: k.save },
+        { icon: ic.image, label: 'Library', sub: 'Media and graphs', kbd: '' },
+        { icon: ic.copy, label: 'Copy or export', sub: 'Make a copy, or export as text', kbd: '' },
+        { icon: ic.eye, label: 'View only', sub: '', kbd: k.view },
+        { sep: true, head: 'Go to', icon: ic.back2, label: 'Your games', sub: '', kbd: '' },
+        { icon: ic.play, label: 'Host menu', sub: '', kbd: '' },
+        { icon: ic.sliders2, label: 'Admin', sub: '', kbd: '' },
+        { sep: true, icon: dark ? ic.sun : ic.moon, label: dark ? 'Light mode' : 'Dark mode', sub: '', kbd: '' },
+        { icon: ic.globe, label: 'Language: English', sub: '', kbd: '' },
+        { icon: ic.help, label: 'Help & shortcuts', sub: '', kbd: k.help },
+      ],
+      commandGroups: [
+        { title: 'Scenes', items: [C(ic.vote, 'Pick tonight’s route', 'Party choice', '', true), C(ic.quiz, 'Name that tune', 'Music route'), C(ic.game, 'Floor is lava', '1 problem')] },
+        { title: 'Add a scene', items: [C(ic.quiz, 'Add a quiz', 'Rounds', k.addQuiz), C(ic.vote, 'Add a vote', 'Rounds', k.addVote), C(ic.game, 'Add a minigame…', '19 games', k.addGame)] },
+        { title: 'Game', items: [C(ic.play, 'Rehearse from the start', '', k.rehearse), C(ic.export, 'Publish', '2 problems first', k.publish), C(ic.sliders, 'Game settings', '', k.settings), C(ic.save, 'Save a version', '', k.save)] },
+        { title: 'Go to', items: [C(ic.flow, 'Flow editor', '', 'G F'), C(ic.scene, 'Scene editor', '', 'G S'), C(ic.look, 'Look & feel', '', 'G L')] },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

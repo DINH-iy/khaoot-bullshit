@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Look builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lb2 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.lb2 .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,box-shadow 150ms ease-out}
+.lb2 .press:active{transform:scale(.96)}
+.lb2 .bounce{animation:lb2-b 420ms cubic-bezier(.34,1.56,.64,1) both}
+.lb2 .spin{animation:lb2-spin 900ms linear infinite}
+.lb2 .chips{scrollbar-width:none}
+.lb2 .chips::-webkit-scrollbar{display:none}
+@keyframes lb2-b{from{transform:scale(.85)}}
+@keyframes lb2-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.lb2 .bounce,.lb2 .spin{animation:none}.lb2 .press{transition:none}.lb2 .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="↶"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="↶"]::before{content:none}
+.ic[data-i="🎤"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z M19 10v2a7 7 0 0 1-14 0v-2 M12 19L12 22'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z M19 10v2a7 7 0 0 1-14 0v-2 M12 19L12 22'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎤"]::before{content:none}
+.ic[data-i="🎲"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z M0 0m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6 M6 18h.01 M10 14h.01 M15 6h.01 M18 9h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z M0 0m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6 M6 18h.01 M10 14h.01 M15 6h.01 M18 9h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎲"]::before{content:none}
+</style>
+</helmet>
+<div class="lb2" style="{{ vars }}; width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+  <div style="flex: none; display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 8px">
+    <button type="button" class="press" style="height: 44px; padding: 0 10px; border-radius: 12px; font-size: 15px; color: var(--muted)">Cancel</button>
+    <span style="flex: 1; text-align: center; font-size: 16px; font-weight: 700">Your look</span>
+    <button type="button" class="press" style="height: 44px; padding: 0 10px; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--accentText)">Save</button>
+  </div>
+  <div style="flex: none; padding: 4px 16px 0"><dc-import name="UiSeg" options="{{ modes }}" cur="{{ modeLabel }}" surface="phone" hint-size="100%,44px"></dc-import></div>
+
+  <!-- CHARACTER -->
+  <sc-if value="{{ m.character }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: none; position: relative; display: grid; place-items: center; height: 250px">
+      <span aria-hidden="true" style="position: absolute; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, var(--accentSoft), transparent 70%)"></span>
+      <svg class="bounce" viewBox="0 0 100 100" width="190" height="190" role="img" aria-label="{{ alt }}" style="position: relative">
+        <path d="{{ av.body }}" fill="{{ av.color }}"></path>
+        <sc-for list="{{ av.eyes }}" as="e" hint-placeholder-count="2"><path d="{{ e.d }}" fill="{{ e.f }}" stroke="{{ e.s }}" stroke-width="2.4" stroke-linecap="round"></path></sc-for>
+        <path d="{{ av.mouth }}" fill="{{ av.mouthFill }}" stroke="#1d1b2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="{{ av.hat }}" fill="{{ av.hatC }}" stroke="#1d1b2e" stroke-width="1.6" stroke-linejoin="round"></path>
+        <path d="{{ av.extra }}" fill="none" stroke="#1d1b2e" stroke-width="2.2" stroke-linecap="round"></path>
+      </svg>
+      <button type="button" class="press" onClick="{{ surprise }}" style="position: absolute; right: 16px; bottom: 10px; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--panel); box-shadow: 0 2px 8px rgb(0 0 0 / .08), inset 0 0 0 1px var(--border); font-size: 13px; font-weight: 600"><span class="ic" data-i="🎲"></span> Surprise me</button>
+    </div>
+    <div class="chips" role="tablist" aria-label="Part to change" style="flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 12px; mask-image: linear-gradient(90deg, #000 88%, transparent)">
+      <sc-for list="{{ parts }}" as="pt" hint-placeholder-count="9"><button type="button" role="tab" aria-selected="{{ pt.on }}" onClick="{{ pt.pick }}" class="press" style="flex: none; height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; background: {{ pt.bg }}; color: {{ pt.ink }}; box-shadow: {{ pt.ring }}">{{ pt.n }}</button></sc-for>
+    </div>
+    <div style="flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px">
+      <sc-if value="{{ isColour }}" hint-placeholder-val="{{ false }}">
+        <div role="radiogroup" aria-label="Colour" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding-top: 4px"><sc-for list="{{ colours }}" as="c" hint-placeholder-count="12"><button type="button" role="radio" aria-checked="{{ c.on }}" aria-label="{{ c.n }}" onClick="{{ c.pick }}" class="press" style="aspect-ratio: 1; border-radius: 50%; background: {{ c.c }}; box-shadow: {{ c.ring }}"></button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ true }}">
+        <div role="radiogroup" aria-label="{{ partName }}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ options }}" as="op" hint-placeholder-count="8"><button type="button" role="radio" aria-checked="{{ op.on }}" onClick="{{ op.pick }}" class="press" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 6px; border-radius: 16px; background: {{ op.bg }}; box-shadow: {{ op.ring }}"><svg viewBox="0 0 100 100" width="54" height="54" aria-hidden="true"><path d="{{ op.av.body }}" fill="{{ op.av.color }}"></path><sc-for list="{{ op.av.eyes }}" as="e" hint-placeholder-count="2"><path d="{{ e.d }}" fill="{{ e.f }}" stroke="{{ e.s }}" stroke-width="2.4" stroke-linecap="round"></path></sc-for><path d="{{ op.av.mouth }}" fill="{{ op.av.mouthFill }}" stroke="#1d1b2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{ op.av.hat }}" fill="{{ op.av.hatC }}" stroke="#1d1b2e" stroke-width="1.6"></path><path d="{{ op.av.extra }}" fill="none" stroke="#1d1b2e" stroke-width="2.2" stroke-linecap="round"></path></svg><span style="max-width: 100%; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ op.n }}</span></button></sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- PHOTO -->
+  <sc-if value="{{ m.photo }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 30px 24px; text-align: center">
+      <div style="position: relative; width: 200px; height: 200px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #FDBA74, #F472B6); display: grid; place-items: center; font-size: 110px; box-shadow: 0 0 0 4px var(--panel), 0 0 0 6px var(--border)">🧑‍<span class="ic" data-i="🎤"></span><sc-if value="{{ sending }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .45)"><svg class="spin" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></span></sc-if></div>
+      <span style="font-size: 14px; line-height: 1.5; color: var(--muted)">{{ photoNote }}</span>
+      <div style="width: 100%; display: flex; gap: 8px"><dc-import name="UiButton" label="Take a selfie" kind="secondary" size="lg" full="{{ true }}" icon="M4 8h3l2-3h6l2 3h3v11H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" hint-size="100%,48px"></dc-import><dc-import name="UiButton" label="Choose a photo" kind="secondary" size="lg" full="{{ true }}" icon="M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4" hint-size="100%,48px"></dc-import></div>
+      <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">Everyone in the room sees it. The host can remove it.</span>
+    </div>
+  </sc-if>
+
+  <!-- DRAW -->
+  <sc-if value="{{ m.draw }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 16px">
+      <div role="img" aria-label="Drawing canvas" style="position: relative; width: 260px; height: 260px; border-radius: 50%; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--border)">
+        <svg viewBox="0 0 100 100" width="260" height="260" aria-hidden="true"><path d="M30 38c2-4 6-4 8 0 M62 38c2-4 6-4 8 0 M34 62c8 10 24 10 32 0 M50 12c-20 0-34 14-34 36 M84 48c0-22-14-36-34-36" fill="none" stroke="#1d1b2e" stroke-width="3" stroke-linecap="round"></path><path d="M20 22l8 6 M80 22l-8 6" stroke="#e8505b" stroke-width="3" stroke-linecap="round"></path></svg>
+      </div>
+      <div role="radiogroup" aria-label="Colour" style="display: grid; grid-template-columns: repeat(8, 32px); gap: 8px"><sc-for list="{{ inks }}" as="i" hint-placeholder-count="16"><button type="button" role="radio" aria-checked="false" aria-label="Colour" class="press" style="width: 32px; height: 32px; border-radius: 50%; background: {{ i.c }}; box-shadow: {{ i.ring }}"></button></sc-for></div><div style="display: flex; gap: 6px"><sc-for list="{{ brushes }}" as="b" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 10px; background: {{ b.bg }}; box-shadow: inset 0 0 0 1px var(--border); font-size: 12px; font-weight: 600"><span style="width: {{ b.s }}px; height: {{ b.s }}px; border-radius: 50%; background: var(--text)"></span>{{ b.n }}</span></sc-for></div>
+      <div style="display: flex; gap: 8px"><span style="height: 38px; padding: 0 14px; display: flex; align-items: center; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); font-size: 13px; font-weight: 600"><span class="ic" data-i="↶"></span> Undo</span><span style="height: 38px; padding: 0 14px; display: flex; align-items: center; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); font-size: 13px; font-weight: 600">Clear</span></div>
+    </div>
+  </sc-if>
+
+  <div style="flex: none; padding: 8px 16px 30px; border-top: 1px solid var(--borderSoft)"><dc-import name="UiButton" label="Save my look" kind="primary" size="lg" full="{{ true }}" busy="{{ sending }}" busyLabel="Sending your picture…" hint-size="100%,48px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["character","photo","draw"],"default":"character"},"part":{"editor":"enum","options":["body","colour","eyes","mouth","hat","extra"],"default":"body"},"sending":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const p = this.props; const S = this.state; const setS = (o) => this.setState(o);
+    const c = { bg: '#F6F6F7', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#F1F1F3', border: '#E4E4E8', borderSoft: '#EEEEF1', borderStrong: '#CFCFD6', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentText: '#5638C9', accentSoft: '#EFEBFF', onAccent: '#FFFFFF' };
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const mode = S.mode ?? p.mode ?? 'character';
+    const part = S.part ?? p.part ?? 'body';
+    const BODIES = { blob: ['Blob', 'M50 14c22 0 36 16 36 38 0 22-12 36-36 36S14 74 14 52c0-22 14-38 36-38z'], round: ['Ball', 'M50 12a38 38 0 1 1 0 76 38 38 0 0 1 0-76z'], square: ['Block', 'M18 16h64a6 6 0 0 1 6 6v62a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z'], ghost: ['Ghost', 'M18 50c0-22 14-36 32-36s32 14 32 36v38l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6z'], cat: ['Cat', 'M16 18l16 12c6-3 12-4 18-4s12 1 18 4l16-12v34c0 22-14 36-34 36S16 74 16 52z'], bear: ['Bear', 'M24 14a10 10 0 1 1 0 20 M76 14a10 10 0 1 0 0 20 M50 18c22 0 36 14 36 36 0 20-14 34-36 34S14 74 14 54c0-22 14-36 36-36z'], robot: ['Robot', 'M47 6h6v10h-6z M16 18h68v66H16z'], alien: ['Alien', 'M50 10c24 0 38 18 38 36 0 20-18 44-38 44S12 66 12 46c0-18 14-36 38-36z'] };
+    const EYES = { dots: ['Dots', [{ d: 'M37 44a4 4 0 1 1 0 .1', f: '#1d1b2e', s: 'none' }, { d: 'M63 44a4 4 0 1 1 0 .1', f: '#1d1b2e', s: 'none' }]], happy: ['Happy', [{ d: 'M31 46q6-7 12 0', f: 'none', s: '#1d1b2e' }, { d: 'M57 46q6-7 12 0', f: 'none', s: '#1d1b2e' }]], wide: ['Wide awake', [{ d: 'M37 36a8 8 0 1 1 0 16a8 8 0 1 1 0-16z M37 42a3 3 0 1 0 0 .1', f: '#FFFFFF', s: '#1d1b2e' }, { d: 'M63 36a8 8 0 1 1 0 16a8 8 0 1 1 0-16z M63 42a3 3 0 1 0 0 .1', f: '#FFFFFF', s: '#1d1b2e' }]], sleepy: ['Sleepy', [{ d: 'M31 45h12', f: 'none', s: '#1d1b2e' }, { d: 'M57 45h12', f: 'none', s: '#1d1b2e' }]], wink: ['Wink', [{ d: 'M37 44a4 4 0 1 1 0 .1', f: '#1d1b2e', s: 'none' }, { d: 'M57 46q6-7 12 0', f: 'none', s: '#1d1b2e' }]], angry: ['Fierce', [{ d: 'M30 38l12 5 M37 47a3 3 0 1 1 0 .1', f: '#1d1b2e', s: '#1d1b2e' }, { d: 'M70 38l-12 5 M63 47a3 3 0 1 1 0 .1', f: '#1d1b2e', s: '#1d1b2e' }]] };
+    const MOUTHS = { smile: ['Smile', 'M38 62q12 10 24 0', 'none'], grin: ['Big grin', 'M36 60h28q-2 14-14 14t-14-14z', '#FFFFFF'], open: ['Laughing', 'M40 60h20q0 12-10 12t-10-12z', '#e8505b'], flat: ['Unimpressed', 'M40 66h20', 'none'], o: ['Surprised', 'M50 60a5 6 0 1 1 0 12a5 6 0 1 1 0-12z', '#1d1b2e'], smirk: ['Smirk', 'M40 66q10 2 20-6', 'none'] };
+    const HATS = { none: ['No hat', '', 'none'], crown: ['Crown', 'M30 18l6-12 8 8 6-10 6 10 8-8 6 12z', '#f2c230'], party: ['Party hat', 'M38 16L50-6 62 16z', '#e8505b'], cap: ['Cap', 'M24 22q0-14 26-14t26 14z M70 20h18', '#36a2eb'], beanie: ['Beanie', 'M22 22q0-18 28-18t28 18z', '#7bc950'], halo: ['Halo', 'M30 4a20 5 0 1 0 40 0a20 5 0 1 0-40 0', 'none'] };
+    const EXTRAS = { none: ['Nothing', ''], glasses: ['Glasses', 'M29 44a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M55 44a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M45 44h10'], mustache: ['Moustache', 'M38 58q6-5 12 0q6-5 12 0'], blush: ['Blush', ''], freckles: ['Freckles', 'M30 54h.1 M34 57h.1 M66 54h.1 M70 57h.1'] };
+    const COLS = [['Violet', '#8e5be8'], ['Red', '#e8505b'], ['Orange', '#f28c28'], ['Yellow', '#f2c230'], ['Green', '#7bc950'], ['Teal', '#2bb3a3'], ['Blue', '#36a2eb'], ['Indigo', '#4f6ae0'], ['Pink', '#f07aa8'], ['Brown', '#8d6e63'], ['Skin', '#f2c79b'], ['Grey', '#8a8a99']];
+    const look = Object.assign({ body: 'cat', colour: '#8e5be8', eyes: 'happy', mouth: 'grin', hat: 'party', extra: 'glasses' }, S.look || {});
+    const build = (L) => ({ body: BODIES[L.body][1], color: L.colour, eyes: EYES[L.eyes][1], mouth: MOUTHS[L.mouth][1], mouthFill: MOUTHS[L.mouth][2], hat: HATS[L.hat][1], hatC: HATS[L.hat][2], extra: EXTRAS[L.extra][1] });
+    const setLook = (o) => setS({ look: Object.assign({}, look, o) });
+    const map = { body: BODIES, eyes: EYES, mouth: MOUTHS, hat: HATS, extra: EXTRAS };
+    const PARTS = [['body', 'Body'], ['colour', 'Colour'], ['eyes', 'Eyes'], ['mouth', 'Mouth'], ['hat', 'Hat'], ['extra', 'Extra'], ['beard', 'Facial hair'], ['piercing', 'Piercings'], ['marks', 'Tattoos']];
+    const src = map[part];
+    const pickRand = (o) => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
+    const sending = !!p.sending;
+    return {
+      vars, m: { character: mode === 'character', photo: mode === 'photo', draw: mode === 'draw' },
+      modes: ['Character', 'Photo', 'Draw'], modeLabel: { character: 'Character', photo: 'Photo', draw: 'Draw' }[mode],
+      av: build(look), alt: BODIES[look.body][0] + ' with a ' + HATS[look.hat][0].toLowerCase(),
+      parts: PARTS.map(([k, n]) => { const on = k === part; return { n, on: on ? 'true' : 'false', bg: on ? 'var(--text)' : 'var(--panel)', ink: on ? 'var(--bg)' : 'var(--text)', ring: on ? 'none' : 'inset 0 0 0 1px var(--border)', pick: () => setS({ part: k }) }; }),
+      partName: (PARTS.find(x => x[0] === part) || [, ''])[1],
+      isColour: part === 'colour', isGrid: !!src,
+      colours: COLS.map(([n, col]) => { const on = col === look.colour; return { n, c: col, on: on ? 'true' : 'false', ring: on ? '0 0 0 3px var(--bg), 0 0 0 5px var(--text)' : 'inset 0 0 0 1px rgb(0 0 0 / .08)', pick: () => setLook({ colour: col }) }; }),
+      options: src ? Object.entries(src).map(([k, v]) => { const on = look[part] === k; return { n: v[0], on: on ? 'true' : 'false', bg: on ? 'var(--accentSoft)' : 'var(--panel)', ring: on ? 'inset 0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--border)', av: build(Object.assign({}, look, { [part]: k })), pick: () => setLook({ [part]: k }) }; }) : [],
+      surprise: () => setLook({ body: pickRand(BODIES), eyes: pickRand(EYES), mouth: pickRand(MOUTHS), hat: pickRand(HATS), extra: pickRand(EXTRAS), colour: COLS[Math.floor(Math.random() * COLS.length)][1] }),
+      sending, photoNote: sending ? 'Sending your picture…' : 'Take a selfie or pick a photo. It’s cut to a circle.',
+      brushes: [[3, 'Fine'], [6, 'Medium'], [10, 'Thick'], [14, 'Huge']].map(([sz, n], i) => ({ s: sz, n, bg: i === 1 ? 'var(--accentSoft)' : 'var(--panel)' })),
+      inks: ['#1d1b2e', '#ffffff', '#8a8a99', '#e8505b', '#f28c28', '#f2c230', '#7bc950', '#2bb3a3', '#36a2eb', '#4f6ae0', '#8e5be8', '#f07aa8', '#8d6e63', '#f2c79b', '#0b6e4f', '#7a1f3d'].map((col, i) => ({ c: col, ring: i === 0 ? '0 0 0 3px var(--bg), 0 0 0 5px var(--text)' : col === '#ffffff' ? 'inset 0 0 0 1px var(--borderStrong)' : 'none' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

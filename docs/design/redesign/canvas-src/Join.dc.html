@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.jn button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.jn input{font:inherit;color:inherit}
+.jn .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,box-shadow 150ms ease-out,opacity 150ms ease-out}
+.jn .press:active{transform:scale(.97)}
+.jn .field{transition:box-shadow 150ms ease-out}
+.jn .field:focus-within{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px rgb(109 79 224 / .15)!important}
+.jn ::placeholder{color:var(--muted);opacity:.7}
+.jn .rise{animation:jn-rise 320ms cubic-bezier(.2,.8,.2,1) both}
+.jn .shake{animation:jn-shake 360ms cubic-bezier(.36,.07,.19,.97) both}
+.jn .caret{animation:jn-caret 1s steps(1) infinite}
+.jn .spin{animation:jn-spin 900ms linear infinite}
+@keyframes jn-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes jn-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes jn-caret{50%{opacity:0}}
+@keyframes jn-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.jn .rise,.jn .shake,.jn .caret,.jn .spin{animation:none}.jn .press{transition:none}.jn .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="🌐"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🌐"]::before{content:none}
+</style>
+</helmet>
+<div class="jn" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; display: flex; {{ layout }}">
+
+  <main style="flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; {{ mainAlign }}">
+    <sc-if value="{{ desktop }}" hint-placeholder-val="{{ false }}"><header style="position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 20px; height: 64px; padding: 0 28px"><span style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700"><span style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--bg); font: 700 16px Georgia, serif">p.</span>Party</span><span style="flex: 1"></span><span style="font-size: 14px; color: var(--muted)">What’s new</span><span style="font-size: 14px; color: var(--muted)">Arcade</span><span style="height: 34px; padding: 0 12px; display: flex; align-items: center; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--border); font-size: 14px; font-weight: 600">Host a game</span><span style="font-size: 14px; color: var(--muted)"><span class="ic" data-i="🌐"></span> EN</span></header></sc-if>
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="height: 47px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div></sc-if>
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ true }}"><div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 0"><span style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700"><span style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--bg); font: 700 16px Georgia, serif">p.</span>Party</span><button type="button" class="press" style="height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted)"><span class="ic" data-i="🌐"></span> EN</button></div></sc-if>
+
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: {{ justify }}; width: 100%; max-width: {{ colW }}; margin: 0 auto; padding: {{ pad }}; box-sizing: border-box; gap: 22px">
+
+      <!-- playing as (linked phone) -->
+      <sc-if value="{{ linked }}" hint-placeholder-val="{{ false }}">
+        <div class="rise" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border)">
+          <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #6D4FE0; color: #FFFFFF; font-size: 17px; font-weight: 700">D</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Playing as Dinny</span><span style="font-size: 12px; color: var(--muted)">Your look, chips and stats come along</span></span>
+          <button type="button" class="press" style="font-size: 13px; font-weight: 600; color: var(--accentText)">Not Dinny?</button>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: {{ h1 }}px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1">{{ heading }}</span>
+        <span style="font-size: 15px; line-height: 1.45; color: var(--muted)">{{ sub }}</span>
+      </div>
+
+      <!-- code boxes -->
+      <sc-if value="{{ showCode }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600">Room code</span>
+          <div class="{{ codeShake }}" role="group" aria-label="Room code, 6 characters, like ABC-123" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 10px repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6"><span style="display: grid; place-items: center; height: {{ boxH }}px; border-radius: 14px; background: var(--panel); box-shadow: {{ b.ring }}; font-size: {{ boxFs }}px; font-weight: 800; font-family: ui-monospace, Menlo, monospace; color: {{ b.ink }}">{{ b.ch }}<sc-if value="{{ b.caret }}" hint-placeholder-val="{{ false }}"><span class="caret" style="width: 2px; height: 26px; background: var(--accent)"></span></sc-if></span><sc-if value="{{ b.dash }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="align-self: center; justify-self: center; width: 10px; height: 3px; border-radius: 2px; background: var(--borderStrong)"></span></sc-if></sc-for>
+          </div>
+          <sc-if value="{{ codeError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--danger)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 8v5 M12 16h.01"></path></svg>{{ codeError }}</span></sc-if>
+          <sc-if value="{{ roomFound }}" hint-placeholder-val="{{ false }}"><span class="rise" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A"></span><span><b style="color: var(--text)">Friday Night Chaos</b> · hosted by Dinny · 8 players in the lobby</span></span></sc-if>
+        </div>
+      </sc-if>
+
+      <!-- name -->
+      <sc-if value="{{ showName }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="jn-name" style="font-size: 13px; font-weight: 600">Your name</label>
+          <span class="field" style="display: flex; align-items: center; height: 54px; padding: 0 16px; border-radius: 14px; background: var(--panel); box-shadow: {{ nameRing }}"><input id="jn-name" type="text" autocomplete="nickname" maxlength="20" placeholder="What should we call you?" value="{{ name }}" onInput="{{ onName }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 17px; font-weight: 600"><span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums">{{ nameCount }}</span></span>
+          <sc-if value="{{ nameError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; line-height: 1.45; color: var(--danger)">{{ nameError }}</span></sc-if>
+        </div>
+      </sc-if>
+
+      <!-- played before: tap your name -->
+      <sc-if value="{{ showKnown }}" hint-placeholder-val="{{ false }}">
+        <div class="rise" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600">Played with us before? Tap your name</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ known }}" as="k" hint-placeholder-count="4"><button type="button" class="press" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); font-size: 14px; font-weight: 600"><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: {{ k.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700">{{ k.i }}</span>{{ k.n }}</button></sc-for></div>
+          <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">The host lets you in, and this phone stays you from now on.</span>
+        </div>
+      </sc-if>
+
+      <!-- asking host -->
+      <sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}">
+        <div class="rise" style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 16px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); text-align: center">
+          <span style="position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #EC4899; color: #FFFFFF; font-size: 28px; font-weight: 800">N<svg class="spin" width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; inset: -7px"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></span>
+          <span style="font-size: 16px; font-weight: 700">Asking the host to let you in as Noor…</span>
+          <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">Keep this screen open. It moves on by itself.</span>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-if value="{{ showJoin }}" hint-placeholder-val="{{ true }}"><dc-import name="UiButton" label="{{ joinLabel }}" kind="primary" size="lg" full="{{ true }}" busy="{{ busy }}" busyLabel="Joining…" disabled="{{ joinDis }}" kbd="{{ joinKbd }}" hint-size="100%,48px"></dc-import></sc-if>
+        <sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}"><dc-import name="UiButton" label="Use another name" kind="secondary" size="lg" full="{{ true }}" hint-size="100%,48px"></dc-import></sc-if>
+        <sc-if value="{{ showKey }}" hint-placeholder-val="{{ true }}"><button type="button" class="press" style="align-self: center; height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--accentText)">Have a personal key? Sign in</button></sc-if>
+      </div>
+    </div>
+
+    <sc-if value="{{ phoneFoot }}" hint-placeholder-val="{{ true }}"><div style="flex: none; display: flex; justify-content: center; gap: 18px; padding: 0 0 30px; font-size: 13px; color: var(--muted)"><span>Host a game</span><span aria-hidden="true">·</span><span>Arcade</span><span aria-hidden="true">·</span><span>What’s new</span></div></sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["phone","desktop"],"default":"phone"},"step":{"editor":"enum","options":["code","typing","qr","noRoom","taken","asking","linked","joining"],"default":"code"},"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const p = this.props; const S = this.state; const desktop = p.surface === 'desktop'; const step = p.step || 'code';
+    const c = p.dark ? { bg: '#131316', panel: '#1D1D22', soft: '#26262C', hover: '#26262C', border: '#2C2C33', borderStrong: '#3A3A42', text: '#EDEDF0', muted: '#A1A1AB', accent: '#8B74FF', accentText: '#B9A8FF', accentSoft: 'rgb(139 116 255 / .16)', onAccent: '#120B2E', danger: '#F87171' }
+      : { bg: '#F6F6F7', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#F1F1F3', border: '#E4E4E8', borderStrong: '#CFCFD6', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentText: '#5638C9', accentSoft: '#EFEBFF', onAccent: '#FFFFFF', danger: '#DC2626' };
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const code = { code: '', typing: 'KX7', qr: 'KX7Q2M', noRoom: 'KX7Q2N', taken: 'KX7Q2M', asking: 'KX7Q2M', linked: 'KX7Q2M', joining: 'KX7Q2M' }[step];
+    const err = step === 'noRoom';
+    const boxes = Array.from({ length: 6 }, (_, i) => { const ch = code[i] || ''; const cur = i === code.length && step !== 'qr'; return { ch, dash: i === 2, caret: cur && !err, ink: err ? 'var(--danger)' : 'var(--text)', ring: err ? 'inset 0 0 0 2px var(--danger)' : cur ? 'inset 0 0 0 2px var(--accent), 0 0 0 4px rgb(109 79 224 / .15)' : ch ? 'inset 0 0 0 1.5px var(--borderStrong)' : 'inset 0 0 0 1px var(--border)' }; });
+    const name = S.name ?? ({ taken: 'Noor', linked: 'Dinny', joining: 'Dinny', qr: '' }[step] ?? '');
+    const H = { code: ['Join a game', 'Enter the code from the big screen.'], typing: ['Join a game', 'Enter the code from the big screen.'], qr: ['You’re joining Friday Night Chaos', 'The code came from the QR code. Just pick a name.'], noRoom: ['Join a game', 'Enter the code from the big screen.'], taken: ['Join a game', 'Enter the code from the big screen.'], asking: ['Almost in', 'Noor played here before, so the host checks it’s you.'], linked: ['Join a game', 'Enter the code from the big screen.'], joining: ['Join a game', 'Enter the code from the big screen.'] }[step];
+    return {
+      vars, W: desktop ? 1440 : 390, H: desktop ? 900 : 844, desktop, phone: !desktop, layout: desktop ? 'flex-direction: row' : 'flex-direction: column',
+      mainAlign: desktop ? 'justify-content: center' : '', justify: desktop ? 'center' : 'flex-start', colW: desktop ? '440px' : '100%', pad: desktop ? '0' : '28px 20px 16px',
+      heading: H[0], sub: H[1], h1: desktop ? 36 : 30,
+      linked: step === 'linked', showCode: step !== 'asking', boxes, boxH: desktop ? 64 : 58, boxFs: desktop ? 28 : 26, codeShake: err ? 'shake' : '',
+      codeError: err ? 'No open room has that code. Check the big screen.' : '', roomFound: ['qr', 'taken', 'joining', 'linked'].includes(step) || (step === 'typing' && false),
+      showName: !['asking', 'linked'].includes(step), name, onName: (e) => this.setState({ name: e.target.value }), nameCount: name.length + '/20',
+      nameError: step === 'taken' ? 'Someone already has that name. Pick another, or tap your name below.' : '', nameRing: step === 'taken' ? 'inset 0 0 0 2px var(--danger)' : 'inset 0 0 0 1px var(--border)',
+      showKnown: step === 'taken', known: [['Noor', '#EC4899'], ['Mila', '#F59E0B'], ['Sam', '#3B82F6'], ['Joris', '#22C55E']].map(([n, c2]) => ({ n, i: n[0], c: c2 })),
+      asking: step === 'asking', showJoin: step !== 'asking', busy: step === 'joining',
+      joinLabel: step === 'linked' ? 'Join as Dinny' : 'Join', joinDis: ['code', 'typing', 'noRoom'].includes(step) || (step === 'qr' && !name.trim()), joinKbd: desktop ? '↵' : '',
+      showKey: !['asking', 'linked'].includes(step), phoneFoot: !desktop && step !== 'asking',
+    };
+  }
+}
+</script>
+</body>
+</html>

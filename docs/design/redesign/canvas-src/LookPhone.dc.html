@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Look &amp; feel, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@600;700&amp;family=Fredoka:wght@500;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,800&amp;family=Roboto+Slab:wght@500;800&amp;family=IBM+Plex+Mono:wght@500;700&amp;family=Oswald:wght@500;700&amp;family=Playfair+Display:wght@600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5638C9}a:hover{color:#3F25A0}
+.lk button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.lk input{font:inherit;color:inherit}
+.lk .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out,border-color 150ms ease-out,box-shadow 150ms ease-out}
+.lk .press:active{transform:scale(.97)}
+.lk .ghost:hover,.lk .row:hover{background:var(--hover)}
+.lk .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.lk .card{transition:transform 150ms cubic-bezier(.2,.8,.2,1),box-shadow 150ms ease-out}
+.lk .card:hover{transform:translateY(-2px)}
+.lk :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.lk .swap{animation:lk-swap 180ms ease-out both}
+.lk .stage *{transition:background-color 300ms ease-out,color 300ms ease-out,border-radius 300ms ease-out,border-color 300ms ease-out}
+.lk .enter > *{animation:lk-rise 420ms cubic-bezier(.2,.8,.2,1) both}
+.lk .enter > *:nth-child(2){animation-delay:60ms}.lk .enter > *:nth-child(3){animation-delay:120ms}.lk .enter > *:nth-child(4){animation-delay:180ms}
+@keyframes lk-swap{from{opacity:0;transform:translateY(4px)}}
+@keyframes lk-rise{from{opacity:0;transform:translateY(14px)}}
+.lk *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.lk *:hover{scrollbar-color:var(--scroll) transparent}
+@media (prefers-reduced-motion: reduce){.lk .swap,.lk .enter > *{animation:none}.lk .press,.lk .card,.lk .stage *{transition:none}.lk .press:active{transform:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="🎤"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z M19 10v2a7 7 0 0 1-14 0v-2 M12 19L12 22'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z M19 10v2a7 7 0 0 1-14 0v-2 M12 19L12 22'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎤"]::before{content:none}
+.ic[data-i="🎧"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎧"]::before{content:none}
+.ic[data-i="🎸"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m11.9 12.1 4.514-4.514 M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z M0 0m6 16 2 2 M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.9 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z M11 12.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m11.9 12.1 4.514-4.514 M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z M0 0m6 16 2 2 M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.9 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z M11 12.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🎸"]::before{content:none}
+.ic[data-i="🥁"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m2 2 8 8 M0 0m22 2-8 8 M2 9a10 5 0 1 0 20 0a10 5 0 1 0 -20 0 M7 13.4v7.9 M12 14v8 M17 13.4v7.9 M2 9v8a10 5 0 0 0 20 0V9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m2 2 8 8 M0 0m22 2-8 8 M2 9a10 5 0 1 0 20 0a10 5 0 1 0 -20 0 M7 13.4v7.9 M12 14v8 M17 13.4v7.9 M2 9v8a10 5 0 0 0 20 0V9'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🥁"]::before{content:none}
+</style>
+</helmet>
+<div class="lk" style="{{ vars }}; --glass: color-mix(in srgb, var(--panel) 84%, transparent); --float: 0 6px 20px rgb(24 24 27 / .12); width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; display: grid; grid-template-rows: 47px 52px minmax(0, 1fr)">
+  <div aria-hidden="true" style="display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: var(--chrome); font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+  <header style="display: flex; align-items: center; gap: 2px; padding: 0 4px; background: var(--chrome); border-bottom: 1px solid var(--border)">
+    <a href="#" aria-label="Back to your games" class="press" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--text)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-left: 2px"><span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Friday Night Chaos</span><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Saved · Draft</span></div>
+    <button type="button" class="press" aria-label="Undo" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+    <button type="button" class="press" aria-label="Game menu" style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg></button>
+  </header>
+  <main style="position: relative; min-height: 0; overflow: auto; padding: 14px 16px 110px; display: flex; flex-direction: column; gap: 14px">
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div role="radiogroup" aria-label="Change the look of" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: var(--soft)">
+        <sc-for list="{{ scopes }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="height: 38px; border-radius: 9px; font-size: 14px; font-weight: 600; text-align: center; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for>
+      </div>
+      <sc-if value="{{ isScene }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: var(--muted)">Changing <strong style="color: var(--text); font-weight: 600">3 · Music Mayhem</strong> only. The rest follows the game.</span></sc-if>
+        <sc-if value="{{ isScreenView }}" hint-placeholder-val="{{ true }}"><div style="width: 358px; height: 202px; flex: none; overflow: hidden; border-radius: 12px"><div style="transform: scale(.4711); transform-origin: 0 0">
+          <div class="stage" role="img" aria-label="Shared screen in this look: {{ momentName }}" style="{{ themeVars }}; position: relative; width: 760px; height: 428px; border-radius: 14px; overflow: hidden; background: {{ bgCss }}; color: var(--tText); font-family: var(--tFont); box-shadow: none">
+            <sc-if value="{{ hasPattern }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: 0; background-image: {{ patternCss }}; background-size: {{ patternSize }}; opacity: .5"></span></sc-if>
+            <sc-if value="{{ hasStars }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 20%, #FFFFFF, transparent), radial-gradient(1px 1px at 30% 70%, #FFFFFF, transparent), radial-gradient(1.5px 1.5px at 66% 30%, #FFFFFF, transparent), radial-gradient(1px 1px at 84% 80%, #FFFFFF, transparent), radial-gradient(1px 1px at 50% 12%, #FFFFFF, transparent); opacity: .7"></span></sc-if>
+
+            <sc-if value="{{ m.question }}" hint-placeholder-val="{{ true }}">
+              <div class="{{ enterClass }}" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 28px 34px; box-sizing: border-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+                  <span style="height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: calc(var(--tRadius) * 2); background: var(--tSurface); color: var(--tMuted); font-size: 12px; font-weight: 600; white-space: nowrap">{{ qTag }}</span>
+                  <sc-if value="{{ timer.digits }}" hint-placeholder-val="{{ false }}"><span style="font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--tAccent)">14</span></sc-if>
+                  <sc-if value="{{ timer.ring }}" hint-placeholder-val="{{ true }}"><span style="position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--tTimeLeft) 0 70%, var(--tSurface) 70% 100%)"><span style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--tBg); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums">{{ timerNum }}</span></span></sc-if>
+                  <sc-if value="{{ timer.clock }}" hint-placeholder-val="{{ false }}"><span style="width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--tTimeLeft) 0 70%, transparent 70% 100%); box-shadow: inset 0 0 0 2px var(--tTimeLeft)"></span></sc-if>
+                  <sc-if value="{{ timer.bar }}" hint-placeholder-val="{{ false }}"><span style="width: 160px; height: 10px; border-radius: 999px; background: var(--tSurface); overflow: hidden"><span style="display: block; width: 70%; height: 100%; background: var(--tTimeLeft)"></span></span></sc-if>
+                  <sc-if value="{{ timer.segments }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 3px"><span style="width: 12px; height: 20px; background: var(--tTimeLeft)"></span><span style="width: 12px; height: 20px; background: var(--tTimeLeft)"></span><span style="width: 12px; height: 20px; background: var(--tTimeLeft)"></span><span style="width: 12px; height: 20px; background: var(--tTimeLeft)"></span><span style="width: 12px; height: 20px; background: var(--tSurface)"></span><span style="width: 12px; height: 20px; background: var(--tSurface)"></span></span></sc-if>
+                </div>
+                <span style="max-width: 620px; font-family: var(--tTitleFont); font-size: {{ titleSize }}; font-weight: 800; line-height: 1.15; text-align: center; text-transform: {{ caps }}">{{ qText }}</span>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%">
+                  <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+                    <span style="display: flex; flex-direction: {{ t.dir }}; align-items: center; justify-content: {{ t.justify }}; gap: 12px; min-height: 58px; padding: 8px 16px; box-sizing: border-box; border-radius: var(--tRadius); background: {{ t.bg }}; border: 2px solid {{ t.border }}; color: {{ t.ink }}; font-size: {{ answerSize }}; font-weight: 700; backdrop-filter: {{ t.blur }}">
+                      <sc-if value="{{ t.mark }}" hint-placeholder-val="{{ true }}"><span style="display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: {{ t.markRadius }}; background: {{ t.markBg }}; font-size: 14px; font-weight: 800; order: {{ t.markOrder }}"><span class="ic" data-i="{{ t.mark }}"></span></span></sc-if>
+                      <span>{{ t.label }}</span>
+                    </span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ m.lobby }}" hint-placeholder-val="{{ false }}">
+              <div class="{{ enterClass }}" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+                <span style="font-family: var(--tTitleFont); font-size: 34px; font-weight: 800; text-transform: {{ caps }}">{{ lobbyTitle }}</span>
+                <span style="display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: calc(var(--tRadius) * 1.5); background: var(--tSurface)"><span aria-hidden="true" style="width: 70px; height: 70px; border-radius: 6px; background: repeating-conic-gradient(var(--tText) 0 25%, transparent 0 50%) 0 0 / 12px 12px"></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: var(--tMuted)">Join at party.example with code</span><span style="font-size: 32px; font-weight: 800; letter-spacing: .12em; color: var(--tAccent)">KX7-Q2M</span></span></span>
+                <span style="display: flex; gap: 10px"><sc-for list="{{ people }}" as="pp" hint-placeholder-count="6"><span style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600"><span style="width: 46px; height: 46px; border-radius: 50%; background: {{ pp.c }}; box-shadow: 0 0 0 3px var(--tSurface)"></span>{{ pp.n }}</span></sc-for></span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ m.results }}" hint-placeholder-val="{{ false }}">
+              <div class="{{ enterClass }}" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 32px 60px">
+                <span style="font-family: var(--tTitleFont); font-size: 26px; font-weight: 800; text-align: center; text-transform: {{ caps }}; margin-bottom: 6px">{{ resultTitle }}</span>
+                <sc-for list="{{ resultBars }}" as="rb" hint-placeholder-count="4">
+                  <span style="display: grid; grid-template-columns: 80px minmax(0, 1fr) 30px; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; opacity: {{ rb.op }}"><span>{{ rb.label }}</span><span style="height: 28px; border-radius: var(--tRadius); background: var(--tSurface); overflow: hidden"><span style="display: block; width: {{ rb.w }}%; height: 100%; background: {{ rb.c }}"></span></span><span style="text-align: right; font-variant-numeric: tabular-nums">{{ rb.n }}</span></span>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ m.scores }}" hint-placeholder-val="{{ false }}">
+              <div class="{{ enterClass }}" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 30px 120px">
+                <span style="font-family: var(--tTitleFont); font-size: 26px; font-weight: 800; text-align: center; text-transform: {{ caps }}; margin-bottom: 8px">Scores</span>
+                <sc-for list="{{ scoreRows }}" as="sr" hint-placeholder-count="4">
+                  <span style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 16px; border-radius: var(--tRadius); background: {{ sr.bg }}; color: {{ sr.ink }}; font-size: 17px; font-weight: 700"><span style="width: 22px; font-variant-numeric: tabular-nums">{{ sr.rank }}</span><span style="width: 28px; height: 28px; border-radius: 50%; background: {{ sr.c }}"></span><span style="flex: 1">{{ sr.n }}</span><span style="font-variant-numeric: tabular-nums">{{ sr.p }}</span></span>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div></div></sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: -4px">
+        <span role="radiogroup" aria-label="Show the current scene" style="display: flex; height: 40px; border-radius: 12px; border: 1px solid {{ cur.border }}; background: {{ cur.bg }}; color: {{ cur.ink }}; overflow: hidden">
+          <button type="button" role="radio" aria-checked="{{ cur.on }}" onClick="{{ cur.pick }}" class="press" style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 13px; font-weight: 600; white-space: nowrap"><span aria-hidden="true" style="display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 6px; background: {{ cur.numBg }}; font-size: 11px; font-weight: 700">{{ cur.num }}</span>{{ cur.label }}<span style="font-weight: 500; opacity: .7">· current scene</span></button>
+          <button type="button" onClick="{{ cur.toggle }}" aria-haspopup="listbox" aria-expanded="{{ cur.open }}" aria-label="Show another scene" class="press" style="display: grid; place-items: center; width: 44px; border-left: 1px solid {{ cur.split }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        </span>
+        <sc-if value="{{ cur.isOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" aria-label="Scenes" class="swap" style="padding: 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border)">
+            <sc-for list="{{ scenePick }}" as="sp" hint-placeholder-count="5">
+              <button type="button" role="option" aria-selected="{{ sp.on }}" onClick="{{ sp.pick }}" class="row" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 9px; font-size: 14px; background: {{ sp.bg }}"><span style="display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 6px; background: var(--soft); font-size: 11px; font-weight: 700">{{ sp.num }}</span><span style="flex: 1; text-align: left">{{ sp.label }}</span><sc-if value="{{ sp.own }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; color: var(--accentText)">Own look</span></sc-if></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div role="radiogroup" aria-label="Show a standard moment" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{ moments }}" as="mo" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ mo.on }}" onClick="{{ mo.pick }}" class="press" style="height: 34px; border-radius: 999px; font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; border: 1px solid {{ mo.border }}; background: {{ mo.bg }}; color: {{ mo.ink }}">{{ mo.label }}</button></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; flex: none; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); overflow: hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+          <button type="button" class="row" onClick="{{ r.open }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-bottom: 1px solid var(--borderSoft)">
+            <span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--soft)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"></path></svg></span>
+            <span style="flex: 1; font-size: 15px; font-weight: 500; white-space: nowrap">{{ r.label }}</span>
+            <span style="max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted)">{{ r.value }}</span>
+            <sc-if value="{{ r.warn }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--warn)"></span></sc-if>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isSection }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 6px; margin: -6px 0 0 -10px">
+        <button type="button" class="press" onClick="{{ back }}" aria-label="Back to Look" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <h2 style="flex: 1; margin: 0; font-size: 18px; font-weight: 650">{{ secTitle }}</h2>
+        <span style="font-size: 12px; color: var(--muted)">{{ scopeLabel }}</span>
+      </div>
+      <div class="swap" style="display: flex; flex-direction: column; gap: 16px">
+
+        <sc-if value="{{ s.style }}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">A style sets colours, fonts, shapes and motion in one go. Choosing one replaces your changes; undo brings them back.</p>
+          <sc-for list="{{ presetGroups }}" as="pg" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted)">{{ pg.name }}</span>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ pg.items }}" as="pr" hint-placeholder-count="2">
+                  <button type="button" class="card" aria-pressed="{{ pr.on }}" onClick="{{ pr.pick }}" style="display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; border: 1px solid {{ pr.border }}; box-shadow: {{ pr.ring }}; text-align: left">
+                    <span aria-hidden="true" style="position: relative; height: 70px; border-radius: 8px; background: {{ pr.bgCss }}; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; box-sizing: border-box; overflow: hidden">
+                      <span style="font-family: {{ pr.titleFont }}; font-size: 16px; font-weight: 800; color: {{ pr.text }}">Aa</span>
+                      <span style="display: flex; gap: 3px"><span style="flex: 1; height: 10px; border-radius: {{ pr.r }}; background: {{ pr.a0 }}"></span><span style="flex: 1; height: 10px; border-radius: {{ pr.r }}; background: {{ pr.a1 }}"></span><span style="flex: 1; height: 10px; border-radius: {{ pr.r }}; background: {{ pr.a2 }}"></span><span style="flex: 1; height: 10px; border-radius: {{ pr.r }}; background: {{ pr.a3 }}"></span></span>
+                    </span>
+                    <span style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 2px; font-size: 12px; font-weight: 600"><span>{{ pr.name }}</span><sc-if value="{{ pr.inUse }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: var(--accentText)">IN USE</span></sc-if></span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ saveForm }}" hint-placeholder-val="{{ false }}">
+            <div class="swap" style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)">
+              <span style="font-size: 13px; font-weight: 600">Save this look as a style</span>
+              <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 56px; height: 40px; flex: none; border-radius: 8px; background: {{ bgCss }}; display: flex; align-items: flex-end; gap: 2px; padding: 5px; box-sizing: border-box"><sc-for list="{{ answerSwatches }}" as="as" hint-placeholder-count="4"><span style="flex: 1; height: 6px; border-radius: 2px; background: {{ as.c }}"></span></sc-for></span><span class="field" style="flex: 1; display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border)"><input type="text" value="Friday style 2" aria-label="Name of the style" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text)"></span></span>
+              <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">Saves colours, fonts, shapes, marks, timer and animations. It shows up under Yours in every game.</span>
+              <span style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" class="press ghost" onClick="{{ cancelSave }}" style="height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600">Cancel</button><button type="button" class="press" onClick="{{ doSaveStyle }}" style="height: 32px; padding: 0 12px; border-radius: 8px; background: var(--accent); color: var(--onAccent); font-size: 13px; font-weight: 600">Save style</button></span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ saveBtn }}" hint-placeholder-val="{{ true }}"><button type="button" class="press" onClick="{{ openSave }}" style="height: 36px; border-radius: 9px; border: 1px dashed var(--borderStrong); color: var(--muted); font-size: 13px; font-weight: 600; text-align: center">+ Save this look as a style</button></sc-if>
+        </sc-if>
+
+        <sc-if value="{{ s.colours }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ lowContrast }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--warnBg); color: var(--warnText); font-size: 12px; line-height: 1.45"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg>{{ lowContrast }}</p></sc-if>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{ colourRows }}" as="cr" hint-placeholder-count="10">
+              <label class="row" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; border-radius: 9px">
+                <span style="position: relative; width: 26px; height: 26px; border-radius: 7px; background: {{ cr.v }}; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); flex: none"><input type="color" value="{{ cr.v }}" onChange="{{ cr.set }}" aria-label="{{ cr.label }}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></span>
+                <span style="flex: 1; font-size: 13px">{{ cr.label }}</span>
+                <span style="font: 500 12px ui-monospace, Menlo, monospace; color: var(--muted)">{{ cr.hex }}</span>
+                <span title="{{ cr.tip }}" style="min-width: 44px; height: 20px; padding: 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 11px; font-weight: 700; background: {{ cr.badgeBg }}; color: {{ cr.badgeInk }}">{{ cr.badge }}</span>
+              </label>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--muted)"><span>Answer colours, in order</span><span>They repeat after the last one</span></span>
+            <div style="display: flex; gap: 8px"><sc-for list="{{ answerSwatches }}" as="as" hint-placeholder-count="4"><span style="position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: {{ as.c }}; color: {{ as.ink }}; font-weight: 800; box-shadow: {{ as.ring }}">{{ as.l }}<input type="color" value="{{ as.c }}" onChange="{{ as.set }}" aria-label="Answer {{ as.l }} colour" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></span></sc-for><button type="button" class="press" onClick="{{ addColour }}" aria-label="Add an answer colour" title="Adds a colour for a 5th answer; then pick its colour" style="width: 46px; height: 46px; border-radius: 10px; border: 1px dashed var(--borderStrong); color: var(--muted); text-align: center">+</button></div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" class="press" style="height: 36px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; text-align: center">Import colours…</button><button type="button" class="press" style="height: 36px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; text-align: center">Export colours…</button></div>
+          <span style="font-size: 12px; color: var(--muted)">Paste from Canva, Figma or Coolors, or use a swatch file.</span>
+        </sc-if>
+
+        <sc-if value="{{ s.fonts }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ fontPickers }}" as="fp" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ fp.label }}</span>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{ fp.opts }}" as="fo" hint-placeholder-count="8"><button type="button" class="press" aria-pressed="{{ fo.on }}" onClick="{{ fo.pick }}" style="display: flex; align-items: baseline; gap: 8px; height: 40px; padding: 0 10px; border-radius: 9px; border: 1px solid {{ fo.border }}; background: {{ fo.bg }}"><span style="font-family: {{ fo.css }}; font-size: 18px; font-weight: 700">Aa</span><span style="font-size: 12px; font-weight: 600">{{ fo.label }}</span></button></sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted)"><span style="display: flex; justify-content: space-between"><span>Text size</span><span style="font-variant-numeric: tabular-nums">{{ textSize }}%</span></span><input type="range" min="80" max="130" step="5" value="{{ textSize }}" onChange="{{ onTextSize }}" style="accent-color: var(--accent)"></label>
+          <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 14px; font-weight: 500">Titles in capitals</span><button type="button" role="switch" aria-checked="{{ capsOn }}" aria-label="Titles in capitals" onClick="{{ toggleCaps }}" style="position: relative; width: 36px; height: 22px; border-radius: 999px; background: {{ capsBg }}"><span style="position: absolute; top: 3px; left: {{ capsX }}px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: left 180ms cubic-bezier(.2,.8,.2,1)"></span></button></div>
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--border)">
+            <span style="font-size: 13px; font-weight: 600">Add a font</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" class="press" style="height: 34px; border-radius: 9px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; text-align: center">Upload a file</button><button type="button" class="press" style="height: 34px; border-radius: 9px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; text-align: center">Google Fonts link</button></div>
+            <span style="font-size: 12px; color: var(--muted)">WOFF2, WOFF, TTF or OTF, up to 10 MB. Added fonts are shared by every game.</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ s.shapes }}" hint-placeholder-val="{{ false }}">
+          <label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted)"><span style="display: flex; justify-content: space-between"><span>Corner roundness</span><span style="font-variant-numeric: tabular-nums">{{ radius }} px</span></span><input type="range" min="0" max="28" value="{{ radius }}" onChange="{{ onRadius }}" style="accent-color: var(--accent)"></label>
+          <sc-for list="{{ visualPickers }}" as="vp" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ vp.label }}</span>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{ vp.opts }}" as="vo" hint-placeholder-count="3"><button type="button" class="press" aria-pressed="{{ vo.on }}" onClick="{{ vo.pick }}" style="display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 10px; border: 1px solid {{ vo.border }}; box-shadow: {{ vo.ring }}"><span aria-hidden="true" style="height: 40px; border-radius: 7px; background: {{ vo.css }}; background-size: {{ vo.size }}"></span><span style="font-size: 11px; font-weight: 600; text-align: center">{{ vo.label }}</span></button></sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ s.marks }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ markRows }}" as="mr" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ mr.label }}</span>
+              <div role="radiogroup" aria-label="{{ mr.label }}" style="display: grid; grid-template-columns: repeat({{ mr.n }}, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ mr.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="height: 30px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for></div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ ownMarks }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted)">Your marks, with spaces between them<span class="field" style="display: flex; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border)"><input type="text" value="{{ ownMarkText }}" onChange="{{ onOwnMarks }}" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 15px; color: var(--text)"></span><span style="font-weight: 400">Up to 8: emoji, letters or a short word. They repeat after the last one.</span></label></sc-if>
+        </sc-if>
+
+        <sc-if value="{{ s.timer }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">Timer style</span>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ timerOpts }}" as="to" hint-placeholder-count="5"><button type="button" class="press" aria-pressed="{{ to.on }}" onClick="{{ to.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: 10px; border: 1px solid {{ to.border }}; box-shadow: {{ to.ring }}"><span aria-hidden="true" style="display: grid; place-items: center; width: 52px; height: 24px; font-size: 14px; font-weight: 800; color: var(--accent)"><span class="ic" data-i="{{ to.glyph }}"></span></span><span style="font-size: 11px; font-weight: 600">{{ to.label }}</span></button></sc-for></div>
+          </div>
+          <sc-for list="{{ timerRows }}" as="mr" hint-placeholder-count="1">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ mr.label }}</span>
+              <div role="radiogroup" aria-label="{{ mr.label }}" style="display: grid; grid-template-columns: repeat({{ mr.n }}, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ mr.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="height: 30px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for></div>
+            </div>
+          </sc-for>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">Clock colours</span>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ clockColours }}" as="cc" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--border); font-size: 12px"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{ cc.c }}"></span>{{ cc.label }}</span></sc-for></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">Sliders on the phones</span>
+            <div role="radiogroup" aria-label="Sliders" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ sliderOpts }}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" class="press" style="height: 30px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; color: {{ o.color }}; background: {{ o.bg }}; box-shadow: {{ o.shadow }}">{{ o.label }}</button></sc-for></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ s.texts }}" hint-placeholder-val="{{ false }}">
+          <label class="field" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg><input type="search" aria-label="Find a text" placeholder="Find a text, e.g. “answer is in”" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px"></label>
+          <span style="font-size: 12px; line-height: 1.5; color: var(--muted)">Type your own words, or leave a box empty for the standard text (grey). Words in curly brackets are filled in during the game.</span>
+          <sc-for list="{{ textGroups }}" as="tg" hint-placeholder-count="5">
+            <div style="border-radius: 11px; border: 1px solid var(--border); overflow: hidden">
+              <button type="button" class="row" onClick="{{ tg.toggle }}" aria-expanded="{{ tg.open }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 42px; padding: 0 12px; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); rotate: {{ tg.rot }}deg; transition: rotate 180ms ease-out"><path d="M9 6l6 6-6 6"></path></svg><span style="flex: 1; font-size: 13px; font-weight: 600">{{ tg.name }}</span><span style="font-size: 12px; color: {{ tg.countInk }}">{{ tg.count }}</span></button>
+              <sc-if value="{{ tg.isOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 12px">
+                  <sc-for list="{{ tg.rows }}" as="tr" hint-placeholder-count="3">
+                    <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted)">{{ tr.label }}<span class="field" style="display: flex; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border)"><input type="text" placeholder="{{ tr.std }}" value="{{ tr.v }}" style="flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px; color: var(--text)"></span><sc-if value="{{ tr.vars }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px">{{ tr.vars }}</span></sc-if></label>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ s.motion }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Pick how each moment appears. Players whose phone asks for less motion see none, whatever you choose.</p>
+          <sc-for list="{{ momentRows }}" as="mm" hint-placeholder-count="8">
+            <div style="border-radius: 11px; border: 1px solid {{ mm.border }}; overflow: hidden">
+              <button type="button" class="row" onClick="{{ mm.toggle }}" aria-expanded="{{ mm.open }}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px; box-sizing: border-box">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 600">{{ mm.name }}</span><span style="font-size: 12px; color: var(--muted)">{{ mm.choice }}</span></span>
+                <span role="img" aria-label="Play" style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--soft)"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg></span>
+              </button>
+              <sc-if value="{{ mm.isOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px">
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ mm.presets }}" as="ap" hint-placeholder-count="8"><button type="button" class="press" aria-pressed="{{ ap.on }}" onClick="{{ ap.pick }}" style="height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid {{ ap.border }}; background: {{ ap.bg }}; color: {{ ap.ink }}">{{ ap.label }}</button></sc-for></div>
+                  <button type="button" class="press" style="align-self: flex-start; height: 30px; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--accentText)">Build your own…</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ s.menu }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">The icons players see in their phone menu during the game.</p>
+          <sc-for list="{{ menuRows }}" as="pm" hint-placeholder-count="12">
+            <div style="display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 4px; border-bottom: 1px solid var(--borderSoft)">
+              <span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--soft)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ pm.icon }}"></path></svg></span>
+              <span style="flex: 1; font-size: 13px">{{ pm.label }}</span>
+              <button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px"><span class="ic" data-i="{{ pm.glyph }}"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M6 9l6 6 6-6"></path></svg></button>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </sc-if>
+  </main>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 10">
+    <button type="button" class="press" aria-label="1 problem" style="position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--float); color: var(--warn)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg><span aria-hidden="true" style="position: absolute; top: -2px; right: -2px; display: grid; place-items: center; min-width: 18px; height: 18px; border-radius: 999px; background: #F59E0B; color: #451A03; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px var(--bg)">1</span></button>
+    <div role="tablist" aria-label="Editor view" style="position: relative; display: flex; padding: 4px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border); box-shadow: var(--float); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px)">
+      <span aria-hidden="true" style="position: absolute; top: 4px; left: 152px; width: 74px; height: 44px; border-radius: 999px; background: var(--accentSoft)"></span>
+      <button type="button" role="tab" aria-selected="false" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; height: 44px; font-size: 11px; font-weight: 600; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6v5H4z M14 14h6v5h-6z M10 7.5h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"></path></svg>Flow</button>
+      <button type="button" role="tab" aria-selected="false" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; height: 44px; font-size: 11px; font-weight: 600; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13v10H3z M19 8v10H7"></path></svg>Scene</button>
+      <button type="button" role="tab" aria-selected="true" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; height: 44px; font-size: 11px; font-weight: 600; color: var(--accentText)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01"></path></svg>Look</button>
+    </div>
+    <button type="button" class="press" aria-label="Play and publish" style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--onAccent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"section":{"editor":"enum","options":["style","colours","fonts","shapes","marks","timer","texts","motion","menu"],"default":"style"},"scope":{"editor":"enum","options":["game","scene"],"default":"game"},"preset":{"editor":"enum","options":["party","neon","pub","clean","arcade","terminal","bright","gala","space","ocean","xmas","birthday"],"default":"party"},"view":{"editor":"enum","options":["screen","phone"],"default":"screen"},"adding":{"editor":"enum","options":["none","style","colour"],"default":"none"},"moment":{"editor":"enum","options":["current","question","lobby","results","scores"],"default":"current"},"page":{"editor":"enum","options":["home","section"],"default":"home"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark ? {
+      bg:'#131316', chrome:'#17171B', panel:'#1D1D22', soft:'#26262C', hover:'#26262C', border:'#2C2C33', borderSoft:'#25252B', borderStrong:'#3D3D46',
+      text:'#EDEDF0', muted:'#A1A1AB', accent:'#8B74FF', onAccent:'#120B2E', accentSoft:'#2A2440', accentText:'#B9A8FF', warn:'#FBBF24', warnBg:'#33280D', warnText:'#FCD34D', scroll:'rgb(255 255 255 / .18)'
+    } : {
+      bg:'#F6F6F7', chrome:'#FBFBFC', panel:'#FFFFFF', soft:'#F0F0F2', hover:'#F2F2F4', border:'#E4E4E8', borderSoft:'#EEEEF1', borderStrong:'#CFCFD6',
+      text:'#18181B', muted:'#63636D', accent:'#6D4FE0', onAccent:'#FFFFFF', accentSoft:'#EFEBFF', accentText:'#5638C9', warn:'#B45309', warnBg:'#FFF6DD', warnText:'#8A3A06', scroll:'rgb(24 24 27 / .22)'
+    };
+    const hdrMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const seg = (cur, defs, set) => defs.map(([k, label]) => ({ label, on: k === cur ? 'true' : 'false', color: k === cur ? 'var(--text)' : 'var(--muted)', bg: k === cur ? 'var(--panel)' : 'transparent', shadow: k === cur ? '0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border)' : 'none', pick: () => set(k) }));
+    const st = this.state;
+    const setS = (o) => this.setState(o);
+
+    const FONTS = { system: ['Standard', 'Inter, sans-serif'], rounded: ['Rounded', 'Fredoka, sans-serif'], serif: ['Classic serif', 'Fraunces, serif'], slab: ['Slab', '"Roboto Slab", serif'], mono: ['Typewriter', '"IBM Plex Mono", monospace'], condensed: ['Condensed', 'Oswald, sans-serif'], playful: ['Playful', 'Fredoka, sans-serif'], elegant: ['Elegant', '"Playfair Display", serif'] };
+    const P = {
+      party: { name: 'Party', bg: '#1E1036', bg2: '#5B21B6', surface: '#2E1B56', text: '#FFFFFF', muted: '#C4B5FD', accent: '#F472B6', accentText: '#1E1036', ok: '#22C55E', bad: '#F43F5E', answerText: '#FFFFFF', answers: ['#E11D48', '#2563EB', '#D97706', '#059669'], font: 'system', title: 'rounded', radius: 14, bgType: 'glow', tiles: 'filled', group: 'Bold' },
+      neon: { name: 'Neon night', bg: '#07071A', bg2: '#1E1B4B', surface: '#14143A', text: '#E0F2FE', muted: '#94A3B8', accent: '#22D3EE', accentText: '#07071A', ok: '#4ADE80', bad: '#FB7185', answerText: '#07071A', answers: ['#F472B6', '#22D3EE', '#FACC15', '#A3E635'], font: 'system', title: 'condensed', radius: 6, bgType: 'grid', tiles: 'outline', group: 'Bold', caps: true },
+      pub: { name: 'Pub quiz', bg: '#1C2A1E', bg2: '#2D4030', surface: '#2A3B2C', text: '#FDF6E3', muted: '#C7C0A6', accent: '#FBBF24', accentText: '#1C2A1E', ok: '#86EFAC', bad: '#FCA5A5', answerText: '#1C2A1E', answers: ['#FBBF24', '#F59E0B', '#FDE68A', '#D6D3D1'], font: 'slab', title: 'slab', radius: 4, bgType: 'plain', tiles: 'flat', group: 'Everyday' },
+      clean: { name: 'Clean', bg: '#F7F7F5', bg2: '#ECECE8', surface: '#FFFFFF', text: '#18181B', muted: '#63636D', accent: '#18181B', accentText: '#FFFFFF', ok: '#15803D', bad: '#B91C1C', answerText: '#FFFFFF', answers: ['#334155', '#1D4ED8', '#B45309', '#047857'], font: 'system', title: 'system', radius: 10, bgType: 'plain', tiles: 'flat', group: 'Everyday' },
+      arcade: { name: 'Retro arcade', bg: '#12002B', bg2: '#3B0764', surface: '#22003F', text: '#FEF9C3', muted: '#D8B4FE', accent: '#FACC15', accentText: '#12002B', ok: '#4ADE80', bad: '#F87171', answerText: '#12002B', answers: ['#FACC15', '#F472B6', '#22D3EE', '#A3E635'], font: 'mono', title: 'mono', radius: 0, bgType: 'stripes', tiles: 'filled', group: 'Bold', caps: true },
+      terminal: { name: 'ASCII Terminal', bg: '#000000', bg2: '#052E16', surface: '#0A160D', text: '#4ADE80', muted: '#16A34A', accent: '#4ADE80', accentText: '#000000', ok: '#4ADE80', bad: '#F87171', answerText: '#4ADE80', answers: ['#052E16', '#052E16', '#052E16', '#052E16'], font: 'mono', title: 'mono', radius: 0, bgType: 'plain', tiles: 'outline', group: 'Bold' },
+      bright: { name: 'Bright & playful', bg: '#FEF3C7', bg2: '#FDE68A', surface: '#FFFFFF', text: '#1F2937', muted: '#6B7280', accent: '#F97316', accentText: '#FFFFFF', ok: '#16A34A', bad: '#DC2626', answerText: '#FFFFFF', answers: ['#F97316', '#8B5CF6', '#0EA5E9', '#10B981'], font: 'playful', title: 'playful', radius: 22, bgType: 'dots', tiles: 'filled', group: 'Everyday' },
+      gala: { name: 'Gala', bg: '#0C0A09', bg2: '#292524', surface: '#1C1917', text: '#FAFAF9', muted: '#D6CCB4', accent: '#D4AF37', accentText: '#0C0A09', ok: '#86EFAC', bad: '#FCA5A5', answerText: '#FAFAF9', answers: ['#3F3524', '#3F3524', '#3F3524', '#3F3524'], font: 'system', title: 'elegant', radius: 2, bgType: 'gradient', tiles: 'outline', group: 'Occasions' },
+      space: { name: 'Space', bg: '#0B1026', bg2: '#1E1B4B', surface: '#151A3B', text: '#E0E7FF', muted: '#A5B4FC', accent: '#818CF8', accentText: '#0B1026', ok: '#4ADE80', bad: '#FB7185', answerText: '#FFFFFF', answers: ['#6366F1', '#0EA5E9', '#A855F7', '#14B8A6'], font: 'system', title: 'condensed', radius: 12, bgType: 'stars', tiles: 'glass', group: 'Space & sea' },
+      ocean: { name: 'Ocean', bg: '#083344', bg2: '#0E7490', surface: '#0C4A5E', text: '#ECFEFF', muted: '#A5F3FC', accent: '#5EEAD4', accentText: '#083344', ok: '#86EFAC', bad: '#FDA4AF', answerText: '#083344', answers: ['#5EEAD4', '#67E8F9', '#93C5FD', '#FDE68A'], font: 'rounded', title: 'rounded', radius: 18, bgType: 'gradient', tiles: 'glass', group: 'Space & sea' },
+      xmas: { name: 'Christmas', bg: '#14532D', bg2: '#166534', surface: '#1A6B3A', text: '#FFFBEB', muted: '#BBF7D0', accent: '#DC2626', accentText: '#FFFFFF', ok: '#FDE68A', bad: '#FCA5A5', answerText: '#FFFFFF', answers: ['#DC2626', '#CA8A04', '#15803D', '#B91C1C'], font: 'system', title: 'serif', radius: 12, bgType: 'stars', tiles: 'filled', group: 'Occasions' },
+      birthday: { name: 'Birthday', bg: '#FDF2F8', bg2: '#FCE7F3', surface: '#FFFFFF', text: '#500724', muted: '#9D4B73', accent: '#DB2777', accentText: '#FFFFFF', ok: '#16A34A', bad: '#DC2626', answerText: '#FFFFFF', answers: ['#DB2777', '#7C3AED', '#F59E0B', '#0891B2'], font: 'playful', title: 'playful', radius: 20, bgType: 'dots', tiles: 'filled', group: 'Occasions' },
+    };
+    const presetKey = st.preset ?? this.props.preset ?? 'party';
+    const base = P[presetKey];
+    const over = st.over || {};
+    const T = Object.assign({}, base, over);
+    const adding = st.adding ?? this.props.adding ?? 'none';
+    const answers0 = (over.answers || base.answers);
+    const answers = adding === 'colour' ? answers0.concat(['#7C3AED']) : answers0;
+    const radius = st.radius ?? T.radius;
+    const bgType = st.bgType ?? T.bgType;
+    const tilesKind = st.tiles ?? T.tiles;
+    const font = st.font ?? T.font; const titleFont = st.titleFont ?? T.title;
+    const caps = st.caps ?? Boolean(T.caps);
+    const textSize = st.textSize ?? 100;
+    const marks = st.marks ?? 'shapes'; const markShape = st.markShape ?? 'rounded'; const markPlace = st.markPlace ?? 'before';
+    const timerKind = st.timer ?? (presetKey === 'arcade' ? 'segments' : 'ring');
+    const lum = (hex) => { const n = parseInt(hex.slice(1), 16); const ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2]; };
+    const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    const themeVars = ['--tBg:' + T.bg, '--tSurface:' + T.surface, '--tText:' + T.text, '--tMuted:' + T.muted, '--tAccent:' + T.accent, '--tTimeLeft:' + T.accent, '--tRadius:' + radius + 'px', '--tFont:' + FONTS[font][1], '--tTitleFont:' + FONTS[titleFont][1]].join(';');
+    const bgCss = bgType === 'glow' ? 'radial-gradient(120% 90% at 50% 0%, ' + T.bg2 + ', ' + T.bg + ' 70%)' : bgType === 'gradient' ? 'linear-gradient(160deg, ' + T.bg2 + ', ' + T.bg + ')' : T.bg;
+    const patterns = { dots: ['radial-gradient(' + T.muted + ' 1.2px, transparent 1.4px)', '18px 18px'], stripes: ['repeating-linear-gradient(135deg, ' + T.bg2 + ' 0 10px, transparent 10px 22px)', 'auto'], grid: ['linear-gradient(' + T.bg2 + ' 1px, transparent 1px), linear-gradient(90deg, ' + T.bg2 + ' 1px, transparent 1px)', '28px 28px'] };
+    const shapeMarks = ['M12 4l9 16H3z', 'M12 2l10 10-10 10L2 12z', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M4 4h16v16H4z'];
+    const shapeGlyph = ['▲', '◆', '●', '■'];
+    const ownText = st.ownMarks ?? '🎸 🎤 🎧 🥁';
+    const ownList = ownText.trim().split(/\s+/).filter(Boolean);
+    const tile = (label, i) => {
+      const col = answers[i % answers.length];
+      const bg = tilesKind === 'filled' ? col : tilesKind === 'flat' ? col : tilesKind === 'outline' ? 'transparent' : 'color-mix(in srgb, ' + col + ' 35%, transparent)';
+      const mark = marks === 'none' ? '' : marks === 'own' ? (ownList[i % Math.max(1, ownList.length)] || 'ABCD'[i]) : marks === 'letters' ? 'ABCD'[i] : shapeGlyph[i];
+      return { label, bg, border: tilesKind === 'outline' ? col : tilesKind === 'glass' ? 'color-mix(in srgb, ' + col + ' 60%, transparent)' : 'transparent', ink: tilesKind === 'outline' ? T.text : T.answerText,
+        blur: tilesKind === 'glass' ? 'blur(6px)' : 'none', mark, markOrder: markPlace === 'after' ? 2 : 0, dir: markPlace === 'above' ? 'column' : 'row', justify: markPlace === 'above' ? 'center' : 'flex-start',
+        markRadius: markShape === 'circle' ? '50%' : markShape === 'square' ? '3px' : markShape === 'plain' ? '0' : '8px', markBg: markShape === 'plain' ? 'transparent' : 'rgb(0 0 0 / .18)' };
+    };
+    
+    const moment0 = st.moment ?? this.props.moment ?? 'current';
+    const SCN = [
+      { id: 1, num: '1', label: 'Welcome', kind: 'lobby', title: 'Friday Night Chaos' },
+      { id: 3, num: '3', label: 'Music Mayhem · Q4', kind: 'question', tag: 'Music Mayhem · 4 / 8', q: 'Which year did “Thriller” come out?', a: ['1979', '1982', '1984', '1987'], own: true, sel: true },
+      { id: 4, num: '4', label: 'Music Mayhem · Q5', kind: 'question', tag: 'Music Mayhem · 5 / 8', q: 'Who sang “Dancing Queen”?', a: ['ABBA', 'Queen', 'Blondie', 'Madonna'], own: true },
+      { id: 6, num: '6', label: 'Movie night · Q1', kind: 'question', tag: 'Movie night · 1 / 6', q: 'Which film has the line “I’ll be back”?', a: ['Alien', 'Terminator', 'Rocky', 'Jaws'] },
+      { id: 9, num: '9', label: 'Halfway scores', kind: 'scores' },
+    ];
+    const curScene = SCN.find(x => x.id === (st.curScene ?? 3));
+    const moment = moment0 === 'current' ? curScene.kind : moment0;
+    const qData = moment0 === 'current' && curScene.kind === 'question' ? curScene : { tag: 'Example · 4 / 8', q: 'What is the capital of France?', a: ['Rome', 'Paris', 'Madrid', 'Berlin'] };
+    const tiles = qData.a.map(tile);
+    const view = st.view ?? this.props.view ?? 'screen';
+    const section = st.section ?? this.props.section ?? 'style';
+    const page = st.page ?? this.props.page ?? 'home';
+    const scope = st.scope ?? this.props.scope ?? 'game';
+    const ICON = {
+      style: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01',
+      colours: 'M12 3l7 7a7 7 0 1 1-14 0z', fonts: 'M4 20l6-16h2l6 16 M7 14h8', shapes: 'M4 4h7v7H4z M17.5 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z M4 20l3.5-6 3.5 6z M13 13h7v7h-7z',
+      marks: 'M12 4l9 16H3z', timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2 2 M10 2h4', texts: 'M4 6h16 M4 12h10 M4 18h13', motion: 'M5 12h4 M3 7h6 M5 17h4 M14 6l6 6-6 6', menu: 'M7 3h10v18H7z M11 18h2'
+    };
+    const changed = Object.keys(over).length + (st.radius !== undefined ? 1 : 0) + (st.font !== undefined ? 1 : 0);
+    const SEC = [['style', 'Style'], ['colours', 'Colours'], ['fonts', 'Fonts'], ['shapes', 'Shapes & background'], ['marks', 'Answer marks'], ['timer', 'Timer & sliders'], ['texts', 'Texts'], ['motion', 'Animations'], ['menu', 'Phone menu']];
+    const colourDefs = [['bg', 'Background'], ['bg2', 'Second background'], ['surface', 'Cards and panels'], ['text', 'Text'], ['muted', 'Quiet text'], ['accent', 'Main buttons'], ['accentText', 'Text on main buttons'], ['ok', 'Correct / saved'], ['bad', 'Wrong / warning'], ['answerText', 'Text on answers']];
+    const checks = { text: [T.text, T.bg, 4.5], muted: [T.muted, T.bg, 4.5], accentText: [T.accentText, T.accent, 4.5], answerText: [T.answerText, answers[0], 4.5] };
+    let worst = '';
+    const colourRows = colourDefs.map(([k, label]) => {
+      const v = T[k]; const ch = checks[k]; let badge = '', badgeBg = 'transparent', badgeInk = 'var(--muted)', tip = '';
+      if (ch) { const r = contrast(ch[0], ch[1]); badge = r.toFixed(1); const ok = r >= ch[2]; badgeBg = ok ? 'color-mix(in srgb, #16A34A 16%, transparent)' : 'var(--warnBg)'; badgeInk = ok ? '#15803D' : 'var(--warnText)'; tip = ok ? 'Easy to read' : 'Hard to read: aim for 4.5'; if (!ok && !worst) worst = label + ' is hard to read (contrast ' + r.toFixed(1) + ', aim for at least 4.5).'; }
+      return { label, v, hex: v.toUpperCase(), badge, badgeBg, badgeInk, tip, set: (e) => setS({ over: Object.assign({}, over, { [k]: e.target.value }) }) };
+    });
+    const groupsOrder = ['Yours', 'Everyday', 'Bold', 'Space & sea', 'Occasions'];
+    const presetCard = (key, p) => ({ name: p.name, bgCss: p.bgType === 'glow' ? 'radial-gradient(120% 90% at 50% 0%, ' + p.bg2 + ', ' + p.bg + ' 70%)' : p.bgType === 'gradient' ? 'linear-gradient(160deg, ' + p.bg2 + ', ' + p.bg + ')' : p.bg, text: p.text, titleFont: FONTS[p.title][1], r: Math.min(p.radius, 5) + 'px', a0: p.answers[0], a1: p.answers[1], a2: p.answers[2], a3: p.answers[3],
+      on: key === presetKey ? 'true' : 'false', inUse: key === presetKey, border: key === presetKey ? 'var(--accent)' : 'var(--border)', ring: key === presetKey ? '0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)' : 'none',
+      pick: () => setS({ preset: key, over: {}, radius: undefined, bgType: undefined, tiles: undefined, font: undefined, titleFont: undefined, caps: undefined, timer: undefined }) });
+    const presetGroups = [{ name: 'Yours', items: [Object.assign(presetCard('party', Object.assign({}, P.party, { name: 'Friday style' })), { pick: () => setS({ preset: 'party', over: {} }), inUse: false, on: 'false', border: 'var(--border)', ring: 'none' })] }]
+      .concat(groupsOrder.slice(1).map(g => ({ name: g, items: Object.keys(P).filter(k => P[k].group === g).map(k => presetCard(k, P[k])) })));
+    const vis = (label, cur, opts, key) => ({ label, opts: opts.map(([k, l, css, size]) => ({ label: l, css, size: size || 'auto', on: k === cur ? 'true' : 'false', border: k === cur ? 'var(--accent)' : 'var(--border)', ring: k === cur ? '0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)' : 'none', pick: () => setS({ [key]: k }) })) });
+    const timerOpts = [['digits', 'Numbers', '14'], ['clock', 'Shrinking clock', '◔'], ['bar', 'Progress bar', '▬▬▭'], ['ring', 'Progress ring', '◯'], ['segments', 'Arcade', '▮▮▮▯']].map(([k, label, glyph]) => ({ label, glyph, on: k === timerKind ? 'true' : 'false', border: k === timerKind ? 'var(--accent)' : 'var(--border)', ring: k === timerKind ? '0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)' : 'none', pick: () => setS({ timer: k }) }));
+    const TG = [
+      ['Joining', [['Join title', 'Join the game', ''], ['Code field', 'Room code', ''], ['Name field', 'Your name', '']]],
+      ['Answering', [['Answer saved', 'Answer saved! Waiting for the others…', ''], ['Time almost up', 'Hurry! {time} left', '{time} is the time left']]],
+      ['Results', [['Correct', 'Correct! +{points}', '{points} is the points'], ['The answer was', 'The answer is {answer}', '{answer} is the correct answer']]],
+      ['Scores', [['Scoreboard title', 'Scores', '']]],
+      ['Party choice', [['Route chosen', 'We’re going {route}!', '{route} is the chosen route']]],
+      ['Minigames', [['Tap race: how to play', 'When it starts, tap the big button as often as you can until the time runs out.', '']]],
+    ];
+    const openG = st.openGroup ?? 'Answering';
+    const textGroups = TG.map(([name, rows]) => ({ name, open: name === openG ? 'true' : 'false', isOpen: name === openG, rot: name === openG ? 90 : 0, count: name === 'Answering' ? '1 changed' : rows.length + ' texts', countInk: name === 'Answering' ? 'var(--accentText)' : 'var(--muted)',
+      toggle: () => setS({ openGroup: name === openG ? '' : name }), rows: rows.map(([label, std, vv], i) => ({ label, std, v: name === 'Answering' && i === 0 ? 'Locked in! Fingers crossed…' : '', vars: vv })) }));
+    const MOMENTS = [['A new scene or question appears', 'Rise up'], ['The answers appear', 'One after another'], ['A player’s answer is saved', 'Pop'], ['The last seconds of the timer', 'Pulse'], ['Results are revealed', 'Bounce'], ['The scoreboard appears', 'One after another'], ['Someone joins the lobby', 'Pop'], ['Final awards appear', 'Party']];
+    const PRESETS = ['No animation', 'Fade in', 'Rise up', 'Drop in', 'Zoom in', 'Pop', 'Slide from the right', 'Flip', 'Bounce', 'Wobble', 'Pulse', 'One after another', 'Party'];
+    const openM = st.openMoment ?? 1;
+    const mchoice = st.mchoice || {};
+    const momentRows = MOMENTS.map(([name, def], i) => { const cur = mchoice[i] ?? def; return { name, choice: cur + (cur === def ? ' (standard)' : ''), open: i === openM ? 'true' : 'false', isOpen: i === openM, border: i === openM ? 'var(--accent)' : 'var(--border)', toggle: () => setS({ openMoment: i === openM ? -1 : i, replayKey: (st.replayKey || 0) + 1 }),
+      presets: PRESETS.map(p => ({ label: p, on: p === cur ? 'true' : 'false', border: p === cur ? 'var(--accent)' : 'var(--border)', bg: p === cur ? 'var(--accentSoft)' : 'transparent', ink: p === cur ? 'var(--accentText)' : 'var(--text)', pick: () => setS({ mchoice: Object.assign({}, mchoice, { [i]: p }), replayKey: (st.replayKey || 0) + 1 }) })) }; });
+    const MENU = [['Scoreboard', 'Trophy', 'M8 4h8v5a4 4 0 0 1-8 0z M12 13v4 M8 20h8'], ['Players', 'People', 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-3 3-5 6-5s6 2 6 5'], ['Chat', 'Default', 'M4 5h16v11H8l-4 4z'], ['React', 'Smile', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 14s1.5 2 4 2 4-2 4-2 M9 9h.01 M15 9h.01'], ['Break', 'Pause', 'M8 5h3v14H8z M13 5h3v14h-3z'], ['Games', 'Controller', 'M6 9h12a3 3 0 0 1 3 3v3a2 2 0 0 1-3.5 1.3L16 15H8l-1.5 1.3A2 2 0 0 1 3 15v-3a3 3 0 0 1 3-3z'], ['Challenge', 'Crossed swords', 'M5 19l6-6 M14.5 4.5l5 5L11 18l-5-5z'], ['Sound', 'Default', 'M11 5L6 9H2v6h4l5 4z M15.5 8.5a5 5 0 0 1 0 7'], ['Settings', 'Gear', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8'], ['Birthday vote', 'Cake', 'M4 21h16v-8H4z M12 13V9 M12 5v.01'], ['Language', 'Globe', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18'], ['Leave room', 'Exit', 'M15 4h4v16h-4 M10 17l5-5-5-5 M15 12H3']];
+    const people = [['Mila', '#F59E0B'], ['Joris', '#22C55E'], ['Sam', '#3B82F6'], ['Noor', '#EC4899'], ['Daan', '#8B5CF6'], ['Lisa', '#14B8A6']].map(([n, col]) => ({ n, c: col }));
+    return {
+      saveForm: adding === 'style', saveBtn: adding !== 'style', openSave: () => setS({ adding: 'style' }), cancelSave: () => setS({ adding: 'none' }), doSaveStyle: () => setS({ adding: 'none' }), addColour: () => setS({ adding: 'colour' }),
+      isHome: page === 'home', isSection: page === 'section', back: () => setS({ page: 'home' }),
+      rows: SEC.map(([k, label]) => ({ label, icon: ICON[k], value: ({ style: base.name + (changed ? ' · changed' : ''), colours: worst ? 'Hard to read' : 'Easy to read', fonts: FONTS[font][0] + ' · ' + FONTS[titleFont][0], shapes: radius + ' px · ' + bgType, marks: marks === 'own' ? 'Your own' : marks === 'none' ? 'None' : marks === 'letters' ? 'A B C' : 'Shapes', timer: timerOpts.find(o => o.on === 'true').label, texts: '1 changed', motion: '8 moments', menu: '12 icons' })[k], warn: k === 'colours' && Boolean(worst), open: () => setS({ section: k, page: 'section' }) })),
+      hdrSearch: hdrMac ? '⌘K' : 'Ctrl K', vars, themeVars, bgCss,
+      hasPattern: Boolean(patterns[bgType]), patternCss: patterns[bgType] ? patterns[bgType][0] : 'none', patternSize: patterns[bgType] ? patterns[bgType][1] : 'auto', hasStars: bgType === 'stars',
+      tiles, caps: caps ? 'uppercase' : 'none', titleSize: Math.round(30 * textSize / 100) + 'px', answerSize: Math.round(18 * textSize / 100) + 'px',
+      timer: { digits: timerKind === 'digits', ring: timerKind === 'ring', clock: timerKind === 'clock', bar: timerKind === 'bar', segments: timerKind === 'segments' }, timerNum: '14',
+      m: { question: moment === 'question', lobby: moment === 'lobby', results: moment === 'results', scores: moment === 'scores' }, momentName: moment,
+      enterClass: 'enter k' + (st.replayKey || 0), replay: () => setS({ replayKey: (st.replayKey || 0) + 1 }),
+      resultTitle: 'It was ' + qData.a[1] + '!', qTag: qData.tag, qText: qData.q, lobbyTitle: moment0 === 'current' && curScene.title ? curScene.title : 'Friday Night Chaos',
+      cur: (() => { const on = moment0 === 'current'; const open = Boolean(st.pickOpen); return { on: on ? 'true' : 'false', num: curScene.num, label: curScene.label, border: on ? 'var(--text)' : 'var(--border)', bg: on ? 'var(--text)' : 'transparent', ink: on ? 'var(--bg)' : 'var(--text)', numBg: on ? 'color-mix(in srgb, var(--bg) 22%, transparent)' : 'var(--soft)', split: on ? 'color-mix(in srgb, var(--bg) 25%, transparent)' : 'var(--border)', open: open ? 'true' : 'false', isOpen: open, pick: () => setS({ moment: 'current', replayKey: (st.replayKey || 0) + 1 }), toggle: () => setS({ pickOpen: !open }) }; })(),
+      scenePick: SCN.map(x => ({ num: x.num, label: x.label, own: Boolean(x.own), sel: Boolean(x.sel), on: x.id === curScene.id ? 'true' : 'false', bg: x.id === curScene.id ? 'var(--accentSoft)' : 'transparent', pick: () => setS({ curScene: x.id, moment: 'current', pickOpen: false, replayKey: (st.replayKey || 0) + 1 }) })),
+      moments: [['question', 'Question'], ['lobby', 'Lobby'], ['results', 'Results'], ['scores', 'Scoreboard']].map(([k, label]) => ({ label, on: k === moment0 ? 'true' : 'false', border: k === moment0 ? 'var(--text)' : 'var(--border)', bg: k === moment0 ? 'var(--text)' : 'transparent', ink: k === moment0 ? 'var(--bg)' : 'var(--text)', pick: () => setS({ moment: k, replayKey: (st.replayKey || 0) + 1 }) })),
+      devices: seg(view, [['screen', 'Shared screen'], ['phone', 'Phone']], (v) => setS({ view: v })), isScreenView: view === 'screen', isPhoneView: view === 'phone',
+      people,
+      resultBars: [[10, 1], [80, 7], [25, 2], [0, 0]].map(([w, n], i) => [qData.a[i], w, n]).map(([label, w, n], i) => ({ label, w, n, c: answers[i % answers.length], op: i === 1 ? 1 : .45 })),
+      scoreRows: [['1', 'Mila', '4 200', '#F59E0B'], ['2', 'Joris', '3 380', '#22C55E'], ['3', 'Sam', '2 750', '#3B82F6'], ['4', 'Noor', '1 900', '#EC4899']].map(([rank, n, p, col], i) => ({ rank, n, p, c: col, bg: i === 0 ? T.accent : T.surface, ink: i === 0 ? T.accentText : T.text })),
+      scopes: seg(scope, [['game', 'Whole game'], ['scene', 'This scene']], (v) => setS({ scope: v })), isScene: scope === 'scene', isGame: scope === 'game', toScene: () => setS({ scope: 'scene' }),
+      scopeLabel: scope === 'scene' ? 'Music Mayhem only' : 'Whole game',
+      sections: SEC.map(([k, label]) => ({ label, icon: ICON[k], on: k === section ? 'true' : 'false', weight: k === section ? 600 : 500, color: k === section ? 'var(--text)' : 'var(--muted)', bg: k === section ? 'var(--panel)' : 'transparent',
+        badge: k === 'colours' && worst ? '!' : k === 'texts' ? '1' : '', badgeBg: k === 'colours' ? 'var(--warnBg)' : 'var(--accentSoft)', badgeInk: k === 'colours' ? 'var(--warnText)' : 'var(--accentText)', pick: () => setS({ section: k }) })),
+      secTitle: SEC.find(x => x[0] === section)[1],
+      s: { style: section === 'style', colours: section === 'colours', fonts: section === 'fonts', shapes: section === 'shapes', marks: section === 'marks', timer: section === 'timer', texts: section === 'texts', motion: section === 'motion', menu: section === 'menu' },
+      presetGroups, colourRows, lowContrast: worst,
+      answerSwatches: answers.map((col, i) => ({ ring: adding === 'colour' && i === answers.length - 1 ? '0 0 0 3px var(--panel), 0 0 0 5px var(--accent)' : 'none', c: col, l: 'ABCDE'[i], ink: contrast('#FFFFFF', col) >= 3 ? '#FFFFFF' : '#18181B', set: (e) => { const next = answers.slice(); next[i] = e.target.value; setS({ over: Object.assign({}, over, { answers: next }) }); } })),
+      fontPickers: [['Font', font, 'font'], ['Font for titles', titleFont, 'titleFont']].map(([label, cur, key]) => ({ label, opts: Object.keys(FONTS).map(fk => ({ label: FONTS[fk][0], css: FONTS[fk][1], on: fk === cur ? 'true' : 'false', border: fk === cur ? 'var(--accent)' : 'var(--border)', bg: fk === cur ? 'var(--accentSoft)' : 'transparent', pick: () => setS({ [key]: fk }) })) })),
+      textSize, onTextSize: (e) => setS({ textSize: Number(e.target.value) }),
+      capsOn: caps ? 'true' : 'false', capsBg: caps ? 'var(--accent)' : 'var(--borderStrong)', capsX: caps ? 17 : 3, toggleCaps: () => setS({ caps: !caps }),
+      radius, onRadius: (e) => setS({ radius: Number(e.target.value) }),
+      visualPickers: [
+        vis('Background', bgType, [['glow', 'Glow', 'radial-gradient(120% 90% at 50% 0%, ' + T.bg2 + ', ' + T.bg + ' 70%)'], ['gradient', 'Gradient', 'linear-gradient(160deg, ' + T.bg2 + ', ' + T.bg + ')'], ['plain', 'Plain', T.bg], ['dots', 'Dots', 'radial-gradient(' + T.muted + ' 1px, ' + T.bg + ' 1.2px)', '8px 8px'], ['stripes', 'Stripes', 'repeating-linear-gradient(135deg, ' + T.bg2 + ' 0 5px, ' + T.bg + ' 5px 11px)'], ['stars', 'Starlight', 'radial-gradient(1px 1px at 30% 40%, #FFFFFF, transparent), radial-gradient(1px 1px at 70% 60%, #FFFFFF, transparent), ' + T.bg]], 'bgType'),
+        vis('Answer tiles', tilesKind, [['filled', 'Filled', answers[0]], ['flat', 'Flat', 'linear-gradient(' + answers[1] + ',' + answers[1] + ')'], ['outline', 'Outline', 'linear-gradient(' + T.bg + ',' + T.bg + ') padding-box, ' + answers[0] + ' border-box'], ['glass', 'Glass', 'color-mix(in srgb, ' + answers[2] + ' 40%, ' + T.bg + ')']], 'tiles'),
+      ],
+      markRows: [
+        { label: 'Marks', n: 4, opts: seg(marks, [['shapes', 'Shapes'], ['letters', 'A B C'], ['own', 'Your own'], ['none', 'None']], (v) => setS({ marks: v })) },
+        { label: 'Mark shape', n: 4, opts: seg(markShape, [['circle', 'Circle'], ['square', 'Square'], ['rounded', 'Rounded'], ['plain', 'Just mark']], (v) => setS({ markShape: v })) },
+        { label: 'Mark place', n: 3, opts: seg(markPlace, [['before', 'Before'], ['after', 'After'], ['above', 'Above']], (v) => setS({ markPlace: v })) },
+        { label: 'On party choices', n: 2, opts: seg(st.choiceMarks ?? 'arrows', [['arrows', 'Arrows'], ['same', 'The same marks']], (v) => setS({ choiceMarks: v })) },
+      ],
+      ownMarks: marks === 'own', ownMarkText: ownText, onOwnMarks: (e) => setS({ ownMarks: e.target.value }),
+      timerOpts,
+      timerRows: [{ label: 'The clock', n: 3, opts: seg(st.timerDir ?? 'out', [['out', 'Runs out'], ['cw', 'Clockwise'], ['ccw', 'Counter-clockwise']], (v) => setS({ timerDir: v })) }],
+      clockColours: [{ label: 'Clock', c: T.surface }, { label: 'Time left', c: T.accent }, { label: 'Almost up', c: T.bad }],
+      sliderOpts: seg(st.slider ?? 'blade', [['blade', 'Blade'], ['notch', 'Notch'], ['ring', 'Ring'], ['dial', 'Dial']], (v) => setS({ slider: v })),
+      textGroups, momentRows,
+      menuRows: MENU.map(([label, glyph, icon]) => ({ label, glyph, icon })),
+    };
+  }
+}
+</script>
+</body>
+</html>

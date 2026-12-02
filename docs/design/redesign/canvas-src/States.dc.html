@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loading and errors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.st button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.st .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1)}
+.st .press:active{transform:scale(.97)}
+.st .shimmer{background:linear-gradient(90deg,var(--soft) 0%,var(--hover2) 40%,var(--soft) 80%);background-size:200% 100%;animation:st-sh 1.4s linear infinite}
+.st .breathe{animation:st-br 1.6s ease-in-out infinite}
+.st .spin{animation:st-spin 900ms linear infinite}
+.st .slide{animation:st-slide 300ms cubic-bezier(.2,.8,.2,1) both}
+.st .bar{animation:st-bar 1.2s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes st-sh{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes st-br{50%{transform:scale(.92);opacity:.7}}
+@keyframes st-spin{to{transform:rotate(360deg)}}
+@keyframes st-slide{from{transform:translateY(-100%)}}
+@keyframes st-bar{0%{left:-40%;width:40%}100%{left:100%;width:40%}}
+@media (prefers-reduced-motion: reduce){.st .shimmer,.st .breathe,.st .spin,.st .slide,.st .bar{animation:none}.st .press{transition:none}}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ic::before{content:attr(data-i)}
+.ic[data-i="📱"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="📱"]::before{content:none}
+.ic[data-i="🔌"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22v-5 M9 8V2 M15 8V2 M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22v-5 M9 8V2 M15 8V2 M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🔌"]::before{content:none}
+.ic[data-i="🚪"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4h3a2 2 0 0 1 2 2v14 M2 20h3 M13 20h9 M10 12v.01 M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4h3a2 2 0 0 1 2 2v14 M2 20h3 M13 20h9 M10 12v.01 M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🚪"]::before{content:none}
+.ic[data-i="🧭"]{width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 0m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.ic[data-i="🧭"]::before{content:none}
+</style>
+</helmet>
+<div class="st" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: {{ pageBg }}; color: {{ pageInk }}; font-family: Inter, system-ui, sans-serif">
+  <sc-if value="{{ phone }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: relative; z-index: 5; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div></sc-if>
+
+  <!-- page loader -->
+  <sc-if value="{{ k.loader }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; top: 0; height: 3px; overflow: hidden"><span class="bar" style="position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 0 3px 3px 0"></span></div>
+    <div role="status" aria-label="Loading" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+      <span class="breathe" style="display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--text); color: var(--bg); font: 700 30px Georgia, serif">p.</span>
+      <span style="font-size: 14px; color: var(--muted)">{{ loaderText }}</span>
+    </div>
+  </sc-if>
+
+  <!-- skeleton (desktop host menu) -->
+  <sc-if value="{{ k.skeleton }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: grid; grid-template-rows: 56px 1fr">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--chrome); border-bottom: 1px solid var(--border)"><span style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--text); color: var(--bg); font: 700 15px Georgia, serif">p.</span><span class="shimmer" style="width: 120px; height: 14px; border-radius: 6px"></span><span style="flex: 1"></span><span class="shimmer" style="width: 260px; height: 32px; border-radius: 10px"></span><span style="flex: 1"></span><span class="shimmer" style="width: 32px; height: 32px; border-radius: 50%"></span></div>
+      <div style="padding: 32px 40px; display: flex; flex-direction: column; gap: 18px">
+        <span class="shimmer" style="width: 220px; height: 26px; border-radius: 8px"></span><span class="shimmer" style="width: 420px; height: 14px; border-radius: 6px"></span>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 10px"><sc-for list="{{ cards }}" as="c" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border)"><span class="shimmer" style="height: 110px; border-radius: 10px"></span><span class="shimmer" style="width: 70%; height: 14px; border-radius: 6px"></span><span class="shimmer" style="width: 45%; height: 12px; border-radius: 6px"></span></div></sc-for></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- did not load / room gone / denied / 404 -->
+  <sc-if value="{{ k.message }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 28px; text-align: center">
+      <span style="display: grid; place-items: center; width: 72px; height: 72px; border-radius: 22px; background: {{ m.iconBg }}; font-size: 34px"><span class="ic" data-i="{{ m.glyph }}"></span></span>
+      <span style="font-size: {{ titleFs }}px; font-weight: 800; letter-spacing: -.02em; max-width: 460px">{{ m.title }}</span>
+      <span style="font-size: 15px; line-height: 1.5; color: var(--muted); max-width: 420px">{{ m.body }}</span>
+      <div style="display: flex; flex-direction: {{ btnDir }}; gap: 8px; width: {{ btnW }}; margin-top: 8px">
+        <dc-import name="UiButton" label="{{ m.primary }}" kind="primary" size="lg" full="{{ phone }}" hint-size="100%,48px"></dc-import>
+        <sc-if value="{{ m.secondary }}" hint-placeholder-val="{{ true }}"><dc-import name="UiButton" label="{{ m.secondary }}" kind="secondary" size="lg" full="{{ phone }}" hint-size="100%,48px"></dc-import></sc-if>
+      </div>
+      <sc-if value="{{ m.code }}" hint-placeholder-val="{{ false }}"><button type="button" class="press" style="margin-top: 6px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px; color: var(--muted)"><span style="font-family: ui-monospace, Menlo, monospace">{{ m.code }}</span>· Copy details</button></sc-if>
+    </div>
+  </sc-if>
+
+  <!-- phone: connection lost over a stage -->
+  <sc-if value="{{ k.offline }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%); color: #F4F4F6">
+      <div style="height: 47px"></div>
+      <div style="padding: 54px 16px 10px; font-size: 22px; font-weight: 800; opacity: .55">Which year did “Thriller” come out?</div>
+      <div style="position: absolute; left: 16px; right: 16px; top: 170px; bottom: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; opacity: .55"><span style="border-radius: 20px; background: #E11D48"></span><span style="border-radius: 20px; background: #2563EB; box-shadow: 0 0 0 4px #F4F4F6"></span><span style="border-radius: 20px; background: #D97706"></span><span style="border-radius: 20px; background: #059669"></span></div>
+    </div>
+    <div role="status" class="slide" style="position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: 50px 16px 12px; display: flex; align-items: center; gap: 12px; background: #F59E0B; color: #18181B">
+      <svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">No connection. Reconnecting…</span><span style="font-size: 12px; opacity: .8">Your answer 1982 is kept and sent when you’re back.</span></span>
+    </div>
+  </sc-if>
+
+  <!-- shared screen reconnecting -->
+  <sc-if value="{{ k.tv }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%); color: #F4F4F6; display: flex; align-items: center; justify-content: center; gap: 80px">
+      <div style="display: flex; flex-direction: column; gap: 18px; max-width: 560px">
+        <span style="display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; color: #FBBF24"><svg class="spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg>Reconnecting · attempt 3</span>
+        <span style="font-size: 56px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05">One moment, the screen lost its connection</span>
+        <span style="font-size: 20px; line-height: 1.5; color: #9C9CAE">Phones keep working. Nothing is lost: the game continues where it was.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; border-radius: 24px; background: #1C1B25">
+        <span style="width: 200px; height: 200px; border-radius: 14px; background: #FFFFFF; display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 14px; box-sizing: border-box"><sc-for list="{{ qr }}" as="q" hint-placeholder-count="81"><span style="background: {{ q.c }}; border-radius: 2px"></span></sc-for></span>
+        <span style="font: 800 34px ui-monospace, Menlo, monospace; letter-spacing: .12em">KX7-Q2M</span>
+        <span style="font-size: 14px; color: #9C9CAE">Still joinable</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- toasts -->
+  <sc-if value="{{ k.toasts }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: var(--bg)">
+      <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}"><div style="height: 56px; background: var(--chrome); border-bottom: 1px solid var(--border)"></div></sc-if>
+    </div>
+    <div style="position: absolute; z-index: 5; {{ toastPlace }}; display: flex; flex-direction: column; gap: 10px; align-items: {{ toastAlign }}">
+      <dc-import name="UiToast" tone="ok" text="Saved. Players see it next round." action="" hint-size="300px,44px"></dc-import>
+      <dc-import name="UiToast" tone="undo" text="Tom removed from the room" action="Undo" hint-size="320px,44px"></dc-import>
+      <dc-import name="UiToast" tone="warn" text="Not confirmed yet. Kept while we reconnect." action="Check again" hint-size="400px,44px"></dc-import>
+      <dc-import name="UiToast" tone="error" text="That didn’t work. The room changed just before; check the screen." action="Try again" hint-size="460px,44px"></dc-import>
+      <dc-import name="UiToast" tone="busy" text="Publishing…" action="" hint-size="180px,44px"></dc-import>
+    </div>
+    <div style="position: absolute; z-index: 5; left: 24px; {{ ruleTop }}; width: {{ ruleW }}; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--muted)">
+      <span style="font-weight: 700; color: var(--text)">Toast rules</span>
+      <span>Max 3 at once, newest on top. Stays 4 s; Undo 6 s; errors stay until closed or fixed.</span>
+      <span>Desktop: bottom right. Phone: top, under the status bar, so the answer buttons stay free.</span>
+      <span>Never for things that block the game: those get their own screen.</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["phone","desktop","tv"],"default":"phone"},"kind":{"editor":"enum","options":["loader","slow","skeleton","failed","roomGone","denied","notFound","offline","tv","toasts"],"default":"loader"},"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const p = this.props; const surface = p.surface || 'phone'; const kind = p.kind || 'loader'; const phone = surface === 'phone';
+    const c = p.dark ? { bg: '#131316', chrome: '#17171B', panel: '#1D1D22', soft: '#26262C', hover2: '#303038', border: '#2C2C33', text: '#EDEDF0', muted: '#A1A1AB', accent: '#8B74FF', onAccent: '#120B2E', accentText: '#B9A8FF' }
+      : { bg: '#F6F6F7', chrome: '#FBFBFC', panel: '#FFFFFF', soft: '#EEEEF1', hover2: '#F8F8FA', border: '#E4E4E8', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', onAccent: '#FFFFFF', accentText: '#5638C9' };
+    const vars = Object.entries(c).map(([k, v]) => '--' + k + ':' + v).join(';');
+    const M = {
+      failed: { glyph: '🔌', iconBg: '#FEF3C7', title: 'This page did not load', body: 'Your connection may have dropped, or we’re updating. Your games and rooms are safe.', primary: 'Try again', secondary: 'Go to the start', code: 'ERR 503 · 14:02:11' },
+      roomGone: { glyph: '🚪', iconBg: '#EFEBFF', title: 'This room is closed', body: 'The host ended Friday Night Chaos. You came 2nd with 3,110 points.', primary: 'Join another game', secondary: 'See the final scores', code: '' },
+      denied: { glyph: '📱', iconBg: '#FEE2E2', title: 'You’re playing on another phone now', body: 'Your seat was taken over on another phone. If that wasn’t you, ask the host.', primary: 'Join again', secondary: '', code: '' },
+      notFound: { glyph: '🧭', iconBg: '#E0F2FE', title: 'Nothing here', body: 'This link doesn’t lead anywhere. It may be old or mistyped.', primary: 'Go to the start', secondary: '', code: '404' },
+    }[kind] || { glyph: '', iconBg: '', title: '', body: '', primary: '', secondary: '', code: '' };
+    const W = { phone: 390, desktop: 1440, tv: 1440 }[surface], H = { phone: 844, desktop: 900, tv: 810 }[surface];
+    let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    return {
+      vars, phone, desktop: surface === 'desktop', W, H, pageBg: 'var(--bg)', pageInk: 'var(--text)',
+      k: { loader: kind === 'loader' || kind === 'slow', skeleton: kind === 'skeleton', message: !!M.title, offline: kind === 'offline', tv: kind === 'tv', toasts: kind === 'toasts' },
+      loaderText: kind === 'slow' ? 'Still loading… a slow connection, hang on' : 'Loading',
+      cards: Array.from({ length: 8 }, () => ({})), m: M, titleFs: phone ? 26 : 32, btnDir: phone ? 'column' : 'row', btnW: phone ? '100%' : 'auto',
+      qr: Array.from({ length: 81 }, (_, i) => { const r = Math.floor(i / 9), col = i % 9; const finder = (r < 3 && col < 3) || (r < 3 && col > 5) || (r > 5 && col < 3); return { c: finder || rnd() > .5 ? '#0E0E13' : '#FFFFFF' }; }),
+      toastPlace: phone ? 'left: 12px; right: 12px; top: 56px' : 'right: 24px; bottom: 24px', toastAlign: phone ? 'stretch' : 'flex-end',
+      ruleTop: phone ? 'bottom: 40px' : 'top: 96px', ruleW: phone ? 'calc(100% - 48px)' : '420px',
+    };
+  }
+}
+</script>
+</body>
+</html>
