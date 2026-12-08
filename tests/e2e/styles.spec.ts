@@ -23,11 +23,15 @@ async function setColour(page: Page, name: string, code: string) {
   await picker.getByRole('button', { name: 'HEX', exact: true }).click();
   await picker.getByLabel('Hex code').fill(code);
   await picker.getByLabel('Hex code').press('Enter');
+  // The colours are one list now, so an open picker lies over the next rows: close it. A first Escape only puts a
+  // differently written code back (“rgba(…)” next to its hex form); the next one closes the picker.
+  await page.keyboard.press('Escape'); if (await picker.count()) await page.keyboard.press('Escape');
+  await expect(picker).toHaveCount(0);
 }
 // The style list shows one group at a time.
-// A group button's name gets " (In use)" while it holds the style in use.
-const styleGroup = (page: Page, name: string) => page.getByRole('group', { name: 'Style groups' }).getByRole('button', { name: new RegExp(`^${name}( \\(In use\\))?$`) }).click();
-const group = (page: Page, title: RegExp) => page.locator('.look-panel summary').filter({ has: page.locator('.ed-section-title', { hasText: title }) });
+// Every group of styles is listed under the other (no group buttons any more): the group only has to be in view.
+const styleGroup = (page: Page, name: string) => page.getByRole('group', { name, exact: true }).first().scrollIntoViewIfNeeded();
+const part = (page: Page, name: string) => page.getByRole('tablist', { name: 'Part of the look' }).getByRole('tab', { name, exact: true });
 
 const savedStyle = async (page: Page, baseURL: string, name: string) => ((await (await page.request.get(`${baseURL}/api/host/styles`, { headers: headers(baseURL) })).json()).data as { name: string; theme: unknown }[]).find(style => style.name === name)?.theme;
 /** The name of the style a change to a built-in one made, from the note under the styles. */
@@ -43,16 +47,17 @@ test('a built-in style is never changed: the first change makes a new style of y
   await styleGroup(page, 'Everyday');
   await page.getByRole('button', { name: 'Pub quiz', exact: true }).click();
   // The reported steps: a style, its background colour, then the font.
-  await group(page, /^Colours$/).click();
+  await part(page, 'Colours').click();
   await setColour(page, 'Background', '#336699');
   await expect(page.getByRole('dialog', { name: /^Change/ })).toHaveCount(0);
   const name = await forkedName(page, 'Pub quiz');
-  await group(page, /^Text$/).click();
+  await part(page, 'Fonts').click();
   await chooseOption(page.getByRole('combobox', { name: 'Font', exact: true }), 'mono');
   await expect.poll(theme).toEqual({ preset: 'pub', colors: { background: '#336699' }, font: 'mono' });
   // The new style keeps following, and the look is that style (shown under Yours, selected).
   await expect.poll(() => savedStyle(page, baseURL!, name)).toEqual({ preset: 'pub', colors: { background: '#336699' }, font: 'mono' });
-  await expect(group(page, /^Style$/)).toContainText(name);
+  await part(page, 'Style').click();
+  await expect(page.locator('.style-current')).toContainText(name);
   await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
   await removeForkedStyles(page, baseURL!, 'Pub quiz');
 });
@@ -62,9 +67,10 @@ test('changing your own style asks: update it or save the change as a new style;
   const { theme } = await openLook(page, baseURL!);
   await styleGroup(page, 'Everyday');
   await page.getByRole('button', { name: 'Gala', exact: true }).click();
-  await group(page, /^Text$/).click();
+  await part(page, 'Fonts').click();
   await chooseOption(page.getByRole('combobox', { name: 'Font', exact: true }), 'mono');
   const name = await forkedName(page, 'Gala');
+  await part(page, 'Style').click();
   const card = page.getByRole('button', { name, exact: true });
   await expect(card).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(theme).toEqual({ preset: 'elegant', font: 'mono' });
@@ -79,18 +85,22 @@ test('changing your own style asks: update it or save the change as a new style;
   // Your own style is updated right away, without asking (games keep their own copy of a look).
   await expect(card).toContainText('In use');
   await expect(page.getByText(`In use: ${name}`, { exact: true })).toBeVisible();
+  await part(page, 'Fonts').click();
   await chooseOption(page.getByRole('combobox', { name: 'Font', exact: true }), 'serif');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(() => savedStyle(page, baseURL!, name)).toEqual({ preset: 'elegant', font: 'serif' });
   // Shown from another group, the style in use is still named, and its group is marked.
+  await part(page, 'Style').click();
   await styleGroup(page, 'Everyday');
   await expect(page.getByText(`In use: ${name}`, { exact: true })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Style groups' }).getByRole('button', { name: /Yours \(In use\)/ })).toBeVisible();
+  await expect(page.locator('.style-group[data-current]')).toHaveAccessibleName('Yours');
   await styleGroup(page, 'Yours');
+  await part(page, 'Fonts').click();
   await chooseOption(page.getByRole('combobox', { name: 'Font for titles', exact: true }), 'slab');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(() => savedStyle(page, baseURL!, name)).toEqual({ preset: 'elegant', font: 'serif', headingFont: 'slab' });
 
+  await part(page, 'Style').click();
   await page.getByRole('button', { name: `Delete style ${name}` }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete style' }).click();
   await expect(card).toHaveCount(0);
@@ -107,7 +117,7 @@ test('the current look can be saved as a new style', async ({ page, baseURL }, i
   await styleGroup(page, 'Yours');
   await expect(page.getByRole('button', { name: 'Save as new style' })).toHaveClass(/new-style-card/);
   // “This scene” is the preview shown first.
-  await expect(page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'This scene', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: /^This scene/ })).toHaveAttribute('aria-pressed', 'true');
   if (process.env['DRAW_SHOTS']) await page.screenshot({ path: `${process.env['DRAW_SHOTS']}/look-and-feel.png` });
   await page.getByRole('button', { name: 'Save as new style' }).click();
   const dialog = page.getByRole('dialog', { name: 'Save as new style' });
@@ -122,7 +132,7 @@ test('the current look can be saved as a new style', async ({ page, baseURL }, i
 test('the colour picker takes hex and rgba codes, and keeps see-through colours', async ({ page, baseURL }, info) => {
   test.skip(info.project.name !== 'desktop-chrome', 'Look & feel is an editor task.');
   const { theme } = await openLook(page, baseURL!);
-  await group(page, /^Colours$/).click();
+  await part(page, 'Colours').click();
   // A pasted rgba() code in the hex field, and a short hex code, are both understood.
   await setColour(page, 'Cards and panels', 'rgba(51, 102, 153, 0.5)');
   await expect.poll(theme).toMatchObject({ colors: { surface: '#33669980' } });

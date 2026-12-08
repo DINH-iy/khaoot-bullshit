@@ -1,4 +1,4 @@
-import { chooseOption, openRoomFor } from './helpers.js';
+import { chooseOption, openRoomFor, yourGames } from './helpers.js';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -7,12 +7,12 @@ if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicate
 
 test('the owner creates a game, sees its problems per scene, publishes it and opens a room for it', async ({ page, baseURL }) => {
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   await expect(mine.getByRole('button', { name: 'New game', exact: true })).toBeVisible();
   const name = `Office party ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: 'A copy of Friday Night Chaos' });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   await expect(mine).toContainText(`${name}Not publishedReady to publish`);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -38,7 +38,7 @@ test('the owner creates a game, sees its problems per scene, publishes it and op
   await page.reload();
   await mine.getByRole('button', { name: `Publish ${name}` }).click();
   await expect(mine).toContainText('Published v1Ready to publish');
-  await openRoomFor(mine, name);
+  await openRoomFor(page, name);
   await expect(page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ })).toBeVisible();
   await expect(page.getByText(`${name} · waiting to start`)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

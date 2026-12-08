@@ -69,7 +69,7 @@ export function StoragePanel() {
 }
 
 const ACTIONS: Record<string, string> = {
-  'person.added': 'Added a person', 'person.renamed': 'Renamed a person', 'person.editor_on': 'Gave editor rights', 'person.editor_off': 'Took editor rights away', 'person.role': 'Gave a person a role', 'role.added': 'Added a role', 'role.changed': 'Changed a role', 'role.removed': 'Removed a role', 'person.new_key': 'Made a new personal key',
+  'person.added': 'Added a person', 'person.renamed': 'Renamed a person', 'person.editor_on': 'Gave editor rights', 'person.simple_editor_on': 'Switched the Simple editor on', 'person.simple_editor_off': 'Switched the Simple editor off', 'person.editor_off': 'Took editor rights away', 'person.role': 'Gave a person a role', 'role.added': 'Added a role', 'role.changed': 'Changed a role', 'role.removed': 'Removed a role', 'person.new_key': 'Made a new personal key',
   'person.signed_out': 'Signed a person out', 'person.removed': 'Removed a person', 'game.published': 'Published a game', 'game.removed': 'Removed a game', 'game.shared': 'Shared a game',
   'room.closed': 'Closed a room', 'storage.cleanup': 'Ran the clean-up', 'media.removed': 'Removed from the media library', 'font.removed': 'Removed a font', 'feedback.deleted': 'Deleted feedback',
   'health.retry-updates': 'Retried room updates', 'health.clear-finished-updates': 'Cleared old room updates', 'health.review-problems': 'Reviewed problem reports',

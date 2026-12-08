@@ -1,3 +1,4 @@
+import { yourGames } from './helpers.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -30,12 +31,12 @@ test('editors see only their own games and games shared with them; the owner see
 
     // The owner sees both, the editor's with its maker's name.
     await page.goto(`${baseURL}/?host=1`);
-    const mine = page.getByRole('region', { name: 'Your games' });
+    const mine = (await yourGames(page));
     await expect(mine.locator('.my-game').filter({ hasText: editorGame })).toContainText(`by ${editorName}`);
     await expect(mine.locator('.my-game').filter({ hasText: ownerGame })).toBeVisible();
     // The editor sees only their own game.
     await editor.goto(`${baseURL}/?host=1`);
-    const theirs = editor.getByRole('region', { name: 'Your games' });
+    const theirs = (await yourGames(editor));
     await expect(theirs.locator('.my-game').filter({ hasText: editorGame })).toContainText('by you');
     await expect(theirs.locator('.my-game').filter({ hasText: ownerGame })).toHaveCount(0);
     expect(await activityIds()).toContain(editorGameId);
@@ -59,7 +60,7 @@ test('editors see only their own games and games shared with them; the owner see
     // The owner shares their game with the editor from the editor's Invite people panel.
     await mine.getByRole('link', { name: `Edit ${ownerGame}` }).click();
     await page.getByRole('button', { name: /^Game menu/ }).click();
-    await page.getByRole('menuitem', { name: 'Invite people' }).click();
+    await page.getByRole('menuitem', { name: 'Share & invite' }).click();
     const sharing = page.locator('.game-sharing');
     // Shared as Viewer: they may look and rehearse, not change, publish or remove it.
     await sharing.getByLabel(`Role of ${editorName} for this game`).click();

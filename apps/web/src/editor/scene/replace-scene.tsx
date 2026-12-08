@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Dialog } from '../../ui/dialog.js';
+import { Icon } from '../controls/icons.js';
 import { defineTexts, useTexts } from '../../i18n/texts.js';
-import { ScenePalette, type SceneChoice } from '../controls/scene-palette.js';
-import { addScene, isVotable, optionsOf, type Definition, type Node, type Stage } from '../model.js';
+import type { SceneChoice } from '../controls/scene-palette.js';
+import { addScene, cardText, isVotable, optionsOf, SCENE_TYPES, SCENE_VARIANTS, type Definition, type Node, type SceneType, type Stage } from '../model.js';
 
 export const REPLACE_TEXTS = defineTexts('replaceScene', {
   action: 'Replace scene type', confirm: 'Replace scene',
@@ -42,26 +44,25 @@ export function replaceScene(definition: Definition, node: Node, choice: SceneCh
   };
 }
 
+/**
+ * Replace scene type (board Ed_replace): every kind of scene as a tile, the warning that it resets the content,
+ * and Go back / Replace scene. A kind with its own choices (a minigame, a duel) starts as its first; which one is
+ * chosen in the scene afterwards.
+ */
 export function ReplaceSceneDialog({ definition, node, onChange, onClose }: {
   definition: Definition; node: Node; onChange: (next: Definition) => void; onClose: () => void;
 }) {
   const t = useTexts(REPLACE_TEXTS);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [choice, setChoice] = useState<SceneChoice>();
+  const [type, setType] = useState<SceneType>();
+  const choice: SceneChoice | undefined = type ? { type, ...(SCENE_VARIANTS[type]?.[0] ? { variant: SCENE_VARIANTS[type]![0]!.key } : {}) } : undefined;
   const next = choice && replaceScene(definition, node, choice);
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
-  return <dialog ref={dialog} className="ed-dialog replace-scene-dialog" aria-label={t('action')} onCancel={event => { event.preventDefault(); onClose(); }}>
-    {!choice ? <ScenePalette label={t('action')} inline onPick={setChoice} onCancel={onClose} /> : <>
-      <h2>{t('action')}</h2>
-      <p role={typeof next === 'string' ? 'alert' : undefined}>{t(typeof next === 'string' ? next : 'explanation')}</p>
-      <div className="actions">
-        <button type="button" autoFocus onClick={() => setChoice(undefined)}>{t('back')}</button>
-        {next && typeof next !== 'string' && <button type="button" className="danger" onClick={() => { onChange(next); onClose(); }}>{t('confirm')}</button>}
-      </div>
-    </>}
-  </dialog>;
+  const text = cardText(definition, node);
+  return <Dialog title={t('action')} sub={`${text.banner || text.title} · ${text.label}`} width={640} onClose={onClose}
+    secondary={{ label: t('back'), onClick: onClose }}
+    primary={{ label: t('confirm'), disabled: !next || typeof next === 'string', onClick: () => { if (next && typeof next !== 'string') { onChange(next); onClose(); } } }}>
+    <div className="replace-tiles" role="group" aria-label={t('action')}>{SCENE_TYPES.filter(entry => entry.type !== 'draw-routes').map(entry =>
+      <button key={entry.type} type="button" className="ui-press" aria-pressed={type === entry.type} onClick={() => setType(entry.type)}>
+        <span className="replace-icon" aria-hidden="true"><Icon name={entry.icon} size={16} /></span><span className="replace-text"><strong>{entry.name}</strong><small>{entry.hint}</small></span></button>)}</div>
+    <p className="replace-note" role={typeof next === 'string' ? 'alert' : undefined}><Icon name="triangle-alert" size={15} />{t(typeof next === 'string' ? next : 'explanation')}</p>
+  </Dialog>;
 }

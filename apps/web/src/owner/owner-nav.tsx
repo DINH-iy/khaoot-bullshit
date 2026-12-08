@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { openFeedback } from '../feedback/open-feedback.js';
 import { FEEDBACK_UI } from '../feedback/describe-element.js';
 import { Icon, type IconName } from '../presentation/icons.js';
@@ -58,7 +58,7 @@ const menuLink = (link: Link, current: OwnerSection, t: Translate<keyof typeof O
 /**
  * The header of the host menu and the admin pages (as most sites do it): the logo and the main places (Play, Host,
  * Editor) on the left for everyone allowed; Feedback and, for the owner, a menu with the owner's own pages on the
- * right. Nothing for anyone else. The editor has its own header with the same links behind its logo (AppMenu).
+ * right. Nothing for anyone else. The editor has its own bar, with these places in its p. menu (editor/shell/top-bar.tsx).
  */
 export function OwnerNav({ current, role, permissions, mainAction }: { current: OwnerSection; role: HostRole | null; permissions?: readonly string[] | undefined; mainAction?: ReactNode }) {
   const menu = useMenu(); const t = useTexts(OWNER_TEXTS);
@@ -80,26 +80,4 @@ export function OwnerNav({ current, role, permissions, mainAction }: { current: 
       </div>}
     </div>
   </header>;
-}
-
-/** In the editor's own header: its "p." logo opens the same places (and, for the owner, the owner's pages). */
-export function AppMenu({ role, permissions, current = 'editor' }: { role: HostRole | null; permissions?: readonly string[] | undefined; current?: OwnerSection }) {
-  const menu = useMenu(); const t = useTexts(OWNER_TEXTS); const id = useId();
-  const links = (items: MainLink[]) => <ul className="app-navigation-links">{items.map(link =>
-    <li key={link.key}>{link.disabled ? <span className="app-link-disabled" aria-disabled="true" title={t('editorNone')}><Icon name={link.icon} /><span>{t(link.label)}</span></span>
-      : <a href={link.href} aria-current={link.key === current ? 'page' : undefined} onClick={() => menu.setOpen(false)}>
-      <Icon name={link.icon} /><span>{t(link.label)}</span>{link.key === current && <Icon className="app-current-mark" name="check" />}
-    </a>}</li>)}</ul>;
-  return <div className="app-logo-menu" ref={menu.box}>
-    <button type="button" className="editor-logo app-logo-button" aria-label={`p. ${t('logoMenu')}`} aria-expanded={menu.open} aria-controls={menu.open ? id : undefined}
-      onClick={() => menu.setOpen(!menu.open)}>
-      <span className="app-logo-mark" aria-hidden="true">p.</span><Icon className="app-logo-caret" name="chevron-down" />
-    </button>
-    {menu.open && <nav id={id} className="app-menu app-navigation" aria-labelledby={`${id}-heading`}>
-      <p className="app-navigation-heading" id={`${id}-heading`}>{t('goTo')}</p>
-      {links(mainLinks(role, permissions))}
-      {role === 'owner' && <><p className="app-navigation-heading owner-heading">{t('owner')}</p>{links(OWNER)}</>}
-      <div className="app-menu-language"><span aria-hidden="true">{t('language')}</span><LanguagePicker label={t('language')} /></div>
-    </nav>}
-  </div>;
 }

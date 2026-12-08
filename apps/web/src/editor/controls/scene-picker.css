@@ -1,0 +1,86 @@
+/* The Add scene picker (boards FlowDesktopAdd, FlowDesktopGames): 800 × 540, search, categories, scenes, preview. --ui-* tokens. */
+.scene-picker { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(800px, var(--flow-menu-width, calc(100vw - 32px))); height: min(540px, var(--flow-menu-height, calc(100dvh - 140px))); border-radius: 16px; background: var(--ui-panel);
+  border: 1px solid var(--ui-border); box-shadow: var(--ui-shadow); overflow: hidden; color: var(--ui-text); font: 400 .875rem/1.3 var(--ui-font); transform-origin: 0 0; cursor: default; }
+.editor .scene-picker button { min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.editor .scene-picker button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: -2px; }
+.picker-top { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 16px; border-bottom: 1px solid var(--ui-border-soft); color: var(--ui-muted); }
+.picker-top strong { font: 600 .875rem/1 var(--ui-font); color: var(--ui-text); white-space: nowrap; }
+.editor .scene-picker .picker-search { flex: 1; width: auto; min-width: 0; min-height: 0; height: 32px; padding: 0; border: 0; border-radius: 0; outline: 0; background: transparent; color: var(--ui-text); font: 400 .9375rem/1.3 var(--ui-font); }
+.editor .scene-picker .picker-search.narrow { text-align: right; font-size: .8125rem; }
+.scene-picker .picker-search::placeholder { color: var(--ui-muted); opacity: 1; }
+.editor .scene-picker .picker-back { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px 0 4px; border-radius: 8px; color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); white-space: nowrap; }
+.editor .scene-picker .picker-close { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; color: var(--ui-muted); }
+.editor .scene-picker :is(.picker-back, .picker-close):hover { background: var(--ui-hover); }
+.picker-body { display: grid; grid-template-columns: 180px minmax(0, 340px) minmax(0, 1fr); min-height: 0; }
+.picker-categories { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-right: 1px solid var(--ui-border-soft); overflow: auto; }
+.editor .scene-picker .picker-categories button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; border-radius: 8px; color: var(--ui-muted); font: 500 .875rem/1.2 var(--ui-font); }
+.picker-categories button > span { flex: 1; } .picker-categories button > .app-icon { flex: none; }
+.picker-categories button[data-count]::after { content: attr(data-count); font: 400 .75rem/1 var(--ui-font); font-variant-numeric: tabular-nums; color: var(--ui-muted); }
+.editor .scene-picker .picker-categories button:hover { background: var(--ui-hover); }
+.editor .scene-picker .picker-categories button[aria-selected="true"] { background: var(--ui-hover); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-weight: 600; }
+.picker-found { margin: 8px 10px; font: var(--ui-text-hint); color: var(--ui-muted); }
+.picker-list { display: flex; flex-direction: column; gap: 2px; padding: 8px; overflow: auto; overscroll-behavior: contain; }
+.editor .scene-picker .picker-item { display: flex; align-items: center; gap: 12px; flex: none; min-height: 56px; padding: 8px 10px; border-radius: 10px; }
+.editor .scene-picker .picker-item.on { background: var(--ui-hover); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.picker-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; }
+.picker-icon .app-icon path { stroke-width: 1.9; }
+.tint-pink { background: light-dark(#fce7f3, #3a1a2b); color: light-dark(#be185d, #f9a8d4); }
+.tint-green { background: light-dark(#dcfce7, #15301f); color: light-dark(#166534, #86efac); }
+.tint-violet { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.picker-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.picker-item-text strong { font: 600 .875rem/1.3 var(--ui-font); } .picker-item-text small { font: 400 .75rem/1.35 var(--ui-font); color: var(--ui-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.picker-more { flex: none; color: var(--ui-muted); }
+.picker-preview { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-left: 1px solid var(--ui-border-soft); background: var(--ui-chrome); min-width: 0; overflow: auto; }
+.picker-stage { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 140px; padding: 14px; box-sizing: border-box; border-radius: 12px; background: #15151a; color: #fff; overflow: hidden; }
+.picker-stage > strong { font: 700 .75rem/1.3 var(--ui-font); letter-spacing: .02em; text-transform: uppercase; text-align: center; }
+.picker-stage .game-cover { position: absolute; inset: 0; width: 100%; height: 100%; }
+.picker-stage-where { position: absolute; left: 10px; bottom: 8px; font: 600 .5625rem/1 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: #9a9aa6; }
+.picker-about { flex: 1; display: flex; flex-direction: column; gap: 6px; } .picker-about strong { font: 600 1rem/1.3 var(--ui-font); }
+.picker-about p { margin: 0; font: 400 .8125rem/1.5 var(--ui-font); color: var(--ui-muted); }
+.picker-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; } .picker-chips span { padding: 3px 8px; border-radius: 6px; background: var(--ui-soft); font: 500 .6875rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.editor .scene-picker .picker-add { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 10px; background: var(--ui-text); color: var(--ui-bg); font: 600 .8125rem/1 var(--ui-font); }
+.editor .scene-picker .picker-add:hover { background: color-mix(in srgb, var(--ui-text) 88%, var(--ui-bg)); }
+.picker-empty { margin: 16px 10px; font: var(--ui-text-hint); color: var(--ui-muted); }
+.picker-foot { display: flex; gap: 20px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--ui-border-soft); font: 400 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.picker-foot span { display: inline-flex; align-items: center; gap: 2px; white-space: pre; } .picker-also { margin-left: auto; }
+/* Saved prefabs in the middle column: the row and its red remove button. */
+.picker-list .prefab-row { display: flex; align-items: center; gap: 4px; }
+.editor .scene-picker .prefab-row > button:first-child { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border-radius: 10px; }
+.editor .scene-picker .prefab-row > button:first-child:hover { background: var(--ui-hover); }
+.scene-picker .prefab-row > button:first-child > span { display: flex; flex-direction: column; gap: 2px; } .scene-picker .prefab-row small { font: 400 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.editor .scene-picker .prefab-delete { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 8px; color: var(--ui-danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-danger) 40%, transparent); font-size: 1.1rem; }
+.scene-picker .add-note { margin: 10px; font: var(--ui-text-hint); color: var(--ui-muted); text-transform: none; letter-spacing: 0; }
+/* Narrow windows and phones: no preview column; the categories become a row of chips. */
+@media (max-width: 860px) {
+  .picker-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .picker-categories { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--ui-border-soft); overflow-x: auto; }
+  .editor .scene-picker .picker-categories button { flex: none; } .picker-preview, .picker-foot { display: none; }
+}
+.picker-phone-head { display: none; }
+@media (max-width: 700px) {
+  .add-menu-anchor:has(.scene-picker) { position: fixed; inset: auto 0 0 !important; z-index: 60; }
+  .scene-picker { grid-template-rows: auto auto minmax(0, 1fr); width: 100%; height: min(92dvh, 780px); border-radius: 22px 22px 0 0; border-width: 1px 0 0; animation-name: bar-sheet-up; animation-duration: 380ms; }
+  .picker-phone-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 26px 16px 4px; }
+  .picker-phone-head .bar-sheet-grabber { position: absolute; left: 50%; top: 8px; margin: 0 0 0 -18px; }
+  .picker-phone-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .picker-phone-head strong { font: 700 1.25rem/1.3 var(--ui-font); } .picker-phone-head span { font-size: .8125rem; color: var(--ui-muted); }
+  .editor .scene-picker .picker-phone-head button { height: 44px; padding: 0 8px; border-radius: 10px; color: var(--ui-accent-text); font: 500 1rem/1 var(--ui-font); }
+  .picker-top { height: 46px; margin: 8px 16px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--ui-soft); } .editor .scene-picker .picker-top .picker-close { display: none; }
+  .picker-categories { gap: 8px; padding: 4px 16px 12px; }
+  .editor .scene-picker .picker-categories button { min-height: 36px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); }
+  .editor .scene-picker .picker-categories button[aria-selected="true"] { background: var(--ui-text); color: var(--ui-bg); box-shadow: none; }
+  .picker-categories button > .app-icon, .picker-categories button[data-count]::after { display: none; }
+  .picker-list { padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); } .editor .scene-picker .picker-item { min-height: 64px; gap: 14px; } .picker-icon { width: 44px; height: 44px; border-radius: 12px; }
+  .picker-item-text strong { font-size: 1rem; } .picker-item-text small { font-size: .8125rem; }
+  .flow-canvas:has(.scene-picker)::after { position: fixed; z-index: 55; }
+}
+
+/* The preview's example (board FlowDesktopAdd): answer tiles, bars or the type's icon on the dark stage; facts as chips; the button at the bottom. */
+.picker-stage { border-radius: 10px; padding: 12px; } .picker-stage > strong { font: 700 .75rem/1.3 var(--ui-font); letter-spacing: 0; }
+.picker-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 180px; } .picker-tiles i { height: 22px; border-radius: 4px; background: #e11d48; }
+.picker-tiles i:nth-child(2) { background: #2563eb; } .picker-tiles i:nth-child(3) { background: #d97706; } .picker-tiles i:nth-child(4) { background: #059669; }
+.picker-bars { display: flex; flex-direction: column; gap: 5px; width: 180px; } .picker-bars i { height: 14px; width: 80%; border-radius: 4px; background: #8b74ff; }
+.picker-bars i:nth-child(2) { width: 45%; background: #3f3f49; } .picker-bars i:nth-child(3) { width: 25%; background: #3f3f49; }
+.picker-big { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #8b74ff; color: #fff; }
+.picker-preview .picker-chips { margin: 0; padding: 0; } .picker-chips span { display: flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; }
+.picker-grow { flex: 1; }
+.picker-preview { gap: 12px; } .picker-preview .picker-about { flex: none; gap: 4px; } .picker-about strong { font: 650 .9375rem/1.3 var(--ui-font); }

@@ -5,6 +5,9 @@ import { chooseOption, closeHostFold, openHostFold } from './helpers.js';
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
+// The layout tools (text boxes, placement) are behind a fold that stays as you left it: these tests work with it open.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('party.editor.textTools', '1')); });
+
 test('slide text, blank lines and selected letters survive editing, publishing and results', async ({ browser, page, context, baseURL }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
@@ -287,8 +290,8 @@ test('authors can place two or three text boxes in a row and delete a selected b
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 
   const pop = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Play & publish' }).click();
-  await page.getByRole('menuitem', { name: /Test bench: play it with virtual phones/ }).click();
+  await page.getByRole('button', { name: 'Rehearse', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Test bench' }).click();
   const bench = await pop;
   const host = bench.frameLocator('.bench-host');
   await expect(host.getByText(/Player 1 · connected/)).toBeVisible();
@@ -421,8 +424,8 @@ test('the title, question and countdown can move independently while phone contr
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 
   const popup = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Play & publish' }).click();
-  await page.getByRole('menuitem', { name: /Test bench: play it with virtual phones/ }).click();
+  await page.getByRole('button', { name: 'Rehearse', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Test bench' }).click();
   const bench = await popup;
   const host = bench.frameLocator('.bench-host');
   const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');
@@ -601,8 +604,8 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await expect(neighbor).toHaveCSS('rotate', '-9deg');
 
   const popup = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Play & publish' }).click();
-  await page.getByRole('menuitem', { name: /Test bench: play it with virtual phones/ }).click();
+  await page.getByRole('button', { name: 'Rehearse', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Test bench' }).click();
   const bench = await popup;
   const host = bench.frameLocator('.bench-host');
   const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');

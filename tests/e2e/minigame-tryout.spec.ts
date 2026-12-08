@@ -299,7 +299,7 @@ test('the host types their own Galgje words and Undercover pairs in Room setting
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await openRoomFor(page, 'Timed quiz');
-  await openHostFold(page, 'Room settings');
+  await openHostFold(page, 'Room settings', 'Host tools');
   await page.getByText('Your words (Galgje, Undercover)').click();
   await page.getByLabel('Galgje: one word or short phrase per line').fill('q\nquiz');
   await page.getByLabel(/^Undercover: one pair per line/).fill('zon, maan\nonly one');

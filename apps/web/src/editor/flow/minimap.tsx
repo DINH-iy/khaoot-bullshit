@@ -6,7 +6,7 @@ import { CARD_WIDTH, type Point } from '../model.js';
 
 export interface FlowBox { key: string; at: Point; height: number }
 
-const WIDTH = 200; const HEIGHT = 130;
+const WIDTH = 150; const HEIGHT = 92;
 /** A small overview of the whole flow. The frame shows what is on screen; click or drag to move there. */
 export function Minimap({ boxes, view, canvas, selected, onMove }: {
   boxes: FlowBox[]; view: { x: number; y: number; zoom: number }; canvas: { width: number; height: number };

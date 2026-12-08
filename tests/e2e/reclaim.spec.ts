@@ -14,7 +14,7 @@ test('a player whose phone dies continues on a new phone, after the host approve
     await openRoomFor(host, 'First reliable game');
     const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await closeRoundsByHand(host);
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'Joining & invite');
     const ask = host.getByRole('switch', { name: 'Ask me before a new phone takes over a seat' });
     await expect(ask).not.toBeChecked();
     // The box reflects the saved room setting, so it ticks once the server has stored it.

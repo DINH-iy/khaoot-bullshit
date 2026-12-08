@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openPhoneMenu, openRoomFor } from './helpers.js';
+import { openPhoneMenu, openRoomFor, yourGames } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -11,7 +11,7 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   const name = `Wheel night ${Date.now()}`;
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   const section = page.getByRole('dialog', { name: 'Import a game from text' });
   await section.getByLabel('Game text').fill(JSON.stringify({ title: name, awards: ['winner', 'mostCorrect'],
     wheels: [{ title: 'Forfeits', entries: ['Sing a song', 'Tell a joke', 'Do a dance'], removePicked: true, spinSeconds: 2 }],
@@ -21,10 +21,10 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
     ] }));
   await section.getByRole('button', { name: 'Import' }).click();
   // The editor shows how long the game takes, and the wheel can be changed there.
-  await expect(page.locator('.game-overview')).toContainText(/about \d+ min/);
+  await expect(page.locator('.editor-header .bar-state')).toContainText(/about \d+ min/);
   // The wheels belong to the whole game (Game settings); the scene that spins one says which.
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
-  await page.getByText('Wheels of fortune').click();
+  await page.locator('.game-settings-panel').getByRole('tab', { name: 'Wheels' }).click();
   await expect(page.getByLabel('Entry 1 of Forfeits', { exact: true })).toHaveValue('Sing a song');
   // A test spin shows the real wheel in the game's look and lands on one of its entries; nothing is saved.
   await page.locator('.game-settings-panel').getByRole('button', { name: 'Test spin…' }).click();
@@ -50,8 +50,8 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   await expect(page.getByLabel('On this scene')).toHaveText('The host spins “Forfeits”');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole('button', { name: 'Play & publish' }).click(); await page.getByRole('menuitem', { name: 'Publish', exact: true }).click();
-  await page.getByRole('button', { name: 'Play & publish' }).click(); await expect(page.getByRole('menuitem', { name: 'Play the published version ↗' })).toBeEnabled(); await page.keyboard.press('Escape');
+  await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
+  await expect(page.getByRole('button', { name: /^Play v\d+$/ })).toBeEnabled(); await page.keyboard.press('Escape');
   await page.goto(`${baseURL}/?host=1`);
   await openRoomFor(page, name);
   const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');

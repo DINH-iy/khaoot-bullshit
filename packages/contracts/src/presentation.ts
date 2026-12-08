@@ -121,6 +121,12 @@ const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'con
       answers: ['#8c275c', '#23508e', '#795324', '#206754', '#584097', '#8c422e'], answerText: '#ffffff' } };
 /** Starting points. Every value can be changed afterwards. */
 export const THEME_PRESETS: Record<string, { name: string; theme: FullTheme }> = {
+  // Studio: the look the redesign's boards are drawn in (canvas-src/QStage.dc.html, look "studio"): near-black with a
+  // violet glow, violet buttons, four clear answer colours with shapes, a ring timer. New games start with it.
+  studio: { name: 'Studio', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 16, textScale: 1, background: 'gradient', tiles: 'filled', uppercaseHeadings: false, gradients: false,
+    markers: 'shapes', markerShape: 'plain', timerStyle: 'ring',
+    colors: { background: '#231d3d', background2: '#0e0e13', surface: '#1c1b25', text: '#f4f4f6', muted: '#9c9cae', accent: '#a796ff', accentText: '#0e0e13', success: '#4ade80', danger: '#fb7185',
+      answers: ['#e11d48', '#2563eb', '#b45309', '#047857', '#7c3aed', '#0e7490'], answerText: '#ffffff' } } },
   party: { name: 'Party', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 24, textScale: 1, background: 'glow', tiles: 'filled', uppercaseHeadings: false, gradients: false,
     colors: { background: '#241a4d', background2: '#0f1022', surface: '#2a2547', text: '#f6f3ff', muted: '#c3bce0', accent: '#ffcf4a', accentText: '#2a1d00', success: '#5ee6a8', danger: '#ff8a8a',
       answers: ['#c2185b', '#1d5fc2', '#8a6a00', '#137a52', '#6d3fd6', '#b4530f'], answerText: '#ffffff' } } },
@@ -168,7 +174,15 @@ export const THEME_PRESETS: Record<string, { name: string; theme: FullTheme }> =
     colors: { background: '#006aa6', background2: '#003a63', surface: '#0a4a75', text: '#ffffff', muted: '#d4edfc', accent: '#ffde00', accentText: '#000000', success: '#8ff0c0', danger: '#ffb3a8',
       answers: ['#f39200', '#7ac6b6', '#5fc3ef', '#ffde00', '#fab573', '#d4edfc'], answerText: '#1a1a1a' } } },
 };
+// What a stored game without a style of its own resolves to: unchanged, so no existing game changes its look.
 export const DEFAULT_THEME = 'party';
+/** The style a new game starts with, and the site's own look (join screen, arcade) until the owner sets one. */
+export const NEW_GAME_THEME = 'studio';
+/**
+ * That style as plain values, for a new game's own look. Not `{ preset: 'studio' }`: a game on a built-in style makes
+ * a saved style of yours at the first change, and new games should stay as simple to change as before.
+ */
+export const newGameTheme = (): Theme => structuredClone(THEME_PRESETS[NEW_GAME_THEME]!.theme);
 /** A theme with every value filled in: the preset, then the game's changes, then the scene's. */
 export function resolveTheme(...layers: (Theme | undefined)[]): FullTheme {
   let result: FullTheme = THEME_PRESETS[DEFAULT_THEME]!.theme;

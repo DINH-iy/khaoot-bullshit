@@ -44,9 +44,9 @@ function MenuList({ id, label, actions, intro, className = '', style, onPick, on
  * Save as prefab, Delete…), so they sit in the panel's header instead of a row of
  * buttons. Escape or a click outside closes it; arrow keys move through the items.
  * With `text` the button is labelled ("Play & publish ▾"), with `icon` too; `align`
- * says which edge of the button the list lines up with (the end by default).
+ * says which edge of the button the list lines up with (the end by default); `up` opens the list above the button.
  */
-export function ActionMenu({ label, actions, text, icon, intro, align = 'end' }: { label: string; actions: MenuAction[]; text?: string; icon?: IconName; intro?: ReactNode | undefined; align?: 'start' | 'end' }) {
+export function ActionMenu({ label, actions, text, icon, intro, align = 'end', up = false, dots = false }: { label: string; actions: MenuAction[]; text?: string; icon?: IconName; intro?: ReactNode | undefined; align?: 'start' | 'end'; up?: boolean; dots?: boolean }) {
   const [open, setOpen] = useState(false); const id = useId();
   const box = useRef<HTMLDivElement>(null); const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -56,11 +56,11 @@ export function ActionMenu({ label, actions, text, icon, intro, align = 'end' }:
     return () => document.removeEventListener('pointerdown', outside, true);
   }, [open]);
   const problems = actions.reduce((sum, action) => sum + (action.problems ?? 0), 0);
-  return <div ref={box} className={`action-menu${text ? ' has-text' : ''}${align === 'start' ? ' align-start' : ''}`} onKeyDown={event => { if (open && event.key === 'Escape') { event.stopPropagation(); setOpen(false); button.current?.focus(); } }}>
+  return <div ref={box} className={`action-menu${text ? ' has-text' : ''}${align === 'start' ? ' align-start' : ''}${up ? ' opens-up' : ''}`} onKeyDown={event => { if (open && event.key === 'Escape') { event.stopPropagation(); setOpen(false); button.current?.focus(); } }}>
     {/* With `text`, a labelled button ("Play & publish ▾"); without, the ☰ icon. */}
     <button ref={button} type="button" className={text ? `action-menu-text${icon ? ' with-icon' : ''}` : 'small-button icon-only'} aria-label={text || (problems ? `${label} (${problems} ${problems === 1 ? 'problem' : 'problems'})` : label)} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
-      {text ? <>{icon && <Icon name={icon} size={18} />}<span className="action-menu-button-label">{text}</span><span className="action-menu-caret" aria-hidden="true">▾</span></> : <Icon name="menu" size={18} />}{problems > 0 && <span className="action-menu-alert" aria-hidden="true">!</span>}</button>
-    {open && <MenuList id={id} label={label} actions={actions} intro={intro} onPick={() => setOpen(false)} onEscape={() => { setOpen(false); button.current?.focus(); }} />}
+      {text ? <>{icon && <Icon name={icon} size={18} />}<span className="action-menu-button-label">{text}</span><Icon name="chevron-down" size={13} className={`action-menu-caret${open ? ' open' : ''}`} /></> : <Icon name={dots ? 'ellipsis' : 'menu'} size={dots ? 16 : 18} />}{problems > 0 && <span className="action-menu-alert" aria-hidden="true">!</span>}</button>
+    {open && <MenuList id={id} label={label} actions={actions} intro={intro} className="ui-pop-in" onPick={() => setOpen(false)} onEscape={() => { setOpen(false); button.current?.focus(); }} />}
   </div>;
 }
 

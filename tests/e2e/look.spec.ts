@@ -1,4 +1,4 @@
-import { chooseOption, removeForkedStyles, openRoomFor } from './helpers.js';
+import { chooseOption, removeForkedStyles, openRoomFor, yourGames } from './helpers.js';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -22,7 +22,7 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   const name = `Styled quiz ${Date.now()}`;
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   const section = page.getByRole('dialog', { name: 'Import a game from text' });
   await section.getByLabel('Game text').fill(JSON.stringify({ title: name, scenes: [
     { id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris', seconds: 60 },
@@ -30,20 +30,20 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   ] }));
   await section.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('tab', { name: 'Look & feel' }).click();
-  await expect(page.getByRole('heading', { name: 'Look & feel', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Style', level: 2 })).toBeVisible();
   await settled(page); expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   // A style, a colour and a readability warning.
-  await page.getByRole('group', { name: 'Style groups' }).getByRole('button', { name: 'Bold', exact: true }).click();
   await page.getByRole('button', { name: 'Neon night', exact: true }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
   await expect(page.locator('.room-preview').first()).toHaveCSS('font-family', /Arial Narrow/);
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Results', exact: true }).click();
   await expect(page.locator('.look-tv .round-results .result-answer')).toHaveText('Correct answer: Paris');
+  await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();
   await expect(page.locator('.look-phone .round-results .results-points-large')).toHaveText('+10');
   // The style page is in small groups; only Style starts open.
   await expect(page.getByRole('button', { name: /^Text on main buttons #/ })).toBeHidden();
-  await page.locator('summary', { hasText: /^Colours/ }).click();
+  await page.getByRole('tab', { name: 'Colours', exact: true }).click();
   await setColour(page, 'Text on main buttons', '#00f0ff');
   // A built-in style is never changed: the change makes a new style of yours, without asking.
   await expect(page.getByRole('dialog', { name: /^Change/ })).toHaveCount(0);
@@ -83,20 +83,20 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
 
   // Only this scene: a different heading font for the quiz question.
-  await page.getByRole('tab', { name: 'Colours & style' }).click();
+  await page.getByRole('tab', { name: 'Style', exact: true }).click();
   await page.getByLabel('Change the look of').click(); await page.getByRole('option', { name: 'Capital of France?' }).click();
-  await page.locator('summary', { hasText: /^Text/ }).click();
+  await page.getByRole('tab', { name: 'Fonts', exact: true }).click();
   await page.getByLabel('Font for titles').click(); await page.getByRole('option', { name: 'Elegant' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
-  const exported = await (async () => { await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Export as text' }).click(); return JSON.parse(await page.getByLabel('The game as text').inputValue()); })();
+  const exported = await (async () => { await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Copy or export' }).click(); return JSON.parse(await page.getByLabel('The game as text').inputValue()); })();
   expect(exported.presentation).toMatchObject({ theme: { preset: 'neon', colors: { accentText: '#001417' } }, texts: { 'answer.saved': 'Locked in, good luck!', 'join.title': 'Welcome to quiz night', 'timer.left': 'Hurry! {time}' },
     animations: { answerSaved: { preset: 'shake' }, sceneEnter: { name: 'Wiggle in', custom: { keyframes: expect.any(Array) } } } });
   expect(exported.nodes.find((node: { key: string }) => node.key === 'q1').stages[0].presentation).toEqual({ theme: { headingFont: 'elegant' } });
 
   // Close the exported text again: it lies over the top bar.
   await page.locator('.export-panel').getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('button', { name: 'Play & publish' }).click(); await page.getByRole('menuitem', { name: 'Publish', exact: true }).click();
-  await page.getByRole('button', { name: 'Play & publish' }).click(); await expect(page.getByRole('menuitem', { name: 'Play the published version ↗' })).toBeEnabled(); await page.keyboard.press('Escape');
+  await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
+  await expect(page.getByRole('button', { name: /^Play v\d+$/ })).toBeEnabled(); await page.keyboard.press('Escape');
   await page.goto(`${baseURL}/?host=1`);
   await openRoomFor(page, name);
   const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
@@ -124,7 +124,7 @@ test('a colour palette from Canva, Figma or Coolors is imported, and the colours
   test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${process.env['LOCAL_OWNER_TOKEN']}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Palette test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
@@ -132,9 +132,8 @@ test('a colour palette from Canva, Figma or Coolors is imported, and the colours
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   // The MBO Utrecht style is one of the starting points.
-  await page.getByRole('group', { name: 'Style groups' }).getByRole('button', { name: 'Brands', exact: true }).click();
   await page.getByRole('button', { name: /MBO Utrecht/ }).click();
-  await page.locator('summary', { hasText: /^Colours/ }).click();
+  await page.getByRole('tab', { name: 'Colours', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Answer A colour', exact: true })).toHaveAttribute('title', '#F39200');
 
   await page.getByRole('button', { name: 'Import colours…' }).click();
@@ -164,18 +163,19 @@ test('answer marks can be numbers, square and after the answer, and answers neve
   test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${process.env['LOCAL_OWNER_TOKEN']}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Marks test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: 'A copy of Friday Night Chaos' });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByRole('button', { name: 'Question', exact: true }).click();
+  await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();
   const phoneTiles = page.locator('.look-phone .tile');
   await expect(phoneTiles.first().locator('.answer-mark')).toHaveText('A');
-  await page.locator('summary', { hasText: /^Answer marks/ }).click();
+  await page.getByRole('tab', { name: 'Answer marks', exact: true }).click();
   // Shapes are drawn as icons.
   await page.getByRole('group', { name: 'Marks', exact: true }).getByRole('button', { name: '★ ● ▲' }).click();
   await expect(phoneTiles.first().locator('.answer-mark svg.mark-icon')).toBeVisible();
@@ -183,7 +183,9 @@ test('answer marks can be numbers, square and after the answer, and answers neve
   await page.getByRole('group', { name: 'Mark shape' }).getByRole('button', { name: 'Square', exact: true }).click();
   await page.getByRole('group', { name: 'Mark place' }).getByRole('button', { name: 'After the answer' }).click();
   await expect(phoneTiles.first().locator('.answer-mark')).toHaveText('1');
+  await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Shared screen', exact: true }).click();
   await expect(page.locator('.look-tv .options-board li').nth(1).locator('.answer-mark')).toHaveText('2');
+  await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();
   await expect(page.locator('.look-phone .room')).toHaveClass(/marks-square/);
   await expect(page.locator('.look-phone .room')).toHaveClass(/marks-end/);
   await expect(phoneTiles.first().locator('.answer-mark')).toHaveCSS('border-radius', '0px');
@@ -204,7 +206,7 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   const section = page.getByRole('dialog', { name: 'Import a game from text' });
   await section.getByLabel('Game text').fill(JSON.stringify({ title: `Clock colours ${Date.now()}`, look: { theme: { colors: { accent: '#00ff00' } } }, scenes: [
     { id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris', seconds: 60 },
@@ -212,11 +214,12 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   await section.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
+  await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Shared screen', exact: true }).click();
   const previewTimer = page.locator('.look-tv .timer');
   const interactive = page.getByRole('group', { name: 'Timer preview' });
   const numbers = page.getByRole('checkbox', { name: 'Show countdown numbers' });
-  const timer = page.locator('details.ed-section').filter({ has: page.locator('summary', { hasText: /^Timer/ }) });
-  await timer.locator('summary').click();
+  await page.getByRole('tab', { name: 'Timer & sliders', exact: true }).click();
+  const timer = page.locator('.ed-section-open[data-section="look:timer"]');
   await timer.getByRole('button', { name: 'Shrinking clock' }).click();
   await expect(previewTimer.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(194, 196, 201)');
   await expect(numbers).not.toBeChecked();
@@ -307,7 +310,7 @@ test('scenes with their own look are tagged, explained in the preview, and can f
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   const section = page.getByRole('dialog', { name: 'Import a game from text' });
   await section.getByLabel('Game text').fill(JSON.stringify({ title: `Own looks ${Date.now()}`, scenes: [
     { id: 'hello', type: 'cutscene', text: 'Welcome!', look: { theme: { font: 'serif' } } },
@@ -315,31 +318,31 @@ test('scenes with their own look are tagged, explained in the preview, and can f
   ] }));
   await section.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('tab', { name: 'Look & feel' }).click();
-  const controls = page.getByRole('complementary', { name: 'Look & feel' });
-  await expect(controls.getByText('2 scenes have their own look.', { exact: false })).toBeVisible();
+  const controls = page.locator('.look-editor');
+  await expect(controls.getByText('except 2 with their own look', { exact: false })).toBeVisible();
   // The preview shows the start scene, which has its own look: it says so, and that scene alone can follow the game.
   const banner = page.getByRole('note').filter({ hasText: 'This scene has its own look' });
   await expect(banner).toBeVisible();
   await banner.getByRole('button', { name: 'Use the game’s look' }).click();
   await expect(banner).toHaveCount(0);
-  await expect(controls.getByText('1 scene has its own look.', { exact: false })).toBeVisible();
+  await expect(controls.getByText('except 1 with its own look', { exact: false })).toBeVisible();
   // The list tags the scene that still has its own look.
   await controls.getByRole('combobox', { name: /Change the look of/ }).or(controls.getByLabel('Change the look of')).first().click();
   await expect(page.getByRole('option', { name: /Capital of France\? Own look/ })).toBeVisible();
   await expect(page.getByRole('option', { name: /Own look/ })).toHaveCount(1);
   await page.keyboard.press('Escape');
   // All at once, after asking.
-  await controls.getByRole('button', { name: 'Use the game’s look everywhere' }).click();
+  await controls.getByRole('button', { name: 'Remove all look changes here' }).click();
   const ask = page.getByRole('alertdialog', { name: 'Use the game’s look in every scene?' });
   await ask.getByRole('button', { name: 'Use the game’s look' }).click();
-  await expect(controls.getByText(/own look/)).toHaveCount(0);
+  await expect(controls.getByText(/with (its|their) own look/)).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Every scene now follows the game’s look.' })).toBeVisible();
 });
 
 test('export and import the game style as JSON', async ({ page, baseURL }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   const dialog = page.getByRole('dialog', { name: 'Import a game from text' });
   await dialog.getByLabel('Game text').fill(JSON.stringify({ title: 'Style transfer', scenes: [
     { id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris' },
@@ -374,7 +377,7 @@ test('export and import the game style as JSON', async ({ page, baseURL }, info)
   await expect(page.getByText('Style JSON copied.')).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   await dialog.getByLabel('Game text').fill(JSON.stringify({ title: 'Destination game', scenes: [
     { id: 'end', type: 'scoreboard', title: 'Final scores' },
   ] }));

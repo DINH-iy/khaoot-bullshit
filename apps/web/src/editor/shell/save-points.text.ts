@@ -2,22 +2,23 @@ import { defineTexts } from '../../i18n/texts.js';
 
 // The Save points panel (save-points-panel.tsx): copies of the whole game kept on the server, to go back to.
 export const SAVE_POINT_TEXTS = defineTexts('editor-save-points', {
-  title: 'Save points', menu: 'Save points', close: 'Close',
-  intro: 'The game saves itself after every change. A save point is a copy of the whole game, kept on the server, that you (and the others who edit this game) can go back to later, also from another computer.',
-  name: 'Name of the save point', placeholder: 'For example: before the big rework', save: 'Make a save point', saving: 'Saving…',
-  waitSaving: 'Wait a moment: the last change is still being saved.', viewing: 'Switch to Editing to make or use save points.',
-  made: 'Save point “{name}” made.', failed: 'The save point could not be made. Check the server is running and try again.',
-  changed: 'Someone just changed the game. Try again in a moment.', full: 'This game has {limit} save points, the most it can keep. Delete one you no longer need first.',
-  loading: 'Loading save points…', loadFailed: 'The save points could not be loaded.', retry: 'Try again',
-  empty: 'No save points yet. Make one before a big change, so you can always go back.',
+  title: 'Versions', menu: 'Versions', close: 'Close',
+  intro: 'The game saves itself after every change. A version is a copy of the whole game you and the others can go back to.',
+  name: 'Name of the version', placeholder: 'Name it, e.g. before the big rework', save: 'Save version', saving: 'Saving…',
+  waitSaving: 'Wait a moment: the last change is still being saved.', viewing: 'Switch to Editing to make or use versions.',
+  made: 'Version “{name}” made.', failed: 'The version could not be made. Check the server is running and try again.',
+  changed: 'Someone just changed the game. Try again in a moment.', full: 'This game has {limit} versions, the most it can keep. Delete one you no longer need first.',
+  loading: 'Loading versions…', loadFailed: 'The versions could not be loaded.', retry: 'Try again',
+  empty: 'No versions yet. Make one before a big change, so you can always go back.',
   count: '{count} of {limit}', sceneOne: '{count} scene', sceneMany: '{count} scenes', byYou: 'by the owner', by: 'by {name}', automatic: 'made automatically',
-  goBack: 'Go back', goBackLabel: 'Go back to “{name}”', remove: 'Delete', removeLabel: 'Delete save point “{name}”',
+  goBack: 'Go back', goBackLabel: 'Go back to “{name}”', remove: 'Delete', removeLabel: 'Delete version “{name}”',
   confirmBackTitle: 'Go back to “{name}”?', confirmBack: 'Go back',
-  confirmBackText: 'The game becomes what it was at this save point, for everyone editing it. What it is now is kept first as the save point “Before going back” (one at a time, and only when it holds changes no save point has), and Undo also takes this step back. The published version does not change until you publish again.',
-  before: 'Before going back', backSame: 'Back at save point “{name}”. Nothing was lost: what it was before is the save point “{same}”.', back: 'Back at save point “{name}”. What it was before is kept as the save point “{before}”.',
+  confirmBackText: 'The game becomes what it was at this version, for everyone editing it. What it is now is kept first as the version “Before going back” (one at a time, and only when it holds changes no version has), and Undo also takes this step back. The published version does not change until you publish again.',
+  before: 'Before going back', backSame: 'Back at version “{name}”. Nothing was lost: what it was before is the version “{same}”.', back: 'Back at version “{name}”. What it was before is kept as the version “{before}”.',
   backFailed: 'Going back did not work. Nothing was changed. Try again.',
-  confirmRemoveTitle: 'Delete “{name}”?', confirmRemoveText: 'This save point is deleted for everyone. The game itself does not change.', confirmRemove: 'Delete',
-  removeFailed: 'The save point could not be deleted. Try again.',
+  confirmRemoveTitle: 'Delete “{name}”?', confirmRemoveText: 'This version is deleted for everyone. The game itself does not change.', confirmRemove: 'Delete',
+  removeFailed: 'The version could not be deleted. Try again.',
+  today: 'Today', earlier: 'Earlier', now: 'Now', latest: 'Latest', auto: 'Auto', nowSaved: 'All changes saved', nowSaving: 'Saving…', footNote: 'Going back never changes what’s published until you publish again.', footKey: 'saves a version anywhere',
 }, {
   nl: {
     title: 'Bewaarpunten', menu: 'Bewaarpunten', close: 'Sluiten',
@@ -36,6 +37,7 @@ export const SAVE_POINT_TEXTS = defineTexts('editor-save-points', {
     backFailed: 'Teruggaan is niet gelukt. Er is niets veranderd. Probeer het opnieuw.',
     confirmRemoveTitle: '“{name}” verwijderen?', confirmRemoveText: 'Dit bewaarpunt wordt voor iedereen verwijderd. Het spel zelf verandert niet.', confirmRemove: 'Verwijderen',
     removeFailed: 'Het bewaarpunt kon niet worden verwijderd. Probeer het opnieuw.',
+    today: 'Today', earlier: 'Earlier', now: 'Now', latest: 'Latest', auto: 'Auto', nowSaved: 'All changes saved', nowSaving: 'Saving…', footNote: 'Going back never changes what’s published until you publish again.', footKey: 'saves a version anywhere',
   },
   de: {
     title: 'Speicherpunkte', menu: 'Speicherpunkte', close: 'Schließen',
@@ -54,6 +56,7 @@ export const SAVE_POINT_TEXTS = defineTexts('editor-save-points', {
     backFailed: 'Das Zurückgehen hat nicht geklappt. Es wurde nichts geändert. Versuche es erneut.',
     confirmRemoveTitle: '„{name}“ löschen?', confirmRemoveText: 'Dieser Speicherpunkt wird für alle gelöscht. Das Spiel selbst ändert sich nicht.', confirmRemove: 'Löschen',
     removeFailed: 'Der Speicherpunkt konnte nicht gelöscht werden. Versuche es erneut.',
+    today: 'Today', earlier: 'Earlier', now: 'Now', latest: 'Latest', auto: 'Auto', nowSaved: 'All changes saved', nowSaving: 'Saving…', footNote: 'Going back never changes what’s published until you publish again.', footKey: 'saves a version anywhere',
   },
   ro: {
     title: 'Puncte de salvare', menu: 'Puncte de salvare', close: 'Închide',
@@ -72,5 +75,6 @@ export const SAVE_POINT_TEXTS = defineTexts('editor-save-points', {
     backFailed: 'Revenirea nu a reușit. Nu s-a schimbat nimic. Încearcă din nou.',
     confirmRemoveTitle: 'Ștergi „{name}”?', confirmRemoveText: 'Acest punct de salvare este șters pentru toată lumea. Jocul în sine nu se schimbă.', confirmRemove: 'Șterge',
     removeFailed: 'Punctul de salvare nu a putut fi șters. Încearcă din nou.',
+    today: 'Today', earlier: 'Earlier', now: 'Now', latest: 'Latest', auto: 'Auto', nowSaved: 'All changes saved', nowSaving: 'Saving…', footNote: 'Going back never changes what’s published until you publish again.', footKey: 'saves a version anywhere',
   },
 });

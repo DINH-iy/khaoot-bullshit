@@ -52,7 +52,7 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
   await host.getByRole('tab', { name: 'Look & feel' }).click();
   await host.getByLabel('Change the look of').click();
   await host.getByRole('option', { name: 'The whole game' }).click();
-  await host.locator('summary').filter({ hasText: 'Sliders' }).click();
+  await host.getByRole('tab', { name: 'Timer & sliders', exact: true }).click();
   const sliders = host.getByRole('group', { name: 'Sliders' });
   await expect(sliders.getByRole('button', { name: 'Blade' })).toHaveAttribute('aria-pressed', 'true');
   await sliders.getByRole('button', { name: 'Dial' }).click();

@@ -1,41 +1,50 @@
+import { Icon } from '../controls/icons.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlowView } from '../flow/flow-view.js';
 import { SceneView, sceneOrder } from '../scene/scene-view.js';
 import { useLive } from '../live/use-live.js';
-import { PeerBar } from '../live/presence.js';
 import { LookView } from '../look/look-view.js';
-import { estimateMinutes, isRoute } from '../model.js';
-import { useDraft, type SaveState } from './use-draft.js';
-import { AppMenu } from '../../owner/owner-nav.js';
+import { COLUMN_STEP, SCENE_GROUPS, SCENE_TYPES, addScene as addSceneTo, cardText, estimateMinutes, freeSpot, isCardKey, isRoute, snap, type SceneType } from '../model.js';
+import { MINIGAME_KEYS } from '@party/contracts';
+import { useDraft } from './use-draft.js';
 import { hostMenuHref, mayDo, useHostAccess, type HostRole } from '../../owner/use-host-access.js';
 import { GameSettingsPanel } from './game-settings.js';
+import { SimpleEditor } from '../simple/simple-editor.js';
 import { InvitePanel } from './invite-panel.js';
 import { FieldLimit } from '../controls/field-limit.js';
-import { ActionMenu } from '../controls/action-menu.js';
 import { readMemory, rememberPlace } from './editor-memory.js';
-import { editingAction, editingLabel, modLabel, readZoomShortcuts, rememberZoomShortcuts, type ZoomShortcuts } from '../flow/zoom-shortcuts.js';
+import { editingAction, editingLabel, readZoomShortcuts, rememberZoomShortcuts, type ZoomShortcuts } from '../flow/zoom-shortcuts.js';
 import { HelpPanel } from './help-panel.js';
-import { Icon, type IconName } from '../controls/icons.js';
+import { sceneIcon } from '../controls/icons.js';
 import { pendingClaim, useMe } from '../../people/use-me.js';
 import { chooseTheme, currentTheme } from '../../theme.js';
-import { ProblemsPanel } from './problems-panel.js';
 import { HistoryPanel } from './history-panel.js';
 import { SavePointsPanel } from './save-points-panel.js';
-import { SAVE_POINT_TEXTS } from './save-points.text.js';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { MEDIA_TEXTS } from '../scene/fields/media.text.js';
 import { GraphLibraryDialog } from '../graph-library/graph-library.js';
 import { GRAPH_LIBRARY_TEXTS } from '../graph-library/graph-library.text.js';
 import { useTexts } from '../../i18n/texts.js';
 import { SHELL_TEXTS } from './shell.text.js';
+import { BAR_TEXTS } from './bar.text.js';
+import { KEYS, PHONE, barKeys, useMatches, type BarPanel, type BarRow, type Command, type ProblemRow, type PublishModel } from './bar-model.js';
+import { TopBar, VIEWS, type BarProps } from './top-bar.js';
+import { PhoneBar, PhoneDock } from './phone-bar.js';
+import { CommandMenu } from './command-menu.js';
+import { sceneName } from './history-labels.js';
 import { newId, roomApi } from '../../room/api.js';
 import '../editor.css';
+// After editor.css, so the redesigned parts win over the rules they replace.
+import './bar.css';
+import './history.css';
+import '../controls/menus.css';
+import '../flow/flow.css';
+import '../scene/scene.css';
+import '../scene/media.css';
+import './settings.css';
 
-const SAVE_TEXT = { saved: 'saved', pending: 'pending', saving: 'saving', error: 'saveError' } as const satisfies Record<SaveState, keyof typeof SHELL_TEXTS.en>;
 type View = 'flow' | 'scene' | 'look';
 const VIEW_NAMES = { flow: 'viewFlow', scene: 'viewScene', look: 'viewLook' } as const satisfies Record<View, keyof typeof SHELL_TEXTS.en>;
-const VIEW_ICONS = { flow: 'split', scene: 'pencil', look: 'wand-sparkles' } as const satisfies Record<View, IconName>;
-const COMPACT_HEADER = '(max-width: 1320px)';
 
 /**
  * The editor page: the owner or editor bar (when signed in) above the editors. An
@@ -54,29 +63,29 @@ function EditorPage({ gameId }: { gameId: string }) {
   const allowed = { host: mayDo(check, 'rooms.host'), make: mayDo(check, 'games.make'), media: mayDo(check, 'media.manage'), permissions: check?.permissions ?? [] };
   const { person } = useMe();
   const historyIdentity = role === 'owner' ? 'owner' : role === 'editor' ? person?.id : undefined;
-  // No separate bar above the editor: its own "p." logo opens the other places (AppMenu), so it keeps one header.
-  return <div className="editor-page"><EditorBody key={gameId} gameId={gameId} role={role} allowed={allowed} historyIdentity={historyIdentity} /><FieldLimit /></div>;
+  // No separate bar above the editor: its own "p." menu opens the other places, so it keeps one header.
+  // The Simple editor for people the owner switched it on for (Admin, People); the owner can look at it with ?simple=1.
+  const simple = check?.simpleEditor === true || (role === 'owner' && new URLSearchParams(location.search).get('simple') === '1');
+  return <div className="editor-page"><EditorBody key={gameId} gameId={gameId} role={role} allowed={allowed} historyIdentity={historyIdentity} simple={simple} /><FieldLimit /></div>;
 }
 
 /** Both editors over one draft: the Flow editor (the map) and the Scene editor (slide by slide). */
 type Allowed = { host: boolean; make: boolean; media: boolean; permissions: readonly string[] };
-function EditorBody({ gameId, role, allowed, historyIdentity }: { gameId: string; role: HostRole | null; allowed: Allowed; historyIdentity: string | undefined }) {
-  const d = useDraft(gameId, historyIdentity); const t = useTexts(SHELL_TEXTS);
-  const mediaText = useTexts(MEDIA_TEXTS); const savePointText = useTexts(SAVE_POINT_TEXTS);
-  const graphText = useTexts(GRAPH_LIBRARY_TEXTS);
+const TYPING = 'input, textarea, select, [role=combobox], [role=menu], [role=dialog], dialog, [aria-modal=true], [contenteditable]';
+const VIEW_KEYS: Record<string, View> = { f: 'flow', s: 'scene', l: 'look' };
+const ADD_KEYS: Record<string, SceneType> = { q: 'quiz', v: 'vote', m: 'minigame' };
+function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId: string; role: HostRole | null; allowed: Allowed; historyIdentity: string | undefined; simple: boolean }) {
+  const d = useDraft(gameId, historyIdentity); const t = useTexts(SHELL_TEXTS); const b = useTexts(BAR_TEXTS);
+  const mediaText = useTexts(MEDIA_TEXTS); const graphText = useTexts(GRAPH_LIBRARY_TEXTS);
   const [zoomShortcuts, setZoomShortcuts] = useState(readZoomShortcuts);
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
-  const [rehearsing, setRehearsing] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [graphsOpen, setGraphsOpen] = useState(false);
-  const [compactHeader, setCompactHeader] = useState(() => matchMedia(COMPACT_HEADER).matches);
-  useEffect(() => {
-    const query = matchMedia(COMPACT_HEADER);
-    const update = () => setCompactHeader(query.matches);
-    query.addEventListener('change', update);
-    update();
-    return () => query.removeEventListener('change', update);
-  }, []);
+  const phone = useMatches(PHONE);
+  // The bottom-left bar: the map puts its zoom, Tidy up and Tips in this slot, before History.
+  const [cornerSlot, setCornerSlot] = useState<HTMLElement | null>(null);
+  // The one thing open from the bar: the p. menu, Problems, the command menu, who is editing, Rehearse or Publish.
+  const [panel, setPanel] = useState<BarPanel>(null);
   // Coming back opens the same place (K2): the link's view wins, then what was open last time in this browser.
   const [memory] = useState(() => readMemory(gameId)); const [helping, setHelping] = useState(false); const [theme, setTheme] = useState(currentTheme);
   const [view, setViewState] = useState<View>(() => { const wanted = new URLSearchParams(location.search).get('view'); return wanted === 'flow' || wanted === 'scene' || wanted === 'look' ? wanted : memory.view ?? 'flow'; });
@@ -89,32 +98,29 @@ function EditorBody({ gameId, role, allowed, historyIdentity }: { gameId: string
   const checked = useRef(false);
   useEffect(() => { if (!d.definition || checked.current) return; checked.current = true; const keys = new Set(d.definition.nodes.map(node => node.key)); setSelected(current => current.filter(key => keys.has(key))); }, [d.definition]);
   useEffect(() => { rememberPlace(gameId, { view, selected, panel: settings ? 'settings' : inviting ? 'invite' : exporting ? 'export' : savePoints ? 'savePoints' : null }); }, [gameId, view, selected, settings, inviting, exporting, savePoints]);
-  const openPanel = (panel: 'settings' | 'invite' | 'export' | 'savePoints') => { setSettings(panel === 'settings'); setInviting(panel === 'invite'); setExporting(panel === 'export'); setSavePoints(panel === 'savePoints'); };
+  const openPanel = (next: 'settings' | 'invite' | 'export' | 'savePoints') => { setSettings(next === 'settings'); setInviting(next === 'invite'); setExporting(next === 'export'); setSavePoints(next === 'savePoints'); };
   // What others see of you: the scenes you have selected (in the Scene editor, the one you are on).
   const first = useMemo(() => d.definition ? sceneOrder(d.definition).rows[0]?.node.key : undefined, [d.definition]);
   const working = useMemo(() => view === 'scene' ? [selected[0] ?? first].filter(key => key !== undefined) : selected, [view, selected, first]);
   const live = useLive(gameId, { view, selected: working }, d.adopt, d.refresh);
   const setView = (next: View) => { setViewState(next); const url = new URL(location.href); url.searchParams.set('view', next); history.replaceState(null, '', url); };
+  // The frame's keys (DESIGN.md §5). `shortcuts` is filled in below, once the game is loaded and its actions exist.
+  const shortcuts = useRef<(event: KeyboardEvent, typing: boolean) => void>(() => {});
   useEffect(() => {
-    const keydown = (event: KeyboardEvent) => {
-      // Ctrl/⌘ + S anywhere (also while typing): the game saves itself, so this opens Save points to keep a copy.
-      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 's') { event.preventDefault(); openPanel('savePoints'); return; }
-      if ((event.target as HTMLElement).closest('input, textarea, select, [role=combobox], dialog, [aria-modal=true], [contenteditable]')) return;
-      const action = editingAction(event, zoomShortcuts);
-      if (action === 'help') { event.preventDefault(); setHelping(true); }
-      if (action === 'undo' || action === 'redo') { event.preventDefault(); d[action](); }
-    };
+    const keydown = (event: KeyboardEvent) => shortcuts.current(event, Boolean((event.target as HTMLElement).closest(TYPING)));
     window.addEventListener('keydown', keydown); return () => window.removeEventListener('keydown', keydown);
-  });
+  }, []);
+  const chord = useRef<{ key: string; at: number } | null>(null);
   const gamesHref = hostMenuHref(role);
   if (d.loadError) return <main className="editor-message"><p role="alert" className="error">{d.loadError}</p>{gamesHref && <p><a href={gamesHref}>{t('backToGames')}</a></p>}</main>;
   if (!d.definition || !d.draft) return <main className="editor-message"><p role="status">{t('opening')}</p></main>;
+  if (simple) return <div className="editor" data-theme={theme}><SimpleEditor d={d} gamesHref={gamesHref} /></div>;
   const { definition, draft } = d; const nodes = definition.nodes; const routes = nodes.filter(isRoute).length;
-  const gamesLabel = t(draft.builtIn && role === 'owner' ? 'builtInGames' : 'yourGames');
   const ready = d.issues.length === 0 && d.save === 'saved';
-  // Problems of the whole game (not on a scene) are fixed in Game settings: the ☰ menu and that item show them.
-  const gameIssues = d.issues.filter(issue => !issue.nodeKey || !definition.nodes.some(node => node.key === issue.nodeKey)); const gameProblems = gameIssues.length;
-  const problemCount = t(d.issues.length === 1 ? 'problemOne' : 'problemMany', { count: d.issues.length });
+  // Problems of the whole game (not on a scene) are fixed in Game settings: that menu item shows their count.
+  const gameIssues = d.issues.filter(issue => !issue.nodeKey || !nodes.some(node => node.key === issue.nodeKey));
+  const count = (number: number) => number === 1 ? b('oneProblem') : b('manyProblems', { count: number });
+  const problemCount = count(d.issues.length);
   // Rehearsing skips scenes it cannot reach from where it starts (work in progress), as the server does:
   // only problems of the whole game and of the scenes it would play stop it. Publishing needs every problem fixed.
   const blocking = (start: string | undefined) => {
@@ -123,116 +129,167 @@ function EditorBody({ gameId, role, allowed, historyIdentity }: { gameId: string
     return d.issues.filter(issue => !issue.nodeKey || reached.has(issue.nodeKey)).length;
   };
   const fromStart = blocking(definition.startNodeKey); const fromScene = blocking(selected[0]);
-  const fix = (count: number) => t(count === 1 ? 'fixFirst' : 'fixFirstMany', { count });
-    const toggleMode = () => d.setReadOnly(!d.readOnly);
-  const modeLabel = t(d.readOnly ? 'viewingSwitch' : 'editingSwitch');
-  const overview = `${t('minutes', { minutes: estimateMinutes(definition) })} · ${t(nodes.length === 1 ? 'sceneOne' : 'sceneMany', { count: nodes.length })}${routes ? `, ${t(routes === 1 ? 'choiceOne' : 'choiceMany', { count: routes })}` : ''} · ${d.issues.length ? problemCount : t('noProblems')}`;
-  return <div className={`editor${d.readOnly ? ' viewing' : ''}`}>
-    {/* The header holds the game title, save status, and actions. */}
-    <header className={`editor-header${compactHeader ? ' compact-header' : ''}`}>
-      <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
-      <div className="editor-title"><AppMenu role={role} permissions={allowed.permissions} />
-        <div><label className="visually-hidden" htmlFor="game-title">{t('gameName')}</label>
-          <input id="game-title" className="title-input" readOnly={d.readOnly} value={definition.title} maxLength={160} onChange={event => d.change({ ...definition, title: event.target.value }, undefined, 'title')} />
-          <p className="crumb" title={overview}>{gamesHref ? <a href={gamesHref}>{gamesLabel}</a> : gamesLabel}{draft.builtIn && <> / <span className="crumb-builtin" title={t('yourVersionTitle', { title: draft.builtIn.title })}>{t('yourVersionOf', { title: draft.builtIn.title })}</span></>} / {t('draft')}{draft.published ? ` · v${draft.published.number}${draft.published.matchesDraft ? '' : t('changes')}` : ''} · <span role="status" className={`save-state save-${d.save}`}>{t(SAVE_TEXT[d.save])}</span>{compactHeader && d.readOnly && <> · {t('viewing')}</>}<span className="game-overview"> · {overview}</span></p></div></div>
-      <div className="editor-actions">
-        {!compactHeader && <>
-        <div className="history-buttons">
-          <button type="button" className="icon-only" aria-label={t('undo')} title={`${t('undo')} (${editingLabel('undo', zoomShortcuts.edits.undo)})`} disabled={!d.canUndo} onClick={d.undo}><Icon name="undo-2" size={18} /></button>
-          <button type="button" className="icon-only" aria-label={t('redo')} title={`${t('redo')} (${editingLabel('redo', zoomShortcuts.edits.redo)})`} disabled={!d.canRedo} onClick={d.redo}><Icon name="redo-2" size={18} /></button></div>
-        {/* View mode: look through the game without changing anything by accident. One button switches. */}
-{d.mayEdit ?         <button type="button" className={`mode-toggle${d.readOnly ? ' viewing' : ''}`} aria-label={modeLabel}
-          title={t(d.readOnly ? 'viewingTitle' : 'editingTitle')} onClick={toggleMode}>
-          <Icon name={d.readOnly ? 'eye' : 'pencil'} size={18} /><span>{t(d.readOnly ? 'viewing' : 'editing')}</span></button> : <span className="mode-toggle viewing view-only"><Icon name="eye" size={18} /><span>{t('viewOnly')}</span></span>}
-        </>}
-        {/* Trying out, publishing and playing: one menu. Each item says why when it cannot be used yet. */}
-        {/* A game with problems cannot be rehearsed or published: the menu says so, and the problems are in the box at the bottom left. */}
-        <ActionMenu label={t('playPublish')} text={t('playPublishText')} {...(d.issues.length || compactHeader ? { icon: compactHeader ? 'play' as const : 'triangle-alert' as const } : {})}
-          intro={d.issues.length ? <span className="menu-warning" title={t('problemsTip')}><Icon name="triangle-alert" size={16} />{t('toFixFirst', { problems: problemCount })}</span> : t('rehearseIntro')} actions={[
-          // Rehearsing, the test bench, publishing and playing: each only when one's role allows it (the server checks again).
-          ...(d.can('game.rehearse') ? [{ label: t('rehearse'), disabled: d.busy || d.save !== 'saved', onSelect: () => setRehearsing(true) },
-          // The test bench: the draft from the start, with the host screen and virtual phones side by side in one tab.
-          { label: fromStart ? t('benchFix', { fix: fix(fromStart) }) : t('bench'), disabled: d.busy || d.save !== 'saved' || fromStart > 0, onSelect: () => d.rehearse(null, false, true) }] : []),
-          ...(d.can('game.publish') ? [{ label: draft.published?.matchesDraft ? t('publishNothing') : d.issues.length ? t('publishFix', { problems: problemCount }) : d.save !== 'saved' ? t('publishSaving') : t('publish'),
-            disabled: d.busy || !ready || Boolean(draft.published?.matchesDraft), onSelect: d.publish }] : []),
-          // Opening a real room is hosting: the owner's alone. Editors rehearse instead.
-          ...(allowed.host ? [{ label: draft.published ? t('playPublished') : t('playFirst'), disabled: d.busy || !draft.published, onSelect: d.play }] : []),
-        ]} />
-        <ActionMenu label={t('gameMenu')} actions={[{ label: t('gameSettings'), icon: 'settings' as const, onSelect: () => openPanel('settings'), problems: gameProblems },
-          ...(role ? [{ label: mediaText('library'), icon: 'image-up' as const, onSelect: () => setLibraryOpen(true) }] : []),
-          ...(role ? [{ label: graphText('title'), icon: 'chart-column' as const, onSelect: () => setGraphsOpen(true) }] : []),
-          ...(compactHeader ? [
-            { label: t('undo'), icon: 'undo-2' as const, disabled: !d.canUndo, onSelect: d.undo },
-            { label: t('redo'), icon: 'redo-2' as const, disabled: !d.canRedo, onSelect: d.redo },
-            ...(d.mayEdit ? [{ label: modeLabel, icon: d.readOnly ? 'eye' as const : 'pencil' as const, onSelect: toggleMode }] : []),
-          ] : []),
-          ...(d.can('game.savePoints') ? [{ label: savePointText('menu'), icon: 'save' as const, shortcut: `${modLabel} + S`, onSelect: () => openPanel('savePoints') }] : []),
-          // A copy of the whole game (saved first), opened in the editor; the original stays as it is.
-          ...(d.can('game.copy') && allowed.make ? [{ label: t('copyGame'), icon: 'copy' as const, onSelect: () => {
-            const copy = newId(); d.setNotice(t('copying'));
-            void d.saveNow().then(() => roomApi('/api/host/games', { gameId: copy, title: t('copyTitle', { title: d.definition?.title ?? '' }).slice(0, 160), startFrom: null, copyOf: gameId }))
-              .then(() => { location.href = `/?edit=${copy}`; }).catch(() => d.setNotice(t('copyFailed')));
-          } }] : []),
-          { label: t('invitePeople'), icon: 'user-plus' as const, onSelect: () => openPanel('invite') }, { label: t('exportText'), icon: 'upload' as const, onSelect: () => openPanel('export') }, { label: t('help'), icon: 'circle-help' as const, shortcut: editingLabel('help', zoomShortcuts.edits.help), onSelect: () => setHelping(true) },
-          { label: t(theme === 'dark' ? 'lightMode' : 'darkMode'), icon: theme === 'dark' ? 'sun' : 'moon', onSelect: () => { const next = theme === 'dark' ? 'light' : 'dark'; chooseTheme(next); setTheme(next); } }]} />
-        {/* Who is here, you last: at the far right, as in most editors. */}
-        <PeerBar live={live} />
-      </div>
-    </header>
-    {rehearsing && <RehearsalDialog title={t('rehearse')} close={t('close')} onClose={() => setRehearsing(false)} choices={[
-      { label: fromStart ? t('rehearseStartFix', { fix: fix(fromStart) }) : t('rehearseStart'), blocked: fromStart > 0, run: () => d.rehearse(null) },
-      { label: selected.length !== 1 ? t('rehearseSelectOne') : fromScene ? t('rehearseSceneFix', { fix: fix(fromScene) }) : t('rehearseScene'),
-        blocked: selected.length !== 1 || fromScene > 0, run: () => d.rehearse(selected[0]!) },
-    ]} />}
+  const overview = `${t(nodes.length === 1 ? 'sceneOne' : 'sceneMany', { count: nodes.length })}${routes ? ` · ${t(routes === 1 ? 'choiceOne' : 'choiceMany', { count: routes })}` : ''}`;
+  const goToScene = (key: string) => { setSelected([key]); if (view === 'look') setView('scene'); setFocus({ key, at: Date.now() }); };
+  const toggleTheme = () => { const next = theme === 'dark' ? 'light' : 'dark'; chooseTheme(next); setTheme(next); };
+  // A copy of the whole game (saved first), opened in the editor; the original stays as it is.
+  const copyGame = () => {
+    const copy = newId(); d.setNotice(t('copying'));
+    void d.saveNow().then(() => roomApi('/api/host/games', { gameId: copy, title: t('copyTitle', { title: d.definition?.title ?? '' }).slice(0, 160), startFrom: null, copyOf: gameId }))
+      .then(() => { location.href = `/?edit=${copy}`; }).catch(() => d.setNotice(t('copyFailed')));
+  };
+  // A scene added from the command menu or its keys lands to the right of the selected scene (or of the last one).
+  const addScene = (type: SceneType) => {
+    if (d.readOnly) return;
+    const cards = Object.entries(d.positions).filter(([key]) => isCardKey(key)); const base = d.positions[selected[0] ?? ''] ?? cards.reduce<{ x: number; y: number }>((far, [, point]) => point.x > far.x ? point : far, cards[0]?.[1] ?? { x: 0, y: 0 });
+    const result = addSceneTo(definition, type); const wanted = { x: snap(base.x + COLUMN_STEP), y: snap(base.y) };
+    d.change(result.definition, { ...d.positions, [result.key]: freeSpot(result.definition, { ...d.positions, [result.key]: wanted }, result.key, wanted) });
+    setSelected([result.key]); if (view === 'look') setView('scene'); requestAnimationFrame(() => setFocus({ key: result.key, at: Date.now() }));
+  };
+
+  const problems: ProblemRow[] = d.issues.map((issue, index) => {
+    const node = issue.nodeKey ? nodes.find(entry => entry.key === issue.nodeKey) : undefined;
+    return { key: `${issue.nodeKey ?? 'game'}-${index}`, scene: node ? sceneName(definition, node.key) : b('wholeGame'),
+      message: `${node && issue.stageIndex !== null && node.stages.length > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}${issue.message}`,
+      go: node ? () => goToScene(node.key) : () => openPanel('settings') };
+  });
+  const cannotStart = d.busy || d.save !== 'saved';
+  const why = (blocked: number, fine: string) => blocked ? b('fixFirstSub', { problems: count(blocked) }) : d.save !== 'saved' ? b('savingSub') : fine;
+  const one = selected.length === 1 ? selected[0]! : null;
+  const rehearse: BarRow[] | null = d.can('game.rehearse') ? [
+    { key: 'start', icon: 'play', label: b('fromStart'), sub: why(fromStart, b('fromStartSub')), kbd: KEYS.rehearse, disabled: cannotStart || fromStart > 0, run: () => d.rehearse(null) },
+    one ? { key: 'scene', icon: 'arrow', label: b('fromScene', { scene: sceneName(definition, one) }), sub: why(fromScene, b('fromSceneSub')), kbd: KEYS.fromScene, disabled: cannotStart || fromScene > 0, run: () => d.rehearse(one),
+      phone: { label: b('fromSelected'), sub: sceneName(definition, one) } }
+      : { key: 'scene', icon: 'arrow', label: b('fromSceneNone'), sub: b('fromSceneNoneSub'), disabled: true },
+    // The test bench: the draft from the start, with the host screen and virtual phones side by side in one tab.
+    { key: 'bench', icon: 'monitor', label: b('testBench'), sub: why(fromStart, b('testBenchSub')), disabled: cannotStart || fromStart > 0, run: () => d.rehearse(null, false, true), phone: { label: b('testBench'), sub: b('testBenchPhoneSub') } },
+  ] : null;
+  // Publishing and playing: each only when one's role allows it (the server checks again). Opening a real room is hosting.
+  const live3 = draft.published; const next = (live3?.number ?? 0) + 1;
+  const publish: PublishModel | null = d.can('game.publish') || allowed.host ? {
+    title: d.issues.length === 1 ? b('problemsTitleOne') : d.issues.length ? b('problemsTitleMany', { count: d.issues.length }) : d.save !== 'saved' ? b('savingTitle') : live3?.matchesDraft ? b('liveTitle', { number: live3.number }) : b('readyTitle'),
+    sub: live3?.matchesDraft ? b('nothingNew') : live3 ? b('keepPlaying', { number: live3.number }) : b('firstPublish'),
+    phoneSub: live3 ? b(live3.matchesDraft ? 'liveNoChanges' : 'liveChanges', { number: live3.number }) : b('notPublished'),
+    mayPublish: d.can('game.publish'), publishLabel: b('publishVersion', { number: next }), canPublish: !d.busy && ready && !live3?.matchesDraft, publish: d.publish,
+    mayPlay: allowed.host, playLabel: live3 ? b('playVersion', { number: live3.number }) : b('playNone'), canPlay: !d.busy && Boolean(live3), play: d.play,
+  } : null;
+  const badge = live3?.matchesDraft ? { label: b('liveBadge', { number: live3.number }), title: b('liveBadgeTitle', { number: live3.number }) }
+    : { label: b('draftBadge'), title: b(live3 ? 'draftBadgeTitle' : 'neverPublishedTitle') };
+
+  const game: BarRow[] = [
+    { key: 'settings', head: b('thisGame'), icon: 'sliders', label: t('gameSettings'), sub: b('settingsSub'), kbd: KEYS.settings, problems: gameIssues.length, run: () => openPanel('settings') },
+    { key: 'share', icon: 'invite', label: b('shareInvite'), sub: b('shareSub'), run: () => openPanel('invite') },
+    ...(d.can('game.savePoints') ? [{ key: 'versions', icon: 'clock' as const, label: b('versions'), sub: b('versionsSub'), kbd: KEYS.save, run: () => openPanel('savePoints') }] : []),
+    ...(role ? [{ key: 'media', icon: 'image' as const, label: mediaText('library'), sub: b('mediaSub'), run: () => setLibraryOpen(true) },
+      { key: 'graphs', icon: 'chart-column' as const, label: graphText('title'), sub: b('graphsSub'), run: () => setGraphsOpen(true) }] : []),
+    { key: 'copy', icon: 'copy', label: b('copyExport'), sub: b('copyExportSub'), run: () => openPanel('export') },
+    // View only: look through the game without changing anything by accident.
+    ...(d.mayEdit ? [{ key: 'viewOnly', icon: 'eye' as const, label: b('viewOnly'), kbd: KEYS.view, checked: d.readOnly, run: () => d.setReadOnly(!d.readOnly) }] : []),
+  ];
+  const places: BarRow[] = [
+    ...(role ? [{ key: 'games', icon: 'back' as const, label: b('yourGames'), href: '/?host=1#my-games' }] : []),
+    ...(allowed.host ? [{ key: 'host', icon: 'play' as const, label: b('hostMenu'), href: '/?host=1' }] : []),
+    ...(role === 'owner' ? [{ key: 'admin', icon: 'admin' as const, label: b('admin'), href: '/?admin' }] : []),
+  ].map((row, index) => index ? row : { ...row, separated: true, head: b('goTo') });
+  const themeRow: BarRow = { key: 'theme', icon: theme === 'dark' ? 'sun' : 'moon', label: t(theme === 'dark' ? 'lightMode' : 'darkMode'), run: toggleTheme };
+  const feedbackRow: BarRow = { key: 'feedback', icon: 'flag', label: b('feedback'), run: () => (document.querySelector('.feedback-tab') as HTMLElement | null)?.click() };
+  places.push(feedbackRow);
+  const helpRow: BarRow = { key: 'help', icon: 'help', label: t('help'), kbd: barKeys(editingLabel('help', zoomShortcuts.edits.help)), run: () => setHelping(true) };
+  const undo: BarRow = { key: 'undo', icon: 'undo', label: t('undo'), kbd: barKeys(editingLabel('undo', zoomShortcuts.edits.undo)), disabled: !d.canUndo, run: d.undo };
+  const redo: BarRow = { key: 'redo', icon: 'redo', label: t('redo'), kbd: barKeys(editingLabel('redo', zoomShortcuts.edits.redo)), disabled: !d.canRedo, run: d.redo };
+
+  // The command menu: the short list (`always`) and, once you type, every scene, scene type and command.
+  const issuesOf = (key: string) => d.issues.filter(issue => issue.nodeKey === key).length;
+  const shortScenes = new Set([...selected, ...nodes.filter(node => issuesOf(node.key)).map(node => node.key), ...nodes.map(node => node.key)].slice(0, 3));
+  const asCommand = (row: BarRow, group: Command['group'], extra: Partial<Command> = {}): Command => ({ key: row.key, group, icon: row.icon, label: row.label, ...(row.kbd ? { kbd: row.kbd } : {}), ...(row.disabled ? { disabled: true } : {}),
+    run: row.href ? () => { location.href = row.href!; } : row.run ?? (() => undefined), ...extra });
+  const commands: Command[] = [
+    ...nodes.map(node => { const card = cardText(definition, node); const wrong = issuesOf(node.key);
+      return { key: `scene-${node.key}`, group: 'scenes' as const, icon: sceneIcon(card.kind, card.input), label: sceneName(definition, node.key), hint: wrong ? count(wrong) : card.label, always: shortScenes.has(node.key), run: () => goToScene(node.key) }; }),
+    ...SCENE_TYPES.filter(entry => entry.type !== 'draw-routes').map(entry => ({ key: `add-${entry.type}`, group: 'add' as const, icon: entry.icon, disabled: d.readOnly, run: () => addScene(entry.type),
+      label: entry.type === 'quiz' ? b('addQuiz') : entry.type === 'vote' ? b('addVote') : entry.type === 'minigame' ? b('addMinigame') : b('addOther', { name: entry.name }),
+      hint: entry.type === 'minigame' ? b('hintGames', { count: MINIGAME_KEYS.length }) : SCENE_GROUPS.find(group => group.types.includes(entry.type))?.name ?? '',
+      ...(entry.type === 'quiz' ? { kbd: KEYS.addQuiz, always: true } : entry.type === 'vote' ? { kbd: KEYS.addVote, always: true } : entry.type === 'minigame' ? { kbd: KEYS.addGame, always: true } : {}) })),
+    ...(rehearse ? [asCommand({ ...rehearse[0]!, label: b('rehearseFromStart') }, 'game', { always: true }), asCommand({ ...rehearse[1]!, label: `${b('rehearse')}: ${rehearse[1]!.label}` }, 'game'), asCommand(rehearse[2]!, 'game')] : []),
+    ...(publish?.mayPublish ? [{ key: 'publish', group: 'game' as const, icon: 'upload' as const, label: b('publish'), kbd: KEYS.publish, always: true, run: () => setPanel('publish'), ...(d.issues.length ? { hint: b('problemsFirst', { problems: problemCount }) } : {}) }] : []),
+    ...game.map(row => asCommand(row.key === 'versions' ? { ...row, label: b('saveVersion') } : row, 'game', { always: row.key === 'settings' || row.key === 'versions' })),
+    asCommand(undo, 'game'), asCommand(redo, 'game'), asCommand(themeRow, 'game'), asCommand(helpRow, 'game'), asCommand(feedbackRow, 'game'),
+    ...VIEWS.map(entry => ({ key: `view-${entry.view}`, group: 'goTo' as const, icon: entry.icon, label: t(entry.full), kbd: `G ${entry.key}`, always: true, run: () => setView(entry.view) })),
+    ...places.map(row => asCommand(row, 'goTo')),
+  ];
+
+  shortcuts.current = (event, typing) => {
+    const mod = event.ctrlKey || event.metaKey; const key = event.key.toLowerCase();
+    if (mod && !event.altKey && !event.shiftKey && (key === 's' || key === 'k' || key === ',')) {
+      // Anywhere, also while typing. Ctrl/⌘ + S: the game saves itself, so this opens Versions to keep a copy.
+      event.preventDefault(); setPanel(key === 'k' && panel !== 'command' ? 'command' : null);
+      if (key === 's') openPanel('savePoints'); else if (key === ',') openPanel('settings');
+      return;
+    }
+    if (typing || panel === 'command') return;
+    const action = editingAction(event, zoomShortcuts);
+    if (action === 'help') { event.preventDefault(); setHelping(true); return; }
+    if (action === 'undo' || action === 'redo') { event.preventDefault(); d[action](); return; }
+    if (mod || event.altKey || event.repeat || event.defaultPrevented) return;
+    // Two keys in a row: G then F / S / L goes to an editor, A then Q / V / M adds a scene.
+    const before = chord.current && Date.now() - chord.current.at < 1200 ? chord.current.key : null; chord.current = null;
+    if (!event.shiftKey && before === 'g' && VIEW_KEYS[key]) { event.preventDefault(); setView(VIEW_KEYS[key]); return; }
+    if (!event.shiftKey && before === 'a' && ADD_KEYS[key]) { event.preventDefault(); addScene(ADD_KEYS[key]); return; }
+    // On the map A opens the Add scene picker itself, which takes the Q / V / M that follows.
+    if (!event.shiftKey && (key === 'g' || (key === 'a' && view !== 'flow'))) { chord.current = { key, at: Date.now() }; return; }
+    const row = key === 'r' ? rehearse?.[event.shiftKey ? 1 : 0] : undefined;
+    if (row) { event.preventDefault(); if (!row.disabled) row.run?.(); else setPanel('rehearse'); return; }
+    if (event.shiftKey && key === 'p' && publish) { event.preventDefault(); setPanel('publish'); }
+    if (event.shiftKey && key === 'v' && d.mayEdit) { event.preventDefault(); d.setReadOnly(!d.readOnly); }
+  };
+
+  const bar: BarProps = { view, setView, panel, setPanel, title: definition.title, rename: title => d.change({ ...definition, title }, undefined, 'title'), readOnly: d.readOnly, mayEdit: d.mayEdit, setReadOnly: d.setReadOnly,
+    save: d.save, minutes: t('minutes', { minutes: estimateMinutes(definition) }), overview, badge, builtIn: draft.builtIn?.title ?? null, problems, problemCount, game, places, theme: themeRow, help: helpRow,
+    rehearse, publish, undo, redo, live, gamesHref };
+  return <div className={`editor${d.readOnly ? ' viewing' : ''}${phone ? ' phone-editor' : ''}`}>
+    {phone ? <PhoneBar {...bar} /> : <TopBar {...bar} />}
+    {panel === 'command' && <CommandMenu commands={commands} onClose={() => setPanel(null)} />}
     {helping && <HelpPanel zoomShortcuts={zoomShortcuts} onZoomShortcuts={changeZoomShortcuts} onClose={() => setHelping(false)} />}
     {libraryOpen && <MediaLibraryDialog readOnly={d.readOnly || !allowed.media} onClose={() => setLibraryOpen(false)} />}
     {graphsOpen && <GraphLibraryDialog d={d} onClose={() => setGraphsOpen(false)} />}
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
     {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onClose={() => setSettings(false)} />}
-    {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} title={definition.title} onClose={() => setExporting(false)} />}
+    {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>
-      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} />
+      <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
+      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} />
         : view === 'scene' ? <SceneView d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
-      {/* Bottom left: your edits (History) and every problem of the game; each folds into a small button. A problem goes to its scene. */}
-      <div className="editor-bottom-tools">
-        <div className="editor-corner">
-          <HistoryPanel steps={d.steps} disabled={d.readOnly} onRestore={d.restore} />
-          <ProblemsPanel issues={d.issues} definition={definition} onGo={key => { setSelected([key]); if (view === 'look') setView('scene'); setFocus({ key, at: Date.now() }); }} onGame={() => openPanel('settings')} />
-        </div>
-        <div className="tabs editor-tabs" role="tablist" aria-label={t('editorView')}>
-          {(Object.keys(VIEW_NAMES) as View[]).map(key => <button key={key} type="button" role="tab" title={t(VIEW_NAMES[key])} aria-selected={view === key} onClick={() => setView(key)}>
-            <span className="editor-tab-icon"><Icon name={VIEW_ICONS[key]} size={18} /></span><span className="editor-tab-label">{t(VIEW_NAMES[key])}</span>
-          </button>)}
-        </div>
-      </div>
+      {/* Bottom left on a laptop: the map's tools and your edits (History). On a phone the dock floats there instead. */}
+      {phone ? <PhoneDock {...bar} /> : <div className="editor-corner"><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} />
+        <HistoryPanel steps={d.steps} disabled={d.readOnly} keys={`${undo.kbd} / ${redo.kbd}`} onRestore={d.restore} /></div></div>}
     </main>
   </div>;
 }
 
-function RehearsalDialog({ title, close, choices, onClose }: {
-  title: string; close: string; choices: { label: string; blocked: boolean; run: () => void }[]; onClose: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => { dialog.current?.showModal(); }, []);
-  return <dialog ref={dialog} className="scene-preview-dialog phone-preview-dialog" aria-labelledby="rehearsal-title"
-    onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="scene-preview-window">
-      <header><h2 id="rehearsal-title">{title}</h2><button type="button" className="small-button" onClick={onClose}>{close}</button></header>
-      {choices.map(choice => <button key={choice.label} type="button" className="small-button" disabled={choice.blocked}
-        onClick={() => { onClose(); choice.run(); }}>{choice.label}</button>)}
-    </div>
-  </dialog>;
-}
-
 /** The whole game as text: to keep a copy, or to give to an AI with a request and import its answer. */
-function ExportPanel({ text, title, onClose }: { text: string; title: string; onClose: () => void }) {
-  const [copied, setCopied] = useState(false); const t = useTexts(SHELL_TEXTS);
+/** Copy or export (board DlgExport): the game as text to copy or download, or a copy of the game, on two tabs. */
+function ExportPanel({ text, title, scenes, onCopyGame, onClose }: { text: string; title: string; scenes: number; onCopyGame: (() => void) | null; onClose: () => void }) {
+  const [copied, setCopied] = useState(false); const t = useTexts(SHELL_TEXTS); const b = useTexts(BAR_TEXTS); const [tab, setTab] = useState<'text' | 'copy'>('text');
   const download = () => { const url = URL.createObjectURL(new Blob([text], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = `${title.replace(/[^\w-]+/g, '-').slice(0, 60) || 'game'}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-  return <section className="export-panel" aria-labelledby="export-heading">
-    <div className="inspector-head"><h2 id="export-heading">{t('exportText')}</h2><button className="small-button" onClick={onClose}>{t('close')}</button></div>
-    <p className="hint">{t('exportIntro')}</p>
-    <textarea readOnly value={text} aria-label={t('gameAsText')} onFocus={event => event.currentTarget.select()} />
-    <div className="actions"><button onClick={() => { void navigator.clipboard.writeText(text).then(() => setCopied(true)); }}>{t(copied ? 'copied' : 'copy')}</button><button onClick={download}>{t('download')}</button></div>
+  const size = Math.max(1, Math.round(new Blob([text]).size / 1024));
+  return <section className="export-panel export-dialog" aria-labelledby="export-heading" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
+    <div className="inspector-head export-head"><h2 id="export-heading">{b('copyExport')}</h2><button type="button" className="panel-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></div>
+    <div className="export-tabs" role="tablist" aria-label={b('copyExport')}>
+      <button type="button" role="tab" id="export-tab-text" aria-selected={tab === 'text'} aria-controls="export-body" onClick={() => setTab('text')}>{b('exportAsText')}</button>
+      {onCopyGame && <button type="button" role="tab" id="export-tab-copy" aria-selected={tab === 'copy'} aria-controls="export-body" onClick={() => setTab('copy')}>{b('makeCopy')}</button>}
+    </div>
+    <div className="export-body" id="export-body" role="tabpanel" aria-labelledby={`export-tab-${tab}`}>
+      {tab === 'text' ? <>
+        <p className="hint">{t('exportIntro')}</p>
+        <div className="export-text"><textarea readOnly value={text} aria-label={t('gameAsText')} spellCheck={false} onFocus={event => event.currentTarget.select()} />
+          <span className="export-facts">{b(scenes === 1 ? 'exportFactsOne' : 'exportFacts', { count: scenes, size })}</span></div>
+        <div className="export-actions"><button type="button" className="export-quiet ui-press" onClick={download}>{b('downloadFile')}</button>
+          <button type="button" className="export-main ui-press" onClick={() => { void navigator.clipboard.writeText(text).then(() => setCopied(true)); }}>{copied ? t('copied') : b('copyAll')}</button></div>
+      </> : <>
+        <p className="hint">{b('makeCopyIntro')}</p>
+        <div className="export-actions"><button type="button" className="export-main ui-press" onClick={onCopyGame ?? undefined}><Icon name="copy" size={14} />{t('copyGame')}</button></div>
+      </>}
+    </div>
   </section>;
 }

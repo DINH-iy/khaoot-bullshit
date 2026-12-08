@@ -25,12 +25,14 @@ function DraftField({ value, onCommit, label, className, inputMode, visibleLabel
 }) {
   const [draft, setDraft] = useState(value); const [invalid, setInvalid] = useState(false);
   useEffect(() => { setDraft(value); setInvalid(false); }, [value]);
-  const commit = () => { if (draft === value) { setInvalid(false); return; } const ok = onCommit(draft); setInvalid(!ok); };
+  // What was last applied, as typed: Escape right after Enter closes the picker, also while the code is shown in another form.
+  const applied = useRef<string | null>(null);
+  const commit = () => { if (draft === value) { setInvalid(false); return; } const ok = onCommit(draft); setInvalid(!ok); applied.current = ok ? draft : null; };
   const field = <input value={draft} aria-label={label} aria-invalid={invalid || undefined} inputMode={inputMode} spellCheck={false} autoComplete="off"
     onChange={event => setDraft(event.target.value)} onBlur={commit}
     onKeyDown={event => {
       if (event.key === 'Enter') { event.preventDefault(); commit(); }
-      else if (event.key === 'Escape' && draft !== value) { event.stopPropagation(); setDraft(value); setInvalid(false); }
+      else if (event.key === 'Escape' && draft !== value && draft !== applied.current) { event.stopPropagation(); setDraft(value); setInvalid(false); }
     }} />;
   return visibleLabel ? <label className={className}><span aria-hidden="true">{visibleLabel}</span>{field}</label> : <span className={className}>{field}</span>;
 }
@@ -115,8 +117,10 @@ export function ColorPicker({ value, onChange, label, suggestions = [], classNam
   };
   const typed = (text: string) => { const parsed = parseColor(text); if (parsed) setRgba(parsed); return !!parsed; };
   const channel = (key: 'r' | 'g' | 'b') => (text: string) => {
-    if (parseColor(text)) return typed(text);
-    const amount = Number(text.trim()); if (text.trim() === '' || !Number.isFinite(amount)) return false;
+    // A plain number is this channel's amount, never a short hex code (“255” is also the colour #225555).
+    const plain = /^\d+(\.\d+)?$/.test(text.trim());
+    if (!plain && parseColor(text)) return typed(text);
+    const amount = Number(text.trim()); if (!plain || !Number.isFinite(amount)) return false;
     setRgba({ ...rgba, [key]: Math.round(Math.min(255, Math.max(0, amount))) }); return true;
   };
   const alphaField = (text: string) => {

@@ -1,3 +1,6 @@
+import { Icon } from '../../controls/icons.js';
+import { GameSymbol } from '../../../presentation/game-symbol.js';
+import { BAR_TEXTS } from '../../shell/bar.text.js';
 import { BrickMapFields } from '../../../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../../../minigames/brick-rally/rule-fields.js';
 import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAME_KEYS, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
@@ -32,10 +35,11 @@ const ms = (text: string, min: number, max: number) => Math.round(Math.min(max, 
  * minigame is chosen when the scene is added; it is only asked here for a scene
  * whose minigame is still to be chosen (for example one imported from text).
  */
-export function MinigameFields({ part, definition, node, index, onChange, inDraw = false, compactGraph, graphSource }: {
-  part: 'settings' | 'points'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean; compactGraph?: boolean; graphSource?: ReactNode;
+export function MinigameFields({ part, definition, node, index, onChange, inDraw = false, compactGraph, graphSource, hideGame = false, onTry }: {
+  hideGame?: boolean; onTry?: (() => void) | undefined;
+  part: 'settings' | 'points' | 'card'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean; compactGraph?: boolean; graphSource?: ReactNode;
 }) {
-  const a = useTexts(ANIMATION_TEXTS);
+  const a = useTexts(ANIMATION_TEXTS); const b = useTexts(BAR_TEXTS);
   const numberText = useTexts(NUMBER_CHOICE_TEXTS);
   const stage = node.stages[index]!; const game = String(stage['game'] ?? '');
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, index, change), `${node.key}:${index}:${field}`);
@@ -92,13 +96,23 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
   if (!inDraw && Array.isArray(stage['draw'])) return <div className="minigame-fields">{drawChoice}</div>;
   const gameButton = !inDraw && <button type="button" className="small-button" onClick={() => setPicking(true)}>{t(known ? 'changeMinigame' : 'chooseMinigame')}</button>;
   const compact = compactGraph && game === 'draw-the-graph' && Boolean(settings);
-  return <div className="minigame-fields">
-    {!compact && (known && !inDraw ? <div className="configuration-game"><strong>{gameName(game)}</strong>{gameButton}</div> : gameButton)}
-    {/* A new minigame starts from its own defaults and a fitting timer; a team minigame gets round-only teams of two, which the host can change. */}
-    {picking && <ChoiceDialog title={t('chooseTitle')} intro={t('chooseIntro')} value={known ? game : undefined}
+  const picker = picking && <ChoiceDialog title={t('chooseTitle')} intro={t('chooseIntro')} value={known ? game : undefined}
       choices={MINIGAME_KEYS.map(key => ({ value: key, label: gameName(key), description: gameDescription(key), icon: 'gamepad-2' as const }))}
       groups={MINIGAME_GROUPS.map(group => ({ key: group.key, name: group.name, values: group.games }))}
-      onPick={next => { setPicking(false); if (next !== game) edit(current => withMinigame(current, next as MinigameKey, definition), 'game'); }} onClose={() => setPicking(false)} />}
+      onPick={next => { setPicking(false); if (next !== game) edit(current => withMinigame(current, next as MinigameKey, definition), 'game'); }} onClose={() => setPicking(false)} />;
+  // The game card on top of the Game tab (board Minigame): what it is, how long, and Change game… / Try alone.
+  if (part === 'card') return <div className="game-card">
+    {known ? <><div className="game-card-head"><span className="game-card-symbol" aria-hidden="true"><GameSymbol game={game} /></span>
+      <span className="game-card-names"><strong>{gameName(game)}</strong><small>{MINIGAME_GROUPS.find(group => group.games.includes(game))?.name ?? ''} · {b('aboutSeconds', { seconds: MINIGAMES[game].defaultSeconds })}</small></span></div>
+      <p>{gameDescription(game)}</p></> : <p>{t('chooseIntro')}</p>}
+    <div className="game-card-actions"><button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => setPicking(true)}>{b(known ? 'changeGame' : 'chooseGame')}</button>
+      {known && onTry && <button type="button" className="ui-press" aria-haspopup="dialog" onClick={onTry}><Icon name="play" size={11} />{b('tryAlone')}</button>}</div>
+    {picker}
+  </div>;
+  return <div className="minigame-fields">
+    {!compact && !hideGame && (known && !inDraw ? <div className="configuration-game"><strong>{gameName(game)}</strong>{gameButton}</div> : gameButton)}
+    {/* A new minigame starts from its own defaults and a fitting timer; a team minigame gets round-only teams of two, which the host can change. */}
+    {picker}
     {known && !settings && <p className="hint warn" role="alert">{t('misfit')} <button type="button" className="small-button" onClick={() => edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'reset')}>{t('standardSettings')}</button></p>}
     {game === 'draw-the-graph' && settings && <GraphFields key={`${node.key}:${index}`} graph={(stage['settings'] as MinigameSettings<'draw-the-graph'> | undefined)?.graph}
       compactControls={compact ? <>{graphSource}{gameButton}</> : undefined} onChange={graph => edit(current => ({ ...current, settings: { ...(current['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph } }), 'graph-data')} />}

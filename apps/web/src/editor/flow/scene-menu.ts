@@ -7,7 +7,7 @@ const t = (key: keyof typeof FLOW_TEXTS.en, values?: Record<string, string | num
 
 /** What the right-clicked scenes are: one scene, or several (a selection or a group), and what can be done with them. */
 export interface SceneMenuFacts { count: number; isStart: boolean; readOnly: boolean; canPaste: boolean; oneGroup: boolean; anyGrouped: boolean; openInFlow?: string }
-export interface SceneMenuHandlers { open: () => void; startHere: () => void; duplicate: () => void; copy: () => void; paste: () => void; replace: () => void; savePrefab: () => void; rename?: () => void; colour?: () => void; group?: () => void; ungroup?: () => void; remove: () => void }
+export interface SceneMenuHandlers { open: () => void; tryScene?: (() => void) | undefined; startHere: () => void; duplicate: () => void; copy: () => void; paste: () => void; replace: () => void; savePrefab: () => void; rename?: () => void; colour?: () => void; group?: () => void; ungroup?: () => void; remove: () => void }
 
 /**
  * The right-click menu on a scene card. One scene: Open, Start here, Duplicate, Copy, Paste, Replace, Save as prefab
@@ -16,25 +16,26 @@ export interface SceneMenuHandlers { open: () => void; startHere: () => void; du
  */
 export function sceneMenuActions(facts: SceneMenuFacts, on: SceneMenuHandlers, shortcuts?: ZoomShortcuts): MenuAction[] {
   const single = facts.count === 1;
-  const open = facts.openInFlow ? { label: facts.openInFlow, icon: 'split' as const, onSelect: on.open }
-    : { label: t(facts.readOnly ? 'menuView' : 'menuOpen'), icon: facts.readOnly ? 'eye' as const : 'arrow-right' as const, onSelect: on.open };
+  const open = facts.openInFlow ? { label: facts.openInFlow, icon: 'arrow' as const, onSelect: on.open }
+    : { label: t(facts.readOnly ? 'menuView' : 'menuOpen'), icon: facts.readOnly ? 'eye' as const : 'arrow' as const, onSelect: on.open };
   if (facts.readOnly) return single ? [open] : [];
   const edits = shortcuts?.edits;
   const key = (name: 'duplicate' | 'copy' | 'paste' | 'remove') => edits
     ? { shortcut: name === 'remove' && !edits.remove ? 'Delete' : editingLabel(name, edits[name]) } : {};
   return [
     ...(single ? [open] : []),
+    ...(single && on.tryScene ? [{ label: t('menuTry'), icon: 'play' as const, onSelect: on.tryScene }] : []),
     ...(on.rename ? [{ label: t('renameGroup'), icon: 'pencil' as const, onSelect: on.rename }] : []),
     ...(on.colour ? [{ label: t('groupColour'), icon: 'brush' as const, onSelect: on.colour }] : []),
-    ...(single && !facts.isStart ? [{ label: t('menuStart'), icon: 'flag-triangle-right' as const, onSelect: on.startHere }] : []),
-    { label: single ? t('menuDuplicate') : t('duplicateN', { count: facts.count }), icon: 'copy' as const, ...key('duplicate'), onSelect: on.duplicate },
-    { label: t('menuCopy'), icon: 'clipboard-list' as const, ...key('copy'), onSelect: on.copy },
-    ...(facts.canPaste ? [{ label: t('menuPaste'), icon: 'clipboard-paste' as const, ...key('paste'), onSelect: on.paste }] : []),
+    ...(single && !facts.isStart ? [{ label: t('menuStart'), icon: 'pennant' as const, separated: true, onSelect: on.startHere }] : []),
+    { label: single ? t('menuDuplicate') : t('duplicateN', { count: facts.count }), icon: 'copy' as const, separated: !single || facts.isStart, ...key('duplicate'), onSelect: on.duplicate },
+    { label: t('menuCopy'), icon: 'copy' as const, ...key('copy'), onSelect: on.copy },
+    { label: t('menuPaste'), icon: 'enter' as const, ...key('paste'), disabled: !facts.canPaste, onSelect: on.paste },
     ...(!single && !facts.oneGroup && on.group ? [{ label: t('groupThese'), icon: 'group' as const, shortcut: `${modLabel} + G`, onSelect: on.group }] : []),
     ...(!single && facts.anyGrouped && on.ungroup ? [{ label: t('ungroup'), icon: 'ungroup' as const, shortcut: `${modLabel} + Shift + G`, onSelect: on.ungroup }] : []),
-    ...(single ? [{ label: t('menuReplace'), icon: 'pencil' as const, onSelect: on.replace }] : []),
-    { label: t('menuPrefab'), icon: 'layers' as const, onSelect: on.savePrefab },
-    { label: single ? t('menuDelete') : t('menuDeleteN', { count: facts.count }), icon: 'trash-2' as const, danger: true, separated: true, ...key('remove'), onSelect: on.remove },
+    ...(single ? [{ label: t('menuReplace'), icon: 'replace' as const, separated: true, onSelect: on.replace }] : []),
+    { label: t('menuPrefab'), icon: 'prefab' as const, separated: !single, onSelect: on.savePrefab },
+    { label: single ? t('menuDelete') : t('menuDeleteN', { count: facts.count }), icon: 'trash' as const, danger: true, separated: true, ...key('remove'), onSelect: on.remove },
   ];
 }
 

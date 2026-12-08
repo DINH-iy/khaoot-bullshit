@@ -38,103 +38,105 @@ Every game and every style that exists now must keep working and look the way it
 - **Motion is part of done.** A screen isn’t finished until its menus open from the right corner, its panels slide, its icons show their state and its reduced-motion version works (DESIGN.md §3). Each step checks this on the canvas board and on a real phone.
 - No new runtime packages for visuals: icons are copied paths (like presentation/icons.tsx today), covers are images.
 
+**How to read the tables:** a step with a line through it is done. *Partly* and *Mostly* say what is built and what is still open; the per-board list of what is open is `screenshots/design-compare/OPEN.md`, the reasons are in OPEN_POINTS.md. Status as of 9 December 2026.
+
 ## 1. Foundations (everything else stands on these)
 
-| # | Step | Canvas | Where in the app |
-|---|---|---|---|
-| 1.1 | **Tokens**: colours (light/dark), type sizes, spacing, radius, motion, reduced motion. Merge DESIGN.md into docs/design/style.md. | DESIGN.md §2–3 | style.css, theme.ts, docs/design/style.md |
-| 1.2 | ★ **Lucide icons**: replace the Font Awesome solid set with Lucide outline paths, one Icon component; emoji only for content (reactions, chat, cards). Tinted rounded squares for list icons. | DESIGN.md §10 | presentation/icons.tsx and every FaIcon use |
-| 1.3 | **Shared components**: Button, Switch row, Segmented, Stepper, List row, Toast (with ★ Undo), Dialog/phone sheet shell, Avatar stack (“+N”). One file each in ui/. | 00 | ui/, room-extras/bottom-sheet.tsx |
-| 1.4 | **Growing lists**: seats → smaller seats → name wall “and N more”; host list search/filters after 12; scoreboards 2 columns then “and N more”. ★ no hard limits in the UI. | DESIGN.md §6 | shared helpers used by 15, 17, 20 |
-| 1.5 | ★ **Minigame covers**: 24 default covers (colour + icon) and the cover slot (16:10) used by pickers, lobby, headers, TV intro. | 32, DESIGN.md §10 | presentation/game-symbol.tsx → GameCover |
-| 1.6 | **Formats**: room code shown KX7-Q2M, personal key K7QM-4XPT-9RWD everywhere. | DESIGN.md §8 | formatRoomCode and key display |
-| 1.7 | ★ **Motion and micro-interactions**: motion tokens and the three curves; menus, popovers and dropdowns grow from their trigger’s corner; sidebars and sheets slide from their edge; icons that show state (chevrons rotate, menu ↔ ✕, + ↔ ✕, sidebar open/closed icons, play/pause, copy → check, refresh spins); list enter/leave/reorder; numbers count up; reduced-motion versions. Built once into the shared components (1.3) and an Icon state helper (1.2), so every screen gets them for free. | DESIGN.md §3 | ui/, presentation/icons.tsx, style.css |
+| # | Step | Canvas | Where in the app | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| ~~1.1~~ | ~~**Tokens**: colours (light/dark), type sizes, spacing, radius, motion, reduced motion. Merge DESIGN.md into docs/design/style.md.~~ | DESIGN.md §2–3 | style.css, theme.ts, docs/design/style.md | Done |
+| ~~1.2~~ | ~~★ **Lucide icons**: replace the Font Awesome solid set with Lucide outline paths, one Icon component; emoji only for content (reactions, chat, cards). Tinted rounded squares for list icons.~~ | DESIGN.md §10 | presentation/icons.tsx and every FaIcon use | Done. Since 9 Dec the boards’ own drawings lie over Lucide for scene types, view tabs and menu rows |
+| ~~1.3~~ | ~~**Shared components**: Button, Switch row, Segmented, Stepper, List row, Toast (with ★ Undo), Dialog/phone sheet shell, Avatar stack (“+N”). One file each in ui/.~~ | 00 | ui/, room-extras/bottom-sheet.tsx | Done |
+| ~~1.4~~ | ~~**Growing lists**: seats → smaller seats → name wall “and N more”; host list search/filters after 12; scoreboards 2 columns then “and N more”. ★ no hard limits in the UI.~~ | DESIGN.md §6 | shared helpers used by 15, 17, 20 | Done |
+| ~~1.5~~ | ~~★ **Minigame covers**: 24 default covers (colour + icon) and the cover slot (16:10) used by pickers, lobby, headers, TV intro.~~ | 32, DESIGN.md §10 | presentation/game-symbol.tsx → GameCover | Done |
+| ~~1.6~~ | ~~**Formats**: room code shown KX7-Q2M, personal key K7QM-4XPT-9RWD everywhere.~~ | DESIGN.md §8 | formatRoomCode and key display | Done |
+| ~~1.7~~ | ~~★ **Motion and micro-interactions**: motion tokens and the three curves; menus, popovers and dropdowns grow from their trigger’s corner; sidebars and sheets slide from their edge; icons that show state (chevrons rotate, menu ↔ ✕, + ↔ ✕, sidebar open/closed icons, play/pause, copy → check, refresh spins); list enter/leave/reorder; numbers count up; reduced-motion versions. Built once into the shared components (1.3) and an Icon state helper (1.2), so every screen gets them for free.~~ | DESIGN.md §3 | ui/, presentation/icons.tsx, style.css | Done |
 
 ## 2. Players: getting in
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 2.1 | Join screen: code in 3+3 boxes, wrong code, asking the host, name taken, from a QR (just a name); desktop join. ★ Room name, host and player count shown before joining. | 06 | room/join-option.tsx, join-qr.tsx |
-| 2.2 | Key and seat reclaim: sign in with a key, new key shown once, take over your seat, no free seat, waiting for the host. | 07 | people/key-sign-in.tsx, room/seat-reclaim.tsx |
-| 2.3 | Look builder: character parts, colour, hat, draw your picture (16 colours, 4 brushes), photo. | 08 | players/look-builder.tsx |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| ~~2.1~~ | ~~Join screen: code in 3+3 boxes, wrong code, asking the host, name taken, from a QR (just a name); desktop join. ★ Room name, host and player count shown before joining.~~ | 06 | room/join-option.tsx, join-qr.tsx | Done (OK’d). Colours parked: OPEN_POINTS §40 |
+| ~~2.2~~ | ~~Key and seat reclaim: sign in with a key, new key shown once, take over your seat, no free seat, waiting for the host.~~ | 07 | people/key-sign-in.tsx, room/seat-reclaim.tsx | Done. Boards not compared again in the rework yet |
+| ~~2.3~~ | ~~Look builder: character parts, colour, hat, draw your picture (16 colours, 4 brushes), photo.~~ | 08 | players/look-builder.tsx | Done, with open points. Boards not compared again in the rework yet |
 
 ## 3. Players: in the room
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 3.1 | Lobby phone: “You’re in”, your games (3 quick picks + All games), Clean look. | 15 | room/room-screen.tsx |
-| 3.2 | ★ Dock always at the bottom: full bar between rounds, slim bar (Menu, React, Break) during a round. | 21 | room-extras/phone-dock.tsx |
-| 3.3 | Dock sheets: Menu, Players, Scores (you pinned), This phone (★ Vibrate, Bigger text), Language, Leave, Microphone test, Soundboard. | 21 | phone-dock.tsx, microphone-test.tsx |
-| 3.4 | React: ★ Recent first, the game’s own, all 20; 6 per 10 s. | 21 | reactions.tsx |
-| 3.5 | ★ Chat with photos and KLIPY GIFs (no video), picture viewer with Download, Report link; nothing kept after the room. | 21 | chat.tsx + server upload/expiry + KLIPY key |
-| 3.6 | Break (vote, then the break screen on every device, host Continue) and About this round sheet. | 21 | room-extras/show-extras.tsx, room-chrome.tsx |
-| 3.7 | Side games: list with ★ mode filters (Solo, Against someone, Chips; neutral chips, coloured dot), slots, blackjack, heads or tails, packs and reveal, chips, leaderboard, paused-by-the-game bar. ★ “Minigames · 19” instead of Brick Rally only. | 15, 25 | side-games/ |
-| 3.8 | Challenges: incoming + yours, challenge someone. ★ Any minigame as a challenge. | 25 | side-games/challenges.tsx |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| ~~3.1~~ | ~~Lobby phone: “You’re in”, your games (3 quick picks + All games), Clean look.~~ | 15 | room/room-screen.tsx | Done, with open points (room bar on top is taller than the board) |
+| ~~3.2~~ | ~~★ Dock always at the bottom: full bar between rounds, slim bar (Menu, React, Break) during a round.~~ | 21 | room-extras/phone-dock.tsx | Done, with open points |
+| ~~3.3~~ | ~~Dock sheets: Menu, Players, Scores (you pinned), This phone (★ Vibrate, Bigger text), Language, Leave, Microphone test, Soundboard.~~ | 21 | phone-dock.tsx, microphone-test.tsx | Done, with open points (players search, empty scores sheet in the lobby) |
+| ~~3.4~~ | ~~React: ★ Recent first, the game’s own, all 20; 6 per 10 s.~~ | 21 | reactions.tsx | Done, with open points |
+| 3.5 | ★ Chat with photos and KLIPY GIFs (no video), picture viewer with Download, Report link; nothing kept after the room. | 21 | chat.tsx + server upload/expiry + KLIPY key | Partly: photos work; KLIPY GIFs open |
+| 3.6 | Break (vote, then the break screen on every device, host Continue) and About this round sheet. | 21 | room-extras/show-extras.tsx, room-chrome.tsx | Partly: Break done; About this round open |
+| 3.7 | Side games: list with ★ mode filters (Solo, Against someone, Chips; neutral chips, coloured dot), slots, blackjack, heads or tails, packs and reveal, chips, leaderboard, paused-by-the-game bar. ★ “Minigames · 19” instead of Brick Rally only. | 15, 25 | side-games/ | Partly: the list and filters; the rest open |
+| 3.8 | Challenges: incoming + yours, challenge someone. ★ Any minigame as a challenge. | 25 | side-games/challenges.tsx | Partly: the page; any minigame as a challenge open |
 
 ## 4. Rounds: phones and the shared screen
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 4.1 | Question stages: tiles (2–4, 3, 5–6), list (7–12), number, order, writing, drawing, upload; time’s up. Shared screen for each, 40 players. | 17 | room/answer-input.tsx, stage views |
-| 4.2 | ★ Team rounds: only the captain answers; teammates see the captain’s choice. | 17 | answer-input + server rule |
-| 4.3 | Social stages: challenge, duel bets, how it works, party choice, pick teams, vote (one, up to 3, rank). | 18 | vote.tsx, duel.tsx, teams.tsx, route-choice.tsx |
-| 4.4 | Media stages: clip controls on the host phone, clip loading/failed (★ Try again or Skip), music round, sound clip, picture, zoom-out, get-ready. | 19 | stage-media.tsx |
-| 4.5 | Reveal and results: ★ your result first (verdict, points, place, ↑1), answer reveal, points this round, scoreboards (9, 40), team scores and celebration, wheel, finale podium and award slides. | 20 | results.tsx, celebration.tsx |
-| 4.6 | Loading and errors: page loader, slow, did not load, not found, no connection in a round, room closed, seat taken, toasts, ★ shared screen keeps code + QR while reconnecting. | 11 | lazy-page.tsx, room-chrome.tsx |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| 4.1 | Question stages: tiles (2–4, 3, 5–6), list (7–12), number, order, writing, drawing, upload; time’s up. Shared screen for each, 40 players. | 17 | room/answer-input.tsx, stage views | Not built: waits for decisions (OPEN_POINTS §19, §40) |
+| 4.2 | ★ Team rounds: only the captain answers; teammates see the captain’s choice. | 17 | answer-input + server rule | Not started |
+| 4.3 | Social stages: challenge, duel bets, how it works, party choice, pick teams, vote (one, up to 3, rank). | 18 | vote.tsx, duel.tsx, teams.tsx, route-choice.tsx | Not started |
+| 4.4 | Media stages: clip controls on the host phone, clip loading/failed (★ Try again or Skip), music round, sound clip, picture, zoom-out, get-ready. | 19 | stage-media.tsx | Not started |
+| 4.5 | Reveal and results: ★ your result first (verdict, points, place, ↑1), answer reveal, points this round, scoreboards (9, 40), team scores and celebration, wheel, finale podium and award slides. | 20 | results.tsx, celebration.tsx | Not started. The Scores card over the results is fixed (9 Dec) |
+| 4.6 | Loading and errors: page loader, slow, did not load, not found, no connection in a round, room closed, seat taken, toasts, ★ shared screen keeps code + QR while reconnecting. | 11 | lazy-page.tsx, room-chrome.tsx | Started: loader and “did not load”; the rest open |
 
 ## 5. Minigames and head-to-head
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 5.1 | **Game kit frame**: How to play → Ready → 3-2-1 → Play → Done → Result; paused; header with cover; team banner; TV intro, live race (9, 40), podium. | 22 | minigames/shared |
-| 5.2 | Minigame draw: highlight runs over the covers, lands, host can choose it instead. | 22 | room/minigame-draw.tsx |
-| 5.3 | The 19 minigames on phone + TV, one control pattern each, choices sized to content. ★ Scrambled arrows, ★ all 4 bus cards + Rainbow, ★ pencil tools, ★ team versions (shared runner, door vote). | 23 | minigames/* |
-| 5.4 | Roulette: the app’s real wheel and table everywhere, ★ your own chip amount. | 23 | minigames/red-or-black-roulette |
-| 5.5 | Head-to-head: RPS, tic-tac-toe, chess, creature duel, 8-ball (pool pockets as on the canvas), give up, watch and pick, replay. | 24 | head-to-head/ |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| 5.1 | **Game kit frame**: How to play → Ready → 3-2-1 → Play → Done → Result; paused; header with cover; team banner; TV intro, live race (9, 40), podium. | 22 | minigames/shared | Not started |
+| 5.2 | Minigame draw: highlight runs over the covers, lands, host can choose it instead. | 22 | room/minigame-draw.tsx | Not started |
+| 5.3 | The 19 minigames on phone + TV, one control pattern each, choices sized to content. ★ Scrambled arrows, ★ all 4 bus cards + Rainbow, ★ pencil tools, ★ team versions (shared runner, door vote). | 23 | minigames/* | Not started |
+| 5.4 | Roulette: the app’s real wheel and table everywhere, ★ your own chip amount. | 23 | minigames/red-or-black-roulette | Not started |
+| 5.5 | Head-to-head: RPS, tic-tac-toe, chess, creature duel, 8-ball (pool pockets as on the canvas), give up, watch and pick, replay. | 24 | head-to-head/ | Not started |
 
 ## 6. Host
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 6.1 | Host menu, your games, built-in games, new game, import from text, full guide; owner nav. | 12–14 | hosting/, owner/ |
-| 6.2 | Host lobby: players, checks, Start; 120 players with search; “Is this Noor?” requests; host on a phone. | 15 | room-people.tsx, host-player-list.tsx |
-| 6.3 | Host controls: one big next step, time tools, Pause, Back to the lobby (asks first), ★ Undo toasts, slow connection “not confirmed yet”; host on a phone. | 16 | room-screen.tsx |
-| 6.4 | ★ Room settings in 6 short tabs (During the game, Sounds & music, Host tools, While waiting, Joining & invite, This room), desktop + phone. | 16 | room-extras/room-settings.tsx |
-| 6.5 | ★ **One mixer**: tracks under each other with volume, Mute, Solo; clips with volume points (+ / −); split, join, move, zoom; scene moments on the timeline; round sounds tab. Opens from the Music tab. | 16 | presentation/track-sequence.tsx grows into the mixer; audio-controls.tsx |
-| 6.6 | Your words for this room (Hangman words, Undercover pairs). | 16 | room-extras/room-words.tsx |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| 6.1 | Host menu, your games, built-in games, new game, import from text, full guide; owner nav. | 12–14 | hosting/, owner/ | Partly: Host page done; New game tiles and Import in two panes done (9 Dec); Your games as its own page, full guide and owner bar open |
+| 6.2 | Host lobby: players, checks, Start; 120 players with search; “Is this Noor?” requests; host on a phone. | 15 | room-people.tsx, host-player-list.tsx | Partly: layout built; player rows, invite card, phone order and the shared-screen lobby open |
+| 6.3 | Host controls: one big next step, time tools, Pause, Back to the lobby (asks first), ★ Undo toasts, slow connection “not confirmed yet”; host on a phone. | 16 | room-screen.tsx | Not started |
+| 6.4 | ★ Room settings in 6 short tabs (During the game, Sounds & music, Host tools, While waiting, Joining & invite, This room), desktop + phone. | 16 | room-extras/room-settings.tsx | Partly: six tabs built; the controls inside are the old ones |
+| 6.5 | ★ **One mixer**: tracks under each other with volume, Mute, Solo; clips with volume points (+ / −); split, join, move, zoom; scene moments on the timeline; round sounds tab. Opens from the Music tab. | 16 | presentation/track-sequence.tsx grows into the mixer; audio-controls.tsx | Not started |
+| 6.6 | Your words for this room (Hangman words, Undercover pairs). | 16 | room-extras/room-words.tsx | Not started (the words are on the Host tools tab) |
 
 ## 7. Editor
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 7.1 | Shell: top bar (Flow / Scene / Look), command menu with Ctrl/⌘ detected, save state, Rehearse, Publish with problems; phone shell and sheets. | 01 | editor/shell/editor-shell.tsx |
-| 7.2 | Flow: scenes and routes, add scene picker, right-click menu, multi-select, empty game, minigame picker; History, Save as prefab, route group colour, Replace scene type; phone list and map. | 02 | editor/flow/ |
-| 7.3 | Scene editor: canvas (text, answers, pictures with handles and snapping), tabs per type, all scene types, try this scene, media library + trim, translations, graph library. | 03 | editor/scene/ |
-| 7.4 | Minigame scene: one standard settings panel for all 19; course editor (Speed run), map editor (Brick Rally), 8-ball setup. | 03 | minigame-configuration.tsx, speed-run-course.tsx, map-fields.tsx, pool-configuration.tsx |
-| 7.5 | Look & feel: style presets, colours with contrast check, answer marks, animations, shapes and background, texts per moment, timer and sliders, save a style; phone. | 04 | editor look |
-| 7.6 | Editor dialogs: p. menu, game settings tabs, end awards, copy/export, help and keyboard, songs, reactions and sounds, share and invite, side games, teams, versions, wheels and test spin; phone versions. | 05 | editor/shell/* |
-| 7.7 | ★ **Simple editor**: parts in a list, 9 pre-filled templates, essentials up front, More options, Start a room; per person. | 34 | new editor mode, uses 7.1–7.3 parts |
-| 7.8 | The mixer (6.5) in the scene’s Music tab and for the game playlist. | 03, 16 | music-fields.tsx |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| ~~7.1~~ | ~~Shell: top bar (Flow / Scene / Look), command menu with Ctrl/⌘ detected, save state, Rehearse, Publish with problems; phone shell and sheets.~~ | 01 | editor/shell/editor-shell.tsx | Done |
+| 7.2 | Flow: scenes and routes, add scene picker, right-click menu, multi-select, empty game, minigame picker; History, Save as prefab, route group colour, Replace scene type; phone list and map. | 02 | editor/flow/ | Mostly: desktop matches after the rework (9 Dec); phone scene sheet and phone Add list open |
+| 7.3 | Scene editor: canvas (text, answers, pictures with handles and snapping), tabs per type, all scene types, try this scene, media library + trim, translations, graph library. | 03 | editor/scene/ | Partly: stage, Question tab and per-type controls reworked (9 Dec); media library, Try this scene, translations popover, phone, and the stage parts that wait for 4.1 open |
+| 7.4 | Minigame scene: one standard settings panel for all 19; course editor (Speed run), map editor (Brick Rally), 8-ball setup. | 03 | minigame-configuration.tsx, speed-run-course.tsx, map-fields.tsx, pool-configuration.tsx | Partly: Game tab and Music cards; intro card on the stage, course / map / 8-ball editors open |
+| 7.5 | Look & feel: style presets, colours with contrast check, answer marks, animations, shapes and background, texts per moment, timer and sliders, save a style; phone. | 04 | editor look | Mostly: preview, Style, Colours, Timer reworked (9 Dec); Texts, Animations, Shapes, Marks and the phone home open |
+| 7.6 | Editor dialogs: p. menu, game settings tabs, end awards, copy/export, help and keyboard, songs, reactions and sounds, share and invite, side games, teams, versions, wheels and test spin; phone versions. | 05 | editor/shell/* | Partly: Versions, Copy or export, Help rebuilt and switch rows (9 Dec); Room’s own fields, Side games, Reactions, Wheels, Awards, Share and the phone list open |
+| 7.7 | ★ **Simple editor**: parts in a list, 9 pre-filled templates, essentials up front, More options, Start a room; per person. | 34 | new editor mode, uses 7.1–7.3 parts | Built; the stage and Picture / Music controls differ from the board |
+| 7.8 | The mixer (6.5) in the scene’s Music tab and for the game playlist. | 03, 16 | music-fields.tsx | Not started (needs 6.5) |
 
 ## 8. Arcade, test bench, tryout
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 8.1 | Arcade home (lighter: two actions, open lobbies with covers, two links), open a lobby sheet, join with password, leaderboards. ★ Play alone: any minigame solo. | 26 | arcade/arcade-home.tsx |
-| 8.2 | Arcade lobby: next round card, game picker with covers, game settings sheet, teams, invite, players, lobby settings, scores; player watching. | 27 | arcade/arcade-lobby.tsx |
-| 8.3 | Arcade round: leader tools pill, result for leader and players. | 28 | arcade/arcade-round.tsx |
-| 8.4 | Test bench: host frame + phones, phone model, real phones too; ★ no 4-phone cap. | 29 | room/test-bench.tsx |
-| 8.5 | Minigame tryout bar (8-ball options, free play). | 30 | room/tryout/controls.tsx |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| 8.1 | Arcade home (lighter: two actions, open lobbies with covers, two links), open a lobby sheet, join with password, leaderboards. ★ Play alone: any minigame solo. | 26 | arcade/arcade-home.tsx | Not started |
+| 8.2 | Arcade lobby: next round card, game picker with covers, game settings sheet, teams, invite, players, lobby settings, scores; player watching. | 27 | arcade/arcade-lobby.tsx | Not started |
+| 8.3 | Arcade round: leader tools pill, result for leader and players. | 28 | arcade/arcade-round.tsx | Not started |
+| 8.4 | Test bench: host frame + phones, phone model, real phones too; ★ no 4-phone cap. | 29 | room/test-bench.tsx | Not started |
+| 8.5 | Minigame tryout bar (8-ball options, free play). | 30 | room/tryout/controls.tsx | Not started |
 
 ## 9. Admin and the rest
 
-| # | Step | Canvas | Notes |
-|---|---|---|---|
-| 9.1 | ★ Admin sidebar (People / Content / System, counts that need you). | 31–33 | admin/admin-page.tsx, owner-nav |
-| 9.2 | People: list, add a person, key shown once, person page with ★ Simple editor switch, groups, roles, leaderboard. | 31 | admin/people-panel.tsx, person-page.tsx… |
-| 9.3 | Content: feedback list + detail, chips & packs, join screen, ★ minigame covers upload. | 32 | admin/feedback-list.tsx, packs-panel.tsx, join-look-panel.tsx |
-| 9.4 | System: live rooms, health (one verdict), device logs, storage + clean up, action log. | 33 | admin/system-panels.tsx, logs-panel.tsx |
-| 9.5 | Patch notes (★ area filters, search, new since your last visit) and Feedback (point at something, sheet on phone). | 09, 10 | patch-notes/, feedback/ |
+| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+|---|---|---|---|---|
+| 9.1 | ★ Admin sidebar (People / Content / System, counts that need you). | 31–33 | admin/admin-page.tsx, owner-nav | Not started |
+| 9.2 | People: list, add a person, key shown once, person page with ★ Simple editor switch, groups, roles, leaderboard. | 31 | admin/people-panel.tsx, person-page.tsx… | Not started (only the Simple editor switch on a person’s page) |
+| 9.3 | Content: feedback list + detail, chips & packs, join screen, ★ minigame covers upload. | 32 | admin/feedback-list.tsx, packs-panel.tsx, join-look-panel.tsx | Not started |
+| 9.4 | System: live rooms, health (one verdict), device logs, storage + clean up, action log. | 33 | admin/system-panels.tsx, logs-panel.tsx | Not started |
+| 9.5 | Patch notes (★ area filters, search, new since your last visit) and Feedback (point at something, sheet on phone). | 09, 10 | patch-notes/, feedback/ | Not started |
 
 ## Progress
 
@@ -159,13 +161,28 @@ Every game and every style that exists now must keep working and look the way it
 - **3.8 Challenges: partly done (see OPEN_POINTS.md).** side-games/challenges.tsx is a full page as on Side_challenges / Side_newChallenge: Back (to all challenges, or close), the title (“Challenge someone” while making one), the chips; incoming challenges first in the accent with Accept / No thanks across, then *Your challenges* with their action on the right, “Games and replays are only kept while the room is on.”, and Challenge someone pinned at the bottom. A head-to-head game picked in the side games list opens a new challenge for that game.
 - **4.1 Question stages: waiting for decisions (OPEN_POINTS.md §19).** Tap-to-save and tiles-by-count change how existing games play.
 - **4.6 Loading and errors: started.** The full-screen loader is now the board's (StLoader): the p. mark in a grey tile, “Loading…” under it, a thin bar along the top, in the calm app colours (light or dark with the device) instead of the dark room screen with dots. *This page did not load* (StFailed) is the board's: the plug in an amber tile, Try again / Go to the start, and a short detail line with Copy details; built on a new shared ui/state-page.tsx for the other state screens.
+- **6.1 Host menu: the Host page is done; Your games page, New game, Import and the owner bar are open (OPEN_POINTS.md).** hosting/host-games.tsx, checked against HostNoSel and HostBar: *Your open rooms* as two cards a row (the code large and click-to-copy, status, players, Return to room; ✕ asks first in the shared Dialog), *Choose a game* with Find a game (“/”), filters by what is in a game, *Your games* (published) and *Built-in games* as cards in the game's own colours with its answer-colour stripes, and the picked game in a panel on the right (a sheet on narrow screens): what it is, rounds · time · timed or not, what is in it, Open room, Make your own version / Edit your version, Restore original (asks). Your own games' cards get their facts from the server (optional `card` on each game). Managing your games (new, import, publish, share, remove) is behind *Manage your games* (`#my-games`), unchanged inside.
+- **7.1 Editor shell: done (open points in OPEN_POINTS.md §25).** editor/shell/top-bar.tsx, phone-bar.tsx, command-menu.tsx, bar-panels.tsx, popover.tsx, bar.css, checked against all six boards on page 01 (EditorDesktop, …Command, …Publish, EditorPhone, …Menu, …Publish; the bar and its panels match, the map under them is 7.2). One 56-high bar on the `--ui-*` tokens: the **p.** menu (This game: Game settings, Share & invite, Versions, Media library, Graph library, Copy or export, View only; Go to: Your games, Host menu, Admin; Dark mode, Language, Help & shortcuts), the game's name with a Draft / v3 badge, *Saved · about 7 min · 2 problems* (the problems open as a list under the bar; the old box in the corner is gone), Flow / Scene / Look in the middle with a sliding pill (they left the bottom of the page), Search (Ctrl/⌘ K) for the ★ command menu (find a scene, add one, run a command; ↑ ↓ ↵ Esc), Undo, Redo, who is editing as stacked initials, **Rehearse** (From the start, From “scene”, Test bench) and **Publish** with the problem count (the problems with Go to, Publish v4, Play v3). New keys, detected per platform: Ctrl/⌘ K, Ctrl/⌘ `,` (Game settings), R and Shift R (rehearse), Shift P (publish), Shift V (view only), G then F / S / L, A then Q / V / M (add a quiz, vote, minigame). On a phone: back, name and state, Undo and ••• on top; a floating dock with the problems, Flow / Scene / Look and a round Play & publish button; the game menu and Play & publish as bottom sheets. Motion: popovers grow from their button, the tab pill slides, sheets follow a drag; reduced-motion versions.
+- **7.2 Flow: built on laptop and phone; group colour and Replace dialogs keep their old look (OPEN_POINTS.md §26).** editor/flow/ (flow-view.tsx, flow.css, card-thumb.tsx, flow-list.tsx, save-prefab.tsx), controls/scene-picker.tsx, shell/history-panel.tsx, checked against FlowDesktop, …Add, …Games, …Context, …Multi, FlowPhone, …Scene, …Add, …Map, Ed_history and Ed_prefab. The whole editor now takes its colours from the `--ui-*` tokens. On the map: **Add scene** (dark, key A) top left, the count of scenes top right, one bar bottom left with zoom, Tidy up, Tips and History, the minimap as a small card bottom right. Scene cards in the board's style (type with its icon, a small picture: a cutscene's title, a party choice's routes, a quiz's tiles, a scoreboard's podium; name, summary, START / END flags, an amber problem count, the accent ring when selected). The scene panel is a card floating over the right (type chip, ••• and ✕, name, the scene small as on the shared screen with *Edit content*, the problem with *Fix*, routes and where it leads, ★ *Try it* and *Edit this scene*). ★ **Add scene picker**: search, categories (★ Recently used, Rounds, Games, Between rounds, Your prefabs), the scenes, and a preview with its Add button; Minigame opens the 19 games by sort with their covers; ↑ ↓ ← → ↵; A then Q / V / M. Right-click menu in the board's style with ★ *Try this scene*; several scenes selected give the dark bar at the bottom (Group, Duplicate, Save as prefab, Line up, Delete); **Save as prefab** is a dialog that shows the scenes; **History** opens as a panel over the bottom-left corner with the step you are at marked *now*; a game with no scenes shows *Start your game*. On a phone: ★ **List | Map**, the game as a list in play order with each route's scenes under its name and a + after every scene, the scene panel and the Add picker as sheets.
+- **7.3 Scene editor: built (8 Dec 2026), with a list of differences (OPEN_POINTS.md §27 and §30).** editor/scene/: the numbered scene list (folds to a rail of icons; route heads with a dot; *Add* opens the new picker), *Shared screen | Phone* and *Try this scene* (key T) above the canvas, the part's first problem under it, a scene's parts as a strip of tiles with move, remove and *+ Part*, and the panel as **tabs per scene type**: *Content* (*Question*, *Game*, *Teams*) · *Deciding* · *Points* · *Players & time* · *Music* · *Notes*. ★ *Languages*: the game's languages in the Notes tab and a dialog with every text next to its translation (scene/translations-dialog.tsx). On a phone: ‹ scene ›, the scene list as a sheet, the parts as numbers. *Try this scene* and the media library got the new sizes and colours. Not done: the board's controls inside the tabs, the canvas toolbar, tiles with a details pane in the media library, the graph library, Try with screen and phone side by side.
+- **7.4 Minigame scene: partly built (OPEN_POINTS.md §31).** The Game tab starts with the game card (*Change game…*, *Try alone*), then *On the screens* and the **Rules** in the panel itself; Points, Players & time, Music and Notes are the shared tabs. *Configure minigame* (settings next to a preview) is still there. The course editor, the map editor and the 8-ball setup are today's.
+- **7.5 Look & feel: partly built (OPEN_POINTS.md §32).** Three columns: the parts of the look on the left with *Whole game | This scene* and a red *Remove all look changes here*, the preview in the middle, the chosen part's settings on the right (no folding groups). The preview itself and the controls inside a part are today's.
+- **7.6 Editor dialogs: partly built (OPEN_POINTS.md §33).** Game settings is a centred dialog with its parts on the left (General, Teams, Music · Room, Host tools, Side games, Reactions & sounds · Wheels, End awards); Share & invite, Versions and Copy or export are cards in the middle. Their contents are today's.
+- **7.7 ★ Simple editor: built (OPEN_POINTS.md §34).** editor/simple/: parts in a list, nine filled-in templates, the essentials up front, *More options*, *Start a room* (publish and open). Per person: `people.simpleEditor`, an owner-only route that is logged, the tick box on a person's admin page; `?simple=1` shows it to the owner. Server test in roles.integration.test.ts, browser test simple-editor.spec.ts.
+- **Rework round one (9 Dec 2026): the inside of 7.2, 7.3, 7.5, 7.6 and of New game / Import brought to their boards (OPEN_POINTS.md §41).** Board icons for scene types, view tabs and menu rows; the Flow panel's body, group frame and Add scene preview; the Scene editor's stage and Question tab with the per-type controls; the Look & feel preview, Style list, Colours and Timer tiles; Versions, Copy or export and Help rebuilt; switch rows in Game settings; New game tiles and Import in two panes. What is still open per board is in `screenshots/design-compare/OPEN.md`.
+- **7.8 Mixer in the editor: not started** (it needs 6.5).
+- **6.1 Your games: a table on wide windows; 6.2 Host lobby: players on the left, Start with checks and Invite on the right (OPEN_POINTS.md §35).** hosting/my-games.tsx, room/host-lobby.tsx. The host screen keeps the room's look until the colour question in §35 is answered. **6.4 ★ Room settings in six tabs: built (§35b)** (room-extras/room-settings.tsx by part, the tabs in room-screen.tsx). 6.3, 6.5 and 6.6 not started (§36).
 
 ## Order and checkpoints
 
-0. Before anything: take baseline screenshots of every built-in game in every built-in style (shared screen + phone) and save a set of real games, so every later step can be compared against them.
-1. Step 1 completely (foundations), then a visual check of 00 against the app, and the baseline comparison: no existing game or style may look or behave differently on the stage.
-2. Steps 2–4: a full player night on real phones (join → rounds → results), including 40 players on the test bench.
-3. Step 5, then step 6: host a full game with minigames and the mixer.
-4. Step 7, then 8 and 9.
+Changed on 7 December 2026 (owner): **the editor comes first; the arcade and the admin pages are done last.**
+
+0. ~~Before anything: take baseline screenshots of every built-in game in every built-in style (shared screen + phone) and save a set of real games, so every later step can be compared against them.~~
+1. ~~Step 1 completely (foundations), then a visual check of 00 against the app, and the baseline comparison: no existing game or style may look or behave differently on the stage.~~
+2. Steps 2–3 (players getting in, in the room): built; open points in OPEN_POINTS.md.
+3. Step 6.1 (host menu), which was under way when the order changed. **Done for the Host page (7 Dec 2026); the rest of it is listed in OPEN_POINTS.md §23–24.**
+4. **Step 7 (editor): 7.1 shell (done 7 Dec 2026), 7.2 flow (built 7 Dec 2026), 7.3 scene editor, 7.4 minigame scene, 7.5 look & feel, 7.6 dialogs, 7.7 simple editor, 7.8 mixer in the editor.**
+5. The rest of step 6 (host lobby, controls, room settings, mixer, words) and steps 4–5 (rounds, minigames) once their decisions in OPEN_POINTS.md are made; 8.4–8.5 (test bench, tryout).
+6. **Last: 8.1–8.3 (arcade) and 9 (admin, patch notes, feedback).** The owner bar (part of 6.1 / 9.1) waits for this too.
 
 ★ items that need server work as well as screens (chat pictures, team captain answers, any-minigame challenges, covers upload, simple editor permission, mixer volume points) get their contract and server change in the same step, with tests.

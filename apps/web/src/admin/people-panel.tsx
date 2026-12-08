@@ -90,6 +90,7 @@ export function PeoplePanel() {
       if (confirm(role ? `Give ${person.name} the role ${role.name}? They may do what that role allows (see Admin → Roles).` : `Make ${person.name} a player only? They can no longer work on games.`))
         void run(() => roomApi(`/api/host/people/${person.id}/role`, { roleId: next }));
     },
+    setSimpleEditor: (person, on) => void run(() => roomApi(`/api/host/people/${person.id}/simple-editor`, { simpleEditor: on })),
     signOut: person => { if (confirm(`Sign out all of ${person.name}’s phones? They join as guests until they sign in with their key again.`)) void run(() => roomApi(`/api/host/people/${person.id}/sign-out`, {})); },
     remove: person => { if (confirm(`Remove ${person.name}? Their phones are signed out, their key stops working and the name is free again. Past games and chips stay in the history.`)) void run(async () => { await roomApi(`/api/host/people/${person.id}/remove`, {}); openPerson(null); }); },
   };

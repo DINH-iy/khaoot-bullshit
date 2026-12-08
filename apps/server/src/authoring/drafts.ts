@@ -1,4 +1,4 @@
-import { GAME_PERMISSIONS, type GamePermission, UpdateGameSharingSchema, type GameSharing, CreateGameSchema, ImportGameSchema, MAX_DRAFT_BYTES, PublishSchema, RehearseSchema, SaveDraftSchema, type DefinitionIssue, type Draft, type GameEditor, type GameSummary } from '@party/contracts';
+import { GAME_PERMISSIONS, type GamePermission, UpdateGameSharingSchema, type GameSharing, CreateGameSchema, ImportGameSchema, MAX_DRAFT_BYTES, PublishSchema, RehearseSchema, SaveDraftSchema, type DefinitionIssue, type Draft, type GameEditor, type GameSummary, newGameTheme } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { contentHash, GameDefinitionSchema, unplayable, type GameDefinition } from '../game/definition.js';
 import { requireGame } from '../game/errors.js';
@@ -58,7 +58,7 @@ export function inspectDefinition(draft: unknown): { issues: DefinitionIssue[]; 
 
 /** A blank game: one welcome scene, ready to grow in the editor. */
 function blankDefinition(title: string) {
-  return { formatVersion: 2, title, startNodeKey: 'welcome',
+  return { formatVersion: 2, title, startNodeKey: 'welcome', presentation: { theme: newGameTheme() },
     nodes: [{ key: 'welcome', stages: [{ key: 'intro', kind: 'info', title, prompt: 'Welcome! The game starts in a moment.', durationMs: null }] }], edges: [] };
 }
 const formatOf = (raw: unknown) => { const value = (raw as { formatVersion?: unknown } | null)?.formatVersion; return value === 1 || value === 2 ? value : 2; };

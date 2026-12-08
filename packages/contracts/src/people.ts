@@ -24,10 +24,14 @@ export type Me = z.infer<typeof MeSchema>;
 export const NewPersonSchema = z.object({ name: PersonNameSchema, canEdit: z.boolean().default(false), roleId: z.uuid().nullable().optional() }).strict();
 export const RenamePersonSchema = z.object({ name: PersonNameSchema }).strict();
 export const PersonEditorSchema = z.object({ canEdit: z.boolean() }).strict();
+/** The Simple editor for one person: the same editor with fewer choices (the owner switches it). */
+export const PersonSimpleEditorSchema = z.object({ simpleEditor: z.boolean() }).strict();
 export const PersonRowSchema = z.object({
   id: z.uuid(), name: z.string(), createdAt: z.string(), devices: z.number().int().min(0), lastSeenAt: z.string().nullable(),
   games: z.number().int().min(0), chips: z.number().int(), wagered: z.number().int().min(0),
   canEdit: z.boolean(),
+  // Works in the Simple editor (optional: older servers leave it out).
+  simpleEditor: z.boolean().optional(),
   // The person's role (null: a player only) and its name.
   roleId: z.uuid().nullable().optional(), roleName: z.string().nullable().optional(),
   // False for people made before keys could be looked up again: make a new key to see one.

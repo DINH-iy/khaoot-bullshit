@@ -1,17 +1,24 @@
 import { AnswerPlacementSettings } from './fields/answer-placement-settings.js';
 import { setAnswerLabel, setAnswerPlacement } from './answer-edits.js';
 import { ROUND_CONTROL_TEXTS } from '../../room/round-control.text.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, pointsAtStake, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
+import { LanguageRows } from './translations-dialog.js';
 import { SceneTranslationFields } from './fields/translation-fields.js';
-import { Section } from '../controls/section.js';
 import { ExplainFields, stakeSummary } from './fields/explain-fields.js';
 import { ActionMenu, type MenuAction } from '../controls/action-menu.js';
+import { CardThumb } from '../flow/card-thumb.js';
+import { BAR_TEXTS } from '../shell/bar.text.js';
 import { ReplaceSceneDialog, REPLACE_TEXTS } from './replace-scene.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { SavePrefab } from '../flow/save-prefab.js';
 import { Segmented } from '../controls/segmented.js';
 import { Dropdown } from '../../ui/dropdown.js';
+import { buildLook } from '../../presentation/look.js';
+import { Mark } from '../../presentation/mark-icons.js';
+import { useLanguage } from '../../i18n/language.js';
+import { layerOf } from '../look/layer.js';
+import { answerMark, mergePresentationTexts } from '@party/contracts';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import { WheelOfScene } from '../shell/show-settings.js';
 import { PlacesFields } from './fields/places-fields.js';
@@ -31,9 +38,10 @@ import { MediaField } from './fields/media-field.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
 import { DEFAULT_TEAM_NAMES, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { gameName } from '../../presentation/catalog.text.js';
-import { drawGameOf, isDrawScene, withDrawGame, isWheelScene, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, QUIZ_KINDS, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
+import { drawGameOf, isDrawScene, withDrawGame, isWheelScene, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
+type PanelTab = 'content' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
 // In the current language; the editor redraws its panels when the language changes.
 const t = (key: keyof typeof INSPECTOR_TEXTS.en, values?: Record<string, string | number>) => translate(INSPECTOR_TEXTS, key, values);
 /** The intro's summary: off, the points it shows, or on. */
@@ -73,7 +81,7 @@ const scoreboardShows = () => [{ value: 'players', label: t('showPlayers') }, { 
  * (open), the points, and who plays. The kind of scene (which minigame, how a
  * duel is won) is chosen when adding it, so it is shown here, not asked again.
  */
-export function StageFields({ definition, node, index, onChange, addTeams, mediaOpen, editCurrentMedia, openMedia, closeMedia, textTarget, selectText, measureTextPlacement, selectedImage, selectImage, selectedAnswer, selectAnswer, measureAnswer, readOnly }: { definition: Definition; node: Node; index: number; onChange: Change; addTeams: (stage: Stage) => void; mediaOpen: boolean; editCurrentMedia: boolean; openMedia: () => void; closeMedia: () => void; textTarget: SceneContentTarget; selectText: (target: SceneContentTarget) => void; measureTextPlacement: (key: string) => SceneTextBoxPlacement | undefined; selectedImage: string | undefined; selectImage: (key?: string) => void; selectedAnswer: string | undefined; selectAnswer: (key: string) => void; measureAnswer: (key: string) => AnswerPlacement | undefined; readOnly: boolean }) {
+export function StageFields({ definition, node, index, onChange, addTeams, mediaOpen, editCurrentMedia, openMedia, closeMedia, textTarget, selectText, measureTextPlacement, selectedImage, selectImage, selectedAnswer, selectAnswer, measureAnswer, readOnly, extra, problems = 0, onTry }: { onTry?: (() => void) | undefined; extra?: ReactNode; problems?: number; definition: Definition; node: Node; index: number; onChange: Change; addTeams: (stage: Stage) => void; mediaOpen: boolean; editCurrentMedia: boolean; openMedia: () => void; closeMedia: () => void; textTarget: SceneContentTarget; selectText: (target: SceneContentTarget) => void; measureTextPlacement: (key: string) => SceneTextBoxPlacement | undefined; selectedImage: string | undefined; selectImage: (key?: string) => void; selectedAnswer: string | undefined; selectAnswer: (key: string) => void; measureAnswer: (key: string) => AnswerPlacement | undefined; readOnly: boolean }) {
   const rounds = useTexts(ROUND_CONTROL_TEXTS);
   const stage = node.stages[index]!; const group = `${node.key}:${index}`;
   const edit = (change: (current: Stage) => Stage, field = '') => onChange(updateStage(definition, node.key, index, change), `${group}:${field}`);
@@ -92,7 +100,6 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   // Optional points by place on a stage (or its scoring): left out entirely when switched off.
   const withPlaces = <T extends Record<string, unknown>>(base: T, places: Places | undefined): T => { const copy: Record<string, unknown> = { ...base }; if (places) copy['places'] = places; else delete copy['places']; return copy as T; };
   const fastest = (legendFor: string) => <PlacesFields legend={t('extraFastest', { what: legendFor })} hint={t('extraFastestHint')} value={scoring?.places} onChange={places => edit(current => ({ ...current, scoring: withPlaces(scoring ?? {}, places) }), 'places')} />;
-  const id = (field: string) => `${node.key}-${index}-${field}`;
   const poolStage = stage.kind === 'duel' && (stage['contest'] as { kind?: string; game?: string } | undefined)?.game === 'eight-ball';
   const timed = !poolStage && !(stage.kind === 'duel' && stage['pick'] === 'teams') && !(stage.kind === 'route' && (stage['decide'] as { method?: string }).method === 'host') && stage.kind !== 'scoreboard' && stage.kind !== 'teams' && !isWheelScene(stage);
   const graphRound = stage.kind === 'minigame' && stage['game'] === 'draw-the-graph';
@@ -108,40 +115,59 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const hasTeamSetup = node.stages.slice(0, index).some(part => part.kind === 'teams') ||
     (node.key !== definition.startNodeKey && incoming.length > 0 && incoming.every(edge =>
       definition.nodes.find(candidate => candidate.key === edge.from)?.stages.some(part => part.kind === 'teams')));
+  const b = useTexts(BAR_TEXTS);
+  const routeVotes = stage.kind === 'route' && (stage['decide'] as { method?: string }).method !== 'draw';
+  const quiz = stage.kind === 'collect' && input?.kind === 'choice';
+  // The timer sits with the players (or with who decides), except on a quiz question, where it is part of the question.
+  const timerApart = (hasPlay && !quiz) || stage.kind === 'info' || routeVotes;
+  const timerField = timed && stage.kind !== 'minigame' && <label className="ed-inline">{t(stage.kind === 'duel' ? 'bettingTime' : isDrawScene(stage) ? 'drawTimer' : 'timer')}
+        <span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
+          placeholder={t('none')} value={toSeconds(stage.durationMs)}
+          onChange={event => edit(current => ({ ...current, durationMs: toMs(event.target.value) }), 'timer')} />{t('sec')}</span></label>;
+  const whoPlays = hasPlay && !graphRound && !(stage.kind === 'minigame' && isSharedPrediction(String(stage['game'])));
+  const tabs = ([
+    ['content', b(quiz ? 'tabQuestion' : stage.kind === 'minigame' ? 'tabGame' : stage.kind === 'teams' ? 'tabTeams' : 'tabContent'), b(stage.kind === 'teams' ? 'tipTeams' : stage.kind === 'minigame' ? 'tipGame' : 'tipContent')],
+    ...(routeVotes ? [['deciding', b('tabDeciding'), b('tipDeciding')]] : []),
+    ...(hasPoints ? [['points', b('tabPoints'), b('tipPoints')]] : []),
+    ...(hasPlay || (timerApart && timed && !routeVotes) ? [['play', b('tabPlay'), b('tipPlay')]] : []),
+    ['music', b('tabMusic'), b('tipMusic')], ['notes', b('tabNotes'), b('tipNotes')],
+  ] as [PanelTab, string, string][]);
+  const [chosen, setChosen] = useState<{ part: string; tab: PanelTab }>();
+  const tab = chosen?.part === group && tabs.some(entry => entry[0] === chosen.tab) ? chosen.tab : 'content';
+  const setTab = (next: PanelTab) => setChosen({ part: group, tab: next });
+  // Something picked on the canvas (a text, a picture, an answer, Add media) is edited on the first tab.
+  const picked = `${textTarget}|${selectedImage ?? ''}|${selectedAnswer ?? ''}|${mediaOpen}`; const lastPicked = useRef(picked);
+  useEffect(() => { if (lastPicked.current !== picked) { lastPicked.current = picked; setChosen(undefined); } }, [picked]);
+  const tabKeys = (event: React.KeyboardEvent) => {
+    const at = tabs.findIndex(entry => entry[0] === tab); const to = event.key === 'ArrowRight' ? at + 1 : event.key === 'ArrowLeft' ? at - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+    const next = tabs[(to + tabs.length) % tabs.length]; if (to === -1 && event.key !== 'ArrowLeft' || !next) return;
+    event.preventDefault(); setTab(next[0]); (event.currentTarget.querySelector(`[data-tab="${next[0]}"]`) as HTMLElement | null)?.focus();
+  };
   return <div className="stage-fields">
-    <Section title={t('content')} memory="Content" open>
+    <div className="panel-tabs" role="tablist" aria-label={b('settingsFor')} onKeyDown={tabKeys}>{tabs.map(([key, label, tip]) =>
+      <button key={key} type="button" role="tab" id={`${group}-tab-${key}`} data-tab={key} aria-selected={tab === key} aria-controls={`${group}-panel`} tabIndex={tab === key ? 0 : -1} title={tip} onClick={() => setTab(key)}>
+        {label}{key === 'content' && problems > 0 && <span className="panel-tab-dot" role="img" aria-label={b('hasProblem')} />}</button>)}</div>
+    <div className={`panel-tab-body tab-${tab}`} role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${tab}`}>
+    {tab === 'content' && <>
+      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameFields part="card" onTry={onTry} definition={definition} node={node} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3></>}
+      {stage.kind === 'info' && textTarget !== 'titleStyle' && <label className="info-title">{t('title')}<input value={String(stage.title ?? '')} maxLength={120} disabled={readOnly}
+        onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
       <SceneTextSettings key={group} stage={stage} selectedTarget={textTarget} onSelect={selectText} measurePlacement={measureTextPlacement} edit={edit} readOnly={readOnly} />
-      {stage.kind === 'collect' && input?.kind === 'text' && textTarget === 'promptStyle' && <details className="writing-starters">
-        <summary>{t('writingStarters')}</summary>
-        <div>{WRITING_STARTERS.map(starter => <button key={starter.key} type="button" className="small-button" title={starter.prompt}
+      {stage.kind === 'collect' && input?.kind === 'text' && textTarget === 'promptStyle' && <div className="writing-starters" role="group" aria-label={t('writingStarters')}>
+        <p className="field-title">{t('writingStarters')}</p>
+        <div>{WRITING_STARTERS.map(starter => <button key={starter.key} type="button" className="starter-chip" title={starter.prompt}
           onClick={() => edit(current => ({ ...current, prompt: starter.prompt }), 'writing-starter')}>{starter.name}</button>)}</div>
-      </details>}
+      </div>}
       {(inlineMedia || !readOnly) && <MediaField stage={stage} inline={inlineMedia} open={mediaOpen} editCurrent={editCurrentMedia} onOpen={openMedia} onClose={closeMedia}
         onSlideImage={images.length < MAX_SLIDE_IMAGES ? addSlidePicture : undefined} onChange={next => edit(() => next, 'media')}>
         {!readOnly && <SlideImageSettings key={`pictures-${group}`} stage={stage} selected={selectedImage} select={selectImage} edit={edit} />}
       </MediaField>}
-      {timed && stage.kind !== 'minigame' && <label className="ed-inline">{t(stage.kind === 'duel' ? 'bettingTime' : isDrawScene(stage) ? 'drawTimer' : 'timer')}
-        <span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
-          placeholder={t('none')} value={toSeconds(stage.durationMs)}
-          onChange={event => edit(current => ({ ...current, durationMs: toMs(event.target.value) }), 'timer')} />{t('sec')}</span></label>}
+      {!timerApart && !quiz && timerField}
 
-      {stage.kind === 'collect' && input?.kind === 'choice' && <Segmented label={t('kindOfQuestion')} value={quizKind(input)} choices={QUIZ_KINDS}
-        onChange={kind => edit(current => withQuizKind(current, kind), 'quiz-kind')} />}
-      {stage.kind === 'collect' && input?.kind === 'choice' && <fieldset><legend>{t('answers')}{scoring?.kind === 'correct-choice' ? t('tickCorrect') : ''}</legend>
-        {(input.options ?? []).map((option, position) => <div key={option.key} className="option-row">
-          {scoring?.kind === 'correct-choice' && <input type="radio" name={id('correct')} aria-label={t('isCorrect', { label: option.label })} checked={scoring.correctChoiceKey === option.key} onChange={() => edit(current => ({ ...current, scoring: { ...scoring, correctChoiceKey: option.key } }))} />}
-          <input aria-label={t('answerOption', { number: position + 1 })} onFocus={() => selectAnswer(option.key)} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onChange={event => {
-            const { value, selectionEnd } = event.currentTarget;
-            edit(current => setAnswerLabel(current, option.key, value, selectionEnd), `option-${option.key}`);
-          }} />
-          <button className="icon-button danger-icon" disabled={(input.options ?? []).length <= 2} aria-label={t('removeAnswer', { number: position + 1 })} onClick={() => edit(current => {
-            const options = input.options!.filter(entry => entry.key !== option.key);
-            return { ...current, input: { ...input, options }, ...(scoring?.kind === 'correct-choice' && scoring.correctChoiceKey === option.key ? { scoring: { ...scoring, correctChoiceKey: options[0]!.key } } : {}) };
-          })}>×</button></div>)}
-        {quizKind(input) !== 'true-false' && <button className="small-button" disabled={(input.options ?? []).length >= 12} onClick={() => edit(current => ({ ...current, input: { ...input, options: [...input.options!, { key: uniqueKey('answer', input.options!.map(entry => entry.key)), label: t('newAnswer') }] } }))}>{t('addAnswer')}</button>}
-        {!readOnly && <AnswerPlacementSettings options={input.options ?? []} selected={selectedAnswer} select={selectAnswer} measure={measureAnswer}
-          change={(key, placement) => edit(current => setAnswerPlacement(current, key, placement), `answer-placement-${key}`)} />}
-      </fieldset>}
+      {stage.kind === 'collect' && input?.kind === 'choice' && <QuizAnswerFields definition={definition} node={node} index={index} input={input} scoring={scoring} timerField={!timerApart && timed ? toSeconds(stage.durationMs) : null}
+        readOnly={Boolean(readOnly)} edit={edit} selectAnswer={selectAnswer} />}
+      {stage.kind === 'collect' && input?.kind === 'choice' && !readOnly && <div className="answer-placement-more"><AnswerPlacementSettings options={input.options ?? []} selected={selectedAnswer} select={selectAnswer} measure={measureAnswer}
+          change={(key, placement) => edit(current => setAnswerPlacement(current, key, placement), `answer-placement-${key}`)} /></div>}
       {stage.kind === 'collect' && input?.kind === 'order' && <fieldset><legend>{t('itemsOrder')}</legend>
         {(input.items ?? []).map((item, position) => <div key={item.key} className="option-row">
           <span className="order-number">{position + 1}.</span>
@@ -160,8 +186,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         onChange={value => { const [nodeKey, stageKey] = value.split('/'); edit(current => ({ ...current, source: { nodeKey, stageKey } })); }}
         options={definition.nodes.flatMap(other => other.stages.filter(isVotable).map(source => ({ value: `${other.key}/${source.key}`, label: `${sceneName(definition, other.key)}${other.stages.length > 1 ? t('partN', { number: other.stages.indexOf(source) + 1 }) : ''}` })))} /></label>}
       {stage.kind === 'vote' && <>
-        <label>{rounds('voting')}<Dropdown value={voting} onChange={voteMode => edit(current => ({ ...current, voteMode }), 'vote-mode')}
-          options={(['single', 'multi', 'ranked'] as const).map(value => ({ value, label: rounds(value) }))} /></label>
+        <Segmented label={b('votesPerPlayer')} value={voting} onChange={voteMode => edit(current => ({ ...current, voteMode }), 'vote-mode')}
+          choices={[{ value: 'single', label: b('voteOne') }, { value: 'multi', label: b('voteSeveral') }, { value: 'ranked', label: b('voteRanked') }]} />
         {voting !== 'single' && <label>{rounds('limit')}<input type="number" min={2} max={8} value={Number(stage['voteLimit'] ?? 3)}
           onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 2 && value <= 8) edit(current => ({ ...current, voteLimit: value }), 'vote-limit'); }} /></label>}
       </>}
@@ -176,18 +202,22 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         <input type="number" min={0} max={15} value={Number(stage['countdownSeconds'] ?? 0)}
           onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 0 && value <= 15) edit(current => ({ ...current, countdownSeconds: value }), 'countdown'); }} /></label>}
       {stage.kind === 'scoreboard' && <Segmented label={t('show')} value={String(stage['show'] ?? 'players')} choices={scoreboardShows()} onChange={show => edit(current => ({ ...current, show }), 'show')} />}
+      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <section className="panel-group game-rules" aria-label={b('rules')}><h3 className="panel-group-head">{b('rules')}</h3>
+        <MinigameFields part="settings" hideGame definition={definition} node={node} index={index} onChange={onChange} /></section>}
       {stage.kind === 'minigame' && <MinigameConfiguration key={stage.key} definition={definition} node={node} index={index} onApply={(next, graphs) => onChange(addStoredGraphs(updateStage(definition, node.key, index, () => next), graphs), `${node.key}:${index}:minigame-configuration`)} />}
       {poolStage ? <PoolConfiguration key={`${node.key}:${stage.key}`} stage={stage} onChange={(next, field) => edit(() => next, field)}
         addTeams={hasTeamSetup ? undefined : addTeams} />
         : stage.kind === 'duel' && <DuelFields part="settings" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
-      {stage.kind === 'route' && <RouteFields definition={definition} node={node} stage={stage} onChange={onChange} />}
+      {stage.kind === 'route' && <RouteFields part="options" definition={definition} node={node} stage={stage} onChange={onChange} />}
       {stage.kind === 'teams' && <PickTeamsFields definition={definition} node={node} stage={stage} onChange={(next, field) => edit(() => next, field)} />}
       {isWheelScene(stage) && <WheelOfScene definition={definition} stage={stage} onChange={onChange} />}
-    </Section>
-
-    <SceneTranslationFields stage={stage} onChange={next => edit(() => next, 'translations')} />
-
-    <Section title={t('hostNotes')} memory="Host notes">
+      {extra}
+    </>}
+    {tab === 'deciding' && <>
+      <RouteFields part="deciding" definition={definition} node={node} stage={stage} onChange={onChange} />
+      {timed && timerField}
+    </>}
+    {tab === 'notes' && <>
       <label>{t('hostScript')}<textarea rows={4} maxLength={MAX_HOST_NOTES_LENGTH} value={String(stage['hostNotes'] ?? '')}
         placeholder={t('hostNotesPlaceholder')} onChange={event => {
           const value = event.target.value;
@@ -199,8 +229,11 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
           }, 'hostNotes');
         }} /></label>
       <p className="hint">{t('hostNotesHint')}</p>
-    </Section>
-    {hasPoints && <Section title={t('points')} memory="Points" summary={pointsSummary(stage)}>
+      <LanguageRows definition={definition} onChange={onChange} readOnly={readOnly} />
+      <SceneTranslationFields stage={stage} onChange={next => edit(() => next, 'translations')} />
+    </>}
+    {tab === 'points' && hasPoints && <>
+      <p className="panel-summary">{pointsSummary(stage)}</p>
       {stage.kind === 'collect' && input?.kind === 'choice' && <>
         <Segmented label={t('scoring')} stacked value={scoring?.kind === 'correct-choice' ? 'correct' : 'none'} choices={[{ value: 'correct', label: t('correctGives') }, { value: 'none', label: t('noPoints'), hint: t('opinion') }]}
           onChange={value => edit(current => ({ ...current, scoring: value === 'correct' ? { kind: 'correct-choice', correctChoiceKey: input.options![0]!.key, awardMilli: '10000' } : { kind: 'none' } }))} />
@@ -225,13 +258,15 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         <PlacesFields legend={t('extraVoted')} hint={t('extraVotedHint')} value={stage['places'] as Places | undefined} onChange={places => edit(current => withPlaces(current, places), 'places')} /></>}
       {stage.kind === 'minigame' && <MinigameFields part="points" definition={definition} node={node} index={index} onChange={onChange} />}
       {stage.kind === 'duel' && <DuelFields part="points" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
-    </Section>}
-
-    {hasPlay && <Section title={t('explanation')} memory="Explanation first" summary={introSummary(stage)}><ExplainFields definition={definition} stage={stage} onChange={(next, field) => edit(() => next, field)} /></Section>}
-
-    {hasPlay && !graphRound && !(stage.kind === 'minigame' && isSharedPrediction(String(stage['game']))) && <Section title={t('whoPlays')} memory="Who plays" summary={playSummary(stage)}><PlayFields definition={definition} node={node} index={index} onChange={onChange} /></Section>}
-    <Section title={t('music')} memory="scene-music" summary={musicSummary(stage)}><SceneMusicFields stage={stage} definition={definition}
-      onChange={next => edit(() => next, 'music')} onPlaylistChange={onChange} /></Section>
+    </>}
+    {tab === 'play' && <>
+      {timed && timerField}
+      {whoPlays && <section className="panel-group" aria-label={t('whoPlays')}><h3 className="panel-group-head">{t('whoPlays')} <span>{playSummary(stage)}</span></h3><PlayFields definition={definition} node={node} index={index} onChange={onChange} /></section>}
+      {hasPlay && <section className="panel-group" aria-label={t('explanation')}><h3 className="panel-group-head">{t('explanation')} <span>{introSummary(stage)}</span></h3><ExplainFields definition={definition} stage={stage} onChange={(next, field) => edit(() => next, field)} /></section>}
+    </>}
+    {tab === 'music' && <><p className="panel-summary">{musicSummary(stage)}</p><SceneMusicFields stage={stage} definition={definition}
+      onChange={next => edit(() => next, 'music')} onPlaylistChange={onChange} /></>}
+    </div>
   </div>;
 }
 
@@ -297,7 +332,7 @@ const carryover = () => [{ value: 'fresh', label: t('cFresh') }, { value: 'keep'
 function PlayFields({ definition, node, index, onChange }: { definition: Definition; node: Node; index: number; onChange: Change }) {
   const stage = node.stages[index]!; const play = stage['play'] as { kind: string; lineup?: { kind: string; form?: Form; carryover?: string }; answers?: string; points?: string } | undefined;
   // Without a game-wide default (games made with Pick teams scenes), no setting means everyone for themselves.
-  const gameDefault = Boolean(definition['play']);
+  const gameDefault = Boolean(definition['play']); const b = useTexts(BAR_TEXTS);
   const mode = !play ? (gameDefault ? 'game-default' : 'solo') : play.kind === 'solo' ? 'solo' : play.lineup?.kind ?? 'game';
   // A solo game has no teams to play in: that choice appears once the game has a Pick teams scene.
   const teamScenes = definition.nodes.some(other => other.stages.some(part => part.kind === 'teams'));
@@ -305,12 +340,13 @@ function PlayFields({ definition, node, index, onChange }: { definition: Definit
   const teamsWith = (lineup: unknown) => ({ kind: 'teams', lineup, answers: play?.answers ?? 'everyone', points: play?.points ?? 'both' });
   const defaultForm: Form = { split: { kind: 'count', teams: 2 }, formation: 'random' };
   return <fieldset><legend className="visually-hidden">{t('whoPlaysThis')}</legend>
-    <Segmented label={t('players')} stacked value={mode} choices={[
-      ...(gameDefault ? [{ value: 'game-default', label: t('gameDefault') }] : []), { value: 'solo', label: t('solo') },
-      ...(teamScenes || mode === 'game' ? [{ value: 'game', label: t('inTeams'), hint: t('madeInLast') }] : []),
-      { value: 'round', label: t('roundTeams'), hint: t('likeOneVsRest') }, ...(mode === 'reform' ? [{ value: 'reform', label: t('reform') }] : [])]}
+    <Segmented label={t('players')} value={mode} choices={[
+      ...(gameDefault ? [{ value: 'game-default', label: b('whoGame') }] : []), { value: 'solo', label: b('whoSolo') },
+      ...(teamScenes || mode === 'game' ? [{ value: 'game', label: b('whoTeams') }] : []),
+      { value: 'round', label: b('whoSpecial') }, ...(mode === 'reform' ? [{ value: 'reform', label: t('reform') }] : [])]}
       onChange={value => set(value === 'game-default' ? undefined : value === 'solo' ? (gameDefault ? { kind: 'solo' } : undefined) : value === 'game' ? teamsWith({ kind: 'game' })
         : value === 'round' ? teamsWith({ kind: 'round', form: play?.lineup?.form ?? defaultForm }) : teamsWith({ kind: 'reform', form: play?.lineup?.form ?? defaultForm, carryover: 'fresh' }))} />
+    <p className="hint">{mode === 'solo' ? b('whoSoloHint') : mode === 'game' ? b('whoTeamsHint') : mode === 'round' ? b('whoSpecialHint') : mode === 'game-default' ? b('whoGameHint') : ''}</p>
     {mode === 'game' && !teamScenes && <p className="hint warn">{t('noTeamScene')}</p>}
     {play?.kind === 'teams' && <>
       {(play.lineup?.kind === 'round' || play.lineup?.kind === 'reform') && <FormFields form={play.lineup.form ?? defaultForm} onChange={form => set({ ...play, lineup: { ...play.lineup, form } })} />}
@@ -331,17 +367,17 @@ function CaptainPickField({ form, onChange }: { form: Form; onChange: (form: For
 /** How teams are made: a number of teams or exact sizes like "1, rest" or "2, 2"; random, by the host, or by the players. */
 export function FormFields({ form, onChange }: { form: Form; onChange: (form: Form) => void }) {
   const sizes = form.split.kind === 'sizes' ? form.split.sizes.join(', ') : '';
-  const [text, setText] = useState(sizes); useEffect(() => setText(sizes), [sizes]);
+  const [text, setText] = useState(sizes); useEffect(() => setText(sizes), [sizes]); const b = useTexts(BAR_TEXTS);
   return <>
-    <Segmented label={t('split')} stacked value={form.split.kind} choices={[{ value: 'count', label: t('equalTeams') }, { value: 'sizes', label: t('exactSizes'), hint: t('sizesHint') }]}
+    <Segmented label={t('split')} value={form.split.kind} choices={[{ value: 'count', label: b('splitEqual') }, { value: 'sizes', label: b('splitExact') }]}
       onChange={value => onChange({ ...form, split: value === 'count' ? { kind: 'count', teams: 2 } : { kind: 'sizes', sizes: [1, 'rest'] } })} />
-    {form.split.kind === 'count' ? <label>{t('numberOfTeams')}<input type="number" min={2} max={12} value={form.split.teams} onChange={event => onChange({ ...form, split: { kind: 'count', teams: Math.max(2, Math.min(12, Math.round(Number(event.target.value) || 2))) } })} /></label>
-      : <label>{t('sizesLabel')}<input value={text} onChange={event => {
+    {form.split.kind === 'count' ? <label className="ed-inline">{t('numberOfTeams')}<input type="number" min={2} max={12} value={form.split.teams} onChange={event => onChange({ ...form, split: { kind: 'count', teams: Math.max(2, Math.min(12, Math.round(Number(event.target.value) || 2))) } })} /></label>
+      : <label>{t('sizesLabel')} <small className="hint">{t('sizesHint')}</small><input value={text} onChange={event => {
         setText(event.target.value);
         const parts = event.target.value.split(',').map(part => part.trim().toLowerCase()).filter(Boolean).map(part => part === 'rest' ? 'rest' as const : Math.round(Number(part)));
         if (parts.length >= 2 && parts.every(part => part === 'rest' || (Number.isInteger(part) && part >= 1 && part <= 50))) onChange({ ...form, split: { kind: 'sizes', sizes: parts } });
       }} /></label>}
-    <Segmented label={t('teamsMade')} value={form.formation} choices={[{ value: 'random', label: t('atRandom') }, { value: 'skill', label: t('bySkill') }, { value: 'host', label: t('byHost') }, { value: 'players', label: t('playersChoose') }]} onChange={formation => onChange({ ...form, formation })} />
+    <Segmented label={t('teamsMade')} value={form.formation} choices={[{ value: 'random', label: b('madeRandom') }, { value: 'skill', label: b('madeSkill') }, { value: 'host', label: b('madeHost') }, { value: 'players', label: b('madePlayers') }]} onChange={formation => onChange({ ...form, formation })} />
     <p className="hint">{t('hostSeesFirst')}</p>
   </>;
 }
@@ -362,6 +398,63 @@ export function NextFields({ definition, node, onChange }: { definition: Definit
     <p className="hint">{t('orDrag')}</p></fieldset>;
 }
 
+/**
+ * A quiz question's own fields in the board's shape (SceneDesktop): how it is shown, Time next to Points, and the answers as
+ * rows with a grip (drag, or arrow keys, to reorder), the answer's mark in its colour, the text, a “Correct?” pill and ×.
+ */
+function QuizAnswerFields({ definition, node, index, input, scoring, timerField, readOnly, edit, selectAnswer, children }: {
+  definition: Definition; node: Node; index: number; input: { kind?: string; options?: AnswerOption[]; layout?: string }; scoring: { kind?: string; correctChoiceKey?: string; awardMilli?: string } | undefined; timerField: string | null; readOnly: boolean;
+  edit: (change: (current: Stage) => Stage, field?: string) => void; selectAnswer: (key: string) => void; children?: ReactNode;
+}) {
+  const b = useTexts(BAR_TEXTS); const language = useLanguage(); const options = input.options ?? []; const kind = quizKind(input);
+  const gameLook = layerOf(definition, { kind: 'game' }); const sceneLook = layerOf(definition, { kind: 'scene', nodeKey: node.key, stageIndex: index });
+  const { theme } = buildLook({ ...mergePresentationTexts(gameLook, sceneLook), themes: [gameLook.theme, sceneLook.theme] }, language);
+  const colours = theme.colors.answers ?? []; const [dragged, setDragged] = useState<string | null>(null);
+  const correct = scoring?.kind === 'correct-choice';
+  const move = (key: string, to: number) => edit(current => { const list = [...options]; const from = list.findIndex(entry => entry.key === key); if (from < 0 || to < 0 || to >= list.length || from === to) return current;
+    const [item] = list.splice(from, 1); list.splice(to, 0, item!); return { ...current, input: { ...input, options: list } }; }, 'answer-order');
+  return <>
+    <Segmented label={b('shownAs')} value={kind} choices={[{ value: 'tiles', label: b('shownTiles') }, { value: 'list', label: b('shownList') }, { value: 'true-false', label: b('shownTrueFalse') }]}
+      onChange={next => edit(current => withQuizKind(current, next), 'quiz-kind')} />
+    <div className="field-pair">
+      {timerField !== null && <label>{b('qTime')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600} placeholder={t('none')} value={timerField}
+        onChange={event => edit(current => ({ ...current, durationMs: toMs(event.target.value) }), 'timer')} />{t('sec')}</span></label>}
+      {correct && <label>{b('qPoints')}<span className="ed-unit"><input type="number" min={0} value={points(scoring!.awardMilli)}
+        onChange={event => edit(current => ({ ...current, scoring: { ...scoring, awardMilli: milli(event.target.value) } }), 'points')} />{b('pts')}</span></label>}
+    </div>
+    <fieldset className="answer-rows"><legend><span>{b('answersHead')}</span>{correct && <small>{b('answersHint')}</small>}</legend>
+      {options.map((option, position) => { const mark = answerMark(theme, position, options.length, false); const colour = colours[position % Math.max(1, colours.length)] ?? 'var(--ui-accent)';
+        return <div key={option.key} className={`option-row answer-row${dragged === option.key ? ' dragging' : ''}`}
+          onDragOver={event => { if (dragged && dragged !== option.key) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
+          onDrop={event => { event.preventDefault(); if (dragged) move(dragged, position); setDragged(null); }}>
+          {kind !== 'true-false' && <button type="button" className="answer-grip" draggable aria-label={b('moveAnswer', { number: position + 1 })} title={b('moveAnswer', { number: position + 1 })}
+            onDragStart={event => { setDragged(option.key); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', option.key); }} onDragEnd={() => setDragged(null)}
+            onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); move(option.key, position - 1); } else if (event.key === 'ArrowDown') { event.preventDefault(); move(option.key, position + 1); } }}><Icon name="grip" size={14} /></button>}
+          <span className="answer-chip" aria-hidden="true" style={{ background: colour }}>{mark && <Mark text={mark} />}</span>
+          <input aria-label={t('answerOption', { number: position + 1 })} onFocus={() => selectAnswer(option.key)} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onChange={event => {
+            const { value, selectionEnd } = event.currentTarget;
+            edit(current => setAnswerLabel(current, option.key, value, selectionEnd), `option-${option.key}`);
+          }} />
+          {correct && <button type="button" className="answer-correct" aria-pressed={scoring!.correctChoiceKey === option.key} aria-label={t('isCorrect', { label: option.label })}
+            onClick={() => edit(current => ({ ...current, scoring: { ...scoring, correctChoiceKey: option.key } }))}><Icon name="check" size={12} />{b(scoring!.correctChoiceKey === option.key ? 'correctIs' : 'correctAsk')}</button>}
+          <button type="button" className="icon-button danger-icon" disabled={options.length <= 2} aria-label={t('removeAnswer', { number: position + 1 })} onClick={() => edit(current => {
+            const left = options.filter(entry => entry.key !== option.key);
+            return { ...current, input: { ...input, options: left }, ...(correct && scoring!.correctChoiceKey === option.key ? { scoring: { ...scoring, correctChoiceKey: left[0]!.key } } : {}) };
+          })}><Icon name="x" size={14} /></button></div>; })}
+      {kind !== 'true-false' && <button type="button" className="small-button" disabled={options.length >= 12} onClick={() => edit(current => ({ ...current, input: { ...input, options: [...options, { key: uniqueKey('answer', options.map(entry => entry.key)), label: t('newAnswer') }] } }))}><Icon name="plus" size={14} />{b('addAnswerRow')}</button>}
+      {readOnly ? null : children}
+    </fieldset>
+  </>;
+}
+
+/** Where a scene with one way out leads, as one quiet choice on its row (board FlowDesktopContext: “Leads to → …”). */
+function LeadsTo({ definition, node, onChange }: { definition: Definition; node: Node; onChange: Change }) {
+  const others = definition.nodes.filter(other => other.key !== node.key); const current = definition.edges.find(edge => edge.from === node.key);
+  return <Dropdown label={t('nextScene')} value={current?.to ?? ''} onChange={to => onChange(to ? connect(definition, node.key, undefined, to) : current ? disconnect(definition, current.key) : definition)}
+    options={[{ value: '', label: t('gameEnds') }, ...others.map(other => { const problem = connectProblem(definition, node.key, undefined, other.key);
+      return { value: other.key, disabled: Boolean(problem) && current?.to !== other.key, label: `${sceneName(definition, other.key)}${problem === 'circle' ? t('circle') : ''}` }; })]} />;
+}
+
 /** Where the scene's output (or each route option) leads, for the closed Where next group. */
 export function nextSummary(definition: Definition, node: Node): string {
   if (isRoute(node)) { const options = optionsOf(node); const linked = options.filter(option => definition.edges.some(edge => edge.from === node.key && edge.option === option.key)).length; return t('routesConnected', { linked, total: options.length }); }
@@ -375,8 +468,8 @@ export function nextSummary(definition: Definition, node: Node): string {
  * and where it leads; its content and settings are edited in the Scene editor
  * ("Edit this scene"). The scene's actions are in the ☰ menu next to Close.
  */
-export function Inspector({ definition, node, problems, onChange, onDelete, onClose, onOpen, onDuplicate, prefab, readOnly = false, asked = null, onAsked }: { definition: Definition; node: Node; problems: DefinitionIssue[]; onChange: Change; onDelete: (next: Definition) => void; onClose: () => void; onOpen: () => void; onDuplicate?: () => void; readOnly?: boolean; prefab?: { content: () => PrefabContent; defaultName: string }; asked?: 'replace' | 'prefab' | null; onAsked?: () => void }) {
-  const replacement = useTexts(REPLACE_TEXTS); const [replacing, setReplacing] = useState(false);
+export function Inspector({ definition, node, problems, onChange, onDelete, onClose, onOpen, onTry, onDuplicate, prefab, readOnly = false, asked = null, onAsked }: { onTry?: (() => void) | undefined; definition: Definition; node: Node; problems: DefinitionIssue[]; onChange: Change; onDelete: (next: Definition) => void; onClose: () => void; onOpen: () => void; onDuplicate?: () => void; readOnly?: boolean; prefab?: { content: () => PrefabContent; defaultName: string }; asked?: 'replace' | 'prefab' | null; onAsked?: () => void }) {
+  const replacement = useTexts(REPLACE_TEXTS); const b = useTexts(BAR_TEXTS); const [replacing, setReplacing] = useState(false);
   const [confirming, setConfirming] = useState(false); const [saving, setSaving] = useState(false);
   useEffect(() => { setConfirming(false); setSaving(false); }, [node.key]);
   // Replace or Save as prefab chosen elsewhere (the scene's right-click menu on the map) opens here.
@@ -388,31 +481,70 @@ export function Inspector({ definition, node, problems, onChange, onDelete, onCl
     ...(prefab ? [{ label: t('savePrefab'), icon: 'layers' as const, onSelect: () => setSaving(true) }] : []),
     { label: replacement('action'), icon: 'pencil' as const, onSelect: () => setReplacing(true) },
     { label: t('deleteScene'), icon: 'trash-2' as const, danger: true, onSelect: () => setConfirming(true) }];
-  return <aside className="inspector" aria-labelledby="inspector-heading">
-    <div className="inspector-head">
-      <span className={`ed-kind thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`} aria-hidden="true"><Icon name={sceneIcon(text.kind, text.input)} size={18} /></span>
-      <div className="ed-kind-text"><h2 id="inspector-heading">{text.label}</h2>{start && <small>{t('startsHere')}</small>}</div>
-      {!readOnly && <ActionMenu label={t('sceneActions')} actions={actions} />}
-      <button className="small-button" onClick={onClose}>{t('close')}</button></div>
-    {replacing && !readOnly && <ReplaceSceneDialog key={node.key} definition={definition} node={node} onChange={onChange} onClose={() => setReplacing(false)} />}
-    {saving && prefab && <SavePrefab key={node.key} content={prefab.content} defaultName={prefab.defaultName} onClose={() => setSaving(false)} />}
-    <div className="flow-summary">
-      {text.banner && <p className="flow-summary-banner">{text.banner}</p>}
-      <p className="flow-summary-title">{text.title}</p>
-      <p className="flow-summary-line">{text.line}{node.stages.length > 1 ? t('partsN', { count: node.stages.length }) : ''}</p>
-      <button className="accent" onClick={onOpen}>{t(readOnly ? 'openScene' : 'editScene')}</button>
+  const name = text.banner || text.title;
+  // Quick settings only for a scene of one part: its time, and its points when there is a right answer.
+  const first = node.stages[0]!; const one = node.stages.length === 1;
+  const firstScoring = first['scoring'] as { kind?: string; awardMilli?: string } | undefined;
+  const quickTimed = one && (['collect', 'vote', 'challenge'].includes(first.kind) || (first.kind === 'route' && (first['decide'] as { method?: string } | undefined)?.method !== 'host' && (first['decide'] as { method?: string } | undefined)?.method !== 'draw'));
+  const quickScored = one && (firstScoring?.kind === 'correct-choice' || firstScoring?.kind === 'correct-order');
+  const quick = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, 0, change), `${node.key}:0:${field}`);
+  // A party choice shows its routes, who decides and the vote time as on board FlowDesktop; other rounds can switch solo / teams here.
+  const plainRoute = isRoute(node) && !isDrawScene(first);
+  const stagePlay = first['play'] as { kind?: string } | undefined; const inTeams = stagePlay ? stagePlay.kind === 'teams' : (definition['play'] as { kind?: string } | undefined)?.kind === 'teams';
+  const quickWho = one && ['collect', 'challenge'].includes(first.kind);
+  const cameFrom = [...new Set(definition.edges.filter(edge => edge.to === node.key).map(edge => sceneName(definition, edge.from)))];
+  return <aside className="inspector flow-panel" aria-labelledby="inspector-kind">
+    <div className="panel-head">
+      <div className="panel-top">
+        <h2 id="inspector-kind" className={`panel-chip thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`}><Icon name={sceneIcon(text.kind, text.input)} size={13} />{text.label}</h2>
+        {start && <small className="panel-start">{t('startsHere')}</small>}
+        <span className="panel-buttons">{!readOnly && <ActionMenu label={t('sceneActions')} actions={actions} dots />}
+          <button type="button" className="panel-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></span>
+      </div>
+      <div className="panel-names"><p id="inspector-heading" className="panel-name">{name}</p>
+        <p>{text.banner && text.title ? `${text.title} · ` : ''}{text.line}</p></div>
     </div>
-    {problems.length > 0 && <div role="alert" className="inspector-problems"><ul>{problems.map((issue, position) => <li key={position}>{issue.stageIndex !== null && node.stages.length > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}{issue.message}</li>)}</ul></div>}
+    {replacing && !readOnly && <ReplaceSceneDialog key={node.key} definition={definition} node={node} onChange={onChange} onClose={() => setReplacing(false)} />}
+    {saving && prefab && <SavePrefab key={node.key} content={prefab.content} defaultName={prefab.defaultName} scenes={[{ name, icon: sceneIcon(text.kind, text.input) }]} onClose={() => setSaving(false)} />}
+    <div className="panel-body">
+    {/* The scene as on the shared screen, small: opens the Scene editor. */}
+    <button type="button" className="panel-preview ui-press" title={b('previewOpen', { name })} onClick={onOpen}>
+      <strong>{name}</strong><CardThumb node={node} text={{ ...text, banner: null }} />
+      <span className="panel-preview-where" aria-hidden="true">{b('sharedScreen')}</span><span className="panel-preview-edit">{b('editContent')}<Icon name="arrow-right" size={12} /></span>
+    </button>
+    {problems.length > 0 && <div role="alert" className="inspector-problems"><Icon name="triangle-alert" size={16} />
+      <div><strong>{b(problems.length === 1 ? 'oneProblem' : 'manyProblems', { count: problems.length })}</strong>
+        <ul>{problems.map((issue, position) => <li key={position}>{issue.stageIndex !== null && node.stages.length > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}{issue.message}</li>)}</ul></div>
+      <button type="button" className="ui-press" onClick={onOpen}>{b('fix')}</button></div>}
     <fieldset className="view-lock" disabled={readOnly}>
-    {isRoute(node) && (isDrawScene(node.stages[0]) ? <DrawGames definition={definition} node={node} onChange={onChange} /> : <RouteNames definition={definition} node={node} onChange={onChange} />)}
-    <Section key={`next-${node.key}`} title={t('whereNext')} memory="Where next" open summary={nextSummary(definition, node)}><NextFields definition={definition} node={node} onChange={onChange} /></Section>
+    {isRoute(node) && (isDrawScene(node.stages[0]) ? <DrawGames definition={definition} node={node} onChange={onChange} /> : <FlowRoutes definition={definition} node={node} onChange={onChange} />)}
+    {/* The few things changed most, right here (boards FlowDesktop, FlowDesktopContext); everything else is in the Scene editor. */}
+    {!plainRoute && (quickTimed || quickScored || quickWho) ? <section className="panel-group" aria-label={b('quickSettings')}><h3 className="panel-group-head">{b('quickSettings')}</h3>
+      {quickTimed && <label className="ed-inline">{b(isRoute(node) ? 'quickVoteTime' : 'quickTime')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600} placeholder={t('none')} value={toSeconds(first.durationMs)}
+        onChange={event => quick(current => ({ ...current, durationMs: toMs(event.target.value) }), 'timer')} />{t('sec')}</span></label>}
+      {quickScored && <label className="ed-inline">{b('quickPoints')}<span className="ed-unit"><input type="number" min={0} value={points(firstScoring!.awardMilli)}
+        onChange={event => quick(current => ({ ...current, scoring: { ...firstScoring, awardMilli: milli(event.target.value) } }), 'points')} />{b('pts')}</span></label>}
+      {quickWho && <div className="ed-inline quick-who"><span>{b('quickWho')}</span><Segmented label={b('quickWho')} value={inTeams ? 'teams' : 'solo'} choices={[{ value: 'solo', label: b('whoSolo') }, { value: 'teams', label: b('whoTeams') }]}
+        onChange={value => quick(current => { const copy: Stage = { ...current }; if (value === 'teams') copy['play'] = { kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points: 'both' }; else if (definition['play']) copy['play'] = { kind: 'solo' }; else delete copy['play']; return copy; }, 'play')} /></div>}
+    </section> : null}
+    {isRoute(node) && !plainRoute && <section className="panel-group panel-next" aria-label={t('whereNext')}><h3 className="panel-group-head">{t('whereNext')} <span>{nextSummary(definition, node)}</span></h3>
+      <NextFields definition={definition} node={node} onChange={onChange} /></section>}
+    {!isRoute(node) && <div className="panel-row panel-leads"><span>{b('leadsTo')}</span><span className="panel-leads-to"><Icon name="arrow" size={12} /><LeadsTo definition={definition} node={node} onChange={onChange} /></span></div>}
     </fieldset>
+    {cameFrom.length > 0 && <p className="panel-row"><span>{b('comesAfter')}</span><strong>{cameFrom.join(', ')}</strong></p>}
+    {!start && !readOnly && <button type="button" className="panel-start-here ui-press" onClick={() => onChange({ ...definition, startNodeKey: node.key })}><Icon name="flag-triangle-right" size={14} />{t('startHere')}</button>}
+    <p className="panel-more">{b('moreInScene')}</p>
+    </div>
+    <div className="panel-foot">
+      {onTry && <button type="button" className="panel-try ui-press" onClick={onTry}><Icon name="play" size={12} className="bar-filled" />{b('tryIt')}</button>}
+      <button type="button" className="panel-edit ui-press" onClick={onOpen}>{t(readOnly ? 'openScene' : 'editScene')}</button>
+    </div>
     {confirming && <ConfirmDialog title={t('deleteAsk', { title: text.title })} text={t('deleteText')} confirm={t('deleteConfirm')}
       onConfirm={() => { setConfirming(false); onDelete(deleteScene(definition, node.key)); }} onCancel={() => setConfirming(false)} />}
   </aside>;
 }
 
-function RouteFields({ definition, node, stage, onChange }: { definition: Definition; node: Node; stage: Stage; onChange: Change }) {
+function RouteFields({ definition, node, stage, onChange, part }: { definition: Definition; node: Node; stage: Stage; onChange: Change; part: 'options' | 'deciding' }) {
   const decide = stage['decide'] as { method: string; tie?: string; noVotes?: string; counts?: string };
   const setDecide = (change: Partial<typeof decide>) => onChange(updateStage(definition, node.key, 0, current => {
     const merged = { ...decide, ...change };
@@ -421,8 +553,8 @@ function RouteFields({ definition, node, stage, onChange }: { definition: Defini
     return next;
   }));
   if (decide.method === 'draw') return <><DrawGames definition={definition} node={node} onChange={onChange} /><p className="hint">{t('drawHint')}</p></>;
+  if (part === 'options') return <RouteNames definition={definition} node={node} onChange={onChange} />;
   return <>
-    <RouteNames definition={definition} node={node} onChange={onChange} />
     <Segmented label={t('whoDecides')} value={decide.method} choices={[{ value: 'players', label: t('everyoneVotes') }, { value: 'captains', label: t('captainsVote') }, { value: 'host', label: t('theHost') }]} onChange={method => setDecide({ method })} />
     {decide.method !== 'host' && <>
       <Segmented label={t('onTie')} value={decide.tie ?? 'random'} choices={[{ value: 'random', label: t('randomTied') }, { value: 'host', label: t('hostDecides') }]} onChange={tie => setDecide({ tie })} />
@@ -452,13 +584,67 @@ function DrawGames({ definition, node, onChange }: { definition: Definition; nod
   </fieldset>;
 }
 
+const FLOW_ROUTE_DOTS = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6'];
+/**
+ * A party choice in the Flow panel (board FlowDesktop): each route as a row (its colour dot, its name, where it leads and
+ * the default route's chip), Add route, who decides, and the vote time next to what happens on a tie.
+ */
+function FlowRoutes({ definition, node, onChange }: { definition: Definition; node: Node; onChange: Change }) {
+  const b = useTexts(BAR_TEXTS); const options = optionsOf(node); const stage = node.stages[0]!;
+  const decide = stage['decide'] as { method: string; tie?: string; noVotes?: string; counts?: string };
+  const fallback = typeof stage['defaultOptionKey'] === 'string' ? stage['defaultOptionKey'] : null;
+  const others = definition.nodes.filter(other => other.key !== node.key);
+  const nextFor = (option: string) => definition.edges.find(edge => edge.from === node.key && edge.option === option)?.to ?? '';
+  const setNext = (option: string, to: string) => {
+    if (!to) { const edge = definition.edges.find(candidate => candidate.from === node.key && candidate.option === option); if (edge) onChange(disconnect(definition, edge.key)); return; }
+    onChange(connect(definition, node.key, option, to));
+  };
+  const setDecide = (change: Partial<typeof decide>) => onChange(updateStage(definition, node.key, 0, current => {
+    const merged = { ...decide, ...change };
+    const next: Stage = { ...current, decide: merged.method === 'host' ? { method: 'host' } : { method: merged.method, tie: merged.tie ?? 'random', noVotes: merged.noVotes ?? 'random', counts: merged.counts ?? 'reveal' } };
+    if (merged.method === 'host') { next.durationMs = null; delete next['defaultOptionKey']; }
+    else if (current.durationMs == null) next.durationMs = 20_000;
+    return next;
+  }));
+  const hint = decide.method === 'host' ? b('decHostHint') : decide.method === 'captains' ? b('decCaptainsHint') : b('decEveryoneHint');
+  return <>
+    <section className="panel-group flow-routes" aria-label={t('routes')}><h3 className="panel-group-head">{t('routes')}</h3>
+      {options.map((option, position) => <div key={option.key} className="flow-route">
+        <span className="route-dot" aria-hidden="true" style={{ background: FLOW_ROUTE_DOTS[position % FLOW_ROUTE_DOTS.length] }} />
+        <span className="flow-route-text">
+          <input aria-label={t('routeName', { number: position + 1 })} value={option.label} maxLength={240} onChange={event => onChange(setRouteOptions(definition, node.key, options.map(entry => entry.key === option.key ? { ...entry, label: event.target.value } : entry)), `${node.key}:route-${option.key}`)} />
+          <span className="flow-route-to"><span aria-hidden="true">{b('routeTo')}</span><Dropdown label={t('leadsTo', { option: option.label })} value={nextFor(option.key)} onChange={to => setNext(option.key, to)} options={[{ value: '', label: t('notConnected') },
+            ...others.map(other => { const problem = connectProblem(definition, node.key, option.key, other.key); return { value: other.key, disabled: Boolean(problem) && nextFor(option.key) !== other.key,
+              label: `${sceneName(definition, other.key)}${problem === 'circle' ? t('circle') : problem === 'same-scene' ? t('sameScene') : ''}` }; })]} /></span>
+        </span>
+        {fallback === option.key && <span className="flow-route-default">{b('routeDefault')}</span>}
+        {options.length > 2 && <button type="button" className="icon-button danger-icon flow-route-remove" aria-label={t('removeRoute', { number: position + 1 })} title={t('removeRoute', { number: position + 1 })} onClick={() => onChange(setRouteOptions(definition, node.key, options.filter(entry => entry.key !== option.key)))}><Icon name="trash" size={14} /></button>}
+      </div>)}
+      <button type="button" className="flow-add-route ui-press" disabled={options.length >= 8} onClick={() => onChange(setRouteOptions(definition, node.key, [...options, { key: uniqueKey('route', options.map(entry => entry.key)), label: t('routeN', { number: options.length + 1 }) }]))}><Icon name="plus" size={14} />{b('addRoute')}</button>
+    </section>
+    <section className="panel-group flow-decide" aria-label={t('whoDecides')}><h3 className="panel-group-head">{t('whoDecides')}</h3>
+      <div className="flow-seg" role="radiogroup" aria-label={t('whoDecides')}>{([['players', b('decEveryone')], ['captains', b('decCaptains')], ['host', b('decHost')]] as const).map(([value, label]) =>
+        <button key={value} type="button" role="radio" aria-checked={decide.method === value} className="ui-press" onClick={() => { if (decide.method !== value) setDecide({ method: value }); }}>{label}</button>)}</div>
+      <p className="flow-decide-hint">{hint}</p>
+    </section>
+    {decide.method !== 'host' && <section className="flow-pair">
+      <label>{b('quickVoteTime')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600} placeholder={t('none')} value={toSeconds(stage.durationMs)}
+        onChange={event => onChange(updateStage(definition, node.key, 0, current => ({ ...current, durationMs: toMs(event.target.value) })), `${node.key}:0:timer`)} />{t('sec')}</span></label>
+      <label>{t('onTie')}<Dropdown value={decide.tie ?? 'random'} onChange={tie => setDecide({ tie })} options={[{ value: 'random', label: b('tieRandom') }, { value: 'host', label: b('tieHost') }]} /></label>
+    </section>}
+  </>;
+}
+
 /** A party choice's routes (its outputs): their names, and adding or removing one. In both editors. */
 function RouteNames({ definition, node, onChange }: { definition: Definition; node: Node; onChange: Change }) {
-  const options = optionsOf(node);
-  return <fieldset><legend>{t('routes')}</legend>
-    {options.map((option, position) => <div key={option.key} className="option-row">
+  const b = useTexts(BAR_TEXTS); const options = optionsOf(node);
+  const target = (option: string) => { const edge = definition.edges.find(candidate => candidate.from === node.key && candidate.option === option); return edge ? sceneName(definition, edge.to) : null; };
+  return <fieldset className="route-rows"><legend>{b('optionsHead')}</legend>
+    {options.map((option, position) => { const to = target(option.key); return <div key={option.key} className="option-row route-row">
+      <span className="route-dot" aria-hidden="true" style={{ background: FLOW_ROUTE_DOTS[position % FLOW_ROUTE_DOTS.length] }} />
       <input aria-label={t('routeName', { number: position + 1 })} value={option.label} maxLength={240} onChange={event => onChange(setRouteOptions(definition, node.key, options.map(entry => entry.key === option.key ? { ...entry, label: event.target.value } : entry)), `${node.key}:route-${option.key}`)} />
-      <button className="icon-button danger-icon" disabled={options.length <= 2} aria-label={t('removeRoute', { number: position + 1 })} onClick={() => onChange(setRouteOptions(definition, node.key, options.filter(entry => entry.key !== option.key)))}>×</button></div>)}
-    <button className="small-button" disabled={options.length >= 8} onClick={() => onChange(setRouteOptions(definition, node.key, [...options, { key: uniqueKey('route', options.map(entry => entry.key)), label: t('routeN', { number: options.length + 1 }) }]))}>{t('addRoute')}</button>
+      <span className={`route-to${to ? '' : ' none'}`} title={to ?? undefined}>{to ? <><Icon name="arrow" size={11} />{to}</> : b('notConnectedShort')}</span>
+      <button type="button" className="icon-button danger-icon" disabled={options.length <= 2} aria-label={t('removeRoute', { number: position + 1 })} onClick={() => onChange(setRouteOptions(definition, node.key, options.filter(entry => entry.key !== option.key)))}><Icon name="x" size={14} /></button></div>; })}
+    <button type="button" className="small-button" disabled={options.length >= 8} onClick={() => onChange(setRouteOptions(definition, node.key, [...options, { key: uniqueKey('route', options.map(entry => entry.key)), label: t('routeN', { number: options.length + 1 }) }]))}><Icon name="plus" size={14} />{b('addOption')}</button>
   </fieldset>;
 }

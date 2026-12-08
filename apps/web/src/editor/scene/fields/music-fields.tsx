@@ -16,8 +16,8 @@ import { AudioDialog, AudioPlayer, AudioPlayerButton } from '../../../presentati
 // Music (contracts/media.ts): the game's background playlist (Game settings) and what each scene does with it.
 type Track = GameMusic['tracks'][number];
 const modes = () => [
-  { value: 'keep', label: t('keep'), hint: t('keepHint') }, { value: 'play', label: t('own'), hint: t('ownHint') },
-  { value: 'quiet', label: t('quiet'), hint: t('quietHint') }, { value: 'stop', label: t('stop'), hint: t('stopHint') },
+  { value: 'keep', label: t('keep'), hint: t('keepHint'), icon: 'volume-2' }, { value: 'play', label: t('own'), hint: t('ownHint'), icon: 'play' },
+  { value: 'quiet', label: t('quiet'), hint: t('quietHint'), icon: 'minus' }, { value: 'stop', label: t('stop'), hint: t('stopHint'), icon: 'volume-x' },
 ] as const;
 type Mode = 'keep' | 'play' | 'quiet' | 'stop';
 export const musicSummary = (stage: Stage) => t(({ keep: 'sKeep', play: 'sOwn', quiet: 'sQuiet', stop: 'sStop' } as const)[((stage['music'] as { mode?: Mode } | undefined)?.mode ?? 'keep')]);
@@ -119,7 +119,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
     aria-label={own ? `${controls('advanced')} · ${name(own.track.id)}` : undefined}
     onClick={() => setOpen(true)}>{controls('advanced')}</button>;
   return <div className="music-fields">
-    <Segmented label={t('duringScene')} stacked value={mode} choices={modes()} onChange={next => { if (next === 'play') { if (!own) setChoosing('scene'); } else if (next !== mode) set({ mode: next }); }} />
+    <Segmented label={t('duringScene')} cards value={mode} choices={modes()} onChange={next => { if (next === 'play') { if (!own) setChoosing('scene'); } else if (next !== mode) set({ mode: next }); }} />
     {own ? <div className="music-own"><span className="music-name">{name(own.track.id)}</span>
       {openMix}
       <button type="button" className="small-button" onClick={() => setChoosing('scene')}>{t('changeSong')}</button></div>

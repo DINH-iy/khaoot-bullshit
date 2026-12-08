@@ -24,8 +24,14 @@ function GroupDialog({ title, onClose, children }: { title: string; onClose: () 
     element?.showModal();
     return () => element?.close();
   }, []);
+  // Escape with the colour picker open closes only the picker. The browser turns that Escape into a request to close
+  // the dialog (the picker never sees the key), so the request is handed on to the picker as its Escape.
   return <dialog ref={dialog} className="ed-dialog group-edit-dialog" aria-labelledby={id}
-    onCancel={event => { event.preventDefault(); onClose(); }}
+    onCancel={event => {
+      event.preventDefault();
+      const picker = dialog.current?.querySelector('.color-pop');
+      if (picker) picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); else onClose();
+    }}
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <h2 id={id}>{title}</h2>
     {children}

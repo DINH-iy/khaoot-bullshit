@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { InfoTip } from './info-tip.js';
+import { Icon, type IconName } from './icons.js';
 
 /**
  * One setting with a few choices, shown as buttons (the pressed one is the current
@@ -7,11 +8,16 @@ import { InfoTip } from './info-tip.js';
  * `stacked` puts longer ones in a short list, one per row, like radio buttons. A
  * choice's hint is behind an ⓘ next to it (and read out with the choice).
  */
-export interface Choice<T extends string> { value: T; label: string; hint?: string }
-export function Segmented<T extends string>({ label, value, choices, onChange, stacked = false, inline = false }: {
-  label: string; value: T; choices: readonly Choice<T>[]; onChange: (value: T) => void; stacked?: boolean; inline?: boolean;
+export interface Choice<T extends string> { value: T; label: string; hint?: string; icon?: IconName }
+export function Segmented<T extends string>({ label, value, choices, onChange, stacked = false, inline = false, cards = false }: {
+  label: string; value: T; choices: readonly Choice<T>[]; onChange: (value: T) => void; stacked?: boolean; inline?: boolean; cards?: boolean;
 }) {
   const id = useId();
+  // `cards` (board MinigameMusic): one card per choice with its icon, name, the hint as a second line, and the radio on the right.
+  if (cards) return <div className="ed-choice"><p className="field-title" aria-hidden="true">{label}</p>
+    <div className="choice-cards" role="group" aria-label={label}>{choices.map(choice => <button key={choice.value} type="button" className="choice-card" aria-description={choice.hint} aria-pressed={value === choice.value} onClick={() => { if (value !== choice.value) onChange(choice.value); }}>
+      {choice.icon && <span className="choice-card-icon" aria-hidden="true"><Icon name={choice.icon} size={16} /></span>}
+      <span className="choice-card-text"><strong>{choice.label}</strong>{choice.hint && <small aria-hidden="true">{choice.hint}</small>}</span><span className="seg-radio" aria-hidden="true" /></button>)}</div></div>;
   return <div className={`ed-choice${inline ? ' inline' : ''}`}>
     <p className="field-title" aria-hidden="true">{label}</p>
     <div className={`segmented${stacked ? ' stacked' : ''}`} role="group" aria-label={label}>

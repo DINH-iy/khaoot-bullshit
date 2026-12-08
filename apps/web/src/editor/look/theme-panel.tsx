@@ -23,19 +23,19 @@ import type { SavedStyle } from '@party/contracts';
 
 /** The card of a style: its backgrounds, title font, answer colours and button colour. */
 /** The built-in styles in small groups, so the list stays short; a style not listed here lands in Everyday. */
-const STYLE_GROUPS = { everyday: ['party', 'clean', 'elegant', 'pub', 'kids'], bold: ['neon', 'retro', 'terminal'], space: ['space', 'mars', 'saturn', 'neptune', 'ocean'], occasions: ['christmas', 'birthday'], brands: ['mbou'] } as const;
+const STYLE_GROUPS = { everyday: ['studio', 'party', 'clean', 'elegant', 'pub', 'kids'], bold: ['neon', 'retro', 'terminal'], space: ['space', 'mars', 'saturn', 'neptune', 'ocean'], occasions: ['christmas', 'birthday'], brands: ['mbou'] } as const;
 type StyleGroup = 'yours' | keyof typeof STYLE_GROUPS;
 const GROUP_NAMES = { yours: 'gYours', everyday: 'gEveryday', bold: 'gBold', space: 'gSpace', occasions: 'gOccasions', brands: 'gBrands' } as const satisfies Record<StyleGroup, keyof typeof LOOK_TEXTS.en>;
 const groupOf = (preset: string): keyof typeof STYLE_GROUPS => (Object.keys(STYLE_GROUPS) as (keyof typeof STYLE_GROUPS)[]).find(group => (STYLE_GROUPS[group] as readonly string[]).includes(preset)) ?? 'everyday';
 const presetsIn = (group: keyof typeof STYLE_GROUPS) => Object.keys(THEME_PRESETS).filter(key => groupOf(key) === group);
 
 function StyleCard({ name, theme, on, onClick }: { name: string; theme: FullTheme; on: boolean; onClick: () => void }) {
-  return <button type="button" className={`preset-card${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}
-    style={{ background: `linear-gradient(160deg, ${theme.colors.background}, ${theme.colors.background2})`, color: theme.colors.text, fontFamily: fontCssFamily(theme.headingFont) }}>
-    <strong>{name}</strong>
-    {/* The style in use: a check badge on top of the accent edge, readable on any style's colours. */}
-    {on && <span className="style-in-use" aria-hidden="true"><Icon name="check" size={12} />{t('styleInUse')}</span>}
-    <span className="swatches" aria-hidden="true">{theme.colors.answers.slice(0, 4).map((color, index) => <i key={`${color}${index}`} style={{ background: color }} />)}<i style={{ background: theme.colors.accent }} /></span>
+  // Board LookDesktop: the look as a small picture (“Aa” in its title font over four answer colours), the name under it.
+  return <button type="button" className={`preset-card${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}>
+    <span className="preset-art" aria-hidden="true" style={{ background: `linear-gradient(160deg, ${theme.colors.background}, ${theme.colors.background2})` }}>
+      <b style={{ color: theme.colors.text, fontFamily: fontCssFamily(theme.headingFont) }}>Aa</b>
+      <span className="preset-bars">{theme.colors.answers.slice(0, 4).map((color, index) => <i key={`${color}${index}`} style={{ background: color }} />)}</span></span>
+    <span className="preset-name"><strong>{name}</strong>{on && <em className="style-in-use" aria-hidden="true">{t('styleInUse')}</em>}</span>
   </button>;
 }
 
@@ -158,27 +158,28 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
   const fonts = fontCssFamily(full.headingFont) === fontCssFamily(full.font) ? fontLabel(full.font) : t('fontsTitles', { font: fontLabel(full.font), titles: fontLabel(full.headingFont) });
   const markName = { letters: 'A B C', numbers: '1 2 3', shapes: t('markShapes'), custom: t('markOwn'), none: t('markNone') }[full.markers];
   return <div className="look-panel">
+    {/* Above the groups, so it shows whichever part of the look is open. */}
+    {savedName && <p role="status" className="hint style-saved-note">{forked === savedName ? t('styleForked', { name: savedName }) : t('styleSaved', { name: savedName })}</p>}
     <Section title={t('style')} memory="look:style" open summary={presetName}>
-      {/* One group at a time (your own styles, then the built-in ones by kind), so the list stays short. */}
-      {/* Which style is in use, also while another group is shown; that group's button carries a dot. */}
-      <p className="style-current">{t('styleInUse')}: <strong>{presetName}</strong></p>
-      <div className="segmented style-groups" role="group" aria-label={t('styleGroups')}>{(['yours', ...Object.keys(STYLE_GROUPS)] as StyleGroup[]).map(key =>
-        <button key={key} type="button" aria-pressed={shownGroup === key} onClick={() => setGroup(key)}>{t(GROUP_NAMES[key])}
-          {key === currentGroup && <><span className="group-in-use" aria-hidden="true" /><span className="visually-hidden"> ({t('styleInUse')})</span></>}</button>)}</div>
-      {shownGroup === 'yours' ? <div className="preset-grid">
-        {saved.styles.map(style => <div key={style.id} className="saved-style">
-          <StyleCard name={style.name} theme={resolveTheme(...below, style.theme)} on={current?.own?.id === style.id} onClick={() => chooseStyle(style.theme)} />
-          <button type="button" className="small-button icon-only danger-icon" aria-label={t('styleRemoveLabel', { name: style.name })} title={t('styleRemoveLabel', { name: style.name })}
-            onClick={() => setRemoving(style)}><Icon name="trash-2" size={16} /></button>
-        </div>)}
-        {/* Saving this look as a new style: a tile like the styles, with a dashed edge. */}
-        <button type="button" className="preset-card new-style-card" aria-label={t('styleSaveNew')} title={t('styleSaveNew')} onClick={() => setNaming(true)}><Icon name="plus" size={22} /><span>{t('newStyle')}</span></button>
-      </div>
-      : <div className="preset-grid">{presetsIn(shownGroup).map(key =>
-        <StyleCard key={key} name={styleName(key)} theme={THEME_PRESETS[key]!.theme} on={current?.key === `preset:${key}`} onClick={() => chooseStyle({ preset: key })} />)}</div>}
-      {savedName && <p role="status" className="hint">{forked === savedName ? t('styleForked', { name: savedName }) : t('styleSaved', { name: savedName })}</p>}
+      {/* Every group under the other (board LookDesktop): your own styles first, then the built-in ones by kind. */}
+      <p className="hint style-intro">{t('styleHint')}</p>
+      <p className="style-current visually-hidden">{t('styleInUse')}: <strong>{presetName}</strong></p>
+      {(['yours', ...Object.keys(STYLE_GROUPS)] as StyleGroup[]).map(key => <div key={key} className="style-group" role="group" aria-label={t(GROUP_NAMES[key])} data-current={key === currentGroup || undefined}
+        ref={key === shownGroup && group ? node => node?.scrollIntoView({ block: 'nearest' }) : undefined}>
+        <h3 className="style-group-name">{t(GROUP_NAMES[key])}</h3>
+        {key === 'yours' ? <div className="preset-grid">
+          {saved.styles.map(style => <div key={style.id} className="saved-style">
+            <StyleCard name={style.name} theme={resolveTheme(...below, style.theme)} on={current?.own?.id === style.id} onClick={() => chooseStyle(style.theme)} />
+            <button type="button" className="small-button icon-only danger-icon" aria-label={t('styleRemoveLabel', { name: style.name })} title={t('styleRemoveLabel', { name: style.name })}
+              onClick={() => setRemoving(style)}><Icon name="trash-2" size={16} /></button>
+          </div>)}
+          {/* Saving this look as a new style: a tile like the styles, with a dashed edge. */}
+          <button type="button" className="preset-card new-style-card" aria-label={t('styleSaveNew')} title={t('styleSaveNew')} onClick={() => setNaming(true)}><Icon name="plus" size={22} /><span>{t('newStyle')}</span></button>
+        </div>
+        : <div className="preset-grid">{presetsIn(key).map(preset =>
+          <StyleCard key={preset} name={styleName(preset)} theme={THEME_PRESETS[preset]!.theme} on={current?.key === `preset:${preset}`} onClick={() => chooseStyle({ preset })} />)}</div>}
+      </div>)}
       {saved.error && <p role="alert" className="error">{t(saved.error)}</p>}
-      <p className="hint">{t('styleHint')}</p>
     </Section>
 
     {warnings.length > 0 && <div className="look-warnings" role="status"><h3>{t('readability')}</h3><ul>{warnings.map(warning => <li key={warning}>{warning}</li>)}</ul></div>}
@@ -187,6 +188,10 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
       <div className="color-grid">{(Object.keys(COLOR_LABELS) as ColorName[]).filter(name => !noAnswers || name !== 'answerText').map(name =>
         <ColorPicker key={name} className="color-field" value={full.colors[name]} label={t(COLOR_LABELS[name])} suggestions={lookColors} onChange={value => setColor(name, value)}>
           <span className="color-field-text"><span>{t(COLOR_LABELS[name])}</span><code>{full.colors[name].toUpperCase()}</code></span>
+          {/* How readable a text colour is on what it sits on: green from 4.5 : 1, amber below (board LookDesktopColours). */}
+          {(() => { const on = name === 'text' || name === 'muted' ? full.colors.background : name === 'accentText' ? full.colors.accent : name === 'answerText' ? answers.reduce((worst, colour) => contrast(full.colors.answerText, colour) < contrast(full.colors.answerText, worst) ? colour : worst, answers[0] ?? full.colors.background) : null;
+            if (!on) return null; const ratio = contrast(full.colors[name], on);
+            return <span className={`contrast-chip${ratio >= 4.5 ? ' ok' : ''}`} title={t('contrastTitle', { ratio: ratio.toFixed(1) })}>{ratio.toFixed(1)}</span>; })()}
         </ColorPicker>)}</div>
       {!noAnswers && <><p className="field-title">{t('answerColours')}</p>
       <Swatches colors={answers} name={index => t('answerColour', { letter: String.fromCharCode(65 + index) })} removeName={index => t('removeAnswerColour', { letter: String.fromCharCode(65 + index) })}

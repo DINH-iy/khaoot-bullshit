@@ -1,7 +1,7 @@
 import { defineTexts } from '../../../i18n/texts.js';
 
 export const TEXT_BOX_TEXTS = defineTexts('scene-text-boxes', {
-  add: 'Add text box', edit: 'Selected text box', box: 'Text box {number}',
+  moreTitle: 'Text boxes and placement', moreSub: 'Add a box, move it, set its text', add: 'Add text box', edit: 'Selected text box', box: 'Text box {number}',
   blank: 'Blank', heading: 'Heading', body: 'Body', small: 'Small', instructions: 'Instructions', points: 'Placement breakdown',
   instructionsText: 'Write your instructions here.',
   size: 'Text role', align: 'Horizontal alignment', left: 'Left', center: 'Center', right: 'Right',
@@ -16,7 +16,7 @@ export const TEXT_BOX_TEXTS = defineTexts('scene-text-boxes', {
   vertical: 'Vertical alignment', top: 'Top', middle: 'Middle', bottom: 'Bottom', more: 'More text options',
 }, {
   nl: {
-    add: 'Tekstvak toevoegen', edit: 'Geselecteerd tekstvak', box: 'Tekstvak {number}',
+    moreTitle: 'Text boxes and placement', moreSub: 'Add a box, move it, set its text', add: 'Tekstvak toevoegen', edit: 'Geselecteerd tekstvak', box: 'Tekstvak {number}',
     blank: 'Leeg', heading: 'Kop', body: 'Normaal', small: 'Klein', instructions: 'Instructies', points: 'Puntenverdeling',
     instructionsText: 'Schrijf hier je instructies.',
     size: 'Tekstrol', align: 'Horizontale uitlijning', left: 'Links', center: 'Midden', right: 'Rechts',
@@ -31,7 +31,7 @@ export const TEXT_BOX_TEXTS = defineTexts('scene-text-boxes', {
     vertical: 'Verticale uitlijning', top: 'Boven', middle: 'Midden', bottom: 'Onder', more: 'Meer tekstopties',
   },
   de: {
-    add: 'Textfeld hinzufügen', edit: 'Ausgewähltes Textfeld', box: 'Textfeld {number}',
+    moreTitle: 'Text boxes and placement', moreSub: 'Add a box, move it, set its text', add: 'Textfeld hinzufügen', edit: 'Ausgewähltes Textfeld', box: 'Textfeld {number}',
     blank: 'Leer', heading: 'Überschrift', body: 'Normal', small: 'Klein', instructions: 'Anleitung', points: 'Punkteverteilung',
     instructionsText: 'Schreibe hier deine Anleitung.',
     size: 'Textrolle', align: 'Horizontale Ausrichtung', left: 'Links', center: 'Mitte', right: 'Rechts',
@@ -46,7 +46,7 @@ export const TEXT_BOX_TEXTS = defineTexts('scene-text-boxes', {
     vertical: 'Vertikale Ausrichtung', top: 'Oben', middle: 'Mitte', bottom: 'Unten', more: 'Weitere Textoptionen',
   },
   ro: {
-    add: 'Adaugă casetă de text', edit: 'Caseta selectată', box: 'Caseta de text {number}',
+    moreTitle: 'Text boxes and placement', moreSub: 'Add a box, move it, set its text', add: 'Adaugă casetă de text', edit: 'Caseta selectată', box: 'Caseta de text {number}',
     blank: 'Goală', heading: 'Titlu', body: 'Normal', small: 'Mic', instructions: 'Instrucțiuni', points: 'Punctaj pe loc',
     instructionsText: 'Scrie aici instrucțiunile.',
     size: 'Rolul textului', align: 'Aliniere orizontală', left: 'Stânga', center: 'Centru', right: 'Dreapta',

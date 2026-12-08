@@ -657,6 +657,8 @@ model Person {
   // The person's role: what they may do in the app (contracts/roles.ts); null: a player only.
   roleId    String?   @db.Uuid
   look      Json?     @db.JsonB
+  // The editor with fewer choices for this person (redesign step 7.7); the owner switches it in Admin, People.
+  simpleEditor Boolean @default(false)
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
   removedAt DateTime? @db.Timestamptz(3)
 

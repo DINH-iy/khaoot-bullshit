@@ -5,6 +5,9 @@ import { chooseOption } from './helpers.js';
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
+// The layout tools (text boxes, placement) are behind a fold that stays as you left it: these tests work with it open.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('party.editor.textTools', '1')); });
+
 test('two pictures can be positioned freely and the points box follows the scene scoring', async ({ page, baseURL }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
@@ -27,11 +30,11 @@ test('two pictures can be positioned freely and the points box follows the scene
   const pointsLine = canvas.getByRole('textbox', { name: 'Text box 1', exact: true });
   await expect(pointsLine).toHaveValue('1st: 3 points · 2nd: 2 points · 3rd: 1 point');
   await expect(pointsLine).toHaveAttribute('readonly', '');
-  await side.locator('summary').filter({ has: page.getByText('Points', { exact: true }) }).click();
+  await side.getByRole('tab', { name: 'Points' }).click();
   await side.locator('.place-list input').first().fill('8');
   const awards = '1st: 8 points · 2nd: 2 points · 3rd: 1 point';
   await expect(pointsLine).toHaveValue(awards);
-  await side.locator('summary').filter({ has: page.getByText('Intro before the round', { exact: true }) }).click();
+  await side.getByRole('tab', { name: 'Players & time' }).click();
   const intro = side.getByRole('checkbox', { name: 'Show an intro before the round' });
   await intro.check();
   const introPoints = side.getByRole('checkbox', { name: 'Show points in the intro', exact: true });
@@ -39,6 +42,7 @@ test('two pictures can be positioned freely and the points box follows the scene
   await introPoints.uncheck();
   await expect(pointsLine).toHaveValue(awards);
   await intro.uncheck();
+  await side.getByRole('tab', { name: /^(Content|Question)$/ }).click();
 
   const settings = side.getByRole('group', { name: 'Slide pictures' });
   const layer = canvas.locator('.scene-slide-images');
@@ -116,8 +120,8 @@ test('two pictures can be positioned freely and the points box follows the scene
   await expect(pictures).toHaveCount(2);
   await expect(pointsLine).toHaveValue(awards);
   const popup = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Play & publish' }).click();
-  await page.getByRole('menuitem', { name: /Test bench: play it with virtual phones/ }).click();
+  await page.getByRole('button', { name: 'Rehearse', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Test bench' }).click();
   const bench = await popup;
   const host = bench.frameLocator('.bench-host');
   await expect(host.getByText(/Player 1 · connected/)).toBeVisible();

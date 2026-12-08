@@ -1,0 +1,136 @@
+/*
+ * Look & feel in three columns (board LookDesktop): the parts of the look on the left, the preview in the middle,
+ * the chosen part's settings on the right. App chrome on the --ui-* tokens; the preview is the game's own look.
+ */
+.look-editor { grid-template-columns: 232px minmax(0, 1fr) 380px; font-family: var(--ui-font); }
+.look-nav { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding: 14px 10px; background: var(--ui-chrome); border-right: 1px solid var(--ui-border); }
+.look-nav-head { margin: 4px 4px 0; font: 600 .6875rem/1.3 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+.look-scope { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: var(--ui-soft); }
+.editor .look-scope button { height: 30px; min-height: 0; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
+.editor .look-scope button[aria-pressed="true"] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
+.editor .look-scope button:disabled { opacity: .45; cursor: default; }
+.look-nav-hint { margin: 0 4px 6px; font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.look-parts { display: flex; flex-direction: column; gap: 2px; }
+.editor .look-parts [role=tab] { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; min-height: 0; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ui-text); font: 500 .875rem/1 var(--ui-font); text-align: left; cursor: pointer; }
+.editor .look-parts [role=tab] .app-icon { color: var(--ui-muted); }
+.editor .look-parts [role=tab]:hover { background: var(--ui-hover); }
+.editor .look-parts [role=tab][aria-selected="true"] { background: var(--ui-panel); font-weight: 600; box-shadow: 0 0 0 1px var(--ui-border); }
+.editor .look-parts [role=tab]:focus-visible, .editor .look-scope button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.editor .look-nav .look-remove { margin-top: auto; height: 34px; min-height: 0; padding: 0 10px; border: 0; border-radius: 9px; background: var(--ui-panel); color: var(--ui-danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-danger) 45%, var(--ui-border)); font: 600 .8125rem/1 var(--ui-font); cursor: pointer; }
+.editor .look-nav .look-remove:hover { background: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-panel)); }
+.look-preview-area { background: var(--ui-bg); }
+.look-editor > .look-controls { grid-column: 3; padding: 0 16px 40px; border-right: 0; border-left: 1px solid var(--ui-border); background: var(--ui-panel); gap: 14px; }
+.look-controls-head { position: sticky; top: 0; z-index: 4; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 -16px; padding: 18px 16px 14px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); }
+.look-controls-head h2 { margin: 0; font: 650 1.0625rem/1.3 var(--ui-font); letter-spacing: -.01em; } .look-controls-head span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 .8125rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.ed-section-open { display: grid; gap: 12px; min-width: 0; } .ed-section-open + .ed-section-open { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--ui-border); }
+.ed-section-open-title { margin: 0; font: 600 .75rem/1.3 var(--ui-font); letter-spacing: .04em; text-transform: uppercase; color: var(--ui-muted); }
+/* "Nothing to set here" only when the chosen part has no group to show (a scene without answers has no marks or timer). */
+.look-nothing { display: none; } .look-controls fieldset:has(.look-panel:not(:has(.ed-section-open))) + .look-nothing { display: block; }
+@media (max-width: 1180px) and (min-width: 901px) { .look-editor { grid-template-columns: 200px minmax(0, 1fr) 340px; } }
+/* Narrow windows and phones (board LookPhone): the parts as a row of chips, then the preview, then the settings. */
+@media (max-width: 900px) {
+  .look-editor { grid-template-columns: minmax(0, 1fr); }
+  .look-nav { border-right: 0; border-bottom: 1px solid var(--ui-border); overflow: visible; }
+  .look-parts { flex-direction: row; overflow-x: auto; gap: 6px; padding: 2px; scrollbar-width: none; }
+  .editor .look-parts [role=tab] { flex: none; width: auto; height: 40px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ui-border); background: var(--ui-panel); }
+  .editor .look-parts [role=tab][aria-selected="true"] { background: var(--ui-text); color: var(--ui-bg); box-shadow: none; } .editor .look-parts [role=tab][aria-selected="true"] .app-icon { color: inherit; }
+  .look-editor > .look-controls { grid-column: 1; border-left: 0; border-top: 1px solid var(--ui-border); padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .look-controls-head { position: static; }
+}
+.look-nav .look-of { display: grid; gap: 6px; margin: 4px 0 0; font: 600 .6875rem/1.3 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+.look-nav .look-of .dropdown-trigger { min-height: 36px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 400 .875rem/1 var(--ui-font); letter-spacing: 0; text-transform: none; }
+.look-parts { padding: 0; margin: 0; } .editor .look-parts [role=tab] { white-space: nowrap; }
+/* The scene in the preview is looked at, not scrolled: a region that scrolls would need the keyboard too. */
+.look-preview-area .look-scene .tv-screen { overflow: hidden; }
+
+/* The preview (board LookDesktop): one device at a time, its switch and “Play the animations” on top, the stage centred,
+   and along the bottom the scene being shown (a dark pill) and the moments to look at. */
+@media (min-width: 901px) {
+  .look-editor > .look-preview-area { display: flex; flex-direction: column; overflow: hidden; padding: 12px 16px; }
+  .look-preview-area > .look-preview { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .look-preview .look-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .look-preview .look-stage > :is(.look-scene, .look-devices) { display: block; width: 100%; max-width: 760px; min-height: 0; height: auto; }
+  .look-preview[data-device="phone"] .look-stage > :is(.look-scene, .look-devices) { max-width: 340px; height: 100%; }
+  .look-preview .look-scene .preview { display: block; } .look-preview .look-phone { --phone-max-h: min(100%, 640px); margin: 0 auto; }
+  .look-preview .look-devices figure.look-tv .room-preview { min-height: 0; aspect-ratio: 16 / 9; overflow: hidden; }
+}
+.look-preview :is(.look-tv, .look-scene figure.tv) > figcaption, .look-preview .look-phone > figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.look-preview .look-scene .tv-screen { border: 0; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+.look-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.look-preview .look-device { display: flex; flex-wrap: nowrap; gap: 0; padding: 3px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); }
+.editor .look-preview .look-device button { display: flex; align-items: center; gap: 7px; height: 30px; min-height: 0; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); }
+.editor .look-preview .look-device button[aria-pressed="true"] { background: var(--ui-soft); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border); }
+.editor .look-preview .look-play { display: flex; align-items: center; gap: 8px; height: 36px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
+.editor .look-preview .look-play:hover { background: var(--ui-hover); }
+.look-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 16px; }
+.look-scene-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 4px 0 6px; border-radius: 999px; background: light-dark(#15151a, #ededf0); color: light-dark(#fff, #15151a); max-width: 100%; }
+.look-scene-pill.on { box-shadow: 0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-accent); }
+.editor .look-scene-pill .look-scene-name { display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; min-height: 0; padding: 0 4px 0 2px; border: 0; border-radius: 999px; background: none; color: inherit; font: 600 .8125rem/1 var(--ui-font); }
+.look-scene-pill .look-scene-name b { flex: none; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: rgb(128 128 128 / .35); font: 600 .6875rem/1 var(--ui-font); }
+.look-scene-pill .look-scene-name span:not(.visually-hidden) { min-width: 0; max-width: 220px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.editor .look-scene-pill .ed-dropdown.look-scene-pick { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; justify-content: center; border: 0; border-radius: 999px; background: none; box-shadow: none; color: inherit; }
+.editor .look-scene-pill .ed-dropdown.look-scene-pick > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.editor .look-scene-pill .ed-dropdown.look-scene-pick:hover { background: rgb(128 128 128 / .3); }
+.look-preview .look-moments { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; background: none; }
+.editor .look-preview .look-moments button { height: 32px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 999px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
+.editor .look-preview .look-moments button:hover { background: var(--ui-hover); }
+.editor .look-preview .look-moments button[aria-pressed="true"] { border-color: transparent; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-weight: 600; }
+.editor .look-nav .look-remove:disabled { opacity: .45; cursor: default; }
+.look-nav { padding-bottom: 68px; } .look-editor > .look-preview-area { border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+.look-scene-pill .look-scene-name span:not(.visually-hidden) { max-width: 150px; } .look-foot { flex-wrap: nowrap; } .look-preview .look-moments { flex-wrap: nowrap; }
+@media (max-width: 1280px) { .look-foot { flex-wrap: wrap; } .look-preview .look-moments { flex-wrap: wrap; justify-content: center; } }
+
+/* Styles (board LookDesktop): every group under the other; a card is the look's picture with its name under it. */
+.look-panel .style-intro { margin: 0; font: 400 .75rem/1.5 var(--ui-font); color: var(--ui-muted); }
+.look-panel .style-group { display: flex; flex-direction: column; gap: 8px; } .look-panel .style-group + .style-group { margin-top: 8px; }
+.look-panel .style-group-name { margin: 0; font: 600 .6875rem/1.3 var(--ui-font); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); }
+.look-panel .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.editor .look-panel .preset-card:not(.new-style-card) { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 6px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-panel); color: var(--ui-text); font-family: var(--ui-font); text-align: left; box-shadow: none; }
+.editor .look-panel .preset-card:not(.new-style-card):hover { border-color: var(--ui-border-strong); }
+.editor .look-panel .preset-card.on:not(.new-style-card) { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); padding-bottom: 6px; }
+.look-panel .preset-art { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 70px; padding: 8px; box-sizing: border-box; border-radius: 8px; overflow: hidden; }
+.look-panel .preset-art b { font-size: 16px; font-weight: 800; line-height: 1.2; } .look-panel .preset-bars { display: flex; gap: 3px; } .look-panel .preset-bars i { flex: 1; height: 10px; border-radius: 3px; }
+.look-panel .preset-name { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px 2px; font: 600 .75rem/1.3 var(--ui-font); } .look-panel .preset-name strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.look-panel .preset-name .style-in-use { position: static; flex: none; padding: 0; border-radius: 0; background: none; color: var(--ui-accent-text); font: 700 .625rem/1.3 var(--ui-font); font-style: normal; letter-spacing: .02em; text-transform: uppercase; }
+.editor .look-panel .preset-card.new-style-card { min-height: 102px; border: 1px dashed var(--ui-border-strong); border-radius: 12px; font: 500 .8125rem/1.3 var(--ui-font); }
+.look-panel .saved-style { position: relative; } .editor .look-panel .saved-style > .danger-icon { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; min-height: 0; padding: 0; background: var(--ui-panel); }
+.editor .look-panel .saved-style .preset-card { padding-right: 6px; }
+
+/* Colours (board LookDesktopColours): one row per colour: a small swatch, the name, the code on the right, a contrast chip for text colours. */
+.look-panel .color-grid:not(.timer-colors) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.editor .look-panel .color-grid:not(.timer-colors) .color-field { min-height: 0; height: 36px; padding: 0 8px; gap: 10px; border: 0; border-radius: 8px; background: none; box-shadow: none; font: 500 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
+.editor .look-panel .color-grid:not(.timer-colors) .color-field:hover { background: var(--ui-hover); }
+.look-panel .color-grid:not(.timer-colors) .color-field > .color-chip { flex: none; width: 20px; height: 20px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(128 128 128 / .35); }
+.look-panel .color-grid:not(.timer-colors) .color-field-text { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.look-panel .color-grid:not(.timer-colors) .color-field-text code { font: 400 .6875rem/1 ui-monospace, Menlo, Consolas, monospace; color: var(--ui-muted); }
+.look-panel .contrast-chip { flex: none; min-width: 30px; height: 18px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; border-radius: 5px; background: light-dark(#fef3c7, #3a2a0a); color: light-dark(#92400e, #fcd34d); font: 600 .625rem/1 var(--ui-font); font-variant-numeric: tabular-nums; }
+.look-panel .contrast-chip.ok { background: light-dark(#dcfce7, #15301f); color: light-dark(#166534, #86efac); }
+.look-panel .color-grid:not(.timer-colors) .color-field:not(:has(.contrast-chip))::after { content: ''; flex: none; width: 30px; }
+/* Answer colours as lettered squares A B C D and a + */
+.look-panel .swatch-list { counter-reset: answer; gap: 6px; } .look-panel .swatch { counter-increment: answer; width: 36px; height: 36px; border-radius: 9px; }
+.look-panel .swatch > .color-trigger.swatch-pick { border-radius: 9px; } .look-panel .swatch > .color-trigger.swatch-pick .color-chip { border-radius: 9px; }
+.look-panel .swatch::after { content: counter(answer, upper-alpha); position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 700 .75rem/1 var(--ui-font); text-shadow: 0 1px 2px rgb(0 0 0 / .45); pointer-events: none; }
+.look-panel .swatch:is(:hover, :focus-within)::after { opacity: 0; }
+.editor .look-panel .swatch-add { width: 36px; height: 36px; min-height: 0; border: 1px dashed var(--ui-border-strong); border-radius: 9px; background: none; color: var(--ui-muted); }
+/* Readability warnings as a banner on top of the part. */
+.look-panel .look-warnings { order: -1; padding: 10px 12px; border: 0; border-radius: 10px; background: light-dark(#fef3c7, #3a2a0a); color: light-dark(#92400e, #fcd34d); font: 400 .75rem/1.45 var(--ui-font); }
+.look-panel .look-warnings h3 { margin: 0 0 2px; font: 600 .75rem/1.4 var(--ui-font); } .look-panel .look-warnings ul { margin: 0; padding-left: 16px; }
+.look-panel { display: flex; flex-direction: column; }
+/* Timer & sliders (board LookDesktopTimer): the timer first, its styles as tiles; the phones' slider as one segmented row. */
+.look-panel > [data-section="look:timer"] { order: 1; } .look-panel > [data-section="look:sliders"] { order: 2; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--ui-border); }
+.look-panel > [data-section="look:timer"] + [data-section], .look-panel > [data-section="look:sliders"] + [data-section="look:timer"] { border-top: 0; margin-top: 0; padding-top: 0; }
+.look-panel .timer-style-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.editor .look-panel button.timer-style-option { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 64px; min-height: 0; padding: 8px 4px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .6875rem/1.2 var(--ui-font); text-align: center; }
+.editor .look-panel button.timer-style-option:hover { border-color: var(--ui-border-strong); background: var(--ui-panel); }
+.editor .look-panel button.timer-style-option[aria-pressed=true] { border-color: var(--ui-accent); background: var(--ui-panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); }
+.look-panel .timer-style-option > svg { display: none; } .look-panel .timer-style-thumbnail { color: var(--ui-accent-text); font-weight: 700; }
+.look-panel [data-section="look:sliders"] .preset-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 0; padding: 3px; border-radius: 10px; background: var(--ui-soft) !important; }
+.editor .look-panel [data-section="look:sliders"] button.slider-option { display: block; height: 30px; min-height: 0; padding: 0 4px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--ui-muted); font: 600 .75rem/1 var(--ui-font); }
+.editor .look-panel [data-section="look:sliders"] button.slider-option[aria-pressed=true] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
+.look-panel [data-section="look:sliders"] .slider-sample { display: none; }
+.look-panel > :not([data-section]) { order: 90; }
+.look-panel > :is(.style-saved-note, .look-warnings) { order: -1; }
+/* Clock colours as three chips: the swatch and its name. */
+.look-panel .color-grid.timer-colors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.editor .look-panel .timer-colors .color-field { min-height: 0; height: 36px; padding: 0 8px; gap: 8px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); box-shadow: none; font: 500 .75rem/1.2 var(--ui-font); color: var(--ui-text); }
+.look-panel .timer-colors .color-field > .color-chip { flex: none; width: 16px; height: 16px; border-radius: 5px; overflow: hidden; } .look-panel .timer-colors .color-field-text code { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

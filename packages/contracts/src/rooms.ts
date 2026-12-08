@@ -164,7 +164,8 @@ export const HeartbeatReplySchema = z.object({ nonce: z.string(), serverTime: z.
 // Browser hosting menu. Lists only titles and shape, never prompts or answers.
 const HostRoleSchema = z.enum(['owner', 'editor']);
 // `permissions`: the app permissions of the one signed in (all for the owner), so menus show what they may use.
-export const HostAccessSchema = z.object({ role: HostRoleSchema.nullable(), localSignIn: z.boolean(), permissions: z.array(z.string()).optional() }).strict();
+// `simpleEditor`: the one signed in works in the Simple editor (set per person by the owner; never for the owner).
+export const HostAccessSchema = z.object({ role: HostRoleSchema.nullable(), localSignIn: z.boolean(), permissions: z.array(z.string()).optional(), simpleEditor: z.boolean().optional() }).strict();
 export type HostAccess = z.infer<typeof HostAccessSchema>;
 export const HostGameSchema = z.object({ key: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/), title: z.string().min(1).max(160), description: z.string().max(240), stageCount: z.number().int().min(1), timed: z.boolean(), branches: z.boolean(),
   // For the menu: what is in the game, about how long it takes, and its colours (for the cover).

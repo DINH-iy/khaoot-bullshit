@@ -83,7 +83,7 @@ export function ScenePalette({ label, onPick, onCancel, onPrefab, only, inline }
 }
 
 /** The saved prefabs: insert one, or delete it. Loaded when opened. */
-function PrefabMenu({ onInsert }: { onInsert: (content: PrefabContent) => void }) {
+export function PrefabMenu({ onInsert }: { onInsert: (content: PrefabContent) => void }) {
   const [prefabs, setPrefabs] = useState<PrefabSummary[]>(); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const load = () => roomApi('/api/host/prefabs').then(data => setPrefabs(PrefabListSchema.parse(data).prefabs)).catch(() => setError(t('prefabsFailed')));
   useEffect(() => { void load(); }, []);

@@ -9,6 +9,7 @@ import { newId, roomApi } from './api.js';
 import { useRoom } from './use-room.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { BigCode, CopyIcon, JoinLink, JoinQr, publicJoinUrl } from './join-qr.js';
+import { HOST_LOBBY_TEXTS, HostInviteCard, HostLobbyChecks } from './host-lobby.js';
 import { StageTimer, useRemaining } from './stage-timer.js';
 import { ConnectionMenu, FloatingScores, HostDialog, Popover, RoundBar } from './room-chrome.js';
 import { Icon } from '../presentation/icons.js';
@@ -237,7 +238,7 @@ export function RoomScreen() {
   const look = useBuiltLook(lookInput); const t = look.text;
   // The host's own controls follow the language chosen in this browser; players' words stay the game's texts (t).
   const fromEditor = previewEditorId(initial.search);
-  const h = useTexts(HOST_TEXTS); const management = useTexts(ROOM_MANAGEMENT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS);
+  const h = useTexts(HOST_TEXTS); const hl = useTexts(HOST_LOBBY_TEXTS); const [settingsTab, setSettingsTab] = useState<SettingsTab>('game'); const management = useTexts(ROOM_MANAGEMENT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS);
   const lookStyle = useThemeStyle(look.theme); const lookClass = themeClass(look.theme);
   // Animation moments.
   const stageRef = useRef<HTMLElement>(null); const answersRef = useRef<HTMLDivElement>(null); const savedRef = useRef<HTMLParagraphElement>(null);
@@ -400,6 +401,13 @@ export function RoomScreen() {
         {state.view.status === 'LOBBY' && !state.arcade && <section className={role === 'player' && me ? 'lobby lobby-phone' : 'lobby'} aria-labelledby="lobby-heading">
           {role === 'player' ? (me ? <PlayerLobby state={state} me={me} onChangeLook={() => setEditingLook(true)} onOpenGames={game => setOpenGames({ game, at: Date.now() })} />
             : <><h2 id="lobby-heading">{t('lobby.playerTitle', { name: '' })}</h2><p>{t('lobby.playerText')}</p></>)
+            // The host's own screen (board LobbyHost): the players, each with their tools; joining is in the panel on the right.
+            : role === 'host' && !onBench ? <div className="host-lobby host-sheet players">
+              <h2 id="lobby-heading">{t('players.title', { count: state.players.length })}</h2>
+              <HostPlayerList state={state} disabled={disabled} send={command} onError={setError} listRef={playersRef} />
+              <p className="host-lobby-hint">{hl('hint')}</p>
+              <ExpectedPeople state={state} sessionId={state.view.sessionId} onError={setError} />
+            </div>
             : <>{/* Like a party game's lobby: how to join across the top, then a stage of seats that fill up as people join. */}
               {/* On the test bench the phones are added with its + and the room code is in its bar: no join strip there. */}
               {!onBench && <div className="lobby-band">
@@ -499,6 +507,11 @@ export function RoomScreen() {
 
       {host && <aside className="room-controls" aria-label={h('hostControls')}>
         {primary && <button className="primary big" disabled={disabled || ('blocked' in primary && primary.blocked)} onClick={primary.run}>{primary.label}</button>}
+        {state.view.status === 'LOBBY' && !state.tryout && <>
+          <p className="host-start-sub">{state.players.length === 1 ? hl('startSubOne') : hl('startSub', { count: state.players.length })}</p>
+          <HostLobbyChecks state={state} onSettings={() => setSheet('settings')} onScreen={() => setSheet('invite')} />
+          {!onBench && <HostInviteCard state={state} benchHref={`/?bench=${sessionId}${fromEditor ? `&fromEditor=${fromEditor}` : ''}`} />}
+        </>}
         {!state.tryout && poolDuel && running && stage?.status === 'CLOSED' && !stage.revealed &&
           <button type="button" className="ghost small-button" disabled={disabled} onClick={() => {
             if (confirm(poolText('confirmSkip'))) command('stage.advance', { stageRunId: stage.id });
@@ -533,18 +546,25 @@ export function RoomScreen() {
           {([['settings', 'settings', h('roomSettings')], ['invite', 'tv', h('sharedAndInvite')], ['players', 'users', h('playersCount', { count: state.players.length })], ['lobby', 'undo-2', h('backToLobby')]] as const).map(([key, icon, label]) =>
             (key !== 'lobby' || (!state.tryout && hostAccess?.role === 'owner')) && (state.view.status !== 'LOBBY' || (key !== 'lobby' && key !== 'players')) && <button key={key} type="button" className="icon-tool" aria-label={key === 'players' ? undefined : label} title={label} aria-expanded={sheet === key} onClick={() => setSheet(sheet === key ? null : key)}><Icon name={icon} />{key === 'players' && <><span className="visually-hidden">{h('playersHidden')}</span><span className="tool-count">{state.players.length}</span></>}</button>)}
         </div>
-        {sheet === 'settings' && <HostDialog portal={roomRoot.current} title={h('roomSettings')} icon="settings" onClose={() => setSheet(null)}><div className="settings-layout">
-          <div className="settings-col"><h3>{h('phonesWaiting')}</h3><SideGamesSwitch state={state} sessionId={state.view.sessionId} onError={setError} />
-            <h3>{h('joining')}</h3><SeatApprovalSetting state={state} sessionId={state.view.sessionId} onError={setError} /><SignupSetting state={state} sessionId={state.view.sessionId} onError={setError} /><TestBenchSetting state={state} sessionId={state.view.sessionId} onError={setError} />
-            {hostHref && <p className="control-back"><a className="link-button" href={hostHref}>
-              {hostAccess?.role === 'owner' ? h('backToHostMenu') : r('editGames')}
-            </a></p>}
-            {state.view.status !== 'FINISHED' && <button type="button" className="danger" disabled={disabled || busy} onClick={() => {
-              if (!confirm(management('closeAsk'))) return;
-              setBusy(true);
-              void roomApi(`/api/rooms/${sessionId}/close`, {}).then(leaveClosedRoom).catch(() => setError(management('closeFailed'))).finally(() => setBusy(false));
-            }}>{management('closeRoom')}</button>}</div>
-          <RoomSettings state={state} sessionId={state.view.sessionId} onError={setError} /></div></HostDialog>}
+        {sheet === 'settings' && <HostDialog portal={roomRoot.current} title={h('roomSettings')} icon="settings" onClose={() => setSheet(null)}><div className="room-settings-tabs">
+          {/* Six short tabs (boards HostRoomSettings*): one group of settings at a time. */}
+          <div className="room-settings-nav" role="tablist" aria-orientation="vertical" aria-label={h('roomSettings')}>{SETTINGS_TABS.map(([key, icon, name]) =>
+            <button key={key} type="button" role="tab" aria-selected={settingsTab === key} onClick={() => setSettingsTab(key)}><Icon name={icon} />{key === 'game' ? h('duringGame') : hl(name)}</button>)}</div>
+          <div className="room-settings-panel" role="tabpanel" aria-label={hl(SETTINGS_TABS.find(tab => tab[0] === settingsTab)![2])}>
+            {(settingsTab === 'game' || settingsTab === 'sound' || settingsTab === 'host') && <RoomSettings key={settingsTab} part={settingsTab} legend={settingsTab === 'game' ? h('duringGame') : hl(SETTINGS_TABS.find(tab => tab[0] === settingsTab)![2])} state={state} sessionId={state.view.sessionId} onError={setError} />}
+            {settingsTab === 'waiting' && <fieldset className="room-settings"><legend>{hl('setWaiting')}</legend><SideGamesSwitch state={state} sessionId={state.view.sessionId} onError={setError} /></fieldset>}
+            {settingsTab === 'joining' && <fieldset className="room-settings"><legend>{hl('setJoining')}</legend><SeatApprovalSetting state={state} sessionId={state.view.sessionId} onError={setError} /><SignupSetting state={state} sessionId={state.view.sessionId} onError={setError} /><TestBenchSetting state={state} sessionId={state.view.sessionId} onError={setError} /></fieldset>}
+            {settingsTab === 'room' && <><RoomSettings part="room" legend={hl('setRoom')} state={state} sessionId={state.view.sessionId} onError={setError} />
+              {hostHref && <p className="control-back"><a className="link-button" href={hostHref}>
+                {hostAccess?.role === 'owner' ? h('backToHostMenu') : r('editGames')}
+              </a></p>}
+              {state.view.status !== 'FINISHED' && <button type="button" className="danger" disabled={disabled || busy} onClick={() => {
+                if (!confirm(management('closeAsk'))) return;
+                setBusy(true);
+                void roomApi(`/api/rooms/${sessionId}/close`, {}).then(leaveClosedRoom).catch(() => setError(management('closeFailed'))).finally(() => setBusy(false));
+              }}>{management('closeRoom')}</button>}</>}
+            <p className="room-settings-foot">{hl('setFoot')}</p>
+          </div></div></HostDialog>}
         {sheet === 'invite' && <HostDialog portal={roomRoot.current} title={h('sharedAndInvite')} icon="tv" size="compact" onClose={() => setSheet(null)}>
           <div className="invite-join"><JoinQr origin={location.origin} roomCode={state.roomCode} link={false} />
             <div className="invite-code"><h3>{h('invitePlayers')}</h3><BigCode roomCode={state.roomCode} copy /><JoinLink url={publicJoinUrl(location.origin, state.roomCode)} copy /></div></div>
@@ -555,7 +575,8 @@ export function RoomScreen() {
             {displayUrl ? <span className="invite-display-open"><a className="invite-action" href={displayUrl} target="_blank" rel="noreferrer">{h('openDisplay')}</a><CopyIcon text={displayUrl} label={h('copyDisplayLink')} icon="link" /></span>
               : <button className="ghost" onClick={() => { void roomApi<{ token: string }>(`/api/rooms/${sessionId}/display`, {}).then(result => setDisplayUrl(`${location.origin}/?room=${sessionId}&display=1#access=${result.token}`)).catch(() => setError(h('displayFailed'))); }}>{h('createDisplayLink')}</button>}</div>
         </HostDialog>}
-        {state.view.status === 'LOBBY' && <section className="host-sheet players" aria-labelledby="players-heading"><h2 id="players-heading">{t('players.title', { count: state.players.length })}</h2>
+        {/* On the test bench the lobby keeps the seats on the left, so the players stay in this panel. */}
+        {state.view.status === 'LOBBY' && onBench && <section className="host-sheet players" aria-labelledby="players-heading"><h2 id="players-heading">{t('players.title', { count: state.players.length })}</h2>
           <HostPlayerList state={state} disabled={disabled} send={command} onError={setError} />
           <ExpectedPeople state={state} sessionId={state.view.sessionId} onError={setError} /></section>}
         {sheet === 'players' && state.view.status !== 'LOBBY' && <HostDialog portal={roomRoot.current} title={t('players.title', { count: state.players.length })} icon="users" onClose={() => setSheet(null)}><section className="host-sheet players in-dialog" aria-label={h('players')}>
@@ -619,6 +640,8 @@ function OptionsBoard({ input, route = false }: { input: NonNullable<StageInput>
 }
 
 /** The host screen inside the test bench (its frame is opened with `&bench=1`). */
+const SETTINGS_TABS = [['game', 'play', 'setGame'], ['sound', 'volume-2', 'setSound'], ['host', 'clock', 'setHost'], ['waiting', 'gamepad-2', 'setWaiting'], ['joining', 'door-open', 'setJoining'], ['room', 'monitor', 'setRoom']] as const;
+type SettingsTab = typeof SETTINGS_TABS[number][0];
 const onBench = first.searchParams.get('bench') === '1' && typeof window !== 'undefined' && window.top !== window.self;
 // (`&bench=real`: on the bench with real phones joining too, so the join strip stays.)
 

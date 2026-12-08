@@ -22,6 +22,7 @@ const presets = ['blank', 'heading', 'instructions', 'points'] as const;
 type Preset = typeof presets[number];
 const fontNames = { system: 'fSystem', rounded: 'fRounded', serif: 'fSerif', slab: 'fSlab', mono: 'fMono', condensed: 'fCondensed', playful: 'fPlayful', elegant: 'fElegant' } as const;
 
+const MORE_KEY = 'party.editor.textTools';
 export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measurePlacement, readOnly }: {
   stage: Stage;
   readOnly: boolean;
@@ -44,7 +45,7 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
   const contentTarget = timerSelected ? 'timer' : target;
   const timerPosition = timerSelected ? sceneTimerPlacement(stage) : undefined;
   const placement = timerSelected ? timerPosition : selected?.placement ?? primaryPlacement;
-  const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : 'lQuestion');
+  const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice' ? 'lQuiz' : 'lQuestion');
   const primaryField = target === 'titleStyle' ? 'title' : 'prompt';
   const textLabel = selected ? t('box', { number: boxes.indexOf(selected) + 1 }) : primaryField === 'title' ? fields('title') : promptLabel;
   const textValue = selected ? (selected.source === 'places' ? pointsText : selected.text) : String(stage[primaryField] ?? '');
@@ -62,6 +63,9 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
   ];
   const [removing, setRemoving] = useState<string>();
   const [formatting, setFormatting] = useState(false);
+  // Open when left open last time, and whenever something other than the main text is picked.
+  const [more, setMoreState] = useState(() => { try { return localStorage.getItem(MORE_KEY) === '1'; } catch { return false; } });
+  const setMore = (open: boolean) => { setMoreState(open); try { localStorage.setItem(MORE_KEY, open ? '1' : '0'); } catch { /* this visit only */ } };
   const index = selected ? boxes.indexOf(selected) : -1;
   const onFormat = (patch: SceneTextStyle | null) => edit(current => updateTextFormat(current, target, patch), `format-${target}`);
   const move = (direction: -1 | 1) => {
@@ -126,13 +130,8 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
     edit(current => setSceneTextBoxes(current, [...boxes, { key, text: text[preset], size: sizes[preset], ...(preset === 'points' ? { source: 'places' as const } : {}) }]), 'textBoxes');
     onSelect(`box:${key}`);
   };
+  const moreOpen = more || contentTarget.startsWith('box:') || contentTarget === 'timer';
   return <div className="canvas-text-controls">
-    {!readOnly && <div className="canvas-text-tools">
-      <Dropdown label={t('add')} placeholder={`+ ${t('add')}`} value="" onChange={value => add(value as Preset)}
-        options={presets.map(value => ({ value, label: t(value) }))} disabled={boxes.length >= MAX_SCENE_TEXT_BOXES} />
-      {!timerSelected && <button type="button" className="small-button" aria-expanded={formatting} onClick={() => setFormatting(!formatting)}>{t('format')}</button>}
-    </div>}
-    {!readOnly && (targets.length > 1 || formatting) && <label>{t('edit')}<Dropdown label={t('edit')} value={contentTarget} onChange={value => onSelect(value as SceneContentTarget)} options={targets} /></label>}
     {timerSelected && <label>{lookText('timerStyle')}<Dropdown label={lookText('timerStyle')} value={sceneTimerStyle(stage) ?? ''}
       options={[{ value: '', label: lookText('timerInherited') },
         ...TIMER_STYLES.map(value => ({ value, label: lookText(TIMER_STYLE_LABELS[value]) }))]}
@@ -159,6 +158,17 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
           onSelect('promptStyle');
         }} onCancel={() => setRemoving(undefined)} />}
     </>}
+    {/* The layout tools (board SceneCanvas): text boxes, where a box sits and how its text is set. Closed until asked for,
+        or until a box or the timer is picked on the canvas; it stays as you left it. */}
+    {!readOnly && <details className="canvas-more" open={moreOpen} onToggle={event => { const open = event.currentTarget.open; if (open !== moreOpen) setMore(open); }}>
+      <summary><span><strong>{t('moreTitle')}</strong><small>{t('moreSub')}</small></span></summary>
+      <div className="canvas-more-body">
+    {!readOnly && <div className="canvas-text-tools">
+      <Dropdown label={t('add')} placeholder={`+ ${t('add')}`} value="" onChange={value => add(value as Preset)}
+        options={presets.map(value => ({ value, label: t(value) }))} disabled={boxes.length >= MAX_SCENE_TEXT_BOXES} />
+      {!timerSelected && <button type="button" className="small-button" aria-expanded={formatting} onClick={() => setFormatting(!formatting)}>{t('format')}</button>}
+    </div>}
+    {!readOnly && (targets.length > 1 || formatting) && <label>{t('edit')}<Dropdown label={t('edit')} value={contentTarget} onChange={value => onSelect(value as SceneContentTarget)} options={targets} /></label>}
       {!readOnly && <div className="slide-position-values">
         <label>{t('horizontalPosition')}<NumberSetting live key={contentTarget} value={placement?.x} min={0} max={100} step={0.1}
           placeholder={t('auto')} onChange={value => setPlacement('x', value)} /></label>
@@ -211,6 +221,8 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
         options={SCENE_TEXT_OVERFLOWS.map(value => ({ value, label: t(value) }))} /></label>
       {hasTypography && <button type="button" className="small-button canvas-layout-wide" onClick={() => onFormat(typography)}>{t('resetBoxType')}</button>}
     </div>}
+      </div>
+    </details>}
   </div>;
 }
 

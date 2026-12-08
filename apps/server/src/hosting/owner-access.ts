@@ -80,14 +80,15 @@ export function createOwnerAccess(app: FastifyInstance, config: Config, client: 
     const found = await personFromCookie(client, request.headers.cookie);
     if (!found?.person.roleId) return null;
     const role = await client.accessRole.findUnique({ where: { id: found.person.roleId }, select: { permissions: true } });
-    return role ? { role: 'editor' as const, personId: found.person.id, name: found.person.name, permissions: new Set(role.permissions) as ReadonlySet<string> } : null;
+    return role ? { role: 'editor' as const, personId: found.person.id, name: found.person.name, simpleEditor: found.person.simpleEditor === true, permissions: new Set(role.permissions) as ReadonlySet<string> } : null;
   };
   const navigationAccess = async (request: FastifyRequest) => {
     checkRequest(request, 'access');
     if (!settings) return { role: null, localSignIn: false };
     const identity = await editorIdentity(settings, request); const role = identity?.role ?? null;
     return { role, localSignIn: role !== 'owner' && request.headers['sec-fetch-site'] === 'same-origin' && Boolean(localToken(settings, request)),
-      ...(identity ? { permissions: [...identity.permissions].filter(permission => (APP_PERMISSIONS as readonly string[]).includes(permission)) } : {}) };
+      ...(identity ? { permissions: [...identity.permissions].filter(permission => (APP_PERMISSIONS as readonly string[]).includes(permission)) } : {}),
+      ...(identity && 'simpleEditor' in identity && identity.simpleEditor ? { simpleEditor: true } : {}) };
   };
   /**
    * Working on games: the owner, or a person the owner gave editor rights to.

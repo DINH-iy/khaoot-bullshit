@@ -214,3 +214,307 @@ Not started yet: the header line with the time bar, the shared-screen layouts (Q
 - Waiting for your decisions: 4.1 (tap = saved, tiles by answer count), 4.6 (room closed page, seat taken page), 3.5 (KLIPY key), 3.2 (break icon default), the “More/Menu” name.
 - Next to build (no game-style decisions): **6.1 host menu** (boards Host, HostNoSel, HostBar, HostClose, HostGames, HostNew, HostImport, HostPhone; today's menu was screenshotted as `test-results/design-compare/Host-app.png`). It is a big rebuild: the owner bar (Host · Games · Editor · Admin as one segmented control, Join as a player, language, avatar), open rooms as two cards a row with the code large and Return to room, “Choose a game” with search and category filters, game cards with a cover in the game's own colours and answer-colour stripes, Your games / Built-in games sections.
 - The check copy of the app (ports 3002/5174, throwaway database) and the comparison scripts live in the session's scratch folder; `scripts/design/.tmp-vite-check.config.mjs` is the only temporary file in the repo and can be deleted.
+
+## 23. Step 6.1 (host menu): partly built
+
+Side-by-sides: `HostNoSel`, `HostBar` (real data on the check copy).
+
+- **The owner bar** (p. Party ▾ · Host / Games / Editor / Admin as one segmented control · Join as a player · EN · avatar) is not done: it waits with the admin pages (last). The Patch notes button therefore still sits in the page header.
+- **Your games page** (HostGames), **New game** (HostNew) and **Import from text** (HostImport) keep their old layout; they are behind *Manage your games*. **Close a room?** uses the shared Dialog (HostClose shows it dark; it follows the device's light/dark).
+- **HostPhone** (host menu on a phone) not compared; the panel becomes a bottom sheet there.
+- Room cards show the player count but no faces, and no “question 4 of 8” (the menu data has neither).
+- Covers use the game's colours and answer stripes but not its own font (the facts do not carry it).
+- A game with no card facts (older server) shows a plain card.
+- The new `card` field on your games is checked in `apps/server/test/database/editor/authoring.integration.test.ts` (passes).
+- **Not from the redesign:** in the same file, *lists only charts in accessible drafts…* fails: the chart list now also returns `dataKey`, `sourceSeries`, `sourceUrl` and `stored`, which the test's exact list does not expect. `graph-library.ts` has no uncommitted changes, so this came in with an earlier commit. Decide: update the test, or stop returning those fields.
+- The panel's *Open room* button is named just “Open room” (the panel itself carries the game's title).
+- Browser tests now use helpers `openRoomFor` (card → Open room) and `yourGames` (Manage your games).
+
+## 24. Handover after 6.1 (7 Dec 2026)
+
+- `npm run check` passes (966 unit tests) with everything up to 6.1 in.
+- Browser tests run for 6.1 (desktop Chrome): hosting, room-features, authoring, game-sharing, roles, languages, save-points, together, show, side-games, minigame-tryout. All pass except the already listed *every hosted minigame opens…* (`brick-rally` missing in the test's own map; not from the redesign). Other browser test files were not rerun after 6.1.
+- The Return to room button is a plain button with the shared button classes so it can carry the room code in its name (the shared Button ignores `aria` when it has a label). Decide: let Button accept a longer name.
+- Texts `openRoomLabel` (host panel), `codeCopied` and `copyCodeLabel` are no longer used by the host page; clean up with the language pass.
+- **Next: step 7.1 (editor shell).**
+
+## 25. Step 7.1 (editor shell): built, named differences
+
+Side-by-sides: `EditorDesktop`, `EditorDesktopCommand`, `EditorDesktopPublish`, `EditorPhone`, `EditorPhoneMenu`, `EditorPhonePublish` (a copy of Friday Night Chaos on the check copy, two problems made on purpose). The bar, popovers, command menu, dock and sheets match; what differs in the pictures is the map under them (step 7.2), real content (names, texts of the problems) and ⌘ instead of Ctrl (the check ran on a Mac).
+
+Deliberate differences:
+- **Library is two rows** (*Media library*, *Graph library*) instead of one *Library · Media and graphs*: they are two separate dialogs today. One Library comes with 7.3 (media library, graph library).
+- **Copy or export** opens today's export panel, now with *Make a copy of this game* in it; the board's own dialog is 7.6. *Versions* opens today's Save points panel, *Share & invite* today's invite panel (7.6).
+- **The name is a field** (looks like text, a field on hover/focus) instead of a button that turns into one; on a phone too.
+- **Badge**: *Draft* while there are unpublished changes, *v3* when the published version has everything. A built-in game's own version gets a second badge *Your version*. With View only on, a *View only* badge shows (click to edit again); the board has no place for this state.
+- **“about N min”** has the scene and party-choice counts as its tooltip; the board shows “5 scenes · 1 party choice” on the map (7.2).
+- **Who is editing**: the app's own colours per person; the stack opens your name and the list of people (the board only has a tooltip). On a phone the name can't be changed (not on the board): decide where it goes.
+- **Publish popover titles** for the states the board doesn't show: *Ready to publish*, *v3 is live · Nothing new to publish*, *Saving your last changes…*, and *Publish it to play it in a room.* for a game never published.
+- **Rehearse rows go grey with the reason** in their second line (*Fix 2 problems first*, *Wait until the game is saved*, *Select one scene first*).
+- **Command menu**: with no search it shows 3 scenes (selected, then with problems, then the first ones); typing searches every scene, every scene type to add and every command. *Add a minigame…* adds a minigame scene (its game is picked in the scene); the picker with covers is 7.2. *Minigame draw with routes* is not in the command menu (it places several scenes; add it from the map).
+- **A = Add scene** (single key) waits for the add picker in 7.2; A then Q / V / M works now.
+- **Phone game menu**: no Host menu / Admin rows (as on the board; they are behind the back arrow → Your games). *Play as a player* is no longer in the editor's menu.
+- **History** stays as the button bottom left on a laptop until 7.2 (board Ed_history). **On a phone there is no History button now** (the dock sits there): it comes back with 7.2.
+- **Feedback tab** (right edge) lies over the phone sheets, as it does over every dialog.
+- Between phone and 1440: under 1240 Search loses its word, under 1160 the tabs are icons, under 860 the minutes go.
+- Tooltips show on hover and keyboard focus; texts are English only (bar.text.ts).
+
+Tests:
+- `tests/e2e/editor.spec.ts` had not been run since 6.1: its `openCopy` helper still looked for *New game* on the Host page (now behind *Manage your games*). Fixed with the `yourGames` helper.
+- Browser tests changed for the new bar: Publish (`.bar-publish` → *Publish vN*), *Play vN*, Rehearse menu (*From the start*, *From “…”*, *Test bench*), *Copy or export*, *Share & invite*, View only (menu item + badge), problems (bar button / phone dock), who is editing.
+- Left in the code, unused now: the `.app-logo-*` / `.app-navigation*` rules in owner/owner-nav.css and several old texts in shell.text.ts (playPublish, rehearseStart…, viewing, editing…); clean up with the language pass.
+
+Dev setup:
+- **An old check server (process 2677, started 2 December) is still listening on port 3002**; stopping it was not allowed in this session. This session's check copy runs on 3003 / 5175 with its own throwaway database and a Vite config in the session's scratch folder; `scripts/design/.tmp-vite-check.config.mjs` (3002 / 5174) is unused and can be deleted together with that old process.
+- The dev proxy problem of §6 (`ORIGIN_REJECTED`) is avoided in the check copy by letting the proxy keep the page's own Host (`headers: { host }` on the proxy target). The same line in apps/web/vite.config.ts would fix `npm run dev`: decide.
+- `npm run design:compare` cannot sign in or open a menu first; the comparisons were made with a scratch script that takes the screenshot signed in and in the right state, then draws the same board | app | difference picture. Decide whether to add that to scripts/design/ (same question as §2).
+
+## 26. Step 7.2 (Flow editor): built, named differences
+
+Side-by-sides: `FlowDesktop`, `FlowDesktopAdd`, `FlowDesktopGames`, `FlowDesktopContext`, `FlowDesktopMulti`, `Ed_history`, `Ed_prefab`, `FlowPhone`, `FlowPhoneScene`, `FlowPhoneAdd`, `FlowPhoneMap` (the copy of Friday Night Chaos on the check copy).
+
+Deliberate differences:
+- **Card size and the lines stay the app's.** Cards are 264 wide (the board: 202) with ports where the model has them, and arrows keep their straight legs, corners, bend points and arrowheads (the board: curves, no heads). Saved maps hold these positions and bends, so changing them would move every existing game's map. Cards now hug their content; a party choice keeps its route rows inside the card (the board draws two dots and the names on the lines).
+- **Grid** stays 24 px (snapping), the board draws 22.
+- **Card pictures** are drawn from the scene's kind (title, routes, tiles, podium, or its icon), not a real small render of the scene.
+- **The colours of the editor** now come from the `--ui-*` tokens everywhere (accent, borders, panels); the Scene editor and Look & feel keep their old layout until 7.3 / 7.5 but have the new colours.
+- **Scene panel**: the fields under the preview are today's (route names, where next) in the board's type sizes; the board's *Who decides*, *Vote time*, *On a tie* and the *Quick settings* (time, points, who plays) are in the Scene editor only. Decide whether the panel should get those quick settings.
+- **Try it / Try this scene** rehearses only that scene in a practice room (new tab); grey while the game is saving.
+- **History** has no closed state on the boards: it is the clock button at the end of the bottom-left bar (with the number of steps); on a phone it is not reachable yet (decide: a row in the game menu?).
+- **Tidy up** is still a menu (rows, one line, line up, straighten); the board shows one button.
+- **Multi-select bar**: *Line up* lines the scenes up in a row (a column is in Tidy up); *Delete* asks first (the same dialog as the Delete key).
+- **Add scene picker**: clicking a scene adds it at once (the right column shows the highlighted one); the preview is the type's icon or the game's cover, not a real render; chips are *Phones* and the category. *Your prefabs* has no count. On a phone one category shows at a time (the board lists all under each other) and *Recent* appears once something was added.
+- **Right-click menu** keeps today's words (*Open scene*, *Delete scene…*); *Paste* only shows when something was copied.
+- **Empty game**: *Start from a built-in game* goes to Your games (New game → Start from), since a game's content cannot be swapped from inside the editor.
+- **Phone map**: pinch to zoom is not built (drag moves, the zoom menu and *Show all* zoom); the board's hint is shortened to *Drag to move*.
+- **Not restyled yet**: the route group's frame, *Group colour* and *Rename group* dialogs (Ed_group), *Replace scene type* (Ed_replace), the arrow's own toolbar, the Tips bubble. They work as before in the new colours.
+- New texts are English only (flow.text.ts, scene-picker.text.ts, bar.text.ts).
+
+## 27. Step 7.3 (Scene editor): frame first (the rest: §30)
+
+Done (compare with `SceneDesktop`): list, tools row, parts strip, panel head and field sizes. Not compared with `design:compare` yet.
+
+Open, in the order I would build it:
+1. **Panel tabs per scene type** (Question · Points · Players & time · Music · Notes, and the sets for the other 16 types on the SceneType* boards). Today the same settings are folding sections under each other (Parts, Content, Timing, Points…). This is the biggest part of 7.3: every section has to be assigned to a tab per type.
+2. **Parts**: the board shows a scene's questions as a filmstrip with a small render of each (“4 / 8”); the strip is there now, but each tile only says “Part 1 · Quiz”, and adding / reordering parts is still in the panel's *Parts* section.
+3. **Canvas** (SceneCanvas, …Picture, …Answer): the floating text toolbar (A− A+ B Highlight Translate), handles, snap guides and layer buttons keep today's look; the “SHARED SCREEN / Add media” row above the canvas is today's.
+4. **Scene list**: route heads still read “Route: Music” with “1 scene” (the board: a dot and “Music route”); folding the list to a rail (SceneDesktopNotes) is not built; *Add* is the + icon (opens today's palette, not the new picker).
+5. **Try this scene** (SceneTry, PhoneTry), **media library and trim** (SceneMedia*), **translations** (Translations*), **graph library** (GraphLibrary*), the **phone** layouts (ScenePhone*): today's dialogs in the new colours.
+- The key T for *Try this scene* is on the board but not wired.
+- The panel is named by its kind (“Cutscene”, as before) for screen readers; the scene's name under it is a paragraph, not a heading.
+
+## 28. Browser tests after 7.1–7.3 (desktop Chrome, one worker)
+
+- **Not from the redesign:** `remaining-feedback.spec.ts` › *editor practice plays a draft quiz and minigame…* looks for a *Close* button in the practice preview of a phone minigame, but that dialog's button reads *Back to editor* there (`scene-preview.tsx`, unchanged). Neither file has uncommitted changes. Decide: the test or the label.
+- **Not from the redesign:** `editor.spec.ts` › *the Flow editor moves…* used `getByLabel('Text on every screen')`, which also matches the Move / Resize / Rotate handles of that text box; the test now asks for the textbox.
+- A browser test run that is stopped half-way leaves its throwaway database (`network_e2e_…_test`) in the test PostgreSQL; two such runs were stopped in this session. They can be dropped.
+- **Fixed on the way:** in the *Group colour* dialog, Escape with the custom colour picker open closed the whole dialog (this Chrome turns Escape in a modal dialog into a close request and the picker never gets the key). The dialog now hands that request to the picker. The same can happen wherever a colour picker sits in a native `<dialog>`: worth a look in Look & feel (7.5).
+- The scene panel on the map floats as on the board, but the map gives up its width while it is open (a card under the panel could not be reached).
+- Notices on the map (“Copied 2 scenes.”) now show as a small dark toast over the bottom of the map; they do not have Undo buttons yet.
+- **Run and passing** (after 7.1–7.3's frame): `npm run check` (966 unit tests), and in the browser `editor`, `together`, `minigame-draw-scene`, `group-five`, `languages`, `game-sharing`, `save-points` (32 tests), plus `show`, `scene-text`, `slide-images`, `host-notes-and-preview`, `authoring`, `styles`, `draw-the-graph`, `scene-media` except the ones below.
+- **Still failing, already listed as not from the redesign:** `look.spec` (the heading font Didot on the phone, §13) and `scene-media.spec` › *a song goes on the game’s playlist…* (“Advanced mix” order, §8).
+- **Failing, not checked whether the redesign caused it:** `cut-the-line.spec` › *takes a cut in tenths…*: at 320 × 568 the phone in the practice preview is 298 px high, the test wants more than 380. The preview no longer counts the editor's dock when it sits in a dialog; that did not change the number. Needs a look with the test from before the redesign.
+- `host-notes-and-preview.spec` had not been run since 6.1: it looked for a game card on the Host page; it now opens *Your games* (`#my-games`) first.
+- **Not rerun in this session (handover item H):** the other browser test files (rooms, minigames, arcade, admin…) and the comparison of the 15 built-in styles with `screenshots/redesign-baseline-presets`. Nothing on the stage (shared screen, phones) was touched in 7.1–7.3.
+
+## 29. Handover (8 December 2026)
+
+- Built in this session: **7.1** (editor shell), **7.2** (Flow, laptop and phone) and the **frame of 7.3** (Scene editor). §25–§27 say what differs from the boards and what is open in each.
+- **Next: the rest of 7.3**, starting with the panel's tabs per scene type (§27, point 1), then 7.4–7.8, then B–H of the plan.
+- This session's check copy (server 3003, web 5175) is stopped. Its throwaway database (`design_check_…_test` in the test PostgreSQL) is dropped when it stops cleanly; I did not verify that, so it may still be there next to the `network_e2e_…_test` ones (§28). The old process on port 3002 is still running (§25).
+
+## 30. Step 7.3 (Scene editor): the rest, built 8 Dec 2026 (continues §27)
+
+Built (boards SceneDesktop, SceneDesktopNotes, SceneType*, ScenePhone, ScenePhoneScenes, Translations*, SceneTry, SceneMedia):
+- **Panel tabs per scene type**: *Content* (*Question* on a quiz, *Game* on a minigame, *Teams* on Pick teams) · *Deciding* (party choice) · *Points* · *Players & time* · *Music* · *Notes*. A scene opens on its first tab; picking something on the canvas goes back to it. The dot on the first tab says the part has a problem.
+- **Parts strip** under the canvas: dark tiles with number, text and kind; move earlier, remove (red) and *+ Part* at its end. A scene with one part gets *Add a part* in its ••• menu.
+- **Scene list**: folds to a rail of icons (remembered in this browser); route heads read “Music route” with a dot; *Add* opens the new picker.
+- **Under the canvas**: the part's first problem as an amber line. **T** tries the scene.
+- **Languages**: the Notes tab lists the game's languages with their count; a row opens the *Languages* dialog (every text of the game next to its translation, a tab per language, *Only missing*, copy the original, remove a language).
+- **Phone**: ‹ scene › on top (the name opens the scene list as a sheet), the scene fitted to the width, *Screen | Phone* and *Try it*, the parts as numbers, then the tabs.
+- **Try this scene**: “Try: <scene>”, the practice chip, arrows between parts, the foot line. **Media library**: the new sizes and colours.
+
+Named differences and open points:
+1. **Fields inside the tabs keep today's controls** (stacked radio lists, tick boxes, fieldsets with a legend). The board's controls (segmented rows, switches, steppers, list rows with a grip, chips) are not applied field by field; so no board of `SceneType*` matches below the tab row.
+2. **The dot on the first tab** shows for any problem of the part, also one that is about points or players.
+3. **Timer**: on *Players & time*, except on a quiz question (in *Question*), a party choice (in *Deciding*) and a duel (betting time stays in *Content*). The board's “Moves on: Host continues | After a timer” for a cutscene is one field, *Timer*, empty meaning the host continues.
+4. **Tabs do not remember** where you were when you select another scene (the board resets too); the old folding groups did remember.
+5. **Canvas** (SceneCanvas, …Picture, …Answer): the text toolbar is today's (it shows when text is selected, with size, B, I, U), not the board's A− A+ B Highlight Translate over the selected box; handles, snap guides and layer buttons are today's. The “SHARED SCREEN / Add media” row above the canvas is today's.
+6. **Parts strip**: the tiles say the part's text, not a small render with its answer colours; parts cannot be dragged into another order (only *move earlier*).
+7. **Scene list**: the rail has no route heads; *Add* in the list opens the new picker, *+ Part* still opens the old palette (the picker cannot be limited to the kinds a part may be). The picker's foot line still talks about the map.
+8. **Languages dialog**: no *Export for a translator*; the original's column is called *Original* (the game does not record which language it was written in); a language with no text yet is only kept while the dialog is open. The old per-scene *Translations* group is still under the language rows in the Notes tab (its browser test uses it); it should go once the dialog is accepted. TranslationsPhone's one-text-at-a-time view is not built: the phone gets the same list as cards.
+9. **Try this scene** (SceneTry, PhoneTry): one device at a time as today (not the shared screen and the phone side by side), no *Restart*, no “3 sample players answer too”; the button says *Close* / *Back to editor* (the board: *Back to editing*); the dialog is still called “Preview” for screen readers, because twelve browser tests find it by that name.
+10. **Media library** (SceneMedia, …Trim, …Save, …Saved): files are rows, not tiles with a details pane; *Library | From YouTube | Trim a song* are buttons in the upload row, not tabs in the head; no search, no storage bar, no “Save as new song” toast with Undo.
+11. **Graph library** (GraphLibrary, GraphLibraryEdit, MinigameGraph): not touched; today's dialogs.
+12. **Phone**: the scene is shown, not edited in place (text is edited in the fields below); ScenePhoneRoute and ScenePhoneMusic follow from the tabs but were not compared.
+13. Not run through `design:compare` except Translations (38 % differs: the board is filled with a translated game, the check game has none).
+
+## 31. Step 7.4 (minigame scene): partly built
+
+Built (boards Minigame, MinigamePoints, MinigamePlay, MinigameMusic): the **Game tab** starts with the game card (symbol, name, kind · about N s, what it is, *Change game…*, *Try alone*), then *On the screens*, then **Rules** in the panel itself, saved as you change them. *Points*, *Players & time* (timer, who plays, intro), *Music* and *Notes* are the same tabs as every scene.
+
+Open:
+1. **The rules keep today's controls** per game (MinigameSpec shows one small set: time, number, between, fixed or random, choice, switch, list, word list, special editor, note). `MinigameRule` as a shared component is not built.
+2. ***Configure minigame*** (the dialog with settings next to a preview) is still there under the rules, because the minigame browser tests and the graph import go through it. The same settings are now in two places.
+3. **Course editor** (Ed_course, Ed_courseBlocked), **map editor** (Ed_brick) and **8-ball setup** (Ed_pool): today's, not restyled.
+4. A **minigame draw** (several games in one scene) keeps today's panel, without the card.
+5. *On the screens* shows the scene's text boxes (as on every scene), not the board's two fields *Title* and *How to play*.
+6. Not compared with `design:compare`.
+
+## 32. Step 7.5 (Look & feel): partly built
+
+Built (boards LookDesktop, LookDesktopColours, …Neon, …Timer, …Marks, …Texts, …Motion, LookPhone): **three columns**: the parts on the left (*Style, Colours, Fonts, Shapes & background, Answer marks, Timer & sliders, Texts, Animations, Phone menu*) with *Whole game | This scene* and a red *Remove all look changes here* / *Remove this scene’s own look*; the preview in the middle; the chosen part's settings on the right, without folding groups. On a narrow window the parts are a row of chips above the preview.
+
+Open:
+1. **The preview is today's**: the moments are chips on top (the board: at the bottom, with a scene picker), the shared screen and the phone are next to each other (the board: *Shared screen | Phone*), *Play again* instead of *Play the animations*.
+2. **Style** shows today's groups (*Yours, Everyday, Bold…* as chips, one group at a time), not every group under each other with “Aa” cards and *In use*.
+3. Under *Whole game | This scene* there is still a list to pick **which** scene (the board has none: it uses the scene picker under the preview). *This scene* takes the scene selected in the editor, or the first.
+4. **Settings inside a part keep today's controls**: the contrast check, the colour rows, the timer and slider previews are as before; LookDesktopSaveStyle and LookDesktopAddColour were not compared.
+5. *Texts* has no count of changed texts next to it in the list.
+6. Phone boards (LookPhone as a home with a tile per part, LookPhoneColours, LookPhoneStyle): only the chip row is built.
+7. The join preview in *Texts → Joining* still shows the old join card (was already open from 2.1).
+
+## 33. Step 7.6 (editor dialogs): partly built
+
+Built:
+- **Game settings** (boards EditorDialog, DlgTeams, DlgRoom, DlgSide, DlgParty, DlgWheels, DlgAwards, EditorDialogPhone): a centred dialog with the parts on the left (*The game*: General, Teams, Music · *In the room*: Room, Host tools, Side games, Reactions & sounds · *Extras*: Wheels, End awards), one part on the right, the three numbers and *Elsewhere* (Look & feel, Languages) under General, the foot line. A part with a problem shows its count and is the one the dialog opens on. On a phone the parts are a row of chips.
+- **Share & invite, Versions, Copy or export** (DlgShare, DlgVersions, DlgExport, DlgCopy): the same panels, now a card in the middle over a dimmed editor (a sheet on a phone).
+- **Languages** (new, §30) opens from Game settings → General and from a scene's Notes tab.
+
+Open:
+1. **Inside each part the controls are today's** (tick boxes, number fields, the wheels and awards lists). DlgRoom's “toggles with their own settings underneath”, DlgAwards' drag order, DlgAwardsAdd / DlgAwardsCustom, DlgMusicAdd (pick several songs), DlgSoundAdd, DlgTeamsAdd, DlgWheelNew, DlgEntryNew and DlgWheelTest were not rebuilt or compared.
+2. **Versions** is still headed “Save points” and keeps its own layout (DlgVersions shows a timeline with *Go back*; DlgVersionsBack the confirmation). **Share & invite** keeps today's list instead of the board's search with roles and a link row. **Copy or export** keeps one panel instead of two tabs.
+3. **The dimmed background of those three cards does not catch clicks**: the editor behind can still be clicked, and a click outside does not close the card (Close and Esc do). They are not real modal dialogs yet (no focus trap).
+4. **Help** (DlgHelp, DlgHelpAround, DlgPhoneHelp): today's dialog, not touched.
+5. **The p. menu** (DlgMenu, DlgPhoneMenu) was built in 7.1; it has no *Languages* row of its own (Languages is reached through Game settings).
+6. The nav's part names are English only, also when the rest of Game settings is in Dutch, German or Romanian (§15).
+7. Not compared with `design:compare`.
+
+## 34. Step 7.7 (★ Simple editor): built, named differences
+
+Built (boards Simple_edit, Simple_more, Simple_add, Simple_phone, Simple_phoneAdd):
+- **Per person**: `people.simpleEditor` (migration `20261208120000_person_simple_editor`), `POST /api/host/people/:id/simple-editor` (owner only, logged as *Switched the Simple editor on / off* in the action log), `simpleEditor` in `/api/host/access` and in the people list (both optional, so older clients are fine). Admin → a person's page has the tick box, for people who can work on games. The owner can look at it on any game with `?simple=1`.
+- **The screen**: a bar (name, *Saved by itself*, *Try it*, *Start a room*), the parts in one list, the scene as the TV shows it (click a text to change it), and on the right only the part's words, answers with a tick for the right one and *Time to answer*; *More options* holds Points (Less · Normal · Double), Picture, Music and Notes. *Add a part* offers nine templates, each filled in with an example. ••• moves a part up or down or removes it (red, asks first).
+- ***Start a room*** saves, publishes when there is something new, and opens the room in a new tab.
+- It writes the same game as the full editor: a part is a scene, the order is the arrows (the map is laid out as a row).
+
+Named differences and open points:
+1. **“Guess the number” (closest wins) is not a template**: the app has no such round. The ninth template is **Put in order** instead. Building “Guess the number” needs a new round type on the server.
+2. **A game with a party choice, or a scene with several parts, a duel, a wheel or Pick teams**, shows those parts as “Made in the full editor”: visible, not changeable. In a game that is not one line (routes, or scenes not connected) parts cannot be added, moved or removed here, only their words changed; a line under the list says so.
+3. **Points** as Less · Normal · Double only for a question or an order round with a right answer (5, 10, 20 points); other rounds have no points row here.
+4. **Music** shows today's scene music fields, not the board's one dropdown (“Party mix”).
+5. **On a phone** the parts are a row of numbers above the TV (the board: a sheet behind the part's name).
+6. ***Try it*** rehearses from the start in a new tab; the board's phone preview next to the TV is not built.
+7. Not asked yet: should a person on the Simple editor also get a simpler **Your games** page? Today they see the normal one.
+8. The first-time greeting in “Ask Mila to switch you to the full editor” names nobody: the app does not know who the owner is by name; it says “the owner”.
+9. Not compared with `design:compare` (the boards show a filled example game).
+
+## 35. Step 6.1 leftover (Your games) and step 6.2 (host lobby): partly built
+
+**Your games** (board HostGames): on a wide window the games are a table (Game · Status · Last edited · Actions) with the problems under a row, a search field once there are more than four games, and the line about removing under it. Open:
+1. Still inside the Host page behind *Manage your games* with *Back to hosting* (the board: its own page in the owner bar, which waits for the admin pages).
+2. No tabs *Your games · Shared with you · Built-in*, no cover per game, no *Editing now* column with faces (who has it open is a line under the date), problems still open with *Show problems* and are not links into the editor (*Fix in editor →*).
+3. *Copy* and *Remove* are buttons in the row, not behind •••; *Copy AI instructions* is still a button in the head.
+4. **New game** (HostNew) and **Import from text** (HostImport), and the phone boards (HostPhoneGames, HostPhoneNew, HostPhoneImport): today's dialogs. **Full guide** (Guide, GuideTypes, GuideHow, GuidePhone*): not built.
+
+**Host lobby** (boards LobbyHost, LobbyHostRequest, LobbyHost30): the host's own screen now has the **players on the left** in two columns of rows (three past 30 on a wide window; a long list scrolls in its box), each with *Manage* and remove, and on the right **Start the game** with how many players, **what is ready** (shared screen, music, anyone reconnecting, side games, each with its button) and **Invite players** (small QR, where to go, the code, *Copy join link*, *Test with virtual phones*). Open:
+1. **Colours: decision needed.** The host screen keeps the room's look (the game's colours), as it always did; the boards draw the host as an app screen in the neutral `--ui-*` colours with a white bar (p. menu, *Connected · In the lobby*, the room code, *Room settings*). Your rule says host screens use `--ui-*`, but `fonts.spec` and others check that the host screen carries the game's font and look, and without a shared screen the host screen *is* what the room looks at. I changed layout only. Say which it should be; the bar follows that decision.
+2. The big code and QR are no longer on the host's lobby (they are in *Invite players* and in the bar); on the **test bench** the lobby keeps its seats and the players stay in the panel.
+3. *Phones while waiting* (the two switches as a card) is one line in the checks with *Change*, which opens Room settings: the same switches twice on one screen would have two controls with one name.
+4. *Host phone* and *People you added* sit under the players (the board has *Add people who played before* as a button on top).
+5. “Is this Noor?” requests (LobbyHostRequest) and the search and filters at 120 players are today's; the row's *Just joined* state is not shown.
+6. **Host on a phone** (LobbyHostPhone, LobbyHostPhonePlayers): one column, not compared. The shared screen's lobby (Lobby, LobbyTv18/30/120) and the player's phone (LobbyPhone*) were built in steps 2–3 and not touched.
+7. Not compared with `design:compare`: the boards are in the neutral colours (point 1).
+
+## 35b. Step 6.4 (★ Room settings in 6 tabs): built, named differences
+
+Built (boards HostRoomSettings, …Sound, …Host, …Waiting, …Joining, …Room and the six HostRoomPhoneSet_* boards): Room settings has six tabs, one group at a time: **During the game** (scores, reactions with their limit and choices, break votes, ending a round after everyone answered, confirming looks), **Sounds & music** (soundboard, short sounds, round sounds, music), **Host tools** (reveal by itself, the quick-time step, chat and its moderation, your words), **While waiting** (side games, chips, open invites), **Joining & invite** (asking before a seat is taken over, accounts, test bench phones), **This room** (keep open, back to the host menu, *Close room* in red). On a phone the tabs are a row of chips. Nothing changed on the server: the same settings, grouped.
+
+Open:
+1. **The controls inside a tab are today's** (the purple switch tiles two across, number fields, the reactions behind *Allowed reactions*). The boards' rows (label and hint left, switch right, its own settings indented underneath, “SET BY THE GAME” as a chip) are not applied.
+2. **The dialog keeps the room's own dialog** (title with the gear, in the room's colours), not the board's card with *Room KX7-Q2M · live* under the title and the foot with *Esc closes*; it follows the colour decision in §35.
+3. *Joining & invite* has the joining switches only; the QR, code and links are still in *Shared screen & invite* (its own button). *This room* has no *Back to the lobby* (still its own button) and no shared-screen or lobby rows.
+4. The tab opened last stays chosen while the room page is open; it is not remembered after a reload.
+5. Not compared with `design:compare` (colours differ by design, see §35).
+
+## 36. Not started, and why (state on 8 December 2026)
+
+- **6.3 Host controls** (HostRoom*): a new three-column host screen (running order · what the room sees and the one big next step · Scores / Players / Music / Settings). The running order needs the list of scenes in the room's data, which the server does not send today: contract, server and tests come with it. It also depends on the colour decision in §35.
+- **6.5 the mixer** (and with it **7.8**) and **6.6 Your words for this room** as its own panel (Rm_words): not started. *Your words* is where it was, now on the *Host tools* tab of Room settings.
+- **C. Rounds (4.1–4.6)**: 4.1 still waits for your decisions in §19 (tap = saved; tiles by answer count). 4.2–4.6 not started.
+- **D. Minigames (5.1–5.5)**, **E. leftovers (3.5 KLIPY GIFs, 3.6 About this round, 3.7, 3.8)**, **F. 8.4 test bench and 8.5 tryout bar**, **G. arcade 8.1–8.3 and admin 9.1–9.5**: not started in this round. (The Simple editor's switch from 9.2 is on the person's admin page already.)
+- **H. checks owed**: the 15 built-in styles against `screenshots/redesign-baseline-presets` and the browser test files not run since 6.1 are still owed; see §37 for what was run.
+
+## 37. Board comparisons and tests after 7.3–7.7, 6.1, 6.2, 6.4 (8 December 2026)
+
+**Join screen, compared again on request** (boards JoinPhone, JoinPhoneTyping, JoinPhoneNoRoom, JoinPhoneQr, JoinDesktop; side-by-sides in `test-results/design-compare/`):
+- Compared as it is, 99 % of the pixels differ, and all of that is **colour**: the boards are drawn light and neutral (grey page, white fields, violet Join), the app shows the site's look (dark purple, gold Join) or, once the code is known, the room's look. That was the decision in 2.1 (“colours stay the site's or the room's look”). If the join screen should look like the board, that is a colour decision: change the site's look in Admin → Join screen, or tell me to make the board's light look the default.
+- With the board's colours laid over the app (layout only): JoinPhone 4.1 %, JoinPhoneTyping 3.6 %, JoinPhoneNoRoom 6.8 %, JoinDesktop 5.3–6.0 %, JoinPhoneQr 18 % (a shorter game title, so every line under it sits higher). Positions, sizes and type match; what is left is text anti-aliasing and the named differences below.
+- **Two real faults found and fixed**: (1) on a phone the **Feedback tab sat over the right end of the Join button**; it now sits in the bottom corner on the join screen. (2) while typing, **every box already typed got the accent edge**, so the box you were in did not stand out; typed boxes are quiet again and only the current box has the accent, as on JoinPhoneTyping.
+- Still different, as named in 2.1: the name counter says /40 (the board /20), no “hosted by …”, *Sign in as owner* on this computer and *Take over my seat* once the room is known, the first box is not focused when the page opens on a phone (it would open the keyboard), no phone status bar.
+- The two join tests in `network.spec.ts` were out of date since 2.1 (they clicked a Join that looks unavailable, and expected the old wrong-code sentence); they are updated and pass. The form itself behaved correctly.
+
+**Other comparisons made this round** (as it is, so colours and example content count): Translations 38 %, Simple_add 7.9 %, Simple_more 27.6 %, SceneDesktop 37.6 %, LookDesktop 40.9 %, EditorDialog 54.1 %. The boards show a filled example game (“Friday Night Chaos” with 12 scenes, people editing, a problem); the check game is smaller, so most of the difference is content. The steps not compared at all are named in their own sections (§30–§35b).
+
+**Tests**
+- `npm run check` passes (966 unit tests). Database: `roles.integration.test.ts` passes (3 tests, with the new Simple editor test), on the dedicated test database after applying the new migration there.
+- Browser tests (desktop Chrome, one worker) that pass now: simple-editor, editor, styles, fonts, languages, authoring, game-sharing, roles, save-points, together, hosting, drawing, room-features, group-five, reclaim, side-games, roulette-menu, network, components, show, slide-images, host-notes-and-preview, minigame-draw-scene.
+- Still failing, not from this round: `look.spec` Didot font on the phone (§13), `scene-media` “Advanced mix” order (§8), `minigame-tryout` *every hosted minigame opens…* (`brick-rally` missing in the test's own map, §24).
+- Not run after the last changes: `scene-media.spec` as a whole (last full run before 7.6: its two known failures plus the ones fixed since), `cut-the-line`, `remaining-feedback` and the other minigame files (they open *Configure minigame*, which is unchanged).
+- When many test files run in one go, the owner sign-in on the start page is refused after a while (`hosting.spec` first test); alone it passes. Looks like the sign-in limit of the test server, not the app.
+- Many tests were rewritten for the new screens (tabs instead of folding groups, the parts strip, Game settings' parts, the Look parts, Room settings' tabs through the `openHostFold` helper, the host's player list). They check the new behaviour; they are not proof that nothing else changed.
+
+## 38. Every built screen compared with its board (8 December 2026)
+
+On request, every board that a script could reach was put next to the app in the same state: 130 of 460 boards. The working list with what is open per board, what was fixed since and a fix order is in `screenshots/design-compare/OPEN.md` (not in git; pictures and the scripts to run it again are next to it in the same folder). `test-results/design-compare/` is cleared by every browser test run, so nothing is kept there any more.
+
+What it showed, in short:
+- Several steps reported as built only match their boards in the **frame**: the Scene editor's Content tab and canvas, the Flow panel's body, the Look & feel preview, the dialogs Versions / Copy or export / Help, Your games, New game, Import, the host lobby's rows and invite card.
+- From earlier steps: the **shared-screen lobby** does not have the board's layout, and every **phone screen in a room** has a tall room bar where the boards have one quiet line.
+- **Icons** differ from the boards throughout; the owner prefers the boards' icons.
+- Fixed after the comparison: the Simple editor squeezed into a narrow column (my own regression), scene numbers 10+ wrapping, the Feedback tab over panels / sheets / the Join button (in the editor it is *Send feedback* in the p. menu), the cut-off scene preview and the doubled problem on the phone Scene editor, the join screen's typed boxes all taking the accent edge, the Scene panel's layout tools (now one fold at the end of the tab) and its controls (segmented rows, list rows, dashed add buttons), the stage centred without its caption row, the Flow panel (quick settings, Comes after, Start here), Replace scene type as the board's tile dialog, Game settings parts with their own line, menu and button wording.
+- Decisions asked: join and host colours (board's neutral look or the site's / game's look), phone Flow opening on the list or the map, question stages (tap = saved, tiles by answer count).
+- Tests after these fixes: `npm run check` passes (966). Browser (desktop Chrome): editor, scene-text, slide-images, simple-editor, scene-media, languages, together, group-five, game-sharing, host-notes-and-preview: 42 pass; failing: the known “Advanced mix” order, and once the answer-rotation test in `scene-text.spec` (passes when run alone: flaky in a long run). Not rerun after the comparison fixes: hosting, room-features, network, look, styles, fonts, show, and the minigame files.
+
+## 39. The design's own look as a style: “Studio” (8 December 2026)
+
+On request: the look the boards are drawn in is now a built-in style, **Studio** (`studio` in `THEME_PRESETS`, first under *Everyday* in Look & feel → Style): near-black with a violet glow, violet buttons, answer colours red / blue / amber / green / violet / teal with **shapes** as answer marks, 16 px corners, a ring timer. Values from `canvas-src/QStage.dc.html` (look “studio”).
+
+- **New blank games start in it**, and **the site's own look** (join screen, arcade) is Studio until the owner sets one in Admin → Join screen.
+- **No existing game changes**: a stored game without a style of its own still resolves to Party (`DEFAULT_THEME` is unchanged), built-in games keep their looks.
+- Named differences from the boards: amber, green and teal answers are one step darker (`#b45309`, `#047857`, `#0e7490` instead of `#D97706`, `#059669`, `#0891B2`): white text on the boards' colours is 3.2–3.8 : 1 and the style test asks 4.5 : 1. The background is a diagonal gradient from the glow colour to near-black, not the board's radial glow in the top right corner (the app's `glow` background has no rule of its own).
+- A new game carries Studio as **its own values**, not as `preset: 'studio'`, so Style says *Your own* for it. Reason: a game on a built-in style makes a saved style of yours (“My Studio”) at its first change; with that, the font test could no longer remove a font. Decide later whether new games should show *Studio* as in use.
+- Documented for authors: `studio` is in both preset lists of `docs/guides/importing-games.md` (the AI instructions test passes).
+- **A fault this brought to light, not caused by it:** `styles.spec` *the colour picker takes hex and rgba codes…* now fails: after typing Red 255, Green 0, Blue 0, Opacity 25 in the RGBA view the colour is `#22000040`, not `#ff000040`. It passed before only because Party's button colour already had Red at 255. The picker's channel fields lose the red value somewhere when the other channels go to 0. To fix in `ui/color-picker.tsx`.
+- Checks: `npm run check` passes (967 unit tests, one more: Studio's readability). Browser: styles (except the picker test above), simple-editor and the join tests in network pass with it.
+
+## 40. Decisions parked for later (owner, 8 December 2026: “first the rework, then the open points”)
+
+Not to be asked during the rework; build with the choice named here and revisit:
+1. **Join screen colours**: now the Studio look by default (§39), which is the boards' dark version in spirit; the boards' light version is the *Clean* look. Open: which one is the standard.
+2. **Host screen colours**: stays the game's look for now (§35 point 1); the boards draw it in the neutral app colours.
+3. **Phone Flow**: opens on the list (board FlowPhone), not the map (board EditorPhone).
+4. **Question stages** (4.1): tap = saved, and tiles by answer count (§19): not built until decided.
+5. **New games and the Style panel**: *Your own* or *Studio* shown as in use (§39).
+6. **Simple editor**: a simpler *Your games* page for its users (§34 point 7).
+7. **New game** (9 Dec): the button says *Create game* and you stay on the list; the board says *Create and open ↵*. Opening the editor straight away changes what the button does (and what fifteen browser tests do after it). Built for now: stays on the list.
+8. **Copy or export** (9 Dec): the export is the game's exact JSON (what Import takes back), so the button says *Download .json*; the board shows a short text form and *Download .txt*. Open: whether a text export is wanted next to the text import.
+9. **Party choice › Who decides** (9 Dec): Everyone · Captains · Host. The board has a fourth, *Random*; in the app a random pick is its own scene type (Minigame draw). Open: add a random route to a party choice or leave it.
+10. **Scene editor stage** (9 Dec): the timer as a ring in the corner, the “4 / 8” counter chip and the kicker line (“WRITING ROUND”) are drawn on the board's stage but belong to the question stage itself (4.1, point 4 above). The editor shows what the room shows, so these come with 4.1.
+
+## 41. Rework round one: the inside of built screens (9 December 2026)
+
+Working down the fix order in `screenshots/design-compare/OPEN.md` (the per-board list; this is the summary). Every screen named here was compared again in the Studio look and looked at as a pair.
+
+- **Fault fixed, colour picker**: a plain number typed in the Red, Green or Blue field was read as a short hex code first (“255” is also the colour #225555), so Red 255 became 34. A plain number is now always that channel's amount (`ui/color-picker.tsx`). `styles.spec` *the colour picker takes hex and rgba codes…* covers it.
+- **Fault fixed, Scores over the results**: on the shared screen the floating Scores card opened over the round's results as soon as they were revealed. It now starts as one line in the corner there and opens when someone opens it (remembered per place); docked in the host panel it still starts open (`room/room-chrome.tsx`).
+- **Icons**: the boards' own drawings are in `presentation/board-icons.ts` (copied from the `ic` tables of eight board sources) and laid over the Lucide set in `icon-paths.ts`. Used for every scene type (cards, lists, chips, picker, Replace), the view tabs, the p. menu rows, the scene menu and the picker's categories; trophy, star, brush, vote, copy, image, monitor, globe, info, clock, eye, moon and sun take the board's drawing everywhere. `docs/design/style.md` still says “one icon set: Lucide”: to bring in line once the rest (Game settings parts, Look parts, host, room, dock) is done. Game covers keep their icons.
+- **Flow**: the panel's body for a party choice (routes as rows with dot, target and *Default* chip, *Who decides*, *Vote time* next to *On a tie*) and for a round (quick settings stacked with *Who plays*, *Leads to → …*, *Comes after*); the group frame in the board's look; the Add scene preview (tiles / bars / icon, a longer line, fact chips); *Paste after this* always in the menu.
+- **Scene editor**: the stage centred at 760 wide; a quiz's answers as the board's tiles with a round tick for the correct one; a dashed place for media on the stage; the Question tab (Shown as, Time next to Points, answer rows with grip, mark, *Correct?* and ×); party choice options as rows; Votes per player and the team split as segmented rows; tick boxes as switches; upload kinds and prompt starters as chips; a Title field on a cutscene; *Who plays* as one segmented row; the Music choices as cards.
+- **Look & feel**: one device at a time with the switch on top and *Play the animations*; the scene shown as a dark pill at the bottom (its ⌄ is the old *Change the look of* list) next to the moments; every style group under the other with “Aa” cards; colour rows with contrast chips and lettered answer squares; timer styles as tiles.
+- **Dialogs**: Versions (was “Save points”: the words changed in English), Copy or export in two tabs, Help & shortcuts in two panes with a search; tick boxes in Game settings as switch rows.
+- **Host**: New game with *Start from* tiles; Import in two panes with a “Looks like a game” line.
+- **Not reached in this round** (still `[ ]` in OPEN.md): the phone Scene editor and phone Look home, Scene media library, Try this scene, Translations popover, Game settings parts (Room's indented fields, Side games, Reactions, Wheels in two panes, awards list) and their phone list, the owner bar, Your games as its own page, the host lobby rows and invite card, the shared-screen lobby, the room bar on phones, the dock sheets' missing rows; the boards not compared yet (key & seat, look builder, patch notes, feedback, loading & errors).  After those: the open points and the steps not built (§36).
+- **New English-only texts**: scene picker facts and long lines, Flow panel, quiz fields, Versions, Copy or export, Help parts, New game, Import. Other languages carry the English text until the language pass.
+- **Tests** (after the last change, on a fresh build): `npm run check` passes (967 unit tests; `scene-menu.test.ts` now expects *Paste* always). Browser, desktop Chrome, one worker: editor, scene-text, styles (with the colour picker test), fonts, save-points, authoring, together, hosting, simple-editor, room-features, game-sharing, minigame-draw-scene, slide-images and scene-media pass, except three that were failing before this round: `look.spec` Didot font on the phone (§13), `scene-media` “Advanced mix” order (§8), and `remaining-feedback` *editor practice plays a draft quiz and minigame* (the practice opened with *Try alone* has *Back to editor* where the test looks for *Close*; not run since 7.4). Tests were updated where a control was renamed or moved (style groups, one device at a time in the Look preview, Start from tiles, Versions, Change shortcuts…, the stage's media place, *Paste* in menus); three real faults they found were fixed (a heading level in the Style list, the names of the music cards for screen readers, Escape right after Enter in a colour code field). Not run: the other minigame files, network, show, roles, arcade, the phone project, and the built-in styles against the baseline (§36 H still owed).
+- **Browser tests run against `apps/server/dist` and `apps/web/dist`**: `npm run build` comes first. The first run of this round tested the previous day's build by mistake.

@@ -1,16 +1,18 @@
 import { SHARE_TEXTS } from '../editor/shell/share.text.js';
-import { Dropdown } from '../ui/dropdown.js';
 import { useEffect, useState, type ReactNode } from 'react';
 import { DraftSchema, GameActivitySchema, type DefinitionIssue, type GameActivity, type GameEditor, type HostMenu } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
 import { useLanguage } from '../i18n/language.js';
-import { translate, useTexts } from '../i18n/texts.js';
+import { defineTexts, translate, useTexts } from '../i18n/texts.js';
 import { HOSTING_TEXTS } from './hosting.text.js';
 import { HostDialog } from './host-dialog.js';
 import { aiInstructions, ImportGame } from './import-game.js';
 import { forgetEditedGame } from '../owner/last-game.js';
 import { Icon } from '../editor/controls/icons.js';
 
+// The table's own words (board HostGames). English only for now (OPEN_POINTS.md §15).
+const GAMES_EN = { find: 'Find a game', game: 'Game', status: 'Status', edited: 'Last edited', actions: 'Actions', none: 'No game is called “{query}”.', foot: 'Removing a game hides it from this list. Rooms already playing it keep working.' } as const;
+const GAMES_TEXTS = defineTexts('host-games-table', GAMES_EN, { nl: GAMES_EN, de: GAMES_EN, ro: GAMES_EN });
 const failures = { REVISION_CONFLICT: 'changedElsewhere', INVALID_DEFINITION: 'stillProblems', NOT_FOUND: 'publishFirst' } as const;
 const explain = (cause: unknown) => translate(HOSTING_TEXTS, failures[(cause instanceof Error ? cause.message : '') as keyof typeof failures] ?? 'didNotWork');
 type Game = HostMenu['myGames'][number];
@@ -68,6 +70,8 @@ export function MyGames({ menu, reload, openRoom, builtIn = null }: { menu: Host
   const [problems, setProblems] = useState<Record<string, DefinitionIssue[]>>({}); const [removing, setRemoving] = useState<string | null>(null);
   // Making a game and importing one open in a dialog, so the list stays the page.
   const [dialog, setDialog] = useState<'new' | 'import' | null>(null);
+  const [query, setQuery] = useState(''); const g = useTexts(GAMES_TEXTS);
+  const shownGames = query.trim() ? menu.myGames.filter(game => game.title.toLowerCase().includes(query.trim().toLowerCase())) : menu.myGames;
   // The instructions an AI needs to write a game, one tap away (the Import dialog explains the whole route).
   const [copied, setCopied] = useState(false);
   const copyAi = () => { void navigator.clipboard.writeText(aiInstructions).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => setError(t('copyBlocked'))); };
@@ -83,7 +87,10 @@ export function MyGames({ menu, reload, openRoom, builtIn = null }: { menu: Host
         <button type="button" onClick={() => setDialog('import')}><Icon name="clipboard-paste" size={18} /> {t('importOpen')}</button>
         <button type="button" onClick={copyAi}><Icon name={copied ? 'check' : 'copy'} size={18} /> {t(copied ? 'instructionsCopied' : 'copyAi')}</button></span>}</div>
     {error && <p role="alert" className="error">{error}</p>}
-    {menu.myGames.length === 0 ? <p className="my-games-empty">{t('noGamesYet')}</p> : <ul className="plain-list my-games">{menu.myGames.map(game => {
+    {menu.myGames.length > 4 && <label className="my-games-find"><Icon name="search" size={15} /><span className="visually-hidden">{g('find')}</span><input type="search" placeholder={g('find')} value={query} onChange={event => setQuery(event.target.value)} /></label>}
+    {menu.myGames.length > 0 && <div className="my-games-columns" aria-hidden="true"><span>{g('game')}</span><span>{g('status')}</span><span>{g('edited')}</span><span>{g('actions')}</span></div>}
+    {query.trim() && !shownGames.length && <p className="my-games-empty" role="status">{g('none', { query: query.trim() })}</p>}
+    {menu.myGames.length === 0 ? <p className="my-games-empty">{t('noGamesYet')}</p> : <ul className="plain-list my-games">{shownGames.map(game => {
       const status = activity.get(game.gameId);
       const latest = status && status.updatedAt >= game.updatedAt ? status : game;
       const { updatedAt, lastEditor } = latest;
@@ -114,17 +121,23 @@ export function MyGames({ menu, reload, openRoom, builtIn = null }: { menu: Host
       {removing === game.gameId && <p className="my-game-note">{t('removeNote')}</p>}
       {problems[game.gameId] && <ul className="my-game-problems" aria-label={t('problemsIn', { title: game.title })}>{problems[game.gameId]!.map((issue, index) => <li key={index}>{issue.nodeKey ? (issue.stageIndex !== null ? t('scenePartProblem', { scene: issue.nodeKey, part: issue.stageIndex + 1 }) : t('sceneProblem', { scene: issue.nodeKey })) : ''}{issue.message}</li>)}</ul>}
     </li>; })}</ul>}
+    {menu.myGames.length > 0 && <p className="my-games-foot">{g('foot')}</p>}
     {/* The built-in games, under the host's own: open a room for one, or (the owner) change it. */}
     {builtIn && <div className="builtin-section"><h3>{t('builtInGames')}</h3>{builtIn}</div>}
     {dialog === 'import' && <HostDialog id="import-heading" title={t('importHeading')} wide onClose={() => setDialog(null)}><ImportGame /></HostDialog>}
     {dialog === 'new' && <HostDialog id="new-game-heading" title={t('newGame')} onClose={() => setDialog(null)}><form className="new-game" onSubmit={event => { event.preventDefault(); const own = startFrom.startsWith('own:') ? startFrom.slice(4) : null;
       run(roomApi('/api/host/games', { gameId: newId(), title: title.trim(), startFrom: own || !startFrom ? null : startFrom, copyOf: own }).then(() => { setTitle(''); setDialog(null); })); }}>
       <label>{t('newGameName')}<input value={title} maxLength={160} onChange={event => setTitle(event.target.value)} required placeholder={t('newGamePlaceholder')} /></label>
-      <label>{t('startFrom')}<Dropdown value={startFrom} onChange={setStartFrom}
-        options={[{ value: '', label: t('blankGame') }, ...menu.games.map(game => ({ value: game.key, label: t('copyOf', { title: game.title }), group: t('builtInGames') })),
-          ...menu.myGames.map(game => ({ value: `own:${game.gameId}`, label: t('copyOf', { title: game.title }), group: t('yourGames') }))]} /></label>
+      {/* Board HostNew: what to start from, as tiles (a blank game first, then a copy of a built-in game or of one of your own). */}
+      <div className="start-from" role="radiogroup" aria-label={t('startFrom')}><p className="start-from-title" aria-hidden="true">{t('startFrom')}</p>
+        <div className="start-tiles">{[{ value: '', label: t('blankGame'), sub: t('blankSub'), blank: true }, ...menu.games.map(game => ({ value: game.key, label: t('copyOf', { title: game.title }), sub: t('builtInGames'), blank: false })),
+          ...menu.myGames.map(game => ({ value: `own:${game.gameId}`, label: t('copyOf', { title: game.title }), sub: t('yourGames'), blank: false }))].map(option =>
+          <button key={option.value} type="button" role="radio" aria-checked={startFrom === option.value} aria-label={option.label} title={option.label} className="start-tile" onClick={() => setStartFrom(option.value)}>
+            <span className={`start-thumb${option.blank ? ' blank' : ''}`} aria-hidden="true">{option.blank && <Icon name="plus" size={14} />}</span>
+            <span className="start-text"><strong>{option.label}</strong><small>{option.sub}</small></span></button>)}</div></div>
       {error && <p role="alert" className="error">{error}</p>}
-      <button className="primary" disabled={busy || !title.trim()}>{t('createGame')}</button>
+      <div className="new-game-actions"><button type="button" className="new-game-cancel" onClick={() => setDialog(null)}>{t('cancel')}</button>
+        <button className="primary" disabled={busy || !title.trim()}>{t('createGame')}<kbd aria-hidden="true">↵</kbd></button></div>
     </form></HostDialog>}
   </section>;
 }

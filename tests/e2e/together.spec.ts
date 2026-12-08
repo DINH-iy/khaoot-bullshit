@@ -1,4 +1,4 @@
-import { chooseOption } from './helpers.js';
+import { chooseOption, yourGames } from './helpers.js';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -15,16 +15,16 @@ async function twoEditors(browser: Browser, baseURL: string, startFrom: string, 
   for (const who of ['Ada', 'Ben']) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage(); await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-    await expect(page.getByRole('region', { name: 'Your games' })).toBeVisible();
+    await expect((await yourGames(page))).toBeVisible();
     await page.evaluate(name => localStorage.setItem('party-editor-name', name), who); pages.push(page);
     // The live channel is cut for Ben (not the server itself): he never hears about Ada's saves.
     if (benHearsNothing && who === 'Ben') await context.route('**/socket.io/**', route => route.abort());
   }
   const [ada, ben] = pages as [Page, Page];
-  const mine = ada.getByRole('region', { name: 'Your games' }); const name = `Together ${Date.now()}`;
+  const mine = (await yourGames(ada)); const name = `Together ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: startFrom });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: startFrom, exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   const href = await mine.getByRole('link', { name: `Edit ${name}` }).getAttribute('href');
   for (const page of pages) { await page.goto(`${baseURL}${href}`); await expect(page.getByRole('application', { name: 'Game flow' })).toBeVisible(); }
@@ -60,7 +60,7 @@ test('two people edit one game at once: each sees the other’s work, selection 
   await saved(ada); await saved(ben);
 
   // Ben adds a scene while Ada moves one: both arrive on both screens.
-  await ben.getByRole('button', { name: 'Add a scene', exact: true }).click();
+  await ben.getByRole('button', { name: 'Add scene', exact: true }).click();
   await ben.getByRole('tab', { name: 'Between rounds' }).click();
   await ben.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem', { name: /^Scoreboard/ }).click();
   await expect(ada.locator('.scene-card')).toHaveCount(6);
@@ -88,15 +88,16 @@ test('two people edit one game at once: each sees the other’s work, selection 
   await ben.getByRole('tab', { name: 'Scene editor' }).click();
   await ada.getByRole('tab', { name: 'Scene editor' }).click();
   await expect(ada.getByRole('navigation', { name: 'Scenes in play order' }).locator('.scene-row', { hasText: 'Standings' }).locator('.peer-tag')).toHaveText('Ben');
-  await ben.getByRole('button', { name: /^You are .*change your name/ }).click(); await nameField(ben).fill('Benjamin'); await expect(peers(ada)).toContainText('Benjamin');
+  await ben.getByRole('button', { name: 'Everyone editing now' }).click(); await nameField(ben).fill('Benjamin'); await expect(peers(ada)).toContainText('Benjamin');
   await ada.setViewportSize({ width: 390, height: 844 });
-  const people = ada.getByRole('button', { name: 'Everyone editing now' });
-  await expect(people).toHaveText('2');
-  await people.click();
+  // On a phone the game menu sheet says who else is editing.
+  await ada.getByRole('button', { name: 'Game menu' }).click();
+  const sheet = ada.getByRole('dialog', { name: 'Game menu' });
+  await expect(sheet).toContainText('Benjamin is editing too');
   await expect(peers(ada)).toContainText('Benjamin');
   await ben.context().close();
   await expect(peers(ada)).toHaveCount(0);
-  await expect(people).toHaveText('1');
+  await expect(sheet).toContainText('Only you are editing');
   await ada.context().close();
 });
 
@@ -104,7 +105,7 @@ test('edits made while the live connection is down are merged when saving', asyn
   test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
   const { ada, ben } = await twoEditors(browser, baseURL!, 'A blank game', true);
   await expect(peers(ada)).toHaveCount(0);
-  await ada.getByRole('button', { name: 'Add a scene', exact: true }).click();
+  await ada.getByRole('button', { name: 'Add scene', exact: true }).click();
   await ada.getByRole('tab', { name: 'Rounds', exact: true }).click();
   await ada.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem', { name: /^Quiz question/ }).click();
   await saved(ada);

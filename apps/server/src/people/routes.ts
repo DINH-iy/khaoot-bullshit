@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { EDITOR_ROLE_ID, PersonRoleSchema } from '@party/contracts';
 import { recordAction } from '../admin/actions.js';
-import { ClaimPersonSchema, GameIdSchema, LeaderboardQuerySchema, LeaderboardSchema, MeSchema, NewPersonSchema, PeoplePageSchema, PeopleQuerySchema, PeopleSummarySchema, PersonEditorSchema, PersonKeyViewSchema, PersonRowSchema, PersonStandingSchema, PlayerLookSchema, RenamePersonSchema } from '@party/contracts';
+import { ClaimPersonSchema, GameIdSchema, LeaderboardQuerySchema, LeaderboardSchema, MeSchema, NewPersonSchema, PeoplePageSchema, PeopleQuerySchema, PeopleSummarySchema, PersonEditorSchema, PersonSimpleEditorSchema, PersonKeyViewSchema, PersonRowSchema, PersonStandingSchema, PlayerLookSchema, RenamePersonSchema } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { OwnerAccess } from '../hosting/owner-access.js';
@@ -135,6 +135,17 @@ export function registerPeopleRoutes(app: FastifyInstance, client: PrismaClient,
       if (!parsed.data.canEdit) live?.dropPerson(id);
       app.log.info({ event: 'person_editor_changed', canEdit: parsed.data.canEdit }, 'Editor rights changed');
       await recordAction(client, { personId: null }, parsed.data.canEdit ? 'person.editor_on' : 'person.editor_off', await nameOf(id));
+      return { ok: true, data: {} };
+    } catch (error) { return owner.fail(reply, error); }
+  });
+  // The Simple editor for one person: the same editor with fewer choices. Only the owner switches it; it is logged.
+  app.post('/api/host/people/:id/simple-editor', async (request, reply) => {
+    try {
+      owner.requireOwner(request); const id = idParam(request);
+      const parsed = PersonSimpleEditorSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
+      const changed = await client.person.updateMany({ where: { id, removedAt: null }, data: { simpleEditor: parsed.data.simpleEditor } });
+      roomAssert(changed.count === 1, 'NOT_FOUND');
+      await recordAction(client, { personId: null }, parsed.data.simpleEditor ? 'person.simple_editor_on' : 'person.simple_editor_off', await nameOf(id));
       return { ok: true, data: {} };
     } catch (error) { return owner.fail(reply, error); }
   });

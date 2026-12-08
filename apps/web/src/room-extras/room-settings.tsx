@@ -16,7 +16,10 @@ type Setting = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'auto
 const LABELS = { showScores: 'sShowScores', reactions: 'sReactions', soundboard: 'sSoundboard', eventSounds: 'sEventSounds', autoClose: 'sAutoClose', breakVotes: 'sBreakVotes', confirmLooks: 'sConfirmLooks' } as const satisfies Record<Setting, keyof typeof HOST_TEXTS.en>;
 
 /** Host: how the room behaves. Changes apply straight away for everyone. */
-export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapshot; sessionId: string; onError: (message: string) => void }) {
+/** Which of the room's settings a tab holds (boards HostRoomSettings*): `all` is every one under each other, as before. */
+export type RoomSettingsPart = 'game' | 'sound' | 'host' | 'room' | 'all';
+const TOGGLES: Record<Exclude<RoomSettingsPart, 'all'>, Setting[]> = { game: ['showScores', 'reactions', 'breakVotes', 'autoClose', 'confirmLooks'], sound: ['soundboard', 'eventSounds'], host: [], room: [] };
+export function RoomSettings({ state, sessionId, onError, part = 'all', legend }: { state: RoomSnapshot; sessionId: string; onError: (message: string) => void; part?: RoomSettingsPart; legend?: string }) {
   const chat = useTexts(CHAT_TEXTS);
   const audio = useTexts(AUDIO_CONTROL_TEXTS);
   const [busy, setBusy] = useState(false); const h = useTexts(HOST_TEXTS); const management = useTexts(ROOM_MANAGEMENT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS);
@@ -32,32 +35,34 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
       // The room update that follows carries the saved value; until then the chosen value stays visible.
       .finally(() => { setBusy(false); setTimeout(() => setPending(previous => { const { [setting]: _done, ...rest } = previous; return rest; }), 1500); });
   };
-  return <fieldset className="room-settings"><legend>{h('duringGame')}</legend>
-    {(Object.keys(LABELS) as Setting[]).map(setting => <SettingToggle key={setting} label={h(LABELS[setting])}
+  const on = (name: Exclude<RoomSettingsPart, 'all'>) => part === 'all' || part === name;
+  const toggles = part === 'all' ? Object.keys(LABELS) as Setting[] : TOGGLES[part];
+  return <fieldset className="room-settings"><legend>{legend ?? h('duringGame')}</legend>
+    {toggles.map(setting => <SettingToggle key={setting} label={h(LABELS[setting])}
       checked={shown[setting] ?? true} disabled={busy || (setting === 'autoClose' && closeLocked)} {...(setting === 'autoClose' && closeLocked ? { hint: h('setByGame') } : {})} onChange={value => change(setting, value)} />)}
-    {state.role === 'host' && shown.eventSounds !== false && <RoundSoundControls value={shown.eventCues} oldReveal={shown.revealSound}
+    {on('sound') && state.role === 'host' && shown.eventSounds !== false && <RoundSoundControls value={shown.eventCues} oldReveal={shown.revealSound}
       disabled={busy} onChange={value => change('eventCues', value)} />}
-    {state.role === 'host' && <>
+    {on('host') && state.role === 'host' && <>
       <SettingToggle label={chat('enable')} checked={shown.chat === true} disabled={busy} onChange={value => change('chat', value)} />
       {state.settings.chat && <ChatModeration state={state} />}
     </>}
-    {Boolean(shown.idleCloseMinutes) && <SettingToggle label={management('keepOpen')} hint={`${shown.idleCloseMinutes} min`}
+    {on('room') && Boolean(shown.idleCloseMinutes) && <SettingToggle label={management('keepOpen')} hint={`${shown.idleCloseMinutes} min`}
       checked={shown.keepOpen ?? false} disabled={busy} onChange={value => change('keepOpen', value)} />}
-    <SettingToggle label={rounds('autoReveal')} checked={shown.autoRevealSeconds != null} disabled={busy}
-      onChange={value => change('autoRevealSeconds', value ? 0 : null)} />
-    {shown.autoRevealSeconds != null && <label className="inline-setting">{rounds('delay')}
+    {on('host') && <SettingToggle label={rounds('autoReveal')} checked={shown.autoRevealSeconds != null} disabled={busy}
+      onChange={value => change('autoRevealSeconds', value ? 0 : null)} />}
+    {on('host') && shown.autoRevealSeconds != null && <label className="inline-setting">{rounds('delay')}
       <input type="number" inputMode="numeric" min={0} max={120} key={shown.autoRevealSeconds} defaultValue={shown.autoRevealSeconds}
         onBlur={event => {
           const value = event.currentTarget.valueAsNumber;
           if (!Number.isInteger(value) || value < 0 || value > 120) event.currentTarget.value = String(shown.autoRevealSeconds);
           else if (value !== shown.autoRevealSeconds) change('autoRevealSeconds', value);
         }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} /></label>}
-    {shown.autoClose && <label className="inline-setting">{h('waitSeconds')}
+    {on('game') && shown.autoClose && <label className="inline-setting">{h('waitSeconds')}
       <input type="number" inputMode="numeric" min={1} max={30} value={shown.autoCloseSeconds} disabled={closeLocked} onChange={event => { const value = Math.round(Number(event.target.value)); if (value >= 1 && value <= 30) change('autoCloseSeconds', value); }} /></label>}
-    <label className="inline-setting">{h('quickTimeSeconds')}
-      <input type="number" inputMode="numeric" min={5} max={600} step={5} value={shown.quickTimeSeconds} onChange={event => { const value = Math.round(Number(event.target.value)); if (value >= 5 && value <= 600) change('quickTimeSeconds', value); }} /></label>
+    {on('host') && <label className="inline-setting">{h('quickTimeSeconds')}
+      <input type="number" inputMode="numeric" min={5} max={600} step={5} value={shown.quickTimeSeconds} onChange={event => { const value = Math.round(Number(event.target.value)); if (value >= 5 && value <= 600) change('quickTimeSeconds', value); }} /></label>}
     {/* Only for a game with music: it plays on the shared screen (or this screen without one). */}
-    {state.view.music && <div className="music-settings">
+    {on('sound') && state.view.music && <div className="music-settings">
       <SettingToggle label={h('musicPlays')} checked={shown.music} disabled={busy} onChange={value => change('music', value)} />
       {state.role === 'host' && state.view.status === 'LOBBY' && <SettingToggle label={audio('lobbyAutoplay')} checked={shown.lobbyMusicAutoplay ?? true}
         disabled={busy || !shown.music} onChange={value => change('lobbyMusicAutoplay', value)} />}
@@ -69,9 +74,9 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
         key={state.view.stage.id} music={state.view.music} current={shown.musicMix?.mix} busy={busy}
         onChange={mix => change('musicMix', { stageRunId: state.view.stage!.id, mix })} />}
     </div>}
-    {shown.breakVotes && <label className="inline-setting">{h('mustAgree')}
+    {on('game') && shown.breakVotes && <label className="inline-setting">{h('mustAgree')}
       <input type="number" inputMode="numeric" min={10} max={100} step={10} value={shown.breakPercent} onChange={event => { const value = Math.round(Number(event.target.value)); if (value >= 10 && value <= 100) change('breakPercent', value); }} /></label>}
-    {shown.reactions && <details className="reaction-settings"><summary>{h('allowedReactions')}</summary>
+    {on('game') && shown.reactions && <details className="reaction-settings"><summary>{h('allowedReactions')}</summary>
       <label>{h('reactionsPer', { count: limit })}
         <input type="range" min={1} max={30} value={limit} disabled={busy} onChange={event => setLimit(Number(event.target.value))}
           onPointerUp={() => { if (limit !== state.settings.reactionLimit) change('reactionLimit', limit); }} onKeyUp={() => { if (limit !== state.settings.reactionLimit) change('reactionLimit', limit); }} /></label>
@@ -81,8 +86,8 @@ export function RoomSettings({ state, sessionId, onError }: { state: RoomSnapsho
           onClick={() => change('reactionChoices', on ? shown.reactionChoices.filter(entry => entry !== index) : [...shown.reactionChoices, index].sort((a, b) => a - b))}>{value}</button>;
       })}</div>
     </details>}
-    {!shown.showScores && <p className="hint">{h('scoresSecret')}</p>}
-    {state.role === 'host' && <RoomWords state={state} sessionId={sessionId} />}
+    {on('game') && !shown.showScores && <p className="hint">{h('scoresSecret')}</p>}
+    {on('host') && state.role === 'host' && <RoomWords state={state} sessionId={sessionId} />}
   </fieldset>;
 }
 

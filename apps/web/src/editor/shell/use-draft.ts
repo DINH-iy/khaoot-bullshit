@@ -183,6 +183,15 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
       .catch(cause => { if (fresh) tab?.close(); setNotice(failure(cause instanceof Error ? cause.message : '')); }).finally(() => setBusy(false));
   };
   const play = () => openRoom('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() }, () => 'Publish the game before playing it.');
+  /** The Simple editor's one button: publish what is there (when it has changes) and open a room with it. */
+  const startRoom = () => {
+    setBusy(true); setNotice(''); const tab = window.open('about:blank', '_blank');
+    void Promise.resolve(flush()).then(() => draft?.published?.matchesDraft ? undefined
+      : roomApi(`/api/host/games/${gameId}/publish`, { expectedRevision: revision.current }).then(data => { receive.current(DraftSchema.parse(data)); }))
+      .then(() => roomApi<{ sessionId: string }>('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() }))
+      .then(result => { const url = `/?room=${result.sessionId}`; if (tab) tab.location.href = url; else window.open(url, '_blank'); })
+      .catch(() => { tab?.close(); setNotice('Starting a room did not work. Check every part is filled in, and try again.'); }).finally(() => setBusy(false));
+  };
   /**
    * Practise the current draft without publishing it, from the start or from one scene (`only`: just that scene).
    * `bench`: open the practice room on the test bench (the host screen with virtual phones beside it) in its own tab.
@@ -192,7 +201,7 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
       : code === 'REVISION_CONFLICT' ? 'Someone just changed the game. Try again in a moment.' : 'Rehearsing did not work. Check the server is running and try again.', `${bench ? 'bench' : 'rehearse'}-${gameId}`,
       sessionId => `/?${bench ? 'bench' : 'room'}=${sessionId}&fromEditor=${gameId}`);
 
-  return { draft, loadError, definition, positions, setPositions, issues: displayIssues, save, saveNow: flush, notice, setNotice, busy, load, change, publish, play, rehearse, adopt, refresh, readOnly, setReadOnly, can, mayEdit,
+  return { draft, loadError, definition, positions, setPositions, issues: displayIssues, save, saveNow: flush, notice, setNotice, busy, load, change, publish, play, startRoom, rehearse, adopt, refresh, readOnly, setReadOnly, can, mayEdit,
     undo: () => restore('undo'), redo: () => restore('redo'), restore,
     // Your steps in words, for the history list: done (oldest first) and undone (the next redo last).
     steps: { undo: history.undo.map(step => ({ label: step.label, at: step.at })), redo: history.redo.map(step => ({ label: step.label, at: step.at })) }, canUndo: !readOnly && history.undo.length > 0, canRedo: !readOnly && history.redo.length > 0 };

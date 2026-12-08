@@ -1,0 +1,156 @@
+/*
+ * Game settings (boards EditorDialog, DlgTeams, DlgRoom, DlgSide, DlgParty, DlgWheels, DlgAwards): a centred
+ * dialog with the parts on the left and one part's settings on the right. App chrome: --ui-* tokens.
+ */
+.editor .game-settings-layer { z-index: 50; display: grid; place-items: center; padding: 24px; background: var(--ui-scrim); animation: ui-fade 160ms ease-out both; }
+.editor .game-settings-layer .game-settings-panel { position: relative; inset: auto; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0; width: min(980px, 100%); height: min(700px, calc(100dvh - 48px)); max-height: none; padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border), 0 24px 64px rgb(0 0 0 / .28); font-family: var(--ui-font); }
+.settings-nav { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; padding: 18px 10px; background: var(--ui-chrome); border-right: 1px solid var(--ui-border); }
+.editor .settings-nav h2 { margin: 0 10px 10px; font: 650 1.0625rem/1.3 var(--ui-font); letter-spacing: -.01em; }
+.settings-nav [role=tablist] { display: flex; flex-direction: column; gap: 2px; }
+.settings-nav-head { margin: 12px 10px 4px; font: 600 .6875rem/1.3 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+.settings-nav [role=tablist] > .settings-nav-head:first-child { margin-top: 0; }
+.editor .game-settings-layer .game-settings-panel .settings-nav [role=tab] { display: flex; align-items: center; justify-self: stretch; gap: 10px; width: 100%; height: 36px; min-height: 0; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--ui-text); font: 500 .875rem/1 var(--ui-font); text-align: left; cursor: pointer; }
+.editor .game-settings-layer .game-settings-panel .settings-nav [role=tab] > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.editor .game-settings-layer .game-settings-panel .settings-nav [role=tab] .app-icon { color: var(--ui-muted); }
+.editor .game-settings-layer .game-settings-panel .settings-nav [role=tab]:hover { background: var(--ui-hover); }
+.editor .game-settings-layer .game-settings-panel .settings-nav [role=tab][aria-selected="true"] { background: var(--ui-panel); font-weight: 600; box-shadow: 0 0 0 1px var(--ui-border); }
+.editor .game-settings-layer .game-settings-panel .settings-nav [role=tab]:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.settings-nav-count { flex: none; min-width: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 6px; background: var(--ui-soft); color: var(--ui-muted); font: 600 .6875rem/18px var(--ui-font); text-align: center; font-variant-numeric: tabular-nums; }
+.settings-nav-count.wrong { background: #fde68a; color: #78350f; }
+.settings-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.editor .game-settings-layer .game-settings-panel .settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; padding: 18px 24px 14px; border-bottom: 1px solid var(--ui-border); }
+.editor .settings-head h3 { margin: 0; font: 650 1.0625rem/1.3 var(--ui-font); } .settings-head p { margin: 2px 0 0; font: 400 .8125rem/1.4 var(--ui-font); color: var(--ui-muted); }
+.editor .game-settings-layer .game-settings-panel .settings-close { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); }
+.editor .game-settings-layer .game-settings-panel .settings-close:hover { background: var(--ui-hover); color: var(--ui-text); }
+.settings-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; }
+.settings-body > fieldset.view-lock { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.editor .game-settings-layer .game-settings-panel .settings-body label { gap: 6px; font: 500 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.editor .game-settings-layer .game-settings-panel .settings-body :is(.choice, label:has(> input[type=checkbox])) { font: 400 .875rem/1.3 var(--ui-font); color: var(--ui-text); }
+.editor .game-settings-layer .game-settings-panel .settings-body :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, .dropdown-trigger) { min-height: 38px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 400 .9375rem/1 var(--ui-font); }
+.editor .game-settings-layer .game-settings-panel .settings-body :is(input, select, textarea, .dropdown-trigger):focus-visible { outline: 0; border-color: var(--ui-accent); box-shadow: var(--ui-focus-ring); }
+.editor .game-settings-layer .game-settings-panel .settings-body .hint { font: 400 .8125rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.settings-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.settings-stats p { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--ui-soft); font: 400 .8125rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.settings-stats strong { font: 650 1.25rem/1.2 var(--ui-font); color: var(--ui-text); font-variant-numeric: tabular-nums; }
+.settings-body > .settings-nav-head { margin: 8px 0 -8px; }
+.settings-link { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--ui-border); border-radius: 12px; }
+.settings-link-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.settings-link > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .settings-link strong { font: 600 .9375rem/1.3 var(--ui-font); } .settings-link small { font: 400 .8125rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.editor .game-settings-layer .game-settings-panel .settings-link button { display: inline-flex; align-items: center; gap: 4px; height: 32px; min-height: 0; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ui-accent-text); font: 600 .875rem/1 var(--ui-font); cursor: pointer; }
+.editor .game-settings-layer .game-settings-panel .settings-link button:hover { background: var(--ui-accent-soft); }
+.settings-foot { flex: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 14px 24px; border-top: 1px solid var(--ui-border); font: 400 .8125rem/1.4 var(--ui-font); color: var(--ui-muted); }
+.settings-foot > .app-icon { color: #15803d; } .settings-foot span { margin-left: auto; white-space: nowrap; } .settings-foot kbd { padding: 2px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--ui-border); font: 600 .6875rem/1.4 var(--ui-font); color: var(--ui-text); }
+/* On a phone (boards EditorDialogPhone, DlgPhoneRoom): full screen, the parts as a row of chips on top. */
+@media (max-width: 760px) {
+  .editor .game-settings-layer { padding: 0; }
+  .editor .game-settings-layer .game-settings-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); width: 100%; height: 100dvh; border-radius: 0; }
+  .settings-nav { padding: 12px 12px 8px; border-right: 0; border-bottom: 1px solid var(--ui-border); overflow: visible; }
+  .settings-nav [role=tablist] { flex-direction: row; overflow-x: auto; gap: 6px; padding: 2px; scrollbar-width: none; } .settings-nav-head { display: none; }
+  .editor .game-settings-layer .game-settings-panel .settings-nav [role=tab] { flex: none; width: auto; height: 40px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ui-border); background: var(--ui-panel); }
+  .editor .game-settings-layer .game-settings-panel .settings-nav [role=tab][aria-selected="true"] { background: var(--ui-text); color: var(--ui-bg); box-shadow: none; } .editor .game-settings-layer .game-settings-panel .settings-nav [role=tab][aria-selected="true"] .app-icon { color: inherit; }
+  .settings-body { padding: 16px; } .editor .game-settings-layer .game-settings-panel .settings-head { padding: 14px 16px 12px; } .settings-foot { padding: 12px 16px; } .settings-foot span { display: none; }
+  .editor .game-settings-layer .game-settings-panel .settings-body :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, .dropdown-trigger) { min-height: 44px; font-size: 1rem; }
+}
+
+/*
+ * Share & invite, Versions and Copy or export (boards DlgShare, DlgVersions, DlgExport, DlgCopy): the same panels
+ * as before, now a card in the middle of the window over a dimmed editor.
+ */
+.editor :is(.invite-panel, .save-points-panel, .export-panel) { position: fixed; inset: 0; z-index: 50; margin: auto; width: min(600px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 136px); overflow-y: auto; padding: 20px 22px; gap: 14px; border: 0; border-radius: 16px; background: var(--ui-panel); color: var(--ui-text);
+  box-shadow: 0 0 0 1px var(--ui-border), 0 24px 64px rgb(0 0 0 / .28), 0 0 0 100vmax var(--ui-scrim); font-family: var(--ui-font); }
+.editor .export-panel { width: min(720px, calc(100vw - 32px)); }
+.editor :is(.invite-panel, .save-points-panel, .export-panel) h2 { margin: 0; font: 650 1.125rem/1.3 var(--ui-font); letter-spacing: -.01em; }
+.editor :is(.invite-panel, .save-points-panel, .export-panel) .hint { font: 400 .8125rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.editor :is(.invite-panel, .save-points-panel, .export-panel) :is(input:not([type=checkbox], [type=radio]), select, textarea, .dropdown-trigger) { border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); }
+.editor .export-panel textarea { background: var(--ui-soft); border-radius: 10px; }
+@media (max-width: 700px) { .editor :is(.invite-panel, .save-points-panel, .export-panel) { inset: auto 0 0; width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); } }
+.settings-foot { font-size: .75rem; }
+
+/* Versions (board DlgVersions): the count in the head, the name and Save version on one line, a timeline, a foot line. */
+.editor .versions-panel { width: min(520px, calc(100vw - 32px)); padding: 0; gap: 0; display: flex; flex-direction: column; max-height: min(640px, calc(100dvh - 48px)); overflow: hidden; }
+.editor .versions-panel .versions-head { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 18px 20px 0; border: 0; background: none; position: static; }
+.editor .versions-panel .versions-head .save-point-count { font: 400 .8125rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.editor .versions-panel .versions-head .panel-close { margin-left: auto; align-self: center; display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); }
+.editor .versions-panel .versions-head .panel-close:hover { background: var(--ui-hover); color: var(--ui-text); }
+.editor .versions-panel .versions-intro { margin: 6px 20px 0; }
+.editor .versions-panel .save-point-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 20px 0; }
+.editor .versions-panel .save-point-form input { flex: 1; min-width: 0; height: 38px; min-height: 0; padding: 0 12px; border-radius: 10px; font: 400 .875rem/1 var(--ui-font); }
+.editor .versions-panel .versions-save { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; min-height: 0; padding: 0 12px 0 14px; border: 0; border-radius: 10px; background: var(--ui-ink, light-dark(#15151a, #ededf0)); color: var(--ui-on-ink, light-dark(#fff, #15151a)); font: 600 .8125rem/1 var(--ui-font); }
+.editor .versions-panel .versions-save:disabled { opacity: .45; } .versions-panel kbd { font: 500 .6875rem/1 var(--ui-font); opacity: .65; }
+.editor .versions-panel .save-point-form .hint, .editor .versions-panel > .hint { flex-basis: 100%; margin: 0; } .editor .versions-panel > .hint:not(.versions-intro) { margin: 10px 20px 0; }
+.versions-panel .versions-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px 8px; display: flex; flex-direction: column; gap: 2px; }
+.versions-panel .versions-day { margin: 12px 0 4px; font: 600 .6875rem/1.3 var(--ui-font); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); }
+.versions-panel .save-point-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; }
+.versions-panel :is(.save-point, .versions-now) { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px 6px 4px; border: 0; border-radius: 10px; background: none; }
+.versions-panel .save-point:hover, .versions-panel .save-point:focus-within { background: var(--ui-hover); }
+.versions-panel .version-dot { position: relative; flex: none; width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--ui-border-strong); }
+.versions-panel .version-dot.now { background: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 22%, transparent); }
+.versions-panel .version-dot::after { content: ''; position: absolute; left: 3.5px; top: 12px; width: 1px; height: 32px; background: var(--ui-border); }
+.versions-panel .versions-group:last-child .save-point:last-child .version-dot::after { display: none; }
+.versions-panel .save-point-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.versions-panel .save-point-text strong { display: flex; align-items: center; gap: 8px; font: 600 .8125rem/1.3 var(--ui-font); color: var(--ui-text); overflow-wrap: anywhere; }
+.versions-panel .save-point-text small { font: 400 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.versions-panel .version-chip { flex: none; height: 16px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 4px; background: var(--ui-soft); color: var(--ui-muted); font: 700 .5625rem/1 var(--ui-font); font-style: normal; letter-spacing: .05em; text-transform: uppercase; }
+.versions-panel .version-chip.latest { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.versions-panel .save-point-actions { flex: none; display: flex; align-items: center; gap: 6px; opacity: 0; } .versions-panel .save-point:is(:hover, :focus-within) .save-point-actions { opacity: 1; }
+@media (hover: none) { .versions-panel .save-point-actions { opacity: 1; } }
+.editor .versions-panel .save-point-actions button { height: 30px; min-height: 0; padding: 0 10px; gap: 6px; border-radius: 8px; font: 500 .75rem/1 var(--ui-font); } .editor .versions-panel .save-point-actions .icon-only { width: 30px; padding: 0; justify-content: center; }
+.versions-panel .save-point-empty { margin: 8px 0; }
+.versions-panel .versions-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; padding: 12px 20px; border-top: 1px solid var(--ui-border); font: 400 .75rem/1.4 var(--ui-font); color: var(--ui-muted); }
+.versions-panel .versions-foot span:last-child { flex: none; } .versions-panel .versions-foot kbd { padding: 2px 5px; border: 1px solid var(--ui-border); border-radius: 5px; opacity: 1; }
+@media (max-width: 700px) { .versions-panel .versions-foot span:last-child { display: none; } }
+.editor .versions-panel > .versions-intro { margin: 0; padding: 6px 20px 0; }
+/* These dialogs dim the editor behind them, as on the boards. */
+@media (min-width: 701px) { .editor :is(.invite-panel, .save-points-panel, .export-panel) { box-shadow: 0 0 0 100vmax rgb(15 15 20 / .38), 0 24px 60px rgb(0 0 0 / .28) !important; } }
+
+/* Copy or export (board DlgExport): two tabs; the text in a grey box with its size; Download and Copy all at the bottom right. */
+.editor .export-dialog { width: min(620px, calc(100vw - 32px)); padding: 0; gap: 0; display: flex; flex-direction: column; overflow: hidden; }
+.editor .export-dialog .export-head { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 18px 20px 0; border: 0; background: none; position: static; }
+.editor .export-dialog .panel-close { display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); } .editor .export-dialog .panel-close:hover { background: var(--ui-hover); color: var(--ui-text); }
+.export-dialog .export-tabs { display: flex; gap: 18px; margin-top: 12px; padding: 0 20px; border-bottom: 1px solid var(--ui-border); }
+.editor .export-dialog .export-tabs [role=tab] { height: 34px; min-height: 0; padding: 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); }
+.editor .export-dialog .export-tabs [role=tab][aria-selected="true"] { border-bottom-color: var(--ui-text); color: var(--ui-text); font-weight: 600; }
+.export-dialog .export-body { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; min-height: 0; } .editor .export-dialog .export-body .hint { margin: 0; }
+.export-dialog .export-text { position: relative; display: flex; min-height: 0; }
+.editor .export-dialog .export-text textarea { flex: 1; width: 100%; height: min(300px, 42dvh); min-height: 140px; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--ui-soft); color: var(--ui-text); font: 400 .75rem/1.6 ui-monospace, Menlo, Consolas, monospace; resize: none; box-shadow: none; }
+.export-dialog .export-facts { position: absolute; top: 10px; right: 22px; height: 20px; padding: 0 7px; display: flex; align-items: center; border-radius: 6px; background: var(--ui-panel); color: var(--ui-muted); font: 500 .6875rem/1 var(--ui-font); box-shadow: 0 0 0 1px var(--ui-border); }
+.export-dialog .export-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.editor .export-dialog .export-actions button { display: inline-flex; align-items: center; gap: 8px; height: 36px; min-height: 0; padding: 0 14px; border-radius: 10px; font: 600 .8125rem/1 var(--ui-font); }
+.editor .export-dialog .export-quiet { border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-text); } .editor .export-dialog .export-quiet:hover { background: var(--ui-hover); }
+.editor .export-dialog .export-main { border: 0; background: var(--ui-ink, light-dark(#15151a, #ededf0)); color: var(--ui-on-ink, light-dark(#fff, #15151a)); }
+
+/* Help & shortcuts (board DlgHelp): the parts on the left, a search and Change shortcuts on top, key rows in groups. */
+.editor .ed-dialog.help-panel.help-two { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0; width: min(860px, calc(100vw - 32px)); height: min(640px, calc(100dvh - 48px)); max-height: none; padding: 0; overflow: hidden; border-radius: 16px; font-family: var(--ui-font); }
+.help-two .help-nav { display: flex; flex-direction: column; gap: 10px; padding: 18px 10px; background: var(--ui-chrome); border-right: 1px solid var(--ui-border); min-height: 0; overflow-y: auto; }
+.editor .help-two .help-nav h2 { margin: 0 8px 4px; font: 650 1rem/1.3 var(--ui-font); letter-spacing: -.01em; outline: 0; }
+.help-two .help-nav [role=tablist] { display: flex; flex-direction: column; gap: 2px; }
+.editor .help-two .help-nav [role=tab] { display: flex; align-items: center; gap: 10px; height: 36px; min-height: 0; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); text-align: left; }
+.editor .help-two .help-nav [role=tab] .app-icon { color: var(--ui-muted); } .editor .help-two .help-nav [role=tab]:hover { background: var(--ui-hover); }
+.editor .help-two .help-nav [role=tab][aria-selected="true"] { background: var(--ui-panel); font-weight: 600; box-shadow: 0 0 0 1px var(--ui-border); }
+.help-two .help-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--ui-panel); }
+.editor .help-two .help-head { position: static; display: flex; align-items: center; gap: 8px; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--ui-border); background: none; }
+.help-two .help-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 10px; color: var(--ui-muted); }
+.help-two .help-search:focus-within { border-color: var(--ui-accent); box-shadow: var(--ui-focus-ring); }
+.editor .help-two .help-search input { flex: 1; min-width: 0; height: 32px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; outline: 0; color: var(--ui-text); font: 400 .8125rem/1 var(--ui-font); }
+.editor .help-two .help-change { flex: none; height: 36px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
+.editor .help-two .help-change[aria-pressed="true"] { border-color: transparent; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.editor .help-two .help-close { flex: none; display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); } .editor .help-two .help-close:hover { background: var(--ui-hover); color: var(--ui-text); }
+.help-two .help-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 20px; outline: 0; }
+.editor .help-two .help-body > section { margin: 0; padding: 14px 0 0; border: 0; } .editor .help-two .help-body > section + section { margin-top: 6px; border-top: 0; }
+.editor .help-two .help-body h3 { margin: 0 0 4px; font: 600 .6875rem/1.3 var(--ui-font); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); }
+.help-two .help-table { font: 400 .8125rem/1.45 var(--ui-font); } .help-two .help-table th { width: 36%; padding: 10px 12px 10px 0; } .help-two .help-table td { padding: 10px 0; }
+.help-two .help-table tr + tr { border-top: 1px solid var(--ui-border-soft, var(--ui-border)); }
+.editor .help-two kbd { min-width: 0; padding: 2px 6px; border: 1px solid var(--ui-border); border-radius: 5px; background: var(--ui-panel); font: 500 .6875rem/1.3 var(--ui-font); color: var(--ui-text); }
+.help-two .help-body ul { font: 400 .8125rem/1.5 var(--ui-font); } .help-two .help-bindings { padding-bottom: 14px !important; border-bottom: 1px solid var(--ui-border) !important; }
+@media (max-width: 700px) { .editor .ed-dialog.help-panel.help-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: min(92dvh, 720px); }
+  .help-two .help-nav { padding: 12px 12px 8px; border-right: 0; border-bottom: 1px solid var(--ui-border); } .help-two .help-nav [role=tablist] { flex-direction: row; overflow-x: auto; }
+  .editor .help-two .help-nav [role=tab] { flex: none; } .editor .help-two .help-change { display: none; } }
+
+/* Game settings (boards DlgRoom, DlgSide, DlgParty): a tick box is a switch row: the words left, the switch right, a line between rows. */
+.editor .game-settings-panel label.choice:not(.ed-checks .choice) { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--ui-border-soft, var(--ui-border)); font: 500 .875rem/1.4 var(--ui-font); color: var(--ui-text); }
+.editor .game-settings-panel label.choice:not(.ed-checks .choice) > input[type=checkbox] { appearance: none; position: relative; flex: none; width: 36px !important; min-width: 36px; height: 22px !important; min-height: 0; margin: 0; border: 0; border-radius: 999px; background: var(--ui-border-strong); cursor: pointer; transition: background var(--ui-fast, .12s); }
+.editor .game-settings-panel label.choice:not(.ed-checks .choice) > input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform var(--ui-fast, .12s); }
+.editor .game-settings-panel label.choice:not(.ed-checks .choice) > input[type=checkbox]:checked { background: var(--ui-accent); }
+.editor .game-settings-panel label.choice:not(.ed-checks .choice) > input[type=checkbox]:checked::after { transform: translateX(14px); }
+.editor .game-settings-panel label.choice > input[type=checkbox]:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.editor .game-settings-panel label.choice > input[type=checkbox]:disabled { opacity: .5; cursor: default; }

@@ -15,12 +15,15 @@ export async function openPhoneMenu(page: Page): Promise<Locator> {
 }
 
 /** Opens a sheet of the host panel by its icon (Room settings, Shared screen & invite, Players, Back to lobby); leaves it open if it already is. */
-export async function openHostFold(host: Page, name: string) {
+export async function openHostFold(host: Page, name: string, settingsTab?: 'During the game' | 'Sounds & music' | 'Host tools' | 'While waiting' | 'Joining & invite' | 'This room') {
   const tab = host.getByRole('group', { name: 'More' }).getByRole('button', { name });
-  if (await tab.getAttribute('aria-expanded') === 'true') return;
-  // Room settings, Shared screen & invite and (during the game) Players are popups over the screen: one at a time.
-  await closeHostFold(host);
-  await tab.click();
+  if (await tab.getAttribute('aria-expanded') !== 'true') {
+    // Room settings, Shared screen & invite and (during the game) Players are popups over the screen: one at a time.
+    await closeHostFold(host);
+    await tab.click();
+  }
+  // Room settings has six short tabs: the one the setting is on.
+  if (settingsTab) await host.getByRole('dialog', { name: 'Room settings' }).getByRole('tab', { name: settingsTab }).click();
 }
 /** Closes the host's popup (room settings, invite, players), if one is open, so the rest of the screen can be used again. */
 export async function closeHostFold(host: Page) {
@@ -40,7 +43,7 @@ export async function connectionStatus(page: Page): Promise<Locator> {
 }
 /** For tests about closing rounds by hand: rounds no longer end 3 seconds after everyone answered. */
 export async function closeRoundsByHand(host: Page) {
-  await openHostFold(host, 'Room settings');
+  await openHostFold(host, 'Room settings', 'During the game');
   const setting = host.getByLabel('End a round soon after everyone answered');
   await setting.uncheck(); await expect(setting).not.toBeChecked();
   // Saved on the server too (the room update confirms it).
@@ -78,6 +81,19 @@ export const dashedCode = (code: string) => `${code.slice(0, 3)}-${code.slice(3)
 
 /** Host menu (canvas pages 12–14): pick the game's card, then Open room in its panel. */
 export async function openRoomFor(page: Page, title: string) {
+  await page.locator('.host-choose, #my-games').first().waitFor();
+  // On “Manage your games” the list has its own Open room button.
+  const managed = page.locator('#my-games').getByRole('button', { name: `Open room for ${title}` });
+  if (await managed.isVisible()) { await managed.click(); return; }
   await page.locator('.host-card').filter({ has: page.locator('.host-cover strong').getByText(title, { exact: true }) }).first().click();
-  await page.getByRole('complementary', { name: title }).getByRole('button', { name: `Open room for ${title}` }).click();
+  await page.getByRole('complementary', { name: title }).getByRole('button', { name: 'Open room', exact: true }).click();
+}
+
+/** Your own games to manage (new, import, publish…): behind “Manage your games” on the host page; editors land there directly. */
+export async function yourGames(page: Page): Promise<Locator> {
+  await page.locator('.host-choose, #my-games').first().waitFor();
+  const manage = page.getByRole('button', { name: 'Manage your games' });
+  if (await manage.isVisible()) await manage.click();
+  const list = page.locator('#my-games'); await list.waitFor();
+  return list;
 }

@@ -1,0 +1,16 @@
+/*
+ * Menus in the editor (action menus and right-click menus), as on board FlowDesktopContext: 12 corners, 32-high rows,
+ * muted icons, keys as quiet text on the right, red for removing. --ui-* tokens.
+ */
+.editor .action-menu-list { min-width: 200px; gap: 0; padding: 6px; border-radius: 12px; border: 1px solid var(--ui-border); background: var(--ui-panel); box-shadow: var(--ui-shadow); font-family: var(--ui-font); }
+.editor .action-menu-list.context-menu { width: 248px; }
+.editor .action-menu-list button { gap: 10px; min-height: 32px; padding: 0 8px; border-radius: 7px; color: var(--ui-text); font: 400 .8125rem/1.3 var(--ui-font); }
+.editor .action-menu-list button:hover:not(:disabled), .editor .action-menu-list button:focus-visible { background: var(--ui-hover); outline: 0; }
+.editor .action-menu-list button:disabled { opacity: .45; }
+.editor .action-menu-list .action-menu-icon { width: 15px; color: var(--ui-muted); } .action-menu-list .action-menu-icon .app-icon { width: 15px; height: 15px; } .action-menu-list .action-menu-icon path { stroke-width: 1.8; }
+.editor .action-menu-list .action-menu-keys { margin-left: 12px; padding: 0; border: 0; border-radius: 0; background: none; font: 500 .6875rem/1 var(--ui-font); color: var(--ui-muted); }
+.editor .action-menu-list .action-menu-separator { height: 1px; margin: 5px 6px; border: 0; background: var(--ui-border-soft); }
+.editor .action-menu-list .action-menu-intro { margin: 6px 8px 8px; max-width: 15rem; font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.editor .action-menu-list .danger-item, .editor .action-menu-list .danger-item .action-menu-icon { color: var(--ui-danger); }
+.editor .action-menu-list .danger-item:hover:not(:disabled), .editor .action-menu-list .danger-item:focus-visible { background: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-panel)); }
+.action-menu-problems { background: var(--ui-warn-bg); color: var(--ui-warn); }

@@ -1,7 +1,7 @@
 import type { IconName } from '../../presentation/icons.js';
 export { Icon, type IconName } from '../../presentation/icons.js';
 
-/** The icon for a scene card, from its first part. */
-const INPUT_ICONS: Record<string, IconName> = { choice: 'circle-help', text: 'pencil-line', media: 'image-up', order: 'list-ordered', drawing: 'brush' };
-const KIND_ICONS: Record<string, IconName> = { info: 'clapperboard', challenge: 'flag', vote: 'vote', route: 'split', teams: 'users', scoreboard: 'trophy', minigame: 'gamepad-2', duel: 'swords' };
-export const sceneIcon = (kind: string, input: string | null): IconName => kind === 'collect' ? INPUT_ICONS[input ?? ''] ?? 'circle-help' : KIND_ICONS[kind] ?? 'circle-help';
+/** The icon for a scene card, from its first part: the boards' drawings (presentation/board-icons.ts). */
+const INPUT_ICONS: Record<string, IconName> = { choice: 'quiz', text: 'pen', media: 'photo', order: 'order', drawing: 'brush' };
+const KIND_ICONS: Record<string, IconName> = { info: 'film', challenge: 'trophy', vote: 'vote', route: 'route', teams: 'teams', scoreboard: 'bars', minigame: 'game', duel: 'duel', wheel: 'wheel', draw: 'dice' };
+export const sceneIcon = (kind: string, input: string | null): IconName => kind === 'collect' ? INPUT_ICONS[input ?? ''] ?? 'quiz' : KIND_ICONS[kind] ?? 'quiz';

@@ -1,0 +1,32 @@
+/*
+ * The media library (board SceneMedia) in the redesign's sizes and the app's --ui-* colours: a wide card, pill
+ * filters, an upload row with a dashed edge, files as rows with a larger thumbnail. The board's tile grid with a
+ * details pane is not built (OPEN_POINTS.md §30).
+ */
+.editor .ed-dialog.media-library { width: min(1080px, 100%); padding: 0; gap: 0; border: 0; border-radius: 16px; background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border), 0 24px 64px rgb(0 0 0 / .24); font-family: var(--ui-font); }
+.editor .ed-dialog.media-library.editing-audio { width: min(520px, 100%); }
+.editor .media-library > * { margin-inline: 20px; }
+.editor .media-library .media-dialog-head { margin: 0; padding: 18px 20px 14px; border-bottom: 1px solid var(--ui-border); }
+.editor .media-library .media-dialog-head h2 { margin: 0; font: 650 1.125rem/1.3 var(--ui-font); letter-spacing: -.01em; }
+.editor .media-library .media-dialog-close { width: 32px; height: 32px; min-height: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); }
+.editor .media-library .media-dialog-close:hover { background: var(--ui-hover); color: var(--ui-text); }
+.editor .media-library .media-upload { margin-top: 16px; padding: 14px; border: 1.5px dashed var(--ui-border-strong); border-radius: 12px; justify-content: center; gap: 8px; }
+.editor .media-library .media-upload button { height: 34px; min-height: 0; padding: 0 12px; border: 0; border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-border); font: 600 .8125rem/1 var(--ui-font); }
+.editor .media-library .media-upload button.primary { background: var(--ui-text); color: var(--ui-bg); box-shadow: none; }
+.editor .media-library .media-filters { margin-top: 14px; }
+.editor .media-library .choice-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; background: none; }
+.editor .media-library .choice-tabs button { height: 34px; min-height: 0; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-panel); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-border); font: 600 .8125rem/1 var(--ui-font); }
+.editor .media-library .choice-tabs button[aria-selected="true"] { background: var(--ui-text); color: var(--ui-bg); box-shadow: none; }
+.editor .media-library .media-items { margin-block: 12px; gap: 8px; }
+.editor .media-library .media-items li { grid-template-columns: 96px minmax(90px, 1fr) auto; gap: 4px 14px; padding: 8px; border-color: var(--ui-border); border-radius: 12px; background: var(--ui-panel); }
+.editor .media-library .media-items li.current { box-shadow: 0 0 0 2px var(--ui-accent); border-color: transparent; background: var(--ui-panel); }
+.editor .media-library .media-item-thumb { width: 96px; height: 60px; border-radius: 8px; background: #16161d; color: #fff; }
+.editor .media-library .media-item-name { font: 600 .875rem/1.3 var(--ui-font); }
+.editor .media-library .media-item-info .hint, .editor .media-library .media-storage { font: 400 .75rem/1.4 var(--ui-font); color: var(--ui-muted); }
+.editor .media-library .media-item-actions .small-button { height: 32px; min-height: 0; border-radius: 8px; border-color: var(--ui-border); background: var(--ui-panel); font: 600 .75rem/1 var(--ui-font); }
+.editor .media-library .media-item-actions .danger-icon { border-color: color-mix(in srgb, var(--ui-danger) 35%, var(--ui-border)); background: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-panel)); color: var(--ui-danger); }
+.editor .media-library .media-current { color: var(--ui-accent-text); }
+.editor .media-library .media-empty { border-color: var(--ui-border); border-radius: 12px; min-height: 96px; color: var(--ui-muted); font: 400 .875rem/1.4 var(--ui-font); }
+.editor .media-library .media-storage { margin: 0; padding: 12px 20px 16px; border-top: 1px solid var(--ui-border); text-align: left; }
+.editor .media-library > :last-child:not(.media-storage) { margin-bottom: 20px; }
+@media (max-width: 540px) { .editor .media-library .media-items li { grid-template-columns: 72px minmax(0, 1fr); } .editor .media-library .media-item-thumb { width: 72px; height: 48px; } }

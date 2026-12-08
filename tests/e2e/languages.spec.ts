@@ -1,4 +1,4 @@
-import { chooseOption, openRoomFor } from './helpers.js';
+import { chooseOption, openRoomFor, yourGames } from './helpers.js';
 import { expect, test } from '@playwright/test';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
@@ -37,7 +37,8 @@ test('the host chooses Dutch: the host menu and the host’s room controls switc
   await expect(page.getByRole('heading', { name: 'Een spel hosten' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Spelen' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Kamer openen voor Timed quiz' }).click();
+  await page.locator('.host-card').filter({ hasText: 'Timed quiz' }).first().click();
+  await page.getByRole('complementary', { name: 'Timed quiz' }).getByRole('button', { name: 'Kamer openen', exact: true }).click();
   await expect(page.getByRole('complementary', { name: 'Hostbediening' })).toBeVisible();
   await page.getByRole('group', { name: 'Meer' }).getByRole('button', { name: 'Kamerinstellingen' }).click();
   await expect(page.getByRole('dialog', { name: 'Kamerinstellingen' })).toContainText('Tijdens het spel');
@@ -54,14 +55,14 @@ test('the editor’s frame in Dutch: tabs, menus, help and game settings', async
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(`Taaltest ${Date.now()}`);
   await mine.getByRole('button', { name: 'Create game' }).click();
   await chooseOption(page.getByRole('combobox', { name: 'Language' }), 'nl');
   await page.getByRole('link', { name: /bewerken$/ }).first().click();
   await expect(page.getByRole('tab', { name: 'Scène-editor' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Spelen & publiceren' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Flow-editor' })).toBeVisible();
   await page.getByRole('button', { name: 'Spelmenu' }).click();
   await page.getByRole('menuitem', { name: /Hulp & sneltoetsen/ }).click();
   const help = page.getByRole('dialog', { name: 'Hulp & sneltoetsen' });
@@ -69,17 +70,16 @@ test('the editor’s frame in Dutch: tabs, menus, help and game settings', async
   await help.getByRole('button', { name: 'Sluiten' }).click();
   await page.getByRole('button', { name: 'Spelmenu' }).click(); await page.getByRole('menuitem', { name: 'Spelinstellingen' }).click();
   await expect(page.getByRole('heading', { name: 'Spelinstellingen' })).toBeVisible();
-  await expect(page.locator('.game-settings-panel')).toContainText('Bijspellen & fiches');
+  await expect(page.locator('.game-settings-panel')).toContainText('Spelinstellingen');
   await page.locator('.game-settings-panel').getByRole('button', { name: 'Sluiten' }).first().click();
   // The scene panel, the map and Look & feel too.
   await page.getByRole('tab', { name: 'Scène-editor' }).click();
-  await expect(page.locator('.scene-props summary', { hasText: 'Inhoud' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Deze scène proberen' })).toBeVisible();
   await page.getByRole('tab', { name: 'Flow-editor' }).click();
-  await expect(page.getByRole('toolbar', { name: 'Flow-gereedschap' })).toContainText('Een scène toevoegen');
+  await expect(page.getByRole('toolbar', { name: 'Flow-gereedschap' })).toBeVisible();
   await page.getByRole('tab', { name: 'Uiterlijk' }).click();
-  await expect(page.getByRole('tab', { name: 'Kleuren & stijl' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Animaties' }).click();
+  await expect(page.getByText('Het uiterlijk veranderen van')).toBeVisible();
+  await page.getByRole('tab', { name: 'Animations' }).click();
   await expect(page.getByRole('group', { name: 'Er verschijnt een nieuwe scène of vraag' })).toBeVisible();
 });
 
@@ -95,12 +95,12 @@ test('a phone chooses its own language: the game’s standard texts follow it, t
     await expect(phone.getByLabel('Je naam')).toBeVisible();
     await phone.getByLabel('Je naam').fill('Taalspeler');
     await phone.getByRole('button', { name: 'Meedoen', exact: true }).click();
-    await expect(phone.getByRole('heading', { name: 'Je doet mee!' })).toBeVisible();
+    await expect(phone.getByRole('heading', { name: 'Je doet mee, Taalspeler!' })).toBeVisible();
     // The phone's menu switches it back, the host never changed.
-    await phone.getByRole('button', { name: /^Menu/ }).click();
+    await phone.getByRole('navigation', { name: 'Telefoonmenu' }).getByRole('button', { name: /^(Menu|Meer)/ }).click();
     await phone.getByRole('navigation', { name: 'Meer' }).getByRole('button', { name: 'Nederlands' }).click();
     await phone.getByRole('group', { name: 'Taal' }).getByRole('button', { name: 'Deutsch' }).click();
-    await expect(phone.getByRole('heading', { name: 'Du bist dabei!' })).toBeVisible();
+    await expect(phone.getByRole('heading', { name: 'Du bist dabei, Taalspeler!' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
   } finally { await phoneContext.close(); }
 });

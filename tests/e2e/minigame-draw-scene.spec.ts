@@ -231,7 +231,7 @@ test('the Flow menu offers one shared continuation or a separate route per game'
   await expect(page.locator('.edge-line')).toHaveCount(7);
 
   await page.getByRole('button', { name: 'Game menu' }).click();
-  await page.getByRole('menuitem', { name: 'Export as text' }).click();
+  await page.getByRole('menuitem', { name: 'Copy or export' }).click();
   const text = await page.getByLabel('The game as text').inputValue();
   const imported = await page.request.post(`${games}/import`, { headers, data: { gameId: randomUUID(), text } });
   expect(imported.ok()).toBe(true);

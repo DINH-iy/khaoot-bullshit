@@ -89,4 +89,22 @@ describe('roles: the owner’s own roles decide what people may do', () => {
     const lead = await person(all);
     expect((await call('GET', `/api/host/games/${gameId}`, undefined, lead.cookie)).json().data.can).toContain('game.remove');
   });
+
+  it('the Simple editor is switched per person by the owner only, shows in their access and is logged', async () => {
+    const mila = await person(EDITOR_ROLE_ID);
+    expect((await call('GET', '/api/host/access', undefined, mila.cookie)).json().data.simpleEditor).toBeUndefined();
+    // Not by the person themselves, nor with anything but on or off.
+    expect((await call('POST', `/api/host/people/${mila.id}/simple-editor`, { simpleEditor: true }, mila.cookie)).statusCode).toBe(401);
+    expect((await call('POST', `/api/host/people/${mila.id}/simple-editor`, { simpleEditor: 'yes' })).statusCode).toBe(400);
+    expect((await call('POST', `/api/host/people/${randomUUID()}/simple-editor`, { simpleEditor: true })).json().error.code).toBe('NOT_FOUND');
+    expect((await call('POST', `/api/host/people/${mila.id}/simple-editor`, { simpleEditor: true })).statusCode).toBe(200);
+    expect((await call('GET', '/api/host/access', undefined, mila.cookie)).json().data).toMatchObject({ role: 'editor', simpleEditor: true });
+    // The owner always gets the full editor.
+    expect((await call('GET', '/api/host/access')).json().data.simpleEditor).toBeUndefined();
+    const log = async () => (await db.client.adminAction.findMany({ where: { subject: mila.name }, orderBy: { createdAt: 'asc' }, select: { action: true } })).map(row => row.action);
+    expect(await log()).toEqual(expect.arrayContaining(['person.simple_editor_on']));
+    expect((await call('POST', `/api/host/people/${mila.id}/simple-editor`, { simpleEditor: false })).statusCode).toBe(200);
+    expect((await call('GET', '/api/host/access', undefined, mila.cookie)).json().data.simpleEditor).toBeUndefined();
+    expect(await log()).toEqual(expect.arrayContaining(['person.simple_editor_on', 'person.simple_editor_off']));
+  });
 });

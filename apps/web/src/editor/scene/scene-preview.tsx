@@ -1,3 +1,5 @@
+import { BAR_TEXTS } from '../shell/bar.text.js';
+import { Icon } from '../controls/icons.js';
 import { SlideAnswers, answerAccent } from '../../presentation/slide-answers.js';
 import { AnswerOptionHandles } from './fields/answer-option-handles.js';
 import { setAnswerLabel, setAnswerPlacement, setAnswerMarks } from './answer-edits.js';
@@ -30,7 +32,7 @@ import { SceneComposition } from '../../presentation/scene-composition.js';
 import { StageMedia, StageYouTube } from '../../room/stage-media.js';
 import { answerFit } from '../../room/answer-fit.js';
 import { layerOf } from '../look/layer.js';
-import { isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
+import { cardText, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
 import { FIELDS_TEXTS } from './fields.text.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
 import { SCENE_PRESENTATION_TEXTS } from './scene-presentation.text.js';
@@ -217,7 +219,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   };
   return <div className={canvas ? 'preview scene-canvas' : 'preview'}>
     {device !== 'phone' && <figure className="tv"><figcaption>{t('sharedScreen')}
-      {canvas && !canvas.readOnly && usesSlideTypography(stage.kind) && <button type="button" className="canvas-media-button" onClick={canvas.editMedia}>
+      {canvas && !canvas.readOnly && usesSlideTypography(stage.kind) && <button type="button" className={`canvas-media-button${media || clip || images.length || !(choices && scoring?.kind === 'correct-choice') ? '' : ' no-media'}`} onClick={canvas.editMedia}>
         {labels(media || clip ? 'editMedia' : 'addMedia')}
       </button>}
     </figcaption>
@@ -242,6 +244,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
           <SceneTextBoxes boxes={boxes} placeText={editorPlaceText} phoneColumns={stage['textBoxPhoneColumns'] === true}
             {...(renderBox ? { renderBox } : {})} />
+          {/* Board SceneDesktop: a dashed place for media under the text, while the scene has none. */}
+          {canvas && !canvas.readOnly && choices && scoring?.kind === 'correct-choice' && !media && !clip && !images.length && <button type="button" className="canvas-media-drop" onClick={canvas.editMedia}>
+            <Icon name="image" size={16} />{labels('addMediaStage')}</button>}
         </SceneComposition>
         {!interactive && (timerPlacement
           ? <div className="countdown-slot-placeholder" aria-hidden="true">{timer}</div>
@@ -328,11 +333,13 @@ export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = fals
     element?.showModal();
     return () => { element?.close(); previous?.focus(); };
   }, []);
-  return <dialog ref={dialog} className={`scene-preview-dialog${device === 'phone' ? ' phone-preview-dialog' : ''}`} aria-labelledby={title}
+  const name = cardText(preview.definition, preview.node); const bar = useTexts(BAR_TEXTS);
+  // Named "Preview" for assistive technology as before; what is shown is the board's "Try: <scene>" (SceneTry).
+  return <dialog ref={dialog} className={`scene-preview-dialog${device === 'phone' ? ' phone-preview-dialog' : ''}`} aria-label={t('preview')}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="scene-preview-window">
-      <header><h2 id={title}>{t('preview')}</h2>
+      <header><h2 id={title}>{bar('tryTitle', { name: name.banner || name.title })}</h2>
         <button type="button" className="small-button" autoFocus onClick={onClose}>{device === 'phone' && returnToEditor ? host('backToEditor') : labels('close')}</button>
       </header>
       <div className="segmented" role="group" aria-label={labels('devices')}>
@@ -340,12 +347,13 @@ export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = fals
       </div>
       <p className="practice-note">{practice('practice')}</p>
       {preview.node.stages.length > 1 && <div className="practice-parts">
-        <button type="button" disabled={index === 0} onClick={() => setPart(index - 1)}>{practice('previous')}</button>
+        <button type="button" className="icon-only" aria-label={practice('previous')} title={practice('previous')} disabled={index === 0} onClick={() => setPart(index - 1)}><Icon name="chevron-left" size={16} /></button>
         <span>{practice('part', { part: index + 1, total: preview.node.stages.length })}</span>
-        <button type="button" disabled={index + 1 >= preview.node.stages.length} onClick={() => setPart(index + 1)}>{practice('next')}</button>
+        <button type="button" className="icon-only" aria-label={practice('next')} title={practice('next')} disabled={index + 1 >= preview.node.stages.length} onClick={() => setPart(index + 1)}><Icon name="chevron-right" size={16} /></button>
       </div>}
       <ScenePreview key={`${preview.node.key}:${preview.node.stages[index]?.key}`} {...preview} index={index} device={device} interactive
         compactIntro={compactIntro || (device === 'sharedScreen' && preview.node.stages[index]?.['game'] === 'draw-the-graph')} />
+      <p className="practice-foot">{bar('tryFoot')}</p>
     </div>
   </dialog>;
 }

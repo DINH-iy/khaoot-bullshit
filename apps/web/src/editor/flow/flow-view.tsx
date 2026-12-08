@@ -1,5 +1,6 @@
 import { editingAction, type ZoomShortcuts } from './zoom-shortcuts.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
 import type { DefinitionIssue } from '@party/contracts';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import { Inspector } from '../scene/inspector.js';
@@ -7,17 +8,18 @@ import { Minimap, type FlowBox } from './minimap.js';
 import { anyGrouped, collapsedConnections, grouped, groupAppearance, groupsIn, groupView, type FlowGroup, isOneGroup, updateGroupAppearance, ungrouped, withWholeGroups } from './groups.js';
 import {
   addConnectedScene, addDrawGames, addScene, autoLayout, duplicateScenes, pasteScenes, CARD_HEIGHT, CARD_WIDTH, cardHeight, cardText, connect, connectProblem, deleteScene, disconnect, freeSpot, GRID, inputPort,
-  bendsOf, closestPointOnRoute, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, pointOnRoute, PORT_Y, routeSegments, routedPath, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
+  SCENE_TYPES, bendsOf, closestPointOnRoute, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, pointOnRoute, PORT_Y, routeSegments, routedPath, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
 } from '../model.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
 import { copyScenesToClipboard, readSceneClipboard } from './scene-clipboard.js';
 import { arrowMenuActions, sceneMenuActions } from './scene-menu.js';
 import { InfoTip } from '../controls/info-tip.js';
-import { ScenePalette, type SceneChoice } from '../controls/scene-palette.js';
+import type { SceneChoice } from '../controls/scene-palette.js';
+import { ScenePicker } from '../controls/scene-picker.js';
 import { GroupColourDialog, RenameGroupDialog } from './group-dialog.js';
 import { SavePrefab } from './save-prefab.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
-import type { PrefabContent } from '@party/contracts';
+import { MINIGAME_KEYS, type PrefabContent } from '@party/contracts';
 import { readMemory, rememberPlace } from '../shell/editor-memory.js';
 import type { DraftState } from '../shell/use-draft.js';
 import type { LiveState } from '../live/use-live.js';
@@ -25,6 +27,9 @@ import { translate } from '../../i18n/texts.js';
 import { marked } from '../../i18n/rich.js';
 import { FLOW_TEXTS } from './flow.text.js';
 import { PeerCursors, peerOutline, peersOn, PeerTags } from '../live/presence.js';
+import { CardThumb } from './card-thumb.js';
+import { FlowList } from './flow-list.js';
+import { PHONE, useMatches } from '../shell/bar-model.js';
 
 interface Connecting { from: string; option: string | undefined; pointer: Point; target: string | null; blocked: string | null; rewire: string | null }
 interface Box { from: Point; to: Point }
@@ -32,10 +37,12 @@ interface BendDrag { edge: string; index: number; anchor: Point; origin: Point; 
 // ⌘ on a Mac, Ctrl elsewhere: how shortcuts are written in the menus.
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 const t = (key: keyof typeof FLOW_TEXTS.en, values?: Record<string, string | number>) => translate(FLOW_TEXTS, key, values);
+// Room kept free above and below the cards when the map fits the game on screen.
+const FLOAT_TOP = 44; const FLOAT_BOTTOM = 36;
 const BLOCKED = { self: 'bSelf', circle: 'bCircle', 'same-scene': 'bSame' } as const;
 const blockedText = (reason: string) => reason in BLOCKED ? t(BLOCKED[reason as keyof typeof BLOCKED]) : '';
 
-export function FlowView({ d, selected, setSelected, focus = null, live, onOpenScene, onHelp, zoomShortcuts }: { zoomShortcuts: ZoomShortcuts; d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; focus?: { key: string; at: number } | null; live: LiveState; onOpenScene: (key: string) => void; onHelp: () => void }) {
+export function FlowView({ d, selected, setSelected, focus = null, live, onOpenScene, onHelp, zoomShortcuts, toolsSlot, summary }: { zoomShortcuts: ZoomShortcuts; toolsSlot: HTMLElement | null; summary: string; d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; focus?: { key: string; at: number } | null; live: LiveState; onOpenScene: (key: string) => void; onHelp: () => void }) {
   const readOnly = d.readOnly;
   const definition = d.definition!; const { positions, setPositions, change, setNotice } = d;
   const gameId = d.draft?.gameId;
@@ -51,8 +58,13 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     return at ? [{ key: node.key, at, height: cardHeight(node) }] : [];
   }), [definition, positions, hidden]);
   const visibleLinks = useMemo(() => collapsedConnections(definition, hidden), [definition, hidden]);
+  // On a phone the game is a list first; the map is one tap away (remembered in this browser).
+  const phone = useMatches(PHONE);
+  const [phoneMap, setPhoneMapState] = useState(() => { try { return localStorage.getItem('party.editor.phoneMap') === '1'; } catch { return false; } });
+  const setPhoneMap = (next: boolean) => { setPhoneMapState(next); try { localStorage.setItem('party.editor.phoneMap', next ? '1' : '0'); } catch { /* this visit only */ } };
+  const listing = phone && !phoneMap;
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
-  const [view, setView] = useState({ x: 48, y: 48, zoom: 1 }); const [guides, setGuides] = useState<Guides>({ x: null, y: null });
+  const [view, setView] = useState({ x: 48, y: 76, zoom: 1 }); const [guides, setGuides] = useState<Guides>({ x: null, y: null });
   const [connecting, setConnecting] = useState<Connecting | null>(null); const [box, setBox] = useState<Box | null>(null);
   const [pending, setPending] = useState<{ from: string; option: string | undefined } | null>(null);
   // at: where the menu opens; place: where the new scene goes (the right-clicked spot), else beside `at`.
@@ -287,8 +299,9 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     if (!rect || !all.length) return;
     const minX = Math.min(...all.map(point => point.x)); const minY = Math.min(...all.map(point => point.y));
     const maxX = Math.max(...all.map(point => point.x)) + CARD_WIDTH + 64; const maxY = Math.max(...all.map(point => point.y)) + 320;
-    const zoom = Math.min(1, Math.max(0.25, Math.min((rect.width - 64) / (maxX - minX), (rect.height - 64) / (maxY - minY))));
-    setView({ zoom, x: 32 - minX * zoom, y: 32 - minY * zoom });
+    // The cards stay clear of what floats over the map: Add scene on top, the tools bar and minimap at the bottom.
+    const zoom = Math.min(1, Math.max(0.25, Math.min((rect.width - 64) / (maxX - minX), (rect.height - 64 - FLOAT_TOP - FLOAT_BOTTOM) / (maxY - minY))));
+    setView({ zoom, x: 32 - minX * zoom, y: 32 + FLOAT_TOP - minY * zoom });
   }, [positions, hidden, boxes]);
   const fit = useCallback(() => fitTo(), [fitTo]);
   // Tidying the map (the Tidy up menu and its shortcuts). Each is one change, so Undo takes it back.
@@ -499,6 +512,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
         event.preventDefault(); if (fitAll) fit(); else if (selected.length) fitTo(selected); return;
       }
       if (readOnly) return;
+      if (!event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.repeat && event.key.toLowerCase() === 'a' && !adding) { event.preventDefault(); addAnywhere(); return; }
       // Tidying: Ctrl/⌘ + Shift + L tidies into rows; Alt + Shift + H / V lines up the selected scenes (by key position, so any layout and a Mac's Option work).
       if ((event.metaKey || event.ctrlKey) && event.shiftKey && !event.altKey && event.code === `Key${zoomShortcuts.tidy}`) { event.preventDefault(); tidy.rows(); return; }
       const row = event.code === `Key${zoomShortcuts.row}`;
@@ -531,15 +545,43 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     change(pasted.definition, pasted.positions); select(pasted.keys);
     setNotice(t(pasted.keys.length === 1 ? 'pastedOne' : 'pastedMany', { count: pasted.keys.length }));
   };
+  // Add scene (the button, or A): the picker opens under the button; the new scene lands in the upper middle of what is on screen.
+  const addAnywhere = () => { const rect = canvas.current?.getBoundingClientRect(); setAdding({ from: null, option: undefined, at: { x: (16 - view.x) / view.zoom, y: (60 - view.y) / view.zoom }, place: { x: (-view.x + (rect?.width ?? 800) / 3) / view.zoom, y: (-view.y + 120) / view.zoom - 72 } }); };
+  const addFirst = (type: 'intro' | 'quiz') => { const result = addScene(definition, type); const at = { x: snap((-view.x + size.width / 2) / view.zoom - CARD_WIDTH / 2), y: snap((-view.y + size.height / 2) / view.zoom - 96) }; change({ ...result.definition, startNodeKey: result.key }, { ...positions, [result.key]: at }); select([result.key]); };
   const problemsBy = useMemo(() => { const map = new Map<string, DefinitionIssue[]>(); for (const issue of d.issues) if (issue.nodeKey) map.set(issue.nodeKey, [...(map.get(issue.nodeKey) ?? []), issue]); return map; }, [d.issues]);
   const nodes = definition.nodes; const single = selected.length === 1 ? nodes.find(node => node.key === selected[0]) : undefined;
   const sceneTitle = (key: string) => { const node = definition.nodes.find(entry => entry.key === key); if (!node) return key; const text = cardText(definition, node); return text.banner || text.title; };
   const deleteSelected = () => { let next = definition; for (const key of selected) next = deleteScene(next, key); const kept = ungrouped(positions, selected); for (const key of selected) delete kept[key]; change(next, kept); select([]); };
-  return <div className={`editor-body${selected.length ? ' with-inspector' : ''}${readOnly ? ' viewing' : ''}`}>
+  return <div className={`editor-body${selected.length ? ' with-inspector' : ''}${readOnly ? ' viewing' : ''}${phone ? ' on-phone' : ''}${listing ? ' listing' : ''}`}>
+    {/* Add scene floats over the top left of the map; the count of what is in the game over the top right. */}
     <div className="flow-tools" role="toolbar" aria-label={t('flowTools')}>
-      <button className="with-icon" aria-label={t('addScene')} disabled={readOnly} onClick={() => { const rect = canvas.current?.getBoundingClientRect(); setAdding({ from: null, option: undefined, at: { x: (-view.x + (rect?.width ?? 800) / 3) / view.zoom, y: (-view.y + 120) / view.zoom } }); }}><Icon size={20} name="plus" /><span className="tool-label">{t('addScene')}</span></button>
+      {phone && <div className="flow-modes" role="group" aria-label={t('mapOrList')}>
+        <button type="button" className="ui-press" aria-pressed={!phoneMap} onClick={() => setPhoneMap(false)}><Icon name="list-ordered" size={15} />{t('viewList')}</button>
+        <button type="button" className="ui-press" aria-pressed={phoneMap} onClick={() => { setPhoneMap(true); requestAnimationFrame(() => fitTo([selected[0] ?? definition.startNodeKey])); }}><Icon name="workflow" size={15} />{t('viewMap')}</button></div>}
+      <button type="button" className="flow-add ui-press" aria-keyshortcuts="A" aria-expanded={Boolean(adding && !adding.from && !adding.onEdge)} disabled={readOnly} onClick={addAnywhere}><Icon size={16} name="plus" />{t('addSceneShort')}<kbd data-key="A" aria-hidden="true" /></button>
+      {readOnly && <span className="flow-hint">{t('viewingShort')}</span>}
+    </div>
+    <p className="flow-count">{summary}</p>
+    {listing && <FlowList definition={definition} problems={problemsBy} selected={selected} readOnly={readOnly} onSelect={key => select([key])}
+      onAddAfter={key => {
+        // After a scene that already leads somewhere, the new one goes on that arrow, between the two.
+        const at = positions[key] ?? { x: 0, y: 0 }; const out = definition.edges.filter(edge => edge.from === key); const spot = { x: at.x + CARD_WIDTH + GRID * 4, y: at.y + PORT_Y };
+        setAdding(out.length === 1 ? { from: null, option: undefined, at: spot, onEdge: out[0]!.key } : { from: key, option: undefined, at: spot });
+      }} />}
+    {phone && phoneMap && <div className="flow-phone-map"><button type="button" className="ui-press" onClick={fit}>{t('showAllShort')}</button><p>{t('dragToMove')}</p></div>}
+    {/* Zoom, Tidy up and Tips sit in the bottom-left bar (the shell's, next to History). */}
+    {toolsSlot && createPortal(<>
+      {/* Zooming, as in design tools: the zoom level opens the menu. */}
+      <ActionMenu label={t('zoom')} text={`${Math.round(view.zoom * 100)}%`} align="start" up actions={[
+        { label: t('zoomIn'), icon: 'zoom-in', onSelect: () => zoomBy(1.2) },
+        { label: t('zoomOut'), icon: 'zoom-out', onSelect: () => zoomBy(1 / 1.2) },
+        { label: t('zoom100'), icon: 'proportions', onSelect: () => zoomBy(1 / view.zoom) },
+        { label: t('showAll'), icon: 'scan', shortcut: `Shift + ${zoomShortcuts.all}`, onSelect: fit },
+        { label: t('zoomSelected'), icon: 'search', shortcut: `Shift + ${zoomShortcuts.selection}`, disabled: !selected.length, onSelect: () => fitTo(selected) },
+      ]} />
+      <span className="corner-divider" aria-hidden="true" />
       {/* Everything that tidies the map, in one menu; each item says its shortcut (also in Help & shortcuts). */}
-      <ActionMenu label={t('tidyUp')} text={t('tidyUp')} icon="wand-sparkles" align="start" actions={[
+      <ActionMenu label={t('tidyUp')} text={t('tidyUp')} icon="layout-grid" align="start" up actions={[
         { label: t('tidyRows'), icon: 'layout-grid', shortcut: `${MOD} + Shift + ${zoomShortcuts.tidy}`, disabled: readOnly, onSelect: () => tidy.rows() },
         { label: t('tidyLine'), icon: 'gallery-horizontal-end', disabled: readOnly, onSelect: () => tidy.line() },
         // Shown greyed out until two or more scenes are selected (the intro says how).
@@ -547,24 +589,15 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
         { label: t('lineColumn'), icon: 'align-vertical-justify-start', shortcut: `Alt + Shift + ${zoomShortcuts.column}`, disabled: readOnly || selected.length < 2, onSelect: () => tidy.lineUp('column') },
         { label: t('straightenAll'), icon: 'move-right', disabled: readOnly || !Object.keys(positions).some(isBendKey), onSelect: () => tidy.straighten() },
       ]} intro={selected.length > 1 ? undefined : t('lineUpIntro')} />
-      {/* Zooming, as in design tools: the zoom level opens the menu. */}
-      <ActionMenu label={t('zoom')} text={`${Math.round(view.zoom * 100)}%`} icon="search" align="start" actions={[
-        { label: t('zoomIn'), icon: 'zoom-in', onSelect: () => zoomBy(1.2) },
-        { label: t('zoomOut'), icon: 'zoom-out', onSelect: () => zoomBy(1 / 1.2) },
-        { label: t('zoom100'), icon: 'proportions', onSelect: () => zoomBy(1 / view.zoom) },
-        { label: t('showAll'), icon: 'scan', shortcut: `Shift + ${zoomShortcuts.all}`, onSelect: fit },
-        { label: t('zoomSelected'), icon: 'search', shortcut: `Shift + ${zoomShortcuts.selection}`, disabled: !selected.length, onSelect: () => fitTo(selected) },
-      ]} />
-      {/* The ways to work the map, behind one ⓘ instead of a line of text (A selected arrow's actions are on the arrow itself). */}
-      <InfoTip label={t('tipsLabel')} icon="lightbulb" text={t('tips')} align="start" clickOnly>
+      {/* The ways to work the map, behind one button instead of a line of text (A selected arrow's actions are on the arrow itself). */}
+      <InfoTip label={t('tipsLabel')} icon="circle-help" text={t('tips')} align="start" clickOnly>
         {close => <span className="tip-list">
           {readOnly && <strong>{t('viewingLong')}</strong>}
           {(['tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tip6'] as const).map(key => <span key={key}>{marked(t(key))}</span>)}
           <button type="button" className="small-button" onClick={() => { close(); onHelp(); }}>{t('allShortcuts')}</button>
         </span>}
       </InfoTip>
-      {readOnly && <span className="flow-hint">{t('viewingShort')}</span>}
-    </div>
+    </>, toolsSlot)}
     {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
     <div className="flow-canvas" ref={canvas} style={{ backgroundSize: `${GRID * view.zoom}px ${GRID * view.zoom}px`, backgroundPosition: `${view.x - GRID * view.zoom / 2}px ${view.y - GRID * view.zoom / 2}px` }} onPointerDown={startCanvas} onContextMenu={contextMenu}
       onPointerMove={event => { moveBend(event); live.sendCursor(toCanvas(event.clientX, event.clientY)); }} onPointerUp={endBend} onPointerCancel={endBend} onLostPointerCapture={endBend}
@@ -600,14 +633,14 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
               ...(customColour ? { '--group-colour': customColour } : {}),
             } as CSSProperties}>
             {closed ? <>
-              <p className="card-label">{t('groupCard')}</p>
+              <p className="card-label"><Icon name="group" size={12} /><span>{t('groupCard')}</span></p>
               <div className="card-thumb thumb-group" aria-hidden="true"><Icon name="group" size={26} /></div>
               <p className="card-title">{title}</p>
               <p className="card-line">{t('groupSceneCount', { count: members.length })}</p>
               {links.some(edge => edge.to === frame.first) && <span className="port port-in flow-group-port" style={{ top: PORT_Y }} aria-hidden="true" />}
               {links.some(edge => edge.from === frame.first) && <span className="port port-out flow-group-port" style={{ top: PORT_Y }} aria-hidden="true" />}
             </> : <button type="button" className="flow-group-name" onClick={() => select(members)}
-              aria-pressed={on} title={t('groupTitle')}><Icon name="group" size={14} /><span>{groupName}</span></button>}
+              aria-pressed={on} aria-label={groupName} title={t('groupTitle')}><Icon name="tidy" size={12} /><span>{title}</span><span className="flow-group-count"> · {t('groupSceneCount', { count: members.length })}</span></button>}
             <button type="button" className="flow-group-toggle" onPointerDown={event => event.stopPropagation()} onClick={() => toggleGroup(group)}
               aria-label={toggleLabel} aria-expanded={!closed} title={toggleLabel}><Icon name={closed ? 'chevrons-up-down' : 'chevrons-down-up'} size={16} /></button>
           </div>;
@@ -677,10 +710,11 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
             aria-label={`${text.label}: ${text.banner ? `${text.banner}. ` : ''}${text.title}. ${text.line}.${definition.startNodeKey === node.key ? t('startScene') : ''}${on ? t('selected') : ''}${others.length ? t('workingHere', { names: others.map(peer => peer.name).join(', ') }) : ''}${problems.length ? t('problemsN', { count: problems.length }) : ''}`}
             data-scene={node.key} onPointerDown={event => startCardDrag(event, node.key)} onKeyDown={event => cardKey(event, node.key)} onDoubleClick={() => onOpenScene(node.key)}>
             <PeerTags peers={others} />
-            <p className="card-label">{definition.startNodeKey === node.key && <span className="start-flag">{t('start')}</span>}{text.label}</p>
-            <div className={`card-thumb thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`} aria-hidden="true">{text.banner ?? <Icon name={sceneIcon(text.kind, text.input)} size={26} />}</div>
+            {definition.startNodeKey === node.key ? <span className="card-flag start-flag">{t('startFlag')}</span> : incoming && !definition.edges.some(edge => edge.from === node.key) && <span className="card-flag" aria-hidden="true">{t('end')}</span>}
+            <p className="card-label"><Icon name={sceneIcon(text.kind, text.input)} size={12} /><span>{text.label}</span></p>
+            <CardThumb node={node} text={text} />
             <p className="card-title">{text.title}</p><p className="card-line">{text.line}</p>
-            {problems.length > 0 && <p className="card-problems" title={problems.map(issue => issue.message).join('\n')}>{problems.length} {problems.length === 1 ? 'problem' : 'problems'}</p>}
+            {problems.length > 0 && <p className="card-problems" title={problems.map(issue => issue.message).join('\n')}><Icon name="triangle-alert" size={11} />{problems.length}<span className="visually-hidden"> {problems.length === 1 ? 'problem' : 'problems'}</span></p>}
             <span className={`port port-in${incoming ? ' grabbable' : ''}${isTarget && !connecting?.blocked ? ' port-hot' : ''}`} style={{ top: inputPort(position).y - position.y }} aria-hidden="true"
               onPointerDown={incoming ? event => grabInput(event, node.key) : undefined} title={incoming ? t('arrowInto') : undefined} />
             {isRoute(node) ? optionsOf(node).map(option => <span key={option.key} className="port-row" style={{ top: outputPort(node, position, option.key).y - position.y }}>
@@ -693,7 +727,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
         })}
         <PeerCursors live={live} zoom={view.zoom} />
       </div>
-      {adding && <div className="add-menu-anchor" ref={menuRef} style={menuSpot(adding.at)}><ScenePalette label={t(adding.onEdge ? 'addOnArrow' : adding.from ? 'addConnected' : 'addScene')} onPick={addFromMenu} onPrefab={adding.onEdge ? undefined : addPrefab} onCancel={() => setAdding(null)} /></div>}
+      {adding && <div className="add-menu-anchor" ref={menuRef} style={menuSpot(adding.at)}><ScenePicker quickKeys={!adding.from && !adding.onEdge} where={adding.from ? t('goesAfter', { name: sceneTitle(adding.from) }) : undefined} label={t(adding.onEdge ? 'addOnArrow' : adding.from ? 'addConnected' : 'addScene')} onPick={addFromMenu} onPrefab={adding.onEdge ? undefined : addPrefab} onCancel={() => setAdding(null)} /></div>}
       {/* A selected arrow's actions float at the top of the map (never on the line, which keeps its bend handles free; never in the toolbar, which would jump). */}
       {selectedEdge && !adding && !readOnly && edgeMid && <div className="edge-actions" role="toolbar" aria-label={t('selectedArrow')} onPointerDown={event => event.stopPropagation()}>
         <button type="button" onClick={addOnSelectedArrow}>+ {t('addOnArrow')}</button>
@@ -704,6 +738,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
         onMove={center => setView(current => ({ ...current, x: size.width / 2 - center.x * current.zoom, y: size.height / 2 - center.y * current.zoom }))} />
     </div>
     {single && <Inspector definition={definition} node={single} problems={problemsBy.get(single.key) ?? []} onChange={(next, group) => change(next, undefined, group)} onOpen={() => onOpenScene(single.key)}
+      onTry={d.can('game.rehearse') && !d.busy && d.save === 'saved' ? () => d.rehearse(single.key, true) : undefined}
       onDelete={next => { const kept = ungrouped(positions, [single.key]); delete kept[single.key]; change(next, kept); select([]); }} onClose={() => select([])} onDuplicate={() => duplicate([single.key])}
       readOnly={readOnly} prefab={{ content: () => prefabFrom(definition, positions, [single.key]), defaultName: cardText(definition, single).banner || cardText(definition, single).title }} asked={asked} onAsked={clearAsked} />}
     {arrowMenu && (() => {
@@ -717,7 +752,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
       const actions = sceneMenuActions(
         { count: keys.length, isStart: definition.startNodeKey === one, readOnly, canPaste: readSceneClipboard() !== null, oneGroup: isOneGroup(definition, positions, keys), anyGrouped: anyGrouped(definition, positions, keys) },
         {
-          open: () => { if (one) onOpenScene(one); }, startHere: () => { if (one) change({ ...definition, startNodeKey: one }); },
+          open: () => { if (one) onOpenScene(one); }, tryScene: one && d.can('game.rehearse') && !d.busy && d.save === 'saved' ? () => d.rehearse(one, true) : undefined, startHere: () => { if (one) change({ ...definition, startNodeKey: one }); },
           duplicate: () => duplicate(keys), copy: () => copyScenes(keys), paste: () => { const clip = readSceneClipboard(); if (clip) paste(clip); },
           ...(group ? {
             rename: () => setEditingGroup({ key: group.key, card: sceneMenu.card, field: 'name' }),
@@ -741,33 +776,39 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     {askDelete && selected.length > 0 && <ConfirmDialog title={selected.length === 1 ? t('deleteOne', { title: sceneTitle(selected[0]!) }) : t('deleteMany', { count: selected.length })}
       text={t(selected.length === 1 ? 'deleteTextOne' : 'deleteTextMany')}
       confirm={selected.length === 1 ? t('deleteScene') : t('deleteScenes', { count: selected.length })} onConfirm={() => { setAskDelete(false); deleteSelected(); }} onCancel={() => setAskDelete(false)} />}
-    {selected.length > 1 && <MultiPanel count={selected.length} asked={asked === 'prefab'} onAsked={clearAsked} onDelete={deleteSelected} onClear={() => select([])} onDuplicate={() => duplicate(selected)}
+    {selected.length > 1 && <MultiBar count={selected.length} onClear={() => select([])} onDelete={readOnly ? undefined : () => setAskDelete(true)} onDuplicate={readOnly ? undefined : () => duplicate(selected)}
       onGroup={readOnly || isOneGroup(definition, positions, selected) ? undefined : groupSelected} onUngroup={readOnly || !anyGrouped(definition, positions, selected) ? undefined : ungroupSelected}
-      savePrefab={opened => <SavePrefab key={`${selected.join()}-${opened}`} content={() => prefabFrom(definition, positions, selected)} defaultName={`${selected.length} scenes`} startOpen={opened > 0} />} />}
+      onLineUp={readOnly ? undefined : () => tidy.lineUp('row')} onPrefab={readOnly ? undefined : () => setAsked('prefab')} />}
+    {selected.length > 1 && asked === 'prefab' && <SavePrefab key={selected.join()} content={() => prefabFrom(definition, positions, selected)} defaultName={t('selectedN', { count: selected.length }).replace(/ selected$/, '')}
+      scenes={selected.flatMap(key => { const node = nodes.find(entry => entry.key === key); if (!node) return []; const text = cardText(definition, node); return [{ name: text.banner || text.title, icon: sceneIcon(text.kind, text.input) }]; })} onClose={clearAsked} />}
+    {/* A new game with nothing in it yet (board FlowDesktopEmpty). */}
+    {nodes.length === 0 && !adding && <div className="flow-empty">
+      <div><h2>{t('emptyTitle')}</h2><p>{t('emptyText')}</p></div>
+      <div className="flow-starters">{(['intro', 'quiz', 'minigame'] as const).map(type => { const info = SCENE_TYPES.find(entry => entry.type === type)!;
+        return <button key={type} type="button" className="ui-press" disabled={readOnly} onClick={() => type === 'minigame' ? addAnywhere() : addFirst(type)}>
+          <span className={`picker-icon tint-${type === 'intro' ? 'violet' : type === 'quiz' ? 'pink' : 'green'}`}><Icon name={info.icon} size={18} /></span><span><strong>{info.name}</strong><small>{type === 'minigame' ? t('emptyGames', { count: MINIGAME_KEYS.length }) : info.hint}</small></span></button>; })}</div>
+      <div className="flow-empty-actions"><button type="button" className="flow-add ui-press" disabled={readOnly} onClick={addAnywhere}><Icon name="plus" size={16} />{t('emptyBrowse')}</button>
+        <a className="flow-empty-link ui-press" href="/?host=1#my-games">{t('emptyBuiltIn')}</a></div>
+      <p>{t('emptyTip')}</p>
+    </div>}
   </div>;
 }
 
-function MultiPanel({ count, asked, onAsked, onDelete, onClear, onDuplicate, onGroup, onUngroup, savePrefab }: { count: number; asked: boolean; onAsked: () => void; onDelete: () => void; onClear: () => void; onDuplicate: () => void; onGroup: (() => void) | undefined; onUngroup: (() => void) | undefined; savePrefab: (opened: number) => React.ReactNode }) {
-  const [confirming, setConfirming] = useState(false);
-  // Save as prefab picked in the right-click menu: the form opens here, already filled in.
-  // Counted, so picking it again opens a fresh form.
-  const [opened, setOpened] = useState(0);
-  useEffect(() => { if (asked) { setOpened(times => times + 1); onAsked(); } }, [asked, onAsked]);
-  return <aside className="inspector multi-inspector" aria-labelledby="multi-heading">
-    <div className="inspector-head">
-      <h2 id="multi-heading">{t('selectedN', { count })}</h2>
-      <button type="button" className="multi-clear" aria-label={t('clear')} title={t('clear')} onClick={onClear}><Icon name="x" size={18} /></button>
+/**
+ * Several scenes selected (board FlowDesktopMulti): a dark bar over the bottom of the map with what can be done to
+ * all of them. Deleting asks first; Save as prefab opens its dialog.
+ */
+function MultiBar({ count, onDelete, onClear, onDuplicate, onGroup, onUngroup, onLineUp, onPrefab }: { count: number; onDelete: (() => void) | undefined; onClear: () => void; onDuplicate: (() => void) | undefined; onGroup: (() => void) | undefined; onUngroup: (() => void) | undefined; onLineUp: (() => void) | undefined; onPrefab: (() => void) | undefined }) {
+  return <aside className="multi-bar ui-pop-in" aria-labelledby="multi-heading" onPointerDown={event => event.stopPropagation()}>
+    <h2 id="multi-heading">{t('selectedN', { count })}</h2>
+    <div role="toolbar" aria-labelledby="multi-heading">
+      {onGroup && <button type="button" className="ui-press" onClick={onGroup}><Icon size={15} name="group" />{t('groupThese')}<kbd data-key={`${MOD} G`} /></button>}
+      {onUngroup && <button type="button" className="ui-press" onClick={onUngroup}><Icon size={15} name="ungroup" />{t('ungroup')}<kbd data-key={`${MOD} Shift G`} /></button>}
+      {onDuplicate && <button type="button" className="ui-press" aria-label={t('duplicateN', { count })} onClick={onDuplicate}><Icon size={15} name="copy" />{t('barDuplicate')}<kbd data-key={`${MOD} D`} /></button>}
+      {onPrefab && <button type="button" className="ui-press" onClick={onPrefab}><Icon size={15} name="layers" />{t('barPrefab')}</button>}
+      {onLineUp && <button type="button" className="ui-press" onClick={onLineUp}><Icon size={15} name="layout-grid" />{t('barLineUp')}</button>}
+      {onDelete && <button type="button" className="multi-delete ui-press" aria-label={t('deleteScenes', { count })} onClick={onDelete}><Icon size={15} name="trash-2" />{t('barDelete')}<kbd data-key="Del" aria-hidden="true" /></button>}
+      <button type="button" className="multi-clear ui-press" aria-label={t('clear')} title={t('clear')} onClick={onClear}><Icon name="x" size={15} /></button>
     </div>
-    <div className="multi-selection-actions">
-      {onGroup && <button type="button" className="with-icon" onClick={onGroup} title={`${MOD} + G`}><Icon size={20} name="group" />{t('groupThese')}</button>}
-      {onUngroup && <button type="button" className="with-icon" onClick={onUngroup} title={`${MOD} + Shift + G`}><Icon size={20} name="ungroup" />{t('ungroup')}</button>}
-      <button type="button" onClick={onDuplicate}>{t('duplicateN', { count })}</button>
-      {savePrefab(opened)}
-      {confirming ? <div className="actions multi-confirm">
-        <button type="button" className="danger" onClick={onDelete}>{t('yesDelete', { count })}</button>
-        <button type="button" onClick={() => setConfirming(false)}>{t('keepThem')}</button>
-      </div> : <button type="button" className="danger-outline" onClick={() => setConfirming(true)}>{t('deleteScenes', { count })}</button>}
-    </div>
-    <p className="hint">{t('multiHint')}</p>
   </aside>;
 }

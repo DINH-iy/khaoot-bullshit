@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { resolveTheme, SiteLookSchema, type Theme } from '@party/contracts';
+import { newGameTheme, resolveTheme, SiteLookSchema, type Theme } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { themeClass, useThemeStyle } from './look.js';
 
@@ -9,10 +9,11 @@ let loading: Promise<Theme | undefined> | undefined;
 let loaded: { theme: Theme | undefined } | undefined;
 const readSiteTheme = () => loading ??= roomApi('/api/site/look').then(data => {
   const parsed = SiteLookSchema.safeParse(data);
-  const theme = parsed.success ? parsed.data.theme : undefined;
+  // No look set by the owner yet: the site wears the standard style (Studio).
+  const theme = (parsed.success ? parsed.data.theme : undefined) ?? newGameTheme();
   loaded = { theme };
   return theme;
-}, () => { loading = undefined; return undefined; });
+}, () => { loading = undefined; return newGameTheme(); });
 
 /** An absent result means loading. A resolved result without a theme uses the default. */
 export function useSiteThemeState(): { theme: Theme | undefined } | undefined {

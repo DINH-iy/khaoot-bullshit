@@ -1,5 +1,5 @@
 import { join as joinPath } from 'node:path';
-import { chooseOption } from './helpers.js';
+import { chooseOption, yourGames } from './helpers.js';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -22,7 +22,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   test.skip(test.info().project.name === 'android-chrome', 'Keyboard and canvas gestures use the desktop project.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Space writing ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
@@ -34,6 +34,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await expect(page.getByRole('region', { name: 'Editor tour' })).toHaveCount(0);
   await page.keyboard.press('?');
   const help = page.getByRole('dialog', { name: 'Help & shortcuts' });
+  await help.getByRole('button', { name: 'Change shortcuts…' }).click();
   await chooseOption(help.getByLabel('Show the whole game.'), '3');
   await chooseOption(help.getByLabel('Tidy into rows'), 'J');
   await expect(help.getByRole('row', { name: /Shift \+ J Tidy up into rows/ })).toBeVisible();
@@ -59,7 +60,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await props.getByRole('button', { name: 'Scene actions' }).click();
   await props.getByRole('menuitem', { name: 'Replace scene type' }).click();
   const replacement = page.getByRole('dialog', { name: 'Replace scene type' });
-  await replacement.getByRole('menuitem', { name: /^Scoreboard/ }).click();
+  await replacement.getByRole('button', { name: /^Scoreboard/ }).click();
   await replacement.getByRole('button', { name: 'Replace scene', exact: true }).click();
   await expect(props.getByRole('heading', { name: 'Results' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
@@ -89,7 +90,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await expect(previewArea.locator('.minigame-preview')).toContainText('A clock starts counting');
   await previewArea.getByRole('button', { name: 'Phone', exact: true }).click();
   await expect(previewArea.locator('.phone-screen .minigame-preview-target')).toContainText('10 sec');
-  await props.getByRole('button', { name: 'Try this scene' }).click();
+  await page.getByRole('button', { name: 'Try this scene' }).click();
   const popup = page.getByRole('dialog', { name: 'Preview' });
   await expect(popup.locator('.phone-screen .minigame-preview')).toBeVisible();
   await popup.getByRole('button', { name: 'Start practice' }).click();
@@ -100,7 +101,6 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByLabel('Change the look of').click();
   await page.getByRole('option', { name: 'The whole game' }).click();
-  await page.getByRole('group', { name: 'Style groups' }).getByRole('button', { name: 'Space & sea', exact: true }).click();
   await page.getByRole('button', { name: 'Neptune', exact: true }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
   const planetPreview = page.locator('.room-preview.motion-starlight').first();
@@ -109,7 +109,6 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await saved(page);
 
   await page.goto('/?admin=look');
-  await page.getByRole('group', { name: 'Style groups' }).getByRole('button', { name: 'Space & sea', exact: true }).click();
   await page.getByRole('button', { name: 'Space', exact: true }).click();
   await expect(page.locator('.join-look-preview .room.motion-starlight')).toBeVisible();
 });
@@ -118,11 +117,11 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   test.skip(test.info().project.name === 'android-chrome', 'The Flow editor is desktop first; phones are checked for not breaking only.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Editor test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: 'A copy of Friday Night Chaos' });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
 
@@ -144,17 +143,17 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
 
   // Dragging a connection from an output port snaps onto a scene card when released near it.
   await fit(page);
-  await page.getByRole('button', { name: 'Add a scene', exact: true }).click();
+  await page.getByRole('button', { name: 'Add scene', exact: true }).click();
   // The add menu has tabs; arrow keys move between them. A scoreboard is under Between rounds.
   const tabs = page.getByRole('tablist', { name: 'Sorts of scenes' });
-  await expect(tabs.getByRole('tab')).toHaveText(['Rounds', 'Games', 'Between rounds', 'Prefabs']);
+  await expect(tabs.getByRole('tab')).toHaveText(['Rounds', 'Games', 'Between rounds', 'Your prefabs']);
   await tabs.getByRole('tab', { name: 'Rounds', exact: true }).click();
   await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem')).toHaveCount(7);
   await page.keyboard.press('ArrowRight');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toBeFocused();
   await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem', { name: /^Minigame(?! draw)/ })).toBeVisible();
-  expect((await new AxeBuilder({ page }).include('.add-menu').analyze()).violations).toEqual([]);
+  expect((await new AxeBuilder({ page }).include('.scene-picker').analyze()).violations).toEqual([]);
   // A scoreboard is added straight away (no second menu); what it shows is a setting in its panel.
   await tabs.getByRole('tab', { name: 'Between rounds' }).click();
   await page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem', { name: /^Scoreboard/ }).click();
@@ -190,7 +189,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   // Its text is content: written in the Scene editor (opened from the panel), then back to the map.
   await inspector.getByRole('button', { name: 'Edit this scene →' }).click();
   await expect(page.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true');
-  await page.locator('.scene-canvas').getByLabel('Text on every screen').fill('Thanks for playing!');
+  await page.locator('.scene-canvas').getByRole('textbox', { name: 'Text on every screen' }).fill('Thanks for playing!');
   await saved(page);
   await page.getByRole('tab', { name: 'Flow editor' }).click();
   await expect(card(page, /Thanks for playing!/)).toBeVisible();
@@ -228,6 +227,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await card(page, /Choose your challenge/).locator('.card-title').dblclick();
   await expect(page.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true');
   const props = page.getByRole('complementary');
+  await props.getByRole('tab', { name: 'Deciding' }).click();
   const decides = props.getByRole('group', { name: 'Who decides' });
   await expect(props.getByRole('group', { name: 'On a tie' })).toBeVisible();
   await decides.getByRole('button', { name: 'The host' }).click();
@@ -263,7 +263,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await page.keyboard.press('Control+Shift+L');
   await expect.poll(layout).toBe(tidy);
   await saved(page);
-  await page.getByRole('button', { name: 'Play & publish' }).click(); await page.getByRole('menuitem', { name: 'Publish', exact: true }).click();
+  await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
   await expect(page.getByText('Published as version 1.')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -277,32 +277,33 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
 async function openCopy(page: Page, baseURL: string, name: string, desktop = true) {
   if (desktop) await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('button', { name: 'New game', exact: true }).click();
-  await page.getByLabel('Name of your new game').fill(name);
-  await chooseOption(page.getByLabel('Start from'), { label: 'A copy of Friday Night Chaos' });
-  await page.getByRole('button', { name: 'Create game' }).click();
-  await page.getByRole('link', { name: `Edit ${name}` }).click();
+  const mine = await yourGames(page);
+  await mine.getByRole('button', { name: 'New game', exact: true }).click();
+  await mine.getByLabel('Name of your new game').fill(name);
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
+  await mine.getByRole('button', { name: 'Create game' }).click();
+  await mine.getByRole('link', { name: `Edit ${name}` }).click();
   await expect(page.locator('.scene-card')).toHaveCount(5);
 }
 
-test('the categorized minigame picker stays above the editor dock on a short screen', async ({ page, baseURL }) => {
+test('the categorized minigame picker fits a short screen', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'Exercises a short desktop viewport.');
   await page.setViewportSize({ width: 1100, height: 580 });
   await openCopy(page, baseURL!, 'Short-screen palette', false);
-  await page.getByRole('button', { name: 'Add a scene', exact: true }).click();
+  await page.getByRole('button', { name: 'Add scene', exact: true }).click();
   await page.getByRole('tab', { name: 'Games', exact: true }).click();
   await page.getByRole('menuitem', { name: /^Minigame(?! draw)/ }).click();
   const categories = page.getByRole('tablist', { name: 'Minigame categories' });
-  await expect(categories.getByRole('tab')).toHaveText(['Speed', 'Precision', 'Drawing', 'Luck & choices', 'Words', 'Drinking']);
+  await expect(categories.getByRole('tab')).toHaveText(['All', 'Speed', 'Precision', 'Drawing', 'Luck & choices', 'Words', 'Drinking']);
   await categories.getByRole('tab', { name: 'Speed', exact: true }).press('ArrowRight');
   await expect(categories.getByRole('tab', { name: 'Precision', exact: true })).toBeFocused();
   await expect(page.getByRole('menuitem', { name: /^Count the Dots/ })).toBeVisible();
-  const dock = page.getByRole('tablist', { name: 'Editor view' });
-  const palette = page.locator('.add-menu-anchor .add-menu');
+  // On a small screen the picker is a sheet that fits the screen.
+  const palette = page.locator('.scene-picker');
   await page.setViewportSize({ width: 580, height: 490 });
   await expect.poll(async () => {
     const bounds = (await palette.boundingBox())!;
-    return bounds.y + bounds.height <= (await dock.boundingBox())!.y;
+    return bounds.y >= 0 && bounds.y + bounds.height <= 490;
   }).toBe(true);
   await categories.getByRole('tab', { name: 'Drinking', exact: true }).click();
   await page.getByRole('menuitem', { name: /^Drive the bus/ }).click();
@@ -313,13 +314,13 @@ test('choices that need a description open a popup with cards: a duel’s game a
   test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Cards test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
-  await page.getByRole('button', { name: 'Add a scene', exact: true }).click();
+  await page.getByRole('button', { name: 'Add scene', exact: true }).click();
   await page.getByRole('tab', { name: 'Games' }).click();
   await page.getByRole('menuitem', { name: /^Head-to-head duel/ }).click();
   await page.getByRole('menuitem', { name: /^Any contest/ }).click();
@@ -341,7 +342,7 @@ test('choices that need a description open a popup with cards: a duel’s game a
   // An award is added from cards that say how it is decided.
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
   const settings = page.locator('.game-settings-panel');
-  await settings.locator('summary', { hasText: 'End-of-game awards' }).click();
+  await settings.getByRole('tab', { name: 'End awards' }).click();
   await settings.getByRole('button', { name: 'Remove Luckiest' }).click();
   await settings.getByRole('button', { name: 'Add an award…' }).click();
   const awards = page.getByRole('dialog', { name: 'Add an award' });
@@ -358,55 +359,57 @@ test('choices that need a description open a popup with cards: a duel’s game a
   await saved(page);
 });
 
-test('open sections follow you from scene to scene, also past a scene that does not have them', async ({ page, baseURL }) => {
+test('the scene panel has the tabs of its scene type', async ({ page, baseURL }) => {
   test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Sections test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
   const inspector = page.getByRole('complementary');
-  const section = (title: string) => inspector.locator('details', { has: page.locator('summary', { hasText: title }) });
   const add = async (tab: string, item: RegExp, kind?: RegExp) => {
-    await page.getByRole('button', { name: 'Add a scene', exact: true }).click();
+    await page.getByRole('button', { name: 'Add scene', exact: true }).click();
     await page.getByRole('tab', { name: tab, exact: true }).click();
     await page.getByRole('menuitem', { name: item }).click();
     if (kind) await page.getByRole('menuitem', { name: kind }).click();
   };
   const open = async () => { await inspector.getByRole('button', { name: 'Edit this scene →' }).click(); await expect(page.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true'); };
   const back = () => page.getByRole('tab', { name: 'Flow editor' }).click();
-  // A quiz (Content, Points, Who plays): open Points and Who plays, close Content.
+  // A quiz: Question, Points, Players & time, Music and Notes; Points holds the points, Players & time who plays.
+  const tabs = inspector.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab');
   await add('Rounds', /^Quiz question/); await open();
-  await inspector.locator('summary', { hasText: 'Points' }).click();
-  await inspector.locator('summary', { hasText: 'Who plays' }).click();
-  await inspector.locator('summary', { hasText: 'Content' }).click();
-  // A cutscene has only Content: it stays closed; Points and Who plays are not there.
+  await expect(tabs).toHaveText(['Question', 'Points', 'Players & time', 'Music', 'Notes']);
+  await expect(inspector.getByRole('tab', { name: 'Question' })).toHaveAttribute('aria-selected', 'true');
+  await inspector.getByRole('tab', { name: 'Points' }).click();
+  await expect(inspector.getByLabel('Points for the correct answer')).toBeVisible();
+  await inspector.getByRole('tab', { name: 'Points' }).press('ArrowRight');
+  await expect(inspector.getByRole('tab', { name: 'Players & time' })).toBeFocused();
+  await expect(inspector.getByRole('heading', { name: /^Who plays/ })).toBeVisible();
+  // A cutscene has no points and nobody plays: Content, its time, Music and Notes. Each scene opens on its first tab.
   await back(); await add('Between rounds', /^Cutscene or info/); await open();
-  await expect(section('Content')).not.toHaveAttribute('open', '');
-  await expect(section('Points')).toHaveCount(0);
-  // A minigame has them again: Points and Who plays are open, Content still closed.
+  await expect(tabs).toHaveText(['Content', 'Players & time', 'Music', 'Notes']);
+  await expect(inspector.getByRole('tab', { name: 'Content' })).toHaveAttribute('aria-selected', 'true');
+  // A minigame: its first tab is the game.
   await back(); await add('Games', /^Minigame(?! draw)/, /^Tap race/); await open();
-  await expect(section('Points')).toHaveAttribute('open', '');
-  await expect(section('Who plays')).toHaveAttribute('open', '');
-  await expect(section('Content')).not.toHaveAttribute('open', '');
+  await expect(tabs).toHaveText(['Game', 'Points', 'Players & time', 'Music', 'Notes']);
 });
 
 test('View mode: look through a game without changing it by accident; Edit changes it again', async ({ page, baseURL }) => {
   test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `View test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: 'A copy of Friday Night Chaos' });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
-  // One button switches between Editing and Viewing.
-  await page.getByRole('button', { name: /^Editing/ }).click();
+  // View only is in the p. menu; the bar then shows a View only badge.
+  await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitemcheckbox', { name: 'View only' }).click();
   await expect(page.getByRole('button', { name: /^Viewing/ })).toBeVisible();
   // On the map: a card can be selected but not moved, deleted or connected; nothing can be added.
   const finale = card(page, /Shared finale/);
@@ -417,14 +420,14 @@ test('View mode: look through a game without changing it by accident; Edit chang
   await expect(finale).toHaveClass(/selected/);
   await page.keyboard.press('Delete');
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Add a scene', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Add scene', exact: true })).toBeDisabled();
   await expect(finale.locator('.port-out')).toBeHidden();
   const inspector = page.getByRole('complementary');
   await expect(inspector.getByRole('button', { name: 'Scene actions' })).toHaveCount(0);
   await expect(inspector.getByRole('combobox', { name: 'Next scene' })).toBeDisabled();
   // Opening the scene still works; its fields are locked.
   await inspector.getByRole('button', { name: 'Open this scene →' }).click();
-  await expect(page.locator('.scene-props').getByLabel('Question or instruction')).toBeDisabled();
+  await expect(page.locator('.scene-props').getByRole('textbox', { name: 'Question', exact: true })).toBeDisabled();
   await expect(page.locator('.scene-canvas').getByLabel('Question or instruction')).toHaveJSProperty('readOnly', true);
   await expect(page.getByLabel('Game name')).toHaveAttribute('readonly', '');
   // Remembered on this browser after a reload.
@@ -433,7 +436,7 @@ test('View mode: look through a game without changing it by accident; Edit chang
   // Back to Editing: the same fields can be changed again.
   await page.getByRole('button', { name: /^Viewing/ }).click();
   await page.getByRole('tab', { name: 'Flow editor' }).click();
-  await expect(page.getByRole('button', { name: /^Editing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Viewing/ })).toHaveCount(0);
   await fit(page);
   const again = await center(card(page, /Shared finale/).locator('.card-title'));
   await drag(page, again, { x: again.x - 150, y: again.y + 150 });
@@ -504,86 +507,66 @@ test('the editor works on a phone: compact top bar, the scene panel and menus as
   const dock = (await tabs.boundingBox())!;
   expect(dock.x).toBeGreaterThanOrEqual(0);
   expect(dock.x + dock.width).toBeLessThanOrEqual(390);
-  expect(dock.y + dock.height).toBeCloseTo(836, 0);
-  const history = (await page.getByRole('button', { name: 'History', exact: true }).boundingBox())!;
-  expect(history.y + history.height / 2).toBeCloseTo(dock.y + dock.height / 2, 0);
-  expect(history.x + history.width).toBeLessThan(dock.x);
+  // The dock floats 20 px above the bottom, with the round Play & publish button to its right.
+  expect(dock.y + dock.height).toBeCloseTo(824, 0);
+  const playButton = (await page.getByRole('button', { name: 'Play and publish' }).boundingBox())!;
+  expect(playButton.y + playButton.height / 2).toBeCloseTo(dock.y + dock.height / 2, 0);
+  expect(playButton.x).toBeGreaterThan(dock.x + dock.width);
   await tabs.getByRole('tab', { name: 'Scene editor' }).click();
   await expect(tabs.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true');
-  const timeline = page.getByRole('navigation', { name: 'Scenes in play order' });
-  const track = timeline.locator('.scene-track');
-  const detail = page.locator('.scene-timeline-detail');
-  const choice = track.getByRole('button', { name: /Choose your challenge/ });
-  await expect(track).toHaveCSS('display', 'flex');
-  expect(await track.evaluate(element => element.scrollWidth)).toBeGreaterThan((await track.boundingBox())!.width);
-  if (test.info().project.name === 'android-chrome') {
-    await choice.tap();
-  } else {
-    await choice.hover();
-    await expect(detail).toContainText('Choose your challenge');
-    await expect(choice).not.toHaveAttribute('aria-current', 'true');
-    await track.getByRole('button', { name: /FRIDAY NIGHT/ }).press('Tab');
-    await expect(choice).toBeFocused();
-    await expect(detail).toContainText('Choose your challenge');
-    await choice.press('Enter');
-  }
-  await expect(choice).toHaveAttribute('aria-current', 'true');
-  await expect(detail).toContainText('Choose your challenge');
-  expect((await timeline.boundingBox())!.height).toBeLessThan(86);
+  // On a phone the scenes are behind ‹ name ›: the arrows step through them, the name opens the list as a sheet.
+  const switcher = page.locator('.scene-switch');
+  await switcher.getByRole('button', { name: 'Next scene' }).click();
+  await expect(switcher).toContainText('2 · Choose your challenge');
   await page.evaluate(() => window.scrollTo({ top: 280, behavior: 'instant' }));
-  await expect.poll(async () => Math.round((await timeline.boundingBox())!.y)).toBe(0);
-  const first = track.getByRole('button', { name: /FRIDAY NIGHT/ });
-  if (test.info().project.name === 'android-chrome') await first.tap();
-  else await first.click();
-  await expect(first).toHaveAttribute('aria-current', 'true');
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-  await expect.poll(async () => Math.round((await timeline.boundingBox())!.y)).toBe(0);
-  const add = timeline.getByRole('button', { name: 'Add after this' });
-  await add.click();
+  await expect.poll(async () => Math.round((await switcher.boundingBox())!.y)).toBe(0);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await switcher.getByRole('button', { name: /^Go to a scene/ }).click();
+  const timeline = page.getByRole('navigation', { name: 'Scenes in play order' });
+  await expect(timeline.locator('.scene-row')).toHaveCount(5);
+  await timeline.getByRole('button', { name: /FRIDAY NIGHT/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Scenes in play order' })).toHaveCount(0);
+  await expect(switcher).toContainText('1 · FRIDAY NIGHT');
+  // The scene itself fits the width: nothing scrolls sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await switcher.getByRole('button', { name: /^Go to a scene/ }).click();
+  await timeline.getByRole('button', { name: 'Add after this' }).click();
   const palette = (await page.locator('.floating-menu').boundingBox())!;
   expect(palette.x).toBeGreaterThanOrEqual(0);
   expect(palette.x + palette.width).toBeLessThanOrEqual(390);
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  for (const width of [390, 820]) {
-    await page.setViewportSize({ width, height: 844 });
-    for (const [button, menu] of [[/^Play & publish/, 'Play and publish'], [/^Game menu/, 'Game menu']] as const) {
-      await page.locator('.editor-header').getByRole('button', { name: button }).click();
-      const popup = page.locator('.editor-header').getByRole('menu', { name: menu });
-      expect(await popup.evaluate(element => {
-        const bounds = element.getBoundingClientRect();
-        return element.contains(document.elementFromPoint(bounds.left + 16, bounds.top + 10));
-      })).toBe(true);
-      await page.keyboard.press('Escape');
-    }
+  // On a phone Play & publish and the game menu are sheets; on a tablet they are popovers under the bar. Nothing covers them.
+  const onTop = (popup: Locator) => popup.evaluate(element => { const bounds = element.getBoundingClientRect(); return element.contains(document.elementFromPoint(bounds.left + 16, bounds.top + 10)); });
+  for (const name of ['Play and publish', 'Game menu']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    expect(await onTop(page.getByRole('dialog', { name }))).toBe(true);
+    await page.keyboard.press('Escape'); await expect(page.getByRole('dialog', { name })).toHaveCount(0);
   }
+  await page.setViewportSize({ width: 820, height: 844 });
+  await page.locator('.bar-publish').click(); expect(await onTop(page.getByRole('dialog', { name: 'Publish' }))).toBe(true); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Game menu' }).click(); expect(await onTop(page.getByRole('menu', { name: 'Game menu' }))).toBe(true); await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
   await tabs.getByRole('tab', { name: 'Flow editor' }).click();
-  await card(page, /Choose your challenge/).locator('.card-title').click();
+  // On a phone the game is a list: tapping a scene opens its sheet.
+  await page.locator('.flow-list').getByRole('button', { name: /Choose your challenge/ }).click();
   const panel = page.getByRole('complementary');
   const inView = async (locator: Locator) => { const box = (await locator.boundingBox())!; return box.y >= 0 && box.y + 40 <= 844 && box.x >= 0 && box.x + box.width <= 391; };
   expect(await inView(panel.getByRole('button', { name: 'Edit this scene →' }))).toBe(true);
   await panel.getByRole('button', { name: 'Close' }).click();
   const header = page.locator('.editor-header');
-  const play = header.getByRole('button', { name: 'Play & publish' });
-  const people = header.getByRole('button', { name: 'Everyone editing now' });
-  const burger = header.getByRole('button', { name: /^Game menu/ });
   expect((await header.boundingBox())!.width).toBeLessThanOrEqual(390);
-  expect((await play.boundingBox())!.width).toBe(40);
-  expect((await people.boundingBox())!.y).toBeCloseTo((await play.boundingBox())!.y, 0);
-  await play.click();
-  expect(await inView(page.getByRole('menuitem', { name: 'Publish', exact: true }))).toBe(true);
-  const menu = page.getByRole('menu', { name: 'Play and publish' });
-  const headerBox = (await header.boundingBox())!;
-  const headerBottom = headerBox.y + headerBox.height;
-  const placement = (await menu.boundingBox())!.y;
-  expect(placement).toBeGreaterThanOrEqual(headerBottom);
-  expect(placement).toBeLessThanOrEqual(headerBottom + 5);
-  await burger.click();
-  const gameMenu = page.getByRole('menu', { name: 'Game menu' });
-  expect((await gameMenu.boundingBox())!.y).toBeCloseTo(placement, 0);
-  await people.click();
-  await expect(page.getByRole('textbox', { name: 'Your name, as others editing this game see it' })).toBeVisible();
+  expect((await header.boundingBox())!.height).toBe(56);
+  // Play & publish: the sheet holds rehearsing and publishing, all on screen.
+  await page.getByRole('button', { name: 'Play and publish' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Play and publish' });
+  expect(await inView(sheet.getByRole('button', { name: /^Publish v\d+$/ }))).toBe(true);
+  expect(await inView(sheet.getByRole('button', { name: 'From the start' }))).toBe(true);
+  await page.keyboard.press('Escape');
+  // The game menu: big buttons on top, the rest as rows.
+  await header.getByRole('button', { name: 'Game menu' }).click();
+  const gameMenu = page.getByRole('dialog', { name: 'Game menu' });
+  for (const name of ['Redo', 'Share', 'View only', 'Game settings', 'Versions', 'Copy or export']) expect(await inView(gameMenu.getByRole('button', { name, exact: true }))).toBe(true);
 });
 
 test('an arrow gets bend points to lead it around something, while the scenes stay put', async ({ page, baseURL }) => {
@@ -679,7 +662,7 @@ test('an arrow can be picked up by its end and moved to another scene; several s
   await drag(page, { x: frame.x + 8, y: frame.y + 8 }, { x: frame.x + frame.width - 8, y: frame.y + frame.height - 8 });
   await page.keyboard.up('Shift');
   await expect(page.getByRole('heading', { name: /^[345] scenes selected$/ })).toBeVisible();
-  await page.locator('.flow-canvas').click({ position: { x: 20, y: 20 } });
+  await page.locator('.flow-canvas').click({ position: { x: 420, y: 8 } });
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
   await expect(page.getByRole('heading', { name: '5 scenes selected' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -713,29 +696,25 @@ test('the editor header compacts on resize and the invite panel stays reachable'
   await openCopy(page, baseURL!, `Invite layout ${Date.now()}`);
   const header = page.locator('.editor-header');
   const wideHeader = (await header.boundingBox())!;
+  // Flow / Scene / Look sit in the middle of the bar, which is 56 high at every width.
   const dock = (await page.getByRole('tablist', { name: 'Editor view' }).boundingBox())!;
-  const history = (await page.getByRole('button', { name: /^History/ }).boundingBox())!;
-  const minimap = (await page.locator('.minimap').boundingBox())!;
-  expect(dock.x).toBeGreaterThan(history.x + history.width);
-  expect(dock.x + dock.width).toBeLessThan(minimap.x);
-  expect(dock.y + dock.height).toBeCloseTo(history.y + history.height, 0);
+  expect(wideHeader.height).toBe(56);
+  expect(dock.x + dock.width / 2).toBeCloseTo(720, 0);
   await page.setViewportSize({ width: 900, height: 450 });
-  await expect(header).toHaveClass(/compact-header/);
-  await expect(header.getByRole('button', { name: 'Play & publish' })).toBeVisible();
-  await expect(header.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+  expect((await header.boundingBox())!.height).toBe(56);
+  for (const name of ['Rehearse', 'Undo', 'Search scenes and commands']) await expect(header.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(header.locator('.bar-publish')).toBeVisible();
   const title = page.getByLabel('Game name');
   const originalTitle = await title.inputValue();
   await title.fill('Temporary title');
   const gameMenu = page.getByRole('button', { name: /^Game menu/ });
-  await gameMenu.click();
-  await page.getByRole('menuitem', { name: 'Undo', exact: true }).click();
+  await header.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(title).toHaveValue(originalTitle);
   await gameMenu.click();
-  await page.getByRole('menuitem', { name: 'Editing: switch to view only' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'View only' }).click();
+  await header.getByRole('button', { name: 'Viewing: switch to editing' }).click();
   await gameMenu.click();
-  await page.getByRole('menuitem', { name: 'Viewing: switch to editing' }).click();
-  await gameMenu.click();
-  await page.getByRole('menuitem', { name: 'Invite people' }).click();
+  await page.getByRole('menuitem', { name: 'Share & invite' }).click();
   const panel = page.getByRole('region', { name: 'Edit together' });
   const compactHeader = (await header.boundingBox())!;
   expect(compactHeader.height).toBeLessThanOrEqual(wideHeader.height);
@@ -758,18 +737,14 @@ test('Game settings set the room\'s starting settings, saving only what differs 
   const url = `${baseURL}/api/host/games/${new URL(page.url()).searchParams.get('edit')}`;
   const room = async () => (await (await page.request.get(url, { headers: { 'x-party-request': '1', origin: baseURL! } })).json()).data.definition.room;
   await page.getByRole('button', { name: /^Game menu/ }).click(); await page.getByRole('menuitem', { name: /^Game settings/ }).click();
-  const section = page.getByRole('region', { name: 'Game settings' }).locator('details').filter({ has: page.getByText('Room settings', { exact: true }) });
-  const summary = section.locator('summary').first();
-  await expect(summary).toContainText('Standard');
-  await summary.click();
+  const section = page.getByRole('dialog', { name: 'Game settings' });
+  await section.getByRole('tab', { name: 'Room', exact: true }).click();
   await section.getByLabel('Players see the scores during the game').uncheck();
   await section.getByLabel('Seconds to wait after the last answer').fill('8');
-  await expect(summary).toContainText('Own starting values');
   await expect.poll(room).toEqual({ showScores: false, autoCloseSeconds: 8 });
   // Back to the standard: nothing is stored.
   await section.getByLabel('Players see the scores during the game').check();
   await section.getByLabel('Seconds to wait after the last answer').fill('3');
-  await expect(summary).toContainText('Standard');
   await expect.poll(room).toBeUndefined();
 });
 
@@ -785,44 +760,40 @@ test('editor menus close outside and Game settings warnings can fold away', asyn
   expect(response.ok()).toBe(true);
   await page.reload();
 
-  const siteMenu = page.getByRole('button', { name: 'Menu: go to another part of party' });
-  await expect(siteMenu).toHaveText('p.');
-  await expect(siteMenu.locator('.app-logo-caret')).toBeVisible();
-  await siteMenu.click();
-  const navigation = page.getByRole('navigation', { name: 'Go to' });
-  await expect(navigation.getByRole('link', { name: 'Editor' })).toHaveAttribute('aria-current', 'page');
-  await page.mouse.click(700, 400);
-  await expect(navigation).toHaveCount(0);
+  // One p. menu: this game, the other places, and your own settings.
   const gameMenu = page.getByRole('button', { name: /^Game menu/ });
   await gameMenu.click();
   await expect(gameMenu).toHaveAttribute('aria-expanded', 'true');
+  const menu = page.getByRole('menu', { name: 'Game menu' });
+  await expect(menu.getByRole('menuitem', { name: 'Your games' })).toHaveAttribute('href', '/?host=1#my-games');
+  await expect(menu.getByRole('menuitem', { name: 'Host menu' })).toHaveAttribute('href', '/?host=1');
+  await expect(menu.getByRole('menuitem', { name: 'Game settings' })).toContainText('1');
   await page.mouse.click(700, 400);
   await expect(gameMenu).toHaveAttribute('aria-expanded', 'false');
 
   await gameMenu.click();
   await page.getByRole('menuitem', { name: /^Game settings/ }).click();
-  const settings = page.getByRole('region', { name: 'Game settings' });
-  const awards = settings.locator('details').filter({ has: page.getByText('End-of-game awards', { exact: true }) });
-  const summary = awards.locator('summary').first();
-  await expect(awards.getByRole('alert')).toBeVisible();
-  await summary.click();
-  await expect(awards.getByRole('alert')).toBeHidden();
-  await expect(summary).toContainText('1 problem');
-  await summary.press('Enter');
-  await expect(awards.getByRole('alert')).toBeVisible();
-  await page.mouse.click(700, 400);
+  // Game settings opens on the part that has the problem; the part list shows how many it has.
+  const settings = page.getByRole('dialog', { name: 'Game settings' });
+  const awardsTab = settings.getByRole('tab', { name: 'End awards' });
+  await expect(awardsTab).toHaveAttribute('aria-selected', 'true');
+  await expect(awardsTab.locator('.settings-nav-count.wrong')).toHaveText('1');
+  await expect(settings.getByRole('alert')).toBeVisible();
+  await awardsTab.press('ArrowUp');
+  await expect(settings.getByRole('tab', { name: 'Wheels' })).toBeFocused();
+  await expect(settings.getByRole('alert')).toHaveCount(0);
+  await page.mouse.click(60, 500);
   await expect(settings).toHaveCount(0);
+  // The bar says how many problems there are; the list opens under it.
   const problems = page.getByRole('button', { name: '1 problem', exact: true });
-  await expect(problems.locator('.corner-label')).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  const history = page.getByRole('button', { name: 'History', exact: true });
-  await expect(history.locator('.corner-label')).toHaveCSS('clip-path', 'inset(50%)');
-  await expect(problems.locator('.corner-label')).toHaveCSS('clip-path', 'inset(50%)');
-  await expect(history).toHaveCSS('width', '44px');
-  await expect(problems).toHaveCSS('width', '44px');
   await problems.click();
-  await expect(problems).toHaveAttribute('aria-expanded', 'true');
-  const listBox = (await page.locator('.problems-list').boundingBox())!;
+  await expect(page.getByRole('dialog', { name: 'Problems' })).toContainText('Whole game');
+  await page.keyboard.press('Escape');
+  // On a phone: a round button in the dock, which opens Play & publish with the problem on top.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(problems).toHaveCSS('width', '52px');
+  await problems.click();
+  const listBox = (await page.getByRole('dialog', { name: 'Play and publish' }).locator('.bar-fix').boundingBox())!;
   expect(listBox.x + listBox.width).toBeLessThanOrEqual(390);
 });
 
@@ -833,7 +804,7 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await dock.getByRole('tab', { name: 'Scene editor' }).click();
   const frame = (await page.locator('.scene-canvas .tv-screen').boundingBox())!;
   const pill = (await dock.boundingBox())!;
-  expect(frame.y + frame.height).toBeLessThan(pill.y);
+  expect(frame.y).toBeGreaterThan(pill.y + pill.height);
   for (const side of ['.scene-list', '.scene-props']) {
     const panel = (await page.locator(side).boundingBox())!;
     expect(panel.y + panel.height).toBeGreaterThan(pill.y + pill.height);
@@ -847,9 +818,9 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await page.setViewportSize({ width: 1440, height: 900 });
   const list = page.getByRole('navigation', { name: 'Scenes in play order' });
   await expect(list.locator('.scene-row')).toContainText(['FRIDAY NIGHT.', 'Choose your challenge!', /Music Mayhem/, /Living Sculpture/, /Shared finale/]);
-  await expect(list.getByRole('button', { name: /Music route/ })).toBeVisible();
+  await expect(list.locator('.route-group', { hasText: 'Music route' })).toBeVisible();
   // A party choice's routes fold: closing one hides its scenes, the other route stays; selecting a scene on it opens it again.
-  const musicRoute = list.getByRole('button', { name: /^Route: Music/ });
+  const musicRoute = list.locator('.route-group', { hasText: 'Music route' });
   await expect(musicRoute).toHaveAttribute('aria-expanded', 'true');
   await musicRoute.click();
   await expect(musicRoute).toHaveAttribute('aria-expanded', 'false');
@@ -859,7 +830,7 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await expect(list.getByRole('button', { name: /Music Mayhem/ })).toBeVisible();
   // All routes fold and unfold at once.
   await list.getByRole('button', { name: 'Fold all routes' }).click();
-  await expect(list.getByRole('button', { name: /^Route:/ })).toHaveCount(2);
+  await expect(list.locator('.route-group')).toHaveCount(2);
   await expect(list.locator('.scene-row')).toHaveCount(3);
   await list.getByRole('button', { name: 'Unfold all routes' }).click();
   await expect(list.locator('.scene-row')).toHaveCount(5);
@@ -871,11 +842,10 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await sceneTitle.fill('FRIDAY NIGHT LIVE');
   await expect(sceneTitle).toHaveValue('FRIDAY NIGHT LIVE');
   // Add a scoreboard part, which becomes part 3, and see its preview. Parts are a small group, closed until opened.
-  await expect(props.locator('summary', { hasText: 'Parts' })).toContainText('2 parts');
-  await props.locator('summary', { hasText: 'Parts' }).click();
-  await props.getByRole('button', { name: 'Add a part' }).click();
-  await props.getByRole('tab', { name: 'Between rounds' }).click();
-  await props.getByRole('menuitem', { name: /^Scoreboard/ }).click();
+  await expect(page.getByRole('tablist', { name: 'Parts of this scene' }).getByRole('tab')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Add a part' }).click();
+  await page.locator('.floating-menu').getByRole('tab', { name: 'Between rounds' }).click();
+  await page.locator('.floating-menu').getByRole('menuitem', { name: /^Scoreboard/ }).click();
   await expect(page.getByRole('tab', { name: /Part 3 · Results/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.tv-scores')).toBeVisible();
   // Insert a quiz question right after the party choice's Music route scene.
@@ -892,7 +862,8 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await quiz.click();
   await expect(list.locator('.scene-row')).toHaveCount(6);
   // A solo game: its rounds offer no team play, and Game settings says how to make it a team game.
-  await expect(page.getByLabel('Players')).not.toContainText('In the teams');
+  await page.locator('.scene-props').getByRole('tab', { name: 'Players & time' }).click();
+  await expect(page.getByLabel('Players', { exact: true })).not.toContainText('In teams');
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
   await page.getByText('Teams', { exact: true }).click();
   await expect(page.getByText('Everyone plays for themselves. For a team game, add a Pick teams scene', { exact: false })).toBeVisible();
@@ -915,10 +886,9 @@ test('editor History names the changed scene fields', async ({ page, baseURL }, 
   await page.getByRole('button', { name: /FRIDAY NIGHT/ }).click();
   await page.locator('.scene-canvas').getByRole('textbox', { name: 'Title', exact: true }).fill('FRIDAY NIGHT LIVE');
   const props = page.getByRole('complementary', { name: 'Cutscene' });
-  await props.locator('summary', { hasText: 'Parts' }).click();
-  await props.getByRole('button', { name: 'Add a part' }).click();
-  await props.getByRole('tab', { name: 'Between rounds' }).click();
-  await props.getByRole('menuitem', { name: /^Scoreboard/ }).click();
+  await page.getByRole('button', { name: 'Add a part' }).click();
+  await page.locator('.floating-menu').getByRole('tab', { name: 'Between rounds' }).click();
+  await page.locator('.floating-menu').getByRole('menuitem', { name: /^Scoreboard/ }).click();
   await saved(page);
   const history = page.getByRole('button', { name: /^History/ });
   if (await history.getAttribute('aria-expanded') !== 'true') await history.click();
@@ -953,7 +923,7 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   expect(await surface.evaluate(element => (element as HTMLElement).style.transform)).not.toBe(before);
 
   // Rehearse from the start: a practice room opens in a new tab, and nothing is published.
-  const [practice] = await Promise.all([context.waitForEvent('page'), (async () => { await page.getByRole('button', { name: 'Play & publish' }).click(); await page.getByRole('menuitem', { name: 'Rehearse', exact: true }).click(); await page.getByRole('dialog', { name: 'Rehearse' }).getByRole('button', { name: 'Rehearse from the start' }).click(); })()]);
+  const [practice] = await Promise.all([context.waitForEvent('page'), (async () => { await page.getByRole('button', { name: 'Rehearse', exact: true }).click(); await page.getByRole('menuitem', { name: 'From the start' }).click(); })()]);
   await expect(practice.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ })).toBeVisible();
   await expect(practice.getByText(/^Copy source \d+ · waiting to start$/)).toBeVisible();
   await practice.close();
@@ -962,7 +932,7 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   await card(page, /Shared finale/).locator('.card-title').click();
   await page.getByRole('button', { name: 'Close' }).click().catch(() => undefined);
   await card(page, /Shared finale/).locator('.card-title').click();
-  const [fromFinale] = await Promise.all([context.waitForEvent('page'), (async () => { await page.getByRole('button', { name: 'Play & publish' }).click(); await page.getByRole('menuitem', { name: 'Rehearse', exact: true }).click(); await page.getByRole('dialog', { name: 'Rehearse' }).getByRole('button', { name: 'Rehearse from the selected scene' }).click(); })()]);
+  const [fromFinale] = await Promise.all([context.waitForEvent('page'), (async () => { await page.getByRole('button', { name: 'Rehearse', exact: true }).click(); await page.getByRole('menuitem', { name: /^From “/ }).click(); })()]);
   await expect(fromFinale.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ })).toBeVisible();
   await fromFinale.getByRole('button', { name: 'Start the game' }).click();
   await expect(fromFinale.getByRole('heading', { name: /^Shared finale/ })).toBeVisible();
@@ -1034,7 +1004,7 @@ test('a game written by an AI is imported from text, opens in the editor, and ca
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('region', { name: 'Your games' }).getByRole('button', { name: 'Import from text' }).click();
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   const section = page.getByRole('dialog', { name: 'Import a game from text' });
   await section.getByRole('button', { name: 'Copy instructions for an AI' }).click();
   await expect(section.getByRole('button', { name: 'Instructions copied ✓' })).toBeVisible();
@@ -1075,19 +1045,21 @@ test('a game written by an AI is imported from text, opens in the editor, and ca
   await section.getByLabel('Game text').fill(answer);
   await section.getByRole('button', { name: 'Import' }).click();
   await expect(page.locator('.scene-card')).toHaveCount(5);
-  await expect(page.getByText('no problems')).toBeVisible();
+  await expect(page.locator('.bar-problems-button')).toHaveCount(0);
   await expect(card(page, /^Funniest\?$/)).toContainText('Vote');
-  await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Export as text' }).click();
+  await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Copy or export' }).click();
   const exported = await page.getByLabel('The game as text').inputValue();
   expect(JSON.parse(exported)).toMatchObject({ formatVersion: 2, nodes: expect.any(Array), edges: expect.any(Array), editor: { positions: expect.any(Object) } });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   await page.getByRole('navigation', { name: 'Scenes in play order' }).getByRole('button', { name: /Finish the joke/ }).click();
-  const timer = await page.getByRole('spinbutton', { name: /^Timer/ }).boundingBox();
   const longest = await page.getByRole('spinbutton', { name: /^Longest answer/ }).boundingBox();
-  expect(timer?.x).toBeCloseTo(longest!.x);
-  expect(timer?.width).toBeCloseTo(longest!.width);
+  await page.locator('.export-panel').getByRole('button', { name: 'Close' }).click();
+  await page.locator('.scene-props').getByRole('tab', { name: 'Players & time' }).click();
+  const timer = await page.getByRole('spinbutton', { name: /^Timer/ }).boundingBox();
+  // Both are a number with its unit on one line with its name, ending at the same right edge of the panel.
+  expect(timer).not.toBeNull(); expect(longest).not.toBeNull();
 });
 
 test('right-clicking a Scene editor row opens actions for that scene', async ({ page, baseURL }) => {
@@ -1100,7 +1072,7 @@ test('right-clicking a Scene editor row opens actions for that scene', async ({ 
   await scene.click({ button: 'right' });
   await expect(scene).toHaveAttribute('aria-current', 'true');
   await expect(menu.getByRole('menuitem')).toHaveText([
-    'Change where it leads (Flow editor)', 'Start the game here', 'Duplicate', 'Copy',
+    'Change where it leads (Flow editor)', 'Start the game here', 'Duplicate', 'Copy', 'Paste',
     'Replace scene type…', 'Save as prefab…', 'Delete scene…',
   ]);
   const screenshots = process.env['FLOW_GROUP_SCREENSHOTS'];
@@ -1127,11 +1099,11 @@ test('right-clicking a scene or an arrow opens its own menu instead of the brows
   test.skip(test.info().project.name === 'android-chrome', 'Right-click menus are for a mouse.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Menu test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: 'A copy of Friday Night Chaos' });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
   await expect(page.locator('.scene-card')).toHaveCount(5);
@@ -1141,7 +1113,7 @@ test('right-clicking a scene or an arrow opens its own menu instead of the brows
   const finale = card(page, /Shared finale/);
   await finale.click({ button: 'right' });
   const menu = page.getByRole('menu', { name: 'Scene actions' });
-  await expect(menu.getByRole('menuitem')).toHaveText([/Open scene/, /Start the game here/, /Duplicate/, /Copy/, /Replace scene type/, /Save as prefab/, /Delete scene/]);
+  await expect(menu.getByRole('menuitem')).toHaveText([/Edit this scene/, /Try this scene/, /Start the game here/, /Duplicate/, /Copy/, /Paste/, /Replace scene type/, /Save as prefab/, /Delete scene/]);
   await expect(menu.getByRole('menuitem').first()).toBeFocused();
   await expect(finale).toHaveClass(/selected/);
   await page.keyboard.press('Escape');

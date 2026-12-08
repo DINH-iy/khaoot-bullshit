@@ -1,4 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+
+/**
+ * Inside this, only the named groups (by `memory`) show, open and without their fold: the panel next to it picks
+ * the part (Look & feel's list on the left). A group's title shows only when more than one is listed.
+ */
+export const SectionOnly = createContext<string[] | null>(null);
 
 // Which groups the person left open or closed, by title, so selecting another scene
 // shows the same groups open ("Who plays" stays open from scene to scene). Kept in this
@@ -22,6 +28,7 @@ function remember(title: string, open: boolean) {
  * (while a search finds something in it).
  */
 export function Section({ title, summary, open = false, memory = title, forceOpen = false, problems = [], children }: { title: string; summary?: string; open?: boolean; memory?: string; forceOpen?: boolean; problems?: string[]; children: ReactNode }) {
+  const only = useContext(SectionOnly);
   const [isOpen, setOpen] = useState(() => remembered[memory] ?? open);
   const [collapsedProblems, setCollapsedProblems] = useState<string>();
   const problemKey = problems.length ? JSON.stringify(problems) : undefined;
@@ -33,6 +40,9 @@ export function Section({ title, summary, open = false, memory = title, forceOpe
     setOpen(now);
     remember(memory, now);
   };
+  if (only) return only.some(key => memory === key || memory.startsWith(`${key}:`)) ? <div className="ed-section-open" data-section={memory}>
+    {only.length > 1 && <h3 className="ed-section-open-title">{title}</h3>}
+    {problems.length > 0 && <ul className="ed-section-problems" role="alert">{problems.map((message, index) => <li key={index}>{message}</li>)}</ul>}{children}</div> : null;
   return <details className={`ed-section${problems.length ? ' has-problems' : ''}`} open={shown} onToggle={event => { if (!forceOpen && event.currentTarget.open !== shown) set(event.currentTarget.open); }}>
     <summary onClick={event => { event.preventDefault(); if (!forceOpen) set(!shown); }}><svg className="ed-chevron" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="ed-section-title">{title}</span>{problems.length > 0 ? <span className="ed-section-summary ed-section-alert">{problems.length === 1 ? '1 problem' : `${problems.length} problems`}</span> : summary && <span className="ed-section-summary">{summary}</span>}</summary>
     <div className="ed-section-body">{problems.length > 0 && <ul className="ed-section-problems" role="alert">{problems.map((message, index) => <li key={index}>{message}</li>)}</ul>}{children}</div>

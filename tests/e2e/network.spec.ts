@@ -18,7 +18,7 @@ test('host and phone verify access, save privately, refresh and recover after a 
     await host.goto(`${baseURL}/?room=${f.sessionId}#access=${f.hostToken}`);
     await expect(host.getByRole('button', { name: 'Start the game' })).toBeVisible();
     await expect(host).not.toHaveURL(/access=/);
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'This room');
     await expect(host.getByRole('link', { name: 'Back to host menu' })).toHaveCount(0);
     await closeHostFold(host);
     const qr = host.getByRole('img', { name: `Scan to join room ${dashedCode(f.roomCode)}` });
@@ -89,7 +89,8 @@ test('the join form keeps the code readable and capped, and says what is missing
   // Lower case, spaces and a paste that is too long all become the code itself, shown as ABC-123.
   await code.pressSequentially(`${f.roomCode.slice(0, 2).toLowerCase()} ${f.roomCode.slice(2)}XYZ`);
   await expect(code).toHaveValue(`${f.roomCode.slice(0, 3)}-${f.roomCode.slice(3)}`);
-  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  // Join looks unavailable until there is a name (aria-disabled), but pressing it still says what is missing.
+  await page.getByRole('button', { name: 'Join', exact: true }).click({ force: true });
   await expect(page.getByText('Type a name so the others know who you are.')).toBeVisible();
   await expect(page.getByLabel('Your name')).toBeFocused();
   await page.getByLabel('Your name').fill('Dash tester');
@@ -105,7 +106,7 @@ test('the join screen says a wrong code at once, names the room before joining, 
   // A code no open room has: said under the boxes without pressing Join.
   const wrong = [...'ABCDEFGHJKMNPQRSTVWXYZ'].map(letter => `${f.roomCode.slice(0, 5)}${letter}`).find(candidate => candidate !== f.roomCode)!;
   await code.fill(wrong);
-  await expect(page.getByText('No open room has that code. Check the code on the shared screen.')).toBeVisible();
+  await expect(page.getByText('No open room has that code. Check the big screen.')).toBeVisible();
   await expect(code).toHaveAttribute('aria-invalid', 'true');
   await code.fill(f.roomCode);
   await expect(code).not.toHaveAttribute('aria-invalid');

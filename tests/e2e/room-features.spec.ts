@@ -15,7 +15,7 @@ test('the host keeps scores secret, players react on the big screen, and a round
     expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);
     await openRoomFor(host, 'Timed quiz');
     const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'During the game');
     await host.getByLabel('Players see the scores during the game').uncheck();
 
     await page.goto(`/?code=${roomCode}`);
@@ -57,7 +57,7 @@ test('the host keeps scores secret, players react on the big screen, and a round
     await expect(host.getByRole('heading', { name: 'Scoreboard' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Scoreboard' })).toHaveCount(0);
     // Allowed again: the phone gets the scoreboard button and an overlay, no scrolling.
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'During the game');
     await host.getByLabel('Players see the scores during the game').check();
     await (await openPhoneMenu(page)).getByRole('button', { name: 'Scores', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Scoreboard' })).toContainText('Rea');

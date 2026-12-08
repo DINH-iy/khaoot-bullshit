@@ -1,24 +1,20 @@
 /* Flow editor, after docs/design/assets/flow-editor-reference.png: dark dotted canvas,
    rounded scene cards with a type label, thumbnail strip, title and summary line. */
 .editor {
-  --e-bg: light-dark(#f4f4f6, #1c1d22); --e-panel: light-dark(#ffffff, #23252c); --e-card: light-dark(#ffffff, #262932);
-  --e-border: light-dark(#d9d9e0, #3a3d48); --e-text: light-dark(#1d1d22, #eceef3); --e-muted: light-dark(#5f6170, #a9adbb);
-  --e-accent: light-dark(#6d4fe0, #b8a2ff); --e-accent-soft: light-dark(#ece7ff, #3a3354); --e-line: light-dark(#8d90a0, #8a8fa0);
-  --e-danger: light-dark(#a3122a, #ff9aa8); --e-dot: light-dark(#cfd0d8, #343744);
+  /* The editor's own names for the app's tokens (ui/tokens.css): one set of colours for the whole editor. */
+  --e-bg: var(--ui-bg); --e-panel: var(--ui-panel); --e-card: var(--ui-panel);
+  --e-border: var(--ui-border); --e-text: var(--ui-text); --e-muted: var(--ui-muted);
+  --e-accent: var(--ui-accent); --e-accent-soft: var(--ui-accent-soft); --e-line: light-dark(#8d90a0, #8a8fa0);
+  --e-danger: light-dark(#b91c1c, #f87171); --e-dot: light-dark(#d8d8de, #2a2a31);
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: 100dvh; background: var(--e-bg); color: var(--e-text);
 }
 .editor-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 0; max-width: none; margin: 0; padding: 0; }
 .editor-message { max-width: 640px; margin: 64px auto; padding: 0 16px; }
-.editor-header { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--e-border); background: var(--e-panel); }
-.editor-title { display: flex; gap: 14px; align-items: center; min-width: 0; }
-.editor-logo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: light-dark(#1d1d22, #f2f2f5); color: light-dark(#fff, #1d1d22); font: 700 1.4rem Georgia, serif; flex: none; }
 .editor .title-input { font: 600 1.1rem/1.2 inherit; border: 1px solid transparent; background: transparent; color: inherit; padding: 4px 6px; border-radius: 8px; width: min(28rem, 60vw); min-height: 0; }
 .editor .title-input:hover, .editor .title-input:focus { border-color: var(--e-border); background: var(--e-bg); }
 .crumb { margin: 0 6px; color: var(--e-muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(36rem, 60vw); } .crumb a { color: inherit; }
-.editor-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.editor .editor-actions button, .flow-tools button, .inspector button { background: var(--e-panel); color: var(--e-text); border: 1px solid var(--e-border); }
+.flow-tools button, .inspector button { background: var(--e-panel); color: var(--e-text); border: 1px solid var(--e-border); }
 .editor button.accent { background: var(--e-accent); color: light-dark(#fff, #1d1730); border-color: var(--e-accent); }
-.save-state { margin: 0; color: var(--e-muted); } .save-error { color: var(--e-danger); }
 .tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: light-dark(#e8e8ee, #16171b); }
 .tabs button { background: transparent; color: var(--e-muted); border: 0; min-height: 40px; }
 .tabs button[aria-selected="true"] { background: var(--e-panel); color: var(--e-text); }
@@ -559,26 +555,6 @@
 /* The Scene editor shows where a scene leads; it is changed in the Flow editor. */
 .scene-props .inspector-head { display: flex; align-items: center; gap: 10px; } .scene-props .inspector-head h2 { margin: 0; }
 
-/* The title takes the space left by the header actions. */
-.editor-title { flex: 1 1 18rem; } .editor-title > div { min-width: 0; }
-.editor-actions { flex: 0 1 auto; justify-content: flex-end; }
-.editor-actions .action-menu { margin-left: 0; }
-.editor-header.compact-header { flex-wrap: nowrap; gap: 8px 12px; }
-.compact-header .editor-title { flex: 1 1 0; gap: 8px; }
-.compact-header .editor-title > div:last-child { flex: 1; }
-.editor .compact-header .title-input { width: 100%; }
-.compact-header .crumb { max-width: 100%; }
-.compact-header .game-overview, .compact-header .peer-you { display: none; }
-.compact-header .editor-actions { flex: none; flex-wrap: nowrap; gap: 6px; }
-.compact-header .peer-bar { gap: 6px; flex-wrap: nowrap; }
-.compact-header .peer-others { padding-inline: 4px; }
-.compact-header .peer-chip { padding-inline: 3px; }
-.compact-header .peer-label { display: none; }
-.compact-header .peer-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 900px) {
-  .compact-header .editor-actions .action-menu-button-label { display: none; }
-  .editor .compact-header .editor-actions .action-menu-text { padding-inline: 8px; gap: 4px; }
-}
 /* View mode: panels are locked (a disabled fieldset around their fields), the map shows no handles to drag. */
 .view-lock { display: contents; border: 0; padding: 0; margin: 0; min-width: 0; }
 .view-lock:disabled :is(input, textarea, button, .ed-dropdown) { cursor: not-allowed; }
@@ -605,20 +581,9 @@
 @media (max-width: 700px) {
   /* The page scrolls as a whole instead of squeezing everything into one screen. */
   .editor-page { height: auto; min-height: 100dvh; } .editor-page > .editor { flex: none; height: auto; min-height: 100dvh; }
-  /* The title and actions share the header. */
-  .editor-header { gap: 8px; padding: 8px 12px; }
-  .editor-header.compact-header { flex-wrap: nowrap; gap: 8px; }
-  .editor-logo, .game-overview { display: none; }
-  .editor .editor-header .editor-actions { display: flex; flex: none; gap: 4px; }
-  .editor-title { flex: 1 1 0; min-width: 0; } .editor .title-input { width: 100%; }
-  .editor .editor-header .editor-actions .action-menu-text { display: inline-grid; place-items: center; width: 40px; padding: 0; }
-  .editor-header .action-menu-caret { display: none; }
-  .crumb { max-width: 100%; }
   /* Menus and popovers open as a sheet at the bottom, so they always fit. */
-  .action-menu-list, .peer-me-popover { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; min-width: 0; width: auto; max-height: 70dvh; overflow: auto; z-index: 70; }
+  .action-menu-list { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; min-width: 0; width: auto; max-height: 70dvh; overflow: auto; z-index: 70; }
   .editor .action-menu-list.context-menu { left: 12px; right: 12px; top: auto; bottom: 12px; max-height: 70dvh; max-width: none; }
-  .editor-header :is(.action-menu, .peer-me) { position: static; }
-  .editor .editor-header :is(.action-menu-list, .peer-me-popover) { position: absolute; inset: calc(100% + 4px) 12px auto; min-width: 0; width: auto; max-width: none; }
   .invite-panel, .save-points-panel { position: fixed; grid-area: auto; inset: auto 12px 12px; width: auto; max-height: calc(100% - 24px); }
   /* The map: one row of tools (scrolls sideways if needed), a canvas that fills the screen, the scene panel as a bottom sheet. */
   .flow-tools { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 8px 12px; }
@@ -637,7 +602,7 @@
 .help-table th { text-align: left; font-weight: 400; white-space: nowrap; padding: 6px 12px 6px 0; vertical-align: top; width: 1%; }
 .help-table td { padding: 6px 0; color: var(--e-text); } .help-table tr + tr { border-top: 1px solid var(--e-border); }
 .help-panel kbd { display: inline-block; min-width: 1.4em; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--e-border); border-bottom-width: 2px; background: var(--e-bg); font: 600 .82rem/1.5 ui-monospace, Menlo, monospace; text-align: center; color: var(--e-text); }
-@media (max-width: 700px) { .help-table th { white-space: normal; } .editor-header .help-button { order: 2; } }
+@media (max-width: 700px) { .help-table th { white-space: normal; } }
 /* A selected arrow's bend points (filled, drag them; double-click removes) and + handles between them (hollow, drag to add a bend). */
 .edge-bend { fill: var(--e-accent); stroke: var(--e-panel); stroke-width: 3; cursor: grab; }
 .edge-bend-add { fill: var(--e-panel); stroke: var(--e-accent); stroke-width: 2; stroke-dasharray: 3 3; cursor: copy; opacity: .9; }
@@ -648,8 +613,7 @@
    menus, add-menu items and popup cards: those fill their row or card. */
 .editor .add-menu button, .editor .action-menu-list button, .editor .choice-dialog .choice-card { justify-self: stretch; }
 /* R1: the top bar's controls share one height and one gap; help is an icon button like the menu. */
-.editor .editor-actions { gap: 8px; }
-.editor .editor-actions button, .editor .mode-switch button { min-height: 40px; }
+.editor .mode-switch button { min-height: 40px; }
 .editor .action-menu-text { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 10px; font-weight: 600; }
 .action-menu-caret { font-size: .7em; color: var(--e-muted); }
 .editor .help-button { color: var(--e-text); }
@@ -743,15 +707,6 @@
 
 /* ---------- Tester feedback S (17 November 2026) ---------- */
 /* S1: the top bar: Undo/Redo as icons, one Editing/Viewing switch, a plain ☰, and who is here at the far right. */
-.history-buttons { display: inline-flex; gap: 2px; }
-.editor .editor-actions .icon-only { display: inline-grid; place-items: center; width: 40px; padding: 0; border-color: transparent; background: transparent; border-radius: 10px; }
-.editor .editor-actions .icon-only:hover:not(:disabled), .editor .editor-actions .icon-only:focus-visible { background: var(--e-accent-soft); }
-.editor .editor-actions .icon-only:disabled { opacity: .4; }
-.editor .editor-actions > .action-menu:not(.has-text) > button { border-color: transparent; background: transparent; }
-.editor .editor-actions > .action-menu:not(.has-text) > button:hover, .editor .editor-actions > .action-menu:not(.has-text) > button[aria-expanded=true] { background: var(--e-accent-soft); }
-.editor .mode-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 999px; font-weight: 600; }
-.editor .mode-toggle.viewing { background: light-dark(#fff4d6, #4a3b12); border-color: #d9a400; color: light-dark(#5c4300, #ffe08a); }
-.editor-actions .peer-bar { margin-left: 4px; }
 /* An ⓘ (or Tips) button with its explanation in a bubble, on hover or focus, or pinned by a click. */
 .info-tip { position: relative; display: inline-flex; flex: none; }
 .editor .info-tip-button { display: inline-grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--e-muted); }
@@ -809,82 +764,18 @@
 .editor .flow-tools > button, .editor .flow-tools .action-menu-text, .editor .flow-tools .info-tip.with-text .info-tip-button { display: inline-flex; align-items: center; gap: 8px; height: 44px; min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 600; font-size: 1rem; }
 .crumb-builtin { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--e-accent-soft); color: var(--e-text); font-weight: 600; }
 /* Problems: a small button at the bottom left of every editor, opening into a list grouped by scene. */
-.problems-panel, .history-panel { display: grid; gap: 8px; justify-items: start; max-width: min(400px, calc(100vw - 32px)); }
-.editor .problems-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid var(--e-danger); background: var(--e-panel); color: var(--e-text); font-weight: 700; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
-.problems-dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--e-danger); color: var(--e-panel); font-size: .85rem; font-weight: 900; }
-.problems-caret { font-size: .75em; color: var(--e-muted); }
-.problems-list { order: -1; width: 100%; max-height: min(50vh, 460px); overflow: auto; display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--e-border); background: var(--e-panel); box-shadow: 0 12px 36px rgb(0 0 0 / .3); }
-.problems-group h3 { margin: 0 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--e-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.problems-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.problems-group li { margin: 0; } .problems-group p { margin: 0; padding: 6px 8px; font-size: .9rem; }
-.editor .problems-group button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; min-height: 0; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--e-text); text-align: left; font-size: .9rem; font-weight: 500; }
-.editor .problems-group button:hover, .editor .problems-group button:focus-visible { background: var(--e-accent-soft); }
-.problems-group button svg { flex: none; color: var(--e-muted); }
-/* The bottom-left corner of every editor: History and Problems side by side; an open list rises above its button. */
+/* The bottom-left corner of every editor on a laptop: History; its open list rises above its button. On a phone the dock floats there (shell/bar.css). */
 .editor-main { position: relative; --editor-dock-space: 76px; }
 .editor-main[data-view="scene"] { padding-bottom: var(--editor-dock-space); background-image: radial-gradient(var(--e-dot) 1.2px, transparent 1.2px); background-size: 24px 24px; }
-.editor-bottom-tools { display: contents; }
-.editor-tabs {
-  position: absolute; z-index: 25; inset-inline-start: 50%; bottom: 16px; translate: -50%;
-  max-width: calc(100% - 24px); border: 1px solid var(--e-border); border-radius: 999px;
-  background: color-mix(in srgb, var(--e-panel) 80%, transparent);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgb(0 0 0 / .16);
-}
-.editor-tabs button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 14px; border-radius: 999px; line-height: 1.15; }
-.editor-tabs button:hover { background: var(--e-bg); color: var(--e-text); }
-.editor-tabs button[aria-selected="true"] { background: var(--e-accent-soft); color: var(--e-text); }
-.editor-tab-icon { display: none; }
-.editor-corner { position: absolute; left: 16px; bottom: 16px; z-index: 30; display: flex; align-items: flex-end; gap: 8px; max-width: calc(100% - 32px); pointer-events: none; }
-.editor-corner > * { pointer-events: auto; }
-@media (max-width: 1050px) {
-  .editor-body .minimap { bottom: 76px; }
-  .editor .editor-corner :is(.history-toggle, .problems-toggle) { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
-  .editor-corner .corner-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .editor-corner :is(.history-count, .problems-caret) { display: none; }
-  .editor-corner .problems-panel { position: static; }
-}
+@media (max-width: 700px) { .editor-body .minimap { bottom: calc(88px + env(safe-area-inset-bottom)); } }
 @media (max-width: 700px) {
-  .editor-main { --editor-dock-space: calc(68px + env(safe-area-inset-bottom)); padding-bottom: var(--editor-dock-space); }
+  .editor-main { --editor-dock-space: calc(88px + env(safe-area-inset-bottom)); padding-bottom: var(--editor-dock-space); }
   .editor-bottom-tools { position: fixed; z-index: 30; inset: auto 12px calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
   .editor-bottom-tools .editor-corner, .editor-bottom-tools .editor-tabs { position: relative; inset: auto; translate: none; }
   .editor-tabs { pointer-events: auto; max-width: none; }
   .editor-tabs button { padding-inline: 10px; font-size: .9rem; }
 }
-@media (max-width: 520px) {
-  .editor-tab-icon, .editor-tabs button { display: grid; place-items: center; }
-  .editor-tabs button { width: 44px; padding: 0; }
-  .editor-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .editor-tabs { background: var(--e-panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-.history-panel { gap: 8px; justify-items: start; max-width: min(400px, calc(100vw - 32px)); }
-.editor .history-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--e-border); background: var(--e-panel); color: var(--e-text); font-weight: 700; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
-.history-count { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--e-accent-soft); font-size: .8rem; text-align: center; }
-.history-list { order: -1; width: min(360px, calc(100vw - 32px)); max-height: min(50vh, 460px); overflow: auto; padding: 8px; border-radius: 14px; border: 1px solid var(--e-border); background: var(--e-panel); box-shadow: 0 12px 36px rgb(0 0 0 / .3); }
-.history-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.history-list li { margin: 0; }
-.editor .history-list button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 0; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--e-text); text-align: left; font-size: .9rem; font-weight: 500; }
-.editor .history-list button:hover:not(:disabled), .editor .history-list button:focus-visible { background: var(--e-accent-soft); }
-.editor .history-list button:disabled { opacity: 1; cursor: default; }
-.history-list time { flex: none; font-size: .78rem; color: var(--e-muted); font-variant-numeric: tabular-nums; }
-.history-list .undone button { color: var(--e-muted); font-style: italic; }
-/* "Now" reads like the scene headings in the problems list: small grey capitals, with a thin line to the right. */
-.history-now { display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 0 8px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--e-muted); }
-.history-now::after { content: ''; flex: 1; height: 1px; background: var(--e-border); }
-.history-empty { margin: 0; padding: 6px 8px; font-size: .9rem; color: var(--e-muted); }
 .editor .action-menu-text.with-icon svg:has(path[d^="M12 3.5L2.5"]) { color: var(--e-danger); }
-.editor .editor-corner > section { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
-/* The corner stays quiet over the map: folded buttons see-through with a blur behind them and no shadow (the text keeps
-   full contrast, as an opacity would make it too faint to read); open lists the same, a little more solid. */
-.editor .editor-corner :is(.problems-toggle, .history-toggle) { background: color-mix(in srgb, var(--e-panel) 40%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: none; transition: background .15s; }
-.editor .editor-corner :is(.problems-toggle, .history-toggle):hover, .editor .editor-corner .open > :is(.problems-toggle, .history-toggle) { background: var(--e-panel); }
-.editor .editor-corner .history-toggle { border-color: color-mix(in srgb, var(--e-border) 70%, transparent); }
-.editor .editor-corner :is(.problems-list, .history-list) { background: color-mix(in srgb, var(--e-panel) 65%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 8px 28px rgb(0 0 0 / .22); }
-@media (prefers-reduced-transparency: reduce) { .editor .editor-corner :is(.problems-toggle, .history-toggle, .problems-list, .history-list) { background: var(--e-panel); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.menu-warning { display: flex; align-items: center; gap: 6px; color: var(--e-danger); font-weight: 700; font-size: .9rem; white-space: nowrap; }
-.editor .history-latest button { color: var(--e-accent); font-weight: 700; }
-.editor .history-latest button > span { display: inline-flex; align-items: center; gap: 6px; }
 /* Secondary actions in the editor: real buttons in the editor's colours (never underlined text); a part in the list stays a row. */
 .editor .link-button { border-color: var(--e-border); background: var(--e-panel); color: var(--e-text); }
 .editor .link-button:hover:not(:disabled) { border-color: var(--e-accent); }
@@ -892,9 +783,6 @@
 /* A scene with a problem: a red border on its card (flow map) and its row (scene list). */
 .scene-card.has-problems { border-color: var(--e-danger) !important; box-shadow: 0 0 0 1px var(--e-danger); }
 .scene-row.has-problems { box-shadow: inset 0 0 0 2px var(--e-danger); border-radius: 10px; }
-/* An open list rises above its own button and never moves the buttons in the corner. */
-.problems-panel, .history-panel { position: relative; }
-.problems-list, .history-list { position: absolute; left: 0; bottom: calc(100% + 8px); width: min(400px, calc(100vw - 32px)); }
 /* Problems behind a menu item: a red "!" on the ☰ button and a red count next to the item (Game settings). */
 .action-menu > button { position: relative; }
 .action-menu-alert { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--e-danger); color: var(--e-panel); font-size: .7rem; font-weight: 900; box-shadow: 0 0 0 2px var(--e-panel); }
@@ -1112,7 +1000,7 @@
 .phone-screen .minigame-preview-cue { grid-column: 1; justify-self: stretch; text-align: center; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .editor :is(.ed-dialog, .game-settings-panel, .history-list, .problems-list),
+  .editor :is(.ed-dialog, .game-settings-panel),
   .editor-page :is(.ed-dialog, .game-settings-panel) { animation: editor-panel-enter 150ms ease-out backwards; }
   .editor :is(button, .scene-card, .scene-row) { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
 }

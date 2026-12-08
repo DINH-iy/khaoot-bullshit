@@ -25,7 +25,7 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
   await host.goto(`${baseURL}/?room=${roomId}`);
   const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
   await closeRoundsByHand(host);
-  await openHostFold(host, 'Room settings');
+  await openHostFold(host, 'Room settings', 'Host tools');
   await host.getByLabel('Allow player chat').check();
   await closeHostFold(host);
 
@@ -69,7 +69,7 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await (await openPhoneMenu(phone)).getByRole('button', { name: 'React', exact: true }).click();
     await phone.getByRole('button', { name: /Send GG EZ/ }).click();
     await expect(host.locator('.score-reaction')).toHaveText('GG EZ');
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'Host tools');
     await host.getByText('Chat moderation', { exact: true }).click();
     await host.getByRole('button', { name: 'Show on final scoreboard' }).click();
     await expect(host.locator('.score-reaction')).toHaveText('Good race!');
@@ -89,9 +89,6 @@ test('Dutch editor diagnostics explain an unconnected scene', async ({ page, bas
   expect((await page.request.put(`${url}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await page.evaluate(() => { localStorage.setItem('party_ui_language', 'nl'); localStorage.setItem('party.editor.problemsOpen', 'true'); });
   await page.goto(`${baseURL}/?edit=${gameId}`);
-  const problems = page.locator('.problems-panel');
-  await expect(problems).toBeVisible();
-  const toggle = problems.locator('.problems-toggle');
-  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
-  await expect(problems).toContainText('Verbind deze scène met de rest van het spel of verwijder haar.');
+  await page.locator('.bar-problems-button').click();
+  await expect(page.getByRole('dialog', { name: 'Problems' })).toContainText('Verbind deze scène met de rest van het spel of verwijder haar.');
 });

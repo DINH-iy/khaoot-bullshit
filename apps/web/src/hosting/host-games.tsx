@@ -39,13 +39,14 @@ export function OpenRooms({ rooms, busy, onReturn, onClose }: { rooms: Room[]; b
   return <section className="host-rooms" aria-labelledby="rooms-heading">
     <h2 id="rooms-heading" className="host-rooms-title"><span className="host-live-dot" aria-hidden="true" />{t('openRooms')} · {rooms.length}</h2>
     <ul className="host-room-grid">{rooms.map(room => <li key={room.sessionId} className="host-room">
-      <button type="button" className="host-room-code" aria-label={copied === room.roomCode ? t('codeCopied') : t('copyCodeLabel', { code: formatRoomCode(room.roomCode) })}
+      <button type="button" className="host-room-code"
         onClick={() => { void navigator.clipboard.writeText(room.roomCode).then(() => setCopied(room.roomCode), () => setCopied(null)); }}>
         <strong>{formatRoomCode(room.roomCode)}</strong><small>{copied === room.roomCode ? <><Icon name="check" size={12} /> {t('copied')}</> : t('clickToCopy')}</small></button>
       <span className="host-room-text"><strong>{room.title}</strong>
         <span className="host-room-meta"><span className={`host-status ${room.status.toLowerCase()}`}><span aria-hidden="true" />{t(ROOM_STATUS[room.status])}</span>
           {t(room.playerCount === 1 ? 'playerOne' : 'playerMany', { count: room.playerCount })}</span></span>
-      <Button kind="dark" label={t('returnToRoom')} aria={t('returnLabel', { code: formatRoomCode(room.roomCode) })} disabled={busy} onClick={() => onReturn(room)} />
+      {/* Named with its code: several rooms can be open. */}
+      <button type="button" className="ui-button ui-press dark md" aria-label={t('returnLabel', { code: formatRoomCode(room.roomCode) })} disabled={busy} onClick={() => onReturn(room)}><span className="ui-ell">{t('returnToRoom')}</span></button>
       <button type="button" className="host-room-close" aria-label={t('closeLabel', { code: formatRoomCode(room.roomCode) })} title={t('closeTitle')} disabled={busy} onClick={() => setClosing(room)}><Icon name="x" size={18} /></button>
     </li>)}</ul>
     {closing && <Dialog title={t('closeAsk', { code: formatRoomCode(closing.roomCode) })} sub={t('closeQuestion')} onClose={() => setClosing(null)} width={440} danger
@@ -151,7 +152,7 @@ function GamePanel({ card, busy, onClose }: { card: Card; busy: boolean; onClose
       {!card.open && <p className="hint">{t('notPublishedYet')}</p>}
     </div>
     <div className="host-panel-foot">
-      {card.open && <Button label={t('openRoom')} aria={t('openRoomLabel', { title: card.title })} size="lg" full kbd="↵" disabled={busy} onClick={card.open} className="host-panel-open" />}
+      {card.open && <Button label={t('openRoom')} size="lg" full kbd="↵" disabled={busy} onClick={card.open} className="host-panel-open" />}
       {card.secondary && <Button kind="secondary" label={card.secondary.label} full disabled={busy} onClick={card.secondary.run} />}
       {card.extra && (restoring
         ? <p className="host-panel-ask" role="group" aria-label={t('restoreAsk')}>{t('restoreAsk')}

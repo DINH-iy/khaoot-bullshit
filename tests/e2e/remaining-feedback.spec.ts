@@ -108,6 +108,7 @@ test('saved editor history and a remapped Undo survive a reload', async ({ page,
   await expect(prompt).toHaveValue('First question');
   await page.keyboard.press('?');
   const help = page.getByRole('dialog', { name: 'Help & shortcuts' });
+  await help.getByRole('button', { name: 'Change shortcuts…' }).click();
   await chooseOption(help.getByLabel('Undo (only your own changes).'), '1');
   await help.getByRole('button', { name: 'Close', exact: true }).click();
   await prompt.fill('Edited question');

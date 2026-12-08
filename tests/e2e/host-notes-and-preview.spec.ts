@@ -19,7 +19,8 @@ test('game cards show draft activity and an authored phone preview returns to ed
   });
   expect(imported.ok()).toBe(true);
 
-  await page.reload();
+  // Your own games are behind “Manage your games” since the new Host page (#my-games opens them).
+  await page.goto(`${baseURL}/?host=1#my-games`); await page.reload();
   const card = page.locator('.my-game').filter({ has: page.getByRole('heading', { name: 'Kerstquiz', exact: true }) });
   const timestamp = card.locator('time');
   await expect(timestamp).toContainText('Last edited');
@@ -32,7 +33,7 @@ test('game cards show draft activity and an authored phone preview returns to ed
   await editor.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await expect(editor.getByRole('tab', { name: 'Scene editor' })).toBeVisible();
   const notes = 'Welkom allemaal!\n\nWacht tot iedereen is verbonden.';
-  await editor.locator('summary').getByText('Host notes', { exact: true }).click();
+  await editor.locator('.scene-props').getByRole('tab', { name: 'Notes' }).click();
   await editor.getByRole('textbox', { name: 'Script or reminders' }).fill(notes);
   await expect(editor.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 
@@ -46,8 +47,8 @@ test('game cards show draft activity and an authored phone preview returns to ed
 
   await editor.bringToFront();
   const popup = editor.waitForEvent('popup');
-  await editor.getByRole('button', { name: 'Play & publish' }).click();
-  await editor.getByRole('menuitem', { name: /Test bench: play it with virtual phones/ }).click();
+  await editor.getByRole('button', { name: 'Rehearse', exact: true }).click();
+  await editor.getByRole('menuitem', { name: 'Test bench' }).click();
   const bench = await popup;
   await bench.setViewportSize({ width: 1440, height: 900 });
   const back = bench.getByRole('link', { name: 'Back to editor' });

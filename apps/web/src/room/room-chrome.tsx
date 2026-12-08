@@ -112,11 +112,14 @@ function roundDetails(stage: Stage, t: ReturnType<typeof useText>): [IconName, s
 
 /**
  * The scores as a small card: floating in a corner of the shared screen, docked at the bottom of the host panel: rank, face, name,
- * points. It can be folded to a single line with the leader; that choice is remembered here.
+ * points. It can be folded to a single line with the leader; that choice is remembered here, per place.
  */
 export function FloatingScores({ children, leader, docked = false }: { children: ReactNode; leader: ReactNode; docked?: boolean }) {
-  const [open, setOpen] = useState(() => { try { return localStorage.getItem('party_scores_open') !== 'false'; } catch { return true; } });
-  const toggle = () => { setOpen(!open); try { localStorage.setItem('party_scores_open', String(!open)); } catch { /* remembered for this visit */ } };
+  // On the shared screen the card floats over the round's results, so it starts as one line with the leader and only
+  // opens when someone opens it there; docked in the host panel it covers nothing and starts open.
+  const key = docked ? 'party_scores_open' : 'party_scores_open_screen';
+  const [open, setOpen] = useState(() => { try { const saved = localStorage.getItem(key); return docked ? saved !== 'false' : saved === 'true'; } catch { return docked; } });
+  const toggle = () => { setOpen(!open); try { localStorage.setItem(key, String(!open)); } catch { /* remembered for this visit */ } };
   return <section className={`floating-scores${docked ? ' docked' : ''}${open ? '' : ' folded'}`} aria-label={r('scores')}>
     <button type="button" className="floating-scores-head" aria-expanded={open} onClick={toggle}>
       <Icon name="trophy" /><span className="floating-scores-title">{open ? r('scores') : leader}</span><Icon name={open ? 'chevron-down' : 'chevron-up'} /></button>

@@ -78,7 +78,7 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
     else copy['mediaLayout'] = next;
     onChange(copy);
   };
-  return <fieldset className="media-field"><legend>{inline ? t('legend') : pictures('images')}</legend>
+  return <fieldset className={`media-field${media || clip ? '' : ' no-media'}`}><legend>{inline ? t('legend') : pictures('images')}</legend>
     {clip && <><a href={youtubeWatchUrl(clip.videoId, clip.startSeconds)} target="_blank" rel="noreferrer">{yt('open')}</a><p className="hint">{yt('where')}</p></>}
     {media && <>
       <Preview kind={media.kind} id={media.id} name={name ?? kindName(media.kind)} source={media} />

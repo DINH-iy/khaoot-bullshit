@@ -100,8 +100,8 @@ function useFit(body: React.RefObject<HTMLDivElement | null>) {
         if (/(auto|scroll|hidden)/.test(style.overflowY)) { bottom = Math.min(bottom, parent.getBoundingClientRect().bottom - parseFloat(style.paddingBottom)); break; }
       }
       // The floating editor tabs sit over the bottom of the page (not over a popup, which is above them).
-      const tabs = document.querySelector('.editor-tabs')?.getBoundingClientRect();
-      if (tabs && tabs.left < box.right && tabs.right > box.left && tabs.top < bottom) bottom = Math.min(bottom, tabs.top);
+      const tabs = document.querySelector('.bar-dock-tabs')?.getBoundingClientRect();
+      if (tabs && !element.closest('dialog, [role=dialog]') && tabs.left < box.right && tabs.right > box.left && tabs.top < bottom) bottom = Math.min(bottom, tabs.top);
       const next = Math.max(160, Math.floor(bottom - box.top - 2 * 7 - 4));
       setHeight(current => current !== undefined && Math.abs(current - next) < 2 ? current : next);
     };

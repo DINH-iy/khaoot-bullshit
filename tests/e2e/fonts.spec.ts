@@ -22,7 +22,7 @@ test('an uploaded font reaches every room screen and a scene can override the ga
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=look`);
   await chooseOption(host.getByLabel('Change the look of'), { label: 'The whole game' });
-  await host.locator('.look-panel summary').filter({ has: host.locator('.ed-section-title', { hasText: /^Text$/ }) }).click();
+  await host.getByRole('tab', { name: 'Fonts', exact: true }).click();
   await host.getByLabel('Google Fonts link').fill('https://example.com/fonts/Inter');
   await host.getByRole('button', { name: 'Import font' }).click();
   await expect(host.getByRole('alert').filter({ hasText: 'Google Fonts link for one font family' })).toBeVisible();
@@ -70,7 +70,7 @@ test('an uploaded font reaches every room screen and a scene can override the ga
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
-    await expect(phone.getByRole('button', { name: /^Menu/ })).toBeVisible();
+    await expect(phone.getByRole('button', { name: /^(Menu|More)/ })).toBeVisible();
     for (const screen of [host, display, phone]) {
       await expect.poll(() => loaded(screen)).toBe(true);
       await expect(screen.locator('main.room')).toHaveCSS('--r-font', new RegExp(family));
@@ -98,7 +98,7 @@ test('a shared font can be removed once no look uses it', async ({ page: host, b
   expect((await host.request.post(games, { headers, data: { gameId, title: "Spare fonts", startFrom: null } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=look`);
   await chooseOption(host.getByLabel('Change the look of'), { label: 'The whole game' });
-  await host.locator('.look-panel summary').filter({ has: host.locator('.ed-section-title', { hasText: /^Text$/ }) }).click();
+  await host.getByRole('tab', { name: 'Fonts', exact: true }).click();
   const textFont = host.getByRole('combobox', { name: 'Font', exact: true });
   await chooseOption(textFont, { label: 'Spare font' });
   await host.getByRole('button', { name: /^Shared fonts \(\d+\)$/ }).click();

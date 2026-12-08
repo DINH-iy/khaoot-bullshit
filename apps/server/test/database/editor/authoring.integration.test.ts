@@ -238,6 +238,11 @@ describe('authoring drafts and publishing', () => {
     expect(menu.myGames).toEqual(expect.arrayContaining([expect.objectContaining({ gameId, title: 'Browser game', published: expect.objectContaining({ number: 1 }) })]));
     // Built-in games the owner has played are not listed as their own games.
     expect(menu.myGames.every((game: { title: string }) => game.title !== 'Friday Night Chaos')).toBe(true);
+    // The host menu's card for one of your own games: rounds, time, what is in it and its colours (with the answer stripes).
+    const card = menu.myGames.find((game: { gameId: string }) => game.gameId === gameId).card;
+    expect(card).toMatchObject({ stageCount: expect.any(Number), minutes: expect.any(Number), timed: expect.any(Boolean), branches: expect.any(Boolean), features: expect.any(Array) });
+    expect(card.colors).toMatchObject({ from: expect.stringMatching(/^#/), to: expect.stringMatching(/^#/), accent: expect.stringMatching(/^#/) });
+    expect(card.colors.answers.length).toBeGreaterThan(0);
     const sessionId = randomUUID();
     const room = await call('POST', '/api/host/rooms', { gameId, sessionId, commandId: randomUUID() });
     expect(room.statusCode).toBe(200);

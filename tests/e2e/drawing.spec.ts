@@ -41,10 +41,10 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   // The persistent save button uses the drawing in one step.
   await builder.getByRole('button', { name: 'Save drawing' }).click();
   await expect(builder).toHaveCount(0);
-  await expect(host.locator('.lobby-seats .avatar-picture')).toHaveCount(1);
-  await expect(host.locator('.lobby-seats .avatar-picture path')).not.toHaveCount(0);
+  await expect(host.locator('.host-player-identity .avatar-picture')).toHaveCount(1);
+  await expect(host.locator('.host-player-identity .avatar-picture path')).not.toHaveCount(0);
   await host.getByRole('button', { name: 'Remove the picture of Ada' }).click();
-  await expect(host.locator('.lobby-seats .avatar-picture')).toHaveCount(0);
+  await expect(host.locator('.host-player-identity .avatar-picture')).toHaveCount(0);
 
   // Blind drawing: the strokes stay hidden until sent, with the submit button above the pad.
   await ada.setViewportSize({ width: 375, height: 667 });

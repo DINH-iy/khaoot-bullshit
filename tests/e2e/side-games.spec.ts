@@ -31,7 +31,7 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     await openRoomFor(host, 'Timed quiz');
     const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     // Side games are on and chips off in a new room; the host switches chips on in the lobby.
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'While waiting');
     await expect(host.getByRole('switch', { name: 'Side games', exact: true })).toHaveAttribute('aria-checked', 'true');
     const chips = host.getByRole('switch', { name: 'Chips', exact: true });
     await expect(chips).toHaveAttribute('aria-checked', 'false');

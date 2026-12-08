@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, closeHostFold, openHostFold, removeForkedStyles } from './helpers.js';
+import { chooseOption, closeHostFold, openHostFold, removeForkedStyles, yourGames } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -31,10 +31,12 @@ test('scene translations, background motion and a YouTube clip work from editor 
   const sidebar = page.locator('.scene-props');
   const headerColor = await chrome.evaluate(el => getComputedStyle(el).backgroundColor);
   const sidebarColor = await sidebar.evaluate(el => getComputedStyle(el).backgroundColor);
+  await page.locator('.scene-props').getByRole('tab', { name: 'Notes' }).click();
   await page.locator('summary').getByText('Translations', { exact: true }).click();
   await chooseOption(page.getByLabel('Text language'), 'nl');
   await page.getByLabel('Question or scene text').fill('Welke planeet heeft de meeste bekende manen?');
   await page.getByLabel('Saturn', { exact: true }).fill('Saturnus');
+  await page.locator('.scene-props').getByRole('tab', { name: /^(Content|Question)$/ }).click();
   const field = page.getByRole('group', { name: 'Picture, video or song' });
   await field.getByRole('button', { name: 'Add media' }).click();
   await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Add YouTube video' }).click();
@@ -50,19 +52,19 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByLabel('Change the look of').click();
   await page.getByRole('option', { name: 'The whole game' }).click();
-  await page.getByRole('group', { name: 'Style groups' }).getByRole('button', { name: 'Bold', exact: true }).click();
   await page.getByRole('button', { name: 'ASCII Terminal' }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
-  await page.locator('summary').getByText('Shapes and background', { exact: true }).click();
+  await page.getByRole('tab', { name: 'Shapes & background', exact: true }).click();
   await page.getByRole('button', { name: 'Starlight' }).click();
   await expect(page.getByRole('status').filter({ hasText: /made a new style: My ASCII Terminal/ })).toBeVisible();
   await removeForkedStyles(page, test.info().project.use.baseURL!, 'ASCII Terminal');
-  await expect(page.locator('.room-preview.motion-starlight')).toHaveCount(2);
+  await expect(page.locator('.room-preview.motion-starlight')).toHaveCount(1); // one device at a time in the preview
   await page.getByRole('tab', { name: 'Texts', exact: true }).click();
   await chooseOption(page.getByLabel('Text language'), 'nl');
   await page.getByRole('searchbox', { name: 'Find a text' }).fill('Join');
   await page.getByLabel('Join', { exact: true }).fill('Speel deze quiz');
   await page.getByRole('button', { name: 'Joining', exact: true }).click();
+  await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click(); // one device at a time
   await expect(page.locator('.room-preview').getByRole('button', { name: 'Speel deze quiz' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
   await page.getByRole('tab', { name: 'Scene editor' }).click();
@@ -123,11 +125,11 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first; the phone view is checked below.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Picture quiz ${randomUUID().slice(0, 4)}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: 'A copy of Timed quiz' });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Timed quiz', exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
   const gameId = new URL(page.url()).searchParams.get('edit')!;
@@ -136,7 +138,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const field = page.getByRole('group', { name: 'Picture, video or song' });
   const canvas = page.locator('.scene-canvas');
-  await canvas.getByRole('button', { name: 'Add media' }).click();
+  await canvas.getByRole('button', { name: /^Add (media|an image, GIF or video)$/ }).click();
   const library = page.getByRole('dialog', { name: 'Media library' });
   await expect(library.getByRole('tab', { name: 'All', exact: true })).toBeVisible();
   const uploadAction = await library.getByRole('button', { name: 'Upload a file' }).boundingBox();
@@ -153,7 +155,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await field.getByRole('button', { name: 'Remove from this scene' }).click();
   await confirmation.getByRole('button', { name: 'Remove from this scene' }).click();
   await expect(canvas.locator('.stage-media.image img')).toHaveCount(0);
-  await canvas.getByRole('button', { name: 'Add media' }).click();
+  await canvas.getByRole('button', { name: /^Add (media|an image, GIF or video)$/ }).click();
   await library.getByRole('listitem').filter({ hasText: 'Eiffel tower.png' }).getByRole('button', { name: 'Use this' }).click();
   await expect(canvas.locator('.stage-media.image img')).toBeVisible();
   await page.setViewportSize({ width: 1180, height: 900 });
@@ -244,8 +246,8 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await library.getByRole('button', { name: 'Remove Eiffel tower.png from the library' }).click();
   await expect(library.getByRole('alert')).toContainText('A game still uses this file');
   await library.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('button', { name: 'Play & publish' }).click(); await page.getByRole('menuitem', { name: 'Publish', exact: true }).click();
-  await page.getByRole('button', { name: 'Play & publish' }).click(); await expect(page.getByRole('menuitem', { name: 'Play the published version ↗' })).toBeEnabled(); await page.keyboard.press('Escape');
+  await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
+  await expect(page.getByRole('button', { name: /^Play v\d+$/ })).toBeEnabled(); await page.keyboard.press('Escape');
 
   // A room of the published game: the host's screen (no shared screen connected) and a phone show the picture.
   const sessionId = randomUUID();
@@ -327,7 +329,7 @@ test('the Game menu opens the shared media library from the Flow editor', async 
   await expect(page.getByRole('tab', { name: 'Flow editor' })).toHaveAttribute('aria-selected', 'true');
   const draft = (await (await page.request.get(`${games}/${gameId}`, { headers })).json()).data;
   expect(draft.revision).toBe(0);
-  await page.getByRole('button', { name: 'Editing: switch to view only' }).click();
+  await page.getByRole('button', { name: /^Game menu/ }).click(); await page.getByRole('menuitemcheckbox', { name: 'View only' }).click();
   await page.getByRole('button', { name: /^Game menu/ }).click();
   await page.getByRole('menuitem', { name: 'Media library' }).click();
   await expect(library.getByRole('img', { name: 'Library photo.png' })).toBeVisible();
@@ -351,10 +353,7 @@ test('a song plays in one place only: the host screen when no shared screen is c
   const gameId = randomUUID();
   expect((await page.request.post(`${baseURL}/api/host/games`, { headers, data: { gameId, title: `Song quiz ${gameId.slice(0, 4)}`, startFrom: 'timed-quiz' } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const parts = (await page.locator('.scene-edit-fields > .ed-section').boundingBox())!;
-  const content = (await page.locator('.stage-fields > .ed-section').first().boundingBox())!;
-  expect(parts.y + parts.height).toBeCloseTo(content.y, 0);
-  await page.locator('.scene-canvas').getByRole('button', { name: 'Add media' }).click();
+  await page.locator('.scene-canvas').getByRole('button', { name: /^Add (media|an image, GIF or video)$/ }).click();
   const item = page.getByRole('dialog', { name: 'Media library' }).getByRole('listitem').filter({ hasText: 'Thinking music.wav' });
   await item.getByRole('button', { name: 'Cut clip' }).click();
   const cut = page.getByRole('dialog', { name: 'Cut clip' });
@@ -471,7 +470,7 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await page.getByRole('button', { name: 'Game menu' }).click();
   await page.getByRole('menuitem', { name: 'Game settings' }).click();
   const settings = page.locator('.game-settings-panel');
-  await settings.locator('summary', { hasText: 'Music' }).click();
+  await settings.getByRole('tab', { name: 'Music' }).click();
   await settings.getByRole('button', { name: 'Add a song' }).click();
   const library = page.locator('.media-library');
   await library.getByRole('button', { name: 'Import from YouTube' }).click();
@@ -533,7 +532,7 @@ test('background playlist advances in order, repeats, and follows the scene and 
   if (await start.isVisible()) await start.click();
   const volume = () => music.evaluate(element => Math.round((element as HTMLAudioElement).volume * 100));
   await expect.poll(volume).toBe(60);
-  await openHostFold(page, 'Room settings');
+  await openHostFold(page, 'Room settings', 'Sounds & music');
   const lobbyAutoplay = page.getByRole('dialog', { name: 'Room settings' }).getByLabel('Autoplay lobby music');
   await expect(lobbyAutoplay).toBeChecked();
   await lobbyAutoplay.uncheck();
@@ -577,11 +576,11 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   test.skip(test.info().project.name === 'android-chrome', 'The editor is desktop first.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  const mine = page.getByRole('region', { name: 'Your games' });
+  const mine = (await yourGames(page));
   const name = `Music editor ${randomUUID().slice(0, 4)}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await chooseOption(mine.getByLabel('Start from'), { label: 'A copy of Timed quiz' });
+  await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Timed quiz', exact: true }).click();
   await mine.getByRole('button', { name: 'Create game' }).click();
   await mine.getByRole('link', { name: `Edit ${name}` }).click();
   const gameId = new URL(page.url()).searchParams.get('edit')!;
@@ -589,7 +588,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   const advanced = page.getByRole('dialog', { name: 'Advanced mix' });
   const openSceneMusic = async () => {
     const music = page.getByRole('group', { name: 'Music during this scene' }).first();
-    if (!(await music.isVisible())) await page.locator('.scene-props summary', { hasText: 'Music' }).first().click();
+    if (!(await music.isVisible())) await page.locator('.scene-props').getByRole('tab', { name: 'Music' }).click();
     return music;
   };
   await page.getByRole('tab', { name: 'Scene editor' }).click();
@@ -603,7 +602,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
 
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
   const settings = page.locator('.game-settings-panel');
-  await settings.locator('summary', { hasText: 'Music' }).click();
+  await settings.getByRole('tab', { name: 'Music' }).click();
   const autoplay = settings.getByLabel('Autoplay lobby music');
   await expect(autoplay).toBeChecked();
   await autoplay.uncheck();
@@ -613,7 +612,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await dialog.locator('input[type=file]').setInputFiles({ name: 'Quiz loop.wav', mimeType: 'audio/wav', buffer: waveformFixture });
   await expect(dialog).toHaveCount(0);
   await expect(settings.locator('.music-list')).toContainText('Quiz loop.wav');
-  await expect(settings.locator('summary', { hasText: 'Music' })).toContainText('1 song');
+  await expect(settings.getByRole('tab', { name: 'Music' }).locator('.settings-nav-count')).toHaveText('1');
   await settings.getByRole('button', { name: /Advanced mix.*Quiz loop/ }).click();
   const playlistAudio = page.getByRole('dialog', { name: 'Quiz loop.wav' });
   await expect(playlistAudio.locator('.audio-waveform path')).toBeVisible();
@@ -643,7 +642,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await page.keyboard.press('Escape');
   await expect(playlistAudio).toHaveCount(0);
   await expect(settings).toBeVisible();
-  await settings.locator('summary', { hasText: 'Room settings' }).click();
+  await settings.getByRole('tab', { name: 'Room', exact: true }).click();
   const authorCue = settings.getByRole('combobox', { name: 'Round end sound' });
   const authorUpload = page.waitForEvent('filechooser');
   await authorCue.selectOption('upload');
@@ -662,7 +661,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
 
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const sceneMusic = await openSceneMusic();
-  const group = page.locator('.scene-props summary', { hasText: 'Music' }).first();
+  const group = page.locator('.scene-props .panel-summary').first();
   await page.getByRole('button', { name: 'Advanced mix', exact: true }).first().click();
   await expect(advanced.getByRole('combobox', { name: 'Playlist track' })).toContainText('Quiz loop.wav');
   await expect(advanced.getByRole('spinbutton', { name: 'Fade out (seconds)' })).toHaveValue('0.4');
@@ -930,7 +929,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
     expect(await track(sceneSong).evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThanOrEqual(2);
 
     const settingsPath = `${baseURL}/api/rooms/${sessionId}/settings`;
-    await openHostFold(page, 'Room settings');
+    await openHostFold(page, 'Room settings', 'Sounds & music');
     const settings = page.getByRole('dialog', { name: 'Room settings' });
     const revealSound = settings.getByRole('combobox', { name: /Reveal sound/ });
     await expect(revealSound).toHaveValue('percussion');

@@ -361,7 +361,7 @@ test('players can save the active look, leave the room, and see host moderation 
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
     await openRoomFor(host, 'Timed quiz');
     const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'During the game');
     await host.getByRole('switch', { name: /Players confirm their look/ }).check();
     await host.getByRole('dialog', { name: 'Room settings' }).getByRole('button', { name: 'Close', exact: true }).click();
     await page.goto(`/?code=${code}`);
@@ -380,7 +380,7 @@ test('players can save the active look, leave the room, and see host moderation 
     await pad.press('Space');
     await settings().getByRole('button', { name: 'Save drawing' }).click();
     await expect(settings()).toHaveCount(0);
-    await expect(host.locator('.lobby-seats .avatar-picture path')).not.toHaveCount(0);
+    await expect(host.locator('.host-player-identity .avatar-picture path')).not.toHaveCount(0);
 
     const picture = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') };
     await page.getByRole('button', { name: 'Change my look' }).click();
@@ -389,23 +389,23 @@ test('players can save the active look, leave the room, and see host moderation 
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('tab', { name: 'Character' }).click();
     await settings().getByRole('button', { name: 'Save my look' }).click();
-    await expect(host.locator('.lobby-seats .avatar-picture path')).not.toHaveCount(0);
+    await expect(host.locator('.host-player-identity .avatar-picture path')).not.toHaveCount(0);
 
     await page.getByRole('button', { name: 'Change my look' }).click();
     await settings().getByRole('tab', { name: 'Photo' }).click();
     await settings().getByLabel('Choose a photo').setInputFiles(picture);
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('button', { name: 'Save my look' }).click();
-    await expect(host.locator('.lobby-seats .avatar-picture img')).toBeVisible();
+    await expect(host.locator('.host-player-identity .avatar-picture img')).toBeVisible();
 
     await host.getByRole('button', { name: 'Manage Draw and leave' }).click();
     await host.getByLabel('Display name', { exact: true }).fill('New display name');
     await host.getByRole('button', { name: 'Save name' }).click();
     await expect(host.getByRole('button', { name: 'Manage New display name' })).toBeVisible();
-    const oldPhoto = await host.locator('.lobby-seats .avatar-picture img').getAttribute('src');
+    const oldPhoto = await host.locator('.host-player-identity .avatar-picture img').getAttribute('src');
     await host.locator('.player-moderation input[type=file]').setInputFiles(picture);
     await host.getByRole('button', { name: 'Replace photo', exact: true }).click();
-    await expect(host.locator('.lobby-seats .avatar-picture img')).not.toHaveAttribute('src', oldPhoto!);
+    await expect(host.locator('.host-player-identity .avatar-picture img')).not.toHaveAttribute('src', oldPhoto!);
 
     await page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ }).click();
     const footer = page.locator('.phone-menu-footer');
@@ -425,7 +425,7 @@ test('players can save the active look, leave the room, and see host moderation 
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     await page.goto(room);
     await expect(page.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
-    await openHostFold(host, 'Room settings');
+    await openHostFold(host, 'Room settings', 'This room');
     host.once('dialog', dialog => dialog.accept());
     await host.getByRole('button', { name: 'Close room', exact: true }).click();
     await expect(host).toHaveURL(new URL('/', baseURL).href);

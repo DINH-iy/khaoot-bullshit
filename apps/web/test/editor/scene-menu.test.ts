@@ -9,20 +9,21 @@ const labels = (overrides: Partial<SceneMenuFacts> = {}) => sceneMenuActions(fac
 describe('scene right-click menu', () => {
   it('offers one scene the scene panel actions, with Delete last, in red, below a line', () => {
     const actions = sceneMenuActions(facts(), handlers(), defaultZoomShortcuts);
-    expect(actions.map(action => action.label)).toEqual(['Open scene', 'Start the game here', 'Duplicate', 'Copy', 'Replace scene type…', 'Save as prefab…', 'Delete scene…']);
+    expect(actions.map(action => action.label)).toEqual(['Edit this scene', 'Start the game here', 'Duplicate', 'Copy', 'Paste', 'Replace scene type…', 'Save as prefab…', 'Delete scene…']);
     expect(actions.at(-1)).toMatchObject({ danger: true, separated: true });
     expect(actions.slice(0, -1).some(action => action.danger)).toBe(false);
   });
 
-  it('leaves out Start here on the start scene, and offers Paste only when something is copied', () => {
+  it('leaves out Start here on the start scene, and always shows Paste, greyed out until something is copied', () => {
     expect(labels({ isStart: true })).not.toContain('Start the game here');
-    expect(labels()).not.toContain('Paste');
-    expect(labels({ canPaste: true })).toContain('Paste');
+    const paste = (canPaste: boolean) => sceneMenuActions(facts({ canPaste }), handlers(), defaultZoomShortcuts).find(action => action.label === 'Paste');
+    expect(paste(false)).toMatchObject({ disabled: true });
+    expect(paste(true)).toMatchObject({ disabled: false });
   });
 
   it('acts on several scenes together, grouping only what is not one group yet', () => {
-    expect(labels({ count: 3 })).toEqual(['Duplicate 3 scenes', 'Copy', 'Group', 'Save as prefab…', 'Delete 3 scenes…']);
-    expect(labels({ count: 3, oneGroup: true, anyGrouped: true })).toEqual(['Duplicate 3 scenes', 'Copy', 'Ungroup', 'Save as prefab…', 'Delete 3 scenes…']);
+    expect(labels({ count: 3 })).toEqual(['Duplicate 3 scenes', 'Copy', 'Paste', 'Group', 'Save as prefab…', 'Delete 3 scenes…']);
+    expect(labels({ count: 3, oneGroup: true, anyGrouped: true })).toEqual(['Duplicate 3 scenes', 'Copy', 'Paste', 'Ungroup', 'Save as prefab…', 'Delete 3 scenes…']);
   });
 
   it('only opens the scene while viewing, and changes nothing', () => {

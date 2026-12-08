@@ -6,7 +6,7 @@ import { fullMoment, seenThisWeek, shortMoment } from './people-time.js';
 /** What the owner can do with a person; the People panel runs them (with their confirmations). */
 export interface PersonActions {
   rename: (person: PersonRow) => void; viewKey: (person: PersonRow) => void; newKey: (person: PersonRow) => void;
-  setRole: (person: PersonRow, roleId: string | null) => void; roles: Role[] | undefined; signOut: (person: PersonRow) => void; remove: (person: PersonRow) => void;
+  setRole: (person: PersonRow, roleId: string | null) => void; setSimpleEditor: (person: PersonRow, on: boolean) => void; roles: Role[] | undefined; signOut: (person: PersonRow) => void; remove: (person: PersonRow) => void;
 }
 
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]!.toUpperCase()).join('');
@@ -65,6 +65,8 @@ export function PersonPage({ person, busy, actions, standing, onOpen }: { person
 
     <section className="person-card" aria-labelledby="person-access"><h3 id="person-access">What {person.name} may do</h3>
       <label className="person-role">Role <RoleSelect value={person.roleId ?? null} roles={actions.roles} label={`Role of ${person.name}`} disabled={busy} onChange={roleId => actions.setRole(person, roleId)} /></label>
+      {/* Only for someone who can work on games: the same editor with fewer choices (redesign 7.7). */}
+      {person.roleId && <label className="person-check"><input type="checkbox" checked={person.simpleEditor === true} disabled={busy} onChange={event => actions.setSimpleEditor(person, event.target.checked)} /> Simple editor <small>Templates and plain words; the full editor’s options are hidden.</small></label>}
       <p className="person-hint">What each role may do is set under Admin → Roles. Without a role, {person.name} is a player only. Nobody but you sees the admin menu.</p></section>
 
     <section className="person-card" aria-labelledby="person-key"><h3 id="person-key">Personal key</h3>
