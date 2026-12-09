@@ -183,7 +183,16 @@ export const DEFAULT_SONGS: readonly DefaultSong[] = [
   { id: '5e0c7c6a-0d3b-4a51-9f61-6b1d0c1a0004', title: 'Loop 3', credit: 'Loop 3 by Gichco (opengameart.org), public domain (CC0)', url: 'https://opengameart.org/sites/default/files/loops_1.zip', sha256: '35031eaa66f48f5e63568a8d48e658697e197462d48d0945d80035c10f1cd88b', byteSize: 3656088, zipEntry: 'loop3.mp3', use: 'playlist' },
 ];
 
-/** The host plays, pauses or restarts the scene's video or song (or YouTube clip) on the shared screen. Relayed, never stored. */
-export const MEDIA_CONTROLS = ['play', 'pause', 'restart'] as const;
+/**
+ * The host plays, pauses, restarts or skips 10 seconds of the scene's video or song (or YouTube clip) on the shared
+ * screen, tries a clip that would not play again, or skips it to show only the question. Relayed, never stored.
+ */
+export const MEDIA_CONTROLS = ['play', 'pause', 'restart', 'forward', 'retry', 'skip'] as const;
 export const MediaControlSchema = z.object({ stageRunId: z.uuid(), action: z.enum(MEDIA_CONTROLS) }).strict();
 export type MediaControl = z.infer<typeof MediaControlSchema>;
+
+/** How the shared screen's clip is doing, for the host's clip controls (board MHost). Relayed to the host, never stored. */
+export const MEDIA_STATES = ['loading', 'playing', 'paused', 'ended', 'failed', 'skipped'] as const;
+export const MediaStatusSchema = z.object({ stageRunId: z.uuid(), state: z.enum(MEDIA_STATES),
+  position: z.number().min(0).max(86400), duration: z.number().min(0).max(86400) }).strict();
+export type MediaStatus = z.infer<typeof MediaStatusSchema>;

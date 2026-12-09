@@ -33,8 +33,10 @@ test('the host counts a wrong answer as correct after the reveal, and the player
     await host.getByRole('button', { name: 'Start the game' }).click();
     for (const [phone, answer] of [[ada, 'Canberra'], [ben, 'Sidney']] as const) {
       await phone.getByRole('radio', { name: answer, exact: true }).check();
-      // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
+      // An imported game keeps the Save answer button unless it says "saveOnTap": true.
+      await phone.getByRole('button', { name: 'Save answer' }).click();
     }
+    await expect(host.locator('.hr-answered')).toContainText('2 of 2 answered');
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
 

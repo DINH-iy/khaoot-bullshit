@@ -55,3 +55,18 @@
   .room .drawing-widths .drawing-eraser, .drawing-widths .drawing-eraser { flex: 1; padding: 0; }
   .drawing-row .drawing-actions button { flex: 1; min-width: 40px; padding: 0; justify-content: center; }
 }
+
+/* The question phone (board QPhone_drawing): the paper ringed in the accent, every tool in one compact row of icons
+   (names stay as tooltips and for screen readers), and “Send drawing” pinned at the foot like every answer. */
+.room.q-phone .drawing-answer.pinned { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; gap: 12px; }
+.room.q-phone .drawing-answer.pinned .drawing-surface { border-radius: min(18px, var(--r-radius, 18px)); box-shadow: 0 0 0 2px var(--r-accent, #6d3fd6); }
+.room.q-phone .drawing-answer.pinned .drawing-row { display: flex; gap: 6px; }
+.room.q-phone .drawing-answer.pinned .drawing-widths { flex: 5; gap: 0; padding: 4px; border-radius: 14px; background: var(--r-surface, var(--r-card)); }
+.room.q-phone .drawing-answer.pinned .drawing-widths button { min-height: 44px; border: 0; border-radius: 10px; background: none; }
+.room.q-phone .drawing-answer.pinned .drawing-widths button[aria-checked=true] { outline: 0; background: color-mix(in srgb, var(--r-text) 16%, transparent); }
+.room.q-phone .drawing-answer.pinned .drawing-row .drawing-actions { flex: none; flex-wrap: nowrap; gap: 6px; }
+.room.q-phone .drawing-answer.pinned .drawing-row .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.room.q-phone .drawing-answer.pinned .drawing-widths .drawing-eraser { flex: 1; padding: 0; }
+.room.q-phone .drawing-answer.pinned .drawing-row .drawing-actions button { width: 52px; min-height: 52px; padding: 0; justify-content: center; border: 0; border-radius: 14px; background: var(--r-surface, var(--r-card)); color: var(--r-text); }
+.room.q-phone .drawing-send { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 100%; min-height: 56px; margin-top: auto; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
+.room.q-phone .drawing-send:disabled { opacity: 1; background: color-mix(in srgb, var(--r-accent) 45%, var(--r-bg2, #000)); color: color-mix(in srgb, var(--r-accent-ink) 70%, transparent); }

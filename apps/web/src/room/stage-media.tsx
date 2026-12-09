@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { CROP_RATIOS, youtubeWatchUrl, type MediaControl, type PublicSceneMedia, type YouTubeClip } from '@party/contracts';
+import './media-stages.css';
+import { CROP_RATIOS, youtubeWatchUrl, type MediaControl, type MediaStatus, type PublicSceneMedia, type YouTubeClip } from '@party/contracts';
+import { MEDIA_STAGE_TEXTS } from './media-stage.text.js';
 import { MEDIA_CONTROL_TEXTS } from './media-control.text.js';
 import { useTexts } from '../i18n/texts.js';
 import { YOUTUBE_TEXTS } from '../presentation/youtube.text.js';
@@ -12,34 +14,65 @@ import { formatRemaining } from './stage-timer.js';
 type Role = 'host' | 'player' | 'display';
 /** The host's latest play, pause or restart for this screen's media (from the room connection). */
 export type MediaCommand = (MediaControl & { id: number }) | null;
+/** The shared screen tells the host how its clip is doing (seconds into the clip, the clip's length). */
+export type MediaReport = (state: MediaStatus['state'], position: number, duration: number) => void;
+
+/** “Paused by the host” or “One moment…” over the shared screen's clip (boards MTv_paused, MTv_youtube). */
+function ClipOverlay({ state, hostPaused }: { state: MediaStatus['state']; hostPaused: boolean }) {
+  const m = useTexts(MEDIA_STAGE_TEXTS);
+  const waiting = state === 'loading' || state === 'failed';
+  if (!waiting && !(hostPaused && state === 'paused')) return null;
+  return <div className="clip-overlay" role="status"><Icon name={waiting ? 'loader-circle' : 'pause'} size={18} className={waiting ? 'clip-spin' : undefined} /> {m(waiting ? 'oneMoment' : 'pausedByHost')}</div>;
+}
 const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
 const canPlayHere = (role: Role, displayConnected: boolean) => role === 'display' || (role === 'host' && !displayConnected);
 
-function MediaNote({ role, song = false }: { role: Role; song?: boolean }) {
-  const t = useTexts(EXTRAS_TEXTS);
-  return <p className="stage-media note"><Icon name="tv" /> {t(song
-    ? role === 'player' ? 'listenScreen' : 'songScreen'
-    : role === 'player' ? 'watchScreen' : 'videoScreen')}</p>;
+function MediaNote({ role, song = false, answering = false }: { role: Role; song?: boolean; answering?: boolean }) {
+  const t = useTexts(EXTRAS_TEXTS); const m = useTexts(MEDIA_STAGE_TEXTS);
+  // Phones: a strip over the answers while it plays (board MPhone_music), or eyes (ears) up when there is nothing to answer (MPhone_watch, MPhone_listen).
+  if (role === 'player' && answering) return <p className="media-strip"><span className="media-strip-bars" aria-hidden="true"><i /><i /><i /><i /></span>{m('playingOnScreen')}</p>;
+  if (role === 'player') return <div className="media-eyes">
+    <span className="media-eyes-tile" aria-hidden="true">{song ? '👂' : '👀'}</span>
+    <p className="media-eyes-title">{m(song ? 'listenTitle' : 'eyesTitle')}</p>
+    <p className="media-eyes-text">{t(song ? 'listenScreen' : 'watchScreen')}</p>
+  </div>;
+  return <p className="stage-media note"><Icon name="tv" /> {t(song ? 'songScreen' : 'videoScreen')}</p>;
 }
 
-export function StageYouTube({ clip, role, displayConnected, label, paused = false, preview = false, control = null }: {
-  clip: YouTubeClip; role: Role; displayConnected: boolean; label: string; paused?: boolean; preview?: boolean; control?: MediaCommand;
+export function StageYouTube({ clip, role, displayConnected, label, paused = false, preview = false, control = null, report, answering = false }: {
+  clip: YouTubeClip; role: Role; displayConnected: boolean; label: string; paused?: boolean; preview?: boolean; control?: MediaCommand; report?: MediaReport | undefined; answering?: boolean;
 }) {
   const t = useTexts(YOUTUBE_TEXTS);
   const x = useTexts(EXTRAS_TEXTS);
   const [opened, setOpened] = useState(false);
-  if (!canPlayHere(role, displayConnected)) return <MediaNote role={role} />;
+  if (!canPlayHere(role, displayConnected)) return <MediaNote role={role} answering={answering} />;
   return <figure className="stage-media youtube">
     {preview && !opened
       ? <button type="button" className="primary" onClick={() => setOpened(true)}><Icon name="play" /> {x('playVideo')}</button>
-      : <YouTubeFrame clip={clip} title={`${t('title')} · ${label}`} paused={paused} autoPlay={preview || !paused} preview={preview} control={control} />}
+      : <YouTubeFrame clip={clip} title={`${t('title')} · ${label}`} paused={paused} autoPlay={preview || !paused} preview={preview} control={control} report={report} />}
     <a className="hint" href={youtubeWatchUrl(clip.videoId, clip.startSeconds)} target="_blank" rel="noreferrer">{t('open')}</a>
   </figure>;
 }
 
-function YouTubeFrame({ clip, title, paused, autoPlay, preview, control }: {
-  clip: YouTubeClip; title: string; paused: boolean; autoPlay: boolean; preview: boolean; control: MediaCommand;
+function YouTubeFrame({ clip, title, paused, autoPlay, preview, control, report }: {
+  clip: YouTubeClip; title: string; paused: boolean; autoPlay: boolean; preview: boolean; control: MediaCommand; report?: MediaReport | undefined;
 }) {
+  const [clipState, setClipState] = useState<MediaStatus['state']>('loading');
+  const [hostPaused, setHostPaused] = useState(false);
+  const [skipped, setSkipped] = useState(false);
+  const [reload, setReload] = useState(0);
+  const timing = useRef<{ position: number; duration: number; sent: number; state: MediaStatus['state'] | null }>({ position: 0, duration: 0, sent: 0, state: null });
+  const clipStart = clip.startSeconds ?? 0;
+  const tell = (state: MediaStatus['state'], force = true) => {
+    setClipState(state);
+    const now = Date.now();
+    if (state === timing.current.state) force = false;
+    if (!report || (!force && now - timing.current.sent < 500)) return;
+    timing.current.sent = now; timing.current.state = state;
+    const length = Math.max(0, (clip.endSeconds ?? timing.current.duration) - clipStart);
+    report(state, Math.min(length, Math.max(0, timing.current.position - clipStart)), length);
+  };
+  const stateName = (code: number): MediaStatus['state'] => code === 1 ? 'playing' : code === 2 ? 'paused' : code === 0 ? 'ended' : 'loading';
   const frame = useRef<HTMLIFrameElement>(null);
   // Loading is tied to the clip. A change to room pause must never reload or rewind the iframe.
   const [startPlaying] = useState(autoPlay);
@@ -53,9 +86,15 @@ function YouTubeFrame({ clip, title, paused, autoPlay, preview, control }: {
     if (preview) return;
     const message = (event: MessageEvent) => {
       if (event.origin !== YOUTUBE_ORIGIN || event.source !== frame.current?.contentWindow || typeof event.data !== 'string') return;
-      let data: { event?: string; info?: { playerState?: number } } | null;
+      let data: { event?: string; info?: { playerState?: number; currentTime?: number; duration?: number } | number } | null;
       try { data = JSON.parse(event.data); } catch { return; }
-      const state = data?.info?.playerState;
+      if (data?.event === 'onError') { tell('failed'); return; }
+      const info = typeof data?.info === 'object' && data.info ? data.info : undefined;
+      if (typeof info?.currentTime === 'number') timing.current.position = info.currentTime;
+      if (typeof info?.duration === 'number') timing.current.duration = info.duration;
+      const state = info?.playerState;
+      if (typeof state === 'number') tell(stateName(state), state !== playerState.current);
+      else if (info && typeof info.currentTime === 'number' && playerState.current !== undefined) tell(stateName(playerState.current), false);
       if (typeof state === 'number') playerState.current = state;
       if (state === 1) pendingPlay.current = false;
       if (paused && (data?.event === 'onReady' || state === 1 || state === 3)) command('pauseVideo');
@@ -79,7 +118,15 @@ function YouTubeFrame({ clip, title, paused, autoPlay, preview, control }: {
   useEffect(() => {
     if (!control || control.id <= handled.current || preview) return;
     handled.current = control.id;
-    if (control.action === 'pause' || paused) { command('pauseVideo'); return; }
+    if (control.action === 'skip') { command('pauseVideo'); setSkipped(true); tell('skipped'); return; }
+    if (control.action === 'retry') { setReload(count => count + 1); setClipState('loading'); return; }
+    if (control.action === 'pause' || paused) { command('pauseVideo'); setHostPaused(control.action === 'pause'); return; }
+    setHostPaused(false);
+    if (control.action === 'forward') {
+      const to = Math.min(clip.endSeconds ?? Number.MAX_SAFE_INTEGER, timing.current.position + 10);
+      post({ event: 'command', func: 'seekTo', args: [to, true] });
+      return;
+    }
     if (control.action === 'restart') post({ event: 'command', func: 'seekTo', args: [clip.startSeconds ?? 0, true] });
     command('playVideo');
   }, [control?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -87,16 +134,21 @@ function YouTubeFrame({ clip, title, paused, autoPlay, preview, control }: {
   if (clip.startSeconds) params.set('start', String(clip.startSeconds));
   if (clip.endSeconds !== undefined) params.set('end', String(clip.endSeconds));
   if (!preview) { params.set('enablejsapi', '1'); params.set('origin', location.origin); }
-  return <iframe ref={frame} src={`${YOUTUBE_ORIGIN}/embed/${clip.videoId}?${params}`}
-    title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
-    referrerPolicy="strict-origin-when-cross-origin" onLoad={() => {
-      if (!preview) { post({ event: 'listening' }); if (paused) command('pauseVideo'); }
-    }} />;
+  if (skipped) return null;
+  return <div className="clip-frame">
+    <iframe key={reload} ref={frame} src={`${YOUTUBE_ORIGIN}/embed/${clip.videoId}?${params}`}
+      title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin" onLoad={() => {
+        if (!preview) { post({ event: 'listening' }); if (paused) command('pauseVideo'); }
+      }} />
+    {report && <ClipOverlay state={clipState} hostPaused={hostPaused} />}
+  </div>;
 }
 
 /** Only the shared display (or the host alone) plays sound. The room pause also pauses that screen's media. */
-export function StageMedia({ media, role, displayConnected, label, paused = false, preview = false, control = null, renderPicture }: {
+export function StageMedia({ media, role, displayConnected, label, paused = false, preview = false, control = null, renderPicture, report, answering = false }: {
   media: PublicSceneMedia; role: Role; displayConnected: boolean; label: string; paused?: boolean; preview?: boolean; control?: MediaCommand; renderPicture?: ((picture: ReactNode) => ReactNode) | undefined;
+  report?: MediaReport | undefined; answering?: boolean;
 }) {
   const t = useTexts(EXTRAS_TEXTS);
   if (media.kind === 'image') {
@@ -107,18 +159,20 @@ export function StageMedia({ media, role, displayConnected, label, paused = fals
       {media.caption && <p className="stage-media-caption">{media.caption}</p>}</>;
   }
   // The caption shows on every screen, also on phones where the video or song plays on the shared screen.
-  if (!canPlayHere(role, displayConnected)) return <>{<MediaNote role={role} song={media.kind === 'audio'} />}{media.caption && <p className="stage-media-caption">{media.caption}</p>}</>;
-  return <><Player key={media.id} media={media} label={label} paused={paused} preview={preview} control={control} />{media.caption && <p className="stage-media-caption">{media.caption}</p>}</>;
+  if (!canPlayHere(role, displayConnected)) return <>{<MediaNote role={role} song={media.kind === 'audio'} answering={answering} />}{media.caption && <p className="stage-media-caption">{media.caption}</p>}</>;
+  return <><Player key={media.id} media={media} label={label} paused={paused} preview={preview} control={control} report={report} />{media.caption && <p className="stage-media-caption">{media.caption}</p>}</>;
 }
 
-function Player({ media, label, paused, preview, control }: { media: PublicSceneMedia; label: string; paused: boolean; preview: boolean; control: MediaCommand }) {
+function Player({ media, label, paused, preview, control, report }: { media: PublicSceneMedia; label: string; paused: boolean; preview: boolean; control: MediaCommand; report?: MediaReport | undefined }) {
   const t = useTexts(EXTRAS_TEXTS);
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const started = useRef(false);
   const resume = useRef(false);
   const [blocked, setBlocked] = useState(false);
   const [audio, setAudio] = useState({ duration: 0, time: 0, playing: false, volume: 1 });
-  const play = () => { void element.current?.play().then(() => setBlocked(false)).catch(() => setBlocked(true)); };
+  // A screen that has not been touched yet may refuse to play by itself: it shows Play, and the host sees the clip paused.
+  const blockedRef = useRef(false);
+  const play = () => { void element.current?.play().then(() => { blockedRef.current = false; setBlocked(false); }).catch(() => { blockedRef.current = true; setBlocked(true); tell('paused'); }); };
   useEffect(() => {
     const player = element.current;
     if (!player || preview) return;
@@ -133,13 +187,43 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
   }, [paused, preview]);
   const start = media.trim?.startSeconds ?? 0;
   const end = media.trim?.endSeconds;
-  // The host's play, pause or restart (never while the room is paused).
+  // How the clip is doing, for the host's clip controls and the overlay on the shared screen.
+  const [clipState, setClipState] = useState<MediaStatus['state']>('loading');
+  const [hostPaused, setHostPaused] = useState(false);
+  const clipStateRef = useRef<MediaStatus['state']>('loading');
+  const sentAt = useRef(0); const sentState = useRef<MediaStatus['state'] | null>(null);
+  const tell = (state: MediaStatus['state'], force = true) => {
+    // Skipped stays skipped: the pause that follows must not bring the clip back.
+    if (clipStateRef.current === 'skipped') return;
+    // A state the host already has is only repeated for the time, twice a second at most.
+    if (state === sentState.current) force = false;
+    clipStateRef.current = state; setClipState(state);
+    const player = element.current; const now = Date.now();
+    if (!report || !player || (!force && now - sentAt.current < 500)) return;
+    sentAt.current = now; sentState.current = state;
+    const length = Number.isFinite(player.duration) ? Math.max(0, Math.min(player.duration, end ?? player.duration) - start) : 0;
+    report(state, Math.min(length, Math.max(0, player.currentTime - start)), length);
+  };
+  const atEnd = () => { const player = element.current; return Boolean(player && (player.ended || (end !== undefined && player.currentTime >= end))); };
+  const statusEvents = {
+    onLoadStart: () => tell(blockedRef.current ? 'paused' : 'loading'), onWaiting: () => tell(blockedRef.current ? 'paused' : 'loading'), onPlaying: () => tell('playing'),
+    onPause: () => tell(atEnd() ? 'ended' : 'paused'), onEnded: () => tell('ended'), onError: () => tell('failed'),
+  };
+  // The host's play, pause, restart, +10 s, try again or skip (never while the room is paused).
   const handled = useRef(0);
   useEffect(() => {
     const player = element.current;
     if (!control || control.id <= handled.current || !player || preview) return;
     handled.current = control.id;
-    if (control.action === 'pause' || paused) { player.pause(); return; }
+    if (control.action === 'skip') { player.pause(); tell('skipped'); return; }
+    if (control.action === 'pause' || paused) { player.pause(); setHostPaused(control.action === 'pause'); return; }
+    setHostPaused(false);
+    if (control.action === 'forward') {
+      const length = Number.isFinite(player.duration) ? player.duration : player.currentTime + 10;
+      player.currentTime = Math.min(end ?? length, length, player.currentTime + 10);
+      return;
+    }
+    if (control.action === 'retry') { player.load(); tell('loading'); }
     if (control.action === 'restart') player.currentTime = start;
     started.current = true; play();
   }, [control?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -166,7 +250,7 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
       if (player.currentTime > end) player.currentTime = end;
     }
   };
-  const clipEvents = media.trim ? { onLoadedMetadata: seekToStart, onSeeking: seekToStart, onTimeUpdate: stopAtEnd } : {};
+  const clipEvents = media.trim ? { onLoadedMetadata: seekToStart, onSeeking: seekToStart } : {};
   const endAt = Math.min(audio.duration, end ?? audio.duration);
   const clipLength = Math.max(0, endAt - start);
   const elapsed = Math.min(clipLength, Math.max(0, audio.time - start));
@@ -181,15 +265,20 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
     <input type="range" min={0} max={1} step={.02} value={audio.volume}
       onChange={event => { if (element.current) element.current.volume = event.currentTarget.valueAsNumber; }} />
   </label>;
+  if (clipState === 'skipped') return null;
   return <figure className={`stage-media ${media.kind}`}>
     {media.kind === 'video'
-      ? <video ref={element} src={media.url} controls playsInline preload={preview ? 'metadata' : 'auto'} onPlay={hold} {...clipEvents} aria-label={t('video', { label })} />
+      ? <video ref={element} src={media.url} controls={!report} playsInline preload={preview ? 'metadata' : 'auto'} onPlay={hold} {...statusEvents} {...clipEvents}
+        onLoadedMetadata={() => { seekToStart(); readAudio(); tell(clipStateRef.current); }}
+        onTimeUpdate={() => { stopAtEnd(); readAudio(); tell(clipStateRef.current, false); }} aria-label={t('video', { label })} />
       : <div className="scene-audio-player" role="group" aria-label={t('song', { label })}>
         <audio ref={element} src={media.url} hidden preload={preview ? 'metadata' : 'auto'}
-          onLoadedMetadata={() => { seekToStart(); readAudio(); }}
-          onPlay={() => { hold(); readAudio(); }} onPlaying={readAudio} onPause={readAudio} onEnded={readAudio}
+          {...statusEvents}
+          onLoadedMetadata={() => { seekToStart(); readAudio(); tell(clipStateRef.current); }}
+          onPlay={() => { hold(); readAudio(); }} onPlaying={() => { tell('playing'); readAudio(); }} onPause={() => { statusEvents.onPause(); readAudio(); }}
+          onEnded={() => { tell('ended'); readAudio(); }}
           onSeeking={seekToStart} onSeeked={readAudio} onVolumeChange={readAudio}
-          onTimeUpdate={() => { stopAtEnd(); readAudio(); }} />
+          onTimeUpdate={() => { stopAtEnd(); readAudio(); tell(clipStateRef.current, false); }} />
         {media.waveform !== false && <AudioWaveform url={media.url} duration={audio.duration} currentTime={audio.time} start={start} end={end} bars />}
         <div className="scene-audio-transport">
           <button type="button" className="scene-audio-toggle" onClick={toggle} disabled={paused} aria-label={t(audio.playing ? 'pauseSong' : 'playSong')}>
@@ -218,6 +307,11 @@ function Player({ media, label, paused, preview, control }: { media: PublicScene
         </div>
       </div>}
     {media.kind === 'video' && blocked && !paused && <button type="button" className="primary stage-media-play" onClick={play}><Icon name="play" /> {t('playVideo')}</button>}
+    {/* On the shared screen the room watches: a thin time bar instead of the browser's controls (board MTv_video). */}
+    {report && media.kind === 'video' && <div className="clip-bar" aria-hidden="true">
+      <span>{formatRemaining(elapsed * 1000)}</span><span className="clip-bar-track"><span style={{ width: `${clipLength ? elapsed / clipLength * 100 : 0}%` }} /></span>
+      <span>{formatRemaining(clipLength * 1000)}</span></div>}
+    {report && !blocked && <ClipOverlay state={clipState} hostPaused={hostPaused} />}
   </figure>;
 }
 

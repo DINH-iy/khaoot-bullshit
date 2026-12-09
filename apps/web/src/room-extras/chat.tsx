@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatViewSchema, type ChatSend, type RoomSnapshot } from '@party/contracts';
+import { ChatViewSchema, defaultLook, type ChatSend, type RoomSnapshot } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { CHAT_TEXTS } from './chat.text.js';
 import { Icon } from '../presentation/icons.js';
 import { seatHeaders } from '../room/test-seat.js';
+import { Avatar } from '../players/avatar.js';
 
 /**
  * A chat photo as the phone sends it: drawn again on a canvas at most 1280 px wide or high, as a JPEG. That keeps it
@@ -81,8 +82,11 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
     } catch { setNotice(t('pictureFailed')); }
     finally { setPending(false); }
   };
-  return <div className="room-chat">
-    <p className="hint">{t('retention')}</p>
+  const look = (id: string) => state.players.find(player => player.id === id)?.look ?? defaultLook(id);
+  const toName = people.find(person => person.value === recipient)?.label ?? '';
+  // Phones (board DockChat): bubbles with faces, yours on the right; a short note that it all goes with the room.
+  return <div className={host ? 'room-chat' : 'room-chat chat-phone'}>
+    {host ? <p className="hint">{t('retention')}</p> : <p className="chat-note" title={t('retention')}>{t('retentionShort')}</p>}
     {!host && <div className="chat-channels" role="group" aria-label={t('title')}>
       {CHANNELS.map(value => <button type="button" key={value} aria-pressed={active === value}
         disabled={value === 'team' ? !view?.canTeam : value === 'private' && !people.length}
@@ -97,18 +101,22 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
     </button>}
     <div className="chat-log" role="log" aria-label={t('title')} tabIndex={0}>
       {list.length === 0 && <p className="hint">{t('empty')}</p>}
-      <ul>{list.map(message => <li key={message.id}>
-        <strong>{message.name}</strong>{host && message.reported && <small>{t('reported')} · {t(message.channel)}</small>}
+      <ul>{list.map(message => <li key={message.id} className={!host && message.from === me ? 'mine' : 'theirs'}>
+        {!host && message.from !== me && <Avatar look={look(message.from)} size={26} className="chat-face" />}
+        <div className="chat-bubble">
+        {(host || message.from !== me) && <strong>{message.name}</strong>}{host && message.reported && <small>{t('reported')} · {t(message.channel)}</small>}
         {message.picture ? <button type="button" className="chat-picture" aria-label={t('picture', { name: message.name })} onClick={() => setViewing(message)}>
           <img src={pictureUrl(message.picture.id)} width={message.picture.width} height={message.picture.height} alt="" loading="lazy" /></button>
           : <p>{message.text}</p>}
         {host && state.view.status === 'FINISHED' && state.settings.reactions && message.channel === 'room' &&
           <button type="button" className="small-button" disabled={pending}
             onClick={() => void submit(`${path}/moderation`, { action: 'show', messageId: message.id }, () => {})}>{t('show')}</button>}
-        {!host && message.from !== me && <button type="button" disabled={pending || reported.includes(message.id)} className="small-button"
+        </div>
+        {/* Report: a small flag next to someone else's message (the name is read out and shown on hover). */}
+        {!host && message.from !== me && <button type="button" disabled={pending || reported.includes(message.id)} className="chat-report"
+          aria-label={t(reported.includes(message.id) ? 'reported' : 'report')} title={t(reported.includes(message.id) ? 'reported' : 'report')}
           onClick={() => void submit(`${path}/moderation`, { action: 'report', messageId: message.id }, () => setReported(previous => [...previous, message.id]))}>
-          {t(reported.includes(message.id) ? 'reported' : 'report')}
-        </button>}
+          <Icon name={reported.includes(message.id) ? 'check' : 'flag'} size={14} /></button>}
       </li>)}</ul>
     </div>
     {!host && (blocked ? <p role="status">{t('muted')}</p> : <form onSubmit={event => {
@@ -121,8 +129,9 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
       {active === 'room' && <label className="chat-photo-button" title={t('photo')}><Icon name="image" size={20} /><span className="visually-hidden">{t('photo')}</span>
         <input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/heic" disabled={pending}
           onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void sendPhoto(file); }} /></label>}
-      <input aria-label={t('message')} maxLength={240} value={draft} onChange={event => setDraft(event.target.value)} />
-      <button className="primary" disabled={pending || !view || !draft.trim() || (active === 'private' && !recipient)}>{t('send')}</button>
+      <input aria-label={t('message')} maxLength={240} value={draft} onChange={event => setDraft(event.target.value)}
+        placeholder={active === 'team' ? t('placeholderTeam') : active === 'private' ? t('placeholderPrivate', { name: toName }) : t('placeholder')} />
+      <button className="primary chat-send" aria-label={t('send')} title={t('send')} disabled={pending || !view || !draft.trim() || (active === 'private' && !recipient)}><Icon name="arrow-right" size={20} /></button>
     </form>)}
     {notice && <p role="status">{notice}</p>}
     {/* The picture viewer: big, with Download (it is gone when the room closes), Report, and Remove for the host. */}

@@ -18,9 +18,12 @@ function useKeptDrawing(stageRunId: string): [Drawing, (drawing: Drawing) => voi
   return [drawing, setDrawing];
 }
 
-/** A drawing round on the phone: draw, then send. The drawing is stored first, then the answer names it. */
-export function DrawingAnswer({ sessionId, stageRunId, input, disabled, timeUp, onSubmit }: {
-  sessionId: string; stageRunId: string; input: { maxStrokes: number; blind?: boolean | undefined; start?: Drawing | undefined }; disabled: boolean; timeUp: boolean; onSubmit: (assetId: string) => void;
+/**
+ * A drawing round on the phone: draw, then send. The drawing is stored first, then the answer names it.
+ * `pinned` (the question phone, board QPhone_drawing): “Send drawing” is the one action pinned at the foot.
+ */
+export function DrawingAnswer({ sessionId, stageRunId, input, disabled, timeUp, pinned = false, onSubmit }: {
+  sessionId: string; stageRunId: string; input: { maxStrokes: number; blind?: boolean | undefined; start?: Drawing | undefined }; disabled: boolean; timeUp: boolean; pinned?: boolean; onSubmit: (assetId: string) => void;
 }) {
   const t = useText(); const d = useTexts(DRAWING_TEXTS); const [drawing, setDrawing] = useKeptDrawing(stageRunId); const [sending, setSending] = useState(false); const [error, setError] = useState('');
   const send = async () => {
@@ -34,11 +37,14 @@ export function DrawingAnswer({ sessionId, stageRunId, input, disabled, timeUp, 
   const [autoSend, setAutoSend] = useState<'no' | 'due' | 'done'>('no');
   useEffect(() => { if (timeUp) setAutoSend(current => current === 'no' ? 'due' : current); }, [timeUp]);
   useEffect(() => { if (autoSend === 'due' && !sending) { setAutoSend('done'); if (drawing.strokes.length) void send(); } }, [autoSend, drawing]);
-  return <div className="drawing-answer">
+  const cannotSend = disabled || sending || timeUp || !drawing.strokes.length;
+  return <div className={`drawing-answer${pinned ? ' pinned' : ''}`}>
     {/* Small, at the top: the drawing keeps the room. Its full name (“Send my drawing”) is read out. */}
-    <StageAction><button type="button" className="primary drawing-submit" aria-label={timeUp ? t('timer.up') : t('drawing.submit')} disabled={disabled || sending || timeUp || !drawing.strokes.length} onClick={() => { void send(); }}>
-      <Icon name="send" size={18} /><span>{timeUp ? t('timer.up') : d('send')}</span></button></StageAction>
+    {!pinned && <StageAction><button type="button" className="primary drawing-submit" aria-label={timeUp ? t('timer.up') : t('drawing.submit')} disabled={cannotSend} onClick={() => { void send(); }}>
+      <Icon name="send" size={18} /><span>{timeUp ? t('timer.up') : d('send')}</span></button></StageAction>}
     {error && <p role="alert" className="error">{error}</p>}
     <DrawingPad value={drawing} onChange={setDrawing} under={input.start ? [input.start] : []} blind={input.blind ?? false} maxStrokes={input.maxStrokes} disabled={timeUp || sending} label={d('yours')} />
+    {pinned && <button type="button" className="primary drawing-send" aria-label={timeUp ? t('timer.up') : t('drawing.submit')} disabled={cannotSend} onClick={() => { void send(); }}>
+      {timeUp ? t('timer.up') : d('sendDrawing')}</button>}
   </div>;
 }

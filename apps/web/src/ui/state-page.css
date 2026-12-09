@@ -3,6 +3,7 @@
   padding: 24px 28px; background: var(--ui-bg); color: var(--ui-text); font-family: var(--ui-font); text-align: center; }
 .state-page-icon { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 4px; border-radius: 18px; background: var(--ui-accent-soft); color: var(--ui-text); }
 .state-page-icon.warn { background: var(--ui-warn-bg); } .state-page-icon.neutral { background: var(--ui-soft); }
+.state-page-icon.danger { background: color-mix(in srgb, var(--ui-danger) 16%, transparent); }
 .state-page h1 { margin: 0; font: 800 1.75rem/1.15 var(--ui-font); letter-spacing: -.02em; }
 .state-page > p { max-width: 22rem; margin: 0; color: var(--ui-muted); font: 400 .9375rem/1.5 var(--ui-font); }
 .state-page-actions { width: min(100%, 22rem); display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }

@@ -93,7 +93,7 @@ export function RoundBar({ state, stage, phase, remaining, timerRef, positionedT
 /** Rounds where people answer or vote, until the results are shown (with a lock once answers are closed): the top bar counts them. */
 export const counted = (stage: Stage) => ['collect', 'vote', 'minigame'].includes(stage.kind) && stage.status !== 'VOID' && !stage.revealed && !stage.explain && !stage.teams?.forming && stage.eligibleCount > 0;
 /** What the (i) explains about the round. */
-function roundDetails(stage: Stage, t: ReturnType<typeof useText>): [IconName, string][] {
+export function roundDetails(stage: Stage, t: ReturnType<typeof useText>): [IconName, string][] {
   const rows: [IconName, string][] = [];
   if (stage.teams && !stage.teams.forming) rows.push(['users', r('teamRound', { who: r(stage.teams.answers === 'captain' ? 'captainsAnswer' : 'everyoneAnswers') })]);
   const minigame = stage.minigame;

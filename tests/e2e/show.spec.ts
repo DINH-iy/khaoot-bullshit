@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openPhoneMenu, openRoomFor, yourGames } from './helpers.js';
+import { openPhoneMenu, openRoomFor, yourGames, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -75,9 +75,10 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await expect(phone.getByRole('dialog', { name: 'Smoke break!' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Close answers' }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await goOnAfterClose(page);
   await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
-  // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
+  // An imported game keeps the Save answer button unless it says "saveOnTap": true.
+  await phone.getByRole('button', { name: 'Save answer' }).click();
   await expect(page.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 8000 }); // closed by itself: everyone answered
   await page.getByRole('button', { name: 'Reveal results' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();

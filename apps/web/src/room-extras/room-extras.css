@@ -484,3 +484,25 @@
 .room.f-phone .finale-people span { font-size: 1.1rem; }
 .room.f-phone .finale-people .avatar { width: 56px !important; height: 56px !important; }
 .room.f-phone .finale-nav, .room.f-phone .finale-dots { justify-self: center; }
+
+/* The chat on a phone (board DockChat): a short note, bubbles (yours on the right in the accent, the others with
+   their face and name), and the composer pinned under them: photo, the message, an arrow to send. */
+.room-chat.chat-phone { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
+.chat-phone .chat-note { align-self: center; margin: 0; padding: 4px 10px; border-radius: 8px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); font-size: 12px; text-align: center; }
+.chat-phone .chat-log { flex: 1; max-height: none; min-height: 8rem; }
+.chat-phone .chat-log ul { gap: 10px; }
+.chat-phone .chat-log li { display: flex; align-items: flex-end; gap: 8px; padding: 0; background: none; }
+.chat-phone .chat-log li.mine { justify-content: flex-end; }
+.chat-phone .chat-face { flex: none; }
+.chat-phone .chat-bubble { display: grid; gap: 4px; max-width: 75%; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--r-text) 9%, transparent); font-size: 15px; }
+.chat-phone .chat-bubble strong { font-size: 12px; color: var(--r-muted); }
+.chat-phone li.mine .chat-bubble { background: var(--r-accent); color: var(--r-accent-ink, #fff); }
+.chat-phone .chat-bubble .chat-picture { max-width: 100%; }
+.room .chat-phone .chat-report { align-self: center; display: grid; place-items: center; width: 32px; min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--r-muted); }
+.room .chat-phone .chat-report:hover { background: color-mix(in srgb, var(--r-text) 8%, transparent); }
+.chat-phone form { position: sticky; bottom: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; margin-inline: -4px; padding: 10px 4px 4px; border-top: 1px solid var(--r-line); background: inherit; }
+.chat-phone form:not(:has(.chat-photo-button)) { grid-template-columns: minmax(0, 1fr) auto; }
+.room .chat-phone form input { min-height: 48px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--r-text) 9%, transparent); padding-inline: 14px; }
+.room .chat-phone label.chat-photo-button { width: 40px; min-height: 40px; background: none; }
+.room .chat-phone .chat-send { display: grid; place-items: center; width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; }
+.chat-phone .chat-channels button { min-height: 36px; padding: 0 12px; border-radius: 999px; }

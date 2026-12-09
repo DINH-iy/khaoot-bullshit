@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeRoundsByHand, dashedCode } from './helpers.js';
+import { closeRoundsByHand, dashedCode, goOnAfterClose } from './helpers.js';
 
 // Question rounds (canvas page 17): Save on tap, the answers laid out by their number, and the quiet head on a phone.
 const token = process.env['LOCAL_OWNER_TOKEN'];
@@ -43,6 +43,15 @@ test('a tap saves the answer and another tap changes it; three answers stand und
     // (The room bar is still there for screen readers, but takes no room on the screen.)
     expect((await phone.locator('.room-bar').boundingBox())!.height).toBeLessThanOrEqual(1);
     await expect(phone.getByRole('button', { name: 'Save answer' })).toHaveCount(0);
+    // The round's name opens About this round (board Rm_about): its part, what to do, the time, who plays, the connection.
+    await head.getByRole('button', { name: /About this round$/ }).click();
+    const about = phone.getByRole('dialog', { name: 'Question' });
+    await expect(about).toContainText('Round 1 of 3 · Tap night');
+    await expect(about).toContainText('Pick your answer before the time runs out.');
+    await expect(about).toContainText('1 player, alone');
+    await expect(about.locator('.about-rows dd').last()).toHaveText(/^(Good|Slow) · \d+ ms$|^Measuring…$/);
+    await phone.keyboard.press('Escape');
+    await expect(about).toHaveCount(0);
     const tiles = phone.locator('.q-tiles');
     await expect(tiles).toHaveAttribute('data-columns', '2');
     // The tiles fill the phone: the four of them take more than half of its height.
@@ -53,7 +62,7 @@ test('a tap saves the answer and another tap changes it; three answers stand und
     const saved = phone.getByRole('status').filter({ hasText: 'Your answer is in!' });
     await expect(saved).toContainText('1 of 1 answered · you can still change it');
     await expect(phone.getByRole('radio', { name: 'Red', exact: true })).toBeChecked();
-    await expect(host.getByText('1 of 1 answered')).toBeVisible();
+    await expect(host.locator('.hr-answered')).toContainText('1 of 1 answered');
     // Another tap changes it, and the phone keeps the changed answer after a reload.
     await phone.getByRole('radio', { name: 'Blue', exact: true }).check();
     await expect(phone.getByRole('radio', { name: 'Blue', exact: true })).toBeChecked();
@@ -83,7 +92,7 @@ test('a tap saves the answer and another tap changes it; three answers stand und
 
     // Eight answers the author left on the standard layout: a list.
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
     await expect(head).toContainText('Question 3 of 3');
     await expect(phone.locator('.q-list').getByRole('radio')).toHaveCount(8);
     await expect(tiles).toHaveCount(0);
@@ -122,13 +131,15 @@ test('Points this round lists what the last round gave each player, most first, 
     // Ben answers right (Blue), Ada wrong.
     await phones[0]!.getByRole('radio', { name: 'Red', exact: true }).check();
     await phones[1]!.getByRole('radio', { name: 'Blue', exact: true }).check();
-    await expect(host.getByText('2 of 2 answered')).toBeVisible();
+    await expect(host.locator('.hr-answered')).toContainText('2 of 2 answered');
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     // The round's points, most first, with a plus; no score corrections here (they change totals).
-    const rows = host.locator('.scoreboard-scene ol.sb > li');
-    await expect(host.locator('.scoreboard-scene h2')).toHaveText('Points this round');
+    // On the host: the scoreboard in the preview of the shared screen (the Scores tab has its own copy).
+    const preview = host.getByRole('region', { name: 'Shared screen right now' });
+    const rows = preview.locator('.scoreboard-scene ol.sb > li');
+    await expect(preview.locator('.scoreboard-scene h2')).toHaveText('Points this round');
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText('Ben'); await expect(rows.nth(0).locator('.score-points')).toHaveText('+10');
     await expect(rows.nth(1)).toContainText('Ada'); await expect(rows.nth(1).locator('.score-points')).toHaveText('0');

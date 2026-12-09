@@ -150,10 +150,11 @@
 .q-head .q-head-time.chip-timer .timer { margin: 0; font-size: calc(13px * var(--r-scale, 1)); }
 .q-head .q-head-time .timer-clock { width: 1.7rem; height: 1.7rem; }
 /* Writing: the answer on a card with the accent ring, the count under it. */
-.room.q-phone .answer-form > label:has(> textarea) { display: flex; flex-direction: column; gap: 8px; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
-.room.q-phone .answer-form > label > textarea { height: 150px; min-height: 96px; padding: 12px; resize: none; border: 0; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); color: var(--r-text);
+/* (board QPhone_text: no label over the card; the count sits inside it, bottom right). */
+.room.q-phone .answer-form > label:has(> textarea) { display: flex; flex-direction: column; gap: 0; color: var(--r-muted); font-size: 0; line-height: 1.4; }
+.room.q-phone .answer-form > label > textarea { height: 200px; min-height: 96px; padding: 14px 14px 36px; resize: none; border: 0; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); color: var(--r-text);
   box-shadow: 0 0 0 2px var(--r-accent); font-size: calc(19px * var(--r-scale, 1)); font-weight: 600; line-height: 1.4; outline-offset: 4px; }
-.room.q-phone .answer-form > .char-count { margin-top: -4px; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); opacity: 1; }
+.room.q-phone .answer-form > .char-count { position: relative; z-index: 1; margin: -30px 14px 14px 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); opacity: 1; pointer-events: none; }
 /* Put in order: one row per item (its place, the item, the arrows, the grip). */
 .room.q-phone .answer-form > fieldset:has(> .order-list) { margin: 0; padding: 0; border: 0; min-width: 0; }
 .room.q-phone .answer-form > fieldset:has(> .order-list) > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -170,3 +171,5 @@
 .room.q-phone .order-list [data-dragging] { box-shadow: 0 0 0 2px var(--r-accent); }
 /* Messages float under the head in a question round: at the bottom they would lie over the answer's button and the saved bar. */
 .room.q-phone .room-toasts { top: calc(48px + env(safe-area-inset-top, 0px)); bottom: auto; }
+/* Time's up (board QPhone_listLate): the answer you picked stays lit, the rest fade back. */
+.room.q-phone .q-late :is(.q-row, .tile):not([data-on]) { opacity: .55; }

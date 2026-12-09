@@ -370,6 +370,8 @@ export const PublicStageSchema = z.object({
   submittedCount: z.number().int().min(0), eligibleCount: z.number().int().min(0),
   // Who has answered so far, in the order the answers came in (players only; absent in older views and where a team answers as one).
   answeredIds: z.array(GameIdSchema).optional(),
+  // Team rounds where captains answer: the teams whose answer is in (never what they answered).
+  answeredTeamIds: z.array(GameIdSchema).optional(),
   // The scene has several parts: which one this is, counted from 1 (absent for a scene with one part and in older views).
   part: z.object({ index: z.number().int().min(1), count: z.number().int().min(2) }).strict().optional(),
   // `placesMilli`: points for 1st, 2nd… when the challenge pays by place (the host picks each player's place).

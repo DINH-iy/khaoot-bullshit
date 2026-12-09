@@ -1,4 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from '../presentation/icons.js';
+import { useTexts } from '../i18n/texts.js';
+import { QUESTION_TEXTS } from './question.text.js';
+import './media-upload.css';
 import { seatHeaders } from './test-seat.js';
 import { translate } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
@@ -54,20 +58,47 @@ export function MediaView({ sessionId, media, label }: { sessionId: string; medi
     : <img className="media" src={source} alt={label} loading="lazy" />;
 }
 
+/**
+ * The upload answer (boards QPhone_upload, QPhone_uploadSaved): the file in a card (its kind and size, Replace,
+ * the progress along its foot), then Camera and Photos, and what each kind may weigh.
+ */
 export function MediaUpload({ sessionId, accept, value, onChange }: { sessionId: string; accept: MediaKind[]; value: UploadedMedia | undefined; onChange: (media: UploadedMedia | undefined) => void }) {
-  const [progress, setProgress] = useState<number>(); const [error, setError] = useState(''); const picker = useRef<HTMLInputElement>(null);
+  const q = useTexts(QUESTION_TEXTS);
+  const [progress, setProgress] = useState<number>(); const [error, setError] = useState(''); const photos = useRef<HTMLInputElement>(null); const camera = useRef<HTMLInputElement>(null);
+  const [chosen, setChosen] = useState<{ url: string; kind: MediaKind; bytes: number }>();
+  useEffect(() => () => { if (chosen) URL.revokeObjectURL(chosen.url); }, [chosen]);
   const choose = async (file: File | undefined) => {
     if (!file) return; setError(''); setProgress(0);
-    try { onChange(await send(sessionId, await prepare(file), setProgress)); }
-    catch (cause) { onChange(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as keyof typeof EXTRAS_TEXTS.en)); }
-    finally { setProgress(undefined); if (picker.current) picker.current.value = ''; }
+    const kind: MediaKind = file.type === 'image/gif' ? 'gif' : file.type.startsWith('video/') ? 'video' : 'image';
+    const body = await prepare(file);
+    setChosen({ url: URL.createObjectURL(body), kind, bytes: body.size });
+    try { onChange(await send(sessionId, body, setProgress)); }
+    catch (cause) { onChange(undefined); setChosen(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as keyof typeof EXTRAS_TEXTS.en)); }
+    finally { setProgress(undefined); for (const input of [photos.current, camera.current]) if (input) input.value = ''; }
   };
   const wanted = accept.map(kind => names[kind]).join(accept.length > 2 ? ', ' : ' or ').replace(/, ([^,]*)$/, ' or $1');
+  const types = accept.map(kind => pickers[kind]).join(',');
+  const busy = progress !== undefined;
+  const kind = chosen?.kind ?? value?.mediaKind;
+  const limits = [accept.includes('image') && q('limitImage'), accept.includes('gif') && q('limitGif'), accept.includes('video') && q('limitVideo')].filter(Boolean).join(', ');
   return <div className="media-upload">
-    <label>Choose {wanted}<input ref={picker} type="file" accept={accept.map(kind => pickers[kind]).join(',')} disabled={progress !== undefined} onChange={event => { void choose(event.target.files?.[0]); }} /></label>
-    {progress !== undefined && <label>{x('uploading')}<progress max={1} value={progress} /></label>}
-    <p role="status">{progress !== undefined ? x('uploadingN', { percent: Math.round(progress * 100) }) : value ? x('uploaded') : ''}</p>
+    <p className="mu-hint">{wanted.charAt(0).toUpperCase() + wanted.slice(1)}.</p>
+    {(chosen || value) && <div className="mu-card">
+      {/* While it uploads: the file from this phone; once saved: the saved copy (what the room will see). */}
+      {busy && chosen ? (chosen.kind === 'video' ? <video className="media" src={chosen.url} muted playsInline preload="metadata" aria-label={x('yourUpload')} /> : <img className="media" src={chosen.url} alt={x('yourUpload')} />)
+        : value && <MediaView sessionId={sessionId} media={value} label={x('yourUpload')} />}
+      {kind && <span className="mu-chip">{chosen ? q('sizeMb', { kind: q(kind === 'image' ? 'picture' : kind), size: (chosen.bytes / 1024 / 1024).toFixed(1) }) : q(kind === 'image' ? 'picture' : kind)}</span>}
+      {!busy && <button type="button" className="mu-replace" onClick={() => photos.current?.click()}>{q('replace')}</button>}
+      {busy && <span className="mu-progress" aria-hidden="true"><span style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} /></span>}
+    </div>}
+    <p className="mu-status" role="status">{busy ? x('uploadingN', { percent: Math.round((progress ?? 0) * 100) }) : ''}</p>
     {error && <p role="alert" className="error">{error}</p>}
-    {value && progress === undefined && <MediaView sessionId={sessionId} media={value} label={x('yourUpload')} />}
+    <div className="mu-buttons">
+      {(accept.includes('image') || accept.includes('video')) && <label className="mu-pick"><Icon name="camera" size={20} />{q('camera')}
+        <input ref={camera} className="visually-hidden" type="file" capture="environment" accept={types} disabled={busy} onChange={event => { void choose(event.target.files?.[0]); }} /></label>}
+      <label className="mu-pick"><Icon name="image" size={20} />{q('photos')}
+        <input ref={photos} className="visually-hidden" type="file" aria-label={`Choose ${wanted}`} accept={types} disabled={busy} onChange={event => { void choose(event.target.files?.[0]); }} /></label>
+    </div>
+    <p className="mu-limits">{limits}.</p>
   </div>;
 }

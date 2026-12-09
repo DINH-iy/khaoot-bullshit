@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openRoomFor } from './helpers.js';
+import { closeRoundsByHand, openRoomFor, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -69,9 +69,9 @@ test('a player builds their own look and plays minigames on the phone; the scree
 
     // Stop the clock is skipped by the host; then lucky doors.
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
     await page.getByRole('button', { name: 'Door 2' }).click({ timeout: 10_000 });
     await expect(page.getByRole('status').filter({ hasText: 'Door 2' })).toBeVisible();
     await host.getByRole('button', { name: 'Close answers' }).click();

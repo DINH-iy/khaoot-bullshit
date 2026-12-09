@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -94,6 +94,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     const key = `${id}:${playerId}`; awayAt.delete(key); awayAt.set(key, Date.now());
     while (awayAt.size > AWAY_LIMIT) awayAt.delete(awayAt.keys().next().value!);
   };
+  // The old phone of a seat taken over elsewhere is let go; its reconnect hears SEAT_TAKEN (board StDenied).
   const seats = createSeatReclaim(client, config, connectedPlayers, (id, playerId) => { io.in(`player:${id}:${playerId}`).disconnectSockets(true); },
     (id, playerId) => awayAt.get(`${id}:${playerId}`));
   const snapshot = async (principal: Principal) => {
@@ -453,6 +454,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       if (!limiter.allow(`music-progress:${original.id}`, 4, 1000)) return;
       const progress = MusicProgressSchema.nullable().safeParse(input);
       if (progress.success) io.to(`host:${id}`).volatile.emit('room.music-progress', progress.data);
+    });
+    // How the shared screen's clip is doing, for the host's clip controls.
+    if (original.role === 'display') socket.on('room.media-status', (input: unknown) => {
+      if (!limiter.allow(`media-status:${original.id}`, 12, 1000)) return;
+      const status = MediaStatusSchema.safeParse(input);
+      if (status.success) io.to(`host:${id}`).volatile.emit('room.media-status', status.data);
     });
     socket.on('room.sync', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;

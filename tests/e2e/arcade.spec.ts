@@ -295,7 +295,7 @@ test("the leader sets a game's own settings; the others see them read-only", asy
   } finally { await context.close(); }
   // The round starts (that it plays with these settings is checked against the database in the server tests).
   await page.getByRole('button', { name: /^Play Stop the clock/ }).click();
-  await expect(page.getByRole('heading', { name: 'Stop the clock', level: 2 })).toBeVisible();
+  await expect(page.getByText('Minigame · Stop the clock')).toBeVisible();
 });
 
 test('Galgje and Undercover play in an arcade lobby of three phones, run by the leader without a host', async ({ browser, baseURL }) => {

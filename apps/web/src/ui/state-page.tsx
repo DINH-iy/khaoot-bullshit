@@ -7,7 +7,7 @@ import './state-page.css';
  * what to do, and a quiet detail line. App colours (the tokens), light or dark with the device.
  */
 export function StatePage({ icon, tone = 'accent', title, text, actions, detail }: {
-  icon: IconName; tone?: 'accent' | 'warn' | 'neutral'; title: string; text: string; actions?: ReactNode; detail?: ReactNode;
+  icon: IconName; tone?: 'accent' | 'warn' | 'neutral' | 'danger'; title: string; text: string; actions?: ReactNode; detail?: ReactNode;
 }) {
   return <main className="state-page ui-scheme">
     <span className={`state-page-icon ${tone}`} aria-hidden="true"><Icon name={icon} size={32} /></span>

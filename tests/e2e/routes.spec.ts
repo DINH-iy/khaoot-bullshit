@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openRoomFor } from './helpers.js';
+import { closeRoundsByHand, openRoomFor, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -28,7 +28,7 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
     expect((await new AxeBuilder({ page: ada }).analyze()).violations).toEqual([]);
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
 
     // The vote: tiles on the phones; the host sees live counts, phones do not (this game shows counts at the announcement).
     await expect(ada.getByRole('heading', { name: 'Choose your challenge!' })).toBeVisible();
@@ -36,7 +36,7 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
     await host.getByRole('button', { name: 'Pause', exact: true }).click();
     await expect(ada.getByText('paused', { exact: false }).first()).toBeVisible();
     await expect(ada.getByText('You joined after voting opened')).toHaveCount(0);
-    await host.getByRole('button', { name: 'Resume', exact: true }).click();
+    await host.locator('.hr-bar').getByRole('button', { name: 'Resume', exact: true }).click();
     await expect(host.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
     // Each route tile shows its direction as an arrow icon (not a text character).
     await expect(ada.locator('.route-tiles .route-arrow svg.mark-icon')).toHaveCount(2);
@@ -44,15 +44,18 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
       await phone.getByRole('radio', { name: label, exact: true }).check();
       await phone.getByRole('button', { name: 'Save vote', exact: true }).click();
       await expect(phone.getByText('Your vote is in!')).toBeVisible();
-      await expect(phone.locator('.route-saved-vote')).toContainText(`Saved vote ${label}`);
+      // The chosen route stays on the phone, marked (board SPhone_route, saved).
+      await expect(phone.getByRole('radio', { name: label, exact: true })).toBeChecked();
     }
     await cleo.reload();
     await expect(cleo.getByText('Your vote is in!')).toBeVisible();
-    await expect(cleo.locator('.route-saved-vote')).toContainText('Music');
+    await expect(cleo.getByRole('radio', { name: 'Music', exact: true })).toBeChecked();
     await expect(host.locator('.saved-vote-badge')).toHaveCount(0);
     const hostRoute = host.getByRole('region', { name: 'Route choice' });
-    await expect(hostRoute).toContainText('3 of 3 voted');
-    await expect(hostRoute).toContainText('Physical · 2 votes');
+    // The host sees the count in the head and the votes on the routes (board STv_route).
+    const hostScreen = host.getByRole('region', { name: 'Shared screen right now' });
+    await expect(hostScreen).toContainText('3 of 3 voted');
+    await expect(hostScreen.locator('.options-board.route li', { hasText: 'Physical' })).toContainText('2 votes · 67%');
     await expect(ada.getByRole('region', { name: 'Route choice' })).not.toContainText('Physical · ');
     // A player who joins during the vote does not vote on it.
     await late.goto(`${baseURL}/?code=${roomCode}`);
@@ -73,10 +76,10 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(ada.getByRole('heading', { name: /^Living Sculpture/ })).toBeVisible();
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
     await expect(ben.getByRole('heading', { name: /^Shared finale/ })).toBeVisible();
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
     // Results scene: the standings take centre stage with the scene's heading.
     await expect(ben.getByRole('heading', { name: 'Results: both routes finish here' })).toBeVisible();
     await expect(ben.getByRole('region', { name: 'Results: both routes finish here' })).toContainText('Ben (you)');

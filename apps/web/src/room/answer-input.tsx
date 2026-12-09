@@ -51,7 +51,7 @@ export function AnswerInput({ sessionId, input, draft, onChange, legend, route =
         {tiles ? on && <span className="tile-tick" aria-hidden="true"><Icon name="check" size={16} /></span> : <span className="q-row-dot" aria-hidden="true">{on && <Icon name="check" size={13} />}</span>}
       </label>; })}</div></fieldset>;
   }
-  if (input.kind === 'text') return <><label>{legend}<textarea value={draft.text} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} /></label>
+  if (input.kind === 'text') return <><label>{legend}<textarea value={draft.text} readOnly={locked} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} /></label>
     {/* How much room is left, so the limit never comes as a surprise. */}
     <span className={`char-count${draft.text.length >= input.maxLength ? ' full' : ''}`} aria-live={draft.text.length >= input.maxLength * 0.8 ? 'polite' : 'off'}>{draft.text.length} / {input.maxLength}</span></>;
   if (input.kind === 'order') return <OrderInput order={draft.order} items={input.items} onChange={order => onChange({ ...draft, order })} />;

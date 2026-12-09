@@ -1,11 +1,18 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { COMMIT_NOTES_PATH, PATCH_NOTES, type PatchNoteDay } from './updates.js';
 import './patch-notes.css';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
-/** The button that opens the patch notes; `label` replaces “Patch notes” (the join screen says “What’s new” in the player's language). */
-export function PatchNotesButton({ label, className = '' }: { label?: string; className?: string } = {}) {
+const OPEN = 'party:patch-notes';
+/** Opens the patch notes from elsewhere (the owner bar's p. menu), through a PatchNotesButton without its own trigger. */
+export function openPatchNotes() { window.dispatchEvent(new Event(OPEN)); }
+
+/**
+ * The button that opens the patch notes; `label` replaces “Patch notes” (the join screen says “What’s new” in the player's language).
+ * `trigger={false}`: no button of its own; the dialog opens with openPatchNotes().
+ */
+export function PatchNotesButton({ label, className = '', trigger = true }: { label?: string; className?: string; trigger?: boolean } = {}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [notes, setNotes] = useState(PATCH_NOTES);
@@ -30,10 +37,16 @@ export function PatchNotesButton({ label, className = '' }: { label?: string; cl
     }
   }
 
+  useEffect(() => {
+    if (trigger) return;
+    const listener = () => void open();
+    window.addEventListener(OPEN, listener); return () => window.removeEventListener(OPEN, listener);
+  });
+
   return <div className={`patch-notes ${className}`}>
-    <button className="patch-notes-trigger" type="button" lang={label ? undefined : 'en'} aria-haspopup="dialog" onClick={() => void open()}>
+    {trigger && <button className="patch-notes-trigger" type="button" lang={label ? undefined : 'en'} aria-haspopup="dialog" onClick={() => void open()}>
       {label ?? 'Patch notes'}
-    </button>
+    </button>}
     <dialog ref={dialog} className="patch-notes-dialog" lang="en" aria-labelledby={title}>
       <header className="patch-notes-header">
         <h2 id={title}>Patch notes</h2>

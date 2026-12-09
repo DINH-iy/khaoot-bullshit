@@ -325,7 +325,8 @@ describe('taking over a seat from a new phone', () => {
     const newPhone = extractCookie(taken); expect(newPhone).not.toBe(ada.cookie);
     // Repeating the same request returns the same access; a second takeover of the now-taken seat by another phone works only while it is disconnected.
     expect(extractCookie(await reclaim(f.roomCode, adaId, requestId))).toBe(newPhone);
-    await expect(socketFor(f.sessionId, ada.cookie)).rejects.toThrow('Room access denied');
+    // The old phone is told its seat was taken over elsewhere (board StDenied), not just refused.
+    await expect(socketFor(f.sessionId, ada.cookie)).rejects.toMatchObject({ message: 'Room access denied', data: { code: 'SEAT_TAKEN' } });
     const continued = await socketFor(f.sessionId, newPhone);
     const state = await sync(continued, f.sessionId);
     expect(state.selfPlayerId).toBe(adaId);
@@ -338,6 +339,8 @@ describe('taking over a seat from a new phone', () => {
     // A player the host removed is never offered.
     const benId = await seatOf(f, 'Ben');
     await hostPost(f, 'revoke', { playerId: benId });
+    // Removed is not “taken over”: that phone is only refused.
+    await expect(socketFor(f.sessionId, ben.cookie)).rejects.toMatchObject({ data: { code: 'UNAUTHORIZED' } });
     await expect.poll(async () => (await seatsOf(f.roomCode)).seats).toEqual([]);
     expect((await reclaim(f.roomCode, benId, randomUUID())).json().error.code).toBe('SEAT_UNAVAILABLE');
   });

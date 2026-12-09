@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openHostTool, dashedCode, openRoomFor } from './helpers.js';
+import { chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openHostTool, dashedCode, openRoomFor, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -164,7 +164,7 @@ test('ranked ballots preserve the saved choices and advance result cards on the 
       await expect(phone.getByText('Your answer is in!')).toBeVisible();
     }
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
     await expect(ada.getByRole('checkbox', { name: /a seal/ })).toBeDisabled();
     await voter.getByRole('checkbox', { name: /a crab/ }).check();
     await expect(voter.getByRole('checkbox', { name: /^1\..*a crab/ })).toBeChecked();
@@ -285,7 +285,7 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.locator('fieldset.tiles')).toBeVisible();
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await goOnAfterClose(host);
     const items = page.locator('.order-list .order-label');
     await expect(items).toHaveCount(4);
     // The buttons also work without using a drag gesture.
@@ -328,7 +328,7 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await host.getByRole('menuitem', { name: 'Host menu' }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     await host.getByRole('button', { name: `Return to room ${dashedCode(roomCode)}` }).click();
-    await expect(host.getByRole('button', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
+    await expect(host.locator('.hr-room-code')).toContainText(dashedCode(roomCode));
     await expect(host.getByRole('button', { name: 'Close answers' })).toBeVisible();
   } finally { await hostContext.close(); }
 });
@@ -432,6 +432,9 @@ test('players can save the active look, leave the room, and see host moderation 
     host.once('dialog', dialog => dialog.accept());
     await host.getByRole('button', { name: 'Close room', exact: true }).click();
     await expect(host).toHaveURL(new URL('/', baseURL).href);
+    // The phone says what happened (board StRoomGone) and offers the way to another game.
+    await expect(page.getByRole('heading', { name: 'This room is closed' })).toBeVisible();
+    await page.getByRole('button', { name: 'Join another game' }).click();
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
   } finally { await hostContext.close(); }

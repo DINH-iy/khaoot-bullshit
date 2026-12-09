@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader } from '../ui/loader.js';
 import { HostMenuSchema, type HostMenu } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
 import { MyGames } from './my-games.js';
 import { GameGrid, OpenRooms } from './host-games.js';
-import { Button } from '../ui/button.js';
 import { OwnerNav } from '../owner/owner-nav.js';
-import { PatchNotesButton } from '../patch-notes/patch-notes.js';
 import { isLocalOwnerPage } from '../owner/owner-session.js';
 import { isUnavailablePageError, replaceWithHome } from '../navigation.js';
 import { pendingClaim } from '../people/use-me.js';
@@ -57,11 +55,9 @@ export function HostMenu() {
     window.addEventListener('pageshow', restored);
     return () => { mounted = false; window.removeEventListener('pageshow', restored); };
   }, []);
-  // "Editor" in the owner bar points at Your games (#my-games). The list appears after loading, so scroll there once it is shown.
+  // Games in the owner bar is this page with #my-games (Your games); Host is the page without it.
   const [hash, setHash] = useState(location.hash);
-  const scrolled = useRef(false);
-  useEffect(() => { const changed = () => setHash(location.hash); window.addEventListener('hashchange', changed); return () => window.removeEventListener('hashchange', changed); }, []);
-  useEffect(() => { if (menu && hash === '#my-games' && !scrolled.current) { scrolled.current = true; document.getElementById('my-games')?.scrollIntoView(); } }, [menu, hash]);
+  useEffect(() => { const changed = () => { setHash(location.hash); window.scrollTo(0, 0); }; window.addEventListener('hashchange', changed); return () => window.removeEventListener('hashchange', changed); }, []);
   const managing = hash === '#my-games';
   const reload = () => { void roomApi('/api/host').then(data => setMenu(HostMenuSchema.parse(data))).catch(cause => {
     if (isUnavailablePageError(cause)) {
@@ -86,26 +82,24 @@ export function HostMenu() {
   const owner = menu.role === 'owner';
   // What a role allows (the server checks it again): hosting real rooms, and the minigame tryout.
   const may = (permission: string) => owner || Boolean(menu.permissions?.includes(permission)); const host = may('rooms.host');
-  return <><OwnerNav current="host" role={menu.role} permissions={menu.permissions}
-    mainAction={may('rooms.rehearse') ? <button type="button" disabled={busy}
-      onClick={() => open(roomApi('/api/host/minigame-tryout', tryoutRequest), 'bench')}>{t('minigameTryout')}</button> : undefined} /><main className="host-page">
-    {/* One short title row: what this page is for, and what is new. */}
-    <header className="host-head"><div><h1>{t(host ? 'heroHost' : 'heroEditor')}</h1><p>{t(host ? 'hostSubtitle' : 'editorSubtitle')}</p></div>
-      <PatchNotesButton /></header>
-    {error && <p role="alert" className="error">{error}</p>}
-      {/* Canvas pages 12–14: open rooms, then Choose a game as cards with a panel. Managing your own games (new, import,
-          publish, share) is its own view (#my-games, “Manage your games”), and the only view for editors who do not host. */}
-      {managing || !(host || owner) ? <>
-        {(host || owner) && <p><Button kind="ghost" size="sm" icon="chevron-left" label={t('backToHosting')} onClick={() => { location.hash = ''; }} /></p>}
-        <MyGames menu={menu} reload={reload} openRoom={host ? gameId => open(roomApi('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() })) : null} />
-      </> : <>
-        <OpenRooms rooms={menu.rooms} busy={busy} onReturn={room => open(roomApi(`/api/host/rooms/${room.sessionId}/enter`, {}))} onClose={room => closeRoom(room.sessionId)} />
-        <GameGrid builtIn={menu.games} mine={menu.myGames} busy={busy}
-          onOpenBuiltIn={host ? key => open(roomApi('/api/host/rooms', { gameKey: key, ...request })) : null}
-          onOpenMine={host ? gameId => open(roomApi('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() })) : null}
-          onEditBuiltIn={!owner ? undefined : key => { setBusy(true); void roomApi<{ gameId: string }>(`/api/host/builtins/${key}/edit`, {}).then(result => location.assign(`/?edit=${result.gameId}`)).catch(cause => { setError(explain(cause)); setBusy(false); }); }}
-          onRestoreBuiltIn={!owner ? undefined : key => { void roomApi(`/api/host/builtins/${key}/restore`, {}).then(reload).catch(cause => setError(explain(cause))); }}
-          onManage={() => { location.hash = 'my-games'; }} />
-      </>}
+  const games = managing || !(host || owner);
+  const editBuiltIn = !owner ? undefined : (key: string) => { setBusy(true); void roomApi<{ gameId: string }>(`/api/host/builtins/${key}/edit`, {}).then(result => location.assign(`/?edit=${result.gameId}`)).catch(cause => { setError(explain(cause)); setBusy(false); }); };
+  const restoreBuiltIn = !owner ? undefined : (key: string) => { void roomApi(`/api/host/builtins/${key}/restore`, {}).then(reload).catch(cause => setError(explain(cause))); };
+  const openBuiltIn = host ? (key: string) => open(roomApi('/api/host/rooms', { gameKey: key, ...request })) : null;
+  const openMine = host ? (gameId: string) => open(roomApi('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() })) : null;
+  return <><OwnerNav current={games ? 'games' : 'host'} role={menu.role} permissions={menu.permissions} title={games ? t('yourGames') : t(host ? 'heroHost' : 'heroEditor')}
+    items={may('rooms.rehearse') ? [{ label: t('minigameTryout'), icon: 'gamepad-2', disabled: busy, run: () => open(roomApi('/api/host/minigame-tryout', tryoutRequest), 'bench') }] : []} />
+  <main className={`host-page${games ? ' games' : ''}`}>
+    {/* Canvas pages 12–14: Host (open rooms, then Choose a game as cards with a panel) and Your games (#my-games: new, import,
+        publish, share, remove), the only page for editors who do not host. The places are in the owner bar. */}
+    {games ? <>
+      {error && <p role="alert" className="error">{error}</p>}
+      <MyGames menu={menu} reload={reload} openRoom={openMine} onOpenBuiltIn={openBuiltIn} onEditBuiltIn={editBuiltIn} onRestoreBuiltIn={restoreBuiltIn} />
+    </> : <>
+      <header className="host-head"><div><h1>{t(host ? 'heroHost' : 'heroEditor')}</h1><p>{t(host ? 'hostSubtitle' : 'editorSubtitle')}</p></div></header>
+      {error && <p role="alert" className="error">{error}</p>}
+      <OpenRooms rooms={menu.rooms} busy={busy} onReturn={room => open(roomApi(`/api/host/rooms/${room.sessionId}/enter`, {}))} onClose={room => closeRoom(room.sessionId)} />
+      <GameGrid builtIn={menu.games} mine={menu.myGames} busy={busy} onOpenBuiltIn={openBuiltIn} onOpenMine={openMine} onEditBuiltIn={editBuiltIn} onRestoreBuiltIn={restoreBuiltIn} />
+    </>}
   </main></>;
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openHostTool, openRoomFor } from './helpers.js';
+import { closeRoundsByHand, openHostTool, openRoomFor, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -48,7 +48,8 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   await host.getByRole('button', { name: 'Remove picture', exact: true }).click();
   await expect(host.locator('.hl-face .avatar-picture')).toHaveCount(0);
 
-  // Blind drawing: the strokes stay hidden until sent, with the submit button above the pad.
+  // Blind drawing: the strokes stay hidden until sent; “Send drawing” is pinned under the pad (board QPhone_drawing),
+  // still on screen with it on a small phone.
   await ada.setViewportSize({ width: 375, height: 667 });
   await host.getByRole('button', { name: 'Start the game' }).click();
   for (const phone of phones) {
@@ -56,13 +57,14 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
     await draw(phone, [[0.2, 0.2], [0.8, 0.3], [0.5, 0.8]]);
     await expect(phone.locator('.drawing-surface path')).toHaveCount(0);
     const submit = phone.getByRole('button', { name: 'Send my drawing' });
-    expect((await submit.boundingBox())!.y).toBeLessThan((await phone.locator('.drawing-answer .drawing-surface').boundingBox())!.y);
+    const button = (await submit.boundingBox())!; const paper = (await phone.locator('.drawing-answer .drawing-surface').boundingBox())!;
+    expect(button.y).toBeGreaterThan(paper.y + paper.height); expect(button.y + button.height).toBeLessThanOrEqual(phone.viewportSize()!.height);
     await submit.click();
     await expect(phone.getByText('Your answer is in!')).toBeVisible();
   }
   expect((await new AxeBuilder({ page: ada }).analyze()).violations).toEqual([]);
   await host.getByRole('button', { name: 'Close answers' }).click();
-  await host.getByRole('button', { name: 'Next', exact: true }).click();
+  await goOnAfterClose(host);
   await ada.getByRole('radio', { name: /^Entry \d$/ }).first().check();
   await ada.getByRole('button', { name: 'Save vote' }).click();
   await host.getByRole('button', { name: 'Close answers' }).click();

@@ -1,9 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { chooseOption, closeHostFold, openHostFold, removeForkedStyles, yourGames } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
+
+// The host's music controls: *Music controls* behind *Change* on the lobby's music check, and in the Music tab during the game.
+const lobbyMusic = (page: Page) => page.getByRole('listitem').filter({ hasText: /^Music (plays|is off)/ }).getByRole('button', { name: 'Change' });
+async function openHostMusic(page: Page) {
+  if (await lobbyMusic(page).isVisible()) {
+    if (await lobbyMusic(page).getAttribute('aria-expanded') !== 'true') await lobbyMusic(page).click();
+  } else await page.getByRole('tab', { name: 'Music', exact: true }).click();
+  await page.getByRole('button', { name: 'Music controls', exact: true }).click();
+  return page.getByRole('dialog', { name: 'Music controls' });
+}
+async function closeHostMusic(page: Page) {
+  await page.getByRole('dialog', { name: 'Music controls' }).getByRole('button', { name: 'Close', exact: true }).click();
+  // Only in the lobby (in a game the Music tab stays as it is); isVisible does not wait for it.
+  if (await lobbyMusic(page).isVisible() && await lobbyMusic(page).getAttribute('aria-expanded') === 'true') await lobbyMusic(page).click();
+}
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 // A real 1 × 1 PNG.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -100,13 +115,14 @@ test('scene translations, background motion and a YouTube clip work from editor 
     const player = (screen: typeof page) => screen.locator('.stage-media.youtube iframe');
     await expect(player(page)).toHaveAttribute('src', /\/M7lc1UVf-VE\?autoplay=1&playsinline=1&start=5&end=15&enablejsapi=1&origin=/);
     expect(await player(page).contentFrame().locator('html').evaluate(el => el.ownerDocument.title)).toBe('Clip test');
-    expect((await player(page).boundingBox())!.height).toBeGreaterThanOrEqual(200);
+    // The host's screen preview is scaled to fit; the clip's own height counts.
+    expect(await player(page).evaluate(frame => (frame as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(200);
     await expect(player(phone)).toHaveCount(0);
     await expect(phone.getByText('Welke planeet heeft de meeste bekende manen?', { exact: true })).toBeVisible();
     await expect(phone.getByRole('radio', { name: 'Jupiter', exact: true })).toBeVisible();
     await phone.getByRole('radio', { name: 'Saturnus', exact: true }).check();
     await phone.getByRole('button', { name: 'Antwoord opslaan', exact: true }).click();
-    await expect(page.getByText(/1 of 1 answered/)).toBeVisible();
+    await expect(page.locator('.hr-answered')).toContainText('1 of 1 answered');
     await openHostFold(page, 'Shared screen & invite');
     await page.getByRole('button', { name: 'Create display link' }).click();
     const href = await page.getByRole('link', { name: 'Open shared display' }).getAttribute('href');
@@ -117,9 +133,9 @@ test('scene translations, background motion and a YouTube clip work from editor 
     await expect(player(page)).toHaveCount(0);
     const embedded = player(display).contentFrame().locator('html');
     await expect(embedded).toBeAttached();
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    await page.locator('.hr-bar').getByRole('button', { name: 'Pause', exact: true }).click();
     await expect(embedded).toHaveAttribute('data-playback', 'pauseVideo');
-    await page.getByRole('button', { name: 'Resume', exact: true }).click();
+    await page.locator('.hr-bar').getByRole('button', { name: 'Resume', exact: true }).click();
     await expect(embedded).toHaveAttribute('data-playback', 'playVideo');
   } finally { await phoneContext.close(); }
 });
@@ -417,21 +433,20 @@ test('a song plays in one place only: the host screen when no shared screen is c
     await expect(audio).toHaveJSProperty('paused', false);
     await expect(page.locator('.stage-media.audio .audio-waveform')).toBeVisible();
     await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThanOrEqual(2);
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    await page.locator('.hr-bar').getByRole('button', { name: 'Pause', exact: true }).click();
     await expect(audio).toHaveJSProperty('paused', true);
-    await page.getByRole('button', { name: 'Resume', exact: true }).click();
+    await page.locator('.hr-bar').getByRole('button', { name: 'Resume', exact: true }).click();
     await expect(audio).toHaveJSProperty('paused', false);
     await expect(audio).toHaveJSProperty('paused', true, { timeout: 7_000 });
     await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeCloseTo(5, 1);
-    const songPlayer = page.locator('.stage-media.audio');
-    await songPlayer.getByRole('button', { name: 'Audio player' }).click();
-    const livePlayer = songPlayer.getByRole('dialog');
-    await expect(livePlayer.locator('.audio-waveform')).toBeVisible();
-    await livePlayer.getByRole('slider', { name: 'Track position' }).focus();
-    await page.keyboard.press('Home');
-    await expect(audio).toHaveJSProperty('currentTime', 2);
-    await livePlayer.getByRole('button', { name: 'Close' }).click();
-    await expect(phone.locator('.stage-media.note')).toHaveText(/Listen: the song plays on the shared screen/);
+    // Without a shared screen the song plays in the host's preview; the host runs it from the clip controls under it (board MHost).
+    const clip = page.getByRole('region', { name: 'On the screen now' });
+    await expect(clip).toContainText('/ 0:03');
+    await clip.getByRole('button', { name: 'Replay' }).click();
+    await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeLessThan(4);
+    await expect(audio).toHaveJSProperty('paused', false);
+    // The phone: “Playing on the screen” over the answers, or “Listen closely” when there is nothing to answer (boards MPhone_music, MPhone_listen).
+    await expect(phone.locator('.media-strip, .media-eyes')).toHaveText(/Playing on the screen|Listen closely/);
     await expect(phone.locator('audio')).toHaveCount(0);
   } finally { await phoneContext.close(); }
 });
@@ -550,8 +565,7 @@ test('background playlist advances in order, repeats, and follows the scene and 
   await lobbyAutoplay.check();
   await expect(music).toHaveJSProperty('paused', false);
   await closeHostFold(page);
-  await page.getByRole('button', { name: 'Music controls', exact: true }).click();
-  const controls = page.getByRole('dialog', { name: 'Music controls' });
+  const controls = await openHostMusic(page);
   await expect(controls).toContainText('Music plays on this screen.');
   await expect(controls.getByRole('slider', { name: 'Track position' })).toBeVisible();
   await controls.getByRole('button', { name: 'Pause music' }).click();
@@ -566,7 +580,7 @@ test('background playlist advances in order, repeats, and follows the scene and 
   await expect.poll(() => music.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeCloseTo(0.5);
   await controls.getByRole('button', { name: 'Restart track' }).click();
   await expect(music).toHaveJSProperty('paused', false);
-  await controls.getByRole('button', { name: 'Close', exact: true }).click();
+  await closeHostMusic(page);
   // The song is named as it starts (its file name without the extension; no credit set).
   await expect(page.locator('.music-caption')).toContainText('Lobby loop');
   await expect(music).toHaveJSProperty('loop', false);
@@ -911,9 +925,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
     const start = display.getByRole('button', { name: 'Start the music' });
     await expect.poll(async () => await start.isVisible() || await track(background).evaluate(element => !(element as HTMLAudioElement).paused)).toBe(true);
     if (await start.isVisible()) await start.click();
-    const openMusic = () => page.getByRole('button', { name: 'Music controls', exact: true }).click();
-    const controls = page.getByRole('dialog', { name: 'Music controls' });
-    await openMusic();
+    let controls = await openHostMusic(page);
     await expect(controls).toContainText('Music plays on the connected shared screen.');
     await expect(controls.getByRole('slider', { name: 'Track position' })).toBeVisible();
     await expect(controls.locator('.audio-waveform path')).toBeVisible();
@@ -924,7 +936,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
     expect(await controls.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
     await controls.screenshot({ path: testInfo.outputPath('host-music-controls-narrow.png') });
     await page.setViewportSize(desktop);
-    await controls.getByRole('button', { name: 'Close', exact: true }).click();
+    await closeHostMusic(page);
     await expect(page.locator('audio[aria-hidden=true]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Start the game' }).click();
     await expect(page.getByRole('button', { name: 'Start the round' })).toBeVisible();
@@ -984,7 +996,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
     const rejected = await page.request.post(settingsPath, { headers, data: { musicMix: { stageRunId: randomUUID(), mix: null } } });
     expect(rejected.ok()).toBe(false);
 
-    await openMusic();
+    controls = await openHostMusic(page);
     await expect(controls.locator('.audio-track-name')).toHaveText('Scene song');
     await controls.getByRole('button', { name: 'Pause music' }).click();
     await expect(track(background)).toHaveJSProperty('paused', true);
@@ -998,7 +1010,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
     await expect.poll(() => volume(background)).toBe(60);
     await controls.getByRole('button', { name: 'Restart track' }).click();
     await expect(track(sceneSong)).toHaveJSProperty('paused', false);
-    await controls.getByRole('button', { name: 'Close', exact: true }).click();
+    await closeHostMusic(page);
     await page.getByRole('button', { name: 'Close answers' }).click();
     await expect(track(sceneSong)).toHaveCount(1);
     await page.getByRole('button', { name: 'Reveal results' }).click();

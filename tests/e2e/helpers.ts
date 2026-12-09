@@ -55,6 +55,17 @@ export async function openHostTool(host: Page, name: 'Set the time' | 'More') {
   const button = name === 'Set the time' ? tools.getByRole('button', { name: 'Set…', exact: true }) : tools.getByRole('button', { name: 'More', exact: true });
   if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
 }
+/**
+ * After closing answers: go on to the next scene. Where the round has a reveal, the host screen offers *Reveal results*
+ * with skipping in the More menu (board HostRoomClosed); elsewhere *Next* is the main button.
+ */
+export async function goOnAfterClose(host: Page) {
+  const next = host.getByRole('button', { name: 'Next', exact: true }); const reveal = host.getByRole('button', { name: 'Reveal results' });
+  await expect(next.or(reveal).first()).toBeVisible();
+  if (await next.isVisible()) { await next.click(); return; }
+  await openHostTool(host, 'More');
+  await host.getByRole('menuitem', { name: 'Skip this question' }).click();
+}
 /** The connection lives behind a dot in the top bar: opens its menu and returns the status line. */
 export async function connectionStatus(page: Page): Promise<Locator> {
   const dot = page.getByRole('region', { name: 'Connection', exact: true }).getByRole('button', { name: /^Connection:/ });

@@ -1,0 +1,25 @@
+/* Phone: the connection dropped (board StOffline): an amber band over the top; the round stays readable under it. */
+.offline-banner { position: fixed; inset: 0 0 auto; z-index: 60; display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: #f59e0b; color: #1c1300; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+.offline-banner p { display: grid; gap: 1px; margin: 0; font-size: 12.5px; line-height: 1.35; }
+.offline-banner strong { font-size: 14.5px; font-weight: 700; }
+.offline-banner .app-icon { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .offline-banner .offline-spin { animation: offline-spin 900ms linear infinite; }
+  .offline-banner { animation: offline-in 200ms ease-out 600ms both; }
+}
+@keyframes offline-spin { to { rotate: 1turn; } }
+@keyframes offline-in { from { translate: 0 -100%; } }
+
+/* Shared screen: its connection dropped (board StTv): what happened on the left, the code and QR on the right. */
+.screen-offline { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; gap: 6vw; padding: 6vh 8vw;
+  background: radial-gradient(ellipse at 85% 0%, rgb(90 70 160 / .28), transparent 55%), #0e0e12; color: #f4f4f6; }
+.screen-offline-text { max-width: 40vw; }
+.screen-offline-kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 1.4vw; font-size: clamp(14px, 1.25vw, 22px); font-weight: 600; color: #f5c33b; }
+.screen-offline h2 { margin: 0 0 1.6vw; font-size: clamp(32px, 3.6vw, 64px); line-height: 1.12; font-weight: 800; letter-spacing: -.01em; }
+.screen-offline-text > p:last-child { margin: 0; font-size: clamp(15px, 1.4vw, 24px); line-height: 1.5; color: #a3a3ad; }
+.screen-offline-card { display: grid; justify-items: center; gap: 10px; padding: 24px 24px 20px; border-radius: 24px; background: #1c1b22; }
+.screen-offline-card img { display: block; width: clamp(140px, 14vw, 240px); height: auto; border-radius: 12px; background: #fff; }
+.screen-offline-card strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(22px, 2.4vw, 40px); letter-spacing: .12em; }
+.screen-offline-card span { font-size: 14px; color: #a3a3ad; }
+@media (prefers-reduced-motion: no-preference) { .screen-offline .offline-spin { animation: offline-spin 900ms linear infinite; } }

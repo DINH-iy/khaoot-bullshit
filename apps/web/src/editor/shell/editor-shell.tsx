@@ -90,11 +90,14 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   // Coming back opens the same place (K2): the link's view wins, then what was open last time in this browser.
   const [memory] = useState(() => readMemory(gameId)); const [helping, setHelping] = useState(false); const [theme, setTheme] = useState(currentTheme);
   const [view, setViewState] = useState<View>(() => { const wanted = new URLSearchParams(location.search).get('view'); return wanted === 'flow' || wanted === 'scene' || wanted === 'look' ? wanted : memory.view ?? 'flow'; });
-  const [selected, setSelected] = useState<string[]>(memory.selected ?? []);
+  // Your games' “Fix in editor →” and “Share & invite…” open the editor at that scene or panel (`scene`, `panel`).
+  const [linked] = useState(() => { const params = new URLSearchParams(location.search); return { scene: params.get('scene'), panel: params.get('panel') }; });
+  const [selected, setSelected] = useState<string[]>(linked.scene ? [linked.scene] : memory.selected ?? []);
   // A scene to bring into view on the map (from the problems box); `at` makes the same scene count again.
-  const [focus, setFocus] = useState<{ key: string; at: number } | null>(null);
-  const [exporting, setExporting] = useState(memory.panel === 'export'); const [settings, setSettings] = useState(memory.panel === 'settings'); const [inviting, setInviting] = useState(memory.panel === 'invite');
-  const [savePoints, setSavePoints] = useState(memory.panel === 'savePoints');
+  const [focus, setFocus] = useState<{ key: string; at: number } | null>(linked.scene ? { key: linked.scene, at: 0 } : null);
+  const opening = linked.panel ?? (linked.scene ? null : memory.panel);
+  const [exporting, setExporting] = useState(opening === 'export'); const [settings, setSettings] = useState(opening === 'settings'); const [inviting, setInviting] = useState(opening === 'invite');
+  const [savePoints, setSavePoints] = useState(opening === 'savePoints');
   // Remembered scenes that no longer exist (deleted meanwhile) are dropped once the game is loaded.
   const checked = useRef(false);
   useEffect(() => { if (!d.definition || checked.current) return; checked.current = true; const keys = new Set(d.definition.nodes.map(node => node.key)); setSelected(current => current.filter(key => keys.has(key))); }, [d.definition]);

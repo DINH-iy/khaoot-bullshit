@@ -133,7 +133,9 @@ function useFitToScreen(pad: React.RefObject<HTMLDivElement | null>, surface: Re
     const measure = () => {
       const square = surface.current; if (!square) return;
       const dock = document.querySelector('.phone-dock-bar')?.getBoundingClientRect();
-      const bottom = (dock && dock.height ? dock.top : innerHeight) - PHONE_MARGIN;
+      // A send button pinned under the pad (the question phone) keeps its own room too.
+      const send = box.closest('.drawing-answer.pinned')?.querySelector('.drawing-send')?.getBoundingClientRect();
+      const bottom = (dock && dock.height ? dock.top : innerHeight) - PHONE_MARGIN - (send?.height ? send.height + 12 : 0);
       const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
       const below = (toolbox.current?.getBoundingClientRect().height ?? 0) + (toolbox.current ? gap : 0);
       // Measured from the top of the page, so a scrolled page does not change the size.

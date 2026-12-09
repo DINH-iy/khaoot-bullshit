@@ -10,12 +10,13 @@ import { refusalText } from './refusals.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
-import { MediaControlSchema, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot } from '@party/contracts';
+import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot } from '@party/contracts';
 
 export function useRoom(sessionId: string | undefined, display = false) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot>(); const [connection, setConnection] = useState('Connecting');
   const [deniedSession, setDeniedSession] = useState<string>();
-  const [message, setMessage] = useState(''); const [samples, setSamples] = useState<number[]>([]); const [reconnects, setReconnects] = useState(0);
+  const [seatTaken, setSeatTaken] = useState(false);
+  const [message, setMessage] = useState(''); const [samples, setSamples] = useState<number[]>([]); const [reconnects, setReconnects] = useState(0); const [attempt, setAttempt] = useState(0);
   const [pending, setPending] = useState<GameCommand>(); const [saving, setSaving] = useState(false); const [clockOffset, setClockOffset] = useState(0); const [confirmMs, setConfirmMs] = useState<number | null>(null);
   // Live minigame signals: GO the moment it happens, and the running tap counts of a race.
   // Counts challenge updates pushed to this phone; the challenges sheet reloads when it changes.
@@ -24,7 +25,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
   const [go, setGo] = useState<{ stageRunId: string; goAt: string; receivedAt: number } | null>(null); const [progress, setProgress] = useState<{ stageRunId: string; counts: { playerId: string; count: number }[] } | null>(null);
   // The soundboard: the latest sound to play (screens), and until when this phone waits before its next one (server time).
   // The host's latest play, pause or restart for the shared screen's media.
-  const [mediaControl, setMediaControl] = useState<{ id: number; stageRunId: string; action: 'play' | 'pause' | 'restart' } | null>(null);
+  const [mediaControl, setMediaControl] = useState<(MediaControl & { id: number }) | null>(null);
+  const [mediaStatus, setMediaStatus] = useState<MediaStatus | null>(null);
   const [soundEvent, setSoundEvent] = useState<{ id: number; playerId: string; sound: number } | null>(null); const [soundUntil, setSoundUntil] = useState(0);
   const [liveStrokes] = useState(createLiveStrokes); const [reactions] = useState(createReactionStore); const [poolAims] = useState(createPoolAimStore);
   const socketRef = useRef<Socket | undefined>(undefined); const pendingRef = useRef<GameCommand | undefined>(undefined); const sendRef = useRef<(command: GameCommand) => void>(() => {});
@@ -41,13 +43,18 @@ export function useRoom(sessionId: string | undefined, display = false) {
     // Another room (back to the lobby): nothing of the previous room may show or act in the meantime.
     setSnapshot(undefined);
     setDisplayMusic(undefined);
-    setDeniedSession(undefined);
+    setDeniedSession(undefined); setSeatTaken(false);
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); } } } catch { /* Online submission remains available. */ }
     let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined;
     let sawPlaying = false; let admissionRetries = 0; let admissionTimer: ReturnType<typeof setTimeout> | undefined;
     const socket = io({ autoConnect: false, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: 20, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000 }); socketRef.current = socket;
-    const denyAccess = () => { setSnapshot(undefined); setDeniedSession(sessionId); };
+    const denyAccess = (cause: unknown) => {
+      // A seat taken over on another phone says so (board StDenied); any other refusal leaves the room quietly.
+      const code = cause instanceof Error ? cause.message : cause;
+      if (code === 'SEAT_TAKEN') setSeatTaken(true);
+      setSnapshot(undefined); setDeniedSession(sessionId);
+    };
     // Commands go in the device log with their answer and time; syncs only when they fail or are slow,
     // heartbeats only as round-trip figures (they come every 10 seconds).
     const logged = (event: string, input: unknown, code: string, ms: number) => {
@@ -114,7 +121,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
         if (!reconciled) { reconciled = true; await reconcile(state); }
       } catch (error) {
         if (!mounted) return;
-        if (isUnavailablePageError(error)) denyAccess();
+        if (isUnavailablePageError(error)) denyAccess(error);
         else setMessage(refusalText(error, 'syncFailed'));
       }
       finally { syncing = false; if (syncAgain) { syncAgain = false; requestSync(); } }
@@ -125,11 +132,12 @@ export function useRoom(sessionId: string | undefined, display = false) {
       try { const reply = HeartbeatReplySchema.parse(await emit('room.heartbeat', { nonce })); if (mounted && reply.nonce === nonce) setSamples(previous => [...previous.slice(-59), performance.now() - start]); }
       catch (error) {
         if (!mounted) return;
-        if (isUnavailablePageError(error)) denyAccess();
+        if (isUnavailablePageError(error)) denyAccess(error);
         else setMessage(r('checkFailed'));
       }
     };
-    socket.on('connect', () => { if (!mounted) return; note({ kind: 'connection', what: connections ? 'reconnected' : 'connected' }); if (connections) deviceLog.reconnects++; admissionRetries = 0; if (admissionTimer) clearTimeout(admissionTimer); connections++; setReconnects(value => value + (connections > 1 ? 1 : 0)); setConnection('Connected'); reconciled = false; void sync(); void heartbeat(); });
+    socket.io.on('reconnect_attempt', count => { if (mounted) setAttempt(count); });
+    socket.on('connect', () => { if (!mounted) return; setAttempt(0); note({ kind: 'connection', what: connections ? 'reconnected' : 'connected' }); if (connections) deviceLog.reconnects++; admissionRetries = 0; if (admissionTimer) clearTimeout(admissionTimer); connections++; setReconnects(value => value + (connections > 1 ? 1 : 0)); setConnection('Connected'); reconciled = false; void sync(); void heartbeat(); });
     socket.on('disconnect', reason => {
       if (!mounted) return; note({ kind: 'connection', what: 'disconnected', code: reason.slice(0, 60) });
       setConnection('Disconnected — reconnecting'); setSaving(false);
@@ -138,7 +146,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     });
     socket.on('connect_error', (error: Error & { data?: { code?: string } }) => {
       if (!mounted) return; setConnection('Connection unavailable'); note({ kind: 'connection', what: 'could not connect', code: (error.data?.code ?? error.message).slice(0, 60) });
-      if (isUnavailablePageError(error.data?.code)) { denyAccess(); return; }
+      if (isUnavailablePageError(error.data?.code)) { denyAccess(error.data?.code); return; }
       setMessage(r('unreachable'));
       // Socket.IO retries transport failures itself, but namespace middleware
       // rejection needs an explicit bounded retry for temporary DB/rate failures.
@@ -168,6 +176,10 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const id = (data as { id?: unknown } | null)?.id;
       if (mounted && parsed.success && typeof id === 'number') setMediaControl({ ...parsed.data, id });
     });
+    socket.on('room.media-status', (data: unknown) => {
+      const parsed = MediaStatusSchema.safeParse(data);
+      if (mounted && parsed.success) setMediaStatus(parsed.data);
+    });
     socket.on('room.sound', (data: { id?: unknown; playerId?: unknown; sound?: unknown }) => {
       if (mounted && typeof data?.id === 'number' && typeof data.playerId === 'string' && typeof data.sound === 'number') setSoundEvent({ id: data.id, playerId: data.playerId, sound: data.sound });
     });
@@ -177,7 +189,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     socket.on('minigame.progress', (data: { stageRunId?: unknown; counts?: unknown }) => { if (mounted && typeof data?.stageRunId === 'string' && Array.isArray(data.counts)) setProgress({ stageRunId: data.stageRunId, counts: (data.counts as { playerId: string; count: number }[]).filter(entry => typeof entry?.playerId === 'string' && Number.isInteger(entry.count)).slice(0, 512) }); });
     socket.on('room.error', (error: { code: string }) => {
       if (!mounted) return; note({ kind: 'connection', what: 'room error', code: String(error?.code).slice(0, 60) });
-      if (isUnavailablePageError(error.code)) denyAccess();
+      if (isUnavailablePageError(error.code)) denyAccess(error.code);
       else setMessage(refusalText(new Error(String(error?.code)), 'notConfirmed'));
     });
     socket.on('side.challenge', () => { if (mounted) setChallengeTick(value => value + 1); });
@@ -186,13 +198,14 @@ export function useRoom(sessionId: string | undefined, display = false) {
     document.addEventListener('visibilitychange', foreground); window.addEventListener('online', foreground); socket.connect();
     return () => { mounted = false; setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
-  return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, connection, message, samples, reconnects, pending, saving, clockOffset, confirmMs, go, progress, challengeTick,
+  return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, message, samples, reconnects, pending, saving, clockOffset, confirmMs, go, progress, challengeTick,
     /** A tap race's running count; fire-and-forget, the final result is the saved one. */
     // Not volatile: a report waits for a busy connection instead of being dropped, so the server sees every tap it can.
     sendTaps(stageRunId: string, count: number) { socketRef.current?.emit('minigame.taps', { stageRunId, count }); },
-    liveStrokes, reactions, poolAims, soundEvent, soundUntil, mediaControl,
+    liveStrokes, reactions, poolAims, soundEvent, soundUntil, mediaControl, mediaStatus,
     /** The host plays, pauses or restarts the scene's media on the shared screen. */
-    sendMediaControl(stageRunId: string, action: 'play' | 'pause' | 'restart') { socketRef.current?.emit('room.mediaControl', { stageRunId, action }); },
+    sendMediaControl(stageRunId: string, action: MediaControl['action']) { socketRef.current?.emit('room.mediaControl', { stageRunId, action }); },
+    sendMediaStatus(status: MediaStatus) { socketRef.current?.volatile.emit('room.media-status', status); },
     /** A sound of the game's soundboard on the shared screen; the server says when this phone may play the next. */
     sendSound(sound: number) { socketRef.current?.emit('room.sound', { sound }); },
     /** The 8-ball shooter's aim while lining up; dropped when the connection is busy, the next one replaces it. */

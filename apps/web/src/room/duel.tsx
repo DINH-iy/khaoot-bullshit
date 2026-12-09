@@ -12,6 +12,8 @@ const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | num
 import { formatPoints } from './results.js';
 import { Icon } from '../presentation/icons.js';
 import { h } from '../head-to-head/h2h.text.js';
+import { SOCIAL_TEXTS } from './social.text.js';
+import './social-stages.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
@@ -25,8 +27,9 @@ const HeadToHead = lazy(() => import('../head-to-head/boards.js').then(module =>
  * the two duelists play it on their phones once betting closes, and everyone
  * else watches the board; the game names the winner itself.
  */
-export function DuelPanel({ state, stage, disabled, send }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send }) {
-  const t = useText(); const poolText = useTexts(HOSTED_POOL_TEXTS); const duel = stage.duel; const [repicking, setRepicking] = useState(false);
+export function DuelPanel({ state, stage, disabled, send, quiet = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; quiet?: boolean }) {
+  const t = useText(); const poolText = useTexts(HOSTED_POOL_TEXTS); const so = useTexts(SOCIAL_TEXTS); const duel = stage.duel; const [repicking, setRepicking] = useState(false);
+  const [choice, setChoice] = useState<string | null>(null);
   if (!duel) return null;
   const host = state.role === 'host'; const me = state.selfPlayerId;
   const player = (id: string) => state.players.find(entry => entry.id === id);
@@ -73,6 +76,31 @@ export function DuelPanel({ state, stage, disabled, send }: { state: RoomSnapsho
   const showBoard = !pool || duelist || Boolean(state.arcade) || !state.screenConnected || state.role !== 'player';
   // While a board game is being played (chess, tic-tac-toe…): the two players as one compact line, so the board fits.
   const boardUp = Boolean(playing) && showBoard && stage.status === 'CLOSED' && !winner && !pool;
+  // Bets open, in the boards' layout (SPhone_duel, SPhone_duelist, STv_duel): two big sides with VS, the stakes, one button at the bottom.
+  if (quiet && !repicking) {
+    const share = (id: string) => total ? Math.round((duel.bets.find(entry => entry.playerId === id)?.count ?? 0) / total * 100) : 50;
+    const other = duelist ? pair.find(id => id !== me)! : null;
+    return <div className="duel duel-board" role="region" aria-label={p('duel')}>
+      {duelist && other ? <div className="db-duelist">
+        <span className="db-pair">{[a, b].map((id, index) => <span key={id} style={{ order: index * 2 }}>{player(id) && <Avatar look={player(id)!.look} size={70} />}</span>)}<span className="db-vs-mark" aria-hidden="true">VS</span></span>
+        <strong>{so('youDuel', { name: name(other) })}</strong>
+        {duel.contest.kind === 'game' && <span className="db-sub">{p('playedAs', { game: gameName(duel.contest.game) || HEAD_TO_HEAD_GAMES[duel.contest.game].name }).trim()}{p('startsWhenClosed')}</span>}
+      </div>
+      : <div className="db-vs" role={canBet ? 'radiogroup' : 'group'} aria-label={so('whoWins')}>
+        {[a, b].map((id, index) => { const bets = duel.bets.find(entry => entry.playerId === id)?.count ?? 0; const chosen = (own ?? choice) === id;
+          const inner = <>{player(id) && <Avatar look={player(id)!.look} size={76} />}<strong>{name(id)}</strong><span className="db-sub">{p(bets === 1 ? 'betOne' : 'betMany', { count: bets })}</span></>;
+          return canBet ? <button key={id} type="button" role="radio" aria-checked={chosen} className={`db-side${chosen ? ' chosen' : ''}`} style={{ order: index * 2 }} disabled={disabled} onClick={() => setChoice(id)}>{inner}</button>
+            : <div key={id} className={`db-side${chosen ? ' chosen' : ''}`} style={{ order: index * 2 }}>{inner}</div>; })}
+        <span className="db-vs-mark" aria-hidden="true">VS</span>
+      </div>}
+      {state.role !== 'player' && <div className="db-split" aria-hidden="true"><span style={{ width: `${share(a)}%` }} /><span style={{ width: `${share(b)}%` }} /></div>}
+      <div className="db-stakes">{stakes}</div>
+      {host && !winner && <div className="actions db-host">{!pool && pair.map(id => <button key={id} type="button" disabled={disabled} onClick={() => send('duel.decide', { stageRunId: stage.id, winnerId: id })}>{p('wins', { name: name(id) })}</button>)}
+        {stage.submittedCount === 0 && <button type="button" className="ghost small-button" onClick={() => setRepicking(true)}>{p('changePair')}</button>}</div>}
+      {canBet && <button type="button" className="primary db-submit" disabled={disabled || !choice} onClick={() => { if (choice) send('submission.submit', { stageRunId: stage.id, value: { kind: 'bet', playerId: choice } }); }}>
+        {choice ? p('betOn', { name: name(choice) }) : so('pickWinner')}</button>}
+    </div>;
+  }
   return <div className={`duel${poolPlaying ? ' duel-pool-playing' : ''}`} role="region" aria-label={p('duel')}>
     <div className={`duel-vs${boardUp ? ' duel-compact' : ''}`}>{[a, b].map((id, index) => { const bets = duel.bets.find(entry => entry.playerId === id)?.count ?? 0;
       return <div key={id} className={`duel-side${winner === id ? ' winner' : winner ? ' loser' : ''}`}>

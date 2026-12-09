@@ -6,6 +6,7 @@ import { Avatar } from '../players/avatar.js';
 import { answeredSeats } from '../ui/growing-lists.js';
 import { translate } from '../i18n/texts.js';
 import { ROOM_TEXTS } from './room.text.js';
+import { formatPoints } from './results.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 import { SOCIAL_TEXTS } from './social.text.js';
 import { ENDING_MS, formatRemaining, StageTimer, useTimerTotal } from './stage-timer.js';
@@ -20,10 +21,24 @@ type Player = RoomSnapshot['players'][number];
  * Phones get one quiet line with a time bar instead of the room bar; the shared screen a chip, who answered and the clock.
  */
 export const isQuestionStage = (stage: Stage | null | undefined, showingScene: boolean): stage is Stage =>
-  Boolean(stage && ((stage.kind === 'collect' && stage.input) || (stage.kind === 'vote' && stage.ballot?.length)) && showingScene && !stage.revealed && stage.status !== 'VOID');
+  Boolean(stage && (((stage.kind === 'collect' || stage.kind === 'route') && stage.input) || (stage.kind === 'vote' && stage.ballot?.length) || bettingDuel(stage) || (stage.kind === 'challenge' && stage.status === 'ACTIVE')) && showingScene && !stage.revealed && stage.status !== 'VOID');
+
+/** A team round where each team's captain answers for the team (boards QPhone_captain, QPhone_member*, QTv_team). */
+export const captainRound = (stage: Stage) => Boolean(stage.teams && !stage.teams.forming && stage.teams.answers === 'captain');
+
+/** A duel while bets are open (boards SPhone_duel, SPhone_duelist, STv_duel); pool and the games themselves keep their own screens. */
+export const bettingDuel = (stage: Stage) => Boolean(stage.kind === 'duel' && stage.duel?.duelistIds && !stage.duel.winnerId && stage.status === 'ACTIVE' && !stage.duel.practicePlayerId
+  && stage.duel.pick !== 'teams' && !(stage.duel.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball'));
+
+/** The count in the head: “7 of 9 answered”, “6 of 9 voted”, or for a duel “8 bets placed”. */
+export function progressText(stage: Stage, t: ReturnType<typeof useText>): string {
+  if (captainRound(stage)) return translate(SOCIAL_TEXTS, 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length });
+  if (stage.kind === 'duel') return translate(SOCIAL_TEXTS, stage.submittedCount === 1 ? 'betPlacedOne' : 'betsPlaced', { count: stage.submittedCount });
+  return t(progressKey(stage), { count: stage.submittedCount, total: stage.eligibleCount });
+}
 
 /** How many are in: “answered”, or for a vote “voted” (board STv_vote). */
-export const progressKey = (stage: Stage) => stage.kind === 'vote' ? 'progress.voted' as const : 'progress.answered' as const;
+export const progressKey = (stage: Stage) => stage.kind === 'vote' || stage.kind === 'route' ? 'progress.voted' as const : 'progress.answered' as const;
 
 /**
  * A slide the author laid out by hand (placed question, clock, answers, pictures or text boxes) keeps its own
@@ -38,7 +53,10 @@ export const isAuthoredSlide = (stage: Stage): boolean => Boolean(stage.promptPl
  */
 export function questionLabel(stage: Stage, title: string): string {
   const kind = stage.input?.kind;
-  const lead = stage.part ? r('questionOf', stage.part) : stage.kind === 'vote' ? translate(SOCIAL_TEXTS, 'voteRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound')
+  if (stage.kind === 'duel') return `${translate(SOCIAL_TEXTS, 'duelRound')} · ${stage.prompt}`;
+  if (stage.kind === 'challenge') return translate(SOCIAL_TEXTS, 'challengeRound');
+  if (stage.kind === 'minigame') return `${translate(SOCIAL_TEXTS, 'minigameRound')} · ${stage.prompt}`;
+  const lead = stage.part ? r('questionOf', stage.part) : stage.kind === 'vote' ? translate(SOCIAL_TEXTS, 'voteRound') : stage.kind === 'route' ? translate(SOCIAL_TEXTS, 'routeRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound')
     : kind === 'drawing' ? r('drawingRound') : kind === 'media' ? r('pictureRound') : '';
   return lead ? `${lead} · ${title}` : title;
 }
@@ -56,18 +74,21 @@ function useClock(stage: Stage, remaining: number | null) {
 }
 
 /** Phone: one quiet line (what this is, the time) over a thin time bar (boards QPhone_*). */
-export function QuestionHead({ stage, title, remaining, timerRef, team, tools }: {
-  stage: Stage; title: string; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; team?: { name: string; color: string; captain: boolean } | undefined; tools?: ReactNode;
+export function QuestionHead({ stage, title, remaining, timerRef, team, tools, onAbout }: {
+  stage: Stage; title: string; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; team?: { name: string; color: string; captain: boolean } | undefined; tools?: ReactNode; onAbout?: () => void;
 }) {
   const clock = useClock(stage, remaining); const { theme } = useLook(); const t = useText();
   // A style whose timer is a clock face (instead of the numbers) keeps that clock on the phone.
   const ownFace = theme.timerStyle === 'clock' && stage.status === 'ACTIVE';
   // Read out, not shown: once the round is closed, how many answered and that answers are locked (while it is open the saved bar has the count).
-  const progress = stage.status === 'CLOSED' && stage.eligibleCount > 0 ? `${t(progressKey(stage), { count: stage.submittedCount, total: stage.eligibleCount })} · ${t('progress.locked')}` : '';
+  const progress = stage.status === 'CLOSED' && stage.eligibleCount > 0 ? `${progressText(stage, t)} · ${t('progress.locked')}` : '';
   return <div className="q-head" role="group" aria-label={r('thisRound')}>
     <div className="q-head-line">
       <p className="q-head-label">{team && <span className="q-head-team" style={{ background: team.color }} title={r('yourTeam', { team: team.name })}>
-        <span className="visually-hidden">{r('yourTeamHidden')}{team.name}{team.captain ? ` · ${r('youCaptain')}` : ''}</span></span>}{questionLabel(stage, title)}</p>
+        <span className="visually-hidden">{r('yourTeamHidden')}{team.name}{team.captain ? ` · ${r('youCaptain')}` : ''}</span></span>}
+        {/* Tap the round's name: About this round (board Rm_about). */}
+        {onAbout ? <button type="button" className="q-head-about" aria-haspopup="dialog" aria-label={`${questionLabel(stage, title)} · ${r('aboutRound')}`} onClick={onAbout}>{questionLabel(stage, title)}</button> : questionLabel(stage, title)}</p>
+      {!clock && !ownFace && stage.kind === 'challenge' && <p className="q-head-time">{translate(SOCIAL_TEXTS, 'noTimer')}</p>}
       {ownFace ? <div ref={timerRef} className="q-head-time chip-timer"><StageTimer stage={stage} remaining={remaining} /></div>
         : clock && <div ref={timerRef} className={`q-head-time chip-timer is-${clock.state}`}>{stage.status === 'ACTIVE' ? <span role="timer" aria-label={translate(EXTRAS_TEXTS, 'timeLeft')}>{clock.text}</span> : <span>{clock.text}</span>}
           <span className="visually-hidden" role="status">{clock.state === 'up' ? translate(EXTRAS_TEXTS, 'timeUp') : ''}</span></div>}
@@ -107,11 +128,16 @@ export function ScreenHead({ stage, title, players, remaining, timerRef, placedT
 }) {
   const t = useText();
   const faces = (stage.answeredIds ?? []).flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; }).slice(-FACES);
-  const line = `${t(progressKey(stage), { count: stage.submittedCount, total: stage.eligibleCount })}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
+  const line = `${progressText(stage, t)}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
   return <div className="q-screen-head">
     <p className="q-screen-chip">{questionLabel(stage, title)}</p>
-    <div className="q-screen-answered">{faces.length > 0 && <span className="q-screen-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
-      <p className="progress-line">{line}</p></div>
+    {stage.kind === 'challenge' ? <span /> : captainRound(stage) ? <div className="q-screen-answered q-team-chips"><ul aria-label={translate(SOCIAL_TEXTS, 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
+        {stage.teams!.teams.map(team => { const done = Boolean(team.teamId && stage.answeredTeamIds?.includes(team.teamId));
+          return <li key={team.index} data-done={done || undefined} style={{ '--team': team.color } as React.CSSProperties}><TeamBadge team={team} /><span>{team.name}</span>
+            {done ? <Icon name="check" size={14} /> : <span aria-hidden="true">…</span>}<span className="visually-hidden">{done ? ` · ${r('answeredOne')}` : ''}</span></li>; })}</ul>
+      <p className="progress-line" aria-hidden="true">{line}</p></div>
+    : <div className="q-screen-answered">{faces.length > 0 && <span className="q-screen-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
+      <p className="progress-line">{line}</p></div>}
     {placedTimer ? <span className="q-screen-timer" /> : <ScreenClock stage={stage} remaining={remaining} timerRef={timerRef} />}
   </div>;
 }
@@ -133,4 +159,43 @@ export function AnsweredSeats({ stage, players, hint }: { stage: Stage; players:
       <span className="q-seat-name">{player.displayName}<span className="visually-hidden">{done.has(player.id) ? ` · ${r('answeredOne')}` : ''}</span></span></li>)}
     {more > 0 && <li data-done><span className="q-seat q-seat-more">+{more}</span><span className="q-seat-name">{r('moreSeats', { count: more })}</span></li>}
   </ul><p className="q-seats-hint">{hint}</p></>;
+}
+
+/** A challenge done in the room (boards SPhone_challenge, STv_challenge): nothing to tap; the host judges. */
+export function ChallengeCard({ stage, screen }: { stage: Stage; screen: boolean }) {
+  const points = stage.challenge && stage.challenge.maxAwardMilli !== '0' ? formatPoints(stage.challenge.maxAwardMilli) : null;
+  const s = (key: keyof typeof SOCIAL_TEXTS.en, values?: Record<string, string | number>) => translate(SOCIAL_TEXTS, key, values);
+  return screen ? <div className="q-challenge q-challenge-screen"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span>
+    <span className="q-challenge-chips">{points && <span>{s('upToPoints', { points })}</span>}<span>{s('hostJudges')}</span></span></div>
+    : <div className="q-challenge"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span><strong>{s('doItInRoom')}</strong>
+      <span>{points ? s('challengeText', { points }) : s('challengeTextPlain')}</span></div>;
+}
+
+type TeamView = NonNullable<Stage['teams']>['teams'][number];
+/** A team's badge: its colour with its celebration emoji, else its first letter. */
+export function TeamBadge({ team }: { team: TeamView }) {
+  return <span className="q-team-badge" aria-hidden="true" style={{ background: team.color }}>{team.celebration?.emoji ?? team.name.slice(0, 1).toUpperCase()}</span>;
+}
+
+/** Phone, a team round with captains: who answers for your team, and your teammates (boards QPhone_captain, QPhone_member). */
+export function TeamBanner({ stage, players, selfId }: { stage: Stage; players: readonly Player[]; selfId: string | null }) {
+  const teams = stage.teams; const team = teams?.teams.find(entry => entry.index === teams.ownTeamIndex);
+  if (!team) return null;
+  const s = (key: keyof typeof SOCIAL_TEXTS.en, values?: Record<string, string | number>) => translate(SOCIAL_TEXTS, key, values);
+  const captain = players.find(player => player.id === team.captainId); const me = team.captainId === selfId;
+  const members = team.memberIds.flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; });
+  return <div className="q-team-banner" style={{ '--team': team.color } as React.CSSProperties}>
+    <TeamBadge team={team} />
+    <span className="q-team-text"><strong>{me ? s('youAnswerFor', { team: team.name }) : s('answersFor', { name: captain?.displayName ?? '…', team: team.name })}</strong>
+      <small>{me ? s('talkOver') : s('helpOut', { name: captain?.displayName ?? '…' })}</small></span>
+    <span className="q-team-faces" aria-hidden="true">{members.slice(0, 5).map(player => <span key={player.id} className={player.id === team.captainId ? 'is-captain' : undefined}>
+      {player.id === team.captainId && <Icon name="crown" size={12} />}<Avatar look={player.look} size={26} /></span>)}</span>
+  </div>;
+}
+
+/** Phone, a teammate while the captain has not answered yet (board QPhone_member). */
+export function CaptainChoosing({ name }: { name: string }) {
+  const s = (key: keyof typeof SOCIAL_TEXTS.en, values?: Record<string, string | number>) => translate(SOCIAL_TEXTS, key, values);
+  return <div role="status" className="answer-in q-saved q-choosing"><span className="q-saved-icon q-choosing-icon" aria-hidden="true"><Icon name="crown" size={18} /></span>
+    <span className="q-saved-text"><strong>{s('choosing', { name })}</strong><small>{s('choosingSub')}</small></span></div>;
 }

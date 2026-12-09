@@ -17,48 +17,18 @@ main.host-page > section { margin: 0; }
 @media (max-width: 820px) { main.host-page { padding: 16px 16px 40px; gap: 16px; } }
 .local-owner-signin { margin: 20px 0; }
 
-/* Your games: one card per game (name and two badges, then its actions), and a compact "New game" row. */
-.my-games-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
-.my-games-section .my-games-head h2, .my-games-head h2 { margin: 0; }
-/* New game and Import sit on the right of the heading; each opens a dialog. */
-.my-games-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
-.my-games-tools button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: 10px; font-weight: 700;
-  background: transparent; color: inherit; border: 1px solid light-dark(#cfc7e6, #4a4466); }
-.my-games-tools button.primary { background: #6d3fd6; border-color: #6d3fd6; color: #fff; }
-.my-games-tools button:hover:not(.primary) { background: light-dark(#f4f1fc, #2a2738); }
-.my-games-tools button.primary:hover { background: #5b31bf; }
-.my-games-count { padding: 2px 10px; border-radius: 999px; background: light-dark(#f1edfb, #2c2840); font-size: .85rem; font-weight: 700; }
-.my-games-empty { margin: 0 0 8px; opacity: .8; }
-.my-games { display: grid; gap: 12px; margin: 0 0 24px; }
-.my-game { display: grid; gap: 12px; margin: 0; padding: 16px 18px; border-radius: 16px; border: 1px solid light-dark(#e3def2, #3a3550); border-left: 5px solid #6d3fd6; background: light-dark(#fff, #1e1c28); }
-.my-game-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.my-game-info h3 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
 .game-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .badge { padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; line-height: 1.5; background: light-dark(#eeeaf7, #2c2840); }
 .badge.good { background: light-dark(#dff3e6, #183526); color: light-dark(#14532d, #a7e8bf); }
 .badge.warn { background: light-dark(#fdecd2, #3d2a10); color: light-dark(#7a4300, #ffcf8a); }
-.my-game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.my-game-actions button, .my-game-actions .button-link, .new-game button { min-height: 40px; padding: 8px 16px; border-radius: 10px; font-weight: 600;
+.new-game button { min-height: 40px; padding: 8px 16px; border-radius: 10px; font-weight: 600;
   background: transparent; color: inherit; border: 1px solid light-dark(#cfc7e6, #4a4466); }
-.my-game-actions button:hover:not(:disabled), .my-game-actions .button-link:hover { background: light-dark(#f4f1fc, #2a2738); }
-.my-game-actions .primary, .new-game button.primary { background: #6d3fd6; border-color: #6d3fd6; color: #fff; }
-.my-game-actions .primary:hover, .new-game button.primary:hover:not(:disabled) { background: #5b31bf; }
-/* Removing sits apart on the right and only looks dangerous once you confirm. */
-.my-game-actions .quiet-danger, .my-game-confirm { margin-left: auto; }
-.my-game-actions .quiet-danger { border-color: currentColor; background: transparent; color: light-dark(#9d1717, #ffb4b4); }
-.my-game-actions .quiet-danger:hover:not(:disabled) { background: light-dark(#fdecec, #3a1c22); }
-.my-game-confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; }
-.my-game-actions button.danger { background: light-dark(#b42318, #f97066); border-color: transparent; color: light-dark(#fff, #2a0d0b); }
-/* Stays red on hover: the general hover background above would leave its light text unreadable. */
-.my-game-actions button.danger:hover:not(:disabled) { background: light-dark(#912018, #fda29b); }
-.my-game-note { margin: 0; font-size: .9rem; opacity: .85; }
-.my-game-problems { margin: 0; padding: 10px 12px 10px 28px; border-radius: 10px; background: light-dark(#fff6e8, #2d2414); font-size: .92rem; }
-.my-game-problems li { margin: 0 0 4px; }
+.new-game button.primary { background: #6d3fd6; border-color: #6d3fd6; color: #fff; }
+.new-game button.primary:hover:not(:disabled) { background: #5b31bf; }
 .new-game { display: grid; gap: 14px; }
 .new-game label { font-size: .9rem; font-weight: 600; gap: 6px; }
 .new-game input:not([type=radio]), .new-game select { min-height: 44px; }
 .new-game button { min-height: 44px; }
-@media (max-width: 700px) { .my-game-actions .quiet-danger, .my-game-confirm { margin-left: 0; } .my-games-tools { margin-left: 0; width: 100%; } .my-games-tools button { flex: 1; justify-content: center; } }
 
 /* Your open rooms: one row per room, its name and badges on the left, the button on the right (no list bullets or indent). */
 .open-rooms { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -91,8 +61,6 @@ main.host-page > section { margin: 0; }
 .custom-badge { color: light-dark(#5b31bf, #c9b6ff); font-weight: 700; opacity: 1 !important; }
 .restore-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
 /* Who made a game (and whether it was shared with you), as a small label under its title. */
-.my-game-meta { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: light-dark(#5d5873, #b8b2cf); font-size: .85rem; }
-.my-game-author { font-weight: 700; }
 .game-editor-open { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .game-editor-open::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: light-dark(#19724b, #97edbc); }
 
@@ -123,14 +91,11 @@ main.host-page > section { margin: 0; }
 .import-game pre.guide { min-width: 0; margin: 0; overflow-wrap: anywhere; padding: 12px; border-radius: 10px; background: light-dark(#f7f5fc, #25222f); font-size: .82rem; white-space: pre-wrap; }
 
 /* No stray space under the last game in Your games. */
-.my-games { margin-bottom: 0; }
-.my-games-tools button { white-space: nowrap; }
 
 /* Phones: less card padding, and the header buttons share one row. */
 @media (max-width: 820px) {
   main.host-page > section { padding: 16px; }
   .host-head { align-items: flex-start; }
-  .my-games-tools button { padding: 6px 10px; font-size: .92rem; }
 }
 
 /* The built-in games, under your own: one quiet row each (cover, name and length, buttons on the right). */
@@ -224,35 +189,15 @@ main.host-page > section { margin: 0; }
 .host-panel-features li > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--ui-soft); }
 .host-panel-foot { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 20px 20px; border-top: 1px solid var(--ui-border-soft); }
 .host-panel-ask { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 400 .8125rem/1.3 var(--ui-font); }
-main.host-page > section:is(.host-rooms, .host-choose) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+main.host-page > section:is(.host-rooms, .host-choose, .games-page) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 @media (max-width: 820px) { main.host-page { padding: 20px 16px 40px; } }
 
 /*
  * Your games as a table (board HostGames): Game | Status | Last edited | Actions, one row per game, its problems
  * under it. The same markup as before, laid out in columns on a wide window; narrow windows keep the cards.
  */
-.my-games-find { display: flex; align-items: center; gap: 8px; width: min(260px, 100%); height: 36px; margin: 0 0 12px auto; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-muted); }
-.my-games-find input { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ui-text); font: 400 .875rem/1 var(--ui-font); }
-.my-games-find:focus-within { border-color: var(--ui-accent); box-shadow: var(--ui-focus-ring); }
-.my-games-columns { display: none; } .my-games-foot { margin: 12px 0 0; font: 400 .8125rem/1.4 var(--ui-font); color: var(--ui-muted); }
 @media (min-width: 1000px) {
-  .my-games-columns, .my-games .my-game { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1fr) auto; column-gap: 20px; align-items: center; }
-  .my-games-columns { padding: 10px 18px; border: 1px solid var(--ui-border); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--ui-chrome); font: 600 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
-  .my-games-columns span:last-child { text-align: right; }
-  .my-games-columns + .my-games, .my-games-columns + .my-games-empty + .my-games { gap: 0; border: 1px solid var(--ui-border); border-radius: 0 0 14px 14px; background: var(--ui-panel); overflow: hidden; }
-  .my-games .my-game { row-gap: 8px; padding: 12px 18px; border: 0; border-radius: 0; background: none; box-shadow: none; } .my-games .my-game + .my-game { border-top: 1px solid var(--ui-border); }
-  .my-games .my-game-info, .my-games .my-game-meta { display: contents; }
-  .my-games .my-game-info h3 { grid-column: 1; grid-row: 1; font: 600 .9375rem/1.3 var(--ui-font); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .my-games .game-badges { grid-column: 2; grid-row: 1; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .my-games .my-game-meta > span { grid-column: 3; grid-row: 1; font: 400 .8125rem/1.35 var(--ui-font); color: var(--ui-muted); }
-  .my-games .my-game-meta > .my-game-author { grid-column: 1; grid-row: 2; margin-top: -8px; font-weight: 400; } .my-games .my-game-meta > .game-editor-open { grid-column: 3; grid-row: 2; margin-top: -8px; color: var(--ui-accent-text); }
-  .my-games .my-game-actions { grid-column: 4; grid-row: 1; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; }
-  .my-games .my-game-actions button, .my-games .my-game-actions .button-link { min-height: 32px; padding: 0 12px; border-radius: 8px; font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; }
-  .my-games .my-game-actions .quiet-danger, .my-games .my-game-confirm { margin-left: 0; }
-  .my-games .my-game-note, .my-games .my-game-problems { grid-column: 1 / -1; }
-  .my-games .my-game-problems { background: light-dark(#fef3c7, #3b2a0a); color: light-dark(#78350f, #fcd34d); }
 }
-.my-games .game-badges { justify-content: flex-start; }
 
 /* New game (board HostNew): the name, what to start from as tiles, Cancel and Create at the bottom right. */
 .new-game .start-from { display: grid; gap: 6px; } .new-game .start-from-title { margin: 0; font-size: .9rem; font-weight: 600; }
@@ -283,3 +228,107 @@ main.host-page > section:is(.host-rooms, .host-choose) { padding: 0; border: 0; 
 .import-two .import-form button.primary { align-self: flex-end; }
 .import-two > .guide { grid-column: 1 / -1; margin-top: 16px; }
 @media (max-width: 760px) { .import-game.import-two { grid-template-columns: minmax(0, 1fr); gap: 16px; } .import-two .import-how { padding-right: 0; border-right: 0; } .import-two .import-text { min-height: 160px; } }
+
+/* Your games (boards HostGames, HostPhoneGames): the head with Import and New game, tabs and Find a game, then the table. */
+main.host-page.games { padding: 28px 40px 40px; gap: 0; }
+.games-page { display: flex; flex-direction: column; gap: 20px; font-family: var(--ui-font); color: var(--ui-text); }
+.games-head { display: flex; align-items: flex-end; gap: 12px; }
+.games-title { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.games-title h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.games-title span { font-size: 14px; color: var(--ui-muted); }
+.games-tools { display: flex; gap: 12px; }
+.games-page button { font: inherit; margin: 0; min-height: 0; box-shadow: none; }
+.games-page .games-import, .games-page .games-new { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-text); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.games-page .games-new { border-color: transparent; background: var(--ui-accent); color: var(--ui-on-accent); }
+.games-page .games-new:hover { background: var(--ui-accent-hover); }
+.games-page .games-import:hover { background: var(--ui-hover); }
+.games-new kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 5px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: none; color: inherit; font: 600 11px var(--ui-font); opacity: .8; }
+.games-bar { display: flex; align-items: center; gap: 10px; }
+.games-tabs { display: flex; padding: 3px; border-radius: 10px; background: var(--ui-soft); margin-right: auto; }
+.games-page .games-tabs button { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.games-page .games-tabs button[aria-checked=true] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
+.games-tabs .short { display: none; }
+.games-find { display: flex; align-items: center; gap: 8px; width: 240px; height: 34px; padding: 0 10px; box-sizing: border-box; border-radius: 9px; border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-muted); }
+.games-find:focus-within { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); }
+.games-page .games-find input { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ui-text); font: 400 13px var(--ui-font); box-shadow: none; }
+.games-empty { margin: 0; color: var(--ui-muted); }
+.games-foot { margin: 0; font-size: 12px; color: var(--ui-muted); }
+.games-table { display: flex; flex-direction: column; border-radius: 14px; background: var(--ui-panel); border: 1px solid var(--ui-border); }
+.games-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) 140px 120px 236px; align-items: center; gap: 16px; min-height: 64px; padding: 8px 16px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border-soft); }
+.games-row:last-child { border-bottom: 0; }
+.games-row:not(.head):hover { background: var(--ui-hover); }
+.games-row.head { min-height: 38px; height: 38px; padding: 0 16px; border-bottom-color: var(--ui-border); font-size: 12px; font-weight: 600; color: var(--ui-muted); }
+.games-row .end { text-align: right; }
+.games-game { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.games-cover { flex: none; width: 44px; height: 32px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06); }
+.games-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.games-name strong { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.games-name small { font-size: 12px; color: var(--ui-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.games-name .phone-only { display: none; }
+.games-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.games-page .games-chip { height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; box-sizing: border-box; }
+.games-chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.games-chip.ok { background: color-mix(in srgb, #16A34A 16%, transparent); color: var(--ui-ok); }
+.games-chip.draft { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.games-chip.none { background: var(--ui-soft); color: var(--ui-muted); }
+.games-page button.games-chip.warn { gap: 4px; border: 0; background: var(--ui-warn-bg); color: var(--ui-warn); cursor: pointer; }
+.games-edited { font-size: 13px; color: var(--ui-muted); }
+.games-editors { display: flex; }
+.games-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.games-page .games-button { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 8px; border: 1px solid var(--ui-border); background: transparent; color: var(--ui-text); font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.games-page .games-button:hover:not(:disabled) { background: var(--ui-hover); }
+.games-page .games-button.main.ink { border-color: transparent; background: var(--ui-text); color: var(--ui-bg); }
+.games-page .games-button.main.accent { border-color: transparent; background: var(--ui-accent); color: var(--ui-on-accent); }
+.games-page .games-button.main.ink:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-text) 86%, var(--ui-bg)); }
+.games-page .games-button.main.accent:hover:not(:disabled) { background: var(--ui-accent-hover); }
+.games-page .games-button.main.off { color: var(--ui-muted); opacity: .7; }
+.games-more { position: relative; display: flex; }
+.games-more-space { width: 32px; }
+.games-page .games-more-button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ui-text); cursor: pointer; }
+.games-page .games-more-button:hover, .games-page .games-more-button[aria-expanded=true] { background: var(--ui-hover); }
+.games-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 1px; min-width: 200px; padding: 6px; border-radius: var(--ui-radius-popover); border: 1px solid var(--ui-border); background: var(--ui-panel); box-shadow: 0 14px 36px var(--ui-shadow-far); transform-origin: top right; }
+.games-page .games-menu button { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ui-text); font-size: 13px; font-weight: 500; text-align: start; cursor: pointer; }
+.games-page .games-menu button .app-icon { color: var(--ui-muted); }
+.games-page .games-menu button:hover:not(:disabled) { background: var(--ui-hover); }
+.games-page .games-menu button.danger, .games-page .games-menu button.danger .app-icon { color: var(--ui-danger); }
+.games-page .games-menu button:disabled { opacity: .5; cursor: default; }
+.games-problems { grid-column: 1 / -1; margin: 4px 0 6px 56px; padding: 10px 12px; border-radius: 10px; background: var(--ui-warn-bg); transform-origin: top; }
+.games-problems ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.games-problems li { margin: 0; }
+.games-problem { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 13px; color: var(--ui-warn); text-decoration: none; }
+.games-problem strong { font-weight: 600; }
+.games-problem span { flex: 1; }
+.games-problem em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 12px; font-weight: 600; white-space: nowrap; }
+a.games-problem:hover em { text-decoration: none; translate: 2px 0; transition: translate var(--ui-dur-hover) var(--ui-ease-out); }
+@media (max-width: 1100px) { .games-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) 110px 236px; } .games-editors, .games-row.head > :nth-child(4) { display: none; } }
+/* On a phone (board HostPhoneGames): New game and Import side by side, short tabs, each game a card with Edit and the main action. */
+@media (max-width: 760px) {
+  main.host-page.games { padding: 16px 16px 110px; }
+  .games-head { display: block; }
+  .games-title { display: none; }
+  .games-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .games-tools .games-new { order: -1; }
+  .games-page .games-import, .games-page .games-new { justify-content: center; height: 46px; border-radius: 12px; font-size: 14px; }
+  .games-new kbd, .games-import .app-icon { display: none; }
+  .games-page .games-new .app-icon { display: none; }
+  .games-bar { flex-direction: column; align-items: stretch; }
+  .games-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+  .games-page .games-tabs button { height: 34px; font-weight: 600; }
+  .games-tabs .long { display: none; } .games-tabs .short { display: inline; }
+  .games-find { width: auto; }
+  .games-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; gap: 8px; padding: 12px 14px; }
+  .games-row.head { display: none; }
+  .games-game { grid-column: 1 / 3; grid-row: 1; } .games-status { grid-column: 1 / -1; grid-row: 2; } .games-edited, .games-editors { display: none; }
+  .games-cover { width: 40px; height: 30px; }
+  .games-name strong { font-size: 15px; }
+  .games-name small:not(.phone-only) { display: none; } .games-name .phone-only { display: block; }
+  .games-actions { display: contents; }
+  .games-more { grid-column: 3; grid-row: 1; justify-self: end; }
+  .games-page .games-more-button { width: 40px; height: 40px; border-radius: 10px; }
+  .games-actions > .games-button { grid-row: 3; height: 40px; border-radius: 10px; font-size: 14px; }
+  .games-actions > .games-button:first-child { grid-column: 1; } .games-actions > .games-button.main { grid-column: 2 / -1; }
+  .games-problems { grid-column: 1 / -1; }
+  .games-actions > .games-button.main:first-child { grid-column: 1 / -1; }
+  .games-page.few .games-find { display: none; }
+  .games-problems { margin: 0; }
+}

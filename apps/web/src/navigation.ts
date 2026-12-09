@@ -17,7 +17,7 @@ export function onNavigate(changed: () => void) {
 export function isUnavailablePageError(cause: unknown) {
   const code = cause instanceof Error ? cause.message : cause;
   return typeof code === 'string' && [
-    'UNAUTHORIZED', 'FORBIDDEN', 'ORIGIN_REJECTED', 'AUTH_UNAVAILABLE', 'CREDENTIAL_EXPIRED',
+    'UNAUTHORIZED', 'SEAT_TAKEN', 'FORBIDDEN', 'ORIGIN_REJECTED', 'AUTH_UNAVAILABLE', 'CREDENTIAL_EXPIRED',
     'NOT_FOUND', 'ROOM_NOT_AVAILABLE', 'INVALID_COMMAND',
   ].includes(code);
 }

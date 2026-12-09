@@ -30,6 +30,9 @@ function inkOn(color: string) {
   return .2126 * r + .7152 * g + .0722 * b > .4 ? '#18181b' : '#ffffff';
 }
 
+/** A game's cover as a background: its look's colours, or the quiet panel colour when there is none. */
+export const coverBackground = (colors?: { from: string; to: string } | undefined) => colors ? `linear-gradient(135deg, ${colors.from}, ${colors.to})` : 'var(--ui-soft)';
+
 /** Your open rooms (canvas boards Host, HostClose): two cards a row, the code big (click to copy), Return to room; ✕ asks first. */
 export function OpenRooms({ rooms, busy, onReturn, onClose }: { rooms: Room[]; busy: boolean; onReturn: (room: Room) => void; onClose: (room: Room) => void }) {
   const t = useTexts(HOSTING_TEXTS);
@@ -64,9 +67,9 @@ type Card = {
  * Choose a game (canvas boards HostNoSel, Host, HostBar): find a game, filter by what is in it, your games and the built-in
  * games as cards in their own colours. Picking a card opens its panel: what it is, rounds and time, what is in it, Open room.
  */
-export function GameGrid({ builtIn, mine, busy, onOpenBuiltIn, onOpenMine, onEditBuiltIn, onRestoreBuiltIn, onManage }: {
+export function GameGrid({ builtIn, mine, busy, onOpenBuiltIn, onOpenMine, onEditBuiltIn, onRestoreBuiltIn }: {
   builtIn: BuiltIn[]; mine: Mine[]; busy: boolean; onOpenBuiltIn: ((key: string) => void) | null; onOpenMine: ((gameId: string) => void) | null;
-  onEditBuiltIn?: ((key: string) => void) | undefined; onRestoreBuiltIn?: ((key: string) => void) | undefined; onManage?: (() => void) | undefined;
+  onEditBuiltIn?: ((key: string) => void) | undefined; onRestoreBuiltIn?: ((key: string) => void) | undefined;
 }) {
   const t = useTexts(HOSTING_TEXTS);
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState<Feature | null>(null); const [selected, setSelected] = useState<string | null>(null);
@@ -101,7 +104,6 @@ export function GameGrid({ builtIn, mine, busy, onOpenBuiltIn, onOpenMine, onEdi
   const yours = grid(mineCards, 'yourGames'); const builtIns = grid(builtInCards, 'builtInGames');
   return <section className={`host-choose${current ? ' with-panel' : ''}`} aria-labelledby="choose-heading">
     <div className="host-choose-head"><h2 id="choose-heading">{t('chooseGame')}</h2>
-      {onManage && <Button kind="secondary" size="sm" icon="pencil" label={t('manageGames')} onClick={onManage} />}
       <label className="host-search"><Icon name="search" size={16} /><input ref={search} type="search" value={query} placeholder={t('findGame')} aria-label={t('findGame')} onChange={event => setQuery(event.target.value)} /><kbd aria-hidden="true">/</kbd></label></div>
     {used.length > 1 && <div className="host-filters" role="radiogroup" aria-label={t('chooseGame')}>
       <button type="button" role="radio" aria-checked={filter === null} onClick={() => setFilter(null)}>{t('filterAll')}</button>
@@ -117,7 +119,7 @@ function Cover({ card, large = false }: { card: Card; large?: boolean }) {
   const t = useTexts(HOSTING_TEXTS);
   const colors = card.colors; const ink = colors ? inkOn(colors.from) : '#18181b';
   const meta = card.stageCount !== undefined && card.minutes !== undefined ? t(card.branches ? 'cardRoundsUpTo' : card.stageCount === 1 ? 'cardRoundOne' : 'cardRounds', { count: card.stageCount, minutes: card.minutes }) : null;
-  return <div className={`host-cover${large ? ' large' : ''}`} style={colors ? { background: `linear-gradient(135deg, ${colors.from}, ${colors.to})`, color: ink } : undefined}>
+  return <div className={`host-cover${large ? ' large' : ''}`} style={colors ? { background: coverBackground(colors), color: ink } : undefined}>
     {card.badge && !large && <span className="host-cover-badge">{card.badge}</span>}
     <strong>{card.title}</strong>
     {large ? meta && <small>{meta}</small> : colors?.answers && <span className="host-cover-stripes" aria-hidden="true">{colors.answers.map((color, index) => <i key={index} style={{ background: color }} />)}</span>}

@@ -43,3 +43,190 @@
 .room.q-screen .answers-slot .ballot-rows .ballot-text { align-self: center; font-size: calc(22 * var(--qf)); font-weight: 650; line-height: 1.3; }
 .room.q-screen .answers-slot .ballot-rows :is(.ballot-yours, .saved-vote-badge) { display: none; }
 .room.q-screen .answers-slot .ballot-rows .own-entry { opacity: 1; }
+
+/* ── Party choice: big coloured routes (SPhone_route, …route4; STv_route). Colours are the game's answer colours. ── */
+.room.q-phone .route-hint { margin: -4px 0 0; }
+/* Chrome does not stretch a fieldset's rows: the fieldset steps aside and the routes share the form's height (as QPhone tiles do). */
+.room.q-phone .answer-form:has(> .route-tiles) { gap: 10px; min-height: 420px; }
+.room.q-phone .answer-form > .route-tiles { display: contents; }
+.room.q-phone .route-tiles > .tile { flex: 1 1 0; }
+.room.q-phone .route-tiles > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.q-phone .route-tiles .tile { position: relative; display: flex; align-items: center; gap: 16px; min-height: 0; padding: 18px; border-radius: min(22px, var(--r-radius)); text-align: left;
+  font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; box-shadow: none; }
+.room.q-phone .route-tiles .route-arrow { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: min(16px, var(--r-radius)); background: rgb(255 255 255 / .2); font-size: 28px; }
+.room.q-phone .route-tiles .tile:has(input:checked) { box-shadow: 0 0 0 4px var(--r-text); }
+.room.q-phone .route-tiles:has(input:checked) .tile:not(:has(input:checked)) { opacity: .5; }
+.room.q-phone .route-tiles .tile:has(input:checked)::after { content: "✓" / ""; flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; border-radius: 50%; background: #fff; color: #111; font-size: 18px; font-weight: 900; }
+.room.q-phone .route-tiles .tile:has(input:disabled) { cursor: default; }
+@media (prefers-reduced-motion: no-preference) { .room.q-phone .route-tiles .tile:has(input:checked)::after { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) both; } }
+
+.room.q-screen .options-board.route { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(24 * var(--qu)); height: calc(380 * var(--qu)); }
+.room.q-screen .options-board.route li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: calc(10 * var(--qu)); min-height: 0; box-sizing: border-box;
+  padding: calc(28 * var(--qu)) calc(28 * var(--qu)) calc(46 * var(--qu)); border-radius: min(calc(28 * var(--qu)), var(--r-radius)); overflow: hidden; font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.1; text-align: left; }
+.room.q-screen .options-board.route li > .answer-mark { margin: 0; padding: 0; min-width: 0; border: 0; background: none; font-size: calc(56 * var(--qf)); line-height: 1; }
+.room.q-screen .options-board.route li > span { font-size: inherit; }
+.room.q-screen .options-board.route li > .route-count { font-size: calc(20 * var(--qf)); font-weight: 500; opacity: .85; }
+.room.q-screen .options-board.route .route-bar { position: absolute; left: calc(28 * var(--qu)); right: calc(28 * var(--qu)); bottom: calc(20 * var(--qu)); height: calc(8 * var(--qu)); border-radius: 999px; background: rgb(255 255 255 / .25); }
+.room.q-screen .options-board.route .route-bar > span { display: block; height: 100%; border-radius: 999px; background: #fff; transition: width 600ms cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .room.q-screen .options-board.route .route-bar > span { transition: none; } }
+.route-count, .route-bar { display: none; }
+.room.q-screen .options-board.route :is(.route-count, .route-bar) { display: block; }
+
+/* ── Teams being made (SPhone_teams, STv_teams): a card per team in the team's colour ─────────────────────────── */
+.room .team-board { display: flex; flex-direction: column; gap: 10px; }
+.room .team-board .tb-hint { margin: -4px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
+.room.q-screen .stage-card > .team-forming-slot, .room.q-screen .stage-card > div:has(> .team-board) { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.room .team-board .tb-cards { display: flex; flex-direction: column; gap: 10px; }
+.room .team-board .tb-card { display: flex; flex-direction: column; gap: 10px; min-height: 0; margin: 0; padding: 14px; border: 0; border-radius: min(20px, var(--r-radius)); background: var(--r-surface); color: var(--r-text);
+  box-shadow: none; text-align: left; font: inherit; }
+.room .team-board button.tb-card { cursor: pointer; }
+.room .team-board .tb-card.mine { box-shadow: 0 0 0 2px var(--team); }
+.room .team-board button.tb-card:focus-visible { outline: 3px solid var(--r-text); outline-offset: 2px; }
+.room .team-board button.tb-card:disabled:not(.mine) { opacity: .55; cursor: default; }
+.room .team-board button.tb-card.mine:disabled { opacity: 1; }
+.room .team-board .tb-head { display: flex; align-items: center; gap: 10px; }
+.room .team-board .tb-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--team); }
+.room .team-board .tb-name { flex: 1; min-width: 0; font-size: calc(19px * var(--r-scale, 1)); font-weight: 800; overflow-wrap: anywhere; }
+.room .team-board .tb-count { flex: none; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.room .team-board .tb-people { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.room .team-board .tb-faces { flex: none; display: flex; padding-right: 8px; }
+.room .team-board .tb-faces > .avatar { margin-right: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-surface); }
+.room .team-board .tb-names { min-width: 0; margin: 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.35; }
+.room .team-board .tb-mine { display: flex; align-items: center; gap: 6px; color: var(--r-accent); font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; }
+.room .team-board .tb-mine .app-icon { stroke-width: 3; }
+.room .team-board .tb-note { margin: 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.4; }
+.room .team-board .tb-own { display: flex; flex-direction: column; gap: 10px; }
+.room .team-board :is(.team-start, .team-celebration-summary) { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); margin: 0; }
+.room .team-board .tb-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.room .team-board .tb-chips > li { display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 8%, transparent);
+  font-size: 17px; font-weight: 650; }
+.room .team-board .tb-chips > li > .avatar { border-radius: 50%; }
+.room .team-board .tb-bench { display: flex; flex-direction: column; gap: 10px; }
+.room .team-board .tb-bench > p { margin: 0; color: var(--r-muted); }
+
+/* Shared screen: three across, a colour band on top, every member as a chip (STv_teams). */
+.room.q-screen .team-board { flex: 1; justify-content: center; gap: calc(20 * var(--qu)); }
+.room.q-screen .team-board .tb-hint { display: none; }
+.room.q-screen .team-board .tb-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(20 * var(--qu)); }
+.room.q-screen .team-board .tb-card { gap: calc(14 * var(--qu)); padding: calc(24 * var(--qu)); border-radius: min(calc(26 * var(--qu)), var(--r-radius)); box-shadow: inset 0 calc(6 * var(--qu)) 0 var(--team); }
+.room.q-screen .team-board .tb-head { align-items: baseline; }
+.room.q-screen .team-board .tb-dot { display: none; }
+.room.q-screen .team-board .tb-name { font-size: calc(30 * var(--qf)); }
+.room.q-screen .team-board .tb-count { font-size: calc(20 * var(--qf)); }
+.room.q-screen .team-board .tb-chips { gap: calc(8 * var(--qu)); }
+.room.q-screen .team-board .tb-chips > li { height: calc(40 * var(--qu)); padding: 0 calc(14 * var(--qu)) 0 calc(5 * var(--qu)); font-size: calc(17 * var(--qf)); }
+.room.q-screen .team-board .tb-chips > li > .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; }
+.room.q-screen .team-board :is(.tb-names, .tb-bench > p) { font-size: calc(19 * var(--qf)); }
+.room.q-screen .q-team-head + * { margin-top: 0; }
+
+/* ── Duel while bets are open (SPhone_duel, SPhone_duelist, STv_duel) ─────────────────────────────────────────── */
+.room .duel-board { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.room .duel-board .db-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 0; }
+.room .duel-board .db-side { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 0; margin: 0; padding: 16px 8px; border: 0; border-radius: min(22px, var(--r-radius));
+  background: var(--r-surface); color: var(--r-text); box-shadow: none; text-align: center; font: inherit; }
+.room .duel-board button.db-side { cursor: pointer; }
+.room .duel-board .db-side.chosen { box-shadow: 0 0 0 3px var(--r-accent); }
+.room .duel-board button.db-side:focus-visible { outline: 3px solid var(--r-text); outline-offset: 2px; }
+.room .duel-board .db-side > .avatar { border-radius: 50%; }
+.room .duel-board .db-side > strong { max-width: 100%; font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; overflow-wrap: anywhere; }
+.room .duel-board .db-sub { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.4; }
+.room .duel-board .db-vs-mark { order: 1; color: var(--r-muted); font-size: calc(20px * var(--r-scale, 1)); font-weight: 900; }
+@media (prefers-reduced-motion: no-preference) { .room .duel-board .db-vs-mark { animation: db-vs 1.6s ease-in-out infinite; } }
+@keyframes db-vs { 50% { transform: scale(1.08); } }
+.room .duel-board .db-duelist { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 16px; border-radius: min(24px, var(--r-radius)); background: var(--r-surface); text-align: center; }
+.room .duel-board .db-duelist > strong { font-size: calc(22px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
+.room .duel-board .db-duelist .db-sub { font-size: calc(14px * var(--r-scale, 1)); }
+.room .duel-board .db-pair { display: flex; align-items: center; gap: 14px; }
+.room .duel-board .db-pair .avatar { border-radius: 50%; }
+.room .duel-board .db-stakes { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); }
+.room .duel-board .db-stakes :is(.duel-stakes-row, .duel-chips) { margin: 0; }
+.room .duel-board .db-host { margin: 0; }
+.room.q-phone .duel-board > .db-submit { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; flex: none; margin-top: auto; min-height: 56px;
+  border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
+.room.q-phone .duel-board > .db-submit:disabled { opacity: 1; background: color-mix(in srgb, var(--r-accent) 45%, var(--r-bg2, #000)); color: color-mix(in srgb, var(--r-accent-ink) 70%, transparent); }
+.db-split { display: none; }
+
+/* Shared screen: two big faces with VS between, the bets as one split bar. */
+.room.q-screen .duel-board { justify-content: center; gap: calc(30 * var(--qu)); }
+.room.q-screen .duel-board .db-vs { gap: calc(40 * var(--qu)); padding: 0 calc(60 * var(--qu)); }
+.room.q-screen .duel-board .db-side { gap: calc(14 * var(--qu)); padding: 0; background: none; }
+.room.q-screen .duel-board .db-side > .avatar { width: calc(190 * var(--qu)) !important; height: calc(190 * var(--qu)) !important; box-shadow: 0 0 0 calc(8 * var(--qu)) var(--r-surface); background: var(--r-surface); }
+.room.q-screen .duel-board .db-side > strong { font-size: calc(40 * var(--qf)); }
+.room.q-screen .duel-board .db-sub { font-size: calc(20 * var(--qf)); }
+.room.q-screen .duel-board .db-vs-mark { color: var(--r-accent); font-size: calc(64 * var(--qf)); }
+.room.q-screen .duel-board .db-split { display: flex; height: calc(16 * var(--qu)); margin: 0 calc(120 * var(--qu)); border-radius: 999px; overflow: hidden; background: var(--r-surface); }
+.room.q-screen .duel-board .db-split > span { transition: width 600ms cubic-bezier(.2, .8, .2, 1); }
+.room.q-screen .duel-board .db-split > span:first-child { background: var(--a1, var(--r-accent)); }
+.room.q-screen .duel-board .db-split > span:last-child { background: var(--a2, var(--r-ok)); }
+.room.q-screen .duel-board .db-stakes { align-self: center; flex-direction: row; padding: calc(10 * var(--qu)) calc(18 * var(--qu)); font-size: calc(18 * var(--qf)); }
+@media (prefers-reduced-motion: reduce) { .room.q-screen .duel-board .db-split > span { transition: none; } }
+.room.q-phone div:has(> .duel-board) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+
+/* ── Challenge done in the room (SPhone_challenge, STv_challenge) ─────────────────────────────────────────────── */
+.room .q-challenge { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 18px; border-radius: min(24px, var(--r-radius)); background: var(--r-surface); text-align: center; }
+.room .q-challenge .q-challenge-icon { font-size: 44px; line-height: 1; }
+.room .q-challenge .q-challenge-icon .app-icon { width: 1em; height: 1em; }
+.room .q-challenge > strong { font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; }
+.room .q-challenge > span:last-child { color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); line-height: 1.5; }
+.room .q-challenge.q-challenge-screen { flex: 1; justify-content: center; gap: calc(22 * var(--qu)); padding: 0; background: none; }
+.room .q-challenge-screen .q-challenge-icon { font-size: calc(90 * var(--qf)); }
+.room .q-challenge-screen .q-challenge-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(16 * var(--qu)); }
+.room .q-challenge-screen .q-challenge-chips > span { padding: calc(16 * var(--qu)) calc(26 * var(--qu)); border-radius: min(calc(20 * var(--qu)), var(--r-radius)); background: var(--r-surface); color: var(--r-text);
+  font-size: calc(26 * var(--qf)); font-weight: 800; line-height: 1.2; }
+@media (prefers-reduced-motion: no-preference) { .room .q-challenge:not(.q-challenge-screen) { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; } }
+
+/* ── How it works, before a round (SPhone_explain, STv_explain) ───────────────────────────────────────────────── */
+.room .explain-board { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; margin: 0; padding: 0; text-align: left; background: none; border: 0; }
+.room .explain-board .eb-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: min(22px, var(--r-radius)); background: var(--r-surface); }
+.room .explain-board .explain-text { margin: 0; color: var(--r-text); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.55; text-align: left; }
+.room .explain-board .eb-facts { display: flex; gap: 8px; }
+.room .explain-board .eb-fact { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: min(14px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 8%, transparent); }
+.room .explain-board .eb-fact > small { color: var(--r-muted); font-size: calc(11px * var(--r-scale, 1)); font-weight: 600; }
+.room .explain-board .eb-fact > strong { font-size: calc(17px * var(--r-scale, 1)); font-weight: 800; }
+.room .explain-board .eb-ready { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 400; }
+.room .explain-board .eb-faces { display: flex; padding-right: 6px; }
+.room .explain-board .eb-faces > .avatar { margin-right: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-bg1, var(--r-bg2)); background: var(--r-surface); }
+.room.q-phone .explain-board > :is(.eb-ok, .q-saved) { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; flex: none; margin-top: auto; }
+.room.q-phone .explain-board > .eb-ok { min-height: 56px; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
+.room.q-phone div:has(> .explain-board) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+
+/* Shared screen: the text large and quiet, what is at stake as chips; who is ready is in the head. */
+.room.q-screen div:has(> .explain-board) { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.room.q-screen .explain-board { flex: 0 0 auto; align-items: center; gap: calc(24 * var(--qu)); }
+.room.q-screen .explain-board .eb-card { align-items: center; gap: calc(24 * var(--qu)); padding: 0; background: none; }
+.room.q-screen .explain-board .explain-text { max-width: calc(900 * var(--qu)); color: var(--r-muted); font-size: calc(28 * var(--qf)); line-height: 1.45; text-align: center; }
+.room.q-screen .explain-board .eb-facts { gap: calc(16 * var(--qu)); }
+.room.q-screen .explain-board .eb-fact { flex: none; padding: calc(16 * var(--qu)) calc(26 * var(--qu)); border-radius: min(calc(20 * var(--qu)), var(--r-radius)); background: var(--r-surface); }
+.room.q-screen .explain-board .eb-fact > small { display: none; }
+.room.q-screen .explain-board .eb-fact > strong { font-size: calc(26 * var(--qf)); }
+.room.q-screen .explain-board .eb-ready { display: none; }
+
+/* ── Team rounds where captains answer (QPhone_captain, QPhone_member, QPhone_memberIn, QTv_team) ─────────────── */
+.q-team-badge { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 800; line-height: 1; }
+.room .q-team-banner { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: min(14px, var(--r-radius)); background: var(--r-surface); }
+.room .q-team-banner .q-team-badge { width: 34px; height: 34px; border-radius: 9px; font-size: 18px; }
+.room .q-team-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.room .q-team-text > strong { font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.room .q-team-text > small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.3; }
+.room .q-team-faces { flex: none; display: flex; padding-top: 8px; }
+.room .q-team-faces > span { position: relative; margin-left: -6px; }
+.room .q-team-faces .avatar { border-radius: 50%; box-shadow: 0 0 0 2px var(--r-surface); background: var(--r-surface); }
+.room .q-team-faces .is-captain > .app-icon { position: absolute; left: 50%; top: -10px; translate: -50% 0; color: var(--r-text); }
+/* A teammate: the tiles dim and cannot be tapped until the captain picks; the pick then stands out. */
+.room.q-phone .q-member .tile:has(input:disabled) { filter: saturate(.65) brightness(.6); opacity: 1; }
+.room.q-phone .answer-form:has(.tile input:checked) .tile:not(:has(input:checked)) { filter: saturate(.6) brightness(.5); }
+.room .q-choosing { background: var(--r-surface); }
+.room .q-choosing .q-choosing-icon { background: #b7791f; color: #fff; }
+.room.q-phone .answer-form > .q-saved { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin-top: auto; }
+
+/* Shared screen: which teams answered, as chips in the head; a line under the question. */
+.room .q-team-chips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(10 * var(--qu, 1px)); }
+.room .q-team-chips li { display: flex; align-items: center; gap: calc(8 * var(--qu, 1px)); height: calc(42 * var(--qu, 1px)); box-sizing: border-box; padding: 0 calc(12 * var(--qu, 1px)) 0 calc(6 * var(--qu, 1px));
+  border-radius: 999px; border: calc(2 * var(--qu, 1px)) solid transparent; background: var(--r-surface); color: var(--r-muted); font-size: calc(17 * var(--qf, 1px)); font-weight: 700; }
+.room .q-team-chips li[data-done] { border-color: var(--team); background: color-mix(in srgb, var(--team) 12%, transparent); color: var(--r-text); }
+.room .q-team-chips li > .app-icon { color: var(--r-ok); stroke-width: 3; }
+.room .q-team-chips .q-team-badge { width: calc(28 * var(--qu, 1px)); height: calc(28 * var(--qu, 1px)); border-radius: 50%; font-size: calc(15 * var(--qf, 1px)); }
+.room .q-team-chips li:not([data-done]) .q-team-badge { opacity: .6; }
+.room.q-screen .q-captains-hint { align-self: center; display: flex; align-items: center; gap: calc(8 * var(--qu)); margin: calc(-12 * var(--qu)) 0 0; padding: calc(6 * var(--qu)) calc(16 * var(--qu)); border-radius: 999px;
+  background: var(--r-surface); color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; }
+.q-captains-hint { margin: 0; }

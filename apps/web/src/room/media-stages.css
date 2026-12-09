@@ -1,0 +1,65 @@
+/* Media stages on the redesign's boards (canvas page 19). */
+
+/* Shared screen: the clip in its frame, a thin time bar, and “Paused by the host” or “One moment…” over it. */
+.stage-media.video, .stage-media.audio, .clip-frame { position: relative; }
+.clip-frame { width: 100%; }
+.clip-bar { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 14px; padding: 28px 20px 16px; border-radius: 0 0 var(--r-radius, 16px) var(--r-radius, 16px);
+  background: linear-gradient(transparent, rgb(0 0 0 / .55)); color: #fff; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+.clip-bar-track { flex: 1; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .3); overflow: hidden; }
+.clip-bar-track > span { display: block; height: 100%; background: #fff; }
+.clip-overlay { position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border-radius: 999px;
+  background: rgb(10 8 20 / .82); color: #fff; font-size: 21px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.clip-overlay .app-icon { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .clip-spin { animation: clip-spin 900ms linear infinite; }
+}
+@keyframes clip-spin { to { rotate: 1turn; } }
+
+/* Host: the clip on the screen now (boards MHost, MHost_buffer, MHost_error). */
+.clip-controls { display: grid; gap: 10px; padding: 14px 0 4px; }
+.clip-controls .clip-kicker { margin: 0; font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--r-muted); }
+.clip-poster { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; max-height: 220px; border-radius: 14px; overflow: hidden; color: #111;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #e0a32b 100%); }
+.clip-poster > .app-icon { color: rgb(0 0 0 / .85); }
+.clip-poster-spin { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+.clip-poster-error { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 16px; background: rgb(0 0 0 / .6); color: #fff; text-align: center; }
+.clip-poster-error strong { font-size: 15px; }
+.clip-poster-error span { font-size: 12px; color: rgb(255 255 255 / .8); }
+.clip-line { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.clip-line strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.clip-line span { flex: none; color: var(--r-muted); font-variant-numeric: tabular-nums; }
+.clip-track { height: 4px; border-radius: 2px; background: var(--r-line); overflow: hidden; }
+.clip-track > span { display: block; height: 100%; border-radius: inherit; background: var(--r-accent); }
+.clip-source { margin: -4px 0 2px; font-size: 12px; color: var(--r-muted); }
+.room .clip-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0; padding: 0 14px; border-radius: 12px;
+  font-size: 15px; font-weight: 650; white-space: nowrap; }
+.clip-buttons { display: grid; grid-template-columns: 1fr 1.2fr .9fr; gap: 8px; }
+.room .clip-controls :is(.clip-button, .clip-skip) { border: 1px solid var(--r-line); background: var(--r-card); color: var(--r-text); }
+.room .clip-controls .clip-main { border: 0; background: var(--r-text); color: var(--r-bg2, #fff); }
+.room .clip-controls .clip-skip { width: 100%; }
+.clip-failed { display: grid; gap: 8px; }
+.room .clip-controls .clip-retry { border: 0; background: var(--r-accent); color: var(--r-accent-ink, #fff); }
+.clip-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--r-muted); }
+.room .clip-controls button:disabled { opacity: .55; }
+
+/* Phones while the screen plays: a strip over the answers (MPhone_music), or eyes or ears up (MPhone_watch, MPhone_listen). */
+.media-strip { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--r-card); font-size: 13px; font-weight: 600; }
+.media-strip-bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+.media-strip-bars i { display: block; width: 4px; height: 60%; border-radius: 2px; background: var(--r-accent); }
+.media-strip-bars i:nth-child(2) { height: 100%; } .media-strip-bars i:nth-child(3) { height: 45%; } .media-strip-bars i:nth-child(4) { height: 80%; }
+@media (prefers-reduced-motion: no-preference) {
+  .media-strip-bars i { animation: media-bar 900ms ease-in-out infinite alternate; transform-origin: bottom; }
+  .media-strip-bars i:nth-child(2) { animation-delay: -300ms; } .media-strip-bars i:nth-child(3) { animation-delay: -600ms; } .media-strip-bars i:nth-child(4) { animation-delay: -150ms; }
+}
+@keyframes media-bar { from { scale: 1 .35; } to { scale: 1 1; } }
+.media-eyes { display: grid; justify-items: center; gap: 8px; padding: 24px 8px; text-align: center; }
+.media-eyes-tile { display: grid; place-items: center; width: 120px; height: 120px; margin-bottom: 14px; border-radius: 28px; background: var(--r-card); font-size: 58px; line-height: 1; }
+.media-eyes-title { margin: 0; font-size: 26px; font-weight: 800; }
+.media-eyes-text { margin: 0; font-size: 15px; color: var(--r-muted); }
+.media-strip { justify-self: stretch; width: 100%; box-sizing: border-box; }
+
+/* Shared screen: the picture or clip in its own rounded frame, no letterbox around it (boards MTv_picture, MTv_video). */
+.room.q-screen .composition-media .stage-media:not(.cropped) :is(img, video) { width: auto; max-width: 100%; margin-inline: auto; background: none; border-radius: calc(20 * var(--qu, 1px)); box-shadow: 0 calc(18 * var(--qu, 1px)) calc(50 * var(--qu, 1px)) rgb(0 0 0 / .35); }
+.room.q-screen .stage-media.video { justify-self: center; }
+.room.q-screen .clip-bar { border-radius: 0 0 calc(20 * var(--qu, 1px)) calc(20 * var(--qu, 1px)); }
+.composition-media:has(> div > :is(.media-strip, .media-eyes)) { width: 100%; }

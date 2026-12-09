@@ -82,7 +82,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       // The last revealed round that gave players points: what a scoreboard shows as each player's gain and move.
       const lastScored = await tx.stageRun.findFirst({ where: { sessionId: session.id, revealedAt: { not: null }, scores: { some: { recipientPlayerId: { not: null } } } }, orderBy: { revealedAt: 'desc' }, select: { id: true } });
       const lastAwards = lastScored ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: lastScored.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
-      const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true }, orderBy: { receivedAt: 'asc' } }) : [];
+      const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
       const judged = current && stageEntry && judging(stageEntry) ? await tx.stageJudgment.findMany({ where: { stageRunId: current.id }, select: { playerId: true }, orderBy: { playerId: 'asc' } }) : [];
       const revealed = Boolean(current?.revealedAt);
       const awards = current && revealed ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: current.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
@@ -187,7 +187,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           timerMs: 'durationMs' in entry.stage && typeof entry.stage.durationMs === 'number' ? entry.stage.durationMs : null,
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
           // Who answered (never what): the faces next to “7 of 9 answered”. Left out where teams answer as one.
-          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
+          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
+          // Which teams answered (never what), where a captain answers for the team: the chips on the shared screen (board QTv_team).
+          ...(context?.answers === 'captain' && submissions.some(row => row.teamId) ? { answeredTeamIds: [...new Set(submissions.flatMap(row => row.teamId ? [row.teamId] : []))] } : {}),
           ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),
           submittedCount: submissions.length, eligibleCount: choice ? choice.voterCount : eligible?.success ? eligible.data.playerIds.length : 0,
           // The host's judging: a challenge, or a writing, upload or drawing round with host points.

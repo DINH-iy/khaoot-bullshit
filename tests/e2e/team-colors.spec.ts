@@ -65,7 +65,7 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await picker.getByLabel('Hex code').press('Enter');
     await picker.getByLabel('Hex code').press('Escape');
     await shoot(host, 'teams-2-host');
-    await expect(ben.locator('.team-column.mine')).toHaveCSS('--team', '#123456');
+    await expect(ben.locator('.tb-card.mine')).toHaveCSS('--team', '#123456');
 
     // Once the teams are made: each phone wears its team colour along the top, and the chip shows only the colour.
     await host.getByRole('button', { name: 'Start round with these teams' }).click();
@@ -73,8 +73,8 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await expect(ada.getByRole('heading', { name: 'Two plus two?' })).toBeVisible();
     await expect(ada.locator('main.room')).toHaveCSS('border-top-color', 'rgb(43, 179, 163)');
     await expect(ben.locator('main.room')).toHaveCSS('border-top-color', 'rgb(18, 52, 86)');
-    await expect(ada.locator('.team-flag')).toHaveCSS('background-color', 'rgb(43, 179, 163)');
-    expect(await ada.locator('.team-flag').evaluate(chip => [...chip.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim())).toBe('');
+    await expect(ada.locator('.q-head-team')).toHaveCSS('background-color', 'rgb(43, 179, 163)');
+    expect(await ada.locator('.q-head-team').evaluate(chip => [...chip.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim())).toBe('');
     await shoot(ada, 'teams-3-phone-in-team');
   } finally {
     await Promise.all(phones.map(context => context.close()));

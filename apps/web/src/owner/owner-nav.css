@@ -1,59 +1,53 @@
-/* The header of the host menu and the admin pages (OwnerNav), in the page's own colours: the logo and the main
-   places on the left (the current one underlined), Feedback and the owner's menu on the right. */
-.app-header { display: flex; align-items: center; gap: 8px 20px; max-width: 1280px; margin: 0 auto; padding: 10px 28px; box-sizing: border-box; border-bottom: 1px solid light-dark(#e3def2, #2c2840); }
-.app-brand { font-weight: 900; font-size: 1.35rem; letter-spacing: -.02em; color: inherit; text-decoration: none; }
-.app-brand span { color: #ffb400; }
-.app-main ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.app-main li { margin: 0; }
-.app-main a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: inherit; text-decoration: none; font-weight: 600; opacity: .72; border-radius: 10px; }
-.app-main a:hover { opacity: 1; background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07)); }
-.app-main a[aria-current=page] { opacity: 1; font-weight: 800; }
-.app-main a[aria-current=page]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; border-radius: 3px; background: light-dark(#6d3fd6, #b9a2ff); }
-.app-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.app-header button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid light-dark(#d9d3ea, #3a3550); background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
-.app-header button:hover { background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07)); }
-.app-header .app-main button { padding: 0 12px; border: 0; border-radius: 10px; font-weight: 600; opacity: .72; }
-.app-header .app-main button:hover:not(:disabled) { opacity: 1; }
-.app-header .app-main button:disabled { opacity: .45; cursor: default; }
-.app-header a:focus-visible, .app-header button:focus-visible, .app-menu a:focus-visible, .app-logo-button:focus-visible { outline: 3px solid light-dark(#6d3fd6, #b9a2ff); outline-offset: 2px; }
-.app-owner { position: relative; }
-.app-header .app-owner-button { padding-left: 5px; }
-.app-header .app-owner-button.here { border-color: light-dark(#6d3fd6, #b9a2ff); }
-.app-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffcf4a; color: #2a1d00; font-size: .85rem; }
-.app-caret { font-size: .75em; opacity: .7; }
-/* The menus (the owner's, and the editor's logo menu). */
-.app-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; min-width: 15rem; margin: 0; padding: 6px; list-style: none; display: grid; gap: 2px; border-radius: 14px; border: 1px solid light-dark(#e3def2, #3a3550); background: light-dark(#fff, #1e1c28); color: light-dark(#1d1d22, #eceef3); box-shadow: 0 14px 40px rgb(0 0 0 / .25); }
-.app-menu li { margin: 0; }
-.app-menu a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 9px; color: inherit; text-decoration: none; font-weight: 600; }
-.app-menu a:hover { background: light-dark(#f1edfb, #2c2840); }
-.app-menu a[aria-current=page] { background: light-dark(#f1edfb, #2c2840); font-weight: 800; }
-.app-menu a svg { width: 16px; opacity: .75; }
-/* The editor's logo is the button for its menu. */
-.app-logo-menu { position: relative; flex: none; }
-.editor .app-logo-button { width: auto; min-height: 40px; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 9px; border: 1px solid var(--e-border); background: var(--e-panel); color: var(--e-text); cursor: pointer; }
-.editor .app-logo-button:is(:hover, [aria-expanded="true"]) { background: var(--e-accent-soft); border-color: var(--e-accent); }
-.app-logo-mark { line-height: 1; transform: translateY(-.1em); }
-.app-logo-caret { width: 14px; height: 14px; flex: none; }
-.app-logo-button[aria-expanded="true"] .app-logo-caret { transform: rotate(180deg); }
-.app-menu.app-navigation { left: 0; right: auto; width: min(17rem, calc(100vw - 32px)); min-width: 0; max-height: calc(100dvh - 72px); overflow: auto; align-content: start; gap: 3px; padding: 7px; border-color: var(--e-border); background: var(--e-panel); color: var(--e-text); }
-.app-navigation-heading { margin: 0; padding: 6px 10px 3px; color: var(--e-muted); font-size: .75rem; font-weight: 700; }
-.app-navigation-heading.owner-heading { border-top: 1px solid var(--e-border); margin-top: 3px; padding-top: 8px; }
-.app-navigation-links { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.app-navigation a { min-height: 40px; padding: 5px 10px; font-size: .94rem; }
-.app-navigation a[aria-current="page"] { color: var(--e-text); background: var(--e-accent-soft); }
-.app-navigation a .app-current-mark { margin-inline-start: auto; color: var(--e-accent); opacity: 1; }
-/* Phones: Feedback shows only its icon; the main places stay. */
-@media (max-width: 640px) {
-  .app-header { padding: 8px 12px; gap: 6px; flex-wrap: wrap; }
-  /* Only the icon shows; the words stay for screen readers (and the button keeps its name). */
-  .app-feedback span, .app-owner-button > span:nth-child(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .app-main a, .app-header .app-main button { padding: 0 8px; }
+/* The owner bar (owner-nav.tsx; boards HostNoSel, HostGames, HostPhone): 56 high on the calm app tokens. */
+.owner-bar { position: sticky; top: 0; z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; height: 56px; padding: 0 12px; box-sizing: border-box;
+  background: var(--ui-chrome); border-bottom: 1px solid var(--ui-border); color: var(--ui-text); font: 400 14px/1.2 var(--ui-font); }
+.owner-start, .owner-end { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.owner-start { position: relative; }
+.owner-end { justify-content: flex-end; gap: 6px; }
+.owner-bar button { font: inherit; color: inherit; margin: 0; min-height: 0; box-shadow: none; }
+.owner-bar .owner-p { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px 0 4px; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted); cursor: pointer; }
+.owner-bar .owner-p:hover, .owner-bar .owner-p[aria-expanded=true] { background: var(--ui-hover); }
+.owner-p-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--ui-text); color: var(--ui-bg); font: 700 15px/1 Georgia, serif; }
+.owner-name { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.owner-title { display: none; }
+.owner-tabs { display: flex; padding: 3px; border-radius: 10px; background: var(--ui-soft); }
+.owner-tab { display: flex; align-items: center; justify-content: center; gap: 7px; width: 104px; height: 30px; box-sizing: border-box; border-radius: 8px; color: var(--ui-muted); font-size: 13px; font-weight: 500; text-decoration: none;
+  transition: background-color var(--ui-dur-hover) var(--ui-ease-out), color var(--ui-dur-hover) var(--ui-ease-out); }
+.owner-tab:hover { color: var(--ui-text); }
+.owner-tab[aria-current=page] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
+.owner-tab.disabled { opacity: .45; cursor: not-allowed; }
+.owner-tab:focus-visible, .owner-bar :focus-visible, .owner-dock :focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.owner-join { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; color: var(--ui-muted); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.owner-join:hover { background: var(--ui-hover); color: var(--ui-text); }
+.owner-language { position: relative; }
+.owner-bar .owner-lang { height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.owner-bar .owner-lang:hover, .owner-bar .owner-lang[aria-expanded=true] { background: var(--ui-hover); }
+.owner-avatar { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ui-accent); color: var(--ui-on-accent); font-size: 12px; font-weight: 600; }
+/* The p. menu and the language menu: grow from their button's corner. */
+.owner-menu { position: absolute; top: calc(100% + 8px); z-index: 80; display: grid; gap: 1px; min-width: 232px; max-height: calc(100dvh - 72px); overflow: auto; padding: 6px; box-sizing: border-box;
+  border-radius: var(--ui-radius-popover); border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 14px 36px var(--ui-shadow-far); }
+.owner-menu.start { left: 0; transform-origin: top left; }
+.owner-menu.end { right: 0; min-width: 168px; transform-origin: top right; }
+.owner-menu > a, .owner-bar .owner-menu > button { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent;
+  color: var(--ui-text); font-size: 13px; font-weight: 500; text-align: start; text-decoration: none; cursor: pointer; }
+.owner-menu > a .app-icon, .owner-menu > button .app-icon { color: var(--ui-muted); }
+.owner-menu > a:hover, .owner-bar .owner-menu > button:hover:not(:disabled), .owner-menu > a[aria-current=page] { background: var(--ui-hover); }
+.owner-bar .owner-menu > button:disabled { opacity: .5; cursor: default; }
+.owner-menu .owner-menu-check { margin-inline-start: auto; color: var(--ui-accent); }
+.owner-menu-head { margin: 6px 0 0; padding: 8px 10px 4px; border-top: 1px solid var(--ui-border-soft); color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+/* Phones: the floating bar at the bottom (board HostPhone). */
+.owner-dock { display: none; }
+@media (max-width: 760px) {
+  .owner-bar { display: flex; gap: 8px; height: 56px; padding: 0 8px 0 12px; }
+  .owner-bar .owner-p { padding: 0; }
+  .owner-bar .owner-p .ui-turn, .owner-name, .owner-tabs, .owner-join { display: none; }
+  .owner-p-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 17px; }
+  .owner-title { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 650; }
+  .owner-start { flex: 1; }
+  .owner-bar .owner-lang { width: 44px; height: 44px; padding: 0; border-radius: 12px; font-weight: 700; }
+  .owner-avatar { width: 32px; height: 32px; margin-right: 6px; font-size: 13px; }
+  .owner-dock { position: fixed; left: 12px; right: 12px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 60; display: grid; padding: 4px; border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-panel) 86%, transparent); border: 1px solid var(--ui-border); box-shadow: 0 6px 20px rgb(24 24 27 / .12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-family: var(--ui-font); }
+  .owner-dock .owner-tab { flex-direction: column; gap: 2px; width: auto; height: 48px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .owner-dock .owner-tab[aria-current=page] { background: var(--ui-accent-soft); color: var(--ui-accent-text); box-shadow: none; }
 }
-.app-header .text-icon, .app-menu .text-icon { width: 1em; height: 1em; flex: none; }
-.app-avatar .text-icon { width: 15px; height: 15px; }
-/* The language of the host, editor and admin screens (i18n/language-picker.tsx). */
-.app-menu-language { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 6px; margin-top: 4px; padding: 8px 6px 2px 10px; border-top: 1px solid var(--e-border); color: var(--e-muted); font-size: .8rem; }
-.app-menu-language select { width: 100%; min-height: 36px; border-radius: 8px; }
-/* Editor before any game was opened in this browser: shown, but gray and not a link. */
-.app-main .app-link-disabled { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 600; color: light-dark(#a7a3b3, #6c6880); cursor: not-allowed; }
-.app-navigation-links .app-link-disabled { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; color: light-dark(#a7a3b3, #6c6880); cursor: not-allowed; }

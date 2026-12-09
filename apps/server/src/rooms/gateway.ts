@@ -44,6 +44,9 @@ export function createRoomGateway(client: PrismaClient, config: Config) {
           actor: credential.role === 'HOST' ? { role: 'host', creatorId: credential.session.hostId, credentialProof: proof } : { role: 'display', sessionId, credentialProof: proof } };
       }
       const player = await client.playerCredential.findUnique({ where: { tokenHash: hash }, include: { player: { include: { session: true } } } });
+      // A phone whose seat was taken over on another phone (the seat is still in the room, with a newer key) hears so (board StDenied).
+      if (player && player.sessionId === sessionId && player.revokedAt && !player.player.leftAt
+        && await client.playerCredential.count({ where: { sessionId, playerId: player.playerId, revokedAt: null } })) roomAssert(false, 'SEAT_TAKEN');
       roomAssert(player && player.sessionId === sessionId && !player.revokedAt && !player.player.leftAt, 'UNAUTHORIZED');
       roomAssert(player.expiresAt.getTime() > Date.now(), 'CREDENTIAL_EXPIRED');
       // A local rehearsal is not usable as production guest admission either.

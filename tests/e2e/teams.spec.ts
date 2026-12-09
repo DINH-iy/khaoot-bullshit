@@ -71,7 +71,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     if (process.env['TEAM_SHOTS']) await ben.screenshot({ path: `${process.env['TEAM_SHOTS']}/own-sound.png` });
     await sheet.getByRole('radio', { name: 'Air horn' }).click();
     await sheet.getByRole('button', { name: 'Save' }).click();
-    await expect(host.locator('.team-celebration-summary')).toContainText('🚀 GO RED');
+    await expect(host.getByRole('region', { name: 'Team forming' }).locator('.team-celebration-summary')).toContainText('🚀 GO RED');
     await ben.setViewportSize({ width: 1280, height: 720 });
     await host.getByRole('button', { name: 'Start round with these teams' }).click();
 
@@ -87,7 +87,8 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await expect(ada.getByRole('timer', { name: 'Time left' })).toHaveText(/left$/);
     await ada.getByRole('radio', { name: 'Nile', exact: true }).check();
     await ada.getByRole('button', { name: 'Save answer', exact: true }).click();
-    await expect(ben.getByText('Your team’s answer is in!')).toBeVisible();
+    // The teammate sees who answered what for the team (board QPhone_memberIn).
+    await expect(ben.getByText(/Ada answered (Nile )?for Red/)).toBeVisible();
     await cleo.getByRole('radio', { name: 'Amazon', exact: true }).check();
     await cleo.getByRole('button', { name: 'Save answer', exact: true }).click();
     await host.getByRole('button', { name: 'Close answers' }).click();
@@ -109,6 +110,8 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await expect(ben.getByRole('radio', { name: '8', exact: true })).toBeVisible();
     await expect(ben.locator('.team-flag')).toHaveCount(0);
     await host.getByRole('button', { name: 'Close answers' }).click();
+    // The host's one button goes close → reveal → next.
+    await host.getByRole('button', { name: 'Reveal results' }).click();
 
     // One against the rest, for this round only, judged per side.
     await host.getByRole('button', { name: 'Next', exact: true }).click();

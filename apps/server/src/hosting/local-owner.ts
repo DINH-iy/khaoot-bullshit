@@ -100,7 +100,7 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
         games: builtInGames.map(game => {
           // The owner's published version replaces the built-in in the menu (and in rooms); the description stays.
           const own = custom.get(game.key); const definition = own?.definition ?? game.definition;
-          return { key: game.key, title: definition.title, description: game.description, stageCount: maxPathStages(definition), branches: allStages(definition).some(entry => entry.stage.kind === 'route'), timed: allStages(definition).some(entry => entry.stage.durationMs !== null), ...gameFacts(definition),
+          return { key: game.key, title: definition.title, description: game.description, stageCount: maxPathStages(definition), branches: allStages(definition).some(entry => entry.stage.kind === 'route'), timed: allStages(definition).some(entry => entry.stage.durationMs !== null), ...gameFacts(definition, game.key),
             custom: own ? { gameId: own.gameId, inUse: own.versionId !== null, unpublished: own.unpublished } : null };
         }),
         myGames: await authoring.list(creator.id, access),

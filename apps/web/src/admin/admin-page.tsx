@@ -26,7 +26,7 @@ export function AdminPage() {
     <button type="button" className="primary" onClick={() => location.reload()}>Retry</button> <a href="/">Home</a></main>;
   if (access !== 'owner') return null;
   return <>
-    <OwnerNav current={section === 'feedback' ? 'admin' : section} role="owner" />
+    <OwnerNav current={section === 'feedback' ? 'admin' : section} role="owner" title={TITLES[section]} />
     <main className="admin-page">
       <header className="admin-head"><div><p className="eyebrow">Admin</p><h1>{TITLES[section]}</h1></div></header>
       {section === 'feedback' ? <FeedbackList /> : section === 'people' ? <PeoplePanel /> : section === 'packs' ? <PacksPanel /> : section === 'logs' ? <LogsPanel />

@@ -102,6 +102,16 @@ Reasons used below:
 | Look builder › Photo | A sample photo | The character, until there is a photo | No data. |
 | Look builder on a laptop | — | A 440-wide column over the room | The board is phone only. |
 
+## 11 Loading & errors
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Room closed, phone | “You came 2nd with 3,110 points.” and *See the final scores* | “The host ended <game>.” and only *Join another game* | No data: the phone's room data has no totals once the room is closed. |
+| Room closed, host and shared screen | — | Go to the start page as before | The boards only show the phone. |
+| Seat taken, phone | — | Shown when the phone reconnects and its seat has a newer key; a player the host removed only leaves the room | The server tells the two apart (SEAT_TAKEN). |
+| No connection, phone | “Your answer 1982 is kept…” | “Your answer is kept and sent when you’re back.” (or “Everything you sent is saved.”) | The phone keeps the unsent command, not a label for it. |
+| No connection, phone | The answers greyed out | The answers keep their colours | Greyed-out answers fail the contrast check; the band says enough. |
+
 ## 15 Lobby phone · 21 Dock · 25 Side games
 
 | Where | The board | The app | Why |
@@ -119,6 +129,13 @@ Reasons used below:
 | Side games | Prediction | Not there | The app has no such side game. |
 | Side games sheet | “Side games · 6”, chips next to the title | No count; (i) and chips on their own row | Space for the (i). |
 | Side game page | Only the chips in the bar | Also (i) and close | The rules and a way out. |
+| Chat | No room or team choice | *Room · Team · Private* over the messages | The app has team and private chats. |
+| Chat | — | A small flag beside someone else's message: *Report* | Reporting stays one tap away. |
+| Chat | “Chat, pictures and GIFs disappear…” | “Chat and pictures disappear when the room closes” (the full rule on hover) | No GIFs yet (OPEN_POINTS). |
+| About this round | Opened from the round's name in a minigame | Opened from the round's name in the head line of a question, vote, party-choice, duel-bet or challenge round on the phone; other rounds keep the (i) next to the round | The quiet head line is only on those rounds yet (minigames are a later step). |
+| About this round | A picture of the minigame in the tile | The kind of round as an icon | Question rounds have no picture. |
+| About this round | A *Scoring* row (“Most taps wins”) | No scoring row | The phone does not get the round's points once it has started. |
+| About this round, head | “Round 6 of 12 · Minigame” | “Round 4 of 8 · <game>” for a scene with parts, else the game's title | Same counting as the head line (§17). |
 
 ## 15 Lobby (host and shared screen)
 
@@ -165,6 +182,8 @@ Reasons used below:
 | Phone, saved bar | “Answer saved!” | “Your answer is in!” | Game's text (`answer.saved`). |
 | Phone, saved tile | The tick in the tile's colour | A dark tick on white | One rule for every style's colours. |
 | Phone, writing | *Send answer* | *Save answer* | Game's text (`answer.submit`). |
+| Phone, writing saved | *Change my answer* and “you can still change it” | The answer stays on its card, read-only, over the saved bar | A written answer is final once sent (only a tapped choice can change). |
+| Phone, writing | “Answers are shown without names” in the card, “Everyone votes on the funniest afterwards.” | Only the count in the card | No data on the phone for either line. |
 | Phone, ordering | *Lock in this order* | *Save answer* | Game's text. |
 | Phone, ordering | *Oldest* / *Newest* at the ends | None | No data: the game does not name the ends. |
 | Phone, list | A hint line “One answer. 8 options…” | None | It is the board's own note, not a text of the game. |
@@ -173,6 +192,51 @@ Reasons used below:
 | Clock, phone | Always the time and a bar | A style whose timer is a clock face keeps that clock | Style. |
 | Shared screen, ordering | “Put them in order on your phone: oldest first” | “Put them in order on your phone.” | No data. |
 | Slides laid out by hand | — | Keep their own arrangement and the room bar, while answering and at the reveal | Existing games must not break. |
+| Team round, teammate | A pill “Mila picked this” on the captain's choice | The banner names the captain; no pill on the option | The banner already says who answers for the team. |
+| Team round, host | The team tools on the shared screen | The preview shows the room's team cards; the host's team tools (move players, captains, colours) sit under it | The preview frame is not clickable; the host keeps every tool. |
+| Phone, drawing | “You can see your drawing” over the paper | No label (a blind round keeps its banner) | The open round needs no warning; only blind rounds do. |
+| Phone, drawing | A bin to start over | The turn-back arrow (*Start over*) | The bin means delete elsewhere (red); this clears the paper. |
+| Phone, drawing | The pencil next to the sizes | The eraser (the pen is any size dot) | The pen has no separate tool. |
+| Phone, upload | The card shown while uploading | Same; the screenshot check shows the empty state | The check cannot pick a file part way through. |
+| Phone, time's up | A hint “One answer. 8 options…” | None | As the list above. |
+
+## 18 Social stages
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Vote, head line | “Vote · Caption this” (the writing round's name) | “Vote · <game>” | Scenes have no names (as §17). |
+| Vote, phone button | “Pick the funniest first” | “Pick your favourite first” | The board's word fits one question only. |
+| Vote, saved | *Change my vote* | No button: a vote is final once saved | The server keeps one vote per player (as before); changing it would need a new rule. |
+| Vote with pictures or drawings | — | Keeps its tiles, with “Entry 1…” | No board for it. |
+| Party choice, routes | An icon and a subtitle per route (“A music quiz with snippets”) | The game's answer mark (arrow) and the label | Routes only have a label; no data. |
+| Party choice, colours | Blue, pink, amber, green | The game's answer colours | Style. |
+| Party choice, phone | A tap saves at once; “you can still switch” | Tap a route, then *Save vote*; final once saved | A mis-tap could not be undone: the server keeps one vote. |
+| Party choice, live counts on the phone | A thin bar under each route | Not on the phone; on the shared screen | The phone's route control has no counts yet. |
+| Teams, shared screen faces | Faces of everyone in a team | The players' own avatars | Real avatars. |
+| Teams, host | — | The host keeps the full team tools (move players, captains, colours, shuffle) | The host board for teams is not on page 18. |
+| Duel, bet | Stakes 10 / 50 / 100 / 250 chips and “1 250 chips” | One pick; the stakes line shows the points for the winner and a right bet | Bets are a pick in this game; chip stakes do not exist for duels. |
+| Duel, sides | “Won 2 duels” / “First duel” | “3 bets” | No duel history is kept. |
+| Duel, split bar | The duelists' colours | The game's first two answer colours | Players have no colour of their own. |
+| Duel, head line | “Duel · Rock paper scissors” | “Duel · <the scene's question>” | The question names the duel. |
+| Challenge, phone | “Joris got 80 points” as the host gives them | Not shown while the round is open | Judgments are shown at the reveal. |
+| How it works, head line | “Minigame · Tap race” | The round's own line (as §17) | Same rule as question rounds. |
+| Pool duels, duel games being played | — | Keep their own screens | Head-to-head games are not part of page 18. |
+
+## 19 Media stages
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Host, clip controls | A still from the clip in the tile | The clip's kind as an icon on a gradient | No data: the host's phone does not load the clip itself. |
+| Host, clip controls | “Jaws · trailer” (the file's name) | The scene's title or question | No data: a scene's media carries no name. |
+| Host, clip controls | *Sound on the screen* switch, “Music fades under the clip” | Not there | No such setting yet. |
+| Host, clip failed | “YouTube blocked it on this screen (age limit or region).” | “The shared screen could not load it.” | No data: the screen does not learn why a clip failed. |
+| Shared screen, clip | Only the clip under the question | The answers stay under the clip | Players read the answers from the screen too; the room must keep them. |
+| Shared screen, clip | “Sound on” at the end of the time bar | No sound label | No such setting. |
+| Shared screen, round label | “Video round”, “Picture round” | The game's title | Same rule as the question head (§17). |
+| Shared screen, autoplay blocked | — | The screen shows *Play the video*; the host's controls show the clip paused | Browsers may refuse to play before someone touches the screen. |
+| Phone, music round | “Music round · Song 3 of 10”, the clip's time on the strip | The game's title; the strip without time | No data on phones: only the host hears how the clip is doing. |
+| Phone, eyes on the screen | A time bar under the text | No bar | Same: phones do not get the clip's time. |
+| Phone, cutscene with a clip | The quiet head and only the card | The card inside the round's usual phone screen | Cutscene phones keep their layout until the remaining states (4.5) are done. |
 
 ## 20 Reveal & results
 

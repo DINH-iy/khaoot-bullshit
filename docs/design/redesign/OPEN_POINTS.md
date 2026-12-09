@@ -28,7 +28,18 @@ Each was built one way so work could go on; say if it should be the other.
 
 ## 2. Not built yet
 
-**Steps not started**: 4.2 team rounds (QPhone_captain, …member, …memberIn, QTv_team) · 4.3–4.4 · the rest of 4.6 (StSlow, StNotFound, StDenied, StOffline, toasts, StSkeleton, StTv) · 5.1–5.5 minigames · 6.5 mixer and 7.8 mixer in the editor · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.4 test bench · 8.5 tryout bar · 9.x admin, patch notes, feedback, and the owner bar.
+**Steps not started**: the rest of 4.6 (StSlow, StNotFound, toasts, StSkeleton: app-wide, not the game) · 5.1–5.5 minigames · 6.5 mixer and 7.8 mixer in the editor · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.4 test bench · 8.5 tryout bar · 9.x admin, patch notes, feedback, and the owner bar.
+
+**Loading and errors in the game (4.6)**
+- StRoomGone, StDenied, StOffline and StTv are built but not compared with their boards (the check copy cannot drop a connection or close a room on cue).
+
+**Media stages (4.4)**
+- *Zoom-out picture* (MPhone_zoom, MTv_zoom) and *Get ready for the next round* (MPhone_ready) are new features, not built: a picture scene that starts zoomed in, and a countdown before a round.
+- MTv_paused, MTv_youtube, MHost_buffer and MHost_error are built but not compared with their boards (the check copy cannot make a clip fail or stall on cue).
+- Phones get no clip time (the strip and the eyes card have no bar); relaying the screen's clip status to every phone would add traffic per player.
+
+**Team rounds (4.2)**
+- QPhone_memberIn (a teammate after the captain answered) is built but not compared with its board yet.
 
 **Host controls (6.3)**
 - ★ Undo toasts (“Answers closed · Undo”) and the “Saved” toast after a setting are not built: the server has no undo for close, reveal or next yet.
@@ -39,13 +50,13 @@ Each was built one way so work could go on; say if it should be the other.
 - Every phone screen in a room has the tall room bar; the boards have one quiet line in the lobby and the round's own head in a round.
 - Lobby phone: the dock has no *Chat*; no chips total. LobbyPhoneMore: the board's head (face, name, points, *Edit look*), *During the game* and *Side games* tiles, wide language and *Leave room* buttons.
 - Dock sheets: the menu's line “Side games pause while a round needs you.”; Players without search, *Challenge* per row and the team · points line; the lobby's Scores sheet is empty; *Leave* is still a dialog, not a sheet. React's *Recent* and *This game's own* groups: built in 3.4, but the board check says missing: check.
-- Chat: the DockChat layout (composer, bubbles) is not applied; photos go to the whole room only.
-- *About this round* (Rm_about) is still the (i) popover; it needs the new round header and a round number.
+- Chat: photos go to the whole room only; the GIF button waits for the KLIPY key (point 4). The host's chat keeps the old list.
+- *About this round* in minigames and duels: still the (i) popover (their own head lines come with step 5).
 - Side games: the games' own layouts (play area in the middle, bet row and buttons pinned at the bottom, result pill), Side_packs, Side_reveal, Side_board, Side_wallet, Side_paused.
 - Challenges: the new-challenge form's board layout (faces for Who, 3-column game grid, settings card, the send button pinned).
 
 **Rounds (4.1, 4.5)**
-- Drawing and upload phones and their saved states (QPhone_drawing, …upload, …uploadSaved, …textSaved); the greyed “Time's up” button (QPhone_listLate).
+- QPhone_uploadSaved not compared (needs a real upload in the check); QPhone_listLate captured without a picked answer.
 - QPhone_text: the label inside the card and the “you can change it” tip. QPhone_order: arrows above each other.
 - The editor stage: kicker top centre (board: over the question); the ring can sit under *Add media*.
 - The Feedback tab lies over the right edge of a phone in a round, and shows on the shared screen.
@@ -74,7 +85,7 @@ Each was built one way so work could go on; say if it should be the other.
 
 ## 3. Not compared with their boards yet
 
-KeySignIn, PatchDesktop, PatchPhone, LookChar, FbPanel; JoinPhoneTaken, …Asking, …Linked; LobbyTv30 / 120, LobbyHost30, LobbyHostPhonePlayers, LobbyPhoneClean, LobbyPhoneGames; HostClose, HostBar, HostPhoneGame, HostPhoneImport; DockChat, DockGifs, DockPicture, DockMic, DockLanguage, Rm_break*; QTv_text with answers, QTv_drawing, QTv_drawing40; RTv_cards with a drawing or upload or as a timed show; RPhone_celebrate; SceneCanvasPicture, MinigameGraph, GraphLibraryEdit, MinigameSpec; DlgWheelTest, DlgVersionsBack, DlgTeamsAdd; challenges in their states.
+KeySignIn, PatchDesktop, PatchPhone, LookChar, FbPanel; JoinPhoneTaken, …Asking, …Linked; LobbyTv30 / 120, LobbyHost30, LobbyHostPhonePlayers, LobbyPhoneClean, LobbyPhoneGames; HostClose, HostBar, HostPhoneGame, HostPhoneImport; DockChat, DockGifs, DockPicture, DockMic, DockLanguage, Rm_break*; QTv_text with answers, QTv_drawing, QTv_drawing40; SPhone_duelist (the phone of a duelist), SPhone_route and SPhone_teams saved states, the vote with a choice made; RTv_cards with a drawing or upload or as a timed show; RPhone_celebrate; SceneCanvasPicture, MinigameGraph, GraphLibraryEdit, MinigameSpec; DlgWheelTest, DlgVersionsBack, DlgTeamsAdd; challenges in their states.
 
 Not checked at all: a real phone; 40 players in a question round; more than 9 players on a phone's scoreboard; the team game, minigames, drawing and picture games of the 15 built-in styles as before | after sheets (they ran, nobody looked).
 
@@ -84,7 +95,7 @@ Not checked at all: a real phone; 40 players in a question round; more than 9 pl
 - `look.spec` › Didot: a scene's own title font does not reach the phone's question (the server sends the scene's look; where the phone drops it is not found).
 - `scene-media.spec` › *a song goes on the game's playlist…* (“Advanced mix” order): settle with the mixer (6.5).
 - `minigame-tryout.spec` › *every hosted minigame opens…*: *Pass the pencil* ends 9 px under the dock on a 320 × 568 phone; the games after it were not reached.
-- `arcade.spec` › *a guest opens a lobby…* and *Arcade publishes the full game catalog…*: not looked into.
+- `arcade.spec` › *a guest opens a lobby…* (times out) and *Arcade publishes the full game catalog…* (no 8-ball scores): fail on the last commit too (checked 9 Dec); not looked into.
 - `languages.spec` › *the editor's frame in Dutch*: the Help dialog's tabs and headings are English only since it was rebuilt (the test expects “Sneltoetsen”): with the language pass.
 - The chart list test (decision 12).
 
