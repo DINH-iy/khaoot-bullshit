@@ -39,6 +39,7 @@ import './bar.css';
 import './history.css';
 import '../controls/menus.css';
 import '../flow/flow.css';
+import { gameOutline } from './game-outline.js';
 import '../scene/scene.css';
 import '../scene/media.css';
 import './settings.css';
@@ -255,7 +256,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
     {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onClose={() => setSettings(false)} />}
-    {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
+    {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
       {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} />
@@ -269,9 +270,10 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
 
 /** The whole game as text: to keep a copy, or to give to an AI with a request and import its answer. */
 /** Copy or export (board DlgExport): the game as text to copy or download, or a copy of the game, on two tabs. */
-function ExportPanel({ text, title, scenes, onCopyGame, onClose }: { text: string; title: string; scenes: number; onCopyGame: (() => void) | null; onClose: () => void }) {
+function ExportPanel({ text, outline, title, scenes, onCopyGame, onClose }: { text: string; outline: () => string; title: string; scenes: number; onCopyGame: (() => void) | null; onClose: () => void }) {
   const [copied, setCopied] = useState(false); const t = useTexts(SHELL_TEXTS); const b = useTexts(BAR_TEXTS); const [tab, setTab] = useState<'text' | 'copy'>('text');
-  const download = () => { const url = URL.createObjectURL(new Blob([text], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = `${title.replace(/[^\w-]+/g, '-').slice(0, 60) || 'game'}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  // The exact game (.json, what Import takes back) or a readable outline (.txt).
+  const download = (body: string, type: string, extension: string) => { const url = URL.createObjectURL(new Blob([body], { type })); const link = document.createElement('a'); link.href = url; link.download = `${title.replace(/[^\w-]+/g, '-').slice(0, 60) || 'game'}.${extension}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
   const size = Math.max(1, Math.round(new Blob([text]).size / 1024));
   return <section className="export-panel export-dialog" aria-labelledby="export-heading" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
     <div className="inspector-head export-head"><h2 id="export-heading">{b('copyExport')}</h2><button type="button" className="panel-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></div>
@@ -284,7 +286,8 @@ function ExportPanel({ text, title, scenes, onCopyGame, onClose }: { text: strin
         <p className="hint">{t('exportIntro')}</p>
         <div className="export-text"><textarea readOnly value={text} aria-label={t('gameAsText')} spellCheck={false} onFocus={event => event.currentTarget.select()} />
           <span className="export-facts">{b(scenes === 1 ? 'exportFactsOne' : 'exportFacts', { count: scenes, size })}</span></div>
-        <div className="export-actions"><button type="button" className="export-quiet ui-press" onClick={download}>{b('downloadFile')}</button>
+        <div className="export-actions"><button type="button" className="export-quiet ui-press" onClick={() => download(outline(), 'text/plain;charset=utf-8', 'txt')}>{b('downloadText')}</button>
+          <button type="button" className="export-quiet ui-press" onClick={() => download(text, 'application/json', 'json')}>{b('downloadFile')}</button>
           <button type="button" className="export-main ui-press" onClick={() => { void navigator.clipboard.writeText(text).then(() => setCopied(true)); }}>{copied ? t('copied') : b('copyAll')}</button></div>
       </> : <>
         <p className="hint">{b('makeCopyIntro')}</p>

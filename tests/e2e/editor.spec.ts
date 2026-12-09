@@ -26,8 +26,8 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   const name = `Space writing ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
 
   // No tour: the editor opens straight on the game flow.
   await expect(page.getByRole('application', { name: 'Game flow' })).toBeVisible();
@@ -92,8 +92,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await expect(previewArea.locator('.phone-screen .minigame-preview-target')).toContainText('10 sec');
   await page.getByRole('button', { name: 'Try this scene' }).click();
   const popup = page.getByRole('dialog', { name: 'Preview' });
-  await expect(popup.locator('.phone-screen .minigame-preview')).toBeVisible();
-  await popup.getByRole('button', { name: 'Start practice' }).click();
+  // Try this scene starts the game at once (no Start practice).
   await popup.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(popup.getByRole('status')).toContainText('off');
   await popup.getByRole('button', { name: 'Back to editing', exact: true }).click();
@@ -122,8 +121,8 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
 
   await expect(page.getByRole('application', { name: 'Game flow' })).toBeVisible();
   await expect(page.locator('.scene-card')).toHaveCount(5);
@@ -234,6 +233,11 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await expect(decides.getByRole('button', { name: 'The host' })).toHaveAttribute('aria-pressed', 'true');
   await expect(props.getByRole('group', { name: 'On a tie' })).toHaveCount(0);
   await expect(props.getByRole('group', { name: 'Next', exact: true })).toHaveCount(0);
+  // Random: nobody votes, so no tie rules either.
+  await decides.getByRole('button', { name: 'Random' }).click();
+  await expect(decides.getByRole('button', { name: 'Random' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(props.getByRole('group', { name: 'On a tie' })).toHaveCount(0);
+  await decides.getByRole('button', { name: 'The host' }).click();
   await props.getByRole('button', { name: 'Scene actions' }).click();
   await page.getByRole('menuitem', { name: 'Change where it leads (Flow editor)' }).click();
   await expect(page.getByRole('tab', { name: 'Flow editor' })).toHaveAttribute('aria-selected', 'true');
@@ -281,8 +285,8 @@ async function openCopy(page: Page, baseURL: string, name: string, desktop = tru
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   await expect(page.locator('.scene-card')).toHaveCount(5);
 }
 
@@ -318,8 +322,8 @@ test('choices that need a description open a popup with cards: a duel’s game a
   const name = `Cards test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   await page.getByRole('button', { name: 'Add scene', exact: true }).click();
   await page.getByRole('tab', { name: 'Games' }).click();
   await page.getByRole('menuitem', { name: /^Head-to-head duel/ }).click();
@@ -367,8 +371,8 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   const name = `Sections test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   const inspector = page.getByRole('complementary');
   const add = async (tab: string, item: RegExp, kind?: RegExp) => {
     await page.getByRole('button', { name: 'Add scene', exact: true }).click();
@@ -406,8 +410,8 @@ test('View mode: look through a game without changing it by accident; Edit chang
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   // View only is in the p. menu; the bar then shows a View only badge.
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitemcheckbox', { name: 'View only' }).click();
   await expect(page.getByRole('button', { name: /^Viewing/ })).toBeVisible();
@@ -1106,8 +1110,8 @@ test('right-clicking a scene or an arrow opens its own menu instead of the brows
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   await expect(page.locator('.scene-card')).toHaveCount(5);
   await fit(page);
 

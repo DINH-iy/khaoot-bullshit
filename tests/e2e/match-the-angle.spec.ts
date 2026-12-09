@@ -22,7 +22,6 @@ test('Match the Angle works in editor practice and in a live room with a touch c
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await host.getByRole('button', { name: 'Try this scene' }).click();
   const practice = host.getByRole('dialog', { name: 'Preview' });
-  await practice.getByRole('button', { name: 'Start practice' }).click();
   const practiceDial = practice.getByRole('slider', { name: 'Ray angle' });
   await expect(practiceDial).toHaveAttribute('aria-valuenow', '0');
   await practiceDial.press('ArrowLeft');

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeHostFold, closeRoundsByHand, openHostFold } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, hostTools, openHostFold } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -43,11 +43,13 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
     const stop = phone.getByRole('button', { name: 'Stop', exact: true });
     await expect(stop).toBeVisible();
     await expect(phone.locator('.mg-clock')).toHaveText('??.??');
-    for (const screen of [host, display, phone]) {
+    // The host sees the shared screen in a frame (no clock there); the host's own time box stays usable.
+    const hostScreen = host.getByRole('region', { name: 'Shared screen right now' });
+    for (const screen of [hostScreen, display, phone]) {
       await expect(screen.getByRole('group', { name: 'This round' })).toBeVisible();
       await expect(screen.getByRole('timer', { name: 'Time left' })).toHaveCount(0);
     }
-    await expect(host.getByRole('button', { name: 'Set the time' })).toBeVisible();
+    await expect(hostTools(host).getByRole('button', { name: 'Set…', exact: true })).toBeVisible();
     await stop.click();
     await expect(phone.locator('.mg-done')).toBeVisible();
     await host.getByRole('button', { name: 'Close answers', exact: true }).click();

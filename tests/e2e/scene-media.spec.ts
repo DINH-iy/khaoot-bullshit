@@ -133,8 +133,8 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Timed quiz', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   const gameId = new URL(page.url()).searchParams.get('edit')!;
 
   // The Scene editor, first scene: upload a picture in the media library and use it.
@@ -591,8 +591,8 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Timed quiz', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   const gameId = new URL(page.url()).searchParams.get('edit')!;
 
   const advanced = page.getByRole('dialog', { name: 'Advanced mix' });

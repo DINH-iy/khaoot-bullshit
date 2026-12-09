@@ -139,9 +139,15 @@
 .editor .try-dialog header .segmented button[aria-pressed=true] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
 .editor .try-dialog .try-back { flex: none; height: 36px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; }
 .editor .try-dialog .try-back:hover { background: var(--ui-hover); }
-.try-dialog .try-body { min-height: 0; overflow: auto; padding: 20px 24px; display: grid; align-items: center; }
+.try-dialog .try-body { min-height: 0; overflow: auto; padding: 20px 24px; display: grid; align-items: safe center; }
 .try-dialog .try-foot { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 20px; border-top: 1px solid var(--ui-border-soft); }
 .try-dialog .try-foot .practice-foot { margin-left: auto; text-align: right; }
+/* Short windows: practice runs at once, so a game's running screen must fit; the head, foot and padding get tighter. */
+@media (max-height: 680px) {
+  .try-dialog .scene-preview-window header { min-height: 48px; padding-block: 4px; }
+  .try-dialog .try-foot { min-height: 44px; padding-block: 4px; }
+  .try-dialog .try-body { padding-block: 8px; }
+}
 .scene-preview-window .practice-parts { flex: none; gap: 10px; }
 .scene-preview-window .practice-parts button.icon-only { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); }
 .scene-preview-window .practice-parts span { font: 600 .8125rem/1 var(--ui-font); }

@@ -1,0 +1,71 @@
+import type { RunningOrderRow } from '@party/contracts';
+import type { PrismaClient } from '../generated/prisma/client.js';
+import { outgoing } from './graph.js';
+import { parseDefinition, type GameDefinition, type StageDefinition } from './definition.js';
+
+type Node = GameDefinition['nodes'][number];
+interface Run { nodeKey: string; stageKey: string; number: number }
+
+/**
+ * The host's running order (board HostRoom): the scenes played so far, the one playing now, and the scenes that
+ * will certainly follow. Flows branch, so the list stops at a party choice until it is decided.
+ *
+ * Only the host gets this, and the host's screen may be what the room looks at: a scene that has not been played
+ * yet is named by what it is (a quiz with 8 questions, a vote, a minigame) and never by its question.
+ */
+export function runningOrder(definition: GameDefinition, runs: Run[], decisions: Map<string, string>, finished: boolean): RunningOrderRow[] {
+  const nodes = new Map(definition.nodes.map(node => [node.key, node]));
+  const played: string[] = [];
+  for (const run of [...runs].sort((a, b) => a.number - b.number)) if (played.at(-1) !== run.nodeKey) played.push(run.nodeKey);
+  const latest = runs.reduce<Run | null>((best, run) => !best || run.number > best.number ? run : best, null);
+  const rows: RunningOrderRow[] = played.flatMap(key => {
+    const node = nodes.get(key); if (!node) return [];
+    const now = !finished && key === latest?.nodeKey;
+    const part = now ? node.stages.findIndex(stage => stage.key === latest!.stageKey) + 1 : undefined;
+    return [row(node, now ? 'now' : 'done', part)];
+  });
+  if (finished) return rows;
+  // What follows the current scene (or the start, before the game began), while the way on is certain.
+  let at: string | null = latest?.nodeKey ?? null; const seen = new Set(played);
+  if (!at) { const start = nodes.get(definition.startNodeKey); if (!start) return rows; rows.push(row(start, 'next')); seen.add(start.key); at = start.key; }
+  while (at && rows.length < 100) {
+    const node: Node = nodes.get(at)!; const edges = outgoing(definition, at);
+    const last: StageDefinition = node.stages.at(-1)!; const from: string = at;
+    const edge = last.kind === 'route' ? edges.find(candidate => candidate.key === decisions.get(from)) : edges.length === 1 ? edges[0] : undefined;
+    const target: Node | undefined = edge ? nodes.get(edge.to) : undefined;
+    if (!target || seen.has(target.key)) break;
+    rows.push(row(target, 'next')); seen.add(target.key); at = target.key;
+  }
+  return rows;
+}
+
+function row(node: Node, state: RunningOrderRow['state'], part?: number): RunningOrderRow {
+  const first = node.stages[0]!;
+  return { key: node.key, state, kind: kindOf(first), parts: node.stages.length, ...(part ? { part } : {}),
+    ...(nameOf(first) ? { title: nameOf(first)! } : {}),
+    ...(first.kind === 'minigame' && !first.draw ? { game: first.game } : {}),
+    ...(first.kind === 'route' ? { options: first.options.map(option => option.label) } : {}) };
+}
+
+function kindOf(stage: StageDefinition): RunningOrderRow['kind'] {
+  if (stage.kind !== 'collect') return stage.kind;
+  return stage.input.kind === 'choice' ? 'quiz' : stage.input.kind;
+}
+
+/**
+ * A scene's own name: an info card's title, a scoreboard's, a party choice's or Pick teams' question. Rounds have no
+ * name of their own (their question is not one, and must not show before it is asked), so they go by their kind.
+ */
+function nameOf(stage: StageDefinition): string | null {
+  if (stage.kind === 'info') return stage.title;
+  if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams') return stage.prompt || null;
+  return null;
+}
+
+/** The running order of a room, read for its host. */
+export async function readRunningOrder(client: PrismaClient, sessionId: string): Promise<RunningOrderRow[]> {
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true, gameVersion: { select: { definition: true } } } });
+  const runs = await client.stageRun.findMany({ where: { sessionId }, select: { nodeKey: true, stageKey: true, number: true, decision: { select: { selectedEdgeKey: true } } }, orderBy: { number: 'asc' } });
+  const decisions = new Map(runs.flatMap(run => run.decision ? [[run.nodeKey, run.decision.selectedEdgeKey] as const] : []));
+  return runningOrder(parseDefinition(session.gameVersion.definition), runs, decisions, session.status === 'FINISHED');
+}

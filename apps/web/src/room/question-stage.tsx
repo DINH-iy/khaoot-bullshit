@@ -7,6 +7,7 @@ import { answeredSeats } from '../ui/growing-lists.js';
 import { translate } from '../i18n/texts.js';
 import { ROOM_TEXTS } from './room.text.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
+import { SOCIAL_TEXTS } from './social.text.js';
 import { ENDING_MS, formatRemaining, StageTimer, useTimerTotal } from './stage-timer.js';
 import './question-stage.css';
 
@@ -19,7 +20,10 @@ type Player = RoomSnapshot['players'][number];
  * Phones get one quiet line with a time bar instead of the room bar; the shared screen a chip, who answered and the clock.
  */
 export const isQuestionStage = (stage: Stage | null | undefined, showingScene: boolean): stage is Stage =>
-  Boolean(stage && stage.kind === 'collect' && stage.input && showingScene && !stage.revealed && stage.status !== 'VOID');
+  Boolean(stage && ((stage.kind === 'collect' && stage.input) || (stage.kind === 'vote' && stage.ballot?.length)) && showingScene && !stage.revealed && stage.status !== 'VOID');
+
+/** How many are in: “answered”, or for a vote “voted” (board STv_vote). */
+export const progressKey = (stage: Stage) => stage.kind === 'vote' ? 'progress.voted' as const : 'progress.answered' as const;
 
 /**
  * A slide the author laid out by hand (placed question, clock, answers, pictures or text boxes) keeps its own
@@ -34,7 +38,7 @@ export const isAuthoredSlide = (stage: Stage): boolean => Boolean(stage.promptPl
  */
 export function questionLabel(stage: Stage, title: string): string {
   const kind = stage.input?.kind;
-  const lead = stage.part ? r('questionOf', stage.part) : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound')
+  const lead = stage.part ? r('questionOf', stage.part) : stage.kind === 'vote' ? translate(SOCIAL_TEXTS, 'voteRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound')
     : kind === 'drawing' ? r('drawingRound') : kind === 'media' ? r('pictureRound') : '';
   return lead ? `${lead} · ${title}` : title;
 }
@@ -59,7 +63,7 @@ export function QuestionHead({ stage, title, remaining, timerRef, team, tools }:
   // A style whose timer is a clock face (instead of the numbers) keeps that clock on the phone.
   const ownFace = theme.timerStyle === 'clock' && stage.status === 'ACTIVE';
   // Read out, not shown: once the round is closed, how many answered and that answers are locked (while it is open the saved bar has the count).
-  const progress = stage.status === 'CLOSED' && stage.eligibleCount > 0 ? `${t('progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })} · ${t('progress.locked')}` : '';
+  const progress = stage.status === 'CLOSED' && stage.eligibleCount > 0 ? `${t(progressKey(stage), { count: stage.submittedCount, total: stage.eligibleCount })} · ${t('progress.locked')}` : '';
   return <div className="q-head" role="group" aria-label={r('thisRound')}>
     <div className="q-head-line">
       <p className="q-head-label">{team && <span className="q-head-team" style={{ background: team.color }} title={r('yourTeam', { team: team.name })}>
@@ -103,7 +107,7 @@ export function ScreenHead({ stage, title, players, remaining, timerRef, placedT
 }) {
   const t = useText();
   const faces = (stage.answeredIds ?? []).flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; }).slice(-FACES);
-  const line = `${t('progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
+  const line = `${t(progressKey(stage), { count: stage.submittedCount, total: stage.eligibleCount })}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
   return <div className="q-screen-head">
     <p className="q-screen-chip">{questionLabel(stage, title)}</p>
     <div className="q-screen-answered">{faces.length > 0 && <span className="q-screen-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}

@@ -1,4 +1,3 @@
-import { SettingToggle } from '../room-extras/setting-toggle.js';
 import { useEffect, useRef, useState } from 'react';
 import { formatRoomCode, RoomCodeSchema, SeatListSchema, type RoomSnapshot } from '@party/contracts';
 import type { CSSProperties } from 'react';
@@ -108,13 +107,6 @@ function useSeatAction(onError: (message: string) => void) {
   const [busy, setBusy] = useState(false); const h = useTexts(HOST_TEXTS);
   const act = (path: string, body: object) => { setBusy(true); void roomApi(path, body).catch(() => onError(h('seatFailed'))).finally(() => setBusy(false)); };
   return { busy, act, h };
-}
-
-/** The room setting (in the host's settings sheet): approve every seat takeover first. */
-export function SeatApprovalSetting({ state, sessionId, onError }: { state: RoomSnapshot; sessionId: string; onError: (message: string) => void }) {
-  const { busy, act, h } = useSeatAction(onError);
-  return <SettingToggle label={h('seatApproval')} checked={state.settings.reclaimApproval} disabled={busy}
-    onChange={value => act(`/api/rooms/${sessionId}/settings`, { reclaimApproval: value })} />;
 }
 
 /** Waiting seat requests, right in the host panel (nothing when there are none). */

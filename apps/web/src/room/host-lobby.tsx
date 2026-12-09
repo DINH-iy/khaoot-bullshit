@@ -13,6 +13,10 @@ const EN = {
   sideOn: 'Side games on, for fun', sideChips: 'Side games on, with chips', sideOff: 'Side games off', noChips: 'No chips', withChips: 'Bets and a leaderboard (play money)', sideOffSub: 'Phones wait without games', change: 'Change',
   nobody: 'Nobody has joined yet', nobodySub: 'Share the code or the QR', invite: 'Invite players', code: '{host} · code', copyLink: 'Copy join link', bench: 'Test with virtual phones',
   setGame: 'During the game', setSound: 'Sounds & music', setHost: 'Host tools', setWaiting: 'While waiting', setJoining: 'Joining & invite', setRoom: 'This room', setFoot: 'Only this room changes. The game’s own starting values are in the editor’s Game settings.',
+  inLobby: 'In the lobby', copyJoin: 'Copy the join link', players: 'Players · {count}', addPeople: 'Add people who played before', addPeopleShort: 'Add people', hidePeople: 'Hide people who played before',
+  startFirst: '{players} · first: {name}', space: 'Space', waitingTitle: 'Phones while waiting', sideGames: 'Side games', sideGamesSub: 'Slots, blackjack, packs, challenges', withChipsTitle: 'With chips',
+  stPhone: 'Phone', stAway: 'Reconnecting…', stNew: 'Just joined', manage: 'Manage {name}', musicLine: '{track} · {volume}%', musicLineOff: 'Turn it on in Room settings', screenName: 'The TV shows the game',
+  codeShare: 'Room code · tap to share', playersCount: '{count} players', playersOne: '1 player', requestsOne: '1 request', requestsN: '{count} requests', close: 'Close', settingFailed: 'The setting could not be changed. Try again.',
   startSubOne: '1 player', startSub: '{count} players', hint: 'New players pop in here as they join. A dot turns amber while someone’s phone reconnects.',
 } as const;
 export const HOST_LOBBY_TEXTS = defineTexts('host-lobby', EN, { nl: EN, de: EN, ro: EN });

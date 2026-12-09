@@ -131,7 +131,7 @@ export function closestPointOnRoute(segments: Point[][], pointer: Point): { inde
 }
 
 // ---------- scene types ----------
-export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'challenge' | 'vote' | 'route' | 'teams' | 'scoreboard' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
+export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'challenge' | 'vote' | 'route' | 'teams' | 'scoreboard' | 'points' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.
 export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint: string }[] = [
   { type: 'intro', icon: 'pennant' as const, get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
@@ -146,6 +146,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
   { type: 'route', icon: 'route' as const, get name() { return t('tRoute'); }, get hint() { return t('hRoute'); } },
   { type: 'teams', icon: 'teams' as const, get name() { return t('tTeams'); }, get hint() { return t('hTeams'); } },
   { type: 'scoreboard', icon: 'bars' as const, get name() { return t('tScoreboard'); }, get hint() { return t('hScoreboard'); } },
+  { type: 'points', icon: 'star' as const, get name() { return t('tPoints'); }, get hint() { return t('hPoints'); } },
   { type: 'minigame', icon: 'game' as const, get name() { return t('tMinigame'); }, get hint() { return t('hMinigame'); } },
   { type: 'draw', icon: 'dice' as const, get name() { return t('tDraw'); }, get hint() { return t('hDraw'); } },
   { type: 'draw-routes', icon: 'dice' as const, get name() { return t('tDrawRoutes'); }, get hint() { return t('hDrawRoutes'); } },
@@ -156,7 +157,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
 export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] = [
   { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'challenge', 'vote'] },
   { key: 'games', get name() { return t('gGames'); }, types: ['minigame', 'draw', 'draw-routes', 'duel', 'wheel'] },
-  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'route', 'teams'] },
+  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'points', 'route', 'teams'] },
 ];
 /** A Wheel of fortune scene: a show scene whose purpose is spinning one of the game's wheels. */
 export const isWheelScene = (stage: Stage | undefined) => stage?.kind === 'info' && Boolean((stage['spin'] as { wheel?: string } | undefined)?.wheel);
@@ -251,6 +252,8 @@ function baseStage(type: SceneType, definition: Definition): Stage {
     // Each option names a minigame; addDrawGames gives each its own connected minigame scene.
     case 'draw-routes': return { key: 'main', kind: 'route', prompt: t('nDraw'), durationMs: null, options: DRAW_START.map(game => ({ key: game, label: gameName(game) })), decide: { method: 'draw' } };
     case 'scoreboard': return { key: 'main', kind: 'scoreboard', prompt: t('nScoreboard'), show: 'players', durationMs: null };
+    // Points this round (board RTv_points; owner, 9 Dec 2026): a scoreboard that lists the last scored round's points.
+    case 'points': return { key: 'main', kind: 'scoreboard', prompt: t('tPoints'), show: 'players', durationMs: null, round: true };
     case 'teams': return { key: 'main', kind: 'teams', prompt: t('nTeams'), durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' } };
     case 'order': return { key: 'main', kind: 'collect', prompt: t('nOrder'), durationMs: 30_000,
       input: { kind: 'order', items: [{ key: 'first', label: t('first') }, { key: 'second', label: t('second') }, { key: 'third', label: t('third') }] },
@@ -300,7 +303,7 @@ function stageLine(stage: Stage): string {
   if (isDrawScene(stage)) return [t('drawLine', { count: ((stage['options'] as unknown[] | undefined) ?? []).length }), timer].filter(Boolean).join(' · ');
   if (stage.kind === 'route') {
     const method = (stage['decide'] as { method?: string } | undefined)?.method;
-    return [t(method === 'host' ? 'hostDecides' : method === 'captains' ? 'captainsVote' : 'everyoneVotes'), timer].filter(Boolean).join(' · ');
+    return [t(method === 'host' ? 'hostDecides' : method === 'random' ? 'randomRoute' : method === 'captains' ? 'captainsVote' : 'everyoneVotes'), timer].filter(Boolean).join(' · ');
   }
   if (stage.kind === 'challenge') return t('hostJudges');
   if (stage.kind === 'teams') {
@@ -308,7 +311,7 @@ function stageLine(stage: Stage): string {
     const count = t('teamsN', { count: form?.split?.kind === 'count' ? Number(form.split.teams) : form?.split?.sizes?.length ?? 2 });
     return [count, t(form?.formation === 'players' ? 'playersChoose' : form?.formation === 'host' ? 'hostDecidesLower' : 'atRandom')].join(' · ');
   }
-  if (stage.kind === 'scoreboard') return t('scoreboard');
+  if (stage.kind === 'scoreboard') return t(stage['round'] === true ? 'tPoints' : 'scoreboard');
   if (stage.kind === 'minigame') {
     // A draw in one scene names its games ("Draw: Tap race, Cut the Line"), each with its own time.
     const draw = Array.isArray(stage['draw']) ? (stage['draw'] as { game?: unknown }[]).map(entry => String(entry.game)).filter(isMinigameKey) : null;

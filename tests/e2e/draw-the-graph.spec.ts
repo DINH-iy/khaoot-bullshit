@@ -101,7 +101,6 @@ test('players finish the same graph in their own colors and the host reveals all
   await host.getByRole('button', { name: 'Try this scene' }).click();
   const practice = host.getByRole('dialog', { name: 'Preview' });
   await host.setViewportSize({ width: 320, height: 568 });
-  await practice.getByRole('button', { name: 'Start practice' }).click();
   const submit = practice.getByRole('button', { name: 'Lock in line' });
   const restart = practice.getByRole('button', { name: 'Restart' });
   const graphController = practice.locator('.graph-controller');
@@ -120,7 +119,7 @@ test('players finish the same graph in their own colors and the host reveals all
   await host.setViewportSize({ width: 1024, height: 600 });
   await practice.getByRole('button', { name: 'Shared screen' }).click();
   await expect(practice.locator('.tv-screen .graph-chart')).toBeInViewport({ ratio: 1 });
-  await expect(practice.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: 1 });
+  await expect(practice.locator('.tv-screen .graph-controller')).toBeVisible();
   await practice.getByRole('button', { name: 'Back to editing', exact: true }).click();
   await host.setViewportSize(desktop);
   const saved = await readDraft();
@@ -323,7 +322,6 @@ test('the graph library lists other drafts and edits an imported graph in its or
   await expect(preview.locator('.phone-screen')).toContainText('How many museum visitors?');
   await preview.getByRole('button', { name: 'Shared screen', exact: true }).click();
   await expect(preview.locator('.tv-screen .graph-chart')).toBeVisible();
-  await preview.getByRole('button', { name: 'Start practice' }).click();
   await expect(preview.locator('.tv-screen .graph-controller')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(library).toBeVisible();
@@ -438,8 +436,6 @@ test('a population link imports both countries and the cutoff and device preview
   await expect.poll(() => phoneFrame.evaluate(element => Math.abs(element.clientWidth / element.clientHeight - 375 / 667))).toBeLessThan(.005);
   await expect(phoneFrame).toBeInViewport({ ratio: 1 });
   if (screenshots) await page.screenshot({ path: `${screenshots}/graph-phone-model.png` });
-  await expect(graphPreview.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: .999 });
-  await graphPreview.getByRole('button', { name: 'Start practice' }).click();
   await expect(graphPreview.locator('.phone-screen .graph-controller')).toBeVisible();
   if (screenshots) await page.screenshot({ path: `${screenshots}/graph-practice-mobile.png` });
   await page.keyboard.press('Escape');
@@ -487,8 +483,6 @@ test('a population link imports both countries and the cutoff and device preview
   if (screenshots) await page.screenshot({ path: `${screenshots}/graph-preview-shared.png` });
   await page.setViewportSize({ width: 1024, height: 600 });
   await expect(graphPreview.locator('.tv-screen .graph-chart')).toBeInViewport({ ratio: 1 });
-  await expect(graphPreview.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: 1 });
-  await graphPreview.getByRole('button', { name: 'Start practice' }).click();
   await expect(graphPreview.locator('.tv-screen .graph-controller')).toBeVisible();
   await graphPreview.getByRole('button', { name: 'Back to editing' }).click();
   await page.setViewportSize({ width: 1440, height: 1000 });

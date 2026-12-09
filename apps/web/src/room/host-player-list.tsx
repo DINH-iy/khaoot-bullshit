@@ -12,6 +12,7 @@ import { ROOM_MANAGEMENT_TEXTS } from './room-management.text.js';
 import { roomApi } from './api.js';
 import { filterPlayers, HOST_LIST_SEARCH_FROM, type PlayerFilter } from '../ui/growing-lists.js';
 import { GROWING_TEXTS } from '../ui/growing-lists.text.js';
+import { HOST_ROOM_TEXTS } from './host/host-room.text.js';
 
 type Player = RoomSnapshot['players'][number];
 
@@ -27,18 +28,12 @@ export function HostPlayerList({ state, disabled, send, onError, listRef }: {
   const searchable = state.players.length >= HOST_LIST_SEARCH_FROM;
   const shown = searchable ? filterPlayers(state.players, query, filter) : state.players;
   const away = state.players.filter(player => !player.connected).length;
-  const [assigning, setAssigning] = useState(false); const rounds = useTexts(ROUND_CONTROL_TEXTS);
   const sessionId = state.view.sessionId;
   const kick = (player: Player, ban: boolean) => {
     if (ban && !confirm(t('banAsk', { name: player.displayName }))) return;
     void roomApi(`/api/rooms/${sessionId}/revoke`, { playerId: player.id, ban }).catch(() => onError(h('revokeFailed')));
   };
-  return <><label className="host-phone-picker">{rounds('hostPhone')}
-    <Dropdown disabled={disabled || assigning} value={state.hostPhonePlayerId ?? ''} onChange={value => {
-      setAssigning(true);
-      void roomApi(`/api/rooms/${sessionId}/host-phone`, { playerId: value || null })
-        .catch(() => onError(rounds('hostPhoneFailed'))).finally(() => setAssigning(false));
-    }} options={[{ value: '', label: rounds('none') }, ...state.players.map(player => ({ value: player.id, label: player.displayName, disabled: !player.connected }))]} /></label>
+  return <><HostPhonePicker state={state} disabled={disabled} onError={onError} />
   {searchable && <div className="host-player-search">
     <input type="search" aria-label={g('findPlayer')} placeholder={g('findPlayer')} value={query} onChange={event => setQuery(event.target.value)} />
     <div className="host-player-filter" role="group" aria-label={g('whichPlayers')}>
@@ -68,9 +63,48 @@ export function HostPlayerList({ state, disabled, send, onError, listRef }: {
   </li>)}</ul></>;
 }
 
+/** Which player's phone may also run the game (Start, Close answers…) from the phone's own controls. */
+export function HostPhonePicker({ state, disabled, onError }: { state: RoomSnapshot; disabled: boolean; onError: (message: string) => void }) {
+  const rounds = useTexts(ROUND_CONTROL_TEXTS); const [assigning, setAssigning] = useState(false);
+  return <label className="host-phone-picker">{rounds('hostPhone')}
+    <Dropdown disabled={disabled || assigning} value={state.hostPhonePlayerId ?? ''} onChange={value => {
+      setAssigning(true);
+      void roomApi(`/api/rooms/${state.view.sessionId}/host-phone`, { playerId: value || null })
+        .catch(() => onError(rounds('hostPhoneFailed'))).finally(() => setAssigning(false));
+    }} options={[{ value: '', label: rounds('none') }, ...state.players.map(player => ({ value: player.id, label: player.displayName, disabled: !player.connected }))]} /></label>;
+}
+
+/**
+ * One player's tools, opened from the ••• of a row in the host's Players tab (board HostRoomClosed): rename or a new
+ * photo, remove their picture, and take them out of the room (or ban, for a signed-in person).
+ */
+export function PlayerTools({ player, state, disabled, send, onError }: {
+  player: Player; state: RoomSnapshot; disabled: boolean; send: (type: string, extra: Record<string, unknown>) => void; onError: (message: string) => void;
+}) {
+  const h = useTexts(HOST_TEXTS); const t = useTexts(ROOM_MANAGEMENT_TEXTS); const hr = useTexts(HOST_ROOM_TEXTS);
+  const sessionId = state.view.sessionId;
+  const kick = (ban: boolean) => {
+    if (ban && !confirm(t('banAsk', { name: player.displayName }))) return;
+    void roomApi(`/api/rooms/${sessionId}/revoke`, { playerId: player.id, ban }).catch(() => onError(h('revokeFailed')));
+  };
+  const [renaming, setRenaming] = useState(false);
+  // A menu as on board LobbyHostRequest; *Rename or new photo* opens the form in its place.
+  if (renaming) return <div className="player-tools">
+    <PlayerModeration key={player.id} player={player} disabled={disabled} sessionId={sessionId}
+      change={fields => send('player.moderate', { playerId: player.id, ...fields })} onError={onError} />
+  </div>;
+  return <div className="player-tools player-tools-menu" role="group" aria-label={hr('manage', { name: player.displayName })}>
+    <button type="button" onClick={() => setRenaming(true)}><Icon name="pencil" size={15} />{hr('renameMenu')}</button>
+    {player.look.picture && <button type="button" disabled={disabled} onClick={() => send('player.removePicture', { playerId: player.id })}><Icon name="image" size={15} />{h('removePicture')}</button>}
+    <span className="player-tools-sep" aria-hidden="true" />
+    <button type="button" className="is-danger" disabled={disabled} aria-label={h('kickOut', { name: player.displayName })} onClick={() => kick(false)}><Icon name="log-out" size={15} />{hr('kickMenu')}</button>
+    {player.canBan && <button type="button" className="is-danger" disabled={disabled} onClick={() => kick(true)}><Icon name="ban" size={15} />{hr('banMenu')}</button>}
+  </div>;
+}
+
 function PlayerModeration({ player, sessionId, disabled, change, onError, onBan }: {
   player: Player; sessionId: string; disabled: boolean; change: (fields: { displayName?: string; photoId?: string }) => void;
-  onError: (message: string) => void; onBan: () => void;
+  onError: (message: string) => void; onBan?: () => void;
 }) {
   const t = useTexts(ROOM_MANAGEMENT_TEXTS); const look = useTexts(BUILDER_TEXTS);
   const [name, setName] = useState(player.displayName);
@@ -92,7 +126,7 @@ function PlayerModeration({ player, sessionId, disabled, change, onError, onBan 
     {replace && <Avatar look={{ ...player.look, picture: { assetId: replace, kind: 'photo' } }} size={44} />}
     <div className="actions">
       <button type="submit" className="primary" disabled={disabled || uploading || (!rename && !replace)}>{t(replace ? 'replacePhoto' : 'saveName')}</button>
-      {player.canBan && <button type="button" className="danger" disabled={disabled || uploading} onClick={onBan}>{t('ban')}</button>}
+      {player.canBan && onBan && <button type="button" className="danger" disabled={disabled || uploading} onClick={onBan}>{t('ban')}</button>}
     </div>
   </form>;
 }

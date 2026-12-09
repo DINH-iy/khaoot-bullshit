@@ -11,9 +11,9 @@
   box-shadow: inset 0 0 0 3px #e9ad58, inset 0 0 0 4px #8b5625;
 }
 .coin-reveal { display: grid; justify-items: center; text-align: center; gap: .55rem; }
-.coin-reveal p { margin: 0; font-family: var(--r-heading-font); font-weight: 900; font-size: clamp(1.35rem, 6vw, 2.75rem); }
+.coin-reveal p { margin: 0; font-family: var(--r-heading-font); font-weight: 900; font-size: clamp(1.35rem, calc(6 * var(--vw, 1vw)), 2.75rem); }
 .coin-scene {
-  --coin-size: clamp(4.5rem, 18vw, 8.5rem); --coin-rise: clamp(2.5rem, 8vw, 5rem); --coin-landing: 0deg;
+  --coin-size: clamp(4.5rem, calc(18 * var(--vw, 1vw)), 8.5rem); --coin-rise: clamp(2.5rem, calc(8 * var(--vw, 1vw)), 5rem); --coin-landing: 0deg;
   position: relative; display: grid; justify-items: center; align-items: end;
   width: calc(var(--coin-size) + 2rem); height: calc(var(--coin-size) + var(--coin-rise) + 1rem); perspective: 30rem;
 }
@@ -25,13 +25,13 @@
 .coin-lift { display: block; width: var(--coin-size); aspect-ratio: 1; margin-bottom: .65rem; transform-style: preserve-3d; }
 .coin-turn { display: block; height: 100%; position: relative; transform-style: preserve-3d; transform: rotateX(var(--coin-landing)); }
 .coin-turn :is(.coin-face, .coin-rim) { position: absolute; inset: 0; width: 100%; }
-.coin-turn .coin-face { backface-visibility: hidden; transform: translateZ(5px); font-size: clamp(2rem, 9vw, 4rem); }
+.coin-turn .coin-face { backface-visibility: hidden; transform: translateZ(5px); font-size: clamp(2rem, calc(9 * var(--vw, 1vw)), 4rem); }
 .coin-turn .coin-back { transform: rotateX(180deg) translateZ(5px); }
 .coin-rim {
   border-radius: 50%; transform: translateZ(var(--rim-depth));
   background: repeating-conic-gradient(#d5a34d 0 3deg, #98642a 3deg 6deg);
 }
-.mg-heads-or-tails .mg-big[role="timer"] { font-size: clamp(1.8rem, 5vw, 3rem); }
+.mg-heads-or-tails .mg-big[role="timer"] { font-size: clamp(1.8rem, calc(5 * var(--vw, 1vw)), 3rem); }
 @media (prefers-reduced-motion: no-preference) {
   .coin-reveal-animated, .coin-result-list-animated, .solo-coin { --coin-toss-time: 1.65s; }
   .coin-reveal-animated .coin-lift { animation: coin-lift var(--coin-toss-time) linear both; }

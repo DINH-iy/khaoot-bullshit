@@ -15,7 +15,7 @@
 
 @media (max-width: 380px), (max-height: 460px) {
   .room-player .bus-cards.big { gap: 6px; }
-  .room-player .bus-cards.big .bus-card { width: clamp(2rem, 13vw, 2.75rem); height: 3.4rem; }
+  .room-player .bus-cards.big .bus-card { width: clamp(2rem, calc(13 * var(--vw, 1vw)), 2.75rem); height: 3.4rem; }
 }
 /* Calling a rainbow (round 4, three different suits showing): a full-width button under the four suits, in dark rainbow
    bands so the white text keeps its contrast. */

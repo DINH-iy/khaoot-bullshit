@@ -65,7 +65,7 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await expect(phone.locator('.celebration-glow')).toBeVisible();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(host.getByRole('heading', { name: 'Final scores' })).toBeVisible();
+    await expect(host.getByRole('region', { name: 'Shared screen right now' }).getByRole('heading', { name: 'Final scores' })).toBeVisible();
     await (await openPhoneMenu(phone)).getByRole('button', { name: 'React', exact: true }).click();
     await phone.getByRole('button', { name: /Send GG EZ/ }).click();
     await expect(host.locator('.score-reaction')).toHaveText('GG EZ');

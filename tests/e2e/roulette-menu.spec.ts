@@ -107,8 +107,8 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     await sheet.getByRole('button', { name: 'Close' }).click();
 
     await openHostFold(host, 'Room settings', 'While waiting');
-    await host.getByRole('switch', { name: 'Chips', exact: true }).click();
-    await expect(host.getByRole('switch', { name: 'Chips', exact: true })).toHaveAttribute('aria-checked', 'true');
+    await host.getByRole('dialog', { name: 'Room settings' }).getByRole('switch', { name: 'Play with chips', exact: true }).click();
+    await expect(host.getByRole('dialog', { name: 'Room settings' }).getByRole('switch', { name: 'Play with chips', exact: true })).toHaveAttribute('aria-checked', 'true');
     await closeHostFold(host);
     await (await openPhoneMenu(phone)).getByRole('button', { name: 'Games', exact: true }).click();
     await expect(sheet.getByRole('button', { name: /Packs.*choose another game/ }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'sparkles');

@@ -1,0 +1,44 @@
+/* Social stages (canvas page 18: SPhone_*, STv_*). Layout and sizes are the boards' (times the look's text size);
+   colours, fonts and corners stay the game's style. Only the live round: the results keep their own cards. */
+
+/* ── Vote: rows of numbered answers (SPhone_vote, …Multi, …Ranked; STv_vote) ─────────────────────────────────── */
+.ballot-num, .ballot-yours { display: none; }
+.room .answers-slot .ballot-rows { gap: 8px; }
+.room .answers-slot .ballot-rows .ballot-entry { display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: min(16px, var(--r-radius));
+  background: var(--r-surface); color: var(--r-text); box-shadow: none; text-align: left; }
+.room .answers-slot .ballot-rows .ballot-num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: min(9px, var(--r-radius));
+  background: color-mix(in srgb, var(--r-text) 9%, transparent); font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; }
+.room .answers-slot .ballot-rows .ballot-text { flex: 1; min-width: 0; font-size: calc(15px * var(--r-scale, 1)); font-weight: 600; line-height: 1.35; }
+.room .answers-slot .ballot-rows .ballot-yours { flex: none; display: flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 10%, transparent);
+  font-size: calc(11px * var(--r-scale, 1)); font-weight: 700; }
+.room .answers-slot .ballot-rows .own-entry { opacity: .45; }
+.room .answers-slot .ballot-rows .ballot-option.own-entry:has(input:disabled) { opacity: .45; }
+/* The mark at the end: an empty ring (one choice) or box (several), filled with ✓ or the rank once chosen. */
+.room .answers-slot .ballot-rows .ballot-mark, .room .answers-slot .ballot-rows .ballot-option > input { position: static; translate: none; flex: none; width: 24px; height: 24px; margin: 2px; }
+.room .answers-slot .ballot-rows .ballot-option > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; }
+.room .answers-slot .ballot-rows .ballot-mark { box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--r-text) 25%, transparent); border-radius: 50%; background: none; opacity: 1; }
+.room .answers-slot .ballot-rows:not([data-mode="single"]) .ballot-mark { border-radius: 7px; }
+.room .answers-slot .ballot-rows .ballot-option.chosen { background: var(--r-surface); box-shadow: 0 0 0 2px var(--r-accent); }
+.room .answers-slot .ballot-rows .ballot-option.chosen .ballot-mark { min-width: 28px; width: auto; height: 28px; margin: 0; padding: 0 6px; border: 0; border-radius: 999px; background: var(--r-accent); color: var(--r-accent-ink);
+  font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; }
+.room .answers-slot .ballot-rows .ballot-option:has(input:disabled):not(.chosen, .own-entry) { opacity: .6; }
+.room .answers-slot .ballot-rows .saved-vote { box-shadow: 0 0 0 2px var(--r-accent); }
+.room .answers-slot .ballot-rows .saved-vote-badge { flex: none; }
+.room .answers-slot .ballot-form { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; }
+.room .answers-slot .ballot-hint { margin: -4px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .answers-slot .ballot-rows .ballot-option.chosen .ballot-mark { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) both; }
+}
+/* The phone's button stays at the bottom, like the question rounds' (QPhone_*). */
+.room.q-phone .ballot-form > .ballot-submit { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; flex: none; margin-top: auto; min-height: 56px;
+  border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
+.room.q-phone .ballot-form > .ballot-submit:disabled { opacity: 1; background: color-mix(in srgb, var(--r-accent) 45%, var(--r-bg2, #000)); color: color-mix(in srgb, var(--r-accent-ink) 70%, transparent); }
+
+/* Shared screen: three across, numbered, without names (STv_vote). */
+.room.q-screen .answers-slot .ballot-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14 * var(--qu)); }
+.room.q-screen .answers-slot .ballot-rows .ballot-entry { align-items: flex-start; gap: calc(14 * var(--qu)); min-height: 0; padding: calc(18 * var(--qu)) calc(20 * var(--qu)); border-radius: min(calc(20 * var(--qu)), var(--r-radius)); }
+.room.q-screen .answers-slot .ballot-rows .ballot-num { width: calc(40 * var(--qu)); height: calc(40 * var(--qu)); border-radius: min(calc(12 * var(--qu)), var(--r-radius));
+  background: color-mix(in srgb, var(--r-text) 10%, transparent); font-size: calc(18 * var(--qf)); }
+.room.q-screen .answers-slot .ballot-rows .ballot-text { align-self: center; font-size: calc(22 * var(--qf)); font-weight: 650; line-height: 1.3; }
+.room.q-screen .answers-slot .ballot-rows :is(.ballot-yours, .saved-vote-badge) { display: none; }
+.room.q-screen .answers-slot .ballot-rows .own-entry { opacity: 1; }

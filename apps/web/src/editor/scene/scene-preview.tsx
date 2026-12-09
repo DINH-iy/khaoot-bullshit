@@ -159,7 +159,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const minigameIntro = minigame ? <MinigamePreview stage={stage} game={minigame} text={look.text} compact={Boolean(compactIntro)} /> : null;
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
-      : minigame ? <MinigamePractice stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
+      : minigame ? <MinigamePractice autoStart={autoStart} stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
         (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice autoStart={autoStart} definition={definition} stage={stage} options={draw ? drawOptions : options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
   </LookContext.Provider> : null;
   const minigameCard = minigame && !interactive ? <>
@@ -361,6 +361,7 @@ export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = fals
   const name = cardText(preview.definition, preview.node); const bar = useTexts(BAR_TEXTS);
   // Board SceneTry: on a wide window the shared screen and the phone stand side by side and the phone is the one you play on.
   // A minigame is played on one device at a time (its shared screen has a live view of its own), as is everything on a narrow window.
+  // Either way practice starts as the dialog opens (board PhoneTry; owner, 9 Dec 2026).
   const [wide, setWide] = useState(() => matchMedia('(min-width: 1000px)').matches);
   useEffect(() => {
     const query = matchMedia('(min-width: 1000px)'); const update = () => setWide(query.matches);
@@ -387,7 +388,7 @@ export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = fals
         {both ? <>
           <ScenePreview key={`${key}:screen`} {...preview} index={index} device="sharedScreen" />
           <ScenePreview key={`${key}:phone`} {...preview} index={index} device="phone" interactive autoStart compactIntro={compactIntro} />
-        </> : <ScenePreview key={key} {...preview} index={index} device={device} interactive
+        </> : <ScenePreview key={key} {...preview} index={index} device={device} interactive autoStart
           compactIntro={compactIntro || (device === 'sharedScreen' && stage?.['game'] === 'draw-the-graph')} />}
       </div>
       <footer className="try-foot">

@@ -58,7 +58,7 @@ test('game cards show draft activity and an authored phone preview returns to ed
   const host = bench.frameLocator('.bench-host');
   await expect(host.getByText(/Player 1 · connected/)).toBeVisible();
   await host.getByRole('button', { name: 'Start the game' }).click();
-  await expect(host.locator('.host-notes p')).toHaveJSProperty('textContent', notes);
+  await expect(host.locator('.hr-notes p')).toHaveJSProperty('textContent', notes);
   const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');
   await expect(phone.getByText('Pak je telefoon erbij.', { exact: true })).toBeVisible();
   await expect(phone.getByText('Welkom allemaal!', { exact: false })).toHaveCount(0);
@@ -66,7 +66,7 @@ test('game cards show draft activity and an authored phone preview returns to ed
 
   await host.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(host.getByText('Iedereen speelt mee.', { exact: true })).toBeVisible();
-  await expect(host.locator('.host-notes')).toHaveCount(0);
+  await expect(host.locator('.hr-notes')).toHaveCount(0);
   const benchUrl = bench.url();
   const closed = bench.waitForEvent('close');
   await back.click();

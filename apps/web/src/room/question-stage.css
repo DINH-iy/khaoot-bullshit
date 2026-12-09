@@ -28,7 +28,7 @@
 .room.q-phone .answer-form > button.primary { min-height: 56px; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
 
 /* Tiles: two across (three answers under each other), filling the screen. */
-.room .q-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; min-height: min(380px, 48dvh); margin: 0; min-width: 0; }
+.room .q-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; min-height: min(380px, calc(48 * var(--dvh, 1dvh))); margin: 0; min-width: 0; }
 .room .q-tiles[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
 .room fieldset.q-answers { display: contents; }
 .room .q-answers > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -79,7 +79,7 @@
 .q-saved-text small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.35; }
 
 /* ── Shared screen: the board's 1440 × 810 layout, scaled to the screen ────────────────────────────────────────── */
-.room.q-screen { --qu: min(100vw / 1440, 100dvh / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; }
+.room.q-screen { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); min-height: 0; padding: 0; overflow: hidden; }
 .room.q-screen > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
 .room.q-screen > .room-bar :is(.brand, .room-connection) { display: none; }
 .room.q-screen .room-grid { flex: 1; display: flex; width: 100%; box-sizing: border-box; max-width: none; min-height: 0; margin: 0; padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }

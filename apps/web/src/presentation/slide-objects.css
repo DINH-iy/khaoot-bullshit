@@ -10,13 +10,13 @@
 .preview .tv-screen:has(> .scene-slide-layer),
 .stage-card:has(> .scene-slide-layer) { aspect-ratio: 16 / 9; align-content: start; }
 .phone-slide-pictures { display: grid; justify-items: center; gap: 12px; min-width: 0; }
-.phone-slide-pictures .slide-picture { max-width: 100%; max-height: min(28dvh, 220px); object-fit: contain; }
+.phone-slide-pictures .slide-picture { max-width: 100%; max-height: min(calc(28 * var(--dvh, 1dvh)), 220px); object-fit: contain; }
 
 .room .scene-slide-answers { margin: 0; padding: 0; list-style: none; }
 .scene-positioned-answer { position: absolute; translate: -50% -50%; box-sizing: border-box; }
 .room .options-board li:is(.scene-positioned-answer, [data-authored-answer]) { background-color: var(--positioned-answer-color); }
 .room.tiles-outline .options-board li:is(.scene-positioned-answer, [data-authored-answer]) { border-color: var(--positioned-answer-color); }
-.room .options-board li.scene-positioned-answer { overflow-wrap: anywhere; padding: clamp(4px, 1.5vw, 18px); }
+.room .options-board li.scene-positioned-answer { overflow-wrap: anywhere; padding: clamp(4px, calc(1.5 * var(--vw, 1vw)), 18px); }
 
 .answer-slot-placeholder { visibility: hidden; }
 

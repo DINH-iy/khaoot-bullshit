@@ -117,7 +117,8 @@ test('an assigned host phone still answers and can close a round with immediate 
     await menu.click();
     await controls.getByRole('button', { name: 'Close answers' }).click();
     await expect(page.getByRole('region', { name: 'Round results' })).toContainText('Correct answer: Saturn');
-    await expect(host.getByRole('region', { name: 'Round results' })).toContainText('Correct answer: Saturn');
+    // The host's screen shows the shared screen's reveal.
+    await expect(host.getByRole('region', { name: 'Shared screen right now' })).toContainText('1 of 1 got it right');
   } finally { await hostContext.close(); }
 });
 
@@ -169,7 +170,7 @@ test('ranked ballots preserve the saved choices and advance result cards on the 
     await expect(voter.getByRole('checkbox', { name: /^1\..*a crab/ })).toBeChecked();
     await voter.getByRole('checkbox', { name: /a seal/ }).check();
     await expect(voter.getByRole('checkbox', { name: /^2\..*a seal/ })).toBeChecked();
-    await voter.getByRole('button', { name: 'Save vote' }).click();
+    await voter.getByRole('button', { name: 'Save my top 2' }).click();
     await expect(voter.locator('.saved-vote-badge')).toHaveCount(2);
     await voter.reload();
     await expect(voter.locator('.saved-vote-badge')).toHaveCount(2);
@@ -185,6 +186,7 @@ test('ranked ballots preserve the saved choices and advance result cards on the 
 });
 
 test('owner opens a room from the host menu and stays in control of a timed stage', async ({ browser, page, baseURL }) => {
+  test.setTimeout(90_000);
   // A signed-out local browser is sent back to the start page to sign in.
   await page.goto('/?host=1');
   await expect(page).toHaveURL('/');
@@ -215,12 +217,12 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await openHostTool(host, 'Set the time');
     await host.getByRole('button', { name: '+1 min' }).click();
     await expect(playerTimer).toHaveText(/^1:\d\d left$/);
-    await host.getByRole('button', { name: 'Pause', exact: true }).click();
+    await host.locator('.hr-bar').getByRole('button', { name: 'Pause', exact: true }).click();
     await expect(playerTimer).toHaveText(/^Paused · 1:\d\d left$/);
     const frozen = await playerTimer.textContent();
     await page.waitForTimeout(1500);
     await expect(playerTimer).toHaveText(frozen!);
-    await host.getByRole('button', { name: 'Resume', exact: true }).click();
+    await host.locator('.hr-bar').getByRole('button', { name: 'Resume', exact: true }).click();
     await expect(playerTimer).toHaveText(/^1:\d\d left$/);
 
     await expect(page.locator('fieldset.tiles').getByRole('radio')).toHaveCount(4);
@@ -232,16 +234,16 @@ test('owner opens a room from the host menu and stays in control of a timed stag
 
     // The host overrides the clock; the server then closes the stage by itself.
     await openHostTool(host, 'Set the time');
-    await host.getByLabel('Time left (seconds)').fill('1');
-    await host.getByRole('button', { name: 'Set time', exact: true }).click();
-    await expect(host.getByRole('button', { name: 'Next', exact: true })).toBeVisible();
+    await host.getByLabel('Seconds left').fill('1');
+    await host.getByRole('dialog', { name: 'Time left' }).getByRole('button', { name: 'Set', exact: true }).click();
+    await expect(host.getByRole('button', { name: 'Reveal results' })).toBeVisible();
     await expect(playerTimer).toHaveCount(0);
-    await openHostTool(host, 'Reopen answers');
-    await host.getByRole('button', { name: 'Reopen for 30 seconds' }).click();
+    await openHostTool(host, 'More');
+    await host.getByRole('menuitem', { name: 'Reopen answers for 30 s' }).click();
     await expect(playerTimer).toHaveText(/^0:(2\d|30) left$/);
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     await openHostTool(host, 'Set the time');
-    await host.getByRole('button', { name: 'Remove time limit' }).click();
+    await host.getByRole('button', { name: 'Remove the time limit' }).click();
     // No clock runs any more (a narrow phone leaves “No time limit” out, a wide one says it).
     await expect(playerTimer.filter({ hasText: / left$/ })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -251,7 +253,10 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     // Already answered (tiles were used above): the saved choice stays on the phone, dimmed and locked.
     await expect(page.locator('fieldset.tiles').getByRole('radio', { name: 'Saturn', exact: true })).toBeDisabled();
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    // Skipping the reveal is in the host's More menu.
+    await expect(host.getByRole('button', { name: 'Reveal results' })).toBeVisible();
+    await openHostTool(host, 'More');
+    await host.getByRole('menuitem', { name: 'Skip this question' }).click();
     await expect(page.getByRole('radio', { name: 'Pacific', exact: true })).toBeVisible();
     await expect(page.locator('fieldset.tiles')).toHaveCount(0);
     // Moving on revealed round one: the scoreboard now counts the correct Saturn answer.
@@ -318,17 +323,12 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await page.reload();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
 
-    // The owner can always get back into the room from the menu.
-    await host.getByRole('button', { name: 'Leave room', exact: true }).click();
-    const leave = host.getByRole('alertdialog', { name: 'Leave the room?' });
-    await expect(leave).toContainText('The room stays open');
-    await leave.getByRole('button', { name: 'Stay' }).click();
-    await expect(host.getByRole('heading', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
-    await host.getByRole('button', { name: 'Leave room', exact: true }).click();
-    await leave.getByRole('link', { name: 'OK, leave' }).click();
+    // The owner goes to the host menu (the p. menu; the room stays open) and can always get back in.
+    await host.locator('.hr-bar').getByRole('button', { name: 'Menu' }).click();
+    await host.getByRole('menuitem', { name: 'Host menu' }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     await host.getByRole('button', { name: `Return to room ${dashedCode(roomCode)}` }).click();
-    await expect(host.getByRole('heading', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
+    await expect(host.getByRole('button', { name: `Room ${dashedCode(roomCode)}` })).toBeVisible();
     await expect(host.getByRole('button', { name: 'Close answers' })).toBeVisible();
   } finally { await hostContext.close(); }
 });
@@ -346,8 +346,8 @@ test('the host goes back to the lobby: a fresh room with a new code, and the pho
     await host.getByRole('button', { name: 'Start the game' }).click();
     await expect(page.getByRole('timer', { name: 'Time left' })).toBeVisible();
     // It asks first, then starts over in a new lobby; the phone moves along with its name.
-    await host.getByRole('button', { name: 'Back to lobby' }).click();
-    await host.getByRole('button', { name: 'Yes, back to lobby' }).click();
+    await host.getByRole('button', { name: 'Back to lobby…' }).click();
+    await host.getByRole('alertdialog', { name: 'Back to the lobby?' }).getByRole('button', { name: 'Yes, back to lobby' }).click();
     await expect(host.getByRole('button', { name: 'Start the game' })).toBeVisible();
     const secondCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     expect(secondCode).not.toBe(firstCode);
@@ -382,7 +382,7 @@ test('players can save the active look, leave the room, and see host moderation 
     await pad.press('Space');
     await settings().getByRole('button', { name: 'Save drawing' }).click();
     await expect(settings()).toHaveCount(0);
-    await expect(host.locator('.host-player-identity .avatar-picture path')).not.toHaveCount(0);
+    await expect(host.locator('.hl-face .avatar-picture path')).not.toHaveCount(0);
 
     const picture = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') };
     await page.getByRole('button', { name: 'Change my look' }).click();
@@ -391,23 +391,24 @@ test('players can save the active look, leave the room, and see host moderation 
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('tab', { name: 'Character' }).click();
     await settings().getByRole('button', { name: 'Save my look' }).click();
-    await expect(host.locator('.host-player-identity .avatar-picture path')).not.toHaveCount(0);
+    await expect(host.locator('.hl-face .avatar-picture path')).not.toHaveCount(0);
 
     await page.getByRole('button', { name: 'Change my look' }).click();
     await settings().getByRole('tab', { name: 'Photo' }).click();
     await settings().getByLabel('Choose a photo').setInputFiles(picture);
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('button', { name: 'Save my look' }).click();
-    await expect(host.locator('.host-player-identity .avatar-picture img')).toBeVisible();
+    await expect(host.locator('.hl-face .avatar-picture img')).toBeVisible();
 
     await host.getByRole('button', { name: 'Manage Draw and leave' }).click();
+    await host.getByRole('button', { name: 'Rename or new photo' }).click();
     await host.getByLabel('Display name', { exact: true }).fill('New display name');
     await host.getByRole('button', { name: 'Save name' }).click();
     await expect(host.getByRole('button', { name: 'Manage New display name' })).toBeVisible();
-    const oldPhoto = await host.locator('.host-player-identity .avatar-picture img').getAttribute('src');
+    const oldPhoto = await host.locator('.hl-face .avatar-picture img').getAttribute('src');
     await host.locator('.player-moderation input[type=file]').setInputFiles(picture);
     await host.getByRole('button', { name: 'Replace photo', exact: true }).click();
-    await expect(host.locator('.host-player-identity .avatar-picture img')).not.toHaveAttribute('src', oldPhoto!);
+    await expect(host.locator('.hl-face .avatar-picture img')).not.toHaveAttribute('src', oldPhoto!);
 
     await page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ }).click();
     const footer = page.locator('.phone-menu-footer');

@@ -336,7 +336,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     // The scroll wheel zooms around the pointer (no key needed; a trackpad pinch too); Shift + scroll moves the map.
     // Menus and panels on the map keep their own scrolling.
     const wheel = (event: WheelEvent) => {
-      if ((event.target as Element).closest('.add-menu, .edge-actions')) return;
+      if ((event.target as Element).closest('.add-menu, .add-menu-anchor, .edge-actions')) return;
       event.preventDefault();
       if (bendDrag.current) return;
       const lines = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
@@ -429,7 +429,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     // On an arrow: its own menu (selecting it, as a click does).
     const edge = target.closest<SVGGElement>('.edge')?.dataset.edge;
     if (edge) { event.preventDefault(); if (!readOnly) { setAdding(null); setPending(null); setSelectedEdge(edge); setSelected([]); setArrowMenu({ at: { x: event.clientX, y: event.clientY }, edge }); } return; }
-    if (target.closest('.add-menu, button, input, textarea, select')) return;
+    if (target.closest('.add-menu, .add-menu-anchor, button, input, textarea, select')) return;
     event.preventDefault(); if (readOnly || event.ctrlKey) return; setPending(null); setConnecting(null);
     const rect = canvas.current?.getBoundingClientRect();
     // From the keyboard there is no pointer position: use the same spot as the toolbar button.

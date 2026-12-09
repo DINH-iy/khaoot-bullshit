@@ -126,7 +126,8 @@ export function MyGames({ menu, reload, openRoom, builtIn = null }: { menu: Host
     {builtIn && <div className="builtin-section"><h3>{t('builtInGames')}</h3>{builtIn}</div>}
     {dialog === 'import' && <HostDialog id="import-heading" title={t('importHeading')} wide onClose={() => setDialog(null)}><ImportGame /></HostDialog>}
     {dialog === 'new' && <HostDialog id="new-game-heading" title={t('newGame')} onClose={() => setDialog(null)}><form className="new-game" onSubmit={event => { event.preventDefault(); const own = startFrom.startsWith('own:') ? startFrom.slice(4) : null;
-      run(roomApi('/api/host/games', { gameId: newId(), title: title.trim(), startFrom: own || !startFrom ? null : startFrom, copyOf: own }).then(() => { setTitle(''); setDialog(null); })); }}>
+      // Board HostNew: “Create and open”: the new game opens in the editor.
+      const gameId = newId(); run(roomApi('/api/host/games', { gameId, title: title.trim(), startFrom: own || !startFrom ? null : startFrom, copyOf: own }).then(() => { location.assign(`/?edit=${gameId}`); })); }}>
       <label>{t('newGameName')}<input value={title} maxLength={160} onChange={event => setTitle(event.target.value)} required placeholder={t('newGamePlaceholder')} /></label>
       {/* Board HostNew: what to start from, as tiles (a blank game first, then a copy of a built-in game or of one of your own). */}
       <div className="start-from" role="radiogroup" aria-label={t('startFrom')}><p className="start-from-title" aria-hidden="true">{t('startFrom')}</p>

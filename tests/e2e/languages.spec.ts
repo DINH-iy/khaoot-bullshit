@@ -58,7 +58,9 @@ test('the editor’s frame in Dutch: tabs, menus, help and game settings', async
   const mine = (await yourGames(page));
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(`Taaltest ${Date.now()}`);
-  await mine.getByRole('button', { name: 'Create game' }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
+  await page.goto(`${baseURL}/?host=1`); await yourGames(page);
   await chooseOption(page.getByRole('combobox', { name: 'Language' }), 'nl');
   await page.getByRole('link', { name: /bewerken$/ }).first().click();
   await expect(page.getByRole('tab', { name: 'Scène-editor' })).toBeVisible();

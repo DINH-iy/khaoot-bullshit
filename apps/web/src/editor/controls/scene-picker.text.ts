@@ -14,7 +14,7 @@ const EN = {
   longVote: 'Players vote for their favourite answers from an earlier round. Votes become points.', longMinigame: 'Short phone games with their own rules and scoring. Pick one of {count}.',
   longDraw: 'A random draw on screen picks which minigame is played.', longDrawRoutes: 'Like a minigame draw, but every game leads somewhere different.',
   longDuel: 'Two players play each other. Everyone else bets points on the winner.', longWheel: 'A spin decides a bonus, a punishment or the next round.', longIntro: 'A welcome slide while people join.',
-  longInfo: 'Text, an image or a video on every screen. The host moves on.', longScoreboard: 'The current scores, animated from the last time they were shown.',
+  longInfo: 'Text, an image or a video on every screen. The host moves on.', longPoints: 'Put it after a question: every player with the points that round gave them, most first. The totals stay on the scoreboard.', longScoreboard: 'The current scores, animated from the last time they were shown.',
   longRoute: 'Players or the host pick what happens next. Each option leads to its own scenes.', longTeams: 'Random, by skill, by the host or by players themselves.',
   prefabsHint: 'Prefabs are scenes you saved to use again: select scenes on the map and choose Save as prefab.',
 } as const;

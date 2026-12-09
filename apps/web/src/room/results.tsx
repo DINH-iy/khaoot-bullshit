@@ -257,11 +257,13 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
   const bubbles = new Map(recent.map(reaction => [reaction.playerId, reaction]));
   const [edit, setEdit] = useState(''); const [correcting, setCorrecting] = useState(false);
   const [playerId, setPlayerId] = useState('');
-  const totals = new Map(state.view.standings.map(row => [row.playerId, row.amountMilli]));
+  // A Points this round scene (board RTv_points): the last scored round's points instead of the totals, most first.
+  const roundScene = state.view.stage?.status === 'ACTIVE' && state.view.stage.scoreboard?.round === true;
+  const totals = new Map((roundScene ? state.view.lastAwards ?? [] : state.view.standings).map(row => [row.playerId, row.amountMilli]));
   const rows = [...new Set([...state.players.map(player => player.id), ...totals.keys()])].map(id => ({ id, name: nameOf(state, id), milli: totals.get(id) ?? '0' }))
     .sort((a, b) => { const difference = BigInt(b.milli) - BigInt(a.milli); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); });
   // The last scored round's points per player, and where everyone stood before them: the “+850” and “↑1” on a row.
-  const gains = new Map((state.view.lastAwards ?? []).map(award => [award.playerId, BigInt(award.amountMilli)]));
+  const gains = new Map(roundScene ? [] : (state.view.lastAwards ?? []).map(award => [award.playerId, BigInt(award.amountMilli)]));
   const before = [...rows].sort((a, b) => { const difference = (BigInt(b.milli) - (gains.get(b.id) ?? 0n)) - (BigInt(a.milli) - (gains.get(a.id) ?? 0n)); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); }).map(row => row.id);
   const line = (row: typeof rows[number], index: number, pinned = false) => { const gain = gains.get(row.id) ?? 0n; const moved = gains.size ? before.indexOf(row.id) - index : 0;
     return <li key={row.id} data-top={index < 3 ? index + 1 : undefined} data-you={row.id === state.selfPlayerId || undefined} aria-hidden={pinned || undefined}>
@@ -270,14 +272,14 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
         className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span>
       {moved !== 0 && <span className={`sb-move ${moved > 0 ? 'up' : 'down'}`}><Icon name={moved > 0 ? 'arrow-up' : 'arrow-down'} size={13} /><span className="visually-hidden">{translate(ROOM_TEXTS, moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(moved)}</span>}
       {gain !== 0n && state.role !== 'player' && <span className="sb-gain">{gain > 0n ? '+' : ''}{formatPoints(String(gain))}</span>}
-      <span className="score-points">{formatPoints(row.milli)}</span></li>; };
+      <span className="score-points">{roundScene && BigInt(row.milli) > 0n ? '+' : ''}{formatPoints(row.milli)}</span></li>; };
   const ownIndex = rows.findIndex(row => row.id === state.selfPlayerId);
   const selected = rows.find(row => row.id === playerId) ?? rows[0];
   const milli = pointsToMilli(edit, true);
   const finished = state.view.status === 'FINISHED';
   // A scoreboard scene puts the standings centre stage, with its own heading and selection.
   const scene = state.view.stage?.status === 'ACTIVE' ? state.view.stage.scoreboard : null;
-  const players = !scene || scene.show !== 'teams'; const teams = !scene || scene.show !== 'players';
+  const players = !scene || scene.show !== 'teams'; const teams = (!scene || scene.show !== 'players') && !roundScene;
   // On the shared screen a big room shows two columns and “and N more”; the host and the phones list everyone.
   const layout = scoreboardLayout(rows.length, state.role === 'display' && !compact);
   if (state.view.status === 'LOBBY' || (!rows.length && !state.view.teamStandings.length)) return null;
@@ -293,7 +295,7 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
     )}</ol>}
     {players && layout.more > 0 && <p className="scoreboard-more">{g('andMore', { count: layout.more })} · {g('ownPlace')}</p>}
     {teams && <TeamStandings state={state} bars={state.role === 'display' && scene?.show === 'teams' && !finished} />}
-    {state.role === 'host' && players && rows.length > 0 && <>
+    {state.role === 'host' && players && rows.length > 0 && !roundScene && <>
       <button className="small-button ghost" aria-expanded={correcting} onClick={() => { if (!correcting && selected) setPlayerId(selected.id); setCorrecting(!correcting); }}>{p(correcting ? 'doneCorrecting' : 'correctScores')}</button>
       {correcting && selected && <form className="score-correction" onSubmit={event => {
         event.preventDefault();

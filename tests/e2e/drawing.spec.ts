@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openRoomFor } from './helpers.js';
+import { closeRoundsByHand, openHostTool, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -41,10 +41,12 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   // The persistent save button uses the drawing in one step.
   await builder.getByRole('button', { name: 'Save drawing' }).click();
   await expect(builder).toHaveCount(0);
-  await expect(host.locator('.host-player-identity .avatar-picture')).toHaveCount(1);
-  await expect(host.locator('.host-player-identity .avatar-picture path')).not.toHaveCount(0);
-  await host.getByRole('button', { name: 'Remove the picture of Ada' }).click();
-  await expect(host.locator('.host-player-identity .avatar-picture')).toHaveCount(0);
+  await expect(host.locator('.hl-face .avatar-picture')).toHaveCount(1);
+  await expect(host.locator('.hl-face .avatar-picture path')).not.toHaveCount(0);
+  // The lobby row's ••• has the player's tools (board LobbyHostRequest).
+  await host.getByRole('button', { name: 'Manage Ada' }).click();
+  await host.getByRole('button', { name: 'Remove picture', exact: true }).click();
+  await expect(host.locator('.hl-face .avatar-picture')).toHaveCount(0);
 
   // Blind drawing: the strokes stay hidden until sent, with the submit button above the pad.
   await ada.setViewportSize({ width: 375, height: 667 });
@@ -71,7 +73,9 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   await host.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(ada.locator('.drawing-surface path')).not.toHaveCount(0); // the doodle is under the pad
   await host.getByRole('button', { name: 'Close answers' }).click();
-  await host.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(host.getByRole('button', { name: 'Reveal results' })).toBeVisible();
+  await openHostTool(host, 'More');
+  await host.getByRole('menuitem', { name: 'Skip this question' }).click();
   await expect(ada.getByText('Draw one circle, in one go')).toBeVisible({ timeout: 10_000 });
   // A quick oval can arrive as fewer than 12 pointer samples.
   await draw(ada, oval, 1);

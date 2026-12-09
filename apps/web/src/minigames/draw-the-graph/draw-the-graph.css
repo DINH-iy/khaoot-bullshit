@@ -19,10 +19,10 @@
 .graph-phone .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .graph-phone .actions > button { padding-inline: .5rem; overflow-wrap: anywhere; }
 .room .round-graph .graph-chart { width: 100%; }
-.room-player .room-grid:has(.round-graph) { padding-inline: clamp(4px, 1.25vw, 12px); }
+.room-player .room-grid:has(.round-graph) { padding-inline: clamp(4px, calc(1.25 * var(--vw, 1vw)), 12px); }
 .room-player .stage-card.round-graph {
   width: 100%; max-width: max(32rem, calc(125svh - 14rem)); margin-inline: auto;
-  padding: 12px clamp(4px, 1vw, 12px) !important; gap: 8px;
+  padding: 12px clamp(4px, calc(1 * var(--vw, 1vw)), 12px) !important; gap: 8px;
 }
 .room-player .round-graph :is(.scene-composition, .progress-line) { padding-inline: .375rem; }
 .room-player .round-graph .progress-line { margin-bottom: .375rem; font-size: .875em; }

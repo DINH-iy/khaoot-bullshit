@@ -107,7 +107,6 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   const saved = await readDraft();
   await host.getByRole('button', { name: 'Try this scene' }).click();
   const practice = host.getByRole('dialog', { name: 'Preview' });
-  await practice.getByRole('button', { name: 'Start practice' }).click();
   const practiceBoard = practice.locator('.tv-screen').getByRole('img', { name: 'Dot pattern' });
   await expect(practiceBoard).toBeVisible();
   const practiceCount = 100;

@@ -2,7 +2,7 @@
 .minigame-draw { display: grid; justify-items: center; gap: 14px; container-type: inline-size; }
 .draw-cards { list-style: none; margin: 0; padding: 6px; width: 100%; box-sizing: border-box; display: grid; gap: 12px; justify-content: center;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 180px)); }
-.draw-card { position: relative; display: grid; place-content: center; justify-items: center; gap: 10px; aspect-ratio: 3 / 4; max-height: 30vh; padding: 12px; box-sizing: border-box;
+.draw-card { position: relative; display: grid; place-content: center; justify-items: center; gap: 10px; aspect-ratio: 3 / 4; max-height: calc(30 * var(--vh, 1vh)); padding: 12px; box-sizing: border-box;
   border-radius: calc(var(--r-radius) * .75); border: 2px solid var(--r-line); background: var(--r-card-strong); color: var(--r-text); text-align: center;
   transition: transform 300ms ease, opacity 300ms ease, background-color 300ms ease; }
 .draw-card strong { font-size: clamp(1rem, .85rem + 1cqi, 1.35rem); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }

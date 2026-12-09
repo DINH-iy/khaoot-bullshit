@@ -36,10 +36,11 @@ const sample = <T,>(source: readonly T[], count = source.length) => {
   return Array.from({ length: count }, () => pool.splice(random(pool.length), 1)[0]!);
 };
 
-export function MinigamePractice({ game, stage, intro, shared = false }: { game: MinigameKey; stage: Stage; intro: ReactNode; shared?: boolean }) {
+export function MinigamePractice({ game, stage, intro, shared = false, autoStart = false }: { game: MinigameKey; stage: Stage; intro: ReactNode; shared?: boolean; autoStart?: boolean }) {
   const t = useTexts(PRACTICE_TEXTS);
   const settings = parseMinigameSettings(game, stage['settings']) ?? MINIGAMES[game].defaults;
-  const [attempt, setAttempt] = useState<number>();
+  // `autoStart` (Try this scene, owner 9 Dec 2026): the game runs as the dialog opens, without Start practice first.
+  const [attempt, setAttempt] = useState<number | undefined>(() => autoStart ? Date.now() : undefined);
   return <div className={`scene-practice practice-${game}`}>
     {attempt === undefined ? <>{intro}<button type="button" className="primary" onClick={() => setAttempt(Date.now())}>{t('start')}</button></>
       : <>

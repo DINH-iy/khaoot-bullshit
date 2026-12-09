@@ -5,7 +5,7 @@
   --a1: #c2185b; --a2: #1d5fc2; --a3: #8a6a00; --a4: #137a52; --a5: #6d3fd6; --a6: #b4530f; --a7: #c2185b; --a8: #1d5fc2; --a-text: #ffffff;
   --r-radius: 24px; --r-font: system-ui, sans-serif; --r-heading-font: system-ui, sans-serif; --r-scale: 1;
   --r-card: color-mix(in srgb, var(--r-surface) 72%, transparent); --r-card-strong: color-mix(in srgb, var(--r-surface) 88%, var(--r-text) 12%); --r-line: color-mix(in srgb, var(--r-text) 18%, transparent);
-  color: var(--r-text); max-width: none; margin: 0; padding: 0 0 48px; min-height: 100dvh; font-family: var(--r-font); font-size: calc(16px * var(--r-scale));
+  color: var(--r-text); max-width: none; margin: 0; padding: 0 0 48px; min-height: calc(100 * var(--dvh, 1dvh)); font-family: var(--r-font); font-size: calc(16px * var(--r-scale));
   background: radial-gradient(1200px 700px at 15% -10%, var(--r-bg1), transparent), linear-gradient(180deg, var(--r-bg1), var(--r-bg2));
 }
 .room h1, .room h2, .room h3, .room .big-code, .room .brand { font-family: var(--r-heading-font); }
@@ -49,18 +49,18 @@
 
 /* Join */
 .room-join { position: relative; display: grid; place-items: center; padding: 24px 16px; }
-.join-startup { min-height: 100dvh; display: grid; place-items: center; }
-.join-card { width: min(460px, 100%); display: grid; gap: 16px; padding: clamp(18px, 5vw, 30px) !important; border-radius: var(--r-radius) !important; background: var(--r-card) !important; border: 1px solid var(--r-line) !important; box-shadow: 0 20px 60px rgb(0 0 0 / .2); }
+.join-startup { min-height: calc(100 * var(--dvh, 1dvh)); display: grid; place-items: center; }
+.join-card { width: min(460px, 100%); display: grid; gap: 16px; padding: clamp(18px, calc(5 * var(--vw, 1vw)), 30px) !important; border-radius: var(--r-radius) !important; background: var(--r-card) !important; border: 1px solid var(--r-line) !important; box-shadow: 0 20px 60px rgb(0 0 0 / .2); }
 .join-brand-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .join-card > .brand, .join-brand-row > .brand { justify-self: start; padding: 8px 12px; border: 1px solid var(--r-line); border-radius: calc(var(--r-radius) * .6); background: var(--r-surface); }
 .join-card .join-head { overflow-wrap: anywhere; }
-.join-card .join-form .code-input { min-width: 0; font-size: clamp(1.45rem, 6vw, 2rem) !important; }
+.join-card .join-form .code-input { min-width: 0; font-size: clamp(1.45rem, calc(6 * var(--vw, 1vw)), 2rem) !important; }
 .join-card h1 { margin: 0; font-size: 2rem; }
 .code-input { font-size: 2rem !important; letter-spacing: .3em; text-transform: uppercase; text-align: center; font-weight: 800; }
 
 /* Top bar */
 .room-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--r-line); background: rgb(0 0 0 / .2); }
-.room-bar.session-bar { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: clamp(8px, 3vw, 20px); }
+.room-bar.session-bar { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: clamp(8px, calc(3 * var(--vw, 1vw)), 20px); }
 .session-bar > .brand { white-space: nowrap; }
 .session-bar .room-code { overflow-wrap: anywhere; }
 .room-id { display: flex; gap: 14px; align-items: center; }
@@ -81,12 +81,12 @@
 .room-host .room-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); align-items: start; }
 .room-main { display: grid; gap: 20px; align-content: start; }
 .lobby, .stage-card, .room-main > section[aria-labelledby="scores-heading"], .room-controls, .players { background: var(--r-card) !important; border: 1px solid var(--r-line) !important; border-radius: var(--r-radius) !important; padding: 24px !important; }
-.lobby h2 { margin: 0 0 12px; font-size: clamp(1.6rem, 4vw, 2.6rem); }
+.lobby h2 { margin: 0 0 12px; font-size: clamp(1.6rem, calc(4 * var(--vw, 1vw)), 2.6rem); }
 .lobby-join { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
 .lobby-join .join-qr img { width: 220px; border-radius: 16px; background: #fff; padding: 10px; }
-.big-code { margin: 8px 0 0; font-size: clamp(2.6rem, 9vw, 5rem); font-weight: 900; letter-spacing: .12em; color: var(--r-accent); }
+.big-code { margin: 8px 0 0; font-size: clamp(2.6rem, calc(9 * var(--vw, 1vw)), 5rem); font-weight: 900; letter-spacing: .12em; color: var(--r-accent); }
 .stage-card { --slide-copy-inset: 24px; display: grid; gap: 16px; }
-.stage-card h2 { margin: 0; font-size: clamp(1.4rem, 3.6vw, 2.4rem); line-height: 1.2; }
+.stage-card h2 { margin: 0; font-size: clamp(1.4rem, calc(3.6 * var(--vw, 1vw)), 2.4rem); line-height: 1.2; }
 .progress-line, .wait-note { margin: 0; color: var(--r-muted); }
 .answer-in { margin: 0; padding: 18px; border-radius: 16px; text-align: center; font-size: 1.3rem; font-weight: 800; background: rgb(94 230 168 / .15); color: var(--r-ok); }
 /* Under a ballot the note keeps the usual gap instead of touching the entries. */
@@ -130,7 +130,7 @@
 
 /* Shared display: big type, no controls */
 .room-display .room-grid { max-width: 1600px; }
-.room-display .stage-card h2 { font-size: clamp(2rem, 4.4vw, 3.6rem); }
+.room-display .stage-card h2 { font-size: clamp(2rem, calc(4.4 * var(--vw, 1vw)), 3.6rem); }
 .room-display .lobby-join .join-qr img { width: 300px; }
 .room-display .players li { font-size: 1.2rem; }
 
@@ -145,18 +145,18 @@
 
 /* Answers on the host and shared screens, matching the phone tile colours */
 .options-board { --char: 1.1rem; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, calc(var(--longest-word, 0) * var(--char) + 5rem))), 1fr)); gap: 12px; }
-.options-board li { overflow-wrap: break-word; display: flex; gap: 12px; align-items: center; margin: 0; padding: 16px 18px; border-radius: calc(var(--r-radius) * .66); color: var(--a-text); font-weight: 700; font-size: clamp(1rem, 2vw, 1.5rem); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .25); }
+.options-board li { overflow-wrap: break-word; display: flex; gap: 12px; align-items: center; margin: 0; padding: 16px 18px; border-radius: calc(var(--r-radius) * .66); color: var(--a-text); font-weight: 700; font-size: clamp(1rem, calc(2 * var(--vw, 1vw)), 1.5rem); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .25); }
 .options-board li > .answer-mark { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; border: 2px solid currentColor; flex: none; font-size: .8em; }
 .options-board li:nth-child(8n+1) { background: var(--a1); } .options-board li:nth-child(8n+2) { background: var(--a2); } .options-board li:nth-child(8n+3) { background: var(--a3); }
 .options-board li:nth-child(8n+4) { background: var(--a4); } .options-board li:nth-child(8n+5) { background: var(--a5); } .options-board li:nth-child(8n+6) { background: var(--a6); }
 .options-board.order li { background: var(--r-card-strong); color: var(--r-text); }
-.room-display .options-board { --char: clamp(1rem, 1.9vw, 1.6rem); } .room-display .options-board li { font-size: clamp(1.4rem, 2.6vw, 2.2rem); padding: 22px 24px; }
+.room-display .options-board { --char: clamp(1rem, calc(1.9 * var(--vw, 1vw)), 1.6rem); } .room-display .options-board li { font-size: clamp(1.4rem, calc(2.6 * var(--vw, 1vw)), 2.2rem); padding: 22px 24px; }
 /* The shared screen only needs a small connection dot */
 .room-display .room-connection button, .room-display .conn-details { display: none; }
 
 /* Results: one bar per answer, in the answer's colour; the correct one stands out */
 .answer-bars { display: grid; gap: 8px; }
-.answer-bars li { position: relative; overflow: hidden; margin: 0; padding: 12px 16px; border-radius: 12px; background: rgb(0 0 0 / .25); font-weight: 700; font-size: clamp(1rem, 2vw, 1.4rem); isolation: isolate; }
+.answer-bars li { position: relative; overflow: hidden; margin: 0; padding: 12px 16px; border-radius: 12px; background: rgb(0 0 0 / .25); font-weight: 700; font-size: clamp(1rem, calc(2 * var(--vw, 1vw)), 1.4rem); isolation: isolate; }
 .answer-bars .bar { position: absolute; inset: 0 auto 0 0; width: var(--share); z-index: -1; border-radius: inherit; }
 .answer-bars li:nth-child(8n+1) .bar { background: var(--a1); } .answer-bars li:nth-child(8n+2) .bar { background: var(--a2); } .answer-bars li:nth-child(8n+3) .bar { background: var(--a3); }
 .answer-bars li:nth-child(8n+4) .bar { background: var(--a4); } .answer-bars li:nth-child(8n+5) .bar { background: var(--a5); } .answer-bars li:nth-child(8n+6) .bar { background: var(--a6); }
@@ -234,7 +234,7 @@
    the board's, multiplied by the look's text size; corners are the board's unless the look is squarer. Every colour comes
    from the site's or the room's look: the board's panel is --r-surface, border --r-line, accent --r-accent, danger --r-bad. */
 .join-page { --j: var(--r-scale, 1); --j-strong: color-mix(in srgb, var(--r-text) 12%, var(--r-line)); }
-.room-join.join-page { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; place-items: initial; gap: 0; padding: 0; }
+.room-join.join-page { min-height: calc(100 * var(--dvh, 1dvh)); box-sizing: border-box; display: flex; flex-direction: column; place-items: initial; gap: 0; padding: 0; }
 .join-page > .join-card { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 22px; width: 100%; max-width: none; margin: 0 auto; box-sizing: border-box;
   padding: 28px 20px 16px !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none; }
 /* Top: the p. mark and Party, the language; on a laptop also What’s new, Arcade and Host a game. */
@@ -367,17 +367,23 @@
 
 /* Full-page steps on the way in (entry-page.tsx, canvas page 07): personal key, “now plays as”, a new code, taking over a seat.
    Same rules as the join screen: the board's sizes times the look's text size, the look's colours. */
-.room-join.entry-page { display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding: 0; }
+.room-join.entry-page { display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); min-height: 0; padding: 0; }
 .entry-page > * { width: 100%; max-width: 440px; margin-inline: auto; box-sizing: border-box; }
 .entry-bar { flex: none; display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 8px; }
 .room.entry-page button.entry-back { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--r-text); }
 .room.entry-page button.entry-back:hover { background: color-mix(in srgb, var(--r-text) 9%, transparent); }
 .entry-bar-title { font-size: calc(16px * var(--j)); font-weight: 600; }
-.room .entry-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 20px; padding: 12px 20px 20px; }
+.room .entry-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 20px; margin-inline: auto; padding: 12px 20px 20px; }
 .entry-head { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
 .entry-head h1 { margin: 0; font-size: calc(28px * var(--j)); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
 .entry-head p { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--j)); line-height: 1.5; }
 .entry-actions { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px 20px 30px; }
+/* A laptop (as JoinDesktop): the step sits in the middle of the window with its buttons under it, not pinned to the bottom edge. */
+@media (min-width: 700px) and (min-height: 560px) {
+  .room-join.entry-page { overflow: auto; }
+  .room .entry-body { flex: none; margin-top: auto; overflow: visible; }
+  .entry-actions { margin-bottom: auto; padding-bottom: 76px; }
+}
 .room.entry-page :is(button.entry-primary, button.entry-ghost, button.entry-outline) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; min-height: 0;
   padding: 0 18px; border: 0; border-radius: min(12px, var(--r-radius, 12px)); font-size: calc(16px * var(--j)); font-weight: 600; transition: transform 100ms cubic-bezier(.2, .8, .2, 1), opacity 150ms ease-out; }
 .room.entry-page button.entry-primary { background: var(--r-accent); color: var(--r-accent-ink); }
@@ -490,7 +496,7 @@
 .join-qr .copy-button { min-height: 36px; }
 
 /* Host panel: fits beside the round and scrolls on its own instead of making the page long. */
-.room-host .room-controls { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; align-content: start; }
+.room-host .room-controls { max-height: calc(calc(100 * var(--dvh, 1dvh)) - 32px); overflow-y: auto; overscroll-behavior: contain; align-content: start; }
 .room-controls .time-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .room-controls .time-row:empty { display: none; }
 .room-controls .time-set { display: flex; gap: 6px; align-items: end; flex-wrap: wrap; }
@@ -599,8 +605,8 @@
 .explain-stake { display: grid; justify-items: center; gap: 4px; padding: 12px 20px; border-radius: var(--r-radius, 16px); background: var(--r-card-strong, rgb(255 255 255 / .08)); }
 .explain-stake-label { display: inline-flex; gap: 6px; align-items: center; color: var(--r-muted); font-size: .95rem; font-weight: 700; }
 .explain-stake-label .text-icon { color: var(--r-accent); }
-.explain-stake-value { font-size: clamp(1.4rem, 1.1rem + 1.5vw, 2rem); line-height: 1.15; color: var(--r-accent); font-variant-numeric: tabular-nums; text-wrap: balance; }
-.room-display .explain-stake-value { font-size: clamp(2rem, 1.2rem + 2.5vw, 3.5rem); }
+.explain-stake-value { font-size: clamp(1.4rem, 1.1rem + calc(1.5 * var(--vw, 1vw)), 2rem); line-height: 1.15; color: var(--r-accent); font-variant-numeric: tabular-nums; text-wrap: balance; }
+.room-display .explain-stake-value { font-size: clamp(2rem, 1.2rem + calc(2.5 * var(--vw, 1vw)), 3.5rem); }
 .explain-stake-extra { font-weight: 700; font-variant-numeric: tabular-nums; }
 .explain-count { margin: 0; color: var(--r-muted); font-weight: 700; }
 .explain-faces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -662,7 +668,7 @@
 
 /* The host's popup for room settings, the shared screen & invite, and players during the game. */
 .host-dialog-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / .55); }
-.host-dialog { width: min(1040px, 100%); max-height: min(88dvh, 940px); overflow: auto; overscroll-behavior: contain; display: grid; gap: 16px; align-content: start; padding: 20px 24px 24px; border-radius: var(--r-radius); border: 1px solid var(--r-line); background: var(--r-surface); color: var(--r-text); box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
+.host-dialog { width: min(1040px, 100%); max-height: min(calc(88 * var(--dvh, 1dvh)), 940px); overflow: auto; overscroll-behavior: contain; display: grid; gap: 16px; align-content: start; padding: 20px 24px 24px; border-radius: var(--r-radius); border: 1px solid var(--r-line); background: var(--r-surface); color: var(--r-text); box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
 .host-dialog:focus { outline: none; }
 .host-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .host-dialog-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.35rem; }
@@ -685,7 +691,7 @@
 .host-sheet.players.in-dialog .host-player-list { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
 @media (max-width: 760px) {
   .host-dialog-backdrop { padding: 0; place-items: end stretch; }
-  .host-dialog { width: 100%; max-height: 92dvh; border-radius: var(--r-radius) var(--r-radius) 0 0; padding: 16px; }
+  .host-dialog { width: 100%; max-height: calc(92 * var(--dvh, 1dvh)); border-radius: var(--r-radius) var(--r-radius) 0 0; padding: 16px; }
   .settings-layout, .invite-join, .host-dialog .room-settings { grid-template-columns: 1fr; } .invite-join { justify-items: center; } .invite-code { justify-items: center; } .invite-display { flex-wrap: wrap; }
 }
 .host-dialog .room-settings legend { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); }
@@ -720,7 +726,7 @@
 .lobby-seats:is(.seats-medium, .seats-small) .seat-ring { width: 56px; height: 56px; font-size: 1.2rem; }
 .lobby-seats:is(.seats-medium, .seats-small) .seat > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lobby-wall { display: grid; gap: 12px; min-height: 0; }
-.lobby-name-wall { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; max-height: clamp(96px, 100dvh - 560px, 56vh); overflow: hidden;
+.lobby-name-wall { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; max-height: clamp(96px, calc(100 * var(--dvh, 1dvh)) - 560px, calc(56 * var(--vh, 1vh))); overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
 .name-chip { display: flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 14px 0 5px; border-radius: 999px; background: var(--r-card-strong); border: 1px solid var(--r-line);
   font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
@@ -728,7 +734,7 @@
 .lobby-wall-more { margin: 0; color: var(--r-muted); font-size: 1.1rem; }
 @media (prefers-reduced-motion: no-preference) { .name-chip.newest { animation: chip-in .4s cubic-bezier(.34, 1.56, .64, 1) both; } }
 @keyframes chip-in { from { transform: scale(.8); opacity: 0; } }
-@media (min-width: 861px) { :is(.room-host, .room-display) .lobby:has(.lobby-band) { min-height: calc(100dvh - 140px); grid-template-rows: auto 1fr; } .lobby-stage { align-content: start; } }
+@media (min-width: 861px) { :is(.room-host, .room-display) .lobby:has(.lobby-band) { min-height: calc(calc(100 * var(--dvh, 1dvh)) - 140px); grid-template-rows: auto 1fr; } .lobby-stage { align-content: start; } }
 @media (max-width: 760px) {
   .lobby-band { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px 16px; } .lobby-band-text { justify-items: center; }
   .lobby-stage { padding: 0 16px 20px; } .lobby-seats, .lobby-seats:is(.seats-medium, .seats-small) { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .seat { min-height: 120px; }
@@ -744,10 +750,10 @@
 /* A scene's picture, video or song (stage-media.tsx): under the question, never wider than the card. */
 .stage-media { margin: 0; display: grid; justify-items: center; gap: 10px; }
 .stage-media-caption { margin: 6px 0 0; text-align: center; color: var(--r-muted); font-weight: 700; font-size: .95rem; }
-.stage-media.image img, .stage-media.video video { display: block; max-width: 100%; max-height: min(52vh, 560px); border-radius: var(--r-radius, 16px); object-fit: contain; background: rgb(0 0 0 / .2); }
-.stage-media.image.cropped { margin-inline: auto; width: 100%; max-width: calc(min(42dvh, 480px) * var(--media-crop-ratio)); aspect-ratio: var(--media-crop-ratio); overflow: hidden; border-radius: var(--r-radius, 12px); }
+.stage-media.image img, .stage-media.video video { display: block; max-width: 100%; max-height: min(calc(52 * var(--vh, 1vh)), 560px); border-radius: var(--r-radius, 16px); object-fit: contain; background: rgb(0 0 0 / .2); }
+.stage-media.image.cropped { margin-inline: auto; width: 100%; max-width: calc(min(calc(42 * var(--dvh, 1dvh)), 480px) * var(--media-crop-ratio)); aspect-ratio: var(--media-crop-ratio); overflow: hidden; border-radius: var(--r-radius, 12px); }
 .stage-media.image.cropped img { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; object-position: var(--media-crop-position); }
-.stage-media.audio { width: 100%; padding: clamp(8px, 2vw, 14px); border-radius: var(--r-radius, 12px); background: var(--r-card-strong, var(--e-bg)); box-sizing: border-box; }
+.stage-media.audio { width: 100%; padding: clamp(8px, calc(2 * var(--vw, 1vw)), 14px); border-radius: var(--r-radius, 12px); background: var(--r-card-strong, var(--e-bg)); box-sizing: border-box; }
 .scene-audio-player { --audio-accent: var(--r-accent, var(--e-accent)); width: 100%; min-width: 0; display: grid; gap: 7px; }
 .scene-audio-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
 .audio-waveform { display: block; width: 100%; height: 48px; }
@@ -769,12 +775,12 @@
 /* The music's start button, when the browser wants a tap before playing sound (music-player.tsx). */
 .music-start { position: fixed; right: 16px; bottom: 16px; z-index: 40; min-height: 48px; box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
 /* "Now playing" for a few seconds when a song starts, with its credit (music-player.tsx). */
-.music-captions { position: fixed; left: 16px; bottom: 16px; z-index: 35; max-width: min(640px, calc(100vw - 32px)); display: grid; gap: 6px; justify-items: start; pointer-events: none; }
+.music-captions { position: fixed; left: 16px; bottom: 16px; z-index: 35; max-width: min(640px, calc(calc(100 * var(--vw, 1vw)) - 32px)); display: grid; gap: 6px; justify-items: start; pointer-events: none; }
 .music-caption { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgb(0 0 0 / .55); color: #fff; font-size: .85rem; line-height: 1.35; backdrop-filter: blur(6px); animation: music-caption-in .4s ease-out; }
 .host-music-controls { display: grid; gap: 16px; }
 .host-music-controls .audio-timeline-track {
   background: color-mix(in srgb, var(--audio-panel) 72%, var(--audio-background));
-  height: clamp(76px, 17vh, 128px);
+  height: clamp(76px, calc(17 * var(--vh, 1vh)), 128px);
 }
 .host-music-track { display: grid; gap: 4px; }
 .host-music-track > .audio-track-name { font-size: 1.2rem; line-height: 1.25; }
@@ -861,7 +867,7 @@
   .invite-display > :is(a, button, .invite-display-open) { grid-column: 2; justify-self: start; }
 }
 
-.room .round-results { --results-gap: clamp(10px, 2vw, 16px); display: grid; gap: var(--results-gap); container-type: inline-size; padding: 0; background: none; border: 0; }
+.room .round-results { --results-gap: clamp(10px, calc(2 * var(--vw, 1vw)), 16px); display: grid; gap: var(--results-gap); container-type: inline-size; padding: 0; background: none; border: 0; }
 /* The results sit straight in the round's card (no box in a box). Words never break in the middle; long ones may wrap whole. */
 .round-results > p { margin: 0; }
 .round-results .results-head { display: flex; align-items: center; gap: 8px; }

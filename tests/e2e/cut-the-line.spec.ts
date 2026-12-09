@@ -33,7 +33,6 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
   await host.setViewportSize({ width: 320, height: 568 });
   const idleFrame = await practice.locator('.phone-screen').boundingBox();
   expect(idleFrame!.height).toBeGreaterThan(380);
-  await practice.getByRole('button', { name: 'Start practice' }).click();
   const practiceMarker = practice.getByRole('slider', { name: 'Cut position' });
   await expect(practiceMarker).toHaveValue('500'); // tenths of a percent
   await expect(practiceMarker).toHaveClass(/slider-blade/);

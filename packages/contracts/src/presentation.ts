@@ -126,7 +126,7 @@ export const THEME_PRESETS: Record<string, { name: string; theme: FullTheme }> =
   studio: { name: 'Studio', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 16, textScale: 1, background: 'gradient', tiles: 'flat', uppercaseHeadings: false, gradients: false,
     // The boards' own shapes in their order (triangle, diamond, circle, square, star), on flat tiles.
     markers: 'custom', customMarks: ['▲', '◆', '●', '■', '★', '⬟'], markerShape: 'plain', timerStyle: 'ring',
-    colors: { background: '#231d3d', background2: '#0e0e13', surface: '#1c1b25', text: '#f4f4f6', muted: '#9c9cae', accent: '#a796ff', accentText: '#0e0e13', success: '#4ade80', danger: '#fb7185',
+    colors: { background: '#231d3d', background2: '#0e0e13', surface: '#1c1b25', text: '#f4f4f6', muted: '#9c9cae', accent: '#a796ff', accentText: '#0e0e13', success: '#059669', danger: '#e11d48',
       answers: ['#e11d48', '#2563eb', '#b45309', '#047857', '#7c3aed', '#0e7490'], answerText: '#ffffff' } } },
   party: { name: 'Party', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 24, textScale: 1, background: 'glow', tiles: 'filled', uppercaseHeadings: false, gradients: false,
     colors: { background: '#241a4d', background2: '#0f1022', surface: '#2a2547', text: '#f6f3ff', muted: '#c3bce0', accent: '#ffcf4a', accentText: '#2a1d00', success: '#5ee6a8', danger: '#ff8a8a',

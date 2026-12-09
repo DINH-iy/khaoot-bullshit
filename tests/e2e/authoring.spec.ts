@@ -13,7 +13,10 @@ test('the owner creates a game, sees its problems per scene, publishes it and op
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
+  // Create and open (board HostNew): the new game opens in the editor; back to the list from there.
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
+  await page.goto(`${baseURL}/?host=1`); await yourGames(page);
   await expect(mine).toContainText(`${name}Not publishedReady to publish`);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 

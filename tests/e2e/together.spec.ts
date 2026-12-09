@@ -25,8 +25,9 @@ async function twoEditors(browser: Browser, baseURL: string, startFrom: string, 
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: startFrom, exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  const href = await mine.getByRole('link', { name: `Edit ${name}` }).getAttribute('href');
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await ada.waitForURL(/[?&]edit=/);
+  const href = new URL(ada.url()).pathname + new URL(ada.url()).search;
   for (const page of pages) { await page.goto(`${baseURL}${href}`); await expect(page.getByRole('application', { name: 'Game flow' })).toBeVisible(); }
   if (!benHearsNothing) { await expect(peers(ada)).toContainText('Ben'); await expect(peers(ben)).toContainText('Ada'); }
   return { ada, ben, name, href: href! };

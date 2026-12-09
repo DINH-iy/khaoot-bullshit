@@ -50,7 +50,7 @@ const findKey = (list: { key: string; label: string }[], wanted: unknown) => {
 
 const TYPES: Record<string, string> = { cutscene: 'info', info: 'info', text: 'info', quiz: 'quiz', question: 'quiz', choice: 'quiz', poll: 'poll', writing: 'writing', write: 'writing', joke: 'writing', caption: 'writing',
   upload: 'upload', picture: 'upload', photo: 'upload', video: 'upload', order: 'order', ordering: 'order', challenge: 'challenge', vote: 'vote', voting: 'vote',
-  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
+  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
   teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
 
 /**
@@ -136,7 +136,9 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         // `scores`: the team scores when teams are made again (a later Pick teams scene). Standard: "fresh".
         ...((CARRYOVERS as readonly string[]).includes(text(raw['scores'])) && text(raw['scores']) !== 'fresh' ? { carryover: text(raw['scores']) } : {}) };
     }
-    case 'scoreboard': return { key, kind: 'scoreboard', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Standings'), show: ['players', 'teams', 'both'].includes(text(raw['show'])) ? text(raw['show']) : 'players', durationMs };
+    // `"thisRound": true` (or the type "points-this-round"): what the last scored round gave each player, not the totals.
+    case 'points-this-round': return { key, kind: 'scoreboard', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Points this round'), show: 'players', durationMs, round: true };
+    case 'scoreboard': return { key, kind: 'scoreboard', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Standings'), show: ['players', 'teams', 'both'].includes(text(raw['show'])) ? text(raw['show']) : 'players', durationMs, ...(raw['thisRound'] === true ? { show: 'players', round: true } : {}) };
     case 'minigame': {
       // `game` by key or by name ("Tap race"); unknown names stay a placeholder to choose in the editor.
       const keyOf = (value: unknown) => { const name = text(value).toLowerCase().trim().replace(/\s+/g, '-'); return MINIGAME_KEYS.find(entry => entry === name || MINIGAMES[entry].name.toLowerCase().replace(/\s+/g, '-') === name); };
@@ -208,8 +210,10 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
     case 'minigame-draw': case 'route': {
       // A minigame draw is a party choice that a recorded random draw decides: no timer unless `seconds` is given (then it draws itself).
       const routes = options(raw['options'] ?? raw['routes'] ?? raw['games'], 'route');
-      const method = type === 'minigame-draw' ? 'draw' : ['players', 'captains', 'host', 'draw'].includes(text(raw['decidedBy'] ?? raw['decide'])) ? text(raw['decidedBy'] ?? raw['decide']) : 'players';
+      const method = type === 'minigame-draw' ? 'draw' : ['players', 'captains', 'host', 'draw', 'random'].includes(text(raw['decidedBy'] ?? raw['decide'])) ? text(raw['decidedBy'] ?? raw['decide']) : 'players';
       if (method === 'draw') return { key, kind: 'route', prompt, durationMs: durationMs ?? null, options: routes, decide: { method } };
+      // Left to chance: the host continues and the server picks a route.
+      if (method === 'random') return { key, kind: 'route', prompt, durationMs: null, options: routes, decide: { method } };
       return { key, kind: 'route', prompt, durationMs: method === 'host' ? null : durationMs ?? 20_000, options: routes,
         decide: method === 'host' ? { method } : { method, tie: text(raw['onTie']) === 'host' ? 'host' : 'random', noVotes: text(raw['whenNobodyVotes']) === 'host' ? 'host' : 'random', counts: ['live', 'reveal', 'never'].includes(text(raw['showCounts'])) ? text(raw['showCounts']) : 'reveal' } };
     }
@@ -235,8 +239,6 @@ export function importDefinition(input: string): Json | null {
   if (!isObject(raw)) return null;
   const takenNodes = new Set<string>();
   const sourceNodes = Array.isArray(raw['nodes'] ?? raw['scenes']) ? (raw['nodes'] ?? raw['scenes']) as unknown[] : [];
-  // Written in the short form (scenes with a `type`), not a game exported from the editor (stages with their own `kind`).
-  const written = sourceNodes.filter(isObject).some(node => (Array.isArray(node['stages'] ?? node['parts']) ? (node['stages'] ?? node['parts']) as unknown[] : [node]).filter(isObject).some(stage => typeof stage['kind'] !== 'string' || 'type' in stage));
   // A node is { key?, stages: [...] }, or one stage written directly.
   const nodes = sourceNodes.filter(isObject).map((node, index) => {
     const stagesRaw = Array.isArray(node['stages'] ?? node['parts']) ? (node['stages'] ?? node['parts']) as unknown[] : [node];
@@ -313,8 +315,8 @@ export function importDefinition(input: string): Json | null {
     // `music`: a background playlist of library songs, as exported games carry it (an AI cannot upload songs).
     ...(GameMusicSchema.safeParse(raw['music']).success ? { music: raw['music'] } : {}),
     // The game's starting room settings: `"room": { "showScores": false, "autoCloseSeconds": 5 }` (see roomSettings).
-    // A game written in the short form is a new game: a tap saves the answer unless it says `"saveOnTap": false`. An exported game keeps what it had.
-    ...(() => { const room = { ...(written ? { saveOnTap: true } : {}), ...(isObject(raw['room']) ? roomSettings(raw['room']) : {}) }; return Object.keys(room).length ? { room } : {}; })(),
+    // An imported game keeps the Save answer button unless it says `"saveOnTap": true` (owner, 9 Dec 2026).
+    ...(() => { const room = isObject(raw['room']) ? roomSettings(raw['room']) : {}; return Object.keys(room).length ? { room } : {}; })(),
     // The game's own reactions (emoji or short texts) and its soundboard (built-in sound names).
     ...(Array.isArray(raw['ownReactions']) ? (() => { const own = raw['ownReactions'].map(entry => text(entry).trim()).filter(entry => entry && entry.length <= 16).slice(0, MAX_OWN_REACTIONS)
       .map(entry => ({ kind: /\p{L}/u.test(entry) ? 'text' : 'emoji', text: entry })); return own.length ? { ownReactions: own } : {}; })() : {}),

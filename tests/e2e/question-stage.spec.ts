@@ -90,3 +90,48 @@ test('a tap saves the answer and another tap changes it; three answers stand und
     expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { await context.close(); }
 });
+
+test('Points this round lists what the last round gave each player, most first, instead of the totals', async ({ browser, page: host, baseURL }) => {
+  test.setTimeout(90_000);
+  const headers = { 'x-party-request': '1', origin: baseURL! }; const games = `${baseURL}/api/host/games`;
+  await host.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID();
+  const created = (await (await host.request.post(games, { headers, data: { gameId, title: 'Round points', startFrom: null } })).json()).data;
+  const definition = { ...created.definition, startNodeKey: 'quiz', edges: [{ key: 'to-points', from: 'quiz', to: 'points' }], nodes: [
+    { key: 'quiz', stages: [choice('one', ['Red', 'Blue'], 1)] },
+    { key: 'points', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Points this round', show: 'players', durationMs: null, round: true }] }] };
+  const draft = await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: created.revision, definition } });
+  expect(draft.ok(), await draft.text()).toBe(true);
+  expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: (await draft.json()).data.revision } })).ok()).toBe(true);
+  const roomId = randomUUID();
+  expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await host.goto(`${baseURL}/?room=${roomId}`);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  await closeRoundsByHand(host);
+  const contexts = await Promise.all([0, 1].map(() => browser.newContext({ viewport: { width: 390, height: 844 } })));
+  try {
+    const phones = await Promise.all(contexts.map(context => context.newPage()));
+    for (const [phone, name] of [[phones[0]!, 'Ada'], [phones[1]!, 'Ben']] as const) {
+      await phone.goto(`${baseURL}/?code=${code}`);
+      await phone.getByLabel('Your name').fill(name);
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
+      await expect(phone.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
+    }
+    await host.getByRole('button', { name: 'Start the game' }).click();
+    // Ben answers right (Blue), Ada wrong.
+    await phones[0]!.getByRole('radio', { name: 'Red', exact: true }).check();
+    await phones[1]!.getByRole('radio', { name: 'Blue', exact: true }).check();
+    await expect(host.getByText('2 of 2 answered')).toBeVisible();
+    await host.getByRole('button', { name: 'Close answers' }).click();
+    await host.getByRole('button', { name: 'Reveal results' }).click();
+    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    // The round's points, most first, with a plus; no score corrections here (they change totals).
+    const rows = host.locator('.scoreboard-scene ol.sb > li');
+    await expect(host.locator('.scoreboard-scene h2')).toHaveText('Points this round');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText('Ben'); await expect(rows.nth(0).locator('.score-points')).toHaveText('+10');
+    await expect(rows.nth(1)).toContainText('Ada'); await expect(rows.nth(1).locator('.score-points')).toHaveText('0');
+    await expect(host.getByRole('button', { name: 'Correct scores' })).toHaveCount(0);
+  } finally { await Promise.all(contexts.map(context => context.close())); }
+});

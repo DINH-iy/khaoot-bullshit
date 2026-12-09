@@ -17,7 +17,7 @@ export async function routeView(tx: Transaction, run: StageRun, stage: RouteStag
   const { counts } = await countsFor(tx, run, stage);
   const decision = await tx.routeDecision.findUnique({ where: { stageRunId: run.id } });
   const revealed = Boolean(run.revealedAt);
-  const policy = stage.decide.method === 'host' || stage.decide.method === 'draw' ? 'never' : stage.decide.counts;
+  const policy = stage.decide.method === 'host' || stage.decide.method === 'draw' || stage.decide.method === 'random' ? 'never' : stage.decide.counts;
   const showCounts = viewer.host || policy === 'live' || (policy === 'reveal' && revealed);
   const snapshot = decision ? RouteSnapshotSchema.parse(decision.voteSnapshot) : null;
   const waiting = run.status === 'CLOSED' && !decision ? pendingReason(counts, stage) ?? null : null;

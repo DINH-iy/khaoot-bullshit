@@ -130,8 +130,8 @@ test('a colour palette from Canva, Figma or Coolors is imported, and the colours
   const name = `Palette test ${Date.now()}`;
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   // The MBO Utrecht style is one of the starting points.
   await page.getByRole('button', { name: /MBO Utrecht/ }).click();
@@ -170,8 +170,8 @@ test('answer marks can be numbers, square and after the answer, and answers neve
   await mine.getByRole('button', { name: 'New game', exact: true }).click();
   await mine.getByLabel('Name of your new game').fill(name);
   await mine.getByRole('radiogroup', { name: 'Start from' }).getByRole('radio', { name: 'A copy of Friday Night Chaos', exact: true }).click();
-  await mine.getByRole('button', { name: 'Create game' }).click();
-  await mine.getByRole('link', { name: `Edit ${name}` }).click();
+  await mine.getByRole('button', { name: 'Create and open' }).click();
+  await page.waitForURL(/[?&]edit=/);
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByRole('button', { name: 'Question', exact: true }).click();
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();

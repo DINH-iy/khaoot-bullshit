@@ -51,17 +51,17 @@ test('a room of 40: name wall newest first, host search and filter, two-column s
     const list = host.getByRole('region', { name: 'Players · 40' });
     const search = list.getByRole('searchbox', { name: 'Find a player' });
     await search.fill('noor');
-    await expect(list.locator('.host-player-list > li')).toHaveCount(1);
-    await expect(list.locator('.host-player-list > li')).toContainText('Nóor');
+    await expect(list.locator('.hl-players > .hl-row')).toHaveCount(1);
+    await expect(list.locator('.hl-players > .hl-row')).toContainText('Nóor');
     await search.fill('');
     await list.getByRole('button', { name: /^Reconnecting \d+$/ }).click();
-    await expect(list.locator('.host-player-list > li')).toHaveCount(40);
+    await expect(list.locator('.hl-players > .hl-row')).toHaveCount(40);
     if (process.env['DRAW_SHOTS']) await host.screenshot({ path: `${process.env['DRAW_SHOTS']}/lobby-40-host.png` });
     await search.fill('nobody here');
     await expect(list.getByRole('status').filter({ hasText: 'No player matches “nobody here”.' })).toBeVisible();
 
     // Play to the end: the final scoreboard on the shared screen shows 16 in two columns and “and 24 more”.
-    const next = host.locator('button.primary.big');
+    const next = host.locator('.hl-body .hl-start, .hr-desk-tools .hr-primary');
     for (let step = 0; step < 30 && await next.isVisible(); step++) { await next.click(); await host.waitForTimeout(300); }
     const scores = screen.locator('ol.scoreboard.scoreboard-two');
     await expect(scores.getByRole('listitem')).toHaveCount(16);

@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { parseDefinition } from '../../src/game/definition.js';
+import { runningOrder } from '../../src/game/running-order.js';
+
+const quiz = (key: string, parts = 1) => ({ key, stages: Array.from({ length: parts }, (_, index) => ({ key: `q${index}`, kind: 'collect', prompt: `Secret question ${key}${index}`, durationMs: null,
+  input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '1000' } })) });
+const info = (key: string, title: string) => ({ key, stages: [{ key: 'i', kind: 'info', title, prompt: 'Hello', durationMs: null }] });
+const route = (key: string) => ({ key, stages: [{ key: 'r', kind: 'route', prompt: 'Pick a path', durationMs: 20_000, options: [{ key: 'left', label: 'Teams' }, { key: 'right', label: 'Tap race' }],
+  decide: { method: 'players', tie: 'random', noVotes: 'random', counts: 'live' } }] });
+const edge = (from: string, to: string, option?: string) => ({ key: `${from}-${to}`, from, to, ...(option ? { option } : {}) });
+const game = parseDefinition({ formatVersion: 2, title: 'Friday', startNodeKey: 'welcome',
+  nodes: [info('welcome', 'Welcome'), quiz('warm', 3), route('choose'), quiz('left'), quiz('right'), info('end', 'Finale')],
+  edges: [edge('welcome', 'warm'), edge('warm', 'choose'), edge('choose', 'left', 'left'), edge('choose', 'right', 'right'), edge('left', 'end'), edge('right', 'end')] });
+const run = (nodeKey: string, stageKey: string, number: number) => ({ nodeKey, stageKey, number });
+
+describe('the host running order', () => {
+  it('before the start lists the scenes up to the first party choice, without the questions', () => {
+    const rows = runningOrder(game, [], new Map(), false);
+    expect(rows.map(row => [row.key, row.state, row.title])).toEqual([['welcome', 'next', 'Welcome'], ['warm', 'next', undefined], ['choose', 'next', 'Pick a path']]);
+    expect(rows[1]).toMatchObject({ kind: 'quiz', parts: 3 }); expect(rows[2]!.options).toEqual(['Teams', 'Tap race']);
+    expect(JSON.stringify(rows)).not.toContain('Secret');
+  });
+
+  it('marks played scenes done and the current one with its part, and never names a round by its question', () => {
+    const rows = runningOrder(game, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('warm', 'q1', 3)], new Map(), false);
+    expect(rows.map(row => [row.key, row.state])).toEqual([['welcome', 'done'], ['warm', 'now'], ['choose', 'next']]);
+    expect(rows[1]).toMatchObject({ part: 2, parts: 3 }); expect(JSON.stringify(rows)).not.toContain('Secret');
+  });
+
+  it('follows the decided route to the end once the party choice is made', () => {
+    const rows = runningOrder(game, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('choose', 'r', 3)], new Map([['choose', 'choose-right']]), false);
+    expect(rows.map(row => [row.key, row.state])).toEqual([['welcome', 'done'], ['warm', 'done'], ['choose', 'now'], ['right', 'next'], ['end', 'next']]);
+    expect(rows[3]!.title).toBeUndefined();
+  });
+
+  it('at the end lists only what was played', () => {
+    const rows = runningOrder(game, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('choose', 'r', 3), run('left', 'q0', 4), run('end', 'i', 5)], new Map([['choose', 'choose-left']]), true);
+    expect(rows.every(row => row.state === 'done')).toBe(true); expect(rows.map(row => row.key)).toEqual(['welcome', 'warm', 'choose', 'left', 'end']);
+  });
+});

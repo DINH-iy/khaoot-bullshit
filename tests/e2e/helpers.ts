@@ -16,11 +16,26 @@ export async function openPhoneMenu(page: Page): Promise<Locator> {
 
 /** Opens a sheet of the host panel by its icon (Room settings, Shared screen & invite, Players, Back to lobby); leaves it open if it already is. */
 export async function openHostFold(host: Page, name: string, settingsTab?: 'During the game' | 'Sounds & music' | 'Host tools' | 'While waiting' | 'Joining & invite' | 'This room') {
-  const tab = host.getByRole('group', { name: 'More' }).getByRole('button', { name });
-  if (await tab.getAttribute('aria-expanded') !== 'true') {
-    // Room settings, Shared screen & invite and (during the game) Players are popups over the screen: one at a time.
+  const group = host.getByRole('group', { name: 'More' });
+  // The old panel (test bench, tryout) has the More icons; the host's own screen (lobby and game) has the top bar.
+  await expect(host.locator('[role=group][aria-label="More"], .hr-bar').first()).toBeVisible();
+  if (await group.count()) {
+    // The lobby: icon tabs beside the start button.
+    const tab = group.getByRole('button', { name });
+    if (await tab.getAttribute('aria-expanded') !== 'true') {
+      // Room settings, Shared screen & invite and Players are popups over the screen: one at a time.
+      await closeHostFold(host);
+      await tab.click();
+    }
+  } else {
+    // During the game (board HostRoom): Room settings in the top bar, the rest in the p. menu.
     await closeHostFold(host);
-    await tab.click();
+    const bar = host.locator('.hr-bar');
+    if (name === 'Room settings') await bar.getByRole('button', { name: 'Room settings' }).click();
+    else {
+      await bar.getByRole('button', { name: 'Menu' }).click();
+      await host.getByRole('menu').getByRole('menuitem', { name }).click();
+    }
   }
   // Room settings has six short tabs: the one the setting is on.
   if (settingsTab) await host.getByRole('dialog', { name: 'Room settings' }).getByRole('tab', { name: settingsTab }).click();
@@ -30,10 +45,15 @@ export async function closeHostFold(host: Page) {
   const dialog = host.locator('.host-dialog');
   if (await dialog.count()) { await host.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); }
 }
-/** Opens one of the host's round tools that keep their choices in a small panel (Set the time, Reopen answers). */
-export async function openHostTool(host: Page, name: string) {
-  const tool = host.getByRole('toolbar', { name: 'Round tools' }).getByRole('button', { name, exact: true });
-  if (await tool.getAttribute('aria-expanded') !== 'true') await tool.click();
+/** The host's round tools during the game (board HostRoom): the visible bar (beside the screen, or the dock on a phone). */
+export function hostTools(host: Page): Locator {
+  return host.locator('.hr-tools:visible');
+}
+/** Opens the time box's Set… popup (Time left) or the More menu of the round tools. */
+export async function openHostTool(host: Page, name: 'Set the time' | 'More') {
+  const tools = hostTools(host);
+  const button = name === 'Set the time' ? tools.getByRole('button', { name: 'Set…', exact: true }) : tools.getByRole('button', { name: 'More', exact: true });
+  if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
 }
 /** The connection lives behind a dot in the top bar: opens its menu and returns the status line. */
 export async function connectionStatus(page: Page): Promise<Locator> {

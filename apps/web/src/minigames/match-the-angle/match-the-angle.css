@@ -1,4 +1,4 @@
-.mg-angle-target { font-size: clamp(1.8rem, 7vw, 3.5rem); }
+.mg-angle-target { font-size: clamp(1.8rem, calc(7 * var(--vw, 1vw)), 3.5rem); }
 .mg-angle-dial {
   position: relative; box-sizing: border-box; width: min(100%, 15rem); aspect-ratio: 1;
   border: 2px solid var(--r-line); border-radius: 50%; background: var(--r-card-strong);

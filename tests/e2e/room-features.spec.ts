@@ -38,7 +38,6 @@ test('the host keeps scores secret, players react on the big screen, and a round
     if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/soundboard-phone.png` });
     await page.getByRole('dialog', { name: 'Send a reaction' }).getByRole('button', { name: 'Close' }).click();
     // The host blocks a reaction: it disappears from the phone.
-    await host.getByText('Allowed reactions', { exact: true }).click();
     await host.getByRole('button', { name: '🔥, allowed' }).click();
     await (await openPhoneMenu(page)).getByRole('button', { name: 'React' }).click();
     await expect(page.getByRole('button', { name: 'Send 🔥' })).toHaveCount(0);

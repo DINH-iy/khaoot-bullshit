@@ -84,7 +84,9 @@ const stageSchema = z.discriminatedUnion('kind', [
   // An info scene (cutscene, rules, announcement): a title and text on every screen.
   z.object({ ...look, titleStyle: SceneTextStyleSchema.optional(), titlePlacement: ScenePrimaryTextPlacementSchema.optional(), key: GameKeySchema, kind: z.literal('info'), title: SceneTitleSchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable() }).strict(),
   // A scoreboard scene: the standings of players, the game's teams, or both.
-  z.object({ ...look, key: GameKeySchema, kind: z.literal('scoreboard'), prompt: ScenePromptSchema, show: z.enum(['players', 'teams', 'both']), durationMs: StageDurationSchema.nullable() }).strict(),
+  z.object({ ...look, key: GameKeySchema, kind: z.literal('scoreboard'), prompt: ScenePromptSchema, show: z.enum(['players', 'teams', 'both']), durationMs: StageDurationSchema.nullable(),
+    // `round`: Points this round (board RTv_points): what the last scored round gave each player, instead of the totals. Optional, so earlier definitions keep their hash.
+    round: z.literal(true).optional() }).strict(),
   // A minigame from the catalog. `game` may still be a placeholder name, which
   // keeps the game a draft until a minigame is chosen. `settings` must fit the
   // minigame (checked below); left out, the minigame's defaults apply.
@@ -132,6 +134,8 @@ const stageSchema = z.discriminatedUnion('kind', [
       z.object({ method: z.literal('captains'), tie: RoutePolicySchema, noVotes: RoutePolicySchema, counts: RouteCountsSchema }).strict(),
       // A minigame draw: nobody votes; the host draws (or the timer does) and the server picks one route at random, recorded once.
       z.object({ method: z.literal('draw') }).strict(),
+      // A party choice left to chance: nobody votes; as the host closes it the server picks one route at random, recorded once.
+      z.object({ method: z.literal('random') }).strict(),
     ]),
     defaultOptionKey: GameKeySchema.optional(),
   }).strict(),

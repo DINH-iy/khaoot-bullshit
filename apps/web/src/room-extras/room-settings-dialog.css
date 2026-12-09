@@ -1,0 +1,83 @@
+/*
+ * Room settings (canvas page 16, boards HostRoomSettings*, HostRoomPhoneSet_*). Sizes are the boards'; colours the
+ * game's look: board --panel → --r-surface, --chrome → --r-card, --border → --r-line, --soft → --r-card-strong.
+ */
+.room .host-dialog.rs-dialog { width: min(900px, 100%); height: min(720px, calc(100 * var(--dvh, 1dvh) - 48px)); max-height: none; display: grid; grid-template-columns: 232px minmax(0, 1fr); align-content: stretch; gap: 0; padding: 0;
+  overflow: hidden; border-radius: 16px; background: var(--r-surface); border: 1px solid var(--r-line); box-shadow: 0 24px 70px rgb(0 0 0 / .28); color: var(--r-text); font-size: 14px; }
+.rs-backdrop { align-items: start; padding-top: max(24px, min(84px, calc(100 * var(--dvh, 1dvh) - 744px))); }
+.rs-nav { display: flex; flex-direction: column; gap: 2px; padding: 16px 10px; background: var(--r-card); border-right: 1px solid var(--r-line); min-height: 0; }
+.rs-nav h2 { margin: 0 0 4px; padding: 0 10px; font-size: 16px; font-weight: 650; }
+.rs-live { margin: 0 0 12px; padding: 0 10px; font-size: 12px; color: var(--r-muted); }
+.rs-tabs { display: flex; flex-direction: column; gap: 2px; }
+.room .rs-tabs button { display: flex; align-items: center; gap: 10px; height: 36px; min-height: 0; padding: 0 10px; border: 0; border-radius: 9px; background: none; font-size: 13px; font-weight: 500; color: var(--r-muted); white-space: nowrap; text-align: left; }
+.room .rs-tabs button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.room .rs-tabs button[aria-selected="true"] { background: var(--r-surface); box-shadow: 0 0 0 1px var(--r-line); color: var(--r-text); font-weight: 600; }
+.rs-main { display: grid; grid-template-rows: 60px minmax(0, 1fr) 48px; min-width: 0; min-height: 0; }
+.rs-head { display: flex; align-items: center; gap: 10px; padding: 0 14px 0 24px; border-bottom: 1px solid color-mix(in srgb, var(--r-line) 60%, transparent); }
+.rs-dialog .rs-head h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 650; text-transform: none; letter-spacing: 0; color: var(--r-text); }
+.room .rs-close { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--r-muted); }
+.room .rs-close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.rs-body { overflow: auto; overscroll-behavior: contain; padding: 8px 24px 24px; }
+.rs-foot { display: flex; align-items: center; gap: 8px; padding: 0 24px; border-top: 1px solid color-mix(in srgb, var(--r-line) 60%, transparent); font-size: 12px; color: var(--r-muted); }
+.rs-foot > .app-icon { color: var(--r-ok); flex: none; }
+.rs-foot > span:first-of-type { flex: 1; }
+.rs-esc { white-space: nowrap; } .rs-esc kbd { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--r-line); font: 600 11px system-ui, sans-serif; }
+
+/* Rows: name and line left, control right; what belongs to a setting is indented under it. */
+.room-settings-rows { display: flex; flex-direction: column; }
+.rs-body .room-toggle, .rs-body .room-row { font-weight: 500; display: flex; align-items: center; gap: 14px; min-height: 52px; margin: 0; padding: 6px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.rs-body .room-settings-rows > :is(.room-toggle, .room-row, .room-toggle-group) { border-bottom: 1px solid color-mix(in srgb, var(--r-line) 60%, transparent); }
+.rs-body .room-toggle-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rs-body .room-toggle-copy > span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 500; }
+.rs-body .room-toggle-copy small { font-size: 12px; line-height: 1.45; color: var(--r-muted); }
+.room-toggle-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; background: var(--r-card-strong); color: var(--r-muted); font-size: 10px; font-weight: 700; font-style: normal; text-transform: uppercase; white-space: nowrap; }
+.room .rs-body input.room-toggle-track { flex: 0 0 36px; width: 36px; height: 22px; min-height: 0; margin: 0; padding: 0; border-radius: 999px; background: color-mix(in srgb, var(--r-muted) 45%, transparent); }
+.room .rs-body .room-toggle-track::before { top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; }
+.room .rs-body .room-toggle-track:checked { background: var(--r-accent); }
+.room .rs-body .room-toggle-track:checked::before { transform: translateX(14px); background: #fff; }
+.room .rs-body .room-toggle-track:disabled { opacity: .5; }
+.rs-body .room-sub { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 2px 0 2px 14px; border-left: 2px solid var(--r-line); }
+.rs-body .room-sub .room-toggle, .rs-body .room-row.is-sub { min-height: 0; padding: 0; }
+.rs-body .room-sub .room-toggle-copy > span, .rs-body .room-row.is-sub .room-toggle-copy > span { font-size: 13px; font-weight: 400; color: var(--r-muted); }
+.room-row-control { display: flex; align-items: center; gap: 6px; flex: none; }
+.rs-body .room-row-control .host-phone-picker { display: block; min-width: 180px; margin: 0; font-size: 0; }
+.rs-body .room-row-control .host-phone-picker > * { font-size: 13px; }
+
+/* A stepper: − value unit +. */
+.room-stepper { display: inline-flex; align-items: center; height: 34px; box-sizing: border-box; border-radius: 9px; border: 1px solid var(--r-line); }
+.room-stepper.is-small { height: 32px; border-radius: 8px; }
+.room .room-stepper button { width: 30px; height: 32px; min-height: 0; padding: 0; border: 0; background: none; color: var(--r-muted); font-size: 15px; text-align: center; }
+.room .room-stepper.is-small button { width: 28px; height: 30px; }
+.room .room-stepper button:disabled { opacity: .35; }
+.room-stepper output { min-width: 36px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.room-stepper.is-small output { min-width: 34px; font-size: 13px; }
+.room-stepper-unit { font-size: 12px; color: var(--r-muted); }
+
+/* Chips (which reactions), the volume slider, buttons in a row. */
+.room-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.room .room-chips button { display: flex; align-items: center; gap: 6px; height: 30px; min-height: 0; padding: 0 10px; border-radius: 999px; border: 1px solid var(--r-line); background: none; font-size: 13px; font-weight: 600; }
+.room .room-chips button[aria-pressed="true"] { border-color: var(--r-accent); background: color-mix(in srgb, var(--r-accent) 14%, transparent); }
+.room .room-chips button[aria-pressed="false"] { opacity: .6; }
+.room-slider { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--r-muted); }
+.room-slider > span { flex: 1; }
+.room .room-slider input { width: 160px; min-height: 0; padding: 0; accent-color: var(--r-accent); }
+.room-slider output { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+.room .room-action { display: inline-flex; align-items: center; height: 32px; min-height: 0; padding: 0 12px; border-radius: 8px; border: 1px solid var(--r-line); background: none; color: var(--r-text); font-size: 12px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.room .room-action:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.room .room-action.is-primary { border-color: transparent; background: var(--r-text); color: var(--r-bg2); }
+.room .room-action.is-danger { border-color: var(--r-bad); color: var(--r-bad); }
+.rs-body :is(.audio-advanced, .chat-moderation, .room-words) { margin: 4px 0; }
+
+@media (max-width: 760px) {
+  .rs-backdrop { padding: 54px 0 0; align-items: end; }
+  .room .host-dialog.rs-dialog { width: 100%; height: 100%; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); border-radius: 22px 22px 0 0; border-bottom: 0; }
+  .rs-nav { padding: 14px 12px 8px; border-right: 0; border-bottom: 1px solid var(--r-line); }
+  .rs-nav h2, .rs-live { display: none; }
+  .rs-tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .room .rs-tabs button { flex: none; height: 34px; border-radius: 999px; } .room .rs-tabs button .app-icon { display: none; }
+  .rs-main { grid-template-rows: 52px minmax(0, 1fr) auto; }
+  .rs-head { padding: 0 8px 0 16px; }
+  .rs-body { padding: 4px 16px 16px; }
+  .rs-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); } .rs-esc { display: none; }
+  .room-slider input { width: 120px; }
+}

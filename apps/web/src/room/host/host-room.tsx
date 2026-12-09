@@ -1,0 +1,192 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { MusicProgress, RoomSnapshot } from '@party/contracts';
+import { Icon } from '../../presentation/icons.js';
+import { Avatar } from '../../players/avatar.js';
+import { useTexts } from '../../i18n/texts.js';
+import { HOST_ROOM_TEXTS } from './host-room.text.js';
+import { RunningOrder, rowName } from './running-order.js';
+import { MoreMenu, TimeBox, type MenuItem, type TimerChange } from './round-tools.js';
+import { HostTabs } from './host-tabs.js';
+import { ScreenFrame } from './screen-frame.js';
+import { HostBar } from './host-bar.js';
+import './host-room.css';
+
+type Stage = NonNullable<RoomSnapshot['view']['stage']>;
+type Send = (type: string, extra?: Record<string, unknown>) => void;
+/** The host's next step, as room-screen.tsx works it out; `kind` gives it its key and the step that may go next to it. */
+export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'close' | 'reveal' | 'next' | 'draw' | 'announce'; label: string; run: () => void; blocked?: boolean }
+
+/**
+ * The host's screen during a game (canvas page 16, boards HostRoom, …Closed, …Revealed, …Time, …Lobby, …Retry and the
+ * phone boards HostRoomPhone, …Tools, …PhoneRetry). On a wide screen three columns: the running order; the shared
+ * screen as it is now, who answered, the round's tools and one big next step; the room's tabs. On a phone: the screen,
+ * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the game's look.
+ */
+export function HostRoom({ state, stage, remaining, disabled, connection, send, onTimer, step, skip, onReopen, onBreak, onLobby, screen, screenClass, screenStyle,
+  panels, requests, toasts, music, onError, onSettings, onInvite, menu, className, style, rootRef, connectionMenu }: {
+  state: RoomSnapshot; stage: Stage | null | undefined; remaining: number | null; disabled: boolean;
+  connection: { ok: boolean; slow: boolean }; send: Send; onTimer: (change: TimerChange) => void;
+  step: HostStep | null; skip: (() => void) | null; onReopen: ((ms: number | null) => void) | null; onBreak: () => void; onLobby: (() => void) | null;
+  screen: ReactNode; screenClass: string; screenStyle?: CSSProperties | undefined; panels: ReactNode; requests: ReactNode; toasts: ReactNode;
+  music: MusicProgress | null | undefined; onError: (message: string) => void; onSettings: () => void; onInvite: () => void;
+  menu: readonly MenuItem[]; className: string; style?: CSSProperties | undefined; rootRef?: React.Ref<HTMLElement>; connectionMenu?: ReactNode;
+}) {
+  const t = useTexts(HOST_ROOM_TEXTS);
+  const status = state.view.status; const running = status === 'RUNNING'; const paused = status === 'PAUSED';
+  const [askLobby, setAskLobby] = useState(false); const [timeSignal, setTimeSignal] = useState(0);
+  // *Reveal straight away*: close the answers, then reveal as soon as the room says they are closed.
+  const [revealAfter, setRevealAfter] = useState<string | null>(null);
+  useEffect(() => {
+    if (revealAfter && stage?.id === revealAfter && stage.status === 'CLOSED' && step?.kind === 'reveal' && !disabled) { setRevealAfter(null); step.run(); }
+    if (revealAfter && stage?.id !== revealAfter) setRevealAfter(null);
+  }, [revealAfter, stage?.id, stage?.status, step?.kind, disabled]);
+  const timed = Boolean(stage && stage.status === 'ACTIVE' && !stage.teams?.forming);
+  // After the answers close a round that had a clock keeps its time box, at 0:00 and greyed (boards HostRoomClosed, …Revealed).
+  const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard'].includes(stage.kind));
+  const pause = () => send(paused ? 'session.resume' : 'session.pause');
+  const now = state.runningOrder?.find(row => row.state === 'now');
+  const nextRow = state.runningOrder?.find(row => row.state === 'next');
+  const secondary = step?.kind === 'close' && stage?.input ? { label: t('revealNow'), run: () => { setRevealAfter(stage.id); step.run(); } }
+    : step?.kind === 'reveal' && onReopen ? { label: t('reopen'), run: () => onReopen(30_000) }
+    : running && stage && state.view.wheel.canSpin ? { label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), run: () => send('wheel.spin', { stageRunId: stage.id }) } : null;
+  const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P' }[step.kind as 'close'] : undefined;
+  const morePart = moreQuestions(stage);
+  // “Next: question 5” (board HostRoomRevealed); its name stays “Next”, the hint under the tools says where it goes.
+  const stepLabel = step?.kind === 'next' && morePart ? <>{step.label}<span aria-hidden="true">{t('nextPartSuffix', { part: morePart })}</span></> : step?.label;
+  const items: MenuItem[] = [
+    ...(onReopen ? [{ key: 'reopen', label: t('reopen30'), icon: 'undo-2' as const, run: () => onReopen(30_000) }, { key: 'reopen-free', label: t('reopenNoLimit'), icon: 'infinity' as const, run: () => onReopen(null) }] : []),
+    ...(skip ? [{ key: 'skip', label: t('skip'), icon: 'skip-forward' as const, run: skip, kbd: 'S' }] : []),
+    ...(timed && remaining !== null ? [{ key: 'clear', label: t('removeLimit'), icon: 'timer-off' as const, run: () => onTimer({ kind: 'clear' }) }] : []),
+    ...(running && stage && state.view.wheel.canSpin && secondary?.label !== t('spin') && secondary?.label !== t('spinAgain') ? [{ key: 'spin', label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), icon: 'ferris-wheel' as const, run: () => send('wheel.spin', { stageRunId: stage.id }) }] : []),
+    ...(running ? [{ key: 'break', label: t('callBreak'), icon: 'cigarette' as const, run: onBreak }] : []),
+    ...(onLobby ? [{ key: 'lobby', label: t('backToLobby'), icon: 'log-in' as const, run: () => setAskLobby(true), separated: true }] : []),
+  ];
+
+  // Keys while hosting (DESIGN.md §5): P pause, C close, R reveal, → next, S skip, T set the time, + add time.
+  const keys = useRef({ pause, step, skip, timed, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled });
+  keys.current = { pause, step, skip, timed, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"]')) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      const k = keys.current; if (k.disabled) return;
+      const key = event.key.toLowerCase();
+      const go = (run: (() => void) | null | undefined) => { if (run) { event.preventDefault(); run(); } };
+      if (key === 'p' && (running || paused)) go(k.pause);
+      else if (key === 'c' && k.step?.kind === 'close') go(k.step.run);
+      else if (key === 'r' && k.step?.kind === 'reveal') go(k.step.run);
+      else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'next') go(k.step.run);
+      else if (key === 's' && k.skip) go(k.skip);
+      else if (key === 't' && k.timed) go(() => setTimeSignal(Date.now()));
+      else if ((key === '+' || key === '=') && k.timed && remaining !== null) go(k.add);
+    };
+    document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey);
+  }, [running, paused, remaining]);
+
+  const heading = headingFor(state, stage, t);
+  const kicker = stage ? [now ? rowName(now, t) : state.view.title, stage.part ? t('partOf', { part: stage.part.index, count: stage.part.count }).toLowerCase() : null].filter(Boolean).join(' · ') : state.view.title;
+  const hint = hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
+  const connText = !connection.ok ? t('offline') : connection.slow ? t('slow') : `${t('connected')} · ${t(paused ? 'paused' : status === 'FINISHED' ? 'finished' : 'playing')}`;
+  const connTone = !connection.ok || connection.slow ? 'warn' : 'ok';
+  const answered = stage ? <Answered state={state} stage={stage} /> : null;
+  const primaryButton = step && <button type="button" className="hr-primary" disabled={disabled || step.blocked} onClick={step.run}>{stepLabel}{stepKey && <kbd aria-hidden="true">{stepKey}</kbd>}</button>;
+  const tools = <div className="hr-tools" role="toolbar" aria-label={t('moreTools')}>
+    {(timed || clockShown) && <TimeBox remaining={timed ? remaining : 0} quickSeconds={state.settings.quickTimeSeconds} canChange={timed && running} disabled={disabled} onTimer={onTimer} openSignal={timeSignal} />}
+    <MoreMenu items={items} head={timed && remaining !== null ? <>
+      <span className="hr-pop-title">{t('roundTools')}</span><span className="hr-menu-label">{t('timeLeft')}</span>
+      <span className="hr-time-chips">{[['+10 s', { kind: 'add', ms: 10_000 }], ['+30 s', { kind: 'add', ms: 30_000 }], ['+1 min', { kind: 'add', ms: 60_000 }], ['0:30', { kind: 'set', ms: 30_000 }]].map(([text, change]) =>
+        <button key={text as string} type="button" disabled={disabled} onClick={() => onTimer(change as TimerChange)}>{text as string}</button>)}</span></> : undefined} />
+    <span className="hr-grow" />
+    {secondary && <button type="button" className="hr-button hr-secondary" disabled={disabled} onClick={secondary.run}>{secondary.label}</button>}
+    {primaryButton}
+  </div>;
+
+  return <main ref={rootRef} className={`hr ${className}`} style={style}>
+    <HostBar state={state} menu={menu} stateText={connText} tone={connTone} code={{ title: t('shareInvite'), run: onInvite }} onSettings={onSettings} connection={connectionMenu}>
+      {(running || paused) && <button type="button" className="hr-button hr-pause" disabled={disabled} onClick={pause}><Icon name={paused ? 'play' : 'pause'} size={13} /><span className="hr-desk-only">{t(paused ? 'resume' : 'pause')}</span><kbd aria-hidden="true">P</kbd></button>}
+    </HostBar>
+    <div className="hr-body">
+      <RunningOrder rows={state.runningOrder ?? []} onLobby={onLobby ? () => setAskLobby(true) : undefined} />
+      <div className="hr-main">
+        <div className="hr-main-head">
+          <span className="hr-main-title"><span className="hr-kicker">{kicker}</span><h1 className="hr-heading">{heading}</h1></span>
+          <span className="hr-same"><Icon name="monitor" size={14} />{t('sameScreen')}</span>
+        </div>
+        <ScreenFrame className={screenClass} style={screenStyle}>{screen}</ScreenFrame>
+        {answered}
+        <div className="hr-desk-tools">{tools}<p className="hr-hint">{hint}</p></div>
+        {stage?.hostNotes && <details className="hr-notes" key={stage.id} open><summary>{t('notes')}<Icon name="chevron-down" size={14} /></summary><p tabIndex={0}>{stage.hostNotes}</p></details>}
+        {panels}
+      </div>
+      <HostTabs state={state} disabled={disabled} send={send} onError={onError} music={music} onAllSettings={onSettings} top={requests} />
+    </div>
+    <div className="hr-dock">{tools}</div>
+    <div className="hr-toasts">{toasts}</div>
+    {askLobby && onLobby && <div className="hr-scrim" onPointerDown={event => { if (event.target === event.currentTarget) setAskLobby(false); }}>
+      <div className="hr-confirm" role="alertdialog" aria-modal="true" aria-labelledby="hr-lobby-title" aria-describedby="hr-lobby-text" onKeyDown={event => { if (event.key === 'Escape') setAskLobby(false); }}>
+        <h2 id="hr-lobby-title">{t('lobbyTitle')}</h2><p id="hr-lobby-text">{t('lobbyText')}</p>
+        <div className="hr-confirm-actions"><button type="button" className="hr-ghost" autoFocus onClick={() => setAskLobby(false)}>{t('keepPlaying')}</button>
+          <button type="button" className="hr-ink" onClick={() => { setAskLobby(false); onLobby(); }}>{t('yesLobby')}</button></div>
+      </div>
+    </div>}
+  </main>;
+}
+
+/** Who answered (board HostRoom): their faces, the count, and the ones still to answer as dashed chips (only when everyone may answer). */
+function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
+  const t = useTexts(HOST_ROOM_TEXTS);
+  if (!['collect', 'vote', 'minigame'].includes(stage.kind) || stage.eligibleCount === 0 || stage.teams?.forming || stage.explain) return null;
+  const ids = new Set(stage.answeredIds ?? []);
+  const faces = state.players.filter(player => ids.has(player.id));
+  const everyone = stage.eligibleCount === state.players.length && stage.answeredIds;
+  const waiting = everyone ? state.players.filter(player => !ids.has(player.id)) : [];
+  const done = stage.status !== 'ACTIVE' || stage.revealed;
+  return <div className="hr-answered">
+    {faces.length > 0 && <span className="hr-faces" aria-hidden="true">{faces.slice(0, 7).map(player => <Avatar key={player.id} look={player.look} size={28} />)}</span>}
+    <strong>{t(stage.kind === 'vote' ? 'voted' : 'answered', { count: stage.submittedCount, total: stage.eligibleCount })}</strong>
+    <span className="hr-grow" />
+    {waiting.length > 0 && <span className="hr-waiting" aria-label={t(done ? 'didntAnswer' : 'waiting', { names: waiting.map(player => player.displayName).join(', ') })}>
+      {waiting.slice(0, 4).map(player => <span key={player.id} className="hr-chip"><Avatar look={player.look} size={18} />{player.displayName}{!player.connected && <em>{t('offlineTag')}</em>}</span>)}
+      {waiting.length > 4 && <span className="hr-chip">+{waiting.length - 4}</span>}
+      <span className="hr-waiting-short">{t(done ? 'didntAnswer' : 'waiting', { names: waiting.slice(0, 2).map(player => player.displayName).join(', ') + (waiting.length > 2 ? ` +${waiting.length - 2}` : '') })}</span>
+    </span>}
+  </div>;
+}
+
+type T = ReturnType<typeof useTexts<keyof typeof HOST_ROOM_TEXTS.en>>;
+/** What is happening now, in a few words, over the screen. */
+function headingFor(state: RoomSnapshot, stage: Stage | null | undefined, t: T): string {
+  if (state.view.status === 'FINISHED') return t('hFinished');
+  if (state.break.active) return t('hBreak');
+  if (state.view.status === 'PAUSED') return t('hPaused');
+  if (!stage) return t('hShowing');
+  if (stage.teams?.forming) return t('hTeams');
+  if (stage.explain) return t('hExplain');
+  if (stage.revealed) return t(stage.kind === 'collect' && stage.input?.kind === 'choice' ? 'hRevealed' : 'hResults');
+  if (stage.kind === 'scoreboard') return t('hScores');
+  if (stage.kind === 'info' || stage.kind === 'teams') return t('hShowing');
+  if (stage.status === 'CLOSED') return t(stage.kind === 'duel' ? 'hDuel' : 'hClosed');
+  if (stage.kind === 'vote') return t('hVoting');
+  if (stage.kind === 'route') return t('hRoute');
+  if (stage.kind === 'minigame') return t('hMinigame');
+  if (stage.kind === 'duel') return t('hDuel');
+  if (stage.kind === 'challenge') return t('hChallenge');
+  return t(stage.eligibleCount > 0 && stage.submittedCount >= stage.eligibleCount ? 'hAllIn' : 'hAnswering');
+}
+
+/** The quiet line under the tools: what the next step does, or what happens by itself. */
+function hintFor(state: RoomSnapshot, stage: Stage | null | undefined, step: HostStep | null, next: string | null, t: T): string {
+  if (state.view.status === 'PAUSED') return t('hintPaused');
+  if (!stage) return '';
+  if (step?.kind === 'close') return state.settings.autoClose ? t('hintAuto', { seconds: state.settings.autoCloseSeconds }) : stage.deadlineAt || stage.pausedRemainingMs != null ? t('hintTimer') : t('hintOpen');
+  if (step?.kind === 'reveal') return t('hintClosed');
+  if (step?.kind === 'next') return moreQuestions(stage) ? t('hintNextPart', { part: moreQuestions(stage)! })
+    : stage.kind === 'info' || stage.kind === 'scoreboard' ? t('hintShow') : next ? t('hintNext', { name: next }) : t('hintEnd');
+  return '';
+}
+
+/** The number of the next question when this round is one of a scene's questions and another follows, else null. */
+function moreQuestions(stage: Stage | null | undefined): number | null {
+  return stage?.kind === 'collect' && stage.part && stage.part.index < stage.part.count ? stage.part.index + 1 : null;
+}

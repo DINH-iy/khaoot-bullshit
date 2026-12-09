@@ -60,5 +60,7 @@ body:has(.owner-nav) .feedback-tab { display: none; }
 .feedback-file button { flex: none; width: auto; }
 /* On a phone's join screen the tab sat over the Join button: it goes to the bottom corner there, clear of the form. */
 @media (max-width: 700px) { body:has(.join-page) .feedback-tab { top: auto; bottom: 64px; } }
+/* The full-page steps (personal key, seat) have their buttons at the bottom: the tab goes up into the empty end of their Back bar. */
+@media (max-width: 700px) { body:has(.entry-page) .feedback-tab { top: 0; bottom: auto; } }
 /* In the editor the tab would cover panels and sheets: Feedback is in the p. menu there. Any open sheet or dialog hides it too. */
 body:has(.editor) .feedback-tab, body:has(.bar-sheet-scrim, .ui-scrim, .host-dialog-backdrop) .feedback-tab { display: none; }

@@ -191,7 +191,10 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       {(stage.kind === 'collect' && input?.kind === 'drawing') && <label>{rounds('countdown')}
         <input type="number" min={0} max={15} value={Number(stage['countdownSeconds'] ?? 0)}
           onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 0 && value <= 15) edit(current => ({ ...current, countdownSeconds: value }), 'countdown'); }} /></label>}
-      {stage.kind === 'scoreboard' && <Segmented label={t('show')} value={String(stage['show'] ?? 'players')} choices={scoreboardShows()} onChange={show => edit(current => ({ ...current, show }), 'show')} />}
+      {/* The totals, or Points this round (what the last scored round gave each player; players only). */}
+      {stage.kind === 'scoreboard' && <Segmented label={t('scorePoints')} value={stage['round'] === true ? 'round' : 'total'} choices={[{ value: 'total', label: t('scoreTotals') }, { value: 'round', label: t('scoreRound') }]}
+        onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'round') { next['round'] = true; next['show'] = 'players'; } else delete next['round']; return next; }, 'round')} />}
+      {stage.kind === 'scoreboard' && stage['round'] !== true && <Segmented label={t('show')} value={String(stage['show'] ?? 'players')} choices={scoreboardShows()} onChange={show => edit(current => ({ ...current, show }), 'show')} />}
       {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <section className="panel-group game-rules" aria-label={b('rules')}><h3 className="panel-group-head">{b('rules')}</h3>
         <MinigameFields part="settings" hideGame definition={definition} node={node} index={index} onChange={onChange} /></section>}
       {stage.kind === 'minigame' && <MinigameConfiguration key={stage.key} definition={definition} node={node} index={index} onApply={(next, graphs) => onChange(addStoredGraphs(updateStage(definition, node.key, index, () => next), graphs), `${node.key}:${index}:minigame-configuration`)} />}
@@ -537,15 +540,17 @@ function RouteFields({ definition, node, stage, onChange, part }: { definition: 
   const decide = stage['decide'] as { method: string; tie?: string; noVotes?: string; counts?: string };
   const setDecide = (change: Partial<typeof decide>) => onChange(updateStage(definition, node.key, 0, current => {
     const merged = { ...decide, ...change };
-    const next: Stage = { ...current, decide: merged.method === 'host' ? { method: 'host' } : { method: merged.method, tie: merged.tie ?? 'random', noVotes: merged.noVotes ?? 'random', counts: merged.counts ?? 'reveal' } };
-    if (merged.method === 'host') { next.durationMs = null; delete next['defaultOptionKey']; }
+    // Host and Random have nobody voting: no timer, no tie rules, no default route.
+    const alone = merged.method === 'host' || merged.method === 'random';
+    const next: Stage = { ...current, decide: alone ? { method: merged.method } : { method: merged.method, tie: merged.tie ?? 'random', noVotes: merged.noVotes ?? 'random', counts: merged.counts ?? 'reveal' } };
+    if (alone) { next.durationMs = null; delete next['defaultOptionKey']; }
     return next;
   }));
   if (decide.method === 'draw') return <><DrawGames definition={definition} node={node} onChange={onChange} /><p className="hint">{t('drawHint')}</p></>;
   if (part === 'options') return <RouteNames definition={definition} node={node} onChange={onChange} />;
   return <>
-    <Segmented label={t('whoDecides')} value={decide.method} choices={[{ value: 'players', label: t('everyoneVotes') }, { value: 'captains', label: t('captainsVote') }, { value: 'host', label: t('theHost') }]} onChange={method => setDecide({ method })} />
-    {decide.method !== 'host' && <>
+    <Segmented label={t('whoDecides')} value={decide.method} choices={[{ value: 'players', label: t('everyoneVotes') }, { value: 'captains', label: t('captainsVote') }, { value: 'host', label: t('theHost') }, { value: 'random', label: t('chanceDecides') }]} onChange={method => setDecide({ method })} />
+    {decide.method !== 'host' && decide.method !== 'random' && <>
       <Segmented label={t('onTie')} value={decide.tie ?? 'random'} choices={[{ value: 'random', label: t('randomTied') }, { value: 'host', label: t('hostDecides') }]} onChange={tie => setDecide({ tie })} />
       <Segmented label={t('noVotes')} value={decide.noVotes ?? 'random'} choices={[{ value: 'random', label: t('randomRoute') }, { value: 'host', label: t('hostDecides') }]} onChange={noVotes => setDecide({ noVotes })} />
       <Segmented label={t('counts')} value={decide.counts ?? 'reveal'} choices={[{ value: 'reveal', label: t('announced') }, { value: 'live', label: t('live') }, { value: 'never', label: t('never') }]} onChange={counts => setDecide({ counts })} />
@@ -590,12 +595,14 @@ function FlowRoutes({ definition, node, onChange }: { definition: Definition; no
   };
   const setDecide = (change: Partial<typeof decide>) => onChange(updateStage(definition, node.key, 0, current => {
     const merged = { ...decide, ...change };
-    const next: Stage = { ...current, decide: merged.method === 'host' ? { method: 'host' } : { method: merged.method, tie: merged.tie ?? 'random', noVotes: merged.noVotes ?? 'random', counts: merged.counts ?? 'reveal' } };
-    if (merged.method === 'host') { next.durationMs = null; delete next['defaultOptionKey']; }
+    // Host and Random have nobody voting: no timer, no tie rules, no default route.
+    const alone = merged.method === 'host' || merged.method === 'random';
+    const next: Stage = { ...current, decide: alone ? { method: merged.method } : { method: merged.method, tie: merged.tie ?? 'random', noVotes: merged.noVotes ?? 'random', counts: merged.counts ?? 'reveal' } };
+    if (alone) { next.durationMs = null; delete next['defaultOptionKey']; }
     else if (current.durationMs == null) next.durationMs = 20_000;
     return next;
   }));
-  const hint = decide.method === 'host' ? b('decHostHint') : decide.method === 'captains' ? b('decCaptainsHint') : b('decEveryoneHint');
+  const hint = decide.method === 'host' ? b('decHostHint') : decide.method === 'random' ? b('decRandomHint') : decide.method === 'captains' ? b('decCaptainsHint') : b('decEveryoneHint');
   return <>
     <section className="panel-group flow-routes" aria-label={t('routes')}><h3 className="panel-group-head">{t('routes')}</h3>
       {options.map((option, position) => <div key={option.key} className="flow-route">
@@ -612,11 +619,11 @@ function FlowRoutes({ definition, node, onChange }: { definition: Definition; no
       <button type="button" className="flow-add-route ui-press" disabled={options.length >= 8} onClick={() => onChange(setRouteOptions(definition, node.key, [...options, { key: uniqueKey('route', options.map(entry => entry.key)), label: t('routeN', { number: options.length + 1 }) }]))}><Icon name="plus" size={14} />{b('addRoute')}</button>
     </section>
     <section className="panel-group flow-decide" aria-label={t('whoDecides')}><h3 className="panel-group-head">{t('whoDecides')}</h3>
-      <div className="flow-seg" role="radiogroup" aria-label={t('whoDecides')}>{([['players', b('decEveryone')], ['captains', b('decCaptains')], ['host', b('decHost')]] as const).map(([value, label]) =>
+      <div className="flow-seg" role="radiogroup" aria-label={t('whoDecides')}>{([['players', b('decEveryone')], ['captains', b('decCaptains')], ['host', b('decHost')], ['random', b('decRandom')]] as const).map(([value, label]) =>
         <button key={value} type="button" role="radio" aria-checked={decide.method === value} className="ui-press" onClick={() => { if (decide.method !== value) setDecide({ method: value }); }}>{label}</button>)}</div>
       <p className="flow-decide-hint">{hint}</p>
     </section>
-    {decide.method !== 'host' && <section className="flow-pair">
+    {decide.method !== 'host' && decide.method !== 'random' && <section className="flow-pair">
       <label>{b('quickVoteTime')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600} placeholder={t('none')} value={toSeconds(stage.durationMs)}
         onChange={event => onChange(updateStage(definition, node.key, 0, current => ({ ...current, durationMs: toMs(event.target.value) })), `${node.key}:0:timer`)} />{t('sec')}</span></label>
       <label>{t('onTie')}<Dropdown value={decide.tie ?? 'random'} onChange={tie => setDecide({ tie })} options={[{ value: 'random', label: b('tieRandom') }, { value: 'host', label: b('tieHost') }]} /></label>

@@ -182,7 +182,6 @@ test('editor practice plays a draft quiz and minigame without opening a room', a
   const tryMinigame = page.getByRole('button', { name: 'Try this scene', exact: true });
   await tryMinigame.click();
   await expect(practice.locator('.phone-screen')).toBeVisible();
-  await practice.getByRole('button', { name: 'Start practice' }).click();
   await practice.getByRole('button', { name: 'Door 2', exact: true }).click();
   await expect(practice.getByRole('status')).toHaveText('7 points');
   await practice.getByRole('button', { name: 'Restart' }).click();
@@ -194,7 +193,6 @@ test('editor practice plays a draft quiz and minigame without opening a room', a
 
   await page.getByRole('button', { name: 'Minigame Play along', exact: true }).click();
   await tryMinigame.click();
-  await practice.getByRole('button', { name: 'Start practice' }).click();
   await practice.getByRole('button', { name: 'Use microphone' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-practice-mic', 'live');
   await practice.getByRole('button', { name: 'Back to editing', exact: true }).click();

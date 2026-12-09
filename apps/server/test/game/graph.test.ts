@@ -161,6 +161,12 @@ describe('deciding a closed route vote', () => {
       if (!('pending' in result)) expect(result.optionKey).toBe(['a', 'b', 'c'][seed % 3]);
     }));
   });
+  it('a party choice left to chance picks among every route, records the pick and never waits for the host', () => {
+    fc.assert(fc.property(fc.nat({ max: 3 }), fc.nat({ max: 3 }), fc.nat({ max: 3 }), fc.nat(), (a, b, c, seed) => {
+      const result = resolveTally(counts(a, b, c), stage({ method: 'random' }), max => seed % max);
+      expect(result).toMatchObject({ optionKey: ['a', 'b', 'c'][seed % 3], reason: 'DRAW', resolution: 'random', random: { candidates: ['a', 'b', 'c'], index: seed % 3 } });
+    }));
+  });
   it('picks randomly only among the right candidates and records the draw', () => {
     fc.assert(fc.property(fc.nat({ max: 3 }), fc.nat({ max: 3 }), fc.nat({ max: 3 }), fc.nat(), (a, b, c, seed) => {
       const result = resolveTally(counts(a, b, c), stage(players('random', 'random')), max => seed % max);

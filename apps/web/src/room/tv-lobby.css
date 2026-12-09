@@ -1,0 +1,54 @@
+/*
+ * The shared screen's lobby (canvas page 15, boards Lobby, LobbyTv18, LobbyTv30, LobbyTv120). Sizes are the boards'
+ * at 1440 wide, scaled with the screen (--tu is one board pixel); colours and font are the game's look.
+ */
+.room .tv-lobby { --tu: calc(var(--vw, 1vw) * 100 / 1440); position: fixed; inset: 0; z-index: 0; display: grid; grid-template-columns: calc(560 * var(--tu)) minmax(0, 1fr); gap: calc(48 * var(--tu));
+  padding: calc(56 * var(--tu)) calc(64 * var(--tu)) calc(48 * var(--tu)); box-sizing: border-box; color: var(--r-text); overflow: hidden; }
+.room .tv-lobby.is-narrow { grid-template-columns: calc(480 * var(--tu)) minmax(0, 1fr); }
+.tv-join { display: flex; flex-direction: column; gap: calc(22 * var(--tu)); min-height: 0; }
+.tv-game { margin: 0; font-size: calc(20 * var(--tu)); font-weight: 600; color: var(--r-muted); }
+.tv-lobby .tv-join-title { margin: 0; font-size: calc(46 * var(--tu)); font-weight: 700; line-height: 1.05; }
+.tv-join-card { display: flex; align-items: center; gap: calc(22 * var(--tu)); padding: calc(22 * var(--tu)); border-radius: calc(26 * var(--tu)); background: var(--r-surface); }
+.tv-qr { display: block; flex: none; width: calc(190 * var(--tu)); height: calc(190 * var(--tu)); padding: calc(12 * var(--tu)); box-sizing: border-box; border-radius: calc(14 * var(--tu)); background: #fff; }
+.tv-qr .join-qr { margin: 0; } .tv-qr img { display: block; width: 100%; height: 100%; }
+.tv-join-text { display: flex; flex-direction: column; gap: calc(6 * var(--tu)); min-width: 0; font-size: calc(19 * var(--tu)); color: var(--r-muted); }
+.tv-host { font-size: calc(26 * var(--tu)); font-weight: 700; color: var(--r-text); overflow-wrap: anywhere; }
+.tv-enter { margin-top: calc(6 * var(--tu)); }
+.tv-code { font: 800 calc(64 * var(--tu)) ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--r-accent); overflow-wrap: anywhere; }
+.is-narrow .tv-code { font-size: calc(54 * var(--tu)); }
+.tv-grow { flex: 1; }
+.tv-song { display: flex; align-items: center; gap: calc(10 * var(--tu)); margin: 0; font-size: calc(17 * var(--tu)); color: var(--r-muted); }
+.tv-song .app-icon { width: calc(20 * var(--tu)); height: calc(20 * var(--tu)); }
+.tv-seats { display: flex; flex-direction: column; gap: calc(18 * var(--tu)); min-width: 0; min-height: 0; }
+.tv-seats-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+.tv-seats-head strong { font-size: calc(28 * var(--tu)); font-weight: 700; }
+.tv-seats-head span { font-size: calc(18 * var(--tu)); color: var(--r-muted); }
+
+/* Seats: round faces with the name under them; empty ones are dashed rings. */
+.tv-lobby .lobby-seats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(16 * var(--tu)) calc(14 * var(--tu)); }
+.tv-lobby .lobby-seats:is(.seats-medium, .seats-small) { grid-template-columns: repeat(var(--seat-columns), minmax(0, 1fr)); }
+.tv-lobby .lobby-seats.seats-medium { gap: calc(14 * var(--tu)) calc(10 * var(--tu)); }
+.tv-lobby .lobby-seats.seats-small { gap: calc(12 * var(--tu)) calc(8 * var(--tu)); }
+.tv-lobby .seat, .tv-lobby .lobby-seats:is(.seats-medium, .seats-small) .seat { display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--tu)); min-height: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  font-size: calc(17 * var(--tu)); font-weight: 600; }
+.tv-lobby .seats-medium .seat { font-size: calc(15 * var(--tu)); } .tv-lobby .seats-small .seat { font-size: calc(14 * var(--tu)); }
+.tv-lobby .seat > span:not(.seat-ring) { max-width: calc(140 * var(--tu)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tv-lobby .seat .avatar { width: calc(86 * var(--tu)); height: calc(86 * var(--tu)); }
+.tv-lobby .seats-medium .seat .avatar { width: calc(70 * var(--tu)); height: calc(70 * var(--tu)); }
+.tv-lobby .seats-small .seat .avatar { width: calc(58 * var(--tu)); height: calc(58 * var(--tu)); }
+.tv-lobby .seat.empty { opacity: .5; }
+.tv-lobby .seat-ring, .tv-lobby .lobby-seats:is(.seats-medium, .seats-small) .seat-ring { width: calc(86 * var(--tu)); height: calc(86 * var(--tu)); box-sizing: border-box; border: calc(2 * var(--tu)) dashed color-mix(in srgb, var(--r-text) 28%, transparent); background: none; }
+.tv-lobby .seats-medium .seat-ring { width: calc(70 * var(--tu)); height: calc(70 * var(--tu)); } .tv-lobby .seats-small .seat-ring { width: calc(58 * var(--tu)); height: calc(58 * var(--tu)); }
+.tv-lobby .seat-ring .app-icon { display: none; }
+.tv-lobby .lobby-wall { flex: 1; display: flex; flex-direction: column; gap: calc(12 * var(--tu)); min-height: 0; }
+.tv-lobby .lobby-name-wall { flex: 0 1 auto; min-height: 0; max-height: none; }
+.tv-lobby .name-chip { height: calc(40 * var(--tu)); font-size: calc(17 * var(--tu)); font-weight: 600; border: 0; }
+.tv-lobby .lobby-wall-more { font-size: calc(18 * var(--tu)); }
+
+/* The room's lobby card around it stays out of sight. */
+.room .lobby:has(> .tv-lobby) { padding: 0; border: 0 !important; background: none !important; box-shadow: none; } /* room.css sets the card with !important */
+
+/* The room's own bar stays for screen readers only: the board has none. */
+.room-display.in-lobby:has(.tv-lobby) > .room-bar { position: fixed; top: 0; left: -10000px; width: 900px; }
+@media (prefers-reduced-motion: no-preference) { .tv-code { animation: tv-breathe 3s ease-in-out infinite; } }
+@keyframes tv-breathe { 50% { opacity: .8; } }

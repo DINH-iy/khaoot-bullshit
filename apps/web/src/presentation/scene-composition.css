@@ -11,9 +11,9 @@
 .composition-media .stage-media:is(.image, .video) :is(img, video) { width: 100%; }
 .composition-media .stage-media:not(.cropped) :is(img, video) { max-height: var(--composition-height); }
 .composition-media .stage-media.cropped { max-width: calc(var(--composition-height) * var(--media-crop-ratio)); }
-.media-compact { --preset-width: min(48%, 320px); --composition-share: 29%; --composition-height: min(26dvh, 300px); }
-.media-standard { --preset-width: min(74%, 640px); --composition-share: 40%; --composition-height: min(38dvh, 460px); }
-.media-wide { --preset-width: 100%; --composition-share: 55%; --composition-height: min(52dvh, 640px); }
+.media-compact { --preset-width: min(48%, 320px); --composition-share: 29%; --composition-height: min(calc(26 * var(--dvh, 1dvh)), 300px); }
+.media-standard { --preset-width: min(74%, 640px); --composition-share: 40%; --composition-height: min(calc(38 * var(--dvh, 1dvh)), 460px); }
+.media-wide { --preset-width: 100%; --composition-share: 55%; --composition-height: min(calc(52 * var(--dvh, 1dvh)), 640px); }
 @container (min-width: 340px) {
   .media-left .has-media, .media-right .has-media { --media-track: max(var(--media-min, 0px), var(--composition-share)); }
   :is(.media-left, .media-right) .has-media:has(.stage-media.image) { --media-track: var(--image-width, var(--composition-share)); }

@@ -78,6 +78,18 @@ export const GameRoomSettingsSchema = z.object({
 export type GameRoomSettings = z.infer<typeof GameRoomSettingsSchema>;
 /** Room settings the game fixes once it has started (when the game sets them). */
 export const GAME_LOCKED_SETTINGS = ['autoClose', 'autoCloseSeconds'] as const;
+/**
+ * One scene in the host's running order (board HostRoom): played (`done`), playing (`now`, with the part it is at) or
+ * certain to come (`next`). `title` is the scene's own name; a round not played yet has none (only its kind), so a host
+ * screen the room can see gives no question away. `options`: a party choice's routes; `game`: a minigame's game.
+ */
+export const RunningOrderRowSchema = z.object({
+  key: z.string().min(1).max(128), state: z.enum(['done', 'now', 'next']),
+  kind: z.enum(['quiz', 'text', 'order', 'media', 'drawing', 'info', 'scoreboard', 'vote', 'minigame', 'challenge', 'duel', 'route', 'teams']),
+  parts: z.number().int().min(1), part: z.number().int().min(1).optional(),
+  title: z.string().max(2000).optional(), game: z.string().max(64).optional(), options: z.array(z.string().max(200)).max(8).optional(),
+}).strict();
+export type RunningOrderRow = z.infer<typeof RunningOrderRowSchema>;
 export const RoomSnapshotSchema = z.object({
   view: SessionViewSchema, roomCode: RoomCodeSchema,
   role: z.enum(['host', 'player', 'display']), selfPlayerId: GameIdSchema.nullable(),
@@ -103,6 +115,8 @@ export const RoomSnapshotSchema = z.object({
   nameRequests: z.array(z.object({ requestId: GameIdSchema, personId: GameIdSchema, requestedAt: z.string().datetime() }).strict()).optional(),
   // Host only: the host's own words for Galgje and Undercover in this room (absent for everyone else).
   ownWords: z.object({ words: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])) }).strict().optional(),
+  // Host only: the scenes played, playing and certainly coming (absent for everyone else and on older servers).
+  runningOrder: z.array(RunningOrderRowSchema).max(200).optional(),
   // The host went back to the lobby: this room has ended and everyone moves into this one (phones and the shared screen follow by themselves).
   nextRoom: GameIdSchema.nullable(),
   roomClosed: z.boolean().optional(),

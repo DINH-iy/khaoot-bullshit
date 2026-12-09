@@ -14,7 +14,7 @@ type Route = NonNullable<Stage['route']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
 const labelOf = (route: Route, key: string) => route.options.find(option => option.key === key)?.label ?? key;
 const why = { majority: 'byVote', host: 'byHost', default: 'byDefault', random: 'byRandom', draw: 'byDraw' } as const satisfies Record<NonNullable<Route['decision']>['resolution'], keyof typeof PLAY_TEXTS.en>;
-const who = { players: 'everyoneVotes', captains: 'captainsVote', host: 'hostDecides', draw: 'drawWho' } as const satisfies Record<Route['method'], keyof typeof PLAY_TEXTS.en>;
+const who = { players: 'everyoneVotes', captains: 'captainsVote', host: 'hostDecides', draw: 'drawWho', random: 'randomWho' } as const satisfies Record<Route['method'], keyof typeof PLAY_TEXTS.en>;
 
 /** Counts, the decision, and for the host: choose a route at any time until one is recorded. */
 export function RouteChoice({ state, stage, disabled, send }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send }) {
@@ -24,7 +24,7 @@ export function RouteChoice({ state, stage, disabled, send }: { state: RoomSnaps
   const saved = savedVote(state);
   const chosen = saved?.kind === 'choice' ? route.options.find(option => option.key === saved.choiceKey) : undefined;
   return <div className="route-choice" role="region" aria-label={p('routeChoice')}>
-    <p>{p(who[route.method])}{route.method !== 'host' ? p('votedCount', { count: stage.submittedCount, total: stage.eligibleCount }) : ''}</p>
+    <p>{p(who[route.method])}{route.method !== 'host' && route.method !== 'random' ? p('votedCount', { count: stage.submittedCount, total: stage.eligibleCount }) : ''}</p>
     {chosen && <p className="saved-vote route-saved-vote"><SavedVoteBadge /> <strong>{chosen.label}</strong></p>}
     {route.counts && <ul className="plain-list">{route.counts.map(row => <li key={row.optionKey}>{labelOf(route, row.optionKey)} · {p(row.count === 1 ? 'voteOne' : 'voteMany', { count: row.count })}</li>)}</ul>}
     {decided ? <p role="status" className="route-decision">{rich(p('partyGoes', { why: p(why[decided.resolution]) }), { route: <strong>{labelOf(route, decided.optionKey)}</strong> })}{host && !stage.revealed ? p('revealToAnnounce') : ''}</p>

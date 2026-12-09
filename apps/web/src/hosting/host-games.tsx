@@ -76,10 +76,12 @@ export function GameGrid({ builtIn, mine, busy, onOpenBuiltIn, onOpenMine, onEdi
     const key = (event: KeyboardEvent) => { if (event.key !== '/' || (event.target as HTMLElement | null)?.closest('input, textarea, [contenteditable]')) return; event.preventDefault(); search.current?.focus(); };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, []);
-  const mineCards: Card[] = mine.filter(game => game.published).map(game => ({
-    id: `mine:${game.gameId}`, title: game.title, features: game.card?.features ?? [], colors: game.card?.colors, badge: game.author && !game.author.you ? game.author.name : t('byYou'),
+  // Every game of yours, drafts too (as before the redesign): a draft says so on its cover and its panel says how to play it.
+  const mineCards: Card[] = mine.map(game => ({
+    id: `mine:${game.gameId}`, title: game.title, features: game.card?.features ?? [], colors: game.card?.colors,
+    badge: !game.published ? t('notPublished') : game.author && !game.author.you ? game.author.name : t('byYou'),
     stageCount: game.card?.stageCount, minutes: game.card?.minutes, timed: game.card?.timed, branches: game.card?.branches,
-    open: onOpenMine ? () => onOpenMine(game.gameId) : undefined,
+    open: onOpenMine && game.published ? () => onOpenMine(game.gameId) : undefined,
     secondary: (game.can ?? []).includes('game.edit') ? { label: t('edit'), run: () => location.assign(`/?edit=${game.gameId}`) } : undefined,
   }));
   const builtInCards: Card[] = builtIn.map(game => ({
@@ -114,7 +116,7 @@ export function GameGrid({ builtIn, mine, busy, onOpenBuiltIn, onOpenMine, onEdi
 function Cover({ card, large = false }: { card: Card; large?: boolean }) {
   const t = useTexts(HOSTING_TEXTS);
   const colors = card.colors; const ink = colors ? inkOn(colors.from) : '#18181b';
-  const meta = card.stageCount !== undefined && card.minutes !== undefined ? t(card.branches ? 'cardRoundsUpTo' : 'cardRounds', { count: card.stageCount, minutes: card.minutes }) : null;
+  const meta = card.stageCount !== undefined && card.minutes !== undefined ? t(card.branches ? 'cardRoundsUpTo' : card.stageCount === 1 ? 'cardRoundOne' : 'cardRounds', { count: card.stageCount, minutes: card.minutes }) : null;
   return <div className={`host-cover${large ? ' large' : ''}`} style={colors ? { background: `linear-gradient(135deg, ${colors.from}, ${colors.to})`, color: ink } : undefined}>
     {card.badge && !large && <span className="host-cover-badge">{card.badge}</span>}
     <strong>{card.title}</strong>
@@ -124,7 +126,7 @@ function Cover({ card, large = false }: { card: Card; large?: boolean }) {
 
 function GameCard({ card, selected, onSelect }: { card: Card; selected: boolean; onSelect: () => void }) {
   const t = useTexts(HOSTING_TEXTS);
-  const meta = card.stageCount !== undefined && card.minutes !== undefined ? t(card.branches ? 'cardRoundsUpTo' : 'cardRounds', { count: card.stageCount, minutes: card.minutes }) : null;
+  const meta = card.stageCount !== undefined && card.minutes !== undefined ? t(card.branches ? 'cardRoundsUpTo' : card.stageCount === 1 ? 'cardRoundOne' : 'cardRounds', { count: card.stageCount, minutes: card.minutes }) : null;
   const tags = card.features.slice(0, 3); const more = card.features.length - tags.length;
   return <button type="button" className="host-card" aria-pressed={selected} onClick={onSelect}>
     <Cover card={card} />

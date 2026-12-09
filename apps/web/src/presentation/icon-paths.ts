@@ -155,6 +155,13 @@ const LUCIDE = {
   'zap': 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z',
   'zoom-in': 'M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M21 21L16.65 16.65 M11 8L11 14 M8 11L14 11',
   'zoom-out': 'M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M21 21L16.65 16.65 M8 11L14 11',
+  'skip-forward': 'M5 4L15 12L5 20L5 4z M19 5L19 19',
+  'timer-off': 'M10 2h4 M4.6 11a8 8 0 0 0 1.7 8.7a8 8 0 0 0 8.7 1.7 M7.4 7.4a8 8 0 0 1 10.3 1a8 8 0 0 1 .9 10.2 M2 2L22 22 M12 12v-2',
+  'maximize-2': 'M15 3L21 3L21 9 M9 21L3 21L3 15 M21 3L14 10 M3 21L10 14',
+  'minimize-2': 'M4 14L10 14L10 20 M20 10L14 10L14 4 M14 10L21 3 M3 21L10 14',
+  'music': 'M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+  'log-in': 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-4 M10 17L15 12L10 7 M15 12L3 12',
+  'ban': 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M4.93 4.93l14.14 14.14',
 } as const;
 /** Lucide, with the redesign's own drawings on top (board-icons.ts). */
 export const ICONS = { ...LUCIDE, ...BOARD_ICONS } as const;

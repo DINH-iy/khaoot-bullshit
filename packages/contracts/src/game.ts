@@ -314,8 +314,8 @@ export const StageTeamsSchema = z.object({
 // scenes or the tie rules. Players see counts only as the game allows, and the
 // decision only once the host announces it; the host sees everything at once.
 export const PublicRouteSchema = z.object({
-  // `draw`: a minigame draw; nobody votes and the server draws one route at random.
-  method: z.enum(['players', 'captains', 'host', 'draw']), options: z.array(ChoiceOptionSchema).min(2).max(8), canVote: z.boolean(),
+  // `draw`: a minigame draw; nobody votes and the server draws one route at random. `random`: a party choice left to chance, the same without the draw's show.
+  method: z.enum(['players', 'captains', 'host', 'draw', 'random']), options: z.array(ChoiceOptionSchema).min(2).max(8), canVote: z.boolean(),
   counts: z.array(z.object({ optionKey: GameKeySchema, count: z.number().int().min(0) }).strict()).nullable(),
   pending: z.enum(['tie', 'no-votes', 'host']).nullable(), leaders: z.array(GameKeySchema).nullable(),
   // `at`: when a draw was made (draws only), so all screens play its animation together.
@@ -388,7 +388,7 @@ export const PublicStageSchema = z.object({
   media: PublicSceneMediaSchema.nullable().optional(),
   // Show-only scenes: an info scene's title, a scoreboard scene's standings selection.
   info: z.object({ title: z.string().min(1).max(120) }).strict().nullable(),
-  scoreboard: z.object({ show: z.enum(['players', 'teams', 'both']) }).strict().nullable(),
+  scoreboard: z.object({ show: z.enum(['players', 'teams', 'both']), round: z.literal(true).optional() }).strict().nullable(),
   ballot: z.array(BallotEntrySchema).nullable(),
   countdownUntil: z.string().datetime().optional(),
   voteMode: VotingModeSchema.optional(), voteLimit: z.number().int().min(1).max(MAX_BALLOT_SELECTIONS).optional(),

@@ -33,12 +33,12 @@ test('a player builds their own look and plays minigames on the phone; the scree
     await expect(builder).toHaveCount(0);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('party_look') ?? '{}'))).toMatchObject({ body: 'cat', hat: 'crown' });
     // The look reaches the other screens: the lobby crowd shows the player.
-    await expect(host.locator('.host-player-list')).toContainText('Speedy');
+    await expect(host.locator('.hl-players')).toContainText('Speedy');
 
     await early.goto(`${baseURL}/?code=${roomCode}`);
     await early.getByLabel('Your name').fill('Early bird');
     await early.getByRole('button', { name: 'Join', exact: true }).click();
-    await expect(host.locator('.host-player-list')).toContainText('Early bird');
+    await expect(host.locator('.hl-players')).toContainText('Early bird');
     await host.getByRole('button', { name: 'Start the game' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
 
