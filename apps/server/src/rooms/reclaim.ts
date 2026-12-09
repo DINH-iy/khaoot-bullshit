@@ -39,6 +39,9 @@ export const RoomStateSchema = z.object({
   openInvites: z.number().int().min(1).max(MAX_OPEN_INVITES).default(OPEN_INVITES_DEFAULT),
   // Players confirm a new look (picture, drawing, character) before it is used; off: every choice is used at once.
   confirmLooks: z.boolean().default(false),
+  // A tap on an answer saves it at once and it can be changed until the round closes (from the game; rooms and games
+  // from before this setting keep the Save answer button).
+  saveOnTap: z.boolean().default(false),
   // The host's quick time button: seconds it adds (from the game, 30 unless it says otherwise).
   quickTimeSeconds: z.number().int().min(5).max(600).default(30),
   // The game's music on the shared screen: playing or not, and how loud (0 to 100).
@@ -173,7 +176,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         await recordRoomChange(tx, sessionId, 'room.settings');
       });
     },
-    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'quickTimeSeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds'>>) {
+    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'saveOnTap' | 'quickTimeSeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds'>>) {
       const updated = Object.keys(settings);
       const onlyReveal = updated.length === 1 && updated[0] === 'autoRevealSeconds';
       roomAssert(principal.role === 'host' || (principal.role === 'player' && onlyReveal), 'FORBIDDEN');

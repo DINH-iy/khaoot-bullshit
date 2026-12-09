@@ -11,6 +11,8 @@ export const GRAPH_LIBRARY_TEXTS = defineTexts('graph library', {
   deleteStored: 'Remove this graph from the library? Scenes already using a copy keep their data.',
   deleteScene: 'Remove the custom data from this scene? The scene will use the built-in sample graph.',
   page: 'Page {page} of {total}',
+  // The library in two panes (board GraphLibrary), English only for now.
+  all: 'All', thisGame: 'This game', otherGames: 'Other games', newGraph: 'New graph', editThis: 'Edit this graph', deleteThis: 'Delete', previewThis: 'Preview', inUse: 'In use', count: '{shown} of {total} graphs', pick: 'Choose a graph on the left to see it here.', stored: 'In the library', cutoffHint: 'Players draw the part after the line. Changing a graph changes it in every scene that uses it.',
 }, {
   nl: {
     title: 'Grafiekbibliotheek', search: 'Zoek grafieken', loading: 'Grafieken laden…', empty: 'Nog geen grafieken toegevoegd.', noMatches: 'Geen passende grafieken.',
@@ -23,6 +25,8 @@ export const GRAPH_LIBRARY_TEXTS = defineTexts('graph library', {
     deleteStored: 'Deze grafiek uit de bibliotheek verwijderen? Scènes met een kopie behouden hun gegevens.',
     deleteScene: 'De eigen gegevens uit deze scène verwijderen? De scène gebruikt dan de ingebouwde voorbeeldgrafiek.',
     page: 'Pagina {page} van {total}',
+    // English until the language pass.
+    all: 'All', thisGame: 'This game', otherGames: 'Other games', newGraph: 'New graph', editThis: 'Edit this graph', deleteThis: 'Delete', previewThis: 'Preview', inUse: 'In use', count: '{shown} of {total} graphs', pick: 'Choose a graph on the left to see it here.', stored: 'In the library', cutoffHint: 'Players draw the part after the line. Changing a graph changes it in every scene that uses it.',
   },
   de: {
     title: 'Diagrammbibliothek', search: 'Diagramme suchen', loading: 'Diagramme werden geladen…', empty: 'Noch keine Diagramme hinzugefügt.', noMatches: 'Keine passenden Diagramme.',
@@ -35,6 +39,8 @@ export const GRAPH_LIBRARY_TEXTS = defineTexts('graph library', {
     deleteStored: 'Dieses Diagramm aus der Bibliothek entfernen? Szenen mit einer Kopie behalten ihre Daten.',
     deleteScene: 'Eigene Daten aus dieser Szene entfernen? Die Szene verwendet dann das eingebaute Beispieldiagramm.',
     page: 'Seite {page} von {total}',
+    // English until the language pass.
+    all: 'All', thisGame: 'This game', otherGames: 'Other games', newGraph: 'New graph', editThis: 'Edit this graph', deleteThis: 'Delete', previewThis: 'Preview', inUse: 'In use', count: '{shown} of {total} graphs', pick: 'Choose a graph on the left to see it here.', stored: 'In the library', cutoffHint: 'Players draw the part after the line. Changing a graph changes it in every scene that uses it.',
   },
   ro: {
     title: 'Biblioteca de grafice', search: 'Caută grafice', loading: 'Se încarcă graficele…', empty: 'Nu ai adăugat încă grafice.', noMatches: 'Niciun grafic găsit.',
@@ -47,5 +53,7 @@ export const GRAPH_LIBRARY_TEXTS = defineTexts('graph library', {
     deleteStored: 'Elimini acest grafic din bibliotecă? Scenele cu o copie își păstrează datele.',
     deleteScene: 'Elimini datele personalizate din scenă? Scena va folosi graficul exemplu.',
     page: 'Pagina {page} din {total}',
+    // English until the language pass.
+    all: 'All', thisGame: 'This game', otherGames: 'Other games', newGraph: 'New graph', editThis: 'Edit this graph', deleteThis: 'Delete', previewThis: 'Preview', inUse: 'In use', count: '{shown} of {total} graphs', pick: 'Choose a graph on the left to see it here.', stored: 'In the library', cutoffHint: 'Players draw the part after the line. Changing a graph changes it in every scene that uses it.',
   },
 });

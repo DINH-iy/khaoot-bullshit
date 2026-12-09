@@ -870,19 +870,6 @@
 .youtube-fields input { width: 100%; min-width: 0; }
 .media-preview { display: block; width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; background: var(--e-bg); border: 1px solid var(--e-border); }
 .media-preview.audio { max-height: none; height: 40px; border: 0; background: none; }
-.media-library-backdrop { padding: 12px; }
-.ed-dialog.media-library { width: min(760px, 100%); max-height: calc(100dvh - 24px); min-width: 0; display: flex; flex-direction: column; padding: clamp(12px, 4vw, 20px); }
-.ed-dialog.media-library.editing-audio { width: min(460px, 100%); }
-.media-library button.primary { background: var(--e-accent); border-color: var(--e-accent); color: light-dark(#fff, #1d1730); font-weight: 700; }
-.media-library .media-upload { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 6px; }
-.media-library .media-upload:empty { display: none; }
-.media-library .media-upload button { min-height: 34px; padding: 5px 10px; font-size: .88rem; }
-.media-library .media-dialog-close { flex: none; }
-.media-empty { display: grid; place-items: center; min-height: 56px; padding: 10px; color: var(--e-muted); font-size: .9rem; border: 1px dashed var(--e-border); border-radius: 10px; }
-.media-storage { text-align: right; font-size: .8rem; }
-.media-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.media-filters .media-game-filter { min-width: min(220px, 100%); max-width: 100%; }
-.media-item-games { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-audio-form { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .media-audio-fields { display: grid; gap: 10px; min-height: 0; overflow: auto; margin-inline: -6px; padding: 6px; }
 .media-audio-fields label { display: grid; gap: 4px; font-size: .9rem; min-width: 0; }
@@ -890,32 +877,6 @@
 .media-audio-actions { flex: none; border-top: 1px solid var(--e-border); padding-top: 10px; gap: 6px; }
 .media-audio-actions button { min-width: 0; padding: 5px 10px; font-size: .9rem; }
 .media-trim-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.media-items { list-style: none; margin: 0; padding: 2px; display: grid; gap: 6px; overflow-y: auto; min-height: 0; }
-.media-items li {
-  margin: 0; min-width: 0; display: grid; align-items: center; grid-template-columns: 48px minmax(90px, 1fr) auto;
-  grid-template-areas: "thumb info actions" ". details details"; gap: 4px 10px; padding: 7px 9px;
-  border: 1px solid var(--e-border); border-radius: 9px; background: var(--e-bg);
-}
-.media-items li.current { background: color-mix(in srgb, var(--e-accent) 6%, var(--e-bg)); }
-.media-item-thumb { grid-area: thumb; display: grid; place-items: center; width: 48px; height: 38px; overflow: hidden; background: var(--e-panel); color: var(--e-muted); border-radius: 6px; }
-.media-item-thumb .media-preview { width: 100%; height: 100%; border: 0; border-radius: 0; object-fit: cover; }
-.media-item-info { grid-area: info; display: grid; gap: 1px; min-width: 0; }
-.media-item-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.media-item-info .hint { font-size: .8rem; }
-.media-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.media-item-actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; align-items: center; }
-.media-item-actions:empty { display: none; }
-.editor .media-item-actions .small-button { min-height: 36px; padding: 4px 8px; font-size: .8rem; }
-.editor .media-item-actions .icon-only { width: 36px; padding: 0; }
-.media-current { display: inline-flex; align-items: center; gap: 4px; color: var(--e-accent); font-size: .78rem; }
-.media-item-details { grid-area: details; min-width: 0; font-size: .8rem; color: var(--e-muted); }
-.media-item-details summary { width: max-content; cursor: pointer; }
-.media-item-details[open] summary { margin-bottom: 6px; }
-.media-item-details .media-preview { max-height: 120px; }
-@media (max-width: 540px) {
-  .media-items li { grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "thumb info" "actions actions" "details details"; }
-  .media-item-actions { justify-content: flex-start; }
-}
 /* Music: the game's playlist (Game settings) and a scene's own song (music-fields.tsx). */
 .music-fields { display: grid; gap: 8px; }
 .music-list { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 6px; }
@@ -928,8 +889,6 @@
 .intro-picture { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .intro-picture-label { flex-basis: 100%; font-weight: 600; }
 .intro-picture img { width: 96px; height: 64px; object-fit: contain; border-radius: 8px; background: rgb(0 0 0 / .08); }
-.media-credit { display: grid; gap: 2px; font-size: .8rem; color: var(--e-muted); }
-.media-credit input { font-size: .85rem; min-height: 32px; }
 .music-fields .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .scene-preview-window header, .media-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--e-border); }

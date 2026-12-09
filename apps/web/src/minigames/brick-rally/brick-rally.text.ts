@@ -10,6 +10,8 @@ export const BRICK_TEXTS = defineTexts('brick rally', {
   board: 'Brick Rally board. Use Left and Right to move the paddle.', controls: 'Drag to move the paddle, or use the arrow keys.',
   remaining: 'Bricks left: {count}', cleared: 'Cleared in {time} s', expired: 'Time’s up', submit: 'Submit time',
   lives: 'Lives', unlimited: 'Unlimited', timer: 'Timer', seconds: '{seconds} s', timeLeft: '{seconds} s left', livesLeft: 'Lives left: {count}', outOfLives: 'Out of lives',
+  // The map editor in the board's layout (Ed_brick), English only for now.
+  fewerHits: 'One hit fewer', moreHits: 'One hit more', startFrom: 'Start from', counts: '{bricks} bricks · {tough} tough',
 }, {
   nl: {
     solo: 'Speel Brick Rally alleen', map: 'Kaart', steps: 'Trappen', circuit: 'Circuit', cascade: 'Waterval', oudje: 'oudje', custom: 'Eigen kaart',
@@ -21,6 +23,8 @@ export const BRICK_TEXTS = defineTexts('brick rally', {
     board: 'Brick Rally-speelveld. Gebruik links en rechts om de balk te bewegen.', controls: 'Sleep om de balk te bewegen of gebruik de pijltjestoetsen.',
     remaining: 'Stenen over: {count}', cleared: 'Klaar in {time} s', expired: 'Tijd voorbij', submit: 'Tijd versturen',
     lives: 'Levens', unlimited: 'Onbeperkt', timer: 'Timer', seconds: '{seconds} s', timeLeft: 'Nog {seconds} s', livesLeft: 'Levens over: {count}', outOfLives: 'Geen levens meer',
+    // English until the language pass.
+    fewerHits: 'One hit fewer', moreHits: 'One hit more', startFrom: 'Start from', counts: '{bricks} bricks · {tough} tough',
   },
   de: {
     solo: 'Brick Rally allein spielen', map: 'Karte', steps: 'Stufen', circuit: 'Rundkurs', cascade: 'Kaskade', oudje: 'oudje', custom: 'Eigene Karte',
@@ -32,6 +36,8 @@ export const BRICK_TEXTS = defineTexts('brick rally', {
     board: 'Brick Rally-Spielfeld. Bewege den Schläger mit Links und Rechts.', controls: 'Ziehe den Schläger oder benutze die Pfeiltasten.',
     remaining: 'Übrige Steine: {count}', cleared: 'Geschafft in {time} s', expired: 'Zeit abgelaufen', submit: 'Zeit senden',
     lives: 'Leben', unlimited: 'Unbegrenzt', timer: 'Zeitlimit', seconds: '{seconds} s', timeLeft: 'Noch {seconds} s', livesLeft: 'Übrige Leben: {count}', outOfLives: 'Keine Leben mehr',
+    // English until the language pass.
+    fewerHits: 'One hit fewer', moreHits: 'One hit more', startFrom: 'Start from', counts: '{bricks} bricks · {tough} tough',
   },
   ro: {
     solo: 'Joacă Brick Rally singur', map: 'Hartă', steps: 'Trepte', circuit: 'Circuit', cascade: 'Cascadă', oudje: 'oudje', custom: 'Hartă proprie',
@@ -43,5 +49,7 @@ export const BRICK_TEXTS = defineTexts('brick rally', {
     board: 'Terenul Brick Rally. Folosește săgețile stânga și dreapta pentru a muta paleta.', controls: 'Trage paleta sau folosește tastele cu săgeți.',
     remaining: 'Cărămizi rămase: {count}', cleared: 'Terminat în {time} s', expired: 'Timpul a expirat', submit: 'Trimite timpul',
     lives: 'Vieți', unlimited: 'Nelimitat', timer: 'Cronometru', seconds: '{seconds} s', timeLeft: 'Mai sunt {seconds} s', livesLeft: 'Vieți rămase: {count}', outOfLives: 'Nu mai ai vieți',
+    // English until the language pass.
+    fewerHits: 'One hit fewer', moreHits: 'One hit more', startFrom: 'Start from', counts: '{bricks} bricks · {tough} tough',
   },
 });

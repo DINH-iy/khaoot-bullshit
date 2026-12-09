@@ -3,7 +3,9 @@ import { readConfig } from '../../../src/config.js';
 import { parseDefinition } from '../../../src/game/definition.js';
 import { createSeatReclaim, readRoomState } from '../../../src/rooms/reclaim.js';
 import type { Principal } from '../../../src/rooms/gateway.js';
-import { db, fixture, hostCommand, prisma } from '../game-fixture.js';
+import { readSessionView } from '../../../src/game/views.js';
+import { secretScores } from '../../../src/game/teams/team-views.js';
+import { answer, db, fixture, hostCommand, prisma, service, start } from '../game-fixture.js';
 
 afterAll(async () => { await db.close(); });
 const config = readConfig({ NODE_ENV: 'test', LOG_LEVEL: 'silent', ROOM_TOKEN_SECRET: 'c'.repeat(64), PUBLIC_ORIGIN: 'http://127.0.0.1:4173' });
@@ -37,5 +39,73 @@ describe('a game\'s own room settings', () => {
     expect((await state(f)).autoClose).toBe(false);
     const plain = await fixture(2, game());
     expect(await state(plain)).toMatchObject({ showScores: true, autoCloseSeconds: 3, gameLocks: [] });
+  });
+});
+
+describe('Save on tap', () => {
+  const player = (f: World, index: number) => ({ role: 'player' as const, playerId: f.players[index]!.id });
+  const total = async (f: World, playerId: string) => (await prisma.scoreEntry.aggregate({ where: { sessionId: f.sessionId, recipientPlayerId: playerId }, _sum: { amountMilli: true } }))._sum.amountMilli ?? 0n;
+
+  it('is off for a game that does not ask for it: an answer is saved once', async () => {
+    const f = await fixture(2, game({ autoClose: false }));
+    expect((await state(f)).saveOnTap).toBe(false);
+    const stageRunId = await start(f);
+    await service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'sydney'));
+    await expect(service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'canberra'))).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
+    expect(await total(f, f.players[0]!.id)).toBe(0n);
+  });
+
+  it('lets a saved choice be changed while the round is open; the points follow the answer that counts and the ledger keeps every step', async () => {
+    const f = await fixture(2, game({ saveOnTap: true, autoClose: false }));
+    expect((await state(f)).saveOnTap).toBe(true);
+    const stageRunId = await start(f); const [ada, ben] = f.players.map(seat => seat.id) as [string, string];
+    // Right, then wrong, then right again: one answer row, the points end where the last choice puts them.
+    const first = await service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'canberra'));
+    expect(await total(f, ada)).toBe(10_000n);
+    const second = await service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'sydney'));
+    expect(second.submissionId).toBe(first.submissionId);
+    expect(await total(f, ada)).toBe(0n);
+    // The same choice again is not a change.
+    await expect(service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'sydney'))).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
+    await service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'canberra'));
+    expect(await total(f, ada)).toBe(10_000n);
+    await service.execute(player(f, 1), answer(f.sessionId, stageRunId, 'sydney'));
+    expect(await prisma.submission.count({ where: { stageRunId } })).toBe(2);
+    expect(await prisma.submission.findFirstOrThrow({ where: { stageRunId, playerId: ada } })).toMatchObject({ revision: 2, value: { kind: 'choice', choiceKey: 'canberra' } });
+    // Nothing was deleted from the ledger: the first award, what took it back, and the award that counts.
+    const ledger = await prisma.scoreEntry.findMany({ where: { sessionId: f.sessionId, recipientPlayerId: ada }, orderBy: { createdAt: 'asc' }, select: { amountMilli: true, reason: true } });
+    expect(ledger.map(entry => entry.amountMilli)).toEqual([10_000n, -10_000n, 10_000n]);
+    // Every screen learns who answered, in the order the answers that count came in; the player sees their own choice.
+    const view = await readSessionView(prisma, player(f, 0), f.sessionId);
+    expect(view.stage).toMatchObject({ submittedCount: 2, eligibleCount: 2, answeredIds: [ada, ben] });
+    expect(view.ownSubmission?.value).toEqual({ kind: 'choice', choiceKey: 'canberra' });
+    // Once the round is closed nothing changes any more.
+    await hostCommand(f, 'stage.close', { stageRunId });
+    await expect(service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'sydney'))).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await hostCommand(f, 'stage.reveal', { stageRunId });
+    expect((await readSessionView(prisma, f.host, f.sessionId)).standings).toEqual([{ playerId: ada, amountMilli: '10000' }]);
+    // A scoreboard can show what the last scored round gave each player; where the scores are secret that goes with them.
+    const afterReveal = await readSessionView(prisma, f.host, f.sessionId);
+    expect(afterReveal.lastAwards).toEqual([{ playerId: ada, amountMilli: '10000' }]);
+    expect(secretScores(afterReveal)).toMatchObject({ standings: [] });
+    expect(secretScores(afterReveal).lastAwards).toBeUndefined();
+    // The reveal names who had it right (by the answer that counts), fastest first; a wrong answer is not in it.
+    expect((await readSessionView(prisma, player(f, 1), f.sessionId)).stage?.reveal?.answer).toMatchObject({ kind: 'choice', correctChoiceKey: 'canberra', correctIds: [ada] });
+  });
+
+  it('is the host\'s to change in the room, and a round of a scene with several parts says which part it is', async () => {
+    const two = parseDefinition({ formatVersion: 1, title: 'Two parts', startNodeKey: 'a', edges: [], nodes: [{ key: 'a', stages: ['one', 'two'].map(key => ({ key, kind: 'collect', prompt: 'Capital?', durationMs: null,
+      input: { kind: 'choice', options: [{ key: 'canberra', label: 'Canberra' }, { key: 'sydney', label: 'Sydney' }] }, scoring: { kind: 'none' } })) }] });
+    const f = await fixture(1, two);
+    await seats.setSettings(f.sessionId, host(f), { saveOnTap: true });
+    const stageRunId = await start(f);
+    expect((await readSessionView(prisma, f.host, f.sessionId)).stage?.part).toEqual({ index: 1, count: 2 });
+    await service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'sydney'));
+    await service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'canberra'));
+    await seats.setSettings(f.sessionId, host(f), { saveOnTap: false });
+    await expect(service.execute(player(f, 0), answer(f.sessionId, stageRunId, 'sydney'))).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
+    // A scene with one part has no part number.
+    const plain = await fixture(1, game()); await start(plain);
+    expect((await readSessionView(prisma, plain.host, plain.sessionId)).stage?.part).toBeUndefined();
   });
 });

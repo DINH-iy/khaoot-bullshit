@@ -1,0 +1,172 @@
+/* Question rounds (question-stage.tsx, answer-input.tsx), canvas page 17 (QPhone_*, QTv_*). Layout and sizes are the
+   boards' (times the look's text size); colours, fonts, corners, answer marks and tile finish stay the game's style. */
+
+/* ── Phone: one quiet line with a time bar instead of the room bar ─────────────────────────────────────────────── */
+.room.q-phone { display: flex; flex-direction: column; padding-bottom: 0; }
+/* The room bar comes back when the connection is lost: that is where reconnecting lives. */
+.room.q-phone:not(.offline) > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+.room.q-phone:not(.offline) > .room-bar :is(.brand, .room-connection) { display: none; }
+.q-head { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 0; }
+.q-head-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 18px; }
+.q-head-label { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-head-team { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--r-text) 25%, transparent); }
+.q-head-time { flex: none; margin-left: auto; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.q-head-time:is(.is-ending, .is-up) { color: var(--r-clock-ending, var(--r-bad)); }
+.q-head-bar { display: block; height: 6px; border-radius: 999px; background: var(--r-surface); overflow: hidden; }
+.q-head-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--r-accent); transition: width 250ms linear; }
+.q-head-bar:is(.is-ending, .is-up) > span { background: var(--r-clock-ending, var(--r-bad)); }
+.q-head-bar.is-paused > span { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .q-head-bar > span { transition: none; } }
+.q-head .popover-button { min-height: 28px; }
+
+.room.q-phone .room-grid { flex: 1; display: flex; flex-direction: column; gap: 0; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 8px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+.room.q-phone :is(.room-main, .answers-slot, .answer-form) { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.room.q-phone .stage-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none; }
+.room.q-phone .stage-card h2 { font-size: calc(22px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+.room.q-phone .stage-card .wait-note { font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
+.room.q-phone .answer-form > button.primary { min-height: 56px; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
+
+/* Tiles: two across (three answers under each other), filling the screen. */
+.room .q-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; min-height: min(380px, 48dvh); margin: 0; min-width: 0; }
+.room .q-tiles[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+.room fieldset.q-answers { display: contents; }
+.room .q-answers > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room .q-tiles .tile { flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; padding: 12px; border-radius: min(20px, var(--r-radius)); text-align: center;
+  font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
+.room .q-tiles .tile > .answer-mark { order: 0; margin: 0; font-size: calc(18px * var(--r-scale, 1)); }
+.room.marks-plain .q-tiles .tile > .answer-mark { font-size: calc(23px * var(--r-scale, 1)); line-height: 1; }
+.room .q-tiles .tile .answer-label { --slide-text-weight: 800; }
+.room .q-tiles .tile:has(input:checked) { outline: 0; background-image: none; box-shadow: 0 0 0 4px var(--r-text); }
+.room .q-tiles .tile:has(input:focus-visible) { outline: 3px solid var(--r-text); outline-offset: 5px; }
+.room .q-tiles[data-saved] .tile:not([data-on]) { opacity: .45; }
+.room .q-tiles .tile:has(input:disabled) input { cursor: default; }
+.tile-tick { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #18181b; pointer-events: none; }
+.tile-tick .app-icon { stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .q-tiles .tile, .room .q-list .q-row { transition: transform 100ms cubic-bezier(.2, .8, .2, 1), opacity 150ms ease-out, box-shadow 150ms ease-out; }
+  .room .q-tiles .tile:active:not(:has(input:disabled)), .room .q-list .q-row:active:not(:has(input:disabled)) { transform: scale(.96); }
+  .tile-tick, .q-saved-icon { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  .q-saved { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes q-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes q-rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* A list: seven answers and more, or the author's choice. */
+.room .q-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; min-width: 0; }
+.room .q-list .q-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 12px; border-radius: min(16px, var(--r-radius)); background: var(--r-surface); text-align: left;
+  font-size: calc(16px * var(--r-scale, 1)); font-weight: 650; line-height: 1.3; }
+.room .q-list .q-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.room .q-list .q-row .answer-label { flex: 1; --slide-text-weight: 650; }
+.q-row-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--a-text); font-size: 15px; font-weight: 800; }
+.q-row:nth-of-type(8n+1) .q-row-mark { background: var(--a1); } .q-row:nth-of-type(8n+2) .q-row-mark { background: var(--a2); } .q-row:nth-of-type(8n+3) .q-row-mark { background: var(--a3); }
+.q-row:nth-of-type(8n+4) .q-row-mark { background: var(--a4); } .q-row:nth-of-type(8n+5) .q-row-mark { background: var(--a5); } .q-row:nth-of-type(8n+6) .q-row-mark { background: var(--a6); }
+.q-row:nth-of-type(8n+7) .q-row-mark { background: var(--a7); } .q-row:nth-of-type(8n+8) .q-row-mark { background: var(--a8); }
+.q-row-dot { flex: none; display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--r-text) 25%, transparent); color: var(--r-accent-ink); }
+.q-row-dot .app-icon { stroke-width: 3.2; }
+.room .q-list .q-row[data-on] { box-shadow: 0 0 0 2px var(--r-accent); }
+.q-row[data-on] .q-row-dot { border-color: var(--r-accent); background: var(--r-accent); }
+.room .q-list .q-row:has(input:focus-visible) { outline: 3px solid var(--r-text); outline-offset: 2px; }
+.room .q-list[data-saved] .q-row:not([data-on]) { opacity: .55; }
+
+/* The answer is in. */
+.room .answer-in.q-saved { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border-radius: min(18px, var(--r-radius)); text-align: left; font-size: inherit; font-weight: 400;
+  background: color-mix(in srgb, var(--r-ok) 18%, var(--r-surface)); color: var(--r-text); }
+.q-saved-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--r-ok); color: var(--r-bg2, #0e0e13); }
+.q-saved-icon .app-icon { stroke-width: 3; }
+.q-saved-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.q-saved-text strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; line-height: 1.3; }
+.q-saved-text small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.35; }
+
+/* ── Shared screen: the board's 1440 × 810 layout, scaled to the screen ────────────────────────────────────────── */
+.room.q-screen { --qu: min(100vw / 1440, 100dvh / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; }
+.room.q-screen > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+.room.q-screen > .room-bar :is(.brand, .room-connection) { display: none; }
+.room.q-screen .room-grid { flex: 1; display: flex; width: 100%; box-sizing: border-box; max-width: none; min-height: 0; margin: 0; padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
+.room.q-screen .room-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.room.q-screen .stage-card { flex: 1; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); min-height: 0; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
+.q-screen-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); min-height: calc(66 * var(--qu)); }
+.q-screen-chip { display: flex; align-items: center; height: calc(34 * var(--qu)); margin: 0; padding: 0 calc(14 * var(--qu)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted);
+  font-size: calc(16 * var(--qf)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-screen-answered { display: flex; align-items: center; gap: calc(14 * var(--qu)); }
+.q-screen-faces { display: flex; padding-left: calc(10 * var(--qu)); }
+.q-screen-faces > .avatar { width: calc(34 * var(--qu)) !important; height: calc(34 * var(--qu)) !important; margin-left: calc(-10 * var(--qu)); border-radius: 50%; background: var(--r-surface); box-shadow: 0 0 0 calc(3 * var(--qu)) var(--r-bg1); }
+.room.q-screen .q-screen-answered .progress-line { margin: 0; color: var(--r-text); font-size: calc(19 * var(--qf)); font-weight: 700; white-space: nowrap; }
+.q-screen-timer { flex: none; display: grid; place-items: center; min-width: calc(66 * var(--qu)); min-height: calc(66 * var(--qu)); }
+.q-ring { width: calc(66 * var(--qu)); height: calc(66 * var(--qu)); border-radius: 50%; background: conic-gradient(var(--r-accent) 0 var(--q-share), var(--r-surface) var(--q-share) 100%); }
+.q-ring:is(.is-ending, .is-up) { background: conic-gradient(var(--r-clock-ending, var(--r-bad)) 0 var(--q-share), var(--r-surface) var(--q-share) 100%); }
+.q-ring-face { display: grid; place-items: center; width: calc(52 * var(--qu)); height: calc(52 * var(--qu)); border-radius: 50%; background: var(--r-bg2, var(--r-bg1)); font-size: calc(22 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.room.q-screen .q-screen-timer .timer { font-size: calc(26 * var(--qf)); }
+.room.q-screen .stage-card h2 { align-self: center; max-width: calc(1100 * var(--qu)); margin: 0 auto; font-size: calc(44 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
+.room.q-screen .stage-heading-row { justify-content: center; }
+.room.q-screen .answers-slot { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+/* Tiles: two across, three across for three answers and for five or more. */
+.room.q-screen .options-board:not(.order, .with-positioned-answers) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(16 * var(--qu)); }
+.room.q-screen .options-board[data-columns="3"]:not(.order, .with-positioned-answers, [data-list]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.room.q-screen .options-board:not(.order, .with-positioned-answers, [data-list]) li { gap: calc(18 * var(--qu)); min-height: calc(110 * var(--qu)); box-sizing: border-box; padding: calc(8 * var(--qu)) calc(28 * var(--qu));
+  border-radius: min(calc(22 * var(--qu)), var(--r-radius)); font-size: calc(34 * var(--qf)); font-weight: 800; line-height: 1.15; }
+.room.q-screen .options-board[data-columns="3"]:not(.order, .with-positioned-answers, [data-list]) li { min-height: calc(120 * var(--qu)); }
+.room.q-screen .options-board:not(.order, [data-list]) li > .answer-mark { font-size: calc(20 * var(--qf)); }
+.room.q-screen.marks-plain .options-board:not(.order, [data-list]) li > .answer-mark { min-width: 0; padding: 0; font-size: calc(26 * var(--qf)); line-height: 1; }
+.room.q-screen .options-board li .answer-label { --slide-text-weight: 800; }
+/* A list: two columns of rows on the look's surface, the mark in the answer's colour. */
+.room.q-screen .options-board[data-list]:not(.with-positioned-answers) { gap: calc(10 * var(--qu)) calc(16 * var(--qu)); }
+.room.q-screen .options-board[data-list]:not(.with-positioned-answers) li { gap: calc(14 * var(--qu)); min-height: calc(62 * var(--qu)); box-sizing: border-box; padding: calc(6 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius));
+  background: var(--r-surface) !important; background-image: none !important; border: 0; color: var(--r-text); box-shadow: none; font-size: calc(24 * var(--qf)); font-weight: 700; }
+.room.q-screen .options-board[data-list]:not(.with-positioned-answers) li > .answer-mark { display: grid; place-items: center; width: calc(38 * var(--qu)); min-width: 0; height: calc(38 * var(--qu)); padding: 0; border: 0; border-radius: calc(10 * var(--qu));
+  color: var(--a-text); font-size: calc(18 * var(--qf)); font-weight: 800; order: 0; margin: 0; }
+.room.q-screen .options-board[data-list] li:nth-child(8n+1) > .answer-mark { background: var(--a1); } .room.q-screen .options-board[data-list] li:nth-child(8n+2) > .answer-mark { background: var(--a2); }
+.room.q-screen .options-board[data-list] li:nth-child(8n+3) > .answer-mark { background: var(--a3); } .room.q-screen .options-board[data-list] li:nth-child(8n+4) > .answer-mark { background: var(--a4); }
+.room.q-screen .options-board[data-list] li:nth-child(8n+5) > .answer-mark { background: var(--a5); } .room.q-screen .options-board[data-list] li:nth-child(8n+6) > .answer-mark { background: var(--a6); }
+.room.q-screen .options-board[data-list] li:nth-child(8n+7) > .answer-mark { background: var(--a7); } .room.q-screen .options-board[data-list] li:nth-child(8n+8) > .answer-mark { background: var(--a8); }
+/* Put in order: the items as cards in a row; the order is made on the phones. */
+.room.q-screen .options-board.order { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(14 * var(--qu)); }
+.room.q-screen .options-board.order li { flex-direction: column; justify-content: center; gap: calc(10 * var(--qu)); width: calc(200 * var(--qu)); height: calc(170 * var(--qu)); box-sizing: border-box; padding: calc(12 * var(--qu));
+  border-radius: min(calc(22 * var(--qu)), var(--r-radius)); background: var(--r-surface); color: var(--r-text); box-shadow: none; font-size: calc(24 * var(--qf)); font-weight: 750; text-align: center; }
+.room.q-screen .options-board.order li > .answer-mark { display: none; }
+.q-seats-hint { margin: calc(18 * var(--qu, 1px)) 0 0; color: var(--r-muted); font-size: calc(19 * var(--qf, 1px)); text-align: center; }
+/* Who has answered: a seat per player (writing, drawing, uploads). */
+.q-seats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: calc(18 * var(--qu)) calc(14 * var(--qu)); --q-seat: calc(84 * var(--qu)); }
+.q-seats[data-many] { --q-seat: calc(72 * var(--qu)); }
+.q-seats li { margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--qu)); min-width: 0; }
+.q-seat { position: relative; display: grid; place-items: center; width: var(--q-seat); height: var(--q-seat); box-sizing: border-box; border-radius: min(calc(20 * var(--qu)), var(--r-radius)); border: calc(3 * var(--qu)) dashed color-mix(in srgb, var(--r-muted) 50%, transparent);
+  font-size: calc(28 * var(--qf)); font-weight: 800; }
+.q-seats li[data-done] .q-seat { border: 0; background: var(--r-surface); }
+.q-seat > .avatar { width: 100% !important; height: 100% !important; border-radius: inherit; overflow: hidden; }
+.q-seat-tick { position: absolute; right: calc(-6 * var(--qu)); bottom: calc(-6 * var(--qu)); display: grid; place-items: center; width: calc(28 * var(--qu)); height: calc(28 * var(--qu)); border-radius: 50%; background: var(--r-ok); color: var(--r-bg2, #0e0e13);
+  box-shadow: 0 0 0 calc(3 * var(--qu)) var(--r-bg1); }
+.q-seat-tick .app-icon { width: 60%; height: 60%; stroke-width: 3; }
+.q-seat-more { font-size: calc(22 * var(--qf)); }
+.q-seat-name { max-width: calc(110 * var(--qu)); font-size: calc(15 * var(--qf)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-seats li:not([data-done]) { opacity: .6; }
+@media (prefers-reduced-motion: no-preference) { .q-seats li[data-done] .q-seat { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) both; } }
+
+/* ── Phone: writing and put-in-order rounds (boards QPhone_text, QPhone_order); the same controls in the boards' shapes ── */
+.q-row-dot { margin-left: auto; }
+.room.q-phone .answer-form > button.primary { margin-top: auto; }
+/* The answer's button stays above the dock on a short phone (the page scrolls under it). */
+.room.q-phone .answer-form > button.primary { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; flex: none; }
+.room.q-phone .answer-form > button.primary:disabled { opacity: 1; background: color-mix(in srgb, var(--r-accent) 45%, var(--r-bg2, #000)); color: color-mix(in srgb, var(--r-accent-ink) 70%, transparent); }
+.q-head .q-head-time.chip-timer .timer { margin: 0; font-size: calc(13px * var(--r-scale, 1)); }
+.q-head .q-head-time .timer-clock { width: 1.7rem; height: 1.7rem; }
+/* Writing: the answer on a card with the accent ring, the count under it. */
+.room.q-phone .answer-form > label:has(> textarea) { display: flex; flex-direction: column; gap: 8px; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
+.room.q-phone .answer-form > label > textarea { height: 150px; min-height: 96px; padding: 12px; resize: none; border: 0; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); color: var(--r-text);
+  box-shadow: 0 0 0 2px var(--r-accent); font-size: calc(19px * var(--r-scale, 1)); font-weight: 600; line-height: 1.4; outline-offset: 4px; }
+.room.q-phone .answer-form > .char-count { margin-top: -4px; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); opacity: 1; }
+/* Put in order: one row per item (its place, the item, the arrows, the grip). */
+.room.q-phone .answer-form > fieldset:has(> .order-list) { margin: 0; padding: 0; border: 0; min-width: 0; }
+.room.q-phone .answer-form > fieldset:has(> .order-list) > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.q-phone .order-hint { margin: 0 0 8px; text-align: right; font-size: calc(12px * var(--r-scale, 1)); font-weight: 600; }
+.room.q-phone .order-list { gap: 8px; }
+.room.q-phone .order-list li { gap: 4px; min-height: 58px; box-sizing: border-box; padding: 6px 6px 6px 10px; border: 0; border-radius: min(16px, var(--r-radius)); background: var(--r-surface); font-size: calc(16px * var(--r-scale, 1)); font-weight: 650; }
+.room.q-phone .order-list li::before { content: counter(order); display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-right: 6px; border-radius: 8px; background: color-mix(in srgb, var(--r-text) 10%, transparent); font-size: 13px; font-weight: 800; }
+.room.q-phone .order-list .order-label { flex-direction: row-reverse; justify-content: space-between; order: 2; flex: none; }
+.room.q-phone .order-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) 40px 40px 22px; align-items: center; }
+.room.q-phone .order-list .order-label { grid-column: 2 / 3; grid-row: 1; display: block; align-self: center; }
+.room.q-phone .order-list .order-grip { position: absolute; right: 8px; top: 50%; translate: 0 -50%; font-size: 1.1em; pointer-events: none; }
+.room.q-phone .order-list li { position: relative; padding-right: 30px; grid-template-columns: auto minmax(0, 1fr) 40px 40px; }
+.room.q-phone .order-list button.order-move { min-width: 40px; width: 40px; min-height: 44px; border: 0; background: transparent; font-size: 1.1rem; }
+.room.q-phone .order-list [data-dragging] { box-shadow: 0 0 0 2px var(--r-accent); }
+/* Messages float under the head in a question round: at the bottom they would lie over the answer's button and the saved bar. */
+.room.q-phone .room-toasts { top: calc(48px + env(safe-area-inset-top, 0px)); bottom: auto; }

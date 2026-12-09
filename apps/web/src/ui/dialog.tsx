@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon } from '../presentation/icons.js';
+import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
 import { UI_TEXTS } from './components.text.js';
 import { Button, type ButtonKind } from './button.js';
@@ -15,7 +15,9 @@ type Action = { label: string; onClick: () => void; kind?: ButtonKind; busy?: bo
  * phones (`surface="phone"`) a bottom sheet with a grabber and full-width buttons. Esc, ✕ and the scrim close it;
  * focus moves to the title on open and back to what opened it on close; Tab stays inside.
  */
-export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false }: {
+export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false, icon }: {
+  /** A small drawing before the title (the boards' dialogs: the prefab's box, the course's flag…). */
+  icon?: IconName | undefined;
   title: string; sub?: string; tabs?: readonly { value: string; label: string }[]; tab?: string; onTab?: (tab: string) => void; children: ReactNode;
   primary?: Action; secondary?: Action; onClose: () => void; surface?: 'desktop' | 'phone'; width?: number; danger?: boolean;
 }) {
@@ -70,6 +72,7 @@ export function Dialog({ title, sub, tabs, tab, onTab, children, primary, second
       style={{ '--dialog-width': `${width}px`, ...(origin && !phone ? { transformOrigin: origin } : {}), ...(drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : {}) } as CSSProperties}>
       {phone && <span className="ui-grabber" aria-hidden="true" title={t('closeSheet')} {...grab} />}
       <div className="ui-dialog-head" {...(phone ? grab : {})}>
+        {icon && <span className="ui-dialog-icon" aria-hidden="true"><Icon name={icon} size={18} /></span>}
         <div className="ui-dialog-titles"><h2 id={titleId} ref={heading} tabIndex={-1} className="ui-ell">{title}</h2>{sub && <p id={subId}>{sub}</p>}</div>
         <button type="button" className="ui-dialog-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button>
       </div>

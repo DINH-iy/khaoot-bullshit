@@ -31,7 +31,7 @@ test('two pictures can be positioned freely and the points box follows the scene
   await expect(pointsLine).toHaveValue('1st: 3 points · 2nd: 2 points · 3rd: 1 point');
   await expect(pointsLine).toHaveAttribute('readonly', '');
   await side.getByRole('tab', { name: 'Points' }).click();
-  await side.locator('.place-list input').first().fill('8');
+  await side.locator('.place-boxes input').first().fill('8');
   const awards = '1st: 8 points · 2nd: 2 points · 3rd: 1 point';
   await expect(pointsLine).toHaveValue(awards);
   await side.getByRole('tab', { name: 'Players & time' }).click();

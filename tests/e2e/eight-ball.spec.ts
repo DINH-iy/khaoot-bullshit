@@ -34,7 +34,9 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
   const [poolButton, gameButton] = await Promise.all([configure.boundingBox(), changeContest.boundingBox()]);
   expect(poolButton!.y).toBe(gameButton!.y);
   expect(gameButton!.x - (poolButton!.x + poolButton!.width)).toBeCloseTo(8);
-  expect(gameButton!.height).toBeGreaterThanOrEqual(44);
+  // Side by side at the scene panel's control height (34, from the board).
+  expect(gameButton!.height).toBe(poolButton!.height);
+  expect(gameButton!.height).toBeGreaterThanOrEqual(34);
   await changeContest.click();
   await expect(host.getByRole('dialog', { name: 'How is the duel won?' })).toBeVisible();
   await host.keyboard.press('Escape');
@@ -69,7 +71,7 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await page.goto(`${baseURL}/?code=${code}`);
     await page.getByLabel('Your name').fill(name);
     await page.getByRole('button', { name: 'Join', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^Menu/ })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ })).toBeVisible();
     return page;
   };
   const ada = await join('Ada'), bo = await join('Bo'), cy = await join('Cy');
@@ -207,7 +209,11 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await incoming.getByRole('button', { name: 'Give up', exact: true }).click();
     await incoming.getByRole('button', { name: 'Yes, give up' }).click();
     await expect(outgoing.locator('.h2h-result')).toContainText('Ada');
-    for (const sheet of [outgoing, incoming]) await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    // The match is a page inside the challenges: back to the list, then close.
+    for (const sheet of [outgoing, incoming]) {
+      await sheet.getByRole('button', { name: 'All challenges', exact: true }).click();
+      await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    }
 
     await host.getByRole('button', { name: 'Start the game' }).click();
     const pair = host.locator('.duel-pick-row label');

@@ -10,6 +10,7 @@ import { PICKER_TEXTS } from './scene-picker.text.js';
 import { PrefabMenu, type SceneChoice } from './scene-palette.js';
 import { SCENE_GROUPS, SCENE_TYPES, SCENE_VARIANTS, type SceneType } from '../model.js';
 import './scene-picker.css';
+import { PHONE, useMatches } from '../shell/bar-model.js';
 
 interface Item { key: string; type: SceneType; variant?: string; icon: IconName; name: string; hint: string; tint: string; opens?: boolean }
 // The scene types picked last in this browser, newest first: the "Recently used" category.
@@ -50,7 +51,16 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
     [level, recent, onPrefab, t, c]);
   const active = level ? (categories.some(entry => entry.key === sort) ? sort : 'all') : categories.some(entry => entry.key === category) ? category : SCENE_GROUPS[0]!.key;
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // On a phone (board FlowPhoneAdd) the scenes are one long list with a head per group; a chip scrolls to its group.
+  const phone = useMatches(PHONE);
+  const longList = phone && !level && !words.length;
+  const sections = useMemo(() => !longList ? [] : categories.filter(entry => entry.key !== 'prefabs').map(entry => ({ ...entry,
+    items: entry.key === 'recent' ? recent.flatMap(key => { const [type, variant] = key.split(':') as [SceneType, string | undefined]; if (!SCENE_TYPES.some(found => found.type === type)) return [];
+      return variant ? variantItems(type).filter(item => item.variant === variant) : [typeItem(type)]; }) : (SCENE_GROUPS.find(group => group.key === entry.key)?.types ?? []).map(typeItem) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [longList, categories, recent]);
   const items: Item[] = useMemo(() => {
+    if (longList) return sections.flatMap(section => section.items);
     if (words.length) {
       const everything = [...SCENE_TYPES.map(entry => typeItem(entry.type)), ...variantItems('minigame'), ...variantItems('duel')];
       return everything.filter(item => words.every(word => `${item.name} ${item.hint}`.toLowerCase().includes(word)));
@@ -61,7 +71,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
     if (active === 'prefabs') return [];
     return (SCENE_GROUPS.find(group => group.key === active)?.types ?? []).map(typeItem);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, level, active, recent]);
+  }, [query, level, active, recent, longList, sections]);
   const index = Math.min(at, Math.max(0, items.length - 1)); const shown = items[index];
   // Typing starts at once where there is a keyboard; on a touch screen the keys stay away until the field is tapped.
   useEffect(() => { if (matchMedia('(hover: hover)').matches) search.current?.focus(); }, []);
@@ -69,7 +79,10 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
     if (item.opens && !item.variant) { setLevel(item.type); setSort('all'); setQuery(''); setAt(0); return; }
     remember(item.key); onPick(item.variant ? { type: item.type, variant: item.variant } : { type: item.type });
   };
-  const chooseCategory = (key: string) => { if (level) setSort(key); else { setCategory(key); if (key !== 'recent' && key !== 'prefabs') lastCategory = key; } setAt(0); };
+  const chooseCategory = (key: string) => {
+    if (level) setSort(key); else { setCategory(key); if (key !== 'recent' && key !== 'prefabs') lastCategory = key; }
+    if (longList && key !== 'prefabs') { requestAnimationFrame(() => list.current?.querySelector(`[data-group="${key}"]`)?.scrollIntoView({ block: 'start' })); return; }
+    setAt(0); };
   const moveCategory = (step: number, from = active) => { if (!categories.length) return; const next = categories[(Math.max(0, categories.findIndex(entry => entry.key === from)) + step + categories.length) % categories.length]!.key; chooseCategory(next); return next; };
   const onTabKey = (event: KeyboardEvent) => {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0; if (!step) return;
@@ -109,7 +122,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
     <div className="picker-top">
       {current ? <><button type="button" className="picker-back ui-press" onClick={() => { setLevel(null); setAt(0); }}><Icon name="chevron-left" size={16} />{SCENE_GROUPS.find(entry => entry.types.includes(current.type))?.name ?? c('back')}</button>
         <span aria-hidden="true">/</span><strong>{current.name}</strong></> : <Icon name="search" size={17} />}
-      <input ref={search} type="text" className={current ? 'picker-search narrow' : 'picker-search'} aria-label={t('searchLabel')} placeholder={current ? t('searchGames') : t('searchPlaceholder')} value={query}
+      <input ref={search} type="text" className={current ? 'picker-search narrow' : 'picker-search'} aria-label={t('searchLabel')} placeholder={current ? t('searchGames') : t(phone ? 'searchShort' : 'searchPlaceholder')} value={query}
         onChange={event => {
           // A then Q / V / M: right after opening with A, the next key adds a quiz or a vote, or opens the minigames.
           const quick = quickKeys && !query && !level && Date.now() - opened < 1500 ? QUICK[event.target.value.toLowerCase()] : undefined;
@@ -125,7 +138,13 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
         {words.length > 0 && <p className="picker-found">{t(items.length === 1 ? 'foundOne' : 'foundMany', { count: items.length })}</p>}
       </div>
       <div ref={list} id={`${id}-list`} className="picker-list" role="menu" aria-label={heading}>
-        {items.map((item, position) => <button key={item.key} type="button" role="menuitem" aria-haspopup={item.opens && !item.variant ? 'menu' : undefined} className={`picker-item${position === index ? ' on' : ''}`}
+        {longList && active !== 'prefabs' ? (() => { let position = -1; return sections.map(section => <div key={section.key} role="group" aria-label={section.name}>
+          <p className="picker-group-head" data-group={section.key} aria-hidden="true"><span>{section.name}</span><span>{section.items.length}</span></p>
+          {section.items.map(item => { position += 1; const at = position; return <button key={`${section.key}:${item.key}`} type="button" role="menuitem" aria-haspopup={item.opens && !item.variant ? 'menu' : undefined} className={`picker-item${at === index ? ' on' : ''}`}
+            onFocus={() => setAt(at)} onClick={() => pick(item)}>
+            <span className={`picker-icon tint-${item.tint}`}><Icon name={item.icon} size={18} /></span><span className="picker-item-text"><strong>{item.name}</strong><small>{item.hint}</small></span>
+            {item.opens && !item.variant && <Icon name="chevron-right" size={15} className="picker-more" />}</button>; })}</div>); })()
+        : items.map((item, position) => <button key={item.key} type="button" role="menuitem" aria-haspopup={item.opens && !item.variant ? 'menu' : undefined} className={`picker-item${position === index ? ' on' : ''}`}
           onPointerMove={() => setAt(position)} onFocus={() => setAt(position)} onClick={() => pick(item)}>
           <span className={`picker-icon tint-${item.tint}`}><Icon name={item.icon} size={18} /></span><span className="picker-item-text"><strong>{item.name}</strong><small>{item.hint}</small></span>
           {item.opens && !item.variant && <Icon name="chevron-right" size={15} className="picker-more" />}</button>)}

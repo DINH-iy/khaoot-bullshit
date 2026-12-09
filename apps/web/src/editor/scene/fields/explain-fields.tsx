@@ -41,7 +41,7 @@ export function ExplainFields({ definition, stage, onChange }: { definition: Def
   const empty = intro && !game && !intro.text?.trim() && !intro.picture && !(intro.points && stake);
   return <>
     <label className="choice"><input type="checkbox" checked={Boolean(intro)} onChange={event => onChange(event.target.checked ? { ...stage, explain: stake ? { points: true } : {} } : without(), 'explain')} />
-      {t('explainFirst')}</label>
+      <span className="choice-words">{t('explainFirst')}<small>{t('explainFirstHint')}</small></span></label>
     {intro && <>
       <label className="choice"><input type="checkbox" checked={Boolean(intro.points)} disabled={!stake && !intro.points} onChange={event => set({ points: event.target.checked }, 'explain-points')} />
         {t('showPoints')}</label>

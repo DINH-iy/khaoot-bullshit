@@ -8,7 +8,7 @@ export const INSPECTOR_TEXTS = defineTexts('editor-inspector', {
   upTo: 'Up to {count}', perVote: '{count} per vote', placesList: 'Places {list}', duelSummary: 'Winner {winner} · right bet {bet}',
   solo: 'Everyone for themselves', inTeams: 'In the teams', roundTeams: 'Special teams for this round', reform: 'New teams from here on', teams: 'Teams',
   showPlayers: 'Player scores', showTeams: 'Team scores', showBoth: 'Both',
-  hostNotes: 'Host notes', hostScript: 'Script or reminders', hostNotesPlaceholder: 'What should the host say or do on this slide?', hostNotesHint: 'Only the host sees these notes during play.',
+  hostNotes: 'Host notes', hostScript: 'Host notes for this scene', hostNotesPlaceholder: 'What should the host say or do on this slide?', hostNotesHint: 'Only the host sees these during play.',
   content: 'Content', title: 'Title', lInfo: 'Text on every screen', lQuiz: 'Question', lScoreboard: 'Heading', lRoute: 'Question to the party', lMinigame: 'Title on the screens', lQuestion: 'Question or instruction', graphQuestion: 'Question',
   bettingTime: 'Betting time', timer: 'Timer', none: 'none', sec: 'sec', kindOfQuestion: 'Kind of question', answers: 'Answers', tickCorrect: ' (tick the correct one)',
   dotGuessTime: 'Guessing time',

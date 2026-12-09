@@ -3,7 +3,8 @@ import { useRef, useState, type PointerEvent } from 'react';
 import type { RoomSnapshot, SubmissionValue } from '@party/contracts';
 import { MediaUpload, type UploadedMedia } from './media-upload.js';
 import { answerFit } from './answer-fit.js';
-import { answerMark } from '@party/contracts';
+import { answerMark, choiceLayout, tileColumns } from '@party/contracts';
+import { Icon } from '../presentation/icons.js';
 import { useLook } from '../presentation/look.js';
 import { translate } from '../i18n/texts.js';
 import { PLAY_TEXTS } from './play.text.js';
@@ -23,14 +24,32 @@ export function draftValue(input: Input, draft: Draft): SubmissionValue | null {
 
 
 /** The answer control for one round. Which one appears is set per round in the game. */
-export function AnswerInput({ sessionId, input, draft, onChange, legend, route = false }: { sessionId: string; input: Input; draft: Draft; onChange: (draft: Draft) => void; legend?: string; route?: boolean }) {
+/**
+ * `onPick`: the room saves an answer on the tap (the choice is sent at once). `saved`: an answer is in, so the others dim.
+ * `locked`: nothing can be chosen (any more).
+ */
+export function AnswerInput({ sessionId, input, draft, onChange, legend, route = false, onPick, saved = false, locked = false }: {
+  sessionId: string; input: Input; draft: Draft; onChange: (draft: Draft) => void; legend?: string; route?: boolean; onPick?: ((choiceKey: string) => void) | undefined; saved?: boolean; locked?: boolean;
+}) {
   const { theme, text: t } = useLook(); legend ??= t('answer.legend');
   if (input.kind === 'choice') {
+    const pick = (key: string) => { onChange({ ...draft, text: key }); onPick?.(key); };
     // A route vote is a fork in the road: big tiles with arrows, always, so it is clear a direction is being chosen.
-    const tiles = route || input.layout === 'tiles';
-    return <fieldset className={`${tiles ? 'tiles' : ''}${route ? ' route-tiles' : ''}`.trim() || undefined} style={tiles ? answerFit(input.options.map(option => option.label)) : undefined}><legend>{legend}</legend>{input.options.map((option, index) => <label className={tiles ? 'tile' : 'choice'} key={option.key}>
-      <input type="radio" name="answer" value={option.key} checked={draft.text === option.key} onChange={() => onChange({ ...draft, text: option.key })} />
-      {tiles && (() => { const mark = answerMark(theme, index, input.options.length, route); return mark === null ? null : <span className={`answer-mark ${route ? 'route-arrow' : 'tile-mark'}`} aria-hidden="true"><Mark text={mark} /></span>; })()}<AnswerOptionLabel option={option} /></label>)}</fieldset>;
+    if (route) return <fieldset className="tiles route-tiles" style={answerFit(input.options.map(option => option.label))}><legend>{legend}</legend>{input.options.map((option, index) => <label className="tile" key={option.key}>
+      <input type="radio" name="answer" value={option.key} checked={draft.text === option.key} disabled={locked} onChange={() => pick(option.key)} />
+      {(() => { const mark = answerMark(theme, index, input.options.length, true); return mark === null ? null : <span className="answer-mark route-arrow" aria-hidden="true"><Mark text={mark} /></span>; })()}<AnswerOptionLabel option={option} /></label>)}</fieldset>;
+    // A question (canvas page 17): tiles two across (three answers under each other), or a list; the author's layout, else by the number of answers.
+    const tiles = choiceLayout(input) === 'tiles';
+    // (The grid is a box inside the fieldset: a fieldset does not stretch its rows to the height it is given.)
+    return <fieldset className={tiles ? 'tiles q-answers' : 'q-answers'}><legend>{legend}</legend><div className={tiles ? 'q-tiles' : 'q-list'} data-columns={tiles ? tileColumns(input.options.length) : undefined} data-saved={saved || undefined}>{input.options.map((option, index) => {
+      const on = draft.text === option.key; const mark = answerMark(theme, index, input.options.length);
+      return <label className={tiles ? 'tile' : 'choice q-row'} key={option.key} data-on={on || undefined}>
+        <input type="radio" name="answer" value={option.key} checked={on} disabled={locked} onChange={() => pick(option.key)} />
+        {tiles ? mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>
+          : <span className="q-row-mark" aria-hidden="true">{mark !== null && <Mark text={mark} />}</span>}
+        <AnswerOptionLabel option={option} />
+        {tiles ? on && <span className="tile-tick" aria-hidden="true"><Icon name="check" size={16} /></span> : <span className="q-row-dot" aria-hidden="true">{on && <Icon name="check" size={13} />}</span>}
+      </label>; })}</div></fieldset>;
   }
   if (input.kind === 'text') return <><label>{legend}<textarea value={draft.text} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} /></label>
     {/* How much room is left, so the limit never comes as a surprise. */}

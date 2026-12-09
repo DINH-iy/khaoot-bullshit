@@ -21,6 +21,8 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
   };
   const saved = (await (await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).json()).data;
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  // The points are on the scene panel's Points tab.
+  await host.getByRole('tab', { name: 'Points' }).click();
   await expect(host.getByLabel('Points per correct guess')).toHaveValue('7');
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
@@ -102,7 +104,7 @@ test('Heads or Tails can wait for the host to flip the coin after the guesses cl
   // The editor shows the setting as a switch.
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await host.getByRole('button', { name: 'Configure minigame' }).click();
-  await expect(host.getByRole('group', { name: 'The coin flips' }).getByRole('button', { name: 'When the host flips' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(host.getByRole('dialog', { name: 'Configure minigame', exact: true }).getByRole('group', { name: 'The coin flips' }).getByRole('button', { name: 'When the host flips' })).toHaveAttribute('aria-pressed', 'true');
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?room=${roomId}`);

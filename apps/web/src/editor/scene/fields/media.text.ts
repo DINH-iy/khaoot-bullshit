@@ -16,8 +16,8 @@ export const MEDIA_TEXTS = defineTexts('editor-media', {
   details: 'Details', credit: 'Credit', creditPlaceholder: 'Composer, licence', inThisScene: 'In this scene', useThis: 'Use this', removeLabel: 'Remove {name} from the library', removeTitle: 'Remove from the library', close: 'Close',
   gameFilter: 'Game', allGames: 'All games', thisGame: 'This game', otherGames: 'Other games', noGame: 'Not in any game', usedIn: 'In {games}', archivedGame: '{title} (archived)',
   // music-fields.tsx
-  keep: 'Keep the music', keepHint: 'The game’s background music plays on.', own: 'Its own song', ownHint: 'A song of its own, on repeat, while this scene is on.',
-  quiet: 'Quieter', quietHint: 'The background music plays softly.', stop: 'Silence', stopHint: 'No music during this scene.',
+  keep: 'Background music', keepHint: 'The game playlist plays on', own: 'Its own song', ownHint: 'A song of its own, on repeat',
+  quiet: 'Quieter', quietHint: 'The playlist plays softly', stop: 'Silence', stopHint: 'No music during this scene',
   sKeep: 'Background music', sOwn: 'Its own song', sQuiet: 'Music quieter', sStop: 'Silence',
   emptyMix: 'The game playlist is empty. Add a background song or choose one for this scene.',
   addBackgroundTrack: 'Add background song', playlistTrack: 'Playlist track',
@@ -28,6 +28,10 @@ export const MEDIA_TEXTS = defineTexts('editor-media', {
   playlistHint: 'Plays on the shared screen from the lobby on, one song after the other and round again. Each scene can keep it, play its own song, play it quieter or be silent (the scene’s Music group). The host can switch it off or turn it down in the room.',
   listen: 'Listen to {name}', moveUp: 'Move {name} up', takeOff: 'Take {name} off the playlist', addSong: 'Add a song', useStandard: 'Use the standard songs',
   duringScene: 'Music during this scene', changeSong: 'Change song…', songForScene: 'Song for this scene',
+  // The media library as tiles with a details pane (board SceneMedia), English only for now.
+  search: 'Search files', songs: 'Songs', dropHere: 'Drop files here, or', dropKinds: 'Pictures, GIFs, videos, songs', tabLibrary: 'Library', tabYouTube: 'From YouTube', tabTrim: 'Trim a song', addFrom: 'Add from', forGame: 'For “{game}”', gameChoice: 'Game: {game}', detailsPane: 'Details', usedTitle: 'Used in', notUsed: 'Not used yet', onlyUnused: 'Only possible when no game uses it.', gif: 'GIF', camera: 'Camera', uploadShort: 'Upload', inLibrary: 'In your library', useNamed: 'Use {name}', pickFile: 'Pick a file', noSongYet: 'Choose a song in the library first.', freeHint: 'The picture goes on the slide where you can move and size it.',
+  // Board wording for one song.
+  song: 'Song',
 }, {
   nl: {
     image: 'Foto', video: 'Video', audio: 'Nummer of geluid', images: 'Foto’s', videos: 'Video’s', audios: 'Nummers en geluiden', all: 'Alles',
@@ -55,6 +59,10 @@ export const MEDIA_TEXTS = defineTexts('editor-media', {
     playlistHint: 'Speelt op het gedeelde scherm vanaf de lobby, het ene nummer na het andere en dan weer opnieuw. Elke scène kan hem laten doorspelen, een eigen nummer spelen, hem zachter zetten of stil zijn (de groep Muziek van de scène). De host kan hem in de kamer uitzetten of zachter zetten.',
     listen: 'Luister naar {name}', moveUp: '{name} omhoog', takeOff: '{name} van de afspeellijst halen', addSong: 'Een nummer toevoegen', useStandard: 'De standaardnummers gebruiken',
     duringScene: 'Muziek tijdens deze scène', changeSong: 'Ander nummer…', songForScene: 'Nummer voor deze scène',
+    // English until the language pass.
+    search: 'Search files', songs: 'Songs', dropHere: 'Drop files here, or', dropKinds: 'Pictures, GIFs, videos, songs', tabLibrary: 'Library', tabYouTube: 'From YouTube', tabTrim: 'Trim a song', addFrom: 'Add from', forGame: 'For “{game}”', gameChoice: 'Game: {game}', detailsPane: 'Details', usedTitle: 'Used in', notUsed: 'Not used yet', onlyUnused: 'Only possible when no game uses it.', gif: 'GIF', camera: 'Camera', uploadShort: 'Upload', inLibrary: 'In your library', useNamed: 'Use {name}', pickFile: 'Pick a file', noSongYet: 'Choose a song in the library first.', freeHint: 'The picture goes on the slide where you can move and size it.',
+    // English until the language pass.
+    song: 'Song',
   },
   de: {
     image: 'Bild', video: 'Video', audio: 'Lied oder Geräusch', images: 'Bilder', videos: 'Videos', audios: 'Lieder und Geräusche', all: 'Alle',
@@ -82,6 +90,10 @@ export const MEDIA_TEXTS = defineTexts('editor-media', {
     playlistHint: 'Läuft auf dem gemeinsamen Bildschirm ab der Lobby, ein Lied nach dem anderen und dann von vorn. Jede Szene kann sie weiterlaufen lassen, ein eigenes Lied spielen, sie leiser machen oder still sein (die Gruppe Musik der Szene). Der Host kann sie im Raum ausschalten oder leiser stellen.',
     listen: '{name} anhören', moveUp: '{name} nach oben', takeOff: '{name} von der Wiedergabeliste nehmen', addSong: 'Ein Lied hinzufügen', useStandard: 'Die Standardlieder verwenden',
     duringScene: 'Musik während dieser Szene', changeSong: 'Anderes Lied…', songForScene: 'Lied für diese Szene',
+    // English until the language pass.
+    search: 'Search files', songs: 'Songs', dropHere: 'Drop files here, or', dropKinds: 'Pictures, GIFs, videos, songs', tabLibrary: 'Library', tabYouTube: 'From YouTube', tabTrim: 'Trim a song', addFrom: 'Add from', forGame: 'For “{game}”', gameChoice: 'Game: {game}', detailsPane: 'Details', usedTitle: 'Used in', notUsed: 'Not used yet', onlyUnused: 'Only possible when no game uses it.', gif: 'GIF', camera: 'Camera', uploadShort: 'Upload', inLibrary: 'In your library', useNamed: 'Use {name}', pickFile: 'Pick a file', noSongYet: 'Choose a song in the library first.', freeHint: 'The picture goes on the slide where you can move and size it.',
+    // English until the language pass.
+    song: 'Song',
   },
   ro: {
     image: 'Poză', video: 'Video', audio: 'Melodie sau sunet', images: 'Poze', videos: 'Videoclipuri', audios: 'Melodii și sunete', all: 'Toate',
@@ -109,5 +121,9 @@ export const MEDIA_TEXTS = defineTexts('editor-media', {
     playlistHint: 'Cântă pe ecranul comun din lobby încolo, o melodie după alta și apoi de la capăt. Fiecare scenă o poate lăsa să continue, poate cânta o melodie proprie, o poate da mai încet sau poate fi liniștită (grupul Muzică al scenei). Gazda o poate opri sau da mai încet în cameră.',
     listen: 'Ascultă {name}', moveUp: 'Mută {name} mai sus', takeOff: 'Scoate {name} de pe listă', addSong: 'Adaugă o melodie', useStandard: 'Folosește melodiile standard',
     duringScene: 'Muzică în timpul acestei scene', changeSong: 'Altă melodie…', songForScene: 'Melodie pentru această scenă',
+    // English until the language pass.
+    search: 'Search files', songs: 'Songs', dropHere: 'Drop files here, or', dropKinds: 'Pictures, GIFs, videos, songs', tabLibrary: 'Library', tabYouTube: 'From YouTube', tabTrim: 'Trim a song', addFrom: 'Add from', forGame: 'For “{game}”', gameChoice: 'Game: {game}', detailsPane: 'Details', usedTitle: 'Used in', notUsed: 'Not used yet', onlyUnused: 'Only possible when no game uses it.', gif: 'GIF', camera: 'Camera', uploadShort: 'Upload', inLibrary: 'In your library', useNamed: 'Use {name}', pickFile: 'Pick a file', noSongYet: 'Choose a song in the library first.', freeHint: 'The picture goes on the slide where you can move and size it.',
+    // English until the language pass.
+    song: 'Song',
   },
 });

@@ -94,14 +94,24 @@ export const ImportYouTubeAudioSchema = z.object({
   name: z.string().trim().min(1).max(120),
   permission: z.literal(true).optional(), // Accepted for editors that still have the previous build open.
 }).strict();
+/** The bit rate of a saved song: standard as before, or higher for music that needs it. */
+export const AUDIO_QUALITIES = { standard: 128, high: 192, best: 256 } as const;
+export type AudioQuality = keyof typeof AUDIO_QUALITIES;
+/**
+ * A new song cut from one in the library. Optional fades are baked into the new file (board SceneMediaTrim); without
+ * them, and without a quality, the cut is made exactly as before.
+ */
 export const TrimAudioSchema = z.object({
   start: z.number().min(0).max(24 * 60 * 60),
   end: z.number().positive().max(24 * 60 * 60),
   name: z.string().trim().min(1).max(120),
+  fadeIn: z.number().min(0).max(30).optional(),
+  fadeOut: z.number().min(0).max(30).optional(),
+  quality: z.enum(Object.keys(AUDIO_QUALITIES) as [AudioQuality, ...AudioQuality[]]).optional(),
 }).strict().refine(({ start, end }) => {
   const lengthMs = Math.round(end * 1000) - Math.round(start * 1000);
   return lengthMs >= 100 && lengthMs <= MAX_AUDIO_CLIP_SECONDS * 1000;
-});
+}).refine(({ start, end, fadeIn = 0, fadeOut = 0 }) => fadeIn + fadeOut <= end - start + 1e-9, 'The fades are longer than the clip');
 
 /**
  * Music (songs from the media library). A game's background playlist plays from the lobby on, one song after the

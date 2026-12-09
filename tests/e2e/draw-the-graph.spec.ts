@@ -26,9 +26,9 @@ test('players finish the same graph in their own colors and the host reveals all
   const configuration = host.getByRole('dialog', { name: 'Draw the Graph', exact: true });
   await expect(configuration.getByLabel('Reveal easing')).toHaveValue('ease-in');
   await configuration.getByLabel('Reveal easing').selectOption('ease-out');
-  await expect(host.getByRole('checkbox', { name: 'Use my own graph' })).toBeChecked();
+  await expect(configuration.getByRole('checkbox', { name: 'Use my own graph' })).toBeChecked();
   await configuration.getByText('Edit data and axis labels', { exact: true }).click();
-  await expect(host.getByLabel('Hidden values')).toHaveValue('50, 50');
+  await expect(configuration.getByLabel('Hidden values')).toHaveValue('50, 50');
   await configuration.getByRole('button', { name: 'Apply changes' }).click();
   const importData = host.getByRole('button', { name: 'Import graph data', exact: true });
   await importData.press('Space');
@@ -86,12 +86,13 @@ test('players finish the same graph in their own colors and the host reveals all
     buffer: Buffer.from('Year,Views\n2010,100\n2011,250\n2012,750\n2013,750\n2014,750') });
   const cut = host.getByRole('slider', { name: 'Last visible period', exact: false });
   await expect(cut).toHaveAttribute('aria-valuetext', '2012');
-  await host.getByRole('button', { name: 'Previous value' }).click();
+  // The scene panel behind the dialog has dials of its own (the rules): take the one of the import.
+  await host.getByRole('region', { name: 'Import graph data' }).getByRole('button', { name: 'Previous value' }).click();
   await expect(cut).toHaveAttribute('aria-valuetext', '2011');
   await cut.press('ArrowRight');
   await host.getByRole('button', { name: 'Use this data' }).click();
   await configuration.getByText('Edit data and axis labels', { exact: true }).click();
-  await host.getByLabel('Data source (shown at reveal)').fill('Example views dataset');
+  await configuration.getByLabel('Data source (shown at reveal)').fill('Example views dataset');
   await configuration.getByRole('button', { name: 'Apply changes' }).click();
   const readDraft = async () => (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   await expect.poll(async () => (await readDraft()).definition.nodes[0].stages[0].settings).toMatchObject({
@@ -120,7 +121,7 @@ test('players finish the same graph in their own colors and the host reveals all
   await practice.getByRole('button', { name: 'Shared screen' }).click();
   await expect(practice.locator('.tv-screen .graph-chart')).toBeInViewport({ ratio: 1 });
   await expect(practice.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: 1 });
-  await practice.getByRole('button', { name: 'Close', exact: true }).click();
+  await practice.getByRole('button', { name: 'Back to editing', exact: true }).click();
   await host.setViewportSize(desktop);
   const saved = await readDraft();
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
@@ -313,6 +314,8 @@ test('the graph library lists other drafts and edits an imported graph in its or
   await expect.poll(() => results.evaluate(element => element.scrollTop)).toBe(0);
   await expect(library.getByRole('button', { name: /^Exhibition 13/ })).toBeVisible();
   await search.fill('How many museum visitors');
+  // A graph is chosen in the list; its preview, edit and delete are next to it on the right.
+  await library.getByRole('button', { name: /^How many museum visitors/ }).click();
   const previewButton = library.getByRole('button', { name: 'Preview How many museum visitors?' });
   await previewButton.click();
   const preview = page.getByRole('dialog', { name: 'Preview', exact: true });
@@ -357,7 +360,9 @@ test('the graph library lists other drafts and edits an imported graph in its or
   await page.setViewportSize({ width: 390, height: 844 });
   const first = (await importButton.boundingBox())!;
   const second = (await configure.boundingBox())!;
-  expect(Math.max(second.x - first.x - first.width, second.y - first.y - first.height)).toBeGreaterThanOrEqual(8);
+  // Wherever the two buttons sit in the panel, they keep 8 px between them (in either direction).
+  expect(Math.max(second.x - first.x - first.width, first.x - second.x - second.width,
+    second.y - first.y - first.height, first.y - second.y - second.height)).toBeGreaterThanOrEqual(8);
 });
 
 test('a population link imports both countries and the cutoff and device previews stay usable', async ({ page, baseURL }) => {
@@ -389,7 +394,7 @@ test('a population link imports both countries and the cutoff and device preview
   await page.getByRole('button', { name: 'Game menu' }).click();
   await page.getByRole('menuitem', { name: 'Graph library', exact: true }).click();
   const library = page.getByRole('dialog', { name: 'Graph library' });
-  await library.getByRole('button', { name: 'Import data' }).click();
+  await library.getByRole('button', { name: 'New graph' }).click();
   const importer = page.getByRole('dialog', { name: 'Import graph data' });
   await importer.getByLabel('Our World in Data chart URL').fill(url);
   if (screenshots) await page.screenshot({ path: `${screenshots}/import-data.png` });
@@ -454,18 +459,15 @@ test('a population link imports both countries and the cutoff and device preview
     await library.getByRole('searchbox').fill('Population charts');
     await page.screenshot({ path: `${screenshots}/graph-library.png` });
   }
+  const romaniaRow = library.getByRole('button', { name: /^Population.*Romania/ });
+  await romaniaRow.click();
+  await expect(romaniaRow).toHaveAttribute('aria-pressed', 'true');
   const previewRomania = library.getByRole('button', { name: /^Preview Population.*Romania/ });
   await previewRomania.click();
   await expect(graphPreview.locator('.phone-screen')).toContainText('Romania?');
   if (screenshots) await page.screenshot({ path: `${screenshots}/graph-library-direct-preview.png` });
-  await graphPreview.getByRole('button', { name: 'Close', exact: true }).click();
+  await graphPreview.getByRole('button', { name: 'Back to editing', exact: true }).click();
   await expect(previewRomania).toBeFocused();
-  const romaniaRow = library.getByRole('button', { name: /^Population.*Romania/ });
-  await romaniaRow.click();
-  await expect(graphPreview.locator('.phone-screen')).toContainText('Romania?');
-  await expect(page.getByRole('dialog', { name: 'Edit graph' })).toHaveCount(0);
-  await graphPreview.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(romaniaRow).toBeFocused();
   const editRomania = library.getByRole('button', { name: /^Edit Population.*Romania/ });
   await expect(editRomania).toHaveText('');
   await editRomania.click();
@@ -488,7 +490,7 @@ test('a population link imports both countries and the cutoff and device preview
   await expect(graphPreview.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: 1 });
   await graphPreview.getByRole('button', { name: 'Start practice' }).click();
   await expect(graphPreview.locator('.tv-screen .graph-controller')).toBeVisible();
-  await graphPreview.getByRole('button', { name: 'Close' }).click();
+  await graphPreview.getByRole('button', { name: 'Back to editing' }).click();
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(editor.getByLabel('Graph question')).toHaveValue('How did the population change in Romania?');
   await editor.getByRole('button', { name: 'Save graph' }).click();

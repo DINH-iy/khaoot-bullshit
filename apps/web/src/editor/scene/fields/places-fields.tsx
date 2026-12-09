@@ -25,16 +25,17 @@ export function PlacesFields({ legend, hint, value, onChange, required = false, 
   const setMode = (next: string) => onChange(next === 'none' ? undefined
     : next === 'list' ? { kind: 'list', pointsMilli: preview ?? fallback }
     : { kind: 'split', totalMilli: String(preview ? preview.reduce((sum, entry) => sum + Number(entry), 0) : 30_000), places: preview?.length ?? 3, curve: 'even' });
+  // Board MinigamePoints: the places as boxes in a row (the place above its points) with a dashed + after them.
   return <fieldset className="places-fields"><legend>{legend}</legend>
-    <p className="hint">{hint} A tie shares the place, and each gets its points.</p>
     <Segmented label={t('givenAs')} stacked value={mode} onChange={setMode}
       choices={[...(required ? [] : [{ value: 'none', label: t('none') }]), { value: 'list', label: t('eachPlace') }, { value: 'split', label: t('totalSplit') }]} />
-    {list && <>
-      <div className="place-list">{list.map((amount, position) => <div key={position} className="place-row"><label className="ed-inline">{t('place', { ordinal: ordinal(position + 1) })}<span className="ed-unit"><input type="number" min={0} value={toPoints(amount)}
-        onChange={event => onChange({ kind: 'list', pointsMilli: list.map((entry, at) => at === position ? toMilli(event.target.value) : entry) })} />{t('pts')}</span></label>
-        <button className="icon-button" disabled={list.length <= 1} aria-label={t('removePlace', { ordinal: ordinal(position + 1) })} onClick={() => onChange({ kind: 'list', pointsMilli: list.filter((_, at) => at !== position) })}>×</button></div>)}</div>
-      <button className="small-button" disabled={list.length >= 12} onClick={() => onChange({ kind: 'list', pointsMilli: [...list, '0'] })}>{t('addPlace')}</button>
-    </>}
+    {list && <div className="place-boxes">
+      {list.map((amount, position) => <div key={position} className="place-box"><label><span>{ordinal(position + 1)}</span><input type="number" min={0} aria-label={t('place', { ordinal: ordinal(position + 1) })} value={toPoints(amount)}
+        onChange={event => onChange({ kind: 'list', pointsMilli: list.map((entry, at) => at === position ? toMilli(event.target.value) : entry) })} /></label>
+        {list.length > 1 && <button type="button" className="place-remove" aria-label={t('removePlace', { ordinal: ordinal(position + 1) })} title={t('removePlace', { ordinal: ordinal(position + 1) })} onClick={() => onChange({ kind: 'list', pointsMilli: list.filter((_, at) => at !== position) })}>×</button>}</div>)}
+      {list.length < 12 && <button type="button" className="place-add" aria-label={t('addPlace')} title={t('addPlace')} onClick={() => onChange({ kind: 'list', pointsMilli: [...list, '0'] })}>+</button>}
+    </div>}
+    <p className="hint">{hint} {t('placesTie')}</p>
     {value?.kind === 'split' && <>
       <label className="ed-inline">{t('total')}<span className="ed-unit"><input type="number" min={0} value={toPoints(value.totalMilli)} onChange={event => onChange({ ...value, totalMilli: toMilli(event.target.value) })} />{t('pts')}</span></label>
       <label className="ed-inline">{t('numberPlaces')}<input type="number" min={1} max={12} value={value.places} onChange={event => onChange({ ...value, places: Math.max(1, Math.min(12, Math.round(Number(event.target.value) || 1))) })} /></label>

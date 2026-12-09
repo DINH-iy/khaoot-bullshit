@@ -29,3 +29,19 @@
 .celebration-type input { min-height: 42px; font-size: 1.2rem; }
 .celebration-picker label input { min-height: 42px; }
 .celebration-actions { display: flex; gap: 8px; flex-wrap: nowrap; } .celebration-actions button { flex: 1; margin: 0; }
+
+/* The whole screen for a moment (canvas page 20: RTv_celebrate, RPhone_celebrate): confetti in the answer colours, the
+   team's emoji, who won and their cheer in the team's colour. Sizes are the boards' 1440 × 810, scaled to the screen. */
+.room .team-celebration { --qu: min(100vw / 1440, 100dvh / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); background: radial-gradient(1200px 700px at 85% 0%, var(--r-bg1), transparent), var(--r-bg2, var(--r-bg1)); overflow: hidden; }
+.team-celebration-label { position: absolute; top: calc(36 * var(--qu)); left: calc(56 * var(--qu)); display: flex; align-items: center; height: calc(34 * var(--qu)); padding: 0 calc(14 * var(--qu)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 600; }
+.room .team-celebration-burst i { top: -6%; border-radius: 2px; font-size: 0; animation: celebration-fall 3.4s var(--delay) linear infinite; }
+.room .team-celebration-card { gap: calc(18 * var(--qu)); margin-top: calc(-60 * var(--qu)); padding: 0 24px; border-radius: 0; background: none; box-shadow: none; text-shadow: none; color: var(--r-text); }
+.room .team-celebration-emoji { font-size: calc(180 * var(--qu)); line-height: 1; }
+.room .team-celebration-card strong { font-family: var(--r-heading-font); font-size: calc(76 * var(--qf)); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.room .team-celebration-card .team-celebration-text { color: color-mix(in srgb, var(--team, var(--r-accent)) 70%, var(--r-text)); font-size: calc(30 * var(--qf)); font-weight: 700; }
+/* A phone: the board's own sizes. */
+.room .team-celebration.on-phone .team-celebration-label { top: 14px; left: 16px; height: auto; padding: 0; background: none; font-size: calc(13px * var(--r-scale, 1)); }
+.room .team-celebration.on-phone .team-celebration-card { gap: 14px; margin-top: 0; padding: 0 28px; }
+.room .team-celebration.on-phone .team-celebration-emoji { font-size: 96px; }
+.room .team-celebration.on-phone .team-celebration-card strong { font-size: calc(30px * var(--r-scale, 1)); line-height: 1.15; letter-spacing: 0; }
+.room .team-celebration.on-phone .team-celebration-card small { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 400; line-height: 1.45; }

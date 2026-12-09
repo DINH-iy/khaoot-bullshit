@@ -207,8 +207,8 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       const source = await client.gameMedia.findFirst({ where: { id, removedAt: null } });
       roomAssert(source, 'NOT_FOUND');
       roomAssert(source.kind === 'AUDIO', 'UNSUPPORTED_MEDIA');
-      const { start, end, name } = input.data;
-      const data = item(await processAudio(editor.personId, () => withMp3({ path: join(directory, LIBRARY_FOLDER, id), start, end },
+      const { start, end, name, fadeIn, fadeOut, quality } = input.data;
+      const data = item(await processAudio(editor.personId, () => withMp3({ path: join(directory, LIBRARY_FOLDER, id), start, end, fadeIn, fadeOut, quality },
         path => addFile(createReadStream(path), cleanName(name), editor.personId, source.credit))));
       return { ok: true, data };
     } catch (error) { return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error); }

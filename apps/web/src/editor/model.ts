@@ -1,6 +1,6 @@
 import type { IconName } from '../presentation/icon-paths.js';
 import { HOSTED_POOL_TEXTS } from '../head-to-head/eight-ball/hosted.text.js';
-import { HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
+import { choiceLayout, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
 import { translate } from '../i18n/texts.js';
 import { LANGUAGES, type Language } from '../i18n/language.js';
 import { isDefaultGraphQuestion } from '../minigames/draw-the-graph/graph-question.js';
@@ -268,7 +268,7 @@ export const QUIZ_KINDS = [{ value: 'tiles', get label() { return t('qTiles'); }
 type QuizKind = typeof QUIZ_KINDS[number]['value'];
 const trueFalse = (): Option[] => [{ key: 'true', label: t('yes') }, { key: 'false', label: t('no') }];
 const isTrueFalse = (input: QuizInput) => input.options?.length === 2 && input.options[0]!.key === 'true' && input.options[1]!.key === 'false';
-export const quizKind = (input: QuizInput): QuizKind => isTrueFalse(input) ? 'true-false' : input.layout === 'tiles' ? 'tiles' : 'list';
+export const quizKind = (input: QuizInput): QuizKind => isTrueFalse(input) ? 'true-false' : choiceLayout({ layout: input.layout as 'list' | 'tiles' | undefined, options: input.options ?? [] });
 /** Changes a quiz question's kind. Leaving True or false starts again from two empty answers; the question text stays. */
 export function withQuizKind(stage: Stage, kind: QuizKind): Stage {
   const input = stage['input'] as QuizInput & Record<string, unknown>; const scoring = stage['scoring'] as { kind?: string } & Record<string, unknown> | undefined;
@@ -285,7 +285,7 @@ export function uniqueKey(prefix: string, taken: Iterable<string>): string {
 
 // ---------- card text ----------
 const KIND_LABEL: Record<string, keyof typeof MODEL_TEXTS.en> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams' };
-function stageLabel(stage: Stage): string {
+export function stageLabel(stage: Stage): string {
   if (isDrawScene(stage)) return t('tDrawRoutes');
   if (isSharedDraw(stage)) return t('kDraw');
   if (stage.kind !== 'collect') return KIND_LABEL[stage.kind] ? t(KIND_LABEL[stage.kind]!) : stage.kind;

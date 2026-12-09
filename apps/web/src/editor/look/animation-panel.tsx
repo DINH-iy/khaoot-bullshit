@@ -44,7 +44,7 @@ function Sample({ animation, list }: { animation: CustomAnimation | null; list: 
 
 /** For each moment in the game: pick a ready-made animation, or build one from blocks. */
 export function AnimationPanel({ animations, below, onChange }: { animations: Record<string, AnimationChoice> | undefined; below: Record<string, AnimationChoice>; onChange: (animations: Record<string, AnimationChoice>) => void }) {
-  const current = animations ?? {}; const [open, setOpen] = useState<Moment | null>(null);
+  const current = animations ?? {}; const [open, setOpen] = useState<Moment | null>(null); const [shown, setShown] = useState<Moment | null>(null);
   const set = (moment: Moment, choice: AnimationChoice | null) => { const next = { ...current }; if (choice) next[moment] = choice; else delete next[moment]; onChange(next); };
   // Animations built anywhere in this game can be reused for other moments.
   const own = [...Object.values(below), ...Object.values(current)].filter((choice): choice is Extract<AnimationChoice, { custom: CustomAnimation }> => 'custom' in choice)
@@ -56,14 +56,17 @@ export function AnimationPanel({ animations, below, onChange }: { animations: Re
       const presetKey = choice && 'preset' in choice ? choice.preset : choice ? null : DEFAULT_ANIMATIONS[moment];
       const list = LISTS.includes(moment);
       // A card per moment: its name, the animation chosen, and below it the sample to play and the builder's button.
-      return <fieldset key={moment} className="moment"><legend>{momentName(moment)}</legend>
+      return <fieldset key={moment} className={`moment${shown === moment || open === moment ? ' is-open' : ''}`}><legend>{momentName(moment)}</legend>
         <label className="visually-hidden" htmlFor={`anim-${moment}`}>{t('animationFor', { moment: momentName(moment) })}</label>
         <Dropdown id={`anim-${moment}`} className="moment-pick" value={presetKey ? `preset:${presetKey}` : `own:${own.findIndex(entry => JSON.stringify(entry) === JSON.stringify(choice))}`}
           onChange={picked => { const [kind, value] = picked.split(':') as [string, string]; set(moment, kind === 'preset' ? (value === DEFAULT_ANIMATIONS[moment] && !below[moment] ? null : { preset: value }) : own[Number(value)]!); }}
           options={[...Object.keys(ANIMATION_PRESETS).map(key => ({ value: `preset:${key}`, group: t('readyMade'), label: `${presetName(key)}${key === DEFAULT_ANIMATIONS[moment] ? t('standard') : ''}` })),
             ...own.map((entry, index) => ({ value: `own:${index}`, group: t('builtHere'), label: entry.name || t('myAnimationN', { number: index + 1 }) }))]} />
-        <Sample animation={resolved} list={list} />
-        <button className="small-button moment-build" aria-expanded={open === moment} onClick={() => setOpen(open === moment ? null : moment)}>{t(open === moment ? 'closeBuilder' : 'buildOwn')}</button>
+        {/* Board LookDesktopMotion: a round button opens the moment's sample; the chosen card is ringed. */}
+        <button type="button" className="moment-play" aria-expanded={shown === moment} aria-label={t('showSample', { moment: momentName(moment) })} title={t('showSample', { moment: momentName(moment) })}
+          onClick={() => setShown(shown === moment ? null : moment)}><Icon name={shown === moment ? 'chevron-up' : 'play'} size={13} /></button>
+        {(shown === moment || open === moment) && <Sample animation={resolved} list={list} />}
+        {(shown === moment || open === moment) && <button className="small-button moment-build" aria-expanded={open === moment} onClick={() => setOpen(open === moment ? null : moment)}>{t(open === moment ? 'closeBuilder' : 'buildOwn')}</button>}
         {open === moment && <Builder start={resolved ?? ANIMATION_PRESETS['fade']!.animation!} name={choice && 'custom' in choice ? choice.name ?? '' : ''} list={list}
           onSave={(custom, name) => set(moment, { custom, ...(name ? { name } : {}) })} />}
       </fieldset>;

@@ -180,3 +180,4 @@
   .ui-spinner { animation-duration: 2.4s; }
   .ui-toast, .ui-toast.leaving, .ui-dialog, .ui-scrim.phone .ui-dialog { animation-name: ui-fade; }
 }
+.ui-dialog-icon { flex: none; display: grid; place-items: center; align-self: flex-start; height: 26px; color: var(--ui-text); }

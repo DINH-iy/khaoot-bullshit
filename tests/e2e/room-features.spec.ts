@@ -47,7 +47,8 @@ test('the host keeps scores secret, players react on the big screen, and a round
     // The only player answers: the round ends about 3 seconds later, without waiting for its 20 seconds.
     await closeHostFold(host);
     await host.getByRole('button', { name: 'Start the game' }).click();
-    await expect(page.getByText('Answer now')).toBeVisible();
+    // A question round: the phone shows the round's own quiet line (the game, the time) instead of the room bar.
+    await expect(page.getByRole('group', { name: 'This round' })).toContainText('left');
     await page.locator('fieldset').getByRole('radio').first().check();
     await page.getByRole('button', { name: 'Save answer', exact: true }).click();
     await expect(host.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 6000 });

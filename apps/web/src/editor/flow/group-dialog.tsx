@@ -69,7 +69,7 @@ export function GroupColourDialog({ colour, onClose, onSelect }: {
       {(['default', ...FLOW_GROUP_COLOURS] as const).map(choice => {
         const value = choice === 'default' ? undefined : choice;
         return <button type="button" key={choice} data-group-colour={value} aria-pressed={value === colour} onClick={() => onSelect(value)}>
-          <span className="flow-group-swatch" aria-hidden="true">{value === colour && <Icon name="check" size={14} />}</span>{label(choice)}
+          <span className="flow-group-swatch" aria-hidden="true">{value === undefined ? '—' : value === colour && <Icon name="check" size={14} />}</span><span className="visually-hidden">{label(choice)}</span>
         </button>;
       })}
     </div>

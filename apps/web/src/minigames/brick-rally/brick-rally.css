@@ -9,6 +9,8 @@
   touch-action: none;
 }
 .brick-rally { display: grid; gap: 8px; width: min(100%, 22rem); margin-inline: auto; }
+/* In a round on a short phone the board shrinks so the whole game stays above the dock (found by minigame-tryout at 320 × 568). */
+.room-player .brick-rally .brick-board { width: min(100%, 20rem, max(150px, calc((100dvh - 340px) * .86))); }
 .brick-hud, .brick-status { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .brick-hud { font-variant-numeric: tabular-nums; font-size: .9rem; }
 .brick-help { text-align: center; margin: 0; font-size: .9rem; }
@@ -102,3 +104,38 @@
 .brick-solo[open] { display: grid; gap: 10px; }
 .brick-solo-header, .brick-solo-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .brick-solo-header h2 { margin: 0; }
+
+/*
+ * The map editor in the board's layout (Ed_brick): a 760 wide card, the map with the paddle under it on the left, the
+ * brushes as full-width rows, the hits of a tough brick as a stepper and the maps to start from on the right.
+ */
+.brick-map-editor { width: min(760px, calc(100% - 24px)); border-radius: 16px; font-family: var(--ui-font, inherit); }
+.brick-map-editor > header { display: flex; align-items: center; gap: 10px; height: 64px; box-sizing: border-box; padding: 0 14px 0 20px; }
+.brick-map-editor h2 { flex: 1; font-size: 1.0625rem; font-weight: 700; }
+.brick-map-editor > header button.brick-map-close { display: grid; place-items: center; width: 34px; min-height: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--e-muted, var(--r-muted)); }
+.brick-map-editor .brick-map-content { grid-template-columns: minmax(0, 1fr) 224px; gap: 20px; padding: 18px 20px; }
+.brick-map-stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.brick-map-editor .brick-map-canvas { display: flex; flex-direction: column; gap: 0; padding: 10px; border: 0; border-radius: 12px; background: #0e0e14; }
+.brick-map-editor .brick-grid { width: min(100%, max(180px, calc(min(440px, 100dvh - 400px) * var(--brick-columns) / var(--brick-rows)))); }
+.brick-map-play { position: relative; height: 72px; }
+.brick-map-ball { position: absolute; left: 50%; bottom: 30px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff; }
+.brick-map-paddle { position: absolute; left: 50%; bottom: 14px; width: 70px; height: 7px; margin-left: -35px; border-radius: 999px; background: #a78bfa; }
+.brick-map-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.brick-map-label { margin: 0; font: 600 .6875rem/1.3 var(--ui-font, inherit); letter-spacing: .05em; text-transform: uppercase; color: var(--e-muted, var(--r-muted)); }
+.brick-map-editor .brick-map-side .brick-brushes { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.brick-map-editor .brick-map-side .brick-brushes button { display: flex; align-items: center; gap: 10px; height: 38px; min-height: 0; padding: 0 10px; border: 1px solid var(--map-border); border-radius: 9px; background: var(--e-panel, var(--r-surface)); color: inherit; font: 500 .875rem var(--ui-font, inherit); text-align: left; }
+.brick-map-editor .brick-map-side .brick-brushes button[aria-pressed="true"] { border: 2px solid var(--map-accent); background: color-mix(in srgb, var(--map-accent) 10%, var(--e-panel, var(--r-surface))); }
+.brick-map-editor .brick-map-side .brick-swatch { width: 24px; height: 12px; border-radius: 3px; }
+.brick-hits { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .875rem; }
+.brick-stepper { display: flex; align-items: center; gap: 6px; }
+.brick-map-editor .brick-stepper button { width: 30px; height: 30px; min-height: 0; padding: 0; border: 1px solid var(--map-border); border-radius: 8px; background: var(--e-panel, var(--r-surface)); color: inherit; font-size: 1rem; }
+.brick-stepper output { min-width: 24px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.brick-starts { display: flex; flex-wrap: wrap; gap: 6px; }
+.brick-map-editor .brick-starts button { height: 30px; min-height: 0; padding: 0 10px; border: 1px solid var(--map-border); border-radius: 8px; background: var(--e-panel, var(--r-surface)); color: inherit; font: 500 .8125rem var(--ui-font, inherit); }
+.brick-map-count { margin: 0; font-size: .8125rem; color: var(--e-muted, var(--r-muted)); font-variant-numeric: tabular-nums; }
+.brick-map-editor > footer { padding: 12px 20px; }
+.brick-map-editor footer .brick-map-actions button { min-height: 36px; height: 36px; padding: 0 14px; border-radius: 9px; font-weight: 600; }
+.brick-map-editor footer .brick-map-actions button:not(.brick-map-apply) { border: 0; background: none; }
+@media (max-width: 640px) { .brick-map-editor .brick-map-content { grid-template-columns: 1fr; } }
+/* Inside the editor its touch-size rule for buttons made each tile 44 px high and the map four times too tall. */
+.editor .brick-map-editor .brick-grid button.brick-tile, .room .brick-map-editor .brick-grid button.brick-tile { min-height: 0; min-width: 0; }

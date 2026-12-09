@@ -93,6 +93,16 @@ export const AnswerOptionSchema = ChoiceOptionSchema.extend({
     return { ...option, label: trimmed, ...(visible.length ? { marks: visible } : {}) };
   });
 export type AnswerOption = z.infer<typeof AnswerOptionSchema>;
+/**
+ * How a question's answers are laid out. The author's own choice stays; where it was left open, the number of
+ * answers decides: up to six are tiles, seven and more a list.
+ */
+export const choiceLayout = (input: { layout?: 'list' | 'tiles' | undefined; options: readonly unknown[] }): 'list' | 'tiles' =>
+  input.layout ?? (input.options.length <= 6 ? 'tiles' : 'list');
+/** Columns of answer tiles on a phone: three answers go under each other at full width, every other count two across. */
+export const tileColumns = (count: number): 1 | 2 => count === 3 ? 1 : 2;
+/** Columns of answer tiles on the shared screen: three across for three answers and for five or more, else two. */
+export const screenTileColumns = (count: number): 2 | 3 => count === 3 || count >= 5 ? 3 : 2;
 
 export const InputSchema = z.discriminatedUnion('kind', [
   // `layout` is how the phone presents the options: a compact list or large
@@ -246,7 +256,9 @@ const SignedMilliSchema = z.string().regex(/^-?(0|[1-9][0-9]*)$/);
 // Present only after the host reveals a closed stage.
 export const StageRevealSchema = z.object({
   answer: z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('choice'), correctChoiceKey: GameKeySchema.nullable(), counts: z.array(z.object({ choiceKey: GameKeySchema, count: z.number().int().min(0) }).strict()) }).strict(),
+    // `correctIds`: the players whose own answer was the right one, fastest first (absent in older views, for a poll, and where a team answers as one).
+    z.object({ kind: z.literal('choice'), correctChoiceKey: GameKeySchema.nullable(), counts: z.array(z.object({ choiceKey: GameKeySchema, count: z.number().int().min(0) }).strict()),
+      correctIds: z.array(GameIdSchema).optional() }).strict(),
     z.object({ kind: z.literal('order'), correctOrder: z.array(GameKeySchema).nullable() }).strict(),
     // Uploaded answers are shown to everyone once revealed.
     z.object({ kind: z.literal('vote'), entries: z.array(z.object({ submissionId: GameIdSchema, playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), votes: z.number().int().min(0) }).strict()) }).strict(),
@@ -356,6 +368,10 @@ export const PublicStageSchema = z.object({
   timerMs: z.number().int().min(0).nullable().optional(),
   // Progress is public; what was answered is not.
   submittedCount: z.number().int().min(0), eligibleCount: z.number().int().min(0),
+  // Who has answered so far, in the order the answers came in (players only; absent in older views and where a team answers as one).
+  answeredIds: z.array(GameIdSchema).optional(),
+  // The scene has several parts: which one this is, counted from 1 (absent for a scene with one part and in older views).
+  part: z.object({ index: z.number().int().min(1), count: z.number().int().min(2) }).strict().optional(),
   // `placesMilli`: points for 1st, 2nd… when the challenge pays by place (the host picks each player's place).
   challenge: z.object({ maxAwardMilli: AwardMilliSchema, placesMilli: z.array(AwardMilliSchema).nullable(), judgedPlayerIds: z.array(GameIdSchema), judgedTeamIds: z.array(GameIdSchema) }).strict().nullable(),
   teams: StageTeamsSchema.nullable(),
@@ -411,6 +427,9 @@ export const SessionViewSchema = z.object({
   ownSubmission: z.object({ id: GameIdSchema, value: SubmissionValueSchema }).strict().nullable(),
   // Only revealed-stage scores and host corrections are visible; awards on an open or unrevealed stage are private.
   standings: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()),
+  // What the last revealed round that gave points gave each player: the “+850” and the ↑1 on a scoreboard
+  // (absent in older views, before any such round, and wherever the standings are hidden).
+  lastAwards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()).optional(),
   // The look and texts for this moment: the game's, with the current scene's changes on top.
   presentation: z.object({ texts: z.record(z.string(), z.string()), translations: TranslatedTextsSchema.optional(), animations: z.record(z.string(), AnimationChoiceSchema), phoneMenuIcons: PhoneMenuIconsSchema.optional(), themes: z.array(ThemeSchema).max(2) }).strict(),
   wheel: WheelViewSchema,

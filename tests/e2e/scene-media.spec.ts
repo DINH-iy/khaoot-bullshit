@@ -32,10 +32,13 @@ test('scene translations, background motion and a YouTube clip work from editor 
   const headerColor = await chrome.evaluate(el => getComputedStyle(el).backgroundColor);
   const sidebarColor = await sidebar.evaluate(el => getComputedStyle(el).backgroundColor);
   await page.locator('.scene-props').getByRole('tab', { name: 'Notes' }).click();
-  await page.locator('summary').getByText('Translations', { exact: true }).click();
-  await chooseOption(page.getByLabel('Text language'), 'nl');
-  await page.getByLabel('Question or scene text').fill('Welke planeet heeft de meeste bekende manen?');
-  await page.getByLabel('Saturn', { exact: true }).fill('Saturnus');
+  // Translations: the Languages dialog, a language added from its list, every text of the game next to its field.
+  await page.locator('.scene-props').getByRole('button', { name: 'Add a language' }).click();
+  const languages = page.getByRole('dialog', { name: 'Languages' });
+  await languages.getByRole('dialog', { name: 'Add a language' }).getByRole('button', { name: 'Nederlands' }).click();
+  await languages.locator('.tr-row').filter({ hasText: 'Which planet has the most known moons?' }).getByRole('textbox').fill('Welke planeet heeft de meeste bekende manen?');
+  await languages.locator('.tr-row').filter({ has: page.getByText('Saturn', { exact: true }) }).getByRole('textbox').fill('Saturnus');
+  await languages.getByRole('button', { name: 'Close' }).first().click();
   await page.locator('.scene-props').getByRole('tab', { name: /^(Content|Question)$/ }).click();
   const field = page.getByRole('group', { name: 'Picture, video or song' });
   await field.getByRole('button', { name: 'Add media' }).click();
@@ -156,7 +159,9 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await confirmation.getByRole('button', { name: 'Remove from this scene' }).click();
   await expect(canvas.locator('.stage-media.image img')).toHaveCount(0);
   await canvas.getByRole('button', { name: /^Add (media|an image, GIF or video)$/ }).click();
-  await library.getByRole('listitem').filter({ hasText: 'Eiffel tower.png' }).getByRole('button', { name: 'Use this' }).click();
+  // A file is a tile; the chosen one's details and actions are in the pane next to the tiles.
+  await library.getByRole('listitem').filter({ hasText: 'Eiffel tower.png' }).getByRole('button').click();
+  await library.getByRole('button', { name: 'Use this', exact: true }).click();
   await expect(canvas.locator('.stage-media.image img')).toBeVisible();
   await page.setViewportSize({ width: 1180, height: 900 });
   const position = () => canvas.locator('.scene-composition-body').evaluate(node => {
@@ -238,12 +243,10 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   await field.getByRole('button', { name: 'Add media' }).click();
   await expect(library.getByText('In this scene', { exact: true })).toBeVisible();
-  await expect(library.getByLabel('Credit', { exact: true })).toBeHidden();
-  await library.locator('summary').getByText('Details', { exact: true }).click();
-  await expect(library.getByLabel('Credit', { exact: true })).toBeVisible();
+  await expect(library.getByRole('complementary', { name: 'Details' }).getByLabel('Credit', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.media-library').analyze()).violations).toEqual([]);
   page.once('dialog', dialog => void dialog.accept());
-  await library.getByRole('button', { name: 'Remove Eiffel tower.png from the library' }).click();
+  await library.getByRole('button', { name: 'Remove from the library: Eiffel tower.png' }).click();
   await expect(library.getByRole('alert')).toContainText('A game still uses this file');
   await library.getByRole('button', { name: 'Close' }).click();
   await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
@@ -308,8 +311,8 @@ test('the Game menu opens the shared media library from the Flow editor', async 
   await page.getByRole('menuitem', { name: 'Media library' }).click();
   const library = page.getByRole('dialog', { name: 'Media library' });
   await expect(library.getByRole('tab', { name: 'All', exact: true })).toHaveAttribute('aria-selected', 'true');
-  await expect(library.getByText('Library clip.mp4', { exact: true })).toBeVisible();
-  await expect(library.getByText('Library song.wav', { exact: true })).toBeVisible();
+  await expect(library.getByRole('listitem').filter({ hasText: 'Library clip.mp4' })).toBeVisible();
+  await expect(library.getByRole('listitem').filter({ hasText: 'Library song.wav' })).toBeVisible();
   await library.locator('input[type=file]').setInputFiles({ name: 'Library photo.png', mimeType: 'image/png', buffer: PNG });
   await expect(library.getByRole('img', { name: 'Library photo.png' })).toBeVisible();
   await expect(library.getByRole('button', { name: 'Use this' })).toHaveCount(0);
@@ -323,8 +326,8 @@ test('the Game menu opens the shared media library from the Flow editor', async 
   expect(Math.abs(opened.x - field.x)).toBeLessThan(2);
   await page.keyboard.press('Escape');
   await library.getByRole('tab', { name: 'Pictures' }).click();
-  await expect(library.getByText('Library song.wav', { exact: true })).toHaveCount(0);
-  await expect(library.getByText('Library clip.mp4', { exact: true })).toHaveCount(0);
+  await expect(library.getByRole('listitem').filter({ hasText: 'Library song.wav' })).toHaveCount(0);
+  await expect(library.getByRole('listitem').filter({ hasText: 'Library clip.mp4' })).toHaveCount(0);
   await library.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Flow editor' })).toHaveAttribute('aria-selected', 'true');
   const draft = (await (await page.request.get(`${games}/${gameId}`, { headers })).json()).data;
@@ -355,7 +358,9 @@ test('a song plays in one place only: the host screen when no shared screen is c
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await page.locator('.scene-canvas').getByRole('button', { name: /^Add (media|an image, GIF or video)$/ }).click();
   const item = page.getByRole('dialog', { name: 'Media library' }).getByRole('listitem').filter({ hasText: 'Thinking music.wav' });
-  await item.getByRole('button', { name: 'Cut clip' }).click();
+  const details = page.getByRole('dialog', { name: 'Media library' }).getByRole('complementary', { name: 'Details' });
+  await item.getByRole('button').click();
+  await details.getByRole('button', { name: 'Cut clip' }).click();
   const cut = page.getByRole('dialog', { name: 'Cut clip' });
   await cut.getByLabel('Start time (seconds)').fill('2');
   await cut.getByLabel('End time (seconds)').fill('5');
@@ -388,8 +393,8 @@ test('a song plays in one place only: the host screen when no shared screen is c
   await expect(canvasAudio.locator('.audio-waveform')).toBeVisible();
   await page.locator('.scene-canvas').getByRole('button', { name: 'Media settings' }).click();
   await page.getByRole('button', { name: 'Back to library' }).click();
-  await expect(item.locator('.media-item-info')).toContainText('In this scene');
-  const actions = await item.locator('.media-item-actions button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().y));
+  await expect(item).toContainText('In this scene');
+  const actions = await details.locator('.media-details-tools button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().y));
   expect(new Set(actions).size).toBe(1);
   await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
@@ -473,7 +478,7 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await settings.getByRole('tab', { name: 'Music' }).click();
   await settings.getByRole('button', { name: 'Add a song' }).click();
   const library = page.locator('.media-library');
-  await library.getByRole('button', { name: 'Import from YouTube' }).click();
+  await library.getByRole('tab', { name: 'From YouTube' }).click();
   const desktop = page.viewportSize();
   await page.setViewportSize({ width: 360, height: 440 });
   const box = await library.boundingBox();
@@ -485,7 +490,7 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await library.getByRole('button', { name: 'Import MP3' }).click();
   if (desktop) await page.setViewportSize(desktop);
   await expect(library.getByRole('listitem').filter({ hasText: 'Sound source' })).toHaveCount(1);
-  await library.getByRole('button', { name: 'Import from YouTube' }).click();
+  await library.getByRole('tab', { name: 'From YouTube' }).click();
   await library.getByLabel('YouTube video link').fill('https://youtu.be/a1_bc-DEF23');
   await library.getByLabel('Track name').fill('Sound source');
   await library.getByRole('button', { name: 'Import MP3' }).click();
@@ -493,12 +498,17 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await library.screenshot({ path: testInfo.outputPath('duplicate-youtube-import.png') });
   await library.getByRole('button', { name: 'Back to library' }).click();
   await expect(library.getByRole('listitem').filter({ hasText: 'Sound source' })).toHaveCount(1);
-  await library.getByRole('listitem').filter({ hasText: 'Sound source' }).getByRole('button', { name: 'Trim', exact: true }).click();
+  await library.getByRole('listitem').filter({ hasText: 'Sound source' }).getByRole('button').click();
+  await library.getByRole('button', { name: 'Trim', exact: true }).click();
   await expect(library.getByLabel('End (seconds)')).toHaveValue('3');
   await library.getByLabel('Start (seconds)').fill('0.5');
   await library.getByLabel('End (seconds)').fill('2');
-  await library.getByRole('button', { name: 'Save MP3 copy' }).click();
-  await library.getByRole('listitem').filter({ hasText: 'Sound source clip' }).getByRole('button', { name: 'Use this' }).click();
+  // Save as new song asks for a name and a quality; opened to add a song, the new song goes on the playlist at once.
+  await library.getByRole('button', { name: 'Save as new song…' }).click();
+  const saving = page.getByRole('dialog', { name: 'Save as a new song' });
+  await expect(saving.getByLabel('Track name')).toHaveValue('Sound source clip');
+  await expect(saving.getByRole('switch', { name: /Use it here/ })).toBeChecked();
+  await saving.getByRole('button', { name: /^Save song/ }).click();
   await expect(settings.locator('.music-list')).toContainText('Sound source clip');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;

@@ -7,17 +7,19 @@ import { TranslationsDialog } from '../scene/translations-dialog.js';
 import { gameLanguages } from '../scene/translations.js';
 import { LANGUAGES } from '../../i18n/language.js';
 import { BAR_TEXTS } from './bar.text.js';
-import { MAX_IDLE_CLOSE_MINUTES, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT } from '@party/contracts';
+import { FINALE_STATS, MAX_IDLE_CLOSE_MINUTES, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT } from '@party/contracts';
 import { sceneName } from '../scene/inspector.js';
 import { GameMusicFields } from '../scene/fields/music-fields.js';
 import { Section, SectionOnly } from '../controls/section.js';
 import { FinaleSettings, WheelSettings } from './show-settings.js';
-import { RoomStartSettings } from './room-start-settings.js';
+import { RoomStartSettings, roomChanges } from './room-start-settings.js';
 import { PartyFields } from './party-fields.js';
 import { estimateMinutes, type Definition } from '../model.js';
 import { useTexts } from '../../i18n/texts.js';
 import { SETTINGS_TEXTS } from './settings.text.js';
 import { Dropdown } from '../../ui/dropdown.js';
+import { PHONE, useMatches } from './bar-model.js';
+import { StepperRow } from '../../ui/stepper-row.js';
 
 type Change = (next: Definition, group?: string) => void;
 // The parts of Game settings (board EditorDialog), each one of the groups below by its `memory` name.
@@ -54,54 +56,64 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
   const [translating, setTranslating] = useState(false);
   const all = PARTS.flatMap(group => group.parts); const current = all.find(entry => entry.key === part)!;
   const languages = gameLanguages(definition); const choices = definition.nodes.filter(node => node.stages.some(stage => stage.kind === 'route')).length;
-  const counts: Partial<Record<Part, number>> = { music: (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0, wheels: (definition['wheels'] as unknown[] | undefined)?.length ?? 0, awards: ((definition['finale'] as { awards?: unknown[] } | undefined)?.awards?.length ?? 0) };
+  const counts: Partial<Record<Part, number>> = { room: roomChanges(definition), music: (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0, wheels: (definition['wheels'] as unknown[] | undefined)?.length ?? 0, awards: (() => { const finale = definition['finale'] as { awards?: unknown[]; stats?: unknown[] } | undefined; return finale?.awards?.length ?? finale?.stats?.length ?? FINALE_STATS.length; })() };
   const teamGame = definition.nodes.some(node => node.stages.some(stage => stage.kind === 'teams'));
   // Under a part's name: what it holds, in a few words (boards EditorDialog, DlgRoom, DlgWheels…).
   const party = definition['party'] as { reactions?: unknown[]; sounds?: unknown[] } | undefined;
-  const partSub = part === 'general' ? `${t('aboutMinutes', { minutes: estimateMinutes(definition) })} · ${b(definition.nodes.length === 1 ? 'sceneOne' : 'sceneMany', { count: definition.nodes.length })}`
-    : part === 'teams' ? t(teamGame ? 'teamsMade' : 'everyone') : part === 'music' ? b('subMusic', { count: counts.music ?? 0 }) : part === 'room' ? b('subRoom') : part === 'host' ? b('subHost')
+  const subOf = (part: Part) => part === 'general' ? `${t('aboutMinutes', { minutes: estimateMinutes(definition) })} · ${b(definition.nodes.length === 1 ? 'sceneOne' : 'sceneMany', { count: definition.nodes.length })}`
+    : part === 'teams' ? t(teamGame ? 'teamsMade' : 'everyone') : part === 'music' ? b('subMusic', { count: counts.music ?? 0 }) : part === 'room' ? `${b('subRoom')}${roomChanges(definition) ? ` · ${t('nChanged', { count: roomChanges(definition) })}` : ''}` : part === 'host' ? b('subHost')
     : part === 'side' ? t(definition['sideGames'] === false ? 'noSide' : definition['chips'] === true ? 'sideChips' : 'sideFun') : part === 'party' ? b('subParty', { reactions: party?.reactions?.length ?? 0, sounds: party?.sounds?.length ?? 0 })
     : part === 'wheels' ? b('subWheels', { count: counts.wheels ?? 0 }) : b('subAwards', { count: counts.awards ?? 0 });
+  const partSub = subOf(part);
+  // On a phone (board EditorDialogPhone): the parts as a list with what each holds; a part opens on its own page with ‹ back.
+  const onPhone = useMatches(PHONE); const [home, setHome] = useState(!start);
   const partKeys = (event: React.KeyboardEvent) => {
     const at = all.findIndex(entry => entry.key === part); const to = event.key === 'ArrowDown' ? at + 1 : event.key === 'ArrowUp' ? at - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? all.length - 1 : null;
     if (to === null) return; event.preventDefault(); const next = all[(to + all.length) % all.length]!; setPart(next.key); (event.currentTarget.querySelector(`[data-part="${next.key}"]`) as HTMLElement | null)?.focus();
   };
   return <div className="game-settings-layer">
     <div className="game-settings-outside" aria-hidden="true" onClick={onClose} />
-    <section className="game-settings-panel" role="dialog" aria-modal="true" aria-labelledby="game-settings-heading" onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) onClose(); }}>
+    <section className={`game-settings-panel${onPhone ? (home ? ' phone-home' : ' phone-part') : ''}`} role="dialog" aria-modal="true" aria-labelledby="game-settings-heading" onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) onClose(); }}>
     <nav className="settings-nav" aria-label={t('gameSettings')}>
       <h2 id="game-settings-heading" ref={heading} tabIndex={-1}>{t('gameSettings')}</h2>
       <div role="tablist" aria-orientation="vertical" aria-label={t('gameSettings')} onKeyDown={partKeys}>{PARTS.map(group => [<p key={group.head} className="settings-nav-head" role="presentation">{b(group.head)}</p>,
-        ...group.parts.map(entry => { const wrong = problemsIn(entry.key).length; return <button key={entry.key} type="button" role="tab" data-part={entry.key} aria-selected={part === entry.key} tabIndex={part === entry.key ? 0 : -1} aria-label={b(entry.name)} onClick={() => setPart(entry.key)}>
-          <Icon name={entry.icon} size={16} /><span aria-hidden="true">{b(entry.name)}</span>
-          {wrong > 0 ? <span className="settings-nav-count wrong" role="img" aria-label={b(wrong === 1 ? 'oneProblem' : 'manyProblems', { count: wrong })}>{wrong}</span> : (counts[entry.key] ?? 0) > 0 && <span className="settings-nav-count" aria-hidden="true">{counts[entry.key]}</span>}</button>; })])}</div>
+        ...group.parts.map(entry => { const wrong = problemsIn(entry.key).length; return <button key={entry.key} type="button" role="tab" data-part={entry.key} aria-selected={part === entry.key} tabIndex={part === entry.key ? 0 : -1} onClick={() => { setPart(entry.key); setHome(false); }}>
+          <Icon name={entry.icon} size={16} /><span>{b(entry.name)}{onPhone && <small className="settings-nav-sub" aria-hidden="true">{subOf(entry.key)}</small>}</span>
+          {wrong > 0 ? <span className="settings-nav-count wrong" role="img" aria-label={b(wrong === 1 ? 'oneProblem' : 'manyProblems', { count: wrong })}>{wrong}</span> : (counts[entry.key] ?? 0) > 0 && <span className="settings-nav-count" aria-hidden="true">{counts[entry.key]}</span>}{onPhone && <Icon name="chevron-right" size={16} className="settings-nav-more" />}</button>; })])}</div>
+      {onPhone && <p className="settings-nav-foot">{b('settingsFoot')}</p>}
     </nav>
     <div className="settings-main" role="tabpanel" aria-label={b(current.name)}>
-    <div className="inspector-head settings-head"><div><h3>{b(current.name)}</h3><p>{partSub}</p></div>
+    <div className="inspector-head settings-head">{onPhone && <button type="button" className="settings-back" aria-label={t('allParts')} title={t('allParts')} onClick={() => setHome(true)}><Icon name="chevron-left" size={20} /></button>}<div><h3>{b(current.name)}</h3><p>{partSub}</p></div>
+      {part === 'room' && roomChanges(definition) > 0 && !readOnly && <button type="button" className="settings-standard ui-press" onClick={() => { const next = { ...definition }; delete next['room']; onChange(next, 'room'); }}>{t('backToStandard')}</button>}
       <button className="small-button icon-only settings-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></div>
     <div className="settings-body">
     <SectionOnly.Provider value={[current.group]}>
     <fieldset className="view-lock" disabled={readOnly}>
     <Section title={t('general')} memory="General" summary={t('aboutMinutes', { minutes: estimateMinutes(definition) })} open problems={problemsIn('general')}>
-      <label>{t('gameName')}<input value={definition.title} maxLength={160} onChange={event => onChange({ ...definition, title: event.target.value }, 'title')} /></label>
+      {/* Board EditorDialog: how much of the 160 characters the name uses, inside the field. */}
+      <label className="settings-counted">{t('gameName')}<span className="settings-count-field"><input value={definition.title} maxLength={160} onChange={event => onChange({ ...definition, title: event.target.value }, 'title')} />
+        <span className="settings-count" aria-hidden="true">{definition.title.length} / 160</span></span></label>
       <label>{t('startsWith')}<Dropdown value={definition.startNodeKey} onChange={startNodeKey => onChange({ ...definition, startNodeKey })}
-        options={definition.nodes.map(node => ({ value: node.key, label: sceneName(definition, node.key) }))} /></label>
+        options={definition.nodes.map((node, position) => ({ value: node.key, label: sceneName(definition, node.key), short: `${position + 1} · ${sceneName(definition, node.key)}` }))} /></label>
     </Section>
     <Section title={t('teams')} memory="Teams" summary={t(teamGame ? 'teamsMade' : 'everyone')}>
       <TeamsNote definition={definition} />
     </Section>
     {/* Only what differs from the defaults is stored: side games on, chips off. */}
     <Section title={t('side')} memory="Side games & chips" problems={problemsIn('side')} summary={t(definition['sideGames'] === false ? 'noSide' : definition['chips'] === true ? 'sideChips' : 'sideFun')}>
-      <label className="choice"><input type="checkbox" checked={definition['sideGames'] !== false}
-        onChange={event => { const next = { ...definition }; if (event.target.checked) delete next['sideGames']; else { next['sideGames'] = false; delete next['chips']; } onChange(next); }} />
-        {t('sideOn')}</label>
-      <label className="choice"><input type="checkbox" checked={definition['sideGames'] !== false && definition['chips'] === true} disabled={definition['sideGames'] === false}
-        onChange={event => { const next = { ...definition }; if (event.target.checked) next['chips'] = true; else delete next['chips']; onChange(next); }} />
-        {t('withChips')}</label>
+      {/* Board DlgSide: one choice for what the phones offer, the games it brings, the challenges' limit. Stored as before: sideGames false, chips true. */}
+      {(() => { const mode = definition['sideGames'] === false ? 'none' : definition['chips'] === true ? 'chips' : 'fun';
+        const choose = (next: string) => { const copy = { ...definition }; delete copy['sideGames']; delete copy['chips']; if (next === 'none') copy['sideGames'] = false; if (next === 'chips') copy['chips'] = true; onChange(copy); };
+        return <div className="side-offer"><p className="field-title" id="side-offer">{t('phonesOffer')}</p>
+          <div className="segmented" role="radiogroup" aria-labelledby="side-offer">{([['none', 'noSide'], ['fun', 'sideFun'], ['chips', 'withChipsShort']] as const).map(([key, label]) =>
+            <button key={key} type="button" role="radio" aria-checked={mode === key} onClick={() => choose(key)}>{t(label)}</button>)}</div>
+          {mode !== 'none' && <ul className="side-tiles">{([['dices', 'gSlots', 'solo'], ['spade', 'gBlackjack', 'solo'], ['gift', 'gPacks', 'solo'], ['swords', 'gChallenges', 'versus']] as const).map(([icon, name, kind]) =>
+            <li key={name}><Icon name={icon} size={20} /><strong>{t(name)}</strong><small>{t(kind)}</small></li>)}</ul>}
+        </div>; })()}
       {/* Stored only when it differs from the standard 3. */}
-      {definition['sideGames'] !== false && <label className="ed-inline">{t('openInvites')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={MAX_OPEN_INVITES} value={Number(definition['openInvites'] ?? OPEN_INVITES_DEFAULT)}
-        onChange={event => { const value = Math.round(Number(event.target.value)); if (!(value >= 1 && value <= MAX_OPEN_INVITES)) return; const next = { ...definition }; if (value === OPEN_INVITES_DEFAULT) delete next['openInvites']; else next['openInvites'] = value; onChange(next); }} /></span></label>}
-      <p className="hint">{t('sideHint', { count: Number(definition['openInvites'] ?? OPEN_INVITES_DEFAULT) })}</p>
+      {definition['sideGames'] !== false && <StepperRow label={t('openInvites')} value={Number(definition['openInvites'] ?? OPEN_INVITES_DEFAULT)} min={1} max={MAX_OPEN_INVITES}
+        onChange={value => { const next = { ...definition }; if (value === OPEN_INVITES_DEFAULT) delete next['openInvites']; else next['openInvites'] = value; onChange(next); }} />}
+      <p className="settings-note">{t('sideHostNote')}</p>
     </Section>
     {/* Stored only when it differs from 30 seconds. */}
     <Section title={t('music')} memory="Music" summary={(() => { const count = (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0; return count ? t(count === 1 ? 'songOne' : 'songMany', { count }) : t('noMusic'); })()}>

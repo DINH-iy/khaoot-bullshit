@@ -185,16 +185,6 @@ Side-by-side: `LobbyPhoneGames`.
 - **minigame-tryout fails on Brick Rally, not from the redesign:** `brick-rally` is now in `MINIGAME_KEYS`, but the test's `playSurface` map has no entry for it (TypeError reading `_frame`). The spec is apparently not typechecked (the `Record` type would catch it). Needs Brick Rally's play-area selector added by whoever made it a hosted minigame.
 - Still to run: `npm run check`, the full set of specs touched (look, scene-media failures are logged above as probably unrelated), and the stage baseline comparison (custom look + the 16 built-in styles) against the current code.
 
-## 19. Step 4.1 (question stages): decisions needed before building
-
-Boards read: QPhone_tiles, QPhone_tilesSaved, QPhone_tiles3 (and the list of 17 phone + 9 shared-screen boards on page 17). Two parts of these boards change **how existing games play**, so they wait for you (rule one):
-
-1. **Tap = saved.** On the boards a tile saves the answer at once (no *Save answer* button) and a bar says “Answer saved! · 7 of 9 answered · you can still change it”. Today every choice question needs *Save answer*. Options: (a) tap saves for every game; (b) a game/room setting “Save on tap” with today's behaviour as the default; (c) keep the button and only restyle. 12 browser test files answer through *Save answer* and would need updating for (a).
-2. **Tiles or list by answer count.** The boards pick the layout from the number of answers (2–4 tiles 2×2, 3 full-width, 5–6 tiles in 3 rows, 7–12 a list). Today the author chooses *tiles* or *list* per question (`input.layout`). Options: (a) follow the boards for every game (overrides authors' choice); (b) only when the author left the layout on its default; (c) keep the author's choice.
-3. **“Question 4 of 8”** in the header: the flow has no question numbers (routes branch); the header could show the game's title and the time instead.
-
-Not started yet: the header line with the time bar, the shared-screen layouts (QTv_*), writing / order / number / drawing / upload phones, time's up, team captain rounds (4.2 needs server work).
-
 ## 20. Step 4.6 (loading and errors): started
 
 - Done: the page loader (StLoader); *This page did not load* (StFailed, side-by-side `StFailed.png`) on a shared StatePage. Its detail line shows the error text shortened + the time and a copy icon (the board: “ERR 503 · 14:02:11 · Copy details” as text).
@@ -441,9 +431,8 @@ Open:
 
 - **6.3 Host controls** (HostRoom*): a new three-column host screen (running order · what the room sees and the one big next step · Scores / Players / Music / Settings). The running order needs the list of scenes in the room's data, which the server does not send today: contract, server and tests come with it. It also depends on the colour decision in §35.
 - **6.5 the mixer** (and with it **7.8**) and **6.6 Your words for this room** as its own panel (Rm_words): not started. *Your words* is where it was, now on the *Host tools* tab of Room settings.
-- **C. Rounds (4.1–4.6)**: 4.1 still waits for your decisions in §19 (tap = saved; tiles by answer count). 4.2–4.6 not started.
+- **C. Rounds (4.2–4.4, 4.6)**: not started (4.6 only the loader and “did not load”). What is open in 4.1 and 4.5 is in §42.
 - **D. Minigames (5.1–5.5)**, **E. leftovers (3.5 KLIPY GIFs, 3.6 About this round, 3.7, 3.8)**, **F. 8.4 test bench and 8.5 tryout bar**, **G. arcade 8.1–8.3 and admin 9.1–9.5**: not started in this round. (The Simple editor's switch from 9.2 is on the person's admin page already.)
-- **H. checks owed**: the 15 built-in styles against `screenshots/redesign-baseline-presets` and the browser test files not run since 6.1 are still owed; see §37 for what was run.
 
 ## 37. Board comparisons and tests after 7.3–7.7, 6.1, 6.2, 6.4 (8 December 2026)
 
@@ -494,13 +483,18 @@ Not to be asked during the rework; build with the choice named here and revisit:
 1. **Join screen colours**: now the Studio look by default (§39), which is the boards' dark version in spirit; the boards' light version is the *Clean* look. Open: which one is the standard.
 2. **Host screen colours**: stays the game's look for now (§35 point 1); the boards draw it in the neutral app colours.
 3. **Phone Flow**: opens on the list (board FlowPhone), not the map (board EditorPhone).
-4. **Question stages** (4.1): tap = saved, and tiles by answer count (§19): not built until decided.
-5. **New games and the Style panel**: *Your own* or *Studio* shown as in use (§39).
-6. **Simple editor**: a simpler *Your games* page for its users (§34 point 7).
-7. **New game** (9 Dec): the button says *Create game* and you stay on the list; the board says *Create and open ↵*. Opening the editor straight away changes what the button does (and what fifteen browser tests do after it). Built for now: stays on the list.
-8. **Copy or export** (9 Dec): the export is the game's exact JSON (what Import takes back), so the button says *Download .json*; the board shows a short text form and *Download .txt*. Open: whether a text export is wanted next to the text import.
-9. **Party choice › Who decides** (9 Dec): Everyone · Captains · Host. The board has a fourth, *Random*; in the app a random pick is its own scene type (Minigame draw). Open: add a random route to a party choice or leave it.
-10. **Scene editor stage** (9 Dec): the timer as a ring in the corner, the “4 / 8” counter chip and the kicker line (“WRITING ROUND”) are drawn on the board's stage but belong to the question stage itself (4.1, point 4 above). The editor shows what the room shows, so these come with 4.1.
+4. **New games and the Style panel**: *Your own* or *Studio* shown as in use (§39).
+5. **Simple editor**: a simpler *Your games* page for its users (§34 point 7).
+6. **New game** (9 Dec): the button says *Create game* and you stay on the list; the board says *Create and open ↵*. Opening the editor straight away changes what the button does (and what fifteen browser tests do after it). Built for now: stays on the list.
+7. **Copy or export** (9 Dec): the export is the game's exact JSON (what Import takes back), so the button says *Download .json*; the board shows a short text form and *Download .txt*. Open: whether a text export is wanted next to the text import.
+8. **Party choice › Who decides** (9 Dec): Everyone · Captains · Host. The board has a fourth, *Random*; in the app a random pick is its own scene type (Minigame draw). Open: add a random route to a party choice or leave it.
+9. **An imported game saves on the tap** (9 Dec, with 4.1): a game written in the short text form (scenes with a `type`, what an AI writes) is a new game, so it gets *Save on tap* unless it says `"saveOnTap": false`. A game exported from the editor and imported again keeps what it had. Open: whether imports should start with the button instead.
+10. **Studio's answer marks and tiles** (9 Dec, with 4.1): the Studio style now has the boards' shapes in their order (triangle, diamond, circle, square, star, then the app's bolt where the board draws a hexagon) as its own marks, on flat tiles. Games that already carry Studio's values (blank games made on 8 and 9 December) keep the star-first shapes and raised tiles they were made with.
+11. **A changed answer and the speed places** (9 Dec, with 4.1): with Save on tap an answer's time is the time of the choice that counts (the last tap), so changing an answer costs its place in a round that pays by speed. The other choice was to keep the first tap's time.
+12. **“You can still change it” and closing a round soon** (9 Dec, with 4.1): rooms close a round 3 seconds after the last player answered (a room setting, on by default). With Save on tap that leaves the last player 3 seconds to change their mind. Left as it is; the wait can be set longer per game or in the room.
+13. **“Points this round” on the shared screen** (9 Dec, with 4.5): the board RTv_points is its own screen, but the room has no step between the reveal and the next scene. Built: a revealed question shows only the answer tiles (the design); every other kind of round lists the points as the board's rows under its results. Open: a step or a few seconds of “Points this round” after a question's reveal.
+14. **Try this scene starts a question at once** (run 3, with 7.3): with the shared screen and the phone side by side (board SceneTry) the phone's round starts when the dialog opens. A minigame, and everything on a narrow window, keeps *Start practice* (a game starts when you are ready; the tests and the phone layouts are built on it). Open: start everywhere at once, as the phone board (PhoneTry) draws.
+15. **Right and wrong in the style's colours** (run 3, owed check): the phone's result mark was the board's green and red in every style; it now takes the style's *success* and *danger*. In Studio that is a lighter green and red than the boards draw. Open: give Studio the boards' two colours as its own.
 
 ## 41. Rework round one: the inside of built screens (9 December 2026)
 
@@ -518,3 +512,86 @@ Working down the fix order in `screenshots/design-compare/OPEN.md` (the per-boar
 - **New English-only texts**: scene picker facts and long lines, Flow panel, quiz fields, Versions, Copy or export, Help parts, New game, Import. Other languages carry the English text until the language pass.
 - **Tests** (after the last change, on a fresh build): `npm run check` passes (967 unit tests; `scene-menu.test.ts` now expects *Paste* always). Browser, desktop Chrome, one worker: editor, scene-text, styles (with the colour picker test), fonts, save-points, authoring, together, hosting, simple-editor, room-features, game-sharing, minigame-draw-scene, slide-images and scene-media pass, except three that were failing before this round: `look.spec` Didot font on the phone (§13), `scene-media` “Advanced mix” order (§8), and `remaining-feedback` *editor practice plays a draft quiz and minigame* (the practice opened with *Try alone* has *Back to editor* where the test looks for *Close*; not run since 7.4). Tests were updated where a control was renamed or moved (style groups, one device at a time in the Look preview, Start from tiles, Versions, Change shortcuts…, the stage's media place, *Paste* in menus); three real faults they found were fixed (a heading level in the Style list, the names of the music cards for screen readers, Escape right after Enter in a colour code field). Not run: the other minigame files, network, show, roles, arcade, the phone project, and the built-in styles against the baseline (§36 H still owed).
 - **Browser tests run against `apps/server/dist` and `apps/web/dist`**: `npm run build` comes first. The first run of this round tested the previous day's build by mistake.
+
+## 42. Open after the round-one check, 4.1 (question stages) and 4.5 (reveal and scores), 9 December 2026
+
+What was built is in BUILD_PLAN.md (Progress); what is open per board in `screenshots/design-compare/OPEN.md` (pages 17 and 20). Decisions I made on the way are in §40 points 9–13.
+
+**Tests that still fail**: see §43.
+
+**Not checked**: a real phone; 40 players in a question round on the shared screen; more than 9 players on a phone's scoreboard (your own row pinned); the filled seats of a writing round on the shared screen (my script did not answer one); the Simple editor's stage as a pair.
+
+**4.1, still open**: number rounds (the app has none); the drawing and upload phones and their saved states; the greyed “Time’s up. Answer not sent” button; the writing and ordering phones only partly (label above the card, arrows side by side); team rounds (4.2).
+
+**4.5, still open**: every board of page 20 is built. Not looked at as a pair: a drawing or an upload as a result card (only a written answer), a timed card show, the celebration on a phone. No board exists for the results of polls, ordering, writing, drawing, upload and vote rounds on phones, or for minigames: they keep today's results. A scoreboard scene that shows players and teams together, has media or was laid out by hand keeps the room bar and today's page around the new rows; a phone at a team scoreboard keeps the list.
+
+**Kept differences from the boards** are in [DIFFERENCES.md](DIFFERENCES.md), per screen with the reason.
+
+**Also open**: the Feedback tab lies over the right edge of a phone in a round and shows on the shared screen (it did before).
+
+## 43. Run 3 (9 December 2026): owed checks, media library, Try this scene, panel tabs
+
+What was built is in BUILD_PLAN.md (Progress, “Run 3”); what is open per board in `screenshots/design-compare/OPEN.md` (page 03); kept differences in DIFFERENCES.md; decisions in §40 points 14 and 15.
+
+**The 15 built-in styles** (`screenshots/redesign-presets-0a` against `screenshots/redesign-baseline-presets`): all 120 runs passed with the same steps as the baseline. Every picture differs from the baseline by the redesign itself, so they were looked at as before | after sheets (`node screenshots/design-compare/tools/presets-sheet.mjs <before> <after> <game> <file.png>`): the timed quiz's lobby, question (screen and phone), reveal (screen and phone) and end. Found and fixed: the result mark's fixed green and red; filled tiles at the reveal in styles with outlined tiles. Not looked at as sheets: the team game, the minigames, the drawing and picture games (they ran through; nobody looked at the pictures).
+
+**Tests brought up to date**: `brick-rally` and `eight-ball` (challenge pages), `draw-the-graph` (controls doubled by the panel behind a dialog; two buttons that are no longer neighbours), `cut-the-line` (the practice phone is 390 high in a 320 × 568 window again), `minigame-tryout` (Brick Rally was missing in the test's own list), and the tests that named the media library's rows, the Try dialog's *Close* / *Back to editor*, *Players*, *Script or reminders* and the place rows.
+
+**Found by those tests and fixed in the app**: Brick Rally in a round ran 55 px under the dock on a 320 × 568 phone (the board shrinks on short phones now); the Try page lost its practice on a phone held sideways (667 × 375) after the rebuild, and now fills the screen there with one row on top; the library's *Remove from the library* button had a name that did not contain its words (now “Remove from the library: <file>”).
+
+**Still failing or open**:
+- `minigame-tryout` *every hosted minigame opens…*: *Pass the pencil* ends 9 px under the dock on a 320 × 568 phone. Not fixed; the games after it in the test's list have not been reached yet.
+- `look.spec` Didot: a scene's own title font (Look & feel › *Change the look of* one scene › Fonts) does not reach the phone's question; the phone shows the game's font. Looked into, not solved: the room's heading takes `--r-heading-font` from the look built in `room-screen.tsx`; whether the scene's own look is missing there or is dropped by the question's new head is not established.
+- `scene-media` *in the editor, a song goes on the game’s playlist…*: after dragging the last clip onto the first in *Arrange tracks on a timeline* the test expects the clips in a new order; clips now have a place in time and a lane, and the first clip in the strip is still the scene's song. Test or timeline: to settle with the mixer (6.5).
+- Timing (`remaining-feedback` *Clap the beat…*, the soundboard note in `room-features`): both passed in this run; not looked into further.
+
+**The custom-look baseline** (`screenshots/redesign-after-run3` against `redesign-after-4.5d`): 221 of 288 pictures identical. The 67 others are the phone's result mark in the look's own green (intended, §40 point 15) and the known noise (the clock's second, the room code's mask, shuffled orders); the changed reveal pictures of the shared screen were looked at and show no difference to the eye. Run it one game at a time: with `--fully-parallel --workers=4` two games failed on the font import's rate limit and were run again.
+
+**Not reached in this run** (order of the brief): the rest of step 1 (the trim editor with fades and *Save as new song*, the translations popover and its phone, the course, map and 8-ball editors, the phone's controls, the dialogs not captured), and steps 2 to 10.
+
+## 44. Run 4 (9 December 2026): the rest of step 1
+
+What was built is in BUILD_PLAN.md (Progress, “Run 4”); per board in `screenshots/design-compare/OPEN.md` (page 03); kept differences in DIFFERENCES.md. No decision was parked: nothing here changes how a game plays.
+
+**Contract and server**: `TrimAudioSchema` takes optional `fadeIn`, `fadeOut` (seconds, together no longer than the clip) and `quality` (`standard` 128, `high` 192, `best` 256 kbit/s). Without them a cut is exactly as before. Unit tests in `apps/server/test/assets/audio-library.test.ts`. The AI instructions are not touched: authors do not write trims in a game file.
+
+**Found and fixed**: on a phone the Scene editor's tab row stood 56 px down inside the panel and covered the panel's first fields (the panel was its own scroll box); the scene panel's 34 px button rule made Brick Rally's map tiles 34 px high in the map editor, so the map was four times too tall.
+
+**Tests**: `npm run check` passes (971). Browser, desktop Chrome, on a fresh build: scene-media, count-the-dots, brick-rally, eight-ball, draw-the-graph, editor, cut-the-line, slide-images and simple-editor pass, except `scene-media` *Advanced mix* order (§43). Tests were updated where controls moved: the language list instead of the Translations fold, *Save as new song…* and its dialog, the course in its own dialog, *Hits to break* as a stepper, choosing a graph before previewing, editing or deleting it, *New graph*.
+
+**Still open**:
+- `arcade.spec` (run for the first time in these rounds): *a guest opens a lobby…* (the browser context was already closed at the end) and *Arcade publishes the full game catalog…* (no “Round 1: 8-ball pool” in the Scores dialog). Not looked into; nothing in the arcade was changed except the shared map editor.
+- Not built or not compared: the picture on the canvas (SceneCanvasPicture), the Draw the Graph boards with content (MinigameGraph, GraphLibraryEdit, *With answer / What players see*, *Use this graph* for a scene), the duel's panel card, MinigameSpec, the Brick Rally map card in the panel, *On the screens* as *Title* / *How to play*, the summary line in the 8-ball dialog's foot.
+- Next by the brief's order: step 2 (Look & feel).
+
+## 45. Run 5 (9 December 2026): Look & feel (step 2)
+
+What was built is in BUILD_PLAN.md (Progress, “Run 5”); per board in `screenshots/design-compare/OPEN.md` (page 04); kept differences in DIFFERENCES.md. No decision parked: nothing here changes how a game plays, and no style option was renamed or reinterpreted (only the editor's words for mark shape and place got shorter: *Rounded*, *Just mark*, *Before*, *After*, *Above*).
+
+**Tests**: `npm run check` passes (971). Browser, desktop Chrome, fresh build: look, styles, fonts, editor, scene-media and wheel pass, except `look.spec` Didot (§43; the test now passes every reworked part before it) and `scene-media` *Advanced mix* (§43). `editor` *right-clicking a scene…* timed out once while the host page loaded and passes alone. Tests updated: *After* for the mark place; a moment's card is opened with its round button before *Build your own*.
+
+**Didot, looked at again**: the server sends the scene's own look with the view (`viewPresentation(definition.presentation, entry.stage.presentation)` in `game/views.ts`) and the room builds its look from it, so the scene's title font should reach the room's `--r-heading-font`. Still to find: whether the phone's question heading takes another font (the scene's text style or the new question head). Not solved.
+
+**Step 2's open points are done (run 6)**: *The clock* as one segmented row with the numbers as a switch; a new answer colour keeps its ring when the panel redraws.
+
+**Next by the brief's order**: step 3, Flow on the phone and the Flow leftovers.
+
+## 46. Run 6 (9 December 2026): step 2's open points, then Flow (step 3)
+
+Built: see BUILD_PLAN.md (Progress, “Run 6”); per board in `screenshots/design-compare/OPEN.md` (pages 02 and 04); kept differences in DIFFERENCES.md. Steps 7.2 and 7.5 are struck through: every board of pages 02 and 04 has been compared and looked at as a pair. No decision parked.
+
+**Tests**: `npm run check` passes (971). Browser, desktop Chrome, fresh build: editor, minigame-draw-scene, look and styles pass (34), except `look.spec` Didot (§43, §45). No test needed changing: the controls kept their names (*The clock*'s switch is still the checkbox *Show countdown numbers*; the group colours keep their names for screen readers).
+
+**Still open from the brief's step 3**: nothing. Elsewhere, still: *Media library* and *Graph library* as one *Library* row in the p. menu (pages 01 and 05, step 4).
+
+**Next by the brief's order**: step 4, the editor dialogs (7.6) and the Simple editor's leftovers (7.7).
+
+## 47. Run 7 (9 December 2026): editor dialogs (step 4, without the Simple editor)
+
+Built: see BUILD_PLAN.md (Progress, “Run 7”); per board in `screenshots/design-compare/OPEN.md` (page 05); kept differences in DIFFERENCES.md. The Simple editor's leftovers are left for later (owner, 9 Dec). No decision parked: nothing is stored differently (Room still keeps only what differs from the standard; Side games still `sideGames: false` / `chips: true`).
+
+**Tests**: `npm run check` passes (971). Browser, desktop Chrome, fresh build: editor (with simple-editor, 21), show, game-sharing, together, components pass. Updated: the room's numbers are saved with Enter (they are steppers now); the award list has no *Cancel* (Escape closes it); *Share & invite* is the panel's name and *Copy link* its button. Found by the accessibility check and fixed: a Game settings part's name did not contain the count shown next to it.
+
+**Still open in step 4**: *Add songs from the library* as a multi-pick list (DlgMusicAdd); the phone Help's four tabs; the round sounds as chips with ▶; your own awards (needs a new kind of award in the game file: parked until asked); three states not captured (test spin from Game settings, going back to a version, another Pick teams scene).
+
+**Next by the brief's order**: step 5, rounds (4.1 leftovers, 4.2–4.4, 4.6, 4.5 pairs).

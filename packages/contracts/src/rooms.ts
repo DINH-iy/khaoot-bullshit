@@ -71,6 +71,9 @@ export const GameRoomSettingsSchema = z.object({
   lobbyMusicAutoplay: z.boolean().optional(),
   breakVotes: z.boolean().optional(), breakPercent: z.number().int().min(10).max(100).optional(),
   autoClose: z.boolean().optional(), autoCloseSeconds: z.number().int().min(1).max(30).optional(),
+  // `saveOnTap`: a tap on an answer saves it at once and it can still be changed until the round closes.
+  // Left out (every game made before this setting): players choose an answer and press Save answer.
+  saveOnTap: z.boolean().optional(),
 }).strict();
 export type GameRoomSettings = z.infer<typeof GameRoomSettingsSchema>;
 /** Room settings the game fixes once it has started (when the game sets them). */
@@ -86,6 +89,8 @@ export const RoomSnapshotSchema = z.object({
   hostPhone: z.boolean().optional(), hostPhonePlayerId: GameIdSchema.nullable().optional(),
   players: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40), connected: z.boolean(), look: PlayerLookSchema, canBan: z.boolean().optional() }).strict()),
   settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
+    // A tap on an answer saves it (absent on older servers: off).
+    saveOnTap: z.boolean().optional(),
     // Settings the game fixed now that it has started; the host sees them but cannot change them.
     locked: z.array(z.enum(GAME_LOCKED_SETTINGS)).optional(), idleCloseMinutes: IdleCloseMinutesSchema.optional(), keepOpen: z.boolean().optional(),
     revealSound: RevealSoundSchema.optional(), eventCues: EventCueSettingsSchema.optional(), lobbyMusicAutoplay: z.boolean().optional(), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional() }).strict(),
@@ -133,6 +138,8 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   openInvites: z.number().int().min(1).max(MAX_OPEN_INVITES),
   // `confirmLooks`: players confirm a new look before it is used (off: used as soon as it is chosen).
   confirmLooks: z.boolean(),
+  // `saveOnTap`: a tap on an answer saves it at once; the player can change it until the round closes (off: Save answer button).
+  saveOnTap: z.boolean(),
   // `quickTimeSeconds`: what the host's quick time button adds to a round.
   quickTimeSeconds: z.number().int().min(5).max(600),
   // `music`: the game's music plays (on the shared screen); `musicVolume`: how loud, 0 to 100.

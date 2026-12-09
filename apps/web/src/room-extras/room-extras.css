@@ -388,3 +388,99 @@
 .chat-viewer img { max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto; border-radius: 12px; object-fit: contain; }
 .chat-viewer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .room .chat-viewer-actions :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; }
+
+/* ── The wheel of fortune and the end of the game on the redesign's boards (canvas page 20) ───────────────────────── */
+/* Shared screen (RTv_wheel): the wheel left, what it says right, the wheel's name as a chip. */
+.room .wheel-overlay { --qu: min(100vw / 1440, 100dvh / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; align-items: center; justify-content: center; gap: calc(70 * var(--qu)); padding: calc(92 * var(--qu)) calc(56 * var(--qu)) calc(32 * var(--qu));
+  background: radial-gradient(1200px 700px at 85% 0%, var(--r-bg1), transparent), var(--r-bg2, var(--r-bg1)); backdrop-filter: none; }
+.room .wheel-overlay .wheel-title { position: absolute; top: calc(36 * var(--qu)); left: calc(56 * var(--qu)); display: flex; align-items: center; height: calc(34 * var(--qu)); padding: 0 calc(14 * var(--qu)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted);
+  font-family: var(--r-font); font-size: calc(16 * var(--qf)); font-weight: 600; }
+.room .wheel-overlay .wheel-frame { flex: none; width: min(calc(560 * var(--qu)), 70vw); }
+.wheel-says { display: flex; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--qu)); width: calc(380 * var(--qu)); }
+.wheel-says-label { color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 600; }
+.room .wheel-overlay .wheel-result { min-height: 1.1em; padding: 0; border-radius: 0; background: none; color: var(--r-text); font-size: calc(52 * var(--qf)); font-weight: 800; line-height: 1.1; text-align: left; overflow-wrap: anywhere; }
+.room .wheel-overlay .wheel-result.shown { background: none; color: var(--r-text); }
+.wheel-says-sub { color: var(--r-muted); font-size: calc(19 * var(--qf)); line-height: 1.45; }
+/* A phone (RPhone_wheel): the result only. */
+.room .wheel-overlay.on-phone { flex-direction: column; gap: 14px; padding: 0 28px; text-align: center; }
+.room .wheel-overlay.on-phone .wheel-title { top: 14px; left: 16px; height: auto; padding: 0; background: none; font-size: calc(13px * var(--r-scale, 1)); }
+.wheel-glyph { display: grid; place-items: center; }
+.wheel-overlay.on-phone .wheel-says { align-items: center; gap: 14px; width: auto; }
+.room .wheel-overlay.on-phone .wheel-result { font-size: calc(30px * var(--r-scale, 1)); line-height: 1.15; text-align: center; }
+.wheel-overlay.on-phone .wheel-says-sub { font-size: calc(15px * var(--r-scale, 1)); }
+@media (max-aspect-ratio: 1/1) { .room .wheel-overlay:not(.on-phone) { flex-direction: column; } .room .wheel-overlay:not(.on-phone) .wheel-says { align-items: center; width: auto; text-align: center; } }
+
+/* An award's slide (RTv_award): its drawing, its name, who won it, the number. The slides are named chips. */
+.finale-icon { display: grid; place-items: center; color: var(--r-text); }
+.finale-icon .app-icon { width: clamp(56px, 12vw, 110px); height: clamp(56px, 12vw, 110px); }
+.room .finale .finale-stat { color: var(--r-muted); font-family: var(--r-font); font-size: clamp(.95rem, 2.4vw, 1.4rem); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.room .finale .finale-value { color: var(--r-muted); font-weight: 400; }
+.finale-heading-count { font-variant-numeric: tabular-nums; }
+.room .finale-dots { flex-wrap: wrap; justify-content: center; gap: 8px; }
+.room .finale-dots button { width: auto; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: 13px; font-weight: 600; }
+.room .finale-dots button[aria-pressed=true] { background: var(--r-text); color: var(--r-bg2, #111); }
+/* A phone: your own result first (RPhone_finale). */
+.finale-own { display: grid; justify-items: center; gap: 10px; width: 100%; padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); }
+.finale-own > p { margin: 0; }
+.finale-own-title { font-family: var(--r-heading-font); font-size: calc(30px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; }
+.finale-own-sub { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.45; }
+.finale-own-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 6px 0 0; }
+.finale-own-stats > div { display: flex; flex-direction: column; gap: 3px; padding: 12px 6px; border-radius: min(14px, var(--r-radius)); background: var(--r-surface); }
+.finale-own-stats dd { margin: 0; font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.finale-own-stats dt { color: var(--r-muted); font-size: calc(11px * var(--r-scale, 1)); }
+
+/* Shared screen at the end (RTv_finale, RTv_award): the awards fill the screen; the podium is the winner's slide. */
+.room.f-screen { --qu: min(100vw / 1440, 100dvh / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; }
+.room.f-screen > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+.room.f-screen > .room-bar :is(.brand, .room-connection) { display: none; }
+.room.f-screen .room-grid { flex: 1; display: flex; width: 100%; box-sizing: border-box; max-width: none; min-height: 0; margin: 0; padding: calc(36 * var(--qu)) calc(56 * var(--qu)) calc(32 * var(--qu)); }
+.room.f-screen .room-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.room.f-screen .room-main > div:has(> .finale) { flex: 1; display: flex; min-height: 0; }
+/* The podium and the Scores card carry the standings here; the long list is on the phones. */
+.room.f-screen .room-main > div:has(> section[aria-labelledby="scores-heading"]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.f-screen .finale { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: calc(22 * var(--qu)); min-height: 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+.room.f-screen .finale h2 { align-self: flex-start; display: flex; align-items: center; height: calc(34 * var(--qu)); margin: 0; padding: 0 calc(14 * var(--qu)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-family: var(--r-font); font-size: calc(16 * var(--qf)); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.room.f-screen .finale-slide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(16 * var(--qu)); min-height: 0; margin-top: calc(-40 * var(--qu)); }
+.room.f-screen .finale-icon .app-icon { width: calc(110 * var(--qu)); height: calc(110 * var(--qu)); }
+.room.f-screen .finale .finale-stat { font-size: calc(22 * var(--qf)); }
+.room.f-screen .finale-people { gap: calc(28 * var(--qu)); }
+.room.f-screen .finale-people span { display: flex; align-items: center; gap: calc(18 * var(--qu)); font-size: calc(68 * var(--qf)); line-height: 1.05; }
+.room.f-screen .finale-people span strong { font-weight: 800; }
+.room.f-screen .finale-people:has(span:nth-child(2)) span { font-size: calc(36 * var(--qf)); }
+.room.f-screen .finale-people .avatar { width: calc(84 * var(--qu)) !important; height: calc(84 * var(--qu)) !important; }
+.room.f-screen .finale .finale-value { font-size: calc(24 * var(--qf)); }
+.room.f-screen .finale-nav { display: none; }
+.room.f-screen .finale-dots { flex: none; gap: calc(10 * var(--qu)); margin-bottom: calc(-6 * var(--qu)); }
+.room.f-screen .finale-dots button { height: calc(30 * var(--qu)); padding: 0 calc(12 * var(--qu)); font-size: calc(13 * var(--qf)); }
+/* The podium. */
+.room.f-screen .finale-podium { justify-content: flex-end; gap: 0; margin-top: 0; }
+.finale-podium-title { flex: none; margin: calc(-10 * var(--qu)) 0 auto; font-family: var(--r-heading-font); font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
+.finale-podium ol { list-style: none; display: flex; align-items: flex-end; justify-content: center; gap: calc(18 * var(--qu)); margin: 0; padding: 0; }
+.finale-podium li { display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--qu)); width: calc(260 * var(--qu)); margin: 0; --medal: #e5e7eb; }
+.finale-podium li[data-place="1"] { --medal: #fbbf24; } .finale-podium li[data-place="3"] { --medal: #d97706; }
+.finale-podium .avatar { width: calc(84 * var(--qu)) !important; height: calc(84 * var(--qu)) !important; border-radius: 50%; background: var(--r-surface); box-shadow: 0 0 0 calc(5 * var(--qu)) var(--r-bg2, var(--r-bg1)), 0 0 0 calc(8 * var(--qu)) var(--medal); }
+.finale-podium li[data-place="1"] .avatar { width: calc(104 * var(--qu)) !important; height: calc(104 * var(--qu)) !important; }
+.finale-podium li strong { font-size: calc(26 * var(--qf)); font-weight: 800; }
+.finale-podium-points { color: var(--r-muted); font-size: calc(18 * var(--qf)); font-variant-numeric: tabular-nums; }
+.finale-podium-step { display: grid; place-items: start center; width: 100%; height: calc(150 * var(--qu)); box-sizing: border-box; padding-top: calc(18 * var(--qu)); border-radius: calc(18 * var(--qu)) calc(18 * var(--qu)) 0 0;
+  background: linear-gradient(var(--r-surface), color-mix(in srgb, var(--r-surface) 40%, transparent)); color: var(--medal); font-size: calc(54 * var(--qf)); font-weight: 800; }
+.finale-podium li[data-place="1"] .finale-podium-step { height: calc(210 * var(--qu)); } .finale-podium li[data-place="3"] .finale-podium-step { height: calc(100 * var(--qu)); }
+@media (prefers-reduced-motion: no-preference) { .finale-podium-step { transform-origin: bottom; animation: podium-grow 600ms cubic-bezier(.2, .8, .2, 1) both; } }
+@keyframes podium-grow { from { transform: scaleY(0); } }
+/* Confetti over the podium (the celebration's bits). */
+.finale-confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.room .finale-confetti i { position: absolute; top: -6%; left: var(--x); border-radius: 2px; font-size: 0; animation: celebration-fall 3.4s var(--delay) linear infinite; }
+@media (prefers-reduced-motion: reduce) { .finale-confetti { display: none; } }
+/* A phone at the end (RPhone_finale): the awards' name as the quiet line, your own result large, the awards under it. */
+.room.f-phone:not(.offline) > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+.room.f-phone:not(.offline) > .room-bar :is(.brand, .room-connection) { display: none; }
+.room.f-phone .room-grid { padding: 14px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+.room.f-phone .finale { justify-items: stretch; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+.room.f-phone .finale h2 { justify-self: start; color: var(--r-muted); font-family: var(--r-font); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.room.f-phone .finale-own { gap: 14px; padding: 48px 12px 28px; }
+.room.f-phone .finale-own-icon .app-icon { width: 96px; height: 96px; }
+.room.f-phone .finale-slide { padding-top: 8px; }
+.room.f-phone .finale-icon .app-icon { width: 56px; height: 56px; }
+.room.f-phone .finale-people span { font-size: 1.1rem; }
+.room.f-phone .finale-people .avatar { width: 56px !important; height: 56px !important; }
+.room.f-phone .finale-nav, .room.f-phone .finale-dots { justify-self: center; }

@@ -4,7 +4,7 @@ import { scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSett
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
-import { isVoteSource, judging, minigameRules, parseDefinition, stagePlaces, type StageDefinition } from './definition.js';
+import { isVoteSource, judging, minigameRules, parseDefinition, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { readGraphPlayback } from '../minigames/draw-the-graph/playback.js';
@@ -23,6 +23,12 @@ import { answerKeyFor, stageTeams, teamContext, teamStandings } from './teams/te
 import { actorKey, authorize, EligibilitySchema, TrustedActorSchema, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
 
 type Input = Extract<StageDefinition, { kind: 'collect' }>['input'];
+/** “Part 4 of 8”: where this stage is in a scene with several parts (nothing for a scene with one). */
+function stageEntryParts(definition: GameDefinition, nodeKey: string, stageKey: string) {
+  const stages = definition.nodes.find(node => node.key === nodeKey)?.stages ?? []; const at = stages.findIndex(stage => stage.key === stageKey);
+  return stages.length > 1 && at >= 0 ? { part: { index: at + 1, count: stages.length } } : {};
+}
+
 // The stored item order may be the answer. Each viewer gets a stable shuffle,
 // identical after a refresh, that reveals nothing about the authored order.
 function publicInput(input: Input, seed: string): Input {
@@ -73,7 +79,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const stageEntry = entry?.stage;
       const eligible = current ? EligibilitySchema.safeParse(current.eligibility) : null;
       // Only answers count; the turns of a relay drawing are parts, not answers.
-      const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true } }) : [];
+      // The last revealed round that gave players points: what a scoreboard shows as each player's gain and move.
+      const lastScored = await tx.stageRun.findFirst({ where: { sessionId: session.id, revealedAt: { not: null }, scores: { some: { recipientPlayerId: { not: null } } } }, orderBy: { revealedAt: 'desc' }, select: { id: true } });
+      const lastAwards = lastScored ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: lastScored.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
+      const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true }, orderBy: { receivedAt: 'asc' } }) : [];
       const judged = current && stageEntry && judging(stageEntry) ? await tx.stageJudgment.findMany({ where: { stageRunId: current.id }, select: { playerId: true }, orderBy: { playerId: 'asc' } }) : [];
       const revealed = Boolean(current?.revealedAt);
       const awards = current && revealed ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: current.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
@@ -83,7 +92,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const playerTotals = new Map(totals.filter(row => row.recipientPlayerId !== null).map(row => [row.recipientPlayerId!, row._sum.amountMilli ?? 0n]));
       const answer = !revealed || stageEntry?.kind !== 'collect' ? null
         : stageEntry.input.kind === 'choice' ? { kind: 'choice', correctChoiceKey: stageEntry.scoring.kind === 'correct-choice' ? stageEntry.scoring.correctChoiceKey : null,
-          counts: stageEntry.input.options.map(option => ({ choiceKey: option.key, count: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === option.key; }).length })) }
+          counts: stageEntry.input.options.map(option => ({ choiceKey: option.key, count: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === option.key; }).length })),
+          // Who had it right, in the order the answers came in (the rows are sorted by the time they were received).
+          ...(stageEntry.scoring.kind === 'correct-choice' && submissions.every(row => row.playerId) ? { correctIds: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === (stageEntry.scoring as { correctChoiceKey: string }).correctChoiceKey; }).map(row => row.playerId!) } : {}) }
         : stageEntry.input.kind === 'media' ? { kind: 'media', entries: (await tx.asset.findMany({ where: { stageRunId: current!.id, submissionId: { not: null } }, select: { id: true, playerId: true, kind: true }, orderBy: { createdAt: 'asc' } })).map(asset => ({ playerId: asset.playerId, assetId: asset.id, mediaKind: asset.kind.toLowerCase() })) }
         : stageEntry.input.kind === 'drawing' ? { kind: 'drawing', entries: (await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true }, orderBy: { receivedAt: 'asc' } }))
           .map(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'drawing' ? { playerId: row.playerId, teamId: row.teamId, assetId: value.data.assetId } : null; }).filter(entry => entry !== null) }
@@ -175,6 +186,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,
           timerMs: 'durationMs' in entry.stage && typeof entry.stage.durationMs === 'number' ? entry.stage.durationMs : null,
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
+          // Who answered (never what): the faces next to “7 of 9 answered”. Left out where teams answer as one.
+          ...(entry.stage.kind === 'collect' && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
+          ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),
           submittedCount: submissions.length, eligibleCount: choice ? choice.voterCount : eligible?.success ? eligible.data.playerIds.length : 0,
           // The host's judging: a challenge, or a writing, upload or drawing round with host points.
           challenge: judging(entry.stage) ? { maxAwardMilli: judging(entry.stage)!.maxAwardMilli, placesMilli: stagePlaces(entry.stage), judgedPlayerIds: judged.map(row => row.playerId), judgedTeamIds: [...new Set(judged.map(row => context?.teamOf.get(row.playerId)).filter(id => id !== undefined))] } : null,
@@ -206,6 +220,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         serverTime: clock().toISOString(),
         ownSubmission: own && ownValue ? { id: own.id, value: ownValue } : null,
         standings: totals.filter(row => row.recipientPlayerId !== null).map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
+        ...(lastAwards.length ? { lastAwards: lastAwards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })) } : {}),
         teamStandings: await teamStandings(tx, session.id, playerTotals),
         presentation: viewPresentation(definition.presentation, entry?.stage.presentation),
         wheel: await wheelView(tx, session.id, definition, current, actor.data.role === 'host'),

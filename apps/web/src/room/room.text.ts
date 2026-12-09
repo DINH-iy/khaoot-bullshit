@@ -35,6 +35,16 @@ export const ROOM_TEXTS = defineTexts('room', {
   stepsVote: 'Your team votes on every choice; who does not vote in time is not counted.', stepsCaptain: 'The captain makes every choice for the team.', stepsAnyone: 'Anyone in the team taps the choice you agree on.',
   sips: 'Sips when wrong: {sips} (rounds 1 to 4)', rainbow: 'Rainbow: with three different suits showing, round 4 lets the team call a rainbow. Right: the other teams drink the last round’s sips. Wrong: the team drinks them.', blindRound: 'Blind round: you see your drawing only once it is sent.',
   scores: 'Scores', close: 'Close', and: '{list} and {last}',
+  // Question rounds (question-stage.tsx, canvas page 17).
+  questionOf: 'Question {index} of {count}', writingRound: 'Writing round', orderRound: 'Put in order', drawingRound: 'Drawing round', pictureRound: 'Picture round', canChange: 'you can still change it', whoAnswered: 'Who has answered', answeredOne: 'answered', moreSeats: '{count} more', orderHint: 'Put them in order on your phone.', writeHint: 'Write your answer on your phone.', drawHint: 'Draw on your phone. The drawings show here after time is up.', uploadHint: 'Send a picture from your phone. It shows here at the reveal.',
+  // The answer revealed (reveal-stage.tsx, canvas page 20).
+  correct: 'Correct!', notThisTime: 'Not this time', itWasRight: '{answer} it was.', itWas: 'It was {answer}.', fastestYou: 'You were the fastest.', nthFastest: 'You were the {place} fastest.', youPicked: 'You picked {answer}.', youPickedOne: 'You picked {answer}, like 1 other.', youPickedMany: 'You picked {answer}, like {count} others.', noAnswer: 'You did not answer.', pointsTotal: '{points} points', behind: '{points} behind {name}', inTheLead: 'In the lead', movedUp: 'up', movedDown: 'down', gotRight: '{count} of {total} got it right', fastest: 'fastest: {name}', correctMark: 'Correct',
+  // The scoreboard (results.tsx, canvas page 20).
+  playersN: '{count} players', playersOne: '1 player',
+  // Celebration, wheel and the end of the game (canvas page 20).
+  roundWon: 'Round won', gameWon: 'Game won', cheerOnScreen: 'Your team’s cheer is on the big screen.', wheelSays: 'The wheel says', wheelStays: 'It stays in the corner until the next spin.', wheelLanded: 'The wheel landed on it.', winnersOf: '{title}: the winners', youCame: 'You came {place}!', youWon: 'And you won “{award}”.', youWonMany: 'And you won {count} awards.', niceGame: 'Nice game, {name}.', statPoints: 'points', statPlace: 'place of {count}', statAwards: 'awards won', pointsN: '{points} points',
+  // Result cards one at a time on the shared screen (results.tsx, board RTv_cards).
+  drawnBy: 'Drawn by', sentBy: 'Sent by', writtenBy: 'Written by', cardOf: 'Card {current} of {total}', hostClicksOn: 'the host clicks on', votesN: '{count} votes', votesOne: '1 vote',
 }, {
   nl: {
     linked: 'Deze telefoon speelt nu als {name}. Doe mee in elke kamer en je bent {name}.', linkBroken: 'Deze persoonlijke link werkt niet meer. Vraag de organisator om een nieuwe.',
@@ -65,6 +75,16 @@ export const ROOM_TEXTS = defineTexts('room', {
     stepsVote: 'Je team stemt over elke keuze; wie niet op tijd stemt, telt niet mee.', stepsCaptain: 'De aanvoerder maakt elke keuze voor het team.', stepsAnyone: 'Iemand in het team tikt de keuze aan waar jullie het over eens zijn.',
     sips: 'Slokken bij een fout: {sips} (rondes 1 tot 4)', rainbow: 'Regenboog: liggen er drie verschillende kleuren, dan mag het team in ronde 4 regenboog roepen. Goed: de andere teams drinken de slokken van de laatste ronde. Fout: het team drinkt ze zelf.', blindRound: 'Blinde ronde: je ziet je tekening pas als hij verstuurd is.',
     scores: 'Scores', close: 'Sluiten', and: '{list} en {last}',
+    // English until the language pass.
+    questionOf: 'Question {index} of {count}', writingRound: 'Writing round', orderRound: 'Put in order', drawingRound: 'Drawing round', pictureRound: 'Picture round', canChange: 'you can still change it', whoAnswered: 'Who has answered', answeredOne: 'answered', moreSeats: '{count} more', orderHint: 'Put them in order on your phone.', writeHint: 'Write your answer on your phone.', drawHint: 'Draw on your phone. The drawings show here after time is up.', uploadHint: 'Send a picture from your phone. It shows here at the reveal.',
+    // English until the language pass.
+    correct: 'Correct!', notThisTime: 'Not this time', itWasRight: '{answer} it was.', itWas: 'It was {answer}.', fastestYou: 'You were the fastest.', nthFastest: 'You were the {place} fastest.', youPicked: 'You picked {answer}.', youPickedOne: 'You picked {answer}, like 1 other.', youPickedMany: 'You picked {answer}, like {count} others.', noAnswer: 'You did not answer.', pointsTotal: '{points} points', behind: '{points} behind {name}', inTheLead: 'In the lead', movedUp: 'up', movedDown: 'down', gotRight: '{count} of {total} got it right', fastest: 'fastest: {name}', correctMark: 'Correct',
+    // English until the language pass.
+    playersN: '{count} players', playersOne: '1 player',
+    // English until the language pass.
+    roundWon: 'Round won', gameWon: 'Game won', cheerOnScreen: 'Your team’s cheer is on the big screen.', wheelSays: 'The wheel says', wheelStays: 'It stays in the corner until the next spin.', wheelLanded: 'The wheel landed on it.', winnersOf: '{title}: the winners', youCame: 'You came {place}!', youWon: 'And you won “{award}”.', youWonMany: 'And you won {count} awards.', niceGame: 'Nice game, {name}.', statPoints: 'points', statPlace: 'place of {count}', statAwards: 'awards won', pointsN: '{points} points',
+    // English until the language pass.
+    drawnBy: 'Drawn by', sentBy: 'Sent by', writtenBy: 'Written by', cardOf: 'Card {current} of {total}', hostClicksOn: 'the host clicks on', votesN: '{count} votes', votesOne: '1 vote',
   },
   de: {
     linked: 'Dieses Handy spielt jetzt als {name}. Tritt einem beliebigen Raum bei und du bist {name}.', linkBroken: 'Dieser persönliche Link funktioniert nicht mehr. Bitte den Veranstalter um einen neuen.',
@@ -95,6 +115,16 @@ export const ROOM_TEXTS = defineTexts('room', {
     stepsVote: 'Dein Team stimmt über jede Wahl ab; wer nicht rechtzeitig abstimmt, zählt nicht.', stepsCaptain: 'Der Kapitän trifft jede Wahl für das Team.', stepsAnyone: 'Irgendwer im Team tippt die Wahl an, auf die ihr euch einigt.',
     sips: 'Schlucke bei einem Fehler: {sips} (Runden 1 bis 4)', rainbow: 'Regenbogen: Liegen drei verschiedene Farben, darf das Team in Runde 4 Regenbogen sagen. Richtig: Die anderen Teams trinken die Schlucke der letzten Runde. Falsch: Das Team trinkt sie selbst.', blindRound: 'Blinde Runde: Du siehst deine Zeichnung erst, wenn sie geschickt ist.',
     scores: 'Punkte', close: 'Schließen', and: '{list} und {last}',
+    // English until the language pass.
+    questionOf: 'Question {index} of {count}', writingRound: 'Writing round', orderRound: 'Put in order', drawingRound: 'Drawing round', pictureRound: 'Picture round', canChange: 'you can still change it', whoAnswered: 'Who has answered', answeredOne: 'answered', moreSeats: '{count} more', orderHint: 'Put them in order on your phone.', writeHint: 'Write your answer on your phone.', drawHint: 'Draw on your phone. The drawings show here after time is up.', uploadHint: 'Send a picture from your phone. It shows here at the reveal.',
+    // English until the language pass.
+    correct: 'Correct!', notThisTime: 'Not this time', itWasRight: '{answer} it was.', itWas: 'It was {answer}.', fastestYou: 'You were the fastest.', nthFastest: 'You were the {place} fastest.', youPicked: 'You picked {answer}.', youPickedOne: 'You picked {answer}, like 1 other.', youPickedMany: 'You picked {answer}, like {count} others.', noAnswer: 'You did not answer.', pointsTotal: '{points} points', behind: '{points} behind {name}', inTheLead: 'In the lead', movedUp: 'up', movedDown: 'down', gotRight: '{count} of {total} got it right', fastest: 'fastest: {name}', correctMark: 'Correct',
+    // English until the language pass.
+    playersN: '{count} players', playersOne: '1 player',
+    // English until the language pass.
+    roundWon: 'Round won', gameWon: 'Game won', cheerOnScreen: 'Your team’s cheer is on the big screen.', wheelSays: 'The wheel says', wheelStays: 'It stays in the corner until the next spin.', wheelLanded: 'The wheel landed on it.', winnersOf: '{title}: the winners', youCame: 'You came {place}!', youWon: 'And you won “{award}”.', youWonMany: 'And you won {count} awards.', niceGame: 'Nice game, {name}.', statPoints: 'points', statPlace: 'place of {count}', statAwards: 'awards won', pointsN: '{points} points',
+    // English until the language pass.
+    drawnBy: 'Drawn by', sentBy: 'Sent by', writtenBy: 'Written by', cardOf: 'Card {current} of {total}', hostClicksOn: 'the host clicks on', votesN: '{count} votes', votesOne: '1 vote',
   },
   ro: {
     linked: 'Acest telefon joacă acum ca {name}. Intră în orice cameră și ești {name}.', linkBroken: 'Acest link personal nu mai funcționează. Cere-i organizatorului unul nou.',
@@ -125,6 +155,16 @@ export const ROOM_TEXTS = defineTexts('room', {
     stepsVote: 'Echipa ta votează fiecare alegere; cine nu votează la timp nu se numără.', stepsCaptain: 'Căpitanul face fiecare alegere pentru echipă.', stepsAnyone: 'Oricine din echipă atinge alegerea asupra căreia sunteți de acord.',
     sips: 'Înghițituri la greșeală: {sips} (rundele 1-4)', rainbow: 'Curcubeu: cu trei simboluri diferite pe masă, în runda 4 echipa poate cere curcubeu. Corect: celelalte echipe beau înghițiturile ultimei runde. Greșit: echipa le bea.', blindRound: 'Rundă oarbă: îți vezi desenul abia după ce e trimis.',
     scores: 'Scoruri', close: 'Închide', and: '{list} și {last}',
+    // English until the language pass.
+    questionOf: 'Question {index} of {count}', writingRound: 'Writing round', orderRound: 'Put in order', drawingRound: 'Drawing round', pictureRound: 'Picture round', canChange: 'you can still change it', whoAnswered: 'Who has answered', answeredOne: 'answered', moreSeats: '{count} more', orderHint: 'Put them in order on your phone.', writeHint: 'Write your answer on your phone.', drawHint: 'Draw on your phone. The drawings show here after time is up.', uploadHint: 'Send a picture from your phone. It shows here at the reveal.',
+    // English until the language pass.
+    correct: 'Correct!', notThisTime: 'Not this time', itWasRight: '{answer} it was.', itWas: 'It was {answer}.', fastestYou: 'You were the fastest.', nthFastest: 'You were the {place} fastest.', youPicked: 'You picked {answer}.', youPickedOne: 'You picked {answer}, like 1 other.', youPickedMany: 'You picked {answer}, like {count} others.', noAnswer: 'You did not answer.', pointsTotal: '{points} points', behind: '{points} behind {name}', inTheLead: 'In the lead', movedUp: 'up', movedDown: 'down', gotRight: '{count} of {total} got it right', fastest: 'fastest: {name}', correctMark: 'Correct',
+    // English until the language pass.
+    playersN: '{count} players', playersOne: '1 player',
+    // English until the language pass.
+    roundWon: 'Round won', gameWon: 'Game won', cheerOnScreen: 'Your team’s cheer is on the big screen.', wheelSays: 'The wheel says', wheelStays: 'It stays in the corner until the next spin.', wheelLanded: 'The wheel landed on it.', winnersOf: '{title}: the winners', youCame: 'You came {place}!', youWon: 'And you won “{award}”.', youWonMany: 'And you won {count} awards.', niceGame: 'Nice game, {name}.', statPoints: 'points', statPlace: 'place of {count}', statAwards: 'awards won', pointsN: '{points} points',
+    // English until the language pass.
+    drawnBy: 'Drawn by', sentBy: 'Sent by', writtenBy: 'Written by', cardOf: 'Card {current} of {total}', hostClicksOn: 'the host clicks on', votesN: '{count} votes', votesOne: '1 vote',
   },
 });
 /** How a connection state looks to the person (the code compares the English values). */

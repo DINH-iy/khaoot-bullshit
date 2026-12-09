@@ -36,6 +36,8 @@ export const HOST_TEXTS = defineTexts('host', {
   seatApproval: 'Ask me before a new phone takes over a seat', seatRequests: 'Seat requests', aPlayer: 'a player',
   seatWanted: 'A new phone wants {name}’s seat.', seatWantedConnected: 'A new phone wants {name}’s seat (their current phone is connected; approving disconnects it).', approveFor: 'Approve for {name}', denyFor: 'Deny for {name}',
     seatFailed: 'That did not go through. The request may have expired; the list is up to date again.',
+  // Save on tap (room settings and Game settings › Room).
+  sSaveOnTap: 'A tap saves the answer (it can still be changed)',
 }, {
   nl: {
     hostNotes: 'Hostnotities', backToEditor: 'Terug naar de editor', backToRoom: 'Terug naar de kamer',
@@ -68,6 +70,8 @@ export const HOST_TEXTS = defineTexts('host', {
     seatApproval: 'Vraag het mij voordat een nieuwe telefoon een plek overneemt', seatRequests: 'Plekverzoeken', aPlayer: 'een speler',
     seatWanted: 'Een nieuwe telefoon wil de plek van {name}.', seatWantedConnected: 'Een nieuwe telefoon wil de plek van {name} (hun huidige telefoon is verbonden; goedkeuren verbreekt die).', approveFor: 'Goedkeuren voor {name}', denyFor: 'Weigeren voor {name}',
     seatFailed: 'Dat ging niet door. Het verzoek is misschien verlopen; de lijst is weer bij.',
+    // English until the language pass.
+    sSaveOnTap: 'A tap saves the answer (it can still be changed)',
   },
   de: {
     hostNotes: 'Notizen für den Host', backToEditor: 'Zurück zum Editor', backToRoom: 'Zurück zum Raum',
@@ -100,6 +104,8 @@ export const HOST_TEXTS = defineTexts('host', {
     seatApproval: 'Frag mich, bevor ein neues Handy einen Platz übernimmt', seatRequests: 'Platzanfragen', aPlayer: 'ein Spieler',
     seatWanted: 'Ein neues Handy möchte den Platz von {name}.', seatWantedConnected: 'Ein neues Handy möchte den Platz von {name} (das aktuelle Handy ist verbunden; Zustimmen trennt es).', approveFor: 'Für {name} zustimmen', denyFor: 'Für {name} ablehnen',
     seatFailed: 'Das ging nicht durch. Die Anfrage ist vielleicht abgelaufen; die Liste ist wieder aktuell.',
+    // English until the language pass.
+    sSaveOnTap: 'A tap saves the answer (it can still be changed)',
   },
   ro: {
     hostNotes: 'Notițele gazdei', backToEditor: 'Înapoi la editor', backToRoom: 'Înapoi la cameră',
@@ -132,5 +138,7 @@ export const HOST_TEXTS = defineTexts('host', {
     seatApproval: 'Întreabă-mă înainte ca un telefon nou să preia un loc', seatRequests: 'Cereri de loc', aPlayer: 'un jucător',
     seatWanted: 'Un telefon nou vrea locul lui {name}.', seatWantedConnected: 'Un telefon nou vrea locul lui {name} (telefonul actual este conectat; aprobarea îl deconectează).', approveFor: 'Aprobă pentru {name}', denyFor: 'Refuză pentru {name}',
     seatFailed: 'Nu a mers. Cererea poate să fi expirat; lista este din nou la zi.',
+    // English until the language pass.
+    sSaveOnTap: 'A tap saves the answer (it can still be changed)',
   },
 });

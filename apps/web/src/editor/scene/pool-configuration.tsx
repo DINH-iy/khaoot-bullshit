@@ -11,11 +11,11 @@ import './pool-configuration.css';
 
 const TEXTS = defineTexts('configure-pool', {
   title: 'Configure 8-ball pool', configure: 'Configure pool', match: 'Match', table: 'Table', points: 'Points', preview: 'Pool table preview',
-  apply: 'Apply changes', cancel: 'Cancel',
+  apply: 'Apply changes', cancel: 'Cancel', close: 'Close',
 }, {
-  nl: { title: '8-ball pool instellen', configure: 'Pool instellen', match: 'Wedstrijd', table: 'Tafel', points: 'Punten', preview: 'Voorbeeld pooltafel', apply: 'Wijzigingen toepassen', cancel: 'Annuleren' },
-  de: { title: '8-Ball-Billard konfigurieren', configure: 'Billard einstellen', match: 'Partie', table: 'Tisch', points: 'Punkte', preview: 'Billardtisch-Vorschau', apply: 'Änderungen übernehmen', cancel: 'Abbrechen' },
-  ro: { title: 'Configurează biliardul 8-ball', configure: 'Setări biliard', match: 'Meci', table: 'Masă', points: 'Puncte', preview: 'Previzualizare masă de biliard', apply: 'Aplică modificările', cancel: 'Anulează' },
+  nl: { title: '8-ball pool instellen', configure: 'Pool instellen', match: 'Wedstrijd', table: 'Tafel', points: 'Punten', preview: 'Voorbeeld pooltafel', apply: 'Wijzigingen toepassen', cancel: 'Annuleren', close: 'Sluiten' },
+  de: { title: '8-Ball-Billard konfigurieren', configure: 'Billard einstellen', match: 'Partie', table: 'Tisch', points: 'Punkte', preview: 'Billardtisch-Vorschau', apply: 'Änderungen übernehmen', cancel: 'Abbrechen', close: 'Schließen' },
+  ro: { title: 'Configurează biliardul 8-ball', configure: 'Setări biliard', match: 'Meci', table: 'Masă', points: 'Puncte', preview: 'Previzualizare masă de biliard', apply: 'Aplică modificările', cancel: 'Anulează', close: 'Închide' },
 });
 
 type Props = { stage: Stage; onChange: (stage: Stage, field: string) => void; addTeams?: ((stage: Stage) => void) | undefined };
@@ -57,11 +57,19 @@ function PoolDialog({ stage, onChange, addTeams, close }: Props & { close: () =>
   return <dialog ref={ref} aria-labelledby={title} className="scene-preview-dialog minigame-configuration pool-configuration"
     onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
     <div className="configuration-window">
-      <header><h2 id={title}>{t('title')}</h2></header>
-      <div className="segmented pool-configuration-tabs" role="group" aria-label={t('title')}>
-        {(['match', 'table', 'points'] as const).map(key => <button key={key} type="button" aria-pressed={panel === key} onClick={() => setPanel(key)}>{t(key)}</button>)}
-      </div>
+      {/* Board Ed_pool: the parts as a small segmented control in the head, the table always in view on the left. */}
+      <header><Icon name="circle-dot" size={18} /><h2 id={title}>{t('title')}</h2>
+        <div className="segmented pool-configuration-tabs" role="group" aria-label={t('title')}>
+          {(['match', 'table', 'points'] as const).map(key => <button key={key} type="button" aria-pressed={panel === key} onClick={() => setPanel(key)}>{t(key)}</button>)}
+        </div>
+        <button type="button" className="pool-close" aria-label={t('close')} title={t('close')} onClick={close}><Icon name="x" size={18} /></button></header>
+      <div className="pool-body">
+      <canvas className="pool-config-table" width={POOL_CANVAS_WIDTH} height={POOL_CANVAS_HEIGHT} role="img" aria-label={t('preview')} ref={canvas => {
+        const ctx = canvas?.getContext('2d');
+        if (ctx) { const start = { ...previewStart, side: previewSide }; paintPool(ctx, rackPool(start), { start, felt: previewFelt }); }
+      }} />
       <div className="configuration-fields" role="region" aria-label={t(panel)}>
+        <p className="pool-part">{t(panel)}</p>
         {panel === 'match' && <>
           <DuelFields part="matchup" stage={draft} onChange={setDraft} addTeams={addTeams ? () => { addTeams(draft); close(); } : undefined} />
           {draft['pick'] !== 'teams' && <label className="ed-inline">{inspector('bettingTime')}
@@ -74,14 +82,9 @@ function PoolDialog({ stage, onChange, addTeams, close }: Props & { close: () =>
               }} />{inspector('sec')}</span>
           </label>}
         </>}
-        {panel === 'table' && <>
-          <canvas className="pool-config-table" width={POOL_CANVAS_WIDTH} height={POOL_CANVAS_HEIGHT} role="img" aria-label={t('preview')} ref={canvas => {
-            const ctx = canvas?.getContext('2d');
-            if (ctx) { const start = { ...previewStart, side: previewSide }; paintPool(ctx, rackPool(start), { start, felt: previewFelt }); }
-          }} />
-          <DuelFields part="table" stage={draft} onChange={setDraft} />
-        </>}
+        {panel === 'table' && <DuelFields part="table" stage={draft} onChange={setDraft} />}
         {panel === 'points' && <DuelFields part="points" stage={draft} onChange={setDraft} />}
+      </div>
       </div>
       <footer className="configuration-actions">
         <button type="button" className="small-button" onClick={close}>{t('cancel')}</button>

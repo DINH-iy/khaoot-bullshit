@@ -47,6 +47,20 @@ export const SETTINGS_TEXTS = defineTexts('editor-settings', {
   // live/presence.tsx
   alsoHere: 'Also here', alsoEditing: 'Also editing this game now', everyoneEditing: 'Everyone editing now', youAre: 'You are {name}: change your name', unnamed: 'unnamed', youAreTitle: 'You are {name}',
   yourName: 'Your name, as others editing see it', yourNameLabel: 'Your name, as others editing this game see it',
+  // Room in the board's rows (DlgRoom), English only for now.
+  changed: 'Changed', rSaveOnTap: 'A tap saves the answer', rSaveOnTapHint: 'It can still be changed until the round ends.', rReactions: 'Players can send reactions to the screen', rSoundboard: 'Players can play sounds on the shared screen', rSoundboardHint: 'One at a time, 20 s apart.', rEventSounds: 'The shared screen plays short sounds', rEventSoundsHint: 'Choose and listen to each one.', backToStandard: 'Back to standard', nChanged: '{count} changed',
+  // Side games as on the board (DlgSide), English only for now.
+  phonesOffer: 'While players wait, their phones offer', withChipsShort: 'With chips', gSlots: 'Slot machine', gBlackjack: 'Blackjack', gPacks: 'Packs', gChallenges: 'Challenges', solo: 'Solo', versus: 'Player to player', sideHostNote: 'The host can change all of this in the room, also before the game starts.',
+  // Wheels in two panes (DlgWheels, DlgWheelNew, DlgEntryNew), English only for now.
+  wheelPlus: 'Wheel', entriesCount: '{count} entries', usedIn: 'Used in {scenes}', notUsed: 'Not used in any scene', wheelLine: '{count} entries · {scenes}', wheelsList: "The game's wheels",
+  // Game settings on a phone (EditorDialogPhone), English only for now.
+  allParts: 'All settings',
+  // End awards as on the board (DlgAwards), English only for now.
+  awardsDrag: "Drag to change the order. Click a title to give it your own name; players see it in the game's language.",
+  // Add an award as on the board (DlgAwardsAdd), English only for now.
+  awardGoesLast: 'Goes to the end of the list', findAward: 'Find an award', notYet: 'Not in this game yet',
+  // Share & invite as on the board (DlgShare), English only for now.
+  shareTitle: 'Share & invite', shareSub: 'People only see games they made and games shared with them.', copyLink: 'Copy link', linkCopiedShort: 'Link copied', rightsInAdmin: 'Give editing rights in Admin first', inviteWarn: 'The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.',
 }, {
   nl: {
     gameSettings: 'Spelinstellingen', close: 'Sluiten', intro: 'Deze gelden voor het hele spel. De eigen instellingen van een scène staan in het paneel dat opengaat als je hem kiest.',
@@ -88,6 +102,20 @@ export const SETTINGS_TEXTS = defineTexts('editor-settings', {
     linkToGame: 'Link naar dit spel', copied: 'Gekopieerd ✓', copy: 'Kopiëren',
     alsoHere: 'Ook hier', alsoEditing: 'Bewerken dit spel nu ook', everyoneEditing: 'Iedereen die nu bewerkt', youAre: 'Jij bent {name}: je naam veranderen', unnamed: 'naamloos', youAreTitle: 'Jij bent {name}',
     yourName: 'Je naam, zoals anderen die bewerken hem zien', yourNameLabel: 'Je naam, zoals anderen die dit spel bewerken hem zien',
+    // English until the language pass.
+    changed: 'Changed', rSaveOnTap: 'A tap saves the answer', rSaveOnTapHint: 'It can still be changed until the round ends.', rReactions: 'Players can send reactions to the screen', rSoundboard: 'Players can play sounds on the shared screen', rSoundboardHint: 'One at a time, 20 s apart.', rEventSounds: 'The shared screen plays short sounds', rEventSoundsHint: 'Choose and listen to each one.', backToStandard: 'Back to standard', nChanged: '{count} changed',
+    // English until the language pass.
+    phonesOffer: 'While players wait, their phones offer', withChipsShort: 'With chips', gSlots: 'Slot machine', gBlackjack: 'Blackjack', gPacks: 'Packs', gChallenges: 'Challenges', solo: 'Solo', versus: 'Player to player', sideHostNote: 'The host can change all of this in the room, also before the game starts.',
+    // English until the language pass.
+    wheelPlus: 'Wheel', entriesCount: '{count} entries', usedIn: 'Used in {scenes}', notUsed: 'Not used in any scene', wheelLine: '{count} entries · {scenes}', wheelsList: "The game's wheels",
+    // English until the language pass.
+    allParts: 'All settings',
+    // English until the language pass.
+    awardsDrag: "Drag to change the order. Click a title to give it your own name; players see it in the game's language.",
+    // English until the language pass.
+    awardGoesLast: 'Goes to the end of the list', findAward: 'Find an award', notYet: 'Not in this game yet',
+    // English until the language pass.
+    shareTitle: 'Share & invite', shareSub: 'People only see games they made and games shared with them.', copyLink: 'Copy link', linkCopiedShort: 'Link copied', rightsInAdmin: 'Give editing rights in Admin first', inviteWarn: 'The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.',
   },
   de: {
     gameSettings: 'Spieleinstellungen', close: 'Schließen', intro: 'Diese gelten für das ganze Spiel. Die eigenen Einstellungen einer Szene stehen im Bereich, der sich öffnet, wenn du sie auswählst.',
@@ -129,6 +157,20 @@ export const SETTINGS_TEXTS = defineTexts('editor-settings', {
     linkToGame: 'Link zu diesem Spiel', copied: 'Kopiert ✓', copy: 'Kopieren',
     alsoHere: 'Auch hier', alsoEditing: 'Bearbeiten dieses Spiel gerade auch', everyoneEditing: 'Alle, die gerade bearbeiten', youAre: 'Du bist {name}: Namen ändern', unnamed: 'ohne Namen', youAreTitle: 'Du bist {name}',
     yourName: 'Dein Name, wie andere Bearbeitende ihn sehen', yourNameLabel: 'Dein Name, wie andere Bearbeitende dieses Spiels ihn sehen',
+    // English until the language pass.
+    changed: 'Changed', rSaveOnTap: 'A tap saves the answer', rSaveOnTapHint: 'It can still be changed until the round ends.', rReactions: 'Players can send reactions to the screen', rSoundboard: 'Players can play sounds on the shared screen', rSoundboardHint: 'One at a time, 20 s apart.', rEventSounds: 'The shared screen plays short sounds', rEventSoundsHint: 'Choose and listen to each one.', backToStandard: 'Back to standard', nChanged: '{count} changed',
+    // English until the language pass.
+    phonesOffer: 'While players wait, their phones offer', withChipsShort: 'With chips', gSlots: 'Slot machine', gBlackjack: 'Blackjack', gPacks: 'Packs', gChallenges: 'Challenges', solo: 'Solo', versus: 'Player to player', sideHostNote: 'The host can change all of this in the room, also before the game starts.',
+    // English until the language pass.
+    wheelPlus: 'Wheel', entriesCount: '{count} entries', usedIn: 'Used in {scenes}', notUsed: 'Not used in any scene', wheelLine: '{count} entries · {scenes}', wheelsList: "The game's wheels",
+    // English until the language pass.
+    allParts: 'All settings',
+    // English until the language pass.
+    awardsDrag: "Drag to change the order. Click a title to give it your own name; players see it in the game's language.",
+    // English until the language pass.
+    awardGoesLast: 'Goes to the end of the list', findAward: 'Find an award', notYet: 'Not in this game yet',
+    // English until the language pass.
+    shareTitle: 'Share & invite', shareSub: 'People only see games they made and games shared with them.', copyLink: 'Copy link', linkCopiedShort: 'Link copied', rightsInAdmin: 'Give editing rights in Admin first', inviteWarn: 'The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.',
   },
   ro: {
     gameSettings: 'Setările jocului', close: 'Închide', intro: 'Acestea se aplică întregului joc. Setările proprii ale unei scene sunt în panoul care se deschide când o alegi.',
@@ -170,5 +212,19 @@ export const SETTINGS_TEXTS = defineTexts('editor-settings', {
     linkToGame: 'Link către acest joc', copied: 'Copiat ✓', copy: 'Copiază',
     alsoHere: 'Tot aici', alsoEditing: 'Editează și ei acest joc acum', everyoneEditing: 'Toți cei care editează acum', youAre: 'Ești {name}: schimbă-ți numele', unnamed: 'fără nume', youAreTitle: 'Ești {name}',
     yourName: 'Numele tău, așa cum îl văd ceilalți care editează', yourNameLabel: 'Numele tău, așa cum îl văd ceilalți care editează acest joc',
+    // English until the language pass.
+    changed: 'Changed', rSaveOnTap: 'A tap saves the answer', rSaveOnTapHint: 'It can still be changed until the round ends.', rReactions: 'Players can send reactions to the screen', rSoundboard: 'Players can play sounds on the shared screen', rSoundboardHint: 'One at a time, 20 s apart.', rEventSounds: 'The shared screen plays short sounds', rEventSoundsHint: 'Choose and listen to each one.', backToStandard: 'Back to standard', nChanged: '{count} changed',
+    // English until the language pass.
+    phonesOffer: 'While players wait, their phones offer', withChipsShort: 'With chips', gSlots: 'Slot machine', gBlackjack: 'Blackjack', gPacks: 'Packs', gChallenges: 'Challenges', solo: 'Solo', versus: 'Player to player', sideHostNote: 'The host can change all of this in the room, also before the game starts.',
+    // English until the language pass.
+    wheelPlus: 'Wheel', entriesCount: '{count} entries', usedIn: 'Used in {scenes}', notUsed: 'Not used in any scene', wheelLine: '{count} entries · {scenes}', wheelsList: "The game's wheels",
+    // English until the language pass.
+    allParts: 'All settings',
+    // English until the language pass.
+    awardsDrag: "Drag to change the order. Click a title to give it your own name; players see it in the game's language.",
+    // English until the language pass.
+    awardGoesLast: 'Goes to the end of the list', findAward: 'Find an award', notYet: 'Not in this game yet',
+    // English until the language pass.
+    shareTitle: 'Share & invite', shareSub: 'People only see games they made and games shared with them.', copyLink: 'Copy link', linkCopiedShort: 'Link copied', rightsInAdmin: 'Give editing rights in Admin first', inviteWarn: 'The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.',
   },
 });

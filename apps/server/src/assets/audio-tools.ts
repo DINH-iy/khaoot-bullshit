@@ -6,7 +6,7 @@ import { delimiter, join } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { LIBRARY_LIMITS, MAX_AUDIO_CLIP_SECONDS, youtubeVideoId, youtubeWatchUrl } from '@party/contracts';
+import { AUDIO_QUALITIES, LIBRARY_LIMITS, MAX_AUDIO_CLIP_SECONDS, youtubeVideoId, youtubeWatchUrl, type AudioQuality } from '@party/contracts';
 import { RoomError } from '../rooms/security.js';
 import { UploadTooLarge } from './media.js';
 
@@ -56,7 +56,13 @@ async function downloadAudio(url: string, workspace: string, path: string, signa
   }
 }
 
-type AudioSource = { url: string } | { path: string; start: number; end: number };
+type AudioSource = { url: string } | { path: string; start: number; end: number; fadeIn?: number | undefined; fadeOut?: number | undefined; quality?: AudioQuality | undefined };
+
+/** The ffmpeg audio filter for a cut's fades (none when it has none), and its bit rate. */
+export function cutEncoding(duration: number, fadeIn = 0, fadeOut = 0, quality: AudioQuality = 'standard'): string[] {
+  const fades = [fadeIn > 0 ? `afade=t=in:st=0:d=${fadeIn.toFixed(3)}` : '', fadeOut > 0 ? `afade=t=out:st=${Math.max(0, duration - fadeOut).toFixed(3)}:d=${fadeOut.toFixed(3)}` : ''].filter(Boolean);
+  return [...(fades.length ? ['-af', fades.join(',')] : []), '-b:a', `${AUDIO_QUALITIES[quality]}k`];
+}
 
 /** One bounded job, with scratch files discarded before the request finishes. */
 export async function withMp3<T>(source: AudioSource, keep: (path: string) => Promise<T>): Promise<T> {
@@ -75,7 +81,7 @@ export async function withMp3<T>(source: AudioSource, keep: (path: string) => Pr
         ...(!importing ? ['-ss', source.start.toFixed(3)] : []),
         '-threads', '1', '-i', input, '-t', duration.toFixed(3),
         '-map', '0:a:0', '-map_metadata', '-1', '-map_chapters', '-1',
-        '-ac', '2', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '128k', '-threads', '1',
+        '-ac', '2', '-ar', '44100', '-c:a', 'libmp3lame', ...(importing ? ['-b:a', '128k'] : cutEncoding(duration, source.fadeIn, source.fadeOut, source.quality)), '-threads', '1',
         '-fs', String(LIBRARY_LIMITS.audio + 1), '-f', 'mp3', output,
       ], workspace, signal);
       child.stdout.resume();

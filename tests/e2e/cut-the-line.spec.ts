@@ -21,10 +21,12 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await host.getByRole('button', { name: 'Configure minigame', exact: true }).click();
-  const targets = host.getByRole('group', { name: 'Target percentage' });
+  // The rules are also in the scene panel behind the dialog: work in the dialog.
+  const configuration = host.getByRole('dialog', { name: 'Configure minigame', exact: true });
+  const targets = configuration.getByRole('group', { name: 'Target percentage' });
   await targets.getByRole('button', { name: 'Exact' }).click();
-  await host.getByRole('spinbutton', { name: 'Target percentage' }).fill('24');
-  await host.getByRole('button', { name: 'Apply changes' }).click();
+  await configuration.getByRole('spinbutton', { name: 'Target percentage' }).fill('24');
+  await configuration.getByRole('button', { name: 'Apply changes' }).click();
   await host.getByRole('button', { name: 'Try this scene' }).click();
   const practice = host.getByRole('dialog', { name: 'Preview' });
   const desktop = host.viewportSize()!;
@@ -38,15 +40,16 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
   const endpoints = practice.locator('.cut-endpoints span');
   await expect(endpoints).toHaveText(['0%', '100%']);
   expect((await endpoints.first().boundingBox())!.x).toBeLessThan((await endpoints.last().boundingBox())!.x);
-  await expect(practice.getByRole('button', { name: 'Lock in cut' })).toBeInViewport({ ratio: 1 });
-  await expect(practice.getByRole('button', { name: 'Restart' })).toBeInViewport({ ratio: 1 });
+  // The button is inside a scaled phone, so Chromium rounds its intersection by a fraction of a pixel.
+  await expect(practice.getByRole('button', { name: 'Lock in cut' })).toBeInViewport({ ratio: .999 });
+  await expect(practice.getByRole('button', { name: 'Restart' })).toBeInViewport({ ratio: .999 });
   expect(await practice.evaluate(element => element.scrollHeight <= element.clientHeight)).toBe(true);
   await expect(practice.getByText('Cut at 24%')).toBeVisible();
   await practice.getByRole('button', { name: 'Lock in cut' }).click();
   await expect(practice.locator('.cut-result')).toContainText('26 percentage points off');
   await expect(practice.locator('.cut-result dd')).toHaveText(['24%', '50%']);
-  await expect(practice.getByRole('button', { name: 'Restart' })).toBeInViewport({ ratio: 1 });
-  await practice.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(practice.getByRole('button', { name: 'Restart' })).toBeInViewport({ ratio: .999 });
+  await practice.getByRole('button', { name: 'Back to editing', exact: true }).click();
   await host.setViewportSize(desktop);
 
   await host.getByRole('tab', { name: 'Look & feel' }).click();

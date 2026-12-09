@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { TeamCelebration } from '@party/contracts';
 import type { PoolBallBehavior, PoolStart } from '@party/contracts';
-import { BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
+import { SubmissionValueSchema, BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
 import type { GameSession, StageRun } from '../generated/prisma/client.js';
 import { withRoomWords } from './room-settings.js';
 import { drawnStage, effectivePlay, isShowOnly, isVoteSource, judging, minigameRules, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
@@ -770,7 +770,26 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if (command.value.kind === 'media') requireGame(asset && asset.kind !== 'DRAWING' && entry.stage.kind === 'collect' && entry.stage.input.kind === 'media' && entry.stage.input.accept.includes(asset.kind.toLowerCase() as MediaKind), 'INVALID_SUBMISSION');
     if (command.value.kind === 'drawing') requireGame(asset && asset.kind === 'DRAWING' && entry.stage.kind === 'collect' && entry.stage.input.kind === 'drawing', 'INVALID_SUBMISSION');
     const prior = await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: stage.id, actorKey: by.actorKey, slotKey: 'answer' } } });
-    requireGame(!prior, 'ALREADY_SUBMITTED');
+    // Save on tap (a room setting): a tapped answer is saved at once, so another tap while the round is open changes it.
+    // Only a choice changes, and only to another choice; everything else is still answered once.
+    const priorValue = prior ? SubmissionValueSchema.safeParse(prior.value) : null;
+    const changing = Boolean(prior) && (roomState as { saveOnTap?: unknown }).saveOnTap === true && command.value.kind === 'choice'
+      && priorValue?.success === true && priorValue.data.kind === 'choice' && priorValue.data.choiceKey !== command.value.choiceKey;
+    requireGame(!prior || changing, 'ALREADY_SUBMITTED');
+    if (prior) {
+      // The same answer row gets the new choice and the time it was changed (speed places go by the answer that counts).
+      // The ledger keeps its history: what the earlier choice earned is taken back with new entries, then the new choice
+      // earns its own. They stay AWARD entries under the answer's key, so every sum over the round's awards comes out right.
+      const revision = prior.revision + 1;
+      await tx.submission.update({ where: { id: prior.id }, data: { value: command.value, revision, receivedAt: now } });
+      const held = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId', 'recipientTeamId', 'lineupId'], where: { sessionId: session.id, awardKey: { startsWith: `answer:${prior.id}` } }, _sum: { amountMilli: true } });
+      const undo: Award[] = held.flatMap(row => { const amount = row._sum.amountMilli ?? 0n; if (amount === 0n) return [];
+        return [{ ...(row.recipientPlayerId ? { playerId: row.recipientPlayerId } : { teamId: row.recipientTeamId!, ...(row.lineupId ? { lineupId: row.lineupId } : {}) }), amountMilli: -amount, stageRunId: stage.id,
+          awardKey: `answer:${prior.id}:undo${revision}:${row.recipientPlayerId ?? `team:${row.recipientTeamId}`}`, reason: 'Answer changed' }]; });
+      const again = earned(entry.stage, command.value);
+      return { stageRunId: stage.id, submissionId: prior.id,
+        awards: [...undo, ...(again ? route({ ...again, stageRunId: stage.id, awardKey: `answer:${prior.id}:r${revision}` }, { playerId: by.playerId ?? actor.playerId, teamId: by.teamId }, context) : [])] };
+    }
     const submission = await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: by.actorKey, playerId: by.playerId, teamId: by.teamId, value: command.value } });
     if (asset) await tx.asset.update({ where: { id: asset.id }, data: { submissionId: submission.id } });
     const result = earned(entry.stage, command.value);

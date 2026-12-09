@@ -61,8 +61,10 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   await configuration.getByRole('button', { name: 'Customize course' }).click();
   const tile = configuration.locator('.phone-screen .speed-run-board > span').nth(4);
   await expect(tile).toHaveClass(/wall/);
-  await configuration.getByRole('button', { name: 'Row 1, column 5' }).click();
-  await configuration.getByRole('button', { name: 'Apply course' }).click();
+  // The course opens in a dialog of its own over the configuration.
+  const course = host.getByRole('dialog', { name: 'Obstacle course' });
+  await course.getByRole('button', { name: 'Row 1, column 5' }).click();
+  await course.getByRole('button', { name: 'Apply course' }).click();
   await expect(tile).not.toHaveClass(/wall/);
   const desktop = host.viewportSize()!;
   await host.setViewportSize({ width: 360, height: 640 });
@@ -74,19 +76,20 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   await host.setViewportSize(desktop);
   await configure.click();
   await configuration.getByLabel('Reveal easing').selectOption('ease-in-out');
-  await expect(host.getByLabel('Dot viewing time')).toHaveValue('6');
+  // The rules are also in the scene panel behind the dialog: look in the dialog.
+  await expect(configuration.getByLabel('Dot viewing time')).toHaveValue('6');
   await configuration.getByRole('button', { name: 'Text & timing' }).click();
-  await expect(host.getByLabel('Guessing time')).toHaveValue('12');
+  await expect(configuration.getByLabel('Guessing time')).toHaveValue('12');
   await configuration.getByRole('button', { name: 'Settings', exact: true }).click();
-  const dotCountOptions = host.getByRole('group', { name: 'Dot count' });
+  const dotCountOptions = configuration.getByRole('group', { name: 'Dot count' });
   await dotCountOptions.getByRole('button', { name: 'Random range' }).click();
-  const minimum = host.getByRole('spinbutton', { name: 'Minimum' });
+  const minimum = configuration.getByRole('spinbutton', { name: 'Minimum' });
   await expect(minimum).toHaveValue('50');
-  await expect(host.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue('500');
+  await expect(configuration.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue('500');
   await minimum.fill('1');
   await expect(minimum).toHaveValue('1');
   await dotCountOptions.getByRole('button', { name: 'Exact' }).click();
-  const dotCount = host.getByRole('spinbutton', { name: 'Dot count' });
+  const dotCount = configuration.getByRole('spinbutton', { name: 'Dot count' });
   await expect(dotCount).toHaveAttribute('max', '500');
   await dotCount.fill('1');
   await expect(dotCount).toHaveValue('1');
@@ -95,7 +98,7 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   await dotCount.fill('501');
   await expect(dotCount).toHaveValue('500');
   await dotCount.fill('100');
-  await host.getByRole('checkbox', { name: 'Allow slight overlap' }).check();
+  await configuration.getByRole('checkbox', { name: 'Allow slight overlap' }).check();
   await configuration.getByRole('button', { name: 'Apply changes' }).click();
   const readDraft = async () => (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   await expect.poll(async () => (await readDraft()).definition.nodes[0].stages[0].settings).toMatchObject({

@@ -32,16 +32,20 @@ export function useRemaining(stage: Stage | null | undefined, clockOffset: numbe
 }
 /** The last seconds: the clock pulses red, and flashes red once time is up. */
 export const ENDING_MS = 5000;
-export function StageTimer({ stage, remaining }: { stage: Stage; remaining: number | null }) {
-  const t = useText(); const { theme } = useLook();
-  // The whole of this timer: the scene's own length, or more when the host added time (the most ever left).
+/** The whole of a stage's timer: the scene's own length, or more when the host added time (the most ever left). */
+export function useTimerTotal(stage: Stage, remaining: number | null): number {
   const longest = useRef<{ id: string; ms: number }>({ id: '', ms: 0 });
   if (longest.current.id !== stage.id) longest.current = { id: stage.id, ms: 0 };
   if (remaining !== null) longest.current.ms = Math.max(longest.current.ms, remaining);
+  return Math.max(stage.timerMs ?? 0, longest.current.ms, 1);
+}
+export function StageTimer({ stage, remaining }: { stage: Stage; remaining: number | null }) {
+  const t = useText(); const { theme } = useLook();
+  const total = useTimerTotal(stage, remaining);
   if (stage.status !== 'ACTIVE' && !stage.deadlineAt && stage.pausedRemainingMs === null) return null;
   const paused = stage.pausedRemainingMs !== null;
   return <TimerReadout style={stage.sharedTimerStyle ?? theme.timerStyle} remaining={remaining}
-    total={Math.max(stage.timerMs ?? 0, longest.current.ms, 1)} paused={paused} showNumbers={theme.timerShowNumbers}
+    total={total} paused={paused} showNumbers={theme.timerShowNumbers}
     clockwise={theme.timerTurn !== 'counterclockwise'} text={t} live />;
 }
 

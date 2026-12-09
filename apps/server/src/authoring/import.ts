@@ -216,7 +216,8 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
     default: { // quiz or poll
       const answers = options(raw['answers'] ?? raw['options'], 'answer', true);
       const correct = findKey(answers, raw['correct'] ?? raw['answer']);
-      return { key, kind: 'collect', prompt, durationMs: durationMs ?? 20_000, input: { kind: 'choice', layout: text(raw['layout']) === 'list' ? 'list' : 'tiles', options: answers },
+      return { key, kind: 'collect', prompt, durationMs: durationMs ?? 20_000, // `layout` only when the text names one; left out, the number of answers decides (up to six as tiles, more as a list).
+        input: { kind: 'choice', ...(['list', 'tiles'].includes(text(raw['layout'])) ? { layout: text(raw['layout']) } : {}), options: answers },
         scoring: correct && type !== 'poll' ? { kind: 'correct-choice', correctChoiceKey: correct, awardMilli: milli(raw['points'] ?? 10) ?? '10000', ...placesFrom(raw) } : { kind: 'none' }, ...play };
     }
   }
@@ -234,6 +235,8 @@ export function importDefinition(input: string): Json | null {
   if (!isObject(raw)) return null;
   const takenNodes = new Set<string>();
   const sourceNodes = Array.isArray(raw['nodes'] ?? raw['scenes']) ? (raw['nodes'] ?? raw['scenes']) as unknown[] : [];
+  // Written in the short form (scenes with a `type`), not a game exported from the editor (stages with their own `kind`).
+  const written = sourceNodes.filter(isObject).some(node => (Array.isArray(node['stages'] ?? node['parts']) ? (node['stages'] ?? node['parts']) as unknown[] : [node]).filter(isObject).some(stage => typeof stage['kind'] !== 'string' || 'type' in stage));
   // A node is { key?, stages: [...] }, or one stage written directly.
   const nodes = sourceNodes.filter(isObject).map((node, index) => {
     const stagesRaw = Array.isArray(node['stages'] ?? node['parts']) ? (node['stages'] ?? node['parts']) as unknown[] : [node];
@@ -310,7 +313,8 @@ export function importDefinition(input: string): Json | null {
     // `music`: a background playlist of library songs, as exported games carry it (an AI cannot upload songs).
     ...(GameMusicSchema.safeParse(raw['music']).success ? { music: raw['music'] } : {}),
     // The game's starting room settings: `"room": { "showScores": false, "autoCloseSeconds": 5 }` (see roomSettings).
-    ...(isObject(raw['room']) && Object.keys(roomSettings(raw['room'])).length ? { room: roomSettings(raw['room']) } : {}),
+    // A game written in the short form is a new game: a tap saves the answer unless it says `"saveOnTap": false`. An exported game keeps what it had.
+    ...(() => { const room = { ...(written ? { saveOnTap: true } : {}), ...(isObject(raw['room']) ? roomSettings(raw['room']) : {}) }; return Object.keys(room).length ? { room } : {}; })(),
     // The game's own reactions (emoji or short texts) and its soundboard (built-in sound names).
     ...(Array.isArray(raw['ownReactions']) ? (() => { const own = raw['ownReactions'].map(entry => text(entry).trim()).filter(entry => entry && entry.length <= 16).slice(0, MAX_OWN_REACTIONS)
       .map(entry => ({ kind: /\p{L}/u.test(entry) ? 'text' : 'emoji', text: entry })); return own.length ? { ownReactions: own } : {}; })() : {}),
@@ -330,5 +334,5 @@ function roomSettings(raw: Record<string, unknown>) {
   const number = (key: string, min: number, max: number) => raw[key] !== undefined && raw[key] !== null && Number.isFinite(Number(raw[key])) ? { [key]: Math.max(min, Math.min(max, Math.round(Number(raw[key])))) } : {};
   const revealSound = RevealSoundSchema.safeParse(raw['revealSound']);
   const eventCues = EventCueSettingsSchema.safeParse(raw['eventCues']);
-  return { ...(eventCues.success ? { eventCues: eventCues.data } : {}), ...(revealSound.success ? { revealSound: revealSound.data } : {}), ...flag('showScores'), ...flag('reactions'), ...number('reactionLimit', 1, 30), ...flag('soundboard'), ...flag('eventSounds'), ...flag('lobbyMusicAutoplay'), ...flag('breakVotes'), ...number('breakPercent', 10, 100), ...flag('autoClose'), ...number('autoCloseSeconds', 1, 30) };
+  return { ...(eventCues.success ? { eventCues: eventCues.data } : {}), ...(revealSound.success ? { revealSound: revealSound.data } : {}), ...flag('showScores'), ...flag('reactions'), ...number('reactionLimit', 1, 30), ...flag('soundboard'), ...flag('eventSounds'), ...flag('lobbyMusicAutoplay'), ...flag('breakVotes'), ...number('breakPercent', 10, 100), ...flag('autoClose'), ...number('autoCloseSeconds', 1, 30), ...flag('saveOnTap') };
 }

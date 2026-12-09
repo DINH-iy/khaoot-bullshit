@@ -46,7 +46,7 @@ test('teams made again start with the points the host types, and the end show cr
     await host.getByRole('button', { name: 'Start round with these teams' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await ada.getByRole('radio', { name: 'Nile', exact: true }).check();
-    await ada.getByRole('button', { name: 'Save answer', exact: true }).click();
+    // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
 
@@ -63,7 +63,7 @@ test('teams made again start with the points the host types, and the end show cr
     await host.getByRole('button', { name: 'Start round with these teams' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await ada.getByRole('radio', { name: 'Everest', exact: true }).check();
-    await ada.getByRole('button', { name: 'Save answer', exact: true }).click();
+    // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
 

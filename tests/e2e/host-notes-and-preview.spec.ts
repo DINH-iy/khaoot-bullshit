@@ -34,7 +34,7 @@ test('game cards show draft activity and an authored phone preview returns to ed
   await expect(editor.getByRole('tab', { name: 'Scene editor' })).toBeVisible();
   const notes = 'Welkom allemaal!\n\nWacht tot iedereen is verbonden.';
   await editor.locator('.scene-props').getByRole('tab', { name: 'Notes' }).click();
-  await editor.getByRole('textbox', { name: 'Script or reminders' }).fill(notes);
+  await editor.getByRole('textbox', { name: 'Host notes for this scene' }).fill(notes);
   await expect(editor.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 
   await page.bringToFront();
@@ -71,7 +71,7 @@ test('game cards show draft activity and an authored phone preview returns to ed
   const closed = bench.waitForEvent('close');
   await back.click();
   await closed;
-  await expect(editor.getByRole('textbox', { name: 'Script or reminders' })).toHaveValue(notes);
+  await expect(editor.getByRole('textbox', { name: 'Host notes for this scene' })).toHaveValue(notes);
 
   const standalone = await context.newPage();
   await standalone.goto(benchUrl);

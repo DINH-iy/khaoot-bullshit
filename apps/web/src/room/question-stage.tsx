@@ -1,0 +1,132 @@
+import type { ReactNode, Ref, RefObject } from 'react';
+import type { RoomSnapshot } from '@party/contracts';
+import { Icon } from '../presentation/icons.js';
+import { useLook, useText } from '../presentation/look.js';
+import { Avatar } from '../players/avatar.js';
+import { answeredSeats } from '../ui/growing-lists.js';
+import { translate } from '../i18n/texts.js';
+import { ROOM_TEXTS } from './room.text.js';
+import { EXTRAS_TEXTS } from './extras.text.js';
+import { ENDING_MS, formatRemaining, StageTimer, useTimerTotal } from './stage-timer.js';
+import './question-stage.css';
+
+const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+type Stage = NonNullable<RoomSnapshot['view']['stage']>;
+type Player = RoomSnapshot['players'][number];
+
+/**
+ * A question round on the redesign's boards (canvas page 17): rounds that collect an answer, until the answer is shown.
+ * Phones get one quiet line with a time bar instead of the room bar; the shared screen a chip, who answered and the clock.
+ */
+export const isQuestionStage = (stage: Stage | null | undefined, showingScene: boolean): stage is Stage =>
+  Boolean(stage && stage.kind === 'collect' && stage.input && showingScene && !stage.revealed && stage.status !== 'VOID');
+
+/**
+ * A slide the author laid out by hand (placed question, clock, answers, pictures or text boxes) keeps its own
+ * arrangement on the shared screen: the board layout is only for scenes left on the standard layout.
+ */
+export const isAuthoredSlide = (stage: Stage): boolean => Boolean(stage.promptPlacement || stage.timerPlacement || stage.slideImages?.length || stage.textBoxes?.length
+  || (stage.input?.kind === 'choice' && stage.input.options.some(option => option.placement)));
+
+/**
+ * The line over a round: “Question 4 of 8 · <game>” inside a scene with several parts, else the kind of round (for
+ * rounds that are not a plain question) and the game's title. Flows branch, so there is no question number for the game.
+ */
+export function questionLabel(stage: Stage, title: string): string {
+  const kind = stage.input?.kind;
+  const lead = stage.part ? r('questionOf', stage.part) : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound')
+    : kind === 'drawing' ? r('drawingRound') : kind === 'media' ? r('pictureRound') : '';
+  return lead ? `${lead} · ${title}` : title;
+}
+
+/** The time as the head says it, and how much of the bar is left (null: this round has no clock). */
+function useClock(stage: Stage, remaining: number | null) {
+  const t = useText(); const total = useTimerTotal(stage, remaining);
+  const paused = stage.pausedRemainingMs !== null; const closed = stage.status !== 'ACTIVE';
+  // Closed: “Time is up” where the round had a clock (a round without one just closes).
+  if (closed) return stage.timerMs ? { text: t('timer.up'), share: 0, state: 'up' as const } : null;
+  if (remaining === null) return null;
+  const time = formatRemaining(remaining); const up = remaining === 0 && !paused;
+  return { text: paused ? t('timer.paused', { time }) : up ? t('timer.up') : t('timer.left', { time }), share: Math.max(0, Math.min(1, remaining / total)),
+    state: up ? 'up' as const : paused ? 'paused' as const : remaining <= ENDING_MS ? 'ending' as const : 'running' as const };
+}
+
+/** Phone: one quiet line (what this is, the time) over a thin time bar (boards QPhone_*). */
+export function QuestionHead({ stage, title, remaining, timerRef, team, tools }: {
+  stage: Stage; title: string; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; team?: { name: string; color: string; captain: boolean } | undefined; tools?: ReactNode;
+}) {
+  const clock = useClock(stage, remaining); const { theme } = useLook(); const t = useText();
+  // A style whose timer is a clock face (instead of the numbers) keeps that clock on the phone.
+  const ownFace = theme.timerStyle === 'clock' && stage.status === 'ACTIVE';
+  // Read out, not shown: once the round is closed, how many answered and that answers are locked (while it is open the saved bar has the count).
+  const progress = stage.status === 'CLOSED' && stage.eligibleCount > 0 ? `${t('progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })} · ${t('progress.locked')}` : '';
+  return <div className="q-head" role="group" aria-label={r('thisRound')}>
+    <div className="q-head-line">
+      <p className="q-head-label">{team && <span className="q-head-team" style={{ background: team.color }} title={r('yourTeam', { team: team.name })}>
+        <span className="visually-hidden">{r('yourTeamHidden')}{team.name}{team.captain ? ` · ${r('youCaptain')}` : ''}</span></span>}{questionLabel(stage, title)}</p>
+      {ownFace ? <div ref={timerRef} className="q-head-time chip-timer"><StageTimer stage={stage} remaining={remaining} /></div>
+        : clock && <div ref={timerRef} className={`q-head-time chip-timer is-${clock.state}`}>{stage.status === 'ACTIVE' ? <span role="timer" aria-label={translate(EXTRAS_TEXTS, 'timeLeft')}>{clock.text}</span> : <span>{clock.text}</span>}
+          <span className="visually-hidden" role="status">{clock.state === 'up' ? translate(EXTRAS_TEXTS, 'timeUp') : ''}</span></div>}
+      {tools}
+    </div>
+    {progress && <p className="visually-hidden q-head-progress">{progress}</p>}
+    {clock && <span className={`q-head-bar is-${clock.state}`} role="progressbar" aria-label={translate(EXTRAS_TEXTS, 'timeLeft')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clock.share * 100)}>
+      <span style={{ width: `${clock.share * 100}%` }} /></span>}
+  </div>;
+}
+
+/** Phone: the answer is in (boards QPhone_tilesSaved, QPhone_textSaved). The game's own words on top, who else is in under them. */
+export function SavedBar({ title, sub, barRef }: { title: string; sub: string; barRef?: Ref<HTMLDivElement> }) {
+  return <div ref={barRef} role="status" className="answer-in q-saved">
+    <span className="q-saved-icon" aria-hidden="true"><Icon name="check" size={18} /></span>
+    <span className="q-saved-text"><strong>{title}</strong>{sub && <small>{sub}</small>}</span>
+  </div>;
+}
+
+/** Shared screen: the clock as a ring with the seconds inside (board QTv_*), when the game's style has a ring; any other timer style keeps its own face. */
+function ScreenClock({ stage, remaining, timerRef }: { stage: Stage; remaining: number | null; timerRef: RefObject<HTMLDivElement | null> }) {
+  const { theme } = useLook(); const clock = useClock(stage, remaining); const t = useText();
+  const ring = (stage.sharedTimerStyle ?? theme.timerStyle) === 'ring';
+  if (!ring) return <div ref={timerRef} className="q-screen-timer">{stage.status === 'ACTIVE' && <StageTimer stage={stage} remaining={remaining} />}</div>;
+  if (!clock || stage.status !== 'ACTIVE' || remaining === null) return <div ref={timerRef} className="q-screen-timer" />;
+  const turn = theme.timerTurn === 'counterclockwise' ? 'from 0deg' : `from ${360 - clock.share * 360}deg`;
+  return <div ref={timerRef} className={`q-screen-timer q-ring is-${clock.state}`} style={{ '--q-share': `${clock.share * 100}%`, '--q-from': turn } as React.CSSProperties}>
+    <span className="q-ring-face" aria-hidden="true">{theme.timerShowNumbers === false ? '' : Math.ceil(remaining / 1000)}</span>
+    <span className="visually-hidden" role="timer" aria-label={translate(EXTRAS_TEXTS, 'timeLeft')}>{clock.text}</span>
+    <span className="visually-hidden" role="status">{clock.state === 'up' ? t('timer.up') : ''}</span>
+  </div>;
+}
+
+/** Shared screen: the chip that says what this is, the faces of who answered with the count, and the clock (boards QTv_*). */
+export function ScreenHead({ stage, title, players, remaining, timerRef, placedTimer }: {
+  stage: Stage; title: string; players: readonly Player[]; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; placedTimer: boolean;
+}) {
+  const t = useText();
+  const faces = (stage.answeredIds ?? []).flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; }).slice(-FACES);
+  const line = `${t('progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
+  return <div className="q-screen-head">
+    <p className="q-screen-chip">{questionLabel(stage, title)}</p>
+    <div className="q-screen-answered">{faces.length > 0 && <span className="q-screen-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
+      <p className="progress-line">{line}</p></div>
+    {placedTimer ? <span className="q-screen-timer" /> : <ScreenClock stage={stage} remaining={remaining} timerRef={timerRef} />}
+  </div>;
+}
+/** The newest faces next to the count: more would push the line off its row. */
+const FACES = 9;
+
+/**
+ * Shared screen, rounds without answers to show (writing, drawing, uploads): a seat per player that fills when their
+ * answer is in (boards QTv_text, QTv_drawing, QTv_drawing40: 18 seats, past that 17 and “+N more”).
+ */
+export function AnsweredSeats({ stage, players, hint }: { stage: Stage; players: readonly Player[]; hint: string }) {
+  if (!stage.answeredIds) return <p className="q-seats-hint">{hint}</p>;
+  const done = new Set(stage.answeredIds); const { shown, more } = answeredSeats(players.length);
+  // Those who answered first, in the order their answers came in; then who is still busy.
+  const order = [...stage.answeredIds.flatMap(id => players.filter(player => player.id === id)), ...players.filter(player => !done.has(player.id))];
+  return <><ul className="q-seats" data-many={players.length > 9 || undefined} aria-label={r('whoAnswered')}>
+    {order.slice(0, shown).map(player => <li key={player.id} data-done={done.has(player.id) || undefined}>
+      <span className="q-seat">{done.has(player.id) ? <><Avatar look={player.look} size={84} /><span className="q-seat-tick" aria-hidden="true"><Icon name="check" size={16} /></span></> : <span aria-hidden="true">…</span>}</span>
+      <span className="q-seat-name">{player.displayName}<span className="visually-hidden">{done.has(player.id) ? ` · ${r('answeredOne')}` : ''}</span></span></li>)}
+    {more > 0 && <li data-done><span className="q-seat q-seat-more">+{more}</span><span className="q-seat-name">{r('moreSeats', { count: more })}</span></li>}
+  </ul><p className="q-seats-hint">{hint}</p></>;
+}

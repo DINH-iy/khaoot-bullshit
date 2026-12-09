@@ -39,11 +39,12 @@ test('a minigame draw: the author picks the games, the host draws, every screen 
   // Trying the scene plays the same draw in the editor.
   await host.getByRole('button', { name: 'Try this scene' }).click();
   const practice = host.getByRole('dialog', { name: 'Preview' });
-  await expect(practice.locator('.draw-card')).toHaveCount(3);
+  // The shared screen and the phone stand side by side: the phone is the one that draws.
+  await expect(practice.locator('.phone-screen .draw-card')).toHaveCount(3);
   await practice.getByRole('button', { name: 'Draw a game' }).click();
-  await expect(practice.locator('.draw-card.is-drawn')).toHaveCount(1);
+  await expect(practice.locator('.phone-screen .draw-card.is-drawn')).toHaveCount(1);
   await shoot(host, '1b-editor-try');
-  await practice.getByRole('button', { name: 'Close', exact: true }).click();
+  await practice.getByRole('button', { name: 'Back to editing', exact: true }).click();
 
   const saved = (await (await host.request.get(`${api}/${gameId}`, { headers })).json()).data;
   expect((await host.request.post(`${api}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);

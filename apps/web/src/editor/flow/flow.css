@@ -293,3 +293,20 @@
 .editor .flow-group:not(.collapsed):is(:hover, .selected, :focus-within) .flow-group-toggle { opacity: 1; } .editor .flow-group:not(.collapsed) .flow-group-toggle:hover { background: var(--ui-hover); color: var(--ui-text); }
 .flow-group[data-group-colour]:not(.collapsed) { border-color: var(--group-colour); background: color-mix(in srgb, var(--group-colour) 7%, transparent); }
 .editor .flow-group[data-group-colour]:not(.collapsed) .flow-group-name { border: 0; background: color-mix(in srgb, var(--group-colour) 14%, var(--ui-panel)); color: var(--group-colour); }
+
+/* A group's name and colour (board Ed_group): a small card in the app's colours; colours as tiles five across, the custom colour under them. */
+.ed-dialog.group-edit-dialog { width: min(330px, calc(100% - 24px)); padding: 14px; gap: 10px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-panel); color: var(--ui-text); font-family: var(--ui-font); box-shadow: 0 20px 50px rgb(0 0 0 / .3); }
+.group-edit-dialog::backdrop { background: var(--ui-scrim); }
+.group-edit-dialog h2 { margin: 0; font: 600 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
+.group-edit-dialog label { font: 500 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.editor .group-edit-dialog input { min-height: 0; height: 34px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font-size: .8125rem; }
+.group-edit-dialog .hint { margin: 0; font-size: .75rem; color: var(--ui-muted); }
+.flow-group-colours { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.editor .group-edit-dialog .flow-group-colours button { min-height: 0; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; }
+.group-edit-dialog .flow-group-colours .flow-group-swatch { width: 100%; height: 100%; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.group-edit-dialog .flow-group-colours button:not([data-group-colour]) .flow-group-swatch { background: var(--ui-soft); color: var(--ui-muted); }
+.editor .group-edit-dialog .flow-group-colours button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-panel), 0 0 0 4px var(--ui-accent); }
+.group-edit-dialog .flow-group-custom-colour { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.editor .group-edit-dialog button { min-height: 0; height: 34px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem var(--ui-font); }
+.editor .group-edit-dialog button.primary { border-color: transparent; background: var(--ui-text); color: var(--ui-panel); }
+.group-edit-dialog .actions { display: flex; justify-content: flex-end; gap: 6px; }

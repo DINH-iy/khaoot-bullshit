@@ -22,9 +22,9 @@ type Option = { key: string; label: string };
 interface Wheel { key: string; title: string; spinSeconds: number; entries: { label: string }[]; colors?: string[] }
 const mediaTypes = { image: 'image/png,image/jpeg,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm,video/quicktime' };
 
-export function ScenePractice({ definition, stage, options, timerPlacement, timerStyle }: { definition: Definition; stage: Stage; options: Option[]; timerPlacement?: ScenePrimaryTextPlacement | undefined; timerStyle: TimerStyle }) {
+export function ScenePractice({ definition, stage, options, timerPlacement, timerStyle, autoStart = false }: { definition: Definition; stage: Stage; options: Option[]; timerPlacement?: ScenePrimaryTextPlacement | undefined; timerStyle: TimerStyle; autoStart?: boolean }) {
   const t = useTexts(PRACTICE_TEXTS);
-  const [attempt, setAttempt] = useState<number>();
+  const [attempt, setAttempt] = useState<number | undefined>(() => autoStart ? Date.now() : undefined);
   const parsed = InputSchema.safeParse(stage.kind === 'route' ? { kind: 'choice', options } : stage['input']);
   const input = parsed.data;
   const translated = input?.kind === 'choice' ? { ...input, options } : input?.kind === 'order' ? { ...input, items: options } : input;

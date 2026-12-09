@@ -27,7 +27,7 @@ export function SavePrefab({ content, defaultName, scenes = [], onClose, startOp
       .finally(() => setBusy(false));
   };
   return <div className="save-prefab">
-    {open ? <Dialog title={t('saveAsPrefab').replace(/…$/, '')} width={520} onClose={close} secondary={{ label: t('cancel'), kind: 'ghost', onClick: close }}
+    {open ? <Dialog icon="prefab" title={t('saveAsPrefab').replace(/…$/, '')} width={520} onClose={close} secondary={{ label: t('cancel'), kind: 'ghost', onClick: close }}
       primary={{ label: t(busy ? 'saving' : 'savePrefab'), busy, disabled: !name.trim(), onClick: save }}>
       <div className="prefab-form">
         <label>{t('prefabName')}<input value={name} maxLength={80} required autoFocus onChange={event => setName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); save(); } }} /></label>

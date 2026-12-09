@@ -211,10 +211,17 @@ describe('importing a game from text', () => {
   it('takes the room\'s starting settings from "room": switches as true/false, numbers into range, nothing else', () => {
     const game = (room: unknown) => check(JSON.stringify({ title: 'Room', room, scenes: [{ type: 'cutscene', title: 'Hi', text: 'Welcome' }] })).definition;
     expect(game({ showScores: false, reactions: true, reactionLimit: 99, breakVotes: false, breakPercent: 5, autoClose: true, autoCloseSeconds: 4.6 }).room)
-      .toEqual({ showScores: false, reactions: true, reactionLimit: 30, breakVotes: false, breakPercent: 10, autoClose: true, autoCloseSeconds: 5 });
-    expect(game({ showScores: 'no', chat: true, autoCloseSeconds: 'soon' }).room).toBeUndefined();
-    expect(game(undefined).room).toBeUndefined();
-    expect(check(example).definition.room).toEqual({ showScores: false, autoCloseSeconds: 5, eventCues: { tick: 'off', end: 'ding', reveal: 'percussion' }, lobbyMusicAutoplay: true });
+      .toEqual({ saveOnTap: true, showScores: false, reactions: true, reactionLimit: 30, breakVotes: false, breakPercent: 10, autoClose: true, autoCloseSeconds: 5 });
+    // A game written in the short form is a new game: a tap saves the answer unless it says otherwise.
+    expect(game({ showScores: 'no', chat: true, autoCloseSeconds: 'soon' }).room).toEqual({ saveOnTap: true });
+    expect(game(undefined).room).toEqual({ saveOnTap: true });
+    expect(game({ saveOnTap: false }).room).toEqual({ saveOnTap: false });
+    // A game exported from the editor (stages in the game's own format) keeps what it had: nothing is added.
+    const exported = (room?: object) => check(JSON.stringify({ formatVersion: 2, title: 'Exported', startNodeKey: 'a', edges: [], ...(room ? { room } : {}),
+      nodes: [{ key: 'a', stages: [{ key: 'main', kind: 'info', title: 'Hi', prompt: 'Welcome', durationMs: null }] }] })).definition;
+    expect(exported().room).toBeUndefined();
+    expect(exported({ saveOnTap: true }).room).toEqual({ saveOnTap: true });
+    expect(check(example).definition.room).toEqual({ showScores: false, saveOnTap: true, autoCloseSeconds: 5, eventCues: { tick: 'off', end: 'ding', reveal: 'percussion' }, lobbyMusicAutoplay: true });
   });
 
   it('fills in names, the start, the order and defaults for a bare minimum game', () => {
@@ -348,7 +355,7 @@ describe('music in imported games', () => {
     expect(issues).toEqual([]);
     const game = definition as { music?: unknown; room?: unknown; nodes: { stages: Record<string, unknown>[] }[] };
     expect(game.music).toEqual({ tracks: [playlistTrack] });
-    expect(game.room).toEqual({ revealSound: 'percussion', lobbyMusicAutoplay: false, eventCues });
+    expect(game.room).toEqual({ saveOnTap: true, revealSound: 'percussion', lobbyMusicAutoplay: false, eventCues });
     expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([{ mode: 'quiet' }, { mode: 'play', track: song, mix, timing, sequence: [song, { ...playlistTrack, gapBefore: -1.5 }, { ...song, timelineStart: 4.5, lane: 1 }], clip, crossfade: true }, { mode: 'stop' }, undefined]);
   });
 });

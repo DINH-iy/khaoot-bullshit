@@ -1,16 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AWARD_RULES as RULES, FINALE_STATS, resolveTheme, TEXT_DEFAULTS, type AwardRule, type FinaleStat, type TextKey } from '@party/contracts';
 import { Segmented } from '../controls/segmented.js';
 import { layerOf } from '../look/layer.js';
 import { WheelTest } from './wheel-test.js';
 import { uniqueKey, updateStage, type Definition, type Node, type Stage } from '../model.js';
 import { Section } from '../controls/section.js';
-import { ChoiceDialog } from '../controls/choice-dialog.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { Swatches } from '../controls/swatches.js';
 import { useTexts } from '../../i18n/texts.js';
 import { SETTINGS_TEXTS } from './settings.text.js';
 import { Icon } from '../controls/icons.js';
+import { StepperRow } from '../../ui/stepper-row.js';
+import { STAT_ICON, WheelDisc } from '../../room-extras/show-extras.js';
 
 type Change = (next: Definition, group?: string) => void;
 interface Wheel { key: string; title: string; entries: { key: string; label: string }[]; removePicked: boolean; spinSeconds: number; colors?: string[] }
@@ -20,18 +21,36 @@ const withWheels = (definition: Definition, wheels: Wheel[]): Definition => { co
 /** Wheels of fortune for this game: entries, whether a picked entry leaves the wheel, and how long it spins. */
 export function WheelSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
   const wheels = wheelsOf(definition); const t = useTexts(SETTINGS_TEXTS);
+  const [chosen, setChosen] = useState<string | undefined>(wheels[0]?.key);
+  const wheel = wheels.find(entry => entry.key === chosen) ?? wheels[0];
   const set = (key: string, change: (wheel: Wheel) => Wheel, field: string) => onChange(withWheels(definition, wheels.map(wheel => wheel.key === key ? change(wheel) : wheel)), `wheel:${key}:${field}`);
   const remove = (key: string) => onChange({ ...withWheels(definition, wheels.filter(wheel => wheel.key !== key)),
     // Scenes that spun this wheel no longer spin anything.
     nodes: definition.nodes.map(node => ({ ...node, stages: node.stages.map(stage => { if ((stage['spin'] as { wheel?: string } | undefined)?.wheel !== key) return stage; const copy = { ...stage }; delete copy['spin']; return copy; }) })) });
+  // Board DlgWheelNew: + Wheel makes a wheel with three sample entries and chooses it.
+  const add = () => { const key = uniqueKey('wheel', wheels.map(wheel => wheel.key)); setChosen(key);
+    onChange(withWheels(definition, [...wheels, { key, title: t('newWheel', { number: wheels.length + 1 }), removePicked: true, spinSeconds: 5,
+      entries: [{ key: 'entry-1', label: t('sample1') }, { key: 'entry-2', label: t('sample2') }, { key: 'entry-3', label: t('sample3') }] }])); };
+  // Board DlgWheels: the wheels on the left (+ Wheel under them), the chosen one on the right.
   return <Section title={t('wheels')} memory="Wheels of fortune" problems={problems} summary={wheels.length ? wheels.map(wheel => wheel.title).join(', ') : t('none')}>
-    <p className="hint">{t('wheelsHint')}</p>
-    {wheels.map(wheel => <fieldset key={wheel.key} className="wheel-fields"><legend>{wheel.title}</legend>
-      <WheelFields definition={definition} wheel={wheel} set={(change, field) => set(wheel.key, change, field)} onRemove={() => remove(wheel.key)} />
-    </fieldset>)}
-    <button className="small-button" disabled={wheels.length >= 10} onClick={() => onChange(withWheels(definition, [...wheels, { key: uniqueKey('wheel', wheels.map(wheel => wheel.key)), title: t('newWheel', { number: wheels.length + 1 }), removePicked: true, spinSeconds: 5,
-      entries: [{ key: 'entry-1', label: t('sample1') }, { key: 'entry-2', label: t('sample2') }, { key: 'entry-3', label: t('sample3') }] }]))}>{t('addWheel')}</button>
+    {!wheels.length && <p className="hint">{t('wheelsHint')}</p>}
+    <div className="wheels-panes">
+      <div className="wheels-list" role="group" aria-label={t('wheelsList')}>
+        {wheels.map(entry => { const used = scenesSpinning(definition, entry.key);
+          return <button key={entry.key} type="button" aria-pressed={entry.key === wheel?.key} onClick={() => setChosen(entry.key)}>
+            <strong>{entry.title || t('thisWheel')}</strong><small>{used.length ? t('wheelLine', { count: entry.entries.length, scenes: used.join(', ') }) : t('notUsed')}</small></button>; })}
+        <button type="button" className="wheels-add" disabled={wheels.length >= 10} title={t('addWheel')} onClick={add}><Icon name="plus" size={14} />{t('wheelPlus')}</button>
+      </div>
+      {wheel && <div className="wheels-detail" key={wheel.key}>
+        <WheelFields definition={definition} wheel={wheel} set={(change, field) => set(wheel.key, change, field)} onRemove={() => remove(wheel.key)} />
+      </div>}
+    </div>
   </Section>;
+}
+
+/** The scenes that spin a wheel, by their names. */
+function scenesSpinning(definition: Definition, key: string) {
+  return definition.nodes.filter(node => node.stages.some(stage => (stage['spin'] as { wheel?: string } | undefined)?.wheel === key)).map(node => node.stages[0]?.prompt ?? node.key);
 }
 
 /** One wheel's name, entries, whether a picked entry leaves the wheel, its spin time, its colours, and a test spin. */
@@ -41,22 +60,37 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
   const gameColors = resolveTheme(layerOf(definition, { kind: 'game' }).theme).colors.answers;
   const colors = wheel.colors;
   const setColors = (next: string[] | undefined) => set(current => { const copy = { ...current }; if (next) copy.colors = next; else delete copy.colors; return copy; }, 'colors');
+  const used = scenesSpinning(definition, wheel.key);
+  const focusNew = useRef(false);
   return <>
-    <label>{t('name')}<input value={wheel.title} maxLength={80} onChange={event => set(current => ({ ...current, title: event.target.value }), 'title')} /></label>
-    <p className="field-title">{t('entries')}</p>
-    {wheel.entries.map((entry, position) => <div key={entry.key} className="option-row">
-      <input aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80} onChange={event => set(current => ({ ...current, entries: current.entries.map(item => item.key === entry.key ? { ...item, label: event.target.value } : item) }), `entry-${entry.key}`)} />
-      <button className="icon-button" disabled={wheel.entries.length <= 2} aria-label={t('removeEntry', { number: position + 1, wheel: wheel.title })} onClick={() => set(current => ({ ...current, entries: current.entries.filter(item => item.key !== entry.key) }), 'entries')}>×</button></div>)}
-    <button className="small-button" disabled={wheel.entries.length >= 40} onClick={() => set(current => ({ ...current, entries: [...current.entries, { key: uniqueKey('entry', current.entries.map(item => item.key)), label: t('newEntry') }] }), 'entries')}>{t('addEntry')}</button>
-    <label className="choice"><input type="checkbox" checked={wheel.removePicked} onChange={event => set(current => ({ ...current, removePicked: event.target.checked }), 'remove')} />{t('removePicked')}</label>
-    <label className="ed-inline">{t('spinTime')}<span className="ed-unit"><input type="number" min={2} max={15} value={wheel.spinSeconds} onChange={event => set(current => ({ ...current, spinSeconds: Math.round(Math.min(15, Math.max(2, Number(event.target.value) || 2))) }), 'seconds')} />{t('sec')}</span></label>
-    <Segmented label={t('sliceColours')} value={colors ? 'own' : 'game'} choices={[{ value: 'game', label: t('gameColours') }, { value: 'own', label: t('ownColours') }]}
-      onChange={value => setColors(value === 'own' ? gameColors.slice(0, Math.max(2, Math.min(8, gameColors.length))) : undefined)} />
+    <div className="wheel-top">
+      <div className="wheel-top-fields">
+        <label>{t('name')}<input value={wheel.title} maxLength={80} onChange={event => set(current => ({ ...current, title: event.target.value }), 'title')} /></label>
+        <p className="wheel-used">{used.length ? t('usedIn', { scenes: used.join(', ') }) : t('notUsed')}</p>
+      </div>
+      <div className="wheel-drawing" aria-hidden="true"><WheelDisc entries={wheel.entries.map(entry => entry.label)} index={0} seconds={wheel.spinSeconds} spinKey="still" colors={colors ?? gameColors} still /></div>
+    </div>
+    <p className="field-title wheel-entries-head"><span>{t('entries')}</span><span>{t('entriesCount', { count: wheel.entries.length })}</span></p>
+    <div className="wheel-entries">{wheel.entries.map((entry, position) => <div key={entry.key} className="wheel-entry">
+      <i style={{ background: (colors ?? gameColors)[position % (colors ?? gameColors).length] }} aria-hidden="true" />
+      <input aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80}
+        ref={position === wheel.entries.length - 1 && focusNew.current ? node => { if (node) { focusNew.current = false; node.focus(); node.select(); } } : undefined}
+        onChange={event => set(current => ({ ...current, entries: current.entries.map(item => item.key === entry.key ? { ...item, label: event.target.value } : item) }), `entry-${entry.key}`)} />
+      <button className="wheel-entry-remove" disabled={wheel.entries.length <= 2} aria-label={t('removeEntry', { number: position + 1, wheel: wheel.title })} title={t('removeEntry', { number: position + 1, wheel: wheel.title })}
+        onClick={() => set(current => ({ ...current, entries: current.entries.filter(item => item.key !== entry.key) }), 'entries')}><Icon name="x" size={12} /></button></div>)}
+      {/* Board DlgEntryNew: + Entry adds an empty entry, ready to type. */}
+      <button className="wheel-entry-add" disabled={wheel.entries.length >= 40} onClick={() => { focusNew.current = true; set(current => ({ ...current, entries: [...current.entries, { key: uniqueKey('entry', current.entries.map(item => item.key)), label: '' }] }), 'entries'); }}>{t('addEntry')}</button>
+    </div>
+    <label className="choice wheel-switch"><input type="checkbox" checked={wheel.removePicked} onChange={event => set(current => ({ ...current, removePicked: event.target.checked }), 'remove')} />{t('removePicked')}</label>
+    <div className="wheel-bottom">
+      <Segmented label={t('sliceColours')} value={colors ? 'own' : 'game'} choices={[{ value: 'game', label: t('gameColours') }, { value: 'own', label: t('ownColours') }]}
+        onChange={value => setColors(value === 'own' ? gameColors.slice(0, Math.max(2, Math.min(8, gameColors.length))) : undefined)} />
+      <StepperRow label={t('spinTime')} value={wheel.spinSeconds} min={2} max={15} unit="s" onChange={value => set(current => ({ ...current, spinSeconds: value }), 'seconds')} />
+    </div>
     {colors && <Swatches colors={colors} name={position => t('sliceColour', { number: position + 1, wheel: wheel.title })} removeName={position => t('removeSlice', { number: position + 1 })} addName={t('addSlice')} suggestions={gameColors} onChange={setColors} />}
-    {/* The wheel's actions side by side: try it, and (in Game settings) remove it. */}
     <div className="wheel-actions">
       <button type="button" className="small-button with-icon" onClick={() => setTesting(true)}><Icon name="play" size={14} />{t('testSpin')}</button>
-      {onRemove && <button type="button" className="small-button icon-only danger-icon" aria-label={t('removeWheelLabel', { wheel: wheel.title || t('thisWheel') })} title={t('removeWheel')} onClick={onRemove}><Icon name="trash-2" size={18} /></button>}
+      {onRemove && <button type="button" className="small-button wheel-remove" aria-label={`${t('removeWheel')}: ${wheel.title || t('thisWheel')}`} onClick={onRemove}><Icon name="trash-2" size={14} />{t('removeWheel')}</button>}
     </div>
     {testing && <WheelTest definition={definition} wheel={wheel} onClose={() => setTesting(false)} />}
   </>;
@@ -107,19 +141,42 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
   const scenes = definition.nodes.map(node => ({ value: node.key, label: sceneLabel(definition, node.key) }));
   return <Section title={t('awards')} memory="End-of-game awards" problems={problems} summary={chosen.length ? t('awardCount', { count: chosen.length }) : t('none')}>
     <p className="hint">{t('awardsHint')}</p>
-    <ol className="award-list">{chosen.map((award, position) => <li key={position}>
+    {/* Board DlgAwards: a list to drag into order (↑ for the keyboard), each award with its drawing, its title to rename in place, what it is for. */}
+    <ol className="award-list">{chosen.map((award, position) => <li key={position} draggable onDragStart={event => { event.dataTransfer.setData('text/award', String(position)); event.dataTransfer.effectAllowed = 'move'; }}
+      onDragOver={event => { if (event.dataTransfer.types.includes('text/award')) event.preventDefault(); }}
+      onDrop={event => { const from = Number(event.dataTransfer.getData('text/award')); if (!Number.isInteger(from) || from === position) return; event.preventDefault();
+        const next = [...chosen]; const [moved] = next.splice(from, 1); next.splice(position, 0, moved!); set(next); }}>
+      <span className="award-grip" aria-hidden="true"><Icon name="grip" size={14} /></span>
+      <span className="award-icon" aria-hidden="true"><Icon name={STAT_ICON[award.rule] ?? 'trophy'} size={16} /></span>
       <div className="award-main">
         <input aria-label={t('awardTitle', { number: position + 1 })} value={award.title ?? ''} placeholder={standard(award.rule)} maxLength={60} onChange={event => update(position, { title: event.target.value })} />
         <small>{award.rule === 'scene' ? t('mostPointsIn') : t(AWARD_RULES[award.rule])}</small>
         {award.rule === 'scene' && <label className="visually-hidden-label"><span className="visually-hidden">Scene of award {position + 1}</span><Dropdown value={award.nodeKey ?? ''} placeholder="Choose a scene" options={scenes} onChange={nodeKey => update(position, { nodeKey })} /></label>}
       </div>
       <button className="icon-button" aria-label={t('moveUp', { award: shown(award) })} disabled={position === 0} onClick={() => { const next = [...chosen]; [next[position - 1], next[position]] = [next[position]!, next[position - 1]!]; set(next); }}>↑</button>
-      <button className="icon-button" aria-label={t('remove', { award: shown(award) })} onClick={() => set(chosen.filter((_, at) => at !== position))}>×</button></li>)}</ol>
+      <button className="icon-button award-remove" aria-label={t('remove', { award: shown(award) })} title={t('remove', { award: shown(award) })} onClick={() => set(chosen.filter((_, at) => at !== position))}><Icon name="x" size={13} /></button></li>)}</ol>
     {chosen.length === 0 && <p className="hint">{t('noAwards')}</p>}
-    {available.length > 0 && chosen.length < 16 && <button type="button" className="small-button" onClick={() => setPicking(true)}>{t('addAward')}</button>}
-    {picking && <ChoiceDialog title={t('addAwardTitle')} intro={t('addAwardIntro')} choices={available.map(rule => ({ value: rule, label: standard(rule), description: t(AWARD_RULES[rule]), icon: 'trophy' as const }))}
-      onPick={rule => { setPicking(false); const first = definition.nodes[0]?.key; set([...chosen, rule === 'scene' && first ? { rule: 'scene', nodeKey: first } : { rule: rule as AwardRule }]); }} onClose={() => setPicking(false)} />}
+    {available.length > 0 && chosen.length < 16 && <div className="award-add-wrap"><button type="button" className="award-add" aria-expanded={picking} aria-haspopup="dialog" onClick={() => setPicking(!picking)}><Icon name="plus" size={14} />{t('addAward')}</button>
+      {picking && <AwardPicker choices={available.map(rule => ({ rule, name: standard(rule), line: t(AWARD_RULES[rule]) }))} onClose={() => setPicking(false)}
+        onPick={rule => { setPicking(false); const first = definition.nodes[0]?.key; set([...chosen, rule === 'scene' && first ? { rule: 'scene', nodeKey: first } : { rule }]); }} />}</div>}
+    <p className="hint">{t('awardsDrag')}</p>
   </Section>;
+}
+/** Board DlgAwardsAdd: the awards not in the game yet as a list under the button, with a search; Enter adds the first. */
+function AwardPicker({ choices, onPick, onClose }: { choices: { rule: AwardRule; name: string; line: string }[]; onPick: (rule: AwardRule) => void; onClose: () => void }) {
+  const t = useTexts(SETTINGS_TEXTS); const [query, setQuery] = useState(''); const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { const outside = (event: PointerEvent) => { if (!box.current?.parentElement?.contains(event.target as globalThis.Node)) onClose(); };
+    document.addEventListener('pointerdown', outside, true); return () => document.removeEventListener('pointerdown', outside, true); }, [onClose]);
+  const words = query.trim().toLowerCase(); const shown = choices.filter(choice => !words || `${choice.name} ${choice.line}`.toLowerCase().includes(words));
+  return <div ref={box} className="award-picker ui-pop-in" role="dialog" aria-label={t('addAwardTitle')} onKeyDown={event => {
+    if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement && shown[0]) { event.preventDefault(); onPick(shown[0].rule); } }}>
+    <p className="award-picker-head"><strong>{t('addAwardTitle')}</strong><span>{t('awardGoesLast')}</span></p>
+    <label className="award-picker-find"><Icon name="search" size={14} /><input autoFocus value={query} placeholder={t('findAward')} aria-label={t('findAward')} onChange={event => setQuery(event.target.value)} /></label>
+    <p className="award-picker-group">{t('notYet')}</p>
+    <div className="award-picker-list">{shown.map(choice => <button key={choice.rule} type="button" onClick={() => onPick(choice.rule)}>
+      <span className="award-icon" aria-hidden="true"><Icon name={STAT_ICON[choice.rule] ?? 'trophy'} size={15} /></span><span><strong>{choice.name}</strong><small>{choice.line}</small></span></button>)}</div>
+  </div>;
 }
 // A scene's name for the award's scene list.
 function sceneLabel(definition: Definition, key: string) {

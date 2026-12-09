@@ -33,7 +33,7 @@ test('the host counts a wrong answer as correct after the reveal, and the player
     await host.getByRole('button', { name: 'Start the game' }).click();
     for (const [phone, answer] of [[ada, 'Canberra'], [ben, 'Sidney']] as const) {
       await phone.getByRole('radio', { name: answer, exact: true }).check();
-      await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
+      // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
     }
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
@@ -45,12 +45,16 @@ test('the host counts a wrong answer as correct after the reveal, and the player
     await checks.getByRole('button', { name: 'Count as correct: Ben' }).click();
     await expect(checks.locator('.answer-check', { hasText: 'Ben' })).toContainText('✓ counted as correct by you');
     await expect(ben.getByText('The host counted your answer as correct.')).toBeVisible();
-    await expect(ben.locator('.results-own')).toContainText('+10');
+    // The phone's verdict follows the host: wrong became right, with the points.
+    await expect(ben.locator('.r-verdict-title')).toHaveText('Correct!');
+    await expect(ben.locator('.r-verdict-points')).toHaveText('+10');
     expect((await new AxeBuilder({ page: host }).include('.answer-checks').analyze()).violations).toEqual([]);
     if (process.env['TEAM_SHOTS']) { await checks.screenshot({ path: `${process.env['TEAM_SHOTS']}/answer-checks.png` }); await ben.screenshot({ path: `${process.env['TEAM_SHOTS']}/phone-verdict.png` }); }
     // Undo: back to the round's own scoring.
     await checks.getByRole('button', { name: 'Undo: Ben' }).click();
     await expect(checks.locator('.answer-check', { hasText: 'Ben' })).toContainText('✗ wrong');
     await expect(ben.getByText('The host counted your answer as correct.')).toHaveCount(0);
+    await expect(ben.locator('.r-verdict-title')).toHaveText('Not this time');
+    await expect(ben.locator('.r-verdict-points')).toHaveText('+0');
   } finally { for (const context of contexts) await context.close().catch(() => undefined); }
 });

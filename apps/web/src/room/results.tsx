@@ -22,6 +22,8 @@ import { PLAY_TEXTS } from './play.text.js';
 import { ordinal } from '../i18n/ordinal.js';
 const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
 import { defaultLook, voteChoices } from '@party/contracts';
+import { PhoneVerdict, RevealTiles } from './reveal-stage.js';
+import { ROOM_TEXTS } from './room.text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
@@ -63,6 +65,43 @@ function PointsFold({ folded, label, children }: { folded: boolean; label: strin
   return folded ? <details className="results-more"><summary>{label}</summary>{children}</details> : <>{children}</>;
 }
 
+/** Which result card shows now: the host's step, or the time since the reveal in a timed show. */
+function useCardIndex(mode: Stage['resultCards'], count: number, offset: number): number {
+  const [time, setTime] = useState(() => Date.now());
+  useEffect(() => {
+    if (!mode || typeof mode.mode !== 'number') return;
+    const start = Date.parse(mode.revealedAt); const interval = Number(mode.mode) * 1000; let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => { const now = Date.now(); setTime(now); const next = (Math.floor(Math.max(0, now + offset - start) / interval) + 1) * interval;
+      if (next < count * interval) timer = setTimeout(schedule, Math.max(30, start + next - now - offset)); };
+    schedule(); return () => clearTimeout(timer);
+  }, [mode?.mode, mode?.revealedAt, offset, count]);
+  if (!mode || !count) return 0;
+  return Math.min(count - 1, mode.mode === 'manual' ? mode.index : Math.max(0, Math.floor((time + offset - Date.parse(mode.revealedAt)) / (mode.mode * 1000))));
+}
+
+type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | 'writtenBy'; name: string; playerId?: string | null | undefined; text?: string | undefined; meta: string };
+/**
+ * Shared screen, results one card at a time (board RTv_cards): the answer large on the left, who made it and what it
+ * earned on the right, a dot per card under it.
+ */
+function ResultCardBoard({ state, stage, entries, offset, title }: { state: RoomSnapshot; stage: Stage; entries: CardEntry[]; offset: number; title: string }) {
+  const index = useCardIndex(stage.resultCards, entries.length, offset); const entry = entries[index];
+  const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+  if (!entry) return null;
+  const look = entry.playerId ? state.players.find(player => player.id === entry.playerId)?.look ?? defaultLook(entry.playerId) : null;
+  return <div className="card-board" role="region" aria-label={p('roundResults')}>
+    <div className="q-screen-head"><p className="q-screen-chip">{title}</p>
+      <p className="s-count" role="status">{r('cardOf', { current: index + 1, total: entries.length })}{stage.resultCards?.mode === 'manual' ? ` · ${r('hostClicksOn')}` : ''}</p></div>
+    <div className="card-board-main" key={entry.key}>
+      <div className={`card-board-picture${entry.text !== undefined ? ' is-text' : ''}`}>{entry.content}</div>
+      <div className="card-board-by"><span className="card-board-label">{r(entry.by)}</span>
+        <span className="card-board-name">{look && <Avatar look={look} size={56} />}<strong>{entry.name}</strong></span>
+        {entry.meta && <span className="card-board-meta">{entry.meta}</span>}</div>
+    </div>
+    <div className="card-board-dots" aria-hidden="true">{entries.map((item, at) => <span key={item.key} data-state={at === index ? 'now' : at < index ? 'seen' : undefined} />)}</div>
+  </div>;
+}
+
 function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled }: {
   mode: Stage['resultCards']; items: ReactNode[]; offset: number; canAdvance: boolean; onNext?: () => void; disabled: boolean;
 }) {
@@ -94,7 +133,8 @@ function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled }: {
   </li></>;
 }
 
-export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback, disabled = false }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; disabled?: boolean }) {
+/** `board`: the shared screen shows a revealed question in the redesign's layout (reveal-stage.tsx) instead of the list of rows. */
+export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback, disabled = false, board = false, cardTitle }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; disabled?: boolean; board?: boolean; cardTitle?: string }) {
   const t = useText();
   const reveal = stage.reveal; if (!reveal) return null;
   const answer = reveal.answer; const input = stage.input;
@@ -111,11 +151,30 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
       <MinigameResults state={state} stage={stage} reveal={reveal} answer={answer} offset={offset} />
     </RoundResultsCard>;
   }
-  return <RoundResultsCard title={t('results.title')} label={p('roundResults')}>
+  if (board && answer?.kind === 'choice') return <RevealTiles state={state} stage={stage} answer={answer} />;
+  if (board && stage.resultCards && answer && (answer.kind === 'drawing' || answer.kind === 'media' || answer.kind === 'vote')) {
+    const gained = (playerId: string | null | undefined) => { const award = playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined; return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : ''; };
+    const votes = (count: number) => translate(ROOM_TEXTS, count === 1 ? 'votesOne' : 'votesN', { count });
+    const entries: CardEntry[] = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
+        return { key: entry.assetId, by: 'drawnBy' as const, name, playerId: entry.playerId, meta: gained(entry.playerId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
+      : answer.kind === 'media' ? answer.entries.map(entry => ({ key: entry.assetId, by: 'sentBy' as const, name: nameOf(state, entry.playerId), playerId: entry.playerId, meta: gained(entry.playerId),
+        content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }))
+      : answer.entries.flatMap(row => { const found = stage.ballot?.find(candidate => candidate.submissionId === row.submissionId); if (!found) return [];
+        const name = row.teamId ? teamName(state, row.teamId) : row.playerId ? nameOf(state, row.playerId) : p('formerPlayer'); const kind = found.content.kind;
+        return [{ key: row.submissionId, by: kind === 'text' ? 'writtenBy' as const : kind === 'drawing' ? 'drawnBy' as const : 'sentBy' as const, name, playerId: row.playerId, ...(kind === 'text' ? { text: found.content.text } : {}),
+          meta: [gained(row.playerId), stage.voteMode === 'ranked' ? '' : votes(row.votes)].filter(Boolean).join(' · '), content: <BallotContent sessionId={state.view.sessionId} entry={found} label={p('entryFrom', { name })} /> }]; });
+    if (entries.length) return <ResultCardBoard state={state} stage={stage} entries={entries} offset={offset} title={cardTitle ?? ''} />;
+  }
+  // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong); the rest folds under it.
+  const verdict = state.role === 'player' && answer?.kind === 'choice' && answer.correctChoiceKey !== null ? answer : null;
+  const everyone = (children: ReactNode) => verdict ? <details className="results-more r-more" open={!state.screenConnected}><summary>{t('results.points')}<Icon name="chevron-down" size={18} /></summary>{children}</details> : children;
+  return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading={Boolean(verdict)}>
+    {verdict && <PhoneVerdict state={state} stage={stage} answer={verdict} />}
     {/* On a phone your own result comes first, big: that is what you look for. */}
-    {state.role === 'player' && stage.input?.kind !== 'media' && <OwnRoundPoints points={own ? formatPoints(own.amountMilli) : undefined}
+    {!verdict && state.role === 'player' && stage.input?.kind !== 'media' && <OwnRoundPoints points={own ? formatPoints(own.amountMilli) : undefined}
       message={own ? t('results.earned', { points: formatPoints(own.amountMilli) }) : t('results.nothing')} />}
     <OwnVerdict state={state} stage={stage} />
+    {everyone(<>
     {answer?.kind === 'choice' && <>
       {answer.correctChoiceKey && <CorrectRoundAnswer>{t('results.correct', { answer: label(answer.correctChoiceKey) })}</CorrectRoundAnswer>}
       <ul className="plain-list answer-bars">{answer.counts.map(row => { const total = answer.counts.reduce((sum, entry) => sum + entry.count, 0);
@@ -133,15 +192,22 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
     {answer?.kind === 'media' && (answer.entries.length ? <ul className="gallery">{cards(answer.entries.map(entry => <li key={entry.assetId}><MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /><span>{nameOf(state, entry.playerId)}</span></li>))}</ul> : <p>{p('nobodyUploaded')}</p>)}
     {/* Everyone's points: folded on phones so the round fits on one screen; open on the host and shared screens,
         and on phones when no screen is watching (an arcade round), since nobody else shows them. */}
-    <PointsFold folded={state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
+    <PointsFold folded={!verdict && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
       {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><ul className="plain-list">{reveal.teamAwards.map(award => <li key={award.teamId}>{teamName(state, award.teamId)} · {formatPoints(award.amountMilli)}</li>)}</ul></>}
       {stage.input?.kind !== 'media' && <h4>{t('results.points')}</h4>}
-      {stage.input?.kind === 'media' ? null : reveal.awards.length ? <PagedResultList key={stage.id} pageSize={reveal.awards.length}
+      {/* Shared screen (board RTv_points): every player in a row, the round's points on the right, most first. */}
+      {stage.input?.kind === 'media' ? null : state.role === 'display' && reveal.awards.length ? <ol key={stage.id} className="scoreboard sb sb-points">{[...state.players.map(player => ({ id: player.id, milli: BigInt(reveal.awards.find(award => award.playerId === player.id)?.amountMilli ?? '0') })),
+          ...reveal.awards.filter(award => !state.players.some(player => player.id === award.playerId)).map(award => ({ id: award.playerId, milli: BigInt(award.amountMilli) }))]
+        .sort((a, b) => a.milli === b.milli ? nameOf(state, a.id).localeCompare(nameOf(state, b.id)) : a.milli > b.milli ? -1 : 1).map((row, index) =>
+          <li key={row.id} data-top={index < 3 ? index + 1 : undefined}><span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={36} />
+            <span className="score-name">{nameOf(state, row.id)}</span><span className="score-points">{row.milli > 0n ? '+' : ''}{formatPoints(String(row.milli))}</span></li>)}</ol>
+        : reveal.awards.length ? <PagedResultList key={stage.id} pageSize={reveal.awards.length}
         className="plain-list round-awards" rows={[...reveal.awards].sort((a, b) => {
           const difference = BigInt(b.amountMilli) - BigInt(a.amountMilli);
           return difference > 0n ? 1 : difference < 0n ? -1 : 0;
         }).map(award => <li key={award.playerId}><span>{nameOf(state, award.playerId)}</span><strong>{formatPoints(award.amountMilli)}</strong></li>)} /> : <p>{t('results.nobody')}</p>}
     </PointsFold>
+    </>)}
   </RoundResultsCard>;
 }
 
@@ -194,6 +260,18 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
   const totals = new Map(state.view.standings.map(row => [row.playerId, row.amountMilli]));
   const rows = [...new Set([...state.players.map(player => player.id), ...totals.keys()])].map(id => ({ id, name: nameOf(state, id), milli: totals.get(id) ?? '0' }))
     .sort((a, b) => { const difference = BigInt(b.milli) - BigInt(a.milli); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); });
+  // The last scored round's points per player, and where everyone stood before them: the “+850” and “↑1” on a row.
+  const gains = new Map((state.view.lastAwards ?? []).map(award => [award.playerId, BigInt(award.amountMilli)]));
+  const before = [...rows].sort((a, b) => { const difference = (BigInt(b.milli) - (gains.get(b.id) ?? 0n)) - (BigInt(a.milli) - (gains.get(a.id) ?? 0n)); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); }).map(row => row.id);
+  const line = (row: typeof rows[number], index: number, pinned = false) => { const gain = gains.get(row.id) ?? 0n; const moved = gains.size ? before.indexOf(row.id) - index : 0;
+    return <li key={row.id} data-top={index < 3 ? index + 1 : undefined} data-you={row.id === state.selfPlayerId || undefined} aria-hidden={pinned || undefined}>
+      <span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={32} />
+      <span className="score-name">{row.name}{row.id === state.selfPlayerId ? p('you') : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
+        className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span>
+      {moved !== 0 && <span className={`sb-move ${moved > 0 ? 'up' : 'down'}`}><Icon name={moved > 0 ? 'arrow-up' : 'arrow-down'} size={13} /><span className="visually-hidden">{translate(ROOM_TEXTS, moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(moved)}</span>}
+      {gain !== 0n && state.role !== 'player' && <span className="sb-gain">{gain > 0n ? '+' : ''}{formatPoints(String(gain))}</span>}
+      <span className="score-points">{formatPoints(row.milli)}</span></li>; };
+  const ownIndex = rows.findIndex(row => row.id === state.selfPlayerId);
   const selected = rows.find(row => row.id === playerId) ?? rows[0];
   const milli = pointsToMilli(edit, true);
   const finished = state.view.status === 'FINISHED';
@@ -205,12 +283,16 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
   if (state.view.status === 'LOBBY' || (!rows.length && !state.view.teamStandings.length)) return null;
   return <section aria-labelledby="scores-heading" className={scene ? 'scoreboard-scene' : compact ? 'scoreboard-compact' : undefined}><h2 id="scores-heading" className={compact ? 'visually-hidden' : undefined}>{scene ? state.view.stage!.prompt : finished ? t('scores.final') : t('scores.title')}</h2>
     {scene && teams && !state.view.teamStandings.length && scene.show === 'teams' && <p>{p('noTeams')}</p>}
-    {players && <ol className={layout.columns === 2 ? 'scoreboard scoreboard-two' : 'scoreboard'}>{rows.slice(0, layout.shown).map(row =>
+    {/* The scoreboard itself (boards RTv_scores, RTv_scores40, RPhone_scores); the small floating card keeps its short rows. */}
+    {players && !compact && <ol className={`scoreboard sb${layout.columns === 2 ? ' scoreboard-two' : ''}`} data-rows={Math.min(rows.length, layout.shown)}>{rows.slice(0, layout.shown).map((row, index) => line(row, index))}</ol>}
+    {/* On a phone your own row stays in view at the bottom once the list is longer than the screen. */}
+    {players && !compact && state.role === 'player' && ownIndex >= 8 && <ol className="scoreboard sb sb-you">{line(rows[ownIndex]!, ownIndex, true)}</ol>}
+    {players && compact && <ol className={layout.columns === 2 ? 'scoreboard scoreboard-two' : 'scoreboard'}>{rows.slice(0, layout.shown).map(row =>
       <li key={row.id}><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={compact ? 22 : 32} /><span className="score-name">{row.name}{row.id === state.selfPlayerId ? p('you') : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
         className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span><span className="score-points">{formatPoints(row.milli)}</span></li>
     )}</ol>}
     {players && layout.more > 0 && <p className="scoreboard-more">{g('andMore', { count: layout.more })} · {g('ownPlace')}</p>}
-    {teams && <TeamStandings state={state} />}
+    {teams && <TeamStandings state={state} bars={state.role === 'display' && scene?.show === 'teams' && !finished} />}
     {state.role === 'host' && players && rows.length > 0 && <>
       <button className="small-button ghost" aria-expanded={correcting} onClick={() => { if (!correcting && selected) setPlayerId(selected.id); setCorrecting(!correcting); }}>{p(correcting ? 'doneCorrecting' : 'correctScores')}</button>
       {correcting && selected && <form className="score-correction" onSubmit={event => {

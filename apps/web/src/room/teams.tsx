@@ -150,7 +150,13 @@ export function TeamSummary({ state, stage }: { state: RoomSnapshot; stage: Stag
 
 export const teamName = (state: RoomSnapshot, teamId: string) => state.view.stage?.teams?.teams.find(team => team.teamId === teamId)?.name ?? state.view.teamStandings.find(team => team.teamId === teamId)?.name ?? 'A team';
 
-export function TeamStandings({ state }: { state: RoomSnapshot }) {
+/** `bars`: the shared screen at a team scoreboard (board RTv_teams): a column per team, as tall as its share of the leader's points. */
+export function TeamStandings({ state, bars = false }: { state: RoomSnapshot; bars?: boolean }) {
   const rows = state.view.teamStandings; if (!rows.length) return null;
+  if (bars) { const top = rows.reduce((most, row) => Math.max(most, Number(row.amountMilli)), 0);
+    return <ol className="team-bars" aria-label={p('teams')}>{rows.map(row => <li key={row.teamId}>
+      <strong className="team-bar-points">{formatPoints(row.amountMilli)}</strong>
+      <span className="team-bar" aria-hidden="true" style={{ height: `${top > 0 ? Math.max(8, Math.round(Math.max(0, Number(row.amountMilli)) / top * 78)) : 8}%`, background: row.color }}>{row.celebration?.emoji}</span>
+      <span className="team-bar-name">{row.name}</span><span className="team-bar-members">{list(state, row.memberIds)}</span></li>)}</ol>; }
   return <><h3>{p('teams')}</h3><ol className="scoreboard">{rows.map(row => <li key={row.teamId}><span className="score-name">{row.name} · {list(state, row.memberIds)}</span><span className="score-points">{formatPoints(row.amountMilli)}</span></li>)}</ol></>;
 }

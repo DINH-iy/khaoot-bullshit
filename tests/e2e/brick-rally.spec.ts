@@ -26,7 +26,7 @@ test('Brick Rally solo plays and remembers a custom map on a narrow phone', asyn
   await solo.getByRole('button', { name: 'Cascade', exact: true }).click();
   await solo.getByRole('button', { name: 'Edit map' }).click();
   const mapEditor = page.getByRole('dialog', { name: 'Edit map' });
-  await mapEditor.getByRole('button', { name: 'Tough brick', exact: true }).click();
+  await mapEditor.getByRole('button', { name: /^Tough brick/ }).click();
   await mapEditor.getByRole('button', { name: 'Row 1, column 1: Empty' }).click();
   await expect(mapEditor.getByRole('button', { name: /^Row 1, column 1: Tough brick/ })).toBeVisible();
   await mapEditor.getByRole('button', { name: 'Apply map' }).click();
@@ -148,7 +148,8 @@ test('a hosted Brick Rally scene saves its own painted map', async ({ page, base
   await page.mouse.up();
   await expect(mapEditor.getByRole('button', { name: /^Row 1, column [1-8]: Brick$/ })).toHaveCount(8);
   await mapEditor.getByRole('button', { name: 'Blank map' }).click();
-  await mapEditor.getByRole('combobox', { name: 'Hits to break' }).selectOption('5');
+  // Hits to break is a stepper (2 to 9); the tough brick brush says how many it paints.
+  for (let hits = 2; hits < 5; hits++) await mapEditor.getByRole('button', { name: 'One hit more' }).click();
   await mapEditor.getByRole('button', { name: 'Row 1, column 1: Empty' }).click();
   await expect(mapEditor.getByRole('button', { name: 'Row 1, column 1: Tough brick (5 hits)' })).toBeVisible();
   await mapEditor.getByRole('button', { name: 'Split ball', exact: true }).click();
@@ -186,7 +187,8 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
       await phone.goto(`${baseURL}/?code=${code}`);
       await phone.getByLabel('Your name').fill(name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
-      await expect(phone.getByRole('button', { name: /^Menu/ })).toBeVisible();
+      // The dock's first button says “More” in the lobby and “Menu” in the game.
+      await expect(phone.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ })).toBeVisible();
     }));
     const challenges = async (page: Page) => {
       await (await openPhoneMenu(page)).getByRole('button', { name: /^Challenge/ }).click();
@@ -198,9 +200,9 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
     const back = outgoing.getByRole('button', { name: 'All challenges', exact: true });
     await expect(back).toHaveCount(0);
     await outgoing.getByRole('button', { name: 'Challenge someone' }).click();
-    await expect(outgoing.locator('.sheet-head-title').getByRole('button', { name: 'All challenges', exact: true })).toHaveText('');
-    await expect(outgoing.locator('.sheet-head-title button + h2')).toHaveText('Challenges');
-    await expect(outgoing.locator('.sheet-head-actions').getByRole('button', { name: 'Close', exact: true })).toBeVisible();
+    // A new challenge is its own page: the back arrow leads to the list and the title says what the page is for.
+    await expect(back).toBeVisible();
+    await expect(outgoing.getByRole('heading', { level: 2 })).toHaveText('Challenge someone');
     await back.click();
     await expect(outgoing.getByRole('region', { name: 'Your challenges' })).toBeVisible();
     await screenshot(ada, 'brick-rally-challenges.png');
@@ -233,7 +235,7 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
       await expect(outgoing.getByRole('button', { name: 'Browse maps, Circuit' })).toBeFocused();
       await outgoing.getByRole('combobox', { name: 'Lives' }).selectOption('3');
       await outgoing.getByRole('combobox', { name: 'Timer' }).selectOption('30');
-      expect((await outgoing.boundingBox())!.height).toBeLessThan(800);
+      await expect(outgoing.getByRole('button', { name: 'Send challenge' })).toBeInViewport({ ratio: 1 });
       if (custom) {
         // Use a short fixture through the same endpoint so both browsers can clear it with real gameplay.
         await ada.route('**/api/rooms/*/side/challenges', route => {

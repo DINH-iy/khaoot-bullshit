@@ -16,8 +16,8 @@ import { AudioDialog, AudioPlayer, AudioPlayerButton } from '../../../presentati
 // Music (contracts/media.ts): the game's background playlist (Game settings) and what each scene does with it.
 type Track = GameMusic['tracks'][number];
 const modes = () => [
-  { value: 'keep', label: t('keep'), hint: t('keepHint'), icon: 'volume-2' }, { value: 'play', label: t('own'), hint: t('ownHint'), icon: 'play' },
-  { value: 'quiet', label: t('quiet'), hint: t('quietHint'), icon: 'minus' }, { value: 'stop', label: t('stop'), hint: t('stopHint'), icon: 'volume-x' },
+  { value: 'keep', label: t('keep'), hint: t('keepHint'), icon: 'music' }, { value: 'play', label: t('own'), hint: t('ownHint'), icon: 'music' },
+  { value: 'quiet', label: t('quiet'), hint: t('quietHint'), icon: 'volume-2' }, { value: 'stop', label: t('stop'), hint: t('stopHint'), icon: 'volume-x' },
 ] as const;
 type Mode = 'keep' | 'play' | 'quiet' | 'stop';
 export const musicSummary = (stage: Stage) => t(({ keep: 'sKeep', play: 'sOwn', quiet: 'sQuiet', stop: 'sStop' } as const)[((stage['music'] as { mode?: Mode } | undefined)?.mode ?? 'keep')]);

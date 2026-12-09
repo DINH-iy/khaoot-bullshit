@@ -89,7 +89,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     'stop-clock': '.mg-pad.stop', 'lucky-doors': '.step-options', 'perfect-circle': '.drawing-pad', 'cut-the-line': '.mg-cut-line',
     'match-the-angle': '.mg-match-angle', 'count-the-dots': '.mg-dot-form', 'draw-the-graph': '.graph-phone',
     'heads-or-tails': '.coin-choices', 'red-or-black-roulette': '.roulette-table',
-    'relay-drawing': '.mg-relay', bus: '.step-options', majority: '.step-options', hangman: '.step-options',
+    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.step-options', majority: '.step-options', hangman: '.step-options',
     // Two bench phones are too few for Undercover: it says so (the three-phone game is tested below).
     undercover: '.uc-few',
   };

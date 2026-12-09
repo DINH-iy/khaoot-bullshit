@@ -3,7 +3,7 @@ import { Icon } from '../controls/icons.js';
 import { SlideAnswers, answerAccent } from '../../presentation/slide-answers.js';
 import { AnswerOptionHandles } from './fields/answer-option-handles.js';
 import { setAnswerLabel, setAnswerPlacement, setAnswerMarks } from './answer-edits.js';
-import { scenePlaceAwards, type SceneTextBox, type AnswerOption } from '@party/contracts';
+import { choiceLayout, scenePlaceAwards, type SceneTextBox, type AnswerOption } from '@party/contracts';
 import { useScenePlaceAwards } from '../../presentation/scene-place-awards.js';
 import { BrickMapPreview } from '../../minigames/brick-rally/board.js';
 import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
@@ -11,13 +11,14 @@ import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-que
 import { GRAPH_TEXTS } from '../../minigames/draw-the-graph/graph.text.js';
 import { DotGuessForm } from '../../minigames/count-the-dots/count-dots.js';
 import { SpeedRunBoard } from '../../minigames/speed-run/speed-run.js';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { brickMap, BrickSettingsSchema, GraphSettingsSchema, SAMPLE_GRAPH, MINIGAMES, howToPlayKey, isMinigameKey, answerMark, DEFAULT_MEDIA_LAYOUT, MediaLayoutSchema, SceneMediaSchema, YouTubeClipSchema, mergePresentationTexts, sceneMediaUrl, type SceneTranslations } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { DrawBoard } from '../../room/minigame-draw.js';
-import { TimerReadout } from '../../room/stage-timer.js';
-import { HOST_TEXTS } from '../../room/host.text.js';
+import { formatRemaining, TimerReadout } from '../../room/stage-timer.js';
+import { ROOM_TEXTS } from '../../room/room.text.js';
+import '../../room/question-stage.css';
 import { PLAY_TEXTS } from '../../room/play.text.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
@@ -37,6 +38,8 @@ import { FIELDS_TEXTS } from './fields.text.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
 import { SCENE_PRESENTATION_TEXTS } from './scene-presentation.text.js';
 import { MinigamePractice } from './minigame-practice.js';
+import { GAME_COVERS } from '../../presentation/game-covers.js';
+import { MINIGAME_GROUPS } from '../controls/minigame-groups.js';
 import { ScenePractice } from './scene-practice.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
 import { PRACTICE_TEXTS } from './scene-practice.text.js';
@@ -61,7 +64,9 @@ interface CanvasControls {
   editMedia: () => void;
 }
 
-export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true }: PreviewProps & {
+export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false }: PreviewProps & {
+  /** Practice starts at once (the Try dialog with both devices), without a Start practice button first. */
+  autoStart?: boolean;
   device: Device; canvas?: CanvasControls | undefined; interactive?: boolean; compactIntro?: boolean;
   /** false: the phone model is chosen somewhere else on the page (the Scene editor's toolbar). */
   phonePicker?: boolean;
@@ -101,11 +106,21 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const timerMs = hasSlideTimer(stage) ? stage.durationMs ?? null : null;
   const timerPlacement = timerMs === null ? undefined : sceneTimerPlacement(stage);
   const sharedTimerStyle = sceneTimerStyle(stage) ?? theme.timerStyle;
-  const previewTimer = (style: typeof sharedTimerStyle) => timerMs === null ? null : <TimerReadout style={style} remaining={timerMs}
+  // A question on the shared screen is drawn as the room draws it (canvas page 17, room/question-stage.tsx): the part's
+  // number as a chip and the kind of round in the corner, the clock as a ring in the other corner when the style has a ring.
+  const questionStage = device === 'sharedScreen' && !interactive && stage.kind === 'collect';
+  const kicker = questionStage ? ({ text: 'writingRound', order: 'orderRound', drawing: 'drawingRound', media: 'pictureRound' } as const)[String((stage['input'] as { kind?: string } | undefined)?.kind) as 'text'] : undefined;
+  const previewTimer = (style: typeof sharedTimerStyle) => timerMs === null ? null
+    : questionStage && style === 'ring' && !timerPlacement ? <p className="timer q-ring is-running" style={{ '--q-share': '70%' } as CSSProperties}>
+      <span className="q-ring-face" aria-hidden="true">{theme.timerShowNumbers === false ? '' : Math.ceil(timerMs / 1000)}</span>
+      <span className="visually-hidden">{look.text('timer.left', { time: formatRemaining(timerMs) })}</span></p>
+    : <TimerReadout style={style} remaining={timerMs}
     total={timerMs} showNumbers={theme.timerShowNumbers} clockwise={theme.timerTurn !== 'counterclockwise'} text={look.text} />;
   const timer = previewTimer(sharedTimerStyle);
 
   const input = stage['input'] as { kind?: string; options?: AnswerOption[]; items?: { key: string; label: string }[]; layout?: string } | undefined;
+  // The author's layout, else by the number of answers (as the room does).
+  const shownLayout = input?.kind === 'choice' ? choiceLayout({ layout: input.layout as 'list' | 'tiles' | undefined, options: input.options ?? [] }) : undefined;
   const options = (stage.kind === 'route' ? optionsOf(node) : input?.options ?? input?.items ?? []).map(option =>
     withAnswerTranslation(option, translations?.labels?.[option.key] ?? option.label));
   const media = SceneMediaSchema.safeParse(stage['media']).data;
@@ -145,7 +160,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
       : minigame ? <MinigamePractice stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
-        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice definition={definition} stage={stage} options={draw ? drawOptions : options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
+        (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice autoStart={autoStart} definition={definition} stage={stage} options={draw ? drawOptions : options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
   </LookContext.Provider> : null;
   const minigameCard = minigame && !interactive ? <>
     {minigameIntro}
@@ -223,10 +238,12 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {labels(media || clip ? 'editMedia' : 'addMedia')}
       </button>}
     </figcaption>
-      <div ref={slideRef} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} style={style}
+      <div ref={slideRef} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} style={style}
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
         } : undefined}>
+        {questionStage && (node.stages.length > 1 || kicker) && <p className="canvas-question-head" aria-hidden="true">
+          {node.stages.length > 1 && <span className="q-screen-chip">{index + 1} / {node.stages.length}</span>}{kicker && <span className="canvas-kicker">{translate(ROOM_TEXTS, kicker)}</span>}</p>}
         <SlideImages images={images} {...(canvas && !canvas.readOnly ? { renderImage: (image, index) =>
           <SlideImageHandles key={image.key} image={image} index={index} selected={image.key === canvas.selectedImage}
             select={() => canvas.selectImage(image.key)}
@@ -254,7 +271,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
-        {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? 'tv-options' : 'options-board'}${ordered || (canvas && input?.layout === 'list') ? ' order' : ''}`}
+        {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? 'tv-options' : 'options-board'}${ordered || (canvas && shownLayout === 'list') ? ' order' : ''}`}
           style={canvas ? undefined : answerFit(options.map(option => option.label))}>
           {options.map((option, position) => choices?.[position]?.placement
             ? <li key={option.key} className="answer-slot-placeholder" aria-hidden="true">{'\u00a0'}</li>
@@ -266,6 +283,11 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           theme={theme} label={fields('answers')} />}
         {canvas && choices && input && !placedAnswerCount && quizKind(input) !== 'true-false' && choices.length < 12 && <button className="canvas-add-answer" type="button" disabled={canvas.readOnly}
           onClick={() => canvas.edit(current => ({ ...current, input: { ...input, options: [...choices, { key: uniqueKey('answer', choices.map(option => option.key)), label: fields('newAnswer') }] } }), 'answers')}>{fields('addAnswer')}</button>}
+        {/* Board SceneTypeDuel: the two players with VS between them, as the room shows them while bets are placed. */}
+        {stage.kind === 'duel' && !interactive && <div className="duel-stage-preview" aria-hidden="true">
+          <p className="duel-stage-kicker">{t('duelKicker')}</p>
+          <div className="duel-stage-pair"><span><i className="one" />{t('playerOne')}</span><b>VS</b><span><i className="two" />{t('playerTwo')}</span></div>
+        </div>}
         {stage.kind === 'scoreboard' && <ol className="tv-scores"><li>{t('playerOne')} <b>30</b></li><li>{t('playerTwo')} <b>20</b></li><li>{t('playerThree')} <b>10</b></li></ol>}
       </div></figure>}
     {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}><div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
@@ -280,7 +302,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {practice}
         {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
         {!interactive && !minigameCard && !draw && (['collect', 'vote', 'route'].includes(stage.kind) && options.length > 0 && !ordered
-          ? (input?.layout === 'tiles' || stage.kind === 'route') ? <fieldset className="tiles" style={answerFit(options.map(option => option.label))}>
+          ? (shownLayout === 'tiles' || stage.kind === 'route') ? <fieldset className="tiles" style={answerFit(options.map(option => option.label))}>
             <legend>{look.text('answer.legend')}</legend>
             {options.map((option, index) => {
               const mark = answerMark(theme, index, options.length, stage.kind === 'route');
@@ -299,7 +321,10 @@ function MinigamePreview({ stage, game, text, compact }: { stage: Stage; game: k
   const explanation = stage['explain'] as { text?: string } | undefined;
   const target = game === 'stop-clock' ? ((settings?.targetMs ?? MINIGAMES['stop-clock'].defaults.targetMs) / 1000).toLocaleString() : null;
   const cue = game === 'stop-clock' ? text('minigame.stop') : game === 'reaction' ? text('minigame.go') : game === 'lucky-doors' ? text('minigame.pickDoor') : null;
-  return <div className={`minigame-preview${compact ? ' configuration-game-intro' : ''}`}>
+  const cover = GAME_COVERS[game]; const group = MINIGAME_GROUPS.find(entry => entry.games.includes(game));
+  return <div className={`minigame-preview${compact ? ' configuration-game-intro' : ''}`} style={{ '--cover-glow': cover.glow, '--cover-dark': cover.dark } as CSSProperties}>
+    {/* Board Minigame: the kind of game in the game's colour over its symbol (on the shared screen they stand above the title). */}
+    {!compact && <p className="minigame-preview-kicker">{t('minigameKicker', { group: group?.name ?? '' }).replace(/ · $/, '')}</p>}
     {game === 'speed-run' ? <SpeedRunBoard {...(settings?.course ? { course: settings.course } : {})} />
       : game === 'brick-rally' ? <BrickMapPreview map={brickMap(BrickSettingsSchema.safeParse(settings).data)} label={gameName(game)} />
       : game === 'draw-the-graph' ? <GraphChart chart={GraphSettingsSchema.safeParse(settings).data?.graph ?? SAMPLE_GRAPH} />
@@ -315,14 +340,14 @@ function MinigamePreview({ stage, game, text, compact }: { stage: Stage; game: k
   </div>;
 }
 
-export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = false, returnToEditor, ...preview }: PreviewProps & {
+export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = false, returnToEditor: _returnToEditor, ...preview }: PreviewProps & {
   initialDevice: Device; onClose: () => void; compactIntro?: boolean; returnToEditor?: boolean;
 }) {
   const t = useTexts(FIELDS_TEXTS);
   const labels = useTexts(SCENE_PRESENTATION_TEXTS);
-  const host = useTexts(HOST_TEXTS);
   const practice = useTexts(PRACTICE_TEXTS);
-  const [device, setDevice] = useState(initialDevice);
+  // On a phone the page opens on the phone: that is the device in your hand (board PhoneTry).
+  const [device, setDevice] = useState<Device>(() => matchMedia('(max-width: 640px)').matches ? 'phone' : initialDevice);
   const [part, setPart] = useState(preview.index);
   const index = Math.min(part, preview.node.stages.length - 1);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -334,26 +359,45 @@ export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = fals
     return () => { element?.close(); previous?.focus(); };
   }, []);
   const name = cardText(preview.definition, preview.node); const bar = useTexts(BAR_TEXTS);
+  // Board SceneTry: on a wide window the shared screen and the phone stand side by side and the phone is the one you play on.
+  // A minigame is played on one device at a time (its shared screen has a live view of its own), as is everything on a narrow window.
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 1000px)').matches);
+  useEffect(() => {
+    const query = matchMedia('(min-width: 1000px)'); const update = () => setWide(query.matches);
+    query.addEventListener('change', update); return () => query.removeEventListener('change', update);
+  }, []);
+  const stage = preview.node.stages[index];
+  const both = wide && stage?.kind !== 'minigame';
+  const key = `${preview.node.key}:${stage?.key}`;
+  const parts = preview.node.stages.length;
   // Named "Preview" for assistive technology as before; what is shown is the board's "Try: <scene>" (SceneTry).
-  return <dialog ref={dialog} className={`scene-preview-dialog${device === 'phone' ? ' phone-preview-dialog' : ''}`} aria-label={t('preview')}
+  return <dialog ref={dialog} className={`scene-preview-dialog try-dialog${both ? ' try-both' : ''}${!both && device === 'phone' ? ' phone-preview-dialog' : ''}`} aria-label={t('preview')}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="scene-preview-window">
       <header><h2 id={title}>{bar('tryTitle', { name: name.banner || name.title })}</h2>
-        <button type="button" className="small-button" autoFocus onClick={onClose}>{device === 'phone' && returnToEditor ? host('backToEditor') : labels('close')}</button>
+        <p className="practice-note">{practice('practice')}</p>
+        <span className="try-gap" />
+        {!both && <div className="segmented" role="group" aria-label={labels('devices')}>
+          {(['sharedScreen', 'phone'] as const).map(choice => <button key={choice} type="button" aria-pressed={device === choice} onClick={() => setDevice(choice)}>{t(choice)}</button>)}
+        </div>}
+        <button type="button" className="try-back" autoFocus onClick={onClose}>{bar('tryBack')}</button>
       </header>
-      <div className="segmented" role="group" aria-label={labels('devices')}>
-        {(['sharedScreen', 'phone'] as const).map(choice => <button key={choice} type="button" aria-pressed={device === choice} onClick={() => setDevice(choice)}>{t(choice)}</button>)}
+      <div className="try-body">
+        {both ? <>
+          <ScenePreview key={`${key}:screen`} {...preview} index={index} device="sharedScreen" />
+          <ScenePreview key={`${key}:phone`} {...preview} index={index} device="phone" interactive autoStart compactIntro={compactIntro} />
+        </> : <ScenePreview key={key} {...preview} index={index} device={device} interactive
+          compactIntro={compactIntro || (device === 'sharedScreen' && stage?.['game'] === 'draw-the-graph')} />}
       </div>
-      <p className="practice-note">{practice('practice')}</p>
-      {preview.node.stages.length > 1 && <div className="practice-parts">
-        <button type="button" className="icon-only" aria-label={practice('previous')} title={practice('previous')} disabled={index === 0} onClick={() => setPart(index - 1)}><Icon name="chevron-left" size={16} /></button>
-        <span>{practice('part', { part: index + 1, total: preview.node.stages.length })}</span>
-        <button type="button" className="icon-only" aria-label={practice('next')} title={practice('next')} disabled={index + 1 >= preview.node.stages.length} onClick={() => setPart(index + 1)}><Icon name="chevron-right" size={16} /></button>
-      </div>}
-      <ScenePreview key={`${preview.node.key}:${preview.node.stages[index]?.key}`} {...preview} index={index} device={device} interactive
-        compactIntro={compactIntro || (device === 'sharedScreen' && preview.node.stages[index]?.['game'] === 'draw-the-graph')} />
-      <p className="practice-foot">{bar('tryFoot')}</p>
+      <footer className="try-foot">
+        {parts > 1 && <div className="practice-parts">
+          <button type="button" className="icon-only" aria-label={practice('previous')} title={practice('previous')} disabled={index === 0} onClick={() => setPart(index - 1)}><Icon name="chevron-left" size={16} /></button>
+          <span>{practice('part', { part: index + 1, total: parts })}</span>
+          <button type="button" className="icon-only" aria-label={practice('next')} title={practice('next')} disabled={index + 1 >= parts} onClick={() => setPart(index + 1)}><Icon name="chevron-right" size={16} /></button>
+        </div>}
+        <p className="practice-foot">{bar('tryFoot')}</p>
+      </footer>
     </div>
   </dialog>;
 }

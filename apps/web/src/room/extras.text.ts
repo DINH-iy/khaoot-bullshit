@@ -36,6 +36,8 @@ export const EXTRAS_TEXTS = defineTexts('room-extras', {
   someone: 'Someone', challengesYou: '{name} challenges you to {game}!', challengesYouFor: '{name} challenges you to {game} for {stake}!', yourMove: 'Your move against {name} in {game}',
   afterRound: 'After this round', open: 'Open', later: 'Later', send: 'Send {reaction}', slowDown: 'Slow down: {limit} per 10 seconds. Ready in {seconds} s.', leftForNow: '{count} of {limit} left for now.',
   previousAward: 'Previous award', nextAward: 'Next award', awards: 'Awards',
+  // The awards' heading counts its slides (show-extras.tsx).
+  awardOf: '{current} of {total}',
 }, {
   nl: {
     uTooLarge: 'Dat bestand is te groot. Foto’s mogen tot 8 MB, GIF’s 12 MB en video’s 40 MB.', uType: 'Dat soort bestand wordt in deze ronde niet aangenomen.', uBusy: 'De server is bezig met andere uploads. Probeer het zo opnieuw.',
@@ -63,6 +65,8 @@ export const EXTRAS_TEXTS = defineTexts('room-extras', {
     someone: 'Iemand', challengesYou: '{name} daagt je uit voor {game}!', challengesYouFor: '{name} daagt je uit voor {game} om {stake}!', yourMove: 'Jouw zet tegen {name} in {game}',
     afterRound: 'Na deze ronde', open: 'Openen', later: 'Later', send: '{reaction} sturen', slowDown: 'Rustig aan: {limit} per 10 seconden. Weer klaar over {seconds} s.', leftForNow: 'Nog {count} van {limit} over.',
     previousAward: 'Vorige prijs', nextAward: 'Volgende prijs', awards: 'Prijzen',
+    // English until the language pass.
+    awardOf: '{current} of {total}',
   },
   de: {
     uTooLarge: 'Diese Datei ist zu groß. Bilder dürfen bis 8 MB, GIFs 12 MB und Videos 40 MB haben.', uType: 'Diese Dateiart wird in dieser Runde nicht angenommen.', uBusy: 'Der Server ist mit anderen Uploads beschäftigt. Versuche es gleich noch einmal.',
@@ -90,6 +94,8 @@ export const EXTRAS_TEXTS = defineTexts('room-extras', {
     someone: 'Jemand', challengesYou: '{name} fordert dich zu {game} heraus!', challengesYouFor: '{name} fordert dich zu {game} um {stake} heraus!', yourMove: 'Dein Zug gegen {name} in {game}',
     afterRound: 'Nach dieser Runde', open: 'Öffnen', later: 'Später', send: '{reaction} schicken', slowDown: 'Langsamer: {limit} pro 10 Sekunden. Bereit in {seconds} s.', leftForNow: 'Noch {count} von {limit} übrig.',
     previousAward: 'Vorheriger Preis', nextAward: 'Nächster Preis', awards: 'Preise',
+    // English until the language pass.
+    awardOf: '{current} of {total}',
   },
   ro: {
     uTooLarge: 'Fișierul este prea mare. Pozele pot avea până la 8 MB, GIF-urile 12 MB și videoclipurile 40 MB.', uType: 'Acest tip de fișier nu este acceptat în această rundă.', uBusy: 'Serverul este ocupat cu alte încărcări. Încearcă din nou imediat.',
@@ -117,5 +123,7 @@ export const EXTRAS_TEXTS = defineTexts('room-extras', {
     someone: 'Cineva', challengesYou: '{name} te provoacă la {game}!', challengesYouFor: '{name} te provoacă la {game} pe {stake}!', yourMove: 'E rândul tău contra lui {name} la {game}',
     afterRound: 'După această rundă', open: 'Deschide', later: 'Mai târziu', send: 'Trimite {reaction}', slowDown: 'Mai încet: {limit} la 10 secunde. Gata în {seconds} s.', leftForNow: 'Mai ai {count} din {limit} deocamdată.',
     previousAward: 'Premiul anterior', nextAward: 'Premiul următor', awards: 'Premii',
+    // English until the language pass.
+    awardOf: '{current} of {total}',
   },
 });

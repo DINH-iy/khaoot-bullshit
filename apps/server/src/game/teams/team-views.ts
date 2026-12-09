@@ -48,7 +48,8 @@ export async function stageTeams(tx: Transaction, stage: StageRun, viewerPlayerI
  */
 export function secretScores(view: SessionView): SessionView {
   const stage = view.stage?.teams ? { ...view.stage, teams: { ...view.stage.teams, teams: view.stage.teams.teams.map(({ startMilli: _start, ...team }) => team) } } : view.stage;
-  return { ...view, standings: [], teamStandings: [], stage };
+  const { lastAwards: _hidden, ...rest } = view;
+  return { ...rest, standings: [], teamStandings: [], stage };
 }
 
 /** The key under which the viewer's answer is stored: their own, or their team's when a captain answers. */

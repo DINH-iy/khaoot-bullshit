@@ -96,7 +96,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await popup.getByRole('button', { name: 'Start practice' }).click();
   await popup.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(popup.getByRole('status')).toContainText('off');
-  await popup.getByRole('button', { name: 'Back to editor', exact: true }).click();
+  await popup.getByRole('button', { name: 'Back to editing', exact: true }).click();
 
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByLabel('Change the look of').click();
@@ -347,7 +347,7 @@ test('choices that need a description open a popup with cards: a duel’s game a
   await settings.getByRole('button', { name: 'Add an award…' }).click();
   const awards = page.getByRole('dialog', { name: 'Add an award' });
   // Each statistic once; "best in one scene" can be added more than once; the wooden spoon is new.
-  await expect(awards.getByRole('button')).toHaveText([/^Luckiest.*Lucky doors/, /^Best in one scene/, /^Wooden spoon.*fewest points/, 'Cancel']);
+  await expect(awards.getByRole('button')).toHaveText([/^Luckiest.*Lucky doors/, /^Best in one scene/, /^Wooden spoon.*fewest points/]);
   await awards.getByRole('button', { name: /^Luckiest/ }).click();
   await expect(settings.getByLabel('Title of award 10')).toHaveAttribute('placeholder', 'Luckiest');
   // An award can have its own title; "best in one scene" asks which scene.
@@ -387,7 +387,7 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   await expect(inspector.getByLabel('Points for the correct answer')).toBeVisible();
   await inspector.getByRole('tab', { name: 'Points' }).press('ArrowRight');
   await expect(inspector.getByRole('tab', { name: 'Players & time' })).toBeFocused();
-  await expect(inspector.getByRole('heading', { name: /^Who plays/ })).toBeVisible();
+  await expect(inspector.getByRole('region', { name: 'Who plays' })).toBeVisible();
   // A cutscene has no points and nobody plays: Content, its time, Music and Notes. Each scene opens on its first tab.
   await back(); await add('Between rounds', /^Cutscene or info/); await open();
   await expect(tabs).toHaveText(['Content', 'Players & time', 'Music', 'Notes']);
@@ -715,11 +715,11 @@ test('the editor header compacts on resize and the invite panel stays reachable'
   await header.getByRole('button', { name: 'Viewing: switch to editing' }).click();
   await gameMenu.click();
   await page.getByRole('menuitem', { name: 'Share & invite' }).click();
-  const panel = page.getByRole('region', { name: 'Edit together' });
+  const panel = page.getByRole('region', { name: 'Share & invite' });
   const compactHeader = (await header.boundingBox())!;
   expect(compactHeader.height).toBeLessThanOrEqual(wideHeader.height);
   expect((await panel.boundingBox())!.y).toBeGreaterThanOrEqual(compactHeader.y + compactHeader.height);
-  const copy = panel.getByRole('button', { name: 'Copy', exact: true });
+  const copy = panel.getByRole('button', { name: 'Copy link', exact: true });
   await copy.click({ trial: true });
   await page.setViewportSize({ width: 390, height: 370 });
   await expect.poll(async () => {
@@ -741,10 +741,12 @@ test('Game settings set the room\'s starting settings, saving only what differs 
   await section.getByRole('tab', { name: 'Room', exact: true }).click();
   await section.getByLabel('Players see the scores during the game').uncheck();
   await section.getByLabel('Seconds to wait after the last answer').fill('8');
+  await section.getByLabel('Seconds to wait after the last answer').press('Enter');
   await expect.poll(room).toEqual({ showScores: false, autoCloseSeconds: 8 });
   // Back to the standard: nothing is stored.
   await section.getByLabel('Players see the scores during the game').check();
   await section.getByLabel('Seconds to wait after the last answer').fill('3');
+  await section.getByLabel('Seconds to wait after the last answer').press('Enter');
   await expect.poll(room).toBeUndefined();
 });
 
@@ -863,7 +865,7 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await expect(list.locator('.scene-row')).toHaveCount(6);
   // A solo game: its rounds offer no team play, and Game settings says how to make it a team game.
   await page.locator('.scene-props').getByRole('tab', { name: 'Players & time' }).click();
-  await expect(page.getByLabel('Players', { exact: true })).not.toContainText('In teams');
+  await expect(page.getByRole('group', { name: 'Who plays', exact: true })).not.toContainText('In teams');
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
   await page.getByText('Teams', { exact: true }).click();
   await expect(page.getByText('Everyone plays for themselves. For a team game, add a Pick teams scene', { exact: false })).toBeVisible();
@@ -984,7 +986,7 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   await tryScene.click();
   await expect(preview.locator('.tv-screen')).toContainText('A live scene draft');
   expect(context.pages()).toHaveLength(pages);
-  await preview.getByRole('button', { name: 'Close' }).click();
+  await preview.getByRole('button', { name: 'Back to editing' }).click();
   await prompt.fill(originalPrompt);
   await answer.fill(originalAnswer);
   await page.getByRole('tab', { name: 'Flow editor' }).click();

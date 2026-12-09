@@ -2,10 +2,9 @@ import { AnswerPlacementSettings } from './fields/answer-placement-settings.js';
 import { setAnswerLabel, setAnswerPlacement } from './answer-edits.js';
 import { ROUND_CONTROL_TEXTS } from '../../room/round-control.text.js';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, pointsAtStake, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
+import { MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
 import { LanguageRows } from './translations-dialog.js';
-import { SceneTranslationFields } from './fields/translation-fields.js';
-import { ExplainFields, stakeSummary } from './fields/explain-fields.js';
+import { ExplainFields } from './fields/explain-fields.js';
 import { ActionMenu, type MenuAction } from '../controls/action-menu.js';
 import { CardThumb } from '../flow/card-thumb.js';
 import { BAR_TEXTS } from '../shell/bar.text.js';
@@ -35,18 +34,16 @@ import { SceneTextSettings } from './fields/text-boxes.js';
 import { sceneSlideImages, setSlideImages } from './slide-image-edits.js';
 import { SlideImageSettings } from './fields/slide-image-settings.js';
 import { MediaField } from './fields/media-field.js';
+import { MEDIA_TEXTS } from './fields/media.text.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
 import { DEFAULT_TEAM_NAMES, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { gameName } from '../../presentation/catalog.text.js';
-import { drawGameOf, isDrawScene, withDrawGame, isWheelScene, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
+import { drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
 type PanelTab = 'content' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
 // In the current language; the editor redraws its panels when the language changes.
 const t = (key: keyof typeof INSPECTOR_TEXTS.en, values?: Record<string, string | number>) => translate(INSPECTOR_TEXTS, key, values);
-/** The intro's summary: off, the points it shows, or on. */
-const introSummary = (stage: Stage) => { const intro = stage['explain'] as { points?: boolean } | undefined; const stake = intro?.points ? pointsAtStake(stage) : null;
-  return !intro ? t('off') : stake ? stakeSummary(stake) : t('explanationOn'); };
 const toSeconds = (ms: unknown) => typeof ms === 'number' ? String(Math.round(ms / 1000)) : '';
 const toMs = (text: string) => { const value = Number(text); return text.trim() === '' ? null : Number.isFinite(value) ? Math.round(Math.min(3600, Math.max(1, value))) * 1000 : null; };
 const points = (milli: unknown) => typeof milli === 'string' ? String(Number(milli) / 1000) : '';
@@ -66,14 +63,6 @@ function pointsSummary(stage: Stage): string {
   if (stage.kind === 'duel') return t('duelSummary', { winner: placesOf(stage['places'])?.split('/')[0] ?? '10', bet: points(stage['betMilli']) });
   return '';
 }
-/** What the Who plays group says when closed. */
-function playSummary(stage: Stage): string {
-  const play = stage['play'] as { kind: string; lineup?: { kind: string } } | undefined;
-  if (!play || play.kind === 'solo') return t('solo');
-  const key = ({ game: 'inTeams', round: 'roundTeams', reform: 'reform' } as const)[(play.lineup?.kind ?? 'game') as 'game' | 'round' | 'reform'];
-  return t(key ?? 'teams');
-}
-
 const scoreboardShows = () => [{ value: 'players', label: t('showPlayers') }, { value: 'teams', label: t('showTeams') }, { value: 'both', label: t('showBoth') }] as const;
 
 /**
@@ -159,6 +148,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
           onClick={() => edit(current => ({ ...current, prompt: starter.prompt }), 'writing-starter')}>{starter.name}</button>)}</div>
       </div>}
       {(inlineMedia || !readOnly) && <MediaField stage={stage} inline={inlineMedia} open={mediaOpen} editCurrent={editCurrentMedia} onOpen={openMedia} onClose={closeMedia}
+        context={`${translate(MEDIA_TEXTS, 'forGame', { game: definition.title })} · ${stageLabel(stage)}`}
         onSlideImage={images.length < MAX_SLIDE_IMAGES ? addSlidePicture : undefined} onChange={next => edit(() => next, 'media')}>
         {!readOnly && <SlideImageSettings key={`pictures-${group}`} stage={stage} selected={selectedImage} select={selectImage} edit={edit} />}
       </MediaField>}
@@ -230,7 +220,6 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         }} /></label>
       <p className="hint">{t('hostNotesHint')}</p>
       <LanguageRows definition={definition} onChange={onChange} readOnly={readOnly} />
-      <SceneTranslationFields stage={stage} onChange={next => edit(() => next, 'translations')} />
     </>}
     {tab === 'points' && hasPoints && <>
       <p className="panel-summary">{pointsSummary(stage)}</p>
@@ -261,8 +250,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     </>}
     {tab === 'play' && <>
       {timed && timerField}
-      {whoPlays && <section className="panel-group" aria-label={t('whoPlays')}><h3 className="panel-group-head">{t('whoPlays')} <span>{playSummary(stage)}</span></h3><PlayFields definition={definition} node={node} index={index} onChange={onChange} /></section>}
-      {hasPlay && <section className="panel-group" aria-label={t('explanation')}><h3 className="panel-group-head">{t('explanation')} <span>{introSummary(stage)}</span></h3><ExplainFields definition={definition} stage={stage} onChange={(next, field) => edit(() => next, field)} /></section>}
+      {whoPlays && <section className="panel-group" aria-label={t('whoPlays')}><PlayFields definition={definition} node={node} index={index} onChange={onChange} /></section>}
+      {hasPlay && <section className="panel-group" aria-label={t('explanation')}><ExplainFields definition={definition} stage={stage} onChange={(next, field) => edit(() => next, field)} /></section>}
     </>}
     {tab === 'music' && <><p className="panel-summary">{musicSummary(stage)}</p><SceneMusicFields stage={stage} definition={definition}
       onChange={next => edit(() => next, 'music')} onPlaylistChange={onChange} /></>}
@@ -339,8 +328,8 @@ function PlayFields({ definition, node, index, onChange }: { definition: Definit
   const set = (next: unknown) => onChange(updateStage(definition, node.key, index, current => { const copy: Stage = { ...current }; if (next === undefined) delete copy['play']; else copy['play'] = next; return copy; }));
   const teamsWith = (lineup: unknown) => ({ kind: 'teams', lineup, answers: play?.answers ?? 'everyone', points: play?.points ?? 'both' });
   const defaultForm: Form = { split: { kind: 'count', teams: 2 }, formation: 'random' };
-  return <fieldset><legend className="visually-hidden">{t('whoPlaysThis')}</legend>
-    <Segmented label={t('players')} value={mode} choices={[
+  return <fieldset className="plain-fields"><legend className="visually-hidden">{t('whoPlaysThis')}</legend>
+    <Segmented label={t('whoPlays')} value={mode} choices={[
       ...(gameDefault ? [{ value: 'game-default', label: b('whoGame') }] : []), { value: 'solo', label: b('whoSolo') },
       ...(teamScenes || mode === 'game' ? [{ value: 'game', label: b('whoTeams') }] : []),
       { value: 'round', label: b('whoSpecial') }, ...(mode === 'reform' ? [{ value: 'reform', label: t('reform') }] : [])]}

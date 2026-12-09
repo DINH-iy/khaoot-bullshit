@@ -1,3 +1,4 @@
+import { useId, type ReactNode } from 'react';
 import type { GameRoomSettings } from '@party/contracts';
 import { Section } from '../controls/section.js';
 import type { Definition } from '../model.js';
@@ -5,40 +6,62 @@ import { useTexts } from '../../i18n/texts.js';
 import { HOST_TEXTS } from '../../room/host.text.js';
 import { SETTINGS_TEXTS } from './settings.text.js';
 import { RoundSoundControls } from '../../room-extras/audio-controls.js';
+import { StepperRow } from '../../ui/stepper-row.js';
 
 // The room's standard settings; the game stores only what differs from them (`room` in the definition).
-const STANDARD = { showScores: true, reactions: true, reactionLimit: 10, soundboard: true, eventSounds: true, breakVotes: true, breakPercent: 50, autoClose: true, autoCloseSeconds: 3 };
-type Key = keyof typeof STANDARD;
+export const ROOM_STANDARD = { showScores: true, reactions: true, reactionLimit: 10, soundboard: true, eventSounds: true, breakVotes: true, breakPercent: 50, autoClose: true, autoCloseSeconds: 3, saveOnTap: false };
+type Key = keyof typeof ROOM_STANDARD;
+type Toggle = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'breakVotes' | 'autoClose' | 'saveOnTap';
 
-/** Game settings → Room settings: what a room of this game starts with. The host can change them in the room (closing a round only in the lobby). */
+/** How many of the room's settings this game sets to something else than the standard. */
+export const roomChanges = (definition: Definition) => Object.keys((definition['room'] ?? {}) as object).filter(key => key in ROOM_STANDARD || key === 'eventCues').length;
+
+/**
+ * One setting (board DlgRoom): its name and a quiet line on the left, the switch on the right, *CHANGED* when it is not
+ * the standard, and the setting's own fields indented under it while it is on.
+ */
+function Row({ label, hint, on, changed, onChange, children }: { label: string; hint?: string | undefined; on: boolean; changed: boolean; onChange: (on: boolean) => void; children?: ReactNode }) {
+  const t = useTexts(SETTINGS_TEXTS); const labelId = useId(); const hintId = useId();
+  return <div className="room-row">
+    <div className="ui-control-row">
+      <span className="ui-control-text">
+        <span className="ui-control-label"><span id={labelId}>{label}</span>{changed && <span className="room-changed">{t('changed')}</span>}</span>
+        {hint && <span id={hintId} className="ui-hint">{hint}</span>}
+      </span>
+      <button type="button" role="switch" className="ui-switch ui-press" aria-checked={on} aria-labelledby={labelId} aria-describedby={hint ? hintId : undefined} onClick={() => onChange(!on)} />
+    </div>
+    {on && children && <div className="room-row-more">{children}</div>}
+  </div>;
+}
+
+/** Game settings → Room: what a room of this game starts with. The host can change them in the room (closing a round only in the lobby). */
 export function RoomStartSettings({ definition, onChange, problems }: { definition: Definition; onChange: (next: Definition) => void; problems: string[] }) {
   const t = useTexts(SETTINGS_TEXTS); const h = useTexts(HOST_TEXTS);
   const room = (definition['room'] ?? {}) as GameRoomSettings;
-  const value = <K extends Key>(key: K) => (room[key] ?? STANDARD[key]) as NonNullable<GameRoomSettings[K]>;
+  const value = <K extends Key>(key: K) => (room[key] ?? ROOM_STANDARD[key]) as NonNullable<GameRoomSettings[K]>;
   const set = (key: Key, next: boolean | number) => {
     const changed: Record<string, unknown> = { ...room, [key]: next };
-    if (next === STANDARD[key]) delete changed[key];
+    if (next === ROOM_STANDARD[key]) delete changed[key];
     const copy = { ...definition };
     if (Object.keys(changed).length) copy['room'] = changed; else delete copy['room'];
     onChange(copy);
   };
-  const toggle = (key: 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'breakVotes' | 'autoClose', label: string) =>
-    <label className="choice"><input type="checkbox" checked={value(key)} onChange={event => set(key, event.target.checked)} />{label}</label>;
-  const number = (key: 'reactionLimit' | 'breakPercent' | 'autoCloseSeconds', label: string, min: number, max: number, step = 1) =>
-    <label className="ed-inline">{label}<span className="ed-unit"><input type="number" inputMode="numeric" min={min} max={max} step={step} value={value(key)}
-      onChange={event => { const next = Math.round(Number(event.target.value)); if (next >= min && next <= max) set(key, next); }} /></span></label>;
+  const differs = (...keys: Key[]) => keys.some(key => room[key] !== undefined && room[key] !== ROOM_STANDARD[key]);
+  const row = (key: Toggle, label: string, hint?: string, children?: ReactNode, more: Key[] = []) =>
+    <Row label={label} hint={hint} on={value(key)} changed={differs(key, ...more)} onChange={next => set(key, next)}>{children}</Row>;
+  const number = (key: 'reactionLimit' | 'breakPercent' | 'autoCloseSeconds', label: string, min: number, max: number, step = 1, unit?: string) =>
+    <StepperRow label={label} value={value(key)} min={min} max={max} step={step} {...(unit ? { unit } : {})} onChange={next => set(key, next)} />;
   return <Section title={t('room')} memory="Room settings" problems={problems} summary={t(Object.keys(room).length ? 'roomOwn' : 'roomStandard')}>
-    {toggle('showScores', h('sShowScores'))}
-    {toggle('reactions', h('sReactions'))}
-    {value('reactions') && number('reactionLimit', t('reactionLimit'), 1, 30)}
-    {toggle('soundboard', h('sSoundboard'))}
-    {toggle('eventSounds', h('sEventSounds'))}
-    {value('eventSounds') && <RoundSoundControls value={room.eventCues} oldReveal={room.revealSound}
-      onChange={eventCues => onChange({ ...definition, room: { ...room, eventCues } })} />}
-    {toggle('breakVotes', h('sBreakVotes'))}
-    {value('breakVotes') && number('breakPercent', h('mustAgree'), 10, 100, 10)}
-    {toggle('autoClose', h('sAutoClose'))}
-    {value('autoClose') && number('autoCloseSeconds', h('waitSeconds'), 1, 30)}
+    <div className="room-rows">
+      {row('showScores', h('sShowScores'))}
+      {row('saveOnTap', t('rSaveOnTap'), t('rSaveOnTapHint'))}
+      {row('reactions', t('rReactions'), undefined, number('reactionLimit', t('reactionLimit'), 1, 30), ['reactionLimit'])}
+      {row('soundboard', t('rSoundboard'), t('rSoundboardHint'))}
+      {row('eventSounds', t('rEventSounds'), t('rEventSoundsHint'), <RoundSoundControls value={room.eventCues} oldReveal={room.revealSound}
+        onChange={eventCues => onChange({ ...definition, room: { ...room, eventCues } })} />)}
+      {row('breakVotes', h('sBreakVotes'), undefined, number('breakPercent', h('mustAgree'), 10, 100, 10, '%'), ['breakPercent'])}
+      {row('autoClose', h('sAutoClose'), undefined, number('autoCloseSeconds', h('waitSeconds'), 1, 30, 1, 's'), ['autoCloseSeconds'])}
+    </div>
     <p className="hint">{t('roomHint')}</p>
   </Section>;
 }

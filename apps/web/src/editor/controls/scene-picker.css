@@ -84,3 +84,6 @@
 .picker-preview .picker-chips { margin: 0; padding: 0; } .picker-chips span { display: flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; }
 .picker-grow { flex: 1; }
 .picker-preview { gap: 12px; } .picker-preview .picker-about { flex: none; gap: 4px; } .picker-about strong { font: 650 .9375rem/1.3 var(--ui-font); }
+/* A phone (board FlowPhoneAdd): one long list with a quiet head per group and its count. */
+.picker-group-head { display: flex; justify-content: space-between; margin: 12px 4px 4px; font: 600 .6875rem/1.3 var(--ui-font); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); scroll-margin-top: 8px; }
+.picker-list > div[role=group]:first-child .picker-group-head { margin-top: 4px; }

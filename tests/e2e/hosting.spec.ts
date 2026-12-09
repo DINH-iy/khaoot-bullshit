@@ -242,12 +242,14 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     await openHostTool(host, 'Set the time');
     await host.getByRole('button', { name: 'Remove time limit' }).click();
-    await expect(playerTimer).toHaveText('No time limit');
+    // No clock runs any more (a narrow phone leaves “No time limit” out, a wide one says it).
+    await expect(playerTimer.filter({ hasText: / left$/ })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
     // Answer styles are set per round: tiles first, then a plain list, then ordering.
-    await expect(page.locator('fieldset.tiles')).toHaveCount(0); // already answered; tiles were used above
+    // Already answered (tiles were used above): the saved choice stays on the phone, dimmed and locked.
+    await expect(page.locator('fieldset.tiles').getByRole('radio', { name: 'Saturn', exact: true })).toBeDisabled();
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('radio', { name: 'Pacific', exact: true })).toBeVisible();

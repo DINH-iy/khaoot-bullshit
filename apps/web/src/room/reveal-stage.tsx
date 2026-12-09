@@ -1,0 +1,96 @@
+import type { CSSProperties } from 'react';
+import { answerMark, type RoomSnapshot } from '@party/contracts';
+import { Icon } from '../presentation/icons.js';
+import { Mark } from '../presentation/mark-icons.js';
+import { AnswerOptionLabel } from '../presentation/scene-text.js';
+import { useLook, useText } from '../presentation/look.js';
+import { Avatar } from '../players/avatar.js';
+import { translate } from '../i18n/texts.js';
+import { ordinal } from '../i18n/ordinal.js';
+import { ROOM_TEXTS } from './room.text.js';
+import { PLAY_TEXTS } from './play.text.js';
+import { ownTeam } from './teams.js';
+import { placeChange } from './place-change.js';
+import './reveal-stage.css';
+
+const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+type Stage = NonNullable<RoomSnapshot['view']['stage']>;
+type ChoiceAnswer = Extract<NonNullable<NonNullable<Stage['reveal']>['answer']>, { kind: 'choice' }>;
+
+/** Exact fixed-point display (as results.tsx): 1,000 milli-points are one point. */
+function points(milli: bigint): string {
+  const negative = milli < 0n; const digits = String(negative ? -milli : milli).padStart(4, '0'); const fraction = digits.slice(-3).replace(/0+$/, '');
+  return `${negative ? '−' : ''}${Number(digits.slice(0, -3)).toLocaleString('en')}${fraction ? `.${fraction}` : ''}`;
+}
+
+/** The revealed answer of a question with a right answer, or null (a poll, another kind of round, not revealed yet). */
+export function quizReveal(stage: Stage | null | undefined): ChoiceAnswer | null {
+  const answer = stage?.kind === 'collect' && stage.revealed && stage.input?.kind === 'choice' ? stage.reveal?.answer : null;
+  return answer?.kind === 'choice' ? answer : null;
+}
+
+/**
+ * Phone, after the reveal of a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong):
+ * right or not, the points, what the answer was, and your place with how it moved.
+ */
+export function PhoneVerdict({ state, stage, answer }: { state: RoomSnapshot; stage: Stage; answer: ChoiceAnswer }) {
+  const t = useText(); const self = state.selfPlayerId ?? '';
+  const options = stage.input?.kind === 'choice' ? stage.input.options : [];
+  const label = (key: string | null | undefined) => options.find(option => option.key === key)?.label ?? '';
+  const own = state.view.ownSubmission?.value.kind === 'choice' ? state.view.ownSubmission.value.choiceKey : null;
+  const team = ownTeam(stage.teams)?.teamId ?? null;
+  // The host may have overruled the answer: that verdict counts.
+  const overruled = stage.reveal?.verdicts?.find(entry => entry.playerId === self || (team !== null && entry.teamId === team));
+  const right = overruled ? overruled.correct : own !== null && own === answer.correctChoiceKey;
+  const earned = BigInt(stage.reveal?.awards.find(award => award.playerId === self)?.amountMilli ?? '0');
+  const speed = answer.correctIds ? answer.correctIds.indexOf(self) : -1;
+  const others = own ? (answer.counts.find(row => row.choiceKey === own)?.count ?? 1) - 1 : 0;
+  const sub = right ? `${r('itWasRight', { answer: label(answer.correctChoiceKey) })}${speed >= 0 && (answer.correctIds?.length ?? 0) > 1 ? ` ${r(speed === 0 ? 'fastestYou' : 'nthFastest', { place: ordinal(speed + 1) })}` : ''}`
+    : own ? `${r('itWas', { answer: label(answer.correctChoiceKey) })} ${r(others === 0 ? 'youPicked' : others === 1 ? 'youPickedOne' : 'youPickedMany', { answer: label(own), count: others })}`
+    : `${r('itWas', { answer: label(answer.correctChoiceKey) })} ${r('noAnswer')}`;
+  const standing = state.view.standings.length ? placeChange(state.view.standings, stage.reveal?.awards ?? [], state.players.map(player => player.id), self) : null;
+  const aheadName = standing?.ahead ? state.players.find(player => player.id === standing.ahead!.playerId)?.displayName : undefined;
+  return <div className={`r-verdict ${right ? 'is-right' : 'is-wrong'}`}>
+    <div className="r-verdict-main">
+      <span className="r-verdict-icon" aria-hidden="true"><Icon name={right ? 'check' : 'x'} size={58} /></span>
+      <p className="r-verdict-title">{r(right ? 'correct' : 'notThisTime')}</p>
+      <p className={`r-verdict-points${earned === 0n ? ' none' : ''}`} aria-hidden="true">{earned < 0n ? points(earned) : `+${points(earned)}`}</p>
+      {/* The game's own sentence about the points, read out (the number above shows it). */}
+      <p role="status" className="visually-hidden">{earned !== 0n ? t('results.earned', { points: points(earned) }) : t('results.nothing')}</p>
+      <p className="r-verdict-sub">{sub}</p>
+    </div>
+    {standing && <div className="r-place">
+      <span className="r-place-rank">{ordinal(standing.place)}</span>
+      <span className="r-place-text"><strong>{r('pointsTotal', { points: points(standing.total) })}</strong>
+        <small>{standing.ahead && aheadName ? r('behind', { points: points(standing.ahead.by), name: aheadName }) : r('inTheLead')}</small></span>
+      {standing.moved !== 0 && <span className={`r-place-move ${standing.moved > 0 ? 'up' : 'down'}`}><Icon name={standing.moved > 0 ? 'arrow-up' : 'arrow-down'} size={14} /><span className="visually-hidden">{r(standing.moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(standing.moved)}</span>}
+    </div>}
+  </div>;
+}
+
+/**
+ * Shared screen, the answer revealed (board RTv_reveal): the answers as tiles with the share that chose each as a bar,
+ * the right one ringed with a tick, and under them who got it right.
+ */
+export function RevealTiles({ state, stage, answer }: { state: RoomSnapshot; stage: Stage; answer: ChoiceAnswer }) {
+  const { theme } = useLook(); const t = useText();
+  const options = stage.input?.kind === 'choice' ? stage.input.options : [];
+  const total = answer.counts.reduce((sum, row) => sum + row.count, 0);
+  const quiz = answer.correctChoiceKey !== null;
+  const rightIds = answer.correctIds ?? []; const faces = rightIds.flatMap(id => state.players.filter(player => player.id === id)).slice(0, 6);
+  const fastest = faces[0]?.displayName;
+  const rightCount = answer.counts.find(row => row.choiceKey === answer.correctChoiceKey)?.count ?? 0;
+  return <div className="r-reveal" role="region" aria-label={translate(PLAY_TEXTS, 'roundResults')}>
+    <ol className="r-tiles" data-many={options.length > 6 || undefined}>{options.map((option, index) => {
+      const count = answer.counts.find(row => row.choiceKey === option.key)?.count ?? 0; const right = option.key === answer.correctChoiceKey; const mark = answerMark(theme, index, options.length);
+      return <li key={option.key} className={`r-tile${quiz ? right ? ' right' : ' wrong' : ''}`} style={{ '--r-tile': `var(--a${index % 8 + 1})`, '--share': `${total ? Math.round(count / total * 100) : 0}%` } as CSSProperties}>
+        <span className="r-tile-share" aria-hidden="true" />
+        {mark !== null && <span className="answer-mark" aria-hidden="true"><Mark text={mark} /></span>}
+        <span className="r-tile-label"><AnswerOptionLabel option={option} /></span>
+        <span className="r-tile-count">{translate(PLAY_TEXTS, count === 1 ? 'answerOne' : 'answerMany', { count })}
+          {right && <span className="r-tile-tick"><Icon name="check" size={26} label={r('correctMark')} /></span>}</span>
+      </li>; })}</ol>
+    <p className="r-reveal-foot">{faces.length > 0 && <span className="r-reveal-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
+      {quiz ? `${r('gotRight', { count: rightCount, total: stage.eligibleCount })}${fastest ? ` · ${r('fastest', { name: fastest })}` : ''}` : t('progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}</p>
+  </div>;
+}

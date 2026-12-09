@@ -2,7 +2,7 @@ import { defineTexts } from '../../i18n/texts.js';
 
 // The Add scene picker on the map (controls/scene-picker.tsx). English only for now (OPEN_POINTS.md §15).
 const EN = {
-  searchLabel: 'Search scenes', searchPlaceholder: 'Search: quiz, vote, tap race, teams…', searchGames: 'Search games…', recent: 'Recently used', yourPrefabs: 'Your prefabs',
+  searchLabel: 'Search scenes', searchPlaceholder: 'Search: quiz, vote, tap race, teams…', searchShort: 'Search quiz, vote, tap race…', searchGames: 'Search games…', recent: 'Recently used', yourPrefabs: 'Your prefabs',
   foundOne: '{count} scene found', foundMany: '{count} scenes found', nothing: 'Nothing found for “{query}”.', sharedScreen: 'Shared screen', phones: 'Phones', kinds: '{count} to choose from',
   add: 'Add {name}', choose: 'Choose: {name}', toChoose: 'choose', toCategory: 'change category', toAdd: 'add', also: 'Also: drag from a scene’s ○, or right-click the map',
   // The preview's longer line and facts per scene type (board FlowDesktopAdd).

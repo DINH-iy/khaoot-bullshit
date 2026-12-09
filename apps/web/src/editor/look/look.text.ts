@@ -16,8 +16,8 @@ export const LOOK_TEXTS = defineTexts('editor-look', {
   cSuccess: 'Correct / saved', cDanger: 'Wrong / warning', cAnswerText: 'Text on answers',
   fSystem: 'Standard', fRounded: 'Rounded', fSerif: 'Classic serif', fSlab: 'Slab', fMono: 'Typewriter', fCondensed: 'Condensed', fPlayful: 'Playful', fElegant: 'Elegant',
   bGlow: 'Glow', bGradient: 'Gradient', bSolid: 'Plain', bDots: 'Dots', bStripes: 'Stripes', bGrid: 'Grid', tFilled: 'Filled', tFlat: 'Flat', tOutline: 'Outline', tGlass: 'Glass',
-  marks: 'Marks', markOwn: 'Your own', markNone: 'None', markShapes: 'Shapes', markShape: 'Mark shape', circle: 'Circle', square: 'Square', roundedSquare: 'Rounded square', plain: 'Just the mark',
-  markPlace: 'Mark place', before: 'Before the answer', after: 'After the answer', above: 'Above the answer', onChoices: 'On party choices', arrows: 'Arrows', sameMarks: 'The same marks',
+  marks: 'Marks', markOwn: 'Your own', markNone: 'None', markShapes: 'Shapes', markShape: 'Mark shape', circle: 'Circle', square: 'Square', roundedSquare: 'Rounded', plain: 'Just mark',
+  markPlace: 'Mark place', before: 'Before', after: 'After', above: 'Above', onChoices: 'On party choices', arrows: 'Arrows', sameMarks: 'The same marks',
   yourMarks: 'Your marks, with spaces between them', yourMarksHint: 'Up to 8 marks (emoji, letters or a short word). With more answers than marks, they repeat. Without any, the answers get A B C.',
   hardToRead: '{what} is hard to read (contrast {ratio}, aim for at least 4.5).', onBackground: 'Text on the background', onCards: 'Text on cards', quietOnBackground: 'Quiet text on the background',
   onButtons: 'Text on main buttons', onAnswer: 'Text on answer {letter}', yourOwn: 'Your own', fontsTitles: '{font}, titles {titles}',
@@ -56,7 +56,7 @@ export const LOOK_TEXTS = defineTexts('editor-look', {
   hTime: 'the time left', hHost: 'the web address', hCaptain: 'the captain’s name', hTeam: 'the team name', hName: 'the player’s name', hCount: 'a number', hTotal: 'the number of players', hAnswer: 'the correct answer', hPoints: 'the points', hRoute: 'the chosen route',
   missingOne: '{names} is not in your text, so it will not be shown.', missingMany: '{names} are not in your text, so they will not be shown.', useStandard: 'Use the standard text', howToPlay: '{game}: how to play',
   // look-preview.tsx
-  vScene: 'This scene', deviceShown: 'Device shown', contrastTitle: 'Contrast {ratio} : 1 (aim for 4.5 or more)', playAnimations: 'Play the animations', timerTurn: 'Runs out', timerClockwise: 'Clockwise', timerCounter: 'Counter-clockwise', timerTitle: 'Timer', timerDigits: 'Numbers', timerClock: 'Shrinking clock', timerBar: 'Progress bar', timerRing: 'Progress ring', timerSegments: 'Arcade segments', timerStyle: 'Timer style', timerNumbers: 'Show countdown numbers', timerPreview: 'Timer preview', timerPlay: 'Play preview', timerReplay: 'Replay preview', timerInherited: 'Use Look & feel', timerColours: 'Clock colours', timerFace: 'Clock', timerTime: 'Time left', timerEnding: 'Almost up', timerStandard: 'Standard', timerColoursReset: 'Standard clock colours', sceneFallback: 'The game has no scenes yet.', styleGroups: 'Style groups', gYours: 'Yours', gEveryday: 'Everyday', gBold: 'Bold', gSpace: 'Space & sea', gOccasions: 'Occasions', gBrands: 'Brands', newStyle: 'New style', showMoment: 'Show this moment', vJoin: 'Joining', vLobby: 'Lobby', vQuestion: 'Question', vSaved: 'Answer saved', vResults: 'Results', vScores: 'Scoreboard', playAgain: '▶ Play again',
+  vScene: 'This scene', deviceShown: 'Device shown', contrastTitle: 'Contrast {ratio} : 1 (aim for 4.5 or more)', playAnimations: 'Play the animations', timerTurn: 'The clock', timerClockwise: 'Clockwise', timerCounter: 'Counter-clockwise', timerTitle: 'Timer', timerDigits: 'Numbers', timerClock: 'Shrinking clock', timerBar: 'Progress bar', timerRing: 'Progress ring', timerSegments: 'Arcade segments', timerStyle: 'Timer style', timerNumbers: 'Show countdown numbers', timerPreview: 'Timer preview', timerPlay: 'Play preview', timerReplay: 'Replay preview', timerInherited: 'Use Look & feel', timerColours: 'Clock colours', timerFace: 'Clock', timerTime: 'Time left', timerEnding: 'Almost up', timerStandard: 'Standard', timerColoursReset: 'Standard clock colours', sceneFallback: 'The game has no scenes yet.', styleGroups: 'Style groups', gYours: 'Yours', gEveryday: 'Everyday', gBold: 'Bold', gSpace: 'Space & sea', gOccasions: 'Occasions', gBrands: 'Brands', newStyle: 'New style', showMoment: 'Show this moment', vJoin: 'Joining', vLobby: 'Lobby', vQuestion: 'Question', vSaved: 'Answer saved', vResults: 'Results', vScores: 'Scoreboard', playAgain: '▶ Play again',
   sharedScreen: 'Shared screen', phone: 'Phone', sample: 'Which planet is the biggest?', s1: 'Jupiter', s2: 'Mars', s3: 'Venus', s4: 'Saturn', a1: 'Answer one', a2: 'Answer two', a3: 'Answer three', a4: 'Answer four',
   'm.sceneEnter': 'A new scene or question appears', 'm.answersEnter': 'The answers appear', 'm.answerSaved': 'A player’s answer is saved', 'm.timerEnding': 'The last seconds of the timer',
   'm.reveal': 'Results are revealed', 'm.scoreboard': 'The scoreboard appears', 'm.cutscene': 'A cutscene appears', 'm.lobbyJoin': 'Someone joins the lobby',
@@ -67,6 +67,10 @@ export const LOOK_TEXTS = defineTexts('editor-look', {
   'g.join.': 'Joining', 'g.status.': 'Room status', 'g.lobby.': 'Lobby', 'g.answer.': 'Answering', 'g.vote.': 'Voting', 'g.timer.': 'Timer', 'g.wait.': 'Waiting', 'g.progress.': 'Progress', 'g.results.': 'Results',
   'g.scores.': 'Scores', 'g.route.': 'Party choice', 'g.players.': 'Players', 'g.phase.': 'Round phases', 'g.duel.': 'Duels', 'g.break.': 'Break', 'g.wheel.': 'Wheel of fortune', 'g.stat.': 'End-of-game awards',
   'g.react.': 'Reactions', 'g.minigame.': 'Minigames', 'g.drawing.': 'Drawing', 'g.host.': 'Host buttons', 'g.explain.': 'Explanation before a round',
+  // Shapes & background in the board's rows (LookDesktopNeon), English only for now.
+  roundnessLabel: 'Corner roundness', pxValue: '{px} px',
+  // Animations and Texts as on the boards (LookDesktopMotion, LookDesktopTexts), English only for now.
+  showSample: 'Show and play: {moment}',
 }, {
   nl: {
     look: 'Uiterlijk', lookOf: 'Het uiterlijk veranderen van', wholeGame: 'Het hele spel', onlyScene: 'Alleen deze scène', partN: ' · deel {number}',
@@ -127,6 +131,10 @@ export const LOOK_TEXTS = defineTexts('editor-look', {
     'g.join.': 'Meedoen', 'g.status.': 'Kamerstatus', 'g.lobby.': 'Lobby', 'g.answer.': 'Antwoorden', 'g.vote.': 'Stemmen', 'g.timer.': 'Timer', 'g.wait.': 'Wachten', 'g.progress.': 'Voortgang', 'g.results.': 'Uitslag',
     'g.scores.': 'Scores', 'g.route.': 'Keuze van de groep', 'g.players.': 'Spelers', 'g.phase.': 'Fasen van een ronde', 'g.duel.': 'Duels', 'g.break.': 'Pauze', 'g.wheel.': 'Rad van fortuin', 'g.stat.': 'Prijzen aan het eind',
     'g.react.': 'Reacties', 'g.minigame.': 'Minigames', 'g.drawing.': 'Tekenen', 'g.host.': 'Hostknoppen', 'g.explain.': 'Uitleg voor een ronde',
+    // English until the language pass.
+    roundnessLabel: 'Corner roundness', pxValue: '{px} px',
+    // English until the language pass.
+    showSample: 'Show and play: {moment}',
   },
   de: {
     look: 'Aussehen', lookOf: 'Das Aussehen ändern von', wholeGame: 'Dem ganzen Spiel', onlyScene: 'Nur dieser Szene', partN: ' · Teil {number}',
@@ -187,6 +195,10 @@ export const LOOK_TEXTS = defineTexts('editor-look', {
     'g.join.': 'Beitreten', 'g.status.': 'Raumstatus', 'g.lobby.': 'Lobby', 'g.answer.': 'Antworten', 'g.vote.': 'Abstimmen', 'g.timer.': 'Timer', 'g.wait.': 'Warten', 'g.progress.': 'Fortschritt', 'g.results.': 'Ergebnisse',
     'g.scores.': 'Punkte', 'g.route.': 'Gruppenentscheidung', 'g.players.': 'Spieler', 'g.phase.': 'Phasen einer Runde', 'g.duel.': 'Duelle', 'g.break.': 'Pause', 'g.wheel.': 'Glücksrad', 'g.stat.': 'Preise am Spielende',
     'g.react.': 'Reaktionen', 'g.minigame.': 'Minispiele', 'g.drawing.': 'Zeichnen', 'g.host.': 'Host-Knöpfe', 'g.explain.': 'Erklärung vor einer Runde',
+    // English until the language pass.
+    roundnessLabel: 'Corner roundness', pxValue: '{px} px',
+    // English until the language pass.
+    showSample: 'Show and play: {moment}',
   },
   ro: {
     look: 'Aspect', lookOf: 'Schimbă aspectul pentru', wholeGame: 'Tot jocul', onlyScene: 'Doar această scenă', partN: ' · partea {number}',
@@ -247,6 +259,10 @@ export const LOOK_TEXTS = defineTexts('editor-look', {
     'g.join.': 'Intrare', 'g.status.': 'Starea camerei', 'g.lobby.': 'Lobby', 'g.answer.': 'Răspunsuri', 'g.vote.': 'Vot', 'g.timer.': 'Cronometru', 'g.wait.': 'Așteptare', 'g.progress.': 'Progres', 'g.results.': 'Rezultate',
     'g.scores.': 'Scoruri', 'g.route.': 'Alegerea grupului', 'g.players.': 'Jucători', 'g.phase.': 'Fazele rundei', 'g.duel.': 'Dueluri', 'g.break.': 'Pauză', 'g.wheel.': 'Roata norocului', 'g.stat.': 'Premiile de la final',
     'g.react.': 'Reacții', 'g.minigame.': 'Minijocuri', 'g.drawing.': 'Desen', 'g.host.': 'Butoanele gazdei', 'g.explain.': 'Explicația dinaintea rundei',
+    // English until the language pass.
+    roundnessLabel: 'Corner roundness', pxValue: '{px} px',
+    // English until the language pass.
+    showSample: 'Show and play: {moment}',
   },
 });
 

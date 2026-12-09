@@ -1,7 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { BRICK_COLUMNS, BRICK_ROWS, BRICK_PRESETS, BRICK_SPLIT_TILE, BRICK_TOUGHNESS, BRICK_WIDE_TILE, BrickMapSchema, brickMap, brickTileHits, type BrickSettings } from '@party/contracts';
+import { BRICK_COLUMNS, BRICK_MAPS, BRICK_ROWS, BRICK_PRESETS, BRICK_SPLIT_TILE, BRICK_TOUGHNESS, BRICK_WIDE_TILE, BrickMapSchema, brickMap, brickTileHits, type BrickSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { BRICK_TEXTS } from './brick-rally.text.js';
+import { Icon } from '../../presentation/icons.js';
 import './brick-rally.css';
 
 const TILES = { '#': 'brick', '+': 'strong', [BRICK_SPLIT_TILE]: 'split', [BRICK_WIDE_TILE]: 'wide', '.': 'clear' } as const;
@@ -68,29 +69,16 @@ function BrickMapEditor({ map, onClose, onApply }: { map: readonly string[]; onC
     return { row, column };
   };
 
+  // Board Ed_brick: the map on the left as the game shows it (the paddle and ball under it), the brushes, the hits a tough
+  // brick takes and the maps to start from on the right. Bricks and tough bricks are counted as you paint.
+  const all = rows.join(''); const bricks = [...all].filter(tile => tile !== '.').length; const tough = [...all].filter(tile => brickTileHits(tile) > 1).length;
+  const blank = () => { setFocus(0); setRows(Array.from({ length: BRICK_ROWS }, () => '.'.repeat(BRICK_COLUMNS))); };
   return <dialog className="brick-map-editor" ref={dialog} aria-labelledby={title}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}>
-    <header><h2 id={title}>{t('edit')}</h2></header>
+    <header><Icon name="grid-3x3" size={18} /><h2 id={title}>{t('edit')}</h2>
+      <button type="button" className="brick-map-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></header>
     <div className="brick-map-content">
-      <div className="brick-map-toolbar">
-        <div className="brick-brushes" role="group" aria-label={t('brush')}>
-          {(Object.keys(TILES) as Tile[]).map(tile => {
-            const tool = <button key={tile} type="button" aria-pressed={brush === tile} onClick={() => setBrush(tile)}>
-              <span className="brick-swatch" data-tile={tile} aria-hidden="true" />{t(TILES[tile])}
-            </button>;
-            if (tile !== '+') return tool;
-            return <div className="brick-toughness" key={tile}>
-              {tool}
-              <select aria-label={t('hitsToBreak')} value={toughness} onChange={event => {
-                setToughness(Number(event.currentTarget.value));
-                setBrush('+');
-              }}>{BRICK_TOUGHNESS.map(hits => <option key={hits} value={hits}>{t('hits', { hits })}</option>)}</select>
-            </div>;
-          })}
-        </div>
-        <button type="button" onClick={() => { setFocus(0); setRows(Array.from({ length: BRICK_ROWS }, () => '.'.repeat(BRICK_COLUMNS))); }}>{t('blank')}</button>
-      </div>
-      <p id={instructions} className="brick-map-hint">{t('paintHint')}</p>
+      <div className="brick-map-stage">
       <div className="brick-map-canvas">
         <div className="brick-grid" role="group" aria-label={t('map')} aria-describedby={instructions}
           style={{ '--brick-columns': columns, '--brick-rows': rows.length } as CSSProperties}
@@ -130,6 +118,29 @@ function BrickMapEditor({ map, onClose, onApply }: { map: readonly string[]; onC
               }}>{hits > 2 ? hits : null}</button>;
           }))}
         </div>
+      <div className="brick-map-play" aria-hidden="true"><i className="brick-map-ball" /><i className="brick-map-paddle" /></div>
+      </div>
+      <p id={instructions} className="brick-map-hint">{t('paintHint')}</p>
+      </div>
+      <div className="brick-map-side">
+        <p className="brick-map-label">{t('brush')}</p>
+        <div className="brick-brushes" role="group" aria-label={t('brush')}>
+          {(Object.keys(TILES) as Tile[]).map(tile => <button key={tile} type="button" aria-pressed={brush === tile} onClick={() => setBrush(tile)}>
+            <span className="brick-swatch" data-tile={tile} aria-hidden="true" />{tile === '+' ? t('strongHits', { hits: toughness }) : t(TILES[tile])}
+          </button>)}
+        </div>
+        <div className="brick-hits"><span id={`${title}-hits`}>{t('hitsToBreak')}</span>
+          <span className="brick-stepper" role="group" aria-labelledby={`${title}-hits`}>
+            <button type="button" aria-label={t('fewerHits')} disabled={toughness <= BRICK_TOUGHNESS[0]} onClick={() => { setToughness(toughness - 1); setBrush('+'); }}>−</button>
+            <output aria-live="polite">{toughness}</output>
+            <button type="button" aria-label={t('moreHits')} disabled={toughness >= BRICK_TOUGHNESS[BRICK_TOUGHNESS.length - 1]!} onClick={() => { setToughness(toughness + 1); setBrush('+'); }}>+</button>
+          </span></div>
+        <p className="brick-map-label">{t('startFrom')}</p>
+        <div className="brick-starts">
+          <button type="button" onClick={blank}>{t('blank')}</button>
+          {BRICK_PRESETS.map(preset => <button key={preset} type="button" onClick={() => { setFocus(0); setRows([...BRICK_MAPS[preset]]); }}>{t(preset)}</button>)}
+        </div>
+        <p className="brick-map-count">{t('counts', { bricks, tough })}</p>
       </div>
     </div>
     <footer>

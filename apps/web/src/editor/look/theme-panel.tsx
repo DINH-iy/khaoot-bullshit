@@ -74,7 +74,7 @@ function CustomMarks({ marks, onChange }: { marks: string[]; onChange: (marks: s
   // At most 12 characters each, cut between whole characters (never half an emoji).
   const cut = (mark: string) => Array.from(mark).reduce((kept, char) => (kept + char).length <= 12 ? kept + char : kept, '');
   const parse = (value: string) => value.split(/[\s,]+/).filter(Boolean).map(cut).filter(Boolean).slice(0, 8);
-  return <label>{t('yourMarks')}<input value={text} maxLength={120} placeholder="🎄 🎁 ⭐ 🔔" onChange={event => { setText(event.target.value); onChange(parse(event.target.value)); }} />
+  return <label className="custom-marks-field">{t('yourMarks')}<input value={text} maxLength={120} placeholder="🎄 🎁 ⭐ 🔔" onChange={event => { setText(event.target.value); onChange(parse(event.target.value)); }} />
     <span className="hint">{t('yourMarksHint')}</span></label>;
 }
 
@@ -214,14 +214,18 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
     </Section>
 
     <Section title={t('shapes')} memory="look:shapes" summary={`${t(BACKGROUND_KEYS[full.background])}${noAnswers ? '' : ` · ${t(TILE_KEYS[full.tiles])}`}${full.gradients ? t('gradient') : ''}`}>
-      <label>{t('roundness', { px: full.radius })}<input type="range" min={0} max={40} value={full.radius} onChange={event => set({ radius: Number(event.target.value) })} /></label>
+      <label className="look-range"><span className="look-range-head"><span>{t('roundnessLabel')}</span><span>{t('pxValue', { px: full.radius })}</span></span>
+        <input type="range" aria-label={t('roundness', { px: full.radius })} min={0} max={40} value={full.radius} onChange={event => set({ radius: Number(event.target.value) })} /></label>
+      {/* Board LookDesktopNeon: backgrounds and answer tiles as small pictures in this look's colours. */}
       <p className="field-title">{t('background')}</p>
-      <div className="segmented" role="group" aria-label={t('background')}>{(Object.keys(BACKGROUND_KEYS) as (keyof typeof BACKGROUND_KEYS)[]).map(key => <button key={key} aria-pressed={full.background === key} onClick={() => set({ background: key })}>{t(BACKGROUND_KEYS[key])}</button>)}</div>
+      <div className="look-tile-choices" role="group" aria-label={t('background')} style={themeStyle(full)}>{(Object.keys(BACKGROUND_KEYS) as (keyof typeof BACKGROUND_KEYS)[]).map(key =>
+        <button key={key} type="button" aria-pressed={full.background === key} onClick={() => set({ background: key })}><span className={`look-tile-thumb bg-thumb bg-${key}`} aria-hidden="true" />{t(BACKGROUND_KEYS[key])}</button>)}</div>
       <p className="field-title">{t('backgroundMotion')}</p>
       <div className="segmented" role="group" aria-label={t('backgroundMotion')}>{(['none', 'starlight', 'light-lines'] as const).map(key =>
         <button key={key} type="button" aria-pressed={full.backgroundMotion === key} onClick={() => set({ backgroundMotion: key })}>{t(key === 'none' ? 'motionOff' : key === 'starlight' ? 'motionStars' : 'motionLines')}</button>)}</div>
       {!noAnswers && <><p className="field-title">{t('answerTiles')}</p>
-      <div className="segmented" role="group" aria-label={t('answerTiles')}>{(Object.keys(TILE_KEYS) as (keyof typeof TILE_KEYS)[]).map(key => <button key={key} aria-pressed={full.tiles === key} onClick={() => set({ tiles: key })}>{t(TILE_KEYS[key])}</button>)}</div></>}
+      <div className="look-tile-choices" role="group" aria-label={t('answerTiles')} style={themeStyle(full)}>{(Object.keys(TILE_KEYS) as (keyof typeof TILE_KEYS)[]).map(key =>
+        <button key={key} type="button" aria-pressed={full.tiles === key} onClick={() => set({ tiles: key })}><span className={`look-tile-thumb tile-thumb tiles-${key}`} aria-hidden="true"><i /></span>{t(TILE_KEYS[key])}</button>)}</div></>}
       <label className="choice"><input type="checkbox" checked={full.gradients} onChange={event => set({ gradients: event.target.checked })} />{t(noAnswers ? 'gradientButton' : 'gradientAll')}</label>
     </Section>
 

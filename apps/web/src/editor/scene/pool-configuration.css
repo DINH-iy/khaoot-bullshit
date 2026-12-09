@@ -28,3 +28,18 @@
 }
 .editor .pool-felt-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--e-accent); }
 .pool-felt-swatch:focus-visible { outline: 2px solid var(--e-accent); outline-offset: 3px; }
+
+/* Board Ed_pool: an 860 wide card; the head holds the title, Match · Table · Points and ✕; the table on the left. */
+.pool-configuration { width: min(860px, calc(100% - 24px)); }
+.pool-configuration > .configuration-window { grid-template-rows: auto minmax(0, 1fr) auto; }
+.pool-configuration .configuration-window > header { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--ui-border-soft, var(--e-border)); }
+.pool-configuration .configuration-window > header h2 { flex: 1; margin: 0; font: 700 1.0625rem/1.3 var(--ui-font, inherit); }
+.pool-configuration .pool-configuration-tabs { display: flex; margin: 0; padding: 3px; border-radius: 10px; background: var(--ui-soft, var(--e-card)); }
+.editor .pool-configuration .pool-configuration-tabs button { flex: none; min-height: 0; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted, var(--e-muted)); font: 600 .8125rem var(--ui-font, inherit); }
+.editor .pool-configuration .pool-configuration-tabs button[aria-pressed="true"] { background: var(--ui-panel, var(--e-panel)); color: var(--ui-text, var(--e-text)); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border, var(--e-border)); }
+.editor .pool-configuration .pool-close { display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ui-muted, var(--e-muted)); }
+.pool-body { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: 20px; align-items: start; min-height: 0; padding: 18px 20px; overflow: auto; }
+.pool-body .pool-config-table { width: 100%; margin: 0; }
+.pool-body .configuration-fields { margin: 0; padding: 0; overflow: visible; }
+.pool-part { margin: 0; font: 600 .6875rem/1.3 var(--ui-font, inherit); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted, var(--e-muted)); }
+@media (max-width: 720px) { .pool-body { grid-template-columns: 1fr; } .pool-configuration .configuration-window > header { flex-wrap: wrap; padding-block: 10px; } }

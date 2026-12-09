@@ -453,9 +453,10 @@ test('the title, question and countdown can move independently while phone contr
   const initialTime = await liveTimer.getByRole('timer').innerText();
   await expect(liveTimer.getByRole('timer')).not.toHaveText(initialTime);
   await expect(host.locator('.round-info .chip-timer')).toHaveCount(0);
-  await expect(phone.locator('.round-info').getByRole('timer')).toBeVisible();
+  // The phone keeps the clock in its own head line, whatever the slide does with it.
+  await expect(phone.locator('.q-head').getByRole('timer')).toBeVisible();
   await expect(phone.locator('.scene-positioned-timer')).toHaveCount(0);
-  await expect(phone.locator('.round-info .timer-digits')).toBeVisible();
+  await expect(phone.locator('.q-head .q-head-time')).toHaveText(/left$/);
   await expect(phone.locator('#stage-heading')).toHaveText('What day is it?');
   await expect(phone.locator('.composition-copy #stage-heading')).toBeVisible();
   const phoneStage = phone.locator('.stage-card');
@@ -469,7 +470,7 @@ test('the title, question and countdown can move independently while phone contr
   await host.locator('.stage-card').screenshot({ path: testInfo.outputPath('countdown-during-play.png') });
   await phone.locator('main.room').screenshot({ path: testInfo.outputPath('phone-round-during-play.png') });
   await phone.locator('.answer-form label').filter({ hasText: 'Friday' }).click();
-  await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
+  // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();
 });
 
@@ -637,6 +638,6 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await expect(phone.locator('.answer-form label')).toHaveCount(3);
   await expect(phone.locator('.answer-form .answer-label').getByText('Saturn', { exact: true })).toHaveCSS('font-style', 'italic');
   await phone.locator('.answer-form label').filter({ hasText: 'Saturn' }).click();
-  await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
+  // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();
 });

@@ -8,6 +8,7 @@ import { LOOK_TEXTS } from './look.text.js';
 import { gameName } from '../../presentation/catalog.text.js';
 const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
 import { Section } from '../controls/section.js';
+import { Icon } from '../controls/icons.js';
 
 export function TranslatedTextsPanel({ layer, below, language, onLanguageChange, onChange }: {
   layer: Presentation; below: Presentation; language: Language | ''; onLanguageChange: (language: Language | '') => void;
@@ -25,7 +26,7 @@ export function TranslatedTextsPanel({ layer, below, language, onLanguageChange,
     onChange({ translations }, `texts:${language}`);
   };
   return <>
-    <TranslationLanguage value={language} onChange={onLanguageChange} />
+    <div className="texts-language"><TranslationLanguage value={language} onChange={onLanguageChange} /></div>
     <TextsPanel texts={language ? layer.translations?.[language] : layer.texts} below={fallback} onChange={change} />
   </>;
 }
@@ -44,8 +45,8 @@ export function TextsPanel({ texts, below, onChange }: { texts: Record<string, s
   const query = search.trim().toLowerCase();
   const matches = (key: TextKey) => !query || TEXT_DEFAULTS[key].toLowerCase().includes(query) || (labelOf(key) ?? '').toLowerCase().includes(query) || (current[key] ?? '').toLowerCase().includes(query);
   const changed = Object.keys(current).length;
-  return <div className="look-panel">
-    <label>{t('findText')}<input type="search" value={search} placeholder={t('findPlaceholder')} onChange={event => setSearch(event.target.value)} /></label>
+  return <div className="look-panel texts-panel">
+    <label className="texts-find"><span className="visually-hidden">{t('findText')}</span><Icon name="search" size={15} /><input type="search" value={search} placeholder={t('findPlaceholder')} onChange={event => setSearch(event.target.value)} /></label>
     <p className="hint">{t('textsHint')}{changed ? t(changed === 1 ? 'changedOne' : 'changedMany', { count: changed }) : ''}</p>
     {/* In small named groups (closed until opened, as left last time); a search opens the groups it finds something in. */}
     {TEXT_GROUPS.map(group => {

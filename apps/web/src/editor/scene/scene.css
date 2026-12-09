@@ -66,7 +66,7 @@
 .editor .scene-editor .scene-props .ed-section > summary { min-height: 40px; font: 600 .8125rem/1.3 var(--ui-font); }
 .editor .scene-editor .scene-props .ed-section-summary, .editor .scene-editor .scene-props .hint { font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
 .editor .scene-editor .scene-props h3 { font: 600 .8125rem/1.3 var(--ui-font); }
-.editor .scene-editor .scene-props button:not(.dropdown-trigger, .swatch-tool, .panel-close, .props-flow, .ed-icon-choice, [role=menuitem], [role=tab]) { min-height: 34px; padding-block: 0; border-color: var(--ui-border); border-radius: 9px; font-size: .8125rem; }
+.editor .scene-editor .scene-props button:not(.dropdown-trigger, .swatch-tool, .panel-close, .props-flow, .ed-icon-choice, [role=menuitem], [role=tab], .brick-tile) { min-height: 34px; padding-block: 0; border-color: var(--ui-border); border-radius: 9px; font-size: .8125rem; }
 /* A tick box next to a field sits on that field's centre line. */
 .editor .scene-editor .scene-props .choice, .editor .scene-editor .scene-props label:has(> input[type=checkbox]) { min-height: 34px; }
 
@@ -122,14 +122,63 @@
 .scene-editor.rail .row-problems { position: absolute; top: -2px; right: -2px; min-width: 10px; width: 10px; height: 10px; padding: 0; border-radius: 50%; background: #f59e0b; font-size: 0; }
 }
 
-/* Try this scene (board SceneTry): "Try: <scene>" with the practice chip, the part arrows, a quiet line at the foot. */
+/*
+ * Try this scene (board SceneTry): a card with a 60 px head ("Try: <scene>", the practice chip, Back to editing), the
+ * shared screen and the phone side by side on a wide window (the phone is the one you play on), and a foot with the
+ * part arrows and a quiet line. A minigame, and everything on a narrow window, shows one device at a time.
+ */
 .scene-preview-dialog { background: var(--ui-panel); color: var(--ui-text); border-color: var(--ui-border); border-radius: 16px; font-family: var(--ui-font); }
-.scene-preview-window h2 { font: 650 1.0625rem/1.3 var(--ui-font); letter-spacing: -.01em; }
-.scene-preview-window .practice-note { justify-self: start; padding: 4px 10px; border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font: 600 .75rem/1.3 var(--ui-font); }
+.scene-preview-dialog.try-dialog::backdrop { background: var(--ui-scrim); }
+.try-dialog .scene-preview-window { padding: 0; gap: 0; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100dvh - 26px); }
+.try-dialog .scene-preview-window header { min-height: 60px; padding: 8px 14px 8px 20px; gap: 12px; justify-content: flex-start; border-bottom: 1px solid var(--ui-border-soft); }
+.scene-preview-window h2 { font: 700 1.125rem/1.3 var(--ui-font); letter-spacing: -.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-preview-window .practice-note { flex: none; margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font: 600 .75rem/1.3 var(--ui-font); white-space: nowrap; }
+.try-dialog .try-gap { flex: 1; }
+.try-dialog header .segmented { flex: none; display: flex; gap: 0; padding: 3px; border-radius: 10px; background: var(--ui-soft); }
+.editor .try-dialog header .segmented button { height: 30px; min-height: 0; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; }
+.editor .try-dialog header .segmented button[aria-pressed=true] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
+.editor .try-dialog .try-back { flex: none; height: 36px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; }
+.editor .try-dialog .try-back:hover { background: var(--ui-hover); }
+.try-dialog .try-body { min-height: 0; overflow: auto; padding: 20px 24px; display: grid; align-items: center; }
+.try-dialog .try-foot { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 20px; border-top: 1px solid var(--ui-border-soft); }
+.try-dialog .try-foot .practice-foot { margin-left: auto; text-align: right; }
+.scene-preview-window .practice-parts { flex: none; gap: 10px; }
 .scene-preview-window .practice-parts button.icon-only { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); }
 .scene-preview-window .practice-parts span { font: 600 .8125rem/1 var(--ui-font); }
 .practice-foot { margin: 0; font: 400 .75rem/1.4 var(--ui-font); color: var(--ui-muted); }
+.scene-preview-dialog .try-dialog .phone, .scene-preview-dialog.try-dialog .scene-preview-window .phone { --preview-chrome: 290px; }
+/* Both devices: the board's 1360 wide card under the top bar, the screen large on the left, the phone on the right. */
+.scene-preview-dialog.try-both { width: min(1360px, calc(100% - 80px)); height: min(800px, calc(100dvh - 100px)); margin-top: max(12px, min(76px, calc(100dvh - 824px))); }
+.try-both .scene-preview-window { height: 100%; max-height: none; }
+.try-both .try-body { grid-template-columns: minmax(0, 1fr) clamp(220px, 22vw, 300px); gap: clamp(24px, 5vw, 76px); padding: 24px 44px 24px 32px; }
+.try-both .try-body > .preview { display: contents; }
+.try-both .try-body .tv { align-self: center; }
+.try-both .try-body .tv > figcaption, .try-both .try-body .phone > figcaption { font: 600 .6875rem/1 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+.scene-preview-dialog.try-both .scene-preview-window .phone { --preview-chrome: 350px; }
+/* A narrow window: the head in one row, no chip and no line at the foot, so the phone keeps its height. */
+@media (max-width: 640px) {
+  .scene-preview-dialog.try-dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .try-dialog .scene-preview-window { height: 100%; max-height: none; }
+  .try-dialog .try-body > .preview { min-width: 0; }
+  .try-dialog .try-body .tv { flex-basis: 100%; }
+  .try-dialog .scene-preview-window header { min-height: 0; padding: 8px 10px; gap: 8px; flex-wrap: wrap; }
+  .try-dialog .scene-preview-window h2 { flex: 1 1 100%; order: -1; font-size: .9375rem; }
+  .try-dialog .practice-note, .try-dialog .try-foot .practice-foot { display: none; }
+  .try-dialog .try-gap { order: 2; }
+  .try-dialog header .segmented { order: 1; }
+  .try-dialog .try-back { order: 3; }
+  .try-dialog .try-body { padding: 8px 10px; }
+  .try-dialog .try-foot { min-height: 0; padding: 0; border-top: 0; }
+  .try-dialog .try-foot:has(.practice-parts) { padding: 6px 10px; border-top: 1px solid var(--ui-border-soft); }
+  .scene-preview-dialog.try-dialog .scene-preview-window .phone { --preview-chrome: 178px; }
+  .editor .try-dialog header .segmented button { padding: 0 8px; font-size: .75rem; }
+  .editor .try-dialog .try-back { height: 32px; padding: 0 9px; font-size: .75rem; }
+  .try-dialog .scene-preview-window h2 { white-space: nowrap; }
+  .scene-preview-dialog.try-dialog .scene-preview-window:has(.practice-parts) .phone { --preview-parts: 50px; }
+}
 .scene-preview-dialog:has(.compact-game-preview) .practice-foot { display: none; }
+.scene-preview-dialog.try-dialog:has(.compact-game-preview) .scene-preview-window { padding: 0; gap: 0; }
+.scene-preview-dialog.try-dialog:has(.compact-game-preview) .scene-preview-window header { padding-bottom: 8px; border-bottom: 1px solid var(--ui-border-soft); }
 
 /* On a phone (boards ScenePhone, ScenePhoneScenes): ‹ scene › on top, the scene fitted to the width, Screen | Phone and Try, the parts as numbers, then the tabs. The scene list is a sheet. */
 .scene-switch { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 8px; background: var(--ui-chrome); border-bottom: 1px solid var(--ui-border); font-family: var(--ui-font); }
@@ -159,7 +208,7 @@
   .scene-editor.on-phone .part-tools { flex-direction: row; } .editor .scene-editor.on-phone .part-tools button { width: 44px; height: 44px; }
   .editor .scene-editor.on-phone .part-add { width: 48px; height: 48px; border-radius: 12px; } .scene-editor.on-phone .part-add span { display: none; }
   .scene-editor.on-phone .canvas-problem { order: 4; align-self: stretch; }
-  .scene-editor.on-phone .scene-props { padding: 4px 16px 16px; border: 0; background: var(--ui-bg); }
+  .scene-editor.on-phone .scene-props { padding: 4px 16px 16px; border: 0; background: var(--ui-bg); overflow: visible; }
   .scene-editor.on-phone .props-head, .scene-editor.on-phone .props-names { display: none; }
   .scene-editor.on-phone .panel-tabs { top: calc(56px + env(safe-area-inset-top, 0px)); background: var(--ui-bg); }
   .editor .scene-editor.on-phone .scene-props :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, .dropdown-trigger) { min-height: 44px; font-size: 1rem; }
@@ -367,3 +416,73 @@
 @media (min-width: 1001px) { .scene-editor > .scene-stage > .preview > :not(figure.tv) { margin-inline: auto; } }
 /* The waveform switch sits on the line of the size field next to it. */
 .editor .scene-editor .scene-props .scene-media-layout > label.choice:not(.ed-checks .choice) { align-items: center; align-self: end; min-height: 34px; padding: 0; }
+
+/* A question on the stage as the room shows it (canvas page 17; scene-preview.tsx): the part's number and the kind of round
+   top left, the ring clock top right. Sizes follow the stage's width (the boards' 1440). */
+.tv-screen[data-question] { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1)); }
+.tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; gap: calc(14 * var(--qu)); margin: 0; min-height: calc(34 * var(--qu)); }
+.tv-screen[data-question] .canvas-kicker { margin-inline: auto; color: var(--r-accent); font-size: calc(15 * var(--qf)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tv-screen[data-question] .q-screen-chip { font-variant-numeric: tabular-nums; }
+.tv-screen[data-question] > .timer.q-ring, .tv-screen[data-question] > .canvas-countdown:has(.q-ring) { position: absolute; top: calc(30 * var(--qu)); right: calc(40 * var(--qu)); margin: 0; }
+.tv-screen[data-question]:has(> .timer.q-ring, > .canvas-countdown .q-ring) { position: relative; }
+.tv-screen[data-question] .timer.q-ring { display: grid; place-items: center; font-size: inherit; }
+.try-both .try-body .tv-screen { border: 0; border-radius: 12px; box-shadow: 0 20px 50px rgb(0 0 0 / .18); }
+.try-both .try-body .phone { justify-self: center; width: 100%; }
+
+/*
+ * Players & time and Points in the board's shape (SceneDesktopPhone, MinigamePoints): "Who plays" is a plain label over
+ * its segmented row, the intro a switch row with a quiet second line, and points by place are boxes in a row (the place
+ * over its points) with a dashed + after them.
+ */
+.editor .scene-editor .scene-props fieldset.plain-fields, .editor .scene-editor .scene-props fieldset.places-fields { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.editor .scene-editor .scene-props fieldset.places-fields > * { margin: 0; }
+.editor .scene-editor .scene-props fieldset.places-fields > legend { float: none; width: auto; margin: 0; padding: 0; font: 500 .75rem/1.3 var(--ui-font); letter-spacing: 0; text-transform: none; color: var(--ui-muted); }
+.choice-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.choice-words small { font: 400 .75rem/1.4 var(--ui-font); color: var(--ui-muted); }
+.editor .place-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.place-box { position: relative; min-width: 0; }
+.editor .place-boxes .place-box label { display: flex; flex-direction: column; gap: 0; height: 48px; padding: 5px 9px; border: 1px solid var(--ui-border, var(--e-border)); border-radius: 9px; background: var(--ui-panel, var(--e-panel)); font: 500 .6875rem/1.3 var(--ui-font, inherit); color: var(--ui-muted, var(--e-muted)); cursor: text; }
+.editor .place-box label:focus-within { border-color: var(--ui-accent, var(--e-accent)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent, var(--e-accent)) 18%, transparent); }
+.editor .place-boxes .place-box label input[type=number] { width: 100%; min-width: 0; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--ui-text, var(--e-text)); font: 600 .9375rem/1.2 var(--ui-font, inherit); font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+.editor .place-box input::-webkit-inner-spin-button, .editor .place-box input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.editor .place-box .place-remove { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 18px; height: 18px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ui-danger, var(--e-danger)); font-size: .875rem; line-height: 1; opacity: 0; }
+.editor .place-box:hover .place-remove, .editor .place-box:focus-within .place-remove { opacity: 1; }
+.editor .place-box .place-remove:hover { background: color-mix(in srgb, var(--ui-danger, var(--e-danger)) 12%, transparent); }
+.editor .place-boxes button.place-add { width: 100%; height: 48px; min-height: 0; padding: 0; border: 1px dashed var(--ui-border-strong, var(--e-border)); border-radius: 9px; background: none; color: var(--ui-muted, var(--e-muted)); font-size: 1rem; }
+.editor .place-boxes .place-add:hover { background: var(--ui-hover, var(--e-card)); color: var(--ui-text, var(--e-text)); }
+@media (hover: none) { .editor .place-box .place-remove { opacity: 1; } }
+.editor .scene-editor .scene-props fieldset.places-fields > .ed-choice > .field-title { display: none; }
+
+/*
+ * A minigame on the stage (boards Minigame, SceneTypeMinigame): no card. The kind of game in the game's own colour and
+ * its symbol on a tile of that colour stand above the title, the one line about the game under it, all centred.
+ */
+.minigame-preview-kicker { display: none; }
+.tv-screen > .minigame-preview { display: contents; }
+.tv-screen > .minigame-preview > .minigame-preview-kicker { display: block; order: -3; justify-self: center; margin: 4cqw 0 0; font: 700 max(11px, 1.6cqw)/1.2 var(--ui-font, inherit); letter-spacing: .08em; text-transform: uppercase; text-align: center; color: var(--cover-glow); }
+.tv-screen > .minigame-preview > .minigame-preview-symbol { order: -2; justify-self: center; margin-inline: auto; width: clamp(56px, 13cqw, 96px); border: 0; border-radius: 24%; background: linear-gradient(135deg, var(--cover-glow), var(--cover-dark)); color: #fff; font-size: clamp(1.4rem, 6cqw, 3rem); }
+.tv-screen > .minigame-preview > :is(.speed-run-board, .brick-map-preview, .graph-chart, canvas, svg) { justify-self: center; }
+.tv-screen > .minigame-preview > .minigame-preview-copy { justify-self: center; justify-items: center; width: 100%; max-width: 34em; margin-inline: auto; text-align: center; }
+.tv-screen > .minigame-preview > .minigame-preview-copy h3 { display: none; }
+.tv-screen > .minigame-preview > .minigame-preview-copy p { font-size: max(13px, 2.2cqw); line-height: 1.45; }
+.tv-screen > .minigame-preview > .minigame-preview-cue { grid-column: auto; justify-self: center; }
+/* A phone on its side (found by draw-the-graph at 667 × 375): the Try page fills the screen, one row on top, so the phone keeps its height. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .scene-preview-dialog.try-dialog, .scene-preview-dialog.try-dialog.phone-preview-dialog, .scene-preview-dialog.try-dialog.phone-preview-dialog:has(.compact-game-preview) { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .scene-preview-dialog.try-dialog .scene-preview-window, .scene-preview-dialog.try-dialog:has(.compact-game-preview) .scene-preview-window { grid-template-columns: minmax(0, 1fr); height: 100%; max-height: none; }
+  .scene-preview-dialog.try-dialog .scene-preview-window header { min-height: 0; padding: 6px 10px; flex-wrap: nowrap; }
+  .try-dialog .scene-preview-window h2 { flex: 0 1 auto; order: 0; font-size: .9375rem; }
+  .try-dialog .practice-note, .try-dialog .try-foot .practice-foot { display: none; }
+  .try-dialog .try-body { padding: 6px 10px; }
+  .try-dialog .try-foot { min-height: 0; padding: 0; border-top: 0; }
+  .try-dialog .try-foot:has(.practice-parts) { padding: 4px 10px; }
+  .scene-preview-dialog.try-dialog .scene-preview-window .phone, .scene-preview-dialog.try-dialog .scene-preview-window .phone:has(.compact-game-preview) { --preview-chrome: 190px; }
+}
+/* A duel on the stage (board SceneTypeDuel): the kind of round, then two players with VS between them. */
+.duel-stage-preview { display: contents; }
+.duel-stage-kicker { order: -1; justify-self: center; margin: 3cqw 0 0; text-align: center; font: 700 max(11px, 1.6cqw)/1.2 var(--ui-font, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--r-accent); }
+.duel-stage-pair { justify-self: center; justify-content: center; margin-top: 2cqw; display: flex; align-items: center; gap: 4cqw; font-weight: 700; }
+.duel-stage-pair span { display: grid; justify-items: center; gap: 1cqw; font-size: max(12px, 1.8cqw); }
+.duel-stage-pair i { width: 9cqw; aspect-ratio: 1; border-radius: 50%; background: var(--a1, #f59e0b); }
+.duel-stage-pair i.two { background: var(--a4, #22c55e); }
+.duel-stage-pair b { font-size: max(18px, 4cqw); color: var(--r-accent); }

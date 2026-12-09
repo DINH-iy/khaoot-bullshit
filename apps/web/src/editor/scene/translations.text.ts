@@ -9,5 +9,8 @@ const EN = {
   fieldTitle: 'Title', fieldPrompt: 'Text', fieldExplanation: 'Intro text', fieldOption: 'Option {number}', fieldAnswer: 'Answer {number}', fieldItem: 'Item {number}', part: 'part {number}',
   languages: 'Languages', count: '{done} of {total}', open: 'Translate into {language}: {done} of {total} texts done', remove: 'Remove {language}', removed: 'Removed the {language} texts.',
   noTexts: 'This game has no texts to translate yet.',
+  find: 'Find a language', addedTag: 'Added', addHint: 'Adds a tab here with every text still empty. Players pick it when they join; anything not translated shows in the original.',
+  export: 'Export for a translator', translateTo: 'Translate to {language}', done: 'Done', progress: '{done} of {total}', copyOriginal: 'Copy the original',
+  back: 'Back', next: 'Next', nextMissing: 'Next missing', noLanguageFound: 'No language with that name.',
 } as const;
 export const TRANSLATIONS_TEXTS = defineTexts('editor-translations', EN, { nl: EN, de: EN, ro: EN });

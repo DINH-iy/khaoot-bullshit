@@ -45,7 +45,7 @@ export function AudioEditForm({ edit, busy, save, back }: {
     } else if (!item && importing.success) save('/api/host/media/youtube', importing.data);
   }}>
     <div className="media-audio-fields">
-      <p className="hint">{t(item ? 'trimHelp' : 'importHelp')}</p>
+      <p className="hint">{item ? t('trimHelp') : `${t('importHelp')} ${t('importKept')}`}</p>
       {!item && <label>{t('url')}<input autoFocus type="url" maxLength={2048} value={link} onChange={event => setLink(event.target.value)} disabled={busy} required /></label>}
       {item && <><audio ref={player} hidden src={sceneMediaUrl(item.id)} preload="metadata" aria-hidden="true"
         onLoadedMetadata={event => {
@@ -70,6 +70,7 @@ export function AudioEditForm({ edit, busy, save, back }: {
     <div className="actions media-audio-actions">
       <button type="button" disabled={busy} onClick={back}>{t('back')}</button>
       <button type="submit" className="primary" disabled={busy || !(item ? canTrim : importing.success)}>{t(item ? (busy ? 'saving' : 'save') : (busy ? 'importing' : 'import'))}</button>
+      {!item && busy && <span className="media-import-wait">{t('importWait')}</span>}
     </div>
   </form>;
 }

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { TrimAudioSchema } from '@party/contracts';
 import Fastify from 'fastify';
 import { describe, expect, it, vi } from 'vitest';
-import { withMp3, youtubeAudioSource } from '../../src/assets/audio-tools.js';
+import { cutEncoding, withMp3, youtubeAudioSource } from '../../src/assets/audio-tools.js';
 import { registerMediaLibrary } from '../../src/assets/library.js';
 import { readConfig } from '../../src/config.js';
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
@@ -43,6 +43,15 @@ describe('audio library editing', () => {
     expect(TrimAudioSchema.safeParse({ name: 'Clip', start: 1.1, end: 1.2 }).success).toBe(true);
     expect(TrimAudioSchema.safeParse({ name: 'Clip', start: 20, end: 10 }).success).toBe(false);
     expect(TrimAudioSchema.safeParse({ name: 'Clip', start: 0, end: 1201 }).success).toBe(false);
+  });
+
+  it('keeps a cut without fades or quality exactly as before, and refuses fades longer than the clip', () => {
+    expect(cutEncoding(3)).toEqual(['-b:a', '128k']);
+    expect(cutEncoding(12.4, .5, 1, 'best')).toEqual(['-af', 'afade=t=in:st=0:d=0.500,afade=t=out:st=11.400:d=1.000', '-b:a', '256k']);
+    expect(cutEncoding(2, 0, .4, 'high')).toEqual(['-af', 'afade=t=out:st=1.600:d=0.400', '-b:a', '192k']);
+    expect(TrimAudioSchema.safeParse({ name: 'Clip', start: 0, end: 2, fadeIn: 1, fadeOut: 1 }).success).toBe(true);
+    expect(TrimAudioSchema.safeParse({ name: 'Clip', start: 0, end: 2, fadeIn: 1.5, fadeOut: 1 }).success).toBe(false);
+    expect(TrimAudioSchema.safeParse({ name: 'Clip', start: 0, end: 2, quality: 'loud' }).success).toBe(false);
   });
 
   it('authorizes processing, saves reusable MP3s with credits, and removes failed writes', async () => {

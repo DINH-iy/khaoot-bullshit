@@ -56,9 +56,9 @@ export function inspectDefinition(draft: unknown): { issues: DefinitionIssue[]; 
   return { issues, definition: null };
 }
 
-/** A blank game: one welcome scene, ready to grow in the editor. */
+/** A blank game: one welcome scene, ready to grow in the editor. New games save an answer on the tap (games made before keep Save answer). */
 function blankDefinition(title: string) {
-  return { formatVersion: 2, title, startNodeKey: 'welcome', presentation: { theme: newGameTheme() },
+  return { formatVersion: 2, title, startNodeKey: 'welcome', presentation: { theme: newGameTheme() }, room: { saveOnTap: true },
     nodes: [{ key: 'welcome', stages: [{ key: 'intro', kind: 'info', title, prompt: 'Welcome! The game starts in a moment.', durationMs: null }] }], edges: [] };
 }
 const formatOf = (raw: unknown) => { const value = (raw as { formatVersion?: unknown } | null)?.formatVersion; return value === 1 || value === 2 ? value : 2; };

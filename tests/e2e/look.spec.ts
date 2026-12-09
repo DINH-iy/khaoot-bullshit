@@ -74,6 +74,8 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   await page.getByLabel('Animation for: A player’s answer is saved').click(); await page.getByRole('option', { name: 'Shake' }).click();
   const sceneMoment = page.getByRole('group', { name: 'A new scene or question appears' });
+  // A moment's card opens with its round button: the sample to play and Build your own.
+  await sceneMoment.getByRole('button', { name: /^Show and play/ }).click();
   await sceneMoment.getByRole('button', { name: 'Build your own' }).click();
   await sceneMoment.getByRole('button', { name: 'Add a step in between' }).click();
   await sceneMoment.getByLabel('Name').fill('Wiggle in');
@@ -181,7 +183,7 @@ test('answer marks can be numbers, square and after the answer, and answers neve
   await expect(phoneTiles.first().locator('.answer-mark svg.mark-icon')).toBeVisible();
   await page.getByRole('group', { name: 'Marks', exact: true }).getByRole('button', { name: '1 2 3' }).click();
   await page.getByRole('group', { name: 'Mark shape' }).getByRole('button', { name: 'Square', exact: true }).click();
-  await page.getByRole('group', { name: 'Mark place' }).getByRole('button', { name: 'After the answer' }).click();
+  await page.getByRole('group', { name: 'Mark place' }).getByRole('button', { name: 'After', exact: true }).click();
   await expect(phoneTiles.first().locator('.answer-mark')).toHaveText('1');
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Shared screen', exact: true }).click();
   await expect(page.locator('.look-tv .options-board li').nth(1).locator('.answer-mark')).toHaveText('2');

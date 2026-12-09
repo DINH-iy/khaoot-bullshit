@@ -6,7 +6,9 @@ import { Avatar } from '../players/avatar.js';
 import { translate } from '../i18n/texts.js';
 import { EXTRAS_TEXTS } from '../room/extras.text.js';
 const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
-import { Icon } from '../presentation/icons.js';
+import { Icon, type IconName } from '../presentation/icons.js';
+import { ROOM_TEXTS } from '../room/room.text.js';
+import { ordinal } from '../i18n/ordinal.js';
 import './room-extras.css';
 
 type View = RoomSnapshot['view'];
@@ -33,7 +35,7 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
  * its set time and stops on the entry the server picked. Afterwards the
  * result stays small in a corner ("Now: …") until the next spin.
  */
-export function WheelOverlay({ wheel, offset }: { wheel: View['wheel']; offset: number }) {
+export function WheelOverlay({ wheel, offset, phone = false }: { wheel: View['wheel']; offset: number; phone?: boolean }) {
   const spin = wheel.spin; const [now, setNow] = useState(() => Date.now() + offset);
   const spunAt = spin ? Date.parse(spin.spunAt) : 0; const showFor = spin ? spin.seconds * 1000 + 3500 : 0;
   useEffect(() => {
@@ -42,10 +44,15 @@ export function WheelOverlay({ wheel, offset }: { wheel: View['wheel']; offset: 
   }, [spin?.spunAt, offset]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!spin || now - spunAt > showFor || now < spunAt - 2000) return null;
   const done = now - spunAt >= spin.seconds * 1000;
-  return <div className="wheel-overlay" role="status" aria-label={done ? `${spin.title}: ${spin.label}` : spin.title}>
+  // The shared screen (board RTv_wheel): the wheel on the left, what it says on the right. A phone (RPhone_wheel) shows the
+  // result only: the wheel turns on the big screen.
+  return <div className={`wheel-overlay${phone ? ' on-phone' : ''}`} role="status" aria-label={done ? `${spin.title}: ${spin.label}` : spin.title}>
     <p className="wheel-title">{spin.title}</p>
-    <WheelDisc entries={spin.entries} index={spin.index} seconds={spin.seconds} spinKey={spin.spunAt} colors={spin.colors} />
-    <p className={`wheel-result${done ? ' shown' : ''}`}>{done ? spin.label : '…'}</p>
+    {phone ? <span className="wheel-glyph" aria-hidden="true"><Icon name="ferris-wheel" size={96} /></span>
+      : <WheelDisc entries={spin.entries} index={spin.index} seconds={spin.seconds} spinKey={spin.spunAt} colors={spin.colors} />}
+    <div className="wheel-says">{!phone && <span className="wheel-says-label">{translate(ROOM_TEXTS, 'wheelSays')}</span>}
+      <p className={`wheel-result${done ? ' shown' : ''}`}>{done ? spin.label : '…'}</p>
+      {done && <span className="wheel-says-sub">{translate(ROOM_TEXTS, phone ? 'wheelLanded' : 'wheelStays')}</span>}</div>
   </div>;
 }
 /**
@@ -74,6 +81,9 @@ export function WheelBadge({ wheel }: { wheel: View['wheel'] }) {
   return <p className="wheel-badge"><span>{wheel.current.title}</span><strong>{t('wheel.current', { result: wheel.current.label })}</strong></p>;
 }
 
+/** The drawing for each award's slide (board RTv_award). */
+export const STAT_ICON: Partial<Record<string, IconName>> = { winner: 'trophy', teamWinner: 'users', mostCorrect: 'check', mostWrong: 'x', fastest: 'zap', slowest: 'clock', mostVotes: 'heart', minigameChamp: 'gamepad-2', luckiest: 'star', mostReactions: 'smile', scene: 'star', fewest: 'smile' };
+
 /** The end-of-game show: one award per slide, moving on by itself; anyone can also step through it. */
 export function FinaleShow({ state }: { state: RoomSnapshot }) {
   const t = useText(); const slides = state.view.awards ?? []; const [at, setAt] = useState(0);
@@ -88,22 +98,47 @@ export function FinaleShow({ state }: { state: RoomSnapshot }) {
   // The author's own title for this award, or the game's text for its rule.
   const name = (entry: typeof slide) => entry.title ?? t(`stat.${entry.stat}` as TextKey);
   const players = slide.playerIds.map(id => state.players.find(player => player.id === id)).filter(player => player !== undefined);
-  return <section className="finale" aria-labelledby="finale-heading"
+  // The winner's slide on the shared screen is the podium (board RTv_finale): the first three by points.
+  const totals = new Map(state.view.standings.map(row => [row.playerId, Number(row.amountMilli) / 1000]));
+  const ranked = [...state.players].sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0) || a.displayName.localeCompare(b.displayName));
+  const podium = slide.stat === 'winner' && state.role === 'display' && ranked.length >= 2 && state.view.standings.length ? [ranked[1]!, ranked[0]!, ...(ranked[2] ? [ranked[2]] : [])] : null;
+  // A phone starts with your own result (board RPhone_finale): your place, what you won, your numbers.
+  const self = state.role === 'player' ? state.players.find(player => player.id === state.selfPlayerId) : undefined;
+  // Your place counts ties in your favour: everyone with as many points shares it.
+  const ownPlace = self && state.view.standings.length ? 1 + ranked.filter(player => (totals.get(player.id) ?? 0) > (totals.get(self.id) ?? 0)).length : 0;
+  const won = self ? slides.filter(entry => entry.stat !== 'winner' && entry.playerIds.includes(self.id)) : [];
+  return <section className={`finale${podium ? ' with-podium' : ''}`} aria-labelledby="finale-heading"
     onPointerDown={event => { startX.current = event.clientX; }}
     onPointerUp={event => { const from = startX.current; startX.current = null; if (from === null) return; const dx = event.clientX - from; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
-    <h2 id="finale-heading">{t('stat.title')}</h2>
-    <div className="finale-slide" key={at} aria-live="polite">
+    <h2 id="finale-heading">{t('stat.title')}{slides.length > 1 && <span className="finale-heading-count"> · {x('awardOf', { current: Math.min(at, slides.length - 1) + 1, total: slides.length })}</span>}</h2>
+    {self && ownPlace > 0 && <div className="finale-own">
+      <span className="finale-own-icon" aria-hidden="true"><Icon name="trophy" size={72} /></span>
+      <p className="finale-own-title">{translate(ROOM_TEXTS, 'youCame', { place: ordinal(ownPlace) })}</p>
+      <p className="finale-own-sub">{won.length === 1 ? `${translate(ROOM_TEXTS, 'youWon', { award: name(won[0]!) })} ` : won.length > 1 ? `${translate(ROOM_TEXTS, 'youWonMany', { count: won.length })} ` : ''}{translate(ROOM_TEXTS, 'niceGame', { name: self.displayName })}</p>
+      <dl className="finale-own-stats"><div><dd>{(totals.get(self.id) ?? 0).toLocaleString('en')}</dd><dt>{translate(ROOM_TEXTS, 'statPoints')}</dt></div>
+        <div><dd>{ordinal(ownPlace)}</dd><dt>{translate(ROOM_TEXTS, 'statPlace', { count: ranked.length })}</dt></div>
+        <div><dd>{won.length}</dd><dt>{translate(ROOM_TEXTS, 'statAwards')}</dt></div></dl>
+    </div>}
+    {podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
+      <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>
+        <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>
+      <p className="finale-podium-title">{translate(ROOM_TEXTS, 'winnersOf', { title: state.view.title })}</p>
+      <ol>{podium.map(player => { const place = ranked.indexOf(player) + 1;
+        return <li key={player.id} data-place={place}><Avatar look={player.look} size={place === 1 ? 104 : 84} /><strong>{player.displayName}</strong>
+          <span className="finale-podium-points">{translate(ROOM_TEXTS, 'pointsN', { points: (totals.get(player.id) ?? 0).toLocaleString('en') })}</span><span className="finale-podium-step">{place}</span></li>; })}</ol>
+    </div> : <div className="finale-slide" key={at} aria-live="polite">
+      <span className="finale-icon" aria-hidden="true"><Icon name={STAT_ICON[slide.stat] ?? 'star'} size={110} /></span>
       <p className="finale-stat">{name(slide)}</p>
       {slide.team && <p className="finale-team" style={{ '--team': slide.team.color } as React.CSSProperties}><span className="finale-team-dot" aria-hidden="true" />{slide.team.name}</p>}
       <div className="finale-people">{players.length ? players.map(player => <span key={player.id}><Avatar look={player.look} size={slide.team && players.length > 4 ? 56 : 84} /><strong>{player.displayName}</strong></span>) : <strong>—</strong>}</div>
       <p className="finale-value">{slide.value}</p>
-    </div>
+    </div>}
     {slides.length > 1 && <div className="finale-nav">
       <button type="button" className="finale-step" aria-label={x('previousAward')} onClick={() => go(-1)}>‹</button>
       <span className="finale-count">{Math.min(at, slides.length - 1) + 1} / {slides.length}</span>
       <button type="button" className="finale-step" aria-label={x('nextAward')} onClick={() => go(1)}>›</button>
       <button type="button" className="finale-auto" aria-pressed={auto} onClick={() => setAuto(value => !value)}>{auto ? '⏸ Stop auto-play' : '▶ Auto-play'}</button>
     </div>}
-    {slides.length > 1 && <div className="finale-dots" role="group" aria-label={x('awards')}>{slides.map((entry, index) => <button key={index} type="button" aria-pressed={index === at} aria-label={name(entry)} onClick={() => setAt(index)} />)}</div>}
+    {slides.length > 1 && <div className="finale-dots" role="group" aria-label={x('awards')}>{slides.map((entry, index) => <button key={index} type="button" aria-pressed={index === at} aria-label={name(entry)} onClick={() => setAt(index)}><span aria-hidden="true">{name(entry)}</span></button>)}</div>}
   </section>;
 }

@@ -123,8 +123,9 @@ const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'con
 export const THEME_PRESETS: Record<string, { name: string; theme: FullTheme }> = {
   // Studio: the look the redesign's boards are drawn in (canvas-src/QStage.dc.html, look "studio"): near-black with a
   // violet glow, violet buttons, four clear answer colours with shapes, a ring timer. New games start with it.
-  studio: { name: 'Studio', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 16, textScale: 1, background: 'gradient', tiles: 'filled', uppercaseHeadings: false, gradients: false,
-    markers: 'shapes', markerShape: 'plain', timerStyle: 'ring',
+  studio: { name: 'Studio', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 16, textScale: 1, background: 'gradient', tiles: 'flat', uppercaseHeadings: false, gradients: false,
+    // The boards' own shapes in their order (triangle, diamond, circle, square, star), on flat tiles.
+    markers: 'custom', customMarks: ['▲', '◆', '●', '■', '★', '⬟'], markerShape: 'plain', timerStyle: 'ring',
     colors: { background: '#231d3d', background2: '#0e0e13', surface: '#1c1b25', text: '#f4f4f6', muted: '#9c9cae', accent: '#a796ff', accentText: '#0e0e13', success: '#4ade80', danger: '#fb7185',
       answers: ['#e11d48', '#2563eb', '#b45309', '#047857', '#7c3aed', '#0e7490'], answerText: '#ffffff' } } },
   party: { name: 'Party', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 24, textScale: 1, background: 'glow', tiles: 'filled', uppercaseHeadings: false, gradients: false,

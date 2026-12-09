@@ -12,13 +12,13 @@ import { ROOM_MANAGEMENT_TEXTS } from '../room/room-management.text.js';
 import { HOST_TEXTS } from '../room/host.text.js';
 import './room-extras.css';
 
-type Setting = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks';
-const LABELS = { showScores: 'sShowScores', reactions: 'sReactions', soundboard: 'sSoundboard', eventSounds: 'sEventSounds', autoClose: 'sAutoClose', breakVotes: 'sBreakVotes', confirmLooks: 'sConfirmLooks' } as const satisfies Record<Setting, keyof typeof HOST_TEXTS.en>;
+type Setting = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks' | 'saveOnTap';
+const LABELS = { showScores: 'sShowScores', reactions: 'sReactions', soundboard: 'sSoundboard', eventSounds: 'sEventSounds', autoClose: 'sAutoClose', breakVotes: 'sBreakVotes', confirmLooks: 'sConfirmLooks', saveOnTap: 'sSaveOnTap' } as const satisfies Record<Setting, keyof typeof HOST_TEXTS.en>;
 
 /** Host: how the room behaves. Changes apply straight away for everyone. */
 /** Which of the room's settings a tab holds (boards HostRoomSettings*): `all` is every one under each other, as before. */
 export type RoomSettingsPart = 'game' | 'sound' | 'host' | 'room' | 'all';
-const TOGGLES: Record<Exclude<RoomSettingsPart, 'all'>, Setting[]> = { game: ['showScores', 'reactions', 'breakVotes', 'autoClose', 'confirmLooks'], sound: ['soundboard', 'eventSounds'], host: [], room: [] };
+const TOGGLES: Record<Exclude<RoomSettingsPart, 'all'>, Setting[]> = { game: ['showScores', 'saveOnTap', 'reactions', 'breakVotes', 'autoClose', 'confirmLooks'], sound: ['soundboard', 'eventSounds'], host: [], room: [] };
 export function RoomSettings({ state, sessionId, onError, part = 'all', legend }: { state: RoomSnapshot; sessionId: string; onError: (message: string) => void; part?: RoomSettingsPart; legend?: string }) {
   const chat = useTexts(CHAT_TEXTS);
   const audio = useTexts(AUDIO_CONTROL_TEXTS);
@@ -39,7 +39,7 @@ export function RoomSettings({ state, sessionId, onError, part = 'all', legend }
   const toggles = part === 'all' ? Object.keys(LABELS) as Setting[] : TOGGLES[part];
   return <fieldset className="room-settings"><legend>{legend ?? h('duringGame')}</legend>
     {toggles.map(setting => <SettingToggle key={setting} label={h(LABELS[setting])}
-      checked={shown[setting] ?? true} disabled={busy || (setting === 'autoClose' && closeLocked)} {...(setting === 'autoClose' && closeLocked ? { hint: h('setByGame') } : {})} onChange={value => change(setting, value)} />)}
+      checked={shown[setting] ?? setting !== 'saveOnTap'} disabled={busy || (setting === 'autoClose' && closeLocked)} {...(setting === 'autoClose' && closeLocked ? { hint: h('setByGame') } : {})} onChange={value => change(setting, value)} />)}
     {on('sound') && state.role === 'host' && shown.eventSounds !== false && <RoundSoundControls value={shown.eventCues} oldReveal={shown.revealSound}
       disabled={busy} onChange={value => change('eventCues', value)} />}
     {on('host') && state.role === 'host' && <>

@@ -41,7 +41,7 @@ const EN = {
   tipContent: 'Text, answers and pictures', tipGame: 'The game, its title and its rules', tipTeams: 'How teams are made', tipDeciding: 'Who picks the route and how', tipPoints: 'How points are given', tipPlay: 'Who plays, timer and the intro', tipMusic: 'Music and sound during this scene', tipNotes: 'Host notes and languages',
   partsStrip: 'Parts of this scene', partTile: 'Part {number}: {label}', addPart: 'Part', addPartTitle: 'Add a part: it plays right after the last one, as one scene', partEarlier: 'Move part {number} earlier', partRemove: 'Remove part {number}',
   foldList: 'Fold the list to icons', showList: 'Show the scene list', goesAfterScene: 'Goes after “{name}”',
-  tryTitle: 'Try: {name}', tryFoot: 'Nothing is saved or published. Changes you make in the editor show here right away.',
+  tryTitle: 'Try: {name}', tryBack: 'Back to editing', tryFoot: 'Nothing is saved or published. Changes you make in the editor show here right away.',
   previousScene: 'Previous scene', nextScene: 'Next scene', goToScene: 'Go to a scene. Now: {name}',
   aboutSeconds: 'about {seconds} s', changeGame: 'Change game…', chooseGame: 'Choose a game…', tryAlone: 'Try alone', onScreens: 'On the screens', rules: 'Rules', withPreview: 'Set up next to a preview',
   setGame: 'The game', setRoom: 'In the room', setExtras: 'Extras', setGeneral: 'General', setTeams: 'Teams', setMusic: 'Music', setRoomPart: 'Room', setHost: 'Host tools', setSide: 'Side games', setParty: 'Reactions & sounds', setWheels: 'Wheels', setAwards: 'End awards',

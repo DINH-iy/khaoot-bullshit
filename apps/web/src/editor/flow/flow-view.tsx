@@ -561,7 +561,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
       <button type="button" className="flow-add ui-press" aria-keyshortcuts="A" aria-expanded={Boolean(adding && !adding.from && !adding.onEdge)} disabled={readOnly} onClick={addAnywhere}><Icon size={16} name="plus" />{t('addSceneShort')}<kbd data-key="A" aria-hidden="true" /></button>
       {readOnly && <span className="flow-hint">{t('viewingShort')}</span>}
     </div>
-    <p className="flow-count">{summary}</p>
+    {definition.nodes.length > 0 && <p className="flow-count">{summary}</p>}
     {listing && <FlowList definition={definition} problems={problemsBy} selected={selected} readOnly={readOnly} onSelect={key => select([key])}
       onAddAfter={key => {
         // After a scene that already leads somewhere, the new one goes on that arrow, between the two.

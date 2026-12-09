@@ -11,6 +11,7 @@ import { same } from '../live/merge.js';
 import { updateStage, type Definition } from '../model.js';
 import { GraphPreviewButton, GraphPreviewDialog } from '../scene/fields/graph-preview-button.js';
 import { GraphFields } from '../scene/fields/graph-fields.js';
+import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
 import type { DraftState } from '../shell/use-draft.js';
 import { GRAPH_LIBRARY_TEXTS } from './graph-library.text.js';
 import './graph-library.css';
@@ -52,7 +53,8 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
   const heading = useRef<HTMLHeadingElement>(null);
   const [entries, setEntries] = useState<AuthoredGraph[]>();
   const [attempt, setAttempt] = useState(0);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(''); const [scope, setScope] = useState<'all' | 'this' | 'other'>('all');
+  const [chosen, setChosen] = useState<{ key: string; graph: GraphData | null; question: string } | null>(null);
   const [page, setPage] = useState(0);
   const [importing, setImporting] = useState(false);
   const [edit, setEdit] = useState<Edit>();
@@ -84,7 +86,19 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
   }));
   const graphs = [...current, ...(entries ?? []).filter(entry => entry.gameId !== gameId)];
   const term = query.trim().toLocaleLowerCase();
-  const filtered = graphs.filter(entry => [entry.question, entry.label, entry.title].some(value => value?.toLocaleLowerCase().includes(term)));
+  const filtered = graphs.filter(entry => (scope === 'all' || (scope === 'this') === (entry.gameId === gameId))
+    && [entry.question, entry.label, entry.title].some(value => value?.toLocaleLowerCase().includes(term)));
+  const keyOf = (entry: AuthoredGraph) => `${entry.gameId}:${entry.nodeKey}:${entry.stageKey}:${Boolean(entry.stored)}`;
+  // This game's graphs are drawn from the draft; another game's is fetched when it is chosen.
+  const ownGraph = (entry: AuthoredGraph) => entry.gameId === gameId ? locate(d.definition, entry) : undefined;
+  const choose = (entry: AuthoredGraph) => {
+    const own = ownGraph(entry);
+    if (own || entry.gameId === gameId) { setChosen({ key: keyOf(entry), graph: own?.graph ?? null, question: own?.question ?? entry.question }); return; }
+    setChosen({ key: keyOf(entry), graph: null, question: entry.question });
+    void findSource(entry).then(source => { const found = source && locate(source.definition, entry);
+      setChosen(current => current?.key === keyOf(entry) ? { key: current.key, graph: found?.graph ?? null, question: found?.question ?? entry.question } : current); }).catch(() => undefined);
+  };
+  const selected = filtered.find(entry => keyOf(entry) === chosen?.key);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const shownPage = Math.min(page, pages - 1);
   useLayoutEffect(() => { results.current?.scrollTo({ top: 0 }); }, [shownPage, query]);
@@ -160,8 +174,8 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
     <header className="graph-library-header">
       <h2 id={title} ref={heading} tabIndex={-1}>{deleting ? t('deleteTitle') : importing ? graphText('importData') : edit ? t(canEdit ? 'edit' : 'viewing') : t('title')}</h2>
       <div className="graph-library-header-actions">
-        {!edit && !importing && !deleting && !d.readOnly && <button type="button" className="accent with-icon" onClick={() => { setNotice(undefined); setImporting(true); }}>
-          <Icon name="chart-column" size={18} />{graphText('importShort')}
+        {!edit && !importing && !deleting && !d.readOnly && <button type="button" className="graph-library-new with-icon" onClick={() => { setNotice(undefined); setImporting(true); }}>
+          <Icon name="plus" size={16} />{t('newGraph')}
         </button>}
         {edit && d.definition && <GraphPreviewButton definition={(edit.source?.definition ?? d.definition) as Definition} graph={edit.graph} question={edit.question} />}
         <button type="button" className="small-button" disabled={busy}
@@ -205,46 +219,55 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
         </div>
       </footer>
     </form> : <div className="graph-library-browser">
-      <div className="graph-library-toolbar">
-        <label>{t('search')}<input ref={search} type="search" value={query} onChange={event => { setQuery(event.currentTarget.value); setPage(0); }} /></label>
-        {notice && <p className="hint" role="status">{t(notice)}</p>}
-        {issue && <p className="hint warn" role="alert">{t(issue)}</p>}
-        {issue === 'failed' && <button type="button" className="small-button" onClick={() => { setIssue(undefined); setAttempt(attempt + 1); }}>{t('retry')}</button>}
-      </div>
-      <div className="graph-library-results" ref={results}>
-        {!entries && issue !== 'failed' && <p className="hint" role="status">{t('loading')}</p>}
-        {entries && !filtered.length && <p className="hint">{t(term ? 'noMatches' : 'empty')}</p>}
-        {filtered.length > 0 && <ul>
-          {filtered.slice(shownPage * PAGE_SIZE, (shownPage + 1) * PAGE_SIZE).map(entry => {
-            const name = entry.question || t('unnamed');
-            const editable = entry.editable && !d.readOnly;
-            return <li className="graph-library-row" key={`${entry.gameId}:${entry.nodeKey}:${entry.stageKey}:${Boolean(entry.stored)}`}>
-              <button type="button" aria-disabled={busy} className="graph-library-item" aria-haspopup="dialog" onClick={() => void open(entry, 'preview')}>
-                <strong>{name}</strong>
-                <small>{[entry.title, entry.label, editable ? null : t('viewing')].filter(Boolean).join(' · ')}</small>
-              </button>
-              <div className="graph-library-row-actions">
-                <button type="button" className="small-button icon-only" aria-disabled={busy} aria-haspopup="dialog"
-                  aria-label={t('previewNamed', { name })} title={t('previewGraph')} onClick={() => void open(entry, 'preview')}>
-                  <Icon name="eye" size={20} />
+      {/* Board GraphLibrary: the graphs on the left (search, which games, a small chart per graph), the chosen one large on the right. */}
+      <div className="graph-library-list-pane">
+        <div className="graph-library-toolbar">
+          <label className="graph-library-search"><Icon name="search" size={15} /><input ref={search} type="search" aria-label={t('search')} placeholder={t('search')} value={query} onChange={event => { setQuery(event.currentTarget.value); setPage(0); }} /></label>
+          <div className="graph-library-scopes" role="group" aria-label={t('search')}>{(['all', 'this', 'other'] as const).map(key =>
+            <button key={key} type="button" aria-pressed={scope === key} onClick={() => { setScope(key); setPage(0); }}>{t(key === 'all' ? 'all' : key === 'this' ? 'thisGame' : 'otherGames')}</button>)}</div>
+          {notice && <p className="hint" role="status">{t(notice)}</p>}
+          {issue && <p className="hint warn" role="alert">{t(issue)}</p>}
+          {issue === 'failed' && <button type="button" className="small-button" onClick={() => { setIssue(undefined); setAttempt(attempt + 1); }}>{t('retry')}</button>}
+        </div>
+        <div className="graph-library-results" ref={results}>
+          {!entries && issue !== 'failed' && <p className="hint" role="status">{t('loading')}</p>}
+          {entries && !filtered.length && <p className="hint">{t(term ? 'noMatches' : 'empty')}</p>}
+          {filtered.length > 0 && <ul>
+            {filtered.slice(shownPage * PAGE_SIZE, (shownPage + 1) * PAGE_SIZE).map(entry => {
+              const name = entry.question || t('unnamed'); const own = ownGraph(entry);
+              return <li className={`graph-library-row${keyOf(entry) === chosen?.key ? ' chosen' : ''}`} key={keyOf(entry)}>
+                <button type="button" aria-disabled={busy} className="graph-library-item" aria-pressed={keyOf(entry) === chosen?.key} onClick={() => choose(entry)}>
+                  <span className="graph-library-thumb" aria-hidden="true">{own ? <GraphChart chart={own.graph} /> : <Icon name="chart-line" size={18} />}</span>
+                  <span className="graph-library-item-text"><strong>{name}</strong>
+                    <small>{[entry.stored ? t('stored') : entry.title, entry.label, entry.editable && !d.readOnly ? null : t('viewing')].filter(Boolean).join(' · ')}</small></span>
+                  {entry.gameId === gameId && !entry.stored && <span className="graph-library-in-use">{t('inUse')}</span>}
                 </button>
-                {editable && <>
-                  <button type="button" className="small-button icon-only" disabled={busy} aria-label={t('editNamed', { name })} title={t('edit')} onClick={() => void open(entry, 'edit')}>
-                    <Icon name="pencil" size={20} />
-                  </button>
-                  <button type="button" className="small-button icon-only danger-icon" disabled={busy} aria-label={t('deleteNamed', { name })} title={t('deleteTitle')}
-                    onClick={() => { setNotice(undefined); setIssue(undefined); setDeleting(entry); }}>
-                    <Icon name="trash-2" size={20} />
-                  </button>
-                </>}
-              </div>
-            </li>;
-          })}
-        </ul>}
+              </li>;
+            })}
+          </ul>}
+        </div>
+        <footer className="graph-library-footer">
+          <span>{t('count', { shown: filtered.length, total: graphs.length })}</span>
+          {pages > 1 && <PageButtons page={shownPage} pages={pages} onPage={setPage} label={t('page', { page: shownPage + 1, total: pages })} />}
+        </footer>
       </div>
-      {pages > 1 && <footer className="graph-library-footer">
-        <PageButtons page={shownPage} pages={pages} onPage={setPage} label={t('page', { page: shownPage + 1, total: pages })} />
-      </footer>}
+      <div className="graph-library-detail">
+        {selected ? <>
+          <h3>{selected.question || t('unnamed')}</h3>
+          <p className="hint">{[selected.stored ? t('stored') : selected.title, selected.label].filter(Boolean).join(' · ')}</p>
+          <div className="graph-library-big">{chosen?.graph ? <GraphChart chart={chosen.graph} /> : <p className="hint" role="status">{t('loading')}</p>}</div>
+          <p className="hint">{t('cutoffHint')}</p>
+          <div className="graph-library-detail-actions">
+            {(() => { const name = selected.question || t('unnamed'); const editable = selected.editable && !d.readOnly;
+              return <>
+                <button type="button" className="small-button" aria-disabled={busy} aria-haspopup="dialog" aria-label={t('previewNamed', { name })} onClick={() => void open(selected, 'preview')}><Icon name="eye" size={16} /></button>
+                {editable && <button type="button" className="small-button" disabled={busy} aria-label={t('editNamed', { name })} onClick={() => void open(selected, 'edit')}><Icon name="pencil" size={16} /></button>}
+                {editable && <button type="button" className="small-button graph-library-delete" disabled={busy} aria-label={t('deleteNamed', { name })}
+                  onClick={() => { setNotice(undefined); setIssue(undefined); setDeleting(selected); }}><Icon name="trash-2" size={16} /></button>}
+              </>; })()}
+          </div>
+        </> : <p className="graph-library-pick hint">{t('pick')}</p>}
+      </div>
     </div>}
     {preview && previewRoot && <GraphPreviewDialog {...preview} root={previewRoot} onClose={() => setPreview(undefined)} />}
   </dialog>;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { mergePresentationTexts, type Presentation } from '@party/contracts';
+import { mergePresentationTexts, THEME_PRESETS, type Presentation } from '@party/contracts';
+import { PHONE, useMatches } from '../shell/bar-model.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { useLanguage, type Language } from '../../i18n/language.js';
 import { cardText, type Definition } from '../model.js';
@@ -34,8 +35,18 @@ const EN = { scopeGroup: 'Whole game or one scene', wholeGame: 'Whole game', thi
   style: 'Style', colours: 'Colours', fonts: 'Fonts', shapes: 'Shapes & background', marks: 'Answer marks', timer: 'Timer & sliders', texts: 'Texts', animations: 'Animations', phoneMenu: 'Phone menu',
   removeGame: 'Remove all look changes here', removeScene: 'Remove this scene’s own look', removed: 'This scene follows the game’s look again.', everyScene: 'Every scene follows this.',
   everySceneExcept: 'Every scene follows this, except {count} with its own look.', everySceneExceptMany: 'Every scene follows this, except {count} with their own look.', onlyHere: 'Changes here show on this scene only.',
-  nothingHere: 'Nothing to set here for a scene without answers.', gameOnly: 'The phone menu is the same in every scene.' } as const;
+  nothingHere: 'Nothing to set here for a scene without answers.', gameOnly: 'The phone menu is the same in every scene.', changedHere: '{count} changed here', standardValue: 'Standard', ownStyle: 'Your own', back: 'Back to all parts' } as const;
 const LOOK_NAV = defineTexts('editor-look-nav', EN, { nl: EN, de: EN, ro: EN });
+// How many things this layer changes in a part (board LookDesktop: “Colours 1”, “Texts 1”).
+const PART_FIELDS: Partial<Record<Section, string[]>> = { fonts: ['font', 'headingFont', 'textScale', 'uppercaseHeadings'], shapes: ['radius', 'background', 'backgroundMotion', 'tiles', 'gradients'],
+  marks: ['markers', 'customMarks', 'markerShape', 'markerPlace', 'routeMarkers'], timer: ['sliderStyle', 'timerStyle', 'timerTurn', 'timerColors', 'timerShowNumbers'] };
+function changesIn(section: Section, layer: Presentation): number {
+  const theme = (layer.theme ?? {}) as Record<string, unknown>;
+  if (section === 'colours') return Object.keys((theme['colors'] ?? {}) as object).length;
+  if (section === 'texts') return Object.keys(layer.texts ?? {}).length;
+  if (section === 'animations') return Object.keys(layer.animations ?? {}).length;
+  return (PART_FIELDS[section] ?? []).filter(field => theme[field] !== undefined).length;
+}
 const short = (text: string) => text.length > 48 ? `${text.slice(0, 46)}…` : text;
 const scopeValue = (scope: Scope) => scope.kind === 'game' ? 'game' : `${scope.nodeKey}|${scope.stageIndex}`;
 
@@ -48,6 +59,11 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
   // The part of Look & feel last open for this game (K2).
   const [section, setSectionState] = useState<Section>(() => { const saved = readMemory(gameId).lookSection; return saved === 'theme' ? 'style' : saved && saved in SECTIONS ? saved as Section : 'style'; });
   const n = useTexts(LOOK_NAV);
+  // On a phone (board LookPhone): a home with the preview and the parts as rows; a part opens on its own page with ‹ back.
+  const phone = useMatches(PHONE); const [phonePage, setPhonePage] = useState(false);
+  const partValue = (key: Section) => { const count = changesIn(key, layer);
+    if (key === 'style') { const preset = layer.theme?.preset; return preset && THEME_PRESETS[preset] ? THEME_PRESETS[preset]!.name : layer.theme ? n('ownStyle') : n('standardValue'); }
+    return count ? n('changedHere', { count }) : n('standardValue'); };
   const setSection = (next: Section) => { setSectionState(next); rememberPlace(gameId, { lookSection: next }); };
   const live: Scope = section === 'phoneMenu' || (scope.kind === 'scene' && !definition.nodes.some(node => node.key === scope.nodeKey)) ? { kind: 'game' } : scope;
   const game = layerOf(definition, { kind: 'game' }); const layer = layerOf(definition, live);
@@ -66,7 +82,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
   const firstScene = definition.nodes.find(node => node.key === selected[0]) ?? definition.nodes.find(node => node.key === definition.startNodeKey) ?? definition.nodes[0];
   const sceneName = (key: string) => { const node = definition.nodes.find(entry => entry.key === key); return node ? short(cardText(definition, node).title || node.key) : key; };
   const hasOwn = live.kind === 'scene' && Boolean(definition.nodes.find(node => node.key === live.nodeKey)?.stages[live.stageIndex]?.['presentation']);
-  return <div className="look-editor">
+  return <div className={`look-editor${phone ? (phonePage ? ' phone-part' : ' phone-home') : ''}`}>
     <nav className="look-nav" aria-label={n('parts')}>
       <p className="look-nav-head">{t('lookOf')}</p>
       <div className="look-scope" role="group" aria-label={n('scopeGroup')}>
@@ -75,7 +91,8 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       </div>
       <p className="look-nav-hint">{live.kind === 'scene' ? n('onlyHere') : changedScenes.length === 0 ? n('everyScene') : n(changedScenes.length === 1 ? 'everySceneExcept' : 'everySceneExceptMany', { count: changedScenes.length })}</p>
       <div className="look-parts" role="tablist" aria-orientation="vertical" aria-label={t('partOfLook')}>{(Object.keys(SECTIONS) as Section[]).map(key =>
-        <button key={key} type="button" role="tab" aria-selected={section === key} onClick={() => setSection(key)}><Icon name={SECTIONS[key].icon} size={16} />{n(SECTIONS[key].name)}</button>)}</div>
+        <button key={key} type="button" role="tab" aria-selected={section === key} aria-description={changesIn(key, layer) > 0 ? n('changedHere', { count: changesIn(key, layer) }) : undefined} onClick={() => setSection(key)}><Icon name={SECTIONS[key].icon} size={16} />{n(SECTIONS[key].name)}
+          {changesIn(key, layer) > 0 && <span className="look-part-count" aria-hidden="true" title={n('changedHere', { count: changesIn(key, layer) })}>{changesIn(key, layer)}</span>}</button>)}</div>
       {!d.readOnly && <button type="button" className="look-remove ui-press" disabled={!(live.kind === 'game' ? changedScenes.length > 0 : hasOwn)} onClick={() => { if (live.kind === 'game') setAskReset(true); else followGame([{ nodeKey: live.nodeKey, stageIndex: live.stageIndex }], n('removed')); }}>{n(live.kind === 'game' ? 'removeGame' : 'removeScene')}</button>}
       {askReset && <ConfirmDialog title={t('resetAllAsk')} text={t('resetAllText', { count: changedScenes.length })} confirm={t('resetAllConfirm')}
         onConfirm={() => { setAskReset(false); followGame(changedScenes.map(entry => ({ nodeKey: entry.node.key, stageIndex: entry.index })), t('resetDone')); }} onCancel={() => setAskReset(false)} />}
@@ -89,8 +106,11 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
         ownLook={d.readOnly ? undefined : { edit: (nodeKey, stageIndex) => setScope({ kind: 'scene', nodeKey, stageIndex }), follow: (nodeKey, stageIndex) => followGame([{ nodeKey, stageIndex }], t('resetOneDone')) }} /></LookContext.Provider>
       {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
     </section>
+    {phone && !phonePage && <ul className="look-part-rows" aria-label={n('parts')}>{(Object.keys(SECTIONS) as Section[]).map(key => <li key={key}>
+      <button type="button" onClick={() => { setSection(key); setPhonePage(true); scrollTo(0, 0); }}><span className="look-part-icon" aria-hidden="true"><Icon name={SECTIONS[key].icon} size={16} /></span>
+        <span className="look-part-name">{n(SECTIONS[key].name)}</span><span className="look-part-value">{partValue(key)}</span><Icon name="chevron-right" size={16} /></button></li>)}</ul>}
     <aside className="look-controls" aria-labelledby="look-heading">
-      <div className="look-controls-head"><h2 id="look-heading">{n(SECTIONS[section].name)}</h2><span>{live.kind === 'game' ? n('wholeGame') : sceneName(live.nodeKey)}</span></div>
+      <div className="look-controls-head">{phone && <button type="button" className="look-back" aria-label={n('back')} title={n('back')} onClick={() => { setPhonePage(false); scrollTo(0, 0); }}><Icon name="chevron-left" size={20} /></button>}<h2 id="look-heading">{n(SECTIONS[section].name)}</h2><span>{live.kind === 'game' ? n('wholeGame') : sceneName(live.nodeKey)}</span></div>
       {section === 'phoneMenu' && <p className="hint">{n('gameOnly')}</p>}
       <fieldset className="view-lock" disabled={d.readOnly}>
       {SECTIONS[section].groups && <SectionOnly.Provider value={SECTIONS[section].groups!}><LookContext.Provider value={look}><ThemePanel theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')} /></LookContext.Provider></SectionOnly.Provider>}

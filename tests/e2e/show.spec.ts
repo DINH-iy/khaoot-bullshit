@@ -77,7 +77,7 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await page.getByRole('button', { name: 'Close answers' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
-  await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
+  // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
   await expect(page.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 8000 }); // closed by itself: everyone answered
   await page.getByRole('button', { name: 'Reveal results' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
