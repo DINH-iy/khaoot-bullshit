@@ -83,7 +83,7 @@ export function OwnerNav({ current, role, permissions = [], title, items = [] }:
   return <>
     <header className="owner-bar">
       <div className="owner-start" ref={menu.box}>
-        <button type="button" className="owner-p ui-press" aria-haspopup="menu" aria-expanded={menu.open} aria-label={t('logoMenu')} onClick={() => menu.setOpen(!menu.open)}>
+        <button type="button" className="owner-p ui-press" aria-haspopup="menu" aria-expanded={menu.open} aria-label={`p. ${t('logoMenu')}`} onClick={() => menu.setOpen(!menu.open)}>
           <span className="owner-p-mark" aria-hidden="true">p.</span><span className={`ui-turn${menu.open ? ' turned' : ''}`}><Icon name="chevron-down" size={14} /></span></button>
         <span className="owner-name">{t('brandName')}</span>
         {title && <span className="owner-title">{title}</span>}
@@ -99,7 +99,7 @@ export function OwnerNav({ current, role, permissions = [], title, items = [] }:
       <div className="owner-end">
         <a className="owner-join ui-press" href="/">{t('joinAsPlayer')}</a>
         <div className="owner-language" ref={languages.box}>
-          <button type="button" className="owner-lang ui-press" aria-haspopup="menu" aria-expanded={languages.open} aria-label={t('languageNow', { language: LANGUAGES[language] })}
+          <button type="button" className="owner-lang ui-press" aria-haspopup="menu" aria-expanded={languages.open} aria-label={`${language.toUpperCase()} · ${t('languageNow', { language: LANGUAGES[language] })}`}
             onClick={() => languages.setOpen(!languages.open)}>{language.toUpperCase()}</button>
           {languages.open && <div className="owner-menu ui-pop-in end" role="menu" aria-label={t('language')}>
             {(Object.entries(LANGUAGES) as [Language, string][]).map(([code, name]) => <button key={code} type="button" role="menuitemradio" lang={code} aria-checked={code === language}

@@ -14,10 +14,9 @@ export const aiInstructions = (() => {
 })();
 
 /** Create a game from pasted text, for example a game an AI wrote from the copied instructions. */
-export function ImportGame() {
+export function ImportGame({ onGuide }: { onGuide?: () => void } = {}) {
   const t = useTexts(HOSTING_TEXTS);
   const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [copied, setCopied] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
   const copy = () => { void navigator.clipboard.writeText(aiInstructions).then(() => setCopied(true), () => setMessage(t('copyBlocked'))); };
   const submit = () => {
     setBusy(true); setMessage('');
@@ -39,8 +38,8 @@ export function ImportGame() {
         <li>{t('step4')}</li>
         <li>{rich(t('step5'), { rehearse: <strong>{t('rehearse')}</strong>, publish: <strong>{t('publish')}</strong> })}</li>
       </ol>
-      {/* The whole guide, behind a labelled toggle (no browser disclosure triangle). */}
-      <button type="button" className="guide-toggle" aria-expanded={guideOpen} onClick={() => setGuideOpen(!guideOpen)}><Icon name={guideOpen ? 'chevrons-down-up' : 'chevrons-up-down'} size={18} /> {t('fullGuide')}</button>
+      {/* The full guide (boards Guide*) opens over this dialog; Back to import closes it again. */}
+      {onGuide && <button type="button" className="guide-toggle" aria-haspopup="dialog" onClick={onGuide}><Icon name="file-text" size={18} /> {t('fullGuide')}</button>}
     </div>
     <form className="import-form" onSubmit={event => { event.preventDefault(); submit(); }}>
       <label>{t('gameText')}<textarea className="import-text" value={text} onChange={event => setText(event.target.value)} placeholder={'{ "title": "Quiz night", "scenes": [ … ] }'} spellCheck={false} /></label>
@@ -49,6 +48,5 @@ export function ImportGame() {
       {message && <p role="alert" className="error">{message}</p>}
       <button className="primary" disabled={busy || text.trim().length < 2}>{t(busy ? 'importing' : 'import')}</button>
     </form>
-    {guideOpen && <pre className="guide">{guide.replace(/<!-- ai-instructions:(start|end) -->\n?/g, '')}</pre>}
   </div>;
 }

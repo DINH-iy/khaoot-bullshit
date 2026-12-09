@@ -120,11 +120,16 @@ export async function openRoomFor(page: Page, title: string) {
   await page.getByRole('complementary', { name: title }).getByRole('button', { name: 'Open room', exact: true }).click();
 }
 
-/** Your own games to manage (new, import, publish…): behind “Manage your games” on the host page; editors land there directly. */
+/** Minigame Tryout: in the owner bar's p. menu on the host page. */
+export async function openTryout(page: Page) {
+  await page.getByRole('button', { name: 'Menu: go to another part of party' }).first().click();
+  await page.getByRole('menuitem', { name: 'Minigame Tryout', exact: true }).click();
+}
+
+/** Your own games to manage (new, import, publish…): Games in the owner bar (#my-games); editors land there directly. */
 export async function yourGames(page: Page): Promise<Locator> {
   await page.locator('.host-choose, #my-games').first().waitFor();
-  const manage = page.getByRole('button', { name: 'Manage your games' });
-  if (await manage.isVisible()) await manage.click();
+  if (!await page.locator('#my-games').isVisible()) await page.evaluate(() => { location.hash = 'my-games'; });
   const list = page.locator('#my-games'); await list.waitFor();
   return list;
 }

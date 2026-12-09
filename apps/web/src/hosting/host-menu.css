@@ -269,7 +269,7 @@ main.host-page.games { padding: 28px 40px 40px; gap: 0; }
 .games-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .games-page .games-chip { height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; box-sizing: border-box; }
 .games-chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.games-chip.ok { background: color-mix(in srgb, #16A34A 16%, transparent); color: var(--ui-ok); }
+.games-chip.ok { background: color-mix(in srgb, #16A34A 16%, transparent); color: color-mix(in srgb, var(--ui-ok) 60%, var(--ui-text)); }
 .games-chip.draft { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
 .games-chip.none { background: var(--ui-soft); color: var(--ui-muted); }
 .games-page button.games-chip.warn { gap: 4px; border: 0; background: var(--ui-warn-bg); color: var(--ui-warn); cursor: pointer; }
@@ -335,3 +335,6 @@ a.games-problem:hover em { text-decoration: none; translate: 2px 0; transition: 
 }
 /* With the owner bar on a phone the page's title is in the bar (board HostPhone); room for the floating places bar. */
 @media (max-width: 760px) { main.host-page:not(.games) > .host-head { display: none; } main.host-page { padding-bottom: 110px; } }
+/* Who made a game, in its card and its panel. */
+.host-card-by, .host-panel-by { display: flex; align-items: center; gap: 5px; color: var(--ui-muted); font-weight: 500; }
+.host-panel-by { margin: 0; font-size: 13px; }

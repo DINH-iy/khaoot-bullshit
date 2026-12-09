@@ -7,11 +7,12 @@ import { defineTexts, translate, useTexts } from '../i18n/texts.js';
 import { HOSTING_TEXTS } from './hosting.text.js';
 import { HostDialog } from './host-dialog.js';
 import { ImportGame } from './import-game.js';
+import { FullGuide } from './full-guide.js';
 import { forgetEditedGame } from '../owner/last-game.js';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { AvatarStack } from '../ui/avatar-stack.js';
 import { Dialog } from '../ui/dialog.js';
-import { coverBackground } from './host-games.js';
+import { coverBackground, madeBy } from './host-games.js';
 
 // The page's own words (boards HostGames, HostPhoneGames). English only for now (OPEN_POINTS.md, language pass).
 const GAMES_EN = {
@@ -21,7 +22,7 @@ const GAMES_EN = {
   noShared: 'No one has shared a game with you yet.', today: 'Today, {time}', yesterday: 'Yesterday', fixInEditor: 'Fix in editor', gameSettings: 'Game settings:',
   more: 'More for {title}', moreTitle: 'Copy, share, remove', share: 'Share & invite…', makeCopy: 'Make a copy', removeGame: 'Remove…', removeAsk: 'Remove “{title}”?',
   mainOff: '{action} {title} (fix the problems first)', original: 'Original', yourVersion: 'Your version', yourVersionDraft: 'Your version · not published',
-  editingLabel: 'Editing now: {names}', builtInMeta: 'Built-in game', versionMeta: 'Your version of a built-in game', rounds: '{count} rounds', roundOne: '1 round', byAuthor: 'by {name}', sharedBy: 'shared with you',
+  editingLabel: 'Editing now: {names}', builtInMeta: 'Built-in game', versionMeta: 'Your version of a built-in game', rounds: '{count} rounds', roundOne: '1 round', sharedBy: 'shared with you',
 } as const;
 const GAMES_TEXTS = defineTexts('host-games-table', GAMES_EN, { nl: GAMES_EN, de: GAMES_EN, ro: GAMES_EN });
 const failures = { REVISION_CONFLICT: 'changedElsewhere', INVALID_DEFINITION: 'stillProblems', NOT_FOUND: 'publishFirst' } as const;
@@ -96,7 +97,7 @@ function RowMenu({ label, items }: { label: string; items: ({ label: string; ico
 type Row = {
   id: string; title: string; meta: string; cover: string; status: { label: string; tone: 'draft' | 'ok' | 'none' };
   problems?: { count: number; open: boolean; toggle: () => void; list?: DefinitionIssue[] | undefined; gameId: string } | undefined;
-  edited?: string | undefined; editors?: string[] | undefined;
+  edited?: string | undefined; editedAt?: string | undefined; editedBy?: string | undefined; editors?: string[] | undefined;
   edit?: { label: string; href?: string; run?: () => void; aria: string } | undefined;
   main?: { label: string; aria: string; tone: 'ink' | 'accent' | 'off'; run: () => void } | undefined;
   menu: Parameters<typeof RowMenu>[0]['items'];
@@ -119,7 +120,7 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
   const [problems, setProblems] = useState<Record<string, DefinitionIssue[] | 'loading'>>({});
   const [removing, setRemoving] = useState<Game | null>(null); const [restoring, setRestoring] = useState<BuiltIn | null>(null);
   // Making a game and importing one open in a dialog, so the list stays the page.
-  const [dialog, setDialog] = useState<'new' | 'import' | null>(null);
+  const [dialog, setDialog] = useState<'new' | 'import' | null>(null); const [guiding, setGuiding] = useState(false);
   const [query, setQuery] = useState('');
   // What each person may do follows their role (and the game's role for them); the server checks it again.
   const make = menu.role === 'owner' || Boolean(menu.permissions?.includes('games.make'));
@@ -161,14 +162,16 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
       ? issues ? { label: t('publish'), aria: g('mainOff', { action: t('publish'), title: game.title }), tone: 'off', run: () => toggleProblems(game.gameId) }
         : { label: t('publish'), aria: t('publishLabel', { title: game.title }), tone: 'ink', run: () => run(roomApi(`/api/host/games/${game.gameId}/publish`, { expectedRevision: game.revision })) }
       : published && openRoom ? { label: t('openRoom'), aria: t('openRoomLabel', { title: game.title }), tone: 'accent', run: () => openRoom(game.gameId) } : undefined;
-    const author = game.author?.you ? '' : game.author ? g('byAuthor', { name: game.author.name }) : game.shared ? s('byOwner') : '';
-    const meta = [game.card ? g(game.card.stageCount === 1 ? 'roundOne' : 'rounds', { count: game.card.stageCount }) : '', author, game.shared ? g('sharedBy') : ''].filter(Boolean).join(' · ');
+    // Who made it, always (by you, by Sam, by the owner), then the rounds and whether it was shared with you.
+    const author = madeBy(game, menu.role === 'owner', s);
+    const meta = [author, game.card ? g(game.card.stageCount === 1 ? 'roundOne' : 'rounds', { count: game.card.stageCount }) : '', game.shared ? g('sharedBy') : ''].filter(Boolean).join(' · ');
     const list = problems[game.gameId];
     return {
       id: game.gameId, title: game.title, meta, cover: coverBackground(game.card?.colors), status: { label: statusLabel, tone },
       problems: issues ? { count: issues, open: Boolean(list), toggle: () => toggleProblems(game.gameId), list: list === 'loading' ? undefined : list, gameId: game.gameId } : undefined,
-      edited: shortDate(latest.updatedAt), editors: (status?.openEditors ?? []).map(editorName),
-      edit: can.includes('game.edit') || !game.can ? { label: t('edit'), href: `/?edit=${game.gameId}`, aria: t('editLabel', { title: game.title }) } : undefined,
+      edited: shortDate(latest.updatedAt), editedAt: latest.updatedAt, editedBy: latest.lastEditor ? s('byAuthor', { name: editorName(latest.lastEditor) }) : undefined, editors: (status?.openEditors ?? []).map(editorName),
+      // A viewer opens it too: the editor shows it as View only.
+      edit: can.includes('game.edit') || can.includes('game.view') || !game.can ? { label: t('edit'), href: `/?edit=${game.gameId}`, aria: t('editLabel', { title: game.title }) } : undefined,
       main,
       menu: [
         published && openRoom && main?.tone !== 'accent' && { label: t('openRoom'), icon: 'play', run: () => openRoom(game.gameId), disabled: busy },
@@ -232,7 +235,7 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
               aria-label={t(row.problems.open ? 'hideProblemsLabel' : 'showProblemsLabel', { title: row.title })}>
               {t(row.problems.count === 1 ? 'problemOne' : 'problemMany', { count: row.problems.count })}<span className={`ui-turn${row.problems.open ? ' turned' : ''}`}><Icon name="chevron-down" size={11} /></span></button>}
           </span>
-          <span role="cell" className="games-edited">{row.edited ?? ''}</span>
+          <span role="cell" className="games-edited">{row.editedAt ? <time dateTime={row.editedAt} title={row.editedBy}>{row.edited}</time> : row.edited ?? ''}</span>
           <span role="cell" className="games-editors">{row.editors && row.editors.length > 0 && <AvatarStack people={row.editors.map(name => ({ name }))} size={24} max={4} />}
             {row.editors && row.editors.length > 0 && <span className="visually-hidden">{g('editingLabel', { names: row.editors.join(', ') })}</span>}</span>
           <span role="cell" className="games-actions">
@@ -245,8 +248,8 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
             {row.problems.list === undefined ? <span className="games-problem">…</span>
               : <ul aria-label={t('problemsIn', { title: row.title })}>{row.problems.list.map((issue, index) => <li key={index}>
                 <a className="games-problem" href={`/?edit=${row.problems!.gameId}${issue.nodeKey ? `&scene=${encodeURIComponent(issue.nodeKey)}` : '&panel=settings'}`}>
-                  <strong>{issue.nodeKey ? (issue.stageIndex !== null ? t('scenePartProblem', { scene: issue.nodeKey, part: issue.stageIndex + 1 }) : t('sceneProblem', { scene: issue.nodeKey })).trim() : g('gameSettings')}</strong>
-                  <span>{issue.message}</span><em>{g('fixInEditor')} <Icon name="arrow-right" size={12} /></em></a></li>)}</ul>}
+                  <strong>{issue.nodeKey ? (issue.stageIndex !== null ? t('scenePartProblem', { scene: issue.nodeKey, part: issue.stageIndex + 1 }) : t('sceneProblem', { scene: issue.nodeKey })).trim() : g('gameSettings')}</strong>{' '}
+                  <span>{issue.message}</span>{' '}<em>{g('fixInEditor')} <Icon name="arrow-right" size={12} /></em></a></li>)}</ul>}
           </div>}
         </div>)}</div>
       </div>}
@@ -257,7 +260,8 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
     {restoring && <Dialog title={t('restoreAsk')} onClose={() => setRestoring(null)} width={440} danger
       primary={{ label: t('yesRestore'), onClick: () => { const game = restoring; setRestoring(null); onRestoreBuiltIn?.(game.key); } }}
       secondary={{ label: t('keepMine'), onClick: () => setRestoring(null) }}>{null}</Dialog>}
-    {dialog === 'import' && <HostDialog id="import-heading" title={t('importHeading')} wide onClose={() => setDialog(null)}><ImportGame /></HostDialog>}
+    {dialog === 'import' && <HostDialog id="import-heading" title={t('importHeading')} wide onClose={() => setDialog(null)}><ImportGame onGuide={() => setGuiding(true)} /></HostDialog>}
+    {guiding && <FullGuide canImport={make} onClose={() => setGuiding(false)} />}
     {dialog === 'new' && <HostDialog id="new-game-heading" title={t('newGame')} onClose={() => setDialog(null)}><form className="new-game" onSubmit={event => { event.preventDefault(); const own = startFrom.startsWith('own:') ? startFrom.slice(4) : null;
       // Board HostNew: “Create and open”: the new game opens in the editor.
       const gameId = newId(); run(roomApi('/api/host/games', { gameId, title: title.trim(), startFrom: own || !startFrom ? null : startFrom, copyOf: own }).then(() => { location.assign(`/?edit=${gameId}`); })); }}>

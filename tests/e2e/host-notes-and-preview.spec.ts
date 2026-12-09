@@ -19,14 +19,14 @@ test('game cards show draft activity and an authored phone preview returns to ed
   });
   expect(imported.ok()).toBe(true);
 
-  // Your own games are behind “Manage your games” since the new Host page (#my-games opens them).
+  // Your games (Games in the owner bar, #my-games): one row per game, the short date with who edited it last.
   await page.goto(`${baseURL}/?host=1#my-games`); await page.reload();
-  const card = page.locator('.my-game').filter({ has: page.getByRole('heading', { name: 'Kerstquiz', exact: true }) });
+  const card = page.getByRole('row').filter({ hasText: 'Kerstquiz' });
   const timestamp = card.locator('time');
-  await expect(timestamp).toContainText('Last edited');
+  await expect(timestamp).toContainText('Today');
   const initial = await timestamp.getAttribute('datetime');
-  await expect(timestamp.locator('..')).toContainText('by Owner');
-  await expect(card.getByText(/^Open in editor/)).toHaveCount(0);
+  await expect(timestamp).toHaveAttribute('title', 'by Owner');
+  await expect(card.getByText(/^Editing now/)).toHaveCount(0);
 
   const editor = await context.newPage();
   await editor.setViewportSize({ width: 1440, height: 900 });
@@ -40,7 +40,7 @@ test('game cards show draft activity and an authored phone preview returns to ed
   await page.bringToFront();
   await expect(async () => {
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect(card.getByText('Open in editor · Owner', { exact: true })).toBeVisible({ timeout: 1200 });
+    await expect(card.getByText('Editing now: Owner', { exact: true })).toBeAttached({ timeout: 1200 });
     await expect(timestamp).not.toHaveAttribute('datetime', initial ?? '', { timeout: 1200 });
   }).toPass();
   await page.screenshot({ path: testInfo.outputPath('game-activity.png') });

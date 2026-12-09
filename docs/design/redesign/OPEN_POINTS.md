@@ -1,6 +1,6 @@
 # Open points (redesign)
 
-The one list of what is still open: decisions, things not built, tests that fail, housekeeping. What is built is in BUILD_PLAN.md (Progress); where a built screen differs from its board on purpose is in [DIFFERENCES.md](DIFFERENCES.md). When a point is done, delete it here (no strike-through, no “done”).
+The one list of what is still open: decisions, things not built, tests that fail, housekeeping. What is built is in BUILD_PLAN.md (the step tables); where a built screen differs from its board on purpose is in [DIFFERENCES.md](DIFFERENCES.md). When a point is done, delete it here (no strike-through, no “done”).
 
 Cleaned up 9 December 2026: the per-board working list (`screenshots/design-compare/OPEN.md`) is merged in here, and everything finished, handed over or only a test-run log is gone. The comparison pictures and scripts are still in `screenshots/design-compare/` (not in git).
 
@@ -62,9 +62,8 @@ Each was built one way so work could go on; say if it should be the other.
 - The Feedback tab lies over the right edge of a phone in a round, and shows on the shared screen.
 
 **Host (step 6)**
-- Owner bar (p. ▾ · Host / Games / Editor / Admin · Join as a player · language · avatar); *Patch notes* still in the page head.
-- Host page covers: every built-in cover came out the same blue in the check copy: check whether the card facts carry each game's look. Chip names differ slightly.
-- Your games: its own page with tabs *Your games · Shared with you · Built-in*; a cover per row; *Editing now* with faces; problems as a chip with *Fix in editor →*; one main action per row and the rest behind •••; short dates; no *Copy AI instructions* in the head. The phone versions. *Full guide* (Guide*) not built.
+- Host page on a phone (HostPhone): the game cards are tall cards under each other (board: a cover on the left, the text on the right) and the filters wrap (board: one row that scrolls); the cover fonts per game (Fredoka, Oswald…) are not there. Chip names differ slightly.
+- The avatar in the owner bar shows O (owner) or E (editor), not the person's initial: the host menu does not know the signed-in person's name.
 
 **Editor (step 7)**
 - Scene editor, Content tab: *Moves on* on info scenes, the doodle card, team-name rows with grip and dot, *The team votes*, *Test spin* in the wheel's tab, the add-media row's words per type.

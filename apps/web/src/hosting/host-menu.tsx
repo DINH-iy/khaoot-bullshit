@@ -99,7 +99,7 @@ export function HostMenu() {
       <header className="host-head"><div><h1>{t(host ? 'heroHost' : 'heroEditor')}</h1><p>{t(host ? 'hostSubtitle' : 'editorSubtitle')}</p></div></header>
       {error && <p role="alert" className="error">{error}</p>}
       <OpenRooms rooms={menu.rooms} busy={busy} onReturn={room => open(roomApi(`/api/host/rooms/${room.sessionId}/enter`, {}))} onClose={room => closeRoom(room.sessionId)} />
-      <GameGrid builtIn={menu.games} mine={menu.myGames} busy={busy} onOpenBuiltIn={openBuiltIn} onOpenMine={openMine} onEditBuiltIn={editBuiltIn} onRestoreBuiltIn={restoreBuiltIn} />
+      <GameGrid builtIn={menu.games} mine={menu.myGames} busy={busy} owner={owner} onOpenBuiltIn={openBuiltIn} onOpenMine={openMine} onEditBuiltIn={editBuiltIn} onRestoreBuiltIn={restoreBuiltIn} />
     </>}
   </main></>;
 }

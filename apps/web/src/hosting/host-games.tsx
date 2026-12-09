@@ -6,6 +6,12 @@ import { Button } from '../ui/button.js';
 import { Dialog } from '../ui/dialog.js';
 import { useTexts } from '../i18n/texts.js';
 import { HOSTING_TEXTS } from './hosting.text.js';
+import { SHARE_TEXTS } from '../editor/shell/share.text.js';
+
+/** Who made a game, as the one looking reads it: by you, by Sam, or by the owner (games without an author are the owner's). */
+export function madeBy(game: { author?: { name: string; you: boolean } | null | undefined }, viewerIsOwner: boolean, s: (key: 'byYou' | 'byAuthor' | 'byOwner', values?: { name: string }) => string) {
+  return game.author ? (game.author.you ? s('byYou') : s('byAuthor', { name: game.author.name })) : viewerIsOwner ? s('byYou') : s('byOwner');
+}
 
 type Room = HostMenu['rooms'][number];
 type BuiltIn = HostMenu['games'][number];
@@ -60,18 +66,18 @@ export function OpenRooms({ rooms, busy, onReturn, onClose }: { rooms: Room[]; b
 type Card = {
   id: string; title: string; description?: string; features: Feature[]; colors?: Colors | undefined; badge?: string;
   stageCount?: number | undefined; minutes?: number | undefined; timed?: boolean | undefined; branches?: boolean | undefined;
-  open?: (() => void) | undefined; secondary?: { label: string; run: () => void } | undefined; extra?: { label: string; run: () => void } | undefined; note?: string | undefined;
+  by?: string | undefined; open?: (() => void) | undefined; secondary?: { label: string; run: () => void } | undefined; extra?: { label: string; run: () => void } | undefined; note?: string | undefined;
 };
 
 /**
  * Choose a game (canvas boards HostNoSel, Host, HostBar): find a game, filter by what is in it, your games and the built-in
  * games as cards in their own colours. Picking a card opens its panel: what it is, rounds and time, what is in it, Open room.
  */
-export function GameGrid({ builtIn, mine, busy, onOpenBuiltIn, onOpenMine, onEditBuiltIn, onRestoreBuiltIn }: {
-  builtIn: BuiltIn[]; mine: Mine[]; busy: boolean; onOpenBuiltIn: ((key: string) => void) | null; onOpenMine: ((gameId: string) => void) | null;
+export function GameGrid({ builtIn, mine, busy, owner = false, onOpenBuiltIn, onOpenMine, onEditBuiltIn, onRestoreBuiltIn }: {
+  builtIn: BuiltIn[]; mine: Mine[]; busy: boolean; owner?: boolean; onOpenBuiltIn: ((key: string) => void) | null; onOpenMine: ((gameId: string) => void) | null;
   onEditBuiltIn?: ((key: string) => void) | undefined; onRestoreBuiltIn?: ((key: string) => void) | undefined;
 }) {
-  const t = useTexts(HOSTING_TEXTS);
+  const t = useTexts(HOSTING_TEXTS); const s = useTexts(SHARE_TEXTS);
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState<Feature | null>(null); const [selected, setSelected] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   // “/” jumps to Find a game, as the board's kbd chip says.
@@ -82,8 +88,8 @@ export function GameGrid({ builtIn, mine, busy, onOpenBuiltIn, onOpenMine, onEdi
   // Every game of yours, drafts too (as before the redesign): a draft says so on its cover and its panel says how to play it.
   const mineCards: Card[] = mine.map(game => ({
     id: `mine:${game.gameId}`, title: game.title, features: game.card?.features ?? [], colors: game.card?.colors,
-    badge: !game.published ? t('notPublished') : game.author && !game.author.you ? game.author.name : t('byYou'),
-    stageCount: game.card?.stageCount, minutes: game.card?.minutes, timed: game.card?.timed, branches: game.card?.branches,
+    ...(game.published ? {} : { badge: t('notPublished') }),
+    stageCount: game.card?.stageCount, minutes: game.card?.minutes, timed: game.card?.timed, branches: game.card?.branches, by: madeBy(game, owner, s),
     open: onOpenMine && game.published ? () => onOpenMine(game.gameId) : undefined,
     secondary: (game.can ?? []).includes('game.edit') ? { label: t('edit'), run: () => location.assign(`/?edit=${game.gameId}`) } : undefined,
   }));
@@ -132,7 +138,7 @@ function GameCard({ card, selected, onSelect }: { card: Card; selected: boolean;
   const tags = card.features.slice(0, 3); const more = card.features.length - tags.length;
   return <button type="button" className="host-card" aria-pressed={selected} onClick={onSelect}>
     <Cover card={card} />
-    <span className="host-card-body">{meta && <small>{meta}</small>}
+    <span className="host-card-body">{card.by && <small className="host-card-by"><Icon name="pencil" size={12} />{card.by}</small>}{meta && <small>{meta}</small>}
       {tags.length > 0 && <span className="host-card-tags">{tags.map(feature => <span key={feature}>{t(FEATURES[feature].label)}</span>)}{more > 0 && <span className="more">+{more}</span>}</span>}</span>
   </button>;
 }
@@ -145,6 +151,7 @@ function GamePanel({ card, busy, onClose }: { card: Card; busy: boolean; onClose
   return <aside className="host-panel" aria-label={card.title}>
     <div className="host-panel-cover"><Cover card={card} large /><button type="button" className="host-panel-close" aria-label={t('closePanel')} onClick={onClose}><Icon name="x" size={18} /></button></div>
     <div className="host-panel-body">
+      {card.by && <p className="host-panel-by"><Icon name="pencil" size={14} />{card.by}</p>}
       {card.description && <p className="host-panel-text">{card.description}</p>}
       {card.stageCount !== undefined && <dl className="host-panel-stats">
         <div><dt>{t('rounds')}</dt><dd>{card.branches ? t('upTo', { count: card.stageCount }) : card.stageCount}</dd></div>

@@ -931,7 +931,8 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   // Rehearse from the start: a practice room opens in a new tab, and nothing is published.
   const [practice] = await Promise.all([context.waitForEvent('page'), (async () => { await page.getByRole('button', { name: 'Rehearse', exact: true }).click(); await page.getByRole('menuitem', { name: 'From the start' }).click(); })()]);
   await expect(practice.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ })).toBeVisible();
-  await expect(practice.getByText(/^Copy source \d+ · waiting to start$/)).toBeVisible();
+  await expect(practice.getByText(/^Copy source \d+$/)).toBeVisible();
+  await expect(practice.getByText('Connected · In the lobby')).toBeVisible();
   await practice.close();
   await expect(page.locator('.crumb')).not.toContainText('published');
   // Rehearse from a scene that votes on nothing earlier: fine; the room starts there.
@@ -1015,18 +1016,21 @@ test('a game written by an AI is imported from text, opens in the editor, and ca
   await section.getByRole('button', { name: 'Copy instructions for an AI' }).click();
   await expect(section.getByRole('button', { name: 'Instructions copied ✓' })).toBeVisible();
   const instructions = await page.evaluate(() => navigator.clipboard.readText());
-  const guideToggle = section.getByRole('button', { name: /^The full guide/ });
-  await guideToggle.click();
-  const guide = section.locator('pre.guide');
-  await guide.evaluate(element => element.scrollIntoView({ block: 'start' }));
-  const panel = (await section.boundingBox())!;
-  const start = await section.evaluate(element => element.scrollTop);
+  // The full guide opens over the import, starting at "How it works", and scrolls inside.
+  await section.getByRole('button', { name: /^The full guide/ }).click();
+  const guide = page.locator('dialog.full-guide');
+  await expect(page.getByRole('dialog', { name: 'How it works' })).toBeVisible();
+  await guide.getByRole('button', { name: 'Scene types' }).click();
+  await expect(page.getByRole('dialog', { name: 'Scene types' })).toBeVisible();
+  const body = guide.locator('.guide-body');
+  const panel = (await body.boundingBox())!;
   await page.mouse.move(panel.x + panel.width / 2, panel.y + panel.height / 2);
   await page.mouse.wheel(0, 650);
-  await expect.poll(() => section.evaluate(element => element.scrollTop)).toBeGreaterThan(start + 300);
+  await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(300);
   const screenshots = process.env['CHALLENGE_SETTINGS_SCREENSHOTS'];
   if (screenshots) await page.screenshot({ path: joinPath(screenshots, 'import-guide-scrolled.png') });
-  await guideToggle.click();
+  await guide.getByRole('button', { name: /Back to import/ }).click();
+  await expect(guide).toBeHidden();
   // The AI asks its questions first, then answers with only the game.
   expect(instructions).toContain('First, ask before you write.');
   expect(instructions).toContain('reply with ONLY one JSON object');

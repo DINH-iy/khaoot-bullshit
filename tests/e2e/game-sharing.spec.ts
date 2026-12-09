@@ -29,16 +29,17 @@ test('editors see only their own games and games shared with them; the owner see
     expect((await editor.request.post(`${baseURL}/api/host/games`, { headers, data: { gameId: editorGameId, title: editorGame, startFrom: null } })).ok()).toBe(true);
     expect((await page.request.post(`${baseURL}/api/host/games`, { headers, data: { gameId: ownerGameId, title: ownerGame, startFrom: null } })).ok()).toBe(true);
 
-    // The owner sees both, the editor's with its maker's name.
+    // The owner sees both: their own under Your games, the editor's under Shared with you, with its maker's name.
     await page.goto(`${baseURL}/?host=1`);
     const mine = (await yourGames(page));
-    await expect(mine.locator('.my-game').filter({ hasText: editorGame })).toContainText(`by ${editorName}`);
-    await expect(mine.locator('.my-game').filter({ hasText: ownerGame })).toBeVisible();
+    await expect(mine.getByRole('row').filter({ hasText: ownerGame })).toBeVisible();
+    await mine.getByRole('radio', { name: /Shared with you/ }).click();
+    await expect(mine.getByRole('row').filter({ hasText: editorGame })).toContainText(`by ${editorName}`);
     // The editor sees only their own game.
     await editor.goto(`${baseURL}/?host=1`);
     const theirs = (await yourGames(editor));
-    await expect(theirs.locator('.my-game').filter({ hasText: editorGame })).toContainText('by you');
-    await expect(theirs.locator('.my-game').filter({ hasText: ownerGame })).toHaveCount(0);
+    await expect(theirs.getByRole('row').filter({ hasText: editorGame })).toContainText('by you');
+    await expect(theirs.getByRole('row').filter({ hasText: ownerGame })).toHaveCount(0);
     expect(await activityIds()).toContain(editorGameId);
     expect(await activityIds()).not.toContain(ownerGameId);
     const editOne = await editorContext.newPage();
@@ -58,6 +59,7 @@ test('editors see only their own games and games shared with them; the owner see
     } finally { await editOne.close(); await editTwo.close(); }
 
     // The owner shares their game with the editor from the editor's Invite people panel.
+    await mine.getByRole('radio', { name: /^Your games/ }).click();
     await mine.getByRole('link', { name: `Edit ${ownerGame}` }).click();
     await page.getByRole('button', { name: /^Game menu/ }).click();
     await page.getByRole('menuitem', { name: 'Share & invite' }).click();
@@ -69,9 +71,10 @@ test('editors see only their own games and games shared with them; the owner see
     expect((await new AxeBuilder({ page }).include('.invite-panel').analyze()).violations).toEqual([]);
     if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/sharing.png` });
     await editor.reload();
-    await expect(theirs.locator('.my-game').filter({ hasText: ownerGame })).toContainText('by the owner · shared with you');
+    await theirs.getByRole('radio', { name: /Shared with you/ }).click();
+    await expect(theirs.getByRole('row').filter({ hasText: ownerGame })).toContainText(/by the owner · .*shared with you/);
     expect(await activityIds()).toContain(ownerGameId);
-    await expect(theirs.locator('.my-game').filter({ hasText: ownerGame }).getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+    await expect(theirs.getByRole('row').filter({ hasText: ownerGame }).getByRole('button', { name: /^Remove/ })).toHaveCount(0);
     if (process.env['TEAM_SHOTS']) await editor.screenshot({ path: `${process.env['TEAM_SHOTS']}/editor-games.png` });
     await theirs.getByRole('link', { name: `Edit ${ownerGame}` }).click();
     await expect(editor.getByText('View only', { exact: true })).toBeVisible();

@@ -4,12 +4,12 @@ You can create a whole game by pasting text into **Your games → Import from te
 
 ## How it works
 
-1. In the host menu, press **Copy AI instructions** (next to *Your games*; the same button is in **Import from text**). This copies the section "Instructions for the AI" below.
-2. Paste them into an AI chat, and below them describe the game you want. The AI first asks a few short questions (who plays, how long, teams or not, which kinds of rounds, a style) and waits for your answers; say "just make it" to skip them. For example: *"A 20-minute pub quiz about the 90s for 12 friends: a welcome screen, five timed questions, a caption contest with voting, and the party chooses between a music round and a movie round before the final scoreboard."*
-3. Copy the AI's answer and paste it into the import box. Code fences (```` ```json ````) and a sentence before or after the JSON are fine.
-4. Press **Import**. The game is created as a draft and the editor opens.
-5. Check the scenes. Any problem is shown in plain language on the scene it concerns. Fix it in the editor, or ask the AI to fix it and import again.
-6. Use **Rehearse** to try it, then **Publish** to play it with everyone.
+1. **Copy the instructions.** In **Your games → Import from text**, press **Copy instructions for an AI** (the same button is in the full guide). This copies the section "Instructions for the AI" below.
+2. **Describe your game.** Paste them into an AI chat, and below them describe the game you want. The AI first asks a few short questions (who plays, how long, teams or not, which kinds of rounds, a style) and waits for your answers; say "just make it" to skip them. For example: *"A 20-minute pub quiz about the 90s for 12 friends: a welcome screen, five timed questions, a caption contest with voting, and the party chooses between a music round and a movie round before the final scoreboard."*
+3. **Paste the answer.** Copy the AI's answer and paste it into the import box. Code fences (```` ```json ````) and a sentence before or after the JSON are fine.
+4. **Import.** Press **Import**. The game is created as a draft and the editor opens.
+5. **Check it.** Check the scenes. Any problem is shown in plain language on the scene it concerns. Fix it in the editor, or ask the AI to fix it and import again.
+6. **Rehearse, then publish.** Use **Rehearse** to try it, then **Publish** to play it with everyone.
 
 Nothing is lost: if the text is a game with mistakes, it is still imported as a draft with its problems listed. Only text that is not JSON at all is refused.
 
@@ -142,6 +142,43 @@ Leave `look` out for the standard look. Everything in it is optional, and a scen
 - `animations`: for the moments `sceneEnter`, `answersEnter`, `answerSaved`, `timerEnding`, `reveal`, `scoreboard`, `cutscene`, `lobbyJoin`, `mediaEnter`, `teamsEnter`, `explanationEnter`, `voteEnter`, `routeEnter`, `duelEnter`, `minigameEnter` and `finaleEnter`, a ready-made `preset` (`none`, `fade`, `rise`, `drop`, `zoom`, `pop`, `slideLeft`, `slideRight`, `flip`, `spin`, `blur`, `bounce`, `wobble`, `shake`, `pulse`, `cascade`), or your own `custom` animation built in the editor.
 
 Unknown names, wrong colours and anything that looks like code are listed as problems, never used.
+
+## Full example
+
+A complete game you can copy, change or import as it is: a welcome, a quiz question, a writing round with a vote, then the party picks a music or a drawing round before the scores.
+
+```json
+{
+  "title": "Friday quiz night",
+  "look": { "theme": { "preset": "party" } },
+  "awards": ["winner", "mostCorrect", "fewest"],
+  "scenes": [
+    { "id": "hello", "type": "cutscene",
+      "title": "Welcome to quiz night!",
+      "text": "Grab your phone and join." },
+    { "id": "q1", "type": "quiz", "seconds": 20,
+      "question": "Which planet is the hottest?",
+      "answers": ["Mercury", "Venus", "Mars"],
+      "correct": "Venus", "points": 10 },
+    { "id": "joke", "type": "writing", "seconds": 60,
+      "question": "Finish it: My boss walks in and…" },
+    { "id": "best", "type": "vote", "votesOn": "joke",
+      "question": "Funniest ending?", "pointsPerVote": 5 },
+    { "id": "path", "type": "party-choice",
+      "question": "What next?", "seconds": 20,
+      "options": [
+        { "label": "Music", "to": "tune" },
+        { "label": "Drawing", "to": "doodle" }
+      ] },
+    { "id": "tune", "type": "quiz", "next": "scores",
+      "question": "Who sang Dancing Queen?",
+      "answers": ["ABBA", "Queen"], "correct": "ABBA" },
+    { "id": "doodle", "type": "drawing", "next": "scores",
+      "question": "Draw your boss as an animal" },
+    { "id": "scores", "type": "scoreboard", "show": "players" }
+  ]
+}
+```
 
 <!-- ai-instructions:start -->
 ## Instructions for the AI

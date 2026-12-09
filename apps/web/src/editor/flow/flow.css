@@ -310,3 +310,5 @@
 .editor .group-edit-dialog button { min-height: 0; height: 34px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem var(--ui-font); }
 .editor .group-edit-dialog button.primary { border-color: transparent; background: var(--ui-text); color: var(--ui-panel); }
 .group-edit-dialog .actions { display: flex; justify-content: flex-end; gap: 6px; }
+/* While Add scene is open nothing behind it scrolls (the phone's list, the page): only the picker does. */
+html:has(.add-menu-anchor .scene-picker), html:has(.add-menu-anchor .scene-picker) body, .editor-body:has(.add-menu-anchor .scene-picker) { overflow: hidden; overscroll-behavior: none; }

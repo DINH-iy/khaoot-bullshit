@@ -299,7 +299,8 @@ export function importDefinition(input: string): Json | null {
       ...wheelColors(wheel['colors']) })) } : {}),
     // Awards: names (["winner", "mostWrong"]) or, for an own title or a scene, objects such as
     // { "award": "scene", "scene": "karaoke", "title": "Karaoke champion" }; a list with any object becomes the own list.
-    ...(Array.isArray(raw['awards']) ? { finale: raw['awards'].some(isObject)
+    // The wooden spoon (`fewest`) is not one of the old stats, so a list with it becomes the own list too.
+    ...(Array.isArray(raw['awards']) ? { finale: raw['awards'].some(entry => isObject(entry) || entry === 'fewest')
       ? { awards: raw['awards'].map(entry => isObject(entry)
         ? { rule: text(entry['award'] ?? entry['rule']), ...(entry['title'] ? { title: text(entry['title']).slice(0, 60) } : {}), ...(keyFor(entry['scene']) ? { nodeKey: keyFor(entry['scene']) } : {}) }
         : { rule: text(entry) }) }

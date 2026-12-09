@@ -338,6 +338,8 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     const wheel = (event: WheelEvent) => {
       if ((event.target as Element).closest('.add-menu, .add-menu-anchor, .edge-actions')) return;
       event.preventDefault();
+      // While Add scene is open the map stays where it is: only the picker scrolls.
+      if (adding) return;
       if (bendDrag.current) return;
       const lines = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
       if (event.shiftKey && !event.ctrlKey && !event.metaKey) { const dx = (event.deltaX || event.deltaY) * lines; const dy = event.deltaX ? event.deltaY * lines : 0; setView(current => ({ ...current, x: current.x - dx, y: current.y - dy })); return; }

@@ -13,6 +13,16 @@ const example = /```json\s*([\s\S]*?)```/.exec(instructions)![1]!;
 const check = (text: string) => { const definition = importDefinition(text); expect(definition).not.toBeNull(); return { issues: inspectDefinition(definition).issues, definition: definition! }; };
 
 describe('importing a game from text', () => {
+  it('imports the full guide\'s example (the one the host menu shows and offers to import) with no problems', () => {
+    const section = guide.slice(guide.indexOf('## Full example'), guide.indexOf('<!-- ai-instructions:start -->'));
+    const { issues, definition } = check(/```json\s*([\s\S]*?)```/.exec(section)![1]!);
+    expect(issues).toEqual([]);
+    const game = definition as { nodes: { key: string }[]; edges: { from: string; to: string }[] };
+    expect(game.nodes.map(node => node.key)).toEqual(['hello', 'q1', 'joke', 'best', 'path', 'tune', 'doodle', 'scores']);
+    expect(game.edges.filter(edge => edge.from === 'path').map(edge => edge.to).sort()).toEqual(['doodle', 'tune']);
+    // A plain list with the wooden spoon keeps it (it is not one of the old stats).
+    expect(definition).toMatchObject({ finale: { awards: [{ rule: 'winner' }, { rule: 'mostCorrect' }, { rule: 'fewest' }] } });
+  });
   it('imports the example from the AI instructions with every setting right and no problems', () => {
     const { issues, definition } = check(example);
     expect(issues).toEqual([]);

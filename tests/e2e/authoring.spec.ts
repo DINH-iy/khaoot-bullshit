@@ -17,7 +17,7 @@ test('the owner creates a game, sees its problems per scene, publishes it and op
   await mine.getByRole('button', { name: 'Create and open' }).click();
   await page.waitForURL(/[?&]edit=/);
   await page.goto(`${baseURL}/?host=1`); await yourGames(page);
-  await expect(mine).toContainText(`${name}Not publishedReady to publish`);
+  await expect(mine.getByRole('row').filter({ hasText: name })).toContainText('Ready to publish');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   // Break the draft the way an editor could (a route option without a connection), then look at the problems.
@@ -29,7 +29,7 @@ test('the owner creates a game, sees its problems per scene, publishes it and op
   expect(saved.status()).toBe(200);
   await page.reload();
   await expect(mine).toContainText('2 problems');
-  await expect(mine.getByRole('button', { name: `Publish ${name}` })).toHaveCount(0);
+  await expect(mine.getByRole('button', { name: `Publish ${name}`, exact: true })).toHaveCount(0);
   await mine.getByRole('button', { name: `Show problems in ${name}` }).click();
   const problems = mine.getByRole('list', { name: `Problems in ${name}` });
   await expect(problems).toContainText('Scene “choose”: A route option is not connected to a scene yet.');
@@ -40,9 +40,10 @@ test('the owner creates a game, sees its problems per scene, publishes it and op
   expect(fixed.status()).toBe(200);
   await page.reload();
   await mine.getByRole('button', { name: `Publish ${name}` }).click();
-  await expect(mine).toContainText('Published v1Ready to publish');
+  await expect(mine.getByRole('row').filter({ hasText: name })).toContainText('Published v1');
   await openRoomFor(page, name);
   await expect(page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ })).toBeVisible();
-  await expect(page.getByText(`${name} · waiting to start`)).toBeVisible();
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await expect(page.getByText('Connected · In the lobby')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { MINIGAME_KEYS, SAMPLE_GRAPH_QUESTION, TRYOUT_GAME_KEYS } from '@party/contracts';
-import { openHostFold, dashedCode, openRoomFor } from './helpers.js';
+import { openHostFold, dashedCode, openRoomFor, openTryout } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -23,7 +23,7 @@ test('Tryout switches and replays minigames without rejoining the phones or repl
 
   await expect(page.getByRole('button', { name: 'Minigame Tryout', exact: true })).toHaveCount(0);
   await page.goto('/?host=1');
-  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Minigame Tryout', exact: true }).click();
+  await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
   const picker = panel.getByRole('combobox', { name: 'Minigame' });
   const play = panel.getByRole('button', { name: 'Play selected' });
@@ -60,7 +60,7 @@ test('the Host menu bar can open a tryout bench directly', async ({ page, baseUR
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await expect(page.getByRole('main').getByRole('button', { name: 'Minigame Tryout', exact: true })).toHaveCount(0);
-  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Minigame Tryout', exact: true }).click();
+  await openTryout(page);
   await expect(page).toHaveURL(/\?bench=/);
   await expect(page.getByRole('region', { name: 'Minigame Tryout' }).getByRole('button', { name: 'Play selected' })).toBeEnabled();
   await expect(page.getByRole('link', { name: 'Back to host menu' })).toBeVisible();
@@ -76,7 +76,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
   test.setTimeout(120_000);
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Minigame Tryout', exact: true }).click();
+  await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
   const picker = panel.getByRole('combobox', { name: 'Minigame' });
   const host = page.frameLocator('iframe[title="Host screen"]');
@@ -140,7 +140,7 @@ test('8-ball pool starts at the table and can be rotated and replayed in place',
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Minigame Tryout', exact: true }).click();
+  await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
   const picker = panel.getByRole('combobox', { name: 'Minigame' });
   const play = panel.getByRole('button', { name: 'Play selected' });
@@ -176,7 +176,7 @@ test('8-ball free play lets one phone shoot for both sides in landscape', async 
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   // Start with one seat so a second phone cannot join while the bench opens.
   await page.evaluate(() => localStorage.setItem('party_bench_phones', '1'));
-  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Minigame Tryout', exact: true }).click();
+  await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
   await panel.getByRole('combobox', { name: 'Minigame' }).selectOption('eight-ball');
   await panel.getByRole('combobox', { name: 'Ball behavior' }).selectOption('custom');
@@ -228,7 +228,7 @@ test('Galgje: the phone guesses letters of a hidden word; the host screen sees o
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Minigame Tryout', exact: true }).click();
+  await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
   await panel.getByRole('combobox', { name: 'Minigame' }).selectOption('hangman');
   await panel.getByRole('button', { name: 'Play selected' }).click();
@@ -258,7 +258,7 @@ test('Undercover: three phones each see their own word, give clues in turn and v
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
-  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Minigame Tryout', exact: true }).click();
+  await openTryout(page);
   await page.getByRole('button', { name: 'One phone more' }).click();
   await expect(page.locator('iframe[title="Phone of Player 3"]')).toBeVisible();
   // The third phone joins by itself before the game is dealt.

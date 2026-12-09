@@ -86,6 +86,17 @@ Reasons used below:
 | Join screen | No such links | *Sign in as owner* on this computer, *Take over my seat* once the room is known | App behaviour: the canvas has no way in to those screens. |
 | Host's own screens (lobby, Room settings, host controls) | The neutral app colours with a white bar | The game's look | Owner's decision (9 Dec 2026): without a shared screen the host's screen is what the room looks at. |
 | Import | Four steps, *Import and open* | Five steps, *Import* | The fifth step explains the check; the button opens the editor. |
+| Built-in covers | Each game in its own style (fonts, stripes, dots) | The board's cover colours as a gradient, the app's font | The built-in games have no look of their own (they play in the default style); the colours are for the cover only, so the stage does not change. |
+| Your games rows | “Your version of a built-in game · 12 scenes”, “made with an AI” | Who made it and the rounds (“By you · 6 rounds”) | No data: the list has no scene count or origin; the owner asked to see who made each game. |
+| Your games status | “Not published” for a game without problems | *Ready to publish* | The board shows both for the same state; *Ready to publish* says what to do. |
+| Host cards | *BY YOU* badge on the cover | *by you* under the cover (the badge only says *Not published*) | Owner's request (9 Dec 2026): who made a game, inside the card. |
+| Owner bar | The person's initial in the avatar | O for the owner, E for an editor | No data: the host menu does not know the signed-in person's name. |
+| Owner bar, p. menu | — | Minigame Tryout, Patch notes, Feedback and the admin pages | These had to go somewhere: they were in the old header (the admin pages until the admin sidebar, 9.1). |
+| Full guide, texts | Short texts written for the board (scene types, how it works, teams) | The texts of docs/guides/importing-games.md, word for word | The guide is read from the same file as the AI instructions, so the two never disagree; the board's shorter texts would drift from them. |
+| Full guide, example | “7 scenes, about 20 min” | “8 scenes”, no time | The board's example has 8 scenes in its code; the time is not known without playing it. |
+| Full guide, scene types | 15 kinds, one row each | Every row of the guide's table, incl. *Minigame draw* | The rows come from the guide's own table. |
+| Full guide, Look & feel | Look only | Look, pictures and music | Those sections of the guide had no other part to live in. |
+| Full guide on a phone | Status bar and a grab handle at the top | The Import sheet shows behind it; no handle | It opens over Import as a dialog; it is closed with *Guide* ‹ or Esc, not dragged. |
 
 ## 07 Key & seat · 08 Look builder
 
