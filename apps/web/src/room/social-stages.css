@@ -24,6 +24,7 @@
 .room .answers-slot .ballot-rows .ballot-option:has(input:disabled):not(.chosen, .own-entry) { opacity: .6; }
 .room .answers-slot .ballot-rows .saved-vote { box-shadow: 0 0 0 2px var(--r-accent); }
 .room .answers-slot .ballot-rows .saved-vote-badge { flex: none; }
+.room.q-phone .ballot-slot { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .room .answers-slot .ballot-form { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; }
 .room .answers-slot .ballot-hint { margin: -4px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
