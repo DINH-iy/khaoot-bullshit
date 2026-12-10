@@ -17,7 +17,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
       await phone.goto(`${baseURL}/?code=${roomCode}`);
       await phone.getByLabel('Your name').fill(name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
-      await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
+      await expect(host.getByText(`${name} · connected`, { exact: false })).toBeAttached(); // attached: a phone-sized host keeps the list behind the Players button
     }
     await host.getByRole('button', { name: 'Start the game' }).click();
 
@@ -97,7 +97,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     // Red won the round: its celebration shows on the host's screen (no shared screen here) and on Red's phones.
     await expect(host.locator('.team-celebration')).toContainText('Red wins!');
     await expect(host.locator('.team-celebration')).toContainText('GO RED');
-    await expect(ben.locator('.team-celebration')).toContainText('Red wins!');
+    await expect(ben.locator('.team-celebration')).toContainText('Red win the round!');
     await expect(cleo.locator('.team-celebration')).toHaveCount(0);
     if (process.env['TEAM_SHOTS']) await host.screenshot({ path: `${process.env['TEAM_SHOTS']}/celebration.png` });
     // "both": Red gets 10 and so do Ada and Ben.

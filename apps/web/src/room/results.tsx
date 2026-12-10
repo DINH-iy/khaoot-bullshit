@@ -268,8 +268,8 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
   // The last scored round's points per player, and where everyone stood before them: the “+850” and “↑1” on a row.
   const gains = new Map(roundScene ? [] : (state.view.lastAwards ?? []).map(award => [award.playerId, BigInt(award.amountMilli)]));
   const before = [...rows].sort((a, b) => { const difference = (BigInt(b.milli) - (gains.get(b.id) ?? 0n)) - (BigInt(a.milli) - (gains.get(a.id) ?? 0n)); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); }).map(row => row.id);
-  const line = (row: typeof rows[number], index: number, pinned = false) => { const gain = gains.get(row.id) ?? 0n; const moved = gains.size ? before.indexOf(row.id) - index : 0;
-    return <li key={row.id} data-top={index < 3 ? index + 1 : undefined} data-you={row.id === state.selfPlayerId || undefined} aria-hidden={pinned || undefined}>
+  const line = (row: typeof rows[number], index: number) => { const gain = gains.get(row.id) ?? 0n; const moved = gains.size ? before.indexOf(row.id) - index : 0;
+    return <li key={row.id} data-top={index < 3 ? index + 1 : undefined} data-you={row.id === state.selfPlayerId || undefined}>
       <span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={32} />
       <span className="score-name">{row.name}{row.id === state.selfPlayerId ? p('you') : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
         className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span>
@@ -285,13 +285,14 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
   const players = !scene || scene.show !== 'teams'; const teams = (!scene || scene.show !== 'players') && !roundScene;
   // On the shared screen a big room shows two columns and “and N more”; the host and the phones list everyone.
   const layout = scoreboardLayout(rows.length, state.role === 'display' && !compact);
+  // On a phone placed below the top nine: the top nine, then your own row under them (board RPhone_scores); the Scores button lists everyone.
+  const pinOwn = state.role === 'player' && !compact && ownIndex >= 9; const shown = pinOwn ? 9 : layout.shown;
   if (state.view.status === 'LOBBY' || (!rows.length && !state.view.teamStandings.length)) return null;
   return <section aria-labelledby="scores-heading" className={scene ? 'scoreboard-scene' : compact ? 'scoreboard-compact' : undefined}><h2 id="scores-heading" className={compact ? 'visually-hidden' : undefined}>{scene ? state.view.stage!.prompt : finished ? t('scores.final') : t('scores.title')}</h2>
     {scene && teams && !state.view.teamStandings.length && scene.show === 'teams' && <p>{p('noTeams')}</p>}
     {/* The scoreboard itself (boards RTv_scores, RTv_scores40, RPhone_scores); the small floating card keeps its short rows. */}
-    {players && !compact && <ol className={`scoreboard sb${layout.columns === 2 ? ' scoreboard-two' : ''}`} data-rows={Math.min(rows.length, layout.shown)}>{rows.slice(0, layout.shown).map((row, index) => line(row, index))}</ol>}
-    {/* On a phone your own row stays in view at the bottom once the list is longer than the screen. */}
-    {players && !compact && state.role === 'player' && ownIndex >= 8 && <ol className="scoreboard sb sb-you">{line(rows[ownIndex]!, ownIndex, true)}</ol>}
+    {players && !compact && <ol className={`scoreboard sb${layout.columns === 2 ? ' scoreboard-two' : ''}`} data-rows={Math.min(rows.length, shown)}>{rows.slice(0, shown).map((row, index) => line(row, index))}</ol>}
+    {players && pinOwn && <ol className="scoreboard sb sb-you" start={ownIndex + 1}>{line(rows[ownIndex]!, ownIndex)}</ol>}
     {players && compact && <ol className={layout.columns === 2 ? 'scoreboard scoreboard-two' : 'scoreboard'}>{rows.slice(0, layout.shown).map(row =>
       <li key={row.id}><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={compact ? 22 : 32} /><span className="score-name">{row.name}{row.id === state.selfPlayerId ? p('you') : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
         className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span><span className="score-points">{formatPoints(row.milli)}</span></li>

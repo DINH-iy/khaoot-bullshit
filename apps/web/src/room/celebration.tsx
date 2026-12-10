@@ -110,7 +110,7 @@ export function TeamCelebrationShow({ state, playsSound }: { state: RoomSnapshot
     <span className="team-celebration-label" aria-hidden="true">{translate(ROOM_TEXTS, showing.key.startsWith('game:') ? 'gameWon' : 'roundWon')}</span>
     <div className="team-celebration-burst" aria-hidden="true">{Array.from({ length: phone ? 18 : 40 }, (_, index) =>
       <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>
-    <p className="team-celebration-card"><span className="team-celebration-emoji" aria-hidden="true">{emoji}</span><strong>{c('wins', { team: showing.name })}</strong>
+    <p className="team-celebration-card"><span className="team-celebration-emoji" aria-hidden="true">{emoji}</span><strong>{c(!phone ? 'wins' : showing.key.startsWith('game:') ? 'winsGame' : 'winsRound', { team: showing.name })}</strong>
       {text && !phone && <span className="team-celebration-text">“{text}”</span>}{phone && state.screenConnected && <small>{translate(ROOM_TEXTS, 'cheerOnScreen')}</small>}</p>
   </div>;
 }

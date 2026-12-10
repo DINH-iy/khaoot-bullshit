@@ -103,8 +103,10 @@
 .ui-row.selected .ui-check { background: var(--ui-accent); box-shadow: none; }
 
 /* Toast: dark pill for info, ok, busy and Undo; light for warnings and errors. Undo shows a countdown ring. */
-.ui-toast-stack { position: fixed; z-index: 1000; left: 50%; bottom: max(var(--ui-space-6), env(safe-area-inset-bottom)); translate: -50% 0; display: flex; flex-direction: column-reverse; align-items: center;
+.ui-toast-stack { position: fixed; z-index: 1300; right: var(--ui-space-6); bottom: max(var(--ui-space-6), env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; align-items: flex-end;
   gap: var(--ui-space-3); width: min(560px, calc(100vw - 32px)); pointer-events: none; }
+/* On a phone at the top, under the status bar, so the answer buttons stay free; newest on top. */
+@media (max-width: 640px) { .ui-toast-stack { top: max(56px, env(safe-area-inset-top)); bottom: auto; left: 12px; right: 12px; width: auto; flex-direction: column-reverse; align-items: flex-start; } }
 .ui-toast { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; min-height: 44px; padding: 6px 6px 6px 14px; border-radius: var(--ui-radius-popover);
   background: #18181b; color: #fff; box-shadow: 0 12px 40px rgb(24 24 27 / .18), 0 2px 6px rgb(24 24 27 / .08); font: 500 .8125rem/1.4 var(--ui-font); pointer-events: auto;
   animation: ui-toast-in var(--ui-dur-toast) var(--ui-ease) both; }

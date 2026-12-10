@@ -1204,3 +1204,17 @@
 .scene-canvas .canvas-countdown > .timer { margin: 0; }
 .countdown-slot-placeholder { visibility: hidden; }
 .preview .phone-screen { grid-template-columns: minmax(0, 1fr); }
+
+/* A choice of a few side by side: every option takes an equal share of the track, so the raised one fills its share
+   (generic panel rules start-align buttons, which left the raised background around the word only). */
+.editor .segmented:not(.stacked) > button { justify-self: stretch; }
+.editor .look-panel .segmented:not(.stacked) > button, .editor .side-offer .segmented > button, .editor .settings-body .segmented > button { flex: 1 1 0; min-width: 0; }
+
+/* A question round's phone preview is the room's own phone (editor/scene/phone-question.tsx): the same column, the
+   quiet head under the status bar, the answers filling the screen down to the pinned action and the dock. */
+/* The phone model's insets are a share of its width, so they work as padding only: the dock stands in the flow under the
+   round (where the room's fixed dock sits, 20px off the bottom) and the round keeps the room's 96px clear above it. */
+.preview .phone-screen.q-phone { position: relative; display: flex; flex-direction: column; gap: 0; padding: var(--phone-top, 0px) 0 calc(var(--phone-bottom, 0px) + 20px); overflow: hidden; }
+.preview .phone-screen.q-phone .room-grid { min-height: 0; overflow: hidden; padding-bottom: 25px; }
+.preview .phone-screen.q-phone .answer-form > button.primary { bottom: 21px; }
+.preview .phone-screen.q-phone > .phone-dock-bar { position: static; flex: none; translate: none; margin: 0 auto; width: calc(100% - 24px); pointer-events: none; }

@@ -177,11 +177,12 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
   const publish = () => { setBusy(true); setNotice(''); void roomApi(`/api/host/games/${gameId}/publish`, { expectedRevision: revision.current }).then(data => { const saved = DraftSchema.parse(data); receive.current(saved); setNotice(`Published as version ${saved.published?.number}.`); }).catch(() => setNotice('Publishing did not work. Fix the problems listed and try again.')).finally(() => setBusy(false)); };
   // The tab opens on the click itself (popup blockers allow that) and is pointed at the room once it exists.
   // A named tab (one per game) is reused: rehearsing again shows the new room where the last one was.
-  const openRoom = (path: string, body: object, failure: (code: string) => string, tabName = '_blank', page = (sessionId: string) => `/?room=${sessionId}`) => {
+  // `body` may be read later (after the last changes are saved, for the revision they made); the tab opens at once, inside the click.
+  const openRoom = (path: string, body: object | (() => object), failure: (code: string) => string, tabName = '_blank', page = (sessionId: string) => `/?room=${sessionId}`, before?: () => unknown) => {
     setBusy(true); setNotice(''); const tab = window.open(tabName === '_blank' ? 'about:blank' : '', tabName);
     // Only a tab opened just now (still blank) is closed when it fails; a reused one keeps its room.
     const fresh = (() => { try { return tab?.location.href === 'about:blank'; } catch { return false; } })();
-    void roomApi<{ sessionId: string }>(path, body).then(result => { const url = page(result.sessionId); if (tab) tab.location.href = url; else window.open(url, tabName); })
+    void Promise.resolve(before?.()).then(() => roomApi<{ sessionId: string }>(path, typeof body === 'function' ? body() : body)).then(result => { const url = page(result.sessionId); if (tab) tab.location.href = url; else window.open(url, tabName); })
       .catch(cause => { if (fresh) tab?.close(); setNotice(failure(cause instanceof Error ? cause.message : '')); }).finally(() => setBusy(false));
   };
   const play = () => openRoom('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() }, () => 'Publish the game before playing it.');
@@ -197,11 +198,13 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
   /**
    * Practise the current draft without publishing it, from the start or from one scene (`only`: just that scene).
    * `bench`: open the practice room on the test bench (the host screen with virtual phones beside it) in its own tab.
+   * `start`: the bench starts the game by itself once its phones are in (Try this question: straight to the round).
+   * Changes not saved yet are saved first, so what is tried is what is on the screen.
    */
-  const rehearse = (startNodeKey: string | null, only = false, bench = false) => openRoom(`/api/host/games/${gameId}/rehearse`, { expectedRevision: revision.current, startNodeKey, ...(only ? { only: true } : {}), sessionId: newId(), commandId: newId() },
+  const rehearse = (startNodeKey: string | null, only = false, bench = false, start = false) => openRoom(`/api/host/games/${gameId}/rehearse`, () => ({ expectedRevision: revision.current, startNodeKey, ...(only ? { only: true } : {}), sessionId: newId(), commandId: newId() }),
     code => code === 'INVALID_DEFINITION' ? (startNodeKey ? 'This scene cannot be played on its own: it needs something earlier in the game, such as the teams it plays in. Use Rehearse from here on an earlier scene.' : 'Fix the problems listed before rehearsing.')
       : code === 'REVISION_CONFLICT' ? 'Someone just changed the game. Try again in a moment.' : 'Rehearsing did not work. Check the server is running and try again.', `${bench ? 'bench' : 'rehearse'}-${gameId}`,
-      sessionId => `/?${bench ? 'bench' : 'room'}=${sessionId}&fromEditor=${gameId}`);
+      sessionId => `/?${bench ? 'bench' : 'room'}=${sessionId}&fromEditor=${gameId}${bench && start ? '&start=1' : ''}`, flush);
 
   return { draft, loadError, definition, positions, setPositions, issues: displayIssues, save, saveNow: flush, notice, setNotice, busy, load, change, publish, play, startRoom, rehearse, adopt, refresh, readOnly, setReadOnly, can, mayEdit,
     undo: () => restore('undo'), redo: () => restore('redo'), restore,

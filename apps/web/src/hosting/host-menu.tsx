@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Loader } from '../ui/loader.js';
+import { PageSkeleton } from '../ui/skeleton.js';
+import { DidNotLoadPage } from '../ui/did-not-load.js';
 import { HostMenuSchema, type HostMenu } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
 import { MyGames } from './my-games.js';
@@ -74,11 +75,8 @@ export function HostMenu() {
     roomApi(`/api/host/rooms/${sessionId}/close`, {}).then(() => { reload(); }).catch(cause => setError(explain(cause))).finally(() => setBusy(false));
   };
   // Editors (people with editor rights) work on the games only: no hosting, no open rooms, no admin.
-  if (!menu) return error ? <main className="load-problem">
-    <p role="alert" className="error">{error}</p>
-    <button type="button" className="primary" onClick={() => location.reload()}>{t('retryLoading')}</button>
-    <p><a href="/">{t('joinAsPlayer')}</a></p>
-  </main> : <Loader full label={t('loadingGames')} />;
+  // Not loaded (board StFailedDesktop): the app's “did not load” page, with what went wrong as its detail line.
+  if (!menu) return error ? <DidNotLoadPage error={error} leave={t('joinAsPlayer')} /> : <PageSkeleton label={t('loadingGames')} />;
   const owner = menu.role === 'owner';
   // What a role allows (the server checks it again): hosting real rooms, and the minigame tryout.
   const may = (permission: string) => owner || Boolean(menu.permissions?.includes(permission)); const host = may('rooms.host');

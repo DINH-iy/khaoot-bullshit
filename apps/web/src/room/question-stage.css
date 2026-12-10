@@ -43,6 +43,8 @@
 .room .q-tiles .tile:has(input:disabled) input { cursor: default; }
 .tile-tick { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #18181b; pointer-events: none; }
 .tile-tick .app-icon { stroke-width: 3; }
+/* A team member's phone: the captain's pick says who picked it, under the answer (board QPhone_memberIn). */
+.tile-picked { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 5px 11px; border-radius: 999px; background: #fff; color: #18181b; font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .room .q-tiles .tile, .room .q-list .q-row { transition: transform 100ms cubic-bezier(.2, .8, .2, 1), opacity 150ms ease-out, box-shadow 150ms ease-out; }
   .room .q-tiles .tile:active:not(:has(input:disabled)), .room .q-list .q-row:active:not(:has(input:disabled)) { transform: scale(.96); }
@@ -128,7 +130,8 @@
 .room.q-screen .options-board.order li > .answer-mark { display: none; }
 .q-seats-hint { margin: calc(18 * var(--qu, 1px)) 0 0; color: var(--r-muted); font-size: calc(19 * var(--qf, 1px)); text-align: center; }
 /* Who has answered: a seat per player (writing, drawing, uploads). */
-.q-seats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: calc(18 * var(--qu)) calc(14 * var(--qu)); --q-seat: calc(84 * var(--qu)); }
+/* Up to nine columns, as many as there are seats, centred (a room of four keeps its seats in the middle). */
+.q-seats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--q-cols, 9), minmax(0, calc(150 * var(--qu)))); justify-content: center; gap: calc(18 * var(--qu)) calc(14 * var(--qu)); --q-seat: calc(84 * var(--qu)); }
 .q-seats[data-many] { --q-seat: calc(72 * var(--qu)); }
 .q-seats li { margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--qu)); min-width: 0; }
 .q-seat { position: relative; display: grid; place-items: center; width: var(--q-seat); height: var(--q-seat); box-sizing: border-box; border-radius: min(calc(20 * var(--qu)), var(--r-radius)); border: calc(3 * var(--qu)) dashed color-mix(in srgb, var(--r-muted) 50%, transparent);

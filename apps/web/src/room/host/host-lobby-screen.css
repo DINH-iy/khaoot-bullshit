@@ -9,7 +9,8 @@
 .hl-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
 
 /* Left: who is in. */
-.hl-main { display: flex; flex-direction: column; gap: 18px; padding: 24px 28px; overflow: auto; min-height: 0; }
+/* `.room .hl-…`: room.css clears every section in a room (`.room section`); the lobby's own sections keep their padding and cards. */
+.room .hl-main { display: flex; flex-direction: column; gap: 18px; padding: 24px 28px; overflow: auto; min-height: 0; }
 .hl-head { display: flex; align-items: center; gap: 10px; }
 .hl-head h2 { flex: 1; margin: 0; font-size: 18px; font-weight: 650; }
 .hr .hl-people-button { height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--r-muted); }
@@ -49,7 +50,7 @@
 .hl-start-main { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
 .hl-start-sub { font-size: 12px; opacity: .85; }
 .hl-start-main .app-icon { fill: currentColor; }
-.hl-card { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px; border-radius: 14px; border: 1px solid var(--r-line); }
+.room .hl-card { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px; border-radius: 14px; border: 1px solid var(--r-line); }
 .hl-card h3 { margin: 0; font-size: 13px; font-weight: 650; }
 .hl-checks { gap: 0; padding: 0; list-style: none; }
 .hl-checks li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; box-sizing: border-box; border-bottom: 1px solid color-mix(in srgb, var(--r-line) 60%, transparent); }
@@ -67,7 +68,7 @@
 .hl-qr .join-qr, .hl-code-qr .join-qr { margin: 0; } .hl-qr img, .hl-code-qr img { display: block; width: 100%; height: 100%; }
 .hl-invite-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; font-size: 12px; color: var(--r-muted); }
 .hl-invite-text strong { color: var(--r-text); }
-.hl-waiting { gap: 10px; }
+.room .hl-waiting { gap: 10px; }
 .hl-waiting .hr-switch-row { min-height: 0; border: 0; }
 .hl-bench { display: flex; align-items: center; justify-content: center; gap: 4px; height: 34px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--r-muted); text-decoration: none; }
 .hl-bench:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
@@ -92,7 +93,7 @@
 @media (max-width: 1000px) { .hl-body { grid-template-columns: minmax(0, 1fr) 320px; } .hl-players { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .hl-body { display: block; overflow: auto; }
-  .hl-main, .hl-side > .hl-start, .hl-invite, .hl-waiting, .hl-bench, .hl-side > .hr-grow { display: none; }
+  .room :is(.hl-main, .hl-side > .hl-start, .hl-invite, .hl-waiting, .hl-bench, .hl-side > .hr-grow) { display: none; }
   .hl-side { padding: 16px 16px 120px; border: 0; background: none; overflow: visible; }
   .hr .hl-code-card { order: -1; display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; background: var(--r-card); border: 1px solid var(--r-line); text-align: left; }
   .hl-code-qr { width: 64px; height: 64px; padding: 4px; }

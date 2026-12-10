@@ -31,10 +31,12 @@ export function draftValue(input: Input, draft: Draft): SubmissionValue | null {
  * `onPick`: the room saves an answer on the tap (the choice is sent at once). `saved`: an answer is in, so the others dim.
  * `locked`: nothing can be chosen (any more).
  */
-export function AnswerInput({ sessionId, input, draft, onChange, legend, route = false, onPick, saved = false, locked = false, card }: {
+export function AnswerInput({ sessionId, input, draft, onChange, legend, route = false, onPick, saved = false, locked = false, card, pickedBy }: {
   sessionId: string; input: Input; draft: Draft; onChange: (draft: Draft) => void; legend?: string; route?: boolean; onPick?: ((choiceKey: string) => void) | undefined; saved?: boolean; locked?: boolean;
   /** A writing round on the boards' card (board QPhone_text): a line inside the card, next to the count, and a tip under it. */
   card?: { note: string; tip?: string | undefined } | undefined;
+  /** A team member's phone (board QPhone_memberIn): the captain's pick says who picked it, in place of the tick. */
+  pickedBy?: string | undefined;
 }) {
   const { theme, text: t } = useLook(); legend ??= t('answer.legend');
   if (input.kind === 'choice') {
@@ -53,7 +55,7 @@ export function AnswerInput({ sessionId, input, draft, onChange, legend, route =
         {tiles ? mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>
           : <span className="q-row-mark" aria-hidden="true">{mark !== null && <Mark text={mark} />}</span>}
         <AnswerOptionLabel option={option} />
-        {tiles ? on && <span className="tile-tick" aria-hidden="true"><Icon name="check" size={16} /></span> : <span className="q-row-dot" aria-hidden="true">{on && <Icon name="check" size={13} />}</span>}
+        {tiles ? on && (pickedBy ? <span className="tile-picked"><Icon name="crown" size={14} />{pickedBy}</span> : <span className="tile-tick" aria-hidden="true"><Icon name="check" size={16} /></span>) : <span className="q-row-dot" aria-hidden="true">{on && <Icon name="check" size={13} />}</span>}
       </label>; })}</div></fieldset>;
   }
   if (input.kind === 'text' && card) return <><label className="q-text-card"><span className="visually-hidden">{legend}</span><textarea value={draft.text} readOnly={locked} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} />

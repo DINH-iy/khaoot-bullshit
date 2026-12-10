@@ -1,7 +1,7 @@
 import { Dropdown } from '../../../ui/dropdown.js';
 import { Loader } from '../../../ui/loader.js';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ToastStack, useToasts } from '../../../ui/toasts.js';
+import { useToasts } from '../../../ui/toasts.js';
 import { createPortal } from 'react-dom';
 import { LIBRARY_ACCEPT, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, sceneMediaUrl, type SceneMedia, type YouTubeClip, type LibraryItem, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
 import { RoomApiError, roomApi } from '../../../room/api.js';
@@ -226,7 +226,6 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             </div>}
             {onSlideImage && !readOnly && <label className="media-free"><input type="checkbox" role="switch" checked={freePicture}
               disabled={busy} onChange={event => setFreePicture(event.currentTarget.checked)} /><span>{pictures('free')}</span></label>}
-            <ToastStack toasts={toasts.toasts} dismiss={toasts.dismiss} />
             {!library && !error && <Loader label={t('loading')} />}
             {library && !shown.length && <div className="media-empty">{mediaText(only === 'audio' ? 'noSongs' : 'noFiles')}</div>}
             {shown.length > 0 && <><p className="media-in-library">{mediaText('inLibrary')}</p>

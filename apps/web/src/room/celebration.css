@@ -40,6 +40,8 @@
 .room .team-celebration-card strong { font-family: var(--r-heading-font); font-size: calc(76 * var(--qf)); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .room .team-celebration-card .team-celebration-text { color: color-mix(in srgb, var(--team, var(--r-accent)) 70%, var(--r-text)); font-size: calc(30 * var(--qf)); font-weight: 700; }
 /* A phone: the board's own sizes. */
+/* The confetti layer stays out of the grid, so the card is in the middle of the phone (board RPhone_celebrate). */
+.room .team-celebration.on-phone .team-celebration-burst { position: absolute; inset: 0; }
 .room .team-celebration.on-phone .team-celebration-label { top: 14px; left: 16px; height: auto; padding: 0; background: none; font-size: calc(13px * var(--r-scale, 1)); }
 .room .team-celebration.on-phone .team-celebration-card { gap: 14px; margin-top: 0; padding: 0 28px; }
 .room .team-celebration.on-phone .team-celebration-emoji { font-size: 96px; }

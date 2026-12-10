@@ -156,7 +156,7 @@ export function AnsweredSeats({ stage, players, hint }: { stage: Stage; players:
   const done = new Set(stage.answeredIds); const { shown, more } = answeredSeats(players.length);
   // Those who answered first, in the order their answers came in; then who is still busy.
   const order = [...stage.answeredIds.flatMap(id => players.filter(player => player.id === id)), ...players.filter(player => !done.has(player.id))];
-  return <><ul className="q-seats" data-many={players.length > 9 || undefined} aria-label={r('whoAnswered')}>
+  return <><ul className="q-seats" data-many={players.length > 9 || undefined} aria-label={r('whoAnswered')} style={{ '--q-cols': Math.max(1, Math.min(9, shown + (more > 0 ? 1 : 0))) } as React.CSSProperties}>
     {order.slice(0, shown).map(player => <li key={player.id} data-done={done.has(player.id) || undefined}>
       <span className="q-seat">{done.has(player.id) ? <><Avatar look={player.look} size={84} /><span className="q-seat-tick" aria-hidden="true"><Icon name="check" size={16} /></span></> : <span aria-hidden="true">…</span>}</span>
       <span className="q-seat-name">{player.displayName}<span className="visually-hidden">{done.has(player.id) ? ` · ${r('answeredOne')}` : ''}</span></span></li>)}

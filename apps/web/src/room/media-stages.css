@@ -74,3 +74,45 @@
 .zoom-eyes .media-eyes-text { max-width: 30ch; line-height: 1.4; }
 .zoom-eyes-bar { display: block; width: 220px; height: 6px; margin-top: 10px; border-radius: 999px; background: var(--r-surface); overflow: hidden; }
 .zoom-eyes-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--r-accent); transition: width 300ms linear; }
+/* Phone during a zoom-out picture without answers (board MPhone_zoom): only the eyes, in the middle; the question is on the screen. */
+.room.z-phone .stage-card .composition-copy, .room.z-phone .stage-card > :is(h2, .stage-heading-row) { display: none; }
+.room.z-phone .stage-card { justify-content: center; }
+.room.z-phone.q-phone .stage-card > .scene-composition { margin-block: auto; }
+.room.z-phone.q-phone .answers-slot { flex: 0 0 auto; }
+/* The eyes' own bar shows how far the picture has zoomed out; the head keeps only the label and the seconds left. */
+.room.z-phone .q-head-bar { display: none; }
+/* The shared screen is not clicked (board MTv_youtube): no “Open on YouTube” under its clip; phones and the host keep the link. */
+.room.room-display .stage-media.youtube > a.hint { display: none; }
+
+/* A song on the shared screen (board MTv_music): a mystery cover with a soft rainbow glow, bars, the time and a hint. */
+.screen-music { display: flex; align-items: center; justify-content: center; gap: calc(64 * var(--qu, 1px)); width: 100%; padding: calc(24 * var(--qu, 1px)) 0; }
+.screen-music-cover { position: relative; flex: none; display: grid; place-items: center; width: calc(300 * var(--qu, 1px)); aspect-ratio: 1; border-radius: calc(28 * var(--qu, 1px)); background: var(--r-surface, #1e1c27); color: var(--r-text);
+  box-shadow: calc(-24 * var(--qu, 1px)) calc(-24 * var(--qu, 1px)) calc(60 * var(--qu, 1px)) rgb(59 92 255 / .45), calc(24 * var(--qu, 1px)) calc(-20 * var(--qu, 1px)) calc(60 * var(--qu, 1px)) rgb(16 185 129 / .4),
+    calc(-24 * var(--qu, 1px)) calc(24 * var(--qu, 1px)) calc(60 * var(--qu, 1px)) rgb(225 29 72 / .45), calc(24 * var(--qu, 1px)) calc(24 * var(--qu, 1px)) calc(60 * var(--qu, 1px)) rgb(217 119 6 / .45); }
+.screen-music-cover .app-icon { width: calc(112 * var(--qu, 1px)); height: auto; }
+.screen-music-side { display: grid; gap: calc(14 * var(--qu, 1px)); width: min(100%, calc(560 * var(--qu, 1px))); }
+.screen-music-bars { display: flex; align-items: flex-end; gap: calc(8 * var(--qu, 1px)); height: calc(110 * var(--qu, 1px)); }
+.screen-music-bars i { flex: 1; min-height: calc(8 * var(--qu, 1px)); border-radius: 999px; background: var(--r-accent); }
+.screen-music-time { display: flex; align-items: center; gap: calc(14 * var(--qu, 1px)); margin: 0; color: var(--r-muted, rgb(255 255 255 / .6)); font-size: calc(17 * var(--qf, var(--qu, 1px))); font-variant-numeric: tabular-nums; }
+.screen-music-time b { color: var(--r-text); }
+.screen-music-track { flex: 1; height: calc(8 * var(--qu, 1px)); border-radius: 999px; background: color-mix(in srgb, var(--r-text) 12%, transparent); overflow: hidden; }
+.screen-music-track > span { display: block; height: 100%; border-radius: inherit; background: var(--r-accent); }
+.screen-music-hint { margin: 0; color: var(--r-muted, rgb(255 255 255 / .6)); font-size: calc(20 * var(--qf, var(--qu, 1px))); }
+/* A short sound (board MTv_audio): one wide waveform; the played part in the accent, a line where it is now. */
+.screen-sound { display: grid; gap: calc(28 * var(--qu, 1px)); width: 100%; }
+.screen-sound-wave { position: relative; display: flex; align-items: center; gap: max(3px, calc(9 * var(--qu, 1px))); height: calc(220 * var(--qu, 1px)); padding: 0 calc(30 * var(--qu, 1px)); border-radius: calc(28 * var(--qu, 1px)); background: var(--r-surface, #1e1c27); box-sizing: border-box; }
+.screen-sound-wave i { flex: 1; min-width: 4px; max-height: 86%; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 30%, transparent); }
+.screen-sound-wave i[data-played] { background: var(--r-accent); }
+.screen-sound-head { position: absolute; top: 8%; bottom: 8%; left: calc(30 * var(--qu, 1px) + (100% - 60 * var(--qu, 1px)) * var(--played-share, 0)); width: 3px; background: var(--r-text); }
+.screen-sound-line { display: flex; justify-content: center; gap: calc(16 * var(--qu, 1px)); margin: 0; color: var(--r-muted, rgb(255 255 255 / .6)); font-size: calc(19 * var(--qf, var(--qu, 1px))); font-variant-numeric: tabular-nums; }
+.screen-sound-line b { color: var(--r-text); }
+/* The clip failed on the shared screen (board MTv_error): a quiet line under it while the host fixes it. */
+.clip-fixing { position: absolute; left: 50%; top: calc(50% + 48px); translate: -50% 0; width: max-content; max-width: 90%; margin: 0; padding: calc(10 * var(--qu, 1px)) calc(18 * var(--qu, 1px)); border-radius: 999px;
+  background: var(--r-surface, rgb(255 255 255 / .06)); color: var(--r-muted, rgb(255 255 255 / .65)); font-size: calc(17 * var(--qf, var(--qu, 1px))); }
+.room .stage-media.audio.on-screen { width: 100%; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.room .stage-media.audio.on-screen > .screen-audio { width: 100%; }
+/* A clip that did not load keeps the size of the frame it would have had. */
+.room .stage-media.video.is-failed { width: min(100%, calc(1040 * var(--qu, 1px))); aspect-ratio: 16 / 9; border-radius: calc(20 * var(--qu, 16px)); background: linear-gradient(135deg, #050a1f, #0b1030 60%, #3a2a08); }
+.room .stage-media.video.is-failed > video { opacity: 0; }
+
+.room .stage-media.video.is-failed > .clip-bar { display: none; }

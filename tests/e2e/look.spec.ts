@@ -102,7 +102,8 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   await page.goto(`${baseURL}/?host=1`);
   await openRoomFor(page, name);
   const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
-  await expect(page.locator('main.room')).toHaveCSS('--r-accent', '#00f0ff');
+  // The host's own screens keep the app's colours; the phones and the shared screen wear the game's look.
+  await expect(page.locator('main.room')).not.toHaveCSS('--r-accent', '#00f0ff');
 
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' }); const phone = await phoneContext.newPage();
   try {

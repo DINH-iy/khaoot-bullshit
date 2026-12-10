@@ -5,7 +5,7 @@ import { SwitchRow } from '../switch-row.js';
 import { Segmented } from '../segmented.js';
 import { StepperRow } from '../stepper-row.js';
 import { ListRow } from '../list-row.js';
-import { Toast, ToastStack, useToasts } from '../toasts.js';
+import { Toast, useToasts } from '../toasts.js';
 import { schemeStyle } from '../../theme.js';
 import { Dialog } from '../dialog.js';
 import { AvatarStack } from '../avatar-stack.js';
@@ -54,7 +54,7 @@ function Library() {
   const [cards, setCards] = useState<'all' | 'advance' | 'timed'>('advance'); const [quick, setQuick] = useState(30);
   const [picked, setPicked] = useState(true);
   const [dialog, setDialog] = useState<'desktop' | 'phone' | null>(null); const [tab, setTab] = useState('game');
-  const { toasts, show, dismiss } = useToasts();
+  const { show } = useToasts();
   return <div className="components-library">
     <div className="components-card wide">
       <h3 className="ui-section">{t('colours')}</h3>
@@ -126,7 +126,6 @@ function Library() {
         options={[{ value: 'all', label: 'All at once' }, { value: 'advance', label: 'I advance' }, { value: 'timed', label: 'Timed' }]} />
       <StepperRow label="Quick time button adds" value={quick} onChange={setQuick} unit="s" step={5} min={5} max={300} />
     </Dialog>}
-    <ToastStack toasts={toasts} dismiss={dismiss} />
   </div>;
 }
 

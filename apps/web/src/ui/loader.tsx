@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useTexts } from '../i18n/texts.js';
+import { UI_TEXTS } from './components.text.js';
 
 /**
  * The one loader for anything that waits on the server: the party logo with a soft pulse and three dots.
@@ -8,11 +10,14 @@ import { useEffect, useState } from 'react';
 export function Loader({ label, full = false, className }: { label: string; full?: boolean; className?: string }) {
   const [shown, setShown] = useState(false);
   useEffect(() => { const timer = setTimeout(() => setShown(true), 180); return () => clearTimeout(timer); }, []);
+  // Still waiting after 6 s (board StSlow): say it is a slow connection, so nobody reloads in the middle of it.
+  const [slow, setSlow] = useState(false); const t = useTexts(UI_TEXTS);
+  useEffect(() => { if (!full) return; const timer = setTimeout(() => setSlow(true), 6000); return () => clearTimeout(timer); }, [full]);
   // A whole screen (canvas board StLoader): a thin bar along the top, the p. mark in its tile and the words under it.
   const inside = full ? <>
     <span className="page-loader-bar" aria-hidden="true" />
     <span className="page-loader-tile" aria-hidden="true">p.</span>
-    <p role="status" className="loader-label">{label}</p>
+    <p role="status" className="loader-label">{slow ? t('stillLoading') : label}</p>
   </> : <>
     <p className="page-loader-dots" aria-hidden="true"><i /><i /><i /></p>
     <p role="status" className="loader-label">{label}</p>

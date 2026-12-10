@@ -129,7 +129,26 @@ test('saved editor history and a remapped Undo survive a reload', async ({ page,
   await expect.poll(async () => (await read()).definition.nodes.map((node: { stages: { prompt: string }[] }) => node.stages[0]?.prompt)).toEqual(['First question', 'Collaborator question']);
 });
 
-test('editor practice plays a draft quiz and minigame without opening a room', async ({ page, context, baseURL }) => {
+test('Try this question opens the test bench at that question and starts it once the phone is in', async ({ page, baseURL }) => {
+  const question = (key: string, prompt: string) => ({ key, stages: [{ key: 'main', kind: 'collect', prompt, durationMs: 60_000,
+    input: { kind: 'choice', options: [{ key: 'a', label: `${prompt} yes` }, { key: 'b', label: `${prompt} no` }] },
+    scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '10000' } }] });
+  const { gameId } = await createGame(page, baseURL!, { formatVersion: 2, title: 'Try on the bench', startNodeKey: 'one',
+    edges: [{ key: 'next', from: 'one', to: 'two' }], nodes: [question('one', 'First pick'), question('two', 'Second pick')] });
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  await page.getByRole('button', { name: /Second pick/ }).first().click();
+  const pop = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Try this question' }).click();
+  // No practice menu: the bench opens in a new tab, its phone joins and the round starts at this question by itself.
+  await expect(page.getByRole('dialog', { name: 'Preview' })).toHaveCount(0);
+  const bench = await pop;
+  await expect(bench).toHaveURL(/\?bench=.*start=1/);
+  const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');
+  await expect(phone.locator('.tile').filter({ hasText: 'Second pick yes' })).toBeVisible({ timeout: 15_000 });
+  await expect(bench.frameLocator('.bench-host').getByText('Second pick', { exact: true }).first()).toBeVisible();
+});
+
+test('editor practice plays a draft minigame without opening a room', async ({ page, context, baseURL }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => {
       const audio = new AudioContext();
@@ -166,18 +185,7 @@ test('editor practice plays a draft quiz and minigame without opening a room', a
   page.on('request', request => {
     if (request.method() === 'POST' && /\/api\/(host\/rooms|rooms\/)|\/rehearse$/.test(request.url())) roomWrites.push(request.url());
   });
-  await page.getByRole('button', { name: 'Try this question' }).click();
   const practice = page.getByRole('dialog', { name: 'Preview' });
-  // A question starts at once: the shared screen and the phone stand side by side and the phone is played on.
-  await practice.getByRole('radio', { name: 'Correct option' }).check();
-  await practice.getByRole('button', { name: 'Submit', exact: true }).click();
-  await expect(practice.getByRole('status')).toContainText('Correct · 10 points');
-  await practice.getByRole('button', { name: 'Next part' }).click();
-  await practice.getByRole('textbox').fill('A test answer');
-  await practice.getByRole('button', { name: 'Submit', exact: true }).click();
-  await expect(practice.getByRole('status')).toContainText('Practice answer submitted');
-  await practice.getByRole('button', { name: 'Back to editing', exact: true }).click();
-
   await page.getByRole('button', { name: 'Minigame Pick a prize', exact: true }).click();
   const tryMinigame = page.getByRole('button', { name: 'Try this scene', exact: true });
   await tryMinigame.click();

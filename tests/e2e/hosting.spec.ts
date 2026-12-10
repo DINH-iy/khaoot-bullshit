@@ -412,7 +412,7 @@ test('players can save the active look, leave the room, and see host moderation 
 
     await page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ }).click();
     const footer = page.locator('.phone-menu-footer');
-    await expect(footer.getByRole('button')).toHaveText(['This phone', 'English', 'Leave']);
+    await expect(footer.getByRole('button')).toHaveText(['This phone', 'English', 'Feedback', 'Leave']);
     const leave = footer.getByRole('button', { name: 'Leave', exact: true });
     // Leave is said in the style's “bad” colour (canvas board DockMenu).
     const bad = await page.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--r-bad)'; document.querySelector('.room')!.append(probe);

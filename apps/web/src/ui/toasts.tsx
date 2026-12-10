@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
 import { UI_TEXTS } from './components.text.js';
@@ -17,28 +17,35 @@ export interface ToastMessage {
 const lifetimeOf = (toast: ToastMessage) => toast.stayMs ?? toastLifetime(toast.tone, { undo: Boolean(toast.undo), action: Boolean(toast.action) });
 const TONE_ICON: Record<ToastTone, IconName | null> = { info: 'info', ok: 'check', warn: 'triangle-alert', error: 'circle-x', busy: null };
 
-/** Toasts for one screen: `show` adds one (or replaces one with the same id), each leaves by itself after its time. */
+type Shown = ToastMessage & { leaving?: boolean };
+// One stack for the whole app (board StToastsDesktop): every screen adds to it, and it shows in one place.
+let shown: Shown[] = []; const listeners = new Set<() => void>(); const timers = new Map<string, number>();
+const publish = (next: Shown[]) => { shown = next; for (const listener of listeners) listener(); };
+function dismissToast(id: string) {
+  window.clearTimeout(timers.get(id)); timers.delete(id);
+  if (!shown.some(toast => toast.id === id)) return;
+  publish(shown.map(toast => toast.id === id ? { ...toast, leaving: true } : toast));
+  window.setTimeout(() => publish(shown.filter(toast => toast.id !== id || !toast.leaving)), 200);
+}
+/** Adds a toast to the app's stack, or replaces the one with the same id; it leaves by itself after its time. */
+export function showToast(toast: ToastMessage) {
+  window.clearTimeout(timers.get(toast.id));
+  publish([...shown.filter(entry => entry.id !== toast.id), toast]);
+  const lifetime = lifetimeOf(toast);
+  if (lifetime !== null) timers.set(toast.id, window.setTimeout(() => dismissToast(toast.id), lifetime));
+}
+const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+
+/** The app's toasts for a screen: `show` adds one (or replaces one with the same id). */
 export function useToasts() {
-  const [toasts, setToasts] = useState<(ToastMessage & { leaving?: boolean })[]>([]);
-  const timers = useRef(new Map<string, number>());
-  const dismiss = useCallback((id: string) => {
-    window.clearTimeout(timers.current.get(id)); timers.current.delete(id);
-    setToasts(list => list.map(toast => toast.id === id ? { ...toast, leaving: true } : toast));
-    window.setTimeout(() => setToasts(list => list.filter(toast => toast.id !== id || !toast.leaving)), 200);
-  }, []);
-  const show = useCallback((toast: ToastMessage) => {
-    window.clearTimeout(timers.current.get(toast.id));
-    setToasts(list => [...list.filter(entry => entry.id !== toast.id), toast]);
-    const lifetime = lifetimeOf(toast);
-    if (lifetime !== null) timers.current.set(toast.id, window.setTimeout(() => dismiss(toast.id), lifetime));
-  }, [dismiss]);
-  useEffect(() => () => { for (const timer of timers.current.values()) window.clearTimeout(timer); }, []);
-  return { toasts, show, dismiss };
+  const toasts = useSyncExternalStore(subscribe, () => shown);
+  return { toasts, show: showToast, dismiss: dismissToast };
 }
 
-/** Where the toasts of a screen show: bottom centre, newest nearest the edge. */
-export function ToastStack({ toasts, dismiss }: { toasts: (ToastMessage & { leaving?: boolean })[]; dismiss: (id: string) => void }) {
-  return <div className="ui-toast-stack">{toasts.map(toast => <Toast key={toast.id} toast={toast} dismiss={() => dismiss(toast.id)} />)}</div>;
+/** Where the toasts show (mounted once, in main.tsx): at most 3, newest on top; bottom right on a desktop, at the top on a phone. */
+export function AppToasts() {
+  const { toasts, dismiss } = useToasts();
+  return <div className="ui-toast-stack">{toasts.slice(-3).map(toast => <Toast key={toast.id} toast={toast} dismiss={() => dismiss(toast.id)} />)}</div>;
 }
 
 /** One toast. Errors are announced at once (alert); everything else politely (status). */

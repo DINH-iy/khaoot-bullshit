@@ -35,7 +35,7 @@ test('host and phone verify access, save privately, refresh and recover after a 
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(page.getByRole('heading', { name: `Room ${dashedCode(f.roomCode)}` })).toBeVisible();
-    await expect(host.getByText('Phone player · connected', { exact: false })).toBeVisible();
+    await expect(host.getByText('Phone player · connected', { exact: false })).toBeAttached(); // attached: a phone-sized host keeps the list behind the Players button
     await host.getByRole('button', { name: 'Start the game' }).click();
     await page.getByRole('radio', { name: 'Canberra', exact: true }).check();
     await page.getByRole('button', { name: 'Save answer', exact: true }).click();
@@ -47,12 +47,13 @@ test('host and phone verify access, save privately, refresh and recover after a 
     expect(await db.client.scoreEntry.count({ where: { sessionId: f.sessionId } })).toBe(1);
     const cookies = await context.cookies(); expect(cookies.filter(cookie => cookie.name.startsWith('party_')).every(cookie => cookie.httpOnly)).toBe(true);
     expect(await page.evaluate(() => document.cookie)).not.toContain('party_');
+    // In a round the phone has the round's quiet head instead of the room bar: the amber band says the connection
+    // dropped (board StOffline), and the phone reconnects by itself.
     await context.setOffline(true);
-    await connectionStatus(page);
-    await page.getByRole('button', { name: 'Reconnect and sync' }).click();
-    await expect(await connectionStatus(page)).not.toHaveText('Connected');
+    const band = page.locator('.offline-banner');
+    await expect(band).toContainText('No connection. Reconnecting…', { timeout: 20000 });
     await context.setOffline(false);
-    await expect(await connectionStatus(page)).toHaveText('Connected', { timeout: 20000 });
+    await expect(band).toHaveCount(0, { timeout: 20000 });
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     expect((await db.client.sessionPlayer.findFirstOrThrow({ where: { sessionId: f.sessionId } })).id).toBe(playerId);
     expect(await db.client.scoreEntry.count({ where: { sessionId: f.sessionId } })).toBe(1);

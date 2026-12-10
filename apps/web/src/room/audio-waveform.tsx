@@ -6,7 +6,7 @@ const PEAK_COUNT = 192;
 const MAX_SECONDS = 20 * 60;
 const peaksByFile = new Map<string, Promise<number[] | null>>();
 
-function filePeaks(url: string) {
+export function filePeaks(url: string) {
   const cached = peaksByFile.get(url);
   if (cached) return cached;
   if (peaksByFile.size >= 24) peaksByFile.delete(peaksByFile.keys().next().value!);

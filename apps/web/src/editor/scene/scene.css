@@ -326,9 +326,11 @@
   .scene-editor > .scene-stage .part-strip { margin-top: 0; }
 }
 .scene-editor .scene-stage figure.tv, .simple-stage figure.tv { position: relative; }
-.scene-editor .scene-stage figure.tv > figcaption, .simple-stage figure.tv > figcaption { position: absolute; top: 10px; right: 10px; z-index: 6; display: block; margin: 0; padding: 0; font-size: 0; line-height: 0; pointer-events: none; }
-.editor .scene-editor .scene-stage figure.tv > figcaption .canvas-media-button, .simple-stage figure.tv > figcaption .canvas-media-button { pointer-events: auto; min-height: 0; height: 28px; padding: 0 10px; border: 1px dashed rgb(255 255 255 / .45); border-radius: 8px; background: rgb(0 0 0 / .35); color: #fff; font: 600 .75rem/1 var(--ui-font); backdrop-filter: blur(4px); }
-.editor .scene-editor .scene-stage figure.tv > figcaption .canvas-media-button:hover, .simple-stage figure.tv > figcaption .canvas-media-button:hover { background: rgb(0 0 0 / .55); }
+/* Add media sits under the screen's right corner, so it never covers the round's clock (the ring in that corner). */
+.scene-editor .scene-stage figure.tv > figcaption, .simple-stage figure.tv > figcaption { position: absolute; top: calc(100% + 8px); right: 0; z-index: 6; display: block; margin: 0; padding: 0; font-size: 0; line-height: 0; pointer-events: none; }
+/* Under the screen it sits on the editor's own background, so it takes the editor's colours. */
+.editor .scene-editor .scene-stage figure.tv > figcaption .canvas-media-button, .simple-stage figure.tv > figcaption .canvas-media-button { pointer-events: auto; min-height: 0; height: 28px; padding: 0 10px; border: 1px dashed var(--e-border, var(--ui-border-strong)); border-radius: 8px; background: var(--e-panel, var(--ui-panel)); color: var(--e-text, var(--ui-text)); font: 600 .75rem/1 var(--ui-font); }
+.editor .scene-editor .scene-stage figure.tv > figcaption .canvas-media-button:hover, .simple-stage figure.tv > figcaption .canvas-media-button:hover { background: var(--e-hover, var(--ui-hover)); }
 .editor .scene-editor .scene-props .media-field:not(:has(.actions .danger-icon)) .actions { display: block; }
 
 /* Replace scene type (board Ed_replace): type tiles three across, the amber warning under them. */
@@ -376,6 +378,8 @@
 .editor .scene-editor .scene-props .answer-correct[aria-pressed="true"] { border-color: transparent; background: light-dark(#dcfce7, #15301f); color: light-dark(#166534, #86efac); font-weight: 600; }
 .editor .scene-editor .scene-props .field-pair .ed-unit { flex: none; }
 .editor .scene-editor .scene-props .option-row .answer-correct { border-radius: 999px; }
+/* The same width whether it says “Correct” or “Correct?”, so every answer row's field is as wide as the others. */
+.editor .scene-editor .scene-props .option-row .answer-correct { justify-content: center; min-width: 88px; box-sizing: border-box; }
 /* Layout tools come after the fold with the other placement tools; the panel has no own “Add media” while the stage shows its dashed place. */
 .scene-props .panel-tab-body > .answer-placement-more { order: 55; }
 /* (The panel keeps its own Add media: the stage's dashed place is a pointer shortcut, not reachable by keyboard.) */
@@ -425,10 +429,13 @@
    text fits its box (presentation/fit-text.ts), so nothing runs over another part. */
 .scene-canvas .tv-screen { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1)); }
 :is(.scene-editor, .simple-stage) .scene-canvas .tv-screen[data-question] { position: relative; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
-.tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; gap: calc(14 * var(--qu)); margin: 0; min-height: calc(66 * var(--qu)); padding-right: calc(86 * var(--qu)); }
+.tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); margin: 0; min-height: calc(66 * var(--qu)); }
+.tv-screen[data-question] > .canvas-question-head .progress-line { margin: 0; color: var(--r-text); font-size: calc(19 * var(--qf)); font-weight: 700; white-space: nowrap; }
 .tv-screen[data-question] .canvas-kicker { display: block; margin: 0 auto calc(-8 * var(--qu)); color: var(--r-accent); font-size: calc(15 * var(--qf)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
 .tv-screen[data-question] > .canvas-question-head > .canvas-kicker { margin: 0 auto; }
 .tv-screen[data-question] .q-screen-chip { font-variant-numeric: tabular-nums; }
+/* The seats sit in the middle of the room under the question, as on the room's screen. */
+.tv-screen[data-question] > .canvas-seats { flex: none; margin-block: auto; }
 /* The clock in the head's right corner, ring or words, as on the room's screen (.q-screen-timer). */
 .tv-screen[data-question] > :is(.timer, .canvas-countdown) { position: absolute; z-index: 2; top: calc(40 * var(--qu)); right: calc(56 * var(--qu)); display: grid; place-items: center; min-width: calc(66 * var(--qu)); min-height: calc(66 * var(--qu)); margin: 0; }
 .tv-screen[data-question] > .canvas-countdown > .timer:not(.q-ring), .tv-screen[data-question] > .timer:not(.q-ring) { margin: 0; font-size: calc(26 * var(--qf)); white-space: nowrap; }
@@ -447,7 +454,8 @@
 
 /* Answers: the room's own cards (room.css .options-board, with the game's colours, finish and marks), in the board
    layout's sizes. A card the author moved keeps the same look; only its place, size and turn are its own. */
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board { flex: none; margin-top: auto; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* In the middle of the room under the question, as the room's answers slot centres them (board QTv_tiles). */
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board { flex: none; margin-block: auto; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board.order { grid-template-columns: minmax(0, 1fr); }
 :is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.canvas-answer { position: relative; display: flex; align-items: center; gap: calc(18 * var(--qu)); height: calc(110 * var(--qu)); box-sizing: border-box; padding: calc(8 * var(--qu)) calc(28 * var(--qu));
@@ -473,7 +481,7 @@
 .preview:not(.scene-canvas) .tv-screen[data-question] > .scene-composition { flex: none; }
 .preview:not(.scene-canvas) .tv-screen[data-question] .composition-copy > p[data-fit-text] { justify-self: center; width: min(100%, calc(1100 * var(--qu))); max-height: calc(160 * var(--qu)); margin: 0;
   font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); font-weight: 800; line-height: 1.15; text-align: center; }
-.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board { flex: none; display: grid; margin: auto 0 0; padding: 0; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board { flex: none; display: grid; margin: auto 0; padding: 0; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board.order { grid-template-columns: minmax(0, 1fr); }
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board > li { display: flex; align-items: center; gap: calc(18 * var(--qu)); height: calc(110 * var(--qu)); min-height: 0; box-sizing: border-box;
@@ -588,3 +596,6 @@
 /* Guess the number (step 4.1): the slider's range under the right number. */
 .scene-props .guess-number-range { display: flex; flex-direction: column; gap: 10px; }
 .scene-props .field-problem { color: var(--ui-danger, #dc2626); }
+/* The picture's height limits (a share of the screen's height) count against the 1440 × 810 screen drawn here, not the
+   editor's window, so a wide picture stays inside the screen as it does on the room's shared screen. */
+:is(.scene-editor, .simple-stage) .tv-screen[data-question] { --dvh: calc(8.1 * var(--qu)); }

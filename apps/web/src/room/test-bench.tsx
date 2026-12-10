@@ -1,3 +1,4 @@
+import { DidNotLoadPage } from '../ui/did-not-load.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GameIdSchema, RoomSnapshotSchema, formatRoomCode } from '@party/contracts';
 import { roomApi } from './api.js';
@@ -29,6 +30,8 @@ export function TestBench({ sessionId }: { sessionId: string }) {
   const hostHref = hostMenuHref(hostAccess?.role);
   const t = useTexts(HOST_TEXTS);
   const editorId = previewEditorId(location.search);
+  // Opened by “Try this question”: the host screen starts the game once every bench phone is in (once per room).
+  const [autoStart] = useState(() => new URLSearchParams(location.search).get('start') === '1');
   const changeRoom = (id: string) => {
     const url = new URL(location.href);
     if (id === sessionId) url.searchParams.delete('tryout');
@@ -63,8 +66,7 @@ export function TestBench({ sessionId }: { sessionId: string }) {
   }, [activeId, sessionId]);
   const changeCount = (next: number) => { const value = Math.max(1, Math.min(MAX_PHONES, next)); setCount(value); try { localStorage.setItem(COUNT_KEY, String(value)); } catch { /* this visit only */ } };
   const reload = (index: number) => setReloads(current => current.map((value, at) => at === index ? value + 1 : value));
-  if (!benchRoom) return error ? <main className="load-problem"><p role="alert">{error}</p>
-    <button type="button" className="primary" onClick={() => location.reload()}>Retry</button> <a href="/">Home</a></main> : null;
+  if (!benchRoom) return error ? <DidNotLoadPage error={error} /> : null;
   return <main className="bench">
     <header className="bench-bar">
       <p className="bench-title"><strong>Test bench</strong>{benchRoom && <> · room <code>{formatRoomCode(benchRoom.code)}</code></>}</p>
@@ -93,7 +95,7 @@ export function TestBench({ sessionId }: { sessionId: string }) {
     </header>
     {benchRoom?.tryout && <TryoutControls key={`controls:${benchRoom.id}`} sessionId={benchRoom.id} phones={count} />}
     {benchRoom && <div className="bench-stage" key={`frames:${benchRoom.id}`}>
-      <iframe key={real ? 'real' : 'bench'} className="bench-host" title="Host screen" src={`/?room=${benchRoom.id}&bench=${real ? 'real' : '1'}`} />
+      <iframe key={real ? 'real' : 'bench'} className="bench-host" title="Host screen" src={`/?room=${benchRoom.id}&bench=${real ? 'real' : '1'}${autoStart && activeId === sessionId ? `&autostart=${count}` : ''}`} />
       <div className="bench-phones" data-count={count}>
         {Array.from({ length: count }, (_, index) => <BenchPhone key={index} seat={index + 1} code={benchRoom.code}
           reloadKey={reloads[index] ?? 0} onReload={() => reload(index)} />)}

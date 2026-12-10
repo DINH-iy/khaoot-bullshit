@@ -147,7 +147,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   const tabs = page.getByRole('tablist', { name: 'Sorts of scenes' });
   await expect(tabs.getByRole('tab')).toHaveText(['Rounds', 'Games', 'Between rounds', 'Your prefabs']);
   await tabs.getByRole('tab', { name: 'Rounds', exact: true }).click();
-  await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem')).toHaveCount(7);
+  await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem')).toHaveCount(8);
   await page.keyboard.press('ArrowRight');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toBeFocused();
@@ -991,10 +991,14 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   const tryScene = page.getByRole('button', { name: /^Try this (scene|question)$/ });
   const sceneActions = page.getByRole('button', { name: 'Scene actions' });
   expect((await tryScene.boundingBox())!.height).toBe((await sceneActions.boundingBox())!.height);
+  // A question is tried on the test bench, in a new tab, at this scene (a minigame alone opens the practice preview).
+  const benchTab = context.waitForEvent('page');
   await tryScene.click();
-  await expect(preview.locator('.tv-screen')).toContainText('A live scene draft');
+  const bench = await benchTab;
+  await expect(bench).toHaveURL(/\?bench=.*start=1/);
+  await expect(preview).toHaveCount(0);
+  await bench.close();
   expect(context.pages()).toHaveLength(pages);
-  await preview.getByRole('button', { name: 'Back to editing' }).click();
   await prompt.fill(originalPrompt);
   await answer.fill(originalAnswer);
   await page.getByRole('tab', { name: 'Flow editor' }).click();

@@ -39,12 +39,15 @@ const lookOf = (state: RoomSnapshot, id: string) => state.players.find(player =>
  */
 export function TeamForming({ state, stage, disabled, send, asScreen = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; asScreen?: boolean }) {
   const [picked, setPicked] = useState<string | null>(null); const [celebrating, setCelebrating] = useState(false); const c = useTexts(CELEBRATION_TEXTS);
-  const teams = stage.teams; if (!teams?.forming) return null;
-  const host = state.role === 'host'; const chooser = state.role === 'player' && teams.formation === 'players' && stage.status === 'ACTIVE';
+  const teams = stage.teams; if (!teams) return null;
+  const host = state.role === 'host';
+  // Once the host confirmed the teams, the team scene shows them as they are (read-only) until the next scene; the host's own tools are done.
+  if (!teams.forming && (stage.kind !== 'teams' || (host && !asScreen))) return null;
+  const chooser = state.role === 'player' && teams.forming && teams.formation === 'players' && stage.status === 'ACTIVE';
   const captains = teams.answers === 'captain';
   // Elected captains: a player taps a teammate to vote; everyone sees the votes so far.
   const elected = captains && teams.captainPick === 'elected';
-  const voter = elected && state.role === 'player' && stage.status === 'ACTIVE';
+  const voter = elected && teams.forming && state.role === 'player' && stage.status === 'ACTIVE';
   const pickedTeam = picked === null ? undefined : teams.teams.find(team => team.memberIds.includes(picked));
   const assign = (playerId: string, teamIndex: number | null) => { send('teams.assign', { stageRunId: stage.id, playerId, teamIndex }); setPicked(null); };
   // A player chip: for the host a button to pick that player (and drag with a mouse); for everyone else a picture and a name.
@@ -135,9 +138,9 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
   onCelebrate: () => void; celebrating: boolean; onCloseCelebrate: () => void; preview?: boolean;
 }) {
   const s = useTexts(SOCIAL_TEXTS); const c = useTexts(CELEBRATION_TEXTS); const t = useText();
-  const player = state.role === 'player'; const chooser = player && teams.formation === 'players' && stage.status === 'ACTIVE';
+  const player = state.role === 'player'; const chooser = player && teams.forming && teams.formation === 'players' && stage.status === 'ACTIVE';
   const captains = teams.answers === 'captain';
-  const voter = captains && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
+  const voter = captains && teams.forming && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
   const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
   const taken = new Set(teams.teams.filter(other => other.index !== mine?.index).map(other => other.color));
   const count = (team: Team) => team.targetSize !== null ? `${team.memberIds.length} / ${team.targetSize}` : s(team.memberIds.length === 1 ? 'playerOne' : 'playersN', { count: team.memberIds.length });
@@ -161,8 +164,8 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
   };
   // In the host's preview the stage card already names the board, so the host's own tools keep the region 'Team forming'.
   return <div {...(preview ? {} : { role: 'region', 'aria-label': p('teamForming') })} className="team-forming team-board">
-    <p className="ballot-hint tb-hint">{captains && captainNames.length && !player ? s('captainsLine', { names: captainNames.join(', ') })
-      : state.arcade && teams.formation === 'random' ? p('leaderShuffle') : p(how[teams.formation])}</p>
+    {(teams.forming || (captains && captainNames.length > 0)) && <p className="ballot-hint tb-hint">{captains && captainNames.length && (!player || !teams.forming) ? s('captainsLine', { names: captainNames.join(', ') })
+      : state.arcade && teams.formation === 'random' ? p('leaderShuffle') : p(how[teams.formation])}</p>}
     <div className="tb-cards" role={chooser ? 'group' : 'list'} aria-label={s('teamsLabel')}>{teams.teams.map(card)}</div>
     {teams.unassignedIds.length > 0 && !player && <div className="tb-bench"><p>{p('notInTeam')}</p><ul className="tb-chips">{teams.unassignedIds.map(id =>
       <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span></li>)}</ul></div>}
@@ -176,7 +179,7 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
           onClick={() => { if (swatch !== mine.color) send('teams.color', { stageRunId: stage.id, teamIndex: mine.index, color: swatch }); }} />)}</div>}
       {stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={onCelebrate}>🎉 {c('ours')}</button>}
     </div>}
-    {player && <p className="tb-note">{chooser ? s('teamsNote') : t('wait.forming')}</p>}
+    {player && <p className="tb-note">{!teams.forming ? s('teamsSet') : chooser ? s('teamsNote') : t('wait.forming')}</p>}
     {celebrating && teams.ownTeamIndex !== null && <CelebrationPicker state={state} stage={stage} teamIndex={teams.ownTeamIndex} disabled={disabled} send={send}
       current={mine?.celebration} onClose={onCloseCelebrate} />}
   </div>;

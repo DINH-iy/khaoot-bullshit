@@ -420,7 +420,7 @@ test('the title, question and countdown can move independently while phone contr
   await chooseOption(page.getByRole('combobox', { name: 'Phone model' }), 'galaxy-s24');
   const preview = page.locator('.scene-stage .phone-screen');
   await expect(preview.locator('.composition-copy')).toContainText('What day is it?');
-  await expect(preview.locator('.timer-digits')).toHaveText('0:30 left');
+  await expect(preview.locator('.q-head-time')).toContainText('0:30');
   await expect(preview.locator('.timer-graphic')).toHaveCount(0);
   await expect(preview.locator('.scene-slide-layer')).toHaveCount(0);
   await expect.poll(() => preview.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);

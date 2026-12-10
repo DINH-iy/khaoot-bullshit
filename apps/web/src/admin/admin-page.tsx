@@ -1,3 +1,4 @@
+import { DidNotLoadPage } from '../ui/did-not-load.js';
 import { useEffect } from 'react';
 import { FeedbackList } from './feedback-list.js';
 import { PeoplePanel } from './people-panel.js';
@@ -22,8 +23,7 @@ export function AdminPage() {
   useEffect(() => {
     if (access === 'editor' || access === 'denied') replaceWithHome();
   }, [access]);
-  if (access === 'error') return <main className="load-problem"><h1>Admin is temporarily unavailable</h1>
-    <button type="button" className="primary" onClick={() => location.reload()}>Retry</button> <a href="/">Home</a></main>;
+  if (access === 'error') return <DidNotLoadPage error="Admin is temporarily unavailable" />;
   if (access !== 'owner') return null;
   return <>
     <OwnerNav current={section === 'feedback' ? 'admin' : section} role="owner" title={TITLES[section]} />

@@ -10,7 +10,7 @@ import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canv
 import { CANVAS_TOOLS_TEXTS } from './canvas-tools.text.js';
 import { PANEL_TEXTS } from './panel.text.js';
 import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
-import { ToastStack, useToasts } from '../../ui/toasts.js';
+import { useToasts } from '../../ui/toasts.js';
 import type { Command } from '../shell/bar-model.js';
 import { StageFields } from './inspector.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
@@ -130,8 +130,12 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const replacement = useTexts(REPLACE_TEXTS); const [replacing, setReplacing] = useState(false);
   const [canvasDevice, setCanvasDevice] = useState<'sharedScreen' | 'phone'>('sharedScreen');
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
+  // A minigame is tried alone, in the practice preview (boards: “Try Tap race alone”). Any other scene opens on the test bench:
+  // this scene on its own, started by itself once the bench's phones are in, so it looks and plays exactly as in the game.
+  const practiceOnly = (stage: Node["stages"][number] | undefined) => stage?.kind === 'minigame' && typeof stage['game'] === 'string' && !Array.isArray(stage['draw']);
   const tryScene = () => {
     const stage = current.stages[index];
+    if (!practiceOnly(stage) && d.can('game.rehearse')) { if (!d.busy) d.rehearse(current.key, true, true, true); return; }
     setPreviewDevice(stage?.kind === 'minigame' ? (stage['game'] === 'count-the-dots' ? 'sharedScreen' : 'phone') : canvasDevice);
   };
   const tryRef = useRef(tryScene); tryRef.current = tryScene;
@@ -400,7 +404,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         </div>
         {/* Which phone the preview shows, next to the toggle: only while the phone is shown. */}
         {canvasDevice === 'phone' && <PhoneDevicePicker className="canvas-device-picker" label={t('phoneModel')} />}
-        <button type="button" className="try-scene ui-press" aria-haspopup="dialog" aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{phone ? b('tryIt') : tryName}<kbd aria-hidden="true" data-key="T" /></button>
+        <button type="button" className="try-scene ui-press" aria-haspopup={practiceOnly(tryStage) || !d.can('game.rehearse') ? 'dialog' : undefined} disabled={d.busy} aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{phone ? b('tryIt') : tryName}<kbd aria-hidden="true" data-key="T" /></button>
       </div>
       <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
         canvas={canvasDevice === 'sharedScreen' && !phone ? {
@@ -440,7 +444,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       ...(canvasMenu.item ? [{ label: tools('resetPosition'), icon: 'rotate-ccw' as const, disabled: !partStage || !hasOwnLayout(partStage, canvasMenu.item), onSelect: () => canvasActions.reset(canvasMenu.item) }] : []),
       { label: tools('resetLayout'), icon: 'rotate-ccw' as const, disabled: !partStage || resetSceneLayout(partStage) === partStage, onSelect: () => canvasActions.reset() },
     ]} />}
-    <ToastStack toasts={toasts.toasts} dismiss={toasts.dismiss} />
   </div></CanvasActionsContext.Provider>;
 }
 

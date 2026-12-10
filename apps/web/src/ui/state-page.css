@@ -1,5 +1,5 @@
 /* StatePage (canvas page 11): the board's sizes, the app's tokens. */
-.state-page { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+.state-page { max-width: none; margin: 0; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
   padding: 24px 28px; background: var(--ui-bg); color: var(--ui-text); font-family: var(--ui-font); text-align: center; }
 .state-page-icon { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 4px; border-radius: 18px; background: var(--ui-accent-soft); color: var(--ui-text); }
 .state-page-icon.warn { background: var(--ui-warn-bg); } .state-page-icon.neutral { background: var(--ui-soft); }
@@ -8,4 +8,22 @@
 .state-page > p { max-width: 22rem; margin: 0; color: var(--ui-muted); font: 400 .9375rem/1.5 var(--ui-font); }
 .state-page-actions { width: min(100%, 22rem); display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .state-page > p.state-page-detail { margin-top: 16px; display: flex; align-items: center; gap: 8px; font: 400 .75rem/1.4 var(--ui-font); }
-.state-page-detail code { font: .75rem ui-monospace, Menlo, monospace; }
+.state-page-detail code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: .75rem ui-monospace, Menlo, monospace; }
+
+/* PageSkeleton (board StSkeleton): the bar, the heading and a grid of cards in soft grey, with a slow shimmer. */
+.page-skeleton { box-sizing: border-box; min-height: 100dvh; max-width: none; margin: 0; padding: 0; background: var(--ui-bg); font-family: var(--ui-font); }
+.page-skeleton i { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--ui-soft) 0%, color-mix(in srgb, var(--ui-soft) 55%, var(--ui-bg)) 50%, var(--ui-soft) 100%) 0 0 / 200% 100%;
+  animation: sk-shimmer 1.6s linear infinite; }
+.sk-bar { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border-soft); background: var(--ui-chrome, var(--ui-panel)); }
+.sk-logo { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--ui-text); color: var(--ui-bg); font: 700 .8125rem/1 Georgia, serif; }
+.sk-name { width: 120px; height: 14px; } .sk-pill { width: 260px; height: 32px; margin-inline: auto; border-radius: 10px !important; } .sk-round { width: 32px; height: 32px; border-radius: 50% !important; }
+.sk-body { padding: 32px 40px; }
+.sk-title { width: 220px; height: 26px; margin-bottom: 18px; } .sk-sub { width: 420px; max-width: 100%; height: 14px; margin-bottom: 28px; }
+.sk-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.sk-cards li { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--ui-border-soft); border-radius: var(--ui-radius-card); background: var(--ui-panel); }
+.sk-cover { height: 110px; border-radius: 10px !important; } .sk-a { width: 70%; height: 13px; } .sk-b { width: 45%; height: 11px; }
+@keyframes sk-shimmer { to { background-position: -200% 0; } }
+@media (max-width: 640px) { .sk-pill { display: none !important; } .sk-name { margin-right: auto; } .sk-body { padding: 24px 16px; } }
+@media (prefers-reduced-motion: reduce) { .page-skeleton i { animation: none; } }
+/* A desktop (boards StFailedDesktop, StNotFound): the buttons side by side, as wide as their words. */
+@media (min-width: 700px) { .state-page-actions:not(:has(> :not(.ui-button))) { width: auto; flex-direction: row; justify-content: center; } .state-page-actions > .ui-button.full { width: auto; } }

@@ -9,6 +9,7 @@ import { EXTRAS_TEXTS } from './extras.text.js';
 import { Icon } from '../presentation/icons.js';
 import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
 import { AudioWaveform } from './audio-waveform.js';
+import { ScreenSong } from './screen-song.js';
 import { formatRemaining } from './stage-timer.js';
 
 type Role = 'host' | 'player' | 'display';
@@ -22,7 +23,7 @@ function ClipOverlay({ state, hostPaused }: { state: MediaStatus['state']; hostP
   const m = useTexts(MEDIA_STAGE_TEXTS);
   const waiting = state === 'loading' || state === 'failed';
   if (!waiting && !(hostPaused && state === 'paused')) return null;
-  return <div className="clip-overlay" role="status"><Icon name={waiting ? 'loader-circle' : 'pause'} size={18} className={waiting ? 'clip-spin' : undefined} /> {m(waiting ? 'oneMoment' : 'pausedByHost')}</div>;
+  return <div className="clip-overlay" role="status"><Icon name={waiting ? 'loader-circle' : 'pause'} size={18} className={waiting ? 'clip-spin' : undefined} /> {m(state === 'failed' ? 'oneMomentFailed' : waiting ? 'oneMoment' : 'pausedByHost')}</div>;
 }
 const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
 const canPlayHere = (role: Role, displayConnected: boolean) => role === 'display' || (role === 'host' && !displayConnected);
@@ -181,7 +182,7 @@ export function StageMedia({ media, role, displayConnected, label, paused = fals
 }
 
 function Player({ media, label, paused, preview, control, report }: { media: PublicSceneMedia; label: string; paused: boolean; preview: boolean; control: MediaCommand; report?: MediaReport | undefined }) {
-  const t = useTexts(EXTRAS_TEXTS);
+  const t = useTexts(EXTRAS_TEXTS); const m = useTexts(MEDIA_STAGE_TEXTS);
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const started = useRef(false);
   const resume = useRef(false);
@@ -189,7 +190,9 @@ function Player({ media, label, paused, preview, control, report }: { media: Pub
   const [audio, setAudio] = useState({ duration: 0, time: 0, playing: false, volume: 1 });
   // A screen that has not been touched yet may refuse to play by itself: it shows Play, and the host sees the clip paused.
   const blockedRef = useRef(false);
-  const play = () => { void element.current?.play().then(() => { blockedRef.current = false; setBlocked(false); }).catch(() => { blockedRef.current = true; setBlocked(true); tell('paused'); }); };
+  // Only a refusal to play by itself means “touch the screen”; a file that does not load is a failed clip (board MTv_error).
+  const play = () => { void element.current?.play().then(() => { blockedRef.current = false; setBlocked(false); }).catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === 'NotAllowedError') { blockedRef.current = true; setBlocked(true); tell('paused'); } }); };
   useEffect(() => {
     const player = element.current;
     if (!player || preview) return;
@@ -224,7 +227,8 @@ function Player({ media, label, paused, preview, control, report }: { media: Pub
   const atEnd = () => { const player = element.current; return Boolean(player && (player.ended || (end !== undefined && player.currentTime >= end))); };
   const statusEvents = {
     onLoadStart: () => tell(blockedRef.current ? 'paused' : 'loading'), onWaiting: () => tell(blockedRef.current ? 'paused' : 'loading'), onPlaying: () => tell('playing'),
-    onPause: () => tell(atEnd() ? 'ended' : 'paused'), onEnded: () => tell('ended'), onError: () => tell('failed'),
+    // A file that failed stays failed: the pause the browser sends after the error must not hide “One moment…”.
+    onPause: () => { if (!element.current?.error) tell(atEnd() ? 'ended' : 'paused'); }, onEnded: () => tell('ended'), onError: () => tell('failed'),
   };
   // The host's play, pause, restart, +10 s, try again or skip (never while the room is paused).
   const handled = useRef(0);
@@ -283,12 +287,12 @@ function Player({ media, label, paused, preview, control, report }: { media: Pub
       onChange={event => { if (element.current) element.current.volume = event.currentTarget.valueAsNumber; }} />
   </label>;
   if (clipState === 'skipped') return null;
-  return <figure className={`stage-media ${media.kind}`}>
+  return <figure className={`stage-media ${media.kind}${report && media.kind === 'audio' ? ' on-screen' : ''}${report && clipState === 'failed' ? ' is-failed' : ''}`}>
     {media.kind === 'video'
       ? <video ref={element} src={media.url} controls={!report} playsInline preload={preview ? 'metadata' : 'auto'} onPlay={hold} {...statusEvents} {...clipEvents}
         onLoadedMetadata={() => { seekToStart(); readAudio(); tell(clipStateRef.current); }}
         onTimeUpdate={() => { stopAtEnd(); readAudio(); tell(clipStateRef.current, false); }} aria-label={t('video', { label })} />
-      : <div className="scene-audio-player" role="group" aria-label={t('song', { label })}>
+      : <div className={report ? 'screen-audio' : 'scene-audio-player'} role="group" aria-label={t('song', { label })}>
         <audio ref={element} src={media.url} hidden preload={preview ? 'metadata' : 'auto'}
           {...statusEvents}
           onLoadedMetadata={() => { seekToStart(); readAudio(); tell(clipStateRef.current); }}
@@ -296,6 +300,8 @@ function Player({ media, label, paused, preview, control, report }: { media: Pub
           onEnded={() => { tell('ended'); readAudio(); }}
           onSeeking={seekToStart} onSeeked={readAudio} onVolumeChange={readAudio}
           onTimeUpdate={() => { stopAtEnd(); readAudio(); tell(clipStateRef.current, false); }} />
+        {/* The shared screen the room listens to: what plays and how far, nothing to press (boards MTv_music, MTv_audio). */}
+        {report ? <ScreenSong url={media.url} duration={audio.duration} start={start} end={endAt} elapsed={elapsed} /> : <>
         {media.waveform !== false && <AudioWaveform url={media.url} duration={audio.duration} currentTime={audio.time} start={start} end={end} bars />}
         <div className="scene-audio-transport">
           <button type="button" className="scene-audio-toggle" onClick={toggle} disabled={paused} aria-label={t(audio.playing ? 'pauseSong' : 'playSong')}>
@@ -321,14 +327,15 @@ function Player({ media, label, paused, preview, control, report }: { media: Pub
               </div>
             </div>
           </AudioDialogButton>}
-        </div>
+        </div></>}
       </div>}
-    {media.kind === 'video' && blocked && !paused && <button type="button" className="primary stage-media-play" onClick={play}><Icon name="play" /> {t('playVideo')}</button>}
+    {(media.kind === 'video' || report) && blocked && !paused && <button type="button" className="primary stage-media-play" onClick={play}><Icon name="play" /> {t(media.kind === 'video' ? 'playVideo' : 'playSong')}</button>}
     {/* On the shared screen the room watches: a thin time bar instead of the browser's controls (board MTv_video). */}
     {report && media.kind === 'video' && <div className="clip-bar" aria-hidden="true">
       <span>{formatRemaining(elapsed * 1000)}</span><span className="clip-bar-track"><span style={{ width: `${clipLength ? elapsed / clipLength * 100 : 0}%` }} /></span>
       <span>{formatRemaining(clipLength * 1000)}</span></div>}
     {report && !blocked && <ClipOverlay state={clipState} hostPaused={hostPaused} />}
+    {report && clipState === 'failed' && <p className="clip-fixing">{m('fixingClip')}</p>}
   </figure>;
 }
 

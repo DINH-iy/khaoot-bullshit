@@ -93,7 +93,7 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await devices.getByRole('button', { name: 'Phone', exact: true }).click();
   const themedPreview = page.getByRole('region', { name: 'Preview' }).locator('.phone-screen');
   await expect(themedPreview).toHaveCSS('color', 'rgb(219, 255, 230)');
-  await expect(themedPreview.locator('.timer')).toHaveText('0:20 left');
+  await expect(themedPreview.locator('.q-head-time')).toContainText('0:20');
   const game = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;
   expect((await page.request.post(`${baseURL}/api/host/games/${gameId}/publish`, { headers, data: { expectedRevision: game.revision } })).ok()).toBe(true);
   const sessionId = randomUUID();
@@ -431,7 +431,8 @@ test('a song plays in one place only: the host screen when no shared screen is c
     const audio = page.locator('.stage-media.audio audio');
     await expect(audio).toHaveAttribute('src', `/api/media/${song.id}`);
     await expect(audio).toHaveJSProperty('paused', false);
-    await expect(page.locator('.stage-media.audio .audio-waveform')).toBeVisible();
+    // The host stands in for the shared screen: the song shows as the screen's music view, not a player.
+    await expect(page.locator('.stage-media.audio .screen-audio :is(.screen-music, .screen-sound)')).toBeVisible();
     await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThanOrEqual(2);
     await page.locator('.hr-bar').getByRole('button', { name: 'Pause', exact: true }).click();
     await expect(audio).toHaveJSProperty('paused', true);

@@ -23,6 +23,7 @@ import { DrawBoard } from '../../room/minigame-draw.js';
 import { formatRemaining, TimerReadout } from '../../room/stage-timer.js';
 import { ROOM_TEXTS } from '../../room/room.text.js';
 import '../../room/question-stage.css';
+import { progressText, questionLabel } from '../../room/question-stage.js';
 import { PLAY_TEXTS } from '../../room/play.text.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
@@ -37,6 +38,7 @@ import { SceneComposition } from '../../presentation/scene-composition.js';
 import { StageMedia, StageYouTube } from '../../room/stage-media.js';
 import { answerFit } from '../../room/answer-fit.js';
 import { layerOf } from '../look/layer.js';
+import { PhoneQuestion, roomInput } from './phone-question.js';
 import { cardText, isWheelScene, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
 import { FIELDS_TEXTS } from './fields.text.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
@@ -113,6 +115,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const visibleTitleStyle = title === stage.title ? titleStyle : withoutMarks(titleStyle);
   const slideTypography = Boolean(promptStyle || promptPlacement) || usesSlideTypography(stage.kind);
   const label = stage.kind === 'info' ? title : prompt;
+  // A question round's phone is drawn with the room's own parts (head, card, answers), exactly as in the game.
+  const phoneRound = !interactive ? roomInput(stage) : null;
   const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : 'lQuestion');
   const timerMs = hasSlideTimer(stage) ? stage.durationMs ?? null : null;
   const timerPlacement = timerMs === null ? undefined : sceneTimerPlacement(stage);
@@ -123,7 +127,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const questionStage = device === 'sharedScreen' && !interactive && stage.kind === 'collect' && !isAuthoredStage(stage);
   // A question's text and answers fit their boxes on the canvas as in the room (presentation/fit-text.ts).
   const fitQuestion = device === 'sharedScreen' && !interactive && stage.kind === 'collect';
-  const kicker = questionStage ? ({ text: 'writingRound', order: 'orderRound', drawing: 'drawingRound', media: 'pictureRound' } as const)[String((stage['input'] as { kind?: string } | undefined)?.kind) as 'text'] : undefined;
+  // Writing, drawing and upload rounds: the room's seats that fill as answers come in (board QTv_text), three sample players, empty.
+  const seatsHint = questionStage ? ({ text: 'writeHint', drawing: 'drawHint', media: 'uploadHint' } as const)[String((stage['input'] as { kind?: string } | undefined)?.kind) as 'text'] : undefined;
   const previewTimer = (style: typeof sharedTimerStyle) => timerMs === null ? null
     : questionStage && style === 'ring' && !timerPlacement ? <p className="timer q-ring is-running" style={{ '--q-share': '70%' } as CSSProperties}>
       <span className="q-ring-face" aria-hidden="true">{theme.timerShowNumbers === false ? '' : Math.ceil(timerMs / 1000)}</span>
@@ -263,8 +268,13 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
         } : undefined}>
-        {questionStage && <p className="canvas-question-head" aria-hidden="true">
-          {node.stages.length > 1 && <span className="q-screen-chip">{index + 1} / {node.stages.length}</span>}</p>}
+        {/* The room's head line (room/question-stage.tsx ScreenHead): the round and game in a chip, the count of answers in the
+            middle (three sample players, as the scoreboard's), the clock in the corner. */}
+        {questionStage && (headStage => <div className="canvas-question-head q-screen-head" aria-hidden="true">
+          <p className="q-screen-chip">{questionLabel(headStage, String(definition.title ?? ''))}</p>
+          <div className="q-screen-answered"><p className="progress-line">{progressText(headStage, look.text)}</p></div>
+          <span className="q-screen-timer" /></div>)({ kind: stage.kind, input: stage['input'], prompt, media: stage['media'] ?? null, submittedCount: 0, eligibleCount: 3,
+          ...(node.stages.length > 1 ? { part: { index: index + 1, count: node.stages.length } } : {}) } as unknown as Parameters<typeof questionLabel>[0])}
         <SlideImages images={images} {...(canvas && !canvas.readOnly ? { renderImage: (image, index) =>
           <SlideImageHandles key={image.key} image={image} index={index} selected={image.key === canvas.selectedImage}
             select={() => canvas.selectImage(image.key)}
@@ -278,14 +288,12 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !titlePlacement && (canvas ? primaryCanvasText('titleStyle')
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}
-          {/* Board SceneType: the kind of round right over the question. */}
-          {kicker && !promptPlacement && <p className="canvas-kicker" aria-hidden="true">{translate(ROOM_TEXTS, kicker)}</p>}
           {!promptPlacement && (canvas ? primaryCanvasText('promptStyle')
             : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)} {...(questionStage ? { 'data-fit-text': 'line' } : {})}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
           <SceneTextBoxes boxes={boxes} placeText={editorPlaceText} phoneColumns={stage['textBoxPhoneColumns'] === true}
             {...(renderBox ? { renderBox } : {})} />
           {/* Board SceneDesktop: a dashed place for media under the text, while the scene has none. */}
-          {canvas && !canvas.readOnly && choices && scoring?.kind === 'correct-choice' && !media && !clip && !images.length && <button type="button" className="canvas-media-drop" onClick={canvas.editMedia}>
+          {canvas && !canvas.readOnly && choices && scoring?.kind === 'correct-choice' && !media && !clip && !images.length && !promptPlacement && !titlePlacement && <button type="button" className="canvas-media-drop" onClick={canvas.editMedia}>
             <Icon name="image" size={16} /><span data-fit-text="line">{labels('addMediaStage')}</span></button>}
         </SceneComposition>
         {/* Board SceneTypeTeams: a card per team in its colour, with places for its players. */}
@@ -302,6 +310,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
+        {!interactive && seatsHint && <div className="canvas-seats" aria-hidden="true"><ul className="q-seats" style={{ '--q-cols': 3 } as CSSProperties}>
+          {[t('playerOne'), t('playerTwo'), t('playerThree')].map(name => <li key={name}><span className="q-seat"><span>…</span></span><span className="q-seat-name">{name}</span></li>)}
+        </ul><p className="q-seats-hint">{translate(ROOM_TEXTS, seatsHint)}</p></div>}
         {/* Guess the number (board QTv_number): the range as a bar. */}
         {!interactive && numberRound && <NumberScreen input={numberRound} />}
         {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? `tv-options${choices ? ' options-board' : ''}` : 'options-board'}${ordered || (canvas && shownLayout === 'list') ? ' order' : ''}`}
@@ -326,7 +337,12 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         </div>}
         {stage.kind === 'scoreboard' && <ol className="tv-scores"><li>{t('playerOne')} <b>30</b></li><li>{t('playerTwo')} <b>20</b></li><li>{t('playerThree')} <b>10</b></li></ol>}
       </div></figure>}
-    {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}><div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
+    {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}>{phoneRound ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
+        <PhoneQuestion stage={stage} input={phoneRound} prompt={phoneLabel} promptStyle={phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} gameTitle={String(definition.title ?? '')}
+          part={node.stages.length > 1 ? { index: index + 1, count: node.stages.length } : undefined} saveOnTap={(definition['room'] as { saveOnTap?: boolean } | undefined)?.saveOnTap === true}
+          media={contentMedia('player')} layout={layout} />
+        <SlideImages images={images} responsive />
+      </div> : <div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
         <SceneComposition layout={layout} media={contentMedia('player')}>
           {stage.kind === 'info' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}
           {((promptStyle || usesSlideTypography(stage.kind)) ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={stage.kind === 'info' ? prompt : phoneLabel}
@@ -348,7 +364,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           </fieldset> : <div className="phone-list">{options.map(option => <span key={option.key}><AnswerOptionLabel option={option} /></span>)}</div>
           : <p className="phone-hint">{phoneHint}</p>)}
         <SlideImages images={images} responsive />
-      </div></PhoneFrame>}
+      </div>}</PhoneFrame>}
   </div>;
 }
 

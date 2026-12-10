@@ -1,8 +1,6 @@
+import { DidNotLoadPage } from './ui/did-not-load.js';
 import { Component, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { Loader } from './ui/loader.js';
-import { StatePage } from './ui/state-page.js';
-import { Button } from './ui/button.js';
-import { CopyButton } from './ui/state-icons.js';
 
 // Parts of the app that load when opened (editor, admin, arcade, test bench). The page never reloads by itself:
 // a failed download (a network blip on a phone) is tried again a few times, and only if it keeps failing does the
@@ -24,10 +22,7 @@ class LoadProblem extends Component<{ children: ReactNode }, { failed: boolean; 
   override render() {
     if (!this.state.failed) return this.props.children;
     // Canvas board StFailed: what happened, Try again (reload) or Go to the start, and the details to copy for a report.
-    const details = `${this.state.error} · ${this.state.at}`;
-    return <StatePage icon="plug" tone="warn" title="This page did not load" text="Your connection may have dropped, or we’re updating. Your games and rooms are safe."
-      actions={<><Button label="Try again" size="lg" full onClick={() => location.reload()} /><Button label="Go to the start" kind="secondary" size="lg" full onClick={() => location.assign('/')} /></>}
-      detail={<><code>{`${this.state.error.length > 28 ? `${this.state.error.slice(0, 28)}…` : this.state.error} · ${this.state.at}`}</code><CopyButton text={details} label="Copy details" /></>} />;
+    return <DidNotLoadPage error={this.state.error} />;
   }
 }
 
