@@ -14,8 +14,8 @@ export type HostTab = 'scores' | 'players' | 'music' | 'settings';
 const TABS = [['scores', 'tabScores'], ['players', 'tabPlayers'], ['music', 'tabMusic'], ['settings', 'tabSettings']] as const;
 
 /** The four tabs on the right of the host's screen (boards HostRoom, …Closed, …Revealed, …Time); under the stage on a phone. */
-export function HostTabs({ state, disabled, send, onError, music, onAllSettings, top }: {
-  state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void; music: MusicProgress | null | undefined; onAllSettings: () => void; top?: ReactNode;
+export function HostTabs({ state, disabled, send, onError, onSaved, music, onAllSettings, top }: {
+  state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void; onSaved: () => void; music: MusicProgress | null | undefined; onAllSettings: () => void; top?: ReactNode;
 }) {
   const t = useTexts(HOST_ROOM_TEXTS);
   const [tab, setTab] = useState<HostTab>('scores');
@@ -30,7 +30,7 @@ export function HostTabs({ state, disabled, send, onError, music, onAllSettings,
       </>}
       {tab === 'players' && <PlayersTab state={state} disabled={disabled} send={send} onError={onError} />}
       {tab === 'music' && (state.view.music ? <div className="hr-music"><HostMusicControls key={state.view.sessionId} state={state} progress={music} onError={onError} /></div> : <p className="hr-empty">{t('noMusic')}</p>)}
-      {tab === 'settings' && <LiveSettings state={state} disabled={disabled} onError={onError} onAll={onAllSettings} />}
+      {tab === 'settings' && <LiveSettings state={state} disabled={disabled} onError={onError} onSaved={onSaved} onAll={onAllSettings} />}
     </div>
   </aside>;
 }
@@ -46,7 +46,7 @@ function PlayersTab({ state, disabled, send, onError }: { state: RoomSnapshot; d
     <p className="hr-tab-head"><span>{away ? t('playersLine', { count: state.players.length, away }) : t('playersLineAll', { count: state.players.length })}</span><span>{t('joinLink', { code: formatRoomCode(state.roomCode) })}</span></p>
     <ul className="hr-players">{state.players.map(player => {
       const did = answered.has(player.id);
-      const status = !player.connected ? t(did ? 'stAwayKept' : 'stAway') : stage?.answeredIds && !stage.revealed ? t(did ? 'stAnswered' : asking ? 'stThinking' : 'stOnline') : t('stOnline');
+      const status = !player.connected ? t(did ? 'stAwayKept' : 'stAway') : stage?.answeredIds ? t(did ? 'stAnswered' : asking ? 'stThinking' : 'stOnline') : t('stOnline');
       return <li key={player.id} className={player.connected ? undefined : 'is-away'}>
         <div className="hr-player">
           <span className="hr-player-face"><Avatar look={player.look} size={28} /><span className="hr-dot" aria-hidden="true" /></span>
@@ -60,9 +60,9 @@ function PlayersTab({ state, disabled, send, onError }: { state: RoomSnapshot; d
 }
 
 /** The settings a host changes mid-game, one switch each (board HostRoomTime), and the way to all of them. */
-function LiveSettings({ state, disabled, onError, onAll }: { state: RoomSnapshot; disabled: boolean; onError: (message: string) => void; onAll: () => void }) {
+function LiveSettings({ state, disabled, onError, onSaved, onAll }: { state: RoomSnapshot; disabled: boolean; onError: (message: string) => void; onSaved: () => void; onAll: () => void }) {
   const t = useTexts(HOST_ROOM_TEXTS); const s = state.settings;
-  const change = (fields: Record<string, unknown>) => { void roomApi(`/api/rooms/${state.view.sessionId}/settings`, fields).catch(() => onError(t('settingFailed'))); };
+  const change = (fields: Record<string, unknown>) => { void roomApi(`/api/rooms/${state.view.sessionId}/settings`, fields).then(onSaved, () => onError(t('settingFailed'))); };
   const locked = (s.locked ?? []).includes('autoClose');
   const rows: { key: string; label: string; sub?: string; on: boolean; flip: () => void; locked?: boolean }[] = [
     { key: 'scores', label: t('sScores'), sub: t('sScoresSub'), on: s.showScores, flip: () => change({ showScores: !s.showScores }) },

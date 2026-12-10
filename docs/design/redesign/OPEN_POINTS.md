@@ -42,7 +42,6 @@ Each was built one way so work could go on; say if it should be the other.
 - QPhone_memberIn (a teammate after the captain answered) is built but not compared with its board yet.
 
 **Host controls (6.3)**
-- ★ Undo toasts (“Answers closed · Undo”) and the “Saved” toast after a setting are not built: the server has no undo for close, reveal or next yet.
 - The board's *Show scores first* and *Show scores on screen now* are left out (DIFFERENCES.md §16); add them when the scoreboard step can be inserted by hand.
 - No browser test of the new host screen on a phone width yet (the specs use the desktop host).
 

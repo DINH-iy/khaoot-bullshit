@@ -28,8 +28,10 @@ export interface RoomActions { onInvite: () => void; benchHref?: string | undefi
  * One tab of the room settings, as rows: the name and a short line left, the switch or stepper right; settings that
  * belong to one are in an indented box under it while it is on. Every change applies to the room at once.
  */
-export function RoomSettings({ state, sessionId, onError, part, actions, disabled = false }: {
+export function RoomSettings({ state, sessionId, onError, onSaved, part, actions, disabled = false }: {
   state: RoomSnapshot; sessionId: string; onError: (message: string) => void; part: RoomSettingsPart; actions: RoomActions; disabled?: boolean;
+  /** A change the room saved (the host's “Saved” toast, board HostRoomRevealed). */
+  onSaved?: (() => void) | undefined;
 }) {
   const t = useTexts(SETTINGS_TEXTS); const h = useTexts(HOST_TEXTS); const chat = useTexts(CHAT_TEXTS); const audio = useTexts(AUDIO_CONTROL_TEXTS); const management = useTexts(ROOM_MANAGEMENT_TEXTS);
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,7 @@ export function RoomSettings({ state, sessionId, onError, part, actions, disable
   const off = busy || disabled;
   const change = <K extends Changeable>(setting: K, value: Settings[K]) => {
     setBusy(true); setPending(previous => ({ ...previous, [setting]: value }));
-    void roomApi(`/api/rooms/${sessionId}/settings`, { [setting]: value }).catch(() => onError(h('settingFailed')))
+    void roomApi(`/api/rooms/${sessionId}/settings`, { [setting]: value }).then(() => onSaved?.(), () => onError(h('settingFailed')))
       // The room update that follows carries the saved value; until then the chosen value stays visible.
       .finally(() => { setBusy(false); setTimeout(() => setPending(previous => { const { [setting]: _done, ...rest } = previous; return rest; }), 1500); });
   };

@@ -169,6 +169,9 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('stage.autoReveal'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema }).strict(),
+  // Takes back the host's latest Close answers, Reveal or Next (`stepCommandId`: that step's commandId), within
+  // UNDO_SECONDS and only while nothing else happened since. Points it gave are taken back with new score entries.
+  z.object({ ...hostEnvelope, type: z.literal('stage.undo'), stepCommandId: GameIdSchema }).strict(),
   // A correction is a new ledger entry; earlier awards and judgments are never edited.
   // The host overrules a quiz or ordering round on one answer (after the reveal): correct, not correct, or null: back to the round's own scoring.
   z.object({ ...hostEnvelope, type: z.literal('score.verdict'), submissionId: GameIdSchema, correct: z.boolean().nullable() }).strict(),
@@ -234,6 +237,11 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('minigame.decide'), stageRunId: GameIdSchema, side: z.string().min(1).max(80), step: z.number().int().min(0).max(63), now: z.literal(true).optional() }).strict(),
 ]);
 export type GameCommand = z.infer<typeof GameCommandSchema>;
+/** How long the host's Undo toast offers to take back Close answers, Reveal or Next (the server allows a little longer, for a slow connection). */
+export const UNDO_SECONDS = 6;
+/** The host steps that can be undone, as the room offers them. */
+export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
+export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
 export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.reveal', 'stage.nextResult'] as const;
 /** Commands available to an ordinary player. */

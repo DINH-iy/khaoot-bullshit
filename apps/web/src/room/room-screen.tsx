@@ -1,6 +1,8 @@
 import { SlideAnswers, answerAccent } from '../presentation/slide-answers.js';
 import { Countdown } from '../minigames/shared/countdown.js';
 import { Loader } from '../ui/loader.js';
+import { ToastStack, useToasts } from '../ui/toasts.js';
+import { currentTheme, schemeStyle } from '../theme.js';
 import { PoolAimContext } from '../head-to-head/eight-ball/live-aim.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { testSeat } from './test-seat.js';
@@ -297,6 +299,28 @@ export function RoomScreen() {
   useMoment(resultsRef, 'reveal', stage?.revealed ? stage.id : null, { staggerChildren: true }, look);
   useMoment(scoresRef, 'scoreboard', stage?.scoreboard ? stage.id : state?.view.status === 'FINISHED' ? 'finished' : null, { staggerChildren: true }, look);
   useMoment(playersRef, 'lobbyJoin', state?.view.status === 'LOBBY' && state.players.length ? state.players.length : null, {}, look);
+  // The host's own toasts (canvas page 16): Undo after Close answers, Reveal or Next; Saved after a setting; “Not confirmed yet”.
+  const hostToasts = useToasts(); const hr0 = useTexts(HOST_ROOM_TEXTS);
+  const commandRef = useRef(command); commandRef.current = command;
+  const undoOffer = state?.role === 'host' ? state.undo ?? null : null;
+  useEffect(() => {
+    if (!undoOffer) { hostToasts.dismiss('undo'); return; }
+    // Shown for what is left of the room's window (a moment less than 6 s when the step was confirmed late).
+    const left = Date.parse(undoOffer.until) - (Date.now() + room.clockOffset);
+    if (left < 800) return;
+    hostToasts.show({ id: 'undo', tone: 'info', text: hr0(({ close: 'undoClose', reveal: 'undoReveal', next: 'undoNext' } as const)[undoOffer.step]), stayMs: Math.min(left, 6000),
+      undo: () => commandRef.current('stage.undo', { stepCommandId: undoOffer.commandId }) });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [undoOffer?.commandId]);
+  const hostLate = state?.role === 'host' && room.late;
+  useEffect(() => {
+    if (hostLate) hostToasts.show({ id: 'retry', tone: 'warn', text: hr0('notConfirmedKept'), action: { label: hr0('checkAgain'), run: room.retry } });
+    else hostToasts.dismiss('retry');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLate]);
+  const settingSaved = () => hostToasts.show({ id: 'saved', tone: 'ok', text: hr0('saved') });
+  // The host's own screens wear the app's colours, light or dark as chosen in the app (not the game's look).
+  const [appScheme] = useState(() => schemeStyle(currentTheme()));
 
   const waitingForRoomLook = firstCode.current === roomCode && roomLook?.code !== roomCode;
   if (gone) return <RoomGone reason={gone} game={lastSeen.current?.title} code={lastSeen.current?.code} />;
@@ -331,6 +355,8 @@ export function RoomScreen() {
   // The host's screen during a game (canvas page 16): the shared screen in a frame with the tools around it (host/host-room.tsx).
   // Inside the frame the stage is drawn as the shared screen draws it.
   const hostLayout = Boolean(host && state && state.view.status !== 'LOBBY' && !state.tryout && !state.arcade);
+  // The host's own screens (the controls and the host lobby): app colours and the host's toasts.
+  const hostOwn = hostLayout || Boolean(host && state && state.view.status === 'LOBBY' && !state.tryout && !state.arcade && !onBench);
   // The clip's controls: the shared screen reports how its clip is doing to the host; a host alone plays and reports it here.
   const clipHere = hostLayout && !state?.displayConnected;
   const reportMedia: MediaReport | undefined = stage && (state?.role === 'display' || clipHere)
@@ -431,7 +457,7 @@ export function RoomScreen() {
   const cardScreen = screenLike && Boolean(stage) && !isAuthoredSlide(stage!) && (cardKind === 'drawing' || cardKind === 'media' || cardKind === 'vote')
     && (stage!.reveal!.answer as { entries: unknown[] }).entries.length > 0;
   const screenClasses = `${boardScreen || teamScreen || explainScreen ? ' q-screen' : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${screenLike && state?.view.status === 'FINISHED' && state.view.awards?.length ? ' f-screen' : ''}`;
-  const connectionMenu = <ConnectionMenu status={room.connection} ok={connected} slow={slowConnection(room.samples)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
+  const connectionMenu = <ConnectionMenu status={room.connection} ok={connected} slow={slowConnection(room.samples) || (hostOwn && room.late)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
           <dl className="metrics"><div><dt>{r('latest')}</dt><dd>{room.samples.length ? `${Math.round(room.samples.at(-1)!)} ms` : r('measuring')}</dd></div>
             <div><dt>{r('p95', { count: room.samples.length })}</dt><dd>{p95 === undefined ? r('measuring') : `${Math.round(p95)} ms`}</dd></div><div><dt>{r('reconnects')}</dt><dd>{room.reconnects}</dd></div><div><dt>{r('lastSaved')}</dt><dd>{room.confirmMs === null ? '—' : `${room.confirmMs} ms`}</dd></div></dl>
           <p>{r('roundTripNote')}</p></details>} />;
@@ -466,11 +492,13 @@ export function RoomScreen() {
       <div className="room-toasts">
         {error && <p role="alert" className="error room-toast">{error}</p>}
         {/* The banner already says an unsent answer is kept. */}
-        {room.message && room.message !== closedMessage && !(role === 'player' && lostConnection) && <div className="room-toast"><p role="status" aria-label={r('actionStatus')}>{room.message}</p>
+        {/* On the host's screen an action not confirmed yet has its own toast (board HostRoomRetry), and is sent again by itself. */}
+        {room.message && room.message !== closedMessage && !(role === 'player' && lostConnection) && !(hostOwn && room.pending) && <div className="room-toast"><p role="status" aria-label={r('actionStatus')}>{room.message}</p>
           <button type="button" className="toast-close" aria-label={r('closeMessage')} onClick={() => setClosedMessage(room.message)}>×</button></div>}
-        {room.pending && !room.saving && <div className="room-toast pending" role="region" aria-label={r('unconfirmed')}><p role="status">{r('notConfirmedYet')}</p>
+        {room.pending && !room.saving && !hostOwn && <div className="room-toast pending" role="region" aria-label={r('unconfirmed')}><p role="status">{r('notConfirmedYet')}</p>
           <div className="actions"><button onClick={room.retry}>{r('retry')}</button><button className="ghost" onClick={room.discard}>{r('discard')}</button></div></div>}
       </div>
+      {hostOwn && <ToastStack toasts={hostToasts.toasts} dismiss={hostToasts.dismiss} />}
   </>;
   const mainContent = state && <>
     {state.arcade && role === 'player' && <ArcadeLeaderNext state={state} disabled={disabled} />}
@@ -623,7 +651,7 @@ export function RoomScreen() {
   </>;
   const benchHref = `/?bench=${sessionId}${fromEditor ? `&fromEditor=${fromEditor}` : ''}`;
   const settingsDialog = state && sheet === 'settings' && <RoomSettingsDialog portal={roomRoot.current} state={state} tab={settingsTab} onTab={setSettingsTab} onClose={() => setSheet(null)}>
-    <RoomSettings key={settingsTab} part={settingsTab} state={state} sessionId={state.view.sessionId} onError={setError} disabled={disabled} actions={{
+    <RoomSettings key={settingsTab} part={settingsTab} state={state} sessionId={state.view.sessionId} onError={setError} onSaved={hostOwn ? settingSaved : undefined} disabled={disabled} actions={{
       onInvite: () => setSheet('invite'), benchHref: onBench ? undefined : benchHref, hostHref: hostHref ?? undefined, busy: disabled || busy,
       onBackToLobby: state.view.status !== 'LOBBY' && !state.tryout && hostAccess?.role === 'owner' ? () => { if (confirm(rs('backLobbyAsk'))) backToLobby(); } : undefined,
       onCloseRoom: state.view.status !== 'FINISHED' ? () => {
@@ -762,8 +790,9 @@ export function RoomScreen() {
     {state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
     <TeamCelebrationShow state={state} playsSound={!state.displayConnected} />
   </>;
-  const hostScreen = (screen: React.ReactNode) => state && <HostRoom rootRef={roomRoot} className={`room room-host ${lookClass}${connected ? '' : ' offline'}`} style={lookStyle}
+  const hostScreen = (screen: React.ReactNode) => state && <HostRoom rootRef={roomRoot} className={`room room-host hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}
     state={state} stage={stage} remaining={stage && stage.status === 'ACTIVE' ? remaining : null} disabled={disabled} connection={{ ok: connected, slow: slowConnection(room.samples) }}
+    unconfirmed={room.late && room.pending ? room.pending.type : null} onSaved={settingSaved}
     send={command} onTimer={change => timer(change)} step={primary} skip={nextAlso ? () => command('stage.advance', { stageRunId: stage!.id }) : null}
     onReopen={running && stage?.status === 'CLOSED' && !stage.revealed && !poolDuel && !showOnly && !stage.route?.decision && stage.route?.method !== 'host'
       ? ms => command('stage.reopen', { stageRunId: stage.id, durationMs: ms }) : null}
@@ -776,7 +805,7 @@ export function RoomScreen() {
   const providers = (children: React.ReactNode) => <LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><RoomSessionContext.Provider value={sessionId ?? null}><StageActionSlot.Provider value={actionSlot}>{children}</StageActionSlot.Provider></RoomSessionContext.Provider></PoolAimContext.Provider></LookContext.Provider>;
   // The host's own lobby (board LobbyHost); the test bench and a tryout keep the panel on the right.
   if (host && state && state.view.status === 'LOBBY' && !state.tryout && !state.arcade && !onBench) return providers(<>
-    <HostLobbyScreen rootRef={roomRoot} className={`room room-host in-lobby ${lookClass}${connected ? '' : ' offline'}`} style={lookStyle}
+    <HostLobbyScreen rootRef={roomRoot} className={`room room-host in-lobby hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}
       state={state} disabled={disabled} connection={{ ok: connected, slow: slowConnection(room.samples) }} menu={hostMenu.filter(item => item.key !== 'people')}
       send={command} onError={setError} start={primary} onSettings={tab => { if (tab) setSettingsTab(tab); setSheet('settings'); }} onInvite={() => setSheet('invite')}
       requests={<><SeatRequests state={state} sessionId={state.view.sessionId} onError={setError} /><NameRequests state={state} sessionId={state.view.sessionId} onError={setError} /></>}

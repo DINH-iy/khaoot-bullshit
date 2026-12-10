@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState } from 'react';
 import { defineTexts, useTexts } from '../../i18n/texts.js';
 import { Button } from '../button.js';
 import { SwitchRow } from '../switch-row.js';
@@ -6,6 +6,7 @@ import { Segmented } from '../segmented.js';
 import { StepperRow } from '../stepper-row.js';
 import { ListRow } from '../list-row.js';
 import { Toast, ToastStack, useToasts } from '../toasts.js';
+import { schemeStyle } from '../../theme.js';
 import { Dialog } from '../dialog.js';
 import { AvatarStack } from '../avatar-stack.js';
 import { HEAD_TO_HEAD_GAMES, MINIGAMES, type ArcadeGame } from '@party/contracts';
@@ -32,7 +33,7 @@ const TEXTS = defineTexts('components page', {
 const SWATCHES = ['bg', 'panel', 'soft', 'border', 'text', 'muted', 'accent', 'accent-soft', 'warn'];
 const PEOPLE = ['Mila', 'Joris', 'Sam', 'Noor', 'Eva', 'Tom', 'Daan', 'Lotte', 'Bram'].map(name => ({ name }));
 // A scheme for one half of the page: color-scheme, plus the build's light-dark() helper variables (see theme.ts).
-const scheme = (mode: 'light' | 'dark') => ({ colorScheme: mode, '--lightningcss-light': mode === 'light' ? 'initial' : ' ', '--lightningcss-dark': mode === 'dark' ? 'initial' : ' ' }) as CSSProperties;
+const scheme = schemeStyle;
 
 export function ComponentsPage() {
   const t = useTexts(TEXTS);

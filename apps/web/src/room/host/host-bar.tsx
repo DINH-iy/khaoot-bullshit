@@ -17,10 +17,12 @@ export function HostBar({ state, menu, stateText, tone, code, onSettings, connec
   const t = useTexts(HOST_ROOM_TEXTS);
   const room = formatRoomCode(state.roomCode);
   const [copied, setCopied] = useState(false);
+  // On a phone the title says where the round is: “Music Mayhem · 4 of 8” (board HostRoomPhone).
+  const part = state.view.status !== 'LOBBY' ? state.view.stage?.part : undefined;
   return <header className="hr-bar">
     <h1 className="visually-hidden">{t('room')} {room}</h1>
     <MoreMenu items={menu} label={t('gameMenu')}><span className="hr-brand" aria-hidden="true">p.</span><Icon name="chevron-down" size={14} /><span className="visually-hidden">{t('gameMenu')}</span></MoreMenu>
-    <span className="hr-title"><span className="hr-title-name">{state.view.title}</span>
+    <span className="hr-title"><span className="hr-title-name">{state.view.title}{part && <span className="hr-phone-only"> · {t('partShort', { part: part.index, count: part.count })}</span>}</span>
       <span className="hr-title-state">{connection ? <span className="hr-conn-menu">{connection}</span> : <span className={`hr-conn is-${tone}`} aria-hidden="true" />}{stateText}<span className="hr-phone-only"> · {room}</span></span></span>
     <span className="hr-grow" />
     <button type="button" className="hr-room-code" title={copied ? t('copied') : code.title} onClick={() => {

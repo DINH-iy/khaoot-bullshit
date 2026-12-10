@@ -67,7 +67,8 @@ export interface MenuItem { key: string; label: string; icon: IconName; run: () 
 export function MoreMenu({ items, label, children, head }: { items: readonly MenuItem[]; label?: string; children?: ReactNode; head?: ReactNode }) {
   const t = useTexts(HOST_ROOM_TEXTS); const { open, setOpen, box } = useAnchored();
   if (!items.length) return null;
-  return <div ref={box} className="hr-anchor">
+  // On a phone the menu is a sheet from the bottom over a scrim (board HostRoomPhoneTools); a tap on the scrim closes it.
+  return <>{open && <span className="hr-sheet-scrim" aria-hidden="true" />}<div ref={box} className="hr-anchor">
     <button type="button" className="hr-button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>{children ?? label ?? t('more')}</button>
     {open && <div className="hr-pop hr-menu" role="menu" aria-label={t('moreTools')} onClick={event => { if ((event.target as HTMLElement).closest('.hr-menu-head button')) setOpen(false); }}>
       {head && <div className="hr-menu-head" role="none">{head}</div>}
@@ -75,5 +76,5 @@ export function MoreMenu({ items, label, children, head }: { items: readonly Men
         <button type="button" role="menuitem" className={item.danger ? 'is-danger' : undefined} disabled={item.disabled} onClick={() => { setOpen(false); item.run(); }}>
           <Icon name={item.icon} size={15} /><span>{item.label}</span>{item.kbd && <kbd>{item.kbd}</kbd>}</button></div>)}
     </div>}
-  </div>;
+  </div></>;
 }

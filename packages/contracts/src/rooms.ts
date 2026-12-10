@@ -2,7 +2,7 @@ import { BUILTIN_SOUNDS, LibrarySoundSchema, MAX_OWN_REACTIONS } from './party-e
 import { HangmanWordSchema } from './minigames/hangman/hangman.js';
 import { UndercoverPairSchema } from './minigames/undercover/undercover.js';
 import { z } from 'zod';
-import { GameIdSchema, GameErrorCodeSchema, SessionViewSchema } from './game.js';
+import { GameIdSchema, GameErrorCodeSchema, SessionViewSchema, UNDO_STEPS } from './game.js';
 import { PlayerLookSchema } from './players.js';
 import { ArcadeLinkSchema } from './arcade.js';
 import { TranslatedTextsSchema } from './presentation.js';
@@ -119,6 +119,8 @@ export const RoomSnapshotSchema = z.object({
   runningOrder: z.array(RunningOrderRowSchema).max(200).optional(),
   // The host went back to the lobby: this room has ended and everyone moves into this one (phones and the shared screen follow by themselves).
   nextRoom: GameIdSchema.nullable(),
+  // Host only: the latest step that can still be undone (its commandId, which step, and until when the toast offers it). Absent on older servers.
+  undo: z.object({ commandId: GameIdSchema, step: z.enum(UNDO_STEPS), until: z.string().datetime() }).strict().nullable().optional(),
   roomClosed: z.boolean().optional(),
   tryout: z.literal(true).optional(),
   // An arcade round: its lobby, and whether this phone is the leader who runs the round (absent outside the arcade).

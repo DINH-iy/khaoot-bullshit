@@ -12,12 +12,17 @@ import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/record
 const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
 import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot } from '@party/contracts';
 
+/** How long an action may wait for the server before it shows as “Not confirmed yet”. */
+const LATE_MS = 2500;
+
 export function useRoom(sessionId: string | undefined, display = false) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot>(); const [connection, setConnection] = useState('Connecting');
   const [deniedSession, setDeniedSession] = useState<string>();
   const [seatTaken, setSeatTaken] = useState(false);
   const [message, setMessage] = useState(''); const [samples, setSamples] = useState<number[]>([]); const [reconnects, setReconnects] = useState(0); const [attempt, setAttempt] = useState(0);
-  const [pending, setPending] = useState<GameCommand>(); const [saving, setSaving] = useState(false); const [clockOffset, setClockOffset] = useState(0); const [confirmMs, setConfirmMs] = useState<number | null>(null);
+  const [pending, setPending] = useState<GameCommand>(); const [saving, setSaving] = useState(false);
+  // The action waits longer than LATE_MS for the server (or the connection is down): “Not confirmed yet” (board HostRoomRetry).
+  const [late, setLate] = useState(false); const lateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); const [clockOffset, setClockOffset] = useState(0); const [confirmMs, setConfirmMs] = useState<number | null>(null);
   // Live minigame signals: GO the moment it happens, and the running tap counts of a race.
   // Counts challenge updates pushed to this phone; the challenges sheet reloads when it changes.
   const [displayMusic, setDisplayMusic] = useState<MusicProgress>();
@@ -36,6 +41,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   const storageKey = `party_pending_${sessionId ?? ''}`;
   const remember = useCallback((command?: GameCommand) => {
     pendingRef.current = command; setPending(command);
+    if (!command) { clearTimeout(lateTimer.current); setLate(false); }
     try { if (command) localStorage.setItem(storageKey, JSON.stringify(command)); else localStorage.removeItem(storageKey); }
     catch { setMessage(r('noRetain')); }
   }, [storageKey]);
@@ -45,9 +51,21 @@ export function useRoom(sessionId: string | undefined, display = false) {
     setDisplayMusic(undefined);
     setDeniedSession(undefined); setSeatTaken(false);
     if (!sessionId) return;
-    try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); } } } catch { /* Online submission remains available. */ }
+    try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); setLate(true); } } } catch { /* Online submission remains available. */ }
     let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined;
     let sawPlaying = false; let admissionRetries = 0; let admissionTimer: ReturnType<typeof setTimeout> | undefined;
+    // An action the server did not confirm in time is sent again by itself, with the same command id: the server
+    // answers a repeat with its first receipt, so it can never happen twice. A confirmation or a refusal ends it.
+    let retryTimer: ReturnType<typeof setTimeout> | undefined; let retries = 0;
+    const retryLater = (command: GameCommand) => {
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => { if (mounted && socket.connected && pendingRef.current?.commandId === command.commandId) transmit(command); }, Math.min(5000, 1000 * 2 ** retries++));
+    };
+    const markLate = (command: GameCommand, now = false) => {
+      clearTimeout(lateTimer.current);
+      if (now) { setLate(true); return; }
+      lateTimer.current = setTimeout(() => { if (mounted && pendingRef.current?.commandId === command.commandId) setLate(true); }, LATE_MS);
+    };
     const socket = io({ autoConnect: false, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: 20, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000 }); socketRef.current = socket;
     const denyAccess = (cause: unknown) => {
       // A seat taken over on another phone says so (board StDenied); any other refusal leaves the room quietly.
@@ -70,16 +88,18 @@ export function useRoom(sessionId: string | undefined, display = false) {
       socket.timeout(5000).emit(event, input, (error: Error | null, reply: RoomReply<T>) => {
         const ms = Math.round(performance.now() - start);
         logged(event, input, error ? 'timeout' : !reply ? 'invalid reply' : reply.ok ? 'ok' : reply.error.code, ms);
-        if (error) reject(new Error(r('notConfirmedReconnect')));
+        if (error) reject(Object.assign(new Error(r('notConfirmedReconnect')), { timedOut: true }));
         else if (!reply?.ok) reject(new Error(reply && !reply.ok ? reply.error.code : r('invalidReply'))); else resolve(reply.data);
       });
     });
     const transmit = (command: GameCommand, attempt = 0) => {
-      if (!socket.connected) { setSaving(false); setMessage(r('retained')); return; }
+      if (!socket.connected) { setSaving(false); setMessage(r('retained')); markLate(command, true); return; }
       setSaving(true); const start = performance.now();
+      markLate(command, retries > 0);
       void emit('room.command', command).then(data => {
         const receipt = CommandReceiptSchema.parse(data);
         if (!mounted || receipt.commandId !== pendingRef.current?.commandId) return;
+        retries = 0; clearTimeout(retryTimer);
         // Buttons stay disabled until the screen shows the result, so a quick next press is based on the new state.
         // A confirmed action needs no message; its timing goes to the connection details.
         remember(); setMessage(''); setConfirmMs(Math.round(performance.now() - start)); return sync();
@@ -97,7 +117,10 @@ export function useRoom(sessionId: string | undefined, display = false) {
             remember(next); transmit(next, attempt + 1);
           }).catch(() => { if (mounted) { remember(); setMessage(r('notConfirmedCheck')); requestSync(); } });
           return;
-        } setMessage(refusalText(error, 'notConfirmed'));
+        }
+        // No answer in time: the action stays and goes again by itself (same id).
+        if ((error as { timedOut?: boolean }).timedOut) { markLate(command, true); retryLater(command); } else { retries = 0; clearTimeout(retryTimer); }
+        setMessage(refusalText(error, 'notConfirmed'));
         if (error instanceof Error && ['REVISION_CONFLICT', 'INVALID_STATE', 'ALREADY_SUBMITTED', 'ALREADY_JUDGED', 'INELIGIBLE', 'FORBIDDEN', 'INVALID_SUBMISSION', 'COMMAND_KEY_REUSED', 'TOO_LATE', 'ALREADY_DECIDED', 'DECISION_PENDING'].includes(error.message)) { remember(); requestSync(); }
       }).finally(() => { if (mounted) setSaving(false); });
     };
@@ -107,6 +130,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const data = await emit<{ receipt: unknown }>('room.receipt', { commandId: command.commandId }); if (!mounted) return;
       if (data.receipt) { const receipt = CommandReceiptSchema.parse(data.receipt); if (receipt.commandId === command.commandId) { remember(); setMessage(r('restored')); } }
       else if (command.type === 'submission.submit' && state.view.stage?.id === command.stageRunId && state.view.stage.status === 'ACTIVE' && state.view.status === 'RUNNING') transmit(command);
+      // A host action kept while the connection was down goes now, with the same id; the server refuses it if the room moved on.
+      else if ('expectedRevision' in command && command.type !== 'session.create') transmit(command);
       else setMessage(r('previous'));
     };
     const sync = async () => {
@@ -196,9 +221,11 @@ export function useRoom(sessionId: string | undefined, display = false) {
     const interval = setInterval(() => { void heartbeat(); requestSync(); }, 10000);
     const foreground = () => { if (!document.hidden) { if (!socket.connected) socket.connect(); reconciled = false; requestSync(); void heartbeat(); } };
     document.addEventListener('visibilitychange', foreground); window.addEventListener('online', foreground); socket.connect();
-    return () => { mounted = false; setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
+    return () => { mounted = false; clearTimeout(retryTimer); clearTimeout(lateTimer.current); setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
-  return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, message, samples, reconnects, pending, saving, clockOffset, confirmMs, go, progress, challengeTick,
+  return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, message, samples, reconnects, pending, saving, clockOffset,
+    /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
+    late: Boolean(pending) && late, confirmMs, go, progress, challengeTick,
     /** A tap race's running count; fire-and-forget, the final result is the saved one. */
     // Not volatile: a report waits for a busy connection instead of being dropped, so the server sees every tap it can.
     sendTaps(stageRunId: string, count: number) { socketRef.current?.emit('minigame.taps', { stageRunId, count }); },
@@ -215,7 +242,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     sendReaction(reaction: number) { socketRef.current?.volatile.emit('room.react', { reaction }); },
     /** A stroke of a Pass the pencil turn while it is drawn (others see it grow); `stroke: null` with a smaller `count` is an undo. */
     sendStroke(message: { stageRunId: string; turn: number; strokeId: number; stroke: unknown; count: number }) { socketRef.current?.volatile.emit('drawing.stroke', message); },
-    send(command: GameCommand) { if (pendingRef.current) return; basisRef.current = basisOf(latestRef.current); remember(command); sendRef.current(command); }, retry() { if (pendingRef.current) sendRef.current(pendingRef.current); },
+    send(command: GameCommand) { if (pendingRef.current) return; basisRef.current = basisOf(latestRef.current); remember(command); sendRef.current(command); }, retry() { if (!pendingRef.current) return; if (socketRef.current && !socketRef.current.connected) socketRef.current.connect(); else sendRef.current(pendingRef.current); },
     discard() { remember(); setMessage(r('discarded')); }, reconnect() { socketRef.current?.disconnect().connect(); },
   };
 }

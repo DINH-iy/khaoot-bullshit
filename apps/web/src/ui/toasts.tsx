@@ -11,7 +11,10 @@ export interface ToastMessage {
   undo?: () => void;
   /** Another action, such as “Check again”. */
   action?: { label: string; run: () => void };
+  /** How long it stays (ms) instead of its tone's time: an Undo the server offers for less than 6 s (it was taken a moment ago). */
+  stayMs?: number;
 }
+const lifetimeOf = (toast: ToastMessage) => toast.stayMs ?? toastLifetime(toast.tone, { undo: Boolean(toast.undo), action: Boolean(toast.action) });
 const TONE_ICON: Record<ToastTone, IconName | null> = { info: 'info', ok: 'check', warn: 'triangle-alert', error: 'circle-x', busy: null };
 
 /** Toasts for one screen: `show` adds one (or replaces one with the same id), each leaves by itself after its time. */
@@ -26,7 +29,7 @@ export function useToasts() {
   const show = useCallback((toast: ToastMessage) => {
     window.clearTimeout(timers.current.get(toast.id));
     setToasts(list => [...list.filter(entry => entry.id !== toast.id), toast]);
-    const lifetime = toastLifetime(toast.tone, { undo: Boolean(toast.undo), action: Boolean(toast.action) });
+    const lifetime = lifetimeOf(toast);
     if (lifetime !== null) timers.current.set(toast.id, window.setTimeout(() => dismiss(toast.id), lifetime));
   }, [dismiss]);
   useEffect(() => () => { for (const timer of timers.current.values()) window.clearTimeout(timer); }, []);
@@ -42,7 +45,7 @@ export function ToastStack({ toasts, dismiss }: { toasts: (ToastMessage & { leav
 export function Toast({ toast, dismiss }: { toast: ToastMessage & { leaving?: boolean }; dismiss: () => void }) {
   const t = useTexts(UI_TEXTS);
   const icon = toast.undo ? 'undo-2' : TONE_ICON[toast.tone];
-  const lifetime = toastLifetime(toast.tone, { undo: Boolean(toast.undo), action: Boolean(toast.action) });
+  const lifetime = lifetimeOf(toast);
   return <div className={`ui-toast ${toast.tone}${toast.leaving ? ' leaving' : ''}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
     {toast.tone === 'busy' ? <Icon name="loader-circle" size={16} className="ui-spinner" /> : icon && <Icon name={icon} size={16} />}
     <span className="ui-toast-text">{toast.text}</span>

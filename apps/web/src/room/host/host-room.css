@@ -1,8 +1,17 @@
 /*
- * The host's screen during a game (canvas page 16, boards HostRoom*). Sizes, spacing and type are the boards'; the
- * colours are the game's look (the --r-* variables), as decided for every host screen (DIFFERENCES.md):
- * board --chrome → --r-surface, --panel → --r-card, --soft → --r-card-strong, --border → --r-line.
+ * The host's screen during a game (canvas page 16, boards HostRoom*) and in the lobby (page 15). Sizes, spacing and type
+ * are the boards'. The colours are the app's own (owner, 10 Dec 2026): the room's --r-* variables point at the --ui-*
+ * tokens, light or dark as chosen in the app: board --chrome → --r-surface, --panel → --r-card, --soft → --r-card-strong,
+ * --border → --r-line. Only the shared screen in the frame wears the game's look: its own .room sets them again.
  */
+.room.hr-app {
+  --r-bg1: var(--ui-bg); --r-bg2: var(--ui-panel); --r-surface: var(--ui-chrome); --r-card: var(--ui-panel); --r-card-strong: var(--ui-soft); --r-line: var(--ui-border);
+  --r-text: var(--ui-text); --r-muted: var(--ui-muted); --r-accent: var(--ui-accent); --r-accent-ink: var(--ui-on-accent); --r-ok: var(--ui-ok); --r-bad: var(--ui-danger);
+  --r-font: var(--ui-font); --r-heading-font: var(--ui-font); --r-scale: 1; --r-radius: 12px;
+  background: var(--ui-bg); color: var(--ui-text); font-family: var(--ui-font);
+}
+/* The shared screen in the frame is drawn as the TV draws it: the device's light or dark, not the host's choice. */
+.hr-screen-scaler > .room { color-scheme: light dark; }
 .room.hr { --hr-pad: 22px; position: fixed; inset: 0; display: grid; grid-template-rows: 56px minmax(0, 1fr); min-height: 0; padding: 0; font-size: 14px; overflow: hidden; }
 /* The room's own button and field styles (min-height 48, padding) are not the boards': every host button sets its own. */
 .room.hr :where(.hr-ghost, .hr-button, .hr-ink, .hr-room-code, .hr-primary, .hr-icon, .hr-switch, .hr-screen-size, .hr-tabs button, .hr-time-chips button, .hr-menu button) { min-height: 0; padding: 0; }
@@ -29,6 +38,7 @@
 @keyframes hr-pop { from { opacity: 0; transform: scale(.97); } }
 @keyframes hr-swap { from { opacity: 0; transform: translateY(4px); } }
 @keyframes hr-tick { 50% { opacity: .55; } }
+@keyframes hr-fade { from { opacity: 0; } }
 
 /* The bar on top: p. menu, the game and its connection, the room code, Pause, Room settings. */
 .hr-bar { display: flex; align-items: center; gap: 12px; padding: 0 14px; background: var(--r-surface); border-bottom: 1px solid var(--r-line); min-width: 0; }
@@ -37,7 +47,10 @@
 .hr-bar .hr-menu { top: 40px; bottom: auto; left: 0; transform-origin: top left; }
 .hr-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .hr-title-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hr-title-state { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--r-muted); white-space: nowrap; }
+.hr-title-state { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--r-muted); white-space: nowrap; overflow: hidden; }
+/* The big button and the toast show a waiting action; the bar only turns its dot amber. */
+.hr-conn-menu .saving-spinner { display: none; }
+.hr-sheet-scrim { display: none; }
 .hr-conn { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; } .hr-conn.is-warn { background: #f59e0b; }
 .hr .hr-room-code { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--r-card-strong); font-size: 12px; color: var(--r-muted); }
 .hr-room-code strong { font: 800 15px ui-monospace, Menlo, monospace; letter-spacing: .1em; color: var(--r-text); }
@@ -142,7 +155,7 @@
 .hr-scores ol.scoreboard > li::before { content: counter(hr-place); font-size: 12px; font-weight: 700; color: var(--r-muted); font-variant-numeric: tabular-nums; }
 .hr-scores ol.scoreboard > li:first-child { background: color-mix(in srgb, var(--r-accent) 12%, transparent); }
 .hr-scores ol.scoreboard .score-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hr-scores ol.scoreboard .score-points { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hr-scores ol.scoreboard .score-points { color: var(--r-text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hr-scores .scoreboard-compact > button { width: 100%; height: 34px; margin-top: 4px; border: 1px solid var(--r-line); border-radius: 9px; background: none; font-size: 13px; font-weight: 600; }
 .hr-players { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .hr-player { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; border-radius: 9px; }
@@ -168,7 +181,18 @@
 /* Requests (a new phone for a seat, a name to sign in as) above the tabs: they need the host now. */
 .hr-side .seat-requests, .hr-side .name-requests { padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, #f59e0b 55%, var(--r-line)); background: color-mix(in srgb, #f59e0b 8%, var(--r-card)); }
 
-/* Messages: one dark pill at the bottom of the middle (board HostRoomRetry). */
+/* Messages: one ink pill at the bottom of the middle (boards HostRoomRetry, …Revealed): dark on a light screen, light on a dark one. */
+.hr-toasts .ui-toast-stack { position: static; translate: none; width: auto; max-width: min(560px, calc(100vw - 32px)); }
+.hr-toasts .ui-toast, .hr-toasts .ui-toast.warn { min-height: 0; padding: 7px 7px 7px 14px; border-radius: 12px; background: light-dark(#18181b, #ededf0); color: light-dark(#fff, #17171b);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .25); font-size: 13px; font-weight: 500; }
+.hr-toasts .ui-toast:not(:has(button)) { padding-right: 14px; }
+.hr-toasts .ui-toast .ui-toast-text { min-width: 0; padding: 3px 0; }
+/* The retry toast goes by itself once the server answers (board HostRoomRetry): no ✕. */
+.hr-toasts .ui-toast .ui-toast-close { display: none; }
+.hr-toasts .ui-toast.ok > .app-icon { color: #4ade80; } .hr-toasts .ui-toast.warn > .app-icon { color: #fbbf24; } .hr-toasts .ui-toast.info > .app-icon { color: inherit; opacity: .75; }
+.room.hr .hr-toasts .ui-toast button { min-height: 0; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; font-size: 12px; }
+/* While the server has not confirmed the big step, the button keeps it and says so; it is not greyed. */
+.hr .hr-primary.is-unconfirmed:disabled { opacity: 1; background: color-mix(in srgb, var(--r-accent) 78%, var(--r-card)); }
 .hr-toasts { position: fixed; left: 50%; bottom: 28px; z-index: 40; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(calc(100 * var(--vw, 1vw)) - 32px); pointer-events: none; }
 .hr-toasts > * { pointer-events: auto; }
 .hr-toasts .room-toasts { position: static; transform: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -231,9 +255,22 @@
   .hr-dock .hr-pop { position: fixed; left: 0; right: 0; bottom: 0; width: auto; border-radius: 22px 22px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); transform-origin: bottom center; }
   .hr-dock .hr-menu-head { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 10px; }
   .hr-dock .hr-menu-head .hr-pop-title { font-size: 17px; font-weight: 650; }
+  .hr-dock .hr-menu-label { font-weight: 600; }
+  .hr-dock .hr-sheet-scrim { display: block; position: fixed; inset: 0; z-index: 19; background: var(--ui-scrim); animation: hr-fade 160ms ease-out both; }
+  .hr-dock .hr-menu { gap: 0; padding: 8px 16px calc(28px + env(safe-area-inset-bottom)); }
+  .hr-dock .hr-menu::before { content: ""; width: 36px; height: 5px; margin: 0 auto 4px; border-radius: 999px; background: var(--r-line); }
+  /* The tools as one card of rows (52 px, a quiet line between them). */
+  .hr-dock .hr-menu > div[role=none]:not(.hr-menu-head) { border-inline: 1px solid var(--r-line); overflow: hidden; }
+  .hr-dock .hr-menu-head + div[role=none] { border-top: 1px solid var(--r-line); border-radius: 14px 14px 0 0; }
+  .hr-dock .hr-menu > div[role=none]:last-child { border-bottom: 1px solid var(--r-line); border-radius: 0 0 14px 14px; }
+  .hr-dock .hr-menu-head + div[role=none]:last-child { border-radius: 14px; }
+  .hr .hr-dock .hr-menu > div[role=none]:not(.hr-menu-head, :last-child) > button { border-bottom: 1px solid var(--ui-border-soft); }
+  .hr .hr-dock .hr-menu button[role=menuitem] { gap: 12px; padding: 0 14px; border-radius: 0; }
+  .hr-dock .hr-menu-sep { display: none; }
+  .hr-dock .hr-menu button[role=menuitem] .app-icon { width: 18px; height: 18px; }
   .hr .hr-dock .hr-menu-head .hr-time-chips button { height: 44px; padding: 0; justify-content: center; border: 1px solid var(--r-line); border-radius: 12px; text-align: center; font-size: 14px; }
   .hr .hr-dock .hr-menu button { height: 52px; font-size: 15px; }
-  .hr-toasts { bottom: 170px; }
+  .hr-toasts { bottom: 160px; width: calc(100% - 32px); }
 }
 
 /* A player's tools as a menu (board LobbyHostRequest), in the lobby's ••• popup and the Players tab. */

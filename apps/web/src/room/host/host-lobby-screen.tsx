@@ -28,7 +28,7 @@ type T = ReturnType<typeof useTexts<keyof typeof HOST_LOBBY_TEXTS.en>>;
  * The host's lobby (canvas page 15, boards LobbyHost, LobbyHostRequest, LobbyHost30, and on a phone LobbyHostPhone,
  * …PhonePlayers): the same top bar as during the game; the players on the left, each with a ••• for their tools; on
  * the right the big Start, what is ready, how to invite and what phones do while waiting. On a phone: the code, the
- * checks and the players behind one row, with Start pinned at the bottom. Colours are the game's look.
+ * checks and the players behind one row, with Start pinned at the bottom. Colours are the app's (light or dark), not the game's.
  */
 export function HostLobbyScreen({ connectionMenu, state, disabled, connection, menu, send, onError, start, onSettings, onInvite, requests, benchHref, music, playersRef, className, style, rootRef, children }: {
   state: RoomSnapshot; disabled: boolean; connection: { ok: boolean; slow: boolean }; menu: readonly MenuItem[]; send: Send; onError: (message: string) => void;

@@ -84,7 +84,6 @@ Reasons used below:
 |---|---|---|---|
 | Join screen | Name counter /20; “hosted by …” | /40; no host name | 40 is the server's limit; no data: the server has no host name. |
 | Join screen | No such links | *Sign in as owner* on this computer, *Take over my seat* once the room is known | App behaviour: the canvas has no way in to those screens. |
-| Host's own screens (lobby, Room settings, host controls) | The neutral app colours with a white bar | The game's look | Owner's decision (9 Dec 2026): without a shared screen the host's screen is what the room looks at. |
 | Import | Four steps, *Import and open* | Five steps, *Import* | The fifth step explains the check; the button opens the editor. |
 | Built-in covers | Each game in its own style (fonts, stripes, dots) | The board's cover colours as a gradient, the app's font | The built-in games have no look of their own (they play in the default style); the colours are for the cover only, so the stage does not change. |
 | Your games rows | “Your version of a built-in game · 12 scenes”, “made with an AI” | Who made it and the rounds (“By you · 6 rounds”) | No data: the list has no scene count or origin; the owner asked to see who made each game. |
@@ -177,7 +176,11 @@ Reasons used below:
 | Running order | The whole evening listed | Played and playing scenes, then only what certainly follows; at a party choice “The rest follows the party choice” until it is decided | Flows branch. |
 | Head over the screen | “Music Mayhem · question 4 of 8” | “Quiz · question 4 of 8” (the scene's kind, or its title) | No data: scenes have no names. |
 | Shared screen in the frame | A drawing of the question | The shared screen itself, drawn at this window's width (960–1440) and scaled; *Show it big* (corner button) fills the window | “Same as the shared screen”; a host whose screen is the one the room sees can still show it big. |
-| Colours | Neutral app colours, light or dark | The game's look | Owner's decision (9 Dec 2026), see 06. |
+| After the big step | *Saved* | “Answers closed”, “Answer revealed” or “Moved on” with Undo and its countdown | ★ Undo toasts (FEATURES.md); *Saved* shows after a room setting changes (as on HostRoomRevealed). |
+| Undo | — | Not offered when a minigame or duel closes, for a party choice's announcement, for a Next into making teams, a party choice or a duel, or for the Next that ends the game | Those steps set up more than their scene (teams, a tally, a match, chips paid out); taking them back could leave the room half undone. |
+| Not confirmed yet | The big button keeps its words (“Close answers”) | It says “Not confirmed yet” with a spinner | Owner's request (10 Dec 2026): the button keeps the action and says so. |
+| Not confirmed yet | The time box and *Reveal straight away* as usual | Greyed until the server answers | One host action at a time: a second one could be based on a room that has already changed. |
+| Paused | *Close answers* stays the big step | *Resume* is the big step | The server does not close answers while the room is paused. |
 | Next step when revealed | *Show scores first* next to *Next* | Only *Next* | App behaviour: the room has no “scores before the next round” step; a scoreboard is a scene the author places. |
 | More menu | *Show scores on screen now* | Not there; *Reopen answers without a time limit*, *Call a break* and *Spin the wheel* are | Same; the others are today's host tools that the board has no place for. |
 | Scores tab | “After question 3”, *Give or take points…* | “Scores so far”, *Correct scores* | No data: flows branch, rounds have no number; the button is today's text. |

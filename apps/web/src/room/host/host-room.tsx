@@ -20,11 +20,13 @@ export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'cl
  * The host's screen during a game (canvas page 16, boards HostRoom, …Closed, …Revealed, …Time, …Lobby, …Retry and the
  * phone boards HostRoomPhone, …Tools, …PhoneRetry). On a wide screen three columns: the running order; the shared
  * screen as it is now, who answered, the round's tools and one big next step; the room's tabs. On a phone: the screen,
- * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the game's look.
+ * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the app's (light or dark); only the shared screen in the frame wears the game's look.
  */
-export function HostRoom({ state, stage, remaining, disabled, connection, send, onTimer, step, skip, onReopen, onBreak, onLobby, screen, screenClass, screenStyle,
-  panels, requests, toasts, music, onError, onSettings, onInvite, menu, className, style, rootRef, connectionMenu }: {
+export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, onReopen, onBreak, onLobby, screen, screenClass, screenStyle,
+  panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu }: {
   state: RoomSnapshot; stage: Stage | null | undefined; remaining: number | null; disabled: boolean;
+  /** The type of the host's action the server has not confirmed in time (it is kept and sent again), or null. */
+  unconfirmed: string | null; onSaved: () => void;
   connection: { ok: boolean; slow: boolean }; send: Send; onTimer: (change: TimerChange) => void;
   step: HostStep | null; skip: (() => void) | null; onReopen: ((ms: number | null) => void) | null; onBreak: () => void; onLobby: (() => void) | null;
   screen: ReactNode; screenClass: string; screenStyle?: CSSProperties | undefined; panels: ReactNode; requests: ReactNode; toasts: ReactNode;
@@ -52,7 +54,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, send, 
   const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P' }[step.kind as 'close'] : undefined;
   const morePart = moreQuestions(stage);
   // “Next: question 5” (board HostRoomRevealed); its name stays “Next”, the hint under the tools says where it goes.
-  const stepLabel = step?.kind === 'next' && morePart ? <>{step.label}<span aria-hidden="true">{t('nextPartSuffix', { part: morePart })}</span></> : step?.label;
+  const stepLabel = step?.kind === 'next' && morePart ? <span>{step.label}<span aria-hidden="true">{t('nextPartSuffix', { part: morePart })}</span></span> : step?.label;
   const items: MenuItem[] = [
     ...(onReopen ? [{ key: 'reopen', label: t('reopen30'), icon: 'undo-2' as const, run: () => onReopen(30_000) }, { key: 'reopen-free', label: t('reopenNoLimit'), icon: 'infinity' as const, run: () => onReopen(null) }] : []),
     ...(skip ? [{ key: 'skip', label: t('skip'), icon: 'skip-forward' as const, run: skip, kbd: 'S' }] : []),
@@ -87,10 +89,14 @@ export function HostRoom({ state, stage, remaining, disabled, connection, send, 
   const heading = headingFor(state, stage, t);
   const kicker = stage ? [now ? rowName(now, t) : state.view.title, stage.part ? t('partOf', { part: stage.part.index, count: stage.part.count }).toLowerCase() : null].filter(Boolean).join(' · ') : state.view.title;
   const hint = hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
-  const connText = !connection.ok ? t('offline') : connection.slow ? t('slow') : `${t('connected')} · ${t(paused ? 'paused' : status === 'FINISHED' ? 'finished' : 'playing')}`;
-  const connTone = !connection.ok || connection.slow ? 'warn' : 'ok';
+  // “Connected · playing”, “Paused” (board HostRoomLobby), “Slow connection · retrying” (board HostRoomRetry).
+  const connText = !connection.ok ? t('offline') : connection.slow || unconfirmed ? t('slow') : paused ? t('paused') : `${t('connected')} · ${t(status === 'FINISHED' ? 'finished' : 'playing')}`;
+  const connTone = !connection.ok || connection.slow || unconfirmed ? 'warn' : 'ok';
+  // The big button keeps its action while the server has not confirmed it (board HostRoomRetry): it says so.
+  const waiting = Boolean(step && unconfirmed && STEP_COMMAND[step.kind] === unconfirmed);
   const answered = stage ? <Answered state={state} stage={stage} /> : null;
-  const primaryButton = step && <button type="button" className="hr-primary" disabled={disabled || step.blocked} onClick={step.run}>{stepLabel}{stepKey && <kbd aria-hidden="true">{stepKey}</kbd>}</button>;
+  const primaryButton = step && <button type="button" className={`hr-primary${waiting ? ' is-unconfirmed' : ''}`} disabled={disabled || step.blocked} aria-busy={waiting || undefined} onClick={step.run}>
+    {waiting ? <><Icon name="loader-circle" size={16} className="ui-spinner" />{t('notConfirmed')}</> : <>{stepLabel}{stepKey && <kbd aria-hidden="true">{stepKey}</kbd>}</>}</button>;
   const tools = <div className="hr-tools" role="toolbar" aria-label={t('moreTools')}>
     {(timed || clockShown) && <TimeBox remaining={timed ? remaining : 0} quickSeconds={state.settings.quickTimeSeconds} canChange={timed && running} disabled={disabled} onTimer={onTimer} openSignal={timeSignal} />}
     <MoreMenu items={items} head={timed && remaining !== null ? <>
@@ -119,7 +125,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, send, 
         {stage?.hostNotes && <details className="hr-notes" key={stage.id} open><summary>{t('notes')}<Icon name="chevron-down" size={14} /></summary><p tabIndex={0}>{stage.hostNotes}</p></details>}
         {panels}
       </div>
-      <HostTabs state={state} disabled={disabled} send={send} onError={onError} music={music} onAllSettings={onSettings} top={requests} />
+      <HostTabs state={state} disabled={disabled} send={send} onError={onError} onSaved={onSaved} music={music} onAllSettings={onSettings} top={requests} />
     </div>
     <div className="hr-dock">{tools}</div>
     <div className="hr-toasts">{toasts}</div>
@@ -154,13 +160,16 @@ function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
   </div>;
 }
 
+/** The command each kind of next step sends, to tell which button an unconfirmed action belongs to. */
+const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', explain: 'stage.explained', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance' };
+
 type T = ReturnType<typeof useTexts<keyof typeof HOST_ROOM_TEXTS.en>>;
 /** What is happening now, in a few words, over the screen. */
 function headingFor(state: RoomSnapshot, stage: Stage | null | undefined, t: T): string {
   if (state.view.status === 'FINISHED') return t('hFinished');
   if (state.break.active) return t('hBreak');
-  if (state.view.status === 'PAUSED') return t('hPaused');
-  if (!stage) return t('hShowing');
+  // Paused, the heading still says what the round is at (board HostRoomLobby); the bar says Paused.
+  if (!stage) return t(state.view.status === 'PAUSED' ? 'hPaused' : 'hShowing');
   if (stage.teams?.forming) return t('hTeams');
   if (stage.explain) return t('hExplain');
   if (stage.revealed) return t(stage.kind === 'collect' && stage.input?.kind === 'choice' ? 'hRevealed' : 'hResults');

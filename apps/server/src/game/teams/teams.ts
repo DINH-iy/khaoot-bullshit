@@ -271,7 +271,7 @@ export async function teamContext(tx: Transaction, stage: { lineupId: string | n
   return { lineupId: stage.lineupId, ...play, teamOf, members, captainOf };
 }
 
-export interface Award { playerId?: string; teamId?: string; lineupId?: string; amountMilli: bigint; stageRunId: string | null; awardKey: string; reason: string; kind?: 'AWARD' | 'ADJUSTMENT' }
+export interface Award { playerId?: string; teamId?: string; lineupId?: string; amountMilli: bigint; stageRunId: string | null; awardKey: string; reason: string; kind?: 'AWARD' | 'ADJUSTMENT' | 'REVERSAL'; reversesEntryId?: string }
 /**
  * Where points go. Solo: the player. In a team round the round's setting decides:
  * the team, each member, or both. A captain's answer counts for the whole team.

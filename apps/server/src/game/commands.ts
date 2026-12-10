@@ -24,6 +24,7 @@ import { actorKey, EligibilitySchema, requireHost, VotePresentationSchema, type 
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
 import { explainsFirst, readExplain, withReady, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
+import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { formingCommand, gameLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
 
 export interface Effect {
@@ -34,6 +35,8 @@ export interface Effect {
   decision?: RouteDecisionEffect | null;
   // The host's verdict on one answer, saved with this command.
   verdict?: { submissionId: string; correct: boolean | null };
+  // Close answers, Reveal or Next: what to put back if the host presses Undo (undo.ts).
+  undo?: StepUndo | undefined;
 }
 
 // `number` counts runs in this session (1, 2, 3…); on a branching game it is not a position in the definition.
@@ -176,13 +179,15 @@ function drawingStartsAt(presentation: unknown): string | undefined {
 /** Reveals a stage; revealing a vote also puts names on the answers that were voted on. */
 // Never stamped before the close, even if the server clock stepped back since.
 const notBefore = (closedAt: Date | null, now: Date) => closedAt && closedAt > now ? closedAt : now;
-async function reveal(tx: Transaction, stage: StageRun, now: Date): Promise<void> {
+/** Returns the stages it revealed (for an undo). */
+async function reveal(tx: Transaction, stage: StageRun, now: Date): Promise<string[]> {
   const current = await tx.stageRun.findUniqueOrThrow({ where: { id: stage.id }, select: { closedAt: true } });
   await tx.stageRun.update({ where: { id: stage.id }, data: { revealedAt: notBefore(current.closedAt, now) } });
   const vote = VotePresentationSchema.safeParse(stage.presentation);
-  if (!vote.success) return;
+  if (!vote.success) return [stage.id];
   const source = await tx.stageRun.findFirst({ where: { id: vote.data.sourceStageRunId, sessionId: stage.sessionId, status: 'CLOSED', revealedAt: null }, select: { id: true, closedAt: true } });
   if (source) await tx.stageRun.update({ where: { id: source.id }, data: { revealedAt: notBefore(source.closedAt, now) } });
+  return source ? [stage.id, source.id] : [stage.id];
 }
 
 async function present(tx: Transaction, sessionId: string) {
@@ -354,6 +359,10 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(player, 'INELIGIBLE');
     return { ...empty, awards: [{ playerId: player.id, amountMilli: BigInt(command.amountMilli), stageRunId: null, awardKey: `adjust:${command.commandId}`, reason: command.reason, kind: 'ADJUSTMENT' }] };
   }
+  if (command.type === 'stage.undo') {
+    const undone = await undoStep(tx, session, actor, command, now);
+    return { ...empty, stageRunId: undone.stageRunId, awards: undone.awards };
+  }
   requireGame(session.status === 'RUNNING' || (command.type === 'stage.timer' && session.status === 'PAUSED'), 'INVALID_STATE');
   const stage = await tx.stageRun.findFirst({ where: { sessionId: session.id, id: command.stageRunId } });
   requireGame(stage && stage.nodeKey === session.currentNodeKey, 'INVALID_STATE');
@@ -435,13 +444,17 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(next !== 'DECISION_PENDING', 'DECISION_PENDING');
     if (stage.status === 'ACTIVE') await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, deadlineAt: null, pausedRemainingMs: null } });
     else if (stage.deadlineAt || stage.pausedRemainingMs !== null) await tx.stageRun.update({ where: { id: stage.id }, data: timerColumns(null, false, now) });
-    let awards: Award[] = [];
-    if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { await reveal(tx, stage, now); awards = await revealAwards(tx, stage, entry.stage); }
+    let awards: Award[] = []; let revealed: string[] = [];
+    if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { revealed = await reveal(tx, stage, now); awards = await revealAwards(tx, stage, entry.stage); }
     if (next === 'END') {
       await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null } });
       return { ...empty, awards };
     }
-    return { ...empty, awards, stageRunId: (await openStage(tx, session.id, stage.number + 1, next, definition, now)).id };
+    const opened = await openStage(tx, session.id, stage.number + 1, next, definition, now);
+    // Next can be undone when the scene it opened stands on its own: not one that starts by making teams, a party
+    // choice or a duel (those set up more than the scene itself). The end of the game pays chips: never undone.
+    const undoable = !readForming(opened.presentation) && !['route', 'duel', 'teams'].includes(next.stage.kind);
+    return { ...empty, awards, stageRunId: opened.id, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: opened.id }) } : {}) };
   }
   if (command.type === 'stage.close' || command.type === 'stage.timeout') {
     if (command.type === 'stage.timeout' && stage.status === 'CLOSED' && entry.stage.kind === 'duel') {
@@ -477,7 +490,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // A minigame draw is drawn as it closes and shown to everyone at once.
     const decision = choice ? await closeRoute(tx, definition, stage, choice, command.type === 'stage.timeout' ? 'timeout' : 'close') : null;
     if (choice?.decide.method === 'draw') await reveal(tx, stage, now);
-    return { ...empty, stageRunId: stage.id, decision };
+    // The host's own Close answers on a question, vote or challenge can be undone (a minigame or duel keeps playing by itself; a party choice is tallied).
+    const undoable = command.type === 'stage.close' && !choice && ['collect', 'vote', 'challenge'].includes(entry.stage.kind);
+    return { ...empty, stageRunId: stage.id, decision, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed: [], opened: null }) } : {}) };
   }
   const forming = readForming(stage.presentation);
   if (command.type.startsWith('teams.')) {
@@ -555,8 +570,10 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
         requireGame(await tx.stageJudgment.count({ where: { stageRunId: stage.id, playerId: { in: eligible } } }) === eligible.length, 'INVALID_STATE');
       }
     }
-    await reveal(tx, stage, now);
-    return { ...empty, stageRunId: stage.id, awards: await revealAwards(tx, stage, entry.stage) };
+    const revealed = await reveal(tx, stage, now);
+    // The host's own Reveal can be undone (not an automatic one, and not a party choice's announcement).
+    const undoable = command.type === 'stage.reveal' && ['collect', 'vote', 'challenge', 'minigame'].includes(entry.stage.kind);
+    return { ...empty, stageRunId: stage.id, awards: await revealAwards(tx, stage, entry.stage), ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: null }) } : {}) };
   }
   if (command.type === 'stage.reopen') {
     // Once the answer has been shown, or a judgment recorded, the stage stays closed.

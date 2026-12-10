@@ -33,6 +33,8 @@ const EN = {
   sBreak: 'Break votes', sBreakSub: '{percent}% must agree', sAutoClose: 'End round soon after everyone answered', sAutoCloseSub: '{seconds} s after the last answer', sLocked: 'Set by the game; stays until the end',
   game: 'Game', settingFailed: 'The setting could not be changed. Try again.',
   hostMenu: 'Host menu', shareInvite: 'Shared screen & invite', testBench: 'Test with virtual phones', leave: 'Leave the room', closeRoom: 'Close the room',
+  partShort: '{part} of {count}', undoClose: 'Answers closed', undoReveal: 'Answer revealed', undoNext: 'Moved on', saved: 'Saved',
+  notConfirmed: 'Not confirmed yet', notConfirmedKept: 'Not confirmed yet. Your action is kept while we reconnect.', checkAgain: 'Check again',
   requests: 'Waiting for you', notes: 'Host notes', copied: 'Join link copied', renameMenu: 'Rename or new photo', kickMenu: 'Kick out', banMenu: 'Ban from this room',
 } as const;
 export const HOST_ROOM_TEXTS = defineTexts('host-room', EN, { nl: EN, de: EN, ro: EN });

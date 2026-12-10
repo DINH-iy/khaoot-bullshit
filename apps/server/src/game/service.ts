@@ -10,6 +10,7 @@ import { GameError, requireGame } from './errors.js';
 import type { Clock } from './timing.js';
 import { actorKey, authorize, checkRevision, requireHost, TrustedActorSchema, type TrustedActor } from './model.js';
 import { payGameChips } from '../side-games/earnings.js';
+import { freshAwardKeys } from './undo.js';
 
 export interface CommandObservation { type: string; outcome: 'COMMITTED' | 'REPLAYED' | GameErrorCode; durationMs: number }
 
@@ -70,14 +71,14 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
           const revision = session.revision + 1;
           const result = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: session.id, revision, type: command.type, stageRunId: effect.stageRunId, submissionId: effect.submissionId });
-          const saved = await tx.gameCommand.create({ data: { sessionId: session.id, commandKey: command.commandId, actorKey: key, type, requestHash, result } });
+          const saved = await tx.gameCommand.create({ data: { sessionId: session.id, commandKey: command.commandId, actorKey: key, type, requestHash, result, ...(effect.undo ? { undo: effect.undo } : {}) } });
           if (effect.verdict) await tx.answerVerdict.create({ data: { ...effect.verdict, sessionId: session.id, commandId: saved.id, revision } });
           if (effect.judgments?.length) await tx.stageJudgment.createMany({ data: effect.judgments.map(judgment => ({ ...judgment, sessionId: session.id, commandId: saved.id })) });
           // The route outcome references this command; the database allows exactly one per route run.
           if (effect.decision) await tx.routeDecision.create({ data: { ...effect.decision, voteSnapshot: effect.decision.voteSnapshot, sessionId: session.id, commandId: saved.id } });
-          if (effect.awards?.length) await tx.scoreEntry.createMany({ data: effect.awards.map(award => ({ sessionId: session.id, commandId: saved.id,
+          if (effect.awards?.length) await tx.scoreEntry.createMany({ data: (await freshAwardKeys(tx, session.id, effect.awards, command.commandId)).map(award => ({ sessionId: session.id, commandId: saved.id,
             recipientPlayerId: award.playerId ?? null, recipientTeamId: award.teamId ?? null, lineupId: award.lineupId ?? null,
-            stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD' })) });
+            stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD', reversesEntryId: award.reversesEntryId ?? null })) });
           // The game just ended: players earn their chips (rooms with chips on), now that the last points are saved.
           if (command.type === 'stage.advance' && (await tx.gameSession.findUniqueOrThrow({ where: { id: session.id }, select: { status: true } })).status === 'FINISHED') await payGameChips(tx, session.id, definition);
           await tx.gameSession.update({ where: { id: session.id }, data: { revision } });

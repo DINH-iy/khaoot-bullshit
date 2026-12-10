@@ -468,6 +468,8 @@ model GameCommand {
   type        String   @db.VarChar(80)
   requestHash String   @db.Char(64)
   result      Json     @db.JsonB
+  /// Close answers, Reveal or Next: what the step changed, so the host can take it back for a few seconds (game/undo.ts).
+  undo        Json?    @db.JsonB
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
 
   session   GameSession     @relation(fields: [sessionId], references: [id], onDelete: Restrict)
