@@ -28,7 +28,7 @@ type Feature = 'quiz' | 'order' | 'writing' | 'drawing' | 'uploads' | 'votes' | 
 export function gameFacts(definition: GameDefinition, builtInKey?: string): { features: Feature[]; minutes: number; colors: Colors } {
   const stages = allStages(definition).map(entry => entry.stage); const found = new Set<Feature>();
   for (const stage of stages) {
-    if (stage.kind === 'collect') found.add(({ choice: 'quiz', order: 'order', text: 'writing', drawing: 'drawing', media: 'uploads' } as const)[stage.input.kind]);
+    if (stage.kind === 'collect') found.add(({ choice: 'quiz', number: 'quiz', order: 'order', text: 'writing', drawing: 'drawing', media: 'uploads' } as const)[stage.input.kind]);
     if (stage.kind === 'vote') found.add('votes');
     if (stage.kind === 'minigame') { found.add('minigames'); if (stage.game === 'perfect-circle' || stage.game === 'relay-drawing') found.add('drawing'); }
     if (stage.kind === 'challenge') found.add('challenges');

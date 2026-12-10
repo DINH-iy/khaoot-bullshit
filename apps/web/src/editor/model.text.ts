@@ -3,7 +3,9 @@ import { defineTexts } from '../i18n/texts.js';
 // The editor's names for scene types and their kinds, the words on scene cards, and the starting content of a new
 // scene (model.ts). A new scene's question, answers and wheel entries are written in the language chosen when it is
 // added; after that they are the author's own text.
-export const MODEL_TEXTS = defineTexts('editor-model', {
+// Guess the number (redesign step 4.1): English only for now (OPEN_POINTS.md, language pass).
+const NUMBER = { tNumber: 'Guess the number', hNumber: 'Closest guess wins', nNumber: 'How tall is the Eiffel Tower?', kNumber: 'Guess the number', numberUnit: 'm' } as const;
+export const MODEL_TEXTS = defineTexts('editor-model', { ...NUMBER,
   tInfo: 'Cutscene or info', hInfo: 'Text on every screen', tQuiz: 'Quiz question', hQuiz: 'One correct answer; tiles, a list or true/false',
   tIntro: 'Intro', hIntro: 'Welcome players before the first round', nIntro: 'Welcome! Get ready to play.',
   tWriting: 'Writing round', hWriting: 'Jokes, captions, excuses', tUpload: 'Picture or video round', hUpload: 'Photos, GIFs, short videos',
@@ -30,7 +32,7 @@ export const MODEL_TEXTS = defineTexts('editor-model', {
   chooseMinigame: 'Choose a minigame', drawOf: 'Draw: {games}', voteOnAnswers: 'Vote on answers', hostNamesWinner: 'Host names the winner', hostPicks: 'host picks', randomPair: 'random pair', toBet: '{time} to bet',
   optionsN: '{count} options', routeLabel: '{option} route', rejoin: 'Rejoin · {kind}', partsN: '{count} parts · {line}',
 }, {
-  nl: { drawOf: 'Loting: {games}',
+  nl: { ...NUMBER, drawOf: 'Loting: {games}',
     tInfo: 'Tussenscène of info', hInfo: 'Tekst op elk scherm', tQuiz: 'Quizvraag', hQuiz: 'Eén goed antwoord; tegels, een lijst of waar/niet waar',
     tIntro: 'Intro', hIntro: 'Verwelkom spelers voor de eerste ronde', nIntro: 'Welkom! Maak je klaar om te spelen.',
     tWriting: 'Schrijfronde', hWriting: 'Grappen, onderschriften, smoesjes', tUpload: 'Foto- of videoronde', hUpload: 'Foto’s, GIF’s, korte video’s',
@@ -57,7 +59,7 @@ export const MODEL_TEXTS = defineTexts('editor-model', {
     chooseMinigame: 'Kies een minigame', voteOnAnswers: 'Stemmen op antwoorden', hostNamesWinner: 'De host wijst de winnaar aan', hostPicks: 'host kiest', randomPair: 'willekeurig tweetal', toBet: '{time} om te wedden',
     optionsN: '{count} opties', routeLabel: 'Route {option}', rejoin: 'Samenkomst · {kind}', partsN: '{count} delen · {line}',
   },
-  de: { drawOf: 'Auslosung: {games}',
+  de: { ...NUMBER, drawOf: 'Auslosung: {games}',
     tInfo: 'Zwischenszene oder Info', hInfo: 'Text auf jedem Bildschirm', tQuiz: 'Quizfrage', hQuiz: 'Eine richtige Antwort; Kacheln, eine Liste oder wahr/falsch',
     tIntro: 'Intro', hIntro: 'Begrüße die Spieler vor der ersten Runde', nIntro: 'Willkommen! Gleich geht’s los.',
     tWriting: 'Schreibrunde', hWriting: 'Witze, Bildunterschriften, Ausreden', tUpload: 'Foto- oder Videorunde', hUpload: 'Fotos, GIFs, kurze Videos',
@@ -84,7 +86,7 @@ export const MODEL_TEXTS = defineTexts('editor-model', {
     chooseMinigame: 'Wähle ein Minispiel', voteOnAnswers: 'Über Antworten abstimmen', hostNamesWinner: 'Der Host nennt den Sieger', hostPicks: 'Host wählt', randomPair: 'zufälliges Paar', toBet: '{time} zum Wetten',
     optionsN: '{count} Optionen', routeLabel: 'Weg {option}', rejoin: 'Zusammenführung · {kind}', partsN: '{count} Teile · {line}',
   },
-  ro: { drawOf: 'Tragere: {games}',
+  ro: { ...NUMBER, drawOf: 'Tragere: {games}',
     tInfo: 'Scenă intermediară sau info', hInfo: 'Text pe fiecare ecran', tQuiz: 'Întrebare de quiz', hQuiz: 'Un singur răspuns corect; plăci, o listă sau adevărat/fals',
     tIntro: 'Introducere', hIntro: 'Întâmpină jucătorii înainte de prima rundă', nIntro: 'Bun venit! Pregătiți-vă de joc.',
     tWriting: 'Rundă de scris', hWriting: 'Glume, descrieri, scuze', tUpload: 'Rundă cu poze sau video', hUpload: 'Poze, GIF-uri, videoclipuri scurte',

@@ -7,6 +7,8 @@ import { PlayerLookSchema } from './players.js';
 import { ArcadeLinkSchema } from './arcade.js';
 import { TranslatedTextsSchema } from './presentation.js';
 import { MusicMixSchema } from './media.js';
+/** The longest "Get ready" countdown before a round, in seconds. */
+export const GET_READY_MAX = 10;
 
 export const AutoRevealSecondsSchema = z.number().int().min(0).max(120);
 export const MAX_IDLE_CLOSE_MINUTES = 1440;
@@ -85,7 +87,7 @@ export const GAME_LOCKED_SETTINGS = ['autoClose', 'autoCloseSeconds'] as const;
  */
 export const RunningOrderRowSchema = z.object({
   key: z.string().min(1).max(128), state: z.enum(['done', 'now', 'next']),
-  kind: z.enum(['quiz', 'text', 'order', 'media', 'drawing', 'info', 'scoreboard', 'vote', 'minigame', 'challenge', 'duel', 'route', 'teams']),
+  kind: z.enum(['quiz', 'text', 'order', 'number', 'media', 'drawing', 'info', 'scoreboard', 'vote', 'minigame', 'challenge', 'duel', 'route', 'teams']),
   parts: z.number().int().min(1), part: z.number().int().min(1).optional(),
   title: z.string().max(2000).optional(), game: z.string().max(64).optional(), options: z.array(z.string().max(200)).max(8).optional(),
 }).strict();
@@ -100,7 +102,7 @@ export const RoomSnapshotSchema = z.object({
   birthdayVote: z.object({ voted: z.boolean(), ready: z.boolean() }).strict().optional(),
   hostPhone: z.boolean().optional(), hostPhonePlayerId: GameIdSchema.nullable().optional(),
   players: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40), connected: z.boolean(), look: PlayerLookSchema, canBan: z.boolean().optional() }).strict()),
-  settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
+  settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), getReadySeconds: z.number().int().optional(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
     // A tap on an answer saves it (absent on older servers: off).
     saveOnTap: z.boolean().optional(),
     // Settings the game fixed now that it has started; the host sees them but cannot change them.
@@ -158,6 +160,8 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   saveOnTap: z.boolean(),
   // `quickTimeSeconds`: what the host's quick time button adds to a round.
   quickTimeSeconds: z.number().int().min(5).max(600),
+  // `getReadySeconds`: a countdown before every answer round ("Get ready", 0 = none).
+  getReadySeconds: z.number().int().min(0).max(GET_READY_MAX),
   // `music`: the game's music plays (on the shared screen); `musicVolume`: how loud, 0 to 100.
   music: z.boolean(), musicVolume: z.number().int().min(0).max(100), lobbyMusicAutoplay: z.boolean(),
   musicMix: RoomMusicMixSchema, musicTransport: RoomMusicTransportSchema, revealSound: RevealSoundSchema, eventCues: EventCueSettingsSchema,

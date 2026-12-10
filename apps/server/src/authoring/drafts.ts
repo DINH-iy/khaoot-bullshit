@@ -1,4 +1,5 @@
-import { GAME_PERMISSIONS, type GamePermission, UpdateGameSharingSchema, type GameSharing, CreateGameSchema, ImportGameSchema, MAX_DRAFT_BYTES, PublishSchema, RehearseSchema, SaveDraftSchema, type DefinitionIssue, type Draft, type GameEditor, type GameSummary, newGameTheme } from '@party/contracts';
+import { GAME_PERMISSIONS, type GamePermission, UpdateGameSharingSchema, type GameSharing, CreateGameSchema, ImportGameSchema, MAX_DRAFT_BYTES, PublishSchema, RehearseSchema, SaveDraftSchema, type DefinitionIssue, type Draft, type GameEditor, type GameSummary, GameSummarySchema, newGameTheme } from '@party/contracts';
+import { z } from 'zod';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { contentHash, GameDefinitionSchema, unplayable, type GameDefinition } from '../game/definition.js';
 import { requireGame } from '../game/errors.js';
@@ -6,11 +7,30 @@ import { builtInGames } from '../game/templates.js';
 import { allStages, maxPathStages } from '../game/graph.js';
 import { gameFacts } from '../hosting/game-facts.js';
 
-/** The host menu card of one of your games (rounds, time, what is in it, its colours); left out when the definition cannot be read. */
-function cardFacts(stored: unknown) {
-  const parsed = GameDefinitionSchema.safeParse(stored); if (!parsed.success) return {};
-  const definition = parsed.data; const stages = allStages(definition);
-  return { card: { stageCount: maxPathStages(definition), timed: stages.some(entry => entry.stage.durationMs !== null), branches: stages.some(entry => entry.stage.kind === 'route'), ...gameFacts(definition) } };
+/**
+ * Just the shape the card reads (scenes, their rounds, the paths between them, the look), so a draft that is not finished
+ * yet (an empty answer, a route option not connected) still gets its rounds, time, what is in it and its colours.
+ */
+const CardShapeSchema = z.object({
+  startNodeKey: z.string(),
+  nodes: z.array(z.object({ key: z.string(), stages: z.array(z.object({ kind: z.string(), durationMs: z.number().nullable().catch(null),
+    input: z.object({ kind: z.string() }).passthrough().optional().catch(undefined) }).passthrough()) }).passthrough()),
+  edges: z.array(z.object({ from: z.string(), to: z.string() }).passthrough()).catch([]),
+}).passthrough();
+const CARD_FEATURES = new Set<string>(GameSummarySchema.shape.card.unwrap().shape.features.element.options);
+
+/** The host menu card of one of your games (rounds, time, what is in it, its colours); left out when not even its scenes can be read. */
+export function cardFacts(stored: unknown) {
+  const full = GameDefinitionSchema.safeParse(gamePart(stored));
+  const shape = full.success ? null : CardShapeSchema.safeParse(gamePart(stored));
+  const definition = full.success ? full.data : shape?.success ? shape.data as unknown as GameDefinition : null;
+  if (!definition) return {};
+  const stages = allStages(definition);
+  // An unfinished draft's look may not be readable yet: then its cover uses the default style.
+  let facts: ReturnType<typeof gameFacts>;
+  try { facts = gameFacts(definition); } catch { try { facts = gameFacts({ ...definition, presentation: undefined } as GameDefinition); } catch { return {}; } }
+  return { card: { stageCount: maxPathStages(definition), timed: stages.some(entry => entry.stage.durationMs !== null), branches: stages.some(entry => entry.stage.kind === 'route'),
+    ...facts, features: facts.features.filter(feature => CARD_FEATURES.has(feature)) } };
 }
 import { friendlyMessage } from './messages.js';
 import { importDefinition, parseText } from './import.js';

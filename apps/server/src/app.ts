@@ -105,7 +105,9 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     else request.log.warn({ event: 'request_rejected', statusCode }, 'Request rejected');
     return problem(request, reply, statusCode, statusCode === 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST', statusCode === 500 ? 'An unexpected error occurred.' : 'The request could not be processed.');
   });
-  app.setNotFoundHandler((request, reply) => problem(request, reply, 404, 'NOT_FOUND', 'Route not found.'));
+  // A page address that leads nowhere (board StNotFound): a browser gets the app, which says so, still with 404.
+  app.setNotFoundHandler((request, reply) => config.SERVE_WEB && request.method === 'GET' && !request.url.startsWith('/api/') && !/\.[a-z0-9]+(\?|$)/i.test(request.url)
+    && (request.headers.accept ?? '').includes('text/html') ? reply.code(404).type('text/html').sendFile('index.html') : problem(request, reply, 404, 'NOT_FOUND', 'Route not found.'));
 
   const authenticate = async (request: FastifyRequest, reply: FastifyReply) => {
     if (!verifier) return problem(request, reply, 503, 'AUTH_UNAVAILABLE', 'Sign-in is not configured.');

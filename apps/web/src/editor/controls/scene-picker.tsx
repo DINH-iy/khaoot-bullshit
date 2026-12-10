@@ -106,6 +106,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
   const games = (SCENE_VARIANTS['minigame'] ?? []).length;
   const examples: Record<SceneType, { kind: 'tiles' | 'bars' | 'big'; long: string; facts: string[] }> = {
     quiz: { kind: 'tiles', long: t('longQuiz'), facts: [t('phones'), t('fScored'), t('fSeconds', { count: 20 })] }, order: { kind: 'bars', long: t('longOrder'), facts: [t('phones'), t('fScored')] },
+    number: { kind: 'big', long: t('longNumber'), facts: [t('phones'), t('fScored'), t('fSeconds', { count: 20 })] },
     writing: { kind: 'big', long: t('longWriting'), facts: [t('phones'), t('fPairsVote')] }, upload: { kind: 'big', long: t('longUpload'), facts: [t('phones'), t('fMedia')] },
     drawing: { kind: 'big', long: t('longDrawing'), facts: [t('phones'), t('fPairsVote')] }, challenge: { kind: 'big', long: t('longChallenge'), facts: [t('fInRoom'), t('fHostScores')] },
     vote: { kind: 'bars', long: t('longVote'), facts: [t('phones'), t('fScored')] }, minigame: { kind: 'big', long: t('longMinigame', { count: games }), facts: [t('phones'), t('fGames', { count: games })] },

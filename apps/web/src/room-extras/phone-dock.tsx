@@ -14,6 +14,7 @@ import { setSound, soundOn, unlockSound } from './celebrate.js';
 import { chooseLanguage, LANGUAGES, useLanguage, type Language } from '../i18n/language.js';
 import { translate, useTexts } from '../i18n/texts.js';
 import { PHONE_TEXTS } from '../room/phone.text.js';
+import { openFeedback } from '../feedback/open-feedback.js';
 import { ROUND_CONTROL_TEXTS } from '../room/round-control.text.js';
 import { roomApi } from '../room/api.js';
 import { EXTRAS_TEXTS } from '../room/extras.text.js';
@@ -170,6 +171,8 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
       <div className="phone-menu-footer">
         <button type="button" className="menu-settings" onClick={() => open('settings', 'menu')}>{icon('effects')}<small>{x('thisPhone')}</small></button>
         <button type="button" className="menu-language" onClick={() => open('language', 'menu')}>{icon('language')}<small>{LANGUAGES[language]}</small></button>
+        {/* Feedback lives here on phones: the edge tab would lie over a round's answers (feedback.css). */}
+        <button type="button" className="menu-feedback" onClick={() => { close(); openFeedback(); }}><span className="phone-menu-icon" aria-hidden="true"><Icon name="flag" size={22} /></span><small>{translate(PHONE_TEXTS, 'feedback')}</small></button>
         {!state.arcade && <LeaveRoom>{icon('leave')}<small>{x('leave')}</small></LeaveRoom>}
       </div>
     </nav></BottomSheet>}

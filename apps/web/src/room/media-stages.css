@@ -52,6 +52,7 @@
   .media-strip-bars i:nth-child(2) { animation-delay: -300ms; } .media-strip-bars i:nth-child(3) { animation-delay: -600ms; } .media-strip-bars i:nth-child(4) { animation-delay: -150ms; }
 }
 @keyframes media-bar { from { scale: 1 .35; } to { scale: 1 1; } }
+.clip-controls.failed .clip-poster > .app-icon:first-child { visibility: hidden; }
 .media-eyes { display: grid; justify-items: center; gap: 8px; padding: 24px 8px; text-align: center; }
 .media-eyes-tile { display: grid; place-items: center; width: 120px; height: 120px; margin-bottom: 14px; border-radius: 28px; background: var(--r-card); font-size: 58px; line-height: 1; }
 .media-eyes-title { margin: 0; font-size: 26px; font-weight: 800; }
@@ -63,3 +64,13 @@
 .room.q-screen .stage-media.video { justify-self: center; }
 .room.q-screen .clip-bar { border-radius: 0 0 calc(20 * var(--qu, 1px)) calc(20 * var(--qu, 1px)); }
 .composition-media:has(> div > :is(.media-strip, .media-eyes)) { width: 100%; }
+
+/* Zoom-out picture (boards MTv_zoom, MPhone_zoom): zoomed in at the start, out by the end of the round. */
+.stage-media.image.zoom-out { position: relative; overflow: hidden; }
+.stage-media.image.zoom-out img { transform: scale(var(--media-zoom, 1)); transition: transform 300ms linear; }
+.stage-media.image.zoom-out .zoom-chip { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: rgb(0 0 0 / .55); color: #fff; font-size: 14px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .stage-media.image.zoom-out img { transition: none; } }
+.zoom-eyes .media-eyes-text { max-width: 30ch; line-height: 1.4; }
+.zoom-eyes-bar { display: block; width: 220px; height: 6px; margin-top: 10px; border-radius: 999px; background: var(--r-surface); overflow: hidden; }
+.zoom-eyes-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--r-accent); transition: width 300ms linear; }

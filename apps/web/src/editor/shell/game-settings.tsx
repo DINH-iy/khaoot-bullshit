@@ -7,7 +7,7 @@ import { TranslationsDialog } from '../scene/translations-dialog.js';
 import { gameLanguages } from '../scene/translations.js';
 import { LANGUAGES } from '../../i18n/language.js';
 import { BAR_TEXTS } from './bar.text.js';
-import { FINALE_STATS, MAX_IDLE_CLOSE_MINUTES, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT } from '@party/contracts';
+import { FINALE_STATS, GET_READY_MAX, MAX_IDLE_CLOSE_MINUTES, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT } from '@party/contracts';
 import { sceneName } from '../scene/inspector.js';
 import { GameMusicFields } from '../scene/fields/music-fields.js';
 import { Section, SectionOnly } from '../controls/section.js';
@@ -47,7 +47,7 @@ function TeamsNote({ definition }: { definition: Definition }) {
  */
 export function GameSettingsPanel({ definition, onChange, onLook, onClose, readOnly = false, problems = [], start }: { start?: Part | undefined; definition: Definition; onChange: Change; onLook: () => void; onClose: () => void; readOnly?: boolean; problems?: { message: string; path: string }[] }) {
   // Each problem shows in the group where it is fixed (by the setting it is about); anything else under General.
-  const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', quickTimeSeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
+  const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
   const problemsIn = (group: string) => problems.filter(problem => (GROUP[problem.path.split('.')[0] ?? ''] ?? 'general') === group).map(problem => problem.message);
   const heading = useRef<HTMLHeadingElement>(null); const t = useTexts(SETTINGS_TEXTS); const management = useTexts(ROOM_MANAGEMENT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS);
   const phone = useTexts(PHONE_FEEDBACK_TEXTS);
@@ -125,6 +125,9 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
       <label>{t('quickTimeLabel')}<input type="number" inputMode="numeric" min={5} max={600} step={5} value={Number(definition['quickTimeSeconds'] ?? 30)}
         onChange={event => { const value = Math.round(Number(event.target.value)); if (!(value >= 5 && value <= 600)) return; const next = { ...definition }; if (value === 30) delete next['quickTimeSeconds']; else next['quickTimeSeconds'] = value; onChange(next); }} /></label>
       <p className="hint">{t('quickTimeHint')}</p>
+      <label>{t('getReadyLabel')}<input type="number" inputMode="numeric" min={0} max={GET_READY_MAX} step={1} value={Number(definition['getReadySeconds'] ?? 0)}
+        onChange={event => { const value = Math.round(Number(event.target.value)); if (!(value >= 0 && value <= GET_READY_MAX)) return; const next = { ...definition }; if (value === 0) delete next['getReadySeconds']; else next['getReadySeconds'] = value; onChange(next); }} /></label>
+      <p className="hint">{t('getReadyHint')}</p>
       <label>{management('idleClose')}<input type="number" inputMode="numeric" min={0} max={MAX_IDLE_CLOSE_MINUTES} value={Number(definition['idleCloseMinutes'] ?? 0)}
         onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 0 && value <= MAX_IDLE_CLOSE_MINUTES) onChange({ ...definition, idleCloseMinutes: value }); }} /></label>
       <p className="hint">{management('idleHelp')}</p>

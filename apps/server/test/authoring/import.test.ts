@@ -28,7 +28,7 @@ describe('importing a game from text', () => {
     expect(issues).toEqual([]);
     const game = definition as { formatVersion: number; nodes: { key: string; stages: Record<string, unknown>[] }[]; edges: { from: string; to: string; option?: string }[] };
     expect(game.formatVersion).toBe(2);
-    expect(game).toMatchObject({ idleCloseMinutes: 30, autoRevealSeconds: 2, presentation: { theme: { preset: 'neptune', font: 'rounded', headingFont: 'condensed', sliderStyle: 'dial', timerShowNumbers: false }, translations: { nl: { 'answer.saved': 'Je antwoord is binnen!' } } } });
+    expect(game).toMatchObject({ idleCloseMinutes: 30, autoRevealSeconds: 2, getReadySeconds: 3, presentation: { theme: { preset: 'neptune', font: 'rounded', headingFont: 'condensed', sliderStyle: 'dial', timerShowNumbers: false }, translations: { nl: { 'answer.saved': 'Je antwoord is binnen!' } } } });
     const stage = (key: string) => game.nodes.find(node => node.key === key)!.stages[0]!;
     expect(stage('welcome')).toMatchObject({ youtube: { videoId: 'M7lc1UVf-VE', startSeconds: 5, endSeconds: 15 }, mediaLayout: { position: 'left', size: 'wide' } });
     expect(inspectDefinition(definition).definition?.nodes.find(node => node.key === 'welcome')?.stages[0]).toMatchObject({
@@ -45,6 +45,7 @@ describe('importing a game from text', () => {
     expect(stage('warmup')).toMatchObject({ kind: 'collect', durationMs: 15000, sharedTimerStyle: 'bar', timerPlacement: { x: 82, y: 15, width: 15 }, input: { kind: 'choice', options: [{ key: 'friday', label: 'Friday', marks: [{ start: 0, end: 3, italic: true }], placement: { x: 26.5, y: 61, width: 32, height: 14, rotation: -8 } }, { key: 'monday' }, { key: 'sunday' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'friday', awardMilli: '5000' } });
     expect(stage('excuse-vote')).toMatchObject({ kind: 'vote', source: { nodeKey: 'excuse', stageKey: 'main' }, awardPerVoteMilli: '5000', voteMode: 'ranked', voteLimit: 3, resultCards: 'manual', durationMs: 40000 });
     expect(stage('finale')).toMatchObject({ input: { kind: 'order', items: [{ label: 'Walkman' }, { label: 'Discman' }, { label: 'iPod' }, { label: 'Smartphone' }] }, scoring: { kind: 'correct-order', correctOrder: ['walkman', 'discman', 'ipod', 'smartphone'], awardMilli: '15000' } });
+    expect(stage('tower')).toMatchObject({ kind: 'collect', durationMs: 20_000, input: { kind: 'number', min: 0, max: 1000, step: 10, unit: 'm' }, scoring: { kind: 'closest-number', answer: 330, awardMilli: '10000', places: { kind: 'list', pointsMilli: ['5000'] } } });
     expect(game.edges.filter(edge => edge.from === 'choose')).toEqual([expect.objectContaining({ to: 'music', option: 'music' }), expect.objectContaining({ to: 'sculpture', option: 'physical' })]);
     expect(game.edges.filter(edge => edge.to === 'finale').map(edge => edge.from).sort()).toEqual(['sculpture', 'sprint']);
     expect(stage('sprint')).toMatchObject({ kind: 'minigame', game: 'speed-run', durationMs: 45_000, settings: { course: ['S...#..', '.##...#', '....#..', '##.#...', '......F'] } });
@@ -69,7 +70,7 @@ describe('importing a game from text', () => {
     expect(game.edges.filter(edge => edge.from === 'shared-draw')).toEqual([{ key: 'shared-draw-to-draw', from: 'shared-draw', to: 'draw' }]);
     expect(stage('bricks')).toMatchObject({ game: 'brick-rally', durationMs: 60_000,
       settings: { map: expect.arrayContaining(['...........##+##5##.............', '.........##W######S##...........']) } });
-    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(20);
+    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(21);
   });
 
   it('gives writing, upload and drawing rounds host points with maxPoints (and places); without them they stay votable', () => {

@@ -1,5 +1,5 @@
 import { ballotTally } from './ballot.js';
-import { isSharedPrediction, SubmissionValueSchema, type SubmissionValue } from '@party/contracts';
+import { guessPoints, isSharedPrediction, SubmissionValueSchema, type SubmissionValue } from '@party/contracts';
 import type { StageRun } from '../../generated/prisma/client.js';
 import { minigameRules, stagePlaces, type StageDefinition } from '../definition.js';
 import { minigameOutcome } from '../../minigames/shared/outcome.js';
@@ -28,6 +28,7 @@ export async function revealAwards(tx: Transaction, stage: StageRun, definition:
     const run = isSharedPrediction(definition.game) ? readMinigameRun(stage.presentation) : undefined;
     return minigameOutcome(minigameRules(definition), rows, await teamContext(tx, stage), stage.id, run).awards;
   }
+  if (definition.kind === 'collect' && definition.scoring.kind === 'closest-number') return guessAwards(tx, stage, definition);
   const points = stagePlaces(definition);
   if (!points) return [];
   const pointsFor = (place: number | undefined) => place === undefined ? 0n : BigInt(points[place - 1] ?? '0');
@@ -52,4 +53,31 @@ export async function revealAwards(tx: Transaction, stage: StageRun, definition:
   }
   // A challenge's places are given by the host, one judgment at a time.
   return [];
+}
+
+/** The guesses of a Guess the number round, closest first (equal guesses: the earlier first). */
+export async function rankedGuesses(tx: Transaction, stageRunId: string, answer: number) {
+  const rows = await tx.submission.findMany({ where: { stageRunId, slotKey: 'answer' }, select: { id: true, playerId: true, teamId: true, receivedAt: true, value: true }, orderBy: { receivedAt: 'asc' } });
+  return rows.flatMap(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'number' ? [{ ...row, guess: value.data.value, distance: Math.abs(value.data.value - answer) }] : []; })
+    .sort((a, b) => a.distance - b.distance || a.receivedAt.getTime() - b.receivedAt.getTime());
+}
+
+/**
+ * Guess the number, at the reveal: every guess earns points by how close it is (the closest all of them, see
+ * guessPoints), and the closest guesses take the round's places on top. Equal distances share a place.
+ */
+async function guessAwards(tx: Transaction, stage: StageRun, definition: Extract<StageDefinition, { kind: 'collect' }>): Promise<Award[]> {
+  const rule = definition.scoring; const input = definition.input;
+  if (rule.kind !== 'closest-number' || input.kind !== 'number') return [];
+  const guesses = await rankedGuesses(tx, stage.id, rule.answer);
+  if (!guesses.length) return [];
+  const closest = guesses[0]!.distance; const span = input.max - input.min;
+  const points = stagePlaces(definition); const placed = places(guesses, row => row.distance);
+  const context = await teamContext(tx, stage);
+  return guesses.flatMap(row => {
+    const author = { playerId: row.playerId, teamId: row.teamId };
+    const place = placed.get(row); const extra = points && place !== undefined ? BigInt(points[place - 1] ?? '0') : 0n;
+    return [...route({ amountMilli: guessPoints(BigInt(rule.awardMilli), row.distance, closest, span), stageRunId: stage.id, awardKey: `answer:${row.id}`, reason: row.distance === closest ? 'Closest guess' : 'Guess' }, author, context),
+      ...route({ amountMilli: extra, stageRunId: stage.id, awardKey: `place:${stage.id}:${row.id}`, reason: `Closest guess: place ${place}` }, author, context)];
+  });
 }

@@ -11,6 +11,8 @@ const EN = {
   pausedByHost: 'Paused by the host', oneMoment: 'One moment…',
   playingOnScreen: 'Playing on the screen', eyesTitle: 'Eyes on the screen',
   eyesAnswers: 'Answers open when the clip ends.', listenTitle: 'Listen closely',
+  zoomRound: 'Zoom-out picture', zoomText: 'The picture zooms out. Answer early for more points.', zoomTextPlain: 'The picture zooms out. Answer when you know it.',
+  zoomChip: 'Zooms out over {seconds} s', zoomProgress: 'How far the picture has zoomed out',
   videoRound: 'Video round', soundRound: 'Sound round', musicRound: 'Music round', pictureRound: 'Picture round',
 } as const;
 export const MEDIA_STAGE_TEXTS = defineTexts('media-stage', EN, { nl: EN, de: EN, ro: EN });

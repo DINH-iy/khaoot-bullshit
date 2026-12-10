@@ -3,7 +3,9 @@ import { defineTexts } from '../../i18n/texts.js';
 // Game settings, wheels of fortune, end-of-game awards, the wheel's test spin, Edit together and who else is here
 // (game-settings.tsx, show-settings.tsx, wheel-test.tsx, invite-panel.tsx, live/presence.tsx). Award titles shown
 // to players are the game's texts (Look & feel → Texts).
-export const SETTINGS_TEXTS = defineTexts('editor-settings', {
+// "Get ready" before each answer round (board MPhone_ready), English only for now.
+const READY = { getReadyLabel: 'Get ready countdown before each round (seconds)', getReadyHint: 'Before every round with answers, phones and the shared screen count down “Up next”. 0 = no countdown. A scene can set its own.', getReadySummary: 'Get ready: {seconds} s' };
+export const SETTINGS_TEXTS = defineTexts('editor-settings', { ...READY,
   gameSettings: 'Game settings', close: 'Close', intro: 'These apply to the whole game. A scene’s own settings are in the panel that opens when you select it.',
   general: 'General', aboutMinutes: 'About {minutes} min', gameName: 'Name of the game', startsWith: 'The game starts with',
   teams: 'Teams', teamsMade: 'Made in Pick teams scenes', everyone: 'Everyone for themselves',
@@ -62,7 +64,7 @@ export const SETTINGS_TEXTS = defineTexts('editor-settings', {
   // Share & invite as on the board (DlgShare), English only for now.
   shareTitle: 'Share & invite', shareSub: 'People only see games they made and games shared with them.', copyLink: 'Copy link', linkCopiedShort: 'Link copied', rightsInAdmin: 'Give editing rights in Admin first', inviteWarn: 'The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.',
 }, {
-  nl: {
+  nl: { ...READY,
     gameSettings: 'Spelinstellingen', close: 'Sluiten', intro: 'Deze gelden voor het hele spel. De eigen instellingen van een scène staan in het paneel dat opengaat als je hem kiest.',
     general: 'Algemeen', aboutMinutes: 'Ongeveer {minutes} min', gameName: 'Naam van het spel', startsWith: 'Het spel begint met',
     teams: 'Teams', teamsMade: 'Gemaakt in Teams kiezen-scènes', everyone: 'Iedereen voor zich',
@@ -117,7 +119,7 @@ export const SETTINGS_TEXTS = defineTexts('editor-settings', {
     // English until the language pass.
     shareTitle: 'Share & invite', shareSub: 'People only see games they made and games shared with them.', copyLink: 'Copy link', linkCopiedShort: 'Link copied', rightsInAdmin: 'Give editing rights in Admin first', inviteWarn: 'The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.',
   },
-  de: {
+  de: { ...READY,
     gameSettings: 'Spieleinstellungen', close: 'Schließen', intro: 'Diese gelten für das ganze Spiel. Die eigenen Einstellungen einer Szene stehen im Bereich, der sich öffnet, wenn du sie auswählst.',
     general: 'Allgemein', aboutMinutes: 'Etwa {minutes} Min.', gameName: 'Name des Spiels', startsWith: 'Das Spiel beginnt mit',
     teams: 'Teams', teamsMade: 'In Teams-wählen-Szenen gebildet', everyone: 'Jeder für sich',
@@ -172,7 +174,7 @@ export const SETTINGS_TEXTS = defineTexts('editor-settings', {
     // English until the language pass.
     shareTitle: 'Share & invite', shareSub: 'People only see games they made and games shared with them.', copyLink: 'Copy link', linkCopiedShort: 'Link copied', rightsInAdmin: 'Give editing rights in Admin first', inviteWarn: 'The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.',
   },
-  ro: {
+  ro: { ...READY,
     gameSettings: 'Setările jocului', close: 'Închide', intro: 'Acestea se aplică întregului joc. Setările proprii ale unei scene sunt în panoul care se deschide când o alegi.',
     general: 'General', aboutMinutes: 'Cam {minutes} min', gameName: 'Numele jocului', startsWith: 'Jocul începe cu',
     teams: 'Echipe', teamsMade: 'Formate în scenele Alege echipele', everyone: 'Fiecare pentru el',

@@ -131,7 +131,7 @@ export function closestPointOnRoute(segments: Point[][], pointer: Point): { inde
 }
 
 // ---------- scene types ----------
-export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'challenge' | 'vote' | 'route' | 'teams' | 'scoreboard' | 'points' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
+export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'scoreboard' | 'points' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.
 export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint: string }[] = [
   { type: 'intro', icon: 'pennant' as const, get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
@@ -141,6 +141,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
   { type: 'upload', icon: 'photo' as const, get name() { return t('tUpload'); }, get hint() { return t('hUpload'); } },
   { type: 'drawing', icon: 'brush' as const, get name() { return t('tDrawing'); }, get hint() { return t('hDrawing'); } },
   { type: 'order', icon: 'order' as const, get name() { return t('tOrder'); }, get hint() { return t('hOrder'); } },
+  { type: 'number', icon: 'number' as const, get name() { return t('tNumber'); }, get hint() { return t('hNumber'); } },
   { type: 'challenge', icon: 'trophy' as const, get name() { return t('tChallenge'); }, get hint() { return t('hChallenge'); } },
   { type: 'vote', icon: 'vote' as const, get name() { return t('tVote'); }, get hint() { return t('hVote'); } },
   { type: 'route', icon: 'route' as const, get name() { return t('tRoute'); }, get hint() { return t('hRoute'); } },
@@ -155,7 +156,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
 ];
 /** The add menu's tabs: every scene type is in exactly one group. */
 export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] = [
-  { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'challenge', 'vote'] },
+  { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote'] },
   { key: 'games', get name() { return t('gGames'); }, types: ['minigame', 'draw', 'draw-routes', 'duel', 'wheel'] },
   { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'points', 'route', 'teams'] },
 ];
@@ -258,6 +259,9 @@ function baseStage(type: SceneType, definition: Definition): Stage {
     case 'order': return { key: 'main', kind: 'collect', prompt: t('nOrder'), durationMs: 30_000,
       input: { kind: 'order', items: [{ key: 'first', label: t('first') }, { key: 'second', label: t('second') }, { key: 'third', label: t('third') }] },
       scoring: { kind: 'correct-order', correctOrder: ['first', 'second', 'third'], awardMilli: '10000' } };
+    // Guess the number: a slider from 0 to 1,000 in steps of 10; the right number is only in the scoring.
+    case 'number': return { key: 'main', kind: 'collect', prompt: t('nNumber'), durationMs: 20_000,
+      input: { kind: 'number', min: 0, max: 1000, step: 10, unit: t('numberUnit') }, scoring: { kind: 'closest-number', answer: 330, awardMilli: '10000' } };
     case 'minigame': return { key: 'main', kind: 'minigame', prompt: t('nTapRace'), game: 'tap-race', durationMs: MINIGAMES['tap-race'].defaultSeconds * 1000 };
     // The timer is the betting time.
     // The wheel itself is added to the game by addScene; this is the scene that spins it.
@@ -293,7 +297,7 @@ export function stageLabel(stage: Stage): string {
   if (isSharedDraw(stage)) return t('kDraw');
   if (stage.kind !== 'collect') return KIND_LABEL[stage.kind] ? t(KIND_LABEL[stage.kind]!) : stage.kind;
   const input = (stage['input'] as { kind?: string } | undefined)?.kind;
-  return t(input === 'choice' ? 'kQuiz' : input === 'order' ? 'kOrdering' : input === 'media' ? 'kUpload' : input === 'text' ? 'kWriting' : input === 'drawing' ? 'kDrawing' : 'kQuestion');
+  return t(input === 'choice' ? 'kQuiz' : input === 'order' ? 'kOrdering' : input === 'number' ? 'kNumber' : input === 'media' ? 'kUpload' : input === 'text' ? 'kWriting' : input === 'drawing' ? 'kDrawing' : 'kQuestion');
 }
 const seconds = (stage: Stage, short = false) => typeof stage.durationMs === 'number' ? t(short ? 'sec' : 'seconds', { count: Math.round(stage.durationMs / 1000) }) : null;
 function stageLine(stage: Stage): string {

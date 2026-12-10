@@ -10,15 +10,18 @@ import { translate } from '../i18n/texts.js';
 import { PLAY_TEXTS } from './play.text.js';
 const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
 import { Mark } from '../presentation/mark-icons.js';
+import { NumberGuess, startGuess } from './number-input.js';
 
 type Input = NonNullable<NonNullable<RoomSnapshot['view']['stage']>['input']>;
-export interface Draft { text: string; order: string[]; media?: UploadedMedia | undefined }
-export const emptyDraft = (input: Input | null | undefined): Draft => ({ text: '', order: input?.kind === 'order' ? input.items.map(item => item.key) : [] });
+export interface Draft { text: string; order: string[]; media?: UploadedMedia | undefined; number?: number | undefined }
+export const emptyDraft = (input: Input | null | undefined): Draft => ({ text: '', order: input?.kind === 'order' ? input.items.map(item => item.key) : [],
+  ...(input?.kind === 'number' ? { number: startGuess(input) } : {}) });
 export function draftValue(input: Input, draft: Draft): SubmissionValue | null {
   if (input.kind === 'choice') return draft.text ? { kind: 'choice', choiceKey: draft.text } : null;
   if (input.kind === 'text') return draft.text.trim() ? { kind: 'text', text: draft.text } : null;
   if (input.kind === 'order') return draft.order.length === input.items.length ? { kind: 'order', keys: draft.order } : null;
   if (input.kind === 'media') return draft.media ? { kind: 'media', assetId: draft.media.assetId } : null;
+  if (input.kind === 'number') return draft.number !== undefined ? { kind: 'number', value: draft.number } : null;
   return null;
 }
 
@@ -28,8 +31,10 @@ export function draftValue(input: Input, draft: Draft): SubmissionValue | null {
  * `onPick`: the room saves an answer on the tap (the choice is sent at once). `saved`: an answer is in, so the others dim.
  * `locked`: nothing can be chosen (any more).
  */
-export function AnswerInput({ sessionId, input, draft, onChange, legend, route = false, onPick, saved = false, locked = false }: {
+export function AnswerInput({ sessionId, input, draft, onChange, legend, route = false, onPick, saved = false, locked = false, card }: {
   sessionId: string; input: Input; draft: Draft; onChange: (draft: Draft) => void; legend?: string; route?: boolean; onPick?: ((choiceKey: string) => void) | undefined; saved?: boolean; locked?: boolean;
+  /** A writing round on the boards' card (board QPhone_text): a line inside the card, next to the count, and a tip under it. */
+  card?: { note: string; tip?: string | undefined } | undefined;
 }) {
   const { theme, text: t } = useLook(); legend ??= t('answer.legend');
   if (input.kind === 'choice') {
@@ -51,10 +56,15 @@ export function AnswerInput({ sessionId, input, draft, onChange, legend, route =
         {tiles ? on && <span className="tile-tick" aria-hidden="true"><Icon name="check" size={16} /></span> : <span className="q-row-dot" aria-hidden="true">{on && <Icon name="check" size={13} />}</span>}
       </label>; })}</div></fieldset>;
   }
+  if (input.kind === 'text' && card) return <><label className="q-text-card"><span className="visually-hidden">{legend}</span><textarea value={draft.text} readOnly={locked} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} />
+      <span className="q-text-foot"><span className="q-text-note">{card.note}</span>
+        <span className={`char-count${draft.text.length >= input.maxLength ? ' full' : ''}`} aria-live={draft.text.length >= input.maxLength * 0.8 ? 'polite' : 'off'}>{draft.text.length} / {input.maxLength}</span></span></label>
+    {card.tip && <p className="q-text-tip">{card.tip}</p>}</>;
   if (input.kind === 'text') return <><label>{legend}<textarea value={draft.text} readOnly={locked} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} /></label>
     {/* How much room is left, so the limit never comes as a surprise. */}
     <span className={`char-count${draft.text.length >= input.maxLength ? ' full' : ''}`} aria-live={draft.text.length >= input.maxLength * 0.8 ? 'polite' : 'off'}>{draft.text.length} / {input.maxLength}</span></>;
   if (input.kind === 'order') return <OrderInput order={draft.order} items={input.items} onChange={order => onChange({ ...draft, order })} />;
+  if (input.kind === 'number') return <NumberGuess input={input} value={draft.number ?? startGuess(input)} locked={locked} onChange={number => onChange({ ...draft, number })} />;
   if (input.kind === 'media') return <MediaUpload sessionId={sessionId} accept={input.accept} value={draft.media} onChange={media => onChange({ ...draft, media })} />;
   return <p>{p('noDrawing')}</p>;
 }
@@ -108,7 +118,7 @@ function OrderInput({ order, items, onChange }: { order: string[]; items: Extrac
         onPointerUp={event => finish(event, true)} onPointerCancel={event => finish(event)} onLostPointerCapture={event => finish(event)}>
         <span className="order-grip" aria-hidden="true" />{labels.get(key)}
       </span>
-      <button type="button" className="order-move" disabled={index === 0} aria-label={p('moveUp', { item: labels.get(key) ?? key })} onClick={() => move(index, index - 1)}>↑</button>
-      <button type="button" className="order-move" disabled={index === order.length - 1} aria-label={p('moveDown', { item: labels.get(key) ?? key })} onClick={() => move(index, index + 1)}>↓</button>
+      <button type="button" className="order-move order-up" disabled={index === 0} aria-label={p('moveUp', { item: labels.get(key) ?? key })} onClick={() => move(index, index - 1)}><Icon name="chevron-up" size={16} /></button>
+      <button type="button" className="order-move order-down" disabled={index === order.length - 1} aria-label={p('moveDown', { item: labels.get(key) ?? key })} onClick={() => move(index, index + 1)}><Icon name="chevron-down" size={16} /></button>
     </li>)}</ol><span className="visually-hidden" role="status">{order.map(key => labels.get(key)).join(', ')}</span></fieldset>;
 }

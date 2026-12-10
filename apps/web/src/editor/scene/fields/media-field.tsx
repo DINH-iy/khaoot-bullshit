@@ -98,6 +98,13 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
         <label>{layoutText('rotation')}<NumberSetting value={layout.imageRotation} min={-180} max={180} placeholder="0"
           onChange={imageRotation => setLayout({ ...layout, imageRotation })} /></label>
       </>}
+      {media?.kind === 'image' && 'durationMs' in stage && <>
+        <label className="choice"><input type="checkbox" checked={media.zoomOut === true} disabled={!media.zoomOut && !stage['durationMs']} onChange={event => {
+          const { zoomOut: _zoom, ...source } = media;
+          onChange({ ...stage, media: event.target.checked ? { ...source, zoomOut: true } : source });
+        }} />{sceneMediaText('zoomOut')}</label>
+        <p className="hint">{sceneMediaText(stage['durationMs'] || media.zoomOut ? 'zoomOutHint' : 'zoomOutTimed')}</p>
+      </>}
       {media?.kind === 'audio' && <label className="choice"><input type="checkbox" checked={media.waveform !== false} onChange={event => {
         const { waveform: _waveform, ...source } = media;
         onChange({ ...stage, media: event.target.checked ? source : { ...source, waveform: false } });

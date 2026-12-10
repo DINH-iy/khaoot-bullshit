@@ -3,7 +3,7 @@ import { RoomChat } from './chat.js';
 import { RoomWords } from './room-words.js';
 import { CHAT_TEXTS } from './chat.text.js';
 import { useState, type ReactNode } from 'react';
-import { MAX_OPEN_INVITES, REACTIONS, formatRoomCode, musicMixDefaults, type MusicMix, type PublicMusic, type RoomSnapshot } from '@party/contracts';
+import { GET_READY_MAX, MAX_OPEN_INVITES, REACTIONS, formatRoomCode, musicMixDefaults, type MusicMix, type PublicMusic, type RoomSnapshot } from '@party/contracts';
 import { AUDIO_CONTROL_TEXTS, MixLevels, RoundSoundControls } from './audio-controls.js';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
@@ -18,7 +18,7 @@ import './room-extras.css';
 export type RoomSettingsPart = 'game' | 'sound' | 'host' | 'waiting' | 'joining' | 'room';
 type Settings = RoomSnapshot['settings'];
 type Changeable = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks' | 'saveOnTap' | 'chat' | 'reactionLimit'
-  | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'eventCues' | 'keepOpen'
+  | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'eventCues' | 'keepOpen'
   | 'autoRevealSeconds' | 'sideGames' | 'chips' | 'openInvites' | 'signup' | 'reclaimApproval' | 'testBench';
 
 /** What the This room and Joining tabs can do besides settings: these live in the room screen. */
@@ -92,6 +92,8 @@ export function RoomSettings({ state, sessionId, onError, onSaved, part, actions
     rows = <>
       <SettingRow label={t('quick')} hint={t('quickSub', { time: quickTime(shown.quickTimeSeconds) })}>
         <Stepper label={t('quick')} value={shown.quickTimeSeconds} unit="s" min={5} max={600} step={5} disabled={off} onChange={value => change('quickTimeSeconds', value)} /></SettingRow>
+      <SettingRow label={t('getReady')} hint={t('getReadySub')}>
+        <Stepper label={t('getReady')} value={shown.getReadySeconds ?? 0} unit="s" min={0} max={GET_READY_MAX} step={1} disabled={off} onChange={value => change('getReadySeconds', value)} /></SettingRow>
       <SettingToggle label={t('autoReveal')} hint={t('autoRevealSub')} checked={shown.autoRevealSeconds != null} disabled={off} onChange={value => change('autoRevealSeconds', value ? 0 : null)}>
         <SettingRow sub label={t('revealDelay')}><Stepper small label={t('revealDelay')} value={shown.autoRevealSeconds ?? 0} unit="s" min={0} max={120} disabled={off} onChange={value => change('autoRevealSeconds', value)} /></SettingRow>
       </SettingToggle>

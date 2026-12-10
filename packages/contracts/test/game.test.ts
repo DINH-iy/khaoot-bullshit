@@ -57,3 +57,19 @@ describe('public game contracts', () => {
     expect(SessionViewSchema.safeParse({ ...view, correctChoiceKey: 'a' }).success).toBe(false);
   });
 });
+
+describe('Guess the number', () => {
+  it('snaps a guess onto the range and its steps', async () => {
+    const { snapGuess } = await import('../src/game.js');
+    expect(snapGuess({ min: 0, max: 1000, step: 10 }, 324)).toBe(320);
+    expect(snapGuess({ min: 0, max: 1000, step: 10 }, 1200)).toBe(1000);
+    expect(snapGuess({ min: 0, max: 1, step: 0.1 }, 0.29)).toBe(0.3);
+    expect(snapGuess({ min: 5, max: 12, step: 3 }, 12)).toBe(11);
+  });
+  it('gives the closest all the points and nothing from a quarter of the range away', async () => {
+    const { guessPoints } = await import('../src/game.js');
+    expect(guessPoints(10000n, 3, 3, 100)).toBe(10000n);
+    expect(guessPoints(10000n, 10, 3, 100)).toBe(6000n);
+    expect(guessPoints(10000n, 25, 3, 100)).toBe(0n);
+  });
+});

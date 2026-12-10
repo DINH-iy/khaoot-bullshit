@@ -31,7 +31,7 @@ const sceneFields: FieldGroup[] = [
   ['wheel', ['spin', 'wheelClear']], ['route', ['route', 'source']],
 ];
 const gameFields: FieldGroup[] = [
-  ['playlist', ['music']], ['room', ['room', 'idleCloseMinutes', 'quickTimeSeconds', 'autoRevealSeconds']],
+  ['playlist', ['music']], ['room', ['room', 'idleCloseMinutes', 'quickTimeSeconds', 'getReadySeconds', 'autoRevealSeconds']],
   ['graph', ['graphLibrary']], ['wheel', ['wheels']], ['sound', ['soundboard']], ['reactions', ['ownReactions']],
 ];
 const groups = (fields: FieldGroup[], before: Record<string, unknown>, after: Record<string, unknown>) => fields

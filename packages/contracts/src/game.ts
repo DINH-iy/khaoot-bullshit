@@ -104,6 +104,31 @@ export const tileColumns = (count: number): 1 | 2 => count === 3 ? 1 : 2;
 /** Columns of answer tiles on the shared screen: three across for three answers and for five or more, else two. */
 export const screenTileColumns = (count: number): 2 | 3 => count === 3 || count >= 5 ? 3 : 2;
 
+/** The largest number a Guess the number round works with (either way from 0). */
+export const NUMBER_LIMIT = 1_000_000_000;
+export const GuessNumberSchema = z.number().finite().min(-NUMBER_LIMIT).max(NUMBER_LIMIT);
+export const NumberInputSchema = z.object({ kind: z.literal('number'), min: GuessNumberSchema, max: GuessNumberSchema,
+  step: z.number().finite().positive().max(NUMBER_LIMIT).optional(), unit: z.string().trim().min(1).max(20).optional() }).strict()
+  .refine(input => input.min < input.max, 'The lowest number must be below the highest')
+  .refine(input => (input.max - input.min) / (input.step ?? 1) <= 1_000_000, 'Too many steps between the lowest and highest number');
+export type NumberInput = z.infer<typeof NumberInputSchema>;
+/** A guess as the slider gives it: inside the range, on a step (counted from the lowest number). */
+export function snapGuess(input: Pick<NumberInput, 'min' | 'max' | 'step'>, value: number): number {
+  const step = input.step ?? 1; const steps = Math.round((Math.min(input.max, Math.max(input.min, value)) - input.min) / step);
+  // Rounded to the step's decimals, so 0.1 steps give 0.3 and not 0.30000000000000004.
+  const decimals = Math.min(10, (String(step).split('.')[1] ?? '').length);
+  return Math.min(input.max, Number((input.min + steps * step).toFixed(decimals)));
+}
+/**
+ * The points one guess earns in a Guess the number round: the closest guess (or guesses) get all of `awardMilli`;
+ * the others get less the further off they are, and nothing from a quarter of the range away.
+ */
+export function guessPoints(awardMilli: bigint, distance: number, closest: number, span: number): bigint {
+  if (distance <= closest) return awardMilli;
+  const share = Math.max(0, 1 - distance / (span / 4));
+  return BigInt(Math.floor(Number(awardMilli) * share / 1000)) * 1000n;
+}
+
 export const InputSchema = z.discriminatedUnion('kind', [
   // `layout` is how the phone presents the options: a compact list or large
   // pressable tiles. Optional so existing saved definitions keep their hash.
@@ -120,6 +145,9 @@ export const InputSchema = z.discriminatedUnion('kind', [
   // The player draws (strokes, see drawing.ts). `blind`: the player cannot see their own drawing until it is sent.
   // `start`: a doodle everyone gets to finish. Both optional, so earlier definitions keep their hash.
   z.object({ kind: z.literal('drawing'), maxStrokes: z.number().int().min(1).max(600), blind: z.boolean().optional(), start: DrawingSchema.optional() }).strict(),
+  // Guess the number: the player picks a number from `min` to `max` (in steps of `step`, 1 when left out) with a slider.
+  // `unit`: a word shown with the number (“m”, “years”). The right number is in the round's scoring, never here.
+  NumberInputSchema,
 ]);
 export const ResultCardsSchema = z.union([z.literal('manual'), z.number().int().min(1).max(60)]);
 export const VotingModeSchema = z.enum(['single', 'multi', 'ranked']);
@@ -127,6 +155,7 @@ export const MAX_BALLOT_SELECTIONS = 8;
 export const SubmissionValueSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('choice'), choiceKey: GameKeySchema }).strict(),
   z.object({ kind: z.literal('order'), keys: z.array(GameKeySchema).min(2).max(8) }).strict(),
+  z.object({ kind: z.literal('number'), value: GuessNumberSchema }).strict(),
   z.object({ kind: z.literal('text'), text: z.string().trim().min(1).max(2000) }).strict(),
   z.object({ kind: z.literal('drawing'), assetId: GameIdSchema }).strict(),
   z.object({ kind: z.literal('media'), assetId: GameIdSchema }).strict(),
@@ -268,6 +297,9 @@ export const StageRevealSchema = z.object({
     z.object({ kind: z.literal('choice'), correctChoiceKey: GameKeySchema.nullable(), counts: z.array(z.object({ choiceKey: GameKeySchema, count: z.number().int().min(0) }).strict()),
       correctIds: z.array(GameIdSchema).optional() }).strict(),
     z.object({ kind: z.literal('order'), correctOrder: z.array(GameKeySchema).nullable() }).strict(),
+    // Guess the number: the right number (null for a round without one) and the closest guesses, closest first.
+    z.object({ kind: z.literal('number'), answer: GuessNumberSchema.nullable(), closest: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), value: GuessNumberSchema }).strict()).max(12),
+      count: z.number().int().min(0) }).strict(),
     // Uploaded answers are shown to everyone once revealed.
     z.object({ kind: z.literal('vote'), entries: z.array(z.object({ submissionId: GameIdSchema, playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), votes: z.number().int().min(0) }).strict()) }).strict(),
     z.object({ kind: z.literal('media'), entries: z.array(z.object({ playerId: GameIdSchema, assetId: GameIdSchema, mediaKind: MediaKindSchema }).strict()) }).strict(),
@@ -396,6 +428,9 @@ export const PublicStageSchema = z.object({
   youtube: YouTubeClipSchema.optional(),
   mediaLayout: MediaLayoutSchema.optional(),
   media: PublicSceneMediaSchema.nullable().optional(),
+  // A zoom-out picture on the shared screen: phones are told it is there, without the picture, until the reveal.
+  // `speed`: faster right answers earn more (the phone says “Answer early for more points”).
+  zoomOut: z.object({ speed: z.boolean() }).strict().optional(),
   // Show-only scenes: an info scene's title, a scoreboard scene's standings selection.
   info: z.object({ title: z.string().min(1).max(120) }).strict().nullable(),
   scoreboard: z.object({ show: z.enum(['players', 'teams', 'both']), round: z.literal(true).optional() }).strict().nullable(),

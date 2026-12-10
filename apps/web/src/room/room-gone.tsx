@@ -1,4 +1,7 @@
+import { useId, useState } from 'react';
 import { useTexts } from '../i18n/texts.js';
+import { ordinal } from '../i18n/ordinal.js';
+import { formatPoints } from './results.js';
 import { formatRoomCode } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
 import { JoinQr } from './join-qr.js';
@@ -11,12 +14,23 @@ import './room-gone.css';
  * A phone whose room ended for it: the host closed the room (board StRoomGone), or its seat was taken over on
  * another phone (StDenied). Instead of a silent jump to the start page, it says what happened and offers the way back.
  */
-export function RoomGone({ reason, game, code }: { reason: 'closed' | 'seat'; game?: string | undefined; code?: string | undefined }) {
-  const g = useTexts(ROOM_GONE_TEXTS);
+/** The last standings the phone saw, with names: who came where (ties share a place). */
+export interface FinalScores { selfId: string | null; rows: { playerId: string; name: string; amountMilli: string }[] }
+
+export function RoomGone({ reason, game, code, scores }: { reason: 'closed' | 'seat'; game?: string | undefined; code?: string | undefined; scores?: FinalScores | undefined }) {
+  const g = useTexts(ROOM_GONE_TEXTS); const [open, setOpen] = useState(false); const listId = useId();
   if (reason === 'seat') return <StatePage icon="smartphone" tone="danger" title={g('seatTitle')} text={g('seatText')}
     actions={<Button label={g('joinAgain')} size="lg" full onClick={() => location.replace(code ? `/?code=${code}` : '/')} />} />;
-  return <StatePage icon="door-open" title={g('closedTitle')} text={game ? g('closedText', { game }) : g('closedTextPlain')}
-    actions={<Button label={g('joinAnother')} size="lg" full onClick={() => location.replace('/')} />} />;
+  const rows = [...(scores?.rows ?? [])].sort((a, b) => Number(BigInt(b.amountMilli) - BigInt(a.amountMilli)));
+  const placeOf = (milli: string) => 1 + rows.filter(row => BigInt(row.amountMilli) > BigInt(milli)).length;
+  const mine = rows.find(row => row.playerId === scores?.selfId);
+  const ended = game ? g('closedText', { game }) : g('closedTextPlain');
+  // Board StRoomGone: where you ended, and the final scores behind a button (they open in place, under it).
+  return <StatePage icon="door-open" title={g('closedTitle')} text={mine ? `${ended} ${g('youCame', { place: ordinal(placeOf(mine.amountMilli)), points: formatPoints(mine.amountMilli) })}` : ended}
+    actions={<><Button label={g('joinAnother')} size="lg" full onClick={() => location.replace('/')} />
+      {rows.length > 0 && <button type="button" className="ui-button ui-press secondary lg full room-gone-scores-toggle" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(now => !now)}>{g(open ? 'hideScores' : 'finalScores')}</button>}
+      {open && <ol id={listId} className="room-gone-scores" aria-label={g('finalList')}>{rows.map(row => <li key={row.playerId} data-self={row.playerId === scores?.selfId || undefined}>
+        <span className="room-gone-place">{ordinal(placeOf(row.amountMilli))}</span><span className="room-gone-name">{row.name}</span><span className="room-gone-points">{formatPoints(row.amountMilli)}</span></li>)}</ol>}</>} />;
 }
 
 /** Phone: the connection dropped (board StOffline). An answer not yet confirmed is kept and sent on reconnecting. */

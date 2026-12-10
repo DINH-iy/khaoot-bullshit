@@ -22,6 +22,7 @@ import { useLanguage } from '../../i18n/language.js';
 import { roomApi } from '../../room/api.js';
 import { MINIGAME_COUNT, TEMPLATES, addPart, lineOf, movePart, partKind, removePart, type Template } from './simple-model.js';
 import './simple.css';
+import { GuessNumberFields } from '../scene/fields/guess-number-fields.js';
 
 const TIMES: Record<'short' | 'long', (number | null)[]> = { short: [10, 20, 30, null], long: [30, 60, 90, null] };
 const POINTS = [['less', '5000'], ['normal', '10000'], ['double', '20000']] as const;
@@ -132,9 +133,9 @@ function PartFields({ definition, node, onChange, onPick, onTry, problems }: { d
   const { theme } = buildLook({ ...mergePresentationTexts(gameLook, sceneLook), themes: [gameLook.theme, sceneLook.theme] }, language);
   const input = stage['input'] as { kind?: string; options?: AnswerOption[]; items?: { key: string; label: string }[] } | undefined;
   const scoring = stage['scoring'] as { kind?: string; correctChoiceKey?: string; awardMilli?: string } | undefined;
-  const quiz = stage.kind === 'collect' && input?.kind === 'choice'; const ordering = stage.kind === 'collect' && input?.kind === 'order';
+  const quiz = stage.kind === 'collect' && input?.kind === 'choice'; const ordering = stage.kind === 'collect' && input?.kind === 'order'; const guessing = stage.kind === 'collect' && input?.kind === 'number';
   const timed = stage.kind === 'collect' || stage.kind === 'vote' || stage.kind === 'challenge';
-  const times = TIMES[quiz || ordering ? 'short' : 'long']; const seconds = typeof stage.durationMs === 'number' ? Math.round(stage.durationMs / 1000) : null;
+  const times = TIMES[quiz || ordering || guessing ? 'short' : 'long']; const seconds = typeof stage.durationMs === 'number' ? Math.round(stage.durationMs / 1000) : null;
   const setItems = (items: { key: string; label: string }[]) => edit(current => ({ ...current, input: { ...input, items }, scoring: { ...(current['scoring'] as object), kind: 'correct-order', correctOrder: items.map(item => item.key) } }), 'items');
   return <>
     {problems.length > 0 && <ul className="simple-problems" role="alert">{problems.map((message, index) => <li key={index}>{message}</li>)}</ul>}
@@ -162,6 +163,7 @@ function PartFields({ definition, node, onChange, onPick, onTry, problems }: { d
         <button type="button" className="simple-x ui-press" aria-label={t('removeItem', { number: position + 1 })} disabled={(input.items ?? []).length <= 2} onClick={() => setItems(input.items!.filter(entry => entry.key !== item.key))}><Icon name="x" size={14} /></button></div>)}
       {(input.items ?? []).length < 8 && <button type="button" className="simple-link ui-press" onClick={() => setItems([...input.items!, { key: uniqueKey('item', input.items!.map(entry => entry.key)), label: t('newItem') }])}><Icon name="plus" size={14} />{t('addItem')}</button>}
       <p className="simple-hint">{t('shuffled')}</p></div>}
+    {guessing && <div className="simple-number"><GuessNumberFields stage={stage} edit={edit} className="simple-number-row" /></div>}
     {timed && <div className="simple-times"><p className="simple-label" id={`${node.key}-time`}>{t('time')}</p>
       <div className="simple-seg" role="group" aria-labelledby={`${node.key}-time`}>{(times.includes(seconds) ? times : [...times.slice(0, -1), seconds, null]).map(value =>
         <button key={String(value)} type="button" aria-pressed={seconds === value} onClick={() => edit(current => ({ ...current, durationMs: value === null ? null : value * 1000 }), 'timer')}>{value === null ? t('noLimit') : t('seconds', { count: value })}</button>)}</div></div>}
@@ -172,7 +174,7 @@ function PartFields({ definition, node, onChange, onPick, onTry, problems }: { d
 function MoreFields({ definition, node, onChange, mediaOpen, setMediaOpen }: { definition: Definition; node: Node; onChange: Change; mediaOpen: boolean; setMediaOpen: (open: boolean) => void }) {
   const t = useTexts(SIMPLE_TEXTS); const stage = node.stages[0]!;
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, 0, change), field);
-  const scoring = stage['scoring'] as { kind?: string; awardMilli?: string } | undefined; const scored = scoring?.kind === 'correct-choice' || scoring?.kind === 'correct-order';
+  const scoring = stage['scoring'] as { kind?: string; awardMilli?: string } | undefined; const scored = scoring?.kind === 'correct-choice' || scoring?.kind === 'correct-order' || scoring?.kind === 'closest-number';
   const media = ['collect', 'challenge', 'info'].includes(stage.kind);
   return <div className="simple-more-fields">
     {scored && <div className="simple-row"><p className="simple-label" id={`${node.key}-points`}>{t('points')}</p>

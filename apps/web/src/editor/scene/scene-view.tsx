@@ -40,7 +40,7 @@ import { Sheet } from '../shell/popover.js';
 
 // What a part is, without the scene's own route or rejoin label.
 const partLabel = (definition: Definition, stage: Node['stages'][number]) => cardText(definition, { key: '\u0000part', stages: [stage] }).label;
-const PART_TYPES: SceneType[] = ['info', 'quiz', 'writing', 'upload', 'drawing', 'order', 'challenge', 'vote', 'scoreboard', 'minigame', 'duel'];
+const PART_TYPES: SceneType[] = ['info', 'quiz', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote', 'scoreboard', 'minigame', 'duel'];
 const TIMELINE_LAYOUT = '(max-width: 1000px)';
 const RAIL_KEY = 'party.editor.sceneRail';
 const ROUTE_DOTS = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6'];

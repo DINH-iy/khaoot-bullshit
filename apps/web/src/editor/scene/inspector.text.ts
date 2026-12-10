@@ -1,7 +1,10 @@
 import { defineTexts } from '../../i18n/texts.js';
 
 // The scene panel (inspector.tsx): content, points, who plays, teams, routes, where next, and the Flow editor's side panel.
-export const INSPECTOR_TEXTS = defineTexts('editor-inspector', {
+// Guess the number (redesign step 4.1): English only for now (OPEN_POINTS.md, language pass).
+const NUMBER = { gameCountdown: 'Game: {seconds}', pointsClosest: 'Points for the closest guess', pointsClosestHint: 'The others get fewer the further off they are; a quarter of the range away or more earns nothing.',
+  extraClosest: 'Extra for the closest guesses', closestGives: 'The closest guess wins', estimateOnly: 'No points', estimateHint: 'Everyone guesses; the screen shows the guesses without a right number.' } as const;
+export const INSPECTOR_TEXTS = defineTexts('editor-inspector', { ...NUMBER,
     writingStarters: 'Prompt starters',
   noPoints: 'No points', pointsN: '{count} points', withPlaces: '{main} · {label} {list}', fastestL: 'fastest', placesL: 'places', mostVotesL: 'most votes',
   openNone: 'No points', openNoneHint: 'Players can vote on the answers in a Vote scene afterwards.', openHost: 'The host gives points', openHostHint: 'After the answers are shown, the host gives each player (or team) points or a place.', votedOn: 'A Vote scene votes on this round, so the host does not give points here.',
@@ -42,7 +45,7 @@ export const INSPECTOR_TEXTS = defineTexts('editor-inspector', {
   routes: 'Routes', routeName: 'Route {number} name', removeRoute: 'Remove route {number}', routeN: 'Route {number}', addRoute: '+ Route',
   drawGames: 'Games in the draw', drawGameN: 'Game {number}', removeGame: 'Remove game {number}', addGame: 'Add a game', teamGameRound: '{game} (teams for this round)', drawTimer: 'Draws by itself after', drawHint: 'The host draws; every screen shuffles the cards and lands on one game. Each game plays in its own scene, with its own settings and points. A game without a scene gets one from the + on its output.',
 }, {
-  nl: {
+  nl: { ...NUMBER,
     writingStarters: 'Voorbeeldopdrachten',
     noPoints: 'Geen punten', pointsN: '{count} punten', withPlaces: '{main} · {label} {list}', fastestL: 'snelste', placesL: 'plaatsen', mostVotesL: 'meeste stemmen',
     openNone: 'Geen punten', openNoneHint: 'Spelers kunnen daarna in een Stemmen-scène op de antwoorden stemmen.', openHost: 'De host geeft punten', openHostHint: 'Als de antwoorden te zien zijn, geeft de host elke speler (of elk team) punten of een plaats.', votedOn: 'Een Stemmen-scène stemt op deze ronde, dus de host geeft hier geen punten.',
@@ -83,7 +86,7 @@ export const INSPECTOR_TEXTS = defineTexts('editor-inspector', {
     routes: 'Routes', routeName: 'Naam van route {number}', removeRoute: 'Route {number} weghalen', routeN: 'Route {number}', addRoute: '+ Route',
     drawGames: 'Spellen in de loting', drawGameN: 'Spel {number}', removeGame: 'Spel {number} weghalen', addGame: 'Spel toevoegen', teamGameRound: '{game} (teams voor deze ronde)', drawTimer: 'Loot vanzelf na', drawHint: 'De host loot; elk scherm schudt de kaarten en landt op één spel. Elk spel wordt in een eigen scène gespeeld, met eigen instellingen en punten. Een spel zonder scène krijgt er een via de + aan zijn uitgang.',
   },
-  de: {
+  de: { ...NUMBER,
     writingStarters: 'Textvorlagen',
     noPoints: 'Keine Punkte', pointsN: '{count} Punkte', withPlaces: '{main} · {label} {list}', fastestL: 'Schnellste', placesL: 'Plätze', mostVotesL: 'meiste Stimmen',
     openNone: 'Keine Punkte', openNoneHint: 'Die Spieler können danach in einer Abstimmungsszene über die Antworten abstimmen.', openHost: 'Der Host vergibt Punkte', openHostHint: 'Sobald die Antworten zu sehen sind, gibt der Host jedem Spieler (oder Team) Punkte oder einen Platz.', votedOn: 'Eine Abstimmungsszene stimmt über diese Runde ab, daher vergibt der Host hier keine Punkte.',
@@ -124,7 +127,7 @@ export const INSPECTOR_TEXTS = defineTexts('editor-inspector', {
     routes: 'Wege', routeName: 'Name von Weg {number}', removeRoute: 'Weg {number} entfernen', routeN: 'Weg {number}', addRoute: '+ Weg',
     drawGames: 'Spiele in der Auslosung', drawGameN: 'Spiel {number}', removeGame: 'Spiel {number} entfernen', addGame: 'Spiel hinzufügen', teamGameRound: '{game} (Teams für diese Runde)', drawTimer: 'Lost von selbst aus nach', drawHint: 'Der Host lost aus; jeder Bildschirm mischt die Karten und landet auf einem Spiel. Jedes Spiel läuft in einer eigenen Szene, mit eigenen Einstellungen und Punkten. Ein Spiel ohne Szene bekommt eine über das + an seinem Ausgang.',
   },
-  ro: {
+  ro: { ...NUMBER,
     writingStarters: 'Idei de enunțuri',
     noPoints: 'Fără puncte', pointsN: '{count} puncte', withPlaces: '{main} · {label} {list}', fastestL: 'cei mai rapizi', placesL: 'locuri', mostVotesL: 'cele mai multe voturi',
     openNone: 'Fără puncte', openNoneHint: 'Jucătorii pot vota apoi răspunsurile într-o scenă de vot.', openHost: 'Gazda dă puncte', openHostHint: 'După ce răspunsurile sunt arătate, gazda dă fiecărui jucător (sau echipe) puncte sau un loc.', votedOn: 'O scenă de vot votează această rundă, deci gazda nu dă puncte aici.',

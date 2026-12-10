@@ -1,4 +1,4 @@
-import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, pointsAtStake } from '@party/contracts';
+import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
@@ -49,7 +49,7 @@ const findKey = (list: { key: string; label: string }[], wanted: unknown) => {
 };
 
 const TYPES: Record<string, string> = { cutscene: 'info', info: 'info', text: 'info', quiz: 'quiz', question: 'quiz', choice: 'quiz', poll: 'poll', writing: 'writing', write: 'writing', joke: 'writing', caption: 'writing',
-  upload: 'upload', picture: 'upload', photo: 'upload', video: 'upload', order: 'order', ordering: 'order', challenge: 'challenge', vote: 'vote', voting: 'vote',
+  upload: 'upload', picture: 'upload', photo: 'upload', video: 'upload', order: 'order', ordering: 'order', number: 'number', 'guess-the-number': 'number', guess: 'number', estimate: 'number', challenge: 'challenge', vote: 'vote', voting: 'vote',
   route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
   teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
 
@@ -206,6 +206,17 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       return { key, kind: 'collect', prompt, durationMs, input: { kind: 'order', items },
         scoring: points && (points !== '0' || raw['places'] !== undefined) ? { kind: 'correct-order', correctOrder: items.map(item => item.key), awardMilli: points, ...placesFrom(raw) } : { kind: 'none' }, ...play };
     }
+    case 'number': {
+      // Guess the number: `answer` (the right number), `min` / `max` (the slider's ends: 0 and twice the answer when left out),
+      // `step` (1), `unit` (“m”), `points` (10, for the closest guess; less the further off), `places`.
+      const answer = Number(raw['answer'] ?? raw['correct']); const known = Number.isFinite(answer);
+      const min = Number.isFinite(Number(raw['min'])) && raw['min'] !== null && raw['min'] !== '' ? Number(raw['min']) : known ? Math.min(0, answer) : 0;
+      const max = Number.isFinite(Number(raw['max'])) && raw['max'] !== null && raw['max'] !== '' ? Number(raw['max']) : known && answer > 0 ? answer * 2 : 100;
+      const step = Number(raw['step']); const unit = text(raw['unit']).trim().slice(0, 20);
+      const points = milli(raw['points'] ?? 10);
+      return { key, kind: 'collect', prompt, durationMs: durationMs ?? 20_000, input: { kind: 'number', min, max, ...(Number.isFinite(step) && step > 0 ? { step } : {}), ...(unit ? { unit } : {}) },
+        scoring: known && points && (points !== '0' || raw['places'] !== undefined) ? { kind: 'closest-number', answer, awardMilli: points, ...placesFrom(raw) } : { kind: 'none' }, ...play };
+    }
     case 'vote': return { key, kind: 'vote', prompt, durationMs, source: raw['source'] ?? { nodeKey: text(raw['votesOn'] ?? raw['on']), stageKey: '' }, awardPerVoteMilli: milli(raw['pointsPerVote'] ?? raw['points'] ?? 5) ?? '5000', ...placesFrom(raw), ...play };
     case 'minigame-draw': case 'route': {
       // A minigame draw is a party choice that a recorded random draw decides: no timer unless `seconds` is given (then it draws itself).
@@ -313,6 +324,8 @@ export function importDefinition(input: string): Json | null {
     // The host's quick time button in seconds (default 30).
     ...(IdleCloseMinutesSchema.safeParse(raw['idleCloseMinutes']).success ? { idleCloseMinutes: raw['idleCloseMinutes'] } : {}),
     ...(Number.isFinite(Number(raw['quickTime'])) && raw['quickTime'] !== undefined ? { quickTimeSeconds: Math.max(5, Math.min(600, Math.round(Number(raw['quickTime'])))) } : {}),
+    // "Get ready": a countdown in seconds before every answer round (0 to 10).
+    ...(raw['getReady'] !== undefined && Number.isFinite(Number(raw['getReady'])) ? { getReadySeconds: Math.max(0, Math.min(GET_READY_MAX, Math.round(Number(raw['getReady'])))) } : {}),
     // `music`: a background playlist of library songs, as exported games carry it (an AI cannot upload songs).
     ...(GameMusicSchema.safeParse(raw['music']).success ? { music: raw['music'] } : {}),
     // The game's starting room settings: `"room": { "showScores": false, "autoCloseSeconds": 5 }` (see roomSettings).

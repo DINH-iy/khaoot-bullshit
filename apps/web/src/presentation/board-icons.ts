@@ -8,6 +8,8 @@ export const BOARD_ICONS = {
   pen: 'M4 20h4L19 9l-4-4L4 16z',
   photo: 'M4 7h4l2-2h4l2 2h4v12H4z M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   order: 'M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01',
+  // Guess the number: not on the boards (the Simple editor's template uses 🔢); a hash in the same grid and stroke.
+  number: 'M5 9h14 M5 15h14 M10 4L8 20 M16 4l-2 16',
   film: 'M4 5h16v14H4z M8 5v14 M16 5v14 M4 9h4 M4 15h4 M16 9h4 M16 15h4',
   route: 'M6 20V10a4 4 0 0 1 4-4h8 M14 2l4 4-4 4 M6 14l-2 2',
   wheel: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 3v18 M3 12h18 M5.6 5.6l12.8 12.8 M18.4 5.6L5.6 18.4',

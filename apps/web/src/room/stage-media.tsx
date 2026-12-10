@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import './media-stages.css';
-import { CROP_RATIOS, youtubeWatchUrl, type MediaControl, type MediaStatus, type PublicSceneMedia, type YouTubeClip } from '@party/contracts';
+import { CROP_RATIOS, ZOOM_OUT_START, youtubeWatchUrl, type MediaControl, type MediaStatus, type PublicSceneMedia, type YouTubeClip } from '@party/contracts';
 import { MEDIA_STAGE_TEXTS } from './media-stage.text.js';
 import { MEDIA_CONTROL_TEXTS } from './media-control.text.js';
 import { useTexts } from '../i18n/texts.js';
@@ -37,6 +37,17 @@ function MediaNote({ role, song = false, answering = false }: { role: Role; song
     <p className="media-eyes-text">{t(song ? 'listenScreen' : 'watchScreen')}</p>
   </div>;
   return <p className="stage-media note"><Icon name="tv" /> {t(song ? 'songScreen' : 'videoScreen')}</p>;
+}
+
+/** Phones in a zoom-out picture round (board MPhone_zoom): eyes on the screen, and how far it has zoomed out. */
+export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean }) {
+  const m = useTexts(MEDIA_STAGE_TEXTS); const done = left === null ? 0 : 1 - Math.min(1, Math.max(0, left));
+  return <div className="media-eyes zoom-eyes">
+    <span className="media-eyes-tile" aria-hidden="true">👀</span>
+    <p className="media-eyes-title">{m('eyesTitle')}</p>
+    <p className="media-eyes-text">{m(speed ? 'zoomText' : 'zoomTextPlain')}</p>
+    <span className="zoom-eyes-bar" role="progressbar" aria-label={m('zoomProgress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done * 100)}><span style={{ width: `${done * 100}%` }} /></span>
+  </div>;
 }
 
 export function StageYouTube({ clip, role, displayConnected, label, paused = false, preview = false, control = null, report, answering = false }: {
@@ -146,15 +157,21 @@ function YouTubeFrame({ clip, title, paused, autoPlay, preview, control, report 
 }
 
 /** Only the shared display (or the host alone) plays sound. The room pause also pauses that screen's media. */
-export function StageMedia({ media, role, displayConnected, label, paused = false, preview = false, control = null, renderPicture, report, answering = false }: {
+/** A zoom-out picture's state: how much of the round is left (1 at the start, 0 at the end) and the round's length. */
+export interface PictureZoom { left: number; seconds: number }
+
+export function StageMedia({ media, role, displayConnected, label, paused = false, preview = false, control = null, renderPicture, report, answering = false, zoom }: {
   media: PublicSceneMedia; role: Role; displayConnected: boolean; label: string; paused?: boolean; preview?: boolean; control?: MediaCommand; renderPicture?: ((picture: ReactNode) => ReactNode) | undefined;
-  report?: MediaReport | undefined; answering?: boolean;
+  report?: MediaReport | undefined; answering?: boolean; zoom?: PictureZoom | undefined;
 }) {
-  const t = useTexts(EXTRAS_TEXTS);
+  const t = useTexts(EXTRAS_TEXTS); const m = useTexts(MEDIA_STAGE_TEXTS);
   if (media.kind === 'image') {
     const crop = media.crop;
-    const style = crop ? { '--media-crop-ratio': CROP_RATIOS[crop.ratio], '--media-crop-position': `${crop.x}% ${crop.y}%` } as CSSProperties : undefined;
-    const picture = <figure className={`stage-media image${crop ? ' cropped' : ''}`} style={style}><img src={media.url} alt={media.alt ?? t('picture', { label })} draggable={renderPicture ? false : undefined} /></figure>;
+    const zoomed = zoom ? { '--media-zoom': String(1 + (ZOOM_OUT_START - 1) * Math.min(1, Math.max(0, zoom.left))) } : {};
+    const style = crop || zoom ? { ...(crop ? { '--media-crop-ratio': CROP_RATIOS[crop.ratio], '--media-crop-position': `${crop.x}% ${crop.y}%` } : {}), ...zoomed } as CSSProperties : undefined;
+    // Board MTv_zoom: the picture starts zoomed in and zooms out over the round, with a chip that says so.
+    const picture = <figure className={`stage-media image${crop ? ' cropped' : ''}${zoom ? ' zoom-out' : ''}`} style={style}><img src={media.url} alt={media.alt ?? t('picture', { label })} draggable={renderPicture ? false : undefined} />
+      {zoom && <span className="zoom-chip"><Icon name="search" size={14} />{m('zoomChip', { seconds: Math.round(zoom.seconds) })}</span>}</figure>;
     return <>{renderPicture ? renderPicture(picture) : picture}
       {media.caption && <p className="stage-media-caption">{media.caption}</p>}</>;
   }

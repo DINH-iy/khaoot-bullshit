@@ -1,5 +1,5 @@
 import { StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
-import { configuredPlacePoints, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
+import { configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
@@ -14,6 +14,9 @@ const scoring = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('correct-choice'), correctChoiceKey: GameKeySchema, awardMilli: AwardMilliSchema, places: PlacesSchema.optional() }).strict(),
   // All or nothing: the award is given only for the exact order.
   z.object({ kind: z.literal('correct-order'), correctOrder: z.array(GameKeySchema).min(2).max(8), awardMilli: AwardMilliSchema, places: PlacesSchema.optional() }).strict(),
+  // Guess the number: the closest guess earns all of `awardMilli`, the others less the further off they are (guessPoints);
+  // `places`: extra points for the closest guesses. `answer` stays on the server until the reveal.
+  z.object({ kind: z.literal('closest-number'), answer: GuessNumberSchema, awardMilli: AwardMilliSchema, places: PlacesSchema.optional() }).strict(),
   // Writing, upload and drawing rounds: after the reveal the host gives each player (or team) up to the
   // maximum, or a place's points, as in a challenge. Such a round cannot also be voted on.
   z.object({ kind: z.literal('judged'), maxAwardMilli: AwardMilliSchema, places: PlacesSchema.optional() }).strict(),
@@ -166,6 +169,8 @@ export const GameDefinitionSchema = z.object({
   autoRevealSeconds: AutoRevealSecondsSchema.optional(),
   idleCloseMinutes: IdleCloseMinutesSchema.optional(),
   quickTimeSeconds: z.number().int().min(5).max(600).optional(),
+  // "Get ready": a countdown of this many seconds before every answer round (none when left out or 0).
+  getReadySeconds: z.number().int().min(0).max(GET_READY_MAX).optional(),
   // The game's own starting room settings (scores, reactions, break votes, closing a round); see GameRoomSettingsSchema.
   room: GameRoomSettingsSchema.optional(),
   // The game's own reactions (emoji, short texts, pictures from the media library) and its soundboard (see party-extras.ts).
@@ -195,10 +200,11 @@ export const GameDefinitionSchema = z.object({
     const at = (message: string, stageIndex?: number) => ctx.addIssue({ code: 'custom', message, path: stageIndex === undefined ? ['nodes', nodeIndex] : ['nodes', nodeIndex, 'stages', stageIndex] });
     if (new Set(node.stages.map(stage => stage.key)).size !== node.stages.length) at('Duplicate stage key');
     for (const [stageIndex, stage] of node.stages.entries()) {
-      if ('countdownSeconds' in stage && stage.countdownSeconds !== undefined && stage.kind !== 'minigame' && !(stage.kind === 'collect' && stage.input.kind === 'drawing')) at('A countdown requires a drawing round or minigame', stageIndex);
+      if ('countdownSeconds' in stage && stage.countdownSeconds !== undefined && stage.kind !== 'minigame' && stage.kind !== 'collect') at('A countdown requires a round with answers or a minigame', stageIndex);
       if ('resultCards' in stage && stage.resultCards !== undefined && stage.kind !== 'vote' && !(stage.kind === 'collect' && (stage.input.kind === 'media' || stage.input.kind === 'drawing'))) at('Result cards require a vote, drawing or upload round', stageIndex);
       if (stage.youtube && stage.media) at('Choose either a YouTube clip or a library file for this scene', stageIndex);
       if (stage.media?.crop && stage.media.kind !== 'image') at('Only pictures can be cropped', stageIndex);
+      if (stage.media?.zoomOut && (stage.media.kind !== 'image' || stage.durationMs === null)) at('A zoom-out picture needs a picture and a timed scene', stageIndex);
       if (stage.media?.trim && stage.media.kind === 'image') at('Only video or audio can be cut', stageIndex);
       if (stage.media?.waveform !== undefined && stage.media.kind !== 'audio') at('Only songs can show a waveform', stageIndex);
       if (stage.youtube && !['collect', 'challenge', 'info'].includes(stage.kind)) at('This scene cannot play a YouTube clip', stageIndex);
@@ -235,6 +241,7 @@ export const GameDefinitionSchema = z.object({
       if (stage.kind === 'minigame' && isMinigameKey(stage.game) && stage.scoring && !minigameScoring(stage.game, stage.scoring)) ctx.addIssue({ code: 'custom', message: MINIGAMES[stage.game].closeness ? 'The distance is too far for this minigame' : 'This minigame gives points by place only', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage), 'scoring'] });
       if (stage.kind === 'minigame' && isMinigameKey(stage.game) && !parseMinigameSettings(stage.game, stage.settings)) ctx.addIssue({ code: 'custom', message: 'Minigame settings are not valid', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       if (stage.kind === 'collect' && stage.scoring.kind === 'judged' && !['text', 'media', 'drawing'].includes(stage.input.kind)) at('Only open rounds are judged', stageIndex);
+      if (stage.kind === 'collect' && stage.scoring.kind === 'closest-number' && (stage.input.kind !== 'number' || stage.scoring.answer < stage.input.min || stage.scoring.answer > stage.input.max)) at('The right number must be between the lowest and the highest number', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'correct-order') {
         const rule = stage.scoring; const keys = stage.input.kind === 'order' ? stage.input.items.map(item => item.key) : [];
         if (keys.length !== rule.correctOrder.length || new Set(rule.correctOrder).size !== keys.length || !keys.every(key => rule.correctOrder.includes(key))) at('Invalid correct order', stageIndex);

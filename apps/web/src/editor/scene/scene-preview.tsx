@@ -5,7 +5,8 @@ import { Icon } from '../controls/icons.js';
 import { SlideAnswers, answerAccent } from '../../presentation/slide-answers.js';
 import { AnswerOptionHandles } from './fields/answer-option-handles.js';
 import { setAnswerLabel, setAnswerPlacement, setAnswerMarks } from './answer-edits.js';
-import { choiceLayout, scenePlaceAwards, screenTileColumns, type SceneTextBox, type AnswerOption } from '@party/contracts';
+import { choiceLayout, NumberInputSchema, scenePlaceAwards, screenTileColumns, type SceneTextBox, type AnswerOption } from '@party/contracts';
+import { NumberGuess, NumberScreen, startGuess } from '../../room/number-input.js';
 import { isAuthoredStage, type CanvasItem } from './layout-reset.js';
 import { useScenePlaceAwards } from '../../presentation/scene-place-awards.js';
 import { BrickMapPreview } from '../../minigames/brick-rally/board.js';
@@ -152,6 +153,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     : stage.kind === 'challenge' ? 'pHost' : stage.kind === 'minigame' ? 'pMinigame'
     : stage.kind === 'vote' ? 'pVote' : input?.kind === 'text' ? 'pType' : input?.kind === 'media' ? 'pUpload' : input?.kind === 'drawing' ? 'pDraw' : input?.kind === 'order' ? 'pOrder' : 'pChoose');
   const ordered = input?.kind === 'order';
+  const numberRound = input?.kind === 'number' ? NumberInputSchema.safeParse(input).data : undefined;
   // A minigame draw shows its cards, as in the room.
   const sharedDraw = isSharedDraw(stage);
   const draw = isDrawScene(stage) || sharedDraw;
@@ -300,6 +302,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
+        {/* Guess the number (board QTv_number): the range as a bar. */}
+        {!interactive && numberRound && <NumberScreen input={numberRound} />}
         {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? `tv-options${choices ? ' options-board' : ''}` : 'options-board'}${ordered || (canvas && shownLayout === 'list') ? ' order' : ''}`}
           data-columns={(canvas || questionStage) && choices && shownLayout === 'tiles' ? screenTileColumns(options.length) : undefined}
           style={canvas || questionStage ? undefined : answerFit(options.map(option => option.label))}>
@@ -333,7 +337,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
-        {!interactive && !minigameCard && !draw && (['collect', 'vote', 'route'].includes(stage.kind) && options.length > 0 && !ordered
+        {!interactive && numberRound ? <NumberGuess input={numberRound} value={startGuess(numberRound)} locked onChange={() => {}} />
+        : !interactive && !minigameCard && !draw && (['collect', 'vote', 'route'].includes(stage.kind) && options.length > 0 && !ordered
           ? (shownLayout === 'tiles' || stage.kind === 'route') ? <fieldset className="tiles" style={answerFit(options.map(option => option.label))}>
             <legend>{look.text('answer.legend')}</legend>
             {options.map((option, index) => {

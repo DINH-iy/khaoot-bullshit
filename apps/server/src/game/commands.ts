@@ -137,16 +137,18 @@ function countdownPresentation(stage: StageDefinition, now: Date, playerIds: str
     // Undercover: the words and roles are dealt now, kept next to the run (so a pause or a new timer keeps them).
     return { minigame, ...(rules.game === 'undercover' ? { undercover: dealUndercover(withRoomWords(rules.game, rules.settings, roomState) as MinigameSettings<'undercover'>, playerIds, new Date(minigame.startsAt), randomInt) } : {}) };
   }
-  if (stage.kind === 'collect' && stage.input.kind === 'drawing' && stage.countdownSeconds)
-    return { drawingStartsAt: new Date(now.getTime() + stage.countdownSeconds * 1000).toISOString() };
+  // An answer round counts down first ("Get ready"): its own seconds, else the room's (from the game); answers wait for it.
+  const seconds = stage.kind === 'collect' ? stage.countdownSeconds ?? getReadySeconds(roomState) : 0;
+  if (seconds > 0) return { drawingStartsAt: new Date(now.getTime() + seconds * 1000).toISOString() };
   return {};
 }
 function playableDuration(stage: StageDefinition, duration: number | null) {
   if (stage.kind === 'minigame' && (stage.game === 'clap-beat' || stage.game === 'cut-the-line' || stage.game === 'match-the-angle') && duration !== null) {
     return duration + (stage.countdownSeconds === undefined ? MINIGAME_COUNTDOWN_MS : stage.countdownSeconds * 1000);
   }
-  return duration === null ? null : duration + ('countdownSeconds' in stage ? (stage.countdownSeconds ?? 0) * 1000 : 0);
+  return duration === null || stage.kind === 'collect' ? duration : duration + ('countdownSeconds' in stage ? (stage.countdownSeconds ?? 0) * 1000 : 0);
 }
+const getReadySeconds = (roomState: unknown) => { const seconds = (roomState as { getReadySeconds?: unknown } | null | undefined)?.getReadySeconds; return typeof seconds === 'number' && seconds > 0 ? seconds : 0; };
 async function startedDuration(tx: Transaction, stage: StageDefinition, lineupId: string | null, presentation: unknown, now: Date) {
   if (stage.kind === 'minigame' && stage.game === 'brick-rally') {
     const countdown = stage.countdownSeconds === undefined ? MINIGAME_COUNTDOWN_MS : stage.countdownSeconds * 1000;
@@ -161,7 +163,10 @@ async function startedDuration(tx: Transaction, stage: StageDefinition, lineupId
     const countdown = stage.countdownSeconds === undefined ? MINIGAME_COUNTDOWN_MS : stage.countdownSeconds * 1000;
     return countdown + (stage.durationMs ?? MINIGAMES[stage.game].defaultSeconds * 1000);
   }
-  const duration = playableDuration(stage, stage.durationMs);
+  const playable = playableDuration(stage, stage.durationMs);
+  // An answer round's countdown comes on top of its time.
+  const startsAt = stage.kind === 'collect' ? drawingStartsAt(presentation) : undefined;
+  const duration = playable !== null && startsAt ? playable + Math.max(0, Date.parse(startsAt) - now.getTime()) : playable;
   if (duration === null || stage.kind !== 'minigame' || stage.game !== 'relay-drawing') return duration;
   const settings = minigameRules(stage).settings as MinigameSettings<'relay-drawing'>;
   if (!settings.animation) return duration;
@@ -206,6 +211,8 @@ function validateValue(value: SubmissionValue, stage: StageDefinition): void {
   requireGame(value.kind === stage.input.kind, 'INVALID_SUBMISSION');
   if (value.kind === 'choice') requireGame(stage.input.kind === 'choice' && stage.input.options.some(option => option.key === value.choiceKey), 'INVALID_SUBMISSION');
   if (value.kind === 'text') requireGame(stage.input.kind === 'text' && value.text.length <= stage.input.maxLength, 'INVALID_SUBMISSION');
+  // A guess inside the round's range (the slider keeps to its steps; a typed number only has to be in range).
+  if (value.kind === 'number') requireGame(stage.input.kind === 'number' && value.value >= stage.input.min && value.value <= stage.input.max, 'INVALID_SUBMISSION');
   if (value.kind === 'order') {
     // Exactly one of each item: no omissions, repeats or invented keys.
     const keys = stage.input.kind === 'order' ? stage.input.items.map(item => item.key) : [];

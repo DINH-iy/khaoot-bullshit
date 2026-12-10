@@ -19,7 +19,10 @@ const optionsOf = (field: unknown): string[] => {
 
 describe('the instructions for an AI know every feature', () => {
   it('every scene type', () => {
-    expect(missing(quoted(['cutscene', 'quiz', 'poll', 'order', 'writing', 'upload', 'vote', 'challenge', 'duel', 'party-choice', 'scoreboard', 'drawing', 'minigame', 'minigame-draw', 'pick-teams']))).toEqual([]);
+    expect(missing(quoted(['cutscene', 'quiz', 'poll', 'order', 'number', 'writing', 'upload', 'vote', 'challenge', 'duel', 'party-choice', 'scoreboard', 'drawing', 'minigame', 'minigame-draw', 'pick-teams']))).toEqual([]);
+  });
+  it('Guess the number and its fields', () => {
+    expect(missing(['number', 'answer', 'min', 'max', 'step', 'unit'])).toEqual([]);
   });
   it('every minigame and every head-to-head game', () => {
     expect(missing(quoted([...MINIGAME_KEYS, ...HEAD_TO_HEAD_KEYS]))).toEqual([]);
@@ -38,7 +41,7 @@ describe('the instructions for an AI know every feature', () => {
     expect(missing(['phoneMenuIcons', ...PHONE_MENU_ACTIONS, ...PHONE_MENU_GLYPHS])).toEqual([]);
   });
   it('the game-wide extras: wheels, awards (every rule), side games, places and teams', () => {
-    expect(missing(quoted(['wheels', 'spin', 'wheelClear', 'awards', 'sideGames', 'chips', 'openInvites', 'quickTime', 'idleCloseMinutes', 'autoRevealSeconds', 'birthdayVote', 'voteMode', 'voteLimit', 'resultCards', 'countdownSeconds', 'matchSeconds', 'ballBehavior', 'rollingResistance', 'railBounce', 'stopSpeed', 'start', 'side', 'percent', 'felt', 'shotSeconds', 'explain', 'places', 'inTeams', 'look', 'media', 'music', 'slideImages']))).toEqual([]);
+    expect(missing(quoted(['wheels', 'spin', 'wheelClear', 'awards', 'sideGames', 'chips', 'openInvites', 'quickTime', 'getReady', 'zoomOut', 'idleCloseMinutes', 'autoRevealSeconds', 'birthdayVote', 'voteMode', 'voteLimit', 'resultCards', 'countdownSeconds', 'matchSeconds', 'ballBehavior', 'rollingResistance', 'railBounce', 'stopSpeed', 'start', 'side', 'percent', 'felt', 'shotSeconds', 'explain', 'places', 'inTeams', 'look', 'media', 'music', 'slideImages']))).toEqual([]);
     expect(missing(quoted([...AWARD_RULES]))).toEqual([]);
   });
   it('every look: style presets, every theme setting and its choices, and every animation', () => {

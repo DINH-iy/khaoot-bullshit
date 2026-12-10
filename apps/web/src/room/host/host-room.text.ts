@@ -3,7 +3,7 @@ import { defineTexts } from '../../i18n/texts.js';
 // The host's screen during a game (canvas page 16, boards HostRoom*). English only for now (OPEN_POINTS.md, language pass).
 const EN = {
   runningOrder: 'Running order', now: 'now', partOf: 'Question {part} of {count}', parts: '{count} questions', partsMore: '{count} parts',
-  kindQuiz: 'Quiz', kindText: 'Writing', kindOrder: 'Put in order', kindMedia: 'Picture or video', kindDrawing: 'Drawing', kindInfo: 'Cutscene', kindScoreboard: 'Scoreboard',
+  kindQuiz: 'Quiz', kindText: 'Writing', kindOrder: 'Put in order', kindNumber: 'Guess the number', kindMedia: 'Picture or video', kindDrawing: 'Drawing', kindInfo: 'Cutscene', kindScoreboard: 'Scoreboard',
   kindVote: 'Vote', kindMinigame: 'Minigame', kindChallenge: 'Challenge', kindDuel: 'Duel', kindRoute: 'Party choice', kindTeams: 'Pick teams',
   routeOptions: 'Party choice: {options}', or: ' or ', afterChoice: 'The rest follows the party choice',
   backToLobby: 'Back to lobby…', lobbyTitle: 'Back to the lobby?', lobbyText: 'The game starts again in a new lobby. Everyone comes along and the room gets a new code. The scores of this game stay in its history.',
@@ -16,7 +16,7 @@ const EN = {
   hShowing: 'On the screen now', hMinigame: 'Players are playing', hDuel: 'The duel', hChallenge: 'The challenge', hFinished: 'The game is over', hScores: 'The scores are on screen',
   answered: '{count} of {total} answered', voted: '{count} of {total} voted', waiting: 'Waiting: {names}', didntAnswer: '{names} didn’t answer', offlineTag: '· offline',
   addTime: '+{time}', addTimeTitle: 'Add {time} (+)', setTime: 'Set…', setTimeTitle: 'Set the time (T)', timeLeft: 'Time left', seconds: 'Seconds left', set: 'Set', removeLimit: 'Remove the time limit', noLimit: 'No limit',
-  more: 'More', moreTools: 'More round tools', roundTools: 'Round tools',
+  feedback: 'Feedback', more: 'More', moreTools: 'More round tools', roundTools: 'Round tools',
   reopen30: 'Reopen answers for 30 s', reopenNoLimit: 'Reopen answers without a time limit', skip: 'Skip this question', callBreak: 'Call a break', spin: 'Spin the wheel', spinAgain: 'Spin again',
   revealNow: 'Reveal straight away', reopen: 'Reopen answers',
   nextPart: 'Next: question {part}', nextPartSuffix: ': question {part}', next: 'Next',

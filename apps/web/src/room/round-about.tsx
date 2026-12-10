@@ -20,6 +20,7 @@ function kindOf(stage: Stage): { icon: IconName; word: keyof typeof ROUND_ABOUT_
   if (input === 'drawing') return { icon: 'brush', word: 'drawing' };
   if (input === 'media') return { icon: 'image', word: 'picture' };
   if (input === 'order') return { icon: 'list-ordered', word: 'ordering' };
+  if (input === 'number') return { icon: 'sliders-horizontal', word: 'number' };
   return { icon: 'circle-help', word: 'question' };
 }
 const clock = (ms: number) => { const seconds = Math.round(ms / 1000); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };

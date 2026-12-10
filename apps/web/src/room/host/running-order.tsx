@@ -5,7 +5,7 @@ import { useTexts, type Translate } from '../../i18n/texts.js';
 import { HOST_ROOM_TEXTS } from './host-room.text.js';
 
 type T = Translate<keyof typeof HOST_ROOM_TEXTS.en>;
-const KIND = { quiz: 'kindQuiz', text: 'kindText', order: 'kindOrder', media: 'kindMedia', drawing: 'kindDrawing', info: 'kindInfo', scoreboard: 'kindScoreboard', vote: 'kindVote',
+const KIND = { quiz: 'kindQuiz', text: 'kindText', order: 'kindOrder', number: 'kindNumber', media: 'kindMedia', drawing: 'kindDrawing', info: 'kindInfo', scoreboard: 'kindScoreboard', vote: 'kindVote',
   minigame: 'kindMinigame', challenge: 'kindChallenge', duel: 'kindDuel', route: 'kindRoute', teams: 'kindTeams' } as const;
 
 /** A scene's name in the list: its own (when the server gives one), else what it is; a minigame by its game. */

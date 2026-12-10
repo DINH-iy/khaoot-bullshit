@@ -102,3 +102,11 @@ main.simple-editor { max-width: none; margin: 0; padding: 0; }
    media buttons and "+ Answer" belong to the full editor; the right answer keeps its tick, the others show none. */
 .simple-editor .simple-stage :is(.canvas-box-handle, .canvas-media-button, .canvas-media-drop, .canvas-add-answer):is(*, .room *) { display: none; }
 .simple-stage .canvas-answer input[type=radio]:not(:checked) { visibility: hidden; }
+/* Guess the number: the right number, then the slider's range (step 4.1). */
+.simple-number { display: flex; flex-direction: column; gap: 12px; }
+.simple-number > label, .simple-number-row > label { display: flex; flex-direction: column; gap: 6px; font: 600 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
+.simple-number fieldset { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.simple-number legend { padding: 0; margin-bottom: 2px; font: 600 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
+.simple-number-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.simple-number .hint { margin: 0; font: 400 .75rem/1.4 var(--ui-font); color: var(--ui-muted); }
+.simple-number .field-problem { color: var(--ui-danger, #dc2626); }

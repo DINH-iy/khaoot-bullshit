@@ -1,6 +1,8 @@
 import { defineTexts } from '../../../i18n/texts.js';
 
-export const SCENE_MEDIA_EDIT_TEXTS = defineTexts('scene-media-edit', {
+// Zoom-out picture (board MTv_zoom), English only for now.
+const ZOOM = { zoomOut: 'Zoom out over the scene’s time', zoomOutHint: 'The shared screen starts zoomed in and shows the whole picture when time is up. Phones only get the picture at the reveal.', zoomOutTimed: 'Give the scene a time first.' };
+export const SCENE_MEDIA_EDIT_TEXTS = defineTexts('scene-media-edit', { ...ZOOM,
   crop: "Crop picture",
   cut: "Cut clip",
   back: "Back to library",
@@ -15,7 +17,7 @@ export const SCENE_MEDIA_EDIT_TEXTS = defineTexts('scene-media-edit', {
   clipHelp: "Times are in seconds. Leave the end empty to play to the end of the file.",
     waveform: "Show waveform", alt: "Describe the picture (for screen readers)", caption: "Caption (shown under it on every screen)",
 }, {
-  nl: {
+  nl: { ...ZOOM,
     crop: "Afbeelding bijsnijden",
     cut: "Fragment knippen",
     back: "Terug naar bibliotheek",
@@ -30,7 +32,7 @@ export const SCENE_MEDIA_EDIT_TEXTS = defineTexts('scene-media-edit', {
     clipHelp: "Tijden zijn in seconden. Laat het einde leeg om tot het einde af te spelen.",
     waveform: "Golfvorm tonen", alt: "Beschrijf het plaatje (voor schermlezers)", caption: "Onderschrift (op elk scherm eronder)",
   },
-  de: {
+  de: { ...ZOOM,
     crop: "Bild zuschneiden",
     cut: "Clip kürzen",
     back: "Zurück zur Bibliothek",
@@ -45,7 +47,7 @@ export const SCENE_MEDIA_EDIT_TEXTS = defineTexts('scene-media-edit', {
     clipHelp: "Zeiten in Sekunden. Ohne Endzeit wird bis zum Dateiende abgespielt.",
     waveform: "Wellenform anzeigen", alt: "Beschreibe das Bild (für Screenreader)", caption: "Bildunterschrift (auf jedem Bildschirm darunter)",
   },
-  ro: {
+  ro: { ...ZOOM,
     crop: "Decupează imaginea",
     cut: "Taie fragmentul",
     back: "Înapoi la bibliotecă",

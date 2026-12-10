@@ -10,6 +10,7 @@ import { onNavigate, replaceWithHome } from './navigation.js';
 import { installDeviceLog } from './diagnostics/capture.js';
 import { setLogLobby } from './diagnostics/recorder.js';
 import { installTextFitting } from './presentation/fit-text.js';
+import { NotFoundPage } from './ui/not-found.js';
 import './style.css';
 
 // What happens on this device, kept in memory and sent only when something goes wrong or a game ends.
@@ -61,6 +62,8 @@ function App() {
     else if (screen.startsWith('room:') && !params.get('room')) prefetchLater(() => import('./arcade/arcade-page.js'));
   }, [screen, invalid]); // eslint-disable-line react-hooks/exhaustive-deps
   if (invalid) return null;
+  // Every page lives at the root with its address in the query: any other path leads nowhere (board StNotFound).
+  if (location.pathname !== '/' && location.pathname !== '/index.html') { applyTheme(); return <NotFoundPage />; }
   return <Fragment key={screen}>{editing
     ? <OnDemand what="editor"><EditorShell gameId={editing} /></OnDemand>
     : params.has('components') ? <OnDemand what="components"><ComponentsPage /></OnDemand>

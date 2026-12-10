@@ -27,6 +27,7 @@ import { MinigameConfiguration } from './minigame-configuration.js';
 import { PoolConfiguration } from './pool-configuration.js';
 import { DrawingFields } from './fields/drawing-fields.js';
 import { DuelFields } from './fields/duel-fields.js';
+import { GuessNumberFields } from './fields/guess-number-fields.js';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
 import { PANEL_TEXTS } from './panel.text.js';
@@ -95,7 +96,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const openRound = stage.kind === 'collect' && (input?.kind === 'text' || input?.kind === 'media' || input?.kind === 'drawing');
   // A Vote scene that votes on this round: it then gives no points of its own.
   const votedOn = definition.nodes.some(other => other.stages.some(part => part.kind === 'vote' && (part['source'] as { nodeKey?: string; stageKey?: string } | undefined)?.nodeKey === node.key && (part['source'] as { stageKey?: string }).stageKey === stage.key));
-  const hasPoints = openRound || (stage.kind === 'collect' && (input?.kind === 'choice' || input?.kind === 'order')) || stage.kind === 'challenge' || stage.kind === 'vote' || (stage.kind === 'duel' && !poolStage) || (stage.kind === 'minigame' && stage['game'] !== 'lucky-doors');
+  const hasPoints = openRound || (stage.kind === 'collect' && (input?.kind === 'choice' || input?.kind === 'order' || input?.kind === 'number')) || stage.kind === 'challenge' || stage.kind === 'vote' || (stage.kind === 'duel' && !poolStage) || (stage.kind === 'minigame' && stage['game'] !== 'lucky-doors');
   const hasPlay = ['collect', 'challenge', 'vote', 'minigame'].includes(stage.kind);
   const voting = stage['voteMode'] === 'multi' || stage['voteMode'] === 'ranked' ? stage['voteMode'] : 'single';
   const cards = stage['resultCards'];
@@ -176,6 +177,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         <button className="small-button" disabled={(input.items ?? []).length >= 8} onClick={() => edit(current => { const items = [...input.items!, { key: uniqueKey('item', input.items!.map(entry => entry.key)), label: t('newItem') }]; return { ...current, input: { ...input, items }, scoring: { ...scoring, kind: 'correct-order', correctOrder: items.map(entry => entry.key) } }; })}>{t('addItem')}</button>
         <p className="hint">{t('shuffled')}</p>
       </fieldset>}
+      {stage.kind === 'collect' && input?.kind === 'number' && <GuessNumberFields stage={stage} edit={edit} readOnly={Boolean(readOnly)} />}
       {stage.kind === 'collect' && input?.kind === 'text' && <label className="ed-inline">{t('longest')}<span className="ed-unit"><input type="number" min={1} max={2000} value={input.maxLength ?? 240} onChange={event => edit(current => ({ ...current, input: { ...input, maxLength: Math.max(1, Math.min(2000, Math.round(Number(event.target.value) || 1))) } }), 'length')} />{t('chars')}</span></label>}
       {stage.kind === 'collect' && input?.kind === 'media' && <fieldset><legend>{t('mayUpload')}</legend><div className="ed-checks">{(['image', 'gif', 'video'] as const).map(kind => <label key={kind} className="choice"><input type="checkbox" checked={(input.accept ?? []).includes(kind)}
         disabled={(input.accept ?? []).length === 1 && (input.accept ?? []).includes(kind)}
@@ -197,9 +199,13 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         {typeof cards === 'number' && <label>{rounds('interval')}<input type="number" min={1} max={60} value={cards}
           onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 1 && value <= 60) edit(current => ({ ...current, resultCards: value }), 'result-cards'); }} /></label>}
       </>}
-      {(stage.kind === 'collect' && input?.kind === 'drawing') && <label>{rounds('countdown')}
-        <input type="number" min={0} max={15} value={Number(stage['countdownSeconds'] ?? 0)}
-          onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 0 && value <= 15) edit(current => ({ ...current, countdownSeconds: value }), 'countdown'); }} /></label>}
+      {/* "Get ready" before this round: empty uses the game's countdown (Game settings › Host tools). */}
+      {stage.kind === 'collect' && input && <label>{rounds('countdown')}
+        <input type="number" min={0} max={15} value={typeof stage['countdownSeconds'] === 'number' ? stage['countdownSeconds'] : ''}
+          placeholder={t('gameCountdown', { seconds: Number(definition['getReadySeconds'] ?? 0) })}
+          onChange={event => { const raw = event.target.value; const value = Number(raw);
+            if (raw === '') edit(current => { const { countdownSeconds: _gone, ...rest } = current; return rest as typeof current; }, 'countdown');
+            else if (Number.isInteger(value) && value >= 0 && value <= 15) edit(current => ({ ...current, countdownSeconds: value }), 'countdown'); }} /></label>}
       {/* The totals, or Points this round (what the last scored round gave each player; players only). */}
       {stage.kind === 'scoreboard' && <Segmented label={t('scorePoints')} value={stage['round'] === true ? 'round' : 'total'} choices={[{ value: 'total', label: t('scoreTotals') }, { value: 'round', label: t('scoreRound') }]}
         onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'round') { next['round'] = true; next['show'] = 'players'; } else delete next['round']; return next; }, 'round')} />}
@@ -243,6 +249,13 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       {stage.kind === 'collect' && input?.kind === 'order' && scoring?.kind === 'correct-order' && <>
         <label className="ed-inline">{t('pointsOrder')}<input type="number" min={0} value={points(scoring.awardMilli)} onChange={event => edit(current => ({ ...current, scoring: { ...scoring, awardMilli: milli(event.target.value) } }), 'points')} /></label>
         {fastest(t('correctOrders'))}</>}
+      {stage.kind === 'collect' && input?.kind === 'number' && <>
+        <Segmented label={t('scoring')} stacked value={scoring?.kind === 'closest-number' ? 'closest' : 'none'} choices={[{ value: 'closest', label: t('closestGives') }, { value: 'none', label: t('estimateOnly'), hint: t('estimateHint') }]}
+          onChange={value => edit(current => { const range = current['input'] as { min: number; max: number }; return { ...current, scoring: value === 'closest' ? { kind: 'closest-number', answer: range.min, awardMilli: '10000' } : { kind: 'none' } }; }, 'scoring')} />
+        {scoring?.kind === 'closest-number' && <><label className="ed-inline">{t('pointsClosest')}<input type="number" min={0} value={points(scoring.awardMilli)} onChange={event => edit(current => ({ ...current, scoring: { ...scoring, awardMilli: milli(event.target.value) } }), 'points')} /></label>
+          <p className="hint">{t('pointsClosestHint')}</p>
+          <PlacesFields legend={t('extraClosest')} hint={t('extraFastestHint')} value={scoring.places} onChange={places => edit(current => ({ ...current, scoring: withPlaces(scoring, places) }), 'places')} /></>}
+      </>}
       {openRound && <>
         <Segmented label={t('scoring')} stacked value={scoring?.kind === 'judged' ? 'host' : 'none'} choices={[{ value: 'none', label: t('openNone'), hint: t('openNoneHint') }, { value: 'host', label: t('openHost'), hint: t('openHostHint') }]}
           onChange={value => { if (value === 'host' && votedOn) return; edit(current => ({ ...current, scoring: value === 'host' ? { kind: 'judged', maxAwardMilli: '10000' } : { kind: 'none' } }), 'scoring'); }} />

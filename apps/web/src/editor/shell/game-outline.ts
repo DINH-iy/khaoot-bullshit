@@ -50,6 +50,10 @@ function stageLines(stage: Stage, number: string): string[] {
     const sorted = order.length ? order.map(key => items.find(item => item['key'] === key)).filter(item => item !== undefined) : items;
     out.push(`${indent}${order.length ? 'right order: ' : ''}${sorted.map(item => String(item['label'])).join(' → ')}`);
   }
+  if (input['kind'] === 'number') {
+    const unit = typeof input['unit'] === 'string' ? ` ${input['unit']}` : '';
+    out.push(`${indent}${scoring['kind'] === 'closest-number' ? `right number: ${String(scoring['answer'])}${unit} · ` : ''}from ${String(input['min'])} to ${String(input['max'])}${unit}`);
+  }
   if (stage.kind === 'info' && stage.prompt) out.push(`    text: ${oneLine(stage.prompt)}`);
   if (stage.kind === 'route') {
     out.push(`${indent}decided by: ${DECIDERS[String(record(stage['decide'])['method'])] ?? 'everyone votes'}`);

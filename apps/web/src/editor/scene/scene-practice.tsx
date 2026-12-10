@@ -6,6 +6,8 @@ import { useTexts } from '../../i18n/texts.js';
 import { Countdown } from '../../minigames/shared/countdown.js';
 import { useLook, useText } from '../../presentation/look.js';
 import { AnswerInput, draftValue, emptyDraft } from '../../room/answer-input.js';
+import { formatGuess } from '../../room/number-input.js';
+import { QUESTION_TEXTS } from '../../room/question.text.js';
 import { formatPoints } from '../../room/results.js';
 import { SlideTimer } from '../../presentation/slide-timer.js';
 import { TimerReadout } from '../../room/stage-timer.js';
@@ -62,7 +64,7 @@ function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { 
   const [result, setResult] = useState<string>();
   const [remaining, setRemaining] = useState<number | null>(stage.durationMs ?? null);
   const drawingStart = input?.kind === 'drawing' ? input.start : undefined;
-  const countdown = input?.kind === 'drawing' ? Number(stage['countdownSeconds'] ?? 0) * 1000 : 0;
+  const countdown = input?.kind === 'drawing' ? Number(stage['countdownSeconds'] ?? 0) * 1000 : 0; // Practice skips the room's "Get ready" for other rounds.
   const startsAt = countdown ? new Date(attempt + countdown).toISOString() : undefined;
   useEffect(() => {
     if (!file) { setUrl(undefined); return; }
@@ -88,6 +90,12 @@ function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { 
   const submit = () => {
     if (value?.kind === 'choice' && stage.kind === 'route') {
       setResult(input?.kind === 'choice' ? input.options.find(option => option.key === value.choiceKey)?.label ?? t('saved') : t('saved'));
+      return;
+    }
+    // Guess the number: the right number and how far off the guess was (points depend on everyone's guesses).
+    if (value?.kind === 'number' && input?.kind === 'number' && scoring?.kind === 'closest-number') {
+      const right = (scoring as { answer?: number }).answer ?? 0; const distance = Math.abs(value.value - right);
+      setResult(`${translate(QUESTION_TEXTS, 'rightNumber')}: ${formatGuess(right, input.unit)} · ${distance === 0 ? translate(QUESTION_TEXTS, 'spotOn') : translate(QUESTION_TEXTS, 'offBy', { amount: formatGuess(distance, input.unit) })}`);
       return;
     }
     const correct = scoring?.kind === 'correct-choice' && value?.kind === 'choice' ? value.choiceKey === scoring.correctChoiceKey

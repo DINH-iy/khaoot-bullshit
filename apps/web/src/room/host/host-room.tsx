@@ -10,6 +10,7 @@ import { HostTabs } from './host-tabs.js';
 import { ScreenFrame } from './screen-frame.js';
 import { HostBar } from './host-bar.js';
 import './host-room.css';
+import { openFeedback } from '../../feedback/open-feedback.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -62,6 +63,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     ...(running && stage && state.view.wheel.canSpin && secondary?.label !== t('spin') && secondary?.label !== t('spinAgain') ? [{ key: 'spin', label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), icon: 'ferris-wheel' as const, run: () => send('wheel.spin', { stageRunId: stage.id }) }] : []),
     ...(running ? [{ key: 'break', label: t('callBreak'), icon: 'cigarette' as const, run: onBreak }] : []),
     ...(onLobby ? [{ key: 'lobby', label: t('backToLobby'), icon: 'log-in' as const, run: () => setAskLobby(true), separated: true }] : []),
+    // On a phone the edge tab would lie over the round: Feedback is here instead.
+    { key: 'feedback', label: t('feedback'), icon: 'flag' as const, run: openFeedback, separated: !onLobby },
   ];
 
   // Keys while hosting (DESIGN.md §5): P pause, C close, R reveal, → next, S skip, T set the time, + add time.

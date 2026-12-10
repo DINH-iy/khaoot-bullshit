@@ -23,7 +23,11 @@ export const MediaTrimSchema = z.object({
 export const SceneMediaSchema = z.object({
   id: z.uuid(), kind: SceneMediaKindSchema, crop: MediaCropSchema.optional(), trim: MediaTrimSchema.optional(), waveform: z.boolean().optional(),
   alt: z.string().trim().min(1).max(200).optional(), caption: z.string().trim().min(1).max(200).optional(),
+  // A picture that starts zoomed in and zooms out over the round's time (board MTv_zoom); phones get it only at the reveal.
+  zoomOut: z.boolean().optional(),
 }).strict();
+/** How far a zoom-out picture is zoomed in when the round starts. */
+export const ZOOM_OUT_START = 4;
 export type SceneMedia = z.infer<typeof SceneMediaSchema>;
 
 export const MEDIA_POSITIONS = ['below', 'above', 'left', 'right'] as const;

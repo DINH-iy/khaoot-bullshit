@@ -42,7 +42,6 @@ Reasons used below:
 |---|---|---|---|
 | Stage | Only the dashed *Add an image, GIF or video* | The panel keeps its own *Add media* too | The panel's button is the keyboard's way to it. |
 | Stage, kind of round | The kicker right over the question | Top centre of the stage | The question can be moved by hand; the kicker has a fixed place. |
-| Simple editor templates | Ninth template *Guess the number* | *Put in order* | No data: the app has no number round. |
 | Media library | Durations on song and video tiles (“0:45”), “from YouTube”, “standard” | The kind and the size; a *GIF* badge | No data: the library does not keep a file's length or where it came from. |
 | Media library | A drawing on every tile | The picture itself; songs and videos on a coloured tile with an icon | App behaviour: you see the file. |
 | Media library › drop row | *Upload a file* only | Also *Add YouTube video* (a scene) and the switch *Place pictures freely on the slide* | App behaviour: a scene can show a YouTube clip, and a picture can go on the slide by hand. |

@@ -6,6 +6,8 @@ import { Avatar } from '../players/avatar.js';
 import { answeredSeats } from '../ui/growing-lists.js';
 import { translate } from '../i18n/texts.js';
 import { ROOM_TEXTS } from './room.text.js';
+import { MEDIA_STAGE_TEXTS } from './media-stage.text.js';
+import { QUESTION_TEXTS } from './question.text.js';
 import { formatPoints } from './results.js';
 import { EXTRAS_TEXTS } from './extras.text.js';
 import { SOCIAL_TEXTS } from './social.text.js';
@@ -56,7 +58,8 @@ export function questionLabel(stage: Stage, title: string): string {
   if (stage.kind === 'duel') return `${translate(SOCIAL_TEXTS, 'duelRound')} · ${stage.prompt}`;
   if (stage.kind === 'challenge') return translate(SOCIAL_TEXTS, 'challengeRound');
   if (stage.kind === 'minigame') return `${translate(SOCIAL_TEXTS, 'minigameRound')} · ${stage.prompt}`;
-  const lead = stage.part ? r('questionOf', stage.part) : stage.kind === 'vote' ? translate(SOCIAL_TEXTS, 'voteRound') : stage.kind === 'route' ? translate(SOCIAL_TEXTS, 'routeRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound')
+  const zoom = Boolean(stage.zoomOut || stage.media?.zoomOut);
+  const lead = zoom ? translate(MEDIA_STAGE_TEXTS, 'zoomRound') : stage.part ? r('questionOf', stage.part) : stage.kind === 'vote' ? translate(SOCIAL_TEXTS, 'voteRound') : stage.kind === 'route' ? translate(SOCIAL_TEXTS, 'routeRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound') : kind === 'number' ? translate(QUESTION_TEXTS, 'numberRound')
     : kind === 'drawing' ? r('drawingRound') : kind === 'media' ? r('pictureRound') : '';
   return lead ? `${lead} · ${title}` : title;
 }

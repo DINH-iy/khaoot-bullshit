@@ -64,3 +64,10 @@ body:has(.owner-nav) .feedback-tab { display: none; }
 @media (max-width: 700px) { body:has(.entry-page) .feedback-tab { top: 0; bottom: auto; } }
 /* In the editor the tab would cover panels and sheets: Feedback is in the p. menu there. Any open sheet or dialog hides it too. */
 body:has(.editor) .feedback-tab, body:has(.bar-sheet-scrim, .ui-scrim, .host-dialog-backdrop) .feedback-tab { display: none; }
+
+/* Never on the shared screen (the room sees it), and not on a phone in a room: its Menu has Feedback instead,
+   and the tab would lie over the right edge of a round's answers. */
+body:has(main.room-display) .feedback-tab, body:has(main.room-player) .feedback-tab { display: none; }
+
+/* The host's phone in a room has Feedback in its More menu; the tab would lie over the round's edge. */
+@media (max-width: 700px) { body:has(.room-host) .feedback-tab { display: none; } }

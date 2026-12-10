@@ -25,6 +25,7 @@ const EN = {
   musicKeep: 'The game’s playlist', musicQuiet: 'Playlist, softer', musicStop: 'Silence', musicOwn: 'Its own song', musicPick: 'A song of its own…',
   allParts: 'All parts', partOf: '{kind} {number} of {count}',
   undo: 'Undo', empty: 'Your game has no parts yet. Add the first one.',
+  tNumber: 'Guess the number', dNumber: 'Closest wins', kNumber: 'Guess the number', exNumber: 'How tall is the Eiffel Tower?', exUnit: 'm',
 } as const;
 export const SIMPLE_TEXTS = defineTexts('editor-simple', EN, { nl: EN, de: EN, ro: EN });
 export type SimpleKey = keyof typeof EN;

@@ -1,6 +1,6 @@
 import { ballotTally } from './scoring/ballot.js';
 import { introView, readExplain } from './explain.js';
-import { scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -19,6 +19,7 @@ import { routeView } from './routes/route-views.js';
 import { GameError, requireGame } from './errors.js';
 import type { Clock } from './timing.js';
 import { checkable, hostAnswers, publicVerdicts } from './scoring/verdicts.js';
+import { rankedGuesses } from './scoring/place-awards.js';
 import { answerKeyFor, stageTeams, teamContext, teamStandings } from './teams/team-views.js';
 import { actorKey, authorize, EligibilitySchema, TrustedActorSchema, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
 
@@ -35,6 +36,15 @@ function publicInput(input: Input, seed: string): Input {
   if (input.kind !== 'order') return input;
   const rank = (key: string) => createHash('sha256').update(`${seed}:${key}`).digest('hex');
   return { ...input, items: [...input.items].sort((a, b) => rank(a.key) < rank(b.key) ? -1 : 1) };
+}
+
+/** Guess the number, once revealed: the right number and the closest guesses (all who share the closest distance, at least the first three). */
+async function numberReveal(tx: Transaction, stageRunId: string, answer: number | null, count: number) {
+  if (answer === null) return { kind: 'number', answer: null, closest: [], count };
+  const ranked = await rankedGuesses(tx, stageRunId, answer);
+  const best = ranked[0]?.distance;
+  const closest = ranked.filter((row, index) => index < 3 || row.distance === best).slice(0, 12);
+  return { kind: 'number', answer, closest: closest.map(row => ({ playerId: row.playerId, teamId: row.teamId, value: row.guess })), count };
 }
 
 /** Pass the pencil as screens see it: the turns, each team's drawers in turn order and the parts drawn so far. */
@@ -98,7 +108,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         : stageEntry.input.kind === 'media' ? { kind: 'media', entries: (await tx.asset.findMany({ where: { stageRunId: current!.id, submissionId: { not: null } }, select: { id: true, playerId: true, kind: true }, orderBy: { createdAt: 'asc' } })).map(asset => ({ playerId: asset.playerId, assetId: asset.id, mediaKind: asset.kind.toLowerCase() })) }
         : stageEntry.input.kind === 'drawing' ? { kind: 'drawing', entries: (await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true }, orderBy: { receivedAt: 'asc' } }))
           .map(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'drawing' ? { playerId: row.playerId, teamId: row.teamId, assetId: value.data.assetId } : null; }).filter(entry => entry !== null) }
-        : stageEntry.input.kind === 'order' ? { kind: 'order', correctOrder: stageEntry.scoring.kind === 'correct-order' ? stageEntry.scoring.correctOrder : null } : null;
+        : stageEntry.input.kind === 'order' ? { kind: 'order', correctOrder: stageEntry.scoring.kind === 'correct-order' ? stageEntry.scoring.correctOrder : null }
+        : stageEntry.input.kind === 'number' ? await numberReveal(tx, current!.id, stageEntry.scoring.kind === 'closest-number' ? stageEntry.scoring.answer : null, submissions.length) : null;
       // A vote stage shows the earlier round's answers as an anonymous ballot.
       const voteSource = current && stageEntry?.kind === 'vote' ? VotePresentationSchema.safeParse(current.presentation) : null;
       requireGame(!voteSource || voteSource.success, 'INVALID_STATE');
@@ -209,7 +220,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           timerPlacement: sharedScreen ? entry.stage.timerPlacement : undefined,
           sharedTimerStyle: sharedScreen ? entry.stage.sharedTimerStyle : undefined,
           titlePlacement: sharedScreen && entry.stage.kind === 'info' ? entry.stage.titlePlacement : undefined,
-          media: entry.stage.media ? { ...entry.stage.media, url: sceneMediaUrl(entry.stage.media.id) } : null,
+          // A zoom-out picture stays off phones until the reveal (they would see it whole): they are told it is on the screen.
+          ...(entry.stage.media?.zoomOut && viewer && !revealed ? { media: null, zoomOut: { speed: (stake => stake?.kind === 'round' && stake.upTo)(pointsAtStake(entry.stage)) } } : { media: entry.stage.media ? { ...entry.stage.media, url: sceneMediaUrl(entry.stage.media.id) } : null }),
           info: entry.stage.kind === 'info' ? { title: entry.stage.title } : null, scoreboard: entry.stage.kind === 'scoreboard' ? { show: entry.stage.show, ...(entry.stage.round ? { round: true as const } : {}) } : null,
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),

@@ -1,0 +1,23 @@
+/* “Get ready” before an answer round (boards MPhone_ready, MTv_timer): over the whole room, in the game's look. */
+.get-ready { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; box-sizing: border-box; padding: 14px 16px; background: inherit; color: var(--r-text); }
+.get-ready-chip { margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.get-ready-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding-bottom: 12vh; text-align: center; }
+.get-ready-kicker { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 600; }
+.get-ready-name { display: flex; align-items: center; gap: 10px; margin: 0; font-size: calc(30px * var(--r-scale, 1)); font-weight: 800; line-height: 1.1; }
+.get-ready-count { display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; background: var(--r-surface); }
+.get-ready-count b { font-size: 72px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; animation: get-ready-tick 400ms ease-out; }
+.get-ready-hint { max-width: 32ch; margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.4; }
+@keyframes get-ready-tick { from { transform: scale(1.25); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .get-ready-count b { animation: none; } }
+/* The shared screen: the chip in the corner, the count as a ring that empties. */
+.get-ready.is-screen { padding: 3.6vw 3.9vw; }
+.get-ready.is-screen .get-ready-chip { align-self: flex-start; padding: .5em 1em; border-radius: 999px; background: var(--r-surface); font-size: 1.1vw; }
+.get-ready.is-screen .get-ready-body { gap: 2.2vw; padding-bottom: 6vh; }
+.get-ready.is-screen .get-ready-kicker { font-size: 1.55vw; }
+.get-ready.is-screen .get-ready-name { gap: 1.2vw; font-size: 4.4vw; }
+.get-ready.is-screen .get-ready-name svg { width: 4vw; height: 4vw; }
+.get-ready.is-screen .get-ready-count { width: 16.7vw; height: 16.7vw; background: conic-gradient(var(--r-accent) 0 var(--ready-share), var(--r-surface) var(--ready-share) 100%);
+  position: relative; }
+.get-ready.is-screen .get-ready-count::before { content: ''; position: absolute; inset: 1.4vw; border-radius: 50%; background: var(--r-bg2, var(--r-bg1)); }
+.get-ready.is-screen .get-ready-count b { position: relative; font-size: 6.7vw; }
+.get-ready.is-screen .get-ready-hint { max-width: none; font-size: 1.4vw; }

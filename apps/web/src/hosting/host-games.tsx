@@ -164,7 +164,10 @@ function GamePanel({ card, busy, onClose }: { card: Card; busy: boolean; onClose
     </div>
     <div className="host-panel-foot">
       {card.open && <Button label={t('openRoom')} size="lg" full kbd="↵" disabled={busy} onClick={card.open} className="host-panel-open" />}
-      {card.secondary && <Button kind="secondary" label={card.secondary.label} full disabled={busy} onClick={card.secondary.run} />}
+      {/* A game that cannot be opened yet (not published): editing it is the way forward, so it takes Open room's place. */}
+      {card.secondary && (card.open
+        ? <Button kind="secondary" label={card.secondary.label} full disabled={busy} onClick={card.secondary.run} />
+        : <Button label={card.secondary.label} size="lg" full icon="pencil" disabled={busy} onClick={card.secondary.run} className="host-panel-open" />)}
       {card.extra && (restoring
         ? <p className="host-panel-ask" role="group" aria-label={t('restoreAsk')}>{t('restoreAsk')}
           <Button kind="danger" size="sm" solid label={t('yesRestore')} onClick={() => { setRestoring(false); card.extra!.run(); }} /><Button kind="ghost" size="sm" label={t('keepMine')} onClick={() => setRestoring(false)} /></p>

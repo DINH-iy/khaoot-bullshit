@@ -23,6 +23,7 @@ import { ordinal } from '../i18n/ordinal.js';
 const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
 import { defaultLook, voteChoices } from '@party/contracts';
 import { PhoneVerdict, RevealTiles } from './reveal-stage.js';
+import { NumberReveal } from './number-input.js';
 import { ROOM_TEXTS } from './room.text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -152,6 +153,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
     </RoundResultsCard>;
   }
   if (board && answer?.kind === 'choice') return <RevealTiles state={state} stage={stage} answer={answer} />;
+  if (board && answer?.kind === 'number' && answer.answer !== null) return <NumberReveal state={state} stage={stage} answer={answer} board />;
   if (board && stage.resultCards && answer && (answer.kind === 'drawing' || answer.kind === 'media' || answer.kind === 'vote')) {
     const gained = (playerId: string | null | undefined) => { const award = playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined; return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : ''; };
     const votes = (count: number) => translate(ROOM_TEXTS, count === 1 ? 'votesOne' : 'votesN', { count });
@@ -183,6 +185,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
     </>}
     {answer?.kind === 'drawing' && (answer.entries.length ? <ul className="drawing-gallery">{cards(answer.entries.map(entry => { const author = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
       return <li key={entry.assetId}><StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name: author })} /><span>{author}</span></li>; }))}</ul> : <p>{p('nobodyDrew')}</p>)}
+    {answer?.kind === 'number' && <NumberReveal state={state} stage={stage} answer={answer} board={false} />}
     {answer?.kind === 'order' && answer.correctOrder && <><p>{p('correctOrder')}</p><ol>{answer.correctOrder.map(key => <li key={key}>{label(key)}</li>)}</ol></>}
     {answer?.kind === 'vote' && (answer.entries.length ? <ol className="ballot">{cards(answer.entries.map(row => {
       const entry = stage.ballot?.find(candidate => candidate.submissionId === row.submissionId); const author = row.teamId ? teamName(state, row.teamId) : row.playerId ? nameOf(state, row.playerId) : p('formerPlayer');

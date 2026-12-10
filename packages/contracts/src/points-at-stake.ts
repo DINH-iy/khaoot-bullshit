@@ -20,7 +20,9 @@ export function pointsAtStake(stage: Record<string, unknown>): StakePoints | nul
     const scoring = stage['scoring'] as Record<string, unknown> | undefined;
     // The host gives up to the maximum, or a place's points.
     if (scoring?.['kind'] === 'judged') return round(scoring['places'] ? firstPlace(scoring['places']) : milli(scoring['maxAwardMilli']), true);
-    if (!scoring || (scoring['kind'] !== 'correct-choice' && scoring['kind'] !== 'correct-order')) return null;
+    if (!scoring || (scoring['kind'] !== 'correct-choice' && scoring['kind'] !== 'correct-order' && scoring['kind'] !== 'closest-number')) return null;
+    // Guess the number: up to the closest guess's points, plus the 1st place.
+    if (scoring['kind'] === 'closest-number') return round(milli(scoring['awardMilli']) + firstPlace(scoring['places']), true);
     // A right answer, plus the extra for the fastest right answers.
     const extra = firstPlace(scoring['places']);
     return round(milli(scoring['awardMilli']) + extra, extra > 0n);

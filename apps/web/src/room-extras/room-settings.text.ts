@@ -2,6 +2,7 @@ import { defineTexts } from '../i18n/texts.js';
 
 // Room settings as rows (canvas page 16, boards HostRoomSettings*). English only for now (OPEN_POINTS.md, language pass).
 const EN = {
+  getReady: 'Get ready countdown', getReadySub: 'Counts down “Up next” before every round with answers. 0 = none.',
   title: 'Room settings', live: 'Room {code} · live', close: 'Close', escCloses: 'closes', setByGame: 'Set by the game', less: '{name}: less', more: '{name}: more',
   foot: 'Only this room changes. The game’s own starting values are in the editor’s Game settings.',
   tabGame: 'During the game', tabSound: 'Sounds & music', tabHost: 'Host tools', tabWaiting: 'While waiting', tabJoining: 'Joining & invite', tabRoom: 'This room',

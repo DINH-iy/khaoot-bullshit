@@ -16,8 +16,9 @@ export const TEMPLATES: Template[] = [
   { key: 'question', type: 'quiz', name: 'tQuestion', description: 'dQuestion', icon: 'circle-help',
     fill: (stage, t) => ({ ...stage, prompt: t('exQuiz'), input: { kind: 'choice', layout: 'tiles', options: [{ key: 'a', label: t('exA1') }, { key: 'b', label: t('exA2') }, { key: 'c', label: t('exA3') }, { key: 'd', label: t('exA4') }] } }) },
   { key: 'open', type: 'writing', name: 'tOpen', description: 'dOpen', icon: 'pencil', fill: prompt('exOpen') },
-  { key: 'order', type: 'order', name: 'tOrder', description: 'dOrder', icon: 'list-ordered',
-    fill: (stage, t) => ({ ...stage, prompt: t('exOrder'), input: { kind: 'order', items: [{ key: 'first', label: t('exO1') }, { key: 'second', label: t('exO2') }, { key: 'third', label: t('exO3') }] } }) },
+  // Guess the number (the boards' ninth template): a slider from 0 to 1,000; the right number stays in the scoring.
+  { key: 'number', type: 'number', name: 'tNumber', description: 'dNumber', icon: 'number',
+    fill: (stage, t) => ({ ...stage, prompt: t('exNumber'), input: { kind: 'number', min: 0, max: 1000, step: 10, unit: t('exUnit') } }) },
   { key: 'drawing', type: 'drawing', name: 'tDrawing', description: 'dDrawing', icon: 'palette', fill: prompt('exDrawing') },
   { key: 'photo', type: 'upload', name: 'tPhoto', description: 'dPhoto', icon: 'image', fill: prompt('exPhoto') },
   { key: 'vote', type: 'vote', name: 'tVote', description: 'dVote', icon: 'vote', fill: prompt('exVote') },
@@ -33,7 +34,7 @@ export function partKind(node: Node, isStart = false): { name: SimpleKey; icon: 
   const one = node.stages.length === 1 && !isRoute(node) && !stage?.['spin'] && !Array.isArray(stage?.['draw']);
   if (!stage || !one) return { name: 'kOther', icon: 'workflow', simple: false };
   if (stage.kind === 'collect') return input?.kind === 'choice' ? { name: 'kQuestion', icon: 'circle-help', simple: true } : input?.kind === 'text' ? { name: 'kOpen', icon: 'pencil', simple: true }
-    : input?.kind === 'drawing' ? { name: 'kDrawing', icon: 'palette', simple: true } : input?.kind === 'media' ? { name: 'kPhoto', icon: 'image', simple: true } : input?.kind === 'order' ? { name: 'kOrder', icon: 'list-ordered', simple: true } : { name: 'kOther', icon: 'workflow', simple: false };
+    : input?.kind === 'drawing' ? { name: 'kDrawing', icon: 'palette', simple: true } : input?.kind === 'media' ? { name: 'kPhoto', icon: 'image', simple: true } : input?.kind === 'order' ? { name: 'kOrder', icon: 'list-ordered', simple: true } : input?.kind === 'number' ? { name: 'kNumber', icon: 'number', simple: true } : { name: 'kOther', icon: 'workflow', simple: false };
   if (stage.kind === 'vote') return { name: 'kVote', icon: 'vote', simple: true };
   if (stage.kind === 'minigame') return { name: 'kMinigame', icon: 'zap', simple: true };
   if (stage.kind === 'scoreboard') return { name: 'kScores', icon: 'trophy', simple: true };
