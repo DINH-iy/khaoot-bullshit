@@ -34,6 +34,7 @@ export function HelpPanel({ onClose, zoomShortcuts, onZoomShortcuts }: { onClose
   // Board DlgHelp: the parts on the left, a search over every key and gesture, and the rows of the chosen part.
   type Part = 'around' | 'keys' | 'mouse' | 'menus';
   const [part, setPart] = useState<Part>('keys'); const [query, setQuery] = useState(''); const [binding, setBinding] = useState(false);
+  const SHORT = { around: 'shortAround', keys: 'shortKeys', mouse: 'shortMouse', menus: 'shortMenus' } as const satisfies Record<Part, Key>;
   const parts: [Part, Key, IconName][] = [['around', 'around', 'flow'], ['keys', 'navKeys', 'word'], ['mouse', 'navMouse', 'free'], ['menus', 'navMenus', 'order']];
   const plain = (key: Key) => t(key, { mod }).replaceAll('*', '');
   const everywhere: { keys: string; what: Key }[] = [...KEYS.map(([keys, what]) => ({ keys: keysOf(keys), what })),
@@ -49,7 +50,9 @@ export function HelpPanel({ onClose, zoomShortcuts, onZoomShortcuts }: { onClose
     <div ref={box} className="ed-dialog help-panel help-two" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
       <nav className="help-nav" aria-label={t('helpParts')}><h2 id={`${id}-title`} tabIndex={-1}>{t('title')}</h2>
         <div role="tablist" aria-orientation="vertical" aria-label={t('helpParts')}>{parts.map(([key, name, icon]) => <button key={key} type="button" role="tab" id={`${id}-tab-${key}`} aria-selected={!words && part === key} aria-controls={`${id}-body`}
-          onClick={() => { setPart(key); setQuery(''); }}><Icon name={icon} size={15} />{t(name)}</button>)}</div></nav>
+          onClick={() => { setPart(key); setQuery(''); }}><Icon name={icon} size={15} /><span className="help-tab-long">{t(name)}</span>
+          {/* On a phone the four parts sit side by side with short names (board DlgPhoneHelp). */}
+          <span className="help-tab-short">{t(SHORT[key])}</span></button>)}</div></nav>
       <div className="help-main">
         <div className="help-head"><label className="help-search"><Icon name="search" size={15} /><input type="search" value={query} placeholder={t('findShortcut')} aria-label={t('findShortcut')} onChange={event => setQuery(event.target.value)} /></label>
           <button type="button" className="help-change ui-press" aria-pressed={binding} onClick={() => { setBinding(!binding); setPart('keys'); setQuery(''); }}>{t('changeShortcuts')}</button>

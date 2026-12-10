@@ -23,7 +23,7 @@
 .room.q-phone .room-grid { flex: 1; display: flex; flex-direction: column; gap: 0; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 8px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
 .room.q-phone :is(.room-main, .answers-slot, .answer-form) { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .room.q-phone .stage-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none; }
-.room.q-phone .stage-card h2 { font-size: calc(22px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+.room.q-phone .stage-card h2 { flex: none; max-height: calc(28 * var(--dvh, 1dvh)); font-size: calc(22px * var(--r-scale, 1) * var(--box-scale, 1) * var(--fit)); font-weight: 800; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
 .room.q-phone .stage-card .wait-note { font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
 .room.q-phone .answer-form > button.primary { min-height: 56px; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
 
@@ -33,7 +33,7 @@
 .room fieldset.q-answers { display: contents; }
 .room .q-answers > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .room .q-tiles .tile { flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; padding: 12px; border-radius: min(20px, var(--r-radius)); text-align: center;
-  font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
+  font-size: calc(20px * var(--r-scale, 1) * var(--fit)); font-weight: 800; line-height: 1.2; }
 .room .q-tiles .tile > .answer-mark { order: 0; margin: 0; font-size: calc(18px * var(--r-scale, 1)); }
 .room.marks-plain .q-tiles .tile > .answer-mark { font-size: calc(23px * var(--r-scale, 1)); line-height: 1; }
 .room .q-tiles .tile .answer-label { --slide-text-weight: 800; }
@@ -97,22 +97,24 @@
 .q-ring:is(.is-ending, .is-up) { background: conic-gradient(var(--r-clock-ending, var(--r-bad)) 0 var(--q-share), var(--r-surface) var(--q-share) 100%); }
 .q-ring-face { display: grid; place-items: center; width: calc(52 * var(--qu)); height: calc(52 * var(--qu)); border-radius: 50%; background: var(--r-bg2, var(--r-bg1)); font-size: calc(22 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .room.q-screen .q-screen-timer .timer { font-size: calc(26 * var(--qf)); }
-.room.q-screen .stage-card h2 { align-self: center; max-width: calc(1100 * var(--qu)); margin: 0 auto; font-size: calc(44 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
+.room.q-screen .stage-card h2 { flex: none; align-self: center; max-width: calc(1100 * var(--qu)); max-height: calc(160 * var(--qu)); margin: 0 auto; font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); font-weight: 800; line-height: 1.15; text-align: center; }
+/* A text the author styled (a challenge, an info scene) keeps its own weight, as in the editor; the quiz question has the board's. */
+.room:is(.q-screen, .q-phone) .stage-card h2.scene-slide-text:not([data-fit-text]) { font-weight: var(--slide-text-weight, 700); text-align: var(--slide-text-align, center); }
 .room.q-screen .stage-heading-row { justify-content: center; }
 .room.q-screen .answers-slot { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
 /* Tiles: two across, three across for three answers and for five or more. */
 .room.q-screen .options-board:not(.order, .with-positioned-answers) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(16 * var(--qu)); }
 .room.q-screen .options-board[data-columns="3"]:not(.order, .with-positioned-answers, [data-list]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.room.q-screen .options-board:not(.order, .with-positioned-answers, [data-list]) li { gap: calc(18 * var(--qu)); min-height: calc(110 * var(--qu)); box-sizing: border-box; padding: calc(8 * var(--qu)) calc(28 * var(--qu));
-  border-radius: min(calc(22 * var(--qu)), var(--r-radius)); font-size: calc(34 * var(--qf)); font-weight: 800; line-height: 1.15; }
-.room.q-screen .options-board[data-columns="3"]:not(.order, .with-positioned-answers, [data-list]) li { min-height: calc(120 * var(--qu)); }
+.room.q-screen .options-board:not(.order, .with-positioned-answers, [data-list]) li { gap: calc(18 * var(--qu)); height: calc(110 * var(--qu)); box-sizing: border-box; padding: calc(8 * var(--qu)) calc(28 * var(--qu));
+  border-radius: min(calc(22 * var(--qu)), var(--r-radius)); font-size: calc(34 * var(--qf) * var(--fit)); font-weight: 800; line-height: 1.15; }
+.room.q-screen .options-board[data-columns="3"]:not(.order, .with-positioned-answers, [data-list]) li { height: calc(120 * var(--qu)); }
 .room.q-screen .options-board:not(.order, [data-list]) li > .answer-mark { font-size: calc(20 * var(--qf)); }
 .room.q-screen.marks-plain .options-board:not(.order, [data-list]) li > .answer-mark { min-width: 0; padding: 0; font-size: calc(26 * var(--qf)); line-height: 1; }
 .room.q-screen .options-board li .answer-label { --slide-text-weight: 800; }
 /* A list: two columns of rows on the look's surface, the mark in the answer's colour. */
 .room.q-screen .options-board[data-list]:not(.with-positioned-answers) { gap: calc(10 * var(--qu)) calc(16 * var(--qu)); }
-.room.q-screen .options-board[data-list]:not(.with-positioned-answers) li { gap: calc(14 * var(--qu)); min-height: calc(62 * var(--qu)); box-sizing: border-box; padding: calc(6 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius));
-  background: var(--r-surface) !important; background-image: none !important; border: 0; color: var(--r-text); box-shadow: none; font-size: calc(24 * var(--qf)); font-weight: 700; }
+.room.q-screen .options-board[data-list]:not(.with-positioned-answers) li { gap: calc(14 * var(--qu)); height: calc(62 * var(--qu)); box-sizing: border-box; padding: calc(6 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius));
+  background: var(--r-surface) !important; background-image: none !important; border: 0; color: var(--r-text); box-shadow: none; font-size: calc(24 * var(--qf) * var(--fit)); font-weight: 700; }
 .room.q-screen .options-board[data-list]:not(.with-positioned-answers) li > .answer-mark { display: grid; place-items: center; width: calc(38 * var(--qu)); min-width: 0; height: calc(38 * var(--qu)); padding: 0; border: 0; border-radius: calc(10 * var(--qu));
   color: var(--a-text); font-size: calc(18 * var(--qf)); font-weight: 800; order: 0; margin: 0; }
 .room.q-screen .options-board[data-list] li:nth-child(8n+1) > .answer-mark { background: var(--a1); } .room.q-screen .options-board[data-list] li:nth-child(8n+2) > .answer-mark { background: var(--a2); }

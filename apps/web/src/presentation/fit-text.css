@@ -1,0 +1,10 @@
+/* Text that fits its box (fit-text.ts). The box's own font-size rule multiplies by var(--fit); it does not pass to
+   the box's children, so a child with a size of its own (an answer mark) keeps it. Pseudo-elements are included:
+   the editor sizes its text fields with an ::after copy of the text. */
+@property --fit { syntax: '<number>'; inherits: false; initial-value: 1; }
+[data-fit-text] { overflow: hidden; }
+/* One line: line breaks the author typed stay, nothing else wraps. */
+[data-fit="line"], [data-fit="line"] *, [data-fit="line"]::after, [data-fit="line"] *::after { white-space: pre !important; }
+/* Wrapped: at word boundaries, so a word is never split over two lines. */
+[data-fit="wrap"], [data-fit="wrap"] *, [data-fit="wrap"]::after, [data-fit="wrap"] *::after { overflow-wrap: normal !important; word-break: normal !important; }
+[data-fit="break"], [data-fit="break"] *, [data-fit="break"]::after, [data-fit="break"] *::after { overflow-wrap: anywhere !important; }

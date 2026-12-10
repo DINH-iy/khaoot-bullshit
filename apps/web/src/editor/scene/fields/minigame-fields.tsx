@@ -1,6 +1,8 @@
 import { Icon } from '../../controls/icons.js';
 import { GameSymbol } from '../../../presentation/game-symbol.js';
 import { BAR_TEXTS } from '../../shell/bar.text.js';
+import { StepperRow } from '../../../ui/stepper-row.js';
+import { PANEL_TEXTS } from '../panel.text.js';
 import { BrickMapFields } from '../../../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../../../minigames/brick-rally/rule-fields.js';
 import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAME_KEYS, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
@@ -39,7 +41,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
   hideGame?: boolean; onTry?: (() => void) | undefined;
   part: 'settings' | 'points' | 'card'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean; compactGraph?: boolean; graphSource?: ReactNode;
 }) {
-  const a = useTexts(ANIMATION_TEXTS); const b = useTexts(BAR_TEXTS);
+  const a = useTexts(ANIMATION_TEXTS); const b = useTexts(BAR_TEXTS); const panel = useTexts(PANEL_TEXTS);
   const numberText = useTexts(NUMBER_CHOICE_TEXTS);
   const stage = node.stages[index]!; const game = String(stage['game'] ?? '');
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, index, change), `${node.key}:${index}:${field}`);
@@ -146,19 +148,20 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
       <label>{t('earliest')}<input type="number" min={1} max={10} step={0.5} value={seconds(value.minWaitMs)} onChange={event => setSettings({ ...value, minWaitMs: ms(event.target.value, 1, 10) }, 'min')} /></label>
       <label>{t('latest')}<input type="number" min={1} max={15} step={0.5} value={seconds(value.maxWaitMs)} onChange={event => setSettings({ ...value, maxWaitMs: ms(event.target.value, 1, 15) }, 'max')} /></label>
     </div>; })()}
-    {game === 'tap-race' && settings && <label>{t('raceLength')}<input type="number" min={3} max={60} value={(settings as MinigameSettings<'tap-race'>).seconds}
-      onChange={event => setSettings({ seconds: Math.round(Math.min(60, Math.max(3, Number(event.target.value) || 3))) }, 'seconds')} /></label>}
+    {/* Board MinigameRule: one setting is a row, its name on the left and − value unit + on the right. */}
+    {game === 'tap-race' && settings && <StepperRow label={panel('raceLength')} unit={panel('sec')} min={3} max={60} value={(settings as MinigameSettings<'tap-race'>).seconds}
+      onChange={value => setSettings({ seconds: Math.round(Math.min(60, Math.max(3, value))) }, 'seconds')} />}
     {game === 'brick-rally' && settings && <>
       <BrickLivesField value={(settings as MinigameSettings<'brick-rally'>).lives}
         onChange={lives => setSettings({ ...settings, lives } as MinigameSettings<'brick-rally'>, 'brick-lives')} />
-      <BrickMapFields settings={settings as MinigameSettings<'brick-rally'>} onChange={value => setSettings(value, 'brick-map')} />
+      <BrickMapFields card settings={settings as MinigameSettings<'brick-rally'>} onChange={value => setSettings(value, 'brick-map')} />
     </>}
     {game === 'speed-run' && settings && <SpeedRunCourseFields key={`${node.key}:${index}`} course={(settings as MinigameSettings<'speed-run'>).course}
       onChange={course => setSettings(course ? { course } : {}, 'course')} />}
-    {game === 'stop-clock' && settings && (() => { const value = settings as MinigameSettings<'stop-clock'>; return <div className="field-pair">
-      <label>{t('target')}<input type="number" min={2} max={60} step={0.5} value={seconds(value.targetMs)} onChange={event => setSettings({ ...value, targetMs: ms(event.target.value, 2, 60) }, 'target')} /></label>
-      <label>{t('disappears')}<input type="number" min={0} max={60} step={0.5} value={seconds(value.visibleMs)} onChange={event => setSettings({ ...value, visibleMs: ms(event.target.value, 0, 60) }, 'visible')} /></label>
-    </div>; })()}
+    {game === 'stop-clock' && settings && (() => { const value = settings as MinigameSettings<'stop-clock'>; return <>
+      <StepperRow label={panel('clockTarget')} unit={panel('sec')} min={2} max={60} step={0.5} value={value.targetMs / 1000} onChange={next => setSettings({ ...value, targetMs: ms(String(next), 2, 60) }, 'target')} />
+      <StepperRow label={panel('clockGone')} unit={panel('sec')} min={0} max={60} step={0.5} value={value.visibleMs / 1000} onChange={next => setSettings({ ...value, visibleMs: ms(String(next), 0, 60) }, 'visible')} />
+    </>; })()}
     {game === 'heads-or-tails' && settings && <Segmented label={t('coinFlip')} value={(settings as MinigameSettings<'heads-or-tails'>).flip ?? 'auto'}
       choices={[{ value: 'auto', label: t('flipAuto') }, { value: 'host', label: t('flipHost') }]}
       onChange={flip => setSettings(flip === 'host' ? { flip: 'host' } : {}, 'flip')} />}

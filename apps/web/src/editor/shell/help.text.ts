@@ -3,7 +3,7 @@ import { defineTexts } from '../../i18n/texts.js';
 // Help & shortcuts (help-panel.tsx). Marks: **bold**, *emphasis*, [[Key]]; {mod} is ⌘ on a Mac, Ctrl elsewhere.
 // Gesture and key names in the tables (k…) are what the reader presses; the descriptions (d…) say what happens.
 export const HELP_TEXTS = defineTexts('editor-help', {
-    zoomBindings: 'Change keyboard shortcuts', tidy: 'Tidy into rows', row: 'Align horizontally', column: 'Align vertically', resetBindings: 'Restore default shortcuts', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help',
+    zoomBindings: 'Change keyboard shortcuts', tidy: 'Tidy into rows', row: 'Align horizontally', column: 'Align vertically', resetBindings: 'Restore default shortcuts', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help', shortAround: 'Basics', shortKeys: 'Keys', shortMouse: 'Touch', shortMenus: 'Lists',
   title: 'Help & shortcuts', close: 'Close', around: 'Getting around', map: 'On the map (mouse and touch)', keys: 'Keyboard shortcuts', menus: 'Menus, lists and popups',
   a1: '**Flow editor** is the map: add, connect, move and delete scenes, and choose where each leads.',
   a2: '**Scene editor** is the content: questions, answers, parts, points and who plays. Double-click a card (or *Edit this scene →*) to open it there.',
@@ -32,7 +32,7 @@ export const HELP_TEXTS = defineTexts('editor-help', {
   m3: 'Settings are in small groups that open and close; they stay as you leave them, also on the next scene.',
 }, {
   nl: {
-    zoomBindings: 'Sneltoetsen aanpassen', tidy: 'Rangschik in rijen', row: 'Lijn horizontaal uit', column: 'Lijn verticaal uit', resetBindings: 'Standaardsneltoetsen herstellen', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help',
+    zoomBindings: 'Sneltoetsen aanpassen', tidy: 'Rangschik in rijen', row: 'Lijn horizontaal uit', column: 'Lijn verticaal uit', resetBindings: 'Standaardsneltoetsen herstellen', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help', shortAround: 'Basics', shortKeys: 'Keys', shortMouse: 'Touch', shortMenus: 'Lists',
     title: 'Hulp & sneltoetsen', close: 'Sluiten', around: 'Je weg vinden', map: 'Op de kaart (muis en touch)', keys: 'Sneltoetsen', menus: 'Menu’s, lijsten en pop-ups',
     a1: '**Flow-editor** is de kaart: scènes toevoegen, verbinden, verplaatsen en verwijderen, en kiezen waar elke scène heen leidt.',
     a2: '**Scène-editor** is de inhoud: vragen, antwoorden, delen, punten en wie er speelt. Dubbelklik op een kaart (of *Deze scène bewerken →*) om hem daar te openen.',
@@ -61,7 +61,7 @@ export const HELP_TEXTS = defineTexts('editor-help', {
     m3: 'Instellingen staan in kleine groepen die open en dicht gaan; ze blijven zoals je ze achterlaat, ook bij de volgende scène.',
   },
   de: {
-    zoomBindings: 'Tastenkürzel anpassen', tidy: 'In Reihen anordnen', row: 'Horizontal ausrichten', column: 'Vertikal ausrichten', resetBindings: 'Standardkürzel wiederherstellen', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help',
+    zoomBindings: 'Tastenkürzel anpassen', tidy: 'In Reihen anordnen', row: 'Horizontal ausrichten', column: 'Vertikal ausrichten', resetBindings: 'Standardkürzel wiederherstellen', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help', shortAround: 'Basics', shortKeys: 'Keys', shortMouse: 'Touch', shortMenus: 'Lists',
     title: 'Hilfe & Tastenkürzel', close: 'Schließen', around: 'Zurechtfinden', map: 'Auf der Karte (Maus und Touch)', keys: 'Tastenkürzel', menus: 'Menüs, Listen und Pop-ups',
     a1: '**Ablauf-Editor** ist die Karte: Szenen hinzufügen, verbinden, verschieben und löschen und festlegen, wohin jede führt.',
     a2: '**Szenen-Editor** ist der Inhalt: Fragen, Antworten, Teile, Punkte und wer spielt. Doppelklicke auf eine Karte (oder *Diese Szene bearbeiten →*), um sie dort zu öffnen.',
@@ -90,7 +90,7 @@ export const HELP_TEXTS = defineTexts('editor-help', {
     m3: 'Einstellungen stehen in kleinen Gruppen, die auf- und zugehen; sie bleiben so, wie du sie verlässt, auch bei der nächsten Szene.',
   },
   ro: {
-    zoomBindings: 'Configurează scurtăturile', tidy: 'Aranjează pe rânduri', row: 'Aliniază orizontal', column: 'Aliniază vertical', resetBindings: 'Restabilește scurtăturile implicite', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help',
+    zoomBindings: 'Configurează scurtăturile', tidy: 'Aranjează pe rânduri', row: 'Aliniază orizontal', column: 'Aliniază vertical', resetBindings: 'Restabilește scurtăturile implicite', navKeys: 'Keyboard', navMouse: 'Mouse & touch', navMenus: 'Menus & lists', findShortcut: 'Find a shortcut, e.g. group', changeShortcuts: 'Change shortcuts…', gEverywhere: 'Everywhere', gFlow: 'Flow editor', gFound: 'Found', nothingFound: 'Nothing found for “{query}”.', helpParts: 'Parts of the help', shortAround: 'Basics', shortKeys: 'Keys', shortMouse: 'Touch', shortMenus: 'Lists',
     title: 'Ajutor și scurtături', close: 'Închide', around: 'Cum te orientezi', map: 'Pe hartă (mouse și atingere)', keys: 'Scurtături de tastatură', menus: 'Meniuri, liste și ferestre',
     a1: '**Editorul de flux** este harta: adaugi, conectezi, muți și ștergi scene și alegi unde duce fiecare.',
     a2: '**Editorul de scene** este conținutul: întrebări, răspunsuri, părți, puncte și cine joacă. Dă dublu clic pe un card (sau *Editează această scenă →*) ca să-l deschizi acolo.',

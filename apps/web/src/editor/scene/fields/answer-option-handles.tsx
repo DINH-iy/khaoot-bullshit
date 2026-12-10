@@ -5,14 +5,15 @@ import { useTexts } from '../../../i18n/texts.js';
 import { answerPlacementStyle } from '../../../presentation/slide-answers.js';
 import { slidePercent } from '../../../presentation/slide-object.js';
 import { ANSWER_PLACEMENT_TEXTS } from './answer-placement.text.js';
-import { CanvasObjectHandle, normalizeRotation, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
+import { CanvasObjectHandle, CORNER_GRIPS, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
+import { showSnapGuides, snapToSlide } from './canvas-snap.js';
 
 function measureAnswer(element: HTMLElement) {
   const slide = element.closest('.tv-screen');
   const board = slide?.querySelector(':scope > .scene-slide-answers')?.getBoundingClientRect();
   if (!board?.width || !board.height || !slide) return;
   const box = element.getBoundingClientRect();
-  return { board, slide, position: {
+  return { board, slide, layer: slide.querySelector(':scope > .scene-slide-answers'), position: {
     x: slidePercent((box.left - board.left + box.width / 2) * 100 / board.width),
     y: slidePercent((box.top - board.top + box.height / 2) * 100 / board.height),
     width: slidePercent(box.width * 100 / board.width, MIN_ANSWER_WIDTH_PERCENT),
@@ -37,7 +38,7 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
     const refocus = !current && frame.current?.contains(document.activeElement);
     change(position);
     if (refocus) requestAnimationFrame(() => slide.querySelector<HTMLButtonElement>(
-      `[data-canvas-answer-key="${CSS.escape(option.key)}"] .canvas-box-handle.${action}`,
+      `[data-canvas-answer-key="${CSS.escape(option.key)}"] .canvas-box-handle.${action}:not([tabindex="-1"])`,
     )?.focus({ preventScroll: true }));
   };
   const start = (action: CanvasAction, origin: CanvasPoint) => {
@@ -45,7 +46,7 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
     if (!element) return;
     const geometry = measureAnswer(element);
     if (!geometry) return;
-    const { board, slide } = geometry;
+    const { board, slide, layer } = geometry;
     const initial: AnswerPlacement = current ?? geometry.position;
     const rotation = initial.rotation ?? 0;
     if (action === 'rotate') return rotationGesture(element, origin, rotation,
@@ -56,15 +57,19 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
     const position = (point: CanvasPoint): AnswerPlacement => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
-      if (action === 'move') return { ...initial, x: slidePercent(initial.x + dx * 100 / board.width),
-        y: slidePercent(initial.y + dy * 100 / board.height) };
+      if (action === 'move') {
+        const snapped = snapToSlide(initial.x + dx * 100 / board.width, initial.y + dy * 100 / board.height, initial.width, initial.height, point.altKey);
+        showSnapGuides(layer, snapped.guides);
+        return { ...initial, x: slidePercent(snapped.x), y: slidePercent(snapped.y) };
+      }
       const localX = dx * Math.cos(radians) + dy * Math.sin(radians);
       const localY = -dx * Math.sin(radians) + dy * Math.cos(radians);
       return { ...initial, width: slidePercent(initial.width + 200 * localX / board.width, MIN_ANSWER_WIDTH_PERCENT),
         height: slidePercent(initial.height + 200 * localY / board.height, MIN_ANSWER_HEIGHT_PERCENT) };
     };
     return { update: (point: CanvasPoint) => setPreview(position(point)),
-      commit: (point: CanvasPoint) => { setPreview(undefined); commit(slide, action, position(point)); }, cancel: () => setPreview(undefined) };
+      commit: (point: CanvasPoint) => { const result = position(point); showSnapGuides(undefined); setPreview(undefined); commit(slide, action, result); },
+      cancel: () => { showSnapGuides(undefined); setPreview(undefined); } };
   };
   const arrow = (action: CanvasAction, x: number, y: number, shift: boolean) => {
     const geometry = frame.current && measureAnswer(frame.current);
@@ -75,8 +80,9 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
       return;
     }
     const step = shift ? 5 : 1;
+    const nudge = nudgeStep(shift);
     commit(geometry.slide, action, action === 'move' ? {
-      ...initial, x: slidePercent(initial.x + step * x), y: slidePercent(initial.y + step * y),
+      ...initial, x: slidePercent(initial.x + nudge * x), y: slidePercent(initial.y + nudge * y),
     } : { ...initial, width: slidePercent(initial.width + step * x, MIN_ANSWER_WIDTH_PERCENT),
       height: slidePercent(initial.height + step * y, MIN_ANSWER_HEIGHT_PERCENT) });
   };
@@ -90,12 +96,12 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
     rotate: preview.rotation ? `${preview.rotation}deg` : undefined,
   } : undefined;
   return <li ref={frame} className={`canvas-answer canvas-box-frame${current ? ' scene-positioned-answer' : ''}`}
-    style={{ '--option-accent': accent, ...(current ? answerPlacementStyle(preview ?? current) : {}) } as CSSProperties}
-    data-canvas-answer-key={option.key} data-selected={selected || undefined}
+    style={{ '--option-accent': accent, '--positioned-answer-color': accent, ...(current ? answerPlacementStyle(preview ?? current) : {}) } as CSSProperties}
+    data-canvas-answer-key={option.key} data-selected={selected || undefined} data-authored-answer
     onFocus={select} onPointerDown={select}>
     {children}
     {(['move', 'resize', 'rotate'] as const).map(action => <CanvasObjectHandle key={action} action={action} label={t(action, { number: index + 1 })}
-      description={t('keys')} select={select} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
+      description={t('keys')} select={select} grips={CORNER_GRIPS} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
     {previewStyle && editor && createPortal(<div className="canvas-box-preview" aria-hidden="true" style={previewStyle} />, editor)}
   </li>;
 }

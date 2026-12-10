@@ -3,10 +3,9 @@ import type { SlideImage } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { slideObjectStyle, slidePercent } from '../../../presentation/slide-object.js';
 import { SlidePicture } from '../../../presentation/slide-images.js';
-import { CanvasObjectHandle, normalizeRotation, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
+import { ALL_GRIPS, CanvasObjectHandle, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
+import { showSnapGuides, snapToSlide } from './canvas-snap.js';
 import { SLIDE_IMAGE_TEXTS } from './slide-images.text.js';
-
-
 
 export function SlideImageHandles({ image, index, selected, select, change }: {
   image: SlideImage; index: number; selected: boolean; select: () => void; change: (patch: Partial<SlideImage>) => void;
@@ -29,7 +28,12 @@ export function SlideImageHandles({ image, index, selected, select, change }: {
     const next = (point: CanvasPoint) => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
-      if (action === 'move') return { x: slidePercent(image.x + dx * 100 / bounds.width), y: slidePercent(image.y + dy * 100 / bounds.height) };
+      if (action === 'move') {
+        const snapped = snapToSlide(image.x + dx * 100 / bounds.width, image.y + dy * 100 / bounds.height,
+          image.width, element.offsetHeight * 100 / Math.max(1, (layer as HTMLElement).offsetHeight), point.altKey);
+        showSnapGuides(layer, snapped.guides);
+        return { x: slidePercent(snapped.x), y: slidePercent(snapped.y) };
+      }
       // Resize proportionally from the center, along the picture's rotated diagonal.
       const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
       const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
@@ -37,22 +41,22 @@ export function SlideImageHandles({ image, index, selected, select, change }: {
     };
     return {
       update: (point: CanvasPoint) => setPreview(next(point)),
-      commit: (point: CanvasPoint) => { setPreview(undefined); change(next(point)); },
-      cancel: () => setPreview(undefined),
+      commit: (point: CanvasPoint) => { const result = next(point); showSnapGuides(undefined); setPreview(undefined); change(result); },
+      cancel: () => { showSnapGuides(undefined); setPreview(undefined); },
     };
   };
   const arrow = (action: CanvasAction, x: number, y: number, shift: boolean) => {
     const step = shift ? 5 : 1;
-    if (action === 'move') change({ x: slidePercent(image.x + x * step), y: slidePercent(image.y + y * step) });
+    if (action === 'move') change({ x: slidePercent(image.x + x * nudgeStep(shift)), y: slidePercent(image.y + y * nudgeStep(shift)) });
     else if (action === 'resize') change({ width: slidePercent(image.width + (x || y) * step, 2) });
     else change({ rotation: normalizeRotation(image.rotation + (x || y) * (shift ? 15 : 1)) });
   };
   const name = t('picture', { number: index + 1 });
   return <div className="scene-slide-image" style={slideObjectStyle(current)}>
-    <div ref={frame} className="canvas-box-frame free-picture-frame" data-selected={selected || undefined} style={{ rotate: `${current.rotation}deg` }}>
+    <div ref={frame} className="canvas-box-frame free-picture-frame" data-slide-image-key={image.key} data-selected={selected || undefined} style={{ rotate: `${current.rotation}deg` }}>
       <SlidePicture image={image} />
       {(['move', 'resize', 'rotate'] as const).map(action =>
-        <CanvasObjectHandle key={action} action={action} surface={action === 'move'} label={t(action, { picture: name })}
+        <CanvasObjectHandle key={action} action={action} surface={action === 'move'} grips={ALL_GRIPS} label={t(action, { picture: name })}
           description={t('keys')} select={select} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
     </div>
   </div>;

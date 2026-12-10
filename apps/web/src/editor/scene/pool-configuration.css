@@ -43,3 +43,6 @@
 .pool-body .configuration-fields { margin: 0; padding: 0; overflow: visible; }
 .pool-part { margin: 0; font: 600 .6875rem/1.3 var(--ui-font, inherit); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted, var(--e-muted)); }
 @media (max-width: 720px) { .pool-body { grid-template-columns: 1fr; } .pool-configuration .configuration-window > header { flex-wrap: wrap; padding-block: 10px; } }
+/* Board Ed_pool: the setup in one line, on the left of Cancel and Apply. */
+.pool-configuration .configuration-actions { align-items: center; }
+.pool-configuration .pool-summary { flex: 1; min-width: 12rem; margin: 0; font-size: .8125rem; color: var(--ui-muted, var(--e-muted)); }

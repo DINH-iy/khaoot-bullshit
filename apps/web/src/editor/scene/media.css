@@ -48,7 +48,6 @@
 .editor .media-library .media-free input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: translate 150ms ease-out; }
 .editor .media-library .media-free input:checked { background: var(--ui-accent); }
 .editor .media-library .media-free input:checked::after { translate: 14px 0; }
-.editor .media-library .media-added { margin: 0 0 12px; font-size: .8125rem; color: var(--ui-muted); }
 .editor .media-library .media-in-library { display: none; margin: 0 0 8px; font-size: .6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); }
 .editor .media-library .media-empty { display: grid; place-items: center; min-height: 96px; padding: 10px; border: 1px dashed var(--ui-border); border-radius: 12px; color: var(--ui-muted); font-size: .875rem; }
 
@@ -201,7 +200,6 @@
 .trim-stepper-field > span { padding-left: 3px; font-size: .75rem; color: var(--ui-muted); }
 .trim-hint { margin: 10px 0 0; font-size: .75rem; color: var(--ui-muted); }
 .editor .media-library .media-foot-save { height: 34px; padding: 0 14px; border-radius: 9px; background: var(--ui-text); color: var(--ui-panel); font-size: .8125rem; font-weight: 600; }
-.editor .media-library .media-undo { margin-left: 10px; height: 28px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-panel); color: var(--ui-text); font: 600 .75rem var(--ui-font); }
 .trim-save { display: flex; flex-direction: column; gap: 14px; font-family: var(--ui-font); }
 .trim-save-clip { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--ui-soft); }
 .trim-save-clip > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: .8125rem; } .trim-save-clip small { font-size: .75rem; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
@@ -219,3 +217,27 @@
 .ui-dialog .trim-save-use input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate 150ms ease-out; }
 .ui-dialog .trim-save-use input[type=checkbox]:checked { background: var(--ui-accent); } .ui-dialog .trim-save-use input[type=checkbox]:checked::after { translate: 14px 0; }
 @media (max-width: 640px) { .trim-grid { grid-template-columns: 1fr 1fr; } .trim-stepper.fade:nth-child(3) { padding-left: 0; border-left: 0; } .editor .media-library .media-editor.trim-mode { padding: 8px 16px 16px; } }
+
+/* Board DlgMusicAdd: Add songs from the library, a small list under its button. */
+.song-picker-anchor { position: relative; display: inline-flex; }
+.song-picker { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; width: min(420px, calc(100vw - 32px)); max-height: min(460px, 70vh);
+  border: 1px solid var(--ui-border, var(--e-border)); border-radius: 12px; background: var(--ui-panel, var(--e-panel)); color: var(--ui-text, var(--e-text)); box-shadow: 0 12px 36px rgb(0 0 0 / .22); overflow: hidden; }
+.song-picker-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px 6px; font-size: .8125rem; }
+.song-picker-head span { color: var(--ui-muted, var(--e-muted)); font-size: .75rem; }
+.song-picker-search { display: flex; align-items: center; gap: 6px; margin: 0 10px 6px; padding: 0 10px; border: 1.5px solid var(--ui-accent, #8B74FF); border-radius: 9px; color: var(--ui-muted, var(--e-muted)); }
+.song-picker-search input { flex: 1; min-width: 0; min-height: 32px; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; font-size: .8125rem; outline: none; }
+.song-picker-list { overflow: auto; padding: 0 6px 6px; }
+.song-picker-list h4 { margin: 8px 6px 4px; color: var(--ui-muted, var(--e-muted)); font-size: .6875rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.song-picker-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; }
+.song-picker-row.on { background: var(--ui-hover); }
+.song-picker-row.taken { opacity: .55; }
+.song-picker-row label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: .8125rem; cursor: pointer; }
+.song-picker-name { display: grid; min-width: 0; }
+.song-picker-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.song-picker-name small { color: var(--ui-muted, var(--e-muted)); font-size: .6875rem; }
+.song-picker .song-picker-play { flex: none; display: grid; place-items: center; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }
+.song-picker-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--ui-border, var(--e-border)); }
+.song-picker-foot p { flex: 1 1 100%; margin: 0; color: var(--ui-muted, var(--e-muted)); font-size: .6875rem; line-height: 1.3; }
+.song-picker-foot button { flex: none; white-space: nowrap; }
+.song-picker-foot button { min-height: 32px; }
+.song-picker .song-picker-row input[type=checkbox] { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; }

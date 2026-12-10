@@ -5,7 +5,8 @@ import { Mark } from './mark-icons.js';
 import { slideObjectStyle } from './slide-object.js';
 
 export function answerPlacementStyle(placement: AnswerPlacement): CSSProperties {
-  return { ...slideObjectStyle(placement), minHeight: `${placement.height}%`, rotate: placement.rotation ? `${placement.rotation}deg` : undefined };
+  // A fixed height: the answer's text fits the card the author drew (presentation/fit-text.ts), it does not grow it.
+  return { ...slideObjectStyle(placement), height: `${placement.height}%`, rotate: placement.rotation ? `${placement.rotation}deg` : undefined };
 }
 
 export const answerAccent = (index: number) => `var(--a${index % 8 + 1})`;
@@ -16,7 +17,7 @@ export function SlideAnswers({ options, theme, label }: { options: readonly Answ
     {options.map((option, index) => {
       if (!option.placement) return null;
       const mark = answerMark(theme, index, options.length);
-      return <li key={option.key} className="scene-positioned-answer" style={{
+      return <li key={option.key} className="scene-positioned-answer" data-fit-text="line" style={{
         ...answerPlacementStyle(option.placement), '--positioned-answer-color': answerAccent(index),
       } as CSSProperties}>
         {mark !== null && <span className="answer-mark" aria-hidden="true"><Mark text={mark} /></span>}<AnswerOptionLabel option={option} />

@@ -24,6 +24,8 @@ export function sceneTextProps(format: SceneTextStyle = {}, defaultSize: SceneTe
       '--box-height': lines === undefined ? undefined : `${lines}lh`,
     } as CSSProperties,
     tabIndex: overflow === 'scroll' ? 0 : undefined,
+    // A box with a set height shrinks its text to fit (presentation/fit-text.ts), unless the author chose to clip or scroll it.
+    'data-fit-text': lines !== undefined && overflow === 'visible' ? 'wrap' as const : undefined,
   };
 }
 

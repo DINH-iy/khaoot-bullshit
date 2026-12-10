@@ -187,8 +187,8 @@
 .tv-prompt { margin: 0; font-size: clamp(1rem, 2vw, 1.6rem); font-weight: 700; text-align: center; }
 .tv-options { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tv-options.order { grid-template-columns: 1fr; }
-.tv-options li { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: rgb(255 255 255 / .1); font-weight: 600; }
-.tv-options li > .answer-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #b8a2ff; color: #1d1730; font-weight: 800; flex: none; }
+.tv-options:not(.options-board) li { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: rgb(255 255 255 / .1); font-weight: 600; }
+.tv-options:not(.options-board) li > .answer-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #b8a2ff; color: #1d1730; font-weight: 800; flex: none; }
 .tv-scores { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 1.1rem; } .tv-scores b { float: right; }
 /* A phone preview: the chosen model (ui/phone-devices.tsx) in its own proportions, at its real width where there is
    room and smaller (never stretched) where there is not. `--phone-max-h` caps its height per place. */
@@ -258,8 +258,8 @@
 /* The TV preview scales its text with its own width. */
 .tv { container-type: inline-size; }
 .tv-screen { align-content: start; }
-.tv-banner { font-size: 6.5cqw; } .tv-prompt { font-size: 3.6cqw; } .tv-options li { font-size: 2.6cqw; padding: 1.2cqw 2cqw; }
-.tv-options li > .answer-mark { width: 4cqw; height: 4cqw; font-size: 2.2cqw; } .tv-scores { font-size: 3cqw; } .tv-screen > * { min-height: 0; }
+.tv-banner { font-size: 6.5cqw; } .tv-prompt { font-size: 3.6cqw; } .tv-options:not(.options-board) li { font-size: 2.6cqw; padding: 1.2cqw 2cqw; }
+.tv-options:not(.options-board) li > .answer-mark { width: 4cqw; height: 4cqw; font-size: 2.2cqw; } .tv-scores { font-size: 3cqw; } .tv-screen > * { min-height: 0; }
 
 .minimap { position: absolute; right: 16px; bottom: 16px; border-radius: 10px; border: 1px solid var(--e-border); background: color-mix(in srgb, var(--e-panel) 92%, transparent); cursor: pointer; touch-action: none; }
 .mini-card { fill: var(--e-line); opacity: .55; } .mini-card.on { fill: var(--e-accent); opacity: 1; }
@@ -825,6 +825,8 @@
   outline: 1px solid var(--r-line); outline-offset: 2px;
 }
 .scene-canvas :is(.scene-composition, .scene-slide-text-layer) :is(.canvas-title, textarea):focus-visible { outline: 2px solid var(--r-text); }
+/* Inside a selected item the item's own outline shows where you type: no second ring inside it. */
+.scene-canvas .canvas-box-frame[data-selected] textarea:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 .canvas-text-box { position: relative; display: grid; min-width: 0; }
 .scene-canvas .canvas-text-box::after, .scene-canvas .canvas-text-box > textarea {
   grid-area: 1 / 1;
@@ -832,23 +834,19 @@
 }
 .scene-canvas .canvas-text-box::after { content: attr(data-text) '\200b'; visibility: hidden; overflow: hidden; pointer-events: none; }
 .scene-canvas .canvas-answer-text::after, .scene-canvas .canvas-answer-text > textarea { max-height: none; }
-.scene-canvas .canvas-text-box[data-sized]::after { display: none; }
 .scene-canvas .canvas-text-box > textarea {
   resize: none; overflow: auto;
   scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--r-text) 35%, transparent) transparent;
 }
-.scene-canvas .canvas-text-box > .canvas-prompt:not(:read-only) { resize: vertical; }
-.scene-canvas .canvas-text-box[data-sized] > .canvas-prompt { max-height: 75dvh; }
 .scene-canvas .canvas-add-answer { min-height: 44px; font-size: .85rem; justify-self: center; padding: 6px 12px; }
-.scene-canvas .canvas-answer { background: var(--r-card); border-left: 4px solid var(--option-accent); padding: 8px; }
-.scene-canvas .canvas-answer > .answer-mark { color: var(--r-text); background: var(--r-card-strong); }
-.scene-canvas .canvas-answer input[type=radio] { flex: none; width: 19px; height: 19px; accent-color: var(--r-accent); }
 @container (max-width: 480px) { .scene-canvas .tv-options { grid-template-columns: 1fr; } }
 .scene-canvas .tv-screen { container-type: inline-size; }
 .scene-preview-dialog { color: var(--e-text); background: var(--e-panel); border: 1px solid var(--e-border); border-radius: 18px;
   width: min(1060px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; box-shadow: 0 24px 70px rgb(0 0 0 / .45); }
 .scene-preview-dialog::backdrop { background: rgb(0 0 0 / .68); }
-.scene-preview-window { padding: clamp(12px, 3vw, 24px); display: grid; gap: 14px; }
+.scene-preview-window { padding: clamp(12px, 3vw, 24px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* A long question in the head is cut with … : it never widens the dialog. */
+.scene-preview-window > header { min-width: 0; }
 .scene-preview-window header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .scene-preview-window h2 { margin: 0; font-size: 1.25rem; }
 .scene-preview-window .preview { justify-content: center; }
@@ -1094,26 +1092,51 @@
 .scene-canvas .canvas-text-box[data-fixed] > .canvas-text-reading { block-size: var(--box-height); }
 
 .canvas-box-frame { position: relative; min-width: 0; border-radius: 4px; }
-.canvas-box-frame[data-selected] { outline: 2px solid var(--e-accent); outline-offset: 3px; }
+/* Board SceneCanvas: a thin violet outline, white square grips, a knob on a stem above the box. The handles sit inside
+   the frame, so they turn with it and stay on the box; only the selected object shows them. */
+.canvas-box-frame:hover:not([data-selected]) { outline: 1px solid color-mix(in srgb, #8B74FF 70%, transparent); outline-offset: 1px; }
+.canvas-box-frame[data-selected] { outline: 1.5px solid #8B74FF; outline-offset: 1px; }
 .room .canvas-box-handle {
-  position: absolute; z-index: 1; display: grid; place-items: center; width: 44px; min-height: 44px;
-  margin: 0; padding: 0; border: 0; background: transparent; color: var(--e-text);
+  position: absolute; z-index: 3; display: block; margin: 0; padding: 0; min-height: 0;
+  border: 0; background: transparent; color: var(--e-text); box-shadow: none;
   opacity: 0; pointer-events: none; touch-action: none;
 }
-.room .canvas-box-handle.move { inset: -19px auto auto -44px; justify-items: end; cursor: grab; }
-.room .canvas-box-handle.move:active { cursor: grabbing; }
-.room .canvas-box-handle.resize { inset: auto -44px -19px auto; justify-items: start; cursor: nwse-resize; }
-.room .canvas-box-handle.rotate { inset: -44px auto auto calc(50% - 22px); align-items: end; cursor: grab; }
-.room .canvas-box-handle.rotate:active { cursor: grabbing; }
-.canvas-image-frame { width: 100%; }
-.room .canvas-image-frame > .canvas-box-handle.move { left: -17px; }
-.room .canvas-image-frame > .canvas-box-handle.resize { right: -17px; }
-.canvas-box-handle > span {
-  display: grid; place-items: center; width: 23px; height: 23px;
-  border-radius: 6px; border: 1px solid var(--e-accent); background: var(--e-panel);
+.canvas-box-frame[data-selected] > .canvas-box-handle, .canvas-box-frame > .canvas-box-handle:focus-visible { opacity: 1; pointer-events: auto; }
+/* Move: a ring just outside the box (the text inside stays for typing); a picture is dragged by its whole surface. */
+.room .canvas-box-handle.move {
+  inset: -10px; width: auto; height: auto; border-radius: 8px; cursor: move;
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 9px 9px, 9px calc(100% - 9px), calc(100% - 9px) calc(100% - 9px), calc(100% - 9px) 9px, 9px 9px);
 }
-.canvas-box-frame:is(:hover, :focus-within, [data-selected]) .canvas-box-handle, .canvas-box-handle:focus-visible { opacity: 1; pointer-events: auto; }
+.room .canvas-box-handle.move.drag-surface { inset: 0; clip-path: none; border-radius: 4px; }
+.room .canvas-box-handle.move:focus-visible { outline: 2px solid var(--e-focus, #8B74FF); outline-offset: -9px; }
+.room .canvas-box-handle.resize {
+  width: 10px; height: 10px; margin: -5px; border-radius: 3px; background: #fff; border: 1.5px solid #8B74FF;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+}
+/* A bigger invisible target around each grip for fingers and quick pointers. */
+.room .canvas-box-handle:is(.resize, .rotate)::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.room .canvas-box-handle.grip-nw { left: -1px; top: -1px; cursor: nwse-resize; }
+.room .canvas-box-handle.grip-n { left: 50%; top: -1px; cursor: ns-resize; }
+.room .canvas-box-handle.grip-ne { left: calc(100% + 1px); top: -1px; cursor: nesw-resize; }
+.room .canvas-box-handle.grip-e { left: calc(100% + 1px); top: 50%; cursor: ew-resize; }
+.room .canvas-box-handle.grip-se { left: calc(100% + 1px); top: calc(100% + 1px); cursor: nwse-resize; }
+.room .canvas-box-handle.grip-s { left: 50%; top: calc(100% + 1px); cursor: ns-resize; }
+.room .canvas-box-handle.grip-sw { left: -1px; top: calc(100% + 1px); cursor: nesw-resize; }
+.room .canvas-box-handle.grip-w { left: -1px; top: 50%; cursor: ew-resize; }
+.room .canvas-box-handle.resize:focus-visible { outline: 2px solid #8B74FF; outline-offset: 2px; }
+.room .canvas-box-handle.rotate {
+  left: calc(50% - 8px); top: -36px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; border: 1.5px solid #8B74FF; box-shadow: 0 1px 2px rgb(0 0 0 / .25); cursor: grab;
+}
+.room .canvas-box-handle.rotate::after { content: ''; position: absolute; left: calc(50% - .75px); top: 100%; width: 1.5px; height: 21px; background: #8B74FF; pointer-events: none; }
+.room .canvas-box-handle.rotate:active { cursor: grabbing; }
+.room .canvas-box-handle.rotate:focus-visible { outline: 2px solid #8B74FF; outline-offset: 2px; }
+.canvas-image-frame { width: 100%; }
 .canvas-box-frame[data-dragging] { z-index: 2; }
+.canvas-snap-guides { position: fixed; inset: 0; z-index: 146; pointer-events: none; }
+.canvas-snap-guide { position: fixed; }
+.canvas-snap-guide.vertical { width: 0; border-left: 1px dashed #F472B6; }
+.canvas-snap-guide.horizontal { height: 0; border-top: 1px dashed #F472B6; }
 .canvas-box-preview {
   position: fixed; z-index: 145; pointer-events: none; border: 2px dashed var(--e-accent); border-radius: 4px;
   background: color-mix(in srgb, var(--e-accent) 16%, transparent);
@@ -1121,6 +1144,28 @@
 
 .canvas-selection-tools { position: fixed; z-index: 150; padding: 4px; color: var(--e-text); background: var(--e-panel);
   overflow: auto; border: 1px solid var(--e-border); border-radius: 10px; box-shadow: 0 6px 20px rgb(0 0 0 / .24); }
+/* The toolbar over a selected item (board SceneCanvas): one row of small tools on a white card, ⋯ opens the rest. */
+.canvas-object-toolbar { position: fixed; z-index: 148; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: min(720px, calc(100vw - 16px));
+  padding: 4px; color: var(--e-text); background: var(--e-panel); border: 1px solid var(--e-border); border-radius: 11px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.editor:has(.canvas-selection-tools) .canvas-object-toolbar,
+.editor:has(.canvas-box-frame[data-dragging]) .canvas-object-toolbar { visibility: hidden; }
+.editor .canvas-object-toolbar :is(button, .canvas-selection-color) { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 32px; min-height: 32px; margin: 0; padding: 0 6px; color: var(--e-text); background: transparent; border: 0; border-radius: 7px; font-size: .82rem; font-weight: 600; box-shadow: none; }
+.editor .canvas-object-toolbar :is(button, .canvas-selection-color):hover:not(:disabled),
+.editor .canvas-object-toolbar button:is([aria-pressed="true"], [aria-expanded="true"]) { background: var(--e-accent-soft); }
+.editor .canvas-object-toolbar button:disabled { opacity: .45; }
+.canvas-object-toolbar .canvas-tool-group { display: inline-flex; align-items: center; gap: 1px; padding-inline: 3px; border-inline-start: 1px solid var(--e-border); }
+.canvas-object-toolbar output { min-width: 40px; text-align: center; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.editor .canvas-object-toolbar .ui-dropdown, .editor .canvas-object-toolbar .canvas-tool-role, .editor .canvas-object-toolbar .canvas-tool-font { min-height: 32px; font-size: .82rem; }
+.editor .canvas-object-toolbar .canvas-tool-role { width: 96px; }
+.editor .canvas-object-toolbar .canvas-tool-font { width: 118px; }
+.editor .canvas-object-toolbar .canvas-tool-correct { color: #15803D; }
+.editor .canvas-object-toolbar .canvas-tool-remove { color: var(--e-danger, #DC2626); }
+.editor .canvas-object-toolbar .canvas-tool-remove:hover:not(:disabled) { background: color-mix(in srgb, var(--e-danger, #DC2626) 12%, transparent); }
+.canvas-tool-more { flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; padding: 6px 4px 2px; border-top: 1px solid var(--e-border); margin-top: 2px; }
+.canvas-tool-more label { display: grid; gap: 2px; font-size: .75rem; color: var(--e-muted, inherit); }
+.canvas-tool-more .canvas-tool-wide { grid-column: 1 / -1; display: flex; gap: 4px; }
+.editor .canvas-tool-more .canvas-tool-wide button { border: 1px solid var(--e-border); }
 .canvas-selection-row, .canvas-selection-flags, .canvas-selection-more { display: flex; align-items: center; gap: 8px; }
 .canvas-selection-row { flex-wrap: wrap; }
 .canvas-selection-flags { padding-inline: 4px; border-inline: 1px solid var(--e-border); }
@@ -1147,29 +1192,15 @@
 .slide-image-settings > button { justify-self: start; }
 .slide-position-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .free-picture-frame { pointer-events: auto; }
-.room .free-picture-frame > .drag-surface {
-  inset: 0; width: 100%; height: 100%; min-height: 0; z-index: 0; opacity: 1; pointer-events: auto;
-  justify-items: start; align-items: start; border-radius: 4px;
-}
-.room .free-picture-frame > .drag-surface > span { opacity: 0; }
-.free-picture-frame:is(:hover, :focus-within, [data-selected]) > .drag-surface > span { opacity: 1; }
-.room .free-picture-frame > .canvas-box-handle.resize { right: -16px; }
-.room .free-picture-frame > .canvas-box-handle.rotate { top: -39px; }
 
 .scene-slide-text-layer .canvas-box-frame { pointer-events: auto; }
-.room .scene-positioned-text-box .canvas-box-handle.move { left: -24px; }
-.room .scene-positioned-text-box .canvas-box-handle.resize { right: -24px; }
 
 .scene-canvas .scene-positioned-answer { position: absolute; pointer-events: auto; }
 .scene-canvas .tv-options .answer-slot-placeholder { min-height: 50px; }
-.room .scene-positioned-answer .canvas-box-handle.move { left: -23px; }
-.room .scene-positioned-answer .canvas-box-handle.resize { right: -23px; }
 
 .answer-placement-settings { display: grid; gap: 8px; }
 
 .scene-canvas .tv-screen > .canvas-countdown { justify-self: start; }
 .scene-canvas .canvas-countdown > .timer { margin: 0; }
-.room .scene-positioned-text-box .canvas-countdown > .canvas-box-handle.move { left: -38px; }
-.room .scene-positioned-text-box .canvas-countdown > .canvas-box-handle.resize { right: -38px; }
 .countdown-slot-placeholder { visibility: hidden; }
 .preview .phone-screen { grid-template-columns: minmax(0, 1fr); }

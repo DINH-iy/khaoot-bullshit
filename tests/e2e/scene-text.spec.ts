@@ -221,8 +221,10 @@ test('authors can place two or three text boxes in a row and delete a selected b
   const dragHandle = async (handle: typeof moveHandle, dx: number, dy: number) => {
     await expect(handle).toBeVisible();
     const button = (await handle.boundingBox())!;
+    // The move handle is a ring around the box (the text inside is for typing): grab its top edge.
+    const ring = (await handle.getAttribute('class'))?.includes('move');
     const x = button.x + button.width / 2;
-    const y = button.y + button.height / 2;
+    const y = ring ? button.y + 4 : button.y + button.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + dx, y + dy, { steps: 8 });
@@ -338,9 +340,11 @@ test('the title, question and countdown can move independently while phone contr
     const handle = canvas.getByRole('button', { name, exact: true });
     await expect(handle).toBeVisible();
     const { x, y, width, height } = (await handle.boundingBox())!;
-    await page.mouse.move(x + width / 2, y + height / 2);
+    // The move handle is a ring around the box (the text inside is for typing): grab its top edge.
+    const top = name.startsWith('Move') ? y + 4 : y + height / 2;
+    await page.mouse.move(x + width / 2, top);
     await page.mouse.down();
-    await page.mouse.move(x + width / 2 + dx, y + height / 2 + dy, { steps: 8 });
+    await page.mouse.move(x + width / 2 + dx, top + dy, { steps: 8 });
     await page.mouse.up();
   };
 
@@ -470,7 +474,8 @@ test('the title, question and countdown can move independently while phone contr
   await host.locator('.stage-card').screenshot({ path: testInfo.outputPath('countdown-during-play.png') });
   await phone.locator('main.room').screenshot({ path: testInfo.outputPath('phone-round-during-play.png') });
   await phone.locator('.answer-form label').filter({ hasText: 'Friday' }).click();
-  // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
+  // (An imported game keeps the Save answer button unless it says saveOnTap: owner, 9 Dec 2026.)
+  await phone.getByRole('button', { name: 'Save answer' }).click();
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();
 });
 
@@ -499,9 +504,11 @@ test('quiz answers move, resize and rotate independently on the slide while phon
     const handle = canvas.getByRole('button', { name, exact: true });
     await expect(handle).toBeVisible();
     const { x, y, width, height } = (await handle.boundingBox())!;
-    await page.mouse.move(x + width / 2, y + height / 2);
+    // The move handle is a ring around the box (the text inside is for typing): grab its top edge.
+    const top = name.startsWith('Move') ? y + 4 : y + height / 2;
+    await page.mouse.move(x + width / 2, top);
     await page.mouse.down();
-    await page.mouse.move(x + width / 2 + dx, y + height / 2 + dy, { steps: 8 });
+    await page.mouse.move(x + width / 2 + dx, top + dy, { steps: 8 });
     await page.mouse.up();
   };
 
@@ -512,8 +519,11 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await drag('Move answer 1', 31, 74);
   await expect(first).toHaveClass(/scene-positioned-answer/);
   const after = (await neighbor.boundingBox())!;
-  expect(after.x).toBeCloseTo(before.x);
-  expect(after.y).toBeCloseTo(before.y);
+  // The others keep their size and their row. (A moved answer puts the scene in its free layout, as in the room: the
+  // question's head row goes, so they can shift a few pixels with the question; DIFFERENCES.md.)
+  expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.y - before.y)).toBeLessThan(before.height / 4);
+  expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(1);
   const oldWidth = Number(await width.inputValue());
   const oldHeight = Number(await height.inputValue());
   await drag('Resize answer 1', -23, 15);
@@ -523,7 +533,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await set(y, '76.2');
   await set(width, '36.4');
   await set(height, '16.3');
-  await expect(first).toHaveAttribute('style', /left: 48.5%; top: 76.2%; width: 36.4%; min-height: 16.3%/);
+  await expect(first).toHaveAttribute('style', /left: 48.5%; top: 76.2%; width: 36.4%; height: 16.3%/);
 
   const rotateFirst = canvas.getByRole('button', { name: 'Rotate answer 1' });
   const handle = (await rotateFirst.boundingBox())!;
@@ -558,8 +568,8 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await set(y, '47.3');
   await set(width, '31.2');
   await set(height, '12.6');
-  await expect(neighbor).toHaveAttribute('style', /left: 77.4%; top: 47.3%; width: 31.2%; min-height: 12.6%/);
-  await expect(first).toHaveAttribute('style', /left: 48.5%; top: 76.2%; width: 36.4%; min-height: 16.3%/);
+  await expect(neighbor).toHaveAttribute('style', /left: 77.4%; top: 47.3%; width: 31.2%; height: 12.6%/);
+  await expect(first).toHaveAttribute('style', /left: 48.5%; top: 76.2%; width: 36.4%; height: 16.3%/);
   await settings.getByRole('button', { name: 'Return answer to automatic layout' }).click();
   await expect(neighbor).not.toHaveClass(/scene-positioned-answer/);
   await set(x, '77.4');
@@ -593,7 +603,9 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await sidebarAnswer.evaluate(input => (input as HTMLInputElement).setSelectionRange(0, 0));
   await page.keyboard.insertText('Surrounded by rings of ice and rock, this is ');
   await expect(sidebarAnswer).toHaveValue('Surrounded by rings of ice and rock, this is Planet Saturn');
-  await expect.poll(() => first.evaluate(element => element.offsetHeight)).toBeGreaterThan(shortHeight);
+  // The card keeps the size the author gave it; the longer text is shrunk to fit inside it (owner, 10 Dec 2026).
+  await expect.poll(() => first.evaluate(element => { const box = element.closest('[data-fit-text]') ?? element.querySelector('[data-fit-text]'); return box ? Number(getComputedStyle(box).getPropertyValue('--fit') || 1) : 1; })).toBeLessThan(1);
+  expect(Math.abs(await first.evaluate(element => element.offsetHeight) - shortHeight)).toBeLessThanOrEqual(1);
   await expect(first.locator('.canvas-text-reading').getByText('Saturn', { exact: true })).toHaveCSS('font-style', 'italic');
 
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
@@ -613,7 +625,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await expect(host.getByText(/Player 1 · connected/)).toBeVisible();
   await host.getByRole('button', { name: 'Start the game' }).click();
   const placed = host.locator('.scene-positioned-answer').filter({ hasText: 'Saturn' });
-  await expect(placed).toHaveAttribute('style', /left: 48.5%; top: 76.2%; width: 36.4%; min-height: 16.3%/);
+  await expect(placed).toHaveAttribute('style', /left: 48.5%; top: 76.2%; width: 36.4%; height: 16.3%/);
   await expect(placed).toHaveCSS('rotate', '7deg');
   const selectedWord = placed.locator('.answer-label').getByText('Saturn', { exact: true });
   await expect(selectedWord).toHaveCSS('font-style', 'italic');
@@ -625,10 +637,11 @@ test('quiz answers move, resize and rotate independently on the slide while phon
     minimum: element.parentElement!.clientHeight * 0.163,
     textHeight: element.querySelector<HTMLElement>('.answer-label')!.offsetHeight,
   }));
-  expect(cardFit.height).toBeGreaterThan(cardFit.minimum);
-  expect(cardFit.textHeight).toBeLessThan(cardFit.height);
+  // The card is the height the author set (the text is shrunk to fit it, not the card grown).
+  expect(Math.abs(cardFit.height - cardFit.minimum)).toBeLessThanOrEqual(1);
+  expect(cardFit.textHeight).toBeLessThanOrEqual(cardFit.height);
   await expect(host.locator('.scene-positioned-answer').filter({ hasText: 'Mercury' })).toHaveCSS('rotate', '-9deg');
-  await expect(host.locator('.scene-positioned-answer').filter({ hasText: 'Mercury' })).toHaveAttribute('style', /left: 77.4%; top: 49.3%; width: 31.2%; min-height: 12.6%/);
+  await expect(host.locator('.scene-positioned-answer').filter({ hasText: 'Mercury' })).toHaveAttribute('style', /left: 77.4%; top: 49.3%; width: 31.2%; height: 12.6%/);
   await expect(host.locator('.canvas-box-handle')).toHaveCount(0);
   const automatic = host.locator('.with-positioned-answers li:visible').filter({ hasText: 'Venus' });
   const automaticBounds = (await automatic.boundingBox())!;
@@ -638,6 +651,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await expect(phone.locator('.answer-form label')).toHaveCount(3);
   await expect(phone.locator('.answer-form .answer-label').getByText('Saturn', { exact: true })).toHaveCSS('font-style', 'italic');
   await phone.locator('.answer-form label').filter({ hasText: 'Saturn' }).click();
-  // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
+  // (An imported game keeps the Save answer button unless it says saveOnTap: owner, 9 Dec 2026.)
+  await phone.getByRole('button', { name: 'Save answer' }).click();
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();
 });

@@ -2,7 +2,7 @@ import { defineTexts } from '../../i18n/texts.js';
 
 export const BRICK_TEXTS = defineTexts('brick rally', {
   solo: 'Play Brick Rally solo', map: 'Map', steps: 'Steps', circuit: 'Circuit', cascade: 'Cascade', oudje: 'oudje', custom: 'Custom map',
-  edit: 'Edit map', apply: 'Apply map', cancel: 'Cancel', clear: 'Empty', blank: 'Blank map', brick: 'Brick', strong: 'Tough brick', brush: 'Paint with',
+  mapCount: '{bricks} bricks · {tough} tough', edit: 'Edit map', apply: 'Apply map', cancel: 'Cancel', clear: 'Empty', blank: 'Blank map', brick: 'Brick', strong: 'Tough brick', brush: 'Paint with',
   hitsToBreak: 'Hits to break', hits: '{hits} hits', strongHits: 'Tough brick ({hits} hits)',
   split: 'Split ball', wide: 'Wide paddle',
   paintHint: 'Drag across the grid to paint. With a keyboard, use the arrow keys and press Space.',
@@ -15,7 +15,7 @@ export const BRICK_TEXTS = defineTexts('brick rally', {
 }, {
   nl: {
     solo: 'Speel Brick Rally alleen', map: 'Kaart', steps: 'Trappen', circuit: 'Circuit', cascade: 'Waterval', oudje: 'oudje', custom: 'Eigen kaart',
-    edit: 'Kaart bewerken', apply: 'Kaart toepassen', cancel: 'Annuleren', clear: 'Leeg', blank: 'Lege kaart', brick: 'Steen', strong: 'Stevige steen', brush: 'Teken met',
+    mapCount: '{bricks} bricks · {tough} tough', edit: 'Kaart bewerken', apply: 'Kaart toepassen', cancel: 'Annuleren', clear: 'Leeg', blank: 'Lege kaart', brick: 'Steen', strong: 'Stevige steen', brush: 'Teken met',
     hitsToBreak: 'Treffers om te breken', hits: '{hits} treffers', strongHits: 'Stevige steen ({hits} treffers)',
     split: 'Splitsbal', wide: 'Brede balk',
     paintHint: 'Sleep over het raster om te tekenen. Gebruik de pijltjestoetsen en de spatiebalk met het toetsenbord.',
@@ -28,7 +28,7 @@ export const BRICK_TEXTS = defineTexts('brick rally', {
   },
   de: {
     solo: 'Brick Rally allein spielen', map: 'Karte', steps: 'Stufen', circuit: 'Rundkurs', cascade: 'Kaskade', oudje: 'oudje', custom: 'Eigene Karte',
-    edit: 'Karte bearbeiten', apply: 'Karte übernehmen', cancel: 'Abbrechen', clear: 'Leer', blank: 'Leere Karte', brick: 'Stein', strong: 'Stabiler Stein', brush: 'Malen mit',
+    mapCount: '{bricks} bricks · {tough} tough', edit: 'Karte bearbeiten', apply: 'Karte übernehmen', cancel: 'Abbrechen', clear: 'Leer', blank: 'Leere Karte', brick: 'Stein', strong: 'Stabiler Stein', brush: 'Malen mit',
     hitsToBreak: 'Treffer zum Zerstören', hits: '{hits} Treffer', strongHits: 'Stabiler Stein ({hits} Treffer)',
     split: 'Ball teilen', wide: 'Breiter Schläger',
     paintHint: 'Zum Malen über das Raster ziehen. Mit der Tastatur die Pfeiltasten und die Leertaste verwenden.',
@@ -41,7 +41,7 @@ export const BRICK_TEXTS = defineTexts('brick rally', {
   },
   ro: {
     solo: 'Joacă Brick Rally singur', map: 'Hartă', steps: 'Trepte', circuit: 'Circuit', cascade: 'Cascadă', oudje: 'oudje', custom: 'Hartă proprie',
-    edit: 'Editează harta', apply: 'Aplică harta', cancel: 'Anulează', clear: 'Gol', blank: 'Hartă goală', brick: 'Cărămidă', strong: 'Cărămidă rezistentă', brush: 'Desenează cu',
+    mapCount: '{bricks} bricks · {tough} tough', edit: 'Editează harta', apply: 'Aplică harta', cancel: 'Anulează', clear: 'Gol', blank: 'Hartă goală', brick: 'Cărămidă', strong: 'Cărămidă rezistentă', brush: 'Desenează cu',
     hitsToBreak: 'Lovituri pentru spargere', hits: '{hits} lovituri', strongHits: 'Cărămidă rezistentă ({hits} lovituri)',
     split: 'Minge dublă', wide: 'Paletă lată',
     paintHint: 'Trage pe grilă pentru a desena. Cu tastatura, folosește săgețile și bara de spațiu.',

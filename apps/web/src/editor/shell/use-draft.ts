@@ -35,6 +35,8 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
   const viewing = useRef(readOnly); viewing.current = readOnly;
   const setReadOnly = (next: boolean) => { if (!mayEdit) return; setReadOnlyState(next); try { localStorage.setItem(MODE_KEY, next ? 'view' : 'edit'); } catch { /* storage blocked: this visit only */ } };
   const [history, setHistory] = useState<EditHistory>({ undo: [], redo: [] });
+  // Undo read from here: an Undo button made before the latest step (a toast's) still undoes that step.
+  const latestHistory = useRef(history); latestHistory.current = history;
   const [loadedHistory, setLoadedHistory] = useState<string>();
   const revision = useRef(0); const dirty = useRef(false); const saving = useRef(false); const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The last version known to be saved on the server: what our unsaved edits are measured against.
@@ -154,7 +156,7 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
   const restore = (kind: 'undo' | 'redo', count = 1) => {
     if (viewing.current) return;
     let current = latest.current as Snapshot; if (!current.definition) return;
-    const undo = [...history.undo]; const redo = [...history.redo];
+    const undo = [...latestHistory.current.undo]; const redo = [...latestHistory.current.redo];
     for (let index = 0; index < count; index++) {
       const step = (kind === 'undo' ? undo : redo).pop(); if (!step) break;
       const [from, to] = kind === 'undo' ? [step.after, step.before] : [step.before, step.after];

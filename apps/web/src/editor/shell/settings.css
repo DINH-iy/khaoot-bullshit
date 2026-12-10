@@ -144,7 +144,12 @@
 .help-two .help-body ul { font: 400 .8125rem/1.5 var(--ui-font); } .help-two .help-bindings { padding-bottom: 14px !important; border-bottom: 1px solid var(--ui-border) !important; }
 @media (max-width: 700px) { .editor .ed-dialog.help-panel.help-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: min(92dvh, 720px); }
   .help-two .help-nav { padding: 12px 12px 8px; border-right: 0; border-bottom: 1px solid var(--ui-border); } .help-two .help-nav [role=tablist] { flex-direction: row; overflow-x: auto; }
-  .editor .help-two .help-nav [role=tab] { flex: none; } .editor .help-two .help-change { display: none; } }
+  .editor .help-two .help-nav [role=tab] { flex: none; } .editor .help-two .help-change { display: none; }
+  /* Board DlgPhoneHelp: the four parts as one segmented row with short names. */
+  .help-two .help-nav [role=tablist] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--ui-hover); overflow: visible; }
+  .editor .help-two .help-nav [role=tab] { justify-content: center; height: 34px; padding: 0 4px; }
+  .editor .help-two .help-nav [role=tab] :is(.app-icon, .help-tab-long) { display: none; } .editor .help-two .help-nav [role=tab] .help-tab-short { display: inline; } }
+.help-tab-short { display: none; }
 
 /* Game settings (boards DlgRoom, DlgSide, DlgParty): a tick box is a switch row: the words left, the switch right, a line between rows. */
 .editor .game-settings-panel label.choice:not(.ed-checks .choice) { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--ui-border-soft, var(--ui-border)); font: 500 .875rem/1.4 var(--ui-font); color: var(--ui-text); }
@@ -311,6 +316,8 @@
 .invite-foot { display: flex; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--ui-border-soft); }
 .invite-foot code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 9px 10px; border-radius: 9px; background: var(--ui-soft); font-size: .75rem; color: var(--ui-muted); }
 .editor .invite-link-copy { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 34px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem var(--ui-font); }
+/* Board DlgPhoneShare: on a phone the link itself is left out and Copy link is one wide button. */
+@media (max-width: 700px) { .invite-foot code { display: none; } .editor .invite-link-copy { flex: 1; justify-content: center; height: 44px; font-size: .9375rem; } }
 /* A wide part (the round sounds' table) scrolls inside its row instead of pushing every row past the edge of a phone. */
 .room-rows, .room-row, .room-row-more { min-width: 0; }
 .room-row-more { overflow-x: auto; }

@@ -14,13 +14,17 @@ import { ConfirmDialog } from '../../controls/confirm-dialog.js';
 import { LOOK_TEXTS, TIMER_STYLE_LABELS } from '../../look/look.text.js';
 import { formatSelection } from '../text-marks.js';
 import { TEXT_BOX_TEXTS } from './text-boxes.text.js';
+import { useCanvasActions } from '../canvas-actions.js';
+import { CANVAS_TOOLS_TEXTS } from '../canvas-tools.text.js';
+import { resetSceneLayout } from '../layout-reset.js';
+import { Icon } from '../../../presentation/icons.js';
 import { INSPECTOR_TEXTS } from '../inspector.text.js';
 import { uniqueKey, withRemappedText, type Stage } from '../../model.js';
 import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
 
 const presets = ['blank', 'heading', 'instructions', 'points'] as const;
 type Preset = typeof presets[number];
-const fontNames = { system: 'fSystem', rounded: 'fRounded', serif: 'fSerif', slab: 'fSlab', mono: 'fMono', condensed: 'fCondensed', playful: 'fPlayful', elegant: 'fElegant' } as const;
+export const fontNames = { system: 'fSystem', rounded: 'fRounded', serif: 'fSerif', slab: 'fSlab', mono: 'fMono', condensed: 'fCondensed', playful: 'fPlayful', elegant: 'fElegant' } as const;
 
 const MORE_KEY = 'party.editor.textTools';
 export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measurePlacement, readOnly }: {
@@ -34,6 +38,8 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
   const t = useTexts(TEXT_BOX_TEXTS);
   const fields = useTexts(INSPECTOR_TEXTS);
   const lookText = useTexts(LOOK_TEXTS);
+  const tools = useTexts(CANVAS_TOOLS_TEXTS);
+  const canvasActions = useCanvasActions();
   const boxes = sceneTextBoxes(stage);
   const pointsText = useScenePlaceAwards(scenePlaceAwards(stage), true);
   const selected = boxes.find(box => selectedTarget === `box:${box.key}`);
@@ -167,6 +173,8 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
       <Dropdown label={t('add')} placeholder={`+ ${t('add')}`} value="" onChange={value => add(value as Preset)}
         options={presets.map(value => ({ value, label: t(value) }))} disabled={boxes.length >= MAX_SCENE_TEXT_BOXES} />
       {!timerSelected && <button type="button" className="small-button" aria-expanded={formatting} onClick={() => setFormatting(!formatting)}>{t('format')}</button>}
+      {canvasActions && <button type="button" className="small-button" disabled={resetSceneLayout(stage) === stage} onClick={() => canvasActions.reset()}>
+        <Icon name="rotate-ccw" size={14} />{tools('resetLayout')}</button>}
     </div>}
     {!readOnly && (targets.length > 1 || formatting) && <label>{t('edit')}<Dropdown label={t('edit')} value={contentTarget} onChange={value => onSelect(value as SceneContentTarget)} options={targets} /></label>}
       {!readOnly && <div className="slide-position-values">
@@ -227,7 +235,7 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
 }
 
 const characterToggles = ['bold', 'italic', 'underline', 'strike'] as const;
-function CharacterFlags({ format, onFormat, compact, keys = characterToggles }: {
+export function CharacterFlags({ format, onFormat, compact, keys = characterToggles }: {
   format: SceneCharacterStyle; onFormat: (patch: SceneCharacterStyle) => void; compact?: boolean; keys?: readonly (typeof characterToggles)[number][];
 }) {
   const t = useTexts(TEXT_BOX_TEXTS);
@@ -250,10 +258,12 @@ function withinSelectionTools(tools: HTMLElement | null, target: Node | null) {
 
 interface TextSelection { start: number; end: number; x: number; top: number; bottom: number }
 
-export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly, format, main, title, answer }: {
+export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly, format, main, title, answer, fit }: {
   value: string; label: string; onChange: (value: string, caret: number) => void;
   onMarks?: ((marks: SceneTextMark[]) => void) | undefined; onFocus?: () => void;
   readOnly: boolean; format?: SceneTextStyle | undefined; main?: boolean; title?: boolean; answer?: boolean;
+  /** Fit the text to its box as the room does (presentation/fit-text.ts): `line` for the question and answers, `wrap` for a box with a set height. */
+  fit?: 'line' | 'wrap' | undefined;
 }) {
   const t = useTexts(TEXT_BOX_TEXTS);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -264,15 +274,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   const tools = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<TextSelection>();
   const [focused, setFocused] = useState(false);
-  const [sized, setSized] = useState(false);
   const showingTools = Boolean(selection);
-  useEffect(() => {
-    const element = field.current;
-    if (!main || !element || sized) return;
-    const watch = new MutationObserver(() => { if (element.style.height) setSized(true); });
-    watch.observe(element, { attributes: true, attributeFilter: ['style'] });
-    return () => watch.disconnect();
-  }, [main, sized]);
   useEffect(() => {
     if (!showingTools) return;
     const outside = (event: PointerEvent) => {
@@ -359,8 +361,8 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   const formatSelected = (patch: SceneCharacterStyle | null) => {
     if (selection) onMarks?.(formatSelection(marks, selection, patch));
   };
-  return <div className={`canvas-text-box scene-text-mirror ${typography}${answer ? ' canvas-answer-text' : ''}`} data-text={value || label} data-sized={sized && !useFixedHeight || undefined}
-    data-fixed={useFixedHeight || undefined} data-reading={showReading && (!focused || readOnly) || undefined} style={style}>
+  return <div className={`canvas-text-box scene-text-mirror ${typography}${answer ? ' canvas-answer-text' : ''}${main ? ' canvas-main-text' : ''}`} data-text={value || label}
+    data-fixed={useFixedHeight || undefined} data-reading={showReading && (!focused || readOnly) || undefined} data-fit-text={fit} style={style}>
     <div ref={mirror} className={`${typography} canvas-text-anchor`} aria-hidden="true">{value}<span>{'\u200b'}</span></div>
     {showReading && <div className={`${typography} canvas-text-reading`} aria-hidden="true">
       <SceneTextContent text={value} format={format} selection={selection} />

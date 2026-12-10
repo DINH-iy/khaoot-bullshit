@@ -12,7 +12,9 @@
 .phone-slide-pictures { display: grid; justify-items: center; gap: 12px; min-width: 0; }
 .phone-slide-pictures .slide-picture { max-width: 100%; max-height: min(calc(28 * var(--dvh, 1dvh)), 220px); object-fit: contain; }
 
-.room .scene-slide-answers { margin: 0; padding: 0; list-style: none; }
+/* A layer, not a grid: a placed card's width and height are shares of the whole slide (as the editor measures them),
+   not of a grid column (which shrank a card the moment it was dropped, and differed between the editor and the room). */
+.room .scene-slide-answers { display: block; margin: 0; padding: 0; list-style: none; }
 .scene-positioned-answer { position: absolute; translate: -50% -50%; box-sizing: border-box; }
 .room .options-board li:is(.scene-positioned-answer, [data-authored-answer]) { background-color: var(--positioned-answer-color); }
 .room.tiles-outline .options-board li:is(.scene-positioned-answer, [data-authored-answer]) { border-color: var(--positioned-answer-color); }

@@ -28,7 +28,7 @@ const duelChoices = (): CardChoice[] => [{ value: 'host', label: t('anyContest')
  * (any contest the host judges, or a head-to-head game on the two phones, with
  * its settings), the points for the winner and runner-up, and for each right bet.
  */
-export function DuelFields({ part, stage, onChange, addTeams }: { part: 'settings' | 'points' | 'contest' | 'matchup' | 'table'; stage: Stage; onChange: (next: Stage, field: string) => void; addTeams?: (() => void) | undefined }) {
+export function DuelFields({ part, stage, onChange, addTeams }: { part: 'settings' | 'points' | 'contest' | 'matchup' | 'table' | 'card'; stage: Stage; onChange: (next: Stage, field: string) => void; addTeams?: (() => void) | undefined }) {
   const c = useTexts(CREATURE_TEXTS);
   const pool = useTexts(HOSTED_POOL_TEXTS);
   const contest = (stage['contest'] as { kind: 'host' } | { kind: 'game'; game: string; settings?: Record<string, unknown> } | undefined) ?? { kind: 'host' };
@@ -64,6 +64,13 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
       onPick={next => { setPicking(false); if (next !== (game ?? 'host')) onChange(withDuelContest(stage, next), 'contest'); }} onClose={() => setPicking(false)} />}
   </>;
   if (part === 'contest') return contestChoice;
+  // Board SceneTypeDuel: how the duel is won as a card on top of the Content tab, with one wide button to change it.
+  if (part === 'card') return <div className="game-card duel-card">
+    <div className="game-card-head"><span className="game-card-symbol" aria-hidden="true"><Icon name={game ? 'gamepad-2' : 'users'} size={18} /></span>
+      <span className="game-card-names"><strong>{game ? t('gameOnPhones', { game: gameName(game) }) : t('contestInRoom')}</strong></span></div>
+    <p>{game ? t('gameHow', { howToPlay: gameHowToPlay(game) }) : t('contestHow')}</p>
+    <div className="game-card-actions duel-card-actions">{contestChoice}</div>
+  </div>;
   const matchup = <div className={game === 'eight-ball' ? 'pool-matchup' : undefined}>
       <Segmented label={t('whoDuels')} value={String(stage['pick'] ?? 'random')} choices={[{ value: 'random', label: t('twoRandom') }, { value: 'host', label: t('hostPicks') },
         ...(game === 'eight-ball' ? [{ value: 'teams', label: pool('teams') }] : [])]} onChange={pick => set({ pick }, 'pick')} />
@@ -104,10 +111,6 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
     </label>
   </>;
   return <div className="duel-fields">
-    <div className="ed-chosen"><strong>{game ? t('gameOnPhones', { game: gameName(game) }) : t('contestInRoom')}</strong>
-      <span>{game ? t('gameHow', { howToPlay: gameHowToPlay(game) }) : t('contestHow')}</span>
-      {contestChoice}
-    </div>
     {matchup}
     {game === 'creature-duel' && <Segmented label={c('teamSize')} inline
       value={String((contest as { settings?: { size?: number } }).settings?.size ?? 1)}

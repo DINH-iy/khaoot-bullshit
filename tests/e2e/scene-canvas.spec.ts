@@ -1,0 +1,173 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { closeRoundsByHand } from './helpers.js';
+
+const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
+if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
+
+// The scene canvas (step 7.3, board SceneCanvas): selecting, typing, long texts and putting things back.
+const LONG_QUESTION = 'Welke onderwijsinstelling werd in 2004 de grootste fusie van middelbaar beroepsonderwijs in Nederland, en waar zit hun hoofdkantoor?';
+const LONG_ANSWERS = ['Scutos/Abstede groep', 'Amarantis Onderwijsgroep ROC', 'Scutos Onderwijs MBO', 'Deltion College'];
+
+async function importQuiz(page: Page, baseURL: string, question: string, answers: string[]) {
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID();
+  const headers = { 'x-party-request': '1', origin: baseURL };
+  const text = JSON.stringify({ title: `Canvas ${gameId.slice(0, 6)}`, scenes: [{ type: 'quiz', question, answers, correct: answers[1], seconds: 60 }] });
+  expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
+  return { gameId, headers };
+}
+
+/** The inner box lies inside the outer one (a pixel of rounding allowed). */
+async function expectInside(inner: Locator, outer: Locator) {
+  const a = (await inner.boundingBox())!; const b = (await outer.boundingBox())!;
+  expect(a.x).toBeGreaterThanOrEqual(b.x - 1);
+  expect(a.y).toBeGreaterThanOrEqual(b.y - 1);
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x + b.width + 1);
+  expect(a.y + a.height).toBeLessThanOrEqual(b.y + b.height + 1);
+}
+/** Its text is not cut off or running out: nothing overflows the box or a drawn part of it (the editor's text field). */
+async function expectTextFits(element: Locator) {
+  const spill = await element.evaluate(box => [box, ...[...box.children].filter(part => part.clientWidth > 0)]
+    .map(part => Math.max(part.scrollWidth - part.clientWidth, part.scrollHeight - part.clientHeight)));
+  for (const amount of spill) expect(amount).toBeLessThanOrEqual(1);
+}
+async function expectApart(first: Locator, second: Locator) {
+  const a = (await first.boundingBox())!; const b = (await second.boundingBox())!;
+  const overlap = a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+  expect(overlap).toBe(false);
+}
+
+test('selecting a text and typing in it does not move it; a click elsewhere and Escape deselect', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { gameId } = await importQuiz(page, baseURL!, 'Which planet has rings?', ['Saturn', 'Mercury', 'Venus', 'Mars']);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const canvas = page.locator('.scene-canvas');
+  const question = canvas.locator('.canvas-box-frame[data-text-box-key="promptStyle"]');
+  await expect(question).toBeVisible();
+  // Nothing is selected when the scene opens.
+  await expect(canvas.locator('.canvas-box-frame[data-selected]')).toHaveCount(0);
+  const before = (await question.boundingBox())!;
+
+  await question.locator('textarea').click();
+  await expect(question).toHaveAttribute('data-selected', 'true');
+  await page.keyboard.press('End');
+  await page.keyboard.type(' And which has the most moons?');
+  // A click on an empty spot of the stage: nothing selected, and the question still where it was.
+  const stage = (await page.locator('.scene-stage').boundingBox())!;
+  await page.mouse.click(stage.x + 12, stage.y + stage.height - 12);
+  await expect(canvas.locator('.canvas-box-frame[data-selected]')).toHaveCount(0);
+  const after = (await question.boundingBox())!;
+  expect(after.x).toBeCloseTo(before.x, 0);
+  expect(after.width).toBeCloseTo(before.width, 0);
+  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(0);
+  await expect(question.locator('textarea')).toHaveValue('Which planet has rings? And which has the most moons?');
+
+  // Escape leaves the text (the box stays selected, its handles take the keys), a second Escape deselects.
+  await question.locator('textarea').click();
+  await page.keyboard.press('Escape');
+  await expect(question.getByRole('button', { name: /^Move/ })).toBeFocused();
+  await expect(question).toHaveAttribute('data-selected', 'true');
+  await page.keyboard.press('Escape');
+  await expect(canvas.locator('.canvas-box-frame[data-selected]')).toHaveCount(0);
+  // No tooltip over the text from the handles.
+  await expect(canvas.locator('.canvas-box-handle[title]')).toHaveCount(0);
+});
+
+test('a long question and long answers stay inside their boxes on the canvas and the shared screen', async ({ browser, page, baseURL }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { gameId, headers } = await importQuiz(page, baseURL!, LONG_QUESTION, LONG_ANSWERS);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const canvas = page.locator('.scene-canvas');
+  const slide = canvas.locator('.tv-screen');
+  const question = canvas.locator('.canvas-box-frame[data-text-box-key="promptStyle"]');
+  await expect(question).toBeVisible();
+  await expectInside(question, slide);
+  await expectTextFits(question.locator('.canvas-text-box'));
+  // The question does not run onto the media place, the clock or the answers.
+  await expectApart(question, canvas.locator('.canvas-media-drop'));
+  await expectApart(question, slide.locator('> .timer, > .canvas-countdown').first());
+  const answers = canvas.locator('li.canvas-answer');
+  await expect(answers).toHaveCount(4);
+  for (let index = 0; index < 4; index++) {
+    const answer = answers.nth(index);
+    await expectInside(answer.locator('.canvas-answer-text'), answer);
+    await expectTextFits(answer.locator('.canvas-answer-text'));
+    await expectApart(question, answer);
+  }
+  // One answer stays one card: its words are not split over two columns.
+  await expect(answers.nth(1).locator('textarea')).toHaveValue('Amarantis Onderwijsgroep ROC');
+
+  // The room's shared screen fits the same texts the same way.
+  const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;
+  expect((await page.request.post(`${baseURL}/api/host/games/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
+  const roomId = randomUUID();
+  expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await page.goto(`${baseURL}/?room=${roomId}`);
+  await closeRoundsByHand(page);
+  const token = (await (await page.request.post(`${baseURL}/api/rooms/${roomId}/display`, { headers, data: {} })).json()).data.token;
+  const screenContext = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  try {
+    const screen = await screenContext.newPage();
+    await screen.goto(`${baseURL}/?room=${roomId}&display=1#access=${token}`);
+    await page.getByRole('button', { name: 'Start the game' }).click();
+    const heading = screen.locator('#stage-heading');
+    await expect(heading).toContainText('Welke onderwijsinstelling');
+    const cards = screen.locator('.options-board li');
+    await expect(cards).toHaveCount(4);
+    await expectTextFits(heading);
+    for (let index = 0; index < 4; index++) {
+      await expectTextFits(cards.nth(index));
+      await expectApart(heading, cards.nth(index));
+    }
+  } finally { await screenContext.close(); }
+});
+
+test('Reset position and Reset layout put moved items back, and Undo brings them back', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { gameId } = await importQuiz(page, baseURL!, 'Which planet has rings?', ['Saturn', 'Mercury', 'Venus', 'Mars']);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const canvas = page.locator('.scene-canvas');
+  const mercury = canvas.locator('[data-canvas-answer-key]').filter({ has: page.locator('textarea[aria-label="Answer option 2"]') });
+
+  // Select the answer, leave its text with Escape, nudge it with the arrow keys: it gets a place of its own.
+  await mercury.locator('textarea').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect(mercury).toHaveClass(/scene-positioned-answer/);
+  const toolbar = page.getByRole('toolbar', { name: 'Answer 2 tools' });
+  await toolbar.getByRole('button', { name: 'Reset position: Answer 2' }).click();
+  await expect(mercury).not.toHaveClass(/scene-positioned-answer/);
+  await expect(mercury.locator('textarea')).toHaveValue('Mercury');
+  const toast = page.getByRole('status').filter({ hasText: 'Answer 2 is back in its place' });
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await expect(mercury).toHaveClass(/scene-positioned-answer/);
+
+  // Move the question too, then Reset layout from the canvas's right-click menu: everything back, the words kept.
+  const question = canvas.locator('.canvas-box-frame[data-text-box-key="promptStyle"]');
+  await question.locator('textarea').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(1);
+  const slide = (await canvas.locator('.tv-screen').boundingBox())!;
+  await page.mouse.click(slide.x + slide.width - 8, slide.y + slide.height / 2, { button: 'right' });
+  await page.getByRole('menuitem', { name: 'Reset layout' }).click();
+  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(0);
+  await expect(canvas.locator('.scene-positioned-answer')).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'The layout of this scene is reset' })).toBeVisible();
+  await expect(canvas.locator('.canvas-prompt')).toHaveValue('Which planet has rings?');
+
+  // Ctrl/⌘ + Z undoes it like any other change.
+  await page.locator('.scene-stage').click({ position: { x: 8, y: 8 } });
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(1);
+  await expect(canvas.locator('.scene-positioned-answer')).toHaveCount(1);
+
+  // The command menu has it too.
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.keyboard.type('Reset layout');
+  await page.keyboard.press('Enter');
+  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(0);
+  await expect(canvas.locator('.scene-positioned-answer')).toHaveCount(0);
+});

@@ -21,6 +21,9 @@ const EN = {
   exQuiz: 'What is the capital of France?', exA1: 'Paris', exA2: 'London', exA3: 'Rome', exA4: 'Madrid', exOpen: 'Give the worst excuse for being late.', exDrawing: 'Draw your dream holiday.', exPhoto: 'Show us your pet (or your plant).',
   exVote: 'Which one is the best?', exMessageTitle: 'Next round!', exMessage: 'Grab a drink. We go on in a moment.', exScores: 'Who is winning?', exOrder: 'From small to big', exO1: 'Mouse', exO2: 'Dog', exO3: 'Elephant',
   hasRoutes: 'This game has routes or loose scenes, made in the full editor. You can change the words of its parts here, not add, move or remove parts.',
+  aPicture: 'A picture', aVideo: 'A video', aSong: 'A song', addPicture: 'Add a picture', change: 'Change', removePicture: 'Remove the picture',
+  musicKeep: 'The game’s playlist', musicQuiet: 'Playlist, softer', musicStop: 'Silence', musicOwn: 'Its own song', musicPick: 'A song of its own…',
+  allParts: 'All parts', partOf: '{kind} {number} of {count}',
   undo: 'Undo', empty: 'Your game has no parts yet. Add the first one.',
 } as const;
 export const SIMPLE_TEXTS = defineTexts('editor-simple', EN, { nl: EN, de: EN, ro: EN });

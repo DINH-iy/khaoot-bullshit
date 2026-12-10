@@ -44,7 +44,7 @@
   min-width: 0;
   color: var(--box-color, inherit);
   font-family: var(--box-font, var(--slide-text-font));
-  font-size: calc(var(--slide-text-size) * var(--box-scale, 1));
+  font-size: calc(var(--slide-text-size) * var(--box-scale, 1) * var(--fit));
   font-weight: var(--box-weight, var(--slide-text-weight));
   font-style: var(--box-style, normal);
   letter-spacing: var(--slide-text-spacing, normal);

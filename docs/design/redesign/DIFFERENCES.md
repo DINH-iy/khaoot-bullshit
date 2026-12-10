@@ -58,6 +58,28 @@ Reasons used below:
 | Edit map | Six rows of wide bricks; three brushes | 32 × 24 tiles; *Split ball* and *Wide paddle* too | No data / App behaviour: Brick Rally's maps are that size and have those tiles. |
 | Configure 8-ball pool › Table | Ball behaviour, start position, match time | Cloth colour, starting side and line, ball behaviour | App behaviour: the settings 8-ball has. |
 | Try this scene on a phone | The round fills the page, the shared screen small on top | The phone frame with the Phone model picker, *Shared screen · Phone* to switch | AGENTS.md: every phone preview shows the Phone model picker and keeps the model's size. |
+| Canvas › moving one answer | The other answers stay where they are | Moving one answer places all of them (they can shift a few pixels) | App behaviour: a slide has either the automatic answer grid or placed answers, not a mix; saved games keep their layout until *Reset*. |
+| Canvas › answers | Sized to the board | A placed answer starts at 110 units wide | App behaviour: the size the room uses for placed answers, so the TV and the editor agree. |
+| Canvas › selected item | The panel turns into a panel for that item | The panel keeps its tabs; the text toolbar sits over the item | App behaviour: every setting stays in one place; the toolbar has what a selection needs. |
+| Canvas › text toolbar | *Reset* with a word | An icon with its name as a tooltip | The toolbar is one row on a narrow stage. |
+| Canvas › text toolbar | Over the canvas | It can cover the canvas tools row while a text near the top is selected | It follows the text; it moves away when nothing is selected. |
+| Text fields | A menu of their own on right-click | The browser's menu | App behaviour: copy, paste and spelling stay as people know them. |
+| Try this scene | “Try question 4” | *Try this question* / *Try this scene* | No data: the panel does not know the scene's number in the play order of a game with routes. |
+| Content tab › info scene | *Moves on* under *Players & time* | On the Content tab | An info scene has no *Players & time* tab. |
+| Points tab | *On a tie*, *How points are given* | Not there | No data: the server has no such settings; they come with the scoring work. |
+| Minigame › How to play | Per scene | The game's own explanation (Game settings › the intro) | No data: a scene does not carry its own explanation; the server sends one per game. |
+| Minigame › Configure minigame | Only the rules in the panel | The rules, plus *Configure minigame* for tests, preview, timing and graph import | App behaviour: those tools do not fit the panel. |
+| Duel | Tabs *Game* and *Players & time* | One panel: the game card, then the settings | The duel has few settings; a second tab would hold one row. |
+| Graph library | *With answer / What players see*, *Use this graph* | The graphs where they are used, edit and preview; a scene picks a stored graph in its own settings | App behaviour: the library is the overview; the choice is made in the scene. |
+| Room sounds (DlgRoom) | Chips with ▶ per moment | A row per moment with a select and ▶ | App behaviour: each moment picks one of many sounds; a select keeps that short. |
+| Add songs (DlgMusicAdd) | Durations and cover tiles | Names only | No data: the library does not keep a song's length or cover. |
+| Help on a phone | A sheet from the bottom | A centred dialog with the four tabs as one row | App behaviour: the dialog is shared with the desktop; its tabs fit one row. |
+| Share on a phone (DlgPhoneShare) | People with faces who can edit | The share link, *Copy link* wide | No data: a game is not shared with named people. |
+| Simple editor › answers on a phone | A coloured edge on each field, no remove | The shape mark and the red ✕, as on a computer | One way to see and remove an answer on every screen. |
+| Simple editor › More options on a phone | A row with › that opens a screen | It opens in place | Short switches that expand (owner's rule for phone screens). |
+| Simple editor › Picture | *Add a picture* | *Add a picture*; with a picture its name, *Change* and a red remove | App behaviour: a picture can be swapped or taken away. |
+| Simple editor › Music | One select | One select: the game's playlist, softer, silence, a song of its own | App behaviour: the four music choices a scene has; the mix stays in the full editor. |
+| Simple editor › Try it | A phone next to the TV | The same rehearsal as the full editor | App behaviour: one way to try a game. |
 
 ## 04 Look & feel · 05 Editor dialogs
 
@@ -170,6 +192,7 @@ Reasons used below:
 | Room settings › Host tools | *Result cards…* (All at once, I advance, Timed) | Not there | The room has no such setting yet. |
 | Room settings › Host tools | *Host phone · Link a phone…* | A picker of the players' phones | That is how a host phone is chosen. |
 | Room settings › While waiting | *Private birthday vote* | Not there | No such feature. |
+| Room settings › Joining & invite | *People who played before · Add people…* | Not there | People are added under *Players and people* in the *p.* menu. |
 | Room settings › This room | *Close the room when empty after · 30 min* stepper | *Keep this room open* switch | The room's idle time is fixed; the host can only keep it open. |
 | Room settings › This room | — | *Host menu* row | The way back to the host menu, which was in this tab before. |
 | Running order | Every scene by its name (“Music Mayhem”, “Movie night”) | Cutscenes, scoreboards, party choices and Pick teams by their title; rounds by their kind (“Quiz · 3 questions”), minigames by their game | No data: scenes have no names, and a round's question must not show before it is asked (the host's screen may be what the room looks at). |

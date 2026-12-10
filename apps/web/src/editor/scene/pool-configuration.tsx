@@ -1,5 +1,7 @@
+import { PANEL_TEXTS } from './panel.text.js';
+import { formatPoints } from '../../room/results.js';
 import { useEffect, useId, useRef, useState } from 'react';
-import { DEFAULT_POOL_START, PoolFeltSchema, PoolStartSchema, rackPool } from '@party/contracts';
+import { DEFAULT_POOL_START, placePoints, PoolFeltSchema, PoolStartSchema, rackPool, type Places } from '@party/contracts';
 import { paintPool, POOL_CANVAS_HEIGHT, POOL_CANVAS_WIDTH } from '../../head-to-head/eight-ball/table.js';
 import { defineTexts, useTexts } from '../../i18n/texts.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
@@ -44,6 +46,7 @@ function PoolDialog({ stage, onChange, addTeams, close }: Props & { close: () =>
   const previewStart = PoolStartSchema.safeParse(rawStart).data ?? DEFAULT_POOL_START;
   const previewSide = previewStart.side === 'random' ? 'left' : previewStart.side;
   const [panel, setPanel] = useState<'match' | 'table' | 'points'>('match');
+  const summary = useTexts(PANEL_TEXTS);
   useEffect(() => {
     const origin = document.activeElement as HTMLElement | null;
     const dialog = ref.current;
@@ -87,6 +90,9 @@ function PoolDialog({ stage, onChange, addTeams, close }: Props & { close: () =>
       </div>
       </div>
       <footer className="configuration-actions">
+        {/* Board Ed_pool: the whole setup in one line next to the buttons. */}
+        <p className="pool-summary">{summary('poolSummary', { match: summary(draft['pick'] === 'host' ? 'poolPickHost' : draft['pick'] === 'teams' ? 'poolPickTeams' : 'poolPickRandom'),
+          points: formatPoints((draft['places'] as Places | undefined) ? placePoints(draft['places'] as Places)[0] ?? '10000' : '10000') })}</p>
         <button type="button" className="small-button" onClick={close}>{t('cancel')}</button>
         <button type="button" className="configuration-apply" onClick={apply}>{t('apply')}</button>
       </footer>

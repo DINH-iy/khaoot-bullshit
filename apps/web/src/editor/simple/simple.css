@@ -42,11 +42,11 @@
 .simple-editor .simple-panel :is(input, textarea):focus-visible { outline: 0; border-color: var(--ui-accent); box-shadow: var(--ui-focus-ring); }
 .simple-answers { display: flex; flex-direction: column; gap: 6px; }
 .simple-answer { display: flex; align-items: center; gap: 8px; }
-.simple-mark { flex: none; width: 22px; height: 22px; border-radius: 6px; background: #e11d48; } .simple-mark.mark-1 { background: #2563eb; } .simple-mark.mark-2 { background: #d97706; } .simple-mark.mark-3 { background: #059669; } .simple-mark.mark-4 { background: #7c3aed; } .simple-mark.mark-5 { background: #0891b2; }
+.simple-mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #e11d48; color: #fff; font: 700 .6875rem/1 var(--ui-font); } .simple-mark .mark-icon { width: 11px; height: 11px; } .simple-mark.mark-1 { background: #2563eb; } .simple-mark.mark-2 { background: #d97706; } .simple-mark.mark-3 { background: #059669; } .simple-mark.mark-4 { background: #7c3aed; } .simple-mark.mark-5 { background: #0891b2; }
 .simple-order { flex: none; width: 22px; text-align: center; font: 600 .8125rem/1 var(--ui-font); color: var(--ui-muted); }
 .simple-editor :is(.simple-tick, .simple-x) { flex: none; display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-muted); }
 .simple-editor .simple-tick[aria-pressed="true"] { border-color: #16a34a; background: #16a34a; color: #fff; } .simple-editor :is(.simple-tick, .simple-x):hover:not(:disabled, [aria-pressed="true"]) { background: var(--ui-hover); color: var(--ui-text); }
-.simple-editor .simple-x { width: 28px; border: 0; background: none; } .simple-editor :is(.simple-tick, .simple-x):disabled { opacity: .35; }
+.simple-editor .simple-x { width: 28px; border: 0; background: none; color: var(--ui-danger, #dc2626); } .simple-editor .simple-x:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-danger, #dc2626) 10%, transparent); color: var(--ui-danger, #dc2626); } .simple-editor :is(.simple-tick, .simple-x):disabled { opacity: .35; }
 .simple-editor .simple-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ui-accent-text); font: 600 .875rem/1 var(--ui-font); }
 .simple-editor .simple-link:hover { background: var(--ui-accent-soft); }
 .simple-times { display: flex; flex-direction: column; gap: 6px; }
@@ -65,23 +65,40 @@
 .simple-templates .simple-icon { width: 38px; height: 38px; margin-bottom: 6px; } .simple-templates strong { font: 650 .9375rem/1.3 var(--ui-font); } .simple-templates small { font: 400 .8125rem/1.35 var(--ui-font); color: var(--ui-muted); }
 .simple-templates + .simple-hint { margin-top: 14px; }
 @media (max-width: 1180px) and (min-width: 701px) { .simple-editor { grid-template-columns: 240px minmax(0, 1fr) 360px; } }
-/* On a phone (Simple_phone, Simple_phoneAdd): the parts as a row of numbers, the TV, then the words; templates two across. */
+/* On a phone (Simple_phone, Simple_phoneAdd): the parts list is a screen of its own; a part has a back arrow, its name and
+   Try in the bar, the TV, then its words; Add a part and Start a room stay pinned at the bottom; templates in one list. */
 @media (max-width: 700px) {
   .simple-editor { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
-  .simple-bar { position: sticky; top: 0; z-index: 20; min-height: 56px; } .simple-editor .simple-try { padding: 0 10px; } .simple-editor :is(.simple-try, .simple-start) { height: 40px; }
-  .simple-parts { flex-direction: row; align-items: center; gap: 8px; overflow-x: auto; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--ui-border); } .simple-parts h2 { display: none; }
-  .simple-parts ol { flex-direction: row; gap: 6px; } .simple-editor .simple-part { width: 48px; min-height: 48px; padding: 0; justify-content: center; } .simple-part :is(.simple-icon, .simple-part-text) { display: none; }
-  .simple-part { position: relative; } .simple-part .simple-wrong { position: absolute; top: 2px; right: 2px; } .simple-number { width: 30px; height: 30px; font-size: .875rem; }
-  .simple-editor .simple-add { flex: none; height: 44px; margin: 0; }
-  .simple-stage { padding: 12px 16px; overflow: visible; } .simple-panel { border-left: 0; border-top: 1px solid var(--ui-border); padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); overflow: visible; }
+  .simple-bar { position: sticky; top: 0; z-index: 20; min-height: 56px; } .simple-editor .simple-try { padding: 0 12px; } .simple-editor :is(.simple-try, .simple-start) { height: 40px; }
+  .simple-editor .simple-back { flex: none; display: grid; place-items: center; width: 36px; height: 40px; min-height: 0; margin-left: -6px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ui-text); }
+  .simple-editor .simple-back:hover { background: var(--ui-hover); }
+  .simple-part-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .simple-names p.simple-part-name { font: 650 .9375rem/1.3 var(--ui-font); color: var(--ui-text); }
+  .simple-editor .simple-bar .action-menu > button { display: grid; place-items: center; width: 36px; height: 40px; min-height: 0; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ui-muted); }
+  .simple-parts { flex: 1; border-right: 0; overflow: visible; padding: 16px 12px; }
+  .simple-editor .simple-part { min-height: 56px; }
+  .simple-foot { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--ui-panel); border-top: 1px solid var(--ui-border); }
+  .simple-editor .simple-foot :is(.simple-add, .simple-start) { height: 44px; margin: 0; padding: 0 16px; font-size: .9375rem; }
+  .simple-editor.part .simple-panel-head { display: none; }
+  .simple-stage { padding: 12px 16px; overflow: visible; } .simple-panel { border-left: 0; padding: 4px 16px 24px; overflow: visible; }
   .simple-editor .simple-panel :is(input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea) { min-height: 44px; font-size: 1rem; }
   .simple-editor :is(.simple-tick, .simple-x) { width: 44px; height: 44px; } .simple-editor .simple-seg button { height: 40px; }
-  .simple-templates { grid-template-columns: repeat(2, minmax(0, 1fr)); } .simple-templates button { min-height: 104px; }
+  .simple-templates { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .simple-templates button { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; align-items: center; min-height: 64px; padding: 8px 6px; border: 0; background: none; }
+  .simple-templates .simple-icon { grid-row: span 2; width: 40px; height: 40px; margin: 0; }
 }
 .simple-editor section.simple-stage { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; max-width: none; }
-/* A picture here is just a picture: where it sits and how big are the full editor's. */
-.simple-editor .simple-row :is(.scene-media-layout, .media-placement) { display: none; }
-.simple-editor .simple-row .media-field { min-width: 0; margin: 0; padding: 0; border: 0; } .simple-editor .simple-row .media-field > legend { display: none; }
-.simple-editor .simple-row button:not(.dropdown-trigger, [role=menuitem]) { min-height: 36px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem/1 var(--ui-font); }
+/* Picture and Music (Simple_more): a label on the left, one button or select on the right. */
+.simple-row-end { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.simple-media-name { min-width: 0; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 .8125rem/1.3 var(--ui-font); color: var(--ui-muted); }
+.simple-editor .simple-button { flex: none; height: 36px; min-height: 0; padding: 0 14px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .875rem/1 var(--ui-font); }
+.simple-editor .simple-button:hover { background: var(--ui-hover); }
+.simple-editor .simple-x.danger { width: 36px; border: 1px solid color-mix(in srgb, var(--ui-danger, #dc2626) 35%, transparent); color: var(--ui-danger, #dc2626); }
+.simple-editor .simple-x.danger:hover { background: color-mix(in srgb, var(--ui-danger, #dc2626) 10%, transparent); color: var(--ui-danger, #dc2626); }
+.simple-editor .simple-select { height: 36px; max-width: 220px; padding: 0 30px 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .875rem/1 var(--ui-font); }
+.simple-editor .simple-select:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .simple-brand [data-mark]::before { content: attr(data-mark); }
 main.simple-editor { max-width: none; margin: 0; padding: 0; }
+/* The stage (Simple_edit) is the plain TV: words change in place, but nothing is moved, sized or added there. Handles,
+   media buttons and "+ Answer" belong to the full editor; the right answer keeps its tick, the others show none. */
+.simple-editor .simple-stage :is(.canvas-box-handle, .canvas-media-button, .canvas-media-drop, .canvas-add-answer):is(*, .room *) { display: none; }
+.simple-stage .canvas-answer input[type=radio]:not(:checked) { visibility: hidden; }

@@ -68,16 +68,24 @@
 .room .room-action.is-danger { border-color: var(--r-bad); color: var(--r-bad); }
 .rs-body :is(.audio-advanced, .chat-moderation, .room-words) { margin: 4px 0; }
 
+/* Phone (HostRoomPhoneSet_*): a sheet with a grabber, “Room settings” and ✕, the tabs as chips that wrap (the chosen
+ * one filled), then the rows; no tab heading and no foot. minmax(0, 1fr) keeps wide rows from widening the sheet. */
 @media (max-width: 760px) {
-  .rs-backdrop { padding: 54px 0 0; align-items: end; }
-  .room .host-dialog.rs-dialog { width: 100%; height: 100%; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); border-radius: 22px 22px 0 0; border-bottom: 0; }
-  .rs-nav { padding: 14px 12px 8px; border-right: 0; border-bottom: 1px solid var(--ui-border); }
-  .rs-nav h2, .rs-live { display: none; }
-  .rs-tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
-  .room .rs-tabs button { flex: none; height: 34px; border-radius: 999px; } .room .rs-tabs button .app-icon { display: none; }
-  .rs-main { grid-template-rows: 52px minmax(0, 1fr) auto; }
-  .rs-head { padding: 0 8px 0 16px; }
-  .rs-body { padding: 4px 16px 16px; }
-  .rs-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); } .rs-esc { display: none; }
+  .host-dialog-backdrop.rs-backdrop { padding: 54px 0 0; align-items: end; }
+  .room .host-dialog.rs-dialog { position: relative; width: 100%; height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border-radius: 22px 22px 0 0; border-bottom: 0; }
+  .rs-nav { gap: 0; padding: 0; background: none; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--ui-border) 60%, transparent); }
+  .rs-nav::before { content: ''; width: 36px; height: 5px; margin: 8px auto 4px; border-radius: 999px; background: var(--ui-border); }
+  .rs-nav h2 { margin: 0; padding: 2px 56px 8px 16px; font-size: 17px; line-height: 40px; }
+  .rs-live { display: none; }
+  .rs-tabs { flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 11px 10px 15px; }
+  .room .rs-tabs button { flex: none; height: 34px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ui-text); }
+  .room .rs-tabs button .app-icon { display: none; }
+  .room .rs-tabs button[aria-selected="true"] { border-color: var(--ui-text); background: var(--ui-text); color: var(--ui-bg); box-shadow: none; }
+  .rs-main { grid-template-rows: minmax(0, 1fr); }
+  .rs-head { display: contents; } .rs-dialog .rs-head h3 { display: none; }
+  .room .rs-close { position: absolute; top: 19px; right: 8px; width: 40px; height: 40px; border-radius: 10px; }
+  .room .rs-close .app-icon { width: 18px; height: 18px; }
+  .rs-body { padding: 4px 16px 28px; }
+  .rs-foot { display: none; }
   .room-slider input { width: 120px; }
 }

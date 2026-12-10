@@ -3,23 +3,33 @@ import { BRICK_COLUMNS, BRICK_MAPS, BRICK_ROWS, BRICK_PRESETS, BRICK_SPLIT_TILE,
 import { useTexts } from '../../i18n/texts.js';
 import { BRICK_TEXTS } from './brick-rally.text.js';
 import { Icon } from '../../presentation/icons.js';
+import { BrickMapPreview } from './board.js';
 import './brick-rally.css';
 
 const TILES = { '#': 'brick', '+': 'strong', [BRICK_SPLIT_TILE]: 'split', [BRICK_WIDE_TILE]: 'wide', '.': 'clear' } as const;
 type Tile = keyof typeof TILES;
 type Cell = { row: number; column: number };
 
-export function BrickMapFields({ settings, disabled = false, onChange }: { settings: BrickSettings; disabled?: boolean; onChange: (settings: BrickSettings) => void }) {
+export function BrickMapFields({ settings, disabled = false, card = false, onChange }: { settings: BrickSettings; disabled?: boolean; card?: boolean; onChange: (settings: BrickSettings) => void }) {
   const t = useTexts(BRICK_TEXTS);
   const [editing, setEditing] = useState(false);
-  return <fieldset className="brick-settings" disabled={disabled}>
-    <legend>{t('map')}</legend>
+  // Board MinigameSpec (Brick Rally): in the editor's panel the map is a card, its picture, what is on it and Edit map.
+  const map = brickMap(settings); const tiles = map.join('');
+  const bricks = [...tiles].filter(tile => tile !== '.' && tile !== ' ').length;
+  const tough = [...tiles].filter(tile => tile === '+' || /[2-9]/.test(tile)).length;
+  return <fieldset className={card ? 'brick-settings brick-map-card' : 'brick-settings'} disabled={disabled}>
+    <legend className={card ? 'visually-hidden' : undefined}>{t('map')}</legend>
+    {card && <div className="brick-map-card-head">
+      <BrickMapPreview map={map} />
+      <span><strong>{settings.map ? t('custom') : t('map')}</strong><small>{t('mapCount', { bricks, tough })}</small></span>
+      <button type="button" className="small-button" aria-haspopup="dialog" onClick={() => setEditing(true)}>{t('edit')}</button>
+    </div>}
     <div className="actions">
       {BRICK_PRESETS.map(preset => <button type="button" key={preset} aria-pressed={!settings.map && (settings.preset ?? 'steps') === preset}
         onClick={() => onChange({ ...settings, preset, map: undefined })}>{t(preset)}</button>)}
-      <button type="button" aria-haspopup="dialog" onClick={() => setEditing(true)}>{t('edit')}</button>
+      {!card && <button type="button" aria-haspopup="dialog" onClick={() => setEditing(true)}>{t('edit')}</button>}
     </div>
-    {settings.map && <p>{t('custom')}</p>}
+    {settings.map && !card && <p>{t('custom')}</p>}
     {editing && !disabled && <BrickMapEditor map={brickMap(settings)} onClose={() => setEditing(false)} onApply={map => {
       onChange({ ...settings, preset: undefined, map });
       setEditing(false);

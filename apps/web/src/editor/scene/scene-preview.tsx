@@ -1,9 +1,12 @@
 import { BAR_TEXTS } from '../shell/bar.text.js';
+import { DEFAULT_TEAM_NAMES, defaultTeamColor } from '@party/contracts';
+import { WheelDisc } from '../../room-extras/show-extras.js';
 import { Icon } from '../controls/icons.js';
 import { SlideAnswers, answerAccent } from '../../presentation/slide-answers.js';
 import { AnswerOptionHandles } from './fields/answer-option-handles.js';
 import { setAnswerLabel, setAnswerPlacement, setAnswerMarks } from './answer-edits.js';
-import { choiceLayout, scenePlaceAwards, type SceneTextBox, type AnswerOption } from '@party/contracts';
+import { choiceLayout, scenePlaceAwards, screenTileColumns, type SceneTextBox, type AnswerOption } from '@party/contracts';
+import { isAuthoredStage, type CanvasItem } from './layout-reset.js';
 import { useScenePlaceAwards } from '../../presentation/scene-place-awards.js';
 import { BrickMapPreview } from '../../minigames/brick-rally/board.js';
 import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
@@ -33,7 +36,7 @@ import { SceneComposition } from '../../presentation/scene-composition.js';
 import { StageMedia, StageYouTube } from '../../room/stage-media.js';
 import { answerFit } from '../../room/answer-fit.js';
 import { layerOf } from '../look/layer.js';
-import { cardText, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
+import { cardText, isWheelScene, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
 import { FIELDS_TEXTS } from './fields.text.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
 import { SCENE_PRESENTATION_TEXTS } from './scene-presentation.text.js';
@@ -48,6 +51,7 @@ import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.
 import { CanvasText } from './fields/text-boxes.js';
 import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget } from './text-edits.js';
 import { TEXT_BOX_TEXTS } from './fields/text-boxes.text.js';
+import { CanvasToolbar } from './fields/canvas-toolbar.js';
 
 // `both`: the shared screen and the phone side by side (Look & feel's “This scene”).
 type Device = 'sharedScreen' | 'phone' | 'both';
@@ -56,7 +60,8 @@ interface CanvasControls {
   readOnly: boolean;
   edit: (change: (stage: Stage) => Stage, field: string) => void;
   selectText: (target: SceneContentTarget) => void;
-  selectedText: SceneContentTarget;
+  /** Nothing when no text is selected on the canvas. */
+  selectedText: SceneContentTarget | undefined;
   selectedImage: string | undefined;
   selectImage: (key?: string) => void;
   selectedAnswer: string | undefined;
@@ -91,6 +96,11 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const titlePlacement = stage.kind === 'info' ? primaryTextPlacement(stage, 'titleStyle') : undefined;
   const editMainText = (field: 'prompt' | 'title', value: string, caret: number) => canvas?.edit(current =>
     withRemappedText(current, { ...current, [field]: value }, field, caret), field);
+  const teamForm = stage.kind === 'teams' ? stage['form'] as { split?: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: unknown[] }; names?: string[] } | undefined : undefined;
+  const teamCount = teamForm?.split ? Math.min(8, teamForm.split.kind === 'count' ? teamForm.split.teams : teamForm.split.sizes.length) : 0;
+  const teamNames = teamCount ? Array.from({ length: teamCount }, (_, position) => teamForm?.names?.[position] ?? DEFAULT_TEAM_NAMES[position] ?? String(position + 1)) : undefined;
+  const spunWheel = isWheelScene(stage) ? (definition['wheels'] as { key: string; entries: { label: string }[]; spinSeconds: number; colors?: string[] }[] | undefined)
+    ?.find(wheel => wheel.key === (stage['spin'] as { wheel?: string }).wheel) : undefined;
   const gameLook = layerOf(definition, { kind: 'game' });
   const sceneLook = layerOf(definition, { kind: 'scene', nodeKey: node.key, stageIndex: index });
   const look = buildLook({ ...mergePresentationTexts(gameLook, sceneLook), themes: [gameLook.theme, sceneLook.theme] }, language);
@@ -108,7 +118,10 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const sharedTimerStyle = sceneTimerStyle(stage) ?? theme.timerStyle;
   // A question on the shared screen is drawn as the room draws it (canvas page 17, room/question-stage.tsx): the part's
   // number as a chip and the kind of round in the corner, the clock as a ring in the other corner when the style has a ring.
-  const questionStage = device === 'sharedScreen' && !interactive && stage.kind === 'collect';
+  // Only while the room uses that layout too: a slide laid out by hand keeps the author's arrangement (isAuthoredStage).
+  const questionStage = device === 'sharedScreen' && !interactive && stage.kind === 'collect' && !isAuthoredStage(stage);
+  // A question's text and answers fit their boxes on the canvas as in the room (presentation/fit-text.ts).
+  const fitQuestion = device === 'sharedScreen' && !interactive && stage.kind === 'collect';
   const kicker = questionStage ? ({ text: 'writingRound', order: 'orderRound', drawing: 'drawingRound', media: 'pictureRound' } as const)[String((stage['input'] as { kind?: string } | undefined)?.kind) as 'text'] : undefined;
   const previewTimer = (style: typeof sharedTimerStyle) => timerMs === null ? null
     : questionStage && style === 'ring' && !timerPlacement ? <p className="timer q-ring is-running" style={{ '--q-share': '70%' } as CSSProperties}>
@@ -174,6 +187,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
       onRotate={rotation => canvas.edit(current => updateBoxLayout(current, box.key, { rotation }), `layout-${box.key}`)}
       onPlace={(next, lines) => canvas.edit(current => placeSlideTextBox(current, box.key, next, lines), `layout-${box.key}`)}>
       <CanvasText value={box.text} label={label} format={box} readOnly={box.source === 'places'} onFocus={select}
+        fit={box.lines !== undefined && (box.overflow ?? 'visible') === 'visible' ? 'wrap' : undefined}
         onMarks={box.source === 'places' ? undefined : marks => canvas.edit(current => updateTextFormat(current, target, { marks: marks.length ? marks : undefined }), `textBox-${box.key}-marks`)}
         onChange={(value, caret) => canvas.edit(current => updateBoxText(current, box.key, value, caret), `textBox-${box.key}-text`)} />
     </TextBoxHandles>;
@@ -187,6 +201,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     const name = isTitle ? fields('title') : promptLabel;
     const select = () => canvas.selectText(target);
     const content = <CanvasText title={isTitle} main={!isTitle} value={isTitle ? title : prompt} label={name} readOnly={canvas.readOnly}
+      fit={!isTitle && fitQuestion && !placement ? 'line' : format?.lines !== undefined && (format.overflow ?? 'visible') === 'visible' ? 'wrap' : undefined}
       format={format} onFocus={select} onChange={(value, caret) => editMainText(field, value, caret)}
       onMarks={canvas.readOnly ? undefined : marks => canvas.edit(current =>
         updateTextFormat(current, target, { marks: marks.length ? marks : undefined }), `${field}-marks`)} />;
@@ -217,7 +232,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     const content = <>
       {mark && <span className="answer-mark" aria-hidden="true"><Mark text={mark} /></span>}
       {canvas && choices ? <>
-        <CanvasText answer label={fields('answerOption', { number: position + 1 })} value={option.label} format={option} readOnly={canvas.readOnly}
+        <CanvasText answer fit="line" label={fields('answerOption', { number: position + 1 })} value={option.label} format={option} readOnly={canvas.readOnly}
           onChange={(label, caret) => canvas.edit(current => setAnswerLabel(current, option.key, label, caret), `option-${option.key}`)}
           onMarks={canvas.readOnly ? undefined : marks => canvas.edit(current => setAnswerMarks(current, option.key, marks), `option-${option.key}-marks`)} />
         {scoring?.kind === 'correct-choice' && <input type="radio" name={radioGroup} aria-label={fields('isCorrect', { label: option.label })} checked={scoring.correctChoiceKey === option.key}
@@ -229,10 +244,14 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
       index={position} selected={canvas.selectedAnswer === option.key} select={() => canvas.selectAnswer(option.key)} accent={accent}
       change={placement => canvas.edit(current => setAnswerPlacement(current, option.key, placement), `answer-placement-${option.key}`)}>{content}</AnswerOptionHandles>;
     return <li key={option.key} className={canvas && choices ? 'canvas-answer' : undefined}
-      data-authored-answer={placedAnswerCount > 0 || undefined}
+      data-fit-text={!canvas && questionStage ? 'line' : undefined}
+      data-authored-answer={placedAnswerCount > 0 || Boolean(canvas && choices) || undefined}
       style={{ '--option-accent': accent, '--positioned-answer-color': accent } as React.CSSProperties}>{content}</li>;
   };
+  const selectedItem: CanvasItem | undefined = !canvas || canvas.readOnly ? undefined : canvas.selectedImage ? `image:${canvas.selectedImage}`
+    : canvas.selectedAnswer ? `answer:${canvas.selectedAnswer}` : canvas.selectedText;
   return <div className={canvas ? 'preview scene-canvas' : 'preview'}>
+    {canvas && selectedItem && device === 'sharedScreen' && <CanvasToolbar stage={stage} item={selectedItem} edit={canvas.edit} />}
     {device !== 'phone' && <figure className="tv"><figcaption>{t('sharedScreen')}
       {canvas && !canvas.readOnly && usesSlideTypography(stage.kind) && <button type="button" className={`canvas-media-button${media || clip || images.length || !(choices && scoring?.kind === 'correct-choice') ? '' : ' no-media'}`} onClick={canvas.editMedia}>
         {labels(media || clip ? 'editMedia' : 'addMedia')}
@@ -242,8 +261,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
         } : undefined}>
-        {questionStage && (node.stages.length > 1 || kicker) && <p className="canvas-question-head" aria-hidden="true">
-          {node.stages.length > 1 && <span className="q-screen-chip">{index + 1} / {node.stages.length}</span>}{kicker && <span className="canvas-kicker">{translate(ROOM_TEXTS, kicker)}</span>}</p>}
+        {questionStage && <p className="canvas-question-head" aria-hidden="true">
+          {node.stages.length > 1 && <span className="q-screen-chip">{index + 1} / {node.stages.length}</span>}</p>}
         <SlideImages images={images} {...(canvas && !canvas.readOnly ? { renderImage: (image, index) =>
           <SlideImageHandles key={image.key} image={image} index={index} selected={image.key === canvas.selectedImage}
             select={() => canvas.selectImage(image.key)}
@@ -257,31 +276,44 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !titlePlacement && (canvas ? primaryCanvasText('titleStyle')
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}
+          {/* Board SceneType: the kind of round right over the question. */}
+          {kicker && !promptPlacement && <p className="canvas-kicker" aria-hidden="true">{translate(ROOM_TEXTS, kicker)}</p>}
           {!promptPlacement && (canvas ? primaryCanvasText('promptStyle')
-            : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
+            : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)} {...(questionStage ? { 'data-fit-text': 'line' } : {})}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
           <SceneTextBoxes boxes={boxes} placeText={editorPlaceText} phoneColumns={stage['textBoxPhoneColumns'] === true}
             {...(renderBox ? { renderBox } : {})} />
           {/* Board SceneDesktop: a dashed place for media under the text, while the scene has none. */}
           {canvas && !canvas.readOnly && choices && scoring?.kind === 'correct-choice' && !media && !clip && !images.length && <button type="button" className="canvas-media-drop" onClick={canvas.editMedia}>
-            <Icon name="image" size={16} />{labels('addMediaStage')}</button>}
+            <Icon name="image" size={16} /><span data-fit-text="line">{labels('addMediaStage')}</span></button>}
         </SceneComposition>
+        {/* Board SceneTypeTeams: a card per team in its colour, with places for its players. */}
+        {!interactive && device === 'sharedScreen' && teamNames && <div className="canvas-teams" aria-hidden="true">
+          {teamNames.map((name, position) => <div key={position} className="canvas-team" style={{ background: defaultTeamColor(name, position) }}>
+            <span className="canvas-team-dots">{[0, 1, 2, 3].map(dot => <i key={dot} />)}</span><b>{name}</b></div>)}
+        </div>}
+        {/* Board SceneTypeWheel: the wheel this scene spins, standing still, under its title. */}
+        {!interactive && device === 'sharedScreen' && spunWheel && spunWheel.entries.length > 1 && <div className="canvas-wheel" aria-hidden="true">
+          <WheelDisc entries={spunWheel.entries.map(entry => entry.label)} index={0} seconds={spunWheel.spinSeconds} spinKey="still" colors={spunWheel.colors} still /></div>}
         {!interactive && (timerPlacement
           ? <div className="countdown-slot-placeholder" aria-hidden="true">{timer}</div>
           : editableTimer || timer)}
         {minigameCard}
         {practice}
         {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
-        {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? 'tv-options' : 'options-board'}${ordered || (canvas && shownLayout === 'list') ? ' order' : ''}`}
-          style={canvas ? undefined : answerFit(options.map(option => option.label))}>
+        {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? `tv-options${choices ? ' options-board' : ''}` : 'options-board'}${ordered || (canvas && shownLayout === 'list') ? ' order' : ''}`}
+          data-columns={(canvas || questionStage) && choices && shownLayout === 'tiles' ? screenTileColumns(options.length) : undefined}
+          style={canvas || questionStage ? undefined : answerFit(options.map(option => option.label))}>
           {options.map((option, position) => choices?.[position]?.placement
             ? <li key={option.key} className="answer-slot-placeholder" aria-hidden="true">{'\u00a0'}</li>
             : renderAnswer(option, position))}
         </ul>}
-        {canPlaceAnswers ? <ul className="scene-slide-layer scene-slide-answers tv-options" data-editable>
+        {canPlaceAnswers ? <ul className="scene-slide-layer scene-slide-answers tv-options options-board" data-editable>
           {options.map((option, position) => choices?.[position]?.placement ? renderAnswer(option, position) : null)}
         </ul> : !interactive && choices && <SlideAnswers options={choices.map((choice, index) => withAnswerTranslation(choice, options[index]?.label ?? choice.label))}
           theme={theme} label={fields('answers')} />}
-        {canvas && choices && input && !placedAnswerCount && quizKind(input) !== 'true-false' && choices.length < 12 && <button className="canvas-add-answer" type="button" disabled={canvas.readOnly}
+        {/* With a moved answer there is no add place in the grid, but the button keeps its room so nothing else shifts. */}
+        {canvas && choices && input && quizKind(input) !== 'true-false' && choices.length < 12 && <button className="canvas-add-answer" type="button" disabled={canvas.readOnly || placedAnswerCount > 0}
+          style={placedAnswerCount ? { visibility: 'hidden' } : undefined} aria-hidden={placedAnswerCount ? true : undefined} tabIndex={placedAnswerCount ? -1 : undefined}
           onClick={() => canvas.edit(current => ({ ...current, input: { ...input, options: [...choices, { key: uniqueKey('answer', choices.map(option => option.key)), label: fields('newAnswer') }] } }), 'answers')}>{fields('addAnswer')}</button>}
         {/* Board SceneTypeDuel: the two players with VS between them, as the room shows them while bets are placed. */}
         {stage.kind === 'duel' && !interactive && <div className="duel-stage-preview" aria-hidden="true">

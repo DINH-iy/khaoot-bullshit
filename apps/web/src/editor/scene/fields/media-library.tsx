@@ -1,6 +1,7 @@
 import { Dropdown } from '../../../ui/dropdown.js';
 import { Loader } from '../../../ui/loader.js';
 import { useEffect, useId, useRef, useState } from 'react';
+import { ToastStack, useToasts } from '../../../ui/toasts.js';
 import { createPortal } from 'react-dom';
 import { LIBRARY_ACCEPT, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, sceneMediaUrl, type SceneMedia, type YouTubeClip, type LibraryItem, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
 import { RoomApiError, roomApi } from '../../../room/api.js';
@@ -75,6 +76,15 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   const [library, setLibrary] = useState<MediaLibrary>(); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<AudioEdit>();
   const [added, setAdded] = useState<LibraryItem>(); const [cut, setCut] = useState(false);
+  // Board SceneMediaSaved: what was just added or saved says so in a toast; a song just cut can be taken back from it.
+  const toasts = useToasts();
+  useEffect(() => {
+    if (!added) return;
+    const undone = added;
+    toasts.show({ id: 'media-added', tone: 'ok', text: audioText(cut ? 'savedToast' : 'added', { name: added.name }),
+      ...(cut && !readOnly ? { undo: () => { setBusy(true); setAdded(undefined);
+        void roomApi(`/api/host/media/${undone.id}/remove`, {}).then(load).catch(cause => setError(explain(cause))).finally(() => setBusy(false)); } } : {}) });
+  }, [added]); // eslint-disable-line react-hooks/exhaustive-deps
   const [foot, setFoot] = useState<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<SceneMediaKind | 'all'>(only ?? 'all');
   const [query, setQuery] = useState('');
@@ -216,12 +226,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             </div>}
             {onSlideImage && !readOnly && <label className="media-free"><input type="checkbox" role="switch" checked={freePicture}
               disabled={busy} onChange={event => setFreePicture(event.currentTarget.checked)} /><span>{pictures('free')}</span></label>}
-            {added && <p role="status" className="media-added">{audioText(cut ? 'savedToast' : 'added', { name: added.name })}
-              {/* Board SceneMediaSaved: a song just cut can be taken back at once. */}
-              {cut && !readOnly && <button type="button" className="media-undo" disabled={busy} onClick={() => {
-                const undone = added; setBusy(true); setAdded(undefined);
-                void roomApi(`/api/host/media/${undone.id}/remove`, {}).then(load).catch(cause => setError(explain(cause))).finally(() => setBusy(false));
-              }}>{audioText('undo')}</button>}</p>}
+            <ToastStack toasts={toasts.toasts} dismiss={toasts.dismiss} />
             {!library && !error && <Loader label={t('loading')} />}
             {library && !shown.length && <div className="media-empty">{mediaText(only === 'audio' ? 'noSongs' : 'noFiles')}</div>}
             {shown.length > 0 && <><p className="media-in-library">{mediaText('inLibrary')}</p>

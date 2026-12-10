@@ -77,7 +77,7 @@ test('two pictures can be positioned freely and the points box follows the scene
       art.fillStyle = '#f9e6b7'; art.fillRect(153, 81, 14, 83); art.fillRect(104, 113, 112, 9);
       return canvas.toDataURL().split(',')[1]!;
     }, { background, paper });
-    await page.locator('.scene-props').getByRole('button', { name: 'Add media', exact: true }).click();
+    await page.locator('.scene-props').getByRole('button', { name: /^Add (media|a picture)/ }).click();
     const library = page.getByRole('dialog', { name: 'Media library' });
     await library.getByLabel('Place pictures freely on the slide').check();
     if (name === 'Gold gift') await page.screenshot({ path: testInfo.outputPath('unified-media-picker.png') });

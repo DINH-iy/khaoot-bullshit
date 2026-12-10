@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { MediaLayout } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { SCENE_PRESENTATION_TEXTS } from '../scene-presentation.text.js';
-import { CanvasObjectHandle, normalizeRotation, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
+import { ALL_GRIPS, CanvasObjectHandle, normalizeRotation, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
 
 const widthPercent = (value: number) => Math.min(80, Math.max(10, Math.round(value)));
 
@@ -75,7 +75,7 @@ export function ImageHandles({ layout, onChange, children }: {
     {children}
     {(['move', 'resize', 'rotate'] as const).map(action =>
       <CanvasObjectHandle key={action} action={action} label={t(action === 'move' ? 'moveImage' : action === 'resize' ? 'resizeImage' : 'rotateImage')}
-        description={t('imageKeys')} select={select} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
+        description={t('imageKeys')} select={select} surface={action === 'move'} grips={ALL_GRIPS} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
     {preview && editor && createPortal(<div className="canvas-box-preview" aria-hidden="true" style={{ ...preview, rotate: `${rotation}deg` }} />, editor)}
   </div>;
 }

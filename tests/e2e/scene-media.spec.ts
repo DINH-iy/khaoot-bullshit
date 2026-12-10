@@ -56,7 +56,7 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await languages.getByRole('button', { name: 'Close' }).first().click();
   await page.locator('.scene-props').getByRole('tab', { name: /^(Content|Question)$/ }).click();
   const field = page.getByRole('group', { name: 'Picture, video or song' });
-  await field.getByRole('button', { name: 'Add media' }).click();
+  await field.getByRole('button', { name: /^Add (media|a picture)/ }).click();
   await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Add YouTube video' }).click();
   const clip = page.getByRole('dialog', { name: 'Add YouTube video' });
   await clip.getByLabel('YouTube video link').fill('https://youtu.be/M7lc1UVf-VE');
@@ -216,7 +216,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await expect(canvas.locator('.stage-media.cropped')).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   const object = canvas.locator('.canvas-image-frame');
-  await object.locator('img').click();
+  await object.click();
   const move = object.getByRole('button', { name: 'Move picture' });
   const resize = object.getByRole('button', { name: 'Resize picture' });
   const rotate = object.getByRole('button', { name: 'Rotate picture' });
@@ -236,14 +236,14 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await expect(field.getByRole('button', { name: 'Below the text' })).toHaveAttribute('aria-pressed', 'true');
   await move.press('ArrowUp');
   await expect(field.getByRole('button', { name: 'Above the text' })).toHaveAttribute('aria-pressed', 'true');
-  await object.locator('img').click();
+  await object.click();
   await drag(resize, (x, y) => [x - 105, y - 60]);
   const width = field.getByRole('spinbutton', { name: 'Image width (%)' });
   await expect(width).toHaveValue(/^\d+$/);
   await width.fill('56');
   await width.press('Enter');
   await expect(canvas.locator('.scene-composition')).toHaveCSS('--image-width', '56%');
-  await object.locator('img').click();
+  await object.click();
   const box = (await object.boundingBox())!;
   await drag(rotate, (x, y) => {
     const radius = box.y + box.height / 2 - y;
@@ -257,7 +257,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await page.getByLabel('Describe the picture (for screen readers)').fill('The Eiffel tower at night');
   await page.getByLabel('Caption (shown under it on every screen)').fill('Paris, 1889');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
-  await field.getByRole('button', { name: 'Add media' }).click();
+  await field.getByRole('button', { name: /^Add (media|a picture)/ }).click();
   await expect(library.getByText('In this scene', { exact: true })).toBeVisible();
   await expect(library.getByRole('complementary', { name: 'Details' }).getByLabel('Credit', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.media-library').analyze()).violations).toEqual([]);
@@ -491,7 +491,9 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await page.getByRole('menuitem', { name: 'Game settings' }).click();
   const settings = page.locator('.game-settings-panel');
   await settings.getByRole('tab', { name: 'Music' }).click();
-  await settings.getByRole('button', { name: 'Add a song' }).click();
+  // Add songs from the library opens a list of the library's songs; Upload a song… opens the full library.
+  await settings.getByRole('button', { name: 'Add songs from the library' }).click();
+  await page.getByRole('dialog', { name: 'Add songs' }).getByRole('button', { name: 'Upload a song…' }).click();
   const library = page.locator('.media-library');
   await library.getByRole('tab', { name: 'From YouTube' }).click();
   const desktop = page.viewportSize();
@@ -630,7 +632,9 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   const autoplay = settings.getByLabel('Autoplay lobby music');
   await expect(autoplay).toBeChecked();
   await autoplay.uncheck();
-  await settings.getByRole('button', { name: 'Add a song' }).click();
+  // Add songs from the library opens a list of the library's songs; Upload a song… opens the full library.
+  await settings.getByRole('button', { name: 'Add songs from the library' }).click();
+  await page.getByRole('dialog', { name: 'Add songs' }).getByRole('button', { name: 'Upload a song…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add a song' });
   const waveformFixture = audibleWav(20);
   await dialog.locator('input[type=file]').setInputFiles({ name: 'Quiz loop.wav', mimeType: 'audio/wav', buffer: waveformFixture });

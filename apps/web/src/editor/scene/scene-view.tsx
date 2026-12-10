@@ -1,11 +1,17 @@
 import { measureAnswerPlacement } from './fields/answer-option-handles.js';
 import { measureTextPlacement } from './fields/text-box-handles.js';
-import { useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { DefinitionIssue, EditorPeer } from '@party/contracts';
 import { peersOn, PeerTags } from '../live/presence.js';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import type { SceneContentTarget } from './text-edits.js';
+import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canvas-actions.js';
+import { CANVAS_TOOLS_TEXTS } from './canvas-tools.text.js';
+import { PANEL_TEXTS } from './panel.text.js';
+import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
+import { ToastStack, useToasts } from '../../ui/toasts.js';
+import type { Command } from '../shell/bar-model.js';
 import { StageFields } from './inspector.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
 import { ReplaceSceneDialog, REPLACE_TEXTS } from './replace-scene.js';
@@ -70,7 +76,9 @@ export function sceneOrder(definition: Definition): { rows: Row[]; loose: Node[]
   return { rows, loose: definition.nodes.filter(node => !placed.has(node.key)) };
 }
 
-export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void }) {
+export function SceneView({ d, selected, setSelected, peers, onOpenFlow, commands }: { d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void;
+  /** The Scene editor's own entries for the command menu (Reset position, Reset layout), read when it opens. */
+  commands?: { current: Command[] } }) {
   const b = useTexts(BAR_TEXTS); const phone = useMatches(PHONE); const [listOpen, setListOpen] = useState(false);
   const definition = d.definition!; const { change, positions } = d; const readOnly = d.readOnly;
   const labels = useTexts(SCENE_PRESENTATION_TEXTS);
@@ -118,6 +126,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
       remove: () => setConfirming(true),
     });
   };
+  const panel = useTexts(PANEL_TEXTS);
   const replacement = useTexts(REPLACE_TEXTS); const [replacing, setReplacing] = useState(false);
   const [canvasDevice, setCanvasDevice] = useState<'sharedScreen' | 'phone'>('sharedScreen');
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
@@ -136,12 +145,16 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
     document.addEventListener('keydown', key); return () => document.removeEventListener('keydown', key);
   }, []);
   // Named after what it tries (boards: “Try Tap race alone”), still “Try this scene” for assistive technology.
-  const tryStage = current.stages[index]; const tryName = tryStage?.kind === 'minigame' && typeof tryStage['game'] === 'string' && !Array.isArray(tryStage['draw']) ? b('tryGame', { game: gameName(tryStage['game']) }) : t('tryScene');
+  const tryStage = current.stages[index]; const tryName = tryStage?.kind === 'minigame' && typeof tryStage['game'] === 'string' && !Array.isArray(tryStage['draw']) ? b('tryGame', { game: gameName(tryStage['game']) })
+    // A question is named as one (board SceneDesktop: “Try question 4”).
+    : tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene');
   const [mediaDialog, setMediaDialog] = useState<{ part: string; editCurrent: boolean }>();
   const scenePart = `${current.key}:${index}`;
   const preview = useRef<HTMLElement>(null);
-  const [textSelection, setTextSelection] = useState<{ part: string; target: SceneContentTarget }>();
+  // The panel always edits one text (the question when nothing was picked); the canvas marks it only while it is selected.
+  const [textSelection, setTextSelection] = useState<{ part: string; target: SceneContentTarget; on: boolean }>();
   const selectedText = textSelection?.part === scenePart ? textSelection.target : 'promptStyle';
+  const canvasText = textSelection?.part === scenePart && textSelection.on ? textSelection.target : undefined;
   const [pictureSelection, setPictureSelection] = useState<{ part: string; key: string }>();
   const [answerSelection, setAnswerSelection] = useState<{ part: string; key: string }>();
   const selectedAnswer = answerSelection?.part === scenePart ? answerSelection.key : undefined;
@@ -157,7 +170,70 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
   const selectText = (target: SceneContentTarget) => {
     selectImage();
     setAnswerSelection(undefined);
-    setTextSelection({ part: scenePart, target });
+    setTextSelection({ part: scenePart, target, on: true });
+  };
+  /** Nothing selected on the canvas: no outline, no handles (a click on an empty spot, or Escape). */
+  const deselect = () => {
+    setTextSelection(current => current && { ...current, on: false });
+    setAnswerSelection(undefined);
+    setPictureSelection(undefined);
+  };
+  const canvasPointer = (event: ReactPointerEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (event.button !== 0 || target.closest('.canvas-box-frame, .canvas-selection-tools, button, a, input, textarea, select, label, [role=menu], [role=dialog], .part-strip, .scene-canvas-tools')) return;
+    deselect();
+  };
+  // Reset position / Reset layout (board SceneCanvas): one undo step each, with Undo in a toast and Ctrl/⌘ + Z.
+  const toasts = useToasts(); const tools = useTexts(CANVAS_TOOLS_TEXTS);
+  const canvasItem: CanvasItem | undefined = selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
+  const partStage = current.stages[index];
+  const canvasActions: CanvasActions = {
+    reset: item => {
+      const stage = current.stages[index];
+      if (!stage || readOnly) return;
+      const next = item ? resetItemLayout(stage, item) : resetSceneLayout(stage);
+      if (next === stage) { toasts.show({ id: 'canvas', tone: 'info', text: tools('nothingToReset') }); return; }
+      change(updateStage(definition, current.key, index, () => next));
+      toasts.show({ id: 'canvas', tone: 'ok', undo: d.undo, text: item ? tools('positionReset', { item: canvasItemName(stage, item, tools) }) : tools('layoutReset') });
+    },
+    notify: text => toasts.show({ id: 'canvas', tone: 'ok', text, undo: d.undo }),
+    deselect,
+  };
+  if (commands) commands.current = readOnly || !partStage || isRoute(current) ? [] : [
+    { key: 'reset-position', group: 'game', icon: 'rotate-ccw', label: tools('resetPosition'), hint: canvasItem ? canvasItemName(partStage, canvasItem, tools) : tools('resetPositionHint'),
+      disabled: !canvasItem || !hasOwnLayout(partStage, canvasItem), run: () => canvasItem && canvasActions.reset(canvasItem) },
+    { key: 'reset-layout', group: 'game', icon: 'rotate-ccw', label: tools('resetLayout'), hint: tools('resetLayoutHint'),
+      disabled: resetSceneLayout(partStage) === partStage, run: () => canvasActions.reset() },
+  ];
+  const [canvasMenu, setCanvasMenu] = useState<{ at: { x: number; y: number }; item?: CanvasItem }>();
+  const itemAt = (target: HTMLElement): CanvasItem | undefined => {
+    const frame = target.closest<HTMLElement>('.canvas-box-frame');
+    if (!frame) return undefined;
+    if (frame.dataset['canvasAnswerKey']) return `answer:${frame.dataset['canvasAnswerKey']}`;
+    if (frame.dataset['slideImageKey']) return `image:${frame.dataset['slideImageKey']}`;
+    if (frame.classList.contains('canvas-image-frame')) return 'media';
+    return frame.dataset['textBoxKey'] as CanvasItem | undefined;
+  };
+  // The canvas's right-click menu; inside a text the browser's own menu stays (spelling, paste).
+  const canvasContext = (event: ReactMouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (readOnly || !target.closest('.scene-canvas .tv-screen') || target.closest('textarea, input, .canvas-selection-tools')) return;
+    event.preventDefault();
+    const item = itemAt(target);
+    if (item?.startsWith('answer:')) selectAnswer(item.slice(7));
+    else if (item?.startsWith('image:')) selectImage(item.slice(6));
+    else if (item && item !== 'media') selectText(item as SceneContentTarget);
+    setCanvasMenu({ at: { x: event.clientX, y: event.clientY }, ...(item ? { item } : {}) });
+  };
+  const canvasKey = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const target = event.target as HTMLElement;
+    const frame = target.closest<HTMLElement>('.canvas-box-frame');
+    if (!frame || !target.closest('.scene-canvas')) return;
+    event.preventDefault();
+    // Out of the text first (the box stays selected, its arrow keys nudge it), then nothing selected.
+    if (target.matches('textarea')) { frame.querySelector<HTMLElement>(':scope > .canvas-box-handle.move')?.focus(); return; }
+    deselect(); target.blur();
   };
   const editMedia = (editCurrent: boolean) => { if (!readOnly) setMediaDialog({ part: scenePart, editCurrent }); };
   const problemsFor = (key: string) => d.issues.filter(issue => issue.nodeKey === key).length;
@@ -292,7 +368,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
         <strong>{timelineDetail.label}</strong><span>{timelineDetail.banner || timelineDetail.title}</span>
       </p>
     </nav>;
-  return <div className={`scene-editor${rail && !phone ? ' rail' : ''}${phone ? ' on-phone' : ''}`}>
+  return <CanvasActionsContext.Provider value={canvasActions}><div className={`scene-editor${rail && !phone ? ' rail' : ''}${phone ? ' on-phone' : ''}`}>
     {phone ? <div className="scene-switch">
       <button type="button" className="ui-press" aria-label={b('previousScene')} title={b('previousScene')} disabled={at <= 0} onClick={() => setSelected([orderKeys[at - 1]!])}><Icon name="chevron-left" size={18} /></button>
       <button type="button" className="scene-switch-name ui-press" aria-haspopup="dialog" aria-expanded={listOpen} aria-label={b('goToScene', { name: currentTitle })} onClick={() => setListOpen(true)}>
@@ -305,7 +381,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
       returnFocus={rowMenu.button} onClose={closeRowMenu} />}
     {/* Floating over the preview, next to the list (on top of everything, so nothing covers it). */}
     {adding === 'scene' && <FloatingMenu anchor={addButton.current} onClose={() => setAdding(null)}><ScenePicker label={t('addAfterLabel')} where={b('goesAfterScene', { name: currentTitle })} onPick={insertAfter} onCancel={() => setAdding(null)} /></FloatingMenu>}
-    <section ref={preview} className="scene-stage" aria-label={t('preview')}>
+    <section ref={preview} className="scene-stage" aria-label={t('preview')} onPointerDown={canvasPointer} onKeyDown={canvasKey} onContextMenu={canvasContext}>
       {!isRoute(current) && (current.stages.length > 1 || adding === 'part') && <div className="part-strip">
         <div className="part-tabs" role="tablist" aria-label={t('partsOf')}>{current.stages.map((stage, position) => { const text = cardText(definition, { key: '\u0000part', stages: [stage] }); const wrong = problems.some(issue => issue.stageIndex === position);
           return <button key={stage.key} role="tab" aria-selected={position === index} aria-label={`Part ${position + 1} · ${partLabel(definition, stage)}`} onClick={() => setPart(position)}>
@@ -324,12 +400,13 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
         </div>
         {/* Which phone the preview shows, next to the toggle: only while the phone is shown. */}
         {canvasDevice === 'phone' && <PhoneDevicePicker className="canvas-device-picker" label={t('phoneModel')} />}
-        <button type="button" className="try-scene ui-press" aria-haspopup="dialog" aria-label={t('tryScene')} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{phone ? b('tryIt') : tryName}<kbd aria-hidden="true" data-key="T" /></button>
+        <button type="button" className="try-scene ui-press" aria-haspopup="dialog" aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{phone ? b('tryIt') : tryName}<kbd aria-hidden="true" data-key="T" /></button>
       </div>
       <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
         canvas={canvasDevice === 'sharedScreen' && !phone ? {
-          readOnly, selectedText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, editMedia: () => editMedia(true), edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
+          readOnly, selectedText: canvasText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, editMedia: () => editMedia(true), edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
         } : undefined} /></FitWidth>
+      {!readOnly && !phone && canvasDevice === 'sharedScreen' && <p className="canvas-hints" aria-hidden="true" data-shown={Boolean(canvasItem) || undefined}>{tools('hints')}</p>}
       {problems.some(issue => issue.stageIndex === null || issue.stageIndex === index) && <p className="canvas-problem"><Icon name="triangle-alert" size={15} />{(problems.find(issue => issue.stageIndex === index) ?? problems[0]!).message}</p>}
       {previewDevice && <ScenePreviewDialog definition={definition} node={current} index={index} initialDevice={previewDevice} returnToEditor onClose={() => setPreviewDevice(undefined)} />}
       {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
@@ -359,7 +436,12 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow }: { d: 
       {confirming && <ConfirmDialog title={t('deleteAsk', { title: cardText(definition, current).title })} text={t('deleteText')} confirm={t('deleteConfirm')}
         onConfirm={() => { const kept = ungrouped(positions, [current.key]); delete kept[current.key]; setConfirming(false); change(deleteScene(definition, current.key), kept); setSelected([]); }} onCancel={() => setConfirming(false)} />}
     </aside>
-  </div>;
+    {canvasMenu && <ContextMenu label={tools('canvasMenu')} at={canvasMenu.at} onClose={() => setCanvasMenu(undefined)} actions={[
+      ...(canvasMenu.item ? [{ label: tools('resetPosition'), icon: 'rotate-ccw' as const, disabled: !partStage || !hasOwnLayout(partStage, canvasMenu.item), onSelect: () => canvasActions.reset(canvasMenu.item) }] : []),
+      { label: tools('resetLayout'), icon: 'rotate-ccw' as const, disabled: !partStage || resetSceneLayout(partStage) === partStage, onSelect: () => canvasActions.reset() },
+    ]} />}
+    <ToastStack toasts={toasts.toasts} dismiss={toasts.dismiss} />
+  </div></CanvasActionsContext.Provider>;
 }
 
 /** On a phone the shared screen is drawn at a laptop's width and scaled down to fit, so it is the whole scene, not a cut-off corner. */

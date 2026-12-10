@@ -166,7 +166,7 @@ test('editor practice plays a draft quiz and minigame without opening a room', a
   page.on('request', request => {
     if (request.method() === 'POST' && /\/api\/(host\/rooms|rooms\/)|\/rehearse$/.test(request.url())) roomWrites.push(request.url());
   });
-  await page.getByRole('button', { name: 'Try this scene' }).click();
+  await page.getByRole('button', { name: 'Try this question' }).click();
   const practice = page.getByRole('dialog', { name: 'Preview' });
   // A question starts at once: the shared screen and the phone stand side by side and the phone is played on.
   await practice.getByRole('radio', { name: 'Correct option' }).check();

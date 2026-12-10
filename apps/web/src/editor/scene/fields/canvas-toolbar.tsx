@@ -1,0 +1,158 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import { MAX_SCENE_TEXT_LINES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_SIZES, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_WRAPS, type AnswerOption, type SceneTextStyle } from '@party/contracts';
+import { useTexts } from '../../../i18n/texts.js';
+import { Icon } from '../../../presentation/icons.js';
+import { ColorPicker } from '../../../ui/color-picker.js';
+import { Dropdown } from '../../../ui/dropdown.js';
+import { LOOK_TEXTS } from '../../look/look.text.js';
+import type { Stage } from '../../model.js';
+import { canvasItemName, useCanvasActions } from '../canvas-actions.js';
+import { CANVAS_TOOLS_TEXTS } from '../canvas-tools.text.js';
+import { hasOwnLayout, type CanvasItem } from '../layout-reset.js';
+import { sceneSlideImages, setSlideImages } from '../slide-image-edits.js';
+import { sceneTextBoxes, sceneTextStyle, updateTextFormat } from '../text-edits.js';
+import { CharacterFlags, fontNames } from './text-boxes.js';
+import { TEXT_BOX_TEXTS } from './text-boxes.text.js';
+
+type Edit = (change: (stage: Stage) => Stage, field: string) => void;
+const SCALE_STEP = 10;
+
+/** Where the toolbar goes: centred above the selected item (above its rotate knob), below it when there is no room. */
+function useToolbarPlace(item: CanvasItem, bar: React.RefObject<HTMLDivElement | null>) {
+  const [place, setPlace] = useState<CSSProperties>({ visibility: 'hidden' });
+  const measure = () => {
+    const frame = document.querySelector<HTMLElement>('.scene-stage .scene-canvas .canvas-box-frame[data-selected]');
+    const own = bar.current;
+    if (!frame || !own) { setPlace(current => current.visibility === 'hidden' ? current : { visibility: 'hidden' }); return; }
+    const box = frame.getBoundingClientRect();
+    const width = own.offsetWidth; const height = own.offsetHeight;
+    const above = box.top - 48 - height;
+    const top = above >= 60 ? above : Math.min(box.bottom + 18, window.innerHeight - height - 8);
+    const left = Math.max(8, Math.min(box.left + box.width / 2 - width / 2, window.innerWidth - width - 8));
+    setPlace(current => current.top === top && current.left === left && current.visibility === undefined ? current : { top, left });
+  };
+  useLayoutEffect(measure);
+  useEffect(() => {
+    let frame = 0;
+    const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
+    window.addEventListener('resize', later); window.addEventListener('scroll', later, true);
+    const watch = new ResizeObserver(later);
+    const selected = document.querySelector('.scene-stage .scene-canvas .canvas-box-frame[data-selected]');
+    if (selected) watch.observe(selected);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', later); window.removeEventListener('scroll', later, true); watch.disconnect(); };
+  }, [item]);
+  return place;
+}
+
+/**
+ * The toolbar over the selected item on the scene canvas (board SceneCanvas): for a text its role, font, size, style,
+ * colour and alignment, with the rest under ⋯; for an answer Make correct and Remove; for a picture its layer and
+ * Remove. Every item has Reset position. Hidden while a part of a text is selected (that has its own toolbar).
+ */
+export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: CanvasItem; edit: Edit }) {
+  const t = useTexts(CANVAS_TOOLS_TEXTS);
+  const boxes = useTexts(TEXT_BOX_TEXTS);
+  const fonts = useTexts(LOOK_TEXTS);
+  const actions = useCanvasActions();
+  const bar = useRef<HTMLDivElement>(null);
+  const place = useToolbarPlace(item, bar);
+  const [more, setMore] = useState(false);
+  useEffect(() => setMore(false), [item]);
+  const name = canvasItemName(stage, item, t);
+  const host = typeof document === 'undefined' ? null : document.querySelector('.editor');
+  if (!host) return null;
+
+  const isText = item === 'promptStyle' || item === 'titleStyle' || item.startsWith('box:');
+  // On a text's full toolbar only the icon fits on one row; its name is in the ⋯ list and the right-click menu too.
+  const reset = <button type="button" className="canvas-tool-reset" disabled={!hasOwnLayout(stage, item)} onClick={() => actions?.reset(item)}
+    aria-label={`${t('resetPosition')}: ${name}`}><Icon name="rotate-ccw" size={14} />{!isText && <span>{t('resetPosition')}</span>}</button>;
+
+  let tools: React.ReactNode = null;
+  if (isText) {
+    const target = item as 'promptStyle' | 'titleStyle' | `box:${string}`;
+    const format: SceneTextStyle = target.startsWith('box:') ? sceneTextBoxes(stage).find(box => `box:${box.key}` === target) ?? {} : sceneTextStyle(stage, target as 'promptStyle' | 'titleStyle') ?? {};
+    const onFormat = (patch: SceneTextStyle | null) => edit(current => updateTextFormat(current, target, patch), `format-${target}`);
+    const scale = format.scale ?? 100;
+    const defaultSize = target === 'titleStyle' ? 'heading' : 'body';
+    tools = <>
+      <Dropdown className="canvas-tool-role" label={boxes('size')} title={boxes('size')} value={format.size ?? defaultSize}
+        onChange={value => onFormat({ size: value as SceneTextStyle['size'] })} options={SCENE_TEXT_SIZES.map(value => ({ value, label: boxes(value) }))} />
+      <Dropdown className="canvas-tool-font" label={boxes('font')} title={boxes('font')} value={format.font ?? ''}
+        onChange={value => onFormat({ font: (value || undefined) as SceneTextStyle['font'] })}
+        options={[{ value: '', label: boxes('followTheme') }, ...SCENE_TEXT_FONTS.map(value => ({ value, label: fonts(fontNames[value]) }))]} />
+      <span className="canvas-tool-group" role="group" aria-label={t('size')}>
+        <button type="button" aria-label={t('smaller')} disabled={scale <= 50} onClick={() => onFormat({ scale: Math.max(50, scale - SCALE_STEP) })}><Icon name="minus" size={14} /></button>
+        <output aria-live="polite">{scale}%</output>
+        <button type="button" aria-label={t('larger')} disabled={scale >= 200} onClick={() => onFormat({ scale: Math.min(200, scale + SCALE_STEP) })}><Icon name="plus" size={14} /></button>
+      </span>
+      <span className="canvas-tool-group"><CharacterFlags compact format={format} onFormat={onFormat} /></span>
+      <ColorPicker className="canvas-selection-color" opaque label={boxes('color')} value={format.color ?? '#ffffff'} onChange={color => onFormat({ color })}>
+        <span className="canvas-color-letter" aria-hidden="true" style={{ borderColor: format.color ?? 'currentColor' }}>A</span>
+      </ColorPicker>
+      <span className="canvas-tool-group" role="group" aria-label={boxes('align')}>
+        {(['left', 'center', 'right'] as const).map(align => <button key={align} type="button" aria-pressed={(format.align ?? 'center') === align}
+          aria-label={t(align === 'left' ? 'alignLeft' : align === 'center' ? 'alignCenter' : 'alignRight')} onClick={() => onFormat({ align })}>
+          <Icon name={`align-${align}`} size={15} /></button>)}
+      </span>
+      {reset}
+      <button type="button" aria-label={boxes('more')} aria-expanded={more} onClick={() => setMore(!more)}><Icon name="ellipsis" size={16} /></button>
+      {more && <div className="canvas-tool-more">
+        <label>{boxes('wrap')}<Dropdown value={format.wrap ?? 'break-word'} onChange={value => onFormat({ wrap: value as SceneTextStyle['wrap'] })}
+          options={SCENE_TEXT_WRAPS.map(value => ({ value, label: boxes(value) }))} /></label>
+        <label>{boxes('overflow')}<Dropdown value={format.overflow ?? 'visible'} onChange={value => onFormat({ overflow: value as SceneTextStyle['overflow'] })}
+          options={SCENE_TEXT_OVERFLOWS.map(value => ({ value, label: boxes(value) }))} /></label>
+        <label>{boxes('vertical')}<Dropdown value={format.verticalAlign ?? 'top'} onChange={value => onFormat({ verticalAlign: value as SceneTextStyle['verticalAlign'] })}
+          options={SCENE_TEXT_VERTICAL_ALIGNMENTS.map(value => ({ value, label: boxes(value) }))} /></label>
+        <label>{boxes('lines')}<Dropdown value={String(format.lines ?? '')} onChange={value => onFormat({ lines: value ? Number(value) : undefined })}
+          options={[{ value: '', label: boxes('auto') }, ...Array.from({ length: Math.min(8, MAX_SCENE_TEXT_LINES) }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))]} /></label>
+        <span className="canvas-tool-wide">
+          <button type="button" onClick={() => onFormat(null)}>{boxes('reset')}</button>
+          <button type="button" disabled={!hasOwnLayout(stage, item)} onClick={() => actions?.reset(item)}><Icon name="rotate-ccw" size={14} />{t('resetPosition')}</button>
+        </span>
+      </div>}
+    </>;
+  } else if (item.startsWith('answer:')) {
+    const key = item.slice('answer:'.length);
+    const input = stage['input'] as { options?: AnswerOption[] } & Record<string, unknown> | undefined;
+    // A selection left over from a part that just went (or changed kind) has nothing to show.
+    if (!input?.options?.some(option => option.key === key)) return null;
+    const options = input.options;
+    const scoring = stage['scoring'] as { kind?: string; correctChoiceKey?: string } & Record<string, unknown> | undefined;
+    const correct = scoring?.kind === 'correct-choice';
+    const isCorrect = correct && scoring.correctChoiceKey === key;
+    tools = <>
+      {correct && <button type="button" className={`canvas-tool-wide${isCorrect ? ' canvas-tool-correct' : ''}`} aria-pressed={isCorrect}
+        onClick={() => edit(current => ({ ...current, scoring: { ...scoring, correctChoiceKey: key } }), 'correct')}>
+        <Icon name="check" size={14} /><span>{t(isCorrect ? 'isCorrect' : 'makeCorrect')}</span></button>}
+      {reset}
+      <button type="button" className="canvas-tool-remove" aria-label={t('removeAnswer')} disabled={options.length <= 2} onClick={() => {
+        const left = options.filter(option => option.key !== key);
+        edit(current => ({ ...current, input: { ...input, options: left }, ...(isCorrect ? { scoring: { ...scoring, correctChoiceKey: left[0]!.key } } : {}) }), 'answers');
+        actions?.deselect(); actions?.notify(t('removeAnswer'));
+      }}><Icon name="trash-2" size={15} /></button>
+    </>;
+  } else if (item.startsWith('image:')) {
+    const key = item.slice('image:'.length);
+    const images = sceneSlideImages(stage);
+    const index = images.findIndex(image => image.key === key);
+    const reorder = (direction: -1 | 1) => {
+      const next = [...images]; const [picture] = next.splice(index, 1);
+      next.splice(index + direction, 0, picture!);
+      edit(current => setSlideImages(current, next), 'slide-image-order');
+    };
+    tools = <>
+      <button type="button" aria-label={t('bringForward')} disabled={index >= images.length - 1} onClick={() => reorder(1)}><Icon name="arrow-up" size={15} /></button>
+      <button type="button" aria-label={t('sendBackward')} disabled={index <= 0} onClick={() => reorder(-1)}><Icon name="arrow-down" size={15} /></button>
+      {reset}
+      <button type="button" className="canvas-tool-remove" aria-label={t('removePicture')} onClick={() => {
+        edit(current => setSlideImages(current, sceneSlideImages(current).filter(image => image.key !== key)), 'slide-images');
+        actions?.deselect(); actions?.notify(t('removePicture'));
+      }}><Icon name="trash-2" size={15} /></button>
+    </>;
+  } else tools = reset;
+
+  return createPortal(<div ref={bar} className="canvas-object-toolbar" role="toolbar" aria-label={t('toolbar', { item: name })} style={place}>
+    {tools}
+  </div>, host);
+}

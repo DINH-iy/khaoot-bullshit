@@ -1,5 +1,5 @@
 import { SEQUENCE_TEXTS } from '../../../presentation/track-sequence.text.js';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_SONGS, MediaLibrarySchema, musicMixDefaults, sceneMediaUrl, type GameMusic, type GameRoomSettings, type LibraryItem, type SceneMusic } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
 import { Segmented } from '../../controls/segmented.js';
@@ -10,6 +10,8 @@ import { AUDIO_CONTROL_TEXTS, MixLevels, MusicTimingFields } from '../../../room
 import { MEDIA_TEXTS } from './media.text.js';
 const t = (key: keyof typeof MEDIA_TEXTS.en, values?: Record<string, string | number>) => translate(MEDIA_TEXTS, key, values);
 import { MediaLibraryDialog } from './media-field.js';
+import { SongPicker } from './song-picker.js';
+import { PANEL_TEXTS } from '../panel.text.js';
 import { TrackSequence } from "../../../presentation/track-sequence.js";
 import { AudioDialog, AudioPlayer, AudioPlayerButton } from '../../../presentation/audio-player.js';
 
@@ -38,6 +40,7 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
   const room = (definition['room'] as GameRoomSettings | undefined) ?? {};
   const [arranging, setArranging] = useState(false);
   const [adding, setAdding] = useState(false); const name = useSongNames(tracks.map(track => track.id));
+  const [picking, setPicking] = useState(false); const closePicker = useCallback(() => setPicking(false), []); const panel = useTexts(PANEL_TEXTS);
   const music = definition['music'] as { tracks?: Track[]; shuffle?: boolean; fade?: boolean } | undefined;
   const options = { ...(music?.shuffle ? { shuffle: true } : {}), ...(music?.fade ? { fade: true } : {}) };
   const set = (next: Track[], extra: { shuffle?: boolean; fade?: boolean } = options) => { const copy = { ...definition }; if (next.length) copy['music'] = { tracks: next, ...extra }; else delete copy['music']; onChange(copy, 'music'); };
@@ -72,7 +75,10 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
       <button type="button" className="icon-only danger-icon" aria-label={t('takeOff', { name: name(track.id) })} onClick={() => set(tracks.filter((_, index) => index !== position))}><Icon name="trash-2" size={14} /></button>
     </li>)}</ol>}
     <div className="actions">
-      <button type="button" className="small-button with-icon" disabled={tracks.length >= 30} onClick={() => setAdding(true)}><Icon name="plus" size={16} />{t('addSong')}</button>
+      <span className="song-picker-anchor"><button type="button" className="small-button with-icon" disabled={tracks.length >= 30} aria-expanded={picking} onClick={() => setPicking(!picking)}><Icon name="plus" size={16} />{panel('addFromLibrary')}</button>
+        {picking && <SongPicker taken={tracks.map(track => track.id)} room={30 - tracks.length} onClose={closePicker}
+          onAdd={ids => { set([...tracks, ...ids.map(id => ({ id, kind: 'audio' as const }))]); setPicking(false); }}
+          onUpload={() => { setPicking(false); setAdding(true); }} />}</span>
       <button type="button" className="small-button" disabled={tracks.length >= 30} onClick={addStandard}>{t('useStandard')}</button></div>
     {tracks.length > 1 && <div className="check-row">
       <label className="choice"><input type="checkbox" checked={Boolean(music?.shuffle)} onChange={event => option('shuffle', event.target.checked)} />{t('shuffle')}</label>

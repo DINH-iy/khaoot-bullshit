@@ -9,6 +9,7 @@ import { Dropdown } from '../../ui/dropdown.js';
 import { Swatches } from '../controls/swatches.js';
 import { useTexts } from '../../i18n/texts.js';
 import { SETTINGS_TEXTS } from './settings.text.js';
+import { PANEL_TEXTS } from '../scene/panel.text.js';
 import { Icon } from '../controls/icons.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 import { STAT_ICON, WheelDisc } from '../../room-extras/show-extras.js';
@@ -96,14 +97,46 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
   </>;
 }
 
-/** A Wheel of fortune scene: the wheel the host spins here, edited right in the scene. */
-export function WheelOfScene({ definition, stage, onChange }: { definition: Definition; stage: Stage; onChange: Change }) {
+/**
+ * A Wheel of fortune scene (board SceneTypeWheel): which of the game's wheels it spins, that wheel's slices (a row each:
+ * grip, colour, name, remove; + Add slice) and a Test spin. The wheel itself lives in Game settings, so a change here
+ * changes it for every scene that spins it; its name, colours and spin time are set there.
+ */
+export function WheelOfScene({ definition, stage, onChange, onStage }: { definition: Definition; stage: Stage; onChange: Change; onStage: (change: (current: Stage) => Stage) => void }) {
   const wheels = wheelsOf(definition); const key = (stage['spin'] as { wheel?: string } | undefined)?.wheel;
-  const wheel = wheels.find(entry => entry.key === key); const t = useTexts(SETTINGS_TEXTS);
+  const wheel = wheels.find(entry => entry.key === key); const t = useTexts(SETTINGS_TEXTS); const panel = useTexts(PANEL_TEXTS);
+  const [testing, setTesting] = useState(false); const [dragged, setDragged] = useState<number | null>(null); const focusNew = useRef(false);
   if (!wheel) return <p className="hint warn">{t('wheelMissing')}</p>;
-  return <fieldset className="wheel-fields"><legend>{t('theWheel')}</legend>
-    <WheelFields definition={definition} wheel={wheel} set={(change, field) => onChange(withWheels(definition, wheels.map(entry => entry.key === wheel.key ? change(entry) : entry)), `wheel:${wheel.key}:${field}`)} />
-    <p className="hint">{t('wheelHint')}</p>
+  const set = (change: (current: Wheel) => Wheel, field: string) => onChange(withWheels(definition, wheels.map(entry => entry.key === wheel.key ? change(entry) : entry)), `wheel:${wheel.key}:${field}`);
+  const colors = wheel.colors ?? resolveTheme(layerOf(definition, { kind: 'game' }).theme).colors.answers;
+  const entries = wheel.entries;
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= entries.length || from === to) return;
+    set(current => { const next = [...current.entries]; const [entry] = next.splice(from, 1); next.splice(to, 0, entry!); return { ...current, entries: next }; }, 'entries');
+  };
+  return <fieldset className="wheel-scene-fields answer-rows"><legend className="visually-hidden">{t('theWheel')}</legend>
+    <label>{panel('whichWheel')}<Dropdown value={wheel.key} onChange={value => onStage(current => ({ ...current, spin: { ...(current['spin'] as object), wheel: value } }))}
+      options={wheels.map(entry => ({ value: entry.key, label: panel('wheelSlices', { wheel: entry.title || t('thisWheel'), count: entry.entries.length }) }))} /></label>
+    <p className="field-title wheel-entries-head"><span>{panel('slices')}</span><span>{panel('editsEverywhere')}</span></p>
+    {entries.map((entry, position) => <div key={entry.key} className={`option-row answer-row team-row${dragged === position ? ' dragging' : ''}`}
+      onDragOver={event => { if (dragged !== null && dragged !== position) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
+      onDrop={event => { event.preventDefault(); if (dragged !== null) move(dragged, position); setDragged(null); }}>
+      <button type="button" className="answer-grip" draggable aria-label={panel('moveSlice', { number: position + 1 })}
+        onDragStart={event => { setDragged(position); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(position)); }} onDragEnd={() => setDragged(null)}
+        onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); move(position, position - 1); } else if (event.key === 'ArrowDown') { event.preventDefault(); move(position, position + 1); } }}><Icon name="grip" size={14} /></button>
+      <span className="team-dot" aria-hidden="true" style={{ background: colors[position % colors.length] }} />
+      <input aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80}
+        ref={position === entries.length - 1 && focusNew.current ? node => { if (node) { focusNew.current = false; node.focus(); } } : undefined}
+        onChange={event => set(current => ({ ...current, entries: current.entries.map(item => item.key === entry.key ? { ...item, label: event.target.value } : item) }), `entry-${entry.key}`)} />
+      <button type="button" className="icon-button danger-icon" disabled={entries.length <= 2} aria-label={t('removeEntry', { number: position + 1, wheel: wheel.title })}
+        onClick={() => set(current => ({ ...current, entries: current.entries.filter(item => item.key !== entry.key) }), 'entries')}><Icon name="x" size={14} /></button>
+    </div>)}
+    <button type="button" className="small-button team-add" disabled={entries.length >= 40}
+      onClick={() => { focusNew.current = true; set(current => ({ ...current, entries: [...current.entries, { key: uniqueKey('entry', current.entries.map(item => item.key)), label: '' }] }), 'entries'); }}>
+      <Icon name="plus" size={14} />{panel('addSlice')}</button>
+    <p className="hint">{panel('wheelsLive')}</p>
+    <button type="button" className="small-button with-icon wheel-test-wide" onClick={() => setTesting(true)}><Icon name="play" size={14} />{panel('testSpin')}</button>
+    {testing && <WheelTest definition={definition} wheel={wheel} onClose={() => setTesting(false)} />}
   </fieldset>;
 }
 

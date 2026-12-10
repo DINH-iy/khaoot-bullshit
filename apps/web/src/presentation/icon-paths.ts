@@ -7,7 +7,10 @@ import { BOARD_ICONS } from './board-icons.js';
 
 const LUCIDE = {
   'a-large-small': 'M21 14h-5 M16 16v-3.5a2.5 2.5 0 0 1 5 0V16 M4.5 13h6 M3 16l4.5-9 4.5 9',
+  'align-center': 'M17 12H7 M19 18H5 M21 6H3',
   'align-horizontal-justify-start': 'M8 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z M18 7h2a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M2 2v20',
+  'align-left': 'M15 12H3 M17 18H3 M21 6H3',
+  'align-right': 'M21 12H9 M21 18H7 M21 6H3',
   'align-vertical-justify-start': 'M7 16h10a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z M9 6h6a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z M2 2h20',
   'armchair': 'M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3 M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z M5 18v2 M19 18v2',
   'arrow-down': 'M12 5v14 M19 12l-7 7-7-7',

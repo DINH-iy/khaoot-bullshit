@@ -1,3 +1,4 @@
+import { PANEL_TEXTS } from '../panel.text.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { useEffect, useState, type ReactNode } from 'react';
 import { MediaLibraryDialog, LibraryPreview as Preview } from './media-library.js';
@@ -20,6 +21,15 @@ const kindName = (kind: SceneMediaKind) => t(kind);
 const where = (kind: SceneMediaKind) => t(({ image: 'whereImage', video: 'whereVideo', audio: 'whereAudio' } as const)[kind]);
 
 /** In a scene's Content group: the picture, video or song shown with its text, and where it plays. */
+/** The add row says what fits this kind of scene (board SceneType); other scenes keep “Add media”. */
+function addWords(stage: Stage, panel: (key: 'addInfoMedia' | 'addCaption' | 'addChallengeMedia') => string) {
+  const input = (stage['input'] as { kind?: string } | undefined)?.kind;
+  if (stage.kind === 'info') return panel('addInfoMedia');
+  if (stage.kind === 'challenge') return panel('addChallengeMedia');
+  if (stage.kind === 'collect' && input === 'text') return panel('addCaption');
+  return undefined;
+}
+
 export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange, inline, onSlideImage, context, children }: {
   /** The game and scene the file is for, shown next to the library's title. */
   context?: string | undefined;
@@ -30,6 +40,7 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
   const yt = useTexts(YOUTUBE_TEXTS);
   const layoutText = useTexts(SCENE_PRESENTATION_TEXTS);
   const sceneMediaText = useTexts(SCENE_MEDIA_EDIT_TEXTS);
+  const panel = useTexts(PANEL_TEXTS);
   const media = SceneMediaSchema.safeParse(stage['media']).data;
   const clip = stage['youtube'] as YouTubeClip | undefined;
   const layout = MediaLayoutSchema.safeParse(stage['mediaLayout']).data ?? DEFAULT_MEDIA_LAYOUT;
@@ -66,7 +77,7 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
     </>}
     <div className="actions">
       <button type="button" className="small-button with-icon" aria-haspopup="dialog" onClick={onOpen} disabled={!inline && !onSlideImage}>
-        <Icon name="plus" size={16} />{layoutText('addMedia')}
+        <Icon name="plus" size={16} />{addWords(stage, panel) ?? layoutText('addMedia')}
       </button>
       {sourceKey && <button type="button" className="small-button icon-only danger-icon" aria-label={t('removeFromScene')} title={t('removeFromScene')}
         onClick={() => setPendingRemoval(sourceKey)}><Icon name="trash-2" size={16} /></button>}

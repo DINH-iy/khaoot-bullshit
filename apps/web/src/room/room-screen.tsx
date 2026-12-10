@@ -561,7 +561,9 @@ export function RoomScreen() {
         {/* While teams are picked, the round's question waits: one thing at a time. */}
         {/* The title, with the round's main action (such as Send) next to it when the round puts one there. */}
         <div className="stage-heading-row">{!positionedHeading && <h2 id="stage-heading" {...(stage.info ? { className: 'visually-hidden' }
-          : !forming && (headingStyle || usesSlideTypography(stage.kind)) ? sceneTextProps(headingStyle) : {})}>
+          : !forming && (headingStyle || usesSlideTypography(stage.kind)) ? sceneTextProps(headingStyle) : {})}
+          // A quiz question fits on one line as in the editor; other texts keep the author's own wrapping.
+          {...(!stage.info && question?.kind === 'collect' ? { 'data-fit-text': 'line' } : {})}>
           <SceneTextContent text={stageHeading ?? ''} format={headingStyle} />
         </h2>}<div ref={setActionSlot} className="stage-action-slot" /></div>
         {stage.info && !promptPlacement && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
@@ -574,7 +576,7 @@ export function RoomScreen() {
       </div>}
       {explaining && <div ref={explanationRef}><ExplainPanel state={state} stage={stage} disabled={disabled} send={command} board={explainPhone || explainScreen} /></div>}
       {boardScreen && captainRound(stage) && <p className="q-captains-hint"><Icon name="crown" size={16} />{translate(SOCIAL_TEXTS, 'captainsOnly')}</p>}
-      {!forming && !explaining && <><div ref={answersRef} className="answers-slot">{quietHead && captainRound(stage) && <TeamBanner stage={stage} players={state.players} selfId={state.selfPlayerId} />}{role !== 'player' && stage.input && stage.input.kind !== 'text' && stage.input.kind !== 'media' && !stage.revealed && <OptionsBoard input={stage.input} route={stage.kind === 'route'} counts={stage.route?.counts ?? null} />}
+      {!forming && !explaining && <><div ref={answersRef} className="answers-slot">{quietHead && captainRound(stage) && <TeamBanner stage={stage} players={state.players} selfId={state.selfPlayerId} />}{role !== 'player' && stage.input && stage.input.kind !== 'text' && stage.input.kind !== 'media' && !stage.revealed && <OptionsBoard input={stage.input} route={stage.kind === 'route'} counts={stage.route?.counts ?? null} fit={Boolean(question)} />}
       {boardScreen && stage.input?.kind === 'order' && <p className="q-seats-hint">{r('orderHint')}</p>}
       {boardScreen && stage.input && ['text', 'media', 'drawing'].includes(stage.input.kind) && <AnsweredSeats stage={stage} players={state.players} hint={r(stage.input.kind === 'text' ? 'writeHint' : stage.input.kind === 'drawing' ? 'drawHint' : 'uploadHint')} />}
       {question && stage.kind === 'challenge' && <ChallengeCard stage={stage} screen={screenLike} />}
@@ -843,7 +845,9 @@ export function RoomScreen() {
 
 type StageInput = NonNullable<NonNullable<ReturnType<typeof useRoom>['snapshot']>['view']['stage']>['input'];
 /** The answers as the shared screen and host see them: the same colours as the phone tiles, not clickable. */
-function OptionsBoard({ input, route = false, counts = null }: { input: NonNullable<StageInput>; route?: boolean; counts?: readonly { optionKey: string; count: number }[] | null }) {
+function OptionsBoard({ input, route = false, counts = null, fit = false }: { input: NonNullable<StageInput>; route?: boolean; counts?: readonly { optionKey: string; count: number }[] | null;
+  /** The board layout's cards have a fixed size: each answer fits its card (presentation/fit-text.ts). */
+  fit?: boolean }) {
   const total = counts?.reduce((sum, row) => sum + row.count, 0) ?? 0;
   const { theme } = useLook();
   const entries = input.kind === 'choice' ? input.options : input.kind === 'order' ? input.items : [];
@@ -856,6 +860,7 @@ function OptionsBoard({ input, route = false, counts = null }: { input: NonNulla
       const placed = input.kind === 'choice' && Boolean(input.options[index]?.placement);
       const mark = input.kind === 'order' ? '•' : answerMark(theme, index, entries.length, route);
       return <li key={entry.key} aria-hidden={placed || undefined} className={placed ? 'answer-slot-placeholder' : undefined} data-authored-answer={hasPlacement || undefined}
+        data-fit-text={fit && !placed && !route && input.kind === 'choice' ? 'line' : undefined}
         style={hasPlacement ? { '--positioned-answer-color': answerAccent(index) } as React.CSSProperties : undefined}>
         {mark !== null && <span className="answer-mark" aria-hidden="true"><Mark text={mark} /></span>}
         {placed ? (mark === null ? '\u00a0' : null) : <AnswerOptionLabel option={entry} />}

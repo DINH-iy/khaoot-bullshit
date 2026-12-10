@@ -392,9 +392,9 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   await inspector.getByRole('tab', { name: 'Points' }).press('ArrowRight');
   await expect(inspector.getByRole('tab', { name: 'Players & time' })).toBeFocused();
   await expect(inspector.getByRole('region', { name: 'Who plays' })).toBeVisible();
-  // A cutscene has no points and nobody plays: Content, its time, Music and Notes. Each scene opens on its first tab.
+  // A cutscene has no points and nobody plays: Content (with how it moves on), Music and Notes. Each scene opens on its first tab.
   await back(); await add('Between rounds', /^Cutscene or info/); await open();
-  await expect(tabs).toHaveText(['Content', 'Players & time', 'Music', 'Notes']);
+  await expect(tabs).toHaveText(['Content', 'Music', 'Notes']);
   await expect(inspector.getByRole('tab', { name: 'Content' })).toHaveAttribute('aria-selected', 'true');
   // A minigame: its first tab is the game.
   await back(); await add('Games', /^Minigame(?! draw)/, /^Tap race/); await open();
@@ -956,8 +956,10 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   await prompt.fill('More room for the question.\n'.repeat(5));
   expect((await prompt.boundingBox())!.height).toBeGreaterThan(initialHeight);
   await prompt.fill('More room for the question.\n'.repeat(40));
-  expect(await prompt.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
-  expect((await prompt.boundingBox())!.height).toBeLessThanOrEqual(288);
+  // Too long for its box: a quiz question is shrunk to fit its box (at most four lines high), never past it.
+  await expect(prompt.locator('xpath=ancestor::*[@data-fit-text][1]')).toHaveAttribute('data-fit', /wrap|break/);
+  const capped = (await prompt.boundingBox())!.height;
+  expect(capped).toBeLessThanOrEqual(288);
   // Dragging the corner overrides the automatic height, both larger and smaller.
   const dragCorner = async (by: number) => {
     const box = (await prompt.boundingBox())!;
@@ -967,10 +969,11 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
     await page.mouse.up();
   };
   await dragCorner(120);
-  expect((await prompt.boundingBox())!.height).toBeGreaterThan(330);
-  await dragCorner(-260);
+  const grown = (await prompt.boundingBox())!.height;
+  expect(grown).toBeGreaterThan(capped + 90);
+  await dragCorner(-160);
   const shrunk = (await prompt.boundingBox())!.height;
-  expect(shrunk).toBeLessThan(150);
+  expect(shrunk).toBeLessThan(grown - 120);
   expect((await prompt.locator('..').boundingBox())!.height).toBeLessThan(shrunk + 2);
   await prompt.fill('A live scene draft');
   await expect(page.locator('.scene-props textarea').first()).toHaveValue('A live scene draft');
@@ -985,7 +988,7 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   await expect(scene.locator('.tv-screen')).toHaveCount(0);
   await scene.getByRole('button', { name: 'Shared screen', exact: true }).click();
   const preview = page.getByRole('dialog', { name: 'Preview' });
-  const tryScene = page.getByRole('button', { name: 'Try this scene' });
+  const tryScene = page.getByRole('button', { name: /^Try this (scene|question)$/ });
   const sceneActions = page.getByRole('button', { name: 'Scene actions' });
   expect((await tryScene.boundingBox())!.height).toBe((await sceneActions.boundingBox())!.height);
   await tryScene.click();

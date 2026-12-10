@@ -86,9 +86,23 @@ test('the join form keeps the code readable and capped, and says what is missing
   const f = await provisionRehearsal(db.client);
   await page.goto('/');
   const code = page.getByLabel('Room code');
-  // Lower case, spaces and a paste that is too long all become the code itself, shown as ABC-123.
+  // Lower case, spaces and a paste that is too long all become the code itself (the boxes draw it as ABC-123).
   await code.pressSequentially(`${f.roomCode.slice(0, 2).toLowerCase()} ${f.roomCode.slice(2)}XYZ`);
-  await expect(code).toHaveValue(`${f.roomCode.slice(0, 3)}-${f.roomCode.slice(3)}`);
+  await expect(code).toHaveValue(f.roomCode);
+  // Backspace goes back a box at a time; a tapped box is typed over, and the next box is next.
+  await code.press('Backspace'); await code.press('Backspace');
+  await expect(code).toHaveValue(f.roomCode.slice(0, 4));
+  await code.pressSequentially(f.roomCode.slice(4));
+  const second = page.locator('.code-box').nth(1); const box = (await second.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await code.press('Z');
+  await expect(code).toHaveValue(`${f.roomCode[0]}Z${f.roomCode.slice(2)}`);
+  // Typing on goes over the next box; Backspace then takes back what was just typed.
+  await code.press(f.roomCode[2] === 'Y' ? 'X' : 'Y'); await code.press('Backspace');
+  await expect(code).toHaveValue(`${f.roomCode[0]}Z${f.roomCode.slice(3)}`);
+  await code.press('End'); await code.press('Backspace');
+  await expect(code).toHaveValue(`${f.roomCode[0]}Z${f.roomCode.slice(3, 5)}`);
+  await code.fill(f.roomCode);
   // Join looks unavailable until there is a name (aria-disabled), but pressing it still says what is missing.
   await page.getByRole('button', { name: 'Join', exact: true }).click({ force: true });
   await expect(page.getByText('Type a name so the others know who you are.')).toBeVisible();

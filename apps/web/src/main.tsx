@@ -9,10 +9,13 @@ import { lazyPage, OnDemand, prefetchLater } from './lazy-page.js';
 import { onNavigate, replaceWithHome } from './navigation.js';
 import { installDeviceLog } from './diagnostics/capture.js';
 import { setLogLobby } from './diagnostics/recorder.js';
+import { installTextFitting } from './presentation/fit-text.js';
 import './style.css';
 
 // What happens on this device, kept in memory and sent only when something goes wrong or a game ends.
 installDeviceLog();
+// Every text marked to fit its box (the question, answer cards…) is kept fitted, in the room and in the editor alike.
+installTextFitting();
 
 // The editor and the admin menu load only when opened, so phones never download them.
 const EditorShell = lazyPage(() => import('./editor/shell/editor-shell.js').then(module => module.EditorShell));

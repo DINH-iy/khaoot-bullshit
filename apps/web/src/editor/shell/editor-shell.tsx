@@ -100,6 +100,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const [savePoints, setSavePoints] = useState(opening === 'savePoints');
   // Remembered scenes that no longer exist (deleted meanwhile) are dropped once the game is loaded.
   const checked = useRef(false);
+  // The Scene editor's own commands (Reset position, Reset layout), filled in while it is shown.
+  const sceneCommands = useRef<Command[]>([]);
   useEffect(() => { if (!d.definition || checked.current) return; checked.current = true; const keys = new Set(d.definition.nodes.map(node => node.key)); setSelected(current => current.filter(key => keys.has(key))); }, [d.definition]);
   useEffect(() => { rememberPlace(gameId, { view, selected, panel: settings ? 'settings' : inviting ? 'invite' : exporting ? 'export' : savePoints ? 'savePoints' : null }); }, [gameId, view, selected, settings, inviting, exporting, savePoints]);
   const openPanel = (next: 'settings' | 'invite' | 'export' | 'savePoints') => { setSettings(next === 'settings'); setInviting(next === 'invite'); setExporting(next === 'export'); setSavePoints(next === 'savePoints'); };
@@ -217,6 +219,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     ...(rehearse ? [asCommand({ ...rehearse[0]!, label: b('rehearseFromStart') }, 'game', { always: true }), asCommand({ ...rehearse[1]!, label: `${b('rehearse')}: ${rehearse[1]!.label}` }, 'game'), asCommand(rehearse[2]!, 'game')] : []),
     ...(publish?.mayPublish ? [{ key: 'publish', group: 'game' as const, icon: 'upload' as const, label: b('publish'), kbd: KEYS.publish, always: true, run: () => setPanel('publish'), ...(d.issues.length ? { hint: b('problemsFirst', { problems: problemCount }) } : {}) }] : []),
     ...game.map(row => asCommand(row.key === 'versions' ? { ...row, label: b('saveVersion') } : row, 'game', { always: row.key === 'settings' || row.key === 'versions' })),
+    ...(view === 'scene' ? sceneCommands.current : []),
     asCommand(undo, 'game'), asCommand(redo, 'game'), asCommand(themeRow, 'game'), asCommand(helpRow, 'game'), asCommand(feedbackRow, 'game'),
     ...VIEWS.map(entry => ({ key: `view-${entry.view}`, group: 'goTo' as const, icon: entry.icon, label: t(entry.full), kbd: `G ${entry.key}`, always: true, run: () => setView(entry.view) })),
     ...places.map(row => asCommand(row, 'goTo')),
@@ -263,7 +266,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
       {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} />
-        : view === 'scene' ? <SceneView d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
+        : view === 'scene' ? <SceneView commands={sceneCommands} d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
       {/* Bottom left on a laptop: the map's tools and your edits (History). On a phone the dock floats there instead. */}
       {phone ? <PhoneDock {...bar} /> : <div className="editor-corner"><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} />
         <HistoryPanel steps={d.steps} disabled={d.readOnly} keys={`${undo.kbd} / ${redo.kbd}`} onRestore={d.restore} /></div></div>}

@@ -223,7 +223,10 @@
 /* The scene list as a sheet: full rows, a tap goes there. */
 .scene-sheet .scene-list { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; background: none; border: 0; position: static; font-family: var(--ui-font); }
 .scene-sheet .scene-list-head { display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 8px; } .scene-sheet .scene-list-head h2 { flex: 1; margin: 0; font: 650 1.0625rem/1 var(--ui-font); } .scene-sheet .scene-list-head h2 span { font-weight: 400; color: var(--ui-muted); }
-.scene-sheet .scene-list-head button { display: grid; place-items: center; width: 44px; height: 44px; } .scene-sheet .scene-rail-toggle, .scene-sheet .scene-add-after span, .scene-sheet .scene-timeline-detail { display: none; }
+.scene-sheet .scene-list-head button { display: grid; place-items: center; width: 44px; height: 44px; } .scene-sheet .scene-rail-toggle, .scene-sheet .scene-timeline-detail { display: none; }
+/* Board ScenePhoneScenes: “+ Add” in words on the phone's scene list. */
+.scene-sheet .scene-list-head button.scene-add-after { display: inline-flex; align-items: center; gap: 4px; width: auto; padding-inline: 12px; min-height: 40px; border-radius: 10px; background: var(--ui-hover); font-weight: 600; }
+.scene-sheet .scene-list-head button.scene-add-after span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 .scene-sheet ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; } .scene-sheet li { margin: 0; }
 .scene-sheet .scene-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding-block: 6px; padding-right: 10px; border-radius: 12px; text-align: left; font: 500 1rem/1.25 var(--ui-font); }
 .scene-sheet .scene-row.current { background: var(--ui-accent-soft); }
@@ -345,24 +348,17 @@
   .scene-editor > .scene-stage > .preview { align-items: center; } .scene-editor > .scene-stage > .preview > figure.tv { width: 100%; height: auto; flex: 1 1 auto; align-self: center; }
 }
 .scene-editor .scene-canvas .tv-screen { border: 0; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
-.scene-editor .scene-canvas .tv-options:not(.order):not(.scene-slide-answers) { gap: 1.3cqw; margin-top: auto; }
-.scene-editor .scene-canvas .tv-options:not(.scene-slide-answers) > .canvas-answer { min-height: 7.4cqw; box-sizing: border-box; padding: 0 2.4cqw 0 2.9cqw; gap: 1.6cqw; border: 0; border-left: 0; border-radius: 1.3cqw; background: var(--option-accent); color: #fff; font-size: 2.4cqw; font-weight: 700; }
-.scene-editor .scene-canvas .tv-options:not(.scene-slide-answers) > .canvas-answer > .answer-mark { width: 2.4cqw; height: 2.4cqw; border-radius: 0; background: none; color: #fff; font-size: 2.2cqw; }
-.scene-editor .scene-canvas .tv-options:not(.scene-slide-answers) > .canvas-answer .canvas-answer-text > textarea { color: #fff; border: 0; background: none; box-shadow: none; }
-.scene-editor .scene-canvas .tv-options > .canvas-answer input[type=radio] { appearance: none; flex: none; display: grid; place-items: center; width: 2.9cqw; height: 2.9cqw; min-width: 18px; min-height: 18px; margin: 0; border: 2px solid rgb(255 255 255 / .75); border-radius: 50%; background: none; cursor: pointer; }
-.scene-editor .scene-canvas .tv-options > .canvas-answer input[type=radio]:hover:not(:disabled) { border-color: #fff; background: rgb(255 255 255 / .18); }
-.scene-editor .scene-canvas .tv-options > .canvas-answer input[type=radio]:checked { border-color: #fff; background: #fff; }
-.scene-editor .scene-canvas .tv-options > .canvas-answer input[type=radio]:checked::after { content: ''; width: 58%; height: 30%; margin-top: -12%; border: solid var(--option-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
-.scene-editor .scene-canvas .tv-options > .canvas-answer input[type=radio]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* Media: a dashed place under the text while there is none (the corner button stays for a scene that has media). */
 .scene-editor .scene-stage figure.tv > figcaption .canvas-media-button.no-media { display: none; }
 .simple-stage .canvas-media-drop { display: none; }
-.editor .scene-editor .scene-canvas .canvas-media-drop { justify-self: center; align-self: center; display: flex; align-items: center; justify-content: center; gap: 1.2cqw; width: 39.5cqw; height: 10cqw; min-height: 0; margin: 1.4cqw auto 0; padding: 0; border: 1px dashed rgb(255 255 255 / .28); border-radius: 1.3cqw; background: none; color: rgb(255 255 255 / .75); font: 600 1.7cqw/1 var(--ui-font); cursor: pointer; }
+.editor .scene-editor .scene-canvas .canvas-media-drop { justify-self: center; align-self: center; display: flex; align-items: center; justify-content: center; gap: 1.2cqw; width: 39.5cqw; height: 10cqw; min-height: 0; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 0 1.2cqw; border: 1px dashed rgb(255 255 255 / .28); border-radius: 1.3cqw; background: none; color: rgb(255 255 255 / .75); font: 600 1.7cqw/1 var(--ui-font); cursor: pointer; }
+.editor .scene-editor .scene-canvas .canvas-media-drop > .app-icon { flex: none; }
+.editor .scene-editor .scene-canvas .canvas-media-drop > [data-fit-text] { min-width: 0; font-size: calc(1.7cqw * var(--fit)); line-height: 1.2; }
 .editor .scene-editor .scene-canvas .canvas-media-drop:hover { border-color: rgb(255 255 255 / .6); color: #fff; background: rgb(255 255 255 / .06); }
 /* The stage stacks its parts; answers sit at the bottom as on the shared screen. The canvas has no own "+ Answer": that is in the panel. */
-.scene-editor .scene-canvas .tv-screen { display: flex; flex-direction: column; aspect-ratio: 16 / 9; }
-.scene-editor .scene-canvas .tv-screen > .canvas-countdown { align-self: flex-start; }
-.scene-editor .scene-canvas .canvas-answer-text { border: 0; border-radius: 0; background: none; }
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen { display: flex; flex-direction: column; aspect-ratio: 16 / 9; }
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .canvas-countdown { align-self: flex-start; }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer-text { border: 0; border-radius: 0; background: none; }
 @media (min-width: 1001px) { .scene-editor .scene-canvas .canvas-add-answer { display: none; } }
 
 /* A quiz question's fields (board SceneDesktop): two fields side by side; answers as rows with grip, mark, text, “Correct?” and ×. */
@@ -423,15 +419,70 @@
 /* The waveform switch sits on the line of the size field next to it. */
 .editor .scene-editor .scene-props .scene-media-layout > label.choice:not(.ed-checks .choice) { align-items: center; align-self: end; min-height: 34px; padding: 0; }
 
-/* A question on the stage as the room shows it (canvas page 17; scene-preview.tsx): the part's number and the kind of round
-   top left, the ring clock top right. Sizes follow the stage's width (the boards' 1440). */
-.tv-screen[data-question] { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1)); }
-.tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; gap: calc(14 * var(--qu)); margin: 0; min-height: calc(34 * var(--qu)); }
-.tv-screen[data-question] .canvas-kicker { margin-inline: auto; color: var(--r-accent); font-size: calc(15 * var(--qf)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+/* A question on the stage as the room's shared screen shows it (room/question-stage.css, boards QTv_* and SceneDesktop):
+   the board's 1440 × 810 layout scaled to the stage's width. The part's number top left, the clock top right, the kind
+   of round over the question, the question in a box of at most four lines, the answers as the room's own cards. Every
+   text fits its box (presentation/fit-text.ts), so nothing runs over another part. */
+.scene-canvas .tv-screen { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1)); }
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen[data-question] { position: relative; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
+.tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; gap: calc(14 * var(--qu)); margin: 0; min-height: calc(66 * var(--qu)); padding-right: calc(86 * var(--qu)); }
+.tv-screen[data-question] .canvas-kicker { display: block; margin: 0 auto calc(-8 * var(--qu)); color: var(--r-accent); font-size: calc(15 * var(--qf)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+.tv-screen[data-question] > .canvas-question-head > .canvas-kicker { margin: 0 auto; }
 .tv-screen[data-question] .q-screen-chip { font-variant-numeric: tabular-nums; }
-.tv-screen[data-question] > .timer.q-ring, .tv-screen[data-question] > .canvas-countdown:has(.q-ring) { position: absolute; top: calc(30 * var(--qu)); right: calc(40 * var(--qu)); margin: 0; }
-.tv-screen[data-question]:has(> .timer.q-ring, > .canvas-countdown .q-ring) { position: relative; }
+/* The clock in the head's right corner, ring or words, as on the room's screen (.q-screen-timer). */
+.tv-screen[data-question] > :is(.timer, .canvas-countdown) { position: absolute; z-index: 2; top: calc(40 * var(--qu)); right: calc(56 * var(--qu)); display: grid; place-items: center; min-width: calc(66 * var(--qu)); min-height: calc(66 * var(--qu)); margin: 0; }
+.tv-screen[data-question] > .canvas-countdown > .timer:not(.q-ring), .tv-screen[data-question] > .timer:not(.q-ring) { margin: 0; font-size: calc(26 * var(--qf)); white-space: nowrap; }
 .tv-screen[data-question] .timer.q-ring { display: grid; place-items: center; font-size: inherit; }
+/* The question: centred, at most 1100 wide and 160 high (four lines), shrunk to fit like the room's heading. */
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen[data-question] > .scene-composition { flex: none; }
+.tv-screen[data-question] .composition-copy { gap: calc(22 * var(--qu)); justify-items: center; }
+.tv-screen[data-question] .composition-copy > .canvas-box-frame:has(> .canvas-main-text) { width: min(100%, calc(1100 * var(--qu))); }
+.scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text:not([data-fixed]) { max-height: calc(160 * var(--qu)); }
+.scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text { --slide-text-weight: 800;
+  font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); line-height: 1.15; }
+/* A fitted text's parts all take the box's size (the fitted scale is on the box only). */
+.scene-canvas .canvas-text-box[data-fit-text] > :is(textarea, .canvas-text-reading, .canvas-text-anchor),
+.scene-canvas .canvas-text-box[data-fit-text]::after { font-size: inherit; line-height: inherit; font-weight: inherit; max-height: inherit; }
+.scene-canvas .canvas-text-box[data-fit-text] { align-content: safe center; }
+
+/* Answers: the room's own cards (room.css .options-board, with the game's colours, finish and marks), in the board
+   layout's sizes. A card the author moved keeps the same look; only its place, size and turn are its own. */
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board { flex: none; margin-top: auto; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board.order { grid-template-columns: minmax(0, 1fr); }
+:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.canvas-answer { position: relative; display: flex; align-items: center; gap: calc(18 * var(--qu)); height: calc(110 * var(--qu)); box-sizing: border-box; padding: calc(8 * var(--qu)) calc(28 * var(--qu));
+  border-radius: min(calc(22 * var(--qu)), var(--r-radius)); font-size: calc(34 * var(--qf)); font-weight: 800; line-height: 1.15; overflow-wrap: normal; }
+:is(.scene-editor, .simple-stage) .scene-canvas .options-board[data-columns="3"] > li.canvas-answer { height: calc(120 * var(--qu)); }
+/* The empty slot a moved card leaves keeps the row's height. */
+:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.answer-slot-placeholder { height: calc(110 * var(--qu)); min-height: 0; padding: 0; }
+:is(.scene-editor, .simple-stage) .scene-canvas .options-board[data-columns="3"] > li.answer-slot-placeholder { height: calc(120 * var(--qu)); }
+:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.canvas-answer > .answer-mark { font-size: calc(20 * var(--qf)); }
+:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.canvas-answer .canvas-answer-text { flex: 1 1 0; align-self: stretch; min-width: 0; display: grid; font-size: calc(1em * var(--fit)); --slide-text-weight: 800; color: inherit; border: 0; border-radius: 0; background: none; }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer .canvas-answer-text :is(.canvas-text-anchor, .canvas-text-reading, textarea),
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer .canvas-answer-text::after { align-self: stretch; padding: 0.1em 0.12em; min-height: 0; line-height: 1.15; color: inherit; text-align: start; white-space: pre-wrap; overflow-wrap: normal; }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer .canvas-answer-text > textarea { overflow: hidden; border: 0; background: none; box-shadow: none; }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio] { appearance: none; flex: none; display: grid; place-items: center; width: calc(42 * var(--qu)); height: calc(42 * var(--qu)); min-width: 18px; min-height: 18px; margin: 0; border: 2px solid rgb(255 255 255 / .75); border-radius: 50%; background: none; cursor: pointer; }
+.room.tiles-outline .scene-canvas .canvas-answer input[type=radio], .scene-canvas .room.tiles-outline .canvas-answer input[type=radio] { border-color: color-mix(in srgb, var(--r-text) 60%, transparent); }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:hover:not(:disabled) { border-color: currentColor; background: rgb(255 255 255 / .18); }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:checked { border-color: #fff; background: #fff; }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:checked::after { content: ''; width: 58%; height: 30%; margin-top: -12%; border: solid var(--option-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* The same question layout in the other previews (Try this scene, Look & feel): the room's screen at the preview's size. */
+.preview:not(.scene-canvas) .tv-screen[data-question] { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1));
+  position: relative; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); overflow: hidden; }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .scene-composition { flex: none; }
+.preview:not(.scene-canvas) .tv-screen[data-question] .composition-copy > p[data-fit-text] { justify-self: center; width: min(100%, calc(1100 * var(--qu))); max-height: calc(160 * var(--qu)); margin: 0;
+  font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); font-weight: 800; line-height: 1.15; text-align: center; }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board { flex: none; display: grid; margin: auto 0 0; padding: 0; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board.order { grid-template-columns: minmax(0, 1fr); }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board > li { display: flex; align-items: center; gap: calc(18 * var(--qu)); height: calc(110 * var(--qu)); min-height: 0; box-sizing: border-box;
+  padding: calc(8 * var(--qu)) calc(28 * var(--qu)); border-radius: min(calc(22 * var(--qu)), var(--r-radius)); font-size: calc(34 * var(--qf) * var(--fit)); font-weight: 800; line-height: 1.15; }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-columns="3"] > li { height: calc(120 * var(--qu)); }
+.preview:not(.scene-canvas) .tv-screen[data-question] > .options-board > li > .answer-mark { font-size: calc(20 * var(--qf)); }
+/* The screen keeps its 16:9 at the width it is given: long texts fit inside it, they never widen the dialog. */
+.try-both .try-body { min-width: 0; }
+.try-both .try-body .tv-screen { contain: size; }
 .try-both .try-body .tv-screen { border: 0; border-radius: 12px; box-shadow: 0 20px 50px rgb(0 0 0 / .18); }
 .try-both .try-body .phone { justify-self: center; width: 100%; }
 
@@ -468,6 +519,8 @@
 .tv-screen > .minigame-preview > .minigame-preview-kicker { display: block; order: -3; justify-self: center; margin: 4cqw 0 0; font: 700 max(11px, 1.6cqw)/1.2 var(--ui-font, inherit); letter-spacing: .08em; text-transform: uppercase; text-align: center; color: var(--cover-glow); }
 .tv-screen > .minigame-preview > .minigame-preview-symbol { order: -2; justify-self: center; margin-inline: auto; width: clamp(56px, 13cqw, 96px); border: 0; border-radius: 24%; background: linear-gradient(135deg, var(--cover-glow), var(--cover-dark)); color: #fff; font-size: clamp(1.4rem, 6cqw, 3rem); }
 .tv-screen > .minigame-preview > :is(.speed-run-board, .brick-map-preview, .graph-chart, canvas, svg) { justify-self: center; }
+/* The Brick Rally map fits the slide: sized by the slide's width, not the window's height. */
+.tv-screen > .minigame-preview > canvas.brick-board { width: 24cqw; max-width: 100%; }
 .tv-screen > .minigame-preview > .minigame-preview-copy { justify-self: center; justify-items: center; width: 100%; max-width: 34em; margin-inline: auto; text-align: center; }
 .tv-screen > .minigame-preview > .minigame-preview-copy h3 { display: none; }
 .tv-screen > .minigame-preview > .minigame-preview-copy p { font-size: max(13px, 2.2cqw); line-height: 1.45; }
@@ -492,3 +545,43 @@
 .duel-stage-pair i { width: 9cqw; aspect-ratio: 1; border-radius: 50%; background: var(--a1, #f59e0b); }
 .duel-stage-pair i.two { background: var(--a4, #22c55e); }
 .duel-stage-pair b { font-size: max(18px, 4cqw); color: var(--r-accent); }
+
+/* Board SceneCanvas footer: what the mouse and keys do with the selected item. */
+.scene-editor .canvas-hints { margin: 8px 0 0; text-align: center; color: var(--ui-muted); font-size: .72rem; visibility: hidden; }
+.scene-editor .canvas-hints[data-shown] { visibility: visible; }
+
+/* A drawing round (board SceneTypeDrawing): the strokes and Draw blind as rows, the doodle to finish as a card. */
+.scene-props .drawing-fields { display: grid; gap: 14px; }
+.scene-props .doodle-card { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-panel); }
+.scene-props .doodle-card-head { display: flex; align-items: center; gap: 12px; margin: 0; font: 600 .9375rem/1.3 var(--ui-font); color: var(--ui-text); }
+.scene-props .doodle-card-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: light-dark(#fce7f3, #3b1a2c); color: light-dark(#db2777, #f9a8d4); }
+.scene-props .doodle-card-text { margin: 0; font: 400 .8125rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.scene-props .doodle-card .actions { display: flex; gap: 8px; }
+.editor .scene-editor .scene-props .doodle-card .doodle-card-action { flex: 1; justify-content: center; }
+
+/* Team names (board SceneTypeTeams): rows with grip, the team's colour dot and ×; + Add team as a dashed row. */
+.scene-props .team-row .team-dot { flex: none; width: 10px; height: 10px; margin-inline: 4px 2px; border-radius: 50%; }
+.editor .scene-editor .scene-props :is(.team-name-fields, .wheel-scene-fields) .team-add { justify-content: center; width: 100%; min-height: 36px; border: 1px dashed var(--ui-border-strong); background: none; color: var(--ui-text); }
+.editor .scene-editor .scene-props :is(.team-name-fields, .wheel-scene-fields) .team-add:hover:not(:disabled) { background: var(--ui-hover); }
+
+/* Board SceneTypeWheel: the wheel's slices with “Edits the wheel everywhere” beside the heading, and a wide Test spin. */
+.scene-props .wheel-scene-fields .wheel-entries-head { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 0; }
+.scene-props .wheel-scene-fields .wheel-entries-head span + span { color: var(--ui-text-muted); font-weight: 400; }
+.editor .scene-editor .scene-props .wheel-scene-fields .wheel-test-wide { justify-content: center; width: 100%; min-height: 36px; }
+.scene-stage .canvas-wheel { width: min(28cqw, 46cqh); margin: 1.5cqh auto 0; flex: none; }
+.scene-stage .canvas-wheel .wheel-frame { width: 100%; }
+.scene-stage .canvas-wheel .wheel-disc { border-width: max(3px, .6cqw); box-shadow: none; }
+.scene-stage .canvas-wheel .wheel-pointer { border-left-width: 1.2cqw; border-right-width: 1.2cqw; border-top-width: 2.2cqw; top: -.6cqw; }
+.scene-stage .canvas-wheel .wheel-label { display: none; }
+.scene-stage .canvas-wheel .wheel-frame::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #fff; }
+.scene-stage .canvas-teams { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2cqw; margin: 1.5cqh auto 0; max-width: 80cqw; }
+.scene-stage .canvas-team { display: grid; justify-items: center; align-content: center; gap: 1.2cqw; width: 19cqw; min-height: 11.5cqw; border-radius: 1cqw; color: #fff; }
+.scene-stage .canvas-team b { font-size: 1.4cqw; font-weight: 700; }
+.scene-stage .canvas-team-dots { display: flex; gap: .8cqw; }
+.scene-stage .canvas-team-dots i { width: 2.2cqw; aspect-ratio: 1; border-radius: 50%; background: #fff; }
+/* Board MinigameRule: the shared − value unit + control keeps its own compact size inside the panel's form styles. */
+.editor .scene-props .ui-stepper input[type="text"] { width: 44px; min-height: 0; height: 34px; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.editor .scene-props .ui-stepper button { width: 32px; height: 34px; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.editor .scene-props .ui-stepper-unit { padding-right: 4px; }
+.scene-props .duel-card .duel-card-actions { display: block; }
+.scene-props .duel-card .duel-card-actions > button { width: 100%; justify-content: center; }

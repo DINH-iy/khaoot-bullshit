@@ -13,12 +13,12 @@ Each was built one way so work could go on; say if it should be the other.
 2. **Games made on 8–9 December** in Studio keep the star-first answer shapes and raised tiles they were made with (newer ones get the boards' shapes on flat tiles). Update them? (Owner, 9 Dec: not yet.)
 
 **Older, still open**
-3. **Room closed** (board StRoomGone): today a phone whose room closed goes straight back to the join screen. Should it stay on a “This room is closed · you came 2nd” page?
+3. **Room closed** (board StRoomGone): today a phone whose room closed goes straight back to the join screen. Should it stay on a “This room is closed · you came 2nd” page? (Owner, 10 Dec: yes, build the page in step 4.6.)
 4. **GIFs in the chat** need a KLIPY API key (kept on the server) and a check of its terms. Get one?
 5. **Break icon**: the default break mark is a pause icon / 🚬 text; the board draws a cigarette. Changing the default changes existing games.
 6. **More or Menu**: the dock's first item is *More* in the lobby and *Menu* in a game, as the boards do. Pick one.
 7. **Any minigame alone or as a challenge** (★ in FEATURES.md, “Minigames · 19” in side games, “Minigame” in the challenge grid): server and screens, a big piece. When?
-8. **“Guess the number”** (Simple editor template, and the number rounds QPhone_number / QTv_number) needs a new round type on the server. Build it?
+8. **“Guess the number”** (Simple editor template, and the number rounds QPhone_number / QTv_number) needs a new round type on the server. Build it? (Owner, 10 Dec: yes, build it in step 4.1.)
 9. **Your own awards** (DlgAwardsCustom) need a new kind of award in the game file. Build it?
 10. **Foundation details** (board 00), each OK or “match the board”: toast 44 px (board image 56, its source 44); undo countdown a ring (board a pie); warning toast has ✕; locked switch faded (board full accent); list rows 56 px (board 52); list-row icon square purple (board grey); switch rows 3–4 px taller; avatar colours by name (board by position); phone sheet tabs scroll (board wraps); key chip 18 px (board 26); ••• heavier; `/?components` without hex captions; cover corner icon heavier.
 11. **ActionMenu** (editor/controls/action-menu.tsx) still has a ▾ text caret and no grow-from-corner motion. Do it now or with the screens that use it?
@@ -65,17 +65,9 @@ Each was built one way so work could go on; say if it should be the other.
 - The avatar in the owner bar shows O (owner) or E (editor), not the person's initial: the host menu does not know the signed-in person's name.
 
 **Editor (step 7)**
-- Scene editor, Content tab: *Moves on* on info scenes, the doodle card, team-name rows with grip and dot, *The team votes*, *Test spin* in the wheel's tab, the add-media row's words per type.
-- Canvas: the board's text toolbar over a selected text; the round's own timer ring, “4 / 8” counter and kicker (with 4.1's stage).
-- Points tab: board's *On a tie* and *How points are given* (not settings of the app); the summary line on top is not on the board.
-- Music tab: *Volume in this scene* and *Edit the game playlist…* (with the mixer); *Advanced mix* stays until then.
-- *Try this scene* says so on every non-minigame scene (board: “Try question 4”). SceneTry: no “SHARED SCREEN” caption and no phone model line in the head. SceneDesktopPhone: the phone model is a select (board: one line).
-- Minigame scene: *On the screens* as *Title* and *How to play*; games with their own picture (course, map, graph) show it; the rules in a shared `MinigameRule` control; *Configure minigame* is still there next to the rules (two places for the same settings); a minigame draw keeps the old panel; the duel's game card and tabs (SceneTypeDuel); Brick Rally's map as a card in the panel; 8-ball's summary line.
-- Media: “Uses 0.2 MB of your 1.7 GB left” in the save dialog; *Saved* as a toast with Undo (today a line in the library).
-- Graph library: with real graphs, *With answer / What players see*, *Use this graph* for a scene.
-- Phone: the scene list's *+ Add* (today a +).
-- Dialogs: round sounds as chips with ▶ (DlgRoom); *Add songs from the library* as a multi-pick list (DlgMusicAdd); the phone Help's four tabs; DlgPhoneShare's faces and the wide *Copy link* button.
-- Simple editor (left for later by the owner): the stage still has answer fields (board: the plain TV with tiles and a ✓); *Picture* is the old media box (board: *Add a picture*); *Music* is today's fields (board: one select); answer marks without their shape; parts on a phone as numbers (board: a sheet); *Try it* without the phone preview.
+- Canvas: the round's own timer ring, “4 / 8” counter and kicker (with 4.1's stage).
+- Music tab: *Volume in this scene* and *Edit the game playlist…* come with the mixer (6.5, 7.8); *Advanced mix* stays until then.
+- Media: “Uses 0.2 MB of your 1.7 GB left” in the save dialog.
 
 **Everywhere**
 - Board icons: still to do in Game settings parts, Look parts, host and room screens and the phone dock; `docs/design/style.md` still says “one icon set: Lucide”. Emoji still used as UI icons in side games, admin, game symbols and a few editor spots.

@@ -29,14 +29,15 @@ import { DrawingFields } from './fields/drawing-fields.js';
 import { DuelFields } from './fields/duel-fields.js';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { INSPECTOR_TEXTS } from './inspector.text.js';
+import { PANEL_TEXTS } from './panel.text.js';
 import type { SceneContentTarget } from './text-edits.js';
 import { SceneTextSettings } from './fields/text-boxes.js';
-import { sceneSlideImages, setSlideImages } from './slide-image-edits.js';
+import { defaultSlideImagePlace, sceneSlideImages, setSlideImages } from './slide-image-edits.js';
 import { SlideImageSettings } from './fields/slide-image-settings.js';
 import { MediaField } from './fields/media-field.js';
 import { MEDIA_TEXTS } from './fields/media.text.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
-import { DEFAULT_TEAM_NAMES, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
+import { DEFAULT_TEAM_NAMES, defaultTeamColor, isMinigameKey, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { gameName } from '../../presentation/catalog.text.js';
 import { drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
@@ -78,9 +79,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const images = sceneSlideImages(stage);
   const addSlidePicture = (item: LibraryItem) => {
     const key = uniqueKey('picture', images.map(image => image.key));
-    const offset = images.length % 4 * 7;
     edit(current => setSlideImages(current, [...sceneSlideImages(current),
-      { key, id: item.id, x: 65 - offset, y: 48 + offset, width: 25, rotation: 0 }]), 'slide-images');
+      { key, id: item.id, ...defaultSlideImagePlace(images.length) }]), 'slide-images');
     selectImage(key);
     closeMedia();
   };
@@ -104,11 +104,12 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const hasTeamSetup = node.stages.slice(0, index).some(part => part.kind === 'teams') ||
     (node.key !== definition.startNodeKey && incoming.length > 0 && incoming.every(edge =>
       definition.nodes.find(candidate => candidate.key === edge.from)?.stages.some(part => part.kind === 'teams')));
-  const b = useTexts(BAR_TEXTS);
+  const b = useTexts(BAR_TEXTS); const panel = useTexts(PANEL_TEXTS);
   const routeVotes = stage.kind === 'route' && (stage['decide'] as { method?: string }).method !== 'draw';
   const quiz = stage.kind === 'collect' && input?.kind === 'choice';
   // The timer sits with the players (or with who decides), except on a quiz question, where it is part of the question.
-  const timerApart = (hasPlay && !quiz) || stage.kind === 'info' || routeVotes;
+  // An info scene says how it moves on in its Content tab (board SceneType: Moving on), so it has no Players & time tab.
+  const timerApart = (hasPlay && !quiz) || routeVotes;
   const timerField = timed && stage.kind !== 'minigame' && <label className="ed-inline">{t(stage.kind === 'duel' ? 'bettingTime' : isDrawScene(stage) ? 'drawTimer' : 'timer')}
         <span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
           placeholder={t('none')} value={toSeconds(stage.durationMs)}
@@ -138,7 +139,9 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         {label}{key === 'content' && problems > 0 && <span className="panel-tab-dot" role="img" aria-label={b('hasProblem')} />}</button>)}</div>
     <div className={`panel-tab-body tab-${tab}`} role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${tab}`}>
     {tab === 'content' && <>
-      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameFields part="card" onTry={onTry} definition={definition} node={node} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3></>}
+      {stage.kind === 'duel' && !poolStage && <DuelFields part="card" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
+      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameFields part="card" onTry={onTry} definition={definition} node={node} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3>
+        <MinigameTitle stage={stage} readOnly={readOnly} onChange={prompt => edit(current => ({ ...current, prompt }), 'prompt')} /></>}
       {stage.kind === 'info' && textTarget !== 'titleStyle' && <label className="info-title">{t('title')}<input value={String(stage.title ?? '')} maxLength={120} disabled={readOnly}
         onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
       <SceneTextSettings key={group} stage={stage} selectedTarget={textTarget} onSelect={selectText} measurePlacement={measureTextPlacement} edit={edit} readOnly={readOnly} />
@@ -152,7 +155,13 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         onSlideImage={images.length < MAX_SLIDE_IMAGES ? addSlidePicture : undefined} onChange={next => edit(() => next, 'media')}>
         {!readOnly && <SlideImageSettings key={`pictures-${group}`} stage={stage} selected={selectedImage} select={selectImage} edit={edit} />}
       </MediaField>}
-      {!timerApart && !quiz && timerField}
+      {!timerApart && !quiz && stage.kind !== 'info' && timerField}
+      {stage.kind === 'info' && !isWheelScene(stage) && <section className="panel-group" aria-label={panel('movingOn')}><h3 className="panel-group-head">{panel('movingOn')}</h3>
+        <Segmented label={panel('movesOn')} value={stage.durationMs ? 'timer' : 'host'} choices={[{ value: 'host', label: panel('hostContinues') }, { value: 'timer', label: panel('afterTimer') }]}
+          onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'timer') next.durationMs = current.durationMs || 30_000; else delete next.durationMs; return next; }, 'timer')} />
+        {Boolean(stage.durationMs) && <label className="ed-inline">{panel('shownFor')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
+          value={toSeconds(stage.durationMs)} onChange={event => { const ms = toMs(event.target.value); if (ms) edit(current => ({ ...current, durationMs: ms }), 'timer'); }} />{panel('sec')}</span></label>}
+      </section>}
 
       {stage.kind === 'collect' && input?.kind === 'choice' && <QuizAnswerFields definition={definition} node={node} index={index} input={input} scoring={scoring} timerField={!timerApart && timed ? toSeconds(stage.durationMs) : null}
         readOnly={Boolean(readOnly)} edit={edit} selectAnswer={selectAnswer} />}
@@ -203,7 +212,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         : stage.kind === 'duel' && <DuelFields part="settings" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
       {stage.kind === 'route' && <RouteFields part="options" definition={definition} node={node} stage={stage} onChange={onChange} />}
       {stage.kind === 'teams' && <PickTeamsFields definition={definition} node={node} stage={stage} onChange={(next, field) => edit(() => next, field)} />}
-      {isWheelScene(stage) && <WheelOfScene definition={definition} stage={stage} onChange={onChange} />}
+      {isWheelScene(stage) && <WheelOfScene definition={definition} stage={stage} onChange={onChange} onStage={change => edit(change, 'spin')} />}
       {extra}
     </>}
     {tab === 'deciding' && <>
@@ -295,6 +304,20 @@ function withNames(form: Form): Form {
  * The team names of a Pick teams scene, one field per team. An empty field is the standard name (shown greyed);
  * all standard names again means no own names at all.
  */
+/**
+ * Board Minigame, On the screens: the title the screens show. Empty shows the game's own name (in grey) and saves it,
+ * as a scene always has a title.
+ */
+function MinigameTitle({ stage, readOnly, onChange }: { stage: Stage; readOnly: boolean; onChange: (prompt: string) => void }) {
+  const panel = useTexts(PANEL_TEXTS);
+  const standard = typeof stage['game'] === 'string' && isMinigameKey(stage['game']) ? gameName(stage['game']) : '';
+  const saved = String(stage['prompt'] ?? '');
+  const [typed, setTyped] = useState(saved === standard ? '' : saved);
+  useEffect(() => setTyped(current => (current.trim() || standard) === saved ? current : saved === standard ? '' : saved), [saved, standard]);
+  return <label>{panel('minigameTitle')}<input value={typed} placeholder={standard} maxLength={120} disabled={readOnly}
+    onChange={event => { setTyped(event.target.value); onChange(event.target.value.trim() ? event.target.value : standard || saved); }} /></label>;
+}
+
 function TeamNameFields({ form, onChange }: { form: Form; onChange: (form: Form) => void }) {
   const count = formCount(form); const standard = DEFAULT_TEAM_NAMES.slice(0, count);
   const stored = Array.from({ length: count }, (_, index) => form.names?.[index] ?? standard[index]!);
@@ -310,9 +333,41 @@ function TeamNameFields({ form, onChange }: { form: Form; onChange: (form: Form)
   };
   const shown = Array.from({ length: count }, (_, index) => (typed[index] ?? '').trim() || standard[index]!);
   const repeated = new Set(shown.map(name => name.toLowerCase())).size !== shown.length;
-  return <fieldset className="team-name-fields"><legend>{t('teamNames')}</legend>
-    {Array.from({ length: count }, (_, index) => <label key={index} className="ed-inline">{t('teamNameN', { number: index + 1 })}
-      <input value={typed[index] ?? ''} placeholder={standard[index]} maxLength={30} onChange={event => change(index, event.target.value)} /></label>)}
+  const panel = useTexts(PANEL_TEXTS);
+  const [dragged, setDragged] = useState<number | null>(null);
+  // Board SceneTypeTeams: a row per team (grip, its colour, its name, remove) and + Add team under them.
+  const withTeams = (names: string[], split: Form['split']) => {
+    const copy: Form = { ...form, split };
+    const standardNow = DEFAULT_TEAM_NAMES.slice(0, names.length);
+    if (names.every((name, at) => name === standardNow[at])) delete copy.names; else copy.names = names;
+    onChange(copy);
+  };
+  const remove = (index: number) => {
+    const names = shown.filter((_, at) => at !== index);
+    withTeams(names, form.split.kind === 'count' ? { kind: 'count', teams: count - 1 } : { kind: 'sizes', sizes: form.split.sizes.filter((_, at) => at !== index) });
+  };
+  const add = () => {
+    const name = DEFAULT_TEAM_NAMES.find(candidate => !shown.some(taken => taken.toLowerCase() === candidate.toLowerCase())) ?? `${count + 1}`;
+    withTeams([...shown, name], form.split.kind === 'count' ? { kind: 'count', teams: count + 1 }
+      : { kind: 'sizes', sizes: [...form.split.sizes.filter(size => size !== 'rest'), form.split.sizes.includes('rest') ? 'rest' : (form.split.sizes.at(-1) ?? 2)] });
+  };
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= count || from === to) return;
+    const names = [...shown]; const [name] = names.splice(from, 1); names.splice(to, 0, name!);
+    withTeams(names, form.split);
+  };
+  return <fieldset className="team-name-fields answer-rows"><legend>{t('teamNames')}</legend>
+    {Array.from({ length: count }, (_, index) => <div key={index} className={`option-row answer-row team-row${dragged === index ? ' dragging' : ''}`}
+      onDragOver={event => { if (dragged !== null && dragged !== index) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
+      onDrop={event => { event.preventDefault(); if (dragged !== null) move(dragged, index); setDragged(null); }}>
+      <button type="button" className="answer-grip" draggable aria-label={panel('moveTeam', { number: index + 1 })}
+        onDragStart={event => { setDragged(index); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(index)); }} onDragEnd={() => setDragged(null)}
+        onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); move(index, index - 1); } else if (event.key === 'ArrowDown') { event.preventDefault(); move(index, index + 1); } }}><Icon name="grip" size={14} /></button>
+      <span className="team-dot" aria-hidden="true" style={{ background: defaultTeamColor(shown[index]!, index) }} />
+      <input aria-label={t('teamNameN', { number: index + 1 })} value={typed[index] ?? ''} placeholder={standard[index]} maxLength={30} onChange={event => change(index, event.target.value)} />
+      <button type="button" className="icon-button danger-icon" disabled={count <= 2} aria-label={panel('removeTeam', { number: index + 1 })} onClick={() => remove(index)}><Icon name="x" size={14} /></button>
+    </div>)}
+    <button type="button" className="small-button team-add" disabled={count >= DEFAULT_TEAM_NAMES.length} onClick={add}><Icon name="plus" size={14} />{panel('addTeam')}</button>
     {repeated && <p role="alert" className="error">{t('sameNames')}</p>}
     <p className="hint">{t('teamNamesHint')}</p>
   </fieldset>;

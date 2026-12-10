@@ -139,3 +139,11 @@
 @media (max-width: 640px) { .brick-map-editor .brick-map-content { grid-template-columns: 1fr; } }
 /* Inside the editor its touch-size rule for buttons made each tile 44 px high and the map four times too tall. */
 .editor .brick-map-editor .brick-grid button.brick-tile, .room .brick-map-editor .brick-grid button.brick-tile { min-height: 0; min-width: 0; }
+/* Board MinigameSpec: the map as a card in the editor's Rules. */
+.brick-map-card { padding: 10px; border: 1px solid var(--ui-border, rgb(0 0 0 / .12)); border-radius: 12px; }
+.brick-map-card-head { display: flex; align-items: center; gap: 12px; }
+.brick-map-card-head > :first-child { flex: none; width: 64px; border-radius: 8px; overflow: hidden; }
+.brick-map-card-head > :first-child canvas { display: block; width: 100%; height: auto; }
+.brick-map-card-head > span { display: grid; flex: 1; min-width: 0; }
+.brick-map-card-head small { color: var(--ui-muted, #71717a); }
+.brick-map-card .actions { display: flex; flex-wrap: wrap; gap: 6px; }
