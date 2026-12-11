@@ -30,7 +30,8 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
 // The organiser's light or dark choice; players' phones follow their device and the game's look.
 const start = new URLSearchParams(location.search);
-if (start.get('edit') || start.has('admin') || start.has('host')) applyTheme();
+// The test bench's own bar and frames are organiser chrome too (boards Bench_4, Bench_2dark); its host screen and phones keep their own look.
+if (start.get('edit') || start.has('admin') || start.has('host') || (start.has('bench') && !start.has('room'))) applyTheme();
 
 /** The screen for the current address. The arcade moves between its lobby and rounds without a page reload. */
 function App() {

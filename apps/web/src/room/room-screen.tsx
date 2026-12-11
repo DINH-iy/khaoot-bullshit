@@ -227,7 +227,11 @@ export function RoomScreen() {
     if (state.players.filter(player => player.connected).length < autoStartPlayers) return;
     const key = `party_autostart_${state.view.sessionId}`;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* this visit only */ }
-    autoStarted.current = true; command('session.start');
+    // `&at=<scene>` (Try this question on the whole game): start at that scene's first question (the server decides).
+    const at = autoStartAt ? state.benchQuestions?.find(question => question.nodeKey === autoStartAt && (!autoStartStage || question.stageKey === autoStartStage))
+      ?? state.benchQuestions?.find(question => question.nodeKey === autoStartAt) : undefined;
+    autoStarted.current = true;
+    if (at) command('stage.jump', { nodeKey: at.nodeKey, stageKey: at.stageKey }); else command('session.start');
   });
   const graphText = useTexts(GRAPH_TEXTS);
   const poolText = useTexts(HOSTED_POOL_TEXTS); const playText = useTexts(PLAY_TEXTS);
@@ -931,6 +935,7 @@ type SettingsTab = RoomSettingsPart;
 const onBench = first.searchParams.get('bench') === '1' && typeof window !== 'undefined' && window.top !== window.self;
 // (`&bench=real`: on the bench with real phones joining too, so the join strip stays.)
 /** “Try this question” on the bench (`&autostart=<phones>`): start as soon as that many players are in. */
+const autoStartAt = first.searchParams.get('at'); const autoStartStage = first.searchParams.get('atStage');
 const autoStartPlayers = (() => { const value = Number(first.searchParams.get('autostart')); return window.top !== window.self && Number.isInteger(value) && value >= 1 ? value : 0; })();
 
 /** Slow: the last three round trips took more than 400 ms on average (the connection dot turns orange). */

@@ -112,7 +112,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
           void emit('room.sync', { sessionId }).then(data => {
             const state = RoomSnapshotSchema.parse(data); if (!mounted) return;
             latestRef.current = state; setSnapshot(state);
-            if (basisOf(state) !== basisRef.current) { remember(); setMessage(r('changedBefore')); return; }
+            // A bench jump (go to that question) means the same whatever the round was doing, so it is always sent again.
+            if (command.type !== 'stage.jump' && basisOf(state) !== basisRef.current) { remember(); setMessage(r('changedBefore')); return; }
             const next = { ...command, commandId: crypto.randomUUID(), expectedRevision: state.view.revision } as GameCommand;
             remember(next); transmit(next, attempt + 1);
           }).catch(() => { if (mounted) { remember(); setMessage(r('notConfirmedCheck')); requestSync(); } });

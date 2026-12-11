@@ -6,27 +6,29 @@ Cleaned up 9 December 2026: the per-board working list (`screenshots/design-comp
 
 ## 1. Decisions for the owner
 
-Each was built one way so work could go on; say if it should be the other.
+None open. The owner answered all 17 on 11 December 2026; the lasting rules are in BUILD_PLAN.md (*Owner's decisions*), the work they started is in the sections below.
 
-**About the screens built 8–9 December**
-1. **Simple editor**: should its users get a simpler *Your games* page? (Owner, 9 Dec: decide later.)
-2. **Games made on 8–9 December** in Studio keep the star-first answer shapes and raised tiles they were made with (newer ones get the boards' shapes on flat tiles). Update them? (Owner, 9 Dec: not yet.)
-
-**Older, still open**
-3. **GIFs in the chat** need a KLIPY API key (kept on the server) and a check of its terms. Get one?
-4. **Break icon**: the default break mark is a pause icon / 🚬 text; the board draws a cigarette. Changing the default changes existing games.
-5. **More or Menu**: the dock's first item is *More* in the lobby and *Menu* in a game, as the boards do. Pick one.
-6. **Any minigame alone or as a challenge** (★ in FEATURES.md, “Minigames · 19” in side games, “Minigame” in the challenge grid): server and screens, a big piece. When?
-7. **Your own awards** (DlgAwardsCustom) need a new kind of award in the game file. Build it?
-8. **Foundation details** (board 00), each OK or “match the board”: toast 44 px (board image 56, its source 44); undo countdown a ring (board a pie); warning toast has ✕; locked switch faded (board full accent); list rows 56 px (board 52); list-row icon square purple (board grey); switch rows 3–4 px taller; avatar colours by name (board by position); phone sheet tabs scroll (board wraps); key chip 18 px (board 26); ••• heavier; `/?components` without hex captions; cover corner icon heavier.
-9. **ActionMenu** (editor/controls/action-menu.tsx) still has a ▾ text caret and no grow-from-corner motion. Do it now or with the screens that use it?
-10. **The chart list test** (`authoring.integration.test.ts` › *lists only charts in accessible drafts…*) fails because the list also returns `dataKey`, `sourceSeries`, `sourceUrl`, `stored` (from a commit before the redesign). Update the test, or stop returning those?
-11. **`npm run dev` proxy**: same-origin GETs are refused (`ORIGIN_REJECTED`) because Vite's proxy rewrites the Host header. `headers: { host }` on the proxy in apps/web/vite.config.ts fixes it (the check copy uses it). Change it?
-12. **Comparison scripts**: the scripts that sign in, set up a state and draw board | app | difference live in `screenshots/design-compare/tools/` (not in git); `npm run design:compare` cannot sign in or open menus. Move them into `scripts/design/`?
+**To build from the 11 December answers**
+- **Studio games made on 8–9 December** (decision 2): migrate them to the boards' answer shapes and flat tiles, with a migration and a test that opens them before and after.
+- **KLIPY GIFs** (decision 3): server side behind `KLIPY_API_KEY`; the GIF button stays hidden while the key is missing. The owner gets the key and checks the terms.
+- **Break icon** (decision 4): the board's cigarette for new games only; existing games keep theirs.
+- **Menu** (decision 5): the dock's first item is *Menu* in the lobby too.
+- **Any minigame alone or as a challenge** (decision 6): with step 5, after the game kit frame.
+- **Your own awards** (decision 7): an optional award kind in the game file with a default; AI instructions and the text import updated.
+- **Foundation details** (decision 8, board 00): match the board on all of them (toast 44 px, undo pie, warning toast ✕, locked switch in full accent, list rows 52 px, grey list-row icon, switch rows, avatar colours by position, phone sheet tabs wrap, key chip 26 px, •••, `/?components` hex captions, cover corner icon) except where a style test or accessibility rule says otherwise; those go in DIFFERENCES.md.
+- **ActionMenu** (decision 9): the board's caret and the grow-from-corner motion, in phase 1.
+- **Chart list test** (decision 10): keep `dataKey`, `sourceSeries`, `sourceUrl`, `stored` if the editor uses them and update the test; otherwise stop returning them.
+- **`npm run dev` proxy** (decision 11): `headers: { host }` on the proxy in apps/web/vite.config.ts.
+- **Comparison scripts** (decision 12): move them into `scripts/design/`, with no secrets or generated state in git.
+- **Host controls** (decision 14): *Show scores first* and *Show scores on screen now*; the host can insert a scoreboard step by hand.
+- **Owner bar avatar** (decision 15): the person's initial; the host menu learns the signed-in person's name.
 
 ## 2. Not built yet
 
-**Steps not started**: 5.1–5.5 minigames · 6.5 mixer and 7.8 mixer in the editor · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.4 test bench · 8.5 tryout bar · 9.x admin, patch notes, feedback, and the owner bar.
+**Steps not started**: 5.1–5.5 minigames · 6.5 mixer and 7.8 mixer in the editor · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.5 tryout bar · 9.x admin, patch notes, feedback, and the owner bar.
+
+**Test bench (8.4)**
+- Not checked on a real phone or a small laptop screen yet (the stacked layout under 900 px was only seen in the browser tests).
 
 **Host controls (6.3)**
 - The board's *Show scores first* and *Show scores on screen now* are left out (DIFFERENCES.md §16); add them when the scoreboard step can be inserted by hand.
@@ -39,9 +41,6 @@ Each was built one way so work could go on; say if it should be the other.
 - *About this round* in minigames and duels: still the (i) popover (their own head lines come with step 5).
 - Side games: the games' own layouts (play area in the middle, bet row and buttons pinned at the bottom, result pill), Side_packs, Side_reveal, Side_board, Side_wallet, Side_paused.
 - Challenges: the new-challenge form's board layout (faces for Who, 3-column game grid, settings card, the send button pinned).
-
-**Rounds (4.1)**
-- Reported by the owner (10 Dec): an answer box in the editor preview grows on hover and shrinks when its text is selected. Not reproduced in the check copy (heights stay the same); needs the exact steps.
 
 **Host (step 6)**
 - Host page on a phone (HostPhone): the game cards are tall cards under each other (board: a cover on the left, the text on the right) and the filters wrap (board: one row that scrolls); the cover fonts per game (Fredoka, Oswald…) are not there. Chip names differ slightly.

@@ -116,7 +116,9 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       {(running || paused) && <button type="button" className="hr-button hr-pause" disabled={disabled} onClick={pause}><Icon name={paused ? 'play' : 'pause'} size={13} /><span className="hr-desk-only">{t(paused ? 'resume' : 'pause')}</span><kbd aria-hidden="true">P</kbd></button>}
     </HostBar>
     <div className="hr-body">
-      <RunningOrder rows={state.runningOrder ?? []} onLobby={onLobby ? () => setAskLobby(true) : undefined} />
+      <RunningOrder rows={state.runningOrder ?? []} onLobby={onLobby ? () => setAskLobby(true) : undefined}
+        jump={state.benchQuestions?.length ? { questions: state.benchQuestions, current: stage ? { nodeKey: stage.nodeKey, stageKey: stage.stageKey } : null, disabled,
+          go: question => send('stage.jump', { nodeKey: question.nodeKey, stageKey: question.stageKey }) } : undefined} />
       <div className="hr-main">
         <div className="hr-main-head">
           <span className="hr-main-title"><span className="hr-kicker">{kicker}</span><h1 className="hr-heading">{heading}</h1></span>

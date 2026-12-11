@@ -1,38 +1,103 @@
-/* Test bench: a bar on top, the host screen on the left, phones (scaled down) on the right. */
-.bench { display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); margin: 0; padding: 0; max-width: none; background: #14131c; color: #f4f3fa; font-family: system-ui, sans-serif; }
-.bench-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border-bottom: 1px solid #2c2a3a; }
-.bench-bar p { margin: 0; } .bench-title code { font-weight: 800; letter-spacing: .08em; }
-.bench-hint { flex: 1; min-width: 16rem; font-size: .88rem; color: #b8b4cc; }
-.bench-real { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; cursor: pointer; } .bench-real input { width: 18px; height: 18px; margin: 0; }
-.bench-count { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
-.bench .bench-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; font-size: .85rem; border-radius: 8px; border: 1px solid #3a3750; background: #22202e; color: inherit; }
-.bench .bench-icon:disabled { opacity: .4; }
-.bench-error { margin: 16px; color: #ff9a9a; }
-.bench-stage { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(52 * var(--vw, 1vw)), 760px)); gap: 14px; min-height: 0; padding: 12px; }
-.bench-host { width: 100%; height: 100%; border: 1px solid #2c2a3a; border-radius: 12px; background: #000; }
-.bench-phones { --phone-height: min(710px, calc(calc(100 * var(--dvh, 1dvh)) - 150px)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: min-content; align-content: start; justify-items: center; gap: 14px; min-height: 0; overflow: auto; padding: 0 4px 4px; }
-.bench-phones:is([data-count="3"], [data-count="4"]) { --phone-height: clamp(280px, calc((calc(100 * var(--dvh, 1dvh)) - 185px) / 2), 560px); }
-.bench-phones[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
-.bench-phone { display: grid; gap: 6px; margin: 0; width: min(100%, var(--bench-native-width), calc(max(var(--phone-height), 220px) * var(--phone-ratio, .4621))); min-width: 0; }
-.bench-phone figcaption { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: .85rem; font-weight: 700; }
-.bench-phone-actions { display: flex; gap: 4px; }
-.bench .bench-orientation { width: auto; padding-inline: 5px; }
-.bench .bench-orientation[aria-pressed="true"] { border-color: #a990f0; background: #393055; }
-.bench-phone-landscape { grid-column: 1 / -1; width: min(100%, var(--bench-native-width), 680px); }
-.bench-screen { position: relative; width: 100%; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px #3a3750; background: #000; }
-.bench-screen iframe { position: absolute; top: 0; left: 0; width: var(--bench-w, 390px); height: var(--bench-h, 844px); border: 0; transform-origin: top left; }
+/*
+ * Test bench (boards Bench_4, Bench_2dark): the app's own bar on top, the host screen (the host room at 1440 × 900,
+ * scaled) on the left, phones in their model's size on the right. App tokens, so it follows the organiser's light or
+ * dark; the host screen and phones inside the frames keep their own look.
+ */
+.bench { display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); margin: 0; padding: 0; max-width: none; background: var(--ui-bg); color: var(--ui-text); font-family: var(--ui-font); overflow: hidden; }
+.bench :where(button) { font: inherit; color: inherit; }
+.bench :focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
+
+/* The bar: 52 px, back · title · code · questions … phone model · real phones · count. */
+.bench-bar { flex: none; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px 0 10px; background: var(--ui-chrome); border-bottom: 1px solid var(--ui-border); min-width: 0; }
+.bench-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--ui-radius-control); background: none; color: var(--ui-text); font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.bench-btn:hover { background: var(--ui-hover); }
+.bench-rule { flex: none; width: 1px; height: 20px; background: var(--ui-border); }
+.bench-title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 650; }
+.bench-code { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--ui-radius-badge); background: var(--ui-soft); font: 700 12px var(--ui-font); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.bench-grow { flex: 1; min-width: 0; }
+.bench-label { font-size: 12px; color: var(--ui-muted); white-space: nowrap; }
+.bench .bench-ico { flex: none; display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--ui-text); cursor: pointer; }
+.bench .bench-ico:hover:not(:disabled) { background: var(--ui-hover); }
+.bench .bench-ico:disabled { opacity: .4; cursor: default; }
+.bench .bench-ico-sm { width: 26px; height: 26px; color: var(--ui-muted); }
+.bench .bench-ico-sm[aria-pressed="true"] { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+
+/* Phone model: the label, then the shared picker with a phone icon inside (the icon sits over the picker's padding). */
+.bench-device { display: flex; align-items: center; gap: 12px; flex: none; }
+/* The phone icon (Lucide smartphone) before the model's name. */
+.bench .bench-device .ed-dropdown::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M12 18h.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+.bench .bench-device .ed-dropdown { justify-content: flex-start; width: auto; min-height: 0; height: 32px; padding: 0 10px; gap: 8px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; font-weight: 500; }
+.bench .bench-device .ed-dropdown:hover { background: var(--ui-hover); }
+.bench .bench-device .ed-dropdown svg { width: 12px; height: 12px; color: var(--ui-muted); }
+
+/* Real phones too: a switch with its label (board: 30 × 18 track). */
+.bench-real { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--ui-radius-control); background: none; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.bench-real:hover { background: var(--ui-hover); }
+.bench-switch { position: relative; flex: none; width: 30px; height: 18px; border-radius: 999px; background: var(--ui-soft); box-shadow: inset 0 0 0 1px var(--ui-border-strong); transition: background-color var(--ui-dur-pop) var(--ui-ease); }
+.bench-switch > span { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: translate var(--ui-dur-pop) var(--ui-ease); }
+.bench-real[aria-checked="true"] .bench-switch { background: var(--ui-accent); box-shadow: none; }
+.bench-real[aria-checked="true"] .bench-switch > span { translate: 12px 0; }
+
+/* The phones count and the questions: a bordered group of icon buttons around a middle part. */
+.bench-count, .bench-nav { flex: none; display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 2px; border-radius: var(--ui-radius-control); box-shadow: inset 0 0 0 1px var(--ui-border); background: var(--ui-panel); }
+.bench-count > span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bench-nav { position: relative; margin-left: 4px; }
+.bench-nav-pick { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+.bench-nav-pick:hover, .bench-nav-pick[aria-expanded="true"] { background: var(--ui-hover); }
+.bench-nav-pick > .app-icon:first-child { color: var(--ui-muted); }
+.bench-nav-pick > .app-icon:last-child { color: var(--ui-muted); transition: rotate var(--ui-dur-pop) var(--ui-ease); }
+.bench-nav-pick[aria-expanded="true"] > .app-icon:last-child { rotate: 180deg; }
+.bench-nav-label { min-width: 118px; text-align: left; }
+
+/* The question list: a popover under its button (grows from it), every question numbered with its scene. */
+.bench-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; display: flex; flex-direction: column; width: 320px; max-height: min(520px, calc(100 * var(--dvh, 1dvh) - 80px)); border-radius: var(--ui-radius-popover); background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border), var(--ui-shadow); overflow: hidden; }
+.bench-pop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 12px 14px 8px; font: var(--ui-text-section); letter-spacing: var(--ui-section-tracking); text-transform: uppercase; color: var(--ui-muted); }
+.bench-pop-keys { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.bench-pop-list { display: grid; gap: 1px; padding: 0 6px 6px; overflow: auto; overscroll-behavior: contain; }
+.bench-pop-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 8px; border: 0; border-radius: var(--ui-radius-control); background: none; text-align: left; cursor: pointer; }
+.bench-pop-row:hover:not(:disabled), .bench-pop-row:focus-visible { background: var(--ui-hover); }
+.bench-pop-row.is-now { background: var(--ui-accent-soft); }
+.bench-pop-row > .app-icon { flex: none; color: var(--ui-muted); }
+.bench-pop-num { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--ui-radius-badge); background: var(--ui-soft); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-muted); }
+.bench-pop-row.is-now .bench-pop-num { background: var(--ui-accent); color: var(--ui-on-accent); }
+.bench-pop-text { flex: 1; min-width: 0; display: grid; }
+.bench-pop-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.bench-pop-sub { font-size: 11px; color: var(--ui-muted); }
+.bench-pop-tag { flex: none; font-size: 11px; font-weight: 700; color: var(--ui-accent-text); }
+.bench-pop-foot { margin: 0; padding: 8px 14px 10px; border-top: 1px solid var(--ui-border-soft); font: var(--ui-text-hint); color: var(--ui-muted); }
+
+/* The stage: host screen and its hint on the left, the phones on the right (2 columns; past 4 they scroll). */
+.bench-stage { flex: 1; min-height: 0; display: flex; gap: 20px; padding: 16px 20px 20px; background: var(--ui-bg); }
+.bench-host-side { flex: none; display: flex; flex-direction: column; gap: 4px; width: var(--bench-host-w); }
+.bench-cap { display: flex; align-items: center; gap: 4px; height: 28px; margin: 0; font-size: 12px; font-weight: 600; }
+.bench-cap > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bench-cap-sub { font-weight: 500; color: var(--ui-muted); }
+.bench-frame { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px var(--ui-border), 0 8px 24px rgb(0 0 0 / .12); background: #000; }
+.bench-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+.bench-host { width: 1440px; height: 900px; }
+.bench-hint { margin: 0; padding-top: 8px; font-size: 12px; line-height: 1.45; color: var(--ui-muted); }
+.bench-phones { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--bench-cols, 2), max-content); grid-auto-rows: max-content; align-content: start; justify-content: end; gap: 14px 16px; overflow: auto; }
+.bench-phones[data-scroll] { padding-right: 6px; scrollbar-gutter: stable; }
+.bench-phone { display: flex; flex-direction: column; gap: 4px; margin: 0; width: var(--bench-phone-w); }
+.bench-phone-landscape { grid-column: 1 / -1; width: auto; }
+.bench-screen { border-radius: 16px; }
+.bench-screen iframe { width: var(--bench-w, 390px); height: var(--bench-h, 844px); }
+
+/* A narrow window: the host screen on top, the phones under it, and the page scrolls. */
+.bench-stage[data-stacked] { flex-direction: column; overflow: auto; }
+.bench-stage[data-stacked] .bench-phones { overflow: visible; justify-content: start; }
 @media (max-width: 900px) {
-  .bench { height: auto; min-height: calc(100 * var(--dvh, 1dvh)); }
-  .bench-stage { grid-template-columns: minmax(0, 1fr); }
-  .bench-host { height: calc(58 * var(--dvh, 1dvh)); }
-  .bench-phones { --phone-height: 660px; overflow: visible; }
-  .bench-phones:is([data-count="3"], [data-count="4"]) { --phone-height: 660px; }
+  .bench { height: auto; min-height: calc(100 * var(--dvh, 1dvh)); overflow: visible; }
+  .bench-bar { height: auto; flex-wrap: wrap; padding: 8px 10px; row-gap: 8px; }
+  .bench-grow { display: none; }
 }
-.bench .text-icon { width: 1em; height: 1em; display: block; }
+
+/* Minigame tryout (board 30, step 8.5): its own strip under the bar, kept as it was until that step. */
 .bench .bench-mode, .bench-tryout button {
   min-height: 38px; padding: 0 12px; border: 1px solid #50496a; border-radius: 8px; background: #29263b; color: inherit; font-weight: 700;
 }
-.bench-tryout { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 9px 16px; background: #1d1b29; border-bottom: 1px solid #39354b; }
+.bench-tryout { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 9px 16px; background: #1d1b29; color: #f4f3fa; border-bottom: 1px solid #39354b; }
 .bench-tryout label { display: grid; gap: 3px; font-size: .8rem; font-weight: 700; }
 .bench-tryout select { min-height: 38px; max-width: 100%; padding: 4px 9px; border-radius: 8px; border: 1px solid #50496a; background: #151320; color: inherit; }
 .bench-tryout input { box-sizing: border-box; width: 100%; min-height: 38px; padding: 4px 9px; border-radius: 8px; border: 1px solid #50496a; background: #151320; color: inherit; }
@@ -42,10 +107,9 @@
 .bench-tryout-status span { display: block; }
 .bench-tryout-error { color: #ffb5bb; margin: 0; align-self: center; }
 .bench-tryout-recovery { display: flex; flex-wrap: wrap; gap: 6px; }
-.bench .bench-back { color: #d4c7fc; }
 @media (max-width: 900px) {
   .bench-tryout { position: sticky; top: 0; z-index: 2; }
   .bench-tryout label { min-width: 0; }
 }
-.bench .bench-device { width: auto; min-height: 38px; color-scheme: dark; }
-.bench a.bench-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
+.bench .text-icon { width: 1em; height: 1em; display: block; }
+@media (prefers-reduced-motion: reduce) { .bench-switch, .bench-switch > span, .bench-nav-pick > .app-icon { transition: none; } }

@@ -16,7 +16,8 @@ interface Run { nodeKey: string; stageKey: string; number: number }
 export function runningOrder(definition: GameDefinition, runs: Run[], decisions: Map<string, string>, finished: boolean): RunningOrderRow[] {
   const nodes = new Map(definition.nodes.map(node => [node.key, node]));
   const played: string[] = [];
-  for (const run of [...runs].sort((a, b) => a.number - b.number)) if (played.at(-1) !== run.nodeKey) played.push(run.nodeKey);
+  // A scene played again (a jump back on the test bench) keeps its first place in the list.
+  for (const run of [...runs].sort((a, b) => a.number - b.number)) if (!played.includes(run.nodeKey)) played.push(run.nodeKey);
   const latest = runs.reduce<Run | null>((best, run) => !best || run.number > best.number ? run : best, null);
   const rows: RunningOrderRow[] = played.flatMap(key => {
     const node = nodes.get(key); if (!node) return [];
@@ -28,13 +29,17 @@ export function runningOrder(definition: GameDefinition, runs: Run[], decisions:
   // What follows the current scene (or the start, before the game began), while the way on is certain.
   let at: string | null = latest?.nodeKey ?? null; const seen = new Set(played);
   if (!at) { const start = nodes.get(definition.startNodeKey); if (!start) return rows; rows.push(row(start, 'next')); seen.add(start.key); at = start.key; }
-  while (at && rows.length < 100) {
+  // After a jump back the way on passes scenes already listed; they are walked past, not listed twice.
+  const walked = new Set<string>();
+  while (at && rows.length < 100 && !walked.has(at)) {
+    walked.add(at);
     const node: Node = nodes.get(at)!; const edges = outgoing(definition, at);
     const last: StageDefinition = node.stages.at(-1)!; const from: string = at;
     const edge = last.kind === 'route' ? edges.find(candidate => candidate.key === decisions.get(from)) : edges.length === 1 ? edges[0] : undefined;
     const target: Node | undefined = edge ? nodes.get(edge.to) : undefined;
-    if (!target || seen.has(target.key)) break;
-    rows.push(row(target, 'next')); seen.add(target.key); at = target.key;
+    if (!target) break;
+    if (!seen.has(target.key)) { rows.push(row(target, 'next')); seen.add(target.key); }
+    at = target.key;
   }
   return rows;
 }
@@ -47,7 +52,7 @@ function row(node: Node, state: RunningOrderRow['state'], part?: number): Runnin
     ...(first.kind === 'route' ? { options: first.options.map(option => option.label) } : {}) };
 }
 
-function kindOf(stage: StageDefinition): RunningOrderRow['kind'] {
+export function kindOf(stage: StageDefinition): RunningOrderRow['kind'] {
   if (stage.kind !== 'collect') return stage.kind;
   return stage.input.kind === 'choice' ? 'quiz' : stage.input.kind;
 }
@@ -56,7 +61,7 @@ function kindOf(stage: StageDefinition): RunningOrderRow['kind'] {
  * A scene's own name: an info card's title, a scoreboard's, a party choice's or Pick teams' question. Rounds have no
  * name of their own (their question is not one, and must not show before it is asked), so they go by their kind.
  */
-function nameOf(stage: StageDefinition): string | null {
+export function nameOf(stage: StageDefinition): string | null {
   if (stage.kind === 'info') return stage.title;
   if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams') return stage.prompt || null;
   return null;

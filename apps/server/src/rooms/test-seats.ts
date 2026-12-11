@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 
 // Test seats: the test bench shows several phones next to the host screen, in one browser. A browser keeps one
 // cookie per name, so those phones would all be the same player. A phone on the bench sends its seat number
-// (1–16) with every request and with its live connection: the server then reads that seat's own cookies
+// (1–99) with every request and with its live connection: the server then reads that seat's own cookies
 // (`party_…_seat3`) as if they were the usual ones, ignores the others (so a seat is never the host, the owner
 // or someone signed in), and stores the cookies it sets under the seat's name. Credentials are checked exactly
 // as for a real phone; the seat only picks which of the browser's own cookies is read, so it gives no access
@@ -10,7 +10,7 @@ import type { FastifyInstance } from 'fastify';
 // cannot send it (origin check). Still, a seat may only join a room whose host allows test bench phones.
 
 export const SEAT_HEADER = 'x-party-seat';
-const SEAT = /^(?:[1-9]|1[0-6])$/;
+const SEAT = /^[1-9][0-9]?$/;
 /** The seat a request or connection asks for, or null (also when it is not a valid seat). */
 export const seatOf = (value: unknown): string | null => typeof value === 'string' && SEAT.test(value) ? value : typeof value === 'number' && SEAT.test(String(value)) ? String(value) : null;
 

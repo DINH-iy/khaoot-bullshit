@@ -136,9 +136,11 @@ test('Try this question opens the test bench at that question and starts it once
   const { gameId } = await createGame(page, baseURL!, { formatVersion: 2, title: 'Try on the bench', startNodeKey: 'one',
     edges: [{ key: 'next', from: 'one', to: 'two' }], nodes: [question('one', 'First pick'), question('two', 'Second pick')] });
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  await page.getByRole('button', { name: /Second pick/ }).first().click();
+  // A phone-sized editor has no scene list: it steps to the next scene.
+  if (test.info().project.name === 'android-chrome') await page.getByRole('button', { name: 'Next scene' }).click();
+  else await page.getByRole('button', { name: /Second pick/ }).first().click();
   const pop = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Try this question' }).click();
+  await page.getByRole('button', { name: /^Try this (scene|question)$/ }).click();
   // No practice menu: the bench opens in a new tab, its phone joins and the round starts at this question by itself.
   await expect(page.getByRole('dialog', { name: 'Preview' })).toHaveCount(0);
   const bench = await pop;
@@ -146,6 +148,10 @@ test('Try this question opens the test bench at that question and starts it once
   const phone = bench.frameLocator('iframe[title="Phone of Player 1"]');
   await expect(phone.locator('.tile').filter({ hasText: 'Second pick yes' })).toBeVisible({ timeout: 15_000 });
   await expect(bench.frameLocator('.bench-host').getByText('Second pick', { exact: true }).first()).toBeVisible();
+  // The bench holds the whole game, started at this question: Previous goes to the question before it.
+  await expect(bench.locator('.bench-nav-pick')).toHaveText(/Question 2 of 2/);
+  await bench.getByRole('button', { name: 'Previous question' }).click();
+  await expect(phone.locator('.tile').filter({ hasText: 'First pick yes' })).toBeVisible();
 });
 
 test('editor practice plays a draft minigame without opening a room', async ({ page, context, baseURL }) => {

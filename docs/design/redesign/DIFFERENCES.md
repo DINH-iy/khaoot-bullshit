@@ -323,3 +323,15 @@ Reasons used below:
 | End, phone | Only your own result | The awards follow under it | App behaviour: phones can step through the awards. |
 | End, phone | Right answers “11/16”, average time “2.4 s” | Points, place, awards won | No data: the game does not keep those per player. |
 | End, phone | *Play again* | *Leave room* | The room has no such step. |
+
+## 29 Test bench
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Bar, after the room code | Nothing | **Question navigation** (deliberate addition): previous and next as icon buttons around a button with the question number (“Question 4 of 12”) that opens every question of the game in a popover (number, scene name, “Question 2 of 8”, *Now* on the current one). Keys Shift + ← / → and G then Q, on the bench outside the frames. Built from the bar's own parts: the phones count's bordered group, its 28 px icon buttons, 13 px type, the app tokens | The owner asked for it (11 Dec 2026): the person testing must go to the next or previous question, or jump to any one and start there. The board has no navigation. Shown in bench rooms only (the server allows `stage.jump` there only): practice rooms, and a live room whose players are all bench phones; not in a minigame tryout (step 8.5 has its own picker). |
+| Host screen, running order | Played, current and coming scenes; rows are not buttons | On the bench: every scene of the game in order, each row a button that goes there; the scene on screen shows its questions as small numbered buttons | The owner asked for it (11 Dec 2026): click the list on the left to go to a question. Only where the bench's navigation is allowed; a real game keeps the board's list. |
+| Bar, phone model | “iPhone 15 · 393 × 852” | The app's model names with their size (“iPhone 16 / 15 · 393 × 852”) | The shared Phone model list (ui/phone-devices.tsx) names models by family; the same choice drives the editor's previews. |
+| Host screen frame | The host room board drawn light inside the dark bench (Bench_2dark) | The host room as it really is, in the organiser's light or dark | The frame shows the real host screen; it follows the same theme as the rest of the organiser's pages. |
+| Host screen and phones | Friday Night Chaos at Music Mayhem, 9 players, scores, answers | The game and players on the bench | Content: the bench shows the room it opens. |
+| Phones count | Board stops drawing at 4 phones | Up to 99; past 4 the phones column scrolls (two columns, two rows in view) | FEATURES.md: no 4-phone cap. 99 is what a phone's seat name holds (test-seat.ts). |
+| Right edge | Nothing | The app's *Feedback* tab | App behaviour: the feedback tab shows on every organiser page (step 9 redoes it). |

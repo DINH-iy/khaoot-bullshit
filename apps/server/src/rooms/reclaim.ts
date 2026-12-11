@@ -58,6 +58,8 @@ export const RoomStateSchema = z.object({
   // Phones on the test bench (several in one browser, rooms/test-seats.ts) may join only when the host allows it;
   // opening the test bench switches it on.
   testBench: z.boolean().default(false),
+  // The players who joined as test bench phones: a live room whose players are all bench phones may use the bench's question navigation (game/bench-jump.ts).
+  benchPlayers: z.array(GameIdSchema).max(200).default([]),
   // Set only by the authenticated local rehearsal launcher.
   tryout: z.boolean().default(false),
   // The game a rehearsal room practises (set only by the rehearse route): rehearsing it again replaces this room (restart.ts).

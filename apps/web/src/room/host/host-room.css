@@ -74,6 +74,16 @@
 .hr-order-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .is-now .hr-order-name { font-weight: 650; }
 .hr-order-line { font-size: 11px; color: var(--r-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* On the test bench every row goes to its scene; the scene on screen shows its questions as numbered buttons. */
+.hr-order-row.is-jump { flex-direction: column; align-items: stretch; gap: 4px; padding: 0; }
+.hr .hr-order-go { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; margin: 0; padding: 4px 8px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hr .hr-order-go:hover:not(:disabled) { background: var(--r-card-strong); }
+.hr-order-row.is-now .hr-order-go:hover:not(:disabled) { background: none; }
+.hr .hr-order-go:disabled { cursor: default; }
+.hr-order-parts { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px 40px; }
+.hr .hr-order-part { display: grid; place-items: center; min-width: 24px; height: 24px; min-height: 0; padding: 0 4px; border: 0; border-radius: 6px; background: var(--r-card-strong); color: var(--r-muted); font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; cursor: pointer; }
+.hr .hr-order-part:hover:not(:disabled) { color: var(--r-text); }
+.hr .hr-order-part[aria-current="step"] { background: var(--r-accent); color: var(--r-accent-ink); }
 .hr-order-more { margin: 6px 8px 0; font-size: 11px; color: var(--r-muted); }
 .hr .hr-order-lobby { height: 34px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--r-muted); }
 

@@ -1,4 +1,4 @@
-import type { RunningOrderRow } from '@party/contracts';
+import type { BenchQuestion, RunningOrderRow } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
 import { gameName } from '../../presentation/catalog.text.js';
 import { useTexts, type Translate } from '../../i18n/texts.js';
@@ -20,17 +20,44 @@ function rowLine(row: RunningOrderRow, t: T): string | null {
   return row.title && !row.game && !['info', 'scoreboard', 'route', 'teams'].includes(row.kind) ? t(KIND[row.kind]) : null;
 }
 
-/** The running order (board HostRoom, left column): played scenes ticked and faded, the current one raised, the rest numbered. */
-export function RunningOrder({ rows, onLobby }: { rows: readonly RunningOrderRow[]; onLobby?: (() => void) | undefined }) {
+/**
+ * Going to any question on the test bench (bench rooms only; the server decides, `stage.jump`): every scene of the
+ * game is listed and is a button, and the scene on screen shows its questions as small numbered buttons.
+ */
+export interface OrderJump { questions: readonly BenchQuestion[]; current: { nodeKey: string; stageKey: string } | null; disabled: boolean; go: (question: BenchQuestion) => void }
+
+/** On the bench: every scene, in the game's order, with its state from the running order (played, on screen, still to come). */
+function benchRows(rows: readonly RunningOrderRow[], jump: OrderJump): { row: RunningOrderRow; parts: BenchQuestion[] }[] {
+  const played = new Set(rows.filter(row => row.state !== 'next').map(row => row.key));
+  const scenes = new Map<string, BenchQuestion[]>();
+  for (const question of jump.questions) scenes.set(question.nodeKey, [...(scenes.get(question.nodeKey) ?? []), question]);
+  return [...scenes].map(([key, parts]) => {
+    const first = parts[0]!; const now = jump.current?.nodeKey === key;
+    const part = now ? parts.findIndex(question => question.stageKey === jump.current!.stageKey) + 1 : 0;
+    return { parts, row: { key, state: now ? 'now' : played.has(key) ? 'done' : 'next', kind: first.kind, parts: first.parts, ...(part ? { part } : {}),
+      ...(first.title ? { title: first.title } : {}), ...(first.game ? { game: first.game } : {}) } };
+  });
+}
+
+/** The running order (board HostRoom, left column): played scenes ticked and faded, the current one raised, the rest numbered. On the bench every row goes there. */
+export function RunningOrder({ rows, onLobby, jump }: { rows: readonly RunningOrderRow[]; onLobby?: (() => void) | undefined; jump?: OrderJump | undefined }) {
   const t = useTexts(HOST_ROOM_TEXTS);
-  const branches = rows.at(-1)?.kind === 'route' && rows.at(-1)?.state !== 'done';
+  const shown = jump?.questions.length ? benchRows(rows, jump) : rows.map(row => ({ row, parts: [] as BenchQuestion[] }));
+  const branches = !jump && rows.at(-1)?.kind === 'route' && rows.at(-1)?.state !== 'done';
   return <nav className="hr-order" aria-label={t('runningOrder')}>
     <span className="hr-caps">{t('runningOrder')}</span>
-    <ol>{rows.map((row, index) => {
+    <ol>{shown.map(({ row, parts }, index) => {
       const line = rowLine(row, t);
-      return <li key={row.key} className={`hr-order-row is-${row.state}`} aria-current={row.state === 'now' ? 'step' : undefined}>
+      const body = <>
         <span className="hr-order-num" aria-hidden="true">{row.state === 'done' ? <Icon name="check" size={12} /> : index + 1}</span>
         <span className="hr-order-text"><span className="hr-order-name">{rowName(row, t)}</span>{line && <span className="hr-order-line">{line}</span>}</span>
+      </>;
+      return <li key={row.key} className={`hr-order-row is-${row.state}${jump ? ' is-jump' : ''}`} aria-current={row.state === 'now' ? 'step' : undefined}>
+        {jump && parts[0] ? <button type="button" className="hr-order-go" disabled={jump.disabled} title={`Go to ${rowName(row, t)}`} onClick={() => jump.go(parts[0]!)}>{body}</button> : body}
+        {jump && row.state === 'now' && parts.length > 1 && <span className="hr-order-parts" role="group" aria-label={`Questions of ${rowName(row, t)}`}>
+          {parts.map(question => <button type="button" key={question.stageKey} className="hr-order-part" disabled={jump.disabled}
+            aria-current={question.stageKey === jump.current?.stageKey ? 'step' : undefined} aria-label={`Question ${question.part} of ${question.parts}`} onClick={() => jump.go(question)}>{question.part}</button>)}
+        </span>}
       </li>;
     })}</ol>
     {branches && <p className="hr-order-more">{t('afterChoice')}</p>}

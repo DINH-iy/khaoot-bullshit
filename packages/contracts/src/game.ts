@@ -201,6 +201,10 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // Takes back the host's latest Close answers, Reveal or Next (`stepCommandId`: that step's commandId), within
   // UNDO_SECONDS and only while nothing else happened since. Points it gave are taken back with new score entries.
   z.object({ ...hostEnvelope, type: z.literal('stage.undo'), stepCommandId: GameIdSchema }).strict(),
+  // Test bench only (practice rooms, never a real game): go to any question of the game, earlier or later, and play it
+  // from the start. The question on screen ends without points; earlier points of the chosen one are taken back.
+  // In the lobby it starts the game at that question.
+  z.object({ ...hostEnvelope, type: z.literal('stage.jump'), nodeKey: GameKeySchema, stageKey: GameKeySchema }).strict(),
   // A correction is a new ledger entry; earlier awards and judgments are never edited.
   // The host overrules a quiz or ordering round on one answer (after the reveal): correct, not correct, or null: back to the round's own scoring.
   z.object({ ...hostEnvelope, type: z.literal('score.verdict'), submissionId: GameIdSchema, correct: z.boolean().nullable() }).strict(),

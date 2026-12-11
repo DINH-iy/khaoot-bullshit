@@ -131,11 +131,11 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const [canvasDevice, setCanvasDevice] = useState<'sharedScreen' | 'phone'>('sharedScreen');
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
   // A minigame is tried alone, in the practice preview (boards: “Try Tap race alone”). Any other scene opens on the test bench:
-  // this scene on its own, started by itself once the bench's phones are in, so it looks and plays exactly as in the game.
+  // the whole game, started at this question by itself once the bench's phones are in, so it looks and plays exactly as in the game.
   const practiceOnly = (stage: Node["stages"][number] | undefined) => stage?.kind === 'minigame' && typeof stage['game'] === 'string' && !Array.isArray(stage['draw']);
   const tryScene = () => {
     const stage = current.stages[index];
-    if (!practiceOnly(stage) && d.can('game.rehearse')) { if (!d.busy) d.rehearse(current.key, true, true, true); return; }
+    if (!practiceOnly(stage) && d.can('game.rehearse')) { if (!d.busy && stage) d.tryOnBench(current.key, stage.key); return; }
     setPreviewDevice(stage?.kind === 'minigame' ? (stage['game'] === 'count-the-dots' ? 'sharedScreen' : 'phone') : canvasDevice);
   };
   const tryRef = useRef(tryScene); tryRef.current = tryScene;

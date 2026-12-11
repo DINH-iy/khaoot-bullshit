@@ -2,7 +2,7 @@ import { BUILTIN_SOUNDS, LibrarySoundSchema, MAX_OWN_REACTIONS } from './party-e
 import { HangmanWordSchema } from './minigames/hangman/hangman.js';
 import { UndercoverPairSchema } from './minigames/undercover/undercover.js';
 import { z } from 'zod';
-import { GameIdSchema, GameErrorCodeSchema, SessionViewSchema, UNDO_STEPS } from './game.js';
+import { GameIdSchema, GameErrorCodeSchema, GameKeySchema, SessionViewSchema, UNDO_STEPS } from './game.js';
 import { PlayerLookSchema } from './players.js';
 import { ArcadeLinkSchema } from './arcade.js';
 import { TranslatedTextsSchema } from './presentation.js';
@@ -92,6 +92,12 @@ export const RunningOrderRowSchema = z.object({
   title: z.string().max(2000).optional(), game: z.string().max(64).optional(), options: z.array(z.string().max(200)).max(8).optional(),
 }).strict();
 export type RunningOrderRow = z.infer<typeof RunningOrderRowSchema>;
+/** One question the test bench can go to (`stage.jump`): its scene, the part of that scene, named like a running-order row. */
+export const BenchQuestionSchema = z.object({
+  nodeKey: GameKeySchema, stageKey: GameKeySchema, kind: RunningOrderRowSchema.shape.kind,
+  part: z.number().int().min(1), parts: z.number().int().min(1), title: z.string().max(2000).optional(), game: z.string().max(64).optional(),
+}).strict();
+export type BenchQuestion = z.infer<typeof BenchQuestionSchema>;
 export const RoomSnapshotSchema = z.object({
   view: SessionViewSchema, roomCode: RoomCodeSchema,
   role: z.enum(['host', 'player', 'display']), selfPlayerId: GameIdSchema.nullable(),
@@ -119,6 +125,8 @@ export const RoomSnapshotSchema = z.object({
   ownWords: z.object({ words: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])) }).strict().optional(),
   // Host only: the scenes played, playing and certainly coming (absent for everyone else and on older servers).
   runningOrder: z.array(RunningOrderRowSchema).max(200).optional(),
+  // Host of a practice room only: every question, in order, for the test bench's question navigation. Absent elsewhere.
+  benchQuestions: z.array(BenchQuestionSchema).max(1000).optional(),
   // The host went back to the lobby: this room has ended and everyone moves into this one (phones and the shared screen follow by themselves).
   nextRoom: GameIdSchema.nullable(),
   // Host only: the latest step that can still be undone (its commandId, which step, and until when the toast offers it). Absent on older servers.

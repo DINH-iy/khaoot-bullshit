@@ -448,3 +448,19 @@ it('sends a chat photo to the room as a JPEG only, shows it to the room only, an
   expect((await fetchPicture(bo.cookie)).statusCode).toBe(403);
   expect((await read(bo.cookie)).some(entry => entry.picture)).toBe(false);
 });
+
+describe('test bench phones', () => {
+  it('a phone that joins from a bench seat is remembered as a bench phone; one that joins normally is not', async () => {
+    const f = await room();
+    const gateway = createRoomGateway(prisma, config);
+    // A bench seat joins only when the host allows bench phones.
+    await expect(gateway.join({ roomCode: f.roomCode, displayName: 'Player 1', joinId: randomUUID() }, null, true)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } });
+    await prisma.gameSession.update({ where: { id: f.sessionId }, data: { state: { ...(session.state as object), testBench: true } } });
+    await gateway.join({ roomCode: f.roomCode, displayName: 'Player 1', joinId: randomUUID() }, null, true);
+    await gateway.join({ roomCode: f.roomCode, displayName: 'Real', joinId: randomUUID() });
+    const players = await prisma.sessionPlayer.findMany({ where: { sessionId: f.sessionId }, select: { id: true, displayName: true } });
+    const state = readRoomState((await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).state);
+    expect(state.benchPlayers).toEqual([players.find(p => p.displayName === 'Player 1')!.id]);
+  });
+});

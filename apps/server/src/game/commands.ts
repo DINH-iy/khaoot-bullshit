@@ -25,6 +25,7 @@ import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerC
 import { explainsFirst, readExplain, withReady, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
+import { replacedPoints, requireBenchRoom } from './bench-jump.js';
 import { formingCommand, gameLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
 
 export interface Effect {
@@ -291,6 +292,33 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     }
     return { ...empty, stageRunId: (await openStage(tx, session.id, (previous?.number ?? 0) + 1, chosen, definition, now,
       pool ? { players: poolPlayers, seconds: command.poolSeconds, ballBehavior: command.poolBallBehavior, start: command.poolStart } : undefined)).id };
+  }
+  if (command.type === 'stage.jump') {
+    // Test bench only (bench-jump.ts). The host's own screen: a phone with delegated controls never jumps.
+    requireGame(actor.role === 'host' && !actor.actingPlayerId, 'FORBIDDEN');
+    await requireBenchRoom(tx, session);
+    requireGame(session.status !== 'RECOVERING', 'INVALID_STATE');
+    const chosen = locateStage(definition, command.nodeKey, command.stageKey);
+    requireGame(chosen, 'INVALID_COMMAND');
+    const previous = await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' } });
+    // The question on screen ends as the host's Next ends it: closed, its clock stopped, revealed with its points
+    // (answers a later vote still needs stay hidden until that vote). Not a party choice, duel or team forming, which
+    // set up more than their own results, and not the question that is about to be played again (its points go anyway).
+    if (previous?.status === 'ACTIVE') await tx.stageRun.update({ where: { id: previous.id }, data: { status: 'CLOSED', closedAt: now, deadlineAt: null, pausedRemainingMs: null } });
+    else if (previous?.deadlineAt || previous?.pausedRemainingMs != null) await tx.stageRun.update({ where: { id: previous.id }, data: timerColumns(null, false, now) });
+    let paid: Award[] = [];
+    const ending = previous && !previous.revealedAt ? locateRunStage(definition, previous) : null;
+    if (previous && ending && !['route', 'duel', 'teams'].includes(ending.stage.kind) && !readForming(previous.presentation)
+      && !(previous.nodeKey === chosen.nodeKey && previous.stageKey === chosen.stage.key) && !isVoteSource(definition, ending.nodeKey, ending.stage.key)) {
+      await reveal(tx, { ...previous, status: 'CLOSED' }, now);
+      paid = await revealAwards(tx, { ...previous, status: 'CLOSED' }, ending.stage);
+    }
+    // A break ends; a finished game plays on from the chosen question.
+    if (session.status === 'PAUSED') await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...roomState, breakStartedAt: null, breakVoters: [] } } });
+    if (session.status === 'FINISHED') await tx.gameSession.update({ where: { id: session.id }, data: { status: 'RUNNING', endedAt: null } });
+    const awards = [...paid, ...await replacedPoints(tx, session.id, chosen.nodeKey, chosen.stage.key)];
+    const opened = await openStage(tx, session.id, (previous?.number ?? 0) + 1, chosen, definition, now);
+    return { ...empty, stageRunId: opened.id, awards };
   }
   if (command.type === 'session.start') {
     requireGame(session.status === 'LOBBY' && !roomState.tryout, 'INVALID_STATE');

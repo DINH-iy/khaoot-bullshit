@@ -102,6 +102,8 @@ export function createRoomGateway(client: PrismaClient, config: Config) {
         const look = data.look ? (({ picture: _picture, ...parts }) => parts)(data.look) : person?.look ?? null;
         const player = await tx.sessionPlayer.create({ data: { sessionId: room.id, displayName: person?.name ?? data.displayName, joinKeyHash, personId: person?.id ?? null, ...(look ? { look } : {}) } });
         await tx.playerCredential.create({ data: { sessionId: room.id, playerId: player.id, tokenHash: tokenHash(token), expiresAt } });
+        // A bench phone is remembered as one (a live room with only bench phones may jump between questions).
+        if (testSeat) { const state = readRoomState(current.state); await tx.gameSession.update({ where: { id: room.id }, data: { state: { ...state, benchPlayers: [...state.benchPlayers, player.id].slice(-200) } } }); }
         await recordRoomChange(tx, room.id, 'player.joined');
         return { sessionId: room.id, token, expiresAt };
       });

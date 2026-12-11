@@ -38,7 +38,7 @@ Every game and every style that exists now must keep working and look the way it
 - **Motion is part of done.** A screen isn’t finished until its menus open from the right corner, its panels slide, its icons show their state and its reduced-motion version works (DESIGN.md §3). Each step checks this on the canvas board and on a real phone.
 - No new runtime packages for visuals: icons are copied paths (like presentation/icons.tsx today), covers are images.
 
-**How to read the tables:** a step with a line through it is done. *Partly* and *Mostly* say what is built and what is still open; the per-board list of what is open is OPEN_POINTS.md, kept differences and their reasons are in DIFFERENCES.md. Status as of 9 December 2026.
+**How to read the tables:** a step with a line through it is done. *Partly* and *Mostly* say what is built and what is still open; the per-board list of what is open is OPEN_POINTS.md, kept differences and their reasons are in DIFFERENCES.md. Status as of 11 December 2026 (each table's column says when it was last brought up to date).
 
 ## 1. Foundations (everything else stands on these)
 
@@ -120,12 +120,12 @@ Every game and every style that exists now must keep working and look the way it
 
 ## 8. Arcade, test bench, tryout
 
-| # | Step | Canvas | Notes | Status (9 Dec 2026) |
+| # | Step | Canvas | Notes | Status (11 Dec 2026) |
 |---|---|---|---|---|
 | 8.1 | Arcade home (lighter: two actions, open lobbies with covers, two links), open a lobby sheet, join with password, leaderboards. ★ Play alone: any minigame solo. | 26 | arcade/arcade-home.tsx | Not started |
 | 8.2 | Arcade lobby: next round card, game picker with covers, game settings sheet, teams, invite, players, lobby settings, scores; player watching. | 27 | arcade/arcade-lobby.tsx | Not started |
 | 8.3 | Arcade round: leader tools pill, result for leader and players. | 28 | arcade/arcade-round.tsx | Not started |
-| 8.4 | Test bench: host frame + phones, phone model, real phones too; ★ no 4-phone cap. | 29 | room/test-bench.tsx | Not started |
+| ~~8.4~~ | ~~Test bench: host frame + phones, phone model, real phones too; ★ no 4-phone cap.~~ | 29 | room/test-bench.tsx, room/bench-questions.tsx | Done (11 Dec 2026). Bar, host frame (the host room at 1440 × 900, scaled) and phones as on Bench_4 and Bench_2dark, app tokens light and dark; Phone model with sizes; *Real phones too* switch; phones without the cap (scroll past 4, any phone reloads). Added: question navigation (previous, next, a list of every question, and the host screen's running order as buttons) through the server's bench-only `stage.jump` (practice rooms, and live rooms whose players are all bench phones); leaving a question reveals it and gives its points as Next does, playing one again replaces its points. *Try this question* now opens the whole draft at that question. Compared with `screenshots/design-compare/tools/m8x.json` (prep-m8x.mjs): layout matches, differences in DIFFERENCES.md §29 |
 | 8.5 | Minigame tryout bar (8-ball options, free play). | 30 | room/tryout/controls.tsx | Not started |
 
 ## 9. Admin and the rest
@@ -144,7 +144,7 @@ What is done is in the tables above; what is open is in OPEN_POINTS.md. This is 
 
 - **Checking the stage against the baseline.** `BASELINE_SHOTS=<folder> BASELINE_STYLE_FILE=.local/baseline-styles.json npm run test:e2e -- redesign-baseline --project=desktop-chrome --workers=4` plays every built-in game in the saved custom look and saves the shared screen and a phone at each host step (built-in styles too with `BASELINE_PRESETS`); `node scripts/design/compare-baseline.mjs <before> <after>` lists what differs, and `screenshots/design-compare/tools/presets-sheet.mjs` makes before | after sheets of the 15 built-in styles. Noise to expect: the room-code and timer masks change width, ordering rounds shuffle (so scores and awards differ), some minigame results vary.
 - **Shared parts to build with.** apps/web/src/ui/: Button, Switch row, Segmented, Stepper row, List row, Toast (with Undo), Dialog / phone sheet, Avatar stack, state page; motion (motion.ts, motion-hooks.tsx, motion.css, state-icons.tsx); growing lists (growing-lists.ts). `Icon` (presentation/icons.tsx, the boards' drawings over Lucide), `GameCover` (presentation/game-cover.tsx). `/?components` shows them light and dark. Room codes read KX7-Q2M (browser tests: `dashedCode` in tests/e2e/helpers.ts).
-- **Owner's decisions (9 Dec 2026).** Dark Studio stays the site's default. The join screen's colours stay the site's or the room's. **Changed on 10 Dec 2026:** the host's own screens (host lobby, host controls, Room settings) use the app's colours, light or dark with the app setting; the game's look is only for what the room sees (the shared screen, the phones, and the shared screen in the host's frame). The phone Flow opens on the list. With Save on tap the last tap counts (it costs speed); the 3 s close after the last answer stays a setting; imported games keep the *Save answer* button unless they say `"saveOnTap": true`. The owner bar came with 6.1; the admin pages stay in its p. menu until the admin sidebar (9.1).
+- **Owner's decisions (9 Dec 2026).** Dark Studio stays the site's default. The join screen's colours stay the site's or the room's. **Changed on 10 Dec 2026:** the host's own screens (host lobby, host controls, Room settings) use the app's colours, light or dark with the app setting; the game's look is only for what the room sees (the shared screen, the phones, and the shared screen in the host's frame). The phone Flow opens on the list. With Save on tap the last tap counts (it costs speed); the 3 s close after the last answer stays a setting; imported games keep the *Save answer* button unless they say `"saveOnTap": true`. The owner bar came with 6.1; the admin pages stay in its p. menu until the admin sidebar (9.1). **Added on 11 Dec 2026:** Simple editor users keep the full *Your games* page (no simpler version). Studio games made on 8–9 Dec are migrated to the boards' answer shapes and flat tiles (an exception to rule one, with a migration and its test). The dock's first item is *Menu* everywhere. A new default (the board's cigarette break icon) applies to new games only. Any minigame alone or as a challenge comes with step 5. Own awards are an optional award kind in the game file. Board 00's foundation details match the board except where a style test or accessibility rule says otherwise. The test bench's lobby has no running order (the bench bar covers it). Comparison scripts live in `scripts/design/`, without secrets or generated state in git.
 
 ## Order and checkpoints
 
@@ -152,10 +152,10 @@ Changed on 7 December 2026 (owner): **the editor comes first; the arcade and the
 
 0. ~~Baseline screenshots of every built-in game in every built-in style.~~
 1. ~~Step 1 (foundations), checked against 00 and the baseline.~~
-2. Steps 2–3 (players getting in, in the room): built; open points in OPEN_POINTS.md.
+2. Steps 2–3 (players getting in, in the room): 2.1–3.4 done; 3.5 chat, 3.6 break and About this round, 3.7 side games and 3.8 challenges partly (see their rows); open points in OPEN_POINTS.md.
 3. ~~Step 6.1 (host menu).~~
-4. **Step 7 (editor).**
-5. The rest of step 6, steps 4–5 (rounds, minigames) and 8.4–8.5 (test bench, tryout).
+4. ~~Step 7 (editor).~~ 7.1–7.7 done (10 Dec 2026); 7.8 waits for the mixer (6.5).
+5. **Now: step 5 (minigames, 5.1–5.5), 6.5 mixer (then 7.8), 6.6 *Your words*, 8.5 (tryout).** Done from this point: step 4 (rounds, 10 Dec), 6.2–6.4 (host lobby, controls, room settings, 9–10 Dec), 8.4 (test bench, 11 Dec).
 6. **Last: 8.1–8.3 (arcade) and 9 (admin, patch notes, feedback).**
 
 ★ items that need server work as well as screens (chat pictures, team captain answers, any-minigame challenges, covers upload, simple editor permission, mixer volume points) get their contract and server change in the same step, with tests.

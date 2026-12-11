@@ -39,10 +39,11 @@ export function usePhoneDevice(): [PhoneDevice, (id: string) => void] {
  */
 export const phoneStyle = (device: PhoneDevice): CSSProperties => ({ '--phone-w': device.width, '--phone-h': device.height,
   '--phone-top': `${(device.top / device.width * 100).toFixed(2)}%`, '--phone-bottom': `${(device.bottom / device.width * 100).toFixed(2)}%` } as CSSProperties);
-export function PhoneDevicePicker({ label, className }: { label: string; className?: string }) {
+/** `sizes`: each model with its screen size (“iPhone 16 / 15 · 393 × 852”), as on the test bench. */
+export function PhoneDevicePicker({ label, className, sizes = false }: { label: string; className?: string; sizes?: boolean }) {
   const [device, choose] = usePhoneDevice();
   return <Dropdown className={`phone-device-picker${className ? ` ${className}` : ''}`} label={label} title={label} value={device.id} onChange={choose}
-    options={PHONE_DEVICES.map(entry => ({ value: entry.id, label: entry.name }))} />;
+    options={PHONE_DEVICES.map(entry => ({ value: entry.id, label: sizes ? `${entry.name} · ${entry.width} × ${entry.height}` : entry.name }))} />;
 }
 /**
  * A phone preview: a caption with the model picker, and the chosen model's body (its proportions, camera cutout and

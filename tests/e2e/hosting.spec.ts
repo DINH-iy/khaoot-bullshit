@@ -32,8 +32,8 @@ test('the start page signs in the local owner on both loopback addresses', async
   }
 });
 
-test('the test bench caps at four phones in two columns and keeps reactions inside a phone', async ({ page, baseURL }) => {
-  test.skip(test.info().project.name === 'android-chrome', 'The four-phone bench is exercised on the desktop.');
+test('the test bench keeps adding phones in two columns (past four they scroll) and keeps reactions inside a phone', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name === 'android-chrome', 'The many-phone bench is exercised on the desktop.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await openRoomFor(page, 'Timed quiz');
@@ -42,22 +42,27 @@ test('the test bench caps at four phones in two columns and keeps reactions insi
   await page.evaluate(() => localStorage.setItem('party_bench_phones', '8'));
   await page.goto(url!);
 
-  await expect(page.getByRole('button', { name: 'One phone more' })).toBeDisabled();
+  // No 4-phone cap (board 29): the stored 8 stay, and one more can be added.
+  await expect(page.getByRole('button', { name: 'One phone more' })).toBeEnabled();
   const phones = page.locator('.bench-phone');
-  await expect(phones).toHaveCount(4);
+  await expect(phones).toHaveCount(8);
   const model = page.getByRole('combobox', { name: 'Phone model' });
   await model.click();
-  await page.getByRole('option', { name: 'iPhone SE', exact: true }).click();
+  await page.getByRole('option', { name: 'iPhone SE · 375 × 667', exact: true }).click();
   await expect.poll(() => page.locator('.bench-screen').evaluateAll(screens => screens.every(screen =>
     Math.abs(screen.clientWidth / screen.clientHeight - 375 / 667) < .005 &&
     (screen.firstElementChild as HTMLElement).offsetWidth === 375))).toBe(true);
   await model.click();
-  await page.getByRole('option', { name: 'iPhone 14 / 13', exact: true }).click();
+  await page.getByRole('option', { name: 'iPhone 14 / 13 · 390 × 844', exact: true }).click();
   const boxes = await phones.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON() as DOMRect));
   expect(boxes[0]!.y).toBe(boxes[1]!.y);
   expect(boxes[2]!.y).toBe(boxes[3]!.y);
   expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y);
-  expect(await page.locator('.bench-phones').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  // Two rows fit; the rest scroll in the phones column, never sideways.
+  expect(await page.locator('.bench-phones').evaluate(element => element.scrollWidth <= element.clientWidth && element.scrollHeight > element.clientHeight)).toBe(true);
+  await page.evaluate(() => localStorage.setItem('party_bench_phones', '4'));
+  await page.reload();
+  await expect(phones).toHaveCount(4);
 
   const first = page.frameLocator('iframe[title="Phone of Player 1"]');
   await first.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: 'React', exact: true }).click();
