@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
 import { currentLanguage, useLanguage, type Language } from '../i18n/language.js';
 import { asGameLanguage, type GameLanguage } from '../i18n/game-language.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
@@ -68,11 +68,6 @@ export function buildLook(look: LookInput | undefined, language: Language | Game
 /** Builds the look once per change of its input; use with `LookContext.Provider`. */
 export const useBuiltLook = (look: LookInput | undefined) => { const language = useLanguage(); return useMemo(() => buildLook(look, language), [look, language]); };
 export { LookContext };
-export function LookProvider({ look, children, render }: { look: LookInput | undefined; children?: ReactNode; render?: (style: CSSProperties, className: string) => ReactNode }) {
-  const value = useBuiltLook(look);
-  const style = useThemeStyle(value.theme);
-  return <LookContext.Provider value={value}>{render ? render(style, themeClass(value.theme)) : children}</LookContext.Provider>;
-}
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Plays an animation on an element, or on its children one after another when it has a stagger. */

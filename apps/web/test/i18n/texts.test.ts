@@ -7,7 +7,6 @@ import { TEXT_DEFAULTS } from '@party/contracts';
 import { translate, hasText } from '../../src/i18n/texts.js';
 import data from '../../src/i18n/texts.json' with { type: 'json' };
 import { LANGUAGES } from '../../src/i18n/language.js';
-import { KNOWN_UNUSED } from './known-unused.js';
 
 // The one file with every text of the app's own screens (apps/web/src/i18n/texts.json), read as the app reads it.
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -61,8 +60,7 @@ describe('the app’s own texts (texts.json)', () => {
     const { exact, patterns } = sourceStrings();
     const used = (key: string) => exact.has(key) || patterns.some(([start, end]) => key.length > start.length + end.length && key.startsWith(start) && key.endsWith(end));
     const unused = entries.map(([full]) => full).filter(full => !used(split(full).key));
-    expect(unused.filter(full => !KNOWN_UNUSED.has(full)), 'texts nothing uses: remove them from texts.json').toEqual([]);
-    expect([...KNOWN_UNUSED].filter(full => !unused.includes(full)), 'used again or removed: take them off known-unused.ts').toEqual([]);
+    expect(unused, 'texts nothing uses: remove them from texts.json').toEqual([]);
   });
   it('keeps the game’s standard texts in English exactly as the contracts have them', () => {
     const different = Object.entries(TEXT_DEFAULTS).filter(([key]) => !key.startsWith('minigame.how.')).filter(([key, english]) => file.texts[`game-texts.${key}`]?.en !== english).map(([key]) => key);

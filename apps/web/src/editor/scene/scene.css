@@ -56,9 +56,7 @@
 .scene-editor .start-note { margin: 0; font: var(--ui-text-hint); color: var(--ui-muted); }
 /* The panel's fields, compact (the board's sizes): 12 px labels, 36-high fields, small-capital group names. */
 .scene-editor .scene-props { font-size: .875rem; }
-.editor .scene-editor .scene-props :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, .dropdown-trigger) { min-height: 36px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 400 .875rem/1.3 var(--ui-font); }
 .editor .scene-editor .scene-props textarea { padding: 9px 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 400 .875rem/1.4 var(--ui-font); }
-.editor .scene-editor .scene-props :is(input, select, textarea, .dropdown-trigger):focus-visible { outline: 0; border-color: var(--ui-accent); box-shadow: var(--ui-focus-ring); }
 .editor .scene-editor .scene-props label { gap: 6px; font: 500 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
 .editor .scene-editor .scene-props .choice, .editor .scene-editor .scene-props label:has(> input[type=checkbox]) { font: 400 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
 .editor .scene-editor .scene-props :is(.ed-section legend, legend:not(.visually-hidden)) { font: var(--ui-text-section); letter-spacing: var(--ui-section-tracking); text-transform: uppercase; color: var(--ui-muted); }
@@ -66,7 +64,6 @@
 .editor .scene-editor .scene-props .ed-section > summary { min-height: 40px; font: 600 .8125rem/1.3 var(--ui-font); }
 .editor .scene-editor .scene-props .ed-section-summary, .editor .scene-editor .scene-props .hint { font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
 .editor .scene-editor .scene-props h3 { font: 600 .8125rem/1.3 var(--ui-font); }
-.editor .scene-editor .scene-props button:not(.dropdown-trigger, .swatch-tool, .panel-close, .props-flow, .ed-icon-choice, [role=menuitem], [role=tab], .brick-tile) { min-height: 34px; padding-block: 0; border-color: var(--ui-border); border-radius: 9px; font-size: .8125rem; }
 /* A tick box next to a field sits on that field's centre line. */
 .editor .scene-editor .scene-props .choice, .editor .scene-editor .scene-props label:has(> input[type=checkbox]) { min-height: 34px; }
 
@@ -217,7 +214,6 @@
   .scene-editor.on-phone .scene-props { padding: 4px 16px 16px; border: 0; background: var(--ui-bg); overflow: visible; }
   .scene-editor.on-phone .props-head, .scene-editor.on-phone .props-names { display: none; }
   .scene-editor.on-phone .panel-tabs { top: calc(56px + env(safe-area-inset-top, 0px)); background: var(--ui-bg); }
-  .editor .scene-editor.on-phone .scene-props :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, .dropdown-trigger) { min-height: 44px; font-size: 1rem; }
   .editor .scene-editor.on-phone .scene-props textarea { font-size: 1rem; }
 }
 /* The scene list as a sheet: full rows, a tap goes there. */
@@ -419,7 +415,7 @@
 .scene-props .choice-card .seg-radio { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--ui-border-strong); border-radius: 50%; background: var(--ui-panel); }
 .scene-props .choice-card[aria-pressed="true"] .seg-radio { border-color: var(--ui-accent); background: var(--ui-accent); box-shadow: inset 0 0 0 3px var(--ui-panel); }
 /* The phone preview: no caption over it, centred like the stage. */
-.scene-editor > .scene-stage > .preview > figure:not(.tv) > figcaption, .scene-editor > .scene-stage > .preview .phone-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scene-editor > .scene-stage > .preview > figure:not(.tv) > figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 1001px) { .scene-editor > .scene-stage > .preview > :not(figure.tv) { margin-inline: auto; } }
 /* The waveform switch sits on the line of the size field next to it. */
 .editor .scene-editor .scene-props .scene-media-layout > label.choice:not(.ed-checks .choice) { align-items: center; align-self: end; min-height: 34px; padding: 0; }
@@ -432,8 +428,6 @@
 :is(.scene-editor, .simple-stage) .scene-canvas .tv-screen[data-question] { position: relative; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
 .tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); margin: 0; min-height: calc(66 * var(--qu)); }
 .tv-screen[data-question] > .canvas-question-head .progress-line { margin: 0; color: var(--r-text); font-size: calc(19 * var(--qf)); font-weight: 700; white-space: nowrap; }
-.tv-screen[data-question] .canvas-kicker { display: block; margin: 0 auto calc(-8 * var(--qu)); color: var(--r-accent); font-size: calc(15 * var(--qf)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
-.tv-screen[data-question] > .canvas-question-head > .canvas-kicker { margin: 0 auto; }
 .tv-screen[data-question] .q-screen-chip { font-variant-numeric: tabular-nums; }
 /* The seats sit in the middle of the room under the question, as on the room's screen. */
 .tv-screen[data-question] > .canvas-seats { flex: none; margin-block: auto; }

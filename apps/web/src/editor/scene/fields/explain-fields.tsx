@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { howToPlayKey, isMinigameKey, pointsAtStake, sceneMediaUrl, TEXT_DEFAULTS, type SceneMedia, type StakePoints } from '@party/contracts';
+import { howToPlayKey, isMinigameKey, pointsAtStake, sceneMediaUrl, TEXT_DEFAULTS, type SceneMedia } from '@party/contracts';
 import { translate, type TextKeyOf } from '../../../i18n/texts.js';
 import { marked } from '../../../i18n/rich.js';
-import { formatPoints } from '../../../room/results.js';
 import { Icon } from '../../controls/icons.js';
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import type { Definition, Stage } from '../../model.js';
@@ -10,12 +9,6 @@ import { MediaLibraryDialog } from './media-field.js';
 
 type Intro = { text?: string; points?: boolean; picture?: SceneMedia; screenOnly?: boolean };
 
-/** The points at stake in a few words, as the intro will show them. */
-export function stakeSummary(points: StakePoints): string {
-  if (points.kind === 'round') return t(points.upTo ? 'stakeUpTo' : 'stakeExact', { points: formatPoints(points.milli) });
-  const parts = [Number(points.perVoteMilli) > 0 ? t('stakePerVote', { points: formatPoints(points.perVoteMilli) }) : '', points.bonusMilli ? t('stakeBonus', { points: formatPoints(points.bonusMilli) }) : ''];
-  return parts.filter(Boolean).join(', ');
-}
 
 /**
  * The intro before a round: everyone sees it before the round starts, players tap “Got it”, and the host

@@ -3,7 +3,6 @@ import { route, type Award, type TeamContext } from '../../game/teams/teams.js';
 import { places, rankValue, teamValue, type MinigameRun } from './rules.js';
 import { closenessPoints } from './closeness.js';
 
-export const DEFAULT_PLACEMENT_MILLI = ['10000', '6000', '3000'];
 export interface MinigameRules { game: MinigameKey; settings: MinigameSettings; placementMilli: string[]; teamResult: 'best' | 'average' | 'total'; tiebreak: MinigameTiebreak; scoring?: MinigameScoring | null }
 interface Row { playerId: string | null; teamId: string | null; value: unknown; receivedAt?: Date }
 export interface Outcome {

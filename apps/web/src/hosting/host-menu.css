@@ -9,14 +9,8 @@ main.host-page > section { margin: 0; }
 
 .game-cover { position: relative; overflow: hidden; display: grid; place-items: center; color: #fff; border-radius: 14px; }
 .game-cover.small { width: 56px; aspect-ratio: 1; border-radius: 12px; }
-.game-cover.small .cover-icons span:nth-child(n+2) { display: none; }
-.game-cover.small .cover-icons span { padding: 6px; border-radius: 10px; }
-.cover-pattern { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cover-icons { position: relative; display: flex; gap: 10px; }
-.cover-icons span { display: grid; place-items: center; padding: 8px; border-radius: 14px; background: rgb(255 255 255 / .16); backdrop-filter: blur(4px); }
 
 @media (max-width: 820px) { main.host-page { padding: 16px 16px 40px; gap: 16px; } }
-.local-owner-signin { margin: 20px 0; }
 
 .game-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .badge { padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; line-height: 1.5; background: light-dark(#eeeaf7, #2c2840); }
@@ -36,13 +30,10 @@ main.host-page > section { margin: 0; }
 .open-room { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; padding: 14px 18px; border-radius: 16px;
   border: 1px solid light-dark(#e3def2, #3a3550); border-left: 5px solid light-dark(#bfb3e8, #5b5280); background: light-dark(#fff, #1e1c28); }
 .open-room.status-running { border-left-color: #1f9d55; } .open-room.status-paused, .open-room.status-recovering { border-left-color: #f0a400; }
-.open-room-info { display: grid; gap: 6px; min-width: 0; }
 .open-room h3 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
 .open-room button.primary { min-height: 44px; padding: 8px 18px; border-radius: 10px; font-weight: 700; background: #6d3fd6; border-color: #6d3fd6; color: #fff; }
 .open-room button.primary:hover:not(:disabled) { background: #5b31bf; }
-@media (max-width: 520px) { .open-room-actions { width: 100%; } .open-room button.primary { flex: 1; } }
-.open-room-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.open-room-ask { font-weight: 600; }
+@media (max-width: 520px) { .open-room button.primary { flex: 1; } }
 .open-room button.danger, .open-room button.keep { min-height: 44px; padding: 8px 16px; border-radius: 10px; font-weight: 700; }
 /* The bin is outlined in red; the confirmation that closes the room for everyone is solid red. */
 .open-room button.danger { display: inline-grid; place-items: center; background: light-dark(#b42318, #d92d20); border: 1px solid transparent; color: #fff; }
@@ -51,7 +42,6 @@ main.host-page > section { margin: 0; }
 .open-room button.danger:hover:not(:disabled) { background: light-dark(#912018, #b42318); }
 .open-room button.keep { background: transparent; color: inherit; border: 1px solid light-dark(#cfc7e6, #4a4466); }
 /* The name, then the code and a small copy button on the same line. */
-.open-room-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .room-code-copy { display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; }
 .open-room .room-code { font: 700 1rem/1 ui-monospace, monospace; letter-spacing: .08em; padding: 4px 8px; border-radius: 8px; background: light-dark(#f1edfb, #2c2840); }
 .open-room button.copy-code { display: inline-grid; place-items: center; width: 32px; height: 32px; min-height: 0; margin-left: 0; padding: 0; border-radius: 8px; border: 0; background: transparent; color: light-dark(#5f5873, #b3acc8); }
@@ -59,8 +49,6 @@ main.host-page > section { margin: 0; }
 .open-room button.copy-code.copied { color: #1f9d55; }
 
 /* Built-in games the owner changed: a line in the list, a note and the edit / restore buttons in the detail. */
-.custom-badge { color: light-dark(#5b31bf, #c9b6ff); font-weight: 700; opacity: 1 !important; }
-.restore-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
 /* Who made a game (and whether it was shared with you), as a small label under its title. */
 .game-editor-open { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .game-editor-open::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: light-dark(#19724b, #97edbc); }
@@ -100,26 +88,7 @@ main.host-page > section { margin: 0; }
 }
 
 /* The built-in games, under your own: one quiet row each (cover, name and length, buttons on the right). */
-.builtin-section { margin-top: 22px; display: grid; gap: 8px; }
-.builtin-section h3 { margin: 0; font-size: 1rem; color: light-dark(#5d5873, #b8b2cf); }
-.builtin-games { display: grid; gap: 2px; margin: 0; }
-.builtin-game { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0; padding: 6px 8px; border-radius: 12px; }
-.builtin-game:hover { background: light-dark(#f6f3fd, #26233a); }
-.builtin-game .game-cover.small { width: 48px; }
-.builtin-game-text { display: grid; gap: 1px; min-width: 0; }
-.builtin-game-text strong { font-size: 1rem; overflow-wrap: anywhere; }
-.builtin-game-text small { color: light-dark(#5d5873, #b8b2cf); font-size: .85rem; }
-.builtin-game-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
-.builtin-game-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; border-radius: 10px; font-weight: 600;
-  background: transparent; color: inherit; border: 1px solid light-dark(#cfc7e6, #4a4466); }
-.builtin-game-actions button:hover:not(:disabled):not(.primary):not(.danger) { background: light-dark(#f4f1fc, #2a2738); }
-.builtin-game-actions button.primary { background: #6d3fd6; border-color: #6d3fd6; color: #fff; font-weight: 700; }
-.builtin-game-actions button.primary:hover:not(:disabled) { background: #5b31bf; }
-.builtin-game-actions button.danger { background: light-dark(#b42318, #d92d20); border-color: transparent; color: #fff; }
-.builtin-game .open-short { display: none; }
 /* Phones: everything on one row; Edit is just its pencil (its name says which game). */
-@media (max-width: 560px) { .builtin-game { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 6px 4px; } .builtin-game .game-cover.small { width: 40px; }
-  .builtin-edit-label, .builtin-game .open-long { display: none; } .builtin-game .open-short { display: inline; } .builtin-game-actions button { padding: 6px 10px; } .builtin-game-actions { flex-wrap: nowrap; } }
 
 /* Host a game (canvas pages 12–14: Host, HostNoSel, HostBar, HostClose): open rooms as cards, Choose a game as a grid of game
    cards in their own colours, the picked game in a panel on the right. App chrome: the --ui tokens. */
@@ -199,8 +168,6 @@ main.host-page > section:is(.host-rooms, .host-choose, .games-page) { padding: 0
  * Your games as a table (board HostGames): Game | Status | Last edited | Actions, one row per game, its problems
  * under it. The same markup as before, laid out in columns on a wide window; narrow windows keep the cards.
  */
-@media (min-width: 1000px) {
-}
 
 /* New game (board HostNew): the name, what to start from as tiles, Cancel and Create at the bottom right. */
 .new-game .start-from { display: grid; gap: 6px; } .new-game .start-from-title { margin: 0; font-size: .9rem; font-weight: 600; }

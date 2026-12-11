@@ -49,7 +49,7 @@ The simulated phones run on the Pi too and use some of its CPU (shown as `genera
 
 ## What it does not cover
 
-- Real phones, Wi-Fi/5G and the Cloudflare tunnel. Those are the [network checkpoint](network-checkpoint.md).
+- Real phones, Wi-Fi/5G and the Cloudflare tunnel. Those are in the [open points](../design/redesign/OPEN_POINTS.md#5-checks-on-real-devices-and-loose-ends-from-before-the-redesign).
 - Pictures, videos and drawings: upload and media traffic, where the Pi serves the files.
 - Minigames with live taps, multi-hour soak and reconnect storms.
 

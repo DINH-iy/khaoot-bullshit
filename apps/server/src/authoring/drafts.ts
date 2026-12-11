@@ -341,4 +341,3 @@ export function createAuthoring(client: PrismaClient) {
   };
   return api;
 }
-export type Authoring = ReturnType<typeof createAuthoring>;

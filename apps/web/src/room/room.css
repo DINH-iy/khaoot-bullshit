@@ -51,8 +51,7 @@
 .room-join { position: relative; display: grid; place-items: center; padding: 24px 16px; }
 .join-startup { min-height: calc(100 * var(--dvh, 1dvh)); display: grid; place-items: center; }
 .join-card { width: min(460px, 100%); display: grid; gap: 16px; padding: clamp(18px, calc(5 * var(--vw, 1vw)), 30px) !important; border-radius: var(--r-radius) !important; background: var(--r-card) !important; border: 1px solid var(--r-line) !important; box-shadow: 0 20px 60px rgb(0 0 0 / .2); }
-.join-brand-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.join-card > .brand, .join-brand-row > .brand { justify-self: start; padding: 8px 12px; border: 1px solid var(--r-line); border-radius: calc(var(--r-radius) * .6); background: var(--r-surface); }
+.join-card > .brand { justify-self: start; padding: 8px 12px; border: 1px solid var(--r-line); border-radius: calc(var(--r-radius) * .6); background: var(--r-surface); }
 .join-card .join-head { overflow-wrap: anywhere; }
 .join-card .join-form .code-input { min-width: 0; font-size: clamp(1.45rem, calc(6 * var(--vw, 1vw)), 2rem) !important; }
 .join-card h1 { margin: 0; font-size: 2rem; }
@@ -114,7 +113,6 @@
 .host-notes[open] summary svg { transform: rotate(180deg); }
 .host-notes p { max-height: 12rem; overflow: auto; margin: 0; padding: 0 12px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .room-controls h3 { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); }
-.control-block { display: grid; gap: 10px; }
 .room-controls .join-qr img { width: 140px; background: #fff; padding: 6px; border-radius: 10px; }
 .room .timer-controls { display: grid; gap: 8px; margin: 0; }
 .room .timer-controls .inline-form input { width: 6rem; }
@@ -135,7 +133,7 @@
 .room-display .players li { font-size: 1.2rem; }
 
 /* Results and scoreboard inherit the theme */
-.room .results, .room .ballot-entry, .room .team-card { border-color: var(--r-line); background: rgb(0 0 0 / .15); border-radius: 16px; }
+.room .results, .room .ballot-entry { border-color: var(--r-line); background: rgb(0 0 0 / .15); border-radius: 16px; }
 .room .scoreboard li { border-color: var(--r-line); }
 .room .score-points { color: var(--r-accent); font-size: 1.2rem; }
 .room .scoreboard-scene { border-color: var(--r-accent) !important; }
@@ -499,16 +497,8 @@
 
 /* Host panel: fits beside the round and scrolls on its own instead of making the page long. */
 .room-host .room-controls { max-height: calc(calc(100 * var(--dvh, 1dvh)) - 32px); overflow-y: auto; overscroll-behavior: contain; align-content: start; }
-.room-controls .time-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.room-controls .time-row:empty { display: none; }
 .room-controls .time-set { display: flex; gap: 6px; align-items: end; flex-wrap: wrap; }
 .room-controls .time-set label { display: grid; gap: 4px; font-size: .85rem; }
-.control-fold { border-top: 1px solid var(--r-line); padding-top: 10px; }
-.control-fold > summary { cursor: pointer; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); font-weight: 700; }
-.control-fold[open] > summary { margin-bottom: 10px; }
-.control-fold .room-settings { border: 0; padding: 0; margin: 0; }
-.control-fold .room-settings > legend { display: none; }
-.control-back { margin: 0; font-size: .9rem; }
 /* Narrow screens: the panel sits under the round, so it needs no scroll of its own. */
 @media (max-width: 860px) { .room-host .room-controls { max-height: none; position: static; } }
 
@@ -661,12 +651,11 @@
 /* Lobby: the QR code next to the big code, with the address under it; copy buttons right next to what they copy. */
 .room .lobby-join { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; }
 .room .lobby-join .join-qr img { width: 240px; height: auto; }
-.lobby-code { display: grid; gap: 10px; justify-items: start; } .lobby-code > p { margin: 0; color: var(--r-muted); font-size: 1.1rem; }
 .big-code-row { display: flex; align-items: center; gap: 14px; margin: 0; }
 .big-code-row .big-code { margin: 0; }
 .room .big-code-row .icon-button { width: 48px; height: 48px; font-size: 1.2rem; }
 .join-link { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; } .join-link a { color: var(--r-muted); overflow-wrap: anywhere; }
-@media (max-width: 760px) { .room .lobby-join { grid-template-columns: 1fr; justify-items: center; } .room .lobby-join .join-qr img { width: 200px; } .lobby-code { justify-items: center; text-align: center; } }
+@media (max-width: 760px) { .room .lobby-join { grid-template-columns: 1fr; justify-items: center; } .room .lobby-join .join-qr img { width: 200px; } }
 
 /* The host's popup for room settings, the shared screen & invite, and players during the game. */
 .host-dialog-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / .55); }
@@ -675,10 +664,7 @@
 .host-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .host-dialog-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.35rem; }
 .host-dialog h3 { margin: 4px 0 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); }
-.settings-layout { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr); gap: 12px; align-items: start; }
-.settings-col { display: grid; gap: 10px; }
 .host-dialog .room-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
-.host-dialog .room-settings > :is(.reaction-settings, .hint) { grid-column: 1 / -1; }
 .host-dialog.compact { width: min(640px, 100%); }
 /* Invite: the QR code next to the code and the address; the shared screen as one slim row under it. */
 .invite-join { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
@@ -694,7 +680,7 @@
 @media (max-width: 760px) {
   .host-dialog-backdrop { padding: 0; place-items: end stretch; }
   .host-dialog { width: 100%; max-height: calc(92 * var(--dvh, 1dvh)); border-radius: var(--r-radius) var(--r-radius) 0 0; padding: 16px; }
-  .settings-layout, .invite-join, .host-dialog .room-settings { grid-template-columns: 1fr; } .invite-join { justify-items: center; } .invite-code { justify-items: center; } .invite-display { flex-wrap: wrap; }
+  .invite-join, .host-dialog .room-settings { grid-template-columns: 1fr; } .invite-join { justify-items: center; } .invite-code { justify-items: center; } .invite-display { flex-wrap: wrap; }
 }
 .host-dialog .room-settings legend { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); }
 

@@ -31,6 +31,8 @@ npm run build
 npm run network:public
 ```
 
+It needs the official [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) program for your computer, in `.local/tools/cloudflared` or named by `CLOUDFLARED_BIN` (never copy the Mac one to the Pi).
+
 This starts the app and a temporary Cloudflare test link, prints `PUBLIC ADDRESS: https://….trycloudflare.com` and opens the host menu signed in. Phones (on any Wi-Fi or mobile data) open that address and join with the room code or the QR code.
 
 Good to know:
@@ -100,3 +102,18 @@ Starting again later: `npm run db:up` (if you stopped the databases), then optio
 - Docker Desktop must be running. `npm run db:env` makes the ignored `.env` with new local credentials; an older local database may need them.
 - After pulling: `npm run db:migrate:deploy` applies pending migrations.
 - Run tests from an uppercase `C:\Projects\khaoot-bullshit` path. From `c:\…` Vitest loads twice and every database suite fails with "failed to find the current suite".
+
+## Sign-in, logs and health (for developers)
+
+**Sign-in.** Creator sign-in through a provider is not chosen yet, and there is no development login bypass, password store or token endpoint. The backend can verify API access tokens from an OIDC provider (HTTPS JWKS, RS256, issuer, audience, subject, expiry, issue time, at most one hour old): set `AUTH_ISSUER`, `AUTH_AUDIENCE` and `AUTH_JWKS_URL` together and send tokens as an Authorization Bearer header. `/api/me` needs a verified identity; `/api/ops/metrics` also needs the issuer's `ops:read` scope. Without a provider in development, protected endpoints and readiness answer 503; production refuses to start without one, and refuses `LOCAL_OWNER_TOKEN` and the local rehearsal grants that owner hosting uses. Rooms check their own expiring, revocable host, display and player credentials (HttpOnly cookies), roles and origins.
+
+**Logs and health.**
+- Fastify/Pino JSON logs carry a request id, version, route, status, duration and errors; headers, query strings and bodies are left out and sensitive fields redacted. Never put `.env` values, credentials or answers in logs.
+- `Server-Timing` measures server work only (not phone, network or rendering time).
+- `/api/health/live` says the process responds; `/api/health/ready` checks the sign-in configuration and the database.
+- `/api/ops/metrics` (operators): duration buckets, error and request counts, event-loop delay, memory, uptime and database pool figures. They reset on restart.
+- Optional request spans go out over OTLP/HTTP when `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` is set; nothing is sent by default.
+- SIGTERM/SIGINT shut down within a time limit; restarts need an outside supervisor.
+- The owner's device logs and Admin → Health are described in [Using the app](using-the-app.md#9-admin).
+
+**Tests.** `npm run check` runs type checks, the offline tests and the builds (CI runs the same). Browser tests: `npm run db:test:up`, `npx playwright install chromium`, `npm run build`, then `npm run test:e2e` (a disposable `_test` database each run). Database tests: see [database](../architecture/database.md). Emulated phones are not a real-phone check.

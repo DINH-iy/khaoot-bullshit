@@ -138,12 +138,6 @@
       "de": "Vertikale Position (%)",
       "ro": "Poziție verticală (%)"
     },
-    "arcade.aFull": {
-      "en": "There are too many open lobbies right now. Join one, or try again in a few minutes.",
-      "nl": "Er zijn nu te veel open lobby’s. Doe mee met een bestaande of probeer het over een paar minuten opnieuw.",
-      "de": "Gerade gibt es zu viele offene Lobbys. Tritt einer bei oder versuche es in ein paar Minuten noch einmal.",
-      "ro": "Sunt prea multe lobby-uri deschise acum. Intră într-unul sau încearcă din nou în câteva minute."
-    },
     "arcade.allLobbies": {
       "en": "All lobbies",
       "nl": "Alle lobby’s",
@@ -162,23 +156,11 @@
       "de": "Arcade",
       "ro": "Arcade"
     },
-    "arcade.backIn": {
-      "en": "Back in",
-      "nl": "Terug naar binnen",
-      "de": "Zurück hinein",
-      "ro": "Înapoi înăuntru"
-    },
     "arcade.backToLobby": {
       "en": "Back to the lobby",
       "nl": "Terug naar de lobby",
       "de": "Zurück zur Lobby",
       "ro": "Înapoi la lobby"
-    },
-    "arcade.backing": {
-      "en": "Back to the lobby…",
-      "nl": "Terug naar de lobby…",
-      "de": "Zurück zur Lobby…",
-      "ro": "Înapoi la lobby…"
     },
     "arcade.bestResults": {
       "en": "Best results",
@@ -210,12 +192,6 @@
       "de": "Diese Lobby wurde geschlossen",
       "ro": "Acest lobby s-a închis"
     },
-    "arcade.closesAfter": {
-      "en": "A lobby closes after 15 minutes without anyone in it.",
-      "nl": "Een lobby sluit na 15 minuten zonder iemand erin.",
-      "de": "Eine Lobby schließt nach 15 Minuten ohne jemanden darin.",
-      "ro": "Un lobby se închide după 15 minute fără nimeni în el."
-    },
     "arcade.continue": {
       "en": "Continue",
       "nl": "Doorgaan",
@@ -234,18 +210,6 @@
       "de": "Deine Ergebnisse zählen hier, weil dieses Handy als du spielt.",
       "ro": "Rezultatele tale contează aici pentru că acest telefon joacă în numele tău."
     },
-    "arcade.endNow": {
-      "en": "End now and count the results",
-      "nl": "Nu stoppen en de resultaten tellen",
-      "de": "Jetzt beenden und die Ergebnisse zählen",
-      "ro": "Termină acum și numără rezultatele"
-    },
-    "arcade.endRound": {
-      "en": "End this round",
-      "nl": "Deze ronde beëindigen",
-      "de": "Diese Runde beenden",
-      "ro": "Încheie runda"
-    },
     "arcade.example": {
       "en": "For example: Friday arcade",
       "nl": "Bijvoorbeeld: vrijdagarcade",
@@ -257,24 +221,6 @@
       "nl": "Dat lukte niet. Probeer het opnieuw.",
       "de": "Das hat nicht geklappt. Versuche es noch einmal.",
       "ro": "Nu a mers. Încearcă din nou."
-    },
-    "arcade.forbidden": {
-      "en": "Only the leader can do that.",
-      "nl": "Alleen de leider kan dat.",
-      "de": "Nur der Leiter kann das.",
-      "ro": "Doar liderul poate face asta."
-    },
-    "arcade.goNow": {
-      "en": "Go now",
-      "nl": "Nu gaan",
-      "de": "Jetzt gehen",
-      "ro": "Mergi acum"
-    },
-    "arcade.goingToRound": {
-      "en": "Going to the round…",
-      "nl": "Naar de ronde…",
-      "de": "Auf zur Runde…",
-      "ro": "Spre rundă…"
     },
     "arcade.inTeams": {
       "en": "In {count} teams",
@@ -294,12 +240,6 @@
       "de": "Beitreten",
       "ro": "Intră"
     },
-    "arcade.joinLobby": {
-      "en": "Join the lobby",
-      "nl": "Doe mee met de lobby",
-      "de": "Der Lobby beitreten",
-      "ro": "Intră în lobby"
-    },
     "arcade.joinWithCode": {
       "en": "Join a game with a code",
       "nl": "Doe mee met een code",
@@ -317,30 +257,6 @@
       "nl": "Verder spelen",
       "de": "Weiterspielen",
       "ro": "Joc mai departe"
-    },
-    "arcade.keyOnly": {
-      "en": "Only people with a personal key are on these boards. Sign in with your key on the start page to be on them.",
-      "nl": "Alleen mensen met een persoonlijke sleutel staan op deze lijsten. Log op de startpagina in met je sleutel om erop te komen.",
-      "de": "Nur Leute mit persönlichem Schlüssel stehen auf diesen Listen. Melde dich auf der Startseite mit deinem Schlüssel an, um dabei zu sein.",
-      "ro": "Doar cei cu cheie personală apar în aceste clasamente. Conectează-te cu cheia pe pagina de start ca să apari."
-    },
-    "arcade.lFull": {
-      "en": "This lobby is full.",
-      "nl": "Deze lobby is vol.",
-      "de": "Diese Lobby ist voll.",
-      "ro": "Acest lobby este plin."
-    },
-    "arcade.lLocked": {
-      "en": "This lobby is locked. Ask its leader to unlock it.",
-      "nl": "Deze lobby is op slot. Vraag de leider om hem te openen.",
-      "de": "Diese Lobby ist gesperrt. Bitte ihren Leiter, sie zu öffnen.",
-      "ro": "Acest lobby este blocat. Roagă liderul să-l deblocheze."
-    },
-    "arcade.lead": {
-      "en": "Play the minigames with friends, without a host or a game: open a lobby and send its link, or join one below.",
-      "nl": "Speel de minigames met vrienden, zonder host of spel: open een lobby en stuur de link, of doe hieronder mee.",
-      "de": "Spiele die Minispiele mit Freunden, ohne Host oder Spiel: Öffne eine Lobby und schick den Link, oder tritt unten einer bei.",
-      "ro": "Joacă minijocurile cu prietenii, fără gazdă sau joc: deschide un lobby și trimite linkul, sau intră într-unul mai jos."
     },
     "arcade.leader": {
       "en": "Leader",
@@ -360,12 +276,6 @@
       "de": "Diese Lobby verlassen",
       "ro": "Părăsește lobby-ul"
     },
-    "arcade.ledBy": {
-      "en": " · led by {name}",
-      "nl": " · geleid door {name}",
-      "de": " · geleitet von {name}",
-      "ro": " · condus de {name}"
-    },
     "arcade.loading": {
       "en": "Loading…",
       "nl": "Laden…",
@@ -384,35 +294,17 @@
       "de": " · gesperrt",
       "ro": " · blocat"
     },
-    "arcade.lockedButton": {
-      "en": "Locked",
-      "nl": "Op slot",
-      "de": "Gesperrt",
-      "ro": "Blocat"
-    },
     "arcade.lockedInvite": {
       "en": "The lobby is locked: unlock it first, or new players cannot get in.",
       "nl": "De lobby is op slot: open hem eerst, anders kunnen nieuwe spelers er niet in.",
       "de": "Die Lobby ist gesperrt: Entsperre sie zuerst, sonst kommen neue Spieler nicht hinein.",
       "ro": "Lobby-ul este blocat: deblochează-l mai întâi, altfel jucătorii noi nu pot intra."
     },
-    "arcade.lockedJoin": {
-      "en": "This lobby is locked: only players who were in it can come back.",
-      "nl": "Deze lobby is op slot: alleen spelers die erin zaten kunnen terugkomen.",
-      "de": "Diese Lobby ist gesperrt: Nur Spieler, die drin waren, können zurückkommen.",
-      "ro": "Acest lobby este blocat: doar jucătorii care au fost în el se pot întoarce."
-    },
     "arcade.lockedNote": {
       "en": "Locked: nobody new can join",
       "nl": "Op slot: er kan niemand nieuw bij",
       "de": "Gesperrt: niemand Neues kann beitreten",
       "ro": "Blocat: nu mai poate intra nimeni nou"
-    },
-    "arcade.lockedUnlock": {
-      "en": "Locked: unlock",
-      "nl": "Op slot: openen",
-      "de": "Gesperrt: entsperren",
-      "ro": "Blocat: deblochează"
     },
     "arcade.minigame": {
       "en": "Minigame",
@@ -426,29 +318,11 @@
       "de": "Meiste Siege",
       "ro": "Cele mai multe victorii"
     },
-    "arcade.nameFirst": {
-      "en": "Type your name first.",
-      "nl": "Typ eerst je naam.",
-      "de": "Gib zuerst deinen Namen ein.",
-      "ro": "Scrie mai întâi numele tău."
-    },
-    "arcade.namesLobby": {
-      "en": "{name}’s lobby",
-      "nl": "Lobby van {name}",
-      "de": "Lobby von {name}",
-      "ro": "Lobby-ul lui {name}"
-    },
     "arcade.needPlayers": {
       "en": "{count} teams need at least {count} players.",
       "nl": "{count} teams hebben minstens {count} spelers nodig.",
       "de": "{count} Teams brauchen mindestens {count} Spieler.",
       "ro": "{count} echipe au nevoie de cel puțin {count} jucători."
-    },
-    "arcade.nextRound": {
-      "en": "Next round",
-      "nl": "Volgende ronde",
-      "de": "Nächste Runde",
-      "ro": "Runda următoare"
     },
     "arcade.noLobbies": {
       "en": "No open lobbies right now. Open one!",
@@ -486,18 +360,6 @@
       "de": "Offene Lobbys",
       "ro": "Lobby-uri deschise"
     },
-    "arcade.openLobby": {
-      "en": "Open a lobby",
-      "nl": "Open een lobby",
-      "de": "Lobby öffnen",
-      "ro": "Deschide un lobby"
-    },
-    "arcade.openLock": {
-      "en": "Open: lock",
-      "nl": "Open: op slot doen",
-      "de": "Offen: sperren",
-      "ro": "Deschis: blochează"
-    },
     "arcade.openNote": {
       "en": "Open: anyone with the link can join",
       "nl": "Open: iedereen met de link kan meedoen",
@@ -509,12 +371,6 @@
       "nl": "Openen…",
       "de": "Wird geöffnet…",
       "ro": "Se deschide…"
-    },
-    "arcade.openingLobby": {
-      "en": "Opening the lobby…",
-      "nl": "De lobby openen…",
-      "de": "Die Lobby wird geöffnet…",
-      "ro": "Se deschide lobby-ul…"
     },
     "arcade.play": {
       "en": "Play",
@@ -600,24 +456,6 @@
       "de": "Runde {number}: {game}",
       "ro": "Runda {number}: {game}"
     },
-    "arcade.roundOn": {
-      "en": "A round is already being played.",
-      "nl": "Er wordt al een ronde gespeeld.",
-      "de": "Es wird schon eine Runde gespielt.",
-      "ro": "Se joacă deja o rundă."
-    },
-    "arcade.sOff": {
-      "en": "{seconds} s off",
-      "nl": "{seconds} s ernaast",
-      "de": "{seconds} s daneben",
-      "ro": "{seconds} s pe lângă"
-    },
-    "arcade.scanLobby": {
-      "en": "Scan to join this lobby",
-      "nl": "Scan om mee te doen met deze lobby",
-      "de": "Scannen, um dieser Lobby beizutreten",
-      "ro": "Scanează ca să intri în acest lobby"
-    },
     "arcade.showResults": {
       "en": "Show the results",
       "nl": "Toon de resultaten",
@@ -630,41 +468,11 @@
       "de": "Teams mischen",
       "ro": "Amestecă echipele"
     },
-    "arcade.startReady": {
-      "en": "Start ({ready} of {total} ready)",
-      "nl": "Starten ({ready} van {total} klaar)",
-      "de": "Starten ({ready} von {total} bereit)",
-      "ro": "Pornește ({ready} din {total} gata)"
-    },
-    "arcade.startRound": {
-      "en": "Start the round",
-      "nl": "Start de ronde",
-      "de": "Die Runde starten",
-      "ro": "Pornește runda"
-    },
-    "arcade.startRoundShort": {
-      "en": "Start round",
-      "nl": "Ronde starten",
-      "de": "Runde starten",
-      "ro": "Pornește runda"
-    },
     "arcade.startedBefore": {
       "en": "This round started before you came in. You play in the next one.",
       "nl": "Deze ronde begon voordat je binnenkwam. Je speelt de volgende mee.",
       "de": "Diese Runde hat begonnen, bevor du kamst. Du spielst in der nächsten mit.",
       "ro": "Runda a început înainte să intri. Joci în următoarea."
-    },
-    "arcade.stopConfirm": {
-      "en": "Stop this round for everyone and go back to the lobby?",
-      "nl": "Deze ronde voor iedereen stoppen en teruggaan naar de lobby?",
-      "de": "Diese Runde für alle stoppen und zur Lobby zurückgehen?",
-      "ro": "Oprești runda pentru toți și te întorci la lobby?"
-    },
-    "arcade.stopRound": {
-      "en": "Stop the round",
-      "nl": "De ronde stoppen",
-      "de": "Die Runde stoppen",
-      "ro": "Oprește runda"
     },
     "arcade.teams": {
       "en": " (teams)",
@@ -678,47 +486,17 @@
       "de": "Teams gebildet",
       "ro": "Echipe făcute"
     },
-    "arcade.theLeader": {
-      "en": "the leader",
-      "nl": "de leider",
-      "de": "der Leiter",
-      "ro": "liderul"
-    },
     "arcade.tools": {
       "en": "Leader tools",
       "nl": "Leidershulpmiddelen",
       "de": "Werkzeuge des Leiters",
       "ro": "Uneltele liderului"
     },
-    "arcade.totalLobby": {
-      "en": "Total in this lobby",
-      "nl": "Totaal in deze lobby",
-      "de": "Gesamt in dieser Lobby",
-      "ro": "Total în acest lobby"
-    },
-    "arcade.unauthorized": {
-      "en": "You are not in this lobby (any more). Join it again.",
-      "nl": "Je zit niet (meer) in deze lobby. Doe opnieuw mee.",
-      "de": "Du bist nicht (mehr) in dieser Lobby. Tritt ihr erneut bei.",
-      "ro": "Nu (mai) ești în acest lobby. Intră din nou."
-    },
     "arcade.unavailable": {
       "en": "The arcade is not available on this server.",
       "nl": "De arcade is niet beschikbaar op deze server.",
       "de": "Die Arcade ist auf diesem Server nicht verfügbar.",
       "ro": "Arcade-ul nu este disponibil pe acest server."
-    },
-    "arcade.waitLeader": {
-      "en": "Waiting for the leader to go back to the lobby…",
-      "nl": "Wachten tot de leider teruggaat naar de lobby…",
-      "de": "Warten, bis der Leiter zur Lobby zurückgeht…",
-      "ro": "Se așteaptă ca liderul să se întoarcă la lobby…"
-    },
-    "arcade.waitingFor": {
-      "en": "Waiting for {name} to pick a minigame…",
-      "nl": "Wachten tot {name} een minigame kiest…",
-      "de": "Warten, bis {name} ein Minispiel wählt…",
-      "ro": "Se așteaptă ca {name} să aleagă un minijoc…"
     },
     "arcade.win": {
       "en": "{count} win",
@@ -732,23 +510,11 @@
       "de": "{count} Siege",
       "ro": "{count} victorii"
     },
-    "arcade.yesStop": {
-      "en": "Yes, stop",
-      "nl": "Ja, stoppen",
-      "de": "Ja, stoppen",
-      "ro": "Da, oprește"
-    },
     "arcade.you": {
       "en": " (you)",
       "nl": " (jij)",
       "de": " (du)",
       "ro": " (tu)"
-    },
-    "arcade.youLead": {
-      "en": "You lead this round",
-      "nl": "Jij leidt deze ronde",
-      "de": "Du leitest diese Runde",
-      "ro": "Tu conduci această rundă"
     },
     "arcade.yourName": {
       "en": "Your name",
@@ -2081,12 +1847,6 @@
       "nl": "OK",
       "de": "OK",
       "ro": "OK"
-    },
-    "celebration.otherSound": {
-      "en": "Another file",
-      "nl": "Ander bestand",
-      "de": "Andere Datei",
-      "ro": "Alt fișier"
     },
     "celebration.ours": {
       "en": "Our celebration",
@@ -4596,12 +4356,6 @@
       "de": "Part {number}: {label}",
       "ro": "Part {number}: {label}"
     },
-    "editor-bar.partsStrip": {
-      "en": "Parts of this scene",
-      "nl": "Parts of this scene",
-      "de": "Parts of this scene",
-      "ro": "Parts of this scene"
-    },
     "editor-bar.peopleEditing": {
       "en": "{names} and you are editing",
       "nl": "{names} and you are editing",
@@ -4787,12 +4541,6 @@
       "nl": "Default",
       "de": "Default",
       "ro": "Default"
-    },
-    "editor-bar.routeMakeDefault": {
-      "en": "Make “{name}” the default route",
-      "nl": "Make “{name}” the default route",
-      "de": "Make “{name}” the default route",
-      "ro": "Make “{name}” the default route"
     },
     "editor-bar.routeNamed": {
       "en": "{name} route",
@@ -5423,12 +5171,6 @@
       "nl": "Whole game",
       "de": "Whole game",
       "ro": "Whole game"
-    },
-    "editor-bar.withPreview": {
-      "en": "Set up next to a preview",
-      "nl": "Set up next to a preview",
-      "de": "Set up next to a preview",
-      "ro": "Set up next to a preview"
     },
     "editor-bar.youEditing": {
       "en": "You are editing",
@@ -7206,23 +6948,11 @@
       "de": "+{points} für die meisten Stimmen",
       "ro": "+{points} pentru cele mai multe voturi"
     },
-    "editor-fields.stakeExact": {
-      "en": "{points} points",
-      "nl": "{points} punten",
-      "de": "{points} Punkte",
-      "ro": "{points} puncte"
-    },
     "editor-fields.stakePerVote": {
       "en": "{points} per vote",
       "nl": "{points} per stem",
       "de": "{points} pro Stimme",
       "ro": "{points} pe vot"
-    },
-    "editor-fields.stakeUpTo": {
-      "en": "up to {points} points",
-      "nl": "tot {points} punten",
-      "de": "bis zu {points} Punkte",
-      "ro": "până la {points} puncte"
     },
     "editor-fields.standardSettings": {
       "en": "Use the standard settings",
@@ -7793,12 +7523,6 @@
       "nl": "Een scène uit de prefab ingevoegd.",
       "de": "Eine Szene aus der Vorlage eingefügt.",
       "ro": "O scenă inserată din prefabricat."
-    },
-    "editor-flow.keepThem": {
-      "en": "Keep them",
-      "nl": "Laten staan",
-      "de": "Behalten",
-      "ro": "Păstrează-le"
     },
     "editor-flow.lineColumn": {
       "en": "Line up selected in a column",
@@ -9102,12 +8826,6 @@
       "de": "Der Host gibt jedem Spieler (oder Team) mit einem Tippen einen Platz.",
       "ro": "Gazda dă fiecărui jucător (sau echipe) un loc dintr-o atingere."
     },
-    "editor-inspector.bySkill": {
-      "en": "By skill",
-      "nl": "Op niveau",
-      "de": "Nach Spielstärke",
-      "ro": "După nivel"
-    },
     "editor-inspector.cFresh": {
       "en": "Start from zero",
       "nl": "Bij nul beginnen",
@@ -9396,12 +9114,6 @@
       "de": "Intro vor der Runde",
       "ro": "Introducere înainte de rundă"
     },
-    "editor-inspector.explanationOn": {
-      "en": "On",
-      "nl": "Aan",
-      "de": "An",
-      "ro": "Pornită"
-    },
     "editor-inspector.extraClosest": {
       "en": "Extra for the closest guesses",
       "nl": "Extra for the closest guesses",
@@ -9443,12 +9155,6 @@
       "nl": "Game: {seconds}",
       "de": "Game: {seconds}",
       "ro": "Game: {seconds}"
-    },
-    "editor-inspector.gameDefault": {
-      "en": "As the game’s default",
-      "nl": "Zoals de standaard van het spel",
-      "de": "Wie die Vorgabe des Spiels",
-      "ro": "Ca setarea implicită a jocului"
     },
     "editor-inspector.gameEnds": {
       "en": "Nothing: the game ends here",
@@ -9528,12 +9234,6 @@
       "de": "Einträge, in der richtigen Reihenfolge",
       "ro": "Elemente, în ordinea corectă"
     },
-    "editor-inspector.kindOfQuestion": {
-      "en": "Kind of question",
-      "nl": "Soort vraag",
-      "de": "Art der Frage",
-      "ro": "Tipul întrebării"
-    },
     "editor-inspector.lInfo": {
       "en": "Text on every screen",
       "nl": "Tekst op elk scherm",
@@ -9576,12 +9276,6 @@
       "de": "„{option}“ führt zu",
       "ro": "„{option}” duce la"
     },
-    "editor-inspector.likeOneVsRest": {
-      "en": "Like 1 against the rest",
-      "nl": "Zoals 1 tegen de rest",
-      "de": "Etwa 1 gegen den Rest",
-      "ro": "De exemplu 1 contra restului"
-    },
     "editor-inspector.live": {
       "en": "Live",
       "nl": "Live",
@@ -9593,12 +9287,6 @@
       "nl": "Langste antwoord",
       "de": "Längste Antwort",
       "ro": "Cel mai lung răspuns"
-    },
-    "editor-inspector.madeInLast": {
-      "en": "Made in the last Pick teams scene",
-      "nl": "Gemaakt in de laatste Teams kiezen-scène",
-      "de": "In der letzten Teams-wählen-Szene gebildet",
-      "ro": "Formate în ultima scenă Alege echipele"
     },
     "editor-inspector.mayUpload": {
       "en": "Players may upload",
@@ -10121,12 +9809,6 @@
       "nl": "Het team",
       "de": "Das Team",
       "ro": "Echipă"
-    },
-    "editor-inspector.tickCorrect": {
-      "en": " (tick the correct one)",
-      "nl": " (vink het goede aan)",
-      "de": " (die richtige ankreuzen)",
-      "ro": " (bifează-l pe cel corect)"
     },
     "editor-inspector.timer": {
       "en": "Timer",
@@ -11748,12 +11430,6 @@
       "de": "Änderungen für das ganze Spiel sieht man nicht auf Szenen mit eigenem Aussehen.",
       "ro": "Schimbările pentru tot jocul nu se văd pe scenele cu aspect propriu."
     },
-    "editor-look.ownLookMany": {
-      "en": "{count} scenes have their own look.",
-      "nl": "{count} scènes hebben een eigen uiterlijk.",
-      "de": "{count} Szenen haben ein eigenes Aussehen.",
-      "ro": "{count} scene au aspect propriu."
-    },
     "editor-look.ownLookOne": {
       "en": "{count} scene has its own look.",
       "nl": "{count} scène heeft een eigen uiterlijk.",
@@ -11832,12 +11508,6 @@
       "de": "Abspielen",
       "ro": "Redă"
     },
-    "editor-look.playAgain": {
-      "en": "▶ Play again",
-      "nl": "▶ Opnieuw afspelen",
-      "de": "▶ Noch einmal abspielen",
-      "ro": "▶ Redă din nou"
-    },
     "editor-look.playAnimations": {
       "en": "Play the animations",
       "nl": "Play the animations",
@@ -11903,12 +11573,6 @@
       "nl": "Antwoordkleur {letter} weghalen",
       "de": "Antwortfarbe {letter} entfernen",
       "ro": "Elimină culoarea răspunsului {letter}"
-    },
-    "editor-look.resetAll": {
-      "en": "Use the game’s look everywhere",
-      "nl": "Overal het uiterlijk van het spel gebruiken",
-      "de": "Überall das Aussehen des Spiels verwenden",
-      "ro": "Folosește aspectul jocului peste tot"
     },
     "editor-look.resetAllAsk": {
       "en": "Use the game’s look in every scene?",
@@ -12240,18 +11904,6 @@
       "de": "Abbrechen",
       "ro": "Anulează"
     },
-    "editor-look.styleChangeOwnText": {
-      "en": "Save your change as a new style, or update the saved style. Games that already use the style keep their look.",
-      "nl": "Bewaar je wijziging als nieuwe stijl, of werk de opgeslagen stijl bij. Spellen die de stijl al gebruiken houden hun uiterlijk.",
-      "de": "Speichere deine Änderung als neuen Stil oder aktualisiere den gespeicherten Stil. Spiele, die den Stil schon nutzen, behalten ihr Aussehen.",
-      "ro": "Salvează modificarea ca stil nou sau actualizează stilul salvat. Jocurile care folosesc deja stilul își păstrează aspectul."
-    },
-    "editor-look.styleChangeText": {
-      "en": "Make a new style based on it, so you can use your version in other games too.",
-      "nl": "Maak er een nieuwe stijl van, zodat je jouw versie ook in andere spellen kunt gebruiken.",
-      "de": "Mach daraus einen neuen Stil, damit du deine Version auch in anderen Spielen nutzen kannst.",
-      "ro": "Creează un stil nou pe baza lui, ca să poți folosi versiunea ta și în alte jocuri."
-    },
     "editor-look.styleChangeTitle": {
       "en": "Change “{name}”?",
       "nl": "“{name}” aanpassen?",
@@ -12425,12 +12077,6 @@
       "nl": "Animaties",
       "de": "Animationen",
       "ro": "Animații"
-    },
-    "editor-look.tabPhoneMenu": {
-      "en": "Phone menu",
-      "nl": "Telefoonmenu",
-      "de": "Handymenü",
-      "ro": "Meniul telefonului"
     },
     "editor-look.tabTexts": {
       "en": "Texts",
@@ -14868,12 +14514,6 @@
       "de": "Einen Preis hinzufügen…",
       "ro": "Adaugă un premiu…"
     },
-    "editor-settings.addAwardIntro": {
-      "en": "It is added at the end of the list; move it up to show it earlier.",
-      "nl": "Hij komt onderaan de lijst; zet hem hoger om hem eerder te tonen.",
-      "de": "Er kommt ans Ende der Liste; schiebe ihn nach oben, um ihn früher zu zeigen.",
-      "ro": "Se adaugă la sfârșitul listei; mută-l mai sus ca să apară mai devreme."
-    },
     "editor-settings.addAwardTitle": {
       "en": "Add an award",
       "nl": "Een prijs toevoegen",
@@ -15042,12 +14682,6 @@
       "de": "Das hat nicht geklappt. Versuche es erneut.",
       "ro": "Nu a mers. Încearcă din nou."
     },
-    "editor-settings.editTogether": {
-      "en": "Edit together",
-      "nl": "Samen bewerken",
-      "de": "Gemeinsam bearbeiten",
-      "ro": "Editați împreună"
-    },
     "editor-settings.editTogetherHint": {
       "en": "Everyone in this game’s editor sees each other’s changes, selections and pointers live. Inviting needs a person with a role (see Admin → Roles for what each role may do); the admin menu stays yours alone.",
       "nl": "Iedereen in de editor van dit spel ziet elkaars wijzigingen, keuzes en aanwijzers meteen. Uitnodigen kan alleen voor iemand met een rol (wat elke rol mag, staat onder Beheer → Rollen); het beheermenu blijft alleen van jou.",
@@ -15150,12 +14784,6 @@
       "de": "Get ready countdown before each round (seconds)",
       "ro": "Get ready countdown before each round (seconds)"
     },
-    "editor-settings.getReadySummary": {
-      "en": "Get ready: {seconds} s",
-      "nl": "Get ready: {seconds} s",
-      "de": "Get ready: {seconds} s",
-      "ro": "Get ready: {seconds} s"
-    },
     "editor-settings.giveRights": {
       "en": "Give editing rights",
       "nl": "Editorrechten geven",
@@ -15185,12 +14813,6 @@
       "nl": "De uitnodigingslink logt de telefoon of computer van die persoon in met hun persoonlijke code en opent dit spel. Iedereen met de link kan als die persoon bewerken, dus stuur hem alleen naar hen.",
       "de": "Der Einladungslink meldet das Handy oder den Computer dieser Person mit ihrem persönlichen Schlüssel an und öffnet dieses Spiel. Wer ihn hat, kann als diese Person bearbeiten, also schick ihn nur ihr.",
       "ro": "Linkul de invitație conectează telefonul sau computerul acelei persoane cu cheia ei personală și deschide acest joc. Oricine îl are poate edita în numele ei, așa că trimite-l doar ei."
-    },
-    "editor-settings.invitePerson": {
-      "en": "Invite a person",
-      "nl": "Iemand uitnodigen",
-      "de": "Eine Person einladen",
-      "ro": "Invită o persoană"
     },
     "editor-settings.inviteWarn": {
       "en": "The link signs them in with their own key. Anyone with it can edit as them, so send it only to them.",
@@ -15269,12 +14891,6 @@
       "nl": "Naam",
       "de": "Name",
       "ro": "Nume"
-    },
-    "editor-settings.newEntry": {
-      "en": "New entry",
-      "nl": "Nieuw vak",
-      "de": "Neues Feld",
-      "ro": "Câmp nou"
     },
     "editor-settings.newKeyFirst": {
       "en": "Make a new key under Admin → People first",
@@ -15569,18 +15185,6 @@
       "nl": "Dit rad weghalen",
       "de": "Dieses Rad entfernen",
       "ro": "Elimină această roată"
-    },
-    "editor-settings.removeWheelLabel": {
-      "en": "Remove {wheel}",
-      "nl": "{wheel} weghalen",
-      "de": "{wheel} entfernen",
-      "ro": "Elimină {wheel}"
-    },
-    "editor-settings.rightsInAdmin": {
-      "en": "Give editing rights in Admin first",
-      "nl": "Give editing rights in Admin first",
-      "de": "Give editing rights in Admin first",
-      "ro": "Give editing rights in Admin first"
     },
     "editor-settings.room": {
       "en": "Room settings",
@@ -15930,12 +15534,6 @@
       "de": "Testbank: mit virtuellen Handys spielen ↗",
       "ro": "Banc de test: joacă cu telefoane virtuale ↗"
     },
-    "editor-shell.benchFix": {
-      "en": "Test bench ({fix})",
-      "nl": "Testbank ({fix})",
-      "de": "Testbank ({fix})",
-      "ro": "Banc de test ({fix})"
-    },
     "editor-shell.bent": {
       "en": "Bent or straightened arrows",
       "nl": "Pijlen gebogen of rechtgetrokken",
@@ -16068,18 +15666,6 @@
       "de": "Entwurf",
       "ro": "Ciornă"
     },
-    "editor-shell.editing": {
-      "en": "Editing",
-      "nl": "Bewerken",
-      "de": "Bearbeiten",
-      "ro": "Editare"
-    },
-    "editor-shell.editingSwitch": {
-      "en": "Editing: switch to view only",
-      "nl": "Bewerken: overschakelen naar alleen bekijken",
-      "de": "Bearbeiten: zum reinen Ansehen wechseln",
-      "ro": "Editare: treci doar la vizualizare"
-    },
     "editor-shell.editingTitle": {
       "en": "Editing. Click to only view (nothing can be changed by accident).",
       "nl": "Bewerken. Klik om alleen te bekijken (dan verander je niets per ongeluk).",
@@ -16097,24 +15683,6 @@
       "nl": "Dit is het hele spel, precies zoals het is. Bewaar het als reservekopie, of geef het aan een AI samen met wat je veranderd wilt hebben, en importeer het antwoord bij Jouw spellen als nieuw spel.",
       "de": "Das ist das ganze Spiel, genau so, wie es ist. Bewahre es als Sicherung auf oder gib es einer KI mit deinen Änderungswünschen und importiere ihre Antwort unter Deine Spiele als neues Spiel.",
       "ro": "Acesta este tot jocul, exact cum este. Păstrează-l ca rezervă sau dă-l unui AI împreună cu ce vrei schimbat și importă răspunsul la Jocurile tale ca joc nou."
-    },
-    "editor-shell.exportText": {
-      "en": "Export as text",
-      "nl": "Exporteren als tekst",
-      "de": "Als Text exportieren",
-      "ro": "Exportă ca text"
-    },
-    "editor-shell.fixFirst": {
-      "en": "fix {count} problem first",
-      "nl": "los eerst {count} probleem op",
-      "de": "erst {count} Problem beheben",
-      "ro": "rezolvă întâi {count} problemă"
-    },
-    "editor-shell.fixFirstMany": {
-      "en": "fix {count} problems first",
-      "nl": "los eerst {count} problemen op",
-      "de": "erst {count} Probleme beheben",
-      "ro": "rezolvă întâi {count} probleme"
     },
     "editor-shell.gameAsText": {
       "en": "The game as text",
@@ -16236,29 +15804,11 @@
       "de": "Gleich wird gespeichert…",
       "ro": "Se salvează imediat…"
     },
-    "editor-shell.playFirst": {
-      "en": "Play (publish first)",
-      "nl": "Spelen (eerst publiceren)",
-      "de": "Spielen (erst veröffentlichen)",
-      "ro": "Joacă (publică întâi)"
-    },
     "editor-shell.playPublish": {
       "en": "Play and publish",
       "nl": "Spelen en publiceren",
       "de": "Spielen und veröffentlichen",
       "ro": "Joacă și publică"
-    },
-    "editor-shell.playPublishText": {
-      "en": "Play & publish",
-      "nl": "Spelen & publiceren",
-      "de": "Spielen & veröffentlichen",
-      "ro": "Joacă și publică"
-    },
-    "editor-shell.playPublished": {
-      "en": "Play the published version ↗",
-      "nl": "De gepubliceerde versie spelen ↗",
-      "de": "Die veröffentlichte Version spielen ↗",
-      "ro": "Joacă versiunea publicată ↗"
     },
     "editor-shell.problemMany": {
       "en": "{count} problems",
@@ -16278,35 +15828,11 @@
       "de": "Probleme",
       "ro": "Probleme"
     },
-    "editor-shell.problemsTip": {
-      "en": "The problems are listed at the bottom left; click one to go to it. Rehearsing skips scenes it cannot reach; publishing needs every problem fixed.",
-      "nl": "De problemen staan linksonder; klik op een probleem om erheen te gaan. Oefenen slaat scènes over die het niet kan bereiken; publiceren kan pas als alle problemen zijn opgelost.",
-      "de": "Die Probleme stehen unten links; klicke auf eines, um dorthin zu gehen. Proben überspringt Szenen, die es nicht erreichen kann; zum Veröffentlichen müssen alle Probleme behoben sein.",
-      "ro": "Problemele sunt listate în stânga jos; apasă pe una ca să ajungi la ea. Repetiția sare peste scenele la care nu poate ajunge; publicarea cere ca toate problemele să fie rezolvate."
-    },
     "editor-shell.publish": {
       "en": "Publish",
       "nl": "Publiceren",
       "de": "Veröffentlichen",
       "ro": "Publică"
-    },
-    "editor-shell.publishFix": {
-      "en": "Publish (fix {problems} first)",
-      "nl": "Publiceren (eerst {problems} oplossen)",
-      "de": "Veröffentlichen (erst {problems} beheben)",
-      "ro": "Publică (rezolvă întâi {problems})"
-    },
-    "editor-shell.publishNothing": {
-      "en": "Publish (nothing new to publish)",
-      "nl": "Publiceren (niets nieuws om te publiceren)",
-      "de": "Veröffentlichen (nichts Neues)",
-      "ro": "Publică (nimic nou de publicat)"
-    },
-    "editor-shell.publishSaving": {
-      "en": "Publish (saving…)",
-      "nl": "Publiceren (opslaan…)",
-      "de": "Veröffentlichen (wird gespeichert…)",
-      "ro": "Publică (se salvează…)"
     },
     "editor-shell.redo": {
       "en": "Redo",
@@ -16350,29 +15876,11 @@
       "de": "Ab der gewählten Szene proben",
       "ro": "Repetă de la scena aleasă"
     },
-    "editor-shell.rehearseSceneFix": {
-      "en": "Rehearse from the selected scene ({fix})",
-      "nl": "Oefenen vanaf de gekozen scène ({fix})",
-      "de": "Ab der gewählten Szene proben ({fix})",
-      "ro": "Repetă de la scena aleasă ({fix})"
-    },
     "editor-shell.rehearseSelectOne": {
       "en": "Rehearse from a scene (select one first)",
       "nl": "Oefenen vanaf een scène (kies er eerst een)",
       "de": "Ab einer Szene proben (erst eine auswählen)",
       "ro": "Repetă de la o scenă (alege una întâi)"
-    },
-    "editor-shell.rehearseStart": {
-      "en": "Rehearse from the start",
-      "nl": "Oefenen vanaf het begin",
-      "de": "Von Anfang an proben",
-      "ro": "Repetă de la început"
-    },
-    "editor-shell.rehearseStartFix": {
-      "en": "Rehearse from the start ({fix})",
-      "nl": "Oefenen vanaf het begin ({fix})",
-      "de": "Von Anfang an proben ({fix})",
-      "ro": "Repetă de la început ({fix})"
     },
     "editor-shell.removed": {
       "en": "Removed {scene}",
@@ -16440,12 +15948,6 @@
       "de": "Beginnt bei {scene}",
       "ro": "Începe la {scene}"
     },
-    "editor-shell.toFixFirst": {
-      "en": "{problems} to fix first",
-      "nl": "eerst {problems} oplossen",
-      "de": "erst {problems} beheben",
-      "ro": "întâi de rezolvat {problems}"
-    },
     "editor-shell.undo": {
       "en": "Undo",
       "nl": "Ongedaan maken",
@@ -16512,12 +16014,6 @@
       "de": "Ansehen: Nichts kann geändert werden. Klicke zum Bearbeiten.",
       "ro": "Vizualizare: nu se poate schimba nimic. Apasă ca să editezi."
     },
-    "editor-shell.whenOpened": {
-      "en": "Before these edits",
-      "nl": "Vóór deze wijzigingen",
-      "de": "Vor diesen Änderungen",
-      "ro": "Înaintea acestor modificări"
-    },
     "editor-shell.wholeGame": {
       "en": "Whole game",
       "nl": "Hele spel",
@@ -16535,12 +16031,6 @@
       "nl": "Jouw spellen",
       "de": "Deine Spiele",
       "ro": "Jocurile tale"
-    },
-    "editor-shell.yourVersionOf": {
-      "en": "Your version of “{title}”",
-      "nl": "Jouw versie van “{title}”",
-      "de": "Deine Version von „{title}“",
-      "ro": "Versiunea ta a jocului „{title}”"
     },
     "editor-shell.yourVersionTitle": {
       "en": "Your own version of the built-in game “{title}”. Once published, the host menu and rooms use it; “Restore original…” in the host menu goes back.",
@@ -16662,12 +16152,6 @@
       "de": "Everyone types an answer",
       "ro": "Everyone types an answer"
     },
-    "editor-simple.dOrder": {
-      "en": "Drag into the right order",
-      "nl": "Drag into the right order",
-      "de": "Drag into the right order",
-      "ro": "Drag into the right order"
-    },
     "editor-simple.dPhoto": {
       "en": "Send a photo",
       "nl": "Send a photo",
@@ -16752,35 +16236,11 @@
       "de": "How tall is the Eiffel Tower?",
       "ro": "How tall is the Eiffel Tower?"
     },
-    "editor-simple.exO1": {
-      "en": "Mouse",
-      "nl": "Mouse",
-      "de": "Mouse",
-      "ro": "Mouse"
-    },
-    "editor-simple.exO2": {
-      "en": "Dog",
-      "nl": "Dog",
-      "de": "Dog",
-      "ro": "Dog"
-    },
-    "editor-simple.exO3": {
-      "en": "Elephant",
-      "nl": "Elephant",
-      "de": "Elephant",
-      "ro": "Elephant"
-    },
     "editor-simple.exOpen": {
       "en": "Give the worst excuse for being late.",
       "nl": "Give the worst excuse for being late.",
       "de": "Give the worst excuse for being late.",
       "ro": "Give the worst excuse for being late."
-    },
-    "editor-simple.exOrder": {
-      "en": "From small to big",
-      "nl": "From small to big",
-      "de": "From small to big",
-      "ro": "From small to big"
     },
     "editor-simple.exPhoto": {
       "en": "Show us your pet (or your plant).",
@@ -17339,12 +16799,6 @@
       "nl": "Add a language",
       "de": "Add a language",
       "ro": "Add a language"
-    },
-    "editor-translations.addHead": {
-      "en": "Pick a language",
-      "nl": "Pick a language",
-      "de": "Pick a language",
-      "ro": "Pick a language"
     },
     "editor-translations.addHint": {
       "en": "Adds a tab here with every text still empty. Players pick it when they join; anything not translated shows in the original.",
@@ -19284,12 +18738,6 @@
       "de": "Choose a graph on the left to see it here.",
       "ro": "Choose a graph on the left to see it here."
     },
-    "graph-library.previewGraph": {
-      "en": "Preview graph",
-      "nl": "Grafiek bekijken",
-      "de": "Diagrammvorschau",
-      "ro": "Previzualizează graficul"
-    },
     "graph-library.previewNamed": {
       "en": "Preview {name}",
       "nl": "Bekijk {name}",
@@ -20250,12 +19698,6 @@
       "de": "The TV shows the game",
       "ro": "The TV shows the game"
     },
-    "host-lobby.setFoot": {
-      "en": "Only this room changes. The game’s own starting values are in the editor’s Game settings.",
-      "nl": "Only this room changes. The game’s own starting values are in the editor’s Game settings.",
-      "de": "Only this room changes. The game’s own starting values are in the editor’s Game settings.",
-      "ro": "Only this room changes. The game’s own starting values are in the editor’s Game settings."
-    },
     "host-lobby.setGame": {
       "en": "During the game",
       "nl": "During the game",
@@ -20268,29 +19710,11 @@
       "de": "Host tools",
       "ro": "Host tools"
     },
-    "host-lobby.setJoining": {
-      "en": "Joining & invite",
-      "nl": "Joining & invite",
-      "de": "Joining & invite",
-      "ro": "Joining & invite"
-    },
     "host-lobby.setRoom": {
       "en": "This room",
       "nl": "This room",
       "de": "This room",
       "ro": "This room"
-    },
-    "host-lobby.setSound": {
-      "en": "Sounds & music",
-      "nl": "Sounds & music",
-      "de": "Sounds & music",
-      "ro": "Sounds & music"
-    },
-    "host-lobby.setWaiting": {
-      "en": "While waiting",
-      "nl": "While waiting",
-      "de": "While waiting",
-      "ro": "While waiting"
     },
     "host-lobby.settingFailed": {
       "en": "The setting could not be changed. Try again.",
@@ -20819,12 +20243,6 @@
       "nl": "Next",
       "de": "Next",
       "ro": "Next"
-    },
-    "host-room.nextPart": {
-      "en": "Next: question {part}",
-      "nl": "Next: question {part}",
-      "de": "Next: question {part}",
-      "ro": "Next: question {part}"
     },
     "host-room.nextPartSuffix": {
       "en": ": question {part}",
@@ -21426,12 +20844,6 @@
       "de": "Aus: jedes Nebenspiel ist nur zum Spaß, ohne Einsätze.",
       "ro": "Oprit: fiecare joc secundar este doar de distracție, fără pariuri."
     },
-    "host.chipsOn": {
-      "en": "On: players bet chips (play money), stake them in challenges and see a leaderboard.",
-      "nl": "Aan: spelers zetten fiches in (speelgeld), zetten ze in bij uitdagingen en zien een ranglijst.",
-      "de": "An: Spieler setzen Chips (Spielgeld), setzen sie in Herausforderungen ein und sehen eine Rangliste.",
-      "ro": "Pornit: jucătorii pariază jetoane (bani de joc), le mizează în provocări și văd un clasament."
-    },
     "host.codeOf": {
       "en": "Code of {name}",
       "nl": "Code van {name}",
@@ -21690,12 +21102,6 @@
       "de": "Sekunden, die die Schnellzeit-Taste hinzufügt",
       "ro": "Secundele adăugate de butonul de timp rapid"
     },
-    "host.reactionsPer": {
-      "en": "Reactions per player · {count} every 10 seconds",
-      "nl": "Reacties per speler · {count} per 10 seconden",
-      "de": "Reaktionen pro Spieler · {count} alle 10 Sekunden",
-      "ro": "Reacții per jucător · {count} la fiecare 10 secunde"
-    },
     "host.removeLimit": {
       "en": "Remove time limit",
       "nl": "Tijdslimiet weghalen",
@@ -21810,12 +21216,6 @@
       "de": "Spieler können Töne auf dem gemeinsamen Bildschirm abspielen (einer nach dem anderen, 20 s Abstand)",
       "ro": "Jucătorii pot reda sunete pe ecranul comun (câte unul, la 20 s distanță)"
     },
-    "host.scoresSecret": {
-      "en": "Scores stay secret on phones and the shared screen until a scoreboard scene or the end of the game.",
-      "nl": "Scores blijven geheim op telefoons en het gedeelde scherm tot een scorebordscène of het einde van het spel.",
-      "de": "Die Punkte bleiben auf Handys und dem gemeinsamen Bildschirm geheim bis zu einer Punktestand-Szene oder dem Spielende.",
-      "ro": "Scorurile rămân secrete pe telefoane și pe ecranul comun până la o scenă cu clasamentul sau la sfârșitul jocului."
-    },
     "host.searchPeople": {
       "en": "Search people",
       "nl": "Mensen zoeken",
@@ -21906,18 +21306,6 @@
       "de": "Nebenspiele",
       "ro": "Jocuri secundare"
     },
-    "host.sideGamesOff": {
-      "en": "Off: nothing to play on the phones between rounds.",
-      "nl": "Uit: niets te spelen op de telefoons tussen de rondes.",
-      "de": "Aus: zwischen den Runden nichts zu spielen auf den Handys.",
-      "ro": "Oprit: nimic de jucat pe telefoane între runde."
-    },
-    "host.sideGamesOn": {
-      "en": "On: slot machine, blackjack, packs and challenges on the phones while players wait.",
-      "nl": "Aan: gokkast, blackjack, pakjes en uitdagingen op de telefoons terwijl spelers wachten.",
-      "de": "An: Spielautomat, Blackjack, Packs und Herausforderungen auf den Handys, während die Spieler warten.",
-      "ro": "Pornit: păcănele, blackjack, pachete și provocări pe telefoane cât timp jucătorii așteaptă."
-    },
     "host.signupSetting": {
       "en": "Players can make an account when joining",
       "nl": "Spelers kunnen een account maken bij het meedoen",
@@ -21929,12 +21317,6 @@
       "nl": "iemand",
       "de": "jemand",
       "ro": "cineva"
-    },
-    "host.switchFailed": {
-      "en": "That could not be switched. Try again.",
-      "nl": "Dat kon niet omgezet worden. Probeer het opnieuw.",
-      "de": "Das konnte nicht umgeschaltet werden. Versuche es erneut.",
-      "ro": "Nu s-a putut comuta. Încearcă din nou."
     },
     "host.takeOff": {
       "en": "Take {name} off the list",
@@ -22170,18 +21552,6 @@
       "de": "Verfügbare Spiele",
       "ro": "Jocuri disponibile"
     },
-    "hosting.backToHosting": {
-      "en": "Back to hosting",
-      "nl": "Back to hosting",
-      "de": "Back to hosting",
-      "ro": "Back to hosting"
-    },
-    "hosting.beingEdited": {
-      "en": "Being edited · not published",
-      "nl": "Wordt bewerkt · niet gepubliceerd",
-      "de": "Wird bearbeitet · nicht veröffentlicht",
-      "ro": "În editare · nepublicat"
-    },
     "hosting.blankGame": {
       "en": "A blank game",
       "nl": "Een leeg spel",
@@ -22284,12 +21654,6 @@
       "de": "Diesen Raum schließen",
       "ro": "Închide această cameră"
     },
-    "hosting.codeCopied": {
-      "en": "Room code copied",
-      "nl": "Kamercode gekopieerd",
-      "de": "Raumcode kopiert",
-      "ro": "Codul camerei a fost copiat"
-    },
     "hosting.copied": {
       "en": "Copied",
       "nl": "Gekopieerd",
@@ -22320,23 +21684,11 @@
       "de": "Raumcode kopieren",
       "ro": "Copiază codul camerei"
     },
-    "hosting.copyCodeLabel": {
-      "en": "Copy room code {code}",
-      "nl": "Kamercode {code} kopiëren",
-      "de": "Raumcode {code} kopieren",
-      "ro": "Copiază codul camerei {code}"
-    },
     "hosting.copyInstructions": {
       "en": "Copy instructions for an AI",
       "nl": "Instructies voor een AI kopiëren",
       "de": "Anweisungen für eine KI kopieren",
       "ro": "Copiază instrucțiunile pentru un AI"
-    },
-    "hosting.copyLabel": {
-      "en": "Make a copy of {title}",
-      "nl": "Een kopie maken van {title}",
-      "de": "Eine Kopie von {title} machen",
-      "ro": "Fă o copie a jocului {title}"
     },
     "hosting.copyOf": {
       "en": "A copy of {title}",
@@ -22602,12 +21954,6 @@
       "de": "Meine behalten",
       "ro": "Păstrez-o pe a mea"
     },
-    "hosting.lastEdited": {
-      "en": "Last edited {date}",
-      "nl": "Laatst bewerkt {date}",
-      "de": "Zuletzt bearbeitet {date}",
-      "ro": "Ultima editare {date}"
-    },
     "hosting.loadingGames": {
       "en": "Loading your games…",
       "nl": "Je spellen laden…",
@@ -22734,12 +22080,6 @@
       "de": "Deine offenen Räume",
       "ro": "Camerele tale deschise"
     },
-    "hosting.openShort": {
-      "en": "Open",
-      "nl": "Openen",
-      "de": "Öffnen",
-      "ro": "Deschide"
-    },
     "hosting.opening": {
       "en": "Opening…",
       "nl": "Openen…",
@@ -22751,18 +22091,6 @@
       "nl": "Jouw eigen versie: kamers spelen die.",
       "de": "Deine eigene Version: Räume spielen sie.",
       "ro": "Versiunea ta proprie: camerele o joacă."
-    },
-    "hosting.ownInUseChanged": {
-      "en": "Your own version (with changes not published yet): rooms play it.",
-      "nl": "Jouw eigen versie (met wijzigingen die nog niet gepubliceerd zijn): kamers spelen die.",
-      "de": "Deine eigene Version (mit noch nicht veröffentlichten Änderungen): Räume spielen sie.",
-      "ro": "Versiunea ta proprie (cu modificări încă nepublicate): camerele o joacă."
-    },
-    "hosting.ownNotPublished": {
-      "en": "Your own version is not published yet: rooms still play the original.",
-      "nl": "Jouw eigen versie is nog niet gepubliceerd: kamers spelen nog het origineel.",
-      "de": "Deine eigene Version ist noch nicht veröffentlicht: Räume spielen noch das Original.",
-      "ro": "Versiunea ta proprie nu este încă publicată: camerele joacă încă originalul."
     },
     "hosting.ownerEditor": {
       "en": "Owner",
@@ -22871,12 +22199,6 @@
       "nl": "Origineel herstellen…",
       "de": "Original wiederherstellen…",
       "ro": "Restaurează originalul…"
-    },
-    "hosting.retryLoading": {
-      "en": "Retry",
-      "nl": "Opnieuw proberen",
-      "de": "Erneut versuchen",
-      "ro": "Încearcă din nou"
     },
     "hosting.returnLabel": {
       "en": "Return to room {code}",
@@ -23052,23 +22374,11 @@
       "de": "Ja, schließen",
       "ro": "Da, închide"
     },
-    "hosting.yesCloseLabel": {
-      "en": "Yes, close room {code}",
-      "nl": "Ja, sluit kamer {code}",
-      "de": "Ja, Raum {code} schließen",
-      "ro": "Da, închide camera {code}"
-    },
     "hosting.yesRemove": {
       "en": "Yes, remove",
       "nl": "Ja, verwijderen",
       "de": "Ja, entfernen",
       "ro": "Da, elimină"
-    },
-    "hosting.yesRemoveLabel": {
-      "en": "Yes, remove {title}",
-      "nl": "Ja, {title} verwijderen",
-      "de": "Ja, {title} entfernen",
-      "ro": "Da, elimină {title}"
     },
     "hosting.yesRestore": {
       "en": "Yes, restore",
@@ -23087,12 +22397,6 @@
       "nl": "Jouw versie",
       "de": "Deine Version",
       "ro": "Versiunea ta"
-    },
-    "hosting.yourVersionUnpublished": {
-      "en": "Your version · changes not published",
-      "nl": "Jouw versie · wijzigingen niet gepubliceerd",
-      "de": "Deine Version · Änderungen nicht veröffentlicht",
-      "ro": "Versiunea ta · modificări nepublicate"
     },
     "key-and-seat-pages.almostBack": {
       "en": "Almost back",
@@ -23724,12 +23028,6 @@
       "de": "Loading…",
       "ro": "Loading…"
     },
-    "media-stage.musicRound": {
-      "en": "Music round",
-      "nl": "Music round",
-      "de": "Music round",
-      "ro": "Music round"
-    },
     "media-stage.onScreenNow": {
       "en": "On the screen now",
       "nl": "On the screen now",
@@ -23820,23 +23118,11 @@
       "de": "Song",
       "ro": "Song"
     },
-    "media-stage.soundRound": {
-      "en": "Sound round",
-      "nl": "Sound round",
-      "de": "Sound round",
-      "ro": "Sound round"
-    },
     "media-stage.video": {
       "en": "Video",
       "nl": "Video",
       "de": "Video",
       "ro": "Video"
-    },
-    "media-stage.videoRound": {
-      "en": "Video round",
-      "nl": "Video round",
-      "de": "Video round",
-      "ro": "Video round"
     },
     "media-stage.youtube": {
       "en": "YouTube",
@@ -24576,12 +23862,6 @@
       "de": "Hinzufügen",
       "ro": "Adaugă"
     },
-    "party-fields.addBuiltin": {
-      "en": "Add a built-in sound",
-      "nl": "Ingebouwd geluid toevoegen",
-      "de": "Eingebauten Ton hinzufügen",
-      "ro": "Adaugă un sunet încorporat"
-    },
     "party-fields.addPicture": {
       "en": "Add a picture or GIF",
       "nl": "Plaatje of GIF toevoegen",
@@ -24857,12 +24137,6 @@
       "nl": "Stay",
       "de": "Stay",
       "ro": "Stay"
-    },
-    "phone-dock.voteBreak": {
-      "en": "Vote break",
-      "nl": "Vote break",
-      "de": "Vote break",
-      "ro": "Vote break"
     },
     "phone-dock.you": {
       "en": "{name} (you)",
@@ -25944,12 +25218,6 @@
       "de": " Aufdecken, um es zu verkünden.",
       "ro": " Dezvăluie ca să anunți."
     },
-    "play.rightBet": {
-      "en": " · right bet: {points} each.",
-      "nl": " · goede gok: {points} per stuk.",
-      "de": " · richtige Wette: je {points}.",
-      "ro": " · pariu corect: câte {points}."
-    },
     "play.roundResults": {
       "en": "Round results",
       "nl": "Uitslag van de ronde",
@@ -25961,12 +25229,6 @@
       "nl": "Routekeuze",
       "de": "Wegwahl",
       "ro": "Alegerea traseului"
-    },
-    "play.runnerUp": {
-      "en": " · runner-up: {points}",
-      "nl": " · nummer twee: {points}",
-      "de": " · Zweiter: {points}",
-      "ro": " · locul doi: {points}"
     },
     "play.savedVote": {
       "en": "Saved vote",
@@ -27228,12 +26490,6 @@
       "de": "Spiele",
       "ro": "Jocuri"
     },
-    "room-extras.gamesPaused": {
-      "en": "Games paused",
-      "nl": "Spellen op pauze",
-      "de": "Spiele pausiert",
-      "ro": "Jocuri pe pauză"
-    },
     "room-extras.haveKey": {
       "en": "Have a personal key? Sign in",
       "nl": "Een persoonlijke code? Log in",
@@ -27689,12 +26945,6 @@
       "nl": "De server is niet bereikbaar. Probeer het opnieuw.",
       "de": "Der Server ist nicht erreichbar. Versuche es erneut.",
       "ro": "Serverul nu poate fi accesat. Încearcă din nou."
-    },
-    "room-extras.uploaded": {
-      "en": "Uploaded. Check it below, then save your answer. Choose another file to replace it.",
-      "nl": "Geüpload. Bekijk het hieronder en sla dan je antwoord op. Kies een ander bestand om het te vervangen.",
-      "de": "Hochgeladen. Prüfe es unten und speichere dann deine Antwort. Wähle eine andere Datei, um es zu ersetzen.",
-      "ro": "Încărcat. Verifică mai jos, apoi salvează răspunsul. Alege alt fișier ca să-l înlocuiești."
     },
     "room-extras.uploading": {
       "en": "Uploading",
@@ -28163,12 +27413,6 @@
       "nl": "Reactions per player every 10 seconds",
       "de": "Reactions per player every 10 seconds",
       "ro": "Reactions per player every 10 seconds"
-    },
-    "room-settings.reactionsWhich": {
-      "en": "Which reactions",
-      "nl": "Which reactions",
-      "de": "Which reactions",
-      "ro": "Which reactions"
     },
     "room-settings.revealDelay": {
       "en": "Reveal delay (0 = as soon as ready)",
@@ -28752,12 +27996,6 @@
       "de": "Ein Spiel hosten",
       "ro": "Găzduiește un joc"
     },
-    "room.hostInstead": {
-      "en": "Host a game instead",
-      "nl": "Toch een spel hosten",
-      "de": "Lieber ein Spiel hosten",
-      "ro": "Găzduiește mai bine un joc"
-    },
     "room.hostScreen": {
       "en": "{title}: host screen",
       "nl": "{title}: hostscherm",
@@ -28841,12 +28079,6 @@
       "nl": "Deze persoonlijke link werkt niet meer. Vraag de organisator om een nieuwe.",
       "de": "Dieser persönliche Link funktioniert nicht mehr. Bitte den Veranstalter um einen neuen.",
       "ro": "Acest link personal nu mai funcționează. Cere-i organizatorului unul nou."
-    },
-    "room.linked": {
-      "en": "This phone now plays as {name}. Join any room and you are {name}.",
-      "nl": "Deze telefoon speelt nu als {name}. Doe mee in elke kamer en je bent {name}.",
-      "de": "Dieses Handy spielt jetzt als {name}. Tritt einem beliebigen Raum bei und du bist {name}.",
-      "ro": "Acest telefon joacă acum ca {name}. Intră în orice cameră și ești {name}."
     },
     "room.lobbyMany": {
       "en": "{count} players in the lobby",
@@ -30125,12 +29357,6 @@
       "nl": "Rangschik keuzes",
       "de": "Rangfolge",
       "ro": "Clasament"
-    },
-    "roundControls.ranking": {
-      "en": "Rank choices in order. Select a choice again to remove it.",
-      "nl": "Kies op volgorde. Selecteer een keuze opnieuw om deze te verwijderen.",
-      "de": "Wähle in der gewünschten Reihenfolge. Erneutes Wählen entfernt eine Option.",
-      "ro": "Alege în ordine. Selectează din nou o opțiune pentru a o elimina."
     },
     "roundControls.sing": {
       "en": "Vote to sing Happy Birthday",
@@ -32061,12 +31287,6 @@
       "de": "{count} Chip",
       "ro": "{count} jeton"
     },
-    "side-games.chipsCol": {
-      "en": "Chips",
-      "nl": "Fiches",
-      "de": "Chips",
-      "ro": "Jetoane"
-    },
     "side-games.chipsLabel": {
       "en": "Chips: ",
       "nl": "Fiches: ",
@@ -32084,12 +31304,6 @@
       "nl": "De host heeft de fiches uitgezet: spellen zijn nu alleen voor de lol.",
       "de": "Der Host hat die Chips ausgeschaltet: Spiele sind jetzt nur zum Spaß.",
       "ro": "Gazda a oprit jetoanele: jocurile sunt acum doar de distracție."
-    },
-    "side-games.chipsSection": {
-      "en": "Chips",
-      "nl": "Fiches",
-      "de": "Chips",
-      "ro": "Jetoane"
     },
     "side-games.chooseMap": {
       "en": "Choose map",
@@ -32288,12 +31502,6 @@
       "nl": "{count} items",
       "de": "{count} Items",
       "ro": "{count} obiecte"
-    },
-    "side-games.kept": {
-      "en": "Games and replays are only kept while the room is on.",
-      "nl": "Spellen en herhalingen worden alleen bewaard zolang de room aan staat.",
-      "de": "Spiele und Wiederholungen bleiben nur, solange der Raum läuft.",
-      "ro": "Jocurile și reluările se păstrează doar cât camera e pornită."
     },
     "side-games.keptWhileOn": {
       "en": "Games and replays are only kept while the room is on.",
@@ -33429,12 +32637,6 @@
       "de": "{count} of {total} voted",
       "ro": "{count} of {total} voted"
     },
-    "social.waitHost": {
-      "en": "Waiting for the host to start",
-      "nl": "Waiting for the host to start",
-      "de": "Waiting for the host to start",
-      "ro": "Waiting for the host to start"
-    },
     "social.whoWins": {
       "en": "Who wins? Bet on one",
       "nl": "Who wins? Bet on one",
@@ -33452,12 +32654,6 @@
       "nl": "You’re in the duel against {name}!",
       "de": "You’re in the duel against {name}!",
       "ro": "You’re in the duel against {name}!"
-    },
-    "social.yourBet": {
-      "en": "Your bet",
-      "nl": "Your bet",
-      "de": "Your bet",
-      "ro": "Your bet"
     },
     "social.youreInTeam": {
       "en": "You’re in this team",

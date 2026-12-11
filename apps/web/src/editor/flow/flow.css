@@ -142,10 +142,8 @@
 /* The panel's own fields, compact: section names in small capitals, 36-high fields. */
 .editor .flow-panel fieldset:not(.view-lock) { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
 .editor .flow-panel legend:not(.visually-hidden), .editor .flow-panel .ed-section > summary .ed-section-title { padding: 0; font: var(--ui-text-section); letter-spacing: var(--ui-section-tracking); text-transform: uppercase; color: var(--ui-muted); }
-.editor .flow-panel :is(input:not([type=checkbox], [type=radio]), select, .dropdown-trigger) { min-height: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 400 .875rem/1 var(--ui-font); }
 .editor .flow-panel label { gap: 6px; font: 500 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
 .editor .flow-panel .hint { margin: 0; font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
-.editor .flow-panel fieldset button:not(.dropdown-trigger, .swatch-tool) { min-height: 36px; padding: 0 12px; border-radius: 9px; font: 500 .8125rem/1 var(--ui-font); }
 
 /* While the Add scene picker is open the map dims behind it. */
 .flow-canvas:has(.scene-picker)::after { content: ""; position: absolute; inset: 0; z-index: 4; background: var(--ui-scrim); pointer-events: none; }

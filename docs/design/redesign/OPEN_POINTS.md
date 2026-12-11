@@ -35,7 +35,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 
 **Everywhere**
 - Board icons spot by spot: not yet compared in Game settings parts, Look parts, host and room screens and the phone dock (the boards' `data-i` emoji each stand for a Lucide icon; style.md says how). Emoji still used as UI icons in admin (leaderboard titles, with 9.x), game symbols, a few editor spots and the minigames' own marks (undercover's speaker, the bus game's drinks, with step 5); the room, side games, teams, media and drawing ones were replaced on 11 Dec.
-- Language pass, in `apps/web/src/i18n/texts.json` (since 11 Dec every app text is in that one file): texts from step 3.7 on are English only (nl/de/ro hold the English words; `npm run texts:missing nl` lists them, about 1,700 per language); steps 2.1–3.6 have real translations to review. Game settings part names are English in every language. The 132 texts no code uses are listed in `apps/web/test/i18n/known-unused.ts` (`codeCopied`, `copyCodeLabel`, most old arcade and shell texts); they and the old `.app-logo-*` / `.app-navigation*` rules go with the clean-up.
+- Language pass, in `apps/web/src/i18n/texts.json` (since 11 Dec every app text is in that one file): texts from step 3.7 on are English only (nl/de/ro hold the English words; `npm run texts:missing nl` lists them, about 1,700 per language); steps 2.1–3.6 have real translations to review. Game settings part names are English in every language.
 
 ## 3. Not compared with their boards yet
 
@@ -53,3 +53,48 @@ Not checked at all: a real phone; the team game, minigames, drawing and picture 
 - `languages.spec` › *the editor's frame in Dutch*: the Help dialog's tabs and headings are English only since it was rebuilt (the test expects “Sneltoetsen”): with the language pass.
 
 **Not run since the latest changes**: the other minigame files, roles; the phone project ran only question-stage, round-extras and connection-states (10 Dec).
+
+## 5. Checks on real devices and loose ends from before the redesign
+
+Moved here on 11 December 2026 from the old tester-feedback, device-logs and network-checkpoint pages (removed; their history is in git).
+
+**Real phones and networking**
+- Confirmed on Android Chrome: joining over 5G with Wi-Fi off, and keeping a saved answer after a refresh. Still open: switching between Wi-Fi and mobile data (and a short airplane-mode break), locking the phone for a minute and coming back, saving during a dropped connection (pending vs. Saved, no double points), `npm run network:restart` with the room paused and resumed, a display tab that cannot command, revoking a player, and a second phone that must not see the first one's answers. Record OS/browser version, connection types and any errors.
+- QR joining: scan the host screen's QR with a real phone camera.
+
+**Real phone and TV checklist** (no recorded results yet)
+- Chess board on iOS (Firefox and Safari): even squares.
+- "Point at something" in the feedback panel: tapping picks the element, nothing gets pressed.
+- Join screen: typing a code with the dash, the error messages, "More options".
+- Round strip and floating messages: nothing jumps while saving.
+- Phone results fit one screen in a busy round (many players, pictures).
+- Menu button, challenge banner (Open / Later / "After this round").
+- Team columns on a small phone, host drag and drop on a laptop.
+- Back to lobby with several phones and the shared screen.
+- Time running out in a drawing round on a slow connection (a late drawing needs two requests within 3 seconds).
+- Room chips, the (i) panel and the explanation screen.
+- Scene pictures, video and audio on real phones and the shared display; event sounds and music fades on a real TV.
+- Real YouTube playback: autoplay limits, blocked embeds, fullscreen (browser tests use a stubbed player).
+- Moving backgrounds: smoothness and legibility on a phone and the Pi display.
+- Firefox: the scene panel scrollbar and the wheel test window (where R7 and R12 were reported).
+
+**Pi and load**
+- Pi capacity run (Y1): the Mac passed 10 rooms × 20 phones; no Pi result is recorded. Also time People stats with a long game history on the Pi.
+
+**Tests still missing**
+- Browser tests for the owner's **Chips & packs** admin (X6); unit and database tests exist.
+
+**Device logs (Admin → Device logs)**
+- Owner question: may hosts see the logs of their own rooms?
+- Keep logs 7 days (proposed), unless the owner wants another period.
+- A per-game summary over all devices (slowest phone, number of failures), once there are enough game-over logs.
+- Not checked: real phones on a real network, Safari/iOS, a long game's full log, load on the Pi.
+
+**Reviews**
+- The owner's own review of H1–H3, I1, S, T, U, W, X1–X5 and X8–X12 is not confirmed.
+- Admin → Feedback: fixed reports of groups A–G and P still showed **New** when last checked.
+- German and Romanian wording: review with native speakers (with the language pass).
+
+**Known limits**
+- The Android *hosting* browser test can miss its 20-second question on a slow PC; *routes* on Android was flaky once.
+- Back to lobby gives the room a new code; guests' chips belong to one room, so they start over (people keep theirs).

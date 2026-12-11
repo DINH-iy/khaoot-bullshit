@@ -6,7 +6,7 @@ Visual standards for player phones, the host, the shared display, the editor, an
 
 Put one strong visual at the center of each round. A chart, board, gesture surface, or illustration should carry the state at a glance. Use a quiet background, a consistent type scale, and an accent for the current action or outcome. GuessDash is the reference for clarity, restraint, and the way a game has a recognizable visual idea. Match that level of clarity with our own layout, graphics, and identity. [GuessDash](https://guessdash.com/) · [Extraplot](https://guessdash.com/extraplot)
 
-Keep the editor neutral and use the active game's theme in play. Theme choices can change colors and typography within the same layout budget. Keep touch targets, safe areas, and critical controls consistent. [Editor visual references](README.md)
+Keep the editor neutral and use the active game's theme in play. Theme choices can change colors and typography within the same layout budget. Keep touch targets, safe areas, and critical controls consistent. [Editor boards](redesign/BOARDS.md)
 
 **Calm tools, loud stage.** Editor, host, admin and settings screens are quiet and use the app tokens below. The shared screen and player phones take their colours, fonts, shapes, timers and animations from the game's style (`--r-*`, set by Look & feel). The app tokens never change a game style's values; built-in and saved styles keep their meaning. [Redesign rules](redesign/DESIGN.md)
 

@@ -37,7 +37,7 @@ async function startServer() {
 }
 const tunnel = spawn(executable, ['tunnel', '--no-autoupdate', '--protocol', 'http2', '--url', 'http://127.0.0.1:3001'], { cwd: projectRoot, stdio: ['ignore', 'ignore', 'pipe'] }); children.add(tunnel);
 const deadline = setTimeout(() => { console.error('Tunnel did not become ready. Check internet access and the cloudflared installation.'); process.exitCode = 1; stop(); }, 45000);
-tunnel.on('error', () => { clearTimeout(deadline); console.error('Install cloudflared first; see docs/testing/network-checkpoint.md.'); process.exitCode = 1; stop(); });
+tunnel.on('error', () => { clearTimeout(deadline); console.error('Install cloudflared first; see docs/guides/running.md (Option B).'); process.exitCode = 1; stop(); });
 tunnel.on('exit', () => { clearTimeout(deadline); stop(); });
 tunnel.stderr.on('data', chunk => {
   recordTunnelLog(chunk);

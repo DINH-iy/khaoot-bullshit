@@ -101,7 +101,3 @@ export function resetSceneLayout(stage: Stage): Stage {
  * Laid out by hand: the room's shared screen then keeps the author's slide instead of its board layout
  * (room/question-stage.tsx, isAuthoredSlide), so the canvas draws it the same way.
  */
-export function isAuthoredStage(stage: Stage): boolean {
-  return Boolean(stage['promptPlacement'] || stage['timerPlacement'] || sceneSlideImages(stage).length || sceneTextBoxes(stage).length
-    || choiceOptions(stage)?.some(option => option.placement));
-}

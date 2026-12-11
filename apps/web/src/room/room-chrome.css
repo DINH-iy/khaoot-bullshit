@@ -39,7 +39,6 @@
 
 /* Numbers with icons. */
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--r-card-strong); font-weight: 800; font-variant-numeric: tabular-nums; }
-.badge-points .text-icon { color: var(--r-accent); } .badge-sips .text-icon { color: #ffb347; } .badge-muted { opacity: .7; }
 
 /* The host panel: big buttons, a row of icon tools, then icon tabs with one sheet open. */
 .room .room-controls { gap: 10px; }

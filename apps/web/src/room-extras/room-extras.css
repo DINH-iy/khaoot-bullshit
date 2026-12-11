@@ -41,7 +41,6 @@
 .leave-room-confirm::backdrop { background: #0008; }
 .leave-room-confirm h2 { margin: 0; }
 .room .leave-room-confirm .leave-room { display: inline-grid; place-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid #ff7c8a; border-radius: .65rem; font-weight: 800; }
-.phone-sound-toggle { display: flex; align-items: center; gap: .65rem; }
 .phone-settings-effects h3 { margin: 0 0 .75rem; }
 .phone-menu-icon {
   display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem;
@@ -149,14 +148,6 @@
   .reaction, .celebration-points { animation-duration: 4.2s; animation-name: fade-only; } .confetti { display: none; }
   @keyframes fade-only { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
-.reaction-settings { padding: 8px; border-radius: 9px; border: 1px solid var(--r-line); }
-.reaction-settings summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
-.reaction-settings[open] > :not(summary) { margin-top: 8px; }
-.reaction-settings label { display: grid; gap: 6px; font-weight: 600; }
-.reaction-picks { display: flex; flex-wrap: wrap; gap: 6px; }
-.room .reaction-picks button { min-height: 40px; min-width: 44px; padding: 4px 8px; font-size: 1.2rem; border-radius: 10px; opacity: .45; }
-.room .reaction-picks button[aria-pressed=true] { opacity: 1; outline: 2px solid var(--r-accent); outline-offset: -2px; }
-.room .room-settings .inline-setting { display: grid; grid-template-columns: 1fr 5.5rem; gap: 10px; align-items: center; font-weight: 600; }
 
 /* Break: a calm full-screen pause for everyone. */
 .break-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
@@ -218,7 +209,6 @@
 .room .room-toggle-track:checked::before { transform: translateX(14px); background: #152621; }
 .room-toggle:has(input:focus-visible) { outline: 2px solid var(--r-accent); outline-offset: 2px; }
 .room-toggle:has(input:disabled) { cursor: default; opacity: .6; }
-.side-switches { display: grid; gap: 5px; }
 
 /* Awards: swipe or step through; auto-play is a choice on each screen. */
 .room .finale { touch-action: pan-y; user-select: none; }
@@ -227,8 +217,6 @@
 .finale-count { font-variant-numeric: tabular-nums; color: var(--r-muted); font-weight: 700; }
 .room .finale-auto { min-height: 36px; padding: 4px 14px; font-size: .85rem; background: transparent; border: 1px solid var(--r-line); }
 /* Music in the room settings: on or off, and the volume. */
-.music-settings { display: grid; gap: 6px; }
-.music-settings input[type=range] { width: 100%; }
 
 .phone-feedback-panel { display: grid; gap: .65rem; }
 .phone-feedback-panel > label:not(.check) { display: grid; gap: .35rem; }

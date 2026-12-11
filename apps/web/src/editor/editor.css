@@ -1,5 +1,5 @@
-/* Flow editor, after docs/design/assets/flow-editor-reference.png: dark dotted canvas,
-   rounded scene cards with a type label, thumbnail strip, title and summary line. */
+/* Flow editor (redesign board 02): dotted canvas, rounded scene cards with a type label,
+   thumbnail strip, title and summary line. */
 .editor {
   /* The editor's own names for the app's tokens (ui/tokens.css): one set of colours for the whole editor. */
   --e-bg: var(--ui-bg); --e-panel: var(--ui-panel); --e-card: var(--ui-panel);
@@ -25,8 +25,7 @@
 .editor-body.with-inspector { grid-template-columns: minmax(0, 1fr) min(400px, 42vw); }
 .flow-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 10px 20px; }
 .flow-tools label { display: flex; gap: 8px; align-items: center; }
-.flow-tools select, .inspector select { min-height: 44px; border-radius: 8px; border: 1px solid var(--e-border); background: var(--e-panel); color: inherit; padding: 6px 10px; font: inherit; }
-.tool-gap { flex: 1 1 0; } .flow-hint { color: var(--e-muted); font-size: .85rem; align-self: center; }
+.flow-tools select, .inspector select { min-height: 44px; border-radius: 8px; border: 1px solid var(--e-border); background: var(--e-panel); color: inherit; padding: 6px 10px; font: inherit; } .flow-hint { color: var(--e-muted); font-size: .85rem; align-self: center; }
 .flow-notice { justify-self: start; margin: 0 20px 8px; padding: 4px 12px; border-radius: 999px; background: var(--e-accent-soft); color: var(--e-text); font-size: .92rem; }
 .flow-canvas { position: relative; overflow: hidden; touch-action: none; cursor: grab; min-height: 420px;
   background-color: var(--e-bg); background-image: radial-gradient(var(--e-dot) 1.2px, transparent 1.2px); background-size: 24px 24px; }
@@ -230,9 +229,6 @@
 .phone-tiles span, .phone-list > span { padding: 10px; border-radius: 10px; border: 1.5px solid var(--e-border); font-size: .85rem; font-weight: 600; }
 .phone-tiles span { min-height: 48px; display: grid; place-items: center; text-align: center; }
 .phone-hint { margin: 0; color: var(--r-muted); font-size: .85rem; }
-.part-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.part-list li { display: flex; gap: 6px; align-items: center; margin: 0; } .part-list li.current .link-button { font-weight: 700; }
-.part-list .link-button { flex: 1; text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0 !important; background: none !important; color: var(--e-accent) !important; }
 .order-number { color: var(--e-muted); width: 1.5em; flex: none; }
 .game-settings { border: 1px solid var(--e-border); border-radius: 12px; padding: 10px 12px; display: grid; gap: 10px; }
 .game-settings summary { cursor: pointer; font-weight: 600; }
@@ -254,7 +250,7 @@
 .add-menu-anchor .add-list { min-height: min(48px, 15dvh); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .add-menu-anchor .add-tabs, .add-menu-anchor .add-menu-foot { flex: none; }
 .add-menu.inline { width: auto; } .add-menu.inline .add-list { grid-template-columns: 1fr; }
-.scene-props .add-menu.inline button, .part-palette .add-menu button { min-height: 44px; }
+.scene-props .add-menu.inline button { min-height: 44px; }
 /* The TV preview scales its text with its own width. */
 .tv { container-type: inline-size; }
 .tv-screen { align-content: start; }
@@ -271,7 +267,7 @@
 .export-panel textarea { min-height: 320px; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; background: var(--e-bg); color: inherit; border-color: var(--e-border); }
 .editor .export-panel button { background: var(--e-panel); color: var(--e-text); border: 1px solid var(--e-border); }
 .minigame-fields .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.minigame-fields .door-list, .minigame-fields .placement-list { display: grid; gap: 6px; }
+.minigame-fields .door-list { display: grid; gap: 6px; }
 .drawing-fields .doodle-preview .drawing-view { width: 160px; } .drawing-fields .doodle-editor .drawing-pad { width: 100%; }
 .wheel-fields { display: grid; gap: 8px; }
 /* The page around the editor: the owner bar on top, the editor filling the rest of the screen. */
@@ -304,20 +300,6 @@
 .inspector { display: flex; flex-direction: column; gap: 12px; }
 .inspector-head { display: flex; align-items: center; gap: 10px; }
 .inspector-head .small-button { margin-left: auto; }
-@media (min-width: 701px) {
-  .editor-body.with-inspector:has(> .multi-inspector) { grid-template-columns: minmax(0, 1fr) min(340px, 42vw); }
-}
-.multi-inspector { gap: 10px; padding: 12px 14px; }
-.editor .multi-inspector .multi-clear { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; padding: 0; }
-.multi-selection-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.editor .multi-selection-actions > button, .editor .multi-selection-actions > .save-prefab > button {
-  width: 100%; min-height: 44px; margin: 0; padding: 6px 8px; font-size: .875rem; line-height: 1.2; overflow-wrap: anywhere;
-}
-.multi-selection-actions > .save-prefab:has(form, .hint), .multi-selection-actions > .multi-confirm { grid-column: 1 / -1; }
-.multi-selection-actions .with-icon { justify-content: center; }
-.multi-inspector .hint { font-size: .85rem; }
-.ed-kind { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--e-accent-soft); color: var(--e-accent); flex: none; }
-.ed-kind-text { display: grid; } .ed-kind-text small { color: var(--e-muted); font-size: .8rem; }
 .inspector-problems ul { margin: 0; padding-left: 18px; font-size: .9rem; }
 .stage-fields { display: grid; gap: 0; }
 .scene-edit-fields > h3 { padding-block: 4px 10px; }
@@ -343,8 +325,6 @@
 .ed-unit { display: inline-flex; align-items: center; gap: 6px; color: var(--e-muted); font-size: .85rem; }
 .inspector .ed-unit, .scene-props .ed-unit { flex: 0 0 calc(84px + 6px + 9ch); }
 .inspector .ed-unit input, .scene-props .ed-unit input { flex: 0 0 84px; width: 84px !important; }
-.ed-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.ed-compact { gap: 8px !important; } .inspector .ed-compact select { min-height: 36px; padding: 4px 8px; }
 .ed-checks { display: flex; flex-wrap: wrap; gap: 4px 16px; } .ed-checks .choice { min-height: 36px; padding: 0; }
 .icon-button { min-height: 36px !important; width: 36px; padding: 0 !important; display: grid; place-items: center; font-size: 1.05rem; color: var(--e-muted) !important; flex: none; }
 .icon-button:hover:not(:disabled) { color: var(--e-text) !important; }
@@ -440,7 +420,6 @@
 /* Groups in the Scene editor and Game settings look the same as in the scene panel. */
 .scene-props .ed-section-body label, .game-settings-panel .ed-section-body label { font-size: .9rem; gap: 6px; }
 .scene-props select, .game-settings-panel select { width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid var(--e-border); background: var(--e-bg); color: inherit; padding: 6px 10px; font: inherit; }
-.scene-props .ed-compact select, .inspector .ed-compact select { width: auto; min-height: 36px; padding: 4px 8px; }
 .scene-props input:not([type=radio]):not([type=checkbox]), .scene-props textarea { background: var(--e-bg); color: inherit; border-color: var(--e-border); }
 /* Checkboxes and radios keep their own size, next to their text. */
 .inspector input[type=checkbox], .scene-props input[type=checkbox], .game-settings-panel input[type=checkbox] { width: 20px !important; height: 20px; min-height: 0; flex: none; margin: 0; accent-color: var(--e-accent); }
@@ -448,13 +427,8 @@
 /* Small headings inside a group (a drawing's doodle, a wheel's entries). */
 .ed-section .field-title { margin: 4px 0 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--e-muted); }
 /* Points by place: one line per place. */
-.place-list { display: grid; gap: 6px; }
-.place-row { display: flex; align-items: center; gap: 8px; } .place-row .ed-inline { flex: 1; min-width: 0; }
-.ed-section .places-fields .option-row, .ed-section .places-fields .place-row { margin-top: 0; }
+.ed-section .places-fields .option-row { margin-top: 0; }
 /* Lists with ↑ and × (awards, parts). */
-.game-settings-panel .part-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.game-settings-panel .part-list li { display: flex; align-items: center; gap: 6px; margin: 0; }
-.game-settings-panel .part-list li > span { flex: 1; min-width: 0; }
 .wheel-fields { display: grid; gap: 8px; }
 .game-settings-panel .wheel-fields { padding: 12px; border-radius: 10px; background: var(--e-bg); }
 .game-settings-panel .wheel-fields > legend { float: left; width: 100%; margin: 0 0 6px; }
@@ -465,10 +439,6 @@
 .edge-actions button:first-child { background: var(--e-accent); border-color: var(--e-accent); color: light-dark(#fff, #1c1d22); }
 .edge-actions .danger-outline { color: var(--e-danger); border-color: var(--e-danger); background: transparent; }
 /* The Scene editor's parts of a scene: a light box like the other boxed groups. */
-.scene-props .parts-box { border: 0; padding: 12px; border-radius: 10px; background: var(--e-bg); }
-.scene-props .parts-box > legend { float: left; width: 100%; margin: 0 0 6px; padding: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--e-muted); }
-.scene-props .parts-box > legend + * { clear: both; }
-.scene-props .parts-box li { display: flex; align-items: center; gap: 6px; } .scene-props .parts-box li > :first-child { flex: 1; min-width: 0; }
 /* Edit together: people to invite, and the plain link. */
 .invite-people { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--e-border); }
 .invite-people h3 { margin: 0; font-size: .95rem; }
@@ -548,10 +518,6 @@
 /* The editor's own dropdown: a button showing the choice, and a list drawn over the page. */
 
 /* The Flow editor's panel shows what a scene is, not its settings: a summary and a way into the Scene editor. */
-.flow-summary { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--e-accent-soft); }
-.flow-summary p { margin: 0; } .flow-summary-banner { font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--e-muted); }
-.flow-summary-title { font-weight: 700; overflow-wrap: anywhere; } .flow-summary-line { font-size: .85rem; color: var(--e-muted); }
-.flow-summary button { justify-self: start; margin-top: 6px; }
 /* The Scene editor shows where a scene leads; it is changed in the Flow editor. */
 .scene-props .inspector-head { display: flex; align-items: center; gap: 10px; } .scene-props .inspector-head h2 { margin: 0; }
 
@@ -561,7 +527,6 @@
 .view-lock:disabled :is(input, textarea, .ed-dropdown, .segmented button, .small-button, .icon-button) { opacity: .6; }
 .editor-body.viewing .port, .editor-body.viewing .port-plus, .editor-body.viewing .edge-end { display: none; }
 .editor-body.viewing .scene-card { cursor: pointer; }
-.mode-switch { flex: none; }
 .editor .action-menu-text { white-space: nowrap; }
 .action-menu-intro { margin: 2px 8px 6px; font-size: .82rem; color: var(--e-muted); max-width: 16rem; }
 /* A wheel's test spin: the real wheel in the game's look, in a popup. */
@@ -596,7 +561,6 @@
   .scene-stage { padding: 12px; }
 }
 /* Help & shortcuts. */
-.editor .help-button { font-weight: 800; font-size: 1.05rem; }
 .ed-dialog.help-panel { width: min(760px, 100%); max-height: calc(100dvh - 32px); overflow: auto; gap: 14px; }
 .help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: -20px; margin: -20px -20px 0; padding: 16px 20px 10px; background: var(--e-panel); z-index: 1; }
 .help-panel h3 { margin: 6px 0 6px; font-size: 1rem; } .help-panel ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--e-text); }
@@ -615,10 +579,8 @@
    menus, add-menu items and popup cards: those fill their row or card. */
 .editor .add-menu button, .editor .action-menu-list button, .editor .choice-dialog .choice-card { justify-self: stretch; }
 /* R1: the top bar's controls share one height and one gap; help is an icon button like the menu. */
-.editor .mode-switch button { min-height: 40px; }
 .editor .action-menu-text { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 10px; font-weight: 600; }
 .action-menu-caret { color: var(--e-muted); }
-.editor .help-button { color: var(--e-text); }
 /* R2: the Tidy up menu sits in the toolbar's flow and opens to the right. */
 .flow-tools .action-menu { margin-left: 0; }
 .action-menu.align-start .action-menu-list { left: 0; right: auto; }
@@ -772,16 +734,11 @@
 @media (max-width: 700px) { .editor-body .minimap { bottom: calc(88px + env(safe-area-inset-bottom)); } }
 @media (max-width: 700px) {
   .editor-main { --editor-dock-space: calc(88px + env(safe-area-inset-bottom)); padding-bottom: var(--editor-dock-space); }
-  .editor-bottom-tools { position: fixed; z-index: 30; inset: auto 12px calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
-  .editor-bottom-tools .editor-corner, .editor-bottom-tools .editor-tabs { position: relative; inset: auto; translate: none; }
-  .editor-tabs { pointer-events: auto; max-width: none; }
-  .editor-tabs button { padding-inline: 10px; font-size: .9rem; }
 }
 .editor .action-menu-text.with-icon svg:has(path[d^="M12 3.5L2.5"]) { color: var(--e-danger); }
 /* Secondary actions in the editor: real buttons in the editor's colours (never underlined text); a part in the list stays a row. */
 .editor .link-button { border-color: var(--e-border); background: var(--e-panel); color: var(--e-text); }
 .editor .link-button:hover:not(:disabled) { border-color: var(--e-accent); }
-.editor .part-list .link-button { justify-content: flex-start; border-radius: 8px; }
 /* A scene with a problem: a red border on its card (flow map) and its row (scene list). */
 .scene-card.has-problems { border-color: var(--e-danger) !important; box-shadow: 0 0 0 1px var(--e-danger); }
 .scene-row.has-problems { box-shadow: inset 0 0 0 2px var(--e-danger); border-radius: 10px; }
@@ -885,7 +842,6 @@
 .music-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .music-own { display: grid; gap: 6px; }
 /* A scene's intro (explain-fields.tsx): the points it will show next to the switch, and its picture with Change and remove. */
-.hint-inline { color: var(--e-muted); font-weight: 400; }
 .intro-picture { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .intro-picture-label { flex-basis: 100%; font-weight: 600; }
 .intro-picture img { width: 96px; height: 64px; object-fit: contain; border-radius: 8px; background: rgb(0 0 0 / .08); }
@@ -1059,10 +1015,6 @@
 .game-sharing ul { display: grid; gap: 4px; }
 
 /* The soundboard list in Reactions & sounds looks like the playlist. */
-.sound-list { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 6px; }
-.sound-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name up remove" "player player player"; gap: 4px 6px; align-items: center; }
-.sound-list .music-name { grid-area: name; } .sound-list li > button[aria-haspopup=dialog] { grid-area: player; justify-self: start; }
-.sound-list li { grid-template-columns: minmax(0, 1fr) auto auto; }
 
 .canvas-text-controls { display: grid; gap: 8px; }
 .canvas-text-controls > .canvas-text-tools > .ed-dropdown { width: auto; }

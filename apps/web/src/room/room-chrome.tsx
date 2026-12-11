@@ -37,10 +37,6 @@ export function Popover({ label, icon, text, className, children, align = 'end',
   </div>;
 }
 
-/** A number with its icon: points (a star) or sips (a glass)… Text for screen readers says what it is. */
-export function Badge({ icon, value, label, tone }: { icon: IconName; value: ReactNode; label: string; tone?: 'points' | 'sips' | 'muted' }) {
-  return <span className={`badge${tone ? ` badge-${tone}` : ''}`} title={label}><Icon name={icon} /><span aria-hidden="true">{value}</span><span className="visually-hidden">{label}</span></span>;
-}
 
 /** The connection as a dot (green or red) with a menu: the status in words, reconnect, and the measurements. */
 export function ConnectionMenu({ status, ok, slow = false, busy, saving, onReconnect, details }: { status: string; ok: boolean; slow?: boolean; busy: boolean; saving: boolean; onReconnect: () => void; details: ReactNode }) {

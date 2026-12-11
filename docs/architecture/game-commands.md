@@ -1,6 +1,6 @@
 # Game contracts and durable commands
 
-Implemented domain service, 11 November 2026, now integrated with the [verified room/network checkpoint](../testing/network-checkpoint.md). Editors and admin dashboard remain unbuilt; full creator browser sign-in/provider integration remains deferred. This document describes the internal command boundary beneath that gateway.
+Implemented domain service, 11 November 2026, now integrated with the verified room/network gateway. Editors and admin dashboard remain unbuilt; full creator browser sign-in/provider integration remains deferred. This document describes the internal command boundary beneath that gateway.
 
 ## Entry points and trust boundary
 

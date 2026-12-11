@@ -1,6 +1,6 @@
 # Game catalog: what exists and what could be added
 
-13 November 2026. An overview of game types for the builder: what is built, what can be made from existing parts, and what needs a new mechanic. "Built" means playable today; everything else is an idea. See [APP_PLAN.md](../../APP_PLAN.md) for priorities and [creative minigames](../architecture/creative-minigames.md) for the drawing research.
+13 November 2026. An overview of game types for the builder: what is built, what can be made from existing parts, and what needs a new mechanic. "Built" means playable today; everything else is an idea. See [APP_PLAN.md](../../APP_PLAN.md) for priorities.
 
 Legend: **Built** · **Parts ready** (can be made in the editor now, maybe as a template) · **New mechanic** (needs building).
 
@@ -95,7 +95,7 @@ Legend: **Built** · **Parts ready** (can be made in the editor now, maybe as a 
 
 ## 6a. Side games and 1 v 1 challenges (requested 13 November 2026)
 
-Played on a player's own phone while waiting, next to the game rather than as a scene. How to build them from shared mechanics: [scenes from building blocks](../architecture/composable-scenes.md).
+Played on a player's own phone while waiting, next to the game rather than as a scene.
 
 | Game | How it plays | Status |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ Use the [minigame playtest checklist](minigame-playtest.md) to tune one implemen
 | 15 | Krillion | Park until someone can describe the objective and the phone controls. |
 | 16 | Creature Adventure | Scope an original short adventure set around the existing Creature Duel. A full adventure is a separate project-sized decision. |
 
-Feedback attachments are already implemented. A report can include one image up to 2 MB or one video up to 5 MB. The owner can open it in Admin. Capturing and playing clips across physical phones remains a device check. [Feedback build plan](feedback-build-plan.md#editor-themes-and-media)
+Feedback attachments are already implemented. A report can include one image up to 2 MB or one video up to 5 MB. The owner can open it in Admin. Capturing and playing clips across physical phones remains a device check.
 
 ## Earlier suggestions
 

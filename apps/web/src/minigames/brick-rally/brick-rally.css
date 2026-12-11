@@ -43,12 +43,7 @@
 .brick-map-editor footer .brick-map-hint { line-height: 1; font-size: .8rem; }
 .brick-map-content { display: grid; gap: 12px; padding: 14px clamp(12px, calc(3 * var(--vw, 1vw)), 20px); overflow: auto; overscroll-behavior: contain; }
 .brick-map-editor .brick-map-hint { margin: 0; color: var(--e-muted, var(--r-muted, GrayText)); font-size: .875rem; }
-.brick-map-toolbar, .brick-brushes { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.brick-map-toolbar { justify-content: space-between; align-items: flex-start; }
-.brick-map-editor :is(header, footer, .brick-map-toolbar) :is(button, select) {
-  min-height: 44px; margin: 0; padding: 6px 12px; border: 1px solid var(--map-border); border-radius: 10px;
-  background: var(--map-surface); color: inherit; font: inherit; font-size: .875rem;
-}
+.brick-brushes { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .brick-toughness { display: flex; align-items: center; gap: 4px; }
 .brick-map-editor .brick-toughness select { width: auto; padding-inline: 8px; }
 .brick-map-editor .brick-brushes button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

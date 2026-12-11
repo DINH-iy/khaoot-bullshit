@@ -2,9 +2,6 @@
 .avatar { flex: none; display: block; overflow: visible; }
 .players li .avatar { margin: -4px 0; }
 .scoreboard li { display: flex; align-items: center; gap: 10px; }
-.my-look { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.lobby-crowd { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
-.lobby-crowd li { display: grid; justify-items: center; gap: 4px; width: 88px; margin: 0; font-weight: 700; overflow-wrap: anywhere; text-align: center; }
 .change-look { margin-bottom: 8px; }
 /* The look builder (look-builder.tsx), canvas page 08: a full page on a phone (a 440-wide column on a laptop), the board's
    sizes times the look's text size, the room's look for colours. */

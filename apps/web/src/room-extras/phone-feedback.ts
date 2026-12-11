@@ -1,7 +1,6 @@
 export const SOUND_EFFECTS = ['chime', 'arcade', 'bell'] as const;
 export const SCREEN_EFFECTS = ['confetti', 'glow', 'plain'] as const;
 export type SoundEffect = typeof SOUND_EFFECTS[number];
-export type ScreenEffect = typeof SCREEN_EFFECTS[number];
 
 function preference<T extends string>(setting: string, values: readonly T[]): T {
   try {
