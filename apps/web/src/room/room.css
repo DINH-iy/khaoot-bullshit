@@ -334,7 +334,7 @@
 .room.join-page .join-owner { color: var(--r-muted); }
 /* Host a game · Arcade · What’s new, small and quiet at the bottom of a phone. */
 .join-page .join-foot { flex: none; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 0 0 30px; }
-.join-page .join-foot > * + *::before { content: '·'; margin-right: 18px; color: var(--r-muted); }
+.join-page .join-foot > * + *::before { content: '·'; content: '·' / ''; margin-right: 18px; color: var(--r-muted); }
 .join-page .join-foot > * { display: inline-flex; align-items: center; }
 .room.join-page :is(.join-link, .join-news .patch-notes-trigger) { min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--r-muted);
   font: inherit; font-size: calc(13px * var(--j)); font-weight: 400; text-decoration: none; cursor: pointer; }
@@ -554,7 +554,7 @@
 .team-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: rgb(0 0 0 / .22); font-weight: 700; color: var(--r-text); }
 .room button.team-chip { min-height: 0; border: 2px solid transparent; cursor: grab; }
 .room button.team-chip[aria-pressed=true] { border-color: #fff; background: var(--r-card-strong); }
-.team-crown { font-size: 1rem; }
+.team-crown { display: inline-flex; color: var(--r-accent); }
 .team-votes { padding: 1px 8px; border-radius: 999px; background: rgb(0 0 0 / .28); font-size: .85rem; font-weight: 800; white-space: nowrap; }
 .room button.team-chip.team-vote { cursor: pointer; border-color: color-mix(in srgb, var(--r-text) 35%, transparent); }
 .room button.team-chip.team-vote[aria-pressed=true] { border-color: var(--r-accent); background: color-mix(in srgb, var(--r-accent) 22%, var(--r-card-strong)); }

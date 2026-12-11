@@ -47,4 +47,16 @@ export class RateLimiter {
     }
     return ++entry.count <= limit;
   }
+  /**
+   * For limits that count only failed attempts (signing in with a key): whether `key` already failed `limit` times in
+   * its window, without counting this request. When the table is full and `key` is new it says yes, as allow() does.
+   */
+  spent(key: string, limit: number): boolean {
+    const now = Date.now(); const entry = this.windows.get(key);
+    if (entry && entry.ends > now) return entry.count >= limit;
+    for (const [id, value] of this.windows) if (value.ends <= now) this.windows.delete(id);
+    return this.windows.size >= this.capacity;
+  }
+  /** Counts one failed attempt for `key` (see spent). */
+  fail(key: string, windowMs = 60_000): void { this.allow(key, Number.POSITIVE_INFINITY, windowMs); }
 }

@@ -1,0 +1,261 @@
+[
+{
+"board": "MTv_zoom",
+"on": "room",
+"as": "tv",
+"players": 4,
+"make": {
+"text": {
+"title": "Picture quiz",
+"scenes": [
+{
+"id": "zoom",
+"type": "quiz",
+"question": "What is this? It gets clearer\u2026",
+"answers": [
+"Pineapple",
+"Pine cone",
+"Artichoke",
+"Mango"
+],
+"correct": "Pineapple",
+"seconds": 10,
+"places": [
+5
+],
+"media": {
+"id": "$pic",
+"kind": "image",
+"zoomOut": true
+}
+}
+]
+},
+"media": {
+"$pic": "png:#f59e0b"
+}
+},
+"host": [
+"click:Start the game",
+"wait:4000"
+]
+},
+{
+"board": "MPhone_zoom",
+"on": "room",
+"as": "phone",
+"players": 4,
+"make": {
+"text": {
+"title": "Picture quiz",
+"scenes": [
+{
+"id": "zoom",
+"type": "cutscene",
+"title": "What is this? It gets clearer\u2026",
+"seconds": 10,
+"media": {
+"id": "$pic",
+"kind": "image",
+"zoomOut": true
+}
+}
+]
+},
+"media": {
+"$pic": "png:#f59e0b"
+}
+},
+"host": [
+"click:Start the game",
+"wait:4000"
+]
+},
+{
+"board": "MPhone_ready",
+"on": "room",
+"as": "phone",
+"players": 9,
+"make": {
+"kind": "drawing",
+"getReady": 10
+},
+"host": [
+"click:Start the game",
+"wait:3000"
+]
+},
+{
+"board": "MTv_timer",
+"on": "room",
+"as": "tv",
+"players": 9,
+"make": {
+"kind": "drawing",
+"getReady": 10
+},
+"host": [
+"click:Start the game",
+"wait:3000"
+]
+},
+{
+"board": "MTv_paused",
+"on": "room",
+"as": "tv",
+"players": 4,
+"make": {
+"text": {
+"title": "Movie night",
+"scenes": [
+{
+"id": "vid",
+"type": "quiz",
+"question": "What happens next?",
+"answers": [
+"He jumps",
+"He runs",
+"He hides",
+"He sings"
+],
+"correct": "He jumps",
+"seconds": 30,
+"media": {
+"id": "$vid",
+"kind": "video"
+}
+}
+]
+},
+"media": {
+"$vid": "webm:20"
+}
+},
+"host": [
+"click:Start the game",
+"wait:3000",
+"css:.clip-main",
+"wait:1500"
+]
+},
+{
+"board": "MTv_youtube",
+"on": "room",
+"as": "tv",
+"players": 4,
+"before": [
+"stall:**/*youtube*/**"
+],
+"make": {
+"text": {
+"title": "Movie night",
+"scenes": [
+{
+"id": "yt",
+"type": "quiz",
+"question": "Name this song",
+"answers": [
+"Thriller",
+"Bad",
+"Beat It",
+"Billie Jean"
+],
+"correct": "Thriller",
+"seconds": 30,
+"youtube": {
+"videoId": "sOnqjkJTMaA",
+"startSeconds": 30,
+"endSeconds": 45
+}
+}
+]
+}
+},
+"host": [
+"click:Start the game",
+"wait:3000"
+]
+},
+{
+"board": "MHost_buffer",
+"on": "room",
+"as": "host",
+"display": true,
+"tvBefore": [
+"stall:**/api/media/**"
+],
+"players": 4,
+"make": {
+"text": {
+"title": "Movie night",
+"scenes": [
+{
+"id": "vid",
+"type": "quiz",
+"question": "What happens next?",
+"answers": [
+"He jumps",
+"He runs",
+"He hides",
+"He sings"
+],
+"correct": "He jumps",
+"seconds": 30,
+"media": {
+"id": "$vid",
+"kind": "video"
+}
+}
+]
+},
+"media": {
+"$vid": "webm:6"
+}
+},
+"host": [
+"click:Start the game",
+"wait:3000"
+]
+},
+{
+"board": "MHost_error",
+"on": "room",
+"as": "host",
+"display": true,
+"tvBefore": [
+"block:**/api/media/**"
+],
+"players": 4,
+"make": {
+"text": {
+"title": "Movie night",
+"scenes": [
+{
+"id": "vid",
+"type": "quiz",
+"question": "What happens next?",
+"answers": [
+"He jumps",
+"He runs",
+"He hides",
+"He sings"
+],
+"correct": "He jumps",
+"seconds": 30,
+"media": {
+"id": "$vid",
+"kind": "video"
+}
+}
+]
+},
+"media": {
+"$vid": "webm:6"
+}
+},
+"host": [
+"click:Start the game",
+"wait:4000"
+]
+}
+]

@@ -22,7 +22,10 @@ export function Popover({ label, icon, text, className, children, align = 'end',
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => { if (!box.current?.contains(event.target as Node)) setOpen(false); };
-    document.addEventListener('pointerdown', outside, true); return () => document.removeEventListener('pointerdown', outside, true);
+    // Escape closes it also when the focus left it (a button inside was replaced, such as Set up shared screen).
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !box.current?.contains(document.activeElement)) setOpen(false); };
+    document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape); };
   }, [open]);
   return <div ref={box} className={`popover${className ? ` ${className}` : ''}`} onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); } }}>
     <button type="button" className="popover-button" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={text ? undefined : label} title={label} onClick={() => setOpen(!open)}>
@@ -79,7 +82,7 @@ export function RoundBar({ state, stage, phase, remaining, timerRef, positionedT
     {/* Your team as its colour only (the name is read out and shown on hover); the page's top stripe has it too. */}
     {mine && <p className="chip team-flag" style={{ '--team': mine.color } as React.CSSProperties} title={r('yourTeam', { team: mine.name })}>
       <Icon name="flag" /><span className="visually-hidden">{r('yourTeamHidden')}{mine.name}</span>{mine.captainId === state.selfPlayerId && <span className="team-captain" title={r('youCaptain')}><Icon name="star" label={r('captain')} /></span>}</p>}
-    {stage.input?.kind === 'drawing' && stage.input.blind && <p className="chip chip-warn"><span aria-hidden="true">🙈</span> {r('blind')}</p>}
+    {stage.input?.kind === 'drawing' && stage.input.blind && <p className="chip chip-warn"><Icon name="eye-off" size={14} /> {r('blind')}</p>}
     {!positionedTimer && !forming && !stage.explain && stage.minigame?.game !== 'stop-clock' && <div ref={timerRef} className={`chip chip-timer${remaining === null ? ' no-limit' : ''}`}><StageTimer stage={stage} remaining={remaining} /></div>}
     {stage.minigame?.game === 'stop-clock' && stage.status === 'ACTIVE' && !stage.explain &&
       stage.pausedRemainingMs === null && remaining === 0 && <p className="chip" role="status">{t('timer.up')}</p>}

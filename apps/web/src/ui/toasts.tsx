@@ -60,7 +60,7 @@ export function Toast({ toast, dismiss }: { toast: ToastMessage & { leaving?: bo
     {toast.action && <button type="button" className="ui-press" onClick={() => toast.action!.run()}>{toast.action.label}</button>}
     {toast.undo && lifetime !== null
       ? <svg className="ui-toast-ring" viewBox="0 0 20 20" aria-hidden="true" style={{ '--toast-life': `${lifetime}ms` } as CSSProperties}>
-          <circle cx="10" cy="10" r="7" /><circle className="left" cx="10" cy="10" r="7" pathLength="100" /></svg>
-      : lifetime === null && toast.tone !== 'busy' && <button type="button" className="ui-press ui-toast-close" aria-label={t('dismiss')} onClick={dismiss}><Icon name="x" size={14} /></button>}
+          <circle cx="10" cy="10" r="8" /><circle className="gone" cx="10" cy="10" r="4" pathLength="100" /></svg>
+      : lifetime === null && toast.tone !== 'busy' && !(toast.action && toast.tone === 'warn') && <button type="button" className="ui-press ui-toast-close" aria-label={t('dismiss')} onClick={dismiss}><Icon name="x" size={14} /></button>}
   </div>;
 }

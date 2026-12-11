@@ -26,17 +26,19 @@ const STATUS = { INVITED: 'stInvited', PLAYING: 'stPlaying', FINISHED: 'stFinish
  * game (rock paper scissors, tic-tac-toe, chess…), optionally for chips; answer
  * invitations; play; and watch or save the replay. The challenge list updates over the room connection.
  */
-export function Challenges({ sessionId, selfId, players, state, withChips, offset, title, onClose, startWith = null }: {
+export function Challenges({ sessionId, selfId, players, state, withChips, offset, title, onClose, startWith = null, against = null }: {
   sessionId: string; selfId: string | null; players: ChallengePlayer[];
   state: ReturnType<typeof useChallenges>; withChips: boolean; offset: number; title: string; onClose: () => void;
   /** Open straight on a new challenge for this game (from the side games list). */
   startWith?: ChallengeGame | null;
+  /** Open straight on a new challenge against this player (Challenge in the dock's Players sheet). */
+  against?: string | null;
 }) {
   const race = useTexts(BRICK_CHALLENGE_TEXTS);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const viewStart = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState<ChallengeGame | null>(startWith);
+  const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState<ChallengeGame | null>(startWith ?? (against ? 'rps' : null));
   const list = state.data?.challenges ?? [];
   const balance = state.data?.balance ?? 0;
   const name = (id: string) => players.find(player => player.id === id)?.displayName ?? st('someone');
@@ -83,7 +85,7 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
   }
   if (creating) return sheet(<div ref={viewStart} className="challenges">
     {error && <p role="alert" className="error">{error}</p>}
-    <NewChallenge initialGame={creating} players={players.filter(player => player.id !== selfId)} balance={balance} busy={busy} withChips={withChips}
+    <NewChallenge initialGame={creating} initialOpponent={against ?? undefined} players={players.filter(player => player.id !== selfId)} balance={balance} busy={busy} withChips={withChips}
       onSend={body => act('/challenges', body, () => setCreating(null))} />
   </div>);
   const incoming = list.filter(entry => entry.status === 'INVITED' && entry.mine === 'opponent');
@@ -120,14 +122,17 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
   </div>, <button type="button" className="primary challenge-create" onClick={() => setCreating('rps')}>{st('challengeSomeone')}</button>);
 }
 
-function NewChallenge({ initialGame, players, balance, busy, onSend, withChips }: { initialGame: ChallengeGame; players: ChallengePlayer[]; balance: number; busy: boolean; onSend: (body: unknown) => void; withChips: boolean }) {
+/** The − and + steps of the stake. */
+const STAKE_STEP = 10;
+
+function NewChallenge({ initialGame, initialOpponent, players, balance, busy, onSend, withChips }: { initialGame: ChallengeGame; initialOpponent?: string | undefined; players: ChallengePlayer[]; balance: number; busy: boolean; onSend: (body: unknown) => void; withChips: boolean }) {
   const c = useTexts(CREATURE_TEXTS);
   const race = useTexts(BRICK_CHALLENGE_TEXTS);
   const [preset, setPreset] = useState<ChallengePreset>(BRICK_PRESETS[0]);
   const [brick, setBrick] = useState<BrickRaceSettings>({});
   const [size, setSize] = useState('1');
   const [pool, setPool] = useState<HeadToHeadSettings<'eight-ball'>>(HEAD_TO_HEAD_DEFAULTS['eight-ball']);
-  const [selectedOpponent, setOpponent] = useState<string>(); const [game, setGame] = useState(initialGame);
+  const [selectedOpponent, setOpponent] = useState<string | undefined>(initialOpponent); const [game, setGame] = useState(initialGame);
   const opponent = players.find(player => player.id === selectedOpponent) ?? players[0];
   const [stake, setStake] = useState('0'); const [firstTo, setFirstTo] = useState(String(HEAD_TO_HEAD_DEFAULTS.rps.firstTo));
   // Without chips in the room a challenge is always for fun.
@@ -136,20 +141,28 @@ function NewChallenge({ initialGame, players, balance, busy, onSend, withChips }
   const settings = ({
     rps: { firstTo: Number(firstTo) }, 'creature-duel': { size: Number(size) }, 'brick-rally': { ...brick, preset }, 'eight-ball': pool,
   } as Partial<Record<ChallengeGame, object>>)[game];
-  return <form className="challenge-form" onSubmit={event => { event.preventDefault(); onSend({ challengeId: newId(), opponentId: opponent.id, game, stake: amount, settings }); }}>
+  return <form id="new-challenge" className="challenge-form" onSubmit={event => { event.preventDefault(); onSend({ challengeId: newId(), opponentId: opponent.id, game, stake: amount, settings }); }}>
     <OpponentPicker players={players} value={opponent} onChange={setOpponent} />
     <fieldset className="challenge-options"><legend>{st('game')}</legend>
       <GameChoices selected={game} onChoose={setGame} />
     </fieldset>
     <p className="hint">{game === 'brick-rally' ? race('rules') : gameHowToPlay(game)}</p>
-    {game === 'rps' && <label>{st('firstTo')}<Dropdown value={firstTo} onChange={setFirstTo} options={[1, 2, 3, 4, 5].map(count => ({ value: String(count), label: st(count === 1 ? 'win' : 'wins', { count }) }))} /></label>}
-    {game === 'creature-duel' && <label>{c('teamSize')}<Dropdown value={size} onChange={setSize}
-      options={[{ value: '1', label: c('solo') }, { value: '3', label: c('team') }]} /></label>}
-    {game === 'eight-ball' && <PoolChallengeSettings value={pool} onChange={setPool} />}
-    {game === 'brick-rally' && <><ChallengeMapPicker value={preset} onChange={setPreset} /><BrickRaceRuleFields settings={brick} onChange={setBrick} /></>}
-    {withChips && <label>{st('stake')}<input type="number" inputMode="numeric" min={0} max={balance} value={stake} onChange={event => setStake(event.target.value)} /></label>}
-    {amount > 0 && <p className="hint">{st('eachPut', { amount: chips(amount), total: chips(amount * 2) })}</p>}
-    <button type="submit" className="primary challenge-send" disabled={busy || amount > balance}>{st('send')}</button>
+    {/* The game's own settings and the stake together on one card (board Side_newChallenge). */}
+    <div className="challenge-settings">
+      {game === 'rps' && <fieldset className="challenge-segments"><legend>{st('firstTo')}</legend>
+        <span>{[1, 2, 3, 4, 5].map(count => <button key={count} type="button" aria-pressed={firstTo === String(count)} aria-label={st(count === 1 ? 'win' : 'wins', { count })}
+          onClick={() => setFirstTo(String(count))}>{count}</button>)}</span></fieldset>}
+      {game === 'creature-duel' && <label>{c('teamSize')}<Dropdown value={size} onChange={setSize}
+        options={[{ value: '1', label: c('solo') }, { value: '3', label: c('team') }]} /></label>}
+      {game === 'eight-ball' && <PoolChallengeSettings value={pool} onChange={setPool} />}
+      {game === 'brick-rally' && <><ChallengeMapPicker value={preset} onChange={setPreset} /><BrickRaceRuleFields settings={brick} onChange={setBrick} /></>}
+      {withChips && <div className="challenge-stake"><label htmlFor="challenge-stake">{st('stakeShort')}</label>
+        <span><button type="button" aria-label={st('stakeLess')} disabled={amount <= 0} onClick={() => setStake(String(Math.max(0, amount - STAKE_STEP)))}><Icon name="minus" size={16} /></button>
+          <input id="challenge-stake" type="number" inputMode="numeric" min={0} max={balance} step={STAKE_STEP} value={stake} onChange={event => setStake(event.target.value)} />
+          <button type="button" aria-label={st('stakeMore')} disabled={amount + STAKE_STEP > balance} onClick={() => setStake(String(Math.min(balance, amount + STAKE_STEP)))}><Icon name="plus" size={16} /></button></span></div>}
+      {withChips && <p className="hint">{amount > 0 ? st('eachPut', { amount: chips(amount), total: chips(amount * 2) }) : st('forFun')}</p>}
+    </div>
+    <button type="submit" className="primary challenge-send" disabled={busy || amount > balance}>{st('sendTo', { name: opponent.displayName })}</button>
   </form>;
 }
 

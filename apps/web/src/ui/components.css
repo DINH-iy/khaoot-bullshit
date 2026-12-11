@@ -31,7 +31,7 @@
 .ui-button:disabled { opacity: .45; cursor: default; }
 .ui-button[aria-busy="true"] { opacity: 1; cursor: progress; }
 .ui-button .app-icon { flex: none; }
-.ui-kbd { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font: 600 .6875rem/1 var(--ui-font); opacity: .85;
+.ui-kbd { display: grid; place-items: center; min-width: 26px; height: 18px; padding: 0 4px; border-radius: 5px; font: 600 .6875rem/1 var(--ui-font); opacity: .85;
   background: var(--ui-soft); color: inherit; }
 .ui-button:is(.primary, .dark) .ui-kbd { background: rgb(255 255 255 / .2); }
 .ui-spinner { flex: none; animation: ui-spin 900ms linear infinite; }
@@ -55,7 +55,7 @@
 .ui-control-row.phone .ui-switch { width: 44px; height: 26px; }
 .ui-control-row.phone .ui-switch::after { width: 20px; height: 20px; }
 .ui-control-row.phone .ui-switch[aria-checked="true"]::after { transform: translateX(18px); }
-.ui-switch:disabled { cursor: default; }
+.ui-switch:disabled { opacity: 1; cursor: default; }
 /* A bigger touch target around the small switch. */
 .ui-switch::before { content: ""; position: absolute; inset: -11px -4px; }
 
@@ -81,13 +81,13 @@
 .ui-segmented.phone .ui-segmented-track button { height: 38px; font-size: .875rem; }
 
 /* List row: icon in a tinted square, title and one-line sub, then chevron / check / more / badge / switch. */
-.ui-row { display: flex; align-items: center; gap: var(--ui-space-4); width: 100%; min-height: 44px; padding: var(--ui-space-3) 10px; border: 0; border-radius: var(--ui-radius-card);
+.ui-row { display: flex; align-items: center; gap: var(--ui-space-4); width: 100%; min-height: 52px; padding: var(--ui-space-3) 10px; border: 0; border-radius: var(--ui-radius-card);
   background: transparent; color: var(--ui-text); font-family: var(--ui-font); text-align: left; cursor: pointer; }
 .ui-row:hover:not(:disabled) { background: var(--ui-hover); }
 .ui-row.selected { background: var(--ui-accent-soft); box-shadow: inset 0 0 0 1px var(--ui-accent); }
 .ui-row:disabled { opacity: .5; cursor: default; }
 .ui-row.phone { min-height: 56px; padding: var(--ui-space-3) var(--ui-space-4); }
-.ui-row-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--ui-radius-control); background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 16px; }
+.ui-row-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--ui-radius-control); background: var(--ui-soft); color: var(--ui-text); font-size: 16px; }
 .ui-row.phone .ui-row-icon { width: 36px; height: 36px; border-radius: 10px; }
 .ui-row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ui-row-title { font: var(--ui-text-body); }
@@ -121,10 +121,11 @@
 .ui-toast:is(.warn, .error) button { background: #18181b; color: #fff; }
 .ui-toast button.ui-toast-close { width: 32px; padding: 0; background: transparent; color: inherit; opacity: .7; }
 /* The Undo countdown: a ring that empties over the toast's life. */
-.ui-toast-ring { flex: none; width: 18px; height: 18px; margin-right: 6px; rotate: -90deg; opacity: .7; fill: none; stroke-width: 3; }
-.ui-toast-ring circle { stroke: rgb(127 127 127 / .35); }
-.ui-toast-ring circle.left { stroke: currentColor; stroke-dasharray: 100; animation: ui-countdown var(--toast-life, 6s) linear both; }
-@keyframes ui-countdown { to { stroke-dashoffset: 100; } }
+/* The Undo countdown is a pie (board UiToast): a light disc that the elapsed time eats clockwise. */
+.ui-toast-ring { flex: none; width: 20px; height: 20px; margin-right: 6px; rotate: -90deg; }
+.ui-toast-ring circle { fill: rgb(255 255 255 / .8); stroke: none; }
+.ui-toast-ring circle.gone { fill: none; stroke: #18181b; stroke-width: 8; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: .75; animation: ui-countdown var(--toast-life, 6s) linear both; }
+@keyframes ui-countdown { to { stroke-dashoffset: 0; } }
 @keyframes ui-toast-in { from { opacity: 0; transform: translateY(8px) scale(var(--ui-pop-scale)); } }
 @keyframes ui-toast-out { to { opacity: 0; transform: translateY(4px); } }
 
@@ -153,7 +154,7 @@
 .ui-dialog-close:hover { background: var(--ui-hover); color: var(--ui-text); }
 .ui-scrim.phone .ui-dialog-close { width: 40px; height: 40px; }
 .ui-dialog-tabs { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 24px 12px; border-bottom: 1px solid var(--ui-border-soft); }
-.ui-scrim.phone .ui-dialog-tabs { padding: 0 20px 12px; flex-wrap: nowrap; overflow-x: auto; }
+.ui-scrim.phone .ui-dialog-tabs { padding: 0 20px 12px; gap: 8px; }
 .ui-dialog-tabs button { height: 30px; min-height: 0; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-border);
   font: 500 .8125rem/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
 .ui-dialog-tabs button:hover { background: var(--ui-hover); }
@@ -164,6 +165,8 @@
 .ui-dialog-body > .ui-section { padding: 14px 0 4px; }
 .ui-dialog-body > .ui-segmented { padding: var(--ui-space-3) 0; }
 .ui-dialog-foot { flex: none; display: flex; justify-content: flex-end; gap: var(--ui-space-3); padding: 12px 24px 16px; border-top: 1px solid var(--ui-border-soft); }
+.ui-dialog-foot-note { flex: 1; align-self: center; color: var(--ui-muted); font: 400 .75rem/1.3 var(--ui-font); }
+.ui-scrim.phone .ui-dialog-foot-note { text-align: center; }
 .ui-scrim.phone .ui-dialog-foot { flex-direction: column-reverse; padding: 12px 20px max(28px, env(safe-area-inset-bottom)); }
 @keyframes ui-fade { from { opacity: 0; } }
 @keyframes ui-pop { from { opacity: 0; transform: translateY(var(--ui-pop-shift)) scale(var(--ui-pop-scale)); } }

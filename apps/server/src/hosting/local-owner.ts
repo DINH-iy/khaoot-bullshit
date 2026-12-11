@@ -27,7 +27,7 @@ import { ownerCreator as sharedOwnerCreator } from './owner-creator.js';
 const HOST_ACCESS_MS = 8 * 60 * 60 * 1000;
 
 export function registerLocalHosting(app: FastifyInstance, client: PrismaClient, config: Config, owner: OwnerAccess, live?: EditorLive) {
-  const { fail, guard, isOwner, localToken, requireOwner, requireEditor, requirePermission } = owner;
+  const { fail, claimGuard, claimFailed, isOwner, localToken, requireOwner, requireEditor, requirePermission } = owner;
   const service = createGameService(client, event => app.log.info({ event: 'game_command', ...event }, 'Game command completed'));
   const authoring = createAuthoring(client);
   const secure = config.PUBLIC_ORIGIN.startsWith('https:') ? '; Secure' : '';
@@ -64,22 +64,22 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
   }
   app.post('/api/host/claim', async (request, reply) => {
     try {
-      const settings = guard(request, 'claim');
+      const settings = claimGuard(request);
       const parsed = ClaimRoomSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
       roomAssert(isOwner(settings.ownerToken, parsed.data.token), 'UNAUTHORIZED');
       reply.header('set-cookie', ownerCookie(parsed.data.token));
       return { ok: true, data: {} };
-    } catch (error) { return fail(reply, error); }
+    } catch (error) { claimFailed(request, error); return fail(reply, error); }
   });
   app.post('/api/host/claim-local', async (request, reply) => {
     try {
-      const settings = guard(request, 'claim');
+      const settings = claimGuard(request);
       roomAssert(request.headers.origin && request.headers['sec-fetch-site'] === 'same-origin', 'ORIGIN_REJECTED');
       const token = localToken(settings, request);
       roomAssert(token, 'FORBIDDEN');
       reply.header('set-cookie', ownerCookie(token));
       return { ok: true, data: {} };
-    } catch (error) { return fail(reply, error); }
+    } catch (error) { claimFailed(request, error); return fail(reply, error); }
   });
   app.get('/api/host/access', async (request, reply) => {
     try { return { ok: true, data: HostAccessSchema.parse(await owner.navigationAccess(request)) }; }
@@ -104,7 +104,7 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
             custom: own ? { gameId: own.gameId, inUse: own.versionId !== null, unpublished: own.unpublished } : null };
         }),
         myGames: await authoring.list(creator.id, access),
-        role, permissions: [...access.permissions],
+        role, permissions: [...access.permissions], ...('name' in access && access.name ? { name: access.name } : {}),
         rooms: rooms.map(room => ({ sessionId: room.id, roomCode: room.roomCode, title: room.gameVersion.game.title, status: room.status, playerCount: room._count.players })),
       }) };
     } catch (error) { return fail(reply, error); }

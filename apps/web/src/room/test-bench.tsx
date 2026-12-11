@@ -79,7 +79,7 @@ export function TestBench({ sessionId }: { sessionId: string }) {
   const reload = (seat: number) => setReloads(current => ({ ...current, [seat]: (current[seat] ?? 0) + 1 }));
   const [device] = usePhoneDevice();
   const stage = useRef<HTMLDivElement>(null);
-  const fit = useBenchFit(stage, count, device, benchRoom?.tryout === true);
+  const fit = useBenchFit(stage, count, device, benchRoom ? `${benchRoom.id}:${benchRoom.tryout === true}` : null);
   if (!benchRoom) return error ? <DidNotLoadPage error={error} /> : null;
   const back = activeId !== sessionId ? <button type="button" className="bench-btn ui-press" onClick={() => changeRoom(sessionId)}><Icon name="chevron-left" size={14} />Back to test bench</button>
     : editorId ? <a className="bench-btn ui-press" href={`/?edit=${editorId}`} onClick={event => {
@@ -135,7 +135,7 @@ export function TestBench({ sessionId }: { sessionId: string }) {
  * rows fit the height; past 4 the column scrolls. The host screen takes the rest of the width, at 16:10. On a narrow
  * window the host screen goes on top and the phones below it.
  */
-function useBenchFit(stage: React.RefObject<HTMLDivElement | null>, count: number, device: PhoneDevice, tryout: boolean) {
+function useBenchFit(stage: React.RefObject<HTMLDivElement | null>, count: number, device: PhoneDevice, stageKey: string | null) {
   const [box, setBox] = useState({ width: 1400, height: 812 });
   useLayoutEffect(() => {
     const element = stage.current; if (!element) return;
@@ -143,7 +143,8 @@ function useBenchFit(stage: React.RefObject<HTMLDivElement | null>, count: numbe
       setBox({ width: element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), height: element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) }); };
     const observer = new ResizeObserver(measure); observer.observe(element); measure();
     return () => observer.disconnect();
-  }, [stage, tryout]);
+    // The stage is a new element for each room (and is not there before the room loads): measure that one.
+  }, [stage, stageKey]);
   const cols = count === 1 ? 1 : 2; const rows = Math.min(2, Math.ceil(count / cols));
   const ratio = device.width / device.height;
   if (box.width < 900) {

@@ -1,0 +1,184 @@
+[
+{
+"board": "QTv_text",
+"on": "room",
+"as": "tv",
+"players": 9,
+"make": {
+"kind": "text"
+},
+"host": [
+"click:Start the game",
+"wait:2000"
+],
+"answer": 5,
+"do": [
+"wait:3000"
+]
+},
+{
+"board": "QTv_drawing",
+"on": "room",
+"as": "tv",
+"players": 9,
+"make": {
+"kind": "drawing"
+},
+"host": [
+"click:Start the game",
+"wait:2000"
+],
+"answer": 4
+},
+{
+"board": "QPhone_uploadSaved",
+"on": "room",
+"as": "phone",
+"players": 4,
+"make": {
+"text": {
+"title": "Music Mayhem",
+"scenes": [
+{
+"id": "u",
+"type": "upload",
+"question": "Show us your best holiday photo",
+"accept": [
+"pictures",
+"gifs"
+],
+"seconds": 90
+}
+]
+}
+},
+"host": [
+"click:Start the game",
+"wait:2000"
+],
+"writeMine": true,
+"answer": 1,
+"do": [
+"wait:2500"
+]
+},
+{
+"board": "QPhone_listLate",
+"on": "room",
+"as": "phone",
+"players": 4,
+"make": {
+"kind": "list",
+"saveOnTap": false
+},
+"host": [
+"click:Start the game",
+"wait:2000"
+],
+"do": [
+"css:.q-list .q-row >> nth=2"
+],
+"after": [
+"click:Close answers",
+"wait:800"
+]
+},
+{
+"board": "QTv_team",
+"on": "room",
+"as": "tv",
+"players": 6,
+"make": {
+"text": {
+"title": "Music Mayhem",
+"scenes": [
+{
+"id": "teams",
+"type": "pick-teams",
+"title": "Pick your teams",
+"teams": 3,
+"how": "random",
+"captains": true,
+"next": "q1"
+},
+{
+"id": "q1",
+"type": "quiz",
+"question": "Which year did \u201cThriller\u201d come out?",
+"answers": [
+"1979",
+"1982",
+"1984",
+"1987"
+],
+"correct": "1982",
+"seconds": 30,
+"inTeams": true,
+"captain": true
+}
+]
+}
+},
+"host": [
+"click:Start the game",
+"wait:2500",
+"css:.hr-primary:visible",
+"wait:2500",
+"css:.hr-primary:visible",
+"wait:2500"
+],
+"do": [
+"wait:1500"
+],
+"answer": 5
+},
+{
+"board": "QPhone_memberIn",
+"on": "room",
+"as": "phone",
+"players": 6,
+"make": {
+"text": {
+"title": "Music Mayhem",
+"scenes": [
+{
+"id": "teams",
+"type": "pick-teams",
+"title": "Pick your teams",
+"teams": 3,
+"how": "random",
+"captains": true,
+"next": "q1"
+},
+{
+"id": "q1",
+"type": "quiz",
+"question": "Which year did \u201cThriller\u201d come out?",
+"answers": [
+"1979",
+"1982",
+"1984",
+"1987"
+],
+"correct": "1982",
+"seconds": 30,
+"inTeams": true,
+"captain": true
+}
+]
+}
+},
+"host": [
+"click:Start the game",
+"wait:2500",
+"css:.hr-primary:visible",
+"wait:2500",
+"css:.hr-primary:visible",
+"wait:2500"
+],
+"answer": 5,
+"do": [
+"wait:1500"
+]
+}
+]

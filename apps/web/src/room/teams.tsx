@@ -54,8 +54,8 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
   const chip = (id: string, team?: Teams['teams'][number]) => {
     const votes = team?.captainVotes?.find(entry => entry.playerId === id)?.count;
     const label = <><Avatar look={lookOf(state, id)} size={host ? 40 : 48} /><span>{nameOf(state, id)}{id === state.selfPlayerId ? ' (you)' : ''}</span>
-      {team?.captainId === id && captains && <span className="team-crown" role="img" aria-label="captain">👑</span>}
-      {votes ? <span className="team-votes" aria-label={p('voteCount', { count: votes })}><span aria-hidden="true">🗳 {votes}</span></span> : null}</>;
+      {team?.captainId === id && captains && <span className="team-crown"><Icon name="crown" size={16} label="captain" /></span>}
+      {votes ? <span className="team-votes" aria-label={p('voteCount', { count: votes })}><span aria-hidden="true"><Icon name="vote" size={14} /> {votes}</span></span> : null}</>;
     // A teammate in an elected team: tap to vote for them as captain.
     if (voter && team && team.index === teams.ownTeamIndex && id !== state.selfPlayerId) return <li key={id}><button type="button" className="team-chip team-vote" aria-pressed={teams.ownCaptainVote === id}
       aria-label={p('voteFor', { name: nameOf(state, id) })} disabled={disabled} onClick={() => send('teams.vote', { stageRunId: stage.id, playerId: id })}>{label}</button></li>;
@@ -106,7 +106,7 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
             onClick={() => { if (swatch !== color) send('teams.color', { stageRunId: stage.id, teamIndex: team.index, color: swatch }); }} />)}</div>}
         {/* The team's celebration: its emoji and cheer for everyone; a member taps to pick or change it. */}
         {team.celebration && <p className="team-celebration-summary">{team.celebration.emoji} {team.celebration.text}</p>}
-        {state.role === 'player' && mine && stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={() => setCelebrating(true)}>🎉 {c('ours')}</button>}
+        {state.role === 'player' && mine && stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={() => setCelebrating(true)}><Icon name="party-popper" size={16} /> {c('ours')}</button>}
         {chooser && <button type="button" className="team-join" disabled={disabled || mine || full} onClick={() => send('teams.choose', { stageRunId: stage.id, teamIndex: team.index })}>
           {p(mine ? 'youAreIn' : full ? 'isFull' : 'join', { team: team.name })}</button>}
         {team.memberIds.length ? <ul className="team-members">{team.memberIds.map(id => chip(id, team))}</ul> : <p className="team-empty">{p(host ? 'nobodyTap' : 'nobody')}</p>}
@@ -152,7 +152,7 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
       {player ? <span className="tb-people">{team.memberIds.length > 0 && <span className="tb-faces" aria-hidden="true">{team.memberIds.slice(0, 4).map(id => <Avatar key={id} look={lookOf(state, id)} size={30} />)}</span>}
           <span className="tb-names">{team.memberIds.length ? list(state, team.memberIds) : p('nobody')}</span></span>
         : team.memberIds.length ? <ul className="tb-chips">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span>
-            {captains && team.captainId === id && <span className="team-crown" role="img" aria-label="captain">👑</span>}</li>)}</ul> : <p className="tb-names">{p('nobody')}</p>}
+            {captains && team.captainId === id && <span className="team-crown"><Icon name="crown" size={16} label="captain" /></span>}</li>)}</ul> : <p className="tb-names">{p('nobody')}</p>}
       {team.startMilli !== undefined && <span className="team-start">{p('startsWith', { points: formatPoints(team.startMilli) })}</span>}
       {team.celebration && <span className="team-celebration-summary">{team.celebration.emoji} {team.celebration.text}</span>}
       {own && player && <span className="tb-mine"><Icon name="check" size={14} />{s('youreInTeam')}</span>}
@@ -177,7 +177,7 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
         <button key={swatch} type="button" role="radio" aria-checked={swatch === mine.color} disabled={disabled || taken.has(swatch)} style={{ background: swatch }}
           aria-label={taken.has(swatch) ? p('colourTaken', { colour: swatchName(swatch) }) : swatchName(swatch)} title={swatchName(swatch)}
           onClick={() => { if (swatch !== mine.color) send('teams.color', { stageRunId: stage.id, teamIndex: mine.index, color: swatch }); }} />)}</div>}
-      {stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={onCelebrate}>🎉 {c('ours')}</button>}
+      {stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={onCelebrate}><Icon name="party-popper" size={16} /> {c('ours')}</button>}
     </div>}
     {player && <p className="tb-note">{!teams.forming ? s('teamsSet') : chooser ? s('teamsNote') : t('wait.forming')}</p>}
     {celebrating && teams.ownTeamIndex !== null && <CelebrationPicker state={state} stage={stage} teamIndex={teams.ownTeamIndex} disabled={disabled} send={send}

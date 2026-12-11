@@ -27,11 +27,13 @@ const HeadToHead = lazy(() => import('../head-to-head/boards.js').then(module =>
  * the two duelists play it on their phones once betting closes, and everyone
  * else watches the board; the game names the winner itself.
  */
-export function DuelPanel({ state, stage, disabled, send, quiet = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; quiet?: boolean }) {
+export function DuelPanel({ state, stage, disabled, send, quiet = false, preview = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; quiet?: boolean;
+  /** Drawn in the host's preview of the shared screen, which cannot be clicked: the host's controls are in DuelHostControls instead. */
+  preview?: boolean }) {
   const t = useText(); const poolText = useTexts(HOSTED_POOL_TEXTS); const so = useTexts(SOCIAL_TEXTS); const duel = stage.duel; const [repicking, setRepicking] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
   if (!duel) return null;
-  const host = state.role === 'host'; const me = state.selfPlayerId;
+  const host = state.role === 'host' && !preview; const me = state.selfPlayerId;
   const player = (id: string) => state.players.find(entry => entry.id === id);
   const name = (id: string) => player(id)?.displayName ?? '…';
   const pair = duel.duelistIds; const winner = duel.winnerId;
@@ -136,6 +138,27 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false }: { sta
     {host && !winner && stage.status === 'ACTIVE' && stage.submittedCount === 0 && <button type="button" className="ghost small-button" onClick={() => setRepicking(true)}>{p('changePair')}</button>}
     {stakes}
   </div>;
+}
+
+/**
+ * The host's own duel controls beside the preview of the shared screen: pick the pair (again), say who won, settle a tie.
+ * The same controls as the duel itself shows on a host's phone; the preview cannot be clicked.
+ */
+export function DuelHostControls({ state, stage, disabled, send }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send }) {
+  const [repicking, setRepicking] = useState(false);
+  const duel = stage.duel;
+  if (!duel || duel.practicePlayerId || duel.pick === 'teams') return null;
+  const pool = duel.contest.kind === 'game' && duel.contest.game === 'eight-ball';
+  const pair = duel.duelistIds; const winner = duel.winnerId;
+  const name = (id: string) => state.players.find(entry => entry.id === id)?.displayName ?? '…';
+  if (!pair || repicking) return <PickPair players={state.players} disabled={disabled} pool={pool}
+    onPick={playerIds => { send('duel.pick', { stageRunId: stage.id, playerIds }); setRepicking(false); }} onCancel={pair ? () => setRepicking(false) : undefined} />;
+  if (winner) return null;
+  const decide = (!pool || duel.poolTie) && <div className="actions">{pair.map(id => <button key={id} type="button" disabled={disabled}
+    onClick={() => send('duel.decide', { stageRunId: stage.id, winnerId: id })}>{p('wins', { name: name(id) })}</button>)}</div>;
+  const repick = stage.status === 'ACTIVE' && stage.submittedCount === 0 && <button type="button" className="ghost small-button" onClick={() => setRepicking(true)}>{p('changePair')}</button>;
+  if (!decide && !repick) return null;
+  return <div className="duel-host-controls">{decide}{repick}</div>;
 }
 
 /** The host picks the two duelists: by hand, or two at random from everyone in the room. */

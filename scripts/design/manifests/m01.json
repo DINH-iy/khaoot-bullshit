@@ -1,0 +1,23 @@
+[
+ {"board":"EditorDesktop","on":"main"},
+ {"board":"EditorDesktopCommand","on":"main","do":["label:Search scenes and commands"]},
+ {"board":"EditorDesktopPublish","on":"main","dark":true,"do":["css:.bar-publish"]},
+ {"board":"EditorPhone","on":"main"},
+ {"board":"EditorPhoneMenu","on":"main","do":["label:Game menu"]},
+ {"board":"EditorPhonePublish","on":"main","do":["label:Play and publish"]},
+ {"board":"FlowDesktop","on":"main","do":["css:.scene-card >> nth=1"]},
+ {"board":"FlowDesktopAdd","on":"main","do":["click:Add scene"]},
+ {"board":"FlowDesktopGames","on":"main","dark":true,"do":["click:Add scene","css:.scene-picker [role=tab]:has-text('Games')","css:.scene-picker [role=menuitem]:has-text('Minigame') >> nth=0"]},
+ {"board":"FlowDesktopContext","on":"main","do":["right:.scene-card >> nth=2"]},
+ {"board":"FlowDesktopMulti","on":"main","do":["css:.scene-card >> nth=2","eval:document.querySelectorAll('.scene-card')[3].dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}))"]},
+ {"board":"FlowPhone","on":"main"},
+ {"board":"FlowPhoneScene","on":"main","do":["css:.flow-list button >> nth=2"]},
+ {"board":"FlowPhoneAdd","on":"main","do":["click:Add scene"]},
+ {"board":"FlowPhoneMap","on":"main","dark":true,"do":["click:Map"]},
+ {"board":"Ed_history","on":"main","do":["label:History"]},
+ {"board":"Ed_prefab","on":"main","do":["right:.scene-card >> nth=2","item:Save as prefab"]},
+ {"board":"Ed_replace","on":"main","do":["right:.scene-card >> nth=2","item:Replace scene type"]}
+,
+ {"board":"FlowDesktopEmpty","on":"page","path":"/?edit=254b5bd4-d2ef-47d3-bd3a-bbfed22474e0&view=flow"},
+ {"board":"Ed_group","on":"main","dark":true,"do":["css:.scene-card >> nth=2","shift:.scene-card >> nth=3","css:button:has-text(\"Group\") >> nth=0","wait:600","right:.flow-group-name >> nth=0","item:Group colour"]}
+]

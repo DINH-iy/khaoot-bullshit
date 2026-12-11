@@ -60,6 +60,6 @@ test('the host keeps scores secret, players react on the big screen, and a round
     await openHostFold(host, 'Room settings', 'During the game');
     await host.getByLabel('Players see the scores during the game').check();
     await (await openPhoneMenu(page)).getByRole('button', { name: 'Scores', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Scoreboard' })).toContainText('Rea');
+    await expect(page.getByRole('dialog', { name: 'Scores' })).toContainText('Rea');
   } finally { await hostContext.close(); }
 });

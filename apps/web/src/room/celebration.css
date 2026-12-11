@@ -15,7 +15,7 @@
 .room .celebration-sounds button { min-height: 40px; margin: 0; padding: 4px 12px; border: 2px solid transparent; background: var(--r-card-strong); color: var(--r-text); font-weight: 700; box-shadow: none; }
 .room .celebration-emoji button[aria-checked=true], .room .celebration-sounds button[aria-checked=true] { border-color: var(--r-accent); background: color-mix(in srgb, var(--r-accent) 22%, var(--r-card-strong)); }
 .celebration-picker label { display: grid; gap: 4px; font-weight: 700; }
-.room .team-celebrate { margin: 6px 0 0; min-height: 40px; }
+.room .team-celebrate { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; min-height: 40px; }
 .team-celebration-summary { margin: 4px 0 0; font-weight: 800; }
 
 /* Compact, so the whole sheet fits one phone screen: 13 emoji tiles in two rows of 7, small sound chips, one "+" tile each. */

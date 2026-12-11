@@ -55,14 +55,11 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     }, { times: 1 });
     const menu = await openPhoneMenu(phone);
     await expect(menu.getByRole('button', { name: /^Players/ }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'teams');
-    const gamesTile = menu.getByRole('button', { name: 'Games', exact: true });
-    await expect(gamesTile.locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'wheel');
-    await gamesTile.click();
+    await expect(menu.getByRole('button', { name: 'Slots', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'reels');
+    await phone.keyboard.press('Escape');
+    // In the lobby the side games open from Your games (board LobbyPhone); the menu has no Games tile there (LobbyPhoneMore).
+    await phone.getByRole('button', { name: /^All \d+ games/ }).click();
     const sheet = phone.getByRole('dialog', { name: 'Side games' });
-    const pickSideGame = async (name: string) => {
-      await sheet.getByRole('button', { name: /choose another game/ }).click();
-      await sheet.getByRole('button', { name, exact: true }).click();
-    };
     // Five side games without chips (no leaderboard), then the five head-to-head games (canvas board LobbyPhoneGames).
     await expect(sheet.getByRole('list', { name: 'Side games' }).getByRole('button')).toHaveCount(10);
     await expect(sheet.getByRole('button', { name: 'Packs', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'sparkles');
@@ -89,7 +86,9 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     await expect.poll(async () => (await sheet.boundingBox())!.height).toBeGreaterThan(beforeDrag.height + 80);
     releaseWallet();
     await sheet.getByRole('button', { name: 'Packs', exact: true }).click();
-    const freePack = sheet.getByRole('button', { name: 'Open a free pack' });
+    // The big button opens a pack (board Side_packs); the pack itself opens only by dragging its seal, a tap does nothing.
+    await expect(sheet.getByRole('button', { name: 'Open a free pack' })).toBeEnabled();
+    const freePack = sheet.locator('.foil-pack');
     await freePack.tap();
     await expect(freePack).toBeEnabled();
     await expect(sheet.locator('.pack-reveal li')).toHaveCount(0);
@@ -103,17 +102,24 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     await drag.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await drag.detach();
     await expect(sheet.locator('.pack-reveal li')).toHaveCount(4);
-    await expect(sheet.locator('.pack-collection summary')).toContainText('0 of');
+    await expect(sheet.locator('.pack-progress')).toContainText('0 of');
+    // The button opens the next one without a drag.
+    const opened = phone.waitForResponse(response => response.url().endsWith('/side/packs') && response.ok());
+    await sheet.getByRole('button', { name: 'Open a free pack' }).click();
+    await opened;
+    await expect(sheet.locator('.pack-reveal li')).toHaveCount(4);
     await sheet.getByRole('button', { name: 'Close' }).click();
 
     await openHostFold(host, 'Room settings', 'While waiting');
     await host.getByRole('dialog', { name: 'Room settings' }).getByRole('switch', { name: 'Play with chips', exact: true }).click();
     await expect(host.getByRole('dialog', { name: 'Room settings' }).getByRole('switch', { name: 'Play with chips', exact: true })).toHaveAttribute('aria-checked', 'true');
     await closeHostFold(host);
-    await (await openPhoneMenu(phone)).getByRole('button', { name: 'Games', exact: true }).click();
-    await expect(sheet.getByRole('button', { name: /Packs.*choose another game/ }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'sparkles');
-    await expect(sheet.getByRole('list', { name: 'Side games' })).toHaveCount(0);
-    await pickSideGame('Roulette');
+    await phone.getByRole('button', { name: /^All \d+ games/ }).click();
+    // All games opens the whole list (board LobbyPhoneGames); with chips on, the leaderboard joins it.
+    const list = sheet.getByRole('list', { name: 'Side games' });
+    await expect(list.getByRole('button', { name: 'Leaderboard', exact: true })).toBeVisible();
+    await expect(list.getByRole('button', { name: 'Packs', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'sparkles');
+    await list.getByRole('button', { name: 'Roulette', exact: true }).click();
     const balance = sheet.locator('.chip-pill strong');
     await expect(balance).toBeVisible();
     const before = Number((await balance.textContent())!.replace(/\D/g, ''));

@@ -1,0 +1,4 @@
+[
+ {"board": "DockChat", "on": "room", "as": "phone", "players": 4, "make": {"text": {"title": "Music Mayhem", "scenes": [{"id": "i", "type": "info", "title": "Welcome"}]}},
+  "host": ["click:Start the game", "wait:2000", "css:.hr-bar button[aria-label=\"Room settings\"], .hr-bar button[title=\"Room settings\"]", "tab:Host tools", "label:Allow player chat", "key:Escape"], "chat": [[0, "who picked 1979 😂"], [1, "my cat is ready for the finale"], [-1, "guilty"], [2, "same"]], "do": ["wait:3500"]}
+]

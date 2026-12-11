@@ -44,7 +44,8 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada', { exact: true }).first()).toBeVisible();
 
-    await (await openPhoneMenu(phone)).getByRole('button', { name: 'Games', exact: true }).click();
+    // In the lobby the side games open from Your games (board LobbyPhone).
+    await phone.getByRole('button', { name: /^All \d+ games/ }).click();
     const sheet = phone.getByRole('dialog', { name: 'Side games' });
     await sheet.getByRole('button', { name: 'Heads or Tails', exact: true }).click();
     await expect(sheet.getByRole('radio', { name: 'Free' })).toBeChecked();

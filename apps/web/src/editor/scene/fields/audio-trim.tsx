@@ -22,8 +22,10 @@ export interface TrimRequest { start: number; end: number; name: string; fadeIn?
  * that part zoomed in with round handles for the fades, a playhead, and the four numbers with steppers. *Save as new
  * song…* (in the library's foot) asks for a name and a sound quality; the original song stays in the library.
  */
-export function AudioTrim({ item, busy, foot, useLabel, save }: {
+export function AudioTrim({ item, busy, foot, useLabel, spaceLeft, save }: {
   item: LibraryItem; busy: boolean; foot: HTMLElement | null;
+  /** What is left of the library's storage, already written out (“1.7 GB”), for the save dialog's foot. */
+  spaceLeft?: string | undefined;
   /** “Use it in this question”: offered when the library was opened to choose a song for something. */
   useLabel?: string | undefined;
   save: (request: TrimRequest, use: boolean) => void;
@@ -119,7 +121,7 @@ export function AudioTrim({ item, busy, foot, useLabel, save }: {
     <p className="trim-hint">{t('trimKeys')}</p>
     {failed && <p role="alert" className="error">{t('trimFailed')}</p>}
     {foot && createPortal(<button type="button" className="media-foot-save" disabled={!valid || busy} aria-haspopup="dialog" onClick={() => { stop(); setAsking(true); }}>{t('saveNew')}</button>, foot)}
-    {asking && <SaveSong item={item} request={request} busy={busy} useLabel={useLabel} onPlay={play} playing={playing}
+    {asking && <SaveSong item={item} request={request} busy={busy} useLabel={useLabel} spaceLeft={spaceLeft} onPlay={play} playing={playing}
       onCancel={() => setAsking(false)} onSave={(named, use) => { setAsking(false); save(named, use); }} />}
   </div>;
 }
@@ -166,7 +168,7 @@ function Stepper({ label, name, value, onChange, snap, snapLabel, icon }: { labe
 }
 
 /** Board SceneMediaSave: what is cut, a name, the sound quality with the file's size, and whether to use it right away. */
-function SaveSong({ item, request, busy, useLabel, playing, onPlay, onCancel, onSave }: { item: LibraryItem; request: TrimRequest; busy: boolean; useLabel?: string | undefined; playing: boolean;
+function SaveSong({ item, request, busy, useLabel, spaceLeft, playing, onPlay, onCancel, onSave }: { item: LibraryItem; request: TrimRequest; busy: boolean; useLabel?: string | undefined; spaceLeft?: string | undefined; playing: boolean;
   onPlay: () => void; onCancel: () => void; onSave: (request: TrimRequest, use: boolean) => void }) {
   const t = useTexts(AUDIO_EDIT_TEXTS);
   const [name, setName] = useState(`${item.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 115)} clip`);
@@ -175,7 +177,8 @@ function SaveSong({ item, request, busy, useLabel, playing, onPlay, onCancel, on
   const fades = [request.fadeIn ? t('fadeInShort', { seconds: shown(request.fadeIn) }) : '', request.fadeOut ? t('fadeOutShort', { seconds: shown(request.fadeOut) }) : ''].filter(Boolean);
   const submit = () => { if (name.trim() && !busy) onSave({ ...request, name: name.trim(), ...(quality === 'standard' ? {} : { quality }) }, use); };
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  return <Dialog title={t('saveTitle')} sub={t('saveSub')} width={460} onClose={onCancel}
+  const sizeLabel = megabytes < .1 ? '0.1' : megabytes.toFixed(1);
+  return <Dialog title={t('saveTitle')} sub={t('saveSub')} width={460} onClose={onCancel} footNote={spaceLeft ? t('usesOfLeft', { size: sizeLabel, left: spaceLeft }) : undefined}
     primary={{ label: t('saveSong'), onClick: submit, disabled: !name.trim() || busy, busy, kbd: mac ? '⌘ ↵' : 'Ctrl ↵' }} secondary={{ label: t('cancel'), onClick: onCancel, kbd: 'Esc' }}>
     <form className="trim-save" onSubmit={event => { event.preventDefault(); submit(); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); } }}>
       <div className="trim-save-clip"><span className="trim-save-icon" aria-hidden="true"><Icon name="music" size={18} /></span>
@@ -185,7 +188,7 @@ function SaveSong({ item, request, busy, useLabel, playing, onPlay, onCancel, on
       <div className="trim-save-quality"><span id="trim-quality">{t('quality')}</span>
         <div role="radiogroup" aria-labelledby="trim-quality">{(Object.keys(AUDIO_QUALITIES) as AudioQuality[]).map(key =>
           <button key={key} type="button" role="radio" aria-checked={quality === key} onClick={() => setQuality(key)}>{t(`q_${key}`)}</button>)}</div>
-        <small>{t('aboutSize', { size: megabytes < .1 ? '0.1' : megabytes.toFixed(1), note: t(`n_${quality}`) })}</small></div>
+        <small>{t('aboutSize', { size: sizeLabel, note: t(`n_${quality}`) })}</small></div>
       {useLabel !== undefined && <label className="trim-save-use"><span><strong>{t('useNow')}</strong><small>{useLabel}</small></span>
         <input type="checkbox" role="switch" checked={use} onChange={event => setUse(event.target.checked)} /></label>}
     </form>

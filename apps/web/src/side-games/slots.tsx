@@ -68,16 +68,21 @@ export function Slots({ sessionId, balance, onBalance, chips: forChips }: { sess
     }
   };
   const won = result && (forChips ? result.payout > 0 : slotMultiplier(result.reels) > 0);
+  // Board Side_slots: the reels in the middle with the result under them; the bet row and Spin pinned at the bottom.
   return <div className="side-game slots">
+    <div className="side-stage">
     <div className={`reels${!spinning && won ? ' reels-win' : ''}`} role="img" aria-label={result && !spinning ? st('reelsNamed', { list: result.reels.map(name).join(', ') }) : st('reels')}>
       {[0, 1, 2].map(index => <Reel key={`${landing?.roundId ?? (spinning ? 'rolling' : 'idle')}:${index}`} index={index}
         previous={result?.reels[index] ?? (['seven', 'bell', 'cherry'] as const)[index]!} target={landing?.reels[index]} waiting={spinning} />)}
     </div>
-    <p className="side-outcome" role="status">{spinning ? st('spinning') : !result ? st('lineUp') : won ? (forChips ? st('youWin', { amount: chips(result.payout) }) : st('winner', { times: slotMultiplier(result.reels) })) : st('noLuck')}</p>
+    <p className={`side-outcome${!spinning && won ? ' is-win' : ''}`} role="status">{spinning ? st('spinning') : !result ? st('lineUp') : won ? (forChips ? st('youWin', { amount: chips(result.payout) }) : st('winner', { times: slotMultiplier(result.reels) })) : st('noLuck')}</p>
+    </div>
+    <div className="side-controls">
     {forChips && <fieldset className="bet-picker" disabled={spinning}><legend>{st('bet')}</legend>
       {BETS.map(amount => <label key={amount} className={bet === amount ? 'chosen' : ''}><input type="radio" name="slot-bet" checked={bet === amount} onChange={() => setBet(amount)} />{amount}</label>)}
     </fieldset>}
     {error && <p role="alert" className="error">{error}</p>}
     <button type="button" className="primary big" disabled={spinning || (forChips && balance < bet)} onClick={() => void spin()}>{forChips ? st('spinFor', { amount: chips(bet) }) : st('spin')}</button>
+    </div>
   </div>;
 }

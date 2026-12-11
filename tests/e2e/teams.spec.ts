@@ -52,7 +52,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     // Red picks its winning celebration on a phone.
     // On a small phone the whole sheet fits one screen.
     await ben.setViewportSize({ width: 375, height: 667 });
-    await ben.getByRole('button', { name: '🎉 Our celebration' }).click();
+    await ben.getByRole('button', { name: 'Our celebration' }).click();
     const sheet = ben.getByRole('dialog', { name: 'Our celebration' });
     await sheet.getByRole('radio', { name: '🚀' }).click();
     await sheet.getByLabel('Cheer', { exact: true }).fill('GO RED');

@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -128,7 +128,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
         ? { birthdayVote: { voted: state.birthdayVoters.includes(selfId), ready: state.birthdayReady } } : {}),
       hostPhone, ...(principal.role === 'host' ? { hostPhonePlayerId: state.hostPhonePlayerId, ...(state.tryout ? { tryout: true as const } : {}) } : {}), selfPlayerId: principal.actor.role === 'player' ? principal.actor.playerId : null,
       // A stored look that no longer fits the parts list falls back to the default.
-      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, saveOnTap: state.saveOnTap, quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
+      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, saveOnTap: state.saveOnTap, ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
         ...(principal.role === 'host' || hostPhone ? { autoRevealSeconds: state.autoRevealSeconds } : {}) },
       break: { active: Boolean(state.breakStartedAt) && view.status === 'PAUSED', startedAt: state.breakStartedAt, votes: state.breakVoters.length, needed: breakVotesNeeded(state.breakPercent, players.length), voted: Boolean(selfId && state.breakVoters.includes(selfId)) },
       ...(principal.role === 'host' ? { ownWords: state.ownWords } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
@@ -250,6 +250,21 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       await chat.send(principal, input.data);
       return { ok: true, data: {} };
     } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+  });
+  // KLIPY GIFs (decision 3): the phone gets the owner's keys and searches KLIPY itself; a GIF message is only its KLIPY address.
+  app.get('/api/rooms/:sessionId/chat/gif-keys', async (request, reply) => {
+    reply.header('cache-control', 'private, no-store');
+    try { return { ok: true, data: await chat.gifKeys(await chatPrincipal(request)) }; }
+    catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+  });
+  app.post('/api/rooms/:sessionId/chat/gif', async (request, reply) => {
+    try {
+      const principal = await chatPrincipal(request);
+      const input = ChatGifSendSchema.safeParse(request.body);
+      roomAssert(input.success, 'INVALID_COMMAND');
+      await chat.sendGif(principal, input.data);
+      return { ok: true, data: {} };
+    } catch (error) { return reply.code(error instanceof RoomError && error.code === 'RATE_LIMITED' ? 429 : 403).send(failure(error, reply.request)); }
   });
   app.post('/api/rooms/:sessionId/chat/moderation', async (request, reply) => {
     try {

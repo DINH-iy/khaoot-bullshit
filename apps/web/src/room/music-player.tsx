@@ -331,6 +331,6 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
         if (sequence || (clip && own)) finishClip();
         else if (key && !loop && ++failures.current < playlist.length) setIndex(value => value + 1);
       }} />
-    {caption && target && <p className="music-caption" role="status"><span aria-hidden="true">♪</span> <strong>{target.title}</strong>{target.credit ? <span className="music-credit"> · {target.credit}</span> : null}</p>}
+    {caption && target && <p className="music-caption" role="status"><Icon name="music" size={14} /> <strong>{target.title}</strong>{target.credit ? <span className="music-credit"> · {target.credit}</span> : null}</p>}
   </>;
 }

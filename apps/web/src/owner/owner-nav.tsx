@@ -10,7 +10,7 @@ import { lastEditedGame } from './last-game.js';
 import { OWNER_TEXTS } from './owner.text.js';
 import './owner-nav.css';
 
-export type OwnerSection = 'play' | 'host' | 'games' | 'editor' | 'admin' | 'people' | 'packs' | 'look' | 'logs' | 'rooms' | 'storage' | 'actions' | 'health' | 'roles';
+export type OwnerSection = 'play' | 'host' | 'games' | 'editor' | 'admin' | 'people' | 'packs' | 'look' | 'gifs' | 'logs' | 'rooms' | 'storage' | 'actions' | 'health' | 'roles';
 type T = Translate<keyof typeof OWNER_TEXTS.en>;
 type Text = Parameters<T>[0];
 type Link = { key: OwnerSection; label: Text; href: string; icon: IconName };
@@ -33,6 +33,7 @@ const OWNER: Link[] = [
   { key: 'roles', label: 'roles', href: '/?admin=roles', icon: 'lock' },
   { key: 'packs', label: 'packs', href: '/?admin=packs', icon: 'star' },
   { key: 'look', label: 'joinScreen', href: '/?admin=look', icon: 'info' },
+  { key: 'gifs', label: 'gifKeys', href: '/?admin=gifs', icon: 'image' },
   { key: 'logs', label: 'deviceLogs', href: '/?admin=logs', icon: 'zap' },
   { key: 'rooms', label: 'liveRooms', href: '/?admin=rooms', icon: 'tv' },
   { key: 'storage', label: 'storage', href: '/?admin=storage', icon: 'square' },
@@ -66,8 +67,8 @@ export type OwnerMenuItem = { label: string; icon: IconName; run: () => void; di
  * Admin as tabs in the middle, then Join as a player, the language and who is signed in. On a phone the head keeps the
  * p., the page's title, the language and the avatar, and the places move to a floating bar at the bottom.
  */
-export function OwnerNav({ current, role, permissions = [], title, items = [] }: {
-  current: OwnerSection; role: HostRole | null; permissions?: readonly string[] | undefined; title?: string; items?: OwnerMenuItem[];
+export function OwnerNav({ current, role, permissions = [], title, items = [], name }: {
+  current: OwnerSection; role: HostRole | null; permissions?: readonly string[] | undefined; title?: string; items?: OwnerMenuItem[]; name?: string | undefined;
 }) {
   const menu = useMenu(); const languages = useMenu(); const t = useTexts(OWNER_TEXTS); const language = useLanguage();
   if (!role) return null;
@@ -79,7 +80,8 @@ export function OwnerNav({ current, role, permissions = [], title, items = [] }:
       ? <span key={link.key} className="owner-tab disabled" aria-disabled="true" title={t(link.tip)}>{content}</span>
       : <a key={link.key} className="owner-tab ui-press" href={link.href} title={t(link.tip)} aria-current={link.key === here ? 'page' : undefined}>{content}</a>;
   };
-  const initial = (role === 'owner' ? t('owner') : t('editor')).slice(0, 1).toUpperCase();
+  // The signed-in person's initial (decision 15); O or E while the name is not known.
+  const initial = (name?.trim() ? [...name.trim()][0]! : (role === 'owner' ? t('owner') : t('editor')).slice(0, 1)).toUpperCase();
   return <>
     <header className="owner-bar">
       <div className="owner-start" ref={menu.box}>
@@ -106,7 +108,7 @@ export function OwnerNav({ current, role, permissions = [], title, items = [] }:
               onClick={() => { languages.setOpen(false); chooseLanguage(code); }}>{name}{code === language && <Icon name="check" size={14} className="owner-menu-check" />}</button>)}
           </div>}
         </div>
-        <span className="owner-avatar" role="img" aria-label={t(role === 'owner' ? 'signedInOwner' : 'signedInEditor')}>{initial}</span>
+        <span className="owner-avatar" role="img" aria-label={name?.trim() ? t('signedInAs', { name: name.trim() }) : t(role === 'owner' ? 'signedInOwner' : 'signedInEditor')} title={name?.trim() || undefined}>{initial}</span>
       </div>
     </header>
     <PatchNotesButton trigger={false} className="owner-news" />

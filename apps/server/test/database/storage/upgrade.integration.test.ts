@@ -51,3 +51,53 @@ it('upgrades populated initial tables without losing existing game data', async 
     await admin.query(`DROP DATABASE "${name}"`);
   }
 });
+
+it('moves Studio games of 8–9 December to the boards’ look in their drafts, keeps what authors changed, and the games still open', async () => {
+  const { THEME_PRESETS } = await import('@party/contracts');
+  const { builtInGames } = await import('../../../src/game/templates.js');
+  const { parseDefinition } = await import('../../../src/game/definition.js');
+  const name = `upgrade_${randomUUID().replaceAll('-', '')}_test`;
+  await admin.query(`CREATE DATABASE "${name}"`);
+  const target = new URL(connection); target.pathname = `/${name}`;
+  const pool = new pg.Pool({ connectionString: target.toString(), max: 1 });
+  try {
+    const directory = new URL('../../../database/migrations/', import.meta.url);
+    const migrations = (await readdir(directory, { withFileTypes: true })).filter(item => item.isDirectory()).map(item => item.name).sort();
+    const studio = '20261211120000_studio_boards_look'; expect(migrations).toContain(studio);
+    for (const migration of migrations.filter(item => item < studio)) await pool.query(await readFile(new URL(`${migration}/migration.sql`, directory), 'utf8'));
+    // Studio as a new game copied it on 8 December: filled tiles, the star-first shapes, the lighter green and red.
+    const { customMarks: _marks, ...today } = THEME_PRESETS['studio']!.theme;
+    const old = { ...today, tiles: 'filled', markers: 'shapes', colors: { ...today.colors, success: '#4ade80', danger: '#fb7185' } };
+    const quiz = builtInGames.find(game => game.key === 'timed-quiz')!.definition;
+    const drafts = {
+      untouched: { ...quiz, presentation: { ...quiz.presentation, theme: old } },
+      ownTiles: { ...quiz, presentation: { ...quiz.presentation, theme: { ...old, tiles: 'outline', colors: { ...old.colors, danger: '#ff0000' } } } },
+      otherColours: { ...quiz, presentation: { ...quiz.presentation, theme: { ...old, colors: { ...old.colors, accent: '#ffcf4a' } } } },
+      preset: { ...quiz, presentation: { ...quiz.presentation, theme: { preset: 'studio' } } },
+    };
+    const { rows: creators } = await pool.query('INSERT INTO creators (issuer, subject) VALUES ($1, $2) RETURNING id', ['https://identity.example/', randomUUID()]);
+    const ids: Record<string, string> = {};
+    for (const [key, definition] of Object.entries(drafts)) {
+      expect(() => parseDefinition(definition)).not.toThrow();
+      const { rows } = await pool.query('INSERT INTO games ("creatorId", title) VALUES ($1, $2) RETURNING id', [creators[0].id, key]);
+      ids[key] = rows[0].id; await pool.query('INSERT INTO game_drafts ("gameId", definition, revision) VALUES ($1, $2, 3)', [ids[key], definition]);
+    }
+    for (const migration of migrations.filter(item => item >= studio)) await pool.query(await readFile(new URL(`${migration}/migration.sql`, directory), 'utf8'));
+    const read = async (key: string) => (await pool.query('SELECT definition, revision FROM game_drafts WHERE "gameId" = $1', [ids[key]])).rows[0] as { definition: typeof quiz; revision: number };
+
+    const untouched = await read('untouched');
+    expect(untouched.definition.presentation?.theme).toEqual(THEME_PRESETS['studio']!.theme);
+    expect(untouched.revision).toBe(4);
+    // What the author changed stays; the rest moves.
+    const own = (await read('ownTiles')).definition.presentation?.theme as typeof old;
+    expect(own).toMatchObject({ tiles: 'outline', markers: 'custom', customMarks: THEME_PRESETS['studio']!.theme.customMarks, colors: { success: today.colors.success, danger: '#ff0000' } });
+    // Other colours: not Studio's any more, left alone; a game on the Studio style follows the style by itself.
+    expect(await read('otherColours')).toMatchObject({ definition: drafts.otherColours, revision: 3 });
+    expect(await read('preset')).toMatchObject({ definition: drafts.preset, revision: 3 });
+    // Every game still opens after the upgrade.
+    for (const key of Object.keys(drafts)) { const { definition } = await read(key); expect(() => parseDefinition(definition)).not.toThrow(); }
+  } finally {
+    await pool.end();
+    await admin.query(`DROP DATABASE "${name}"`);
+  }
+});

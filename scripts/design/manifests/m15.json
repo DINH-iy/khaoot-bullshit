@@ -1,0 +1,152 @@
+[
+ {
+  "board": "LobbyHost",
+  "on": "room",
+  "as": "host",
+  "players": 9
+ },
+ {
+  "board": "LobbyHostRequest",
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "dark": true,
+  "do": [
+   "click:Manage Mila"
+  ]
+ },
+ {
+  "board": "LobbyHostPhone",
+  "on": "room",
+  "as": "host",
+  "players": 9
+ },
+ {
+  "board": "Lobby",
+  "on": "room",
+  "as": "tv",
+  "players": 9
+ },
+ {
+  "board": "LobbyPhone",
+  "on": "room",
+  "as": "phone",
+  "players": 9
+ },
+ {
+  "board": "LobbyPhoneMore",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "do": [
+   "css:nav[aria-label='Phone menu'] button >> nth=0"
+  ]
+ },
+ {
+  "board": "HostRoom",
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "game": "timed-quiz",
+  "do": [
+   "css:.hl-start >> visible=true",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "HostRoomPhone",
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "game": "timed-quiz",
+  "do": [
+   "css:.hl-start >> visible=true",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "HostRoomSettings",
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "game": "timed-quiz",
+  "do": [
+   "css:.hl-start >> visible=true",
+   "wait:1200",
+   "click:Room settings"
+  ]
+ },
+ {
+  "board": "HostRoomSettingsSound",
+  "on": "room",
+  "as": "host",
+  "players": 4,
+  "dark": true,
+  "game": "timed-quiz",
+  "do": [
+   "click:Room settings",
+   "tab:Sounds & music"
+  ]
+ },
+ {
+  "board": "HostRoomSettingsHost",
+  "on": "room",
+  "as": "host",
+  "players": 4,
+  "game": "timed-quiz",
+  "do": [
+   "click:Room settings",
+   "tab:Host tools"
+  ]
+ },
+ {
+  "board": "HostRoomSettingsJoining",
+  "on": "room",
+  "as": "host",
+  "players": 4,
+  "game": "timed-quiz",
+  "do": [
+   "click:Room settings",
+   "tab:Joining & invite"
+  ]
+ },
+ {
+  "board": "HostRoomSettingsRoom",
+  "on": "room",
+  "as": "host",
+  "players": 4,
+  "game": "timed-quiz",
+  "do": [
+   "click:Room settings",
+   "tab:This room"
+  ]
+ },
+ {
+  "board": "HostRoomPhoneSet_game",
+  "on": "room",
+  "as": "host",
+  "players": 4,
+  "game": "timed-quiz",
+  "do": [
+   "click:Room settings"
+  ]
+ },
+ {
+  "board": "LobbyTv18",
+  "on": "room",
+  "as": "tv",
+  "players": 18
+ },
+ {
+  "board": "LobbyTv30",
+  "on": "room",
+  "as": "tv",
+  "players": 30
+ },
+ {
+  "board": "LobbyTv120",
+  "on": "room",
+  "as": "tv",
+  "players": 40
+ }
+]

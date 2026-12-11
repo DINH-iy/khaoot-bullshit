@@ -479,6 +479,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(next !== 'DECISION_PENDING', 'DECISION_PENDING');
     if (stage.status === 'ACTIVE') await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, deadlineAt: null, pausedRemainingMs: null } });
     else if (stage.deadlineAt || stage.pausedRemainingMs !== null) await tx.stageRun.update({ where: { id: stage.id }, data: timerColumns(null, false, now) });
+    // Scores the host put on screen between rounds (decision 14) go away with Next.
+    if ((roomState as { scoresShown?: boolean }).scoresShown) await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...(session.state as object), scoresShown: false } } });
     let awards: Award[] = []; let revealed: string[] = [];
     if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { revealed = await reveal(tx, stage, now); awards = await revealAwards(tx, stage, entry.stage); }
     if (next === 'END') {

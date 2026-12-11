@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openHostTool, dashedCode, openRoomFor, goOnAfterClose } from './helpers.js';
+import { HOST_SCREEN, chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openHostTool, dashedCode, openRoomFor, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -95,7 +95,7 @@ test('the test bench keeps adding phones in two columns (past four they scroll) 
 
 test('an assigned host phone still answers and can close a round with immediate auto-reveal', async ({ browser, page, baseURL }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  const hostContext = await browser.newContext();
+  const hostContext = await browser.newContext(HOST_SCREEN);
   const host = await hostContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
@@ -198,7 +198,7 @@ test('owner opens a room from the host menu and stays in control of a timed stag
   await expect(page.getByRole('button', { name: 'Sign in as owner' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open room for Timed quiz' })).toHaveCount(0);
 
-  const hostContext = await browser.newContext(); const host = await hostContext.newPage();
+  const hostContext = await browser.newContext(HOST_SCREEN); const host = await hostContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
     await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
@@ -339,7 +339,7 @@ test('owner opens a room from the host menu and stays in control of a timed stag
 });
 
 test('the host goes back to the lobby: a fresh room with a new code, and the phone follows by itself', async ({ browser, page, baseURL }) => {
-  const hostContext = await browser.newContext(); const host = await hostContext.newPage();
+  const hostContext = await browser.newContext(HOST_SCREEN); const host = await hostContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
     await openRoomFor(host, 'Timed quiz');
@@ -362,7 +362,7 @@ test('the host goes back to the lobby: a fresh room with a new code, and the pho
 });
 
 test('players can save the active look, leave the room, and see host moderation changes', async ({ browser, page, baseURL }) => {
-  const hostContext = await browser.newContext();
+  const hostContext = await browser.newContext(HOST_SCREEN);
   const host = await hostContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
@@ -415,21 +415,24 @@ test('players can save the active look, leave the room, and see host moderation 
     await host.getByRole('button', { name: 'Replace photo', exact: true }).click();
     await expect(host.locator('.hl-face .avatar-picture img')).not.toHaveAttribute('src', oldPhoto!);
 
-    await page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ }).click();
+    await page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^Menu/ }).click();
     const footer = page.locator('.phone-menu-footer');
-    await expect(footer.getByRole('button')).toHaveText(['This phone', 'English', 'Feedback', 'Leave']);
-    const leave = footer.getByRole('button', { name: 'Leave', exact: true });
+    // The lobby's footer (board LobbyPhoneMore): the language, Leave room, and Feedback as a small square.
+    await expect(footer.getByRole('button', { name: 'English' })).toBeVisible();
+    await expect(footer.getByRole('button', { name: 'Feedback' })).toBeVisible();
+    const leave = footer.getByRole('button', { name: 'Leave room', exact: true });
     // Leave is said in the style's “bad” colour (canvas board DockMenu).
     const bad = await page.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--r-bad)'; document.querySelector('.room')!.append(probe);
       const color = getComputedStyle(probe).color; probe.remove(); return color; });
     await expect(leave).toHaveCSS('color', bad);
     await leave.click();
-    const confirmation = page.getByRole('alertdialog', { name: 'Leave the room?' });
-    await expect(confirmation.getByRole('button', { name: 'Stay' })).toBeFocused();
+    // A sheet (board DockLeave): Stay goes back to the menu, Leave the room goes to the join screen.
+    const confirmation = page.getByRole('dialog', { name: 'Leave the room?' });
+    await expect(confirmation).toContainText('Your seat stays here');
     await confirmation.getByRole('button', { name: 'Stay' }).click();
     await expect(page).toHaveURL(room);
     await leave.click();
-    await confirmation.getByRole('link', { name: 'OK, leave' }).click();
+    await confirmation.getByRole('link', { name: 'Leave the room' }).click();
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     await page.goto(room);
     await expect(page.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
@@ -443,4 +446,38 @@ test('players can save the active look, leave the room, and see host moderation 
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
   } finally { await hostContext.close(); }
+});
+
+test('the host on a phone (board HostPhone): the game sheet covers the dock, nothing scrolls sideways, and the lobby folds the players into a sheet', async ({ browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'One phone-sized host is enough; it sets its own size.');
+  const hostContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const playerContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const host = await hostContext.newPage(); const phone = await playerContext.newPage();
+  const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  try {
+    await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+    await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeAttached();
+    // The title shows in the owner bar; the page's own heading stays for screen readers.
+    await expect(host.getByRole('heading', { level: 1 })).toHaveCount(1);
+    expect(await sideways(host)).toBe(0);
+    await host.locator('.host-card').filter({ has: host.locator('.host-cover strong').getByText('Timed quiz', { exact: true }) }).first().click();
+    const sheet = host.getByRole('complementary', { name: 'Timed quiz' });
+    const open = sheet.getByRole('button', { name: 'Open room', exact: true });
+    // Open room is on top: the owner dock does not cover it.
+    const box = (await open.boundingBox())!;
+    expect(await host.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest('.host-panel') !== null, [box.x + box.width / 2, box.y + box.height / 2])).toBe(true);
+    expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);
+    await open.click();
+    await expect(host.getByRole('button', { name: 'Start the game' }).first()).toBeVisible();
+    const code = (await host.locator('.hl-code-card').innerText()).match(/[A-Z2-9]{3}-[A-Z2-9]{3}/)![0].replace('-', '');
+    expect(await sideways(host)).toBe(0);
+
+    await phone.goto(`${baseURL}/?code=${code}`);
+    await phone.getByLabel('Your name').fill('Pocket player');
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    // One row for the players; it opens a sheet with who joined.
+    await host.getByRole('button', { name: /^1 player/ }).click();
+    await expect(host.getByRole('dialog').getByText('Pocket player', { exact: false })).toBeVisible();
+    expect(await sideways(host)).toBe(0);
+  } finally { await Promise.all([hostContext.close(), playerContext.close()]); }
 });

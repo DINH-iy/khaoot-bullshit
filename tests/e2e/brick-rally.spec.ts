@@ -210,14 +210,13 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
     const send = async (custom: boolean) => {
       await outgoing.getByRole('button', { name: 'Challenge someone' }).click();
       await outgoing.getByRole('button', { name: 'Brick Rally', exact: true }).click();
-      const opponent = outgoing.getByRole('button', { name: /^Change player/ });
-      await expect(opponent.locator('.avatar')).toBeVisible();
-      await opponent.click();
-      const people = ada.getByRole('dialog', { name: 'Choose player' });
-      await expect(people.getByRole('button', { name: 'Cy', exact: true }).locator('.avatar')).toBeVisible();
+      // Who: everyone as a tile with their avatar (board Side_newChallenge); the chosen one is pressed.
+      const who = outgoing.getByRole('group', { name: 'Who' });
+      await expect(who.getByRole('button', { name: 'Cy', exact: true }).locator('.avatar')).toBeVisible();
       if (!custom) await screenshot(ada, 'brick-rally-players.png');
-      await people.getByRole('button', { name: 'Bo', exact: true }).click();
-      await expect(outgoing.getByRole('button', { name: 'Change player, Bo' })).toBeFocused();
+      await who.getByRole('button', { name: 'Bo', exact: true }).click();
+      await expect(who.getByRole('button', { name: 'Bo', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(outgoing.getByRole('button', { name: 'Send challenge to Bo' })).toBeVisible();
 
       const browse = outgoing.getByRole('button', { name: 'Browse maps, Steps' });
       const maps = ada.getByRole('dialog', { name: 'Choose map' });

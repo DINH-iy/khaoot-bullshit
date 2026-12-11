@@ -200,7 +200,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
       : edit ? <div className={`media-editor${edit.kind === 'trim' ? ' trim-mode' : ''}`}><div className="media-editor-column">
         {edit.kind === 'youtube' && <h3>{audioText('importTitle')}</h3>}
         {error && <p role="alert" className="error">{error}</p>}
-        {edit.kind === 'trim' ? <AudioTrim key={edit.item.id} item={edit.item} busy={busy} foot={foot} useLabel={canUse ? context ?? title ?? '' : undefined}
+        {edit.kind === 'trim' ? <AudioTrim key={edit.item.id} item={edit.item} busy={busy} foot={foot} spaceLeft={library ? size(Math.max(0, library.limitBytes - library.usedBytes)) : undefined} useLabel={canUse ? context ?? title ?? '' : undefined}
           save={(request, use) => saveAudio(`/api/host/media/${edit.item.id}/trim`, request, use ? item => { setEdit(undefined); useItem(item); } : undefined)} />
           : <AudioEditForm key="youtube" edit={edit} busy={busy} save={saveAudio} back={back} />}</div></div>
       : <>

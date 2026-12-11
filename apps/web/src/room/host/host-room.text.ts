@@ -17,7 +17,7 @@ const EN = {
   answered: '{count} of {total} answered', voted: '{count} of {total} voted', waiting: 'Waiting: {names}', didntAnswer: '{names} didn’t answer', offlineTag: '· offline',
   addTime: '+{time}', addTimeTitle: 'Add {time} (+)', setTime: 'Set…', setTimeTitle: 'Set the time (T)', timeLeft: 'Time left', seconds: 'Seconds left', set: 'Set', removeLimit: 'Remove the time limit', noLimit: 'No limit',
   feedback: 'Feedback', more: 'More', moreTools: 'More round tools', roundTools: 'Round tools',
-  reopen30: 'Reopen answers for 30 s', reopenNoLimit: 'Reopen answers without a time limit', skip: 'Skip this question', callBreak: 'Call a break', spin: 'Spin the wheel', spinAgain: 'Spin again',
+  reopen30: 'Reopen answers for 30 s', reopenNoLimit: 'Reopen answers without a time limit', skip: 'Skip this question', callBreak: 'Call a break', showScoresFirst: 'Show scores first', showScoresNow: 'Show scores on screen now', backToRound: 'Back to the round', spin: 'Spin the wheel', spinAgain: 'Spin again',
   revealNow: 'Reveal straight away', reopen: 'Reopen answers',
   nextPart: 'Next: question {part}', nextPartSuffix: ': question {part}', next: 'Next',
   hintAuto: 'Answers close by themselves {seconds} s after the last one, or when time runs out.', hintTimer: 'Answers close when time runs out, or when you close them.', hintOpen: 'Answers stay open until you close them.',

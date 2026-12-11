@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeHostFold, openHostFold, openPhoneMenu, openRoomFor } from './helpers.js';
+import { HOST_SCREEN, closeHostFold, openHostFold, openPhoneMenu, openRoomFor } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -8,7 +8,7 @@ if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicate
 test('a person’s phone joins as them, plays side games, and the game pauses them when a round starts', async ({ browser, page, baseURL }) => {
   // Both browser projects share one database: each makes its own person.
   const name = `Dinny ${test.info().project.name.split('-')[0]}`;
-  const ownerContext = await browser.newContext(); const host = await ownerContext.newPage();
+  const ownerContext = await browser.newContext(HOST_SCREEN); const host = await ownerContext.newPage();
   try {
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
     await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
@@ -62,8 +62,8 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     releaseChallenges();
     await expect(challenges.getByText(/^None yet/)).toBeVisible();
     await challenges.getByRole('button', { name: 'Close' }).click();
-    const dock = await openPhoneMenu(page);
-    await dock.getByRole('button', { name: 'Games' }).click();
+    // In the lobby the side games open from Your games (board LobbyPhone).
+    await page.getByRole('button', { name: /^All \d+ games/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Side games' });
     await expect(sheet.getByRole('button', { name: /Spin/ })).toHaveCount(0);
     await sheet.getByRole('button', { name: 'Slot machine', exact: true }).click();
@@ -86,6 +86,10 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     await host.getByRole('button', { name: 'Start the game' }).click();
     await expect(sheet).toHaveCount(0);
     await expect(page.getByText('Round started: your side game is paused')).toBeVisible();
-    await expect((await openPhoneMenu(page)).getByRole('button', { name: 'Games paused' })).toBeVisible();
+    // Opened during the round, the side game shows where it was, paused and locked (board Side_paused).
+    await (await openPhoneMenu(page)).getByRole('button', { name: 'Side games', exact: true }).click();
+    const paused = page.getByRole('dialog', { name: /^Side games/ });
+    await expect(paused.getByRole('status').filter({ hasText: 'Paused: the game needs you right now. Your bet is kept.' })).toBeVisible();
+    await expect(paused.locator('[role=region][inert]')).toHaveCount(1);
   } finally { await ownerContext.close(); }
 });

@@ -15,9 +15,11 @@ type Action = { label: string; onClick: () => void; kind?: ButtonKind; busy?: bo
  * phones (`surface="phone"`) a bottom sheet with a grabber and full-width buttons. Esc, ✕ and the scrim close it;
  * focus moves to the title on open and back to what opened it on close; Tab stays inside.
  */
-export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false, icon }: {
+export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false, icon, footNote }: {
   /** A small drawing before the title (the boards' dialogs: the prefab's box, the course's flag…). */
   icon?: IconName | undefined;
+  /** A short line at the start of the footer, before the buttons (board SceneMediaSave: “Uses 2.1 MB of your 1.7 GB left”). */
+  footNote?: string | undefined;
   title: string; sub?: string; tabs?: readonly { value: string; label: string }[]; tab?: string; onTab?: (tab: string) => void; children: ReactNode;
   primary?: Action; secondary?: Action; onClose: () => void; surface?: 'desktop' | 'phone'; width?: number; danger?: boolean;
 }) {
@@ -83,6 +85,7 @@ export function Dialog({ title, sub, tabs, tab, onTab, children, primary, second
       <div key={tabs?.length ? tab : undefined} className={tabs?.length ? 'ui-dialog-body ui-tab-in' : 'ui-dialog-body'} role={tabs?.length ? 'tabpanel' : undefined}
         style={{ '--tab-direction': direction } as CSSProperties}>{children}</div>
       {(primary || secondary) && <div className="ui-dialog-foot">
+        {footNote && <small className="ui-dialog-foot-note">{footNote}</small>}
         {secondary && <Button kind={secondary.kind ?? 'secondary'} size={phone ? 'lg' : 'md'} full={phone} label={secondary.label} onClick={secondary.onClick}
           {...(secondary.busy === undefined ? {} : { busy: secondary.busy })} {...(secondary.disabled === undefined ? {} : { disabled: secondary.disabled })} />}
         {primary && <Button kind={primary.kind ?? (danger ? 'danger' : 'primary')} solid={danger} size={phone ? 'lg' : 'md'} full={phone} label={primary.label} onClick={primary.onClick}

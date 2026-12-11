@@ -18,6 +18,17 @@ const cookieOf = (response: Awaited<ReturnType<typeof call>>) => String(response
 async function owner() { const response = await call('POST', '/api/host/claim', { token: ownerToken }); expect(response.statusCode).toBe(200); return cookieOf(response); }
 
 describe('hosting a room from the browser as the local owner', () => {
+  it('limits guessing the owner key but not signing in with it', async () => {
+    // Each case from its own address, so the other tests in this file keep their sign-in budget.
+    const claim = (token: string, remoteAddress: string) => app.inject({ method: 'POST', url: '/api/host/claim', payload: { token }, headers, remoteAddress });
+    for (let attempt = 0; attempt < 30; attempt++) expect((await claim(ownerToken, '127.0.0.21')).statusCode).toBe(200);
+    for (let attempt = 0; attempt < 20; attempt++) expect((await claim('x'.repeat(43), '127.0.0.22')).statusCode).toBe(401);
+    // After 20 wrong keys the address waits out the minute, even with the right key.
+    expect((await claim('x'.repeat(43), '127.0.0.22')).statusCode).toBe(429);
+    expect((await claim(ownerToken, '127.0.0.22')).statusCode).toBe(429);
+    expect((await claim(ownerToken, '127.0.0.23')).statusCode).toBe(200);
+  });
+
   it('admits only the owner key, from this origin, in an HttpOnly cookie', async () => {
     expect((await call('GET', '/api/host')).statusCode).toBe(401);
     expect((await call('POST', '/api/host/claim', { token: 'x'.repeat(43) })).statusCode).toBe(401);

@@ -1,17 +1,26 @@
 // Puts a redesign board next to the real app screen, at the board's own size, and measures how different they are.
-// Usage: npm run design:compare -- <board> <app url> [--wait ms] [--dark]
+// Usage: npm run design:compare -- <board> <app url> [--wait ms] [--dark] [--signed-in]
+//    or: npm run design:compare -- <manifest.json> [Board…]   boards that need a sign-in, a room or a menu opened, on the check copy
+//        (npm run design:check -- start, then setup; manifests in scripts/design/manifests, see check/batch.mjs)
 //   <board>    a board name from docs/design/redesign/BOARDS.md, e.g. DockRound (folder optional: 21-phone-dock/DockRound)
 //   <app url>  the screen in the running app, e.g. "http://127.0.0.1:5173/?room=…" (start it with npm run dev)
 // Writes test-results/design-compare/<board>.png: board | app | difference, and prints the share of pixels that differ.
 import { chromium } from '@playwright/test';
 import { readFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
+
+if (process.argv[2]?.endsWith('.json')) {
+  process.exit(spawnSync(process.execPath, [join(import.meta.dirname, 'check/batch.mjs'), ...process.argv.slice(2)], { stdio: 'inherit' }).status ?? 1);
+}
 
 const root = resolve(import.meta.dirname, '../../docs/design/redesign');
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const at = args.indexOf(name); if (at < 0) return fallback; const [value] = args.splice(at, 2).slice(1); return value; };
 const wait = Number(flag('--wait', '800'));
 const dark = args.includes('--dark'); if (dark) args.splice(args.indexOf('--dark'), 1);
+// --signed-in: use the check copy's owner sign-in (npm run design:check -- setup writes it).
+const signedIn = args.includes('--signed-in'); if (signedIn) args.splice(args.indexOf('--signed-in'), 1);
 const [boardArg, url] = args;
 if (!boardArg || !url) { console.error('Usage: npm run design:compare -- <board> <app url> [--wait ms] [--dark]'); process.exit(1); }
 
@@ -25,7 +34,8 @@ const { w, h } = board;
 
 const browser = await chromium.launch();
 try {
-  const app = await browser.newPage({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light' });
+  const storageState = signedIn ? (await import('./check/paths.mjs')).statePath : undefined;
+  const app = await (await browser.newContext({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light', storageState })).newPage();
   await app.goto(url, { waitUntil: 'networkidle' });
   await app.waitForTimeout(wait);
   const shot = (await app.screenshot({ clip: { x: 0, y: 0, width: w, height: h } })).toString('base64');

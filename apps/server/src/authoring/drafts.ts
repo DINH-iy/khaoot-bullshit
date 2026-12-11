@@ -34,7 +34,7 @@ export function cardFacts(stored: unknown) {
 }
 import { friendlyMessage } from './messages.js';
 import { importDefinition, parseText } from './import.js';
-import { EditorLayoutSchema } from '@party/contracts';
+import { EditorLayoutSchema, NEW_GAME_PHONE_MENU_ICONS } from '@party/contracts';
 
 // Drafts and publishing. A draft may be incomplete or invalid while someone
 // edits it; it is saved as is, with its problems listed per scene. Publishing
@@ -78,7 +78,7 @@ export function inspectDefinition(draft: unknown): { issues: DefinitionIssue[]; 
 
 /** A blank game: one welcome scene, ready to grow in the editor. New games save an answer on the tap (games made before keep Save answer). */
 function blankDefinition(title: string) {
-  return { formatVersion: 2, title, startNodeKey: 'welcome', presentation: { theme: newGameTheme() }, room: { saveOnTap: true },
+  return { formatVersion: 2, title, startNodeKey: 'welcome', presentation: { theme: newGameTheme(), phoneMenuIcons: { ...NEW_GAME_PHONE_MENU_ICONS } }, room: { saveOnTap: true },
     nodes: [{ key: 'welcome', stages: [{ key: 'intro', kind: 'info', title, prompt: 'Welcome! The game starts in a moment.', durationMs: null }] }], edges: [] };
 }
 const formatOf = (raw: unknown) => { const value = (raw as { formatVersion?: unknown } | null)?.formatVersion; return value === 1 || value === 2 ? value : 2; };

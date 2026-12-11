@@ -6,7 +6,7 @@ import { roomApi } from '../room/api.js';
 export type HostRole = NonNullable<HostAccess['role']>;
 type Access = HostRole | 'denied' | 'error';
 // `permissions`: the app permissions of the one signed in (contracts/roles.ts); all of them for the owner.
-type Check = { identity: object | null | undefined; role: Access; localSignIn: boolean; permissions: readonly string[]; simpleEditor: boolean };
+type Check = { identity: object | null | undefined; role: Access; localSignIn: boolean; permissions: readonly string[]; simpleEditor: boolean; name?: string };
 
 /** Checks the browser's current server permissions without loading the game list. */
 export function useHostAccess({ enabled = true, identity, refreshOnFocus = false }: {
@@ -24,7 +24,7 @@ export function useHostAccess({ enabled = true, identity, refreshOnFocus = false
       void roomApi('/api/host/access').then(data => {
         if (request !== latest) return;
         const access = HostAccessSchema.parse(data);
-        setCheck({ identity, role: access.role ?? 'denied', localSignIn: access.localSignIn, permissions: access.permissions ?? [], simpleEditor: access.simpleEditor === true });
+        setCheck({ identity, role: access.role ?? 'denied', localSignIn: access.localSignIn, permissions: access.permissions ?? [], simpleEditor: access.simpleEditor === true, ...(access.name ? { name: access.name } : {}) });
       }).catch(cause => {
         if (request === latest) setCheck({ identity, role: isUnavailablePageError(cause) ? 'denied' : 'error', localSignIn: false, permissions: [], simpleEditor: false });
       });

@@ -1,0 +1,5 @@
+[
+ {"board": "QPhone_number", "on": "room", "as": "phone", "players": 9, "make": {"kind": "number", "title": "Trivia", "saveOnTap": false}, "host": ["click:Start the game", "wait:5200"], "do": ["css:.q-number-nudges button >> nth=1", "css:.q-number-nudges button >> nth=1", "wait:300"]},
+ {"board": "QPhone_numberClean", "on": "room", "as": "phone", "players": 9, "make": {"kind": "number", "title": "Trivia", "saveOnTap": false, "preset": "clean"}, "host": ["click:Start the game", "wait:5200"], "do": ["css:.q-number-nudges button >> nth=1", "css:.q-number-nudges button >> nth=1", "wait:300"]},
+ {"board": "QTv_number", "on": "room", "as": "tv", "players": 9, "make": {"kind": "number", "title": "Trivia", "saveOnTap": false}, "host": ["click:Start the game", "wait:5200"], "answer": 7}
+]

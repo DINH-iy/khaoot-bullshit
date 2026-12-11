@@ -69,10 +69,8 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
   try {
     // From the start page into the arcade, and a lobby of one's own.
     await ann.page.goto(`${baseURL}/`);
-    const arcade = ann.page.getByRole('link', { name: 'Arcade Play minigames with friends' });
-    await expect(arcade).toBeHidden();
-    await ann.page.locator('.join-more summary').click();
-    await arcade.click();
+    // The join screen links to the arcade (at the foot on a phone, in the top bar on a laptop; board JoinPhone / JoinDesktop).
+    await ann.page.getByRole('link', { name: 'Arcade', exact: true }).click();
     await ann.page.getByLabel('Your name').fill('Ann');
     expect((await new AxeBuilder({ page: ann.page }).analyze()).violations).toEqual([]);
     // A name of its own per run: lobbies of other runs (the other browser project) may still be listed.
@@ -127,7 +125,8 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
     await expect(bo.page.getByRole('button', { name: 'Leader tools' })).toHaveCount(0);
     for (const page of players) await page.getByRole('button', { name: 'Got it!' }).click();
     await ann.page.getByRole('button', { name: /^Start \(3 of 3 ready\)$/ }).click();
-    // While everyone plays, the leader's tools wait in the ☰ menu of the round bar.
+    // While everyone plays, the leader's tools wait in the ☰ menu of the round bar (the how-to-play head has its own until the round starts).
+    await expect(ann.page.getByRole('region', { name: 'How it works' })).toHaveCount(0);
     await ann.page.getByRole('button', { name: 'Leader tools' }).click();
     await expect(ann.page.getByRole('button', { name: 'End now and count the results' })).toBeVisible({ timeout: 15_000 });
     await ann.page.keyboard.press('Escape');
@@ -147,7 +146,8 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
 
     // Everyone is back in the lobby with the round's results and the running total.
     for (const page of players) {
-      await expect(page.getByRole('button', { name: /Scores$/ })).toBeVisible({ timeout: 15_000 });
+      // Wait for the lobby: the round page has the phone dock's own Scores button until then.
+      await expect(page.getByRole('region', { name: 'Rounds played' })).toBeVisible({ timeout: 15_000 });
       const totals = (await openScores(page)).getByRole('region', { name: 'Total in this lobby' });
       await expect(totals.getByRole('listitem').first()).toContainText(/(Ann|Bo).*10 points · 1 win · 1 played/);
     }
@@ -199,6 +199,8 @@ test('Arcade publishes the full game catalog and plays a pool duel and a TV-only
     await friend.getByRole('button', { name: 'Give up', exact: true }).click();
     await friend.getByRole('button', { name: 'Yes, give up' }).click();
     await leader.getByRole('button', { name: 'Back to the lobby' }).click();
+    // Wait for the lobby: the round page has the phone dock's own Scores button until then.
+    await expect(leader.getByRole('region', { name: 'Rounds played' })).toBeVisible();
     await expect((await openScores(leader)).getByRole('region', { name: 'Round 1: 8-ball pool' })).toContainText(/1\. Alex/);
     await leader.keyboard.press('Escape');
 
@@ -250,6 +252,7 @@ test('the leader picks a graph from the library, and Play again starts the same 
     await ann.getByRole('button', { name: 'Play Draw the Graph' }).click();
     for (const page of [ann, bo]) await page.getByRole('button', { name: 'Got it!' }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: /^Start \(2 of 2 ready\)$/ }).click();
+    await expect(ann.getByRole('region', { name: 'How it works' })).toHaveCount(0);
     await ann.getByRole('button', { name: 'Leader tools' }).click();
     await ann.getByRole('button', { name: 'End now and count the results' }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: 'Show the results' }).click();

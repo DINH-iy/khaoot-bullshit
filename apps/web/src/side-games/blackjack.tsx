@@ -24,16 +24,20 @@ export function Blackjack({ sessionId, balance, onBalance, onHand, open, chips: 
     catch (cause) { setError(sideProblem(cause)); } finally { setBusy(false); }
   };
   const playing = hand && hand.outcome === null;
+  // Board Side_blackjack: the green table fills the middle (dealer on top, you below); the bet and the moves pinned at the bottom.
   return <div className="side-game blackjack">
+    <div className="side-stage">
     {hand ? <div className="table">
       <div className="hand"><p>{st('dealer')} {hand.dealerTotal !== null && <strong>{hand.dealerTotal}</strong>}</p><div className="cards">{hand.dealer.map((card, index) => <Card key={index} card={card} />)}</div></div>
       <div className="hand"><p>{st('you')} <strong>{hand.playerTotal}</strong></p><div className="cards">{hand.player.map((card, index) => <Card key={index} card={card} />)}</div></div>
     </div> : <p className="side-outcome">{st('bjIntro')}</p>}
-    <p className="side-outcome" role="status">{hand?.outcome ? `${st(hand.outcome === 'push' && !hand.bet ? 'draw' : OUTCOMES[hand.outcome])}${hand.payout ? st('youGet', { amount: chips(hand.payout) }) : ''}` : hand?.bet ? st('betIs', { amount: chips(hand.bet) }) : ''}</p>
+    <p className={`side-outcome${hand?.payout ? ' is-win' : ''}`} role="status">{hand?.outcome ? `${st(hand.outcome === 'push' && !hand.bet ? 'draw' : OUTCOMES[hand.outcome])}${hand.payout ? st('youGet', { amount: chips(hand.payout) }) : ''}` : hand?.bet ? st('betIs', { amount: chips(hand.bet) }) : ''}</p>
+    </div>
+    <div className="side-controls">
     {error && <p role="alert" className="error">{error}</p>}
     {playing ? <div className="side-actions">
-      <button type="button" className="primary" disabled={busy} onClick={() => void send('/blackjack/move', { roundId: hand.roundId, step: hand.step, move: 'hit' })}>{st('hit')}</button>
-      <button type="button" disabled={busy} onClick={() => void send('/blackjack/move', { roundId: hand.roundId, step: hand.step, move: 'stand' })}>{st('stand')}</button>
+      <button type="button" className="primary bj-hit" disabled={busy} onClick={() => void send('/blackjack/move', { roundId: hand.roundId, step: hand.step, move: 'hit' })}>{st('hit')}</button>
+      <button type="button" className="bj-stand" disabled={busy} onClick={() => void send('/blackjack/move', { roundId: hand.roundId, step: hand.step, move: 'stand' })}>{st('stand')}</button>
       {hand.canDouble && <button type="button" disabled={busy} onClick={() => void send('/blackjack/move', { roundId: hand.roundId, step: hand.step, move: 'double' })}>{st('double')}</button>}
     </div> : <>
       {forChips && <fieldset className="bet-picker"><legend>{st('bet')}</legend>
@@ -41,5 +45,6 @@ export function Blackjack({ sessionId, balance, onBalance, onHand, open, chips: 
       </fieldset>}
       <button type="button" className="primary big" disabled={busy || (forChips && balance < bet)} onClick={() => void send('/blackjack', { roundId: newId(), bet })}>{forChips ? st('dealFor', { amount: chips(bet) }) : st('deal')}</button>
     </>}
+    </div>
   </div>;
 }

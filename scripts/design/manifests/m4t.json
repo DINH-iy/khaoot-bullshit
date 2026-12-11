@@ -1,0 +1,1 @@
+[{"board": "QPhone_text", "on": "room", "as": "phone", "players": 9, "make": {"kind": "text", "title": "Caption this"}, "host": ["click:Start the game", "wait:6500"]}, {"board": "QPhone_order", "on": "room", "as": "phone", "players": 9, "make": {"kind": "order"}, "host": ["click:Start the game", "wait:6500"]}]

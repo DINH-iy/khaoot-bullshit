@@ -1,0 +1,7 @@
+[
+ {"board":"Guide","on":"page","path":"/?host=1#my-games","do":["click:Import from text","css:.guide-toggle","click:Full example","hover:.guide-scene >> nth=4"]},
+ {"board":"GuideTypes","on":"page","path":"/?host=1#my-games","do":["click:Import from text","css:.guide-toggle","click:Scene types"]},
+ {"board":"GuideHow","on":"page","path":"/?host=1#my-games","dark":true,"do":["click:Import from text","css:.guide-toggle"]},
+ {"board":"GuidePhone","on":"page","path":"/?host=1#my-games","do":["click:Import from text","css:.guide-toggle","click:Full example"]},
+ {"board":"GuidePhoneTeams","on":"page","path":"/?host=1#my-games","dark":true,"do":["click:Import from text","css:.guide-toggle","click:Teams"]}
+]

@@ -1,0 +1,1 @@
+[{"board":"QTv_drawing40","on":"room","as":"tv","players":40,"make":{"kind":"drawing"},"host":["click:Start the game","wait:2000"],"answer":0,"do":["wait:1000"]}]

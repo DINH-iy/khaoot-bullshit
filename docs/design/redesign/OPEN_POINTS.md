@@ -2,56 +2,39 @@
 
 The one list of what is still open: decisions, things not built, tests that fail, housekeeping. What is built is in BUILD_PLAN.md (the step tables); where a built screen differs from its board on purpose is in [DIFFERENCES.md](DIFFERENCES.md). When a point is done, delete it here (no strike-through, no “done”).
 
-Cleaned up 9 December 2026: the per-board working list (`screenshots/design-compare/OPEN.md`) is merged in here, and everything finished, handed over or only a test-run log is gone. The comparison pictures and scripts are still in `screenshots/design-compare/` (not in git).
+Cleaned up 9 December 2026 (the per-board working list was merged in here). The comparison scripts are in `scripts/design/` (see BUILD_PLAN.md, *Match the board*); what they write goes to `.local/design-check/` (not in git).
 
 ## 1. Decisions for the owner
 
-None open. The owner answered all 17 on 11 December 2026; the lasting rules are in BUILD_PLAN.md (*Owner's decisions*), the work they started is in the sections below.
+None open. The owner answered all 19 on 11 December 2026; the lasting rules are in BUILD_PLAN.md (*Owner's decisions*), the work they started is in the sections below.
 
 **To build from the 11 December answers**
-- **Studio games made on 8–9 December** (decision 2): migrate them to the boards' answer shapes and flat tiles, with a migration and a test that opens them before and after.
-- **KLIPY GIFs** (decision 3): server side behind `KLIPY_API_KEY`; the GIF button stays hidden while the key is missing. The owner gets the key and checks the terms.
-- **Break icon** (decision 4): the board's cigarette for new games only; existing games keep theirs.
-- **Menu** (decision 5): the dock's first item is *Menu* in the lobby too.
+- **Studio games of 8–9 December: publish them.** The migration `20261211120000_studio_boards_look` (11 Dec) moves their drafts to flat tiles, the boards' marks and the boards' green and red; published versions stay as they were, so each such game shows *unpublished changes* until the owner publishes it. Run `migrate deploy` on the hosted database with the next upgrade (the dev database had no such games).
+- **KLIPY GIFs: check with a real key.** Built on 11 Dec (Admin → GIFs (KLIPY) for the keys, the GIF button and picker on phones). KLIPY's docs do not print the response fields, the media host or what a rate-limited key answers; the phone reads `data.data[].file.{size}.{format}.{url,width,height}` and `data.has_next`, takes media only from `https://*.klipy.com`, and moves to the next key on any failed answer. The sticker paths (`/stickers/search`, `/stickers/trending`) and the share call are as KLIPY's sidebar names them. Once the owner adds a key: open the picker on a phone, check GIFs, Stickers and Trending fill, and that a sent GIF shows on another phone.
 - **Any minigame alone or as a challenge** (decision 6): with step 5, after the game kit frame.
 - **Your own awards** (decision 7): an optional award kind in the game file with a default; AI instructions and the text import updated.
-- **Foundation details** (decision 8, board 00): match the board on all of them (toast 44 px, undo pie, warning toast ✕, locked switch in full accent, list rows 52 px, grey list-row icon, switch rows, avatar colours by position, phone sheet tabs wrap, key chip 26 px, •••, `/?components` hex captions, cover corner icon) except where a style test or accessibility rule says otherwise; those go in DIFFERENCES.md.
-- **ActionMenu** (decision 9): the board's caret and the grow-from-corner motion, in phase 1.
-- **Chart list test** (decision 10): keep `dataKey`, `sourceSeries`, `sourceUrl`, `stored` if the editor uses them and update the test; otherwise stop returning them.
-- **`npm run dev` proxy** (decision 11): `headers: { host }` on the proxy in apps/web/vite.config.ts.
-- **Comparison scripts** (decision 12): move them into `scripts/design/`, with no secrets or generated state in git.
-- **Host controls** (decision 14): *Show scores first* and *Show scores on screen now*; the host can insert a scoreboard step by hand.
-- **Owner bar avatar** (decision 15): the person's initial; the host menu learns the signed-in person's name.
+- **Foundation details** (decision 8, board 00): done on 11 Dec: Undo pie, no ✕ on a warning toast with its own action (the app closes it; an error toast keeps its ✕), locked switch in full accent, list rows 52 px with a grey icon square, face colours by position, phone sheet tabs wrap, key chip 26 px, hex captions on `/?components`. Still to compare: the switch rows' spacing, the ••• button and the cover corner icon.
 
 ## 2. Not built yet
+
+**Tests that fail**
+- `scene-media.spec.ts` › *in the editor, a song goes on the game’s playlist…*: dragging the second clip in front of the first in *Advanced mix › Arrange tracks on a timeline* leaves the order unchanged (desktop-chrome). It fails the same way on the last commit (checked 11 Dec), so it is older than this round of work.
+- `network.spec.ts` › *the join form keeps the code readable…*: once in a full run (desktop-chrome) the click on the second code box typed into the first; it passed 3 of 3 alone (11 Dec). Flaky, cause not found.
 
 **Steps not started**: 5.1–5.5 minigames · 6.5 mixer and 7.8 mixer in the editor · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.5 tryout bar · 9.x admin, patch notes, feedback, and the owner bar.
 
 **Test bench (8.4)**
-- Not checked on a real phone or a small laptop screen yet (the stacked layout under 900 px was only seen in the browser tests).
-
-**Host controls (6.3)**
-- The board's *Show scores first* and *Show scores on screen now* are left out (DIFFERENCES.md §16); add them when the scoreboard step can be inserted by hand.
-- No browser test of the new host screen on a phone width yet (the specs use the desktop host).
+- Not checked on a real phone yet. On a small laptop (1280 × 720) the host screen covered phone 1 because the stage was measured before the room loaded; fixed 11 Dec and seen in the browser tests, not on a real laptop.
 
 **Players and the room (steps 2–3)**
-- Lobby phone: the dock has no *Chat*; no chips total. LobbyPhoneMore: the board's head (face, name, points, *Edit look*), *During the game* and *Side games* tiles, wide language and *Leave room* buttons.
-- Dock sheets: the menu's line “Side games pause while a round needs you.”; Players without search, *Challenge* per row and the team · points line; the lobby's Scores sheet is empty; *Leave* is still a dialog, not a sheet. React's *Recent* and *This game's own* groups: built in 3.4, but the board check says missing: check.
-- Chat: photos go to the whole room only; the GIF button waits for the KLIPY key (point 3). The host's chat keeps the old list.
+- Chat: photos and GIFs go to the whole room only. The host's chat keeps the old list.
 - *About this round* in minigames and duels: still the (i) popover (their own head lines come with step 5).
-- Side games: the games' own layouts (play area in the middle, bet row and buttons pinned at the bottom, result pill), Side_packs, Side_reveal, Side_board, Side_wallet, Side_paused.
-- Challenges: the new-challenge form's board layout (faces for Who, 3-column game grid, settings card, the send button pinned).
-
-**Host (step 6)**
-- Host page on a phone (HostPhone): the game cards are tall cards under each other (board: a cover on the left, the text on the right) and the filters wrap (board: one row that scrolls); the cover fonts per game (Fredoka, Oswald…) are not there. Chip names differ slightly.
-- The avatar in the owner bar shows O (owner) or E (editor), not the person's initial: the host menu does not know the signed-in person's name.
 
 **Editor (step 7)**
 - Music tab: *Volume in this scene* and *Edit the game playlist…* come with the mixer (6.5, 7.8); *Advanced mix* stays until then.
-- Media: “Uses 0.2 MB of your 1.7 GB left” in the save dialog.
 
 **Everywhere**
-- Board icons: still to do in Game settings parts, Look parts, host and room screens and the phone dock; `docs/design/style.md` still says “one icon set: Lucide”. Emoji still used as UI icons in side games, admin, game symbols and a few editor spots.
+- Board icons spot by spot: not yet compared in Game settings parts, Look parts, host and room screens and the phone dock (the boards' `data-i` emoji each stand for a Lucide icon; style.md says how). Emoji still used as UI icons in admin (leaderboard titles, with 9.x), game symbols, a few editor spots and the minigames' own marks (undercover's speaker, the bus game's drinks, with step 5); the room, side games, teams, media and drawing ones were replaced on 11 Dec.
 - Language pass: texts from step 3.7 on are English only (nl/de/ro hold the English words); steps 2.1–3.6 have real translations to review. Game settings part names are English in every language. Unused texts (`openRoomLabel`, `codeCopied`, `copyCodeLabel`, old shell texts) and the old `.app-logo-*` / `.app-navigation*` rules go in the same pass.
 
 ## 3. Not compared with their boards yet
@@ -63,19 +46,7 @@ Not checked at all: a real phone; the team game, minigames, drawing and picture 
 ## 4. Tests
 
 **Failing**
-- `look.spec` › Didot: a scene's own title font does not reach the phone's question (the server sends the scene's look; where the phone drops it is not found).
 - `scene-media.spec` › *a song goes on the game's playlist…* (“Advanced mix” order): settle with the mixer (6.5).
-- `minigame-tryout.spec` › *every hosted minigame opens…*: *Pass the pencil* ends 9 px under the dock on a 320 × 568 phone; the games after it were not reached.
-- `arcade.spec` › *a guest opens a lobby…* (times out) and *Arcade publishes the full game catalog…* (no 8-ball scores): fail on the last commit too (checked 9 Dec); not looked into.
 - `languages.spec` › *the editor's frame in Dutch*: the Help dialog's tabs and headings are English only since it was rebuilt (the test expects “Sneltoetsen”): with the language pass.
-- The chart list test (decision 10).
-
-**Flaky**: `editor` › *right-clicking a Scene editor row…* and *right-clicking a scene or an arrow…* (the host page does not load late in long runs; both pass alone); `scene-text` › answer rotation in long runs; the owner sign-in limit in long runs (`hosting.spec` first test).
 
 **Not run since the latest changes**: the other minigame files, roles; the phone project ran only question-stage, round-extras and connection-states (10 Dec).
-
-## 5. Housekeeping
-
-- The dev database may be behind the migrations (`games.authorPersonId`, `device_logs` were missing on 2 Dec): run the project's migrate command on it when you choose.
-- An old check server from 2 December still listens on port 3002 (process 2677).
-- Stopped browser test runs and check copies leave databases (`network_e2e_…_test`, `design_check_…_test`) in the test PostgreSQL; they can be dropped.

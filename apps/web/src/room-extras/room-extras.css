@@ -315,20 +315,55 @@
 .room button.menu-me-look { flex: none; min-height: 40px; padding: 0 8px; border: 0; background: transparent; color: var(--r-accent); font-size: calc(14px * var(--r-scale, 1)); font-weight: 600; }
 .room .phone-dock { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .room .phone-dock > button { min-height: 76px; padding: 8px 4px; gap: 6px; border: 0; border-radius: min(16px, var(--r-radius, 16px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
-.room .phone-dock > button small { font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.room .phone-dock > button small { font-size: calc(12px * var(--r-scale, 1)); font-weight: 600; white-space: nowrap; }
 .room .phone-dock > button .phone-menu-icon { background: transparent; }
 .room .phone-dock > button[aria-disabled=true] { opacity: .45; }
 .menu-note { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
 .room .phone-menu-footer { border-top: 0; padding-top: 6px; }
 .room .phone-menu-footer > :is(.menu-settings, .menu-language, .leave-room) { min-height: 44px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; padding: 0 8px;
-  border: 0; border-radius: min(14px, var(--r-radius, 14px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); color: var(--r-text); }
+  border: 0; border-radius: min(14px, var(--r-radius, 14px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); color: var(--r-text); min-width: 0; gap: 6px; padding: 0 6px; }
 .room .phone-menu-footer > :is(.menu-settings, .menu-language) :is(small, .phone-menu-icon) { color: var(--r-text); }
-.room .phone-menu-footer small { font-size: calc(14px * var(--r-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room .phone-menu-footer small { font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .room .phone-menu-footer > button .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; }
 .room .phone-menu-footer > button .app-icon { width: 16px; height: 16px; }
 .room .phone-menu-footer > .leave-room, .room .phone-menu-footer > .leave-room :is(small, .phone-menu-icon) { color: var(--r-bad); background: transparent; }
 .room .phone-menu-footer > .leave-room { background: color-mix(in srgb, var(--r-text) 6%, transparent); }
 .room .phone-menu-footer > .leave-room .phone-menu-icon { display: none; }
+/* One footer row (boards DockMenu, LobbyPhoneMore): This phone · language · Leave; in the lobby Feedback as a small square (the app's own). */
+.room .phone-menu-footer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.room .phone-menu-footer.in-lobby { grid-template-columns: repeat(2, minmax(0, 1fr)) 44px; }
+.room .phone-menu-footer > .leave-room { grid-column: auto; }
+.room .phone-menu-footer.in-lobby > :is(.menu-language, .leave-room) { min-height: 44px; }
+.room .phone-menu-footer.in-lobby > .leave-room { background: transparent; border: 1px solid color-mix(in srgb, var(--r-bad) 60%, transparent); }
+.room button.menu-feedback { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: min(14px, var(--r-radius, 14px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); color: var(--r-muted); }
+/* The lobby's menu: no title row (only the grabber), the head with Edit look as a button, labelled groups. */
+.sheet-head.sheet-head-hidden:not(:has(.sheet-close:focus-visible)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.menu-me.in-lobby { margin: 0 0 4px; padding: 0; background: transparent; }
+.menu-me.in-lobby .menu-me-text strong { font-size: calc(16px * var(--r-scale, 1)); font-weight: 650; }
+.menu-me.in-lobby .menu-me-text small { font-size: calc(12px * var(--r-scale, 1)); }
+.room .menu-me.in-lobby button.menu-me-look { min-height: 34px; padding: 0 12px; border-radius: 10px; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); font-size: calc(13px * var(--r-scale, 1)); }
+.room .menu-group { margin: 6px 0 8px; font-family: inherit; font-size: calc(11px * var(--r-scale, 1)); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--r-muted); }
+.room .menu-me.in-lobby ~ .phone-dock > button { min-height: 72px; }
+.room .menu-me.in-lobby ~ .phone-dock > button small { font-size: calc(11px * var(--r-scale, 1)); }
+.room .menu-me.in-lobby ~ .phone-dock { margin-bottom: 6px; }
+/* Players (board DockPlayers): a search field, plain rows, the connection dot on the face, Challenge on the right. */
+.sheet-search { display: flex; align-items: center; gap: 8px; height: 44px; margin: 0 0 8px; padding: 0 12px; border-radius: 12px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); }
+.room .sheet-search input { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--r-text); font: inherit; font-size: calc(15px * var(--r-scale, 1)); outline: 0; }
+.sheet-search:focus-within { box-shadow: 0 0 0 2px var(--r-accent); }
+.room .sheet-players { gap: 0; }
+.room .sheet-players li { gap: 12px; min-height: 54px; padding: 6px 2px; border-radius: 0; background: transparent; font-weight: 600; }
+.sheet-player-face { position: relative; flex: none; display: grid; }
+.room .sheet-players .sheet-player-face .dot { position: absolute; right: -2px; bottom: -2px; margin: 0; width: 12px; height: 12px; border: 2px solid var(--r-panel, var(--r-card-strong)); box-sizing: border-box; }
+.room .sheet-players .sheet-player-face .dot.off { background: var(--r-muted); }
+.sheet-player-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sheet-player-text small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); font-weight: 500; }
+.room button.sheet-player-challenge { flex: none; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+/* Leave the room? (board DockLeave): what happens to your seat, a red Leave the room, Stay. */
+.leave-sheet-text { margin: 0 0 16px; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.5; }
+.leave-sheet-actions { display: grid; gap: 12px; }
+.room .leave-sheet-actions > :is(a, button) { display: grid; place-items: center; min-height: 54px; border: 0; border-radius: min(14px, var(--r-radius, 14px)); font-size: calc(16px * var(--r-scale, 1)); font-weight: 700; text-decoration: none; }
+.room .leave-sheet-actions > .leave-sheet-go { background: #e11d48; color: #fff; }
+.room .leave-sheet-actions > .leave-sheet-stay { background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); }
 /* This phone: settings as rows with a switch. */
 .phone-switches { display: flex; flex-direction: column; }
 .phone-switch-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); text-align: left; }
@@ -488,7 +523,7 @@
 /* The chat on a phone (board DockChat): a short note, bubbles (yours on the right in the accent, the others with
    their face and name), and the composer pinned under them: photo, the message, an arrow to send. */
 .room-chat.chat-phone { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
-.chat-phone .chat-note { align-self: center; margin: 0; padding: 4px 10px; border-radius: 8px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); font-size: 12px; text-align: center; }
+.chat-phone .chat-note { align-self: center; margin: 0; padding: 4px 8px; letter-spacing: -.005em; border-radius: 8px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); font-size: 12px; text-align: center; }
 .chat-phone .chat-log { flex: 1; max-height: none; min-height: 8rem; }
 .chat-phone .chat-log ul { gap: 10px; }
 .chat-phone .chat-log li { display: flex; align-items: flex-end; gap: 8px; padding: 0; background: none; }
@@ -506,3 +541,30 @@
 .room .chat-phone label.chat-photo-button { width: 40px; min-height: 40px; background: none; }
 .room .chat-phone .chat-send { display: grid; place-items: center; width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; }
 .chat-phone .chat-channels button { min-height: 36px; padding: 0 12px; border-radius: 999px; }
+
+/* KLIPY GIFs in the chat (boards DockChat, DockGifs): a boxed GIF button next to the photo, GIF bubbles with a badge. */
+.chat-phone form:has(.chat-gif-button) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.room .chat-phone button.chat-gif-button { display: grid; place-items: center; width: 40px; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--r-text); }
+.chat-gif-button span { padding: 2px 4px; border: 1.5px solid currentColor; border-radius: 5px; font-size: 10px; font-weight: 800; line-height: 1.1; letter-spacing: .02em; }
+.chat-gif { position: relative; display: block; max-width: min(100%, 240px); border-radius: 12px; overflow: hidden; }
+.chat-gif img { display: block; width: 100%; height: auto; }
+.chat-gif-badge { position: absolute; left: 6px; bottom: 6px; padding: 2px 5px; border-radius: 5px; background: rgb(0 0 0 / .62); color: #fff; font-size: 10px; font-weight: 800; }
+.gif-picker { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.gif-search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); }
+.room .gif-search input { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--r-text); font: inherit; font-size: calc(15px * var(--r-scale, 1)); outline: 0; }
+.gif-search:focus-within { box-shadow: 0 0 0 2px var(--r-accent); }
+.gif-tabs { display: flex; gap: 6px; }
+.room .gif-tabs button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 9%, transparent); color: var(--r-text); font-size: 13px; font-weight: 600; }
+.room .gif-tabs button[aria-pressed=true] { background: var(--r-text); color: var(--r-bg1, #111); }
+.gif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.gif-grid ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.room button.gif-item { display: block; width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--r-text) 8%, transparent); }
+.gif-item img { display: block; width: 100%; height: auto; }
+.room button.gif-more { align-self: center; margin-top: 8px; }
+.gif-results { display: flex; flex-direction: column; }
+.gif-note { margin: 8px 0; color: var(--r-muted); font-size: 14px; text-align: center; }
+/* The foot stays on the sheet's own colour, with the grid fading under it (board DockGifs). */
+.gif-foot { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 8px; margin: 0 -4px; padding: 12px 4px 2px; background: var(--r-surface); box-shadow: 0 16px 0 var(--r-surface); color: var(--r-muted); font-size: 12px; }
+.gif-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(transparent, var(--r-surface)); pointer-events: none; }
+.gif-search input::-webkit-search-cancel-button { appearance: none; }
+.gif-foot strong { color: var(--r-text); font-weight: 700; opacity: .8; }

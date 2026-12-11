@@ -82,8 +82,7 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     };
     const outgoing = await challenges(ada);
     await outgoing.getByRole('button', { name: 'Challenge someone' }).click();
-    await outgoing.getByRole('button', { name: /^Change player/ }).click();
-    await ada.getByRole('dialog', { name: 'Choose player' }).getByRole('button', { name: 'Bo', exact: true }).click();
+    await outgoing.getByRole('group', { name: 'Who' }).getByRole('button', { name: 'Bo', exact: true }).click();
     await outgoing.getByRole('button', { name: '8-ball pool', exact: true }).click();
     const settingsButton = outgoing.getByRole('button', { name: 'Game settings' });
     const inviteSettings = ada.getByRole('dialog', { name: 'Game settings' });

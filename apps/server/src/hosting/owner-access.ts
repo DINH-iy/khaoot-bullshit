@@ -20,7 +20,7 @@ const loopback = (address: string | undefined) => address === '127.0.0.1' || add
 const digest = (value: string) => createHash('sha256').update(value).digest();
 const status: Partial<Record<string, number>> = { UNAUTHORIZED: 401, AUTH_UNAVAILABLE: 503, RATE_LIMITED: 429, ORIGIN_REJECTED: 403, FORBIDDEN: 403, NOT_FOUND: 404, ROOM_NOT_AVAILABLE: 404, REVISION_CONFLICT: 409, INVALID_DEFINITION: 422, NAME_TAKEN: 409, NOT_ENOUGH_CHIPS: 409, PREFAB_LIMIT: 409, SAVE_POINT_LIMIT: 409, STYLE_LIMIT: 409, GROUP_FULL: 409, SIDE_GAMES_OFF: 409, SIDE_GAMES_PAUSED: 409, MEDIA_IN_USE: 409, FILE_TOO_LARGE: 413, UNSUPPORTED_MEDIA: 415, STORAGE_FULL: 507 };
 
-export type OwnerBucket = 'menu' | 'claim' | 'edit';
+export type OwnerBucket = 'menu' | 'edit';
 const LIMITS = { menu: 120, claim: 20, edit: 600, access: 240 };
 export function createOwnerAccess(app: FastifyInstance, config: Config, client: PrismaClient) {
   const limiter = new RateLimiter(1024);
@@ -39,6 +39,17 @@ export function createOwnerAccess(app: FastifyInstance, config: Config, client: 
   const checkRequest = (request: FastifyRequest, bucket: keyof typeof LIMITS) => {
     roomAssert(request.headers['x-party-request'] === '1' && allowedOrigin(request.headers, config), 'ORIGIN_REJECTED');
     roomAssert(limiter.allow(`host-${bucket}:${request.ip}`, LIMITS[bucket]), 'RATE_LIMITED');
+  };
+  // Signing in counts only failed attempts: the limit is against guessing the key, so an owner who signs in often
+  // (or many browser tests from one address) is never locked out by their own successful sign-ins.
+  const claimGuard = (request: FastifyRequest) => {
+    roomAssert(request.headers['x-party-request'] === '1' && allowedOrigin(request.headers, config), 'ORIGIN_REJECTED');
+    roomAssert(!limiter.spent(`host-claim:${request.ip}`, LIMITS.claim), 'RATE_LIMITED');
+    roomAssert(settings, 'AUTH_UNAVAILABLE');
+    return settings;
+  };
+  const claimFailed = (request: FastifyRequest, error: unknown) => {
+    if (error instanceof RoomError && ['UNAUTHORIZED', 'FORBIDDEN', 'INVALID_COMMAND', 'ORIGIN_REJECTED'].includes(error.code)) limiter.fail(`host-claim:${request.ip}`);
   };
   const guard = (request: FastifyRequest, bucket: OwnerBucket = 'menu') => {
     checkRequest(request, bucket);
@@ -76,7 +87,11 @@ export function createOwnerAccess(app: FastifyInstance, config: Config, client: 
   // The owner may do everything; a person with a role may do what the role allows (contracts/roles.ts), read
   // from the database on every request, so a changed role takes effect at once. No role: a player only.
   const editorIdentity = async (settings: ReturnType<typeof guard>, request: FastifyRequest) => {
-    if (hasOwnerCookie(settings, request)) return { role: 'owner' as const, personId: null, permissions: ALL_PERMISSIONS as ReadonlySet<string> };
+    if (hasOwnerCookie(settings, request)) {
+      // The owner's own name, when this browser is also signed in as a person (the owner bar shows its initial).
+      const person = await personFromCookie(client, request.headers.cookie);
+      return { role: 'owner' as const, personId: null, ...(person ? { name: person.person.name } : {}), permissions: ALL_PERMISSIONS as ReadonlySet<string> };
+    }
     const found = await personFromCookie(client, request.headers.cookie);
     if (!found?.person.roleId) return null;
     const role = await client.accessRole.findUnique({ where: { id: found.person.roleId }, select: { permissions: true } });
@@ -88,7 +103,8 @@ export function createOwnerAccess(app: FastifyInstance, config: Config, client: 
     const identity = await editorIdentity(settings, request); const role = identity?.role ?? null;
     return { role, localSignIn: role !== 'owner' && request.headers['sec-fetch-site'] === 'same-origin' && Boolean(localToken(settings, request)),
       ...(identity ? { permissions: [...identity.permissions].filter(permission => (APP_PERMISSIONS as readonly string[]).includes(permission)) } : {}),
-      ...(identity && 'simpleEditor' in identity && identity.simpleEditor ? { simpleEditor: true } : {}) };
+      ...(identity && 'simpleEditor' in identity && identity.simpleEditor ? { simpleEditor: true } : {}),
+      ...(identity && 'name' in identity && identity.name ? { name: identity.name } : {}) };
   };
   /**
    * Working on games: the owner, or a person the owner gave editor rights to.
@@ -108,6 +124,6 @@ export function createOwnerAccess(app: FastifyInstance, config: Config, client: 
     roomAssert(access.permissions.has(permission), 'FORBIDDEN');
     return access;
   };
-  return { fail, guard, isOwner, localToken, requireOwner, requireEditor, requirePermission, navigationAccess };
+  return { fail, guard, claimGuard, claimFailed, isOwner, localToken, requireOwner, requireEditor, requirePermission, navigationAccess };
 }
 export type OwnerAccess = ReturnType<typeof createOwnerAccess>;

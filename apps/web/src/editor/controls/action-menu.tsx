@@ -1,5 +1,6 @@
 import type { IconName } from '../../presentation/icons.js';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { popoverOrigin } from '../../ui/motion.js';
 import { Icon } from './icons.js';
 
 /**
@@ -43,7 +44,7 @@ function MenuList({ id, label, actions, intro, className = '', style, onPick, on
  * A ☰ button that opens a short menu of actions (a scene's Start here, Duplicate,
  * Save as prefab, Delete…), so they sit in the panel's header instead of a row of
  * buttons. Escape or a click outside closes it; arrow keys move through the items.
- * With `text` the button is labelled ("Play & publish ▾"), with `icon` too; `align`
+ * With `text` the button is labelled ("Play & publish" and a caret that turns when open), with `icon` too; `align`
  * says which edge of the button the list lines up with (the end by default); `up` opens the list above the button.
  */
 export function ActionMenu({ label, actions, text, icon, intro, align = 'end', up = false, dots = false }: { label: string; actions: MenuAction[]; text?: string; icon?: IconName; intro?: ReactNode | undefined; align?: 'start' | 'end'; up?: boolean; dots?: boolean }) {
@@ -55,12 +56,19 @@ export function ActionMenu({ label, actions, text, icon, intro, align = 'end', u
     document.addEventListener('pointerdown', outside, true);
     return () => document.removeEventListener('pointerdown', outside, true);
   }, [open]);
+  // The list grows out of the button's corner (an up-menu grows upwards): the shared pop-in with this origin.
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = list.current; if (!open || !element || !button.current) return;
+    element.style.transformOrigin = popoverOrigin(button.current.getBoundingClientRect(), element.getBoundingClientRect());
+    element.style.setProperty('--pop-direction', up ? '1' : '-1');
+  }, [open, up]);
   const problems = actions.reduce((sum, action) => sum + (action.problems ?? 0), 0);
   return <div ref={box} className={`action-menu${text ? ' has-text' : ''}${align === 'start' ? ' align-start' : ''}${up ? ' opens-up' : ''}`} onKeyDown={event => { if (open && event.key === 'Escape') { event.stopPropagation(); setOpen(false); button.current?.focus(); } }}>
-    {/* With `text`, a labelled button ("Play & publish ▾"); without, the ☰ icon. */}
+    {/* With `text`, a labelled button ("Play & publish" and its caret); without, the ☰ icon. */}
     <button ref={button} type="button" className={text ? `action-menu-text${icon ? ' with-icon' : ''}` : 'small-button icon-only'} aria-label={text || (problems ? `${label} (${problems} ${problems === 1 ? 'problem' : 'problems'})` : label)} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
-      {text ? <>{icon && <Icon name={icon} size={18} />}<span className="action-menu-button-label">{text}</span><Icon name="chevron-down" size={13} className={`action-menu-caret${open ? ' open' : ''}`} /></> : <Icon name={dots ? 'ellipsis' : 'menu'} size={dots ? 16 : 18} />}{problems > 0 && <span className="action-menu-alert" aria-hidden="true">!</span>}</button>
-    {open && <MenuList id={id} label={label} actions={actions} intro={intro} className="ui-pop-in" onPick={() => setOpen(false)} onEscape={() => { setOpen(false); button.current?.focus(); }} />}
+      {text ? <>{icon && <Icon name={icon} size={18} />}<span className="action-menu-button-label">{text}</span><span className={`action-menu-caret ui-turn${open ? ' turned' : ''}`} aria-hidden="true"><Icon name="chevron-down" size={14} /></span></> : <Icon name={dots ? 'ellipsis' : 'menu'} size={dots ? 16 : 18} />}{problems > 0 && <span className="action-menu-alert" aria-hidden="true">!</span>}</button>
+    {open && <MenuList listRef={list} id={id} label={label} actions={actions} intro={intro} className="ui-pop-in" onPick={() => setOpen(false)} onEscape={() => { setOpen(false); button.current?.focus(); }} />}
   </div>;
 }
 
@@ -73,7 +81,11 @@ export function ContextMenu({ label, actions, at, onClose, returnFocus }: { labe
   const list = useRef<HTMLDivElement>(null); const [spot, setSpot] = useState(at);
   useLayoutEffect(() => {
     const menu = list.current; if (!menu) return;
-    setSpot({ x: Math.max(8, Math.min(at.x, window.innerWidth - menu.offsetWidth - 8)), y: Math.max(8, Math.min(at.y, window.innerHeight - menu.offsetHeight - 8)) });
+    const x = Math.max(8, Math.min(at.x, window.innerWidth - menu.offsetWidth - 8)); const y = Math.max(8, Math.min(at.y, window.innerHeight - menu.offsetHeight - 8));
+    setSpot({ x, y });
+    // It grows out of the clicked point, which may sit inside the menu when it was moved to stay on screen.
+    menu.style.transformOrigin = `${Math.round(Math.min(menu.offsetWidth, Math.max(0, at.x - x)))}px ${Math.round(Math.min(menu.offsetHeight, Math.max(0, at.y - y)))}px`;
+    menu.style.setProperty('--pop-direction', at.y - y > menu.offsetHeight / 2 ? '1' : '-1');
   }, [at]);
   useEffect(() => {
     const outside = (event: Event) => { if (!list.current?.contains(event.target as Node)) onClose(); };
@@ -83,7 +95,7 @@ export function ContextMenu({ label, actions, at, onClose, returnFocus }: { labe
   }, [onClose]);
   return <div className="context-menu-anchor" onBlur={event => { if (event.relatedTarget && !list.current?.contains(event.relatedTarget as Node)) onClose(); }}
     onContextMenu={event => { event.preventDefault(); event.stopPropagation(); }}>
-    <MenuList listRef={list} label={label} actions={actions} className="context-menu" style={{ '--menu-x': `${spot.x}px`, '--menu-y': `${spot.y}px` } as CSSProperties}
+    <MenuList listRef={list} label={label} actions={actions} className="context-menu ui-pop-in" style={{ '--menu-x': `${spot.x}px`, '--menu-y': `${spot.y}px` } as CSSProperties}
       onPick={onClose} onEscape={() => { onClose(); returnFocus?.focus(); }} />
   </div>;
 }

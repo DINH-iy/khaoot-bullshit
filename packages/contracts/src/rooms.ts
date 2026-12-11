@@ -111,6 +111,8 @@ export const RoomSnapshotSchema = z.object({
   settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), getReadySeconds: z.number().int().optional(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
     // A tap on an answer saves it (absent on older servers: off).
     saveOnTap: z.boolean().optional(),
+    // The host shows the scores now, between rounds: the shared screen and phones show the scoreboard until Next.
+    scoresShown: z.literal(true).optional(),
     // Settings the game fixed now that it has started; the host sees them but cannot change them.
     locked: z.array(z.enum(GAME_LOCKED_SETTINGS)).optional(), idleCloseMinutes: IdleCloseMinutesSchema.optional(), keepOpen: z.boolean().optional(),
     revealSound: RevealSoundSchema.optional(), eventCues: EventCueSettingsSchema.optional(), lobbyMusicAutoplay: z.boolean().optional(), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional() }).strict(),
@@ -179,6 +181,8 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   testBench: z.boolean(),
   autoRevealSeconds: AutoRevealSecondsSchema.nullable(),
   keepOpen: z.boolean(),
+  // `scoresShown`: the host shows the scores on the shared screen and phones now, between rounds (Next takes them away).
+  scoresShown: z.boolean(),
   reactionLimit: z.number().int().min(1).max(30), reactionChoices: z.array(z.number().int().min(0).max(REACTIONS.length - 1)).min(1).max(REACTIONS.length).refine(list => new Set(list).size === list.length, 'Each reaction once') }).partial().strict()
   .refine(settings => Object.keys(settings).length > 0, 'Change at least one setting');
 /** A reaction: one of REACTIONS by its position, or after them one of the game's own (REACTIONS.length + its position). */
@@ -200,7 +204,8 @@ export const HeartbeatReplySchema = z.object({ nonce: z.string(), serverTime: z.
 const HostRoleSchema = z.enum(['owner', 'editor']);
 // `permissions`: the app permissions of the one signed in (all for the owner), so menus show what they may use.
 // `simpleEditor`: the one signed in works in the Simple editor (set per person by the owner; never for the owner).
-export const HostAccessSchema = z.object({ role: HostRoleSchema.nullable(), localSignIn: z.boolean(), permissions: z.array(z.string()).optional(), simpleEditor: z.boolean().optional() }).strict();
+// name: the signed-in person's name, when known (the owner bar shows its initial).
+export const HostAccessSchema = z.object({ role: HostRoleSchema.nullable(), localSignIn: z.boolean(), permissions: z.array(z.string()).optional(), simpleEditor: z.boolean().optional(), name: z.string().max(80).optional() }).strict();
 export type HostAccess = z.infer<typeof HostAccessSchema>;
 export const HostGameSchema = z.object({ key: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/), title: z.string().min(1).max(160), description: z.string().max(240), stageCount: z.number().int().min(1), timed: z.boolean(), branches: z.boolean(),
   // For the menu: what is in the game, about how long it takes, and its colours (for the cover).
@@ -217,6 +222,8 @@ export const HostMenuSchema = z.object({
   role: HostRoleSchema,
   // The app permissions of the one signed in (roles.ts); all of them for the owner.
   permissions: z.array(z.string().max(40)).max(40).optional(),
+  // The signed-in person's name, when known (the owner bar shows its initial).
+  name: z.string().max(80).optional(),
   rooms: z.array(z.object({ sessionId: GameIdSchema, roomCode: RoomCodeSchema, title: z.string().min(1).max(160), status: SessionViewSchema.shape.status, playerCount: z.number().int().min(0) }).strict()),
 }).strict();
 export type HostMenu = z.infer<typeof HostMenuSchema>;

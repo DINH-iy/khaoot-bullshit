@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { defineTexts, useTexts } from '../../i18n/texts.js';
 import { Button } from '../button.js';
 import { SwitchRow } from '../switch-row.js';
@@ -35,6 +35,17 @@ const PEOPLE = ['Mila', 'Joris', 'Sam', 'Noor', 'Eva', 'Tom', 'Daan', 'Lotte', '
 // A scheme for one half of the page: color-scheme, plus the build's light-dark() helper variables (see theme.ts).
 const scheme = schemeStyle;
 
+/** A colour token with its value under the name, as on board 00 (read from the page, so it follows light and dark). */
+function Swatch({ name }: { name: string }) {
+  const chip = useRef<HTMLElement>(null); const [hex, setHex] = useState('');
+  useEffect(() => {
+    const colour = chip.current ? getComputedStyle(chip.current).backgroundColor : '';
+    const parts = colour.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [];
+    setHex(parts.length === 3 ? `#${parts.map(value => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase()}` : '');
+  }, []);
+  return <span><i ref={chip} style={{ background: `var(--ui-${name})` }} /><b>{name}</b><code>{hex}</code></span>;
+}
+
 export function ComponentsPage() {
   const t = useTexts(TEXTS);
   return <main className="components-page">
@@ -58,7 +69,7 @@ function Library() {
   return <div className="components-library">
     <div className="components-card wide">
       <h3 className="ui-section">{t('colours')}</h3>
-      <div className="components-swatches">{SWATCHES.map(name => <span key={name}><i style={{ background: `var(--ui-${name})` }} /><b>{name}</b></span>)}</div>
+      <div className="components-swatches">{SWATCHES.map(name => <Swatch key={name} name={name} />)}</div>
     </div>
     <div className="components-card">
       <h3 className="ui-section">{t('buttons')}</h3>

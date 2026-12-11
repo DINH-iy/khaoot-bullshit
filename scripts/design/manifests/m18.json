@@ -1,0 +1,743 @@
+[
+ {
+  "board": "SPhone_vote",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "excuse",
+      "type": "writing",
+      "question": "Write the worst excuse for being late tonight.",
+      "seconds": 60
+     },
+     {
+      "id": "excuse-vote",
+      "type": "vote",
+      "question": "Vote for the best excuse!",
+      "votesOn": "excuse",
+      "pointsPerVote": 5,
+      "seconds": 40
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "answer": 5,
+  "after": [
+   "click:Close answers",
+   "wait:800",
+   "click:Next",
+   "wait:1500"
+  ],
+  "writeMine": true
+ },
+ {
+  "board": "SPhone_voteMulti",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "excuse",
+      "type": "writing",
+      "question": "Write the worst excuse for being late tonight.",
+      "seconds": 60
+     },
+     {
+      "id": "excuse-vote",
+      "type": "vote",
+      "question": "Vote for the best excuses!",
+      "votesOn": "excuse",
+      "pointsPerVote": 5,
+      "voteMode": "multi",
+      "voteLimit": 3,
+      "seconds": 40
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "answer": 5,
+  "after": [
+   "click:Close answers",
+   "wait:800",
+   "click:Next",
+   "wait:1500"
+  ],
+  "writeMine": true
+ },
+ {
+  "board": "SPhone_voteRanked",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "excuse",
+      "type": "writing",
+      "question": "Write the worst excuse for being late tonight.",
+      "seconds": 60
+     },
+     {
+      "id": "excuse-vote",
+      "type": "vote",
+      "question": "Rank the best excuses!",
+      "votesOn": "excuse",
+      "pointsPerVote": 5,
+      "voteMode": "ranked",
+      "voteLimit": 3,
+      "seconds": 40
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "answer": 5,
+  "after": [
+   "click:Close answers",
+   "wait:800",
+   "click:Next",
+   "wait:1500"
+  ],
+  "writeMine": true
+ },
+ {
+  "board": "STv_vote",
+  "on": "room",
+  "as": "tv",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "excuse",
+      "type": "writing",
+      "question": "Write the worst excuse for being late tonight.",
+      "seconds": 60
+     },
+     {
+      "id": "excuse-vote",
+      "type": "vote",
+      "question": "Vote for the best excuse!",
+      "votesOn": "excuse",
+      "pointsPerVote": 5,
+      "seconds": 40
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "answer": 5,
+  "after": [
+   "click:Close answers",
+   "wait:800",
+   "click:Next",
+   "wait:1500"
+  ],
+  "writeMine": true
+ },
+ {
+  "board": "SPhone_route",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "choose",
+      "type": "party-choice",
+      "question": "Choose your challenge!",
+      "options": [
+       {
+        "label": "Music",
+        "to": "music"
+       },
+       {
+        "label": "Physical",
+        "to": "phys"
+       }
+      ],
+      "seconds": 20,
+      "showCounts": "live"
+     },
+     {
+      "id": "music",
+      "type": "quiz",
+      "question": "Which?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A",
+      "next": "end"
+     },
+     {
+      "id": "phys",
+      "type": "challenge",
+      "question": "Build a tower!",
+      "maxPoints": 10
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "SPhone_route4",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "choose",
+      "type": "party-choice",
+      "question": "Where do we go next?",
+      "options": [
+       {
+        "label": "Music",
+        "to": "a"
+       },
+       {
+        "label": "Movies",
+        "to": "b"
+       },
+       {
+        "label": "Sports",
+        "to": "c"
+       },
+       {
+        "label": "Food",
+        "to": "d"
+       }
+      ],
+      "seconds": 20,
+      "showCounts": "live"
+     },
+     {
+      "id": "a",
+      "type": "quiz",
+      "question": "A?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A",
+      "next": "end"
+     },
+     {
+      "id": "b",
+      "type": "quiz",
+      "question": "B?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A",
+      "next": "end"
+     },
+     {
+      "id": "c",
+      "type": "quiz",
+      "question": "C?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A",
+      "next": "end"
+     },
+     {
+      "id": "d",
+      "type": "quiz",
+      "question": "D?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "STv_route",
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "choose",
+      "type": "party-choice",
+      "question": "Choose your challenge!",
+      "options": [
+       {
+        "label": "Music",
+        "to": "music"
+       },
+       {
+        "label": "Physical",
+        "to": "phys"
+       }
+      ],
+      "seconds": 20,
+      "showCounts": "live"
+     },
+     {
+      "id": "music",
+      "type": "quiz",
+      "question": "Which?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A",
+      "next": "end"
+     },
+     {
+      "id": "phys",
+      "type": "challenge",
+      "question": "Build a tower!",
+      "maxPoints": 10
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "answer": 5
+ },
+ {
+  "board": "SPhone_teams",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 3,
+      "how": "players",
+      "captains": true,
+      "names": [
+       "Sharks",
+       "Jets",
+       "Owls"
+      ]
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "STv_teams",
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 3,
+      "how": "players",
+      "captains": true,
+      "names": [
+       "Sharks",
+       "Jets",
+       "Owls"
+      ]
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which?",
+      "answers": [
+       "A",
+       "B"
+      ],
+      "correct": "A"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "SPhone_duel",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Arm wrestling",
+      "pick": "random",
+      "points": 10,
+      "betPoints": 2,
+      "seconds": 30
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "STv_duel",
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Arm wrestling",
+      "pick": "random",
+      "points": 10,
+      "betPoints": 2,
+      "seconds": 30
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "SPhone_challenge",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "dare",
+      "type": "challenge",
+      "question": "Build the Eiffel Tower out of people!",
+      "maxPoints": 10,
+      "seconds": 120
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "STv_challenge",
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "dare",
+      "type": "challenge",
+      "question": "Build the Eiffel Tower out of people!",
+      "maxPoints": 10,
+      "seconds": 120
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "SPhone_explain",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year did \u201cThriller\u201d come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 30,
+      "explain": "Each player answers on their phone. The fastest right answer gets the most points."
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "STv_explain",
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year did \u201cThriller\u201d come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 30,
+      "explain": "Each player answers on their phone. The fastest right answer gets the most points."
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "QPhone_captain",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Music Mayhem",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Teams",
+      "teams": 4,
+      "how": "random",
+      "captains": true,
+      "names": [
+       "Sharks",
+       "Llamas",
+       "Rockets",
+       "Pickles"
+      ]
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year did \u201cThriller\u201d come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 30,
+      "inTeams": true,
+      "captain": true
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Start round with these teams",
+   "wait:1500",
+   "click:Next",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "QPhone_member",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Music Mayhem",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Teams",
+      "teams": 4,
+      "how": "random",
+      "captains": true,
+      "names": [
+       "Sharks",
+       "Llamas",
+       "Rockets",
+       "Pickles"
+      ]
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year did \u201cThriller\u201d come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 30,
+      "inTeams": true,
+      "captain": true
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Start round with these teams",
+   "wait:1500",
+   "click:Next",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "QTv_team",
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Music Mayhem",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Teams",
+      "teams": 4,
+      "how": "random",
+      "captains": true,
+      "names": [
+       "Sharks",
+       "Llamas",
+       "Rockets",
+       "Pickles"
+      ]
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year did \u201cThriller\u201d come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 30,
+      "inTeams": true,
+      "captain": true
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Start round with these teams",
+   "wait:1500",
+   "click:Next",
+   "wait:1500"
+  ],
+  "answer": 3
+ }
+]

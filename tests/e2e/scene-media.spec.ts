@@ -526,6 +526,8 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   const saving = page.getByRole('dialog', { name: 'Save as a new song' });
   await expect(saving.getByLabel('Track name')).toHaveValue('Sound source clip');
   await expect(saving.getByRole('switch', { name: /Use it here/ })).toBeChecked();
+  // The foot says what the new song takes from what is left of the library (board SceneMediaSave).
+  await expect(saving.getByText(/^Uses 0\.1 MB of your [\d.]+ (GB|MB) left$/)).toBeVisible();
   await saving.getByRole('button', { name: /^Save song/ }).click();
   await expect(settings.locator('.music-list')).toContainText('Sound source clip');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();

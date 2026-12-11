@@ -10,8 +10,10 @@ const TEXTS = defineTexts('phone-sheet', {
   ro: { close: 'Închide', resize: 'Redimensionează panoul' },
 });
 
-export function BottomSheet({ title, onClose, children, actions, leadingAction, resizable = false, roomy = false }: {
+export function BottomSheet({ title, onClose, children, actions, leadingAction, resizable = false, roomy = false, headless = false }: {
   title: string; onClose: () => void; children: ReactNode; actions?: ReactNode; leadingAction?: ReactNode; resizable?: boolean; roomy?: boolean;
+  /** Only the grabber shows (board LobbyPhoneMore): the title and ✕ stay for screen readers and the keyboard. */
+  headless?: boolean;
 }) {
   const t = useTexts(TEXTS);
   const titleId = useId();
@@ -52,7 +54,7 @@ export function BottomSheet({ title, onClose, children, actions, leadingAction, 
           if (event.detail === 0 || !drag.current?.moved) setHeight(height === undefined ? 100 : undefined);
           drag.current = null;
         }}><span /></button>}
-      <div className="sheet-head">
+      <div className={headless ? 'sheet-head sheet-head-hidden' : 'sheet-head'}>
         <div className="sheet-head-title">{leadingAction}<h2 id={titleId} ref={heading} tabIndex={-1}>{title}</h2></div>
         <div className="sheet-head-actions">
           {actions}

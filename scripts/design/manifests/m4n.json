@@ -1,0 +1,262 @@
+[
+{
+"board": "MTv_music",
+"on": "room",
+"as": "tv",
+"players": 4,
+"make": {
+"text": {
+"title": "Music Mayhem",
+"scenes": [
+{
+"id": "song",
+"type": "quiz",
+"question": "Who sings this?",
+"answers": [
+"Adele",
+"Beyonc\u00e9",
+"Rihanna",
+"Dua Lipa"
+],
+"correct": "Adele",
+"seconds": 20,
+"media": {
+"id": "$song",
+"kind": "audio"
+}
+}
+]
+},
+"media": {
+"$song": "wav:20"
+}
+},
+"host": [
+"click:Start the game",
+"wait:3500"
+]
+},
+{
+"board": "MTv_audio",
+"on": "room",
+"as": "tv",
+"players": 4,
+"make": {
+"text": {
+"title": "Sound night",
+"scenes": [
+{
+"id": "snd",
+"type": "quiz",
+"question": "What makes this sound?",
+"answers": [
+"A cat",
+"A kettle",
+"A train",
+"A goose"
+],
+"correct": "A kettle",
+"seconds": 10,
+"media": {
+"id": "$snd",
+"kind": "audio"
+}
+}
+]
+},
+"media": {
+"$snd": "wav:8"
+}
+},
+"host": [
+"click:Start the game",
+"wait:3500"
+]
+},
+{
+"board": "MTv_error",
+"on": "room",
+"as": "tv",
+"players": 4,
+"before": [
+"block:**/api/media/**"
+],
+"make": {
+"text": {
+"title": "Movie night",
+"scenes": [
+{
+"id": "vid",
+"type": "quiz",
+"question": "Name the movie",
+"answers": [
+"Jaws",
+"Alien",
+"Up",
+"Heat"
+],
+"correct": "Jaws",
+"seconds": 30,
+"media": {
+"id": "$vid",
+"kind": "video"
+}
+}
+]
+},
+"media": {
+"$vid": "webm:6"
+}
+},
+"host": [
+"click:Start the game",
+"wait:4000"
+]
+},
+{
+"board": "RTv_points",
+"on": "room",
+"as": "tv",
+"players": 9,
+"make": {
+"text": {
+"title": "Music Mayhem",
+"scenes": [
+{
+"id": "q1",
+"type": "quiz",
+"question": "Which year did \u201cThriller\u201d come out?",
+"answers": [
+"1979",
+"1982",
+"1984",
+"1987"
+],
+"correct": "1982",
+"seconds": 60,
+"next": "p"
+},
+{
+"id": "p",
+"type": "points-this-round",
+"title": "Points this round"
+}
+]
+}
+},
+"host": [
+"click:Start the game",
+"wait:1500"
+],
+"steps": [
+"rest|tap:1",
+"o0|wait:200",
+"host|click:Close answers",
+"host|wait:600",
+"host|click:Reveal results",
+"host|wait:900",
+"host|click:Next",
+"host|wait:1500"
+]
+},
+{
+"board": "RTv_celebrate",
+"on": "room",
+"as": "tv",
+"players": 4,
+"make": {
+"text": {
+"title": "Music Mayhem",
+"scenes": [
+{
+"id": "teams",
+"type": "pick-teams",
+"title": "Pick your teams",
+"teams": 2,
+"how": "random",
+"next": "q1"
+},
+{
+"id": "q1",
+"type": "quiz",
+"question": "Which year did \u201cThriller\u201d come out?",
+"answers": [
+"1979",
+"1982",
+"1984",
+"1987"
+],
+"correct": "1982",
+"seconds": 30,
+"inTeams": true
+}
+]
+}
+},
+"host": [
+"click:Start the game",
+"wait:2500"
+],
+"do": [],
+"steps": [
+"o0|css:.team-celebrate",
+"o0|wait:600",
+"o0|click:Save",
+"o0|wait:600",
+"host|css:.hr-primary:visible",
+"host|wait:2000",
+"host|css:.hr-primary:visible",
+"host|wait:2500",
+"rest|tap:0",
+"o0|css:.q-tiles .tile >> nth=1",
+"o0|css:form button.primary",
+"o0|wait:600",
+"host|css:.hr-primary:visible",
+"host|wait:1500",
+"host|css:.hr-primary:visible",
+"host|wait:1200"
+]
+},
+{
+"board": "StLoader",
+"on": "page",
+"path": "/?room=00000000-0000-4000-8000-000000000001",
+"pre": [
+"stall:**/api/**"
+],
+"do": [
+"wait:300"
+]
+},
+{
+"board": "StFailed",
+"on": "page",
+"path": "/?bench=00000000-0000-4000-8000-000000000001",
+"pre": [
+"block:**/src/room/test-bench*"
+],
+"do": [
+"wait:6000"
+]
+},
+{
+"board": "StFailedDesktop",
+"on": "page",
+"path": "/?bench=00000000-0000-4000-8000-000000000001",
+"pre": [
+"block:**/src/room/test-bench*"
+],
+"do": [
+"wait:6000"
+]
+},
+{
+"board": "StToastsPhone",
+"on": "page",
+"path": "/?components",
+"do": [
+"click:Show an Undo toast",
+"wait:300"
+]
+}
+]

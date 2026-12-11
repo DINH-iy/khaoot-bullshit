@@ -1,0 +1,11 @@
+[
+ {"board":"HostRoom","on":"room","as":"host","make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":7},
+ {"board":"HostRoomClosed","on":"room","as":"host","make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":8,"do":["click:Close answers","wait:7000","tab:Players","click:More"]},
+ {"board":"HostRoomRevealed","on":"room","as":"host","dark":true,"make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":8,"do":["click:Close answers","wait:900","click:Reveal results","wait:7000","tab:Settings","css:.hr-switch-row:nth-of-type(3) .hr-switch","wait:300","tab:Music"]},
+ {"board":"HostRoomTime","on":"room","as":"host","make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":7,"do":["tab:Settings","click:Set…"]},
+ {"board":"HostRoomLobby","on":"room","as":"host","dark":true,"make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":7,"do":["key:p","wait:700","click:Back to lobby…"]},
+ {"board":"HostRoomRetry","on":"room","as":"host","hold":true,"make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":7,"do":["hold:on","click:Close answers","wait:3200"]},
+ {"board":"HostRoomPhone","on":"room","as":"host","make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":7},
+ {"board":"HostRoomPhoneTools","on":"room","as":"host","make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":8,"do":["css:.hr-dock .hr-anchor:nth-child(2) .hr-button"]},
+ {"board":"HostRoomPhoneRetry","on":"room","as":"host","dark":true,"hold":true,"make":{"kind":"tiles","parts":8,"then":"scoreboard"},"players":9,"host":["click:Start the game","wait:1500"],"answer":8,"do":["click:Close answers","wait:900","click:Reveal results","wait:7000","tab:Players","hold:on","css:.hr-dock .hr-primary","wait:3200"]}
+]

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Icon } from '../../../presentation/icons.js';
 import { howToPlayKey, type MinigameKey, type MinigameSettings, type RoomSnapshot, type StepSideView, type TeamDecides } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
 import { CATALOG_TEXTS } from '../../../presentation/catalog.text.js';
@@ -76,14 +77,14 @@ export function StepPhone({ state, stage, offset, canPlay, disabled, onMove }: {
     <div className="step-question">
       <p className="step-ask">{renderer.question(side.view, side.step, settings)}</p>
       {renderer.stake && <div className="step-stake">{renderer.stake(side.step, settings, side.view)}</div>}
-      {who === 'captain' ? <p className="wait-note step-icon-line"><span aria-hidden="true">👑</span> {c('captain', { name: nameOf(state, steps.decides === 'captain' ? side.captainId : team?.captainId ?? null) })}</p>
+      {who === 'captain' ? <p className="wait-note step-icon-line"><Icon name="crown" size={16} /> {c('captain', { name: nameOf(state, steps.decides === 'captain' ? side.captainId : team?.captainId ?? null) })}</p>
         : <>
-          {who === 'vote' && <p className="step-vote-note step-icon-line"><span aria-hidden="true">🗳️</span> {c('teamVote')}{left !== null && <> · <span aria-hidden="true">⏱</span> {c('leftSeconds', { seconds: left })}</>}</p>}
+          {who === 'vote' && <p className="step-vote-note step-icon-line"><Icon name="vote" size={16} /> {c('teamVote')}{left !== null && <> · <Icon name="timer" size={16} /> {c('leftSeconds', { seconds: left })}</>}</p>}
           {who !== 'voted' && <StepChoices renderer={renderer} options={side.options} view={side.view} settings={settings} disabled={disabled}
             onChoose={option => onMove(side.step, option)} />}
           {who !== 'voted' && renderer.extra?.({ view: side.own ?? side.view, settings, disabled, onChoose: option => onMove(side.step, option) })}
           {who === 'voted' && <div className="step-votes" role="status">
-            <p className="step-icon-line"><span aria-hidden="true">✓</span> {c('voted', { count: counted, total })}{left !== null && <> · <span aria-hidden="true">⏱</span> {c('leftSeconds', { seconds: left })}</>}</p>
+            <p className="step-icon-line"><span aria-hidden="true">✓</span> {c('voted', { count: counted, total })}{left !== null && <> · <Icon name="timer" size={16} /> {c('leftSeconds', { seconds: left })}</>}</p>
             <ul className="step-split">{[...side.options, ...side.votes.map(vote => vote.option).filter(option => !side.options!.includes(option))].map(option => { const count = side.votes.find(vote => vote.option === option)?.count ?? 0;
               return <li key={option}><span>{renderer.label(option, side.view, settings)}</span><span className="step-bar" aria-hidden="true"><span style={{ width: `${counted ? Math.round(count / counted * 100) : 0}%` }} /></span><strong>{count}</strong></li>; })}</ul>
             <button type="button" className="step-decide" disabled={disabled} onClick={() => onMove(side.step, side.options![0]!, true)}>{c('decide')}</button>

@@ -32,6 +32,8 @@ export function answeredSeats(players: number, max = 18): { shown: number; more:
 
 /** The host's player list: past 12 players it gets search and filters and three columns where there is room. */
 export const HOST_LIST_SEARCH_FROM = 13;
+/** A phone's Players sheet with search shows this many rows, then “and N more” (board DockPlayers). */
+export const PHONE_PLAYERS_SHOWN = 9;
 export type PlayerFilter = 'all' | 'away';
 export function filterPlayers<T extends { displayName: string; connected: boolean }>(players: readonly T[], query: string, filter: PlayerFilter): T[] {
   const wanted = fold(query.trim());

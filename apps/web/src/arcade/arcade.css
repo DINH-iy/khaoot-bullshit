@@ -161,7 +161,7 @@
 .room .arcade-settings-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 0 14px;
   box-sizing: border-box; border-radius: 14px; border: 1px solid var(--r-line); background: var(--r-card-strong); color: var(--r-text); font-weight: 750; text-align: start; }
 .arcade-settings-row > span { white-space: nowrap; }
-.arcade-settings-row small { color: var(--r-muted); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arcade-settings-row small { color: color-mix(in srgb, var(--r-muted) 80%, var(--r-text)); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .room .arcade-settings-row[data-changed] { border-color: var(--r-accent); } .arcade-settings-row[data-changed] small { color: var(--r-accent); }
 .arcade-settings-row .text-icon { width: 16px; height: 16px; }
 .arcade-game-settings { display: grid; gap: 12px; }

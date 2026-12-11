@@ -115,7 +115,10 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await page.getByRole('button', { name: 'Start the game' }).click();
     await expect(phone.getByRole('timer', { name: 'Time left' })).toHaveText(/^Hurry! 0:\d\d$/);
-    await expect(phone.getByRole('heading', { name: 'Capital of France?' })).toHaveCSS('font-family', /Didot/);
+    // The scene's own title font reaches the phone's stage. (A quiz question is body text on the phone, the shared
+    // screen and in the editor alike, so the font is checked where titles take it from.)
+    await expect(phone.getByRole('heading', { name: 'Capital of France?' })).toBeVisible();
+    await expect(phone.locator('.stage-card')).toHaveCSS('--r-heading-font', /Didot/);
     await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
     await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
     await expect(phone.getByText('Locked in, good luck!')).toBeVisible();

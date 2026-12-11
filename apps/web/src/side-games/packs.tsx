@@ -61,12 +61,14 @@ export function Packs({ sessionId, balance, onBalance, collection, onCollected, 
   const owned = chosen.items.filter(entry => collection.has(entry.key)).length;
   const others = otherItems.filter(entry => collection.has(entry.key));
   const price = forChips ? packPrice(chosen) : 0;
+  // Board Side_packs: the set tabs, the pack, its chances and the collection bar in the middle; the whole collection folds away at the bottom.
   return <div className="side-game packs">
+    <div className="side-stage">
     {/* Which set to open: only before opening or once a pack is done, so a pack is never swapped halfway. */}
     {sets.length > 1 && (!opening || phase === 'done') && <div className="pack-sets" role="radiogroup" aria-label={st('packSet')}>
       {sets.map(set => <button key={set.id} type="button" role="radio" aria-checked={set.id === chosen.id} disabled={busy} className={`pack-set${set.id === chosen.id ? ' chosen' : ''}`} onClick={() => setChosenId(set.id)}>
         <strong>{set.name}</strong>{forChips && set.sale ? <span className="pack-set-sale">{st('off', { percent: set.sale })}</span> : null}
-        <small>{forChips ? <>🪙 {set.sale ? <><s>{set.price.toLocaleString()}</s> {packPrice(set).toLocaleString()}</> : set.price.toLocaleString()} · </> : null}
+        <small>{forChips ? <><Icon name="coins" size={12} /> {set.sale ? <><s>{set.price.toLocaleString()}</s> {packPrice(set).toLocaleString()}</> : set.price.toLocaleString()} · </> : null}
           {set.items.filter(entry => collection.has(entry.key)).length}/{set.items.length}</small></button>)}
     </div>}
     {opening && phase === 'revealing' && <RevealStack opening={opening} item={item} onNext={next} onShowAll={showAll} />}
@@ -80,13 +82,22 @@ export function Packs({ sessionId, balance, onBalance, collection, onCollected, 
     {phase !== 'revealing' && <FoilPack name={chosen.name} priceLabel={price === 0 ? st('openFreePack') : st(opening ? 'openAnother' : 'openFor', { amount: chips(price) })}
       tearing={phase === 'tearing'} busy={busy} disabled={price > 0 && price > balance} onOpen={() => void open()} />}
     {price === 0 && <p className="pack-hint">{st('freePackHint')}</p>}
-    {/* The collection and the chances fold away, so the pack stays the main thing. Items no longer in any pack
+    {phase !== 'revealing' && <>
+      <p className="odds">{st('chances', { list: RARITY_KEYS.filter(key => chosen.chances[key] > 0).map(key => `${rarityName(key)} ${chosen.chances[key]}%`).join(' · ') })}{chosen.godPackOdds > 0 ? st('godOdds', { count: chosen.godPackOdds.toLocaleString() }) : ''}</p>
+      <div className="pack-progress"><p><strong>{st('yourCollection')}</strong><span>{st('ownedOf', { owned, total: chosen.items.length })}</span></p>
+        <progress max={chosen.items.length} value={owned} aria-label={st('ofCount', { name: chosen.name, owned, total: chosen.items.length })} /></div>
+    </>}
+    </div>
+    {/* The whole collection folds away, so the pack stays the main thing. Items no longer in any pack
         on sale show only to whoever has some. */}
-    <details className="pack-collection"><summary>{st('ofCount', { name: chosen.name, owned, total: chosen.items.length })}</summary>
+    {phase !== 'revealing' && <div className="side-controls pack-controls">
+      {/* Board Side_packs: the big button opens the pack (the tear plays); dragging the seal still works. */}
+      <button type="button" className="primary big pack-open" disabled={busy || phase === 'tearing' || (price > 0 && price > balance)} onClick={() => void open()}>
+        {price === 0 ? st('openFreePack') : st(opening ? 'openAnother' : 'openFor', { amount: chips(price) })}</button>
+      <details className="pack-collection"><summary>{st('seeCollection')}</summary>
       <ul className="collection">{chosen.items.map(entry => collectionItem(entry, collection.get(entry.key) ?? 0))}</ul>
       {others.length > 0 && <><h4 className="side-subhead">{st('noLonger')}</h4><ul className="collection">{others.map(entry => collectionItem(entry, collection.get(entry.key) ?? 0))}</ul></>}
-      <p className="odds">{st('chances', { list: RARITY_KEYS.filter(key => chosen.chances[key] > 0).map(key => `${rarityName(key)} ${chosen.chances[key]}%`).join(' · ') })}{chosen.godPackOdds > 0 ? st('godOdds', { count: chosen.godPackOdds.toLocaleString() }) : ''}</p>
-    </details>
+    </details></div>}
   </div>;
 }
 
@@ -99,7 +110,8 @@ function FoilPack({ name, priceLabel, tearing, busy, disabled, onOpen }: {
   useEffect(() => { if (!busy && !tearing) release(); }, [busy, tearing]);
   return <div className="pack-stage">
     <button type="button" className={`foil-pack${tearing ? ' tearing' : ''}`} disabled={disabled || busy || tearing}
-      aria-label={priceLabel} aria-describedby="pack-drag-hint"
+      // The pack is for the finger (drag the seal); the Open button under it is the one for keys and screen readers.
+      aria-hidden="true" tabIndex={-1}
       style={{ '--foil-x': `${pull.x}px`, '--foil-y': `${pull.y}px` } as CSSProperties}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return;
@@ -123,7 +135,7 @@ function FoilPack({ name, priceLabel, tearing, busy, disabled, onOpen }: {
       }}
       onPointerCancel={release}
       onLostPointerCapture={() => { if (grip.current) release(); }}
-      onClick={event => { if (event.detail === 0) onOpen(); }}>
+>
       <span className="foil-top" aria-hidden="true"><span>··············</span></span>
       <span className="foil-body" aria-hidden="true"><span className="foil-shine" /><strong>{name}</strong><small>{priceLabel}</small></span>
     </button>
@@ -156,7 +168,9 @@ function RevealStack({ opening, item, onNext, onShowAll }: { opening: Opening; i
     {/* A flash over the whole sheet for epic and legendary, and confetti for legendary. */}
     {current && big && <span key={`flash-${shown}`} className={`pack-flash flash-${rarity}`} aria-hidden="true" />}
     {current && rarity === 'legendary' && <span key={`confetti-${shown}`} className="pack-confetti" aria-hidden="true">{Array.from({ length: 28 }, (_, index) => <i key={index} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${(index % 7) * 90}ms`, background: ['#ffcf4a', '#ff5fa2', '#7ce0ff', '#c77dff', '#fff'][index % 5] }} />)}</span>}
-    <ol className="pack-row" aria-label={st('shownSoFar')}>{order.slice(0, Math.max(0, shown - 1)).map((key, index) => { const earlier = item(key); return <li key={index} className={`rarity-${earlier?.rarity ?? 'common'}`} title={earlier?.name}><span aria-hidden="true"><ItemArt item={earlier} /></span></li>; })}</ol>
+    <ol className="pack-row" aria-label={st('shownSoFar')}>{order.slice(0, Math.max(0, shown - 1)).map((key, index) => { const earlier = item(key); return <li key={index} className={`rarity-${earlier?.rarity ?? 'common'}`} title={earlier?.name}><span aria-hidden="true"><ItemArt item={earlier} /></span></li>; })}
+      {/* The cards still to come, as on board Side_reveal (the one in your hand counts as shown). */}
+      {Array.from({ length: left }, (_, index) => <li key={`left-${index}`} className="still-to-come" aria-hidden="true">?</li>)}</ol>
     <div className="pack-stack">
       {/* The rest of the stack, face down and all alike (nothing gives away what comes), behind the current card. */}
       {Array.from({ length: Math.min(left, 3) }, (_, index) => <span key={index} className="card-back stacked" style={{ transform: `translate(${(index + 1) * 5}px, ${(index + 1) * 5}px)` }} aria-hidden="true" />)}
@@ -175,6 +189,9 @@ function RevealStack({ opening, item, onNext, onShowAll }: { opening: Opening; i
       </button>
     </div>
     <p className="pack-hint" role="status">{current ? `${rarityName(rarity)}: ${found?.name}. ` : ''}{last ? st('tapAll') : st('tapNext', { count: left })}</p>
-    {!last && <button type="button" className="small-button pack-skip" onClick={onShowAll}><Icon name="zap" /> {st('showAll')}</button>}
+    <div className="reveal-controls">
+      {!last && <button type="button" className="pack-skip" onClick={onShowAll}><Icon name="zap" /> {st('showAll')}</button>}
+      <button type="button" className="primary" onClick={onNext}>{st(last ? 'seeAll' : shown === 0 ? 'firstCard' : 'nextCard')}</button>
+    </div>
   </div>;
 }

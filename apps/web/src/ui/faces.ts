@@ -5,7 +5,7 @@ export function stackFaces<T>(people: readonly T[], max = 5, total = people.leng
 }
 
 // Letter faces until profile pictures arrive: a colour from the name, the same name always the same colour.
-const FACE_COLOURS = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6', '#EA580C', '#0EA5E9', '#65A30D'];
+export const FACE_COLOURS = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6', '#EA580C', '#0EA5E9', '#65A30D'];
 export function faceColour(name: string) {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + char.codePointAt(0)!) >>> 0;

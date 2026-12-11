@@ -23,6 +23,7 @@ import { registerAdminRoutes } from './admin/routes.js';
 import { registerSideGames } from './side-games/routes.js';
 import { registerPackAdminRoutes } from './side-games/pack-admin-routes.js';
 import { registerSiteLook } from './site/look.js';
+import { registerKlipyKeys } from './site/klipy-keys.js';
 import { registerArcade } from './arcade/routes.js';
 import { createLobbies } from './arcade/lobbies.js';
 import { createRounds } from './arcade/rounds.js';
@@ -65,10 +66,11 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
   const identities = new WeakMap<FastifyRequest, Identity>();
   void app.register(helmet, { contentSecurityPolicy: { directives: {
     'upgrade-insecure-requests': config.PUBLIC_ORIGIN.startsWith('https:') ? [] : null,
-    'img-src': ["'self'", 'data:', 'blob:'],
-    'media-src': ["'self'", 'blob:'],
+    // KLIPY GIFs in the chat: phones search KLIPY and load its media straight from KLIPY (its terms; decision 3).
+    'img-src': ["'self'", 'data:', 'blob:', 'https://*.klipy.com'],
+    'media-src': ["'self'", 'blob:', 'https://*.klipy.com'],
     'frame-src': ["'self'", 'https://www.youtube-nocookie.com'],
-    'connect-src': ["'self'", config.PUBLIC_ORIGIN.replace(/^http/, 'ws')],
+    'connect-src': ["'self'", config.PUBLIC_ORIGIN.replace(/^http/, 'ws'), 'https://api.klipy.com'],
   } } });
 
   app.addHook('onRequest', async (request, reply) => {
@@ -158,6 +160,7 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     registerStyleRoutes(app, options.database.client, owner);
     registerPackAdminRoutes(app, options.database.client, config, owner);
     registerSiteLook(app, options.database.client, owner);
+    registerKlipyKeys(app, options.database.client, owner);
     registerMediaLibrary(app, options.database.client, config, owner);
     registerAdminRoutes(app, options.database.client, config, owner, { metrics, database: options.database,
       connections: () => rooms?.io.engine.clientsCount ?? 0, connectedRoomIds: rooms?.connectedRoomIds ?? (() => []) });

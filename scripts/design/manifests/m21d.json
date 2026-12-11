@@ -1,0 +1,142 @@
+[
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "parts": 8
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1200",
+   "click:Close answers",
+   "click:Reveal results",
+   "click:Next",
+   "wait:3000"
+  ],
+  "rounds": [],
+  "board": "DockMenu",
+  "do": [
+   "css:.phone-dock-bar .dock-menu",
+   "wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "parts": 8
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1200",
+   "click:Close answers",
+   "click:Reveal results",
+   "click:Next",
+   "wait:3000"
+  ],
+  "rounds": [],
+  "board": "DockPlayers",
+  "do": [
+   "css:.phone-dock-bar .dock-menu",
+   "wait:500",
+   "css:.phone-dock button:has-text('Players')",
+   "wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "parts": 8
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1200",
+   "click:Close answers",
+   "click:Reveal results",
+   "click:Next",
+   "wait:3000"
+  ],
+  "rounds": [],
+  "board": "DockScores",
+  "do": [
+   "css:.phone-dock-bar .dock-menu",
+   "wait:500",
+   "css:.phone-dock button:has-text('Scores')",
+   "wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "parts": 8
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1200",
+   "click:Close answers",
+   "click:Reveal results",
+   "click:Next",
+   "wait:3000"
+  ],
+  "rounds": [],
+  "board": "DockLeave",
+  "do": [
+   "css:.phone-dock-bar .dock-menu",
+   "wait:500",
+   "css:.phone-menu-footer button:has-text('Leave')",
+   "wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "parts": 8
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1200",
+   "click:Close answers",
+   "click:Reveal results",
+   "click:Next",
+   "wait:3000"
+  ],
+  "rounds": [],
+  "board": "DockReact",
+  "do": [
+   "css:.phone-dock-bar .dock-react",
+   "wait:400",
+   "css:.reaction-tray button >> nth=0",
+   "wait:300",
+   "css:.reaction-tray button >> nth=2",
+   "wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "parts": 8
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1200",
+   "click:Close answers",
+   "click:Reveal results",
+   "wait:2500"
+  ],
+  "rounds": [],
+  "board": "DockBetween",
+  "do": [
+   "wait:500"
+  ]
+ }
+]

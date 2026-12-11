@@ -1,0 +1,216 @@
+[
+ {
+  "board": "MTv_picture",
+  "on": "room",
+  "as": "tv",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Movie night",
+    "scenes": [
+     {
+      "id": "pic",
+      "type": "quiz",
+      "question": "Where was this photo taken?",
+      "answers": [
+       "Tokyo",
+       "Paris",
+       "Seoul",
+       "Osaka"
+      ],
+      "correct": "Tokyo",
+      "seconds": 30,
+      "media": {
+       "id": "$pic",
+       "kind": "image"
+      }
+     }
+    ]
+   },
+   "media": {
+    "$pic": "png:#0ea5e9"
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "MTv_video",
+  "on": "room",
+  "as": "tv",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Movie night",
+    "scenes": [
+     {
+      "id": "vid",
+      "type": "quiz",
+      "question": "What happens next?",
+      "answers": [
+       "He jumps",
+       "He runs",
+       "He hides",
+       "He sings"
+      ],
+      "correct": "He jumps",
+      "seconds": 30,
+      "media": {
+       "id": "$vid",
+       "kind": "video"
+      }
+     }
+    ]
+   },
+   "media": {
+    "$vid": "webm:6"
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "MPhone_watch",
+  "on": "room",
+  "as": "phone",
+  "display": true,
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Movie night",
+    "scenes": [
+     {
+      "id": "watch",
+      "type": "cutscene",
+      "title": "Watch closely",
+      "text": "Eyes up!",
+      "seconds": 20,
+      "media": {
+       "id": "$vid",
+       "kind": "video"
+      }
+     }
+    ]
+   },
+   "media": {
+    "$vid": "webm:6"
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "MPhone_listen",
+  "on": "room",
+  "as": "phone",
+  "display": true,
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Movie night",
+    "scenes": [
+     {
+      "id": "listen",
+      "type": "cutscene",
+      "title": "Listen closely",
+      "text": "Eyes up!",
+      "seconds": 20,
+      "media": {
+       "id": "$song",
+       "kind": "audio"
+      }
+     }
+    ]
+   },
+   "media": {
+    "$song": "wav:20"
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "MPhone_music",
+  "on": "room",
+  "as": "phone",
+  "display": true,
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Movie night",
+    "scenes": [
+     {
+      "id": "song",
+      "type": "quiz",
+      "question": "Who sings this?",
+      "answers": [
+       "Adele",
+       "Duffy",
+       "Amy Winehouse",
+       "Lana Del Rey"
+      ],
+      "correct": "Adele",
+      "seconds": 30,
+      "media": {
+       "id": "$song",
+       "kind": "audio"
+      }
+     }
+    ]
+   },
+   "media": {
+    "$song": "wav:20"
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "MHost",
+  "on": "room",
+  "as": "host",
+  "display": true,
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Movie night",
+    "scenes": [
+     {
+      "id": "vid",
+      "type": "quiz",
+      "question": "What happens next?",
+      "answers": [
+       "He jumps",
+       "He runs",
+       "He hides",
+       "He sings"
+      ],
+      "correct": "He jumps",
+      "seconds": 30,
+      "media": {
+       "id": "$vid",
+       "kind": "video"
+      }
+     }
+    ]
+   },
+   "media": {
+    "$vid": "webm:6"
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ }
+]

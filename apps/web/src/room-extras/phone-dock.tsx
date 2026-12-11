@@ -1,11 +1,12 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { playerNeeded, TEXT_DEFAULTS, type HeadToHeadKey, type PhoneMenuAction, type RoomSnapshot } from '@party/contracts';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { formatRoomCode, playerNeeded, TEXT_DEFAULTS, type HeadToHeadKey, type PhoneMenuAction, type RoomSnapshot } from '@party/contracts';
 import { useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
 import { PhoneFeedbackPanel } from './phone-feedback-panel.js';
 import { biggerText, rumble, rumbleAvailable, rumbleOn, screenEffect, setPhoneFeedback } from './phone-feedback.js';
 import { MicrophoneTest } from './microphone-test.js';
 import { RoomChat } from './chat.js';
+import { GifPicker } from './gif-picker.js';
 import { CHAT_TEXTS } from './chat.text.js';
 import { ReactionTray } from './reactions.js';
 import { ChallengeAlert } from './challenge-alert.js';
@@ -20,9 +21,10 @@ import { roomApi } from '../room/api.js';
 import { EXTRAS_TEXTS } from '../room/extras.text.js';
 import { Icon } from '../presentation/icons.js';
 import { PhoneMenuIcon } from './phone-menu-icon.js';
-import { LeaveRoom } from './leave-room.js';
+import { DOCK_TEXTS } from './dock.text.js';
+import { filterPlayers, HOST_LIST_SEARCH_FROM, PHONE_PLAYERS_SHOWN } from '../ui/growing-lists.js';
 import { BottomSheet } from './bottom-sheet.js';
-import { SideGamesSheet, type SideGame } from '../side-games/side-games.js';
+import { SideGamesSheet, sideGameShortName as sideGameLabel, type SideGame } from '../side-games/side-games.js';
 import { Challenges } from '../side-games/challenges.js';
 import { useSideWallet } from '../side-games/use-side-wallet.js';
 import { useChallenges } from '../side-games/use-challenges.js';
@@ -43,7 +45,7 @@ function PhoneSwitch({ icon, label, hint, on, onChange }: { icon: Parameters<typ
     <button type="button" role="switch" className="phone-switch" aria-checked={on} aria-labelledby={id} onClick={() => onChange(!on)} /></div>;
 }
 
-type Sheet = 'menu' | 'scores' | 'players' | 'react' | 'chat' | 'settings' | 'mic' | 'games' | 'challenges' | 'language' | null;
+type Sheet = 'menu' | 'scores' | 'players' | 'react' | 'chat' | 'gifs' | 'settings' | 'mic' | 'games' | 'challenges' | 'language' | 'leave' | null;
 /**
  * The phone keeps the round on screen and everything else one tap away: the
  * scoreboard (when the host allows it), the players, reactions to the big
@@ -57,14 +59,17 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
 }) {
   // The soundboard shows while the host allows it and the game has sounds.
   const sounding = state.settings.soundboard !== false && (state.view.party?.sounds.length ?? 0) > 0;
-  const t = useText(); const chat = useTexts(CHAT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS);
+  const t = useText(); const chat = useTexts(CHAT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS); const d = useTexts(DOCK_TEXTS);
   const [birthdayError, setBirthdayError] = useState(false); const [birthdayBusy, setBirthdayBusy] = useState(false);
   const language = useLanguage(); const [sheet, setSheet] = useState<Sheet>(null); const [sound, setSoundState] = useState(soundOn);
   // A sheet opened from the menu (or from This phone) has a back arrow to where it came from.
   const [backTo, setBackTo] = useState<Sheet>(null);
   // A head-to-head game picked in the side games list opens a new challenge for it.
   const [challengeGame, setChallengeGame] = useState<HeadToHeadKey | null>(null);
-  const open = (next: Sheet, from: Sheet = null) => { setBackTo(from); if (next !== 'challenges') setChallengeGame(null); setSheet(next); };
+  // Challenge in the Players sheet opens a new challenge against that player.
+  const [challengeWho, setChallengeWho] = useState<string | null>(null);
+  const [playerQuery, setPlayerQuery] = useState('');
+  const open = (next: Sheet, from: Sheet = null) => { setBackTo(from); if (next !== 'challenges') { setChallengeGame(null); setChallengeWho(null); } setSheet(next); };
   const back = backTo ? <button type="button" className="sheet-back" aria-label={x('back')} title={x('back')} onClick={() => open(backTo, backTo === 'settings' ? 'menu' : null)}><Icon name="chevron-left" size={22} /></button> : undefined;
   // This phone: effects on or off (the chosen style is kept), bigger text for the round.
   const [effects, setEffects] = useState(() => screenEffect() !== 'plain');
@@ -84,7 +89,7 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
   const needed = playerNeeded(state.view, state.selfPlayerId);
   const { sessionId } = state.view;
   const { sideGames, chips } = state.settings;
-  const wallet = useSideWallet(sessionId, state.selfPlayerId, sideGames && !needed && (sheet === 'menu' || sheet === 'games'), chips);
+  const wallet = useSideWallet(sessionId, state.selfPlayerId, sideGames && (sheet === 'menu' || sheet === 'games'), chips);
   const challenges = useChallenges(sessionId, state.selfPlayerId, sideGames, chips, challengeTick);
   const close = () => {
     if (sheet === 'games') void challenges.refresh();
@@ -102,8 +107,12 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
   // A dot on Challenge when something changed (an invitation, a move) while the sheet was closed.
   const [seenTick, setSeenTick] = useState(challengeTick);
   useEffect(() => { if (sheet === 'challenges') setSeenTick(challengeTick); }, [sheet, challengeTick]);
+  // The round comes first: when it starts needing this player, an open side game or challenge closes. Opened again during
+  // the round, the side games show paused (board Side_paused) until the round is done with them.
+  const wasNeeded = useRef(needed);
   useEffect(() => {
-    if (!needed || (sheet !== 'games' && sheet !== 'challenges')) return;
+    const started = needed && !wasNeeded.current; wasNeeded.current = needed;
+    if (!started || (sheet !== 'games' && sheet !== 'challenges')) return;
     setSheet(null); setPausedNote(true);
   }, [needed, sheet]);
   // Its own timer: closing the sheet above re-runs that effect, which must not cancel the hiding.
@@ -122,6 +131,24 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
   // Under each name in Players: the team and, when scores are shown, the points (canvas board DockPlayers).
   const playerLine = (id: string) => { const entry = ranked.find(row => row.playerId === id);
     return [state.view.teamStandings?.find(row => row.memberIds.includes(id))?.name, canSeeScores && entry ? x('pointsLine', { points: Math.round(Number(entry.amountMilli) / 1000).toLocaleString() }) : null].filter(Boolean).join(' · '); };
+  const myPoints = canSeeScores && at >= 0 ? Math.round(Number(ranked[at]!.amountMilli) / 1000) : 0;
+  // In the lobby the head says where you are (board LobbyPhoneMore): the room and your points.
+  const lobbyLine = [d('roomLine', { code: formatRoomCode(state.roomCode) }), canSeeScores ? d('points', { points: myPoints.toLocaleString() }) : null].filter(Boolean).join(' · ');
+  // Players (board DockPlayers): search from the host list's size on, the first rows, then “and N more”.
+  const searchable = state.players.length >= HOST_LIST_SEARCH_FROM;
+  const found = searchable ? filterPlayers(state.players, playerQuery, 'all') : state.players;
+  const shownPlayers = searchable && !playerQuery.trim() ? found.slice(0, PHONE_PLAYERS_SHOWN) : found;
+  const canChallenge = sideGames && !needed && !state.arcade;
+  const challengeTile = state.settings.sideGames && <button type="button" aria-disabled={needed} onClick={() => { if (!needed) open('challenges', 'menu'); }}>
+    {icon('challenge')}<small>{x('challenge')}{challengeTick !== seenTick && <span className="dock-dot" aria-label={x('news')} />}</small></button>;
+  const birthdayTile = state.birthdayVote && !state.birthdayVote.ready && <button type="button" disabled={birthdayBusy} aria-pressed={state.birthdayVote.voted} onClick={() => {
+    setBirthdayBusy(true); setBirthdayError(false);
+    void roomApi(`/api/rooms/${state.view.sessionId}/birthday-vote`, { vote: !state.birthdayVote?.voted })
+      .catch(() => setBirthdayError(true)).finally(() => setBirthdayBusy(false));
+  }}>{icon('birthday')}<small>{rounds(state.birthdayVote.voted ? 'unsing' : 'sing')}</small></button>;
+  // Feedback lives in the menu on phones (the edge tab would lie over a round's answers, feedback.css): next to ✕ in a
+  // round, at the end of the footer in the lobby, where the footer has room.
+  const feedbackButton = <button type="button" className="menu-feedback" aria-label={d('feedback')} title={d('feedback')} onClick={() => { close(); openFeedback(); }}><Icon name="flag" size={18} /></button>;
   const languageName = (code: Language) => { try { return new Intl.DisplayNames([language], { type: 'language' }).of(code) ?? code; } catch { return code; } };
   return <>
     {state.birthdayVote?.ready && <p className="side-paused-note" role="status">{rounds('birthdayReady')}</p>}
@@ -132,7 +159,7 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
         Between rounds the full bar; while this phone is needed (answering, playing) the slim one: Menu, React, Break. */}
     <nav className={`phone-dock-bar${needed ? ' slim' : ''}`} aria-label={x('dockLabel')}>
       <button type="button" className="dock-item dock-menu" aria-haspopup="dialog" aria-expanded={sheet === 'menu'} onClick={() => setSheet(sheet === 'menu' ? null : 'menu')}>
-        <span className="dock-icon"><Icon name="menu" size={20} />{news && <span className="dock-dot" aria-label={x('news')} />}</span><small>{x(lobby ? 'more' : 'menu')}</small>
+        <span className="dock-icon"><Icon name="menu" size={20} />{news && <span className="dock-dot" aria-label={x('news')} />}</span><small>{x('menu')}</small>
       </button>
       {!needed && canSeeScores && <button type="button" className="dock-item" aria-haspopup="dialog" aria-expanded={sheet === 'scores'} onClick={() => setSheet(sheet === 'scores' ? null : 'scores')}>
         <span className="dock-icon">{icon('scores')}</span><small>{x('dockScores')}</small></button>}
@@ -146,36 +173,56 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
       {state.settings.breakVotes && state.view.status === 'RUNNING' && <button type="button" className="dock-item" aria-pressed={state.break.voted} onClick={() => onBreak(!state.break.voted)}>
         <span className="dock-icon">{icon('break')}</span><small>{t('break.vote')} {state.break.votes}/{state.break.needed}</small></button>}
     </nav>
-    {sheet === 'menu' && <BottomSheet key="menu" title={x('menu')} onClose={close} resizable>
-      {/* You: place, points and team, and your look one tap away (canvas board DockMenu). */}
-      {me && <div className="menu-me"><Avatar look={me.look} size={44} /><span className="menu-me-text"><strong>{me.displayName}</strong>{meLine && <small>{meLine}</small>}</span>
-        <button type="button" className="menu-me-look" onClick={() => { close(); onChangeLook(); }}>{x('changeLook')}</button></div>}
-      <nav className="phone-dock" aria-label={x('more')}>
-      {canSeeScores && <button type="button" onClick={() => open('scores', 'menu')}>{icon('scores')}<small>{x('dockScores')}</small></button>}
-      <button type="button" onClick={() => open('players', 'menu')}>{icon('players')}<small>{x('dockPlayers')}</small></button>
-      {state.settings.chat && <button type="button" onClick={() => open('chat', 'menu')}>{icon('chat')}<small>{chat('title')}</small></button>}
-      {(state.settings.reactions || sounding) && <button type="button" onClick={() => open('react', 'menu')}>{icon('react')}<small>{x('react')}</small></button>}
-      {state.settings.breakVotes && state.view.status === 'RUNNING' && <button type="button" aria-pressed={state.break.voted} onClick={() => { onBreak(!state.break.voted); close(); }}>
-        {icon('break')}<small>{t('break.vote')} {state.break.votes}/{state.break.needed}</small></button>}
-      {state.settings.sideGames && <button type="button" aria-disabled={needed} onClick={() => { if (!needed) open('games', 'menu'); }}>
-        {icon('games')}<small>{x(needed ? 'gamesPaused' : 'games')}</small></button>}
-      {state.settings.sideGames && <button type="button" aria-disabled={needed} onClick={() => { if (!needed) open('challenges', 'menu'); }}>
-        {icon('challenge')}<small>{x('challenge')}{challengeTick !== seenTick && <span className="dock-dot" aria-label={x('news')} />}</small></button>}
-      {state.birthdayVote && !state.birthdayVote.ready && <button type="button" disabled={birthdayBusy} aria-pressed={state.birthdayVote.voted} onClick={() => {
-        setBirthdayBusy(true); setBirthdayError(false);
-        void roomApi(`/api/rooms/${state.view.sessionId}/birthday-vote`, { vote: !state.birthdayVote?.voted })
-          .catch(() => setBirthdayError(true)).finally(() => setBirthdayBusy(false));
-      }}>{icon('birthday')}<small>{rounds(state.birthdayVote.voted ? 'unsing' : 'sing')}</small></button>}
+    {sheet === 'menu' && <BottomSheet key="menu" title={x('menu')} onClose={close} resizable headless={lobby} actions={lobby ? undefined : feedbackButton}>
+      {/* You: place, points and team, and your look one tap away (boards DockMenu, LobbyPhoneMore). */}
+      {me && <div className={`menu-me${lobby ? ' in-lobby' : ''}`}><Avatar look={me.look} size={lobby ? 40 : 44} /><span className="menu-me-text"><strong>{me.displayName}</strong>
+        {(lobby ? lobbyLine : meLine) && <small>{lobby ? lobbyLine : meLine}</small>}</span>
+        <button type="button" className="menu-me-look" onClick={() => { close(); onChangeLook(); }}>{lobby ? d('editLook') : x('changeLook')}</button></div>}
+      {lobby ? <>
+        {/* The lobby: what you can do during the game, then the side games (board LobbyPhoneMore). */}
+        <h3 className="menu-group">{d('duringGame')}</h3>
+        <nav className="phone-dock" aria-label={d('duringGame')}>
+          {canSeeScores && <button type="button" onClick={() => open('scores', 'menu')}>{icon('scores')}<small>{x('dockScores')}</small></button>}
+          <button type="button" onClick={() => open('players', 'menu')}>{icon('players')}<small>{x('dockPlayers')}</small></button>
+          {state.settings.chat && <button type="button" onClick={() => open('chat', 'menu')}>{icon('chat')}<small>{chat('title')}</small></button>}
+          {state.settings.reactions && <button type="button" onClick={() => open('react', 'menu')}>{icon('react')}<small>{x('react')}</small></button>}
+          {sounding && <button type="button" onClick={() => open('react', 'menu')}>{icon('sound')}<small>{x('dockSounds')}</small></button>}
+          <button type="button" onClick={() => open('mic', 'menu')}><span className="phone-menu-icon" aria-hidden="true"><Icon name="mic" size={22} /></span><small>{d('micTest')}</small></button>
+          <button type="button" onClick={() => open('settings', 'menu')}><span className="phone-menu-icon" aria-hidden="true"><Icon name="sliders-horizontal" size={22} /></span><small>{d('settings')}</small></button>
+          {birthdayTile}
+        </nav>
+        {state.settings.sideGames && <><h3 className="menu-group">{d('sideGames')}</h3>
+          <nav className="phone-dock" aria-label={d('sideGames')}>
+            {(['slots', 'blackjack', 'packs'] as const).map(game => <button key={game} type="button" onClick={() => { setSideGame(game); open('games', 'menu'); }}>{icon(game)}<small>{sideGameLabel(game)}</small></button>)}
+            {challengeTile}
+          </nav></>}
+      </> : <nav className="phone-dock" aria-label={x('more')}>
+        {canSeeScores && <button type="button" onClick={() => open('scores', 'menu')}>{icon('scores')}<small>{x('dockScores')}</small></button>}
+        <button type="button" onClick={() => open('players', 'menu')}>{icon('players')}<small>{x('dockPlayers')}</small></button>
+        {state.settings.chat && <button type="button" onClick={() => open('chat', 'menu')}>{icon('chat')}<small>{chat('title')}</small></button>}
+        {(state.settings.reactions || sounding) && <button type="button" onClick={() => open('react', 'menu')}>{icon('react')}<small>{x('react')}</small></button>}
+        {state.settings.breakVotes && state.view.status === 'RUNNING' && <button type="button" aria-pressed={state.break.voted} onClick={() => { onBreak(!state.break.voted); close(); }}>
+          {icon('break')}<small>{t('break.vote')} {state.break.votes}/{state.break.needed}</small></button>}
+        {state.settings.sideGames && <button type="button" onClick={() => open('games', 'menu')}>
+          {icon('games')}<small>{d('sideGamesPausedTile')}</small></button>}
+        {challengeTile}
+        {birthdayTile}
+      </nav>}
       {birthdayError && <p role="alert">{rounds('birthdayFailed')}</p>}
       {needed && state.settings.sideGames && <p className="menu-note">{x('sidePausedNote')}</p>}
-      <div className="phone-menu-footer">
-        <button type="button" className="menu-settings" onClick={() => open('settings', 'menu')}>{icon('effects')}<small>{x('thisPhone')}</small></button>
+      <div className={`phone-menu-footer${lobby ? ' in-lobby' : ''}`}>
+        {!lobby && <button type="button" className="menu-settings" onClick={() => open('settings', 'menu')}>{icon('effects')}<small>{x('thisPhone')}</small></button>}
         <button type="button" className="menu-language" onClick={() => open('language', 'menu')}>{icon('language')}<small>{LANGUAGES[language]}</small></button>
-        {/* Feedback lives here on phones: the edge tab would lie over a round's answers (feedback.css). */}
-        <button type="button" className="menu-feedback" onClick={() => { close(); openFeedback(); }}><span className="phone-menu-icon" aria-hidden="true"><Icon name="flag" size={22} /></span><small>{translate(PHONE_TEXTS, 'feedback')}</small></button>
-        {!state.arcade && <LeaveRoom>{icon('leave')}<small>{x('leave')}</small></LeaveRoom>}
+        {!state.arcade && <button type="button" className="leave-room" aria-haspopup="dialog" onClick={() => open('leave', 'menu')}><small>{lobby ? d('leaveRoom') : x('leave')}</small></button>}
+        {lobby && feedbackButton}
       </div>
-    </nav></BottomSheet>}
+    </BottomSheet>}
+    {sheet === 'leave' && <BottomSheet title={d('leaveTitle')} onClose={close} leadingAction={back}>
+      {/* Leaving keeps the seat (board DockLeave): the player joins again with the code and taps their name. */}
+      <p className="leave-sheet-text">{myPoints > 0 ? d('leaveText', { points: myPoints.toLocaleString() }) : d('leaveTextNoPoints')}</p>
+      <div className="leave-sheet-actions"><a className="leave-room leave-sheet-go" href="/">{d('leaveConfirm')}</a>
+        <button type="button" className="leave-sheet-stay" onClick={() => (backTo ? open(backTo) : close())}>{d('stay')}</button></div>
+    </BottomSheet>}
     {/* The phone's language: the game's standard texts follow it; what the game's author wrote stays as written. */}
     {sheet === 'language' && <BottomSheet title={translate(PHONE_TEXTS, 'languageTitle')} onClose={close} leadingAction={back}><div className="language-choices" role="group" aria-label={translate(PHONE_TEXTS, 'language')}>
       {(Object.keys(LANGUAGES) as Language[]).map(code => <button key={code} type="button" lang={code} aria-label={LANGUAGES[code]} aria-pressed={language === code} onClick={() => { chooseLanguage(code); close(); }}>
@@ -198,18 +245,27 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
       </section>}
     </BottomSheet>}
     {sheet === 'mic' && <BottomSheet title={x('micTitle')} onClose={close} leadingAction={back}><MicrophoneTest /></BottomSheet>}
-    {sheet === 'scores' && <BottomSheet title={t('scores.title')} onClose={close} leadingAction={back}>{scores}</BottomSheet>}
+    {sheet === 'scores' && <BottomSheet title={x('dockScores')} onClose={close} leadingAction={back}>{lobby && !state.view.standings?.length ? <p className="sheet-note">{d('scoresLater')}</p> : scores}</BottomSheet>}
     {sheet === 'players' && <BottomSheet title={t('players.title', { count: state.players.length })} onClose={close} leadingAction={back}>
-      <ul className="sheet-players">{state.players.map(player => <li key={player.id}><Avatar look={player.look} size={40} /><span className="sheet-player-text"><span>{player.displayName}{player.id === state.selfPlayerId ? x('you') : ''}</span>
-        {playerLine(player.id) && <small>{playerLine(player.id)}</small>}</span>
-        <span className={`dot ${player.connected ? 'on' : 'off'}`} aria-label={x(player.connected ? 'connected' : 'disconnected')} /></li>)}</ul>
-      <button type="button" className="primary" onClick={() => { close(); onChangeLook(); }}>{t('players.changeLook')}</button>
+      {/* Board DockPlayers: search (from the host list's size on), each player with team · points and Challenge. */}
+      {searchable && <label className="sheet-search"><Icon name="search" size={16} /><input type="search" value={playerQuery} placeholder={d('findPlayer')} aria-label={d('findPlayer')}
+        onChange={event => setPlayerQuery(event.target.value)} /></label>}
+      <ul className="sheet-players">{shownPlayers.map(player => { const mine = player.id === state.selfPlayerId; const line = player.connected ? playerLine(player.id) : d('seatKept');
+        return <li key={player.id}><span className="sheet-player-face"><Avatar look={player.look} size={36} />
+          <span className={`dot ${player.connected ? 'on' : 'off'}`} role="img" aria-label={x(player.connected ? 'connected' : 'disconnected')} /></span>
+          <span className="sheet-player-text"><span>{mine ? d('you', { name: player.displayName }) : player.displayName}</span>{line && <small>{line}</small>}</span>
+          {canChallenge && !mine && player.connected && <button type="button" className="sheet-player-challenge" aria-label={d('challengeName', { name: player.displayName })}
+            onClick={() => { setChallengeWho(player.id); setChallengeGame(null); setBackTo('players'); setSheet('challenges'); }}>{d('challenge')}</button>}
+        </li>; })}</ul>
+      {searchable && !playerQuery.trim() && found.length > shownPlayers.length && <p className="sheet-note">{d('morePlayers', { count: found.length - shownPlayers.length })}</p>}
+      {searchable && playerQuery.trim() && !found.length && <p className="sheet-note">{d('noPlayer')}</p>}
     </BottomSheet>}
     {sheet === 'games' && sideGames && <SideGamesSheet title={x('sideGames')} onClose={close} sessionId={sessionId} selfId={state.selfPlayerId}
-      selected={sideGame} onSelect={setSideGame} withChips={chips} icons={state.view.presentation.phoneMenuIcons} state={wallet} onChallenge={game => { setChallengeGame(game); open('challenges', backTo); }} />}
+      selected={sideGame} onSelect={setSideGame} withChips={chips} icons={state.view.presentation.phoneMenuIcons} state={wallet} paused={needed} onChallenge={game => { if (!needed) { setChallengeGame(game); open('challenges', backTo); } }} />}
     {sheet === 'challenges' && sideGames && <Challenges title={x('challenges')} onClose={close}
-      sessionId={sessionId} selfId={state.selfPlayerId} players={state.players} withChips={chips} state={challenges} offset={offset} startWith={challengeGame} />}
-    {sheet === 'chat' && state.settings.chat && <BottomSheet title={chat('title')} onClose={close}><RoomChat state={state} /></BottomSheet>}
+      sessionId={sessionId} selfId={state.selfPlayerId} players={state.players} withChips={chips} state={challenges} offset={offset} startWith={challengeGame} against={challengeWho} />}
+    {sheet === 'chat' && state.settings.chat && <BottomSheet title={chat('title')} onClose={close} leadingAction={back}><RoomChat state={state} onGifs={() => open('gifs', 'chat')} /></BottomSheet>}
+    {sheet === 'gifs' && state.settings.chat && <BottomSheet title={chat('gifs')} onClose={close} leadingAction={back}><GifPicker sessionId={state.view.sessionId} onSent={() => open('chat')} /></BottomSheet>}
     {sheet === 'react' && <BottomSheet title={t('react.open')} onClose={close}><ReactionTray onSend={onReact} choices={state.settings.reactionChoices} limit={state.settings.reactionLimit}
       own={state.view.party?.reactions ?? []} reactions={state.settings.reactions} onSound={onSound}
       sounds={sounding ? { list: state.view.party?.sounds ?? [], waitUntil: soundUntil, offset } : undefined} /></BottomSheet>}

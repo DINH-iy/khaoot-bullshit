@@ -1,0 +1,23 @@
+[
+ {"board":"QPhone_tiles","on":"room","as":"phone","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500"]},
+ {"board":"QPhone_tilesSaved","on":"room","as":"phone","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500"],"do":["css:fieldset .tile >> nth=0","wait:600"]},
+ {"board":"QTv_tiles","on":"room","as":"tv","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500"]},
+ {"board":"RPhone_right","on":"room","as":"phone","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500"],"do":["css:fieldset .tile >> nth=1","wait:500"],"after":["click:Close answers","wait:800","click:Reveal results"]},
+ {"board":"RTv_reveal","on":"room","as":"tv","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500","click:Close answers","wait:800","click:Reveal results","wait:1500"]},
+ {"board":"DockRound","on":"room","as":"phone","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500"]},
+ {"board":"DockBetween","on":"room","as":"phone","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500","click:Close answers","wait:800","click:Reveal results","wait:1500"]},
+ {"board":"DockMenu","on":"room","as":"phone","game":"timed-quiz","players":9,"host":["click:Start the game","wait:1500","click:Close answers","wait:800","click:Reveal results","wait:1500"],"do":["css:nav[aria-label='Phone menu'] button >> nth=0"]},
+ {"board":"DockPlayers","on":"room","as":"phone","players":9,"do":["css:nav[aria-label='Phone menu'] button >> nth=0","css:nav[aria-label='More'] >> text=Players"]},
+ {"board":"DockScores","on":"room","as":"phone","players":9,"do":["css:nav[aria-label='Phone menu'] >> text=Scores"]},
+ {"board":"DockReact","on":"room","as":"phone","players":9,"do":["css:nav[aria-label='Phone menu'] >> text=React"]},
+ {"board":"DockSounds","on":"room","as":"phone","players":9,"do":["css:nav[aria-label='Phone menu'] >> text=Sounds"]},
+ {"board":"DockSettings","on":"room","as":"phone","players":9,"do":["css:nav[aria-label='Phone menu'] button >> nth=0","css:nav[aria-label='More'] >> text=This ph"]},
+ {"board":"DockLeave","on":"room","as":"phone","players":9,"do":["css:nav[aria-label='Phone menu'] button >> nth=0","css:nav[aria-label='More'] >> text=Leave"]},
+ {"board":"LookChar","on":"room","as":"phone","players":2,"do":["label:Change your look"]},
+ {"board":"PatchDesktop","on":"page","path":"/?news"},
+ {"board":"PatchPhone","on":"page","path":"/?news"},
+ {"board":"KeySignIn","on":"page","path":"/","anonymous":true,"do":["text:Have a personal key? Sign in"]},
+ {"board":"FbButton","on":"page","path":"/?host=1"},
+ {"board":"FbPanel","on":"page","path":"/?host=1","do":["click:Feedback"]},
+ {"board":"StNotFound","on":"page","path":"/?room=00000000-0000-4000-8000-000000000000","dark":true}
+]

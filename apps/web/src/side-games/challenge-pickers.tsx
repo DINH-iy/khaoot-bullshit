@@ -35,20 +35,14 @@ export function PickerDialog({ title, onClose, children, footer }: { title: stri
   </dialog>;
 }
 
+/** Who to challenge (board Side_newChallenge): everyone as a tile in a row that scrolls sideways, the chosen one outlined. */
 export function OpponentPicker({ players, value, onChange }: { players: ChallengePlayer[]; value: ChallengePlayer; onChange: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
   return <fieldset className="challenge-options">
     <legend>{st('who')}</legend>
-    <button type="button" className="challenge-picker-trigger" aria-label={st('opponentPicker', { name: value.displayName })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-      <Avatar look={value.look} size={34} /><span>{value.displayName}</span><Icon name="arrow-right" />
-    </button>
-    {open && <PickerDialog title={st('choosePlayer')} onClose={() => setOpen(false)}>
-      <PagedResultList className="challenge-opponent-list" pageSize={9} rows={players.map(player => <li key={player.id}>
-        <button type="button" aria-pressed={player.id === value.id} onClick={() => { onChange(player.id); setOpen(false); }}>
-          <Avatar look={player.look} size={48} /><span>{player.displayName}</span>
-        </button>
-      </li>)} />
-    </PickerDialog>}
+    <ul className="challenge-opponents">{players.map(player => <li key={player.id}>
+      <button type="button" aria-pressed={player.id === value.id} onClick={() => onChange(player.id)}>
+        <Avatar look={player.look} size={44} /><span>{player.displayName}</span>
+      </button></li>)}</ul>
   </fieldset>;
 }
 

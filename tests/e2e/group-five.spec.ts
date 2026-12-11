@@ -35,7 +35,8 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
-    await (await openPhoneMenu(phone)).getByRole('button', { name: 'This phone', exact: true }).click();
+    // In the lobby the menu calls it Settings (board LobbyPhoneMore); the sheet is This phone.
+    await (await openPhoneMenu(phone)).getByRole('button', { name: 'Settings', exact: true }).click();
     const effects = phone.getByRole('dialog', { name: 'This phone', exact: true });
     await expect(effects.getByRole('switch', { name: 'Sound', exact: true })).toBeVisible();
     await chooseOption(effects.getByLabel('Score effect'), 'glow');

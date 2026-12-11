@@ -41,13 +41,17 @@ export function SoloCoin({ sessionId, balance, onBalance, forChips }: {
 
   const pick = (guess: CoinSide) => void flip({ roundId: newId(), guess, bet: forChips ? bet : 0 });
   const won = result && result.guess === result.coin;
+  // Board Side_coin: the coin in the middle, the result pill above the pinned bet row and Heads · Tails.
   return <div className="side-game solo-coin">
+    <div className="side-stage">
     {result && <>
       <CoinReveal key={result.roundId} coin={result.coin} animate />
-      <p key={result.roundId} className="side-outcome" role="status">{won
+      <p key={result.roundId} className={`side-outcome${won ? ' is-win' : ''}`} role="status">{won
         ? result.bet ? st('youWin', { amount: chips(result.payout) }) : t('right')
         : t('wrong')}</p>
     </>}
+    </div>
+    <div className="side-controls">
     {forChips && <>
       <fieldset className="bet-picker" disabled={busy || Boolean(retry)}><legend>{st('bet')}</legend>
         {stakes.map(amount => <label key={amount} className={bet === amount ? 'chosen' : ''}>
@@ -60,5 +64,6 @@ export function SoloCoin({ sessionId, balance, onBalance, forChips }: {
     <CoinChoices disabled={busy || Boolean(retry) || (forChips && bet > balance)} onPick={pick} />
     {error && <p role="alert" className="error">{error}</p>}
     {retry && <button type="button" className="primary" disabled={busy} onClick={() => void flip(retry)}>{t('retry')}</button>}
+    </div>
   </div>;
 }

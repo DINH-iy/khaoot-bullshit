@@ -30,6 +30,8 @@ export const RoomStateSchema = z.object({
   // Breaks: whether players may vote for one, how many must agree, who has voted, and when the running break began.
   breakVotes: z.boolean().default(true), breakPercent: z.number().int().min(10).max(100).default(50), breakVoters: z.array(GameIdSchema).max(200).default([]), breakStartedAt: z.string().datetime().nullable().default(null),
   chat: z.boolean().default(false),
+  // The host shows the scores on the shared screen and phones now (decision 14), between rounds; Next takes them away.
+  scoresShown: z.boolean().default(false),
   reactionLimit: z.number().int().min(1).max(30).default(10), reactionChoices: z.array(z.number().int().min(0).max(REACTIONS.length - 1)).min(1).max(REACTIONS.length).default(REACTIONS.map((_, index) => index)),
   // Side games on the phones while waiting, and whether they use chips (slot machine, blackjack, packs, stakes in challenges).
   // New rooms store both (games on, chips off, unless the game says otherwise); the defaults only cover rooms opened
@@ -180,7 +182,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         await recordRoomChange(tx, sessionId, 'room.settings');
       });
     },
-    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds'>>) {
+    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown'>>) {
       const updated = Object.keys(settings);
       const onlyReveal = updated.length === 1 && updated[0] === 'autoRevealSeconds';
       roomAssert(principal.role === 'host' || (principal.role === 'player' && onlyReveal), 'FORBIDDEN');
@@ -192,6 +194,8 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         // The game's own round-closing rule stays as it is once the game has started.
         const locked = lockedRoomSettings(state, session.status);
         roomAssert(!updated.some(key => (locked as string[]).includes(key) && settings[key as keyof typeof settings] !== state[key as keyof RoomState]), 'INVALID_STATE');
+        // The scores between rounds: only while a game is on (the lobby and the end have their own screens).
+        if (settings.scoresShown) roomAssert(session.status === 'RUNNING' || session.status === 'PAUSED', 'INVALID_STATE');
         if (settings.musicMix) {
           roomAssert(session.status === 'RUNNING' || session.status === 'PAUSED', 'INVALID_STATE');
           const current = await tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { id: true } });

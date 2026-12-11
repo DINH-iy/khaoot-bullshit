@@ -1,0 +1,14 @@
+[
+ {"board":"HostNoSel","on":"page","path":"/?host=1"},
+ {"board":"Host","on":"page","path":"/?host=1","do":["css:.host-card >> nth=0"]},
+ {"board":"HostGames","on":"page","path":"/?host=1#my-games"},
+ {"board":"HostNew","on":"page","path":"/?host=1#my-games","do":["click:New game"]},
+ {"board":"HostImport","on":"page","path":"/?host=1#my-games","dark":true,"do":["click:Import from text"]},
+ {"board":"HostPhone","on":"page","path":"/?host=1"},
+ {"board":"HostPhoneGames","on":"page","path":"/?host=1#my-games","dark":true},
+ {"board":"HostPhoneNew","on":"page","path":"/?host=1#my-games","do":["click:New game"]},
+ {"board":"PatchNotes","on":"page","path":"/?news=1"},
+ {"board":"JoinPhone","on":"page","path":"/","anonymous":true},
+ {"board":"JoinDesktop","on":"page","path":"/","anonymous":true},
+ {"board":"JoinDesktopDark","on":"page","path":"/","anonymous":true,"dark":true}
+]

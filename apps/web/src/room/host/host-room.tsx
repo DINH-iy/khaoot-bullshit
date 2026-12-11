@@ -23,13 +23,15 @@ export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'cl
  * screen as it is now, who answered, the round's tools and one big next step; the room's tabs. On a phone: the screen,
  * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the app's (light or dark); only the shared screen in the frame wears the game's look.
  */
-export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, onReopen, onBreak, onLobby, screen, screenClass, screenStyle,
+export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, onReopen, onBreak, onLobby, onScores, screen, screenClass, screenStyle,
   panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu }: {
   state: RoomSnapshot; stage: Stage | null | undefined; remaining: number | null; disabled: boolean;
   /** The type of the host's action the server has not confirmed in time (it is kept and sent again), or null. */
   unconfirmed: string | null; onSaved: () => void;
   connection: { ok: boolean; slow: boolean }; send: Send; onTimer: (change: TimerChange) => void;
   step: HostStep | null; skip: (() => void) | null; onReopen: ((ms: number | null) => void) | null; onBreak: () => void; onLobby: (() => void) | null;
+  /** The scores on the shared screen and phones now, between rounds (decision 14); null when there is no round. */
+  onScores: ((show: boolean) => void) | null;
   screen: ReactNode; screenClass: string; screenStyle?: CSSProperties | undefined; panels: ReactNode; requests: ReactNode; toasts: ReactNode;
   music: MusicProgress | null | undefined; onError: (message: string) => void; onSettings: () => void; onInvite: () => void;
   menu: readonly MenuItem[]; className: string; style?: CSSProperties | undefined; rootRef?: React.Ref<HTMLElement>; connectionMenu?: ReactNode;
@@ -49,7 +51,11 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const pause = () => send(paused ? 'session.resume' : 'session.pause');
   const now = state.runningOrder?.find(row => row.state === 'now');
   const nextRow = state.runningOrder?.find(row => row.state === 'next');
-  const secondary = step?.kind === 'close' && stage?.input ? { label: t('revealNow'), run: () => { setRevealAfter(stage.id); step.run(); } }
+  const scoresShown = Boolean(state.settings.scoresShown);
+  // The scores between rounds (decision 14): *Show scores first* next to Next once a round is revealed; while they show, *Back to the round*.
+  const secondary = scoresShown && onScores ? { label: t('backToRound'), run: () => onScores(false) }
+    : step?.kind === 'next' && stage?.revealed && onScores ? { label: t('showScoresFirst'), run: () => onScores(true) }
+    : step?.kind === 'close' && stage?.input ? { label: t('revealNow'), run: () => { setRevealAfter(stage.id); step.run(); } }
     : step?.kind === 'reveal' && onReopen ? { label: t('reopen'), run: () => onReopen(30_000) }
     : running && stage && state.view.wheel.canSpin ? { label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), run: () => send('wheel.spin', { stageRunId: stage.id }) } : null;
   const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P' }[step.kind as 'close'] : undefined;
@@ -61,6 +67,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     ...(skip ? [{ key: 'skip', label: t('skip'), icon: 'skip-forward' as const, run: skip, kbd: 'S' }] : []),
     ...(timed && remaining !== null ? [{ key: 'clear', label: t('removeLimit'), icon: 'timer-off' as const, run: () => onTimer({ kind: 'clear' }) }] : []),
     ...(running && stage && state.view.wheel.canSpin && secondary?.label !== t('spin') && secondary?.label !== t('spinAgain') ? [{ key: 'spin', label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), icon: 'ferris-wheel' as const, run: () => send('wheel.spin', { stageRunId: stage.id }) }] : []),
+    ...(onScores && !scoresShown ? [{ key: 'scores', label: t('showScoresNow'), icon: 'trophy' as const, run: () => onScores(true) }] : []),
     ...(running ? [{ key: 'break', label: t('callBreak'), icon: 'cigarette' as const, run: onBreak }] : []),
     ...(onLobby ? [{ key: 'lobby', label: t('backToLobby'), icon: 'log-in' as const, run: () => setAskLobby(true), separated: true }] : []),
     // On a phone the edge tab would lie over the round: Feedback is here instead.
@@ -173,6 +180,7 @@ type T = ReturnType<typeof useTexts<keyof typeof HOST_ROOM_TEXTS.en>>;
 function headingFor(state: RoomSnapshot, stage: Stage | null | undefined, t: T): string {
   if (state.view.status === 'FINISHED') return t('hFinished');
   if (state.break.active) return t('hBreak');
+  if (state.settings.scoresShown) return t('hScores');
   // Paused, the heading still says what the round is at (board HostRoomLobby); the bar says Paused.
   if (!stage) return t(state.view.status === 'PAUSED' ? 'hPaused' : 'hShowing');
   if (stage.teams?.forming) return t('hTeams');

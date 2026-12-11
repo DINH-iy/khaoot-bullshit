@@ -1,0 +1,9 @@
+[
+ {"board":"Ed_course","on":"ed","view":"scene","scene":0,"do":["click:Customize course"]},
+ {"board":"Ed_courseBlocked","on":"ed","view":"scene","scene":0,"do":["click:Customize course"]},
+ {"board":"Ed_brick","on":"ed","view":"scene","scene":1,"do":["click:Edit map"]},
+ {"board":"Ed_pool","on":"ed","view":"scene","scene":3,"do":["click:Configure pool","click:Table"]}
+,
+ {"board":"SceneTypeDuel","on":"ed","view":"scene","scene":3},
+ {"board":"GraphLibrary","on":"ed","view":"scene","do":["click:Game menu","item:Graph library"]}
+]

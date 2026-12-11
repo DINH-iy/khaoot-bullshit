@@ -37,7 +37,10 @@ describe('roles: the owner’s own roles decide what people may do', () => {
     expect((await call('POST', '/api/host/roles', { name: roleName.toUpperCase(), permissions: [] })).json().error.code).toBe('NAME_TAKEN');
     expect((await call('POST', '/api/host/roles', { name: 'Bad', permissions: ['admin.everything'] })).statusCode).toBe(400);
     const sam = await person(quizmaster);
-    expect((await call('GET', '/api/host/access', undefined, sam.cookie)).json().data).toMatchObject({ role: 'editor', permissions: ['games.make', 'rooms.host'] });
+    // The access answer and the host menu carry the person's name (the owner bar shows its initial); the owner alone has none.
+    expect((await call('GET', '/api/host/access', undefined, sam.cookie)).json().data).toMatchObject({ role: 'editor', permissions: ['games.make', 'rooms.host'], name: sam.name });
+    expect((await call('GET', '/api/host', undefined, sam.cookie)).json().data.name).toBe(sam.name);
+    expect((await call('GET', '/api/host/access')).json().data.name).toBeUndefined();
     await newGame(sam.cookie);
     const sessionId = randomUUID();
     expect((await call('POST', '/api/host/rooms', { sessionId, commandId: randomUUID(), gameKey: 'timed-quiz' }, sam.cookie)).statusCode).toBe(200);

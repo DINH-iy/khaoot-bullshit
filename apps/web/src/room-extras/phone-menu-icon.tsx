@@ -8,7 +8,7 @@ const GLYPH_ICON: Record<Glyph, IconName> = {
   minigame: 'gamepad-2', duel: 'swords', sound: 'volume-2', muted: 'volume-x', gear: 'settings',
   cake: 'cake', exit: 'log-out', globe: 'globe',
   reels: 'cherry', cards: 'spade', wheel: 'ferris-wheel', coin: 'coins', gift: 'gift', bars: 'chart-column',
-  phone: 'smartphone', star: 'star', sparkles: 'sparkles', flag: 'flag', heart: 'heart',
+  phone: 'smartphone', star: 'star', sparkles: 'sparkles', flag: 'flag', heart: 'heart', cigarette: 'cigarette',
 };
 
 export function PhoneMenuIcon({ action, icons, muted = false, breakMark }: {

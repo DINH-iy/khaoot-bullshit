@@ -1,4 +1,4 @@
-import { EDITOR_ROLE_ID, VIEWER_ROLE_ID } from '@party/contracts';
+import { EDITOR_ROLE_ID, graphDataKey, VIEWER_ROLE_ID } from '@party/contracts';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../../src/app.js';
@@ -39,9 +39,14 @@ describe('authoring drafts and publishing', () => {
     expect((await call('GET', '/api/host/graphs', undefined, '')).statusCode).toBe(401);
     expect(await listAuthoredGraphs(prisma, author.id, access)).toEqual([]);
     await authoring.share(author.id, shared.gameId, { shares: [{ personId: reader.id, roleId: VIEWER_ROLE_ID }] }, OWNER_ACCESS);
-    expect(await listAuthoredGraphs(prisma, author.id, access)).toEqual([
-      { gameId: shared.gameId, title: 'Shared chart', question: 'Shared chart', label: 'Visits', nodeKey: 'chart', stageKey: 'round', inDraw: false, editable: false },
+    // The index names where each chart is and how to spot a duplicate import (dataKey, source); the chart itself stays in the draft.
+    const listed = await listAuthoredGraphs(prisma, author.id, access);
+    expect(listed).toEqual([
+      { gameId: shared.gameId, title: 'Shared chart', question: 'Shared chart', label: 'Visits', nodeKey: 'chart', stageKey: 'round', inDraw: false, editable: false,
+        dataKey: graphDataKey({ visible: [0, 25], hidden: [62, 79], yLabel: 'Visits' }), sourceUrl: undefined, sourceSeries: undefined },
     ]);
+    expect(listed[0]).not.toHaveProperty('graph');
+    expect(listed[0]).not.toHaveProperty('hidden');
     await authoring.share(author.id, shared.gameId, { shares: [{ personId: reader.id, roleId: EDITOR_ROLE_ID }] }, OWNER_ACCESS);
     expect(await listAuthoredGraphs(prisma, author.id, access)).toMatchObject([{ editable: true }]);
     await authoring.archive(author.id, shared.gameId);
@@ -83,6 +88,14 @@ describe('authoring drafts and publishing', () => {
     expect((await authoring.list(author.id, as(ann))).map(game => game.title)).toEqual(['Ann quiz']);
     // Nothing was lost: every game still has its draft.
     expect(await prisma.gameDraft.count({ where: { gameId: { in: [old.gameId, anns.gameId] } } })).toBe(2);
+  });
+
+  it('starts a blank game with the cigarette break mark; a copy of a built-in game keeps its own', async () => {
+    const author = await creator();
+    const blank = await authoring.create(author.id, { gameId: randomUUID(), title: 'Fresh', startFrom: null });
+    expect((blank.definition as { presentation?: { phoneMenuIcons?: unknown } }).presentation?.phoneMenuIcons).toEqual({ break: 'cigarette' });
+    const copy = await authoring.create(author.id, { gameId: randomUUID(), title: 'Copy', startFrom: 'friday-night-chaos' });
+    expect((copy.definition as { presentation?: { phoneMenuIcons?: { break?: string } } }).presentation?.phoneMenuIcons?.break).toBeUndefined();
   });
 
   it('creates a blank or template game once, even when the request is repeated', async () => {

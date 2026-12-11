@@ -109,8 +109,9 @@ Reasons used below:
 | Built-in covers | Each game in its own style (fonts, stripes, dots) | The board's cover colours as a gradient, the app's font | The built-in games have no look of their own (they play in the default style); the colours are for the cover only, so the stage does not change. |
 | Your games rows | “Your version of a built-in game · 12 scenes”, “made with an AI” | Who made it and the rounds (“By you · 6 rounds”) | No data: the list has no scene count or origin; the owner asked to see who made each game. |
 | Your games status | “Not published” for a game without problems | *Ready to publish* | The board shows both for the same state; *Ready to publish* says what to do. |
+| Open rooms on a phone | “Friday Night Chaos · question 4 of 8” | The game's title only | No data: the room list does not carry the round. |
 | Host cards | *BY YOU* badge on the cover | *by you* under the cover (the badge only says *Not published*) | Owner's request (9 Dec 2026): who made a game, inside the card. |
-| Owner bar | The person's initial in the avatar | O for the owner, E for an editor | No data: the host menu does not know the signed-in person's name. |
+| Owner bar | The person's initial in the avatar | The initial of the signed-in person (11 Dec); O for the owner signed in with the owner key alone | The owner key carries no name; once the owner's browser is also signed in as a person, that name's initial shows. |
 | Owner bar, p. menu | — | Minigame Tryout, Patch notes, Feedback and the admin pages | These had to go somewhere: they were in the old header (the admin pages until the admin sidebar, 9.1). |
 | Full guide, texts | Short texts written for the board (scene types, how it works, teams) | The texts of docs/guides/importing-games.md, word for word | The guide is read from the same file as the AI instructions, so the two never disagree; the board's shorter texts would drift from them. |
 | Full guide, example | “7 scenes, about 20 min” | “8 scenes”, no time | The board's example has 8 scenes in its code; the time is not known without playing it. |
@@ -166,13 +167,41 @@ Reasons used below:
 | Side games | Prediction | Not there | The app has no such side game. |
 | Side games sheet | “Side games · 6”, chips next to the title | No count; (i) and chips on their own row | Space for the (i). |
 | Side game page | Only the chips in the bar | Also (i) and close | The rules and a way out. |
+| Blackjack | Hit and Stand in white text | Dark text on the success and danger colours | Dark text reads on every preset's green and red (the light ones too). |
+| Blackjack | “Dealer · 10 showing”, the rule line on the felt | “Dealer” and the total once shown; no rule line | The app's texts; the rules are in the (i). |
+| Heads or Tails | Coin with an H | The game's own coin faces; “Win the same number…” under the bet | The minigame's coin; the rule stays visible. |
+| Packs | “Open a pack for 160” under the pack | The button, and the seal can still be dragged to tear the pack (“Or drag the seal…”) | Owner's decision 18: both ways open it. |
+| Packs | Set tabs with only the name; “20% off” on the pack | The set buttons also show the price, sale and how many you own | More use per tap; there is one set in most rooms. |
+| Pack reveal | “Legendary!” above the card; the title “Party Beasts pack” | The rarity stamp on the card; the title stays “Packs” | The card's own stamp already says it. |
+| Leaderboard | “Dinny (you)” | Your row outlined, no *(you)* | The outline marks it. |
+| Chips (i) | Its own page titled “Chips” | The (i) of the open game: the page keeps the game's name, and the slot machine's *What pays* is on it | One (i) for the rules and the chips. |
+| Chips (i) | “Best win 400” on the card; 1st place only | No best win (the wallet does not carry it); 2nd and 3rd under 1st; *To start* as a cost | No data; the full rule. |
+| Chips (i) | *Broke? Get 200* always shown | Only when you can take it (under 10 chips) | The server allows a refill only then. |
+| Paused side game | The game open with “Paused: the game needs you right now” | When a round starts the side game closes so the round has the phone; opened again during the round it shows that bar, locked, until the round is done with you | Owner's decision 19: the round comes first. |
+| New challenge | *First to* 1 · 2 · 3; avatars as coloured letters | 1 to 5; the players' own avatars | The game allows up to 5; avatars as everywhere in the app. |
+| New challenge | Game tiles with line icons | The games' own marks on their colours | Game symbols (as in the side games list). |
+| New challenge | No how-to-play text | The chosen game's rules in one small line | Players see what they challenge to. |
+| Challenges | Incoming challenge as a highlighted card on top | The same card in *Challenged you*, with its settings | As before; not compared in its states yet (§3 of OPEN_POINTS). |
 | Chat | No room or team choice | *Room · Team · Private* over the messages | The app has team and private chats. |
 | Chat | — | A small flag beside someone else's message: *Report* | Reporting stays one tap away. |
 | Chat | “Chat, pictures and GIFs disappear…” | “Chat and pictures disappear when the room closes” (the full rule on hover) | No GIFs yet (OPEN_POINTS). |
+| Menu (DockMenu, LobbyPhoneMore) | No Feedback | A flag button next to ✕ in a round, a small square at the end of the lobby's footer | App behaviour: on phones feedback lives in the menu (the edge tab would cover a round's answers). |
+| Menu tiles | Badges with counts on Chat (3) and Packs (2) | A dot on Challenge when something changed; no counts | No data: the phone does not count unread messages or unopened packs. |
+| Menu tiles | Icons in the text colour | Icons in the game's accent (or the game's own menu icons) | Style. |
+| Lobby menu | — | No *Games* tile: the side games open from *Your games* on the lobby page | As the board; a game's own *Games* icon shows on the round menu's *Side games* tile and nowhere in the lobby menu. |
+| Lobby menu | *Vote break* tile | Only in a round | A break can only be voted on while the game runs. |
+| Players | “Joris (captain)” | No *(captain)* | No data: the room's standings do not say who the captain is. |
+| Players | 40 players, search | Search from 13 players on (the host list's rule), then 9 rows and “and N more” | Growing lists (style.md). |
+| Scores sheet foot | “Updated after each reveal. Team scores: swipe left.” | The game's own scores note (“Scores include revealed rounds only.”) | Game's text. |
+| Lobby › Scores | — | “Scores show here after the first round.” | Not on the boards; the sheet was empty. |
 | About this round | Opened from the round's name in a minigame | Opened from the round's name in the head line of a question, vote, party-choice, duel-bet or challenge round on the phone; other rounds keep the (i) next to the round | The quiet head line is only on those rounds yet (minigames are a later step). |
 | About this round | A picture of the minigame in the tile | The kind of round as an icon | Question rounds have no picture. |
 | About this round | A *Scoring* row (“Most taps wins”) | No scoring row | The phone does not get the round's points once it has started. |
 | About this round, head | “Round 6 of 12 · Minigame” | “Round 4 of 8 · <game>” for a scene with parts, else the game's title | Same counting as the head line (§17). |
+| Chat (DockChat) | Your own GIF not shown | Your own GIF sits in your coloured bubble, with the GIF badge | The same as your own photos; it shows which messages are yours. |
+| Chat (DockChat) | Room only | Room · Team · Private tabs above the messages; GIFs and photos only to the room | The chat already had team and private messages; KLIPY GIFs go to the room like photos. |
+| GIF picker (DockGifs) | The list goes on as you scroll | A More button under the last GIFs | Every page is a KLIPY request, and test keys allow 100 an hour: only a tap asks for more. |
+| GIF picker (DockGifs) | “oops” in the box | “Search KLIPY” in the empty box | KLIPY requires this placeholder. |
 
 ## 15 Lobby (host and shared screen)
 
@@ -209,8 +238,8 @@ Reasons used below:
 | Not confirmed yet | The big button keeps its words (“Close answers”) | It says “Not confirmed yet” with a spinner | Owner's request (10 Dec 2026): the button keeps the action and says so. |
 | Not confirmed yet | The time box and *Reveal straight away* as usual | Greyed until the server answers | One host action at a time: a second one could be based on a room that has already changed. |
 | Paused | *Close answers* stays the big step | *Resume* is the big step | The server does not close answers while the room is paused. |
-| Next step when revealed | *Show scores first* next to *Next* | Only *Next* | App behaviour: the room has no “scores before the next round” step; a scoreboard is a scene the author places. |
-| More menu | *Show scores on screen now* | Not there; *Reopen answers without a time limit*, *Call a break* and *Spin the wheel* are | Same; the others are today's host tools that the board has no place for. |
+| Next step when revealed | *Show scores first* next to *Next* | The same; while the scores show, that button says *Back to the round* | Built 11 Dec (decision 14) as a room state, not a step in the game file: Next takes the scores away and goes on. |
+| More menu | *Show scores on screen now* | There, with *Reopen answers without a time limit*, *Call a break* and *Spin the wheel* | The others are today's host tools that the board has no place for. |
 | Scores tab | “After question 3”, *Give or take points…* | “Scores so far”, *Correct scores* | No data: flows branch, rounds have no number; the button is today's text. |
 | Music tab | The song card, volume, *Mixer…*, the playlist | Today's music controls | The mixer is step 6.5 (left for later by the owner). |
 | Players tab | ••• per row | ••• opens the player's tools under the row (rename, new photo, remove picture, take out of the room) | App behaviour: the tools a host has today. |

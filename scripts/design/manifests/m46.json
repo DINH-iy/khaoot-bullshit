@@ -1,0 +1,124 @@
+[
+{
+"board": "StNotFound",
+"on": "page",
+"path": "/nothing-here",
+"dark": true
+},
+{
+"board": "StSlow",
+"on": "page",
+"path": "/?host",
+"pre": [
+"stall:**/api/host"
+],
+"do": [
+"wait:4800"
+]
+},
+{
+"board": "StSkeleton",
+"on": "page",
+"path": "/?host",
+"pre": [
+"stall:**/api/host"
+],
+"do": [
+"wait:600"
+]
+},
+{
+"board": "StToastsDesktop",
+"on": "page",
+"path": "/?components",
+"do": [
+"click:Show an Undo toast",
+"wait:300"
+]
+},
+{
+"board": "StRoomGone",
+"on": "room",
+"as": "phone",
+"players": 3,
+"make": {
+"parts": 2
+},
+"host": [
+"click:Start the game",
+"wait:1200"
+],
+"do": [
+"css:.q-tiles .tile >> nth=1",
+"wait:500"
+],
+"picks": [
+1,
+1
+],
+"after": [
+"click:Close answers",
+"wait:600",
+"click:Reveal results",
+"wait:1200",
+"closeRoom:x",
+"wait:2500"
+]
+},
+{
+"board": "StDenied",
+"on": "room",
+"as": "phone",
+"players": 3,
+"make": {
+"parts": 2
+},
+"host": [
+"click:Start the game",
+"wait:1200"
+],
+"do": [
+"offline:on",
+"wait:8000",
+"takeSeat:Mila",
+"offline:off",
+"wait:5000"
+]
+},
+{
+"board": "StOffline",
+"on": "room",
+"as": "phone",
+"players": 3,
+"make": {
+"parts": 2
+},
+"host": [
+"click:Start the game",
+"wait:1200"
+],
+"do": [
+"offline:on",
+"wait:2500",
+"css:.q-tiles .tile >> nth=1",
+"wait:1500"
+]
+},
+{
+"board": "StTv",
+"on": "room",
+"as": "tv",
+"players": 3,
+"make": {
+"parts": 2
+},
+"host": [
+"click:Start the game",
+"wait:1200"
+],
+"do": [
+"offline:on",
+"wait:6000"
+]
+}
+]

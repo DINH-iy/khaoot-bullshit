@@ -25,7 +25,8 @@ async function chatJpeg(file: File): Promise<{ blob: Blob; width: number; height
 type Channel = ChatSend['channel'];
 const CHANNELS = ['room', 'team', 'private'] as const;
 
-export function RoomChat({ state }: { state: RoomSnapshot }) {
+/** onGifs: opens the GIF picker (board DockGifs) when the owner has added a KLIPY key. */
+export function RoomChat({ state, onGifs }: { state: RoomSnapshot; onGifs?: () => void }) {
   const t = useTexts(CHAT_TEXTS);
   const path = `/api/rooms/${state.view.sessionId}/chat`;
   const host = state.role === 'host';
@@ -86,7 +87,7 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
   const toName = people.find(person => person.value === recipient)?.label ?? '';
   // Phones (board DockChat): bubbles with faces, yours on the right; a short note that it all goes with the room.
   return <div className={host ? 'room-chat' : 'room-chat chat-phone'}>
-    {host ? <p className="hint">{t('retention')}</p> : <p className="chat-note" title={t('retention')}>{t('retentionShort')}</p>}
+    {host ? <p className="hint">{t('retention')}</p> : <p className="chat-note" title={t('retention')}>{t(view?.gifs ? 'retentionShortGifs' : 'retentionShort')}</p>}
     {!host && <div className="chat-channels" role="group" aria-label={t('title')}>
       {CHANNELS.map(value => <button type="button" key={value} aria-pressed={active === value}
         disabled={value === 'team' ? !view?.canTeam : value === 'private' && !people.length}
@@ -107,6 +108,8 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
         {(host || message.from !== me) && <strong>{message.name}</strong>}{host && message.reported && <small>{t('reported')} · {t(message.channel)}</small>}
         {message.picture ? <button type="button" className="chat-picture" aria-label={t('picture', { name: message.name })} onClick={() => setViewing(message)}>
           <img src={pictureUrl(message.picture.id)} width={message.picture.width} height={message.picture.height} alt="" loading="lazy" /></button>
+          : message.gif ? <span className="chat-gif"><img src={message.gif.url} width={message.gif.width} height={message.gif.height} alt={t('gifFrom', { name: message.name })} loading="lazy" referrerPolicy="no-referrer" />
+            <span className="chat-gif-badge" aria-hidden="true">{t('gifBadge')}</span></span>
           : <p>{message.text}</p>}
         {host && state.view.status === 'FINISHED' && state.settings.reactions && message.channel === 'room' &&
           <button type="button" className="small-button" disabled={pending}
@@ -129,6 +132,9 @@ export function RoomChat({ state }: { state: RoomSnapshot }) {
       {active === 'room' && <label className="chat-photo-button" title={t('photo')}><Icon name="image" size={20} /><span className="visually-hidden">{t('photo')}</span>
         <input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/heic" disabled={pending}
           onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void sendPhoto(file); }} /></label>}
+      {/* GIFs from KLIPY, to the whole room, once the owner has added a key (Admin → GIFs). */}
+      {active === 'room' && view?.gifs && onGifs && <button type="button" className="chat-gif-button" aria-haspopup="dialog" aria-label={t('gif')} title={t('gif')} disabled={pending} onClick={onGifs}>
+        <span aria-hidden="true">{t('gifBadge')}</span></button>}
       <input aria-label={t('message')} maxLength={240} value={draft} onChange={event => setDraft(event.target.value)}
         placeholder={active === 'team' ? t('placeholderTeam') : active === 'private' ? t('placeholderPrivate', { name: toName }) : t('placeholder')} />
       <button className="primary chat-send" aria-label={t('send')} title={t('send')} disabled={pending || !view || !draft.trim() || (active === 'private' && !recipient)}><Icon name="arrow-right" size={20} /></button>

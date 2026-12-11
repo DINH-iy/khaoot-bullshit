@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { HEAD_TO_HEAD_GAMES, packPrice, REFILL_CHIPS, type HeadToHeadKey, type PhoneMenuAction, type PhoneMenuIcons, type Wallet } from '@party/contracts';
+import { BETS, HEAD_TO_HEAD_GAMES, packPrice, REFILL_CHIPS, type HeadToHeadKey, type PhoneMenuAction, type PhoneMenuIcons, type Wallet } from '@party/contracts';
 import { GameSymbol } from '../presentation/game-symbol.js';
-import { Icon } from '../presentation/icons.js';
+import { Icon, type IconName } from '../presentation/icons.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { PhoneMenuIcon } from '../room-extras/phone-menu-icon.js';
 import { SlotPays, Slots } from './slots.js';
@@ -26,13 +26,17 @@ export type SideGame = typeof TABS[number]['key'];
 /** The side games themselves (not the packs or the leaderboard), with their icon and name: the lobby's quick picks. */
 export const PLAYABLE_SIDE_GAMES = TABS.filter(entry => entry.key !== 'packs' && entry.key !== 'board');
 export const sideGameName = (game: SideGame) => st(TABS.find(entry => entry.key === game)!.label);
+/** The short name (Slots), for tiles. */
+export const sideGameShortName = (game: SideGame) => st(TABS.find(entry => entry.key === game)!.short);
 
 /** Show the picker immediately. Chip balances, packs and open hands still come from the server. */
-export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, onSelect, withChips, icons, state, onChallenge }: {
+export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, onSelect, withChips, icons, state, onChallenge, paused = false }: {
   title: string; onClose: () => void; sessionId: string; selfId: string | null; selected: SideGame | null; onSelect: (game: SideGame) => void;
   withChips: boolean; icons: PhoneMenuIcons | undefined; state: ReturnType<typeof useSideWallet>;
   /** The head-to-head games in the list open the challenges (play them against someone). */
   onChallenge?: (game: HeadToHeadKey) => void;
+  /** A round needs this player (board Side_paused): the games show where they were, locked, until the round is done with them. */
+  paused?: boolean;
 }) {
   const [info, setInfo] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -78,7 +82,8 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
       {error && <p role="alert" className="error">{error}</p>}
       {showingPicker && <SideGameList picker={picker} tabs={tabs} current={tab} icons={icons} withChips={withChips} onChallenge={onChallenge}
         onPick={key => { moveFocus.current = true; onSelect(key); setPicking(false); setInfo(false); }} />}
-      {!showingPicker && current && <div role="region" aria-label={st(current.label)} aria-busy={!wallet && !state.error}>
+      {/* On a game's page the (i) takes the page (board Side_wallet); back to the game with the (i) again. */}
+      {!showingPicker && current && !(info && wallet) && <div role="region" inert={paused} aria-label={st(current.label)} aria-busy={!wallet && !state.error}>
         {!wallet && (state.error ? <><p role="alert" className="error">{state.error}</p>
           <button type="button" className="small-button" onClick={state.retry}>{st('retry')}</button></> : <p className="hint" role="status">{st('openingGame')}</p>)}
         {wallet && <>
@@ -98,6 +103,7 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
         </>}
       </div>}
     </div> : <p>{st('hostOff')}</p>;
+  const pausedBar = paused && enabled && <p className="side-paused-bar" role="status"><Icon name="pause" size={16} />{st('pausedBar')}</p>;
   // A game that is open fills the screen (canvas page 25): Back to the list, its name, the chips and the (i) on top.
   if (enabled && !showingPicker && current) return <div className="side-page" role="dialog" aria-modal="true" aria-label={`${title}: ${st(current.label)}`}
     onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); moveFocus.current = true; setPicking(true); } }}>
@@ -109,10 +115,11 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
       {about}
       <button type="button" className="sheet-close" aria-label={st('closeGames')} onClick={onClose}><Icon name="x" size={20} /></button>
     </header>
+    {pausedBar}
     <div className="side-page-body">{body}</div>
   </div>;
   return <BottomSheet title={title} onClose={onClose} resizable actions={enabled ? about : undefined}>
-    {body}
+    {pausedBar}{body}
   </BottomSheet>;
 }
 
@@ -157,24 +164,29 @@ function SideGameList({ picker, tabs, current, icons, withChips, onPick, onChall
   </div>;
 }
 
-/** The (i): short blocks with icons and numbers (no paragraphs): the open game's payouts, how to earn chips, prices. */
+/** The (i), board Side_wallet: your chips, then how to earn them and what things cost, one row each with an icon. */
 function SideInfo({ wallet, tab }: { wallet: Wallet; tab: SideGame | undefined }) {
   const forChips = wallet.chips; const { earn, startChips } = wallet.economy;
   const prices = wallet.packSets.map(packPrice); const cheapest = prices.length ? Math.min(...prices) : null;
-  const tile = (icon: string, value: string, label: string) => <li><span className="info-icon" aria-hidden="true">{icon}</span><strong>{value}</strong><small>{label}</small></li>;
+  const row = (icon: IconName, label: string, value: string, note?: string) => <li><Icon name={icon} size={20} />
+    <span>{label}{note && <small>{note}</small>}</span><strong>{value}</strong></li>;
   return <div id="side-info" className="side-info">
+    {forChips && <p className="info-wallet"><small>{st(wallet.account === 'guest' ? 'yourChipsRoom' : 'yourChips')}</small>
+      <strong><Icon name="coins" size={34} />{wallet.balance.toLocaleString()}</strong>
+      {wallet.refills > 0 && <small>{st('broke', { count: wallet.refills }).replace(/^\s*·\s*/, '')}</small>}</p>}
     {tab === 'slots' && <section aria-label={st('whatPays')}><h3>{st('whatPays')}</h3><SlotPays /></section>}
     {forChips ? <>
-      <section aria-label={st('earn')}><h3>{st('earn')}</h3><ul className="info-tiles">
-        {tile('⭐', `${earn.perPoint}`, st('perPoint'))}
-        {tile('🥇', `${earn.place[0]}`, st('places', { second: earn.place[1], third: earn.place[2], played: earn.played }))}
-        {tile('🎮', `${earn.roundWin}`, st('perWin'))}
-        {tile('🕹️', `${earn.arcadeWin}`, st('perArcade'))}
+      <section aria-label={st('earn')}><h3>{st('earn')}</h3><ul className="info-rows">
+        {row('star', st('perPoint'), `+${earn.perPoint}`)}
+        {row('trophy', st('firstPlace'), `+${earn.place[0]}`, st('otherPlaces', { second: earn.place[1], third: earn.place[2], played: earn.played }))}
+        {row('swords', st('perWin'), `+${earn.roundWin}`)}
+        {row('gamepad-2', st('perArcade'), `+${earn.arcadeWin}`)}
       </ul></section>
-      <section aria-label={st('chipsSection')}><ul className="info-tiles">
-        {tile('🪙', `${startChips}`, st('toStart'))}
-        {cheapest !== null && tile('🎁', `${cheapest}`, st(prices.length > 1 ? 'cheapest' : 'aPack'))}
+      <section aria-label={st('costs')}><h3>{st('costs')}</h3><ul className="info-rows costs">
+        {row('coins', st('toStart'), `${startChips}`)}
+        {cheapest !== null && row('gift', st(prices.length > 1 ? 'cheapest' : 'aPack'), `${cheapest}`)}
+        {row('cherry', st('aSpin'), st('fromAmount', { amount: Math.min(...BETS) }))}
       </ul></section>
-    </> : <p className="info-line"><span aria-hidden="true">🎲</span> {st('noChips')}</p>}
+    </> : <p className="info-line"><Icon name="dices" size={18} /> {st('noChips')}</p>}
   </div>;
 }

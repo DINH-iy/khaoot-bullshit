@@ -1,0 +1,135 @@
+[
+ {
+  "board": "QPhone_drawing",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Office party",
+    "scenes": [
+     {
+      "id": "d",
+      "type": "drawing",
+      "question": "Draw your boss as an animal",
+      "seconds": 60
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "QTv_drawing",
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Office party",
+    "scenes": [
+     {
+      "id": "d",
+      "type": "drawing",
+      "question": "Draw your boss as an animal",
+      "seconds": 60
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "QPhone_upload",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Pet show",
+    "scenes": [
+     {
+      "id": "u",
+      "type": "upload",
+      "question": "Show us the cutest pet on your phone",
+      "accept": [
+       "pictures",
+       "gifs",
+       "videos"
+      ],
+      "seconds": 90
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "QPhone_textSaved",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Caption this",
+    "scenes": [
+     {
+      "id": "w",
+      "type": "writing",
+      "question": "Finish it: My boss walks in and\u2026",
+      "seconds": 60
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "answer": 6,
+  "writeMine": true
+ },
+ {
+  "board": "QPhone_listLate",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Music Mayhem",
+    "scenes": [
+     {
+      "id": "l",
+      "type": "quiz",
+      "question": "Which of these was not a Beatle?",
+      "answers": [
+       "John Lennon",
+       "Paul McCartney",
+       "George Harrison",
+       "Ringo Starr",
+       "Pete Best",
+       "Mick Jagger",
+       "Stuart Sutcliffe",
+       "Brian Epstein"
+      ],
+      "correct": "Pete Best",
+      "seconds": 6
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:8000"
+  ]
+ }
+]

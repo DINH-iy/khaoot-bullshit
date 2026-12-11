@@ -41,6 +41,13 @@ describe('room admission security', () => {
     expect(limiter.allow('two', 1)).toBe(true); expect(limiter.allow('three', 1)).toBe(false);
     vi.advanceTimersByTime(60001); expect(limiter.allow('three', 1)).toBe(true);
   });
+  it('counts only failed attempts for sign-in limits, and fails closed when its table is full', () => {
+    vi.useFakeTimers(); const limiter = new RateLimiter(2);
+    expect(limiter.spent('one', 2)).toBe(false); limiter.fail('one'); expect(limiter.spent('one', 2)).toBe(false);
+    limiter.fail('one'); expect(limiter.spent('one', 2)).toBe(true);
+    limiter.fail('two'); expect(limiter.spent('three', 2)).toBe(true);
+    vi.advanceTimersByTime(60001); expect(limiter.spent('one', 2)).toBe(false); expect(limiter.spent('three', 2)).toBe(false);
+  });
   it('requires HTTPS and room secrets in production while never generating an auth bypass', () => {
     expect(() => readConfig({ NODE_ENV: 'production', DATABASE_URL: 'postgresql://localhost/party', AUTH_ISSUER: 'https://id.example', AUTH_AUDIENCE: 'api', AUTH_JWKS_URL: 'https://id.example/keys' })).toThrow('Production requires');
   });

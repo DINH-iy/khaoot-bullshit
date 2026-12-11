@@ -1,0 +1,81 @@
+[
+{
+"board": "RTv_cards",
+"on": "room",
+"as": "tv",
+"players": 5,
+"make": {
+"kind": "drawing",
+"cards": "manual"
+},
+"host": [
+"click:Start the game",
+"wait:2000"
+],
+"answer": 4,
+"after": [
+"css:.hr-primary:visible",
+"wait:1500",
+"css:.hr-primary:visible",
+"wait:3000"
+]
+},
+{
+"board": "RPhone_celebrate",
+"on": "room",
+"as": "phone",
+"players": 4,
+"make": {
+"text": {
+"title": "Music Mayhem",
+"scenes": [
+{
+"id": "teams",
+"type": "pick-teams",
+"title": "Pick your teams",
+"teams": 2,
+"how": "random",
+"next": "q1"
+},
+{
+"id": "q1",
+"type": "quiz",
+"question": "Which year did \u201cThriller\u201d come out?",
+"answers": [
+"1979",
+"1982",
+"1984",
+"1987"
+],
+"correct": "1982",
+"seconds": 30,
+"inTeams": true
+}
+]
+}
+},
+"host": [
+"click:Start the game",
+"wait:2500"
+],
+"do": [],
+"steps": [
+"me|css:.team-celebrate",
+"me|wait:600",
+"me|click:Save",
+"me|wait:600",
+"host|css:.hr-primary:visible",
+"host|wait:2000",
+"host|css:.hr-primary:visible",
+"host|wait:2500",
+"others|tap:0",
+"me|css:.q-tiles .tile >> nth=1",
+"me|css:form button.primary",
+"me|wait:600",
+"host|css:.hr-primary:visible",
+"host|wait:1500",
+"host|css:.hr-primary:visible",
+"me|wait:1200"
+]
+}
+]

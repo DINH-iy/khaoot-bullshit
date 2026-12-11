@@ -1,0 +1,4 @@
+[
+ {"board": "Rm_about", "on": "room", "as": "phone", "players": 9, "make": {"text": {"title": "Music Mayhem", "scenes": [{"id": "q", "type": "quiz", "question": "Which of these was not a Beatle?", "answers": ["John Lennon", "Paul McCartney", "Mick Jagger", "Ringo Starr"], "correct": 3, "seconds": 20}]}},
+  "host": ["click:Start the game", "wait:2500"], "do": ["css:.q-head-about", "wait:600"]}
+]

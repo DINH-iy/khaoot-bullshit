@@ -54,7 +54,7 @@
 @keyframes media-bar { from { scale: 1 .35; } to { scale: 1 1; } }
 .clip-controls.failed .clip-poster > .app-icon:first-child { visibility: hidden; }
 .media-eyes { display: grid; justify-items: center; gap: 8px; padding: 24px 8px; text-align: center; }
-.media-eyes-tile { display: grid; place-items: center; width: 120px; height: 120px; margin-bottom: 14px; border-radius: 28px; background: var(--r-card); font-size: 58px; line-height: 1; }
+.media-eyes-tile { display: grid; place-items: center; width: 120px; height: 120px; margin-bottom: 14px; border-radius: 28px; background: var(--r-card); color: var(--r-accent); line-height: 1; }
 .media-eyes-title { margin: 0; font-size: 26px; font-weight: 800; }
 .media-eyes-text { margin: 0; font-size: 15px; color: var(--r-muted); }
 .media-strip { justify-self: stretch; width: 100%; box-sizing: border-box; }

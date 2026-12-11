@@ -33,7 +33,7 @@ function MediaNote({ role, song = false, answering = false }: { role: Role; song
   // Phones: a strip over the answers while it plays (board MPhone_music), or eyes (ears) up when there is nothing to answer (MPhone_watch, MPhone_listen).
   if (role === 'player' && answering) return <p className="media-strip"><span className="media-strip-bars" aria-hidden="true"><i /><i /><i /><i /></span>{m('playingOnScreen')}</p>;
   if (role === 'player') return <div className="media-eyes">
-    <span className="media-eyes-tile" aria-hidden="true">{song ? '👂' : '👀'}</span>
+    <span className="media-eyes-tile" aria-hidden="true"><Icon name={song ? 'volume-2' : 'eye'} size={56} /></span>
     <p className="media-eyes-title">{m(song ? 'listenTitle' : 'eyesTitle')}</p>
     <p className="media-eyes-text">{t(song ? 'listenScreen' : 'watchScreen')}</p>
   </div>;
@@ -44,7 +44,7 @@ function MediaNote({ role, song = false, answering = false }: { role: Role; song
 export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean }) {
   const m = useTexts(MEDIA_STAGE_TEXTS); const done = left === null ? 0 : 1 - Math.min(1, Math.max(0, left));
   return <div className="media-eyes zoom-eyes">
-    <span className="media-eyes-tile" aria-hidden="true">👀</span>
+    <span className="media-eyes-tile" aria-hidden="true"><Icon name="eye" size={56} /></span>
     <p className="media-eyes-title">{m('eyesTitle')}</p>
     <p className="media-eyes-text">{m(speed ? 'zoomText' : 'zoomTextPlain')}</p>
     <span className="zoom-eyes-bar" role="progressbar" aria-label={m('zoomProgress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done * 100)}><span style={{ width: `${done * 100}%` }} /></span>

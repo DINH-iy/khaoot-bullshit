@@ -584,6 +584,8 @@
   /* Menus and popovers open as a sheet at the bottom, so they always fit. */
   .action-menu-list { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; min-width: 0; width: auto; max-height: 70dvh; overflow: auto; z-index: 70; }
   .editor .action-menu-list.context-menu { left: 12px; right: 12px; top: auto; bottom: 12px; max-height: 70dvh; max-width: none; }
+  /* As a sheet it comes up from the bottom edge instead of growing from its button. */
+  .action-menu-list.ui-pop-in { transform-origin: 50% 100% !important; --pop-direction: 1 !important; }
   .invite-panel, .save-points-panel { position: fixed; grid-area: auto; inset: auto 12px 12px; width: auto; max-height: calc(100% - 24px); }
   /* The map: one row of tools (scrolls sideways if needed), a canvas that fills the screen, the scene panel as a bottom sheet. */
   .flow-tools { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 8px 12px; }
@@ -615,7 +617,7 @@
 /* R1: the top bar's controls share one height and one gap; help is an icon button like the menu. */
 .editor .mode-switch button { min-height: 40px; }
 .editor .action-menu-text { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 10px; font-weight: 600; }
-.action-menu-caret { font-size: .7em; color: var(--e-muted); }
+.action-menu-caret { color: var(--e-muted); }
 .editor .help-button { color: var(--e-text); }
 /* R2: the Tidy up menu sits in the toolbar's flow and opens to the right. */
 .flow-tools .action-menu { margin-left: 0; }

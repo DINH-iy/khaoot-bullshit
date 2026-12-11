@@ -422,6 +422,21 @@ it('keeps room chat opt-in, limits team and private messages to their audiences,
   expect(await messages(cal.cookie)).toEqual([]);
 });
 
+it('lets only the host put the scores on screen between rounds, never in the lobby, and Next takes them away', async () => {
+  const f = await room(); const p = await player(f, 'Ada');
+  const host = await socketFor(f.sessionId, f.cookie); const phone = await socketFor(f.sessionId, p.cookie);
+  const settings = `/api/rooms/${f.sessionId}/settings`;
+  expect((await api(settings, { scoresShown: true }, f.cookie)).statusCode).toBe(403);
+  const stageRunId = (await hostCommand(host, f.sessionId, 'session.start')).stageRunId!;
+  expect((await api(settings, { scoresShown: true }, p.cookie)).statusCode).toBe(403);
+  await hostCommand(host, f.sessionId, 'stage.close', { stageRunId });
+  expect((await api(settings, { scoresShown: true }, f.cookie)).statusCode).toBe(200);
+  expect((await sync(phone, f.sessionId)).settings.scoresShown).toBe(true);
+  // Saved with the room: a restart keeps them on screen; Next takes them away in the same step.
+  expect((await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).state).toMatchObject({ scoresShown: true });
+  await hostCommand(host, f.sessionId, 'stage.advance', { stageRunId });
+  expect((await sync(phone, f.sessionId)).settings.scoresShown).toBeUndefined();
+});
 it('sends a chat photo to the room as a JPEG only, shows it to the room only, and lets the host remove it', async () => {
   const f = await room();
   const [ada, bo] = await Promise.all([player(f, 'Ada'), player(f, 'Bo')]);

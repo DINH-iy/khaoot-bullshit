@@ -20,11 +20,14 @@ test('a tester points at a button and reports it; the owner finds it with its fi
   await panel.getByLabel('What went wrong?').fill(title);
   await panel.getByLabel(/Tell us more/).fill('Took a while after tapping.');
 
-  // Pointing picks the element instead of pressing it: the join form is not sent.
+  // Pointing picks the element instead of pressing it: the Arcade link is not followed. (Join stays disabled
+  // until a real room code is typed, so the link is the join screen's control to point at.)
   await panel.getByRole('button', { name: 'Point at something' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Tap or click the thing you mean' })).toBeVisible();
-  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  const before = page.url();
+  await page.getByRole('link', { name: 'Arcade', exact: true }).filter({ visible: true }).click();
   await expect(panel).toBeVisible();
+  expect(page.url()).toBe(before);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(panel.getByRole('listitem')).toContainText('JoinScreen@room/join-screen.tsx');
   const remove = panel.getByRole('button', { name: 'Remove pointed element 1' });

@@ -85,7 +85,7 @@ export function HostMenu() {
   const restoreBuiltIn = !owner ? undefined : (key: string) => { void roomApi(`/api/host/builtins/${key}/restore`, {}).then(reload).catch(cause => setError(explain(cause))); };
   const openBuiltIn = host ? (key: string) => open(roomApi('/api/host/rooms', { gameKey: key, ...request })) : null;
   const openMine = host ? (gameId: string) => open(roomApi('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() })) : null;
-  return <><OwnerNav current={games ? 'games' : 'host'} role={menu.role} permissions={menu.permissions} title={games ? t('yourGames') : t(host ? 'heroHost' : 'heroEditor')}
+  return <><OwnerNav current={games ? 'games' : 'host'} role={menu.role} permissions={menu.permissions} name={menu.name} title={games ? t('yourGames') : t(host ? 'heroHost' : 'heroEditor')}
     items={may('rooms.rehearse') ? [{ label: t('minigameTryout'), icon: 'gamepad-2', disabled: busy, run: () => open(roomApi('/api/host/minigame-tryout', tryoutRequest), 'bench') }] : []} />
   <main className={`host-page${games ? ' games' : ''}`}>
     {/* Canvas pages 12–14: Host (open rooms, then Choose a game as cards with a panel) and Your games (#my-games: new, import,

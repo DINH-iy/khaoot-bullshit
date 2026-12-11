@@ -138,7 +138,8 @@ function GameCard({ card, selected, onSelect }: { card: Card; selected: boolean;
   const tags = card.features.slice(0, 3); const more = card.features.length - tags.length;
   return <button type="button" className="host-card" aria-pressed={selected} onClick={onSelect}>
     <Cover card={card} />
-    <span className="host-card-body">{card.by && <small className="host-card-by"><Icon name="pencil" size={12} />{card.by}</small>}{meta && <small>{meta}</small>}
+    {/* On a phone the cover sits on the left and the title moves here (board HostPhone); the cover's title still names the button. */}
+    <span className="host-card-body"><span className="host-card-title" aria-hidden="true"><strong>{card.title}</strong>{card.badge && <em>{card.badge}</em>}</span>{card.by && <small className="host-card-by"><Icon name="pencil" size={12} />{card.by}</small>}{meta && <small>{meta}</small>}
       {tags.length > 0 && <span className="host-card-tags">{tags.map(feature => <span key={feature}>{t(FEATURES[feature].label)}</span>)}{more > 0 && <span className="more">+{more}</span>}</span>}</span>
   </button>;
 }

@@ -2,11 +2,11 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 /** The phone keeps everything else behind one Menu button: opens it (if it is not open yet) and returns its tiles. */
 export async function openPhoneMenu(page: Page): Promise<Locator> {
-  // Exact: the join screen's “More options” links must not count as the open menu.
-  const menu = page.getByRole('navigation', { name: 'More', exact: true });
-  // The dock's first button: “More” in the lobby, “Menu” in the game (canvas page 21). Right after joining the dock can
+  // The menu sheet (boards DockMenu, LobbyPhoneMore): its tiles, head and footer.
+  const menu = page.getByRole('dialog', { name: 'Menu', exact: true });
+  // The dock's first button, “Menu” in the lobby and in a game (canvas page 21). Right after joining the dock can
   // be drawn again once the phone knows its seat, which drops a menu opened a moment before: try again until it is open.
-  const button = page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^(Menu|More)/ });
+  const button = page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^Menu/ });
   for (let attempt = 0; attempt < 4 && !(await menu.isVisible()); attempt++) {
     await button.click();
     await menu.waitFor({ state: 'visible', timeout: 2500 }).catch(() => undefined);
@@ -84,7 +84,7 @@ export async function closeRoundsByHand(host: Page) {
 /** Phones keep the scoreboard behind the bottom bar: open it, check what it lists, close it again. */
 export async function expectPhoneScores(page: Page, expected: string[] | string) {
   await (await openPhoneMenu(page)).getByRole('button', { name: 'Scores', exact: true }).click();
-  const sheet = page.getByRole('dialog', { name: 'Scoreboard' });
+  const sheet = page.getByRole('dialog', { name: 'Scores' });
   if (Array.isArray(expected)) await expect(sheet.getByRole('listitem')).toContainText(expected); else await expect(sheet).toContainText(expected);
   await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);
 }
@@ -133,3 +133,6 @@ export async function yourGames(page: Page): Promise<Locator> {
   const list = page.locator('#my-games'); await list.waitFor();
   return list;
 }
+
+/** The host's own screen is a laptop, also when the players' project is a phone (the host on a phone has its own test). */
+export const HOST_SCREEN = { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false } as const;
