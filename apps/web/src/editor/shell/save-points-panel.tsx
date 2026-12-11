@@ -8,7 +8,6 @@ import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { Icon } from '../controls/icons.js';
 import { fromDoc, type Doc } from '../live/document.js';
 import type { DraftState } from './use-draft.js';
-import { SAVE_POINT_TEXTS } from './save-points.text.js';
 import { KEYS } from './bar-model.js';
 
 type Message = { text: string; error: boolean } | null;
@@ -21,7 +20,7 @@ const errorCode = (cause: unknown) => cause instanceof Error ? cause.message : '
  * shared with the other editors, and undone with Undo. The published version stays as it is.
  */
 export function SavePointsPanel({ gameId, d, onClose }: { gameId: string; d: DraftState; onClose: () => void }) {
-  const t = useTexts(SAVE_POINT_TEXTS); const language = useLanguage();
+  const t = useTexts('editor-save-points'); const language = useLanguage();
   const heading = useRef<HTMLHeadingElement>(null); useEffect(() => { heading.current?.focus(); }, []);
   const [list, setList] = useState<{ savePoints: SavePointSummary[]; limit: number }>(); const [loadFailed, setLoadFailed] = useState(false);
   const [name, setName] = useState(''); const [requestId, setRequestId] = useState(newId);

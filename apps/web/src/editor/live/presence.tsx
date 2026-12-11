@@ -1,16 +1,14 @@
 import type { CSSProperties } from 'react';
 import type { EditorPeer } from '@party/contracts';
 import type { LiveState } from './use-live.js';
-import { useTexts } from '../../i18n/texts.js';
-import { SETTINGS_TEXTS } from '../shell/settings.text.js';
-import { SHELL_TEXTS } from '../shell/shell.text.js';
+import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import './presence.css';
 
 // One colour per person, each dark enough for white text.
 const COLORS = ['#c2255c', '#1864ab', '#237032', '#862e9c', '#b03a0a', '#0b7285', '#5f3dc4', '#7a5a00'];
 export const peerColor = (color: number) => COLORS[color % COLORS.length]!;
 const tint = (color: number) => ({ '--peer': peerColor(color) }) as CSSProperties;
-const VIEWS = { flow: 'viewFlow', scene: 'viewScene', look: 'viewLook' } as const satisfies Record<EditorPeer['view'], keyof typeof SHELL_TEXTS.en>;
+const VIEWS = { flow: 'viewFlow', scene: 'viewScene', look: 'viewLook' } as const satisfies Record<EditorPeer['view'], TextKeyOf<'editor-shell'>>;
 export const peersOn = (peers: EditorPeer[], key: string) => peers.filter(peer => peer.selected.includes(key));
 
 /**
@@ -28,12 +26,12 @@ export function PeerDots({ live, max = 3 }: { live: LiveState; max?: number }) {
 }
 /** The same people in words, for screen readers (next to the stack, never inside its button). */
 export function PeerNames({ live }: { live: LiveState }) {
-  const t = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('editor-settings');
   return live.peers.length > 0 ? <ul className="visually-hidden" aria-label={t('alsoEditing')}>{live.peers.map(peer => <li key={peer.id}>{peer.name}</li>)}</ul> : null;
 }
 /** The name others see you by, and everyone else editing now with the editor they are in. */
 export function PeerPanel({ live }: { live: LiveState }) {
-  const t = useTexts(SETTINGS_TEXTS); const v = useTexts(SHELL_TEXTS);
+  const t = useTexts('editor-settings'); const v = useTexts('editor-shell');
   return <div className="peer-panel" style={live.color === null ? undefined : tint(live.color)}>
     <label>{t('yourName')}<input value={live.name} maxLength={40} onChange={event => live.setName(event.target.value)} aria-label={t('yourNameLabel')} /></label>
     {live.peers.length > 0 && <ul className="peer-panel-list" aria-label={t('everyoneEditing')}>{live.peers.map(peer =>

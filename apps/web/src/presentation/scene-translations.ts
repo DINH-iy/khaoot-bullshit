@@ -1,12 +1,14 @@
 import type { SessionView } from '@party/contracts';
 import { withAnswerTranslation, withoutMarks } from './scene-text.js';
 import type { Language } from '../i18n/language.js';
+import { asGameLanguage } from '../i18n/game-language.js';
 
 type Stage = NonNullable<SessionView['stage']>;
 
 /** Translate display labels while keeping all answer keys and round state intact. */
 export function localizeStage(stage: Stage, language: Language): Stage {
-  const translation = stage.translations?.[language];
+  const game = asGameLanguage(language);
+  const translation = game && stage.translations?.[game];
   if (!translation) return stage;
   const label = ({ key, label }: { key: string; label: string }) =>
     Object.hasOwn(translation.labels ?? {}, key) ? translation.labels![key]! : label;

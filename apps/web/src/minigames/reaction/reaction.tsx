@@ -3,7 +3,6 @@ import type { MinigameSettings } from '@party/contracts';
 import { Countdown, type ControllerProps } from '../shared/countdown.js';
 import { useText } from '../../presentation/look.js';
 import { useTexts } from '../../i18n/texts.js';
-import { CONTROL_TEXTS } from '../shared/controls.text.js';
 import './reaction.css';
 
 /**
@@ -11,7 +10,7 @@ import './reaction.css';
  * server announces it, and the phone times the tap from the first frame that shows it.
  */
 export function ReactionPad({ startsAt, goAt, offset, disabled, onResult }: ControllerProps<MinigameSettings<'reaction'>>) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const go = goAt !== null;
+  const t = useText(); const c = useTexts('controls'); const go = goAt !== null;
   const phase = t(go ? 'minigame.go' : 'minigame.wait');
   const cue = c(go ? 'reactionTap' : 'reactionWait');
   const shownAt = useRef<number | null>(null); const done = useRef(false);

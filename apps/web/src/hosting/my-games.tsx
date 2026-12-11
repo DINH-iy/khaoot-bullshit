@@ -1,10 +1,8 @@
-import { SHARE_TEXTS } from '../editor/shell/share.text.js';
 import { useEffect, useRef, useState } from 'react';
 import { DraftSchema, GameActivitySchema, type DefinitionIssue, type GameActivity, type GameEditor, type HostMenu } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
 import { useLanguage } from '../i18n/language.js';
-import { defineTexts, translate, useTexts } from '../i18n/texts.js';
-import { HOSTING_TEXTS } from './hosting.text.js';
+import { translate, useTexts } from '../i18n/texts.js';
 import { HostDialog } from './host-dialog.js';
 import { ImportGame } from './import-game.js';
 import { FullGuide } from './full-guide.js';
@@ -15,18 +13,8 @@ import { Dialog } from '../ui/dialog.js';
 import { coverBackground, madeBy } from './host-games.js';
 
 // The page's own words (boards HostGames, HostPhoneGames). English only for now (OPEN_POINTS.md, language pass).
-const GAMES_EN = {
-  find: 'Find a game', game: 'Game', status: 'Status', edited: 'Last edited', editingNow: 'Editing now', actions: 'Actions', none: 'No game is called “{query}”.',
-  foot: 'Removing a game hides it from this list. Rooms already playing it keep working.', subtitle: 'Make, change and rehearse games. Publish one to host it.',
-  tabsLabel: 'Show', tabMine: 'Your games · {count}', tabShared: 'Shared with you · {count}', tabBuiltIn: 'Built-in · {count}', tabMineShort: 'Yours · {count}', tabSharedShort: 'Shared · {count}', tabBuiltInShort: 'Built-in',
-  noShared: 'No one has shared a game with you yet.', today: 'Today, {time}', yesterday: 'Yesterday', fixInEditor: 'Fix in editor', gameSettings: 'Game settings:',
-  more: 'More for {title}', moreTitle: 'Copy, share, remove', share: 'Share & invite…', makeCopy: 'Make a copy', removeGame: 'Remove…', removeAsk: 'Remove “{title}”?',
-  mainOff: '{action} {title} (fix the problems first)', original: 'Original', yourVersion: 'Your version', yourVersionDraft: 'Your version · not published',
-  editingLabel: 'Editing now: {names}', builtInMeta: 'Built-in game', versionMeta: 'Your version of a built-in game', rounds: '{count} rounds', roundOne: '1 round', sharedBy: 'shared with you',
-} as const;
-const GAMES_TEXTS = defineTexts('host-games-table', GAMES_EN, { nl: GAMES_EN, de: GAMES_EN, ro: GAMES_EN });
 const failures = { REVISION_CONFLICT: 'changedElsewhere', INVALID_DEFINITION: 'stillProblems', NOT_FOUND: 'publishFirst' } as const;
-const explain = (cause: unknown) => translate(HOSTING_TEXTS, failures[(cause instanceof Error ? cause.message : '') as keyof typeof failures] ?? 'didNotWork');
+const explain = (cause: unknown) => translate('hosting', failures[(cause instanceof Error ? cause.message : '') as keyof typeof failures] ?? 'didNotWork');
 type Game = HostMenu['myGames'][number];
 type BuiltIn = HostMenu['games'][number];
 type Tab = 'mine' | 'shared' | 'builtIn';
@@ -63,7 +51,7 @@ function useGameActivity(enabled: boolean) {
 
 /** Short dates as on the board: “Today, 09:12”, “Yesterday”, “24 Nov”, and the year only when it is not this year. */
 function useShortDate() {
-  const language = useLanguage(); const g = useTexts(GAMES_TEXTS);
+  const language = useLanguage(); const g = useTexts('host-games-table');
   return (iso: string) => {
     const date = new Date(iso); const now = new Date();
     const day = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
@@ -76,7 +64,7 @@ function useShortDate() {
 
 /** The ••• of a row: a small menu that grows from its button; closes on Escape, a click outside or a pick. */
 function RowMenu({ label, items }: { label: string; items: ({ label: string; icon: IconName; run: () => void; danger?: boolean; disabled?: boolean } | false | null | undefined)[] }) {
-  const g = useTexts(GAMES_TEXTS);
+  const g = useTexts('host-games-table');
   const [open, setOpen] = useState(false); const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -113,7 +101,7 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
   onOpenBuiltIn?: ((key: string) => void) | null | undefined; onEditBuiltIn?: ((key: string) => void) | undefined; onRestoreBuiltIn?: ((key: string) => void) | undefined;
 }) {
   const [title, setTitle] = useState(''); const [startFrom, setStartFrom] = useState('');
-  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const t = useTexts(HOSTING_TEXTS); const s = useTexts(SHARE_TEXTS); const g = useTexts(GAMES_TEXTS);
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const t = useTexts('hosting'); const s = useTexts('share'); const g = useTexts('host-games-table');
   const activity = useGameActivity(menu.myGames.length > 0);
   const shortDate = useShortDate();
   const editorName = (editor: GameEditor) => editor.kind === 'owner' ? t('ownerEditor') : editor.name;

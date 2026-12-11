@@ -8,8 +8,8 @@ import { Icon } from '../presentation/icons.js';
 import { TryoutControls } from './tryout/controls.js';
 import { PhoneDevicePicker, usePhoneDevice, type PhoneDevice } from '../ui/phone-devices.js';
 import { useTexts } from '../i18n/texts.js';
-import { HOST_TEXTS } from './host.text.js';
 import { BenchQuestions } from './bench-questions.js';
+import { seatName, useBenchStart } from './bench-start.js';
 import './test-bench.css';
 
 const COUNT_KEY = 'party_bench_phones'; const REAL_KEY = 'party_bench_real';
@@ -33,15 +33,13 @@ export function TestBench({ sessionId }: { sessionId: string }) {
   const benchRoom = loaded?.id === activeId ? loaded : undefined;
   const hostAccess = useHostAccess({ enabled: benchRoom?.tryout === true, refreshOnFocus: true });
   const hostHref = hostMenuHref(hostAccess?.role);
-  const t = useTexts(HOST_TEXTS);
+  const t = useTexts('host');
   const editorId = previewEditorId(location.search);
-  // Opened by “Try this question”: the host screen starts the game once every bench phone is in (once per room),
-  // at that question (`at`, `atStage`) when the room holds the whole game.
+  // Opened by “Try this question”: the bench joins its phones and starts the room (at that question, `at` and
+  // `atStage`, when the room holds the whole game) before it shows them, so there is no lobby (bench-start.ts).
   const [autoStart] = useState(() => {
     const params = new URLSearchParams(location.search);
-    if (params.get('start') !== '1') return '';
-    const at = params.get('at'); const stage = params.get('atStage');
-    return `${at ? `&at=${encodeURIComponent(at)}` : ''}${at && stage ? `&atStage=${encodeURIComponent(stage)}` : ''}`;
+    return params.get('start') === '1' ? { at: params.get('at'), stage: params.get('atStage') } : null;
   });
   const changeRoom = (id: string) => {
     const url = new URL(location.href);
@@ -80,6 +78,7 @@ export function TestBench({ sessionId }: { sessionId: string }) {
   const [device] = usePhoneDevice();
   const stage = useRef<HTMLDivElement>(null);
   const fit = useBenchFit(stage, count, device, benchRoom ? `${benchRoom.id}:${benchRoom.tryout === true}` : null);
+  const started = useBenchStart(benchRoom && activeId === sessionId ? benchRoom.id : undefined, benchRoom?.code, count, activeId === sessionId ? autoStart : null);
   if (!benchRoom) return error ? <DidNotLoadPage error={error} /> : null;
   const back = activeId !== sessionId ? <button type="button" className="bench-btn ui-press" onClick={() => changeRoom(sessionId)}><Icon name="chevron-left" size={14} />Back to test bench</button>
     : editorId ? <a className="bench-btn ui-press" href={`/?edit=${editorId}`} onClick={event => {
@@ -114,18 +113,19 @@ export function TestBench({ sessionId }: { sessionId: string }) {
     {benchRoom.tryout && <TryoutControls key={`controls:${benchRoom.id}`} sessionId={benchRoom.id} phones={count} />}
     <div ref={stage} className="bench-stage" key={`frames:${benchRoom.id}`} data-stacked={fit.stacked || undefined}
       style={{ '--bench-host-w': `${fit.hostW}px`, '--bench-phone-w': `${fit.phoneW}px`, '--bench-cols': fit.cols } as CSSProperties}>
+      {!started ? <p className="bench-starting" role="status"><span className="bench-starting-dot" aria-hidden="true" />Getting the question ready…</p> : <>
       <div className="bench-host-side" role="group" aria-label="Host screen">
         <p className="bench-cap"><span>Host screen</span><span className="bench-cap-sub">you, hosting</span></p>
         <div className="bench-frame bench-host-frame" style={{ height: Math.round(fit.hostW * HOST_H / HOST_W) }}>
           <iframe key={real ? 'real' : 'bench'} className="bench-host" title="Host screen" style={{ transform: `scale(${fit.hostW / HOST_W})` }}
-            src={`/?room=${benchRoom.id}&bench=${real ? 'real' : '1'}${autoStart && activeId === sessionId ? `&autostart=${count}${autoStart}` : ''}`} />
+            src={`/?room=${benchRoom.id}&bench=${real ? 'real' : '1'}`} />
         </div>
         <p className="bench-hint">Each phone is its own player and joins by itself. Turn on Real phones too to join with your own phone as well.</p>
       </div>
       <div className="bench-phones" data-count={count} data-scroll={count > 4 || undefined}>
         {Array.from({ length: count }, (_, index) => <BenchPhone key={index} seat={index + 1} code={benchRoom.code} width={fit.phoneW}
           reloadKey={reloads[index + 1] ?? 0} onReload={() => reload(index + 1)} />)}
-      </div>
+      </div></>}
     </div>
   </main>;
 }
@@ -166,7 +166,7 @@ function BenchPhone({ seat, code, width, reloadKey, onReload }: { seat: number; 
   // Portrait: the column's width. Landscape: as tall as a portrait phone is wide would be too small, so it spans both columns.
   const shownW = landscape ? Math.round(width * 2 + 16) : width;
   const scale = shownW / nativeW;
-  const name = `Player ${seat}`;
+  const name = seatName(seat);
   return <figure className={`bench-phone${landscape ? ' bench-phone-landscape' : ''}`} title={device.name}>
     <figcaption className="bench-cap"><span className="bench-grow">{name}</span>
       <button type="button" className="bench-ico bench-ico-sm ui-press" aria-label={`Landscape for ${name}`} title="Landscape" aria-pressed={landscape} onClick={() => setLandscape(value => !value)}><Icon name="rectangle-horizontal" size={14} /></button>

@@ -1,21 +1,9 @@
 import { useState } from 'react';
 import { Dialog } from '../../ui/dialog.js';
 import { Icon } from '../controls/icons.js';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
+import { useTexts } from '../../i18n/texts.js';
 import type { SceneChoice } from '../controls/scene-palette.js';
 import { addScene, cardText, isVotable, optionsOf, SCENE_TYPES, SCENE_VARIANTS, type Definition, type Node, type SceneType, type Stage } from '../model.js';
-
-export const REPLACE_TEXTS = defineTexts('replaceScene', {
-  action: 'Replace scene type', confirm: 'Replace scene',
-  explanation: 'This resets the scene content and replaces its parts. You can undo this change.',
-  votes: 'Change the source of the linked vote before replacing this scene.',
-  routes: 'Keep at most one outgoing connection before changing this party choice.',
-  back: 'Go back',
-}, {
-  nl: { action: 'Scènetype vervangen', confirm: 'Vervang scène', explanation: 'De inhoud en onderdelen worden vervangen. Je kunt dit ongedaan maken.', votes: 'Wijzig de bron van de gekoppelde stemming voordat je deze scène vervangt.', routes: 'Behoud maximaal één uitgaande verbinding voordat je deze keuze wijzigt.', back: 'Terug' },
-  de: { action: 'Szenentyp ersetzen', confirm: 'Szene ersetzen', explanation: 'Inhalt und Teile werden ersetzt. Du kannst die Änderung rückgängig machen.', votes: 'Ändere vor dem Ersetzen die Quelle der verknüpften Abstimmung.', routes: 'Behalte höchstens eine ausgehende Verbindung, bevor du diese Auswahl änderst.', back: 'Zurück' },
-  ro: { action: 'Înlocuiește tipul de scenă', confirm: 'Înlocuiește scena', explanation: 'Conținutul și părțile vor fi înlocuite. Poți anula această modificare.', votes: 'Schimbă sursa votului legat înainte de a înlocui scena.', routes: 'Păstrează cel mult o legătură de ieșire înainte de a schimba această alegere.', back: 'Înapoi' },
-});
 
 export function replaceScene(definition: Definition, node: Node, choice: SceneChoice): Definition | 'votes' | 'routes' {
   const outgoing = definition.edges.filter(edge => edge.from === node.key);
@@ -52,7 +40,7 @@ export function replaceScene(definition: Definition, node: Node, choice: SceneCh
 export function ReplaceSceneDialog({ definition, node, onChange, onClose }: {
   definition: Definition; node: Node; onChange: (next: Definition) => void; onClose: () => void;
 }) {
-  const t = useTexts(REPLACE_TEXTS);
+  const t = useTexts('replaceScene');
   const [type, setType] = useState<SceneType>();
   const choice: SceneChoice | undefined = type ? { type, ...(SCENE_VARIANTS[type]?.[0] ? { variant: SCENE_VARIANTS[type]![0]!.key } : {}) } : undefined;
   const next = choice && replaceScene(definition, node, choice);

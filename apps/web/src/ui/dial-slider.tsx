@@ -1,18 +1,12 @@
 import { type CSSProperties } from 'react';
-import { defineTexts, useTexts } from '../i18n/texts.js';
+import { useTexts } from '../i18n/texts.js';
 import './game-slider.css';
 import './dial-slider.css';
-
-const TEXTS = defineTexts('dial slider', { less: 'Previous value', more: 'Next value' }, {
-  nl: { less: 'Vorige waarde', more: 'Volgende waarde' },
-  de: { less: 'Vorheriger Wert', more: 'Nächster Wert' },
-  ro: { less: 'Valoarea anterioară', more: 'Valoarea următoare' },
-});
 
 export function DialSlider({ id, labels, value, onChange }: {
   id: string; labels: readonly string[]; value: number; onChange: (value: number) => void;
 }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('dial-slider');
   const last = labels.length - 1;
   const positions = [...new Set([0, Math.round(last / 2), last])];
   const position = last > 0 ? value / last * 100 : 0;

@@ -1,17 +1,14 @@
-import { SEQUENCE_TEXTS } from '../../../presentation/track-sequence.text.js';
 import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_SONGS, MediaLibrarySchema, musicMixDefaults, sceneMediaUrl, type GameMusic, type GameRoomSettings, type LibraryItem, type SceneMusic } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
 import { Segmented } from '../../controls/segmented.js';
 import { Icon } from '../../controls/icons.js';
 import type { Definition, Stage } from '../../model.js';
-import { translate, useTexts } from '../../../i18n/texts.js';
-import { AUDIO_CONTROL_TEXTS, MixLevels, MusicTimingFields } from '../../../room-extras/audio-controls.js';
-import { MEDIA_TEXTS } from './media.text.js';
-const t = (key: keyof typeof MEDIA_TEXTS.en, values?: Record<string, string | number>) => translate(MEDIA_TEXTS, key, values);
+import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
+import { MixLevels, MusicTimingFields } from '../../../room-extras/audio-controls.js';
+const t = (key: TextKeyOf<'editor-media'>, values?: Record<string, string | number>) => translate('editor-media', key, values);
 import { MediaLibraryDialog } from './media-field.js';
 import { SongPicker } from './song-picker.js';
-import { PANEL_TEXTS } from '../panel.text.js';
 import { TrackSequence } from "../../../presentation/track-sequence.js";
 import { AudioDialog, AudioPlayer, AudioPlayerButton } from '../../../presentation/audio-player.js';
 
@@ -34,13 +31,13 @@ function useSongNames(ids: string[]) {
 
 /** Game settings → Music: the background playlist, in play order. */
 export function GameMusicFields({ definition, onChange }: { definition: Definition; onChange: (next: Definition, group?: string) => void }) {
-  const seq = useTexts(SEQUENCE_TEXTS);
-  const controls = useTexts(AUDIO_CONTROL_TEXTS);
+  const seq = useTexts('music-timeline');
+  const controls = useTexts('audio-controls');
   const tracks = ((definition['music'] as { tracks?: Track[] } | undefined)?.tracks ?? []);
   const room = (definition['room'] as GameRoomSettings | undefined) ?? {};
   const [arranging, setArranging] = useState(false);
   const [adding, setAdding] = useState(false); const name = useSongNames(tracks.map(track => track.id));
-  const [picking, setPicking] = useState(false); const closePicker = useCallback(() => setPicking(false), []); const panel = useTexts(PANEL_TEXTS);
+  const [picking, setPicking] = useState(false); const closePicker = useCallback(() => setPicking(false), []); const panel = useTexts('scene-panel');
   const music = definition['music'] as { tracks?: Track[]; shuffle?: boolean; fade?: boolean } | undefined;
   const options = { ...(music?.shuffle ? { shuffle: true } : {}), ...(music?.fade ? { fade: true } : {}) };
   const set = (next: Track[], extra: { shuffle?: boolean; fade?: boolean } = options) => { const copy = { ...definition }; if (next.length) copy['music'] = { tracks: next, ...extra }; else delete copy['music']; onChange(copy, 'music'); };
@@ -95,8 +92,8 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
 export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange }: {
   stage: Stage; definition: Definition; onChange: (next: Stage) => void; onPlaylistChange: (next: Definition, group?: string) => void;
 }) {
-  const seq = useTexts(SEQUENCE_TEXTS);
-  const controls = useTexts(AUDIO_CONTROL_TEXTS);
+  const seq = useTexts('music-timeline');
+  const controls = useTexts('audio-controls');
   const music = (stage['music'] as SceneMusic | undefined) ?? { mode: 'keep' };
   const { mode } = music;
   const own = mode === 'play' ? music : undefined;

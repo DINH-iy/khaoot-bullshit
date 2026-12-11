@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DraftSchema } from '@party/contracts';
 import guide from '../../../../docs/guides/importing-games.md?raw';
 import { newId, roomApi } from '../room/api.js';
-import { defineTexts, useTexts } from '../i18n/texts.js';
+import { useTexts } from '../i18n/texts.js';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { aiInstructions } from './import-game.js';
 import { blockAfter, codeIn, fieldNames, inline, Markdown, sectionOf, tableRows } from './guide-markdown.js';
@@ -10,23 +10,6 @@ import './full-guide.css';
 
 // Boards Guide, GuideTypes, GuideHow, GuidePhone, GuidePhoneTeams. Every fact comes from docs/guides/importing-games.md (the
 // same file the app copies for an AI); only the frame's words are here. English only, as the guide itself.
-const GUIDE_EN = {
-  title: 'Guide: games from text', short: 'Guide', back: 'Back to import', close: 'Close the guide', copyAi: 'Copy instructions for an AI', copied: 'Instructions copied',
-  copy: 'Copy', copiedShort: 'Copied', parts: 'Parts of the guide',
-  how: 'How it works', howSub: 'Make a whole game in one go, by hand or with an AI such as Claude or ChatGPT.',
-  needed: 'What’s needed', neededSub: 'JSON with a title and a list of scenes. Everything else has a sensible default.',
-  types: 'Scene types', typesSub: '{count} kinds of scene. Each needs a “type” and its text; the fields below are the ones you’ll use most.',
-  rules: 'Rules', rulesSub: 'What every game must follow. The editor explains any break.',
-  teams: 'Teams', teamsSub: 'Optional. Teams are made in a scene, so you can make them more than once.',
-  look: 'Look & feel', lookSub: 'Optional: a style, your own texts and animations; pictures, songs and music.',
-  example: 'Full example', exampleSub: 'A complete game you can copy, change or import as it is. Point at a scene on either side to see where it is.',
-  tips: 'Tips', tipsSub: 'Getting the game you want out of an AI.',
-  topLevel: 'The whole game', everyScene: 'Every scene can have', placesTitle: 'Points by place',
-  lines: '{name} · {count} lines', youGet: 'What you get · {count} scenes', pointAt: 'Point at a scene to highlight its lines in the code, or the other way round.',
-  importExample: 'Import this example as a draft', importing: 'Importing…', importFailed: 'Importing did not work. Check the server is running and try again.',
-  seconds: '{count} s', points: '{count} points', perVote: '{count} per vote', voteOn: 'Vote on “{id}”', everyone: 'everyone votes',
-} as const;
-const GUIDE_TEXTS = defineTexts('full-guide', GUIDE_EN, { nl: GUIDE_EN, de: GUIDE_EN, ro: GUIDE_EN });
 type Part = 'how' | 'needed' | 'types' | 'rules' | 'teams' | 'look' | 'example' | 'tips';
 const PARTS: Part[] = ['how', 'needed', 'types', 'rules', 'teams', 'look', 'example', 'tips'];
 
@@ -62,7 +45,7 @@ function useCopy() {
 
 /** A code block with Copy, as in the guide's Teams and Look & feel parts. */
 function CodeBlock({ source }: { source: string }) {
-  const g = useTexts(GUIDE_TEXTS); const { copied, copy } = useCopy();
+  const g = useTexts('full-guide'); const { copied, copy } = useCopy();
   return <div className="guide-code"><button type="button" className="guide-copy ui-press" onClick={() => copy(source)}>{g(copied ? 'copiedShort' : 'copy')}</button>
     <pre tabIndex={0}><code>{source.split('\n').map((line, index) => <span key={index} className="line"><JsonLine line={line} />{'\n'}</span>)}</code></pre></div>;
 }
@@ -72,7 +55,7 @@ type Scene = { id: string; type: string; title?: string; question?: string; seco
 
 /** The example: its code with line numbers on the left, the scenes it makes on the right, each pointing at the other. */
 function Example({ canImport }: { canImport: boolean }) {
-  const g = useTexts(GUIDE_TEXTS); const { copied, copy } = useCopy();
+  const g = useTexts('full-guide'); const { copied, copy } = useCopy();
   const source = useMemo(() => codeIn(sectionOf(guide, '## Full example')), []);
   const lines = source.split('\n');
   const scenes = useMemo(() => { try { return (JSON.parse(source) as { scenes: Scene[] }).scenes; } catch { return []; } }, [source]);
@@ -155,7 +138,7 @@ function HowItWorks() {
 
 /** Every part of the guide, from the file. */
 function Part({ part, canImport }: { part: Part; canImport: boolean }) {
-  const g = useTexts(GUIDE_TEXTS);
+  const g = useTexts('full-guide');
   if (part === 'how') return <HowItWorks />;
   if (part === 'needed') return <>{md(sectionOf(guide, '## What is needed'))}
     <h3 className="guide-sub">{g('topLevel')}</h3>{md(blockAfter(guide, 'Top level:'))}
@@ -177,7 +160,7 @@ function Part({ part, canImport }: { part: Part; canImport: boolean }) {
  * a phone), Copy instructions for an AI at the foot, and the chosen part on the right. Opens over Import; Back to import closes it.
  */
 export function FullGuide({ onClose, canImport, start = 'how' }: { onClose: () => void; canImport: boolean; start?: Part }) {
-  const g = useTexts(GUIDE_TEXTS); const dialog = useRef<HTMLDialogElement>(null); const body = useRef<HTMLDivElement>(null);
+  const g = useTexts('full-guide'); const dialog = useRef<HTMLDialogElement>(null); const body = useRef<HTMLDivElement>(null);
   const [part, setPart] = useState<Part>(start); const { copied, copy } = useCopy();
   useEffect(() => { dialog.current?.showModal(); }, []);
   useEffect(() => { body.current?.scrollTo(0, 0); }, [part]);

@@ -3,12 +3,11 @@ import { contrast, type FullTheme } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { defaultTimerColors, useText, useThemeStyle } from '../../presentation/look.js';
 import { TimerReadout } from '../../room/stage-timer.js';
-import { LOOK_TEXTS } from './look.text.js';
 
 const PREVIEW_DURATION_MS = 10_000;
 
 export function TimerPreview({ theme }: { theme: FullTheme }) {
-  const t = useTexts(LOOK_TEXTS);
+  const t = useTexts('editor-look');
   const text = useText();
   const style = useThemeStyle(theme);
   const foreground = defaultTimerColors(theme.colors).time;

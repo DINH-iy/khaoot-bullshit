@@ -4,7 +4,6 @@ import guide from '../../../../docs/guides/importing-games.md?raw';
 import { newId, roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { rich } from '../i18n/rich.js';
-import { HOSTING_TEXTS } from './hosting.text.js';
 import { Icon } from '../editor/controls/icons.js';
 
 // The instructions an AI needs: the marked section of the guide, so the app and the guide never disagree.
@@ -15,7 +14,7 @@ export const aiInstructions = (() => {
 
 /** Create a game from pasted text, for example a game an AI wrote from the copied instructions. */
 export function ImportGame({ onGuide }: { onGuide?: () => void } = {}) {
-  const t = useTexts(HOSTING_TEXTS);
+  const t = useTexts('hosting');
   const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [copied, setCopied] = useState(false);
   const copy = () => { void navigator.clipboard.writeText(aiInstructions).then(() => setCopied(true), () => setMessage(t('copyBlocked'))); };
   const submit = () => {

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { DEFAULT_POOL_FELT, DEFAULT_POOL_SHOT_SECONDS, DEFAULT_POOL_START, POOL_SHOT_SECONDS, type HeadToHeadSettings } from '@party/contracts';
 import { PoolBehaviorFields } from '../head-to-head/eight-ball/behavior-fields.js';
 import { PoolFeltFields } from '../head-to-head/eight-ball/felt-fields.js';
-import { HOSTED_POOL_TEXTS } from '../head-to-head/eight-ball/hosted.text.js';
 import { PoolStartFields } from '../head-to-head/eight-ball/start-fields.js';
 import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
@@ -12,7 +11,7 @@ import { st } from './side-api.js';
 type PoolSettings = HeadToHeadSettings<'eight-ball'>;
 
 export function PoolChallengeSettings({ value, onChange }: { value: PoolSettings; onChange: (next: PoolSettings) => void }) {
-  const t = useTexts(HOSTED_POOL_TEXTS);
+  const t = useTexts('hosted-pool');
   const [draft, setDraft] = useState<PoolSettings>();
   const close = () => setDraft(undefined);
 

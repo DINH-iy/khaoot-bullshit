@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { defaultLook, TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
 import { ColorPicker } from '../ui/color-picker.js';
-import { DRAWING_TEXTS } from '../drawing/drawing.text.js';
 import { Avatar } from '../players/avatar.js';
-import { translate, useTexts } from '../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { CelebrationPicker } from './celebration.js';
-import { CELEBRATION_TEXTS } from './celebration.text.js';
-import { PLAY_TEXTS } from './play.text.js';
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { formatPoints } from './results.js';
-import { SOCIAL_TEXTS } from './social.text.js';
 import { Icon } from '../presentation/icons.js';
 import { useText } from '../presentation/look.js';
 import './social-stages.css';
@@ -19,15 +15,15 @@ type Teams = NonNullable<Stage['teams']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
 const nameOf = (state: RoomSnapshot, playerId: string) => state.players.find(player => player.id === playerId)?.displayName ?? p('formerPlayer');
 const list = (state: RoomSnapshot, ids: string[]) => ids.length ? ids.map(id => nameOf(state, id)).join(', ') : p('nobodyYet');
-const how = { random: 'tRandom', skill: 'tSkill', host: 'tHost', players: 'tPlayers' } as const satisfies Record<Teams['formation'], keyof typeof PLAY_TEXTS.en>;
-const pointsText = { team: 'pTeam', members: 'pMembers', both: 'pBoth' } as const satisfies Record<Teams['points'], keyof typeof PLAY_TEXTS.en>;
+const how = { random: 'tRandom', skill: 'tSkill', host: 'tHost', players: 'tPlayers' } as const satisfies Record<Teams['formation'], TextKeyOf<'play'>>;
+const pointsText = { team: 'pTeam', members: 'pMembers', both: 'pBoth' } as const satisfies Record<Teams['points'], TextKeyOf<'play'>>;
 
 export const captainAnswers = (teams: Teams | null) => Boolean(teams && !teams.forming && teams.answers === 'captain');
 export const ownTeam = (teams: Teams | null) => teams?.teams.find(team => team.index === teams.ownTeamIndex);
 
 /** The names of the team colours players pick from (the drawing palette's names). */
-const SWATCH_NAMES: Record<string, keyof typeof DRAWING_TEXTS.en> = { '#e8505b': 'red', '#36a2eb': 'blue', '#5fb84a': 'green', '#e6b422': 'yellow', '#8e5be8': 'purple', '#f28c28': 'orange', '#f07aa8': 'pink', '#2bb3a3': 'teal', '#8d6e63': 'brown', '#9aa0ad': 'grey', '#4f6ae0': 'indigo', '#c2185b': 'wine' };
-const swatchName = (color: string) => SWATCH_NAMES[color] ? translate(DRAWING_TEXTS, SWATCH_NAMES[color]!) : color.toUpperCase();
+const SWATCH_NAMES: Record<string, TextKeyOf<'drawing'>> = { '#e8505b': 'red', '#36a2eb': 'blue', '#5fb84a': 'green', '#e6b422': 'yellow', '#8e5be8': 'purple', '#f28c28': 'orange', '#f07aa8': 'pink', '#2bb3a3': 'teal', '#8d6e63': 'brown', '#9aa0ad': 'grey', '#4f6ae0': 'indigo', '#c2185b': 'wine' };
+const swatchName = (color: string) => SWATCH_NAMES[color] ? translate('drawing', SWATCH_NAMES[color]!) : color.toUpperCase();
 /** A solid lower-case #rrggbb (the picker may give a see-through colour; teams stay solid). */
 const solid = (hex: string) => hex.slice(0, 7).toLowerCase();
 const lookOf = (state: RoomSnapshot, id: string) => state.players.find(player => player.id === id)?.look ?? defaultLook(id);
@@ -38,7 +34,7 @@ const lookOf = (state: RoomSnapshot, id: string) => state.players.find(player =>
  * big button in the host controls. Players who choose tap their team's big button.
  */
 export function TeamForming({ state, stage, disabled, send, asScreen = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; asScreen?: boolean }) {
-  const [picked, setPicked] = useState<string | null>(null); const [celebrating, setCelebrating] = useState(false); const c = useTexts(CELEBRATION_TEXTS);
+  const [picked, setPicked] = useState<string | null>(null); const [celebrating, setCelebrating] = useState(false); const c = useTexts('celebration');
   const teams = stage.teams; if (!teams) return null;
   const host = state.role === 'host';
   // Once the host confirmed the teams, the team scene shows them as they are (read-only) until the next scene; the host's own tools are done.
@@ -137,7 +133,7 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
   state: RoomSnapshot; stage: Stage; teams: Teams; disabled: boolean; send: Send; chip: (id: string, team?: Team) => React.ReactNode;
   onCelebrate: () => void; celebrating: boolean; onCloseCelebrate: () => void; preview?: boolean;
 }) {
-  const s = useTexts(SOCIAL_TEXTS); const c = useTexts(CELEBRATION_TEXTS); const t = useText();
+  const s = useTexts('social'); const c = useTexts('celebration'); const t = useText();
   const player = state.role === 'player'; const chooser = player && teams.forming && teams.formation === 'players' && stage.status === 'ACTIVE';
   const captains = teams.answers === 'captain';
   const voter = captains && teams.forming && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';

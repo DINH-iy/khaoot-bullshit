@@ -11,6 +11,8 @@ import './fit-text.css';
  * - `wrap`: wrapped as written, only shrunk when it does not fit its box (a box the author sized by hand).
  * The element is the box: it needs a size of its own (a height, a max-height or a grid cell) for the height rule to
  * matter. Its font size in CSS is multiplied by `var(--fit)`, set here; `data-fit` says how it fitted.
+ * Boxes inside one `[data-fit-same]` element (the answers of a question) all take the smallest of their sizes, so one
+ * long answer does not leave the others at a different size.
  */
 export type FitMode = 'line' | 'wrap' | 'break';
 export interface FitOptions { oneLine?: boolean; min?: number; floor?: number }
@@ -64,12 +66,23 @@ export function installTextFitting(root: HTMLElement = document.body) {
   let frame = 0;
   const flush = () => {
     if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    // A box of a group is fitted with the whole group: each finds its own size, then they all take the smallest.
+    const groups = new Set<HTMLElement>();
+    for (const box of dirty) { const group = box.closest<HTMLElement>('[data-fit-same]'); if (group) groups.add(group); }
+    for (const group of groups) group.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(box => dirty.add(box));
     const boxes = [...dirty]; dirty.clear();
+    const scales = new Map<HTMLElement, number>();
     for (const box of boxes) {
       if (!box.isConnected || !box.hasAttribute('data-fit-text')) continue;
-      fitText(box, optionsOf(box));
-      sizes.set(box, sizeOf(box));
+      scales.set(box, fitText(box, optionsOf(box)));
     }
+    for (const group of groups) {
+      const members = [...group.querySelectorAll<HTMLElement>('[data-fit-text]')].filter(box => scales.has(box) && box.clientWidth > 0);
+      if (members.length < 2) continue;
+      const smallest = Math.min(...members.map(box => scales.get(box)!));
+      for (const box of members) if (scales.get(box)! > smallest) box.style.setProperty('--fit', String(Math.round(smallest * 1000) / 1000));
+    }
+    for (const box of boxes) if (box.isConnected) sizes.set(box, sizeOf(box));
   };
   // Size changes are fitted on the next frame: fitting inside the observer's own callback can resize again.
   const resize = new ResizeObserver(entries => {
@@ -98,7 +111,7 @@ export function installTextFitting(root: HTMLElement = document.body) {
     }
     flush();
   });
-  mutations.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-text', 'data-fit-text', 'value'] });
+  mutations.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-text', 'data-fit-text', 'data-fit-same', 'value'] });
   scan(root); flush();
   const refitAll = () => { root.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(add); flush(); };
   document.fonts?.addEventListener?.('loadingdone', refitAll);

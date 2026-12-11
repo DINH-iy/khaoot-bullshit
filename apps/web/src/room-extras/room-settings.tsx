@@ -1,17 +1,13 @@
 import { SettingRow, SettingToggle, Stepper } from './setting-toggle.js';
 import { RoomChat } from './chat.js';
 import { RoomWords } from './room-words.js';
-import { CHAT_TEXTS } from './chat.text.js';
 import { useState, type ReactNode } from 'react';
 import { GET_READY_MAX, MAX_OPEN_INVITES, REACTIONS, formatRoomCode, musicMixDefaults, type MusicMix, type PublicMusic, type RoomSnapshot } from '@party/contracts';
-import { AUDIO_CONTROL_TEXTS, MixLevels, RoundSoundControls } from './audio-controls.js';
+import { MixLevels, RoundSoundControls } from './audio-controls.js';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
-import { ROOM_MANAGEMENT_TEXTS } from '../room/room-management.text.js';
-import { HOST_TEXTS } from '../room/host.text.js';
 import { HostPhonePicker } from '../room/host-player-list.js';
 import { publicJoinUrl } from '../room/join-qr.js';
-import { SETTINGS_TEXTS } from './room-settings.text.js';
 import './room-extras.css';
 
 /** The six tabs of the room settings (boards HostRoomSettings*). */
@@ -33,7 +29,7 @@ export function RoomSettings({ state, sessionId, onError, onSaved, part, actions
   /** A change the room saved (the host's “Saved” toast, board HostRoomRevealed). */
   onSaved?: (() => void) | undefined;
 }) {
-  const t = useTexts(SETTINGS_TEXTS); const h = useTexts(HOST_TEXTS); const chat = useTexts(CHAT_TEXTS); const audio = useTexts(AUDIO_CONTROL_TEXTS); const management = useTexts(ROOM_MANAGEMENT_TEXTS);
+  const t = useTexts('room-settings'); const h = useTexts('host'); const chat = useTexts('room-chat'); const audio = useTexts('audio-controls'); const management = useTexts('roomManagement');
   const [busy, setBusy] = useState(false);
   const [volume, setVolume] = useState(state.settings.musicVolume);
   // A change shows at once and is confirmed by the server; if the server refuses, it goes back.
@@ -142,7 +138,7 @@ function CopyAction({ text, label, done }: { text: string; label: string; done: 
 function LiveMusicMix({ music, current, busy, onChange }: {
   music: PublicMusic; current: MusicMix | null | undefined; busy: boolean; onChange: (mix: MusicMix | null) => void;
 }) {
-  const t = useTexts(AUDIO_CONTROL_TEXTS);
+  const t = useTexts('audio-controls');
   const [draft, setDraft] = useState<MusicMix>();
   const active = current ?? music.scene.mix ?? musicMixDefaults(music.scene.mode);
   return <details className="audio-advanced"><summary>{t('advanced')}</summary>
@@ -157,7 +153,7 @@ function LiveMusicMix({ music, current, busy, onChange }: {
 
 function ChatModeration({ state }: { state: RoomSnapshot }) {
   const [open, setOpen] = useState(false);
-  const t = useTexts(CHAT_TEXTS);
+  const t = useTexts('room-chat');
   return <details className="chat-moderation" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{t('moderate')}</summary>
     {open && <RoomChat state={state} />}

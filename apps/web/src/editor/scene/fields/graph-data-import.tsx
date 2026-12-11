@@ -6,9 +6,7 @@ import { DialSlider } from '../../../ui/dial-slider.js';
 import { grapherSeries, type GrapherSeries } from './graph-grapher.js';
 import { GraphPreviewButton } from './graph-preview-button.js';
 import { GraphCutoffChart } from './graph-cutoff.js';
-import { GRAPH_EDITOR_TEXTS } from './graph-editor.text.js';
 import type { Definition } from '../../model.js';
-import { GRAPH_TEXTS } from '../../../minigames/draw-the-graph/graph.text.js';
 import { graphCutoffs, graphFromCsv, MAX_GRAPH_CSV_BYTES, readGraphCsv, type GraphTable } from './graph-csv.js';
 import { Icon } from '../../controls/icons.js';
 import './graph-data-import.css';
@@ -40,8 +38,8 @@ function matches(data: GraphImport, entries: Pick<AuthoredGraph, 'dataKey' | 'qu
 export function GraphDataImport({ definition, gameId, pending = [], destination, onImport }: {
   definition: Definition; gameId: string | undefined; pending?: GraphImport[]; destination: 'scene' | 'library'; onImport: (picked: GraphImport | undefined, others: GraphImport[]) => void;
 }) {
-  const t = useTexts(GRAPH_TEXTS);
-  const editor = useTexts(GRAPH_EDITOR_TEXTS);
+  const t = useTexts('draw-the-graph');
+  const editor = useTexts('graph-authoring');
   const [library, setLibrary] = useState<AuthoredGraph[]>([]);
   useEffect(() => {
     let active = true;

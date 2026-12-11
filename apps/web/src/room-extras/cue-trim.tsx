@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { sceneMediaUrl, type EventCueSettings } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { AudioWaveform } from '../room/audio-waveform.js';
-import { SEQUENCE_TEXTS } from '../presentation/track-sequence.text.js';
 
 type MediaCue = Extract<EventCueSettings[keyof EventCueSettings], { kind: 'media' }>;
 
 export function CueTrim({ sound, limit, disabled, change }: {
   sound: MediaCue; limit: number; disabled?: boolean | undefined; change: (sound: MediaCue) => void;
 }) {
-  const t = useTexts(SEQUENCE_TEXTS);
+  const t = useTexts('music-timeline');
   const [open, setOpen] = useState(false);
   const [duration, setDuration] = useState(0);
   const start = sound.start ?? 0;

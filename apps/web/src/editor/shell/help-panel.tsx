@@ -1,16 +1,15 @@
 import { Dropdown } from '../../ui/dropdown.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../controls/icons.js';
-import { useTexts } from '../../i18n/texts.js';
+import { hasText, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { marked } from '../../i18n/rich.js';
 import { arrangementKeys, defaultZoomShortcuts, editingActions, editingLabel, shortcutDigits, zoomKeys, type ZoomShortcuts } from '../flow/zoom-shortcuts.js';
-import { HELP_TEXTS } from './help.text.js';
 
 // ⌘ on a Mac, Ctrl elsewhere: the key the shortcuts are written with.
 const mod = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 const Keys = ({ keys }: { keys: string }) => <span className="help-keys">{keys.split(' + ').map((key, index) => <span key={index}>{index > 0 && ' + '}<kbd>{key}</kbd></span>)}</span>;
 const Row = ({ keys, children }: { keys: string; children: ReactNode }) => <tr><th scope="row"><Keys keys={keys} /></th><td>{children}</td></tr>;
-type Key = keyof typeof HELP_TEXTS.en;
+type Key = TextKeyOf<'editor-help'>;
 // The map's gestures (their names are translated) and the keyboard shortcuts (key combinations stay as on the keyboard,
 // except named keys such as Delete and the arrow keys). Each row: what to press, what it does.
 const MAP: [Key | '+', Key][] = [['kScroll', 'dScroll'], ['kShiftScroll', 'dShiftScroll'], ['kClick', 'dClick'], ['kShiftClick', 'dShiftClick'], ['kShiftDrag', 'dShiftDrag'], ['kAltClick', 'dAltClick'], ['kGroup', 'dGroup'], ['kUngroup', 'dUngroup'], ['kDrag', 'dDrag'],
@@ -21,15 +20,15 @@ const EDIT_ACTION_TEXT = { undo: 'dUndo', redo: 'dRedo', selectAll: 'dAll', copy
 /**
  * Help & shortcuts: how the editor works and every key and gesture, in one place.
  * Opened from the ☰ menu, the map's Tips or the ? key. Keep it in step with the editor:
- * a new shortcut or gesture belongs here too (help.text.ts, in every language).
+ * a new shortcut or gesture belongs here too (group `editor-help` in i18n/texts.json).
  */
 export function HelpPanel({ onClose, zoomShortcuts, onZoomShortcuts }: { onClose: () => void; zoomShortcuts: ZoomShortcuts; onZoomShortcuts: (value: ZoomShortcuts) => void }) {
-  const box = useRef<HTMLDivElement>(null); const id = useId(); const t = useTexts(HELP_TEXTS);
+  const box = useRef<HTMLDivElement>(null); const id = useId(); const t = useTexts('editor-help');
   const arrangements = { tidy: 'dTidy', row: 'dRow', column: 'dColumn' } as const;
   const arrangementActions = ['tidy', 'row', 'column'] as const;
   const arrangementLabel = (action: typeof arrangementActions[number], key: string) => `${action === 'tidy' ? mod : 'Alt'} + Shift + ${key}`;
   const text = (key: Key) => marked(t(key, { mod }));
-  const keysOf = (keys: string) => keys in HELP_TEXTS.en ? t(keys as Key, { mod }) : keys;
+  const keysOf = (keys: string) => hasText('editor-help', keys) ? t(keys, { mod }) : keys;
   useEffect(() => { const previous = document.activeElement as HTMLElement | null; box.current?.querySelector<HTMLElement>('h2')?.focus(); return () => previous?.focus?.(); }, []);
   // Board DlgHelp: the parts on the left, a search over every key and gesture, and the rows of the chosen part.
   type Part = 'around' | 'keys' | 'mouse' | 'menus';

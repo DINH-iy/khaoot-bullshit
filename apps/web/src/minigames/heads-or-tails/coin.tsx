@@ -1,14 +1,13 @@
 import { COIN_SIDES, type CoinSide } from '@party/contracts';
 import type { CSSProperties } from 'react';
 import { useTexts } from '../../i18n/texts.js';
-import { COIN_TEXTS } from './coin.text.js';
 import type { Result } from '../shared/countdown.js';
 import './coin.css';
 
 const mark = (side: CoinSide) => side === 'heads' ? '♛' : '✦';
 
 export function CoinChoices({ disabled, onPick }: { disabled: boolean; onPick: (side: CoinSide) => void }) {
-  const t = useTexts(COIN_TEXTS);
+  const t = useTexts('coin');
   return <div className="coin-choices">{COIN_SIDES.map(side =>
     <button key={side} type="button" className="coin-choice" disabled={disabled} onClick={() => onPick(side)}>
       <span className={`coin-face ${side}`} aria-hidden="true">{mark(side)}</span>{t(side)}
@@ -20,7 +19,7 @@ export function CoinPhone({ disabled, onResult }: { disabled: boolean; onResult:
 }
 
 export function CoinReveal({ coin, animate }: { coin: CoinSide; animate: boolean }) {
-  const t = useTexts(COIN_TEXTS);
+  const t = useTexts('coin');
   return <div className={`coin-reveal${animate ? ' coin-reveal-animated' : ''}`}>
     {animate && <span className="coin-scene" data-landing={coin} aria-hidden="true">
       <span className="coin-shadow" />

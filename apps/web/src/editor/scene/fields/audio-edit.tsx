@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { ImportYouTubeAudioSchema, MAX_AUDIO_CLIP_SECONDS, TrimAudioSchema, sceneMediaUrl, type LibraryItem } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
-import { AUDIO_EDIT_TEXTS } from './audio-edit.text.js';
 import { AudioTimeline } from '../../../presentation/audio-player.js';
 
 export type AudioEdit = { kind: 'youtube' } | { kind: 'trim'; item: LibraryItem };
@@ -12,7 +11,7 @@ export function AudioEditForm({ edit, busy, save, back }: {
   save: (path: string, body: object) => void;
   back: () => void;
 }) {
-  const t = useTexts(AUDIO_EDIT_TEXTS);
+  const t = useTexts('audio-edit');
   const item = edit.kind === 'trim' ? edit.item : undefined;
   const [name, setName] = useState(item ? `${item.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 115)} clip` : '');
   const [link, setLink] = useState('');

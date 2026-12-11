@@ -3,7 +3,7 @@ import type { CustomAnimation } from '@party/contracts';
 type Frame = CustomAnimation['keyframes'][number];
 type Values = { opacity: number; x: number; y: number; scale: number; rotate: number; blur: number };
 const REST: Values = { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, blur: 0 };
-const EASING_WORDS = { smooth: 'smooth', linear: 'steady', 'ease-in': 'speedsUp', 'ease-out': 'slowsDown', springy: 'springy', snappy: 'snappy' } as const satisfies Record<CustomAnimation['easing'], keyof typeof LOOK_TEXTS.en>;
+const EASING_WORDS = { smooth: 'smooth', linear: 'steady', 'ease-in': 'speedsUp', 'ease-out': 'slowsDown', springy: 'springy', snappy: 'snappy' } as const satisfies Record<CustomAnimation['easing'], TextKeyOf<'editor-look'>>;
 
 /** Each block's full values: what a block leaves out stays as in the block before (as the animation plays it). */
 function filled(frames: Frame[]): Values[] {
@@ -56,6 +56,5 @@ export function Timeline({ animation, rows, run }: { animation: CustomAnimation;
     <div className="timeline-axis"><span>0 s</span>{delay > 0 && <span className="timeline-axis-wait" style={{ left: percent(delay) }}>wait {(delay / 1000).toFixed(2)} s</span>}<span>{(total / 1000).toFixed(2)} s</span></div>
   </div>;
 }
-import { translate } from '../../i18n/texts.js';
-import { LOOK_TEXTS } from './look.text.js';
-const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
+const t = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);

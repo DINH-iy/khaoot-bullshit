@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { BALL_RADIUS, canPlacePoolCue, DEFAULT_POOL_START, poolAngle, poolLegalTarget, shootPool, type HeadToHeadMove, type HeadToHeadView, type PoolFrame, type PoolSpin } from '@party/contracts';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
+import { useTexts } from '../../i18n/texts.js';
 import { usePoolLandscape } from './landscape.js';
 import { paintPool, POOL_CANVAS_HEIGHT, POOL_CANVAS_WIDTH, POOL_RAIL } from './table.js';
 import { usePoolPlayback, type PredictedPoolShot } from './playback.js';
@@ -15,33 +15,6 @@ import { PoolFineTune } from './fine-tune.js';
 import { useGhostAim, useSendPoolAim, type PoolLive } from './live-aim.js';
 import '../../ui/game-slider.css';
 import './pool.css';
-
-const TEXTS = defineTexts('eight-ball', {
-  rotate: 'Rotate table', exitLandscape: 'Exit landscape', guide: 'Drag to aim. Pull back from the cue ball to shoot.',
-  requiredPocket: '8 ball · {pocket}', topLeft: 'Top left', topMiddle: 'Top middle', topRight: 'Top right',
-  bottomLeft: 'Bottom left', bottomMiddle: 'Bottom middle', bottomRight: 'Bottom right',
-  early: '8 ball sunk early', scratch: 'Scratch on the 8', 'wrong-pocket': '8 ball sunk in the wrong pocket', foulEight: 'Foul on the 8',
-  table: 'Pool table', aim: 'Aim', power: 'Power', shoot: 'Shoot', placeCue: 'Place cue ball', aimCue: 'Aim cue', placeHint: 'Tap the table where the cue ball goes',
-  solids: 'Solids', stripes: 'Stripes', open: 'Open table', foul: 'Foul · Ball in hand',
-  remaining: '{group} · {count} left', ballInHand: 'Ball in hand', lower: 'Aim left', higher: 'Aim right',
-  timeFoul: 'Time’s up · Ball in hand', timeBreak: 'Time’s up · The other player breaks',
-}, {
-  nl: { early: '8-bal te vroeg gepot', scratch: 'Witte bal gepot bij de 8-bal', 'wrong-pocket': '8-bal in de verkeerde pocket', foulEight: 'Fout bij de 8-bal', rotate: 'Draai tafel', exitLandscape: 'Liggende stand verlaten', guide: 'Sleep om te richten. Trek vanaf de witte bal terug om te stoten.', requiredPocket: '8-bal · {pocket}', topLeft: 'Linksboven', topMiddle: 'Middenboven', topRight: 'Rechtsboven', bottomLeft: 'Linksonder', bottomMiddle: 'Middenonder', bottomRight: 'Rechtsonder', table: 'Pooltafel', aim: 'Richting', power: 'Kracht', shoot: 'Stoot', placeCue: 'Witte bal plaatsen', aimCue: 'Richten', placeHint: 'Tik op de tafel waar de witte bal moet liggen', solids: 'Hele', stripes: 'Halve', open: 'Open tafel', foul: 'Fout · Bal in de hand', remaining: '{group} · nog {count}', ballInHand: 'Bal in de hand', lower: 'Richt links', higher: 'Richt rechts', timeFoul: 'Tijd is op · Bal in de hand', timeBreak: 'Tijd is op · De ander breekt' },
-  de: { early: 'Acht zu früh versenkt', scratch: 'Spielball mit der Acht versenkt', 'wrong-pocket': 'Acht in der falschen Tasche', foulEight: 'Foul bei der Acht', rotate: 'Tisch drehen', exitLandscape: 'Querformat verlassen', guide: 'Zum Zielen ziehen. Zum Stoßen vom Spielball zurückziehen.', requiredPocket: 'Acht · {pocket}', topLeft: 'Oben links', topMiddle: 'Oben Mitte', topRight: 'Oben rechts', bottomLeft: 'Unten links', bottomMiddle: 'Unten Mitte', bottomRight: 'Unten rechts', table: 'Billardtisch', aim: 'Winkel', power: 'Stärke', shoot: 'Stoßen', placeCue: 'Spielball platzieren', aimCue: 'Zielen', placeHint: 'Tippe auf den Tisch, wo der Spielball liegen soll', solids: 'Volle', stripes: 'Halbe', open: 'Offener Tisch', foul: 'Foul · Ball in Hand', remaining: '{group} · noch {count}', ballInHand: 'Ball in Hand', lower: 'Nach links zielen', higher: 'Nach rechts zielen', timeFoul: 'Zeit abgelaufen · Ball in Hand', timeBreak: 'Zeit abgelaufen · Der andere stößt an' },
-  ro: { early: 'Bila 8 a intrat prea devreme', scratch: 'Bila albă a intrat cu bila 8', 'wrong-pocket': 'Bila 8 a intrat în buzunarul greșit', foulEight: 'Fault la bila 8', rotate: 'Rotește masa', exitLandscape: 'Ieși din modul peisaj', guide: 'Trage pentru a ținti. Trage înapoi de la bila albă pentru a lovi.', requiredPocket: 'Bila 8 · {pocket}', topLeft: 'Sus stânga', topMiddle: 'Sus mijloc', topRight: 'Sus dreapta', bottomLeft: 'Jos stânga', bottomMiddle: 'Jos mijloc', bottomRight: 'Jos dreapta', table: 'Masă de biliard', aim: 'Unghi', power: 'Putere', shoot: 'Lovește', placeCue: 'Așază bila albă', aimCue: 'Țintește', placeHint: 'Atinge masa unde vrei bila albă', solids: 'Pline', stripes: 'Dungate', open: 'Masă deschisă', foul: 'Fault · Bilă în mână', remaining: '{group} · {count} rămase', ballInHand: 'Bilă în mână', lower: 'Țintește la stânga', higher: 'Țintește la dreapta', timeFoul: 'Timpul a expirat · Bilă în mână', timeBreak: 'Timpul a expirat · Celălalt jucător sparge' },
-});
-
-const TARGET_TEXTS = defineTexts('pool-target', {
-  break: 'Break shot', open: 'Open table', solid: 'Play solids', stripe: 'Play stripes', eight: 'Play the 8', swap: 'Swap the power bar and the aim wheel', shortSwap: 'Swap', assist: 'Aim assist', shortAssist: 'Assist',
-}, {
-  nl: { break: 'Breakstoot', open: 'Open tafel', solid: 'Speel hele', stripe: 'Speel halve', eight: 'Speel de 8', swap: 'Wissel de krachtbalk en het richtwiel', shortSwap: 'Wissel', assist: 'Richthulp', shortAssist: 'Hulp' },
-  de: { break: 'Anstoß', open: 'Offener Tisch', solid: 'Volle spielen', stripe: 'Halbe spielen', eight: 'Auf die Acht', swap: 'Kraftleiste und Zielrad tauschen', shortSwap: 'Tauschen', assist: 'Zielhilfe', shortAssist: 'Zielhilfe' },
-  ro: { break: 'Spargere', swap: 'Schimbă bara de putere și roata de țintire', shortSwap: 'Schimbă', open: 'Masă deschisă', solid: 'Joacă plinele', stripe: 'Joacă dungatele', eight: 'Joacă bila 8', assist: 'Asistență la țintire', shortAssist: 'Asistare' },
-});
-
-const RESPOT_TEXT = defineTexts('pool-respot', { eight: '8 ball returned to the table' }, {
-  nl: { eight: '8-bal terug op tafel' }, de: { eight: 'Die Acht liegt wieder auf dem Tisch' }, ro: { eight: 'Bila 8 a fost repusă pe masă' },
-});
 
 type PoolView = Extract<HeadToHeadView['board'], { game: 'eight-ball' }>;
 type Shot = Extract<HeadToHeadMove, { game: 'eight-ball'; angle: number }>;
@@ -62,9 +35,9 @@ export function PoolBoard({ view, board, names, canMove, onMove, statusLabel, li
   view: HeadToHeadView; board: PoolView; names: [string, string]; canMove: boolean; onMove: (move: HeadToHeadMove) => void; statusLabel?: string | undefined;
   live?: PoolLive | undefined;
 }) {
-  const t = useTexts(TEXTS);
-  const targetText = useTexts(TARGET_TEXTS);
-  const respotText = useTexts(RESPOT_TEXT);
+  const t = useTexts('eight-ball');
+  const targetText = useTexts('pool-target');
+  const respotText = useTexts('pool-respot');
   const orientation = usePoolLandscape();
   const canvas = useRef<HTMLCanvasElement>(null);
   const lastShot = useRef(board.shot);

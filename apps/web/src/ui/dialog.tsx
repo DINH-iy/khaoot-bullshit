@@ -2,7 +2,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { UI_TEXTS } from './components.text.js';
 import { Button, type ButtonKind } from './button.js';
 import { openerOrigin, sheetCloses } from './motion.js';
 import './components.css';
@@ -23,7 +22,7 @@ export function Dialog({ title, sub, tabs, tab, onTab, children, primary, second
   title: string; sub?: string; tabs?: readonly { value: string; label: string }[]; tab?: string; onTab?: (tab: string) => void; children: ReactNode;
   primary?: Action; secondary?: Action; onClose: () => void; surface?: 'desktop' | 'phone'; width?: number; danger?: boolean;
 }) {
-  const t = useTexts(UI_TEXTS);
+  const t = useTexts('ui-components');
   const titleId = useId(); const subId = useId();
   const panel = useRef<HTMLDivElement>(null); const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLElement | null>(null);

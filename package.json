@@ -18,6 +18,7 @@
     "check": "npm run typecheck && npm test && npm run build",
     "design:compare": "node scripts/design/compare.mjs",
     "design:check": "node scripts/design/check/cli.mjs",
+    "texts:missing": "node scripts/i18n/missing.mjs",
     "db:env": "node scripts/database/init-env.mjs",
     "db:up": "node scripts/database/compose.mjs up -d --wait postgres",
     "db:test:up": "node scripts/database/compose.mjs up -d --wait postgres-test",

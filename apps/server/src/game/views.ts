@@ -239,6 +239,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         presentation: viewPresentation(definition.presentation, entry?.stage.presentation),
         wheel: await wheelView(tx, session.id, definition, current, actor.data.role === 'host'),
         ...(definition.phoneEffects ? { phoneEffects: true } : {}),
+        ...(definition.phoneQuestion ? { phoneQuestion: true } : {}),
         party: { reactions: definition.ownReactions ?? [], sounds: definition.soundboard ?? DEFAULT_SOUNDBOARD },
         music: musicView(definition, current && entry ? entry.stage : null, await songInfo(tx, definition, current && entry ? entry.stage : null)),
         awards: session.status === 'FINISHED' ? await finaleSlides(tx, session.id, definition) : null,

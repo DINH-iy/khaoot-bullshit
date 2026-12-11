@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
-import { CHAT_TEXTS } from './chat.text.js';
 import { klipyPage, klipyShared, type KlipyItem, type KlipyTab } from './klipy.js';
 
 const TABS: KlipyTab[] = ['gifs', 'stickers', 'trending'];
@@ -12,7 +11,7 @@ const TABS: KlipyTab[] = ['gifs', 'stickers', 'trending'];
  * to the room. "Search KLIPY" in the box and "Powered by KLIPY" at the foot are KLIPY's attribution.
  */
 export function GifPicker({ sessionId, onSent }: { sessionId: string; onSent: () => void }) {
-  const t = useTexts(CHAT_TEXTS);
+  const t = useTexts('room-chat');
   const [tab, setTab] = useState<KlipyTab>('gifs');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<KlipyItem[]>([]);

@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { formatRoomCode, type RoomSnapshot } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
 import { useTexts } from '../../i18n/texts.js';
-import { HOST_ROOM_TEXTS } from './host-room.text.js';
 import { MoreMenu, type MenuItem } from './round-tools.js';
 
 /**
@@ -14,7 +13,7 @@ export function HostBar({ state, menu, stateText, tone, code, onSettings, connec
   state: RoomSnapshot; connection?: ReactNode; menu: readonly MenuItem[]; stateText: string; tone: 'ok' | 'warn';
   code: { title: string; run: () => Promise<void> | void; copy?: boolean }; onSettings: () => void; children?: ReactNode;
 }) {
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   const room = formatRoomCode(state.roomCode);
   const [copied, setCopied] = useState(false);
   // On a phone the title says where the round is: “Music Mayhem · 4 of 8” (board HostRoomPhone).

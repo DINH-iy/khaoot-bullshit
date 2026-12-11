@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { mergePresentationTexts, THEME_PRESETS, type Presentation } from '@party/contracts';
 import { PHONE, useMatches } from '../shell/bar-model.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
-import { useLanguage, type Language } from '../../i18n/language.js';
+import { useLanguage } from '../../i18n/language.js';
+import type { GameLanguage } from '../../i18n/game-language.js';
 import { cardText, type Definition } from '../model.js';
 import type { DraftState } from '../shell/use-draft.js';
 import { layerOf, withLayer, type Scope } from './layer.js';
@@ -16,27 +17,20 @@ import '../../room/room.css';
 import './look.css';
 import './look-layout.css';
 import { Dropdown } from '../../ui/dropdown.js';
-import { defineTexts, translate, useTexts } from '../../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { Icon, type IconName } from '../controls/icons.js';
 import { SectionOnly } from '../controls/section.js';
-import { LOOK_TEXTS } from './look.text.js';
-const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 import { readMemory, rememberPlace } from '../shell/editor-memory.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 
 // The parts of a look, listed on the left (board LookDesktop). The first six are groups of the theme panel.
 type Section = 'style' | 'colours' | 'fonts' | 'shapes' | 'marks' | 'timer' | 'texts' | 'animations' | 'phoneMenu';
-const SECTIONS: Record<Section, { name: keyof typeof LOOK_NAV.en; icon: IconName; groups?: string[] }> = {
+const SECTIONS: Record<Section, { name: TextKeyOf<'editor-look-nav'>; icon: IconName; groups?: string[] }> = {
   style: { name: 'style', icon: 'palette', groups: ['look:style'] }, colours: { name: 'colours', icon: 'droplet', groups: ['look:colours'] }, fonts: { name: 'fonts', icon: 'type', groups: ['look:text'] },
   shapes: { name: 'shapes', icon: 'shapes', groups: ['look:shapes'] }, marks: { name: 'marks', icon: 'triangle', groups: ['look:marks'] }, timer: { name: 'timer', icon: 'timer', groups: ['look:timer', 'look:sliders'] },
   texts: { name: 'texts', icon: 'text', }, animations: { name: 'animations', icon: 'sparkles' }, phoneMenu: { name: 'phoneMenu', icon: 'smartphone' },
 };
-const EN = { scopeGroup: 'Whole game or one scene', wholeGame: 'Whole game', thisScene: 'This scene', parts: 'Parts of the look', scene: 'Scene',
-  style: 'Style', colours: 'Colours', fonts: 'Fonts', shapes: 'Shapes & background', marks: 'Answer marks', timer: 'Timer & sliders', texts: 'Texts', animations: 'Animations', phoneMenu: 'Phone menu',
-  removeGame: 'Remove all look changes here', removeScene: 'Remove this scene’s own look', removed: 'This scene follows the game’s look again.', everyScene: 'Every scene follows this.',
-  everySceneExcept: 'Every scene follows this, except {count} with its own look.', everySceneExceptMany: 'Every scene follows this, except {count} with their own look.', onlyHere: 'Changes here show on this scene only.',
-  nothingHere: 'Nothing to set here for a scene without answers.', gameOnly: 'The phone menu is the same in every scene.', changedHere: '{count} changed here', standardValue: 'Standard', ownStyle: 'Your own', back: 'Back to all parts' } as const;
-const LOOK_NAV = defineTexts('editor-look-nav', EN, { nl: EN, de: EN, ro: EN });
 // How many things this layer changes in a part (board LookDesktop: “Colours 1”, “Texts 1”).
 const PART_FIELDS: Partial<Record<Section, string[]>> = { fonts: ['font', 'headingFont', 'textScale', 'uppercaseHeadings'], shapes: ['radius', 'background', 'backgroundMotion', 'tiles', 'gradients'],
   marks: ['markers', 'customMarks', 'markerShape', 'markerPlace', 'routeMarkers'], timer: ['sliderStyle', 'timerStyle', 'timerTurn', 'timerColors', 'timerShowNumbers'] };
@@ -54,11 +48,11 @@ const scopeValue = (scope: Scope) => scope.kind === 'game' ? 'game' : `${scope.n
 export function LookView({ d, selected, gameId }: { d: DraftState; selected: string[]; gameId: string }) {
   const definition = d.definition!;
   const editorLanguage = useLanguage();
-  const [textLanguage, setTextLanguage] = useState<Language | ''>('');
+  const [textLanguage, setTextLanguage] = useState<GameLanguage | ''>('');
   const [scope, setScope] = useState<Scope>(() => { const node = definition.nodes.find(entry => entry.key === selected[0]); return node && selected.length === 1 ? { kind: 'scene', nodeKey: node.key, stageIndex: 0 } : { kind: 'game' }; });
   // The part of Look & feel last open for this game (K2).
   const [section, setSectionState] = useState<Section>(() => { const saved = readMemory(gameId).lookSection; return saved === 'theme' ? 'style' : saved && saved in SECTIONS ? saved as Section : 'style'; });
-  const n = useTexts(LOOK_NAV);
+  const n = useTexts('editor-look-nav');
   // On a phone (board LookPhone): a home with the preview and the parts as rows; a part opens on its own page with ‹ back.
   const phone = useMatches(PHONE); const [phonePage, setPhonePage] = useState(false);
   const partValue = (key: Section) => { const count = changesIn(key, layer);

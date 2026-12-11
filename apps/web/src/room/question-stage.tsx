@@ -4,17 +4,12 @@ import { Icon } from '../presentation/icons.js';
 import { useLook, useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
 import { answeredSeats } from '../ui/growing-lists.js';
-import { translate } from '../i18n/texts.js';
-import { ROOM_TEXTS } from './room.text.js';
-import { MEDIA_STAGE_TEXTS } from './media-stage.text.js';
-import { QUESTION_TEXTS } from './question.text.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { formatPoints } from './results.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
-import { SOCIAL_TEXTS } from './social.text.js';
 import { ENDING_MS, formatRemaining, StageTimer, useTimerTotal } from './stage-timer.js';
 import './question-stage.css';
 
-const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Player = RoomSnapshot['players'][number];
 
@@ -34,8 +29,8 @@ export const bettingDuel = (stage: Stage) => Boolean(stage.kind === 'duel' && st
 
 /** The count in the head: “7 of 9 answered”, “6 of 9 voted”, or for a duel “8 bets placed”. */
 export function progressText(stage: Stage, t: ReturnType<typeof useText>): string {
-  if (captainRound(stage)) return translate(SOCIAL_TEXTS, 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length });
-  if (stage.kind === 'duel') return translate(SOCIAL_TEXTS, stage.submittedCount === 1 ? 'betPlacedOne' : 'betsPlaced', { count: stage.submittedCount });
+  if (captainRound(stage)) return translate('social', 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length });
+  if (stage.kind === 'duel') return translate('social', stage.submittedCount === 1 ? 'betPlacedOne' : 'betsPlaced', { count: stage.submittedCount });
   return t(progressKey(stage), { count: stage.submittedCount, total: stage.eligibleCount });
 }
 
@@ -55,11 +50,11 @@ export const isAuthoredSlide = (stage: Stage): boolean => Boolean(stage.promptPl
  */
 export function questionLabel(stage: Stage, title: string): string {
   const kind = stage.input?.kind;
-  if (stage.kind === 'duel') return `${translate(SOCIAL_TEXTS, 'duelRound')} · ${stage.prompt}`;
-  if (stage.kind === 'challenge') return translate(SOCIAL_TEXTS, 'challengeRound');
-  if (stage.kind === 'minigame') return `${translate(SOCIAL_TEXTS, 'minigameRound')} · ${stage.prompt}`;
+  if (stage.kind === 'duel') return `${translate('social', 'duelRound')} · ${stage.prompt}`;
+  if (stage.kind === 'challenge') return translate('social', 'challengeRound');
+  if (stage.kind === 'minigame') return `${translate('social', 'minigameRound')} · ${stage.prompt}`;
   const zoom = Boolean(stage.zoomOut || stage.media?.zoomOut);
-  const lead = zoom ? translate(MEDIA_STAGE_TEXTS, 'zoomRound') : stage.part ? r('questionOf', stage.part) : stage.kind === 'vote' ? translate(SOCIAL_TEXTS, 'voteRound') : stage.kind === 'route' ? translate(SOCIAL_TEXTS, 'routeRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound') : kind === 'number' ? translate(QUESTION_TEXTS, 'numberRound')
+  const lead = zoom ? translate('media-stage', 'zoomRound') : stage.part ? r('questionOf', stage.part) : stage.kind === 'vote' ? translate('social', 'voteRound') : stage.kind === 'route' ? translate('social', 'routeRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound') : kind === 'number' ? translate('question', 'numberRound')
     : kind === 'drawing' ? r('drawingRound') : kind === 'media' ? r('pictureRound') : '';
   return lead ? `${lead} · ${title}` : title;
 }
@@ -91,14 +86,14 @@ export function QuestionHead({ stage, title, remaining, timerRef, team, tools, o
         <span className="visually-hidden">{r('yourTeamHidden')}{team.name}{team.captain ? ` · ${r('youCaptain')}` : ''}</span></span>}
         {/* Tap the round's name: About this round (board Rm_about). */}
         {onAbout ? <button type="button" className="q-head-about" aria-haspopup="dialog" aria-label={`${questionLabel(stage, title)} · ${r('aboutRound')}`} onClick={onAbout}>{questionLabel(stage, title)}</button> : questionLabel(stage, title)}</p>
-      {!clock && !ownFace && stage.kind === 'challenge' && <p className="q-head-time">{translate(SOCIAL_TEXTS, 'noTimer')}</p>}
+      {!clock && !ownFace && stage.kind === 'challenge' && <p className="q-head-time">{translate('social', 'noTimer')}</p>}
       {ownFace ? <div ref={timerRef} className="q-head-time chip-timer"><StageTimer stage={stage} remaining={remaining} /></div>
-        : clock && <div ref={timerRef} className={`q-head-time chip-timer is-${clock.state}`}>{stage.status === 'ACTIVE' ? <span role="timer" aria-label={translate(EXTRAS_TEXTS, 'timeLeft')}>{clock.text}</span> : <span>{clock.text}</span>}
-          <span className="visually-hidden" role="status">{clock.state === 'up' ? translate(EXTRAS_TEXTS, 'timeUp') : ''}</span></div>}
+        : clock && <div ref={timerRef} className={`q-head-time chip-timer is-${clock.state}`}>{stage.status === 'ACTIVE' ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock.text}</span> : <span>{clock.text}</span>}
+          <span className="visually-hidden" role="status">{clock.state === 'up' ? translate('room-extras', 'timeUp') : ''}</span></div>}
       {tools}
     </div>
     {progress && <p className="visually-hidden q-head-progress">{progress}</p>}
-    {clock && <span className={`q-head-bar is-${clock.state}`} role="progressbar" aria-label={translate(EXTRAS_TEXTS, 'timeLeft')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clock.share * 100)}>
+    {clock && <span className={`q-head-bar is-${clock.state}`} role="progressbar" aria-label={translate('room-extras', 'timeLeft')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clock.share * 100)}>
       <span style={{ width: `${clock.share * 100}%` }} /></span>}
   </div>;
 }
@@ -120,7 +115,7 @@ function ScreenClock({ stage, remaining, timerRef }: { stage: Stage; remaining: 
   const turn = theme.timerTurn === 'counterclockwise' ? 'from 0deg' : `from ${360 - clock.share * 360}deg`;
   return <div ref={timerRef} className={`q-screen-timer q-ring is-${clock.state}`} style={{ '--q-share': `${clock.share * 100}%`, '--q-from': turn } as React.CSSProperties}>
     <span className="q-ring-face" aria-hidden="true">{theme.timerShowNumbers === false ? '' : Math.ceil(remaining / 1000)}</span>
-    <span className="visually-hidden" role="timer" aria-label={translate(EXTRAS_TEXTS, 'timeLeft')}>{clock.text}</span>
+    <span className="visually-hidden" role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock.text}</span>
     <span className="visually-hidden" role="status">{clock.state === 'up' ? t('timer.up') : ''}</span>
   </div>;
 }
@@ -134,7 +129,7 @@ export function ScreenHead({ stage, title, players, remaining, timerRef, placedT
   const line = `${progressText(stage, t)}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
   return <div className="q-screen-head">
     <p className="q-screen-chip">{questionLabel(stage, title)}</p>
-    {stage.kind === 'challenge' ? <span /> : captainRound(stage) ? <div className="q-screen-answered q-team-chips"><ul aria-label={translate(SOCIAL_TEXTS, 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
+    {stage.kind === 'challenge' ? <span /> : captainRound(stage) ? <div className="q-screen-answered q-team-chips"><ul aria-label={translate('social', 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
         {stage.teams!.teams.map(team => { const done = Boolean(team.teamId && stage.answeredTeamIds?.includes(team.teamId));
           return <li key={team.index} data-done={done || undefined} style={{ '--team': team.color } as React.CSSProperties}><TeamBadge team={team} /><span>{team.name}</span>
             {done ? <Icon name="check" size={14} /> : <span aria-hidden="true">…</span>}<span className="visually-hidden">{done ? ` · ${r('answeredOne')}` : ''}</span></li>; })}</ul>
@@ -167,7 +162,7 @@ export function AnsweredSeats({ stage, players, hint }: { stage: Stage; players:
 /** A challenge done in the room (boards SPhone_challenge, STv_challenge): nothing to tap; the host judges. */
 export function ChallengeCard({ stage, screen }: { stage: Stage; screen: boolean }) {
   const points = stage.challenge && stage.challenge.maxAwardMilli !== '0' ? formatPoints(stage.challenge.maxAwardMilli) : null;
-  const s = (key: keyof typeof SOCIAL_TEXTS.en, values?: Record<string, string | number>) => translate(SOCIAL_TEXTS, key, values);
+  const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
   return screen ? <div className="q-challenge q-challenge-screen"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span>
     <span className="q-challenge-chips">{points && <span>{s('upToPoints', { points })}</span>}<span>{s('hostJudges')}</span></span></div>
     : <div className="q-challenge"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span><strong>{s('doItInRoom')}</strong>
@@ -184,7 +179,7 @@ export function TeamBadge({ team }: { team: TeamView }) {
 export function TeamBanner({ stage, players, selfId }: { stage: Stage; players: readonly Player[]; selfId: string | null }) {
   const teams = stage.teams; const team = teams?.teams.find(entry => entry.index === teams.ownTeamIndex);
   if (!team) return null;
-  const s = (key: keyof typeof SOCIAL_TEXTS.en, values?: Record<string, string | number>) => translate(SOCIAL_TEXTS, key, values);
+  const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
   const captain = players.find(player => player.id === team.captainId); const me = team.captainId === selfId;
   const members = team.memberIds.flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; });
   return <div className="q-team-banner" style={{ '--team': team.color } as React.CSSProperties}>
@@ -198,7 +193,7 @@ export function TeamBanner({ stage, players, selfId }: { stage: Stage; players: 
 
 /** Phone, a teammate while the captain has not answered yet (board QPhone_member). */
 export function CaptainChoosing({ name }: { name: string }) {
-  const s = (key: keyof typeof SOCIAL_TEXTS.en, values?: Record<string, string | number>) => translate(SOCIAL_TEXTS, key, values);
+  const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
   return <div role="status" className="answer-in q-saved q-choosing"><span className="q-saved-icon q-choosing-icon" aria-hidden="true"><Icon name="crown" size={18} /></span>
     <span className="q-saved-text"><strong>{s('choosing', { name })}</strong><small>{s('choosingSub')}</small></span></div>;
 }

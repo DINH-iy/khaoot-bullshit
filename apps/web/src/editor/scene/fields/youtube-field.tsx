@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { YouTubeClipSchema, youtubeVideoId, youtubeWatchUrl, type YouTubeClip } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
-import { YOUTUBE_TEXTS } from '../../../presentation/youtube.text.js';
 
 export function YouTubeField({ clip, save, cancel }: { clip: YouTubeClip | undefined; save: (clip: YouTubeClip) => void; cancel: () => void }) {
-  const t = useTexts(YOUTUBE_TEXTS);
+  const t = useTexts('youtube-clip');
   const [link, setLink] = useState(clip ? youtubeWatchUrl(clip.videoId) : '');
   const [start, setStart] = useState(clip?.startSeconds?.toString() ?? '');
   const [end, setEnd] = useState(clip?.endSeconds?.toString() ?? '');

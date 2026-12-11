@@ -12,6 +12,8 @@ import { setLogLobby } from './diagnostics/recorder.js';
 import { installTextFitting } from './presentation/fit-text.js';
 import { NotFoundPage } from './ui/not-found.js';
 import { AppToasts } from './ui/toasts.js';
+import { languageReady, setLanguageLoader } from './i18n/language.js';
+import { loadLanguage } from './i18n/load-language.js';
 import './style.css';
 
 // What happens on this device, kept in memory and sent only when something goes wrong or a game ends.
@@ -74,4 +76,6 @@ function App() {
     : !room && benchId ? <OnDemand what="test bench"><TestBench sessionId={benchId} /></OnDemand>
     : params.has('arcade') ? <OnDemand what="arcade"><ArcadePage lobbyId={params.get('arcade') || null} /></OnDemand> : <RoomScreen />}</Fragment>;
 }
-createRoot(root).render(<StrictMode><App /><AppToasts /><FeedbackButton /></StrictMode>);
+// The first screen waits for the texts of the person's language (English is always there).
+setLanguageLoader(loadLanguage);
+void languageReady().finally(() => createRoot(root).render(<StrictMode><App /><AppToasts /><FeedbackButton /></StrictMode>));

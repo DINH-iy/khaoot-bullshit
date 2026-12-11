@@ -1,15 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
-import { translate } from '../i18n/texts.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
 import { Popover } from './room-chrome.js';
-import { PLAY_TEXTS } from './play.text.js';
 import './minigame-draw.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Route = NonNullable<Stage['route']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 
 // The draw's timeline, in ms after the server recorded it: a highlight runs around the cards
 // in order, fast at first and slowing down, lands on the drawn game, flashes, and that game pops forward.

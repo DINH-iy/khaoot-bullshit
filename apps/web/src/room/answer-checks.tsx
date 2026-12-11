@@ -1,9 +1,8 @@
 import type { RoomSnapshot } from '@party/contracts';
-import { translate } from '../i18n/texts.js';
-import { PLAY_TEXTS } from './play.text.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { ownTeam, teamName } from './teams.js';
 
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
 

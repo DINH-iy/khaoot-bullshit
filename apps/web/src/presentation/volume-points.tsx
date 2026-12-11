@@ -1,7 +1,6 @@
 import { useState, type PointerEvent } from 'react';
 import type { SceneSongClip } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { SEQUENCE_TEXTS } from './track-sequence.text.js';
 
 type Point = NonNullable<SceneSongClip['envelope']>[number];
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -14,7 +13,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 export function VolumePoints({ clip, editable, onChange }: {
   clip: SceneSongClip & { end: number }; editable: boolean; onChange: (envelope: Point[] | undefined) => void;
 }) {
-  const t = useTexts(SEQUENCE_TEXTS);
+  const t = useTexts('music-timeline');
   const { start, end } = clip;
   const length = Math.max(.001, end - start);
   const saved = clip.envelope?.length ? clip.envelope : [{ time: start, gain: 1 }, { time: end, gain: 1 }];

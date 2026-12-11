@@ -1,6 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { useTexts } from '../../i18n/texts.js';
-import { CONTROL_TEXTS } from '../shared/controls.text.js';
 import type { Result } from '../shared/countdown.js';
 import { tenths } from '../shared/result-label.js';
 import './match-the-angle.css';
@@ -9,7 +8,7 @@ import './match-the-angle.css';
 const wrapAngle = (angle: number) => (angle + 3600) % 3600;
 
 export function AngleTarget({ target }: { target: number }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   return <p className="mg-big mg-angle-target">{t('angleTarget', { target })}</p>;
 }
 
@@ -24,7 +23,7 @@ export function AngleComparison({ target, guess }: { target: number; guess?: num
 }
 
 export function MatchAngle({ target, disabled, onResult }: { target: number; disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   const [angle, setAngle] = useState(0);
   const drag = useRef<number | null>(null);
 

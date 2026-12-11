@@ -1,19 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { MAX_SCENE_TEXT_LINES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_SIZES, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_WRAPS, type AnswerOption, type SceneTextStyle } from '@party/contracts';
+import { MAX_SCENE_TEXT_LINES, MAX_SLIDE_IMAGES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_SIZES, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_WRAPS, type AnswerOption, type SceneTextStyle } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { Icon } from '../../../presentation/icons.js';
 import { ColorPicker } from '../../../ui/color-picker.js';
 import { Dropdown } from '../../../ui/dropdown.js';
-import { LOOK_TEXTS } from '../../look/look.text.js';
 import type { Stage } from '../../model.js';
 import { canvasItemName, useCanvasActions } from '../canvas-actions.js';
-import { CANVAS_TOOLS_TEXTS } from '../canvas-tools.text.js';
 import { hasOwnLayout, type CanvasItem } from '../layout-reset.js';
-import { sceneSlideImages, setSlideImages } from '../slide-image-edits.js';
+import { sceneSlideImages, setSlideImages, updateSlideImage } from '../slide-image-edits.js';
+import { setAnswerPlacement } from '../answer-edits.js';
+import { uniqueKey } from '../../model.js';
+import { measureAnswerPlacement } from './answer-option-handles.js';
 import { sceneTextBoxes, sceneTextStyle, updateTextFormat } from '../text-edits.js';
 import { CharacterFlags, fontNames } from './text-boxes.js';
-import { TEXT_BOX_TEXTS } from './text-boxes.text.js';
 
 type Edit = (change: (stage: Stage) => Stage, field: string) => void;
 const SCALE_STEP = 10;
@@ -51,9 +51,9 @@ function useToolbarPlace(item: CanvasItem, bar: React.RefObject<HTMLDivElement |
  * Remove. Every item has Reset position. Hidden while a part of a text is selected (that has its own toolbar).
  */
 export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: CanvasItem; edit: Edit }) {
-  const t = useTexts(CANVAS_TOOLS_TEXTS);
-  const boxes = useTexts(TEXT_BOX_TEXTS);
-  const fonts = useTexts(LOOK_TEXTS);
+  const t = useTexts('scene-canvas-tools');
+  const boxes = useTexts('scene-text-boxes');
+  const fonts = useTexts('editor-look');
   const actions = useCanvasActions();
   const bar = useRef<HTMLDivElement>(null);
   const place = useToolbarPlace(item, bar);
@@ -125,7 +125,11 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
       {correct && <button type="button" className={`canvas-tool-wide${isCorrect ? ' canvas-tool-correct' : ''}`} aria-pressed={isCorrect}
         onClick={() => edit(current => ({ ...current, scoring: { ...scoring, correctChoiceKey: key } }), 'correct')}>
         <Icon name="check" size={14} /><span>{t(isCorrect ? 'isCorrect' : 'makeCorrect')}</span></button>}
-      {reset}
+      {options.find(option => option.key === key)?.placement ? reset : <button type="button" className="canvas-tool-wide" onClick={() => {
+        const preview = document.querySelector<HTMLElement>('.scene-stage .scene-canvas');
+        const at = measureAnswerPlacement(preview, key) ?? { x: 50, y: 65, width: 40, height: 12 };
+        edit(current => setAnswerPlacement(current, key, at), `answer-placement-${key}`);
+      }}><Icon name="move" size={14} /><span>{t('placeFreely')}</span></button>}
       <button type="button" className="canvas-tool-remove" aria-label={t('removeAnswer')} disabled={options.length <= 2} onClick={() => {
         const left = options.filter(option => option.key !== key);
         edit(current => ({ ...current, input: { ...input, options: left }, ...(isCorrect ? { scoring: { ...scoring, correctChoiceKey: left[0]!.key } } : {}) }), 'answers');
@@ -141,10 +145,24 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
       next.splice(index + direction, 0, picture!);
       edit(current => setSlideImages(current, next), 'slide-image-order');
     };
+    const picture = images[index];
+    if (!picture) return null;
+    // Replace… and Description are the panel's own (board SceneCanvasPicture): the toolbar takes you there.
+    const panelField = (selector: string) => () => { const field = document.querySelector<HTMLElement>(`.scene-props .item-panel ${selector}`); field?.focus(); if (field instanceof HTMLButtonElement) field.click(); };
     tools = <>
-      <button type="button" aria-label={t('bringForward')} disabled={index >= images.length - 1} onClick={() => reorder(1)}><Icon name="arrow-up" size={15} /></button>
+      <button type="button" className="canvas-tool-wide" aria-haspopup="dialog" onClick={panelField('[data-item-replace]')}><span>{t('replace')}</span></button>
+      <button type="button" className="canvas-tool-wide" onClick={panelField('[data-item-description]')}><span>{t('description')}</span></button>
+      <span className="canvas-tool-divider" aria-hidden="true" />
+      <button type="button" aria-label={t('duplicate')} disabled={images.length >= MAX_SLIDE_IMAGES} onClick={() => {
+        const copy = { ...picture, key: uniqueKey('picture', images.map(image => image.key)), x: Math.min(100, picture.x + 4), y: Math.min(100, picture.y + 4) };
+        edit(current => setSlideImages(current, [...sceneSlideImages(current), copy]), 'slide-images');
+        actions?.notify(t('duplicated'));
+      }}><Icon name="copy" size={15} /></button>
+      <button type="button" aria-label={t('bringForward')} disabled={index >= images.length - 1} onClick={() => reorder(1)}><Icon name="layers" size={15} /></button>
       <button type="button" aria-label={t('sendBackward')} disabled={index <= 0} onClick={() => reorder(-1)}><Icon name="arrow-down" size={15} /></button>
-      {reset}
+      <button type="button" className="canvas-tool-turn" aria-label={t('straighten')} title={t('straighten')} disabled={!picture.rotation}
+        onClick={() => edit(current => updateSlideImage(current, picture.key, { rotation: 0 }), `slide-image-${picture.key}`)}>{picture.rotation}°</button>
+      <span className="canvas-tool-divider" aria-hidden="true" />
       <button type="button" className="canvas-tool-remove" aria-label={t('removePicture')} onClick={() => {
         edit(current => setSlideImages(current, sceneSlideImages(current).filter(image => image.key !== key)), 'slide-images');
         actions?.deselect(); actions?.notify(t('removePicture'));

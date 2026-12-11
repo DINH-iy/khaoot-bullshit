@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { listenToMicrophone, microphoneAvailable } from './microphone-level.js';
 import { useTexts } from '../i18n/texts.js';
-import { PHONE_FEEDBACK_TEXTS } from './phone-feedback.text.js';
 import { Icon } from '../presentation/icons.js';
 
 const BARS = 18;
 
 export function MicrophoneTest() {
-  const t = useTexts(PHONE_FEEDBACK_TEXTS);
+  const t = useTexts('phone-feedback');
   const request = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<'idle' | 'asking' | 'listening' | 'error'>('idle');
   const [level, setLevel] = useState(0);

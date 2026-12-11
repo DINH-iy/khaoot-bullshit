@@ -3,11 +3,9 @@ import type { RoomSnapshot, TextKey } from '@party/contracts';
 import { contrast } from '@party/contracts';
 import { useLook, useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
-import { translate } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from '../room/extras.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../i18n/texts.js';
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { Icon, type IconName } from '../presentation/icons.js';
-import { ROOM_TEXTS } from '../room/room.text.js';
 import { ordinal } from '../i18n/ordinal.js';
 import './room-extras.css';
 
@@ -50,9 +48,9 @@ export function WheelOverlay({ wheel, offset, phone = false }: { wheel: View['wh
     <p className="wheel-title">{spin.title}</p>
     {phone ? <span className="wheel-glyph" aria-hidden="true"><Icon name="ferris-wheel" size={96} /></span>
       : <WheelDisc entries={spin.entries} index={spin.index} seconds={spin.seconds} spinKey={spin.spunAt} colors={spin.colors} />}
-    <div className="wheel-says">{!phone && <span className="wheel-says-label">{translate(ROOM_TEXTS, 'wheelSays')}</span>}
+    <div className="wheel-says">{!phone && <span className="wheel-says-label">{translate('room', 'wheelSays')}</span>}
       <p className={`wheel-result${done ? ' shown' : ''}`}>{done ? spin.label : '…'}</p>
-      {done && <span className="wheel-says-sub">{translate(ROOM_TEXTS, phone ? 'wheelLanded' : 'wheelStays')}</span>}</div>
+      {done && <span className="wheel-says-sub">{translate('room', phone ? 'wheelLanded' : 'wheelStays')}</span>}</div>
   </div>;
 }
 /**
@@ -113,19 +111,19 @@ export function FinaleShow({ state }: { state: RoomSnapshot }) {
     <h2 id="finale-heading">{t('stat.title')}{slides.length > 1 && <span className="finale-heading-count"> · {x('awardOf', { current: Math.min(at, slides.length - 1) + 1, total: slides.length })}</span>}</h2>
     {self && ownPlace > 0 && <div className="finale-own">
       <span className="finale-own-icon" aria-hidden="true"><Icon name="trophy" size={72} /></span>
-      <p className="finale-own-title">{translate(ROOM_TEXTS, 'youCame', { place: ordinal(ownPlace) })}</p>
-      <p className="finale-own-sub">{won.length === 1 ? `${translate(ROOM_TEXTS, 'youWon', { award: name(won[0]!) })} ` : won.length > 1 ? `${translate(ROOM_TEXTS, 'youWonMany', { count: won.length })} ` : ''}{translate(ROOM_TEXTS, 'niceGame', { name: self.displayName })}</p>
-      <dl className="finale-own-stats"><div><dd>{(totals.get(self.id) ?? 0).toLocaleString('en')}</dd><dt>{translate(ROOM_TEXTS, 'statPoints')}</dt></div>
-        <div><dd>{ordinal(ownPlace)}</dd><dt>{translate(ROOM_TEXTS, 'statPlace', { count: ranked.length })}</dt></div>
-        <div><dd>{won.length}</dd><dt>{translate(ROOM_TEXTS, 'statAwards')}</dt></div></dl>
+      <p className="finale-own-title">{translate('room', 'youCame', { place: ordinal(ownPlace) })}</p>
+      <p className="finale-own-sub">{won.length === 1 ? `${translate('room', 'youWon', { award: name(won[0]!) })} ` : won.length > 1 ? `${translate('room', 'youWonMany', { count: won.length })} ` : ''}{translate('room', 'niceGame', { name: self.displayName })}</p>
+      <dl className="finale-own-stats"><div><dd>{(totals.get(self.id) ?? 0).toLocaleString('en')}</dd><dt>{translate('room', 'statPoints')}</dt></div>
+        <div><dd>{ordinal(ownPlace)}</dd><dt>{translate('room', 'statPlace', { count: ranked.length })}</dt></div>
+        <div><dd>{won.length}</dd><dt>{translate('room', 'statAwards')}</dt></div></dl>
     </div>}
     {podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
       <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>
         <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>
-      <p className="finale-podium-title">{translate(ROOM_TEXTS, 'winnersOf', { title: state.view.title })}</p>
+      <p className="finale-podium-title">{translate('room', 'winnersOf', { title: state.view.title })}</p>
       <ol>{podium.map(player => { const place = ranked.indexOf(player) + 1;
         return <li key={player.id} data-place={place}><Avatar look={player.look} size={place === 1 ? 104 : 84} /><strong>{player.displayName}</strong>
-          <span className="finale-podium-points">{translate(ROOM_TEXTS, 'pointsN', { points: (totals.get(player.id) ?? 0).toLocaleString('en') })}</span><span className="finale-podium-step">{place}</span></li>; })}</ol>
+          <span className="finale-podium-points">{translate('room', 'pointsN', { points: (totals.get(player.id) ?? 0).toLocaleString('en') })}</span><span className="finale-podium-step">{place}</span></li>; })}</ol>
     </div> : <div className="finale-slide" key={at} aria-live="polite">
       <span className="finale-icon" aria-hidden="true"><Icon name={STAT_ICON[slide.stat] ?? 'star'} size={110} /></span>
       <p className="finale-stat">{name(slide)}</p>

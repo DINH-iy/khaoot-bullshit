@@ -10,11 +10,11 @@ import { ColorPicker } from '../../ui/color-picker.js';
 import { useId, useRef, useState, type CSSProperties } from 'react';
 import { TimerPreview } from './timer-preview.js';
 import { TimerGraphic, timerShowsNumbers } from '../../room/stage-timer.js';
-import { translate } from '../../i18n/texts.js';
-import { LOOK_TEXTS, TIMER_STYLE_LABELS } from './look.text.js';
-const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
+import { hasText, translate, type TextKeyOf } from '../../i18n/texts.js';
+import { TIMER_STYLE_LABELS } from './timer-styles.js';
+const t = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 /** A style's name in the editor's language (an unknown preset keeps its own name). */
-const styleName = (key: string) => `s.${key}` in LOOK_TEXTS.en ? t(`s.${key}` as keyof typeof LOOK_TEXTS.en) : THEME_PRESETS[key]?.name ?? key;
+const styleName = (key: string) => hasText('editor-look', `s.${key}`) ? t(`s.${key}` as TextKeyOf<'editor-look'>) : THEME_PRESETS[key]?.name ?? key;
 import { ExportPalette, ImportPalette } from './palette-dialog.js';
 import { NewStyleDialog, sameLook, useSavedStyles } from './saved-styles.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
@@ -25,7 +25,7 @@ import type { SavedStyle } from '@party/contracts';
 /** The built-in styles in small groups, so the list stays short; a style not listed here lands in Everyday. */
 const STYLE_GROUPS = { everyday: ['studio', 'party', 'clean', 'elegant', 'pub', 'kids'], bold: ['neon', 'retro', 'terminal'], space: ['space', 'mars', 'saturn', 'neptune', 'ocean'], occasions: ['christmas', 'birthday'], brands: ['mbou'] } as const;
 type StyleGroup = 'yours' | keyof typeof STYLE_GROUPS;
-const GROUP_NAMES = { yours: 'gYours', everyday: 'gEveryday', bold: 'gBold', space: 'gSpace', occasions: 'gOccasions', brands: 'gBrands' } as const satisfies Record<StyleGroup, keyof typeof LOOK_TEXTS.en>;
+const GROUP_NAMES = { yours: 'gYours', everyday: 'gEveryday', bold: 'gBold', space: 'gSpace', occasions: 'gOccasions', brands: 'gBrands' } as const satisfies Record<StyleGroup, TextKeyOf<'editor-look'>>;
 const groupOf = (preset: string): keyof typeof STYLE_GROUPS => (Object.keys(STYLE_GROUPS) as (keyof typeof STYLE_GROUPS)[]).find(group => (STYLE_GROUPS[group] as readonly string[]).includes(preset)) ?? 'everyday';
 const presetsIn = (group: keyof typeof STYLE_GROUPS) => Object.keys(THEME_PRESETS).filter(key => groupOf(key) === group);
 
@@ -41,7 +41,7 @@ function StyleCard({ name, theme, on, onClick }: { name: string; theme: FullThem
 
 type Colors = FullTheme['colors'];
 type ColorName = Exclude<keyof Colors, 'answers'>;
-const COLOR_LABELS = { background: 'cBackground', background2: 'cBackground2', surface: 'cSurface', text: 'cText', muted: 'cMuted', accent: 'cAccent', accentText: 'cAccentText', success: 'cSuccess', danger: 'cDanger', answerText: 'cAnswerText' } as const satisfies Record<ColorName, keyof typeof LOOK_TEXTS.en>;
+const COLOR_LABELS = { background: 'cBackground', background2: 'cBackground2', surface: 'cSurface', text: 'cText', muted: 'cMuted', accent: 'cAccent', accentText: 'cAccentText', success: 'cSuccess', danger: 'cDanger', answerText: 'cAnswerText' } as const satisfies Record<ColorName, TextKeyOf<'editor-look'>>;
 const BACKGROUND_KEYS = { glow: 'bGlow', gradient: 'bGradient', solid: 'bSolid', dots: 'bDots', stripes: 'bStripes', grid: 'bGrid' } as const;
 const TILE_KEYS = { filled: 'tFilled', flat: 'tFlat', outline: 'tOutline', glass: 'tGlass' } as const;
 const SLIDER_KEYS = { blade: 'sliderBlade', notch: 'sliderNotch', ring: 'sliderRing', dial: 'sliderDial' } as const;

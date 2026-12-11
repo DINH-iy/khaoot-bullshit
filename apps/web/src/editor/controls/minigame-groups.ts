@@ -1,8 +1,7 @@
 import type { MinigameKey } from '@party/contracts';
-import { translate } from '../../i18n/texts.js';
-import { FIELDS_TEXTS } from '../scene/fields.text.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 
-const t = (key: keyof typeof FIELDS_TEXTS.en) => translate(FIELDS_TEXTS, key);
+const t = (key: TextKeyOf<'editor-fields'>) => translate('editor-fields', key);
 
 /** The minigame picker's tabs: what kind of game it is. */
 export const MINIGAME_GROUPS: { key: string; name: string; games: MinigameKey[] }[] = [

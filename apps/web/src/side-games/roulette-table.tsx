@@ -3,8 +3,7 @@ import {
   NetworkErrorCodeSchema, RouletteTableResultSchema, rouletteMatches, type RouletteTableResult, type RouletteTableSpin,
 } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { COIN_TEXTS } from '../minigames/heads-or-tails/coin.text.js';
-import { RouletteBoard, RouletteReveal, ROULETTE_TEXTS } from '../minigames/red-or-black-roulette/roulette.js';
+import { RouletteBoard, RouletteReveal } from '../minigames/red-or-black-roulette/roulette.js';
 import { newId } from '../room/api.js';
 import { chips, sideApi, sideProblem, st } from './side-api.js';
 
@@ -12,8 +11,8 @@ import { chips, sideApi, sideProblem, st } from './side-api.js';
 export function SoloRoulette({ sessionId, balance, onBalance, forChips }: {
   sessionId: string; balance: number; onBalance: (balance: number) => void; forChips: boolean;
 }) {
-  const coin = useTexts(COIN_TEXTS);
-  const wheel = useTexts(ROULETTE_TEXTS);
+  const coin = useTexts('coin');
+  const wheel = useTexts('roulette');
   const [result, setResult] = useState<RouletteTableResult>();
   const [retry, setRetry] = useState<RouletteTableSpin>();
   const [busy, setBusy] = useState(false);

@@ -7,7 +7,6 @@ import { roomApi } from '../api.js';
 import { Scoreboard } from '../results.js';
 import { HostMusicControls } from '../host-music-controls.js';
 import { PlayerTools } from '../host-player-list.js';
-import { HOST_ROOM_TEXTS } from './host-room.text.js';
 
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 export type HostTab = 'scores' | 'players' | 'music' | 'settings';
@@ -17,7 +16,7 @@ const TABS = [['scores', 'tabScores'], ['players', 'tabPlayers'], ['music', 'tab
 export function HostTabs({ state, disabled, send, onError, onSaved, music, onAllSettings, top }: {
   state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void; onSaved: () => void; music: MusicProgress | null | undefined; onAllSettings: () => void; top?: ReactNode;
 }) {
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   const [tab, setTab] = useState<HostTab>('scores');
   return <aside className="hr-side" aria-label={t('roomTabs')}>
     {top}
@@ -37,7 +36,7 @@ export function HostTabs({ state, disabled, send, onError, onSaved, music, onAll
 
 /** Who is in, with what they are doing right now (board HostRoomClosed): answered, still thinking, reconnecting. */
 function PlayersTab({ state, disabled, send, onError }: { state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void }) {
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   const [open, setOpen] = useState<string>();
   const stage = state.view.stage; const answered = new Set(stage?.answeredIds ?? []);
   const asking = Boolean(stage?.answeredIds) && stage?.status === 'ACTIVE' && !stage.revealed;
@@ -61,7 +60,7 @@ function PlayersTab({ state, disabled, send, onError }: { state: RoomSnapshot; d
 
 /** The settings a host changes mid-game, one switch each (board HostRoomTime), and the way to all of them. */
 function LiveSettings({ state, disabled, onError, onSaved, onAll }: { state: RoomSnapshot; disabled: boolean; onError: (message: string) => void; onSaved: () => void; onAll: () => void }) {
-  const t = useTexts(HOST_ROOM_TEXTS); const s = state.settings;
+  const t = useTexts('host-room'); const s = state.settings;
   const change = (fields: Record<string, unknown>) => { void roomApi(`/api/rooms/${state.view.sessionId}/settings`, fields).then(onSaved, () => onError(t('settingFailed'))); };
   const locked = (s.locked ?? []).includes('autoClose');
   const rows: { key: string; label: string; sub?: string; on: boolean; flip: () => void; locked?: boolean }[] = [

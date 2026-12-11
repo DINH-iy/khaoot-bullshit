@@ -17,6 +17,5 @@ export function ConfirmDialog({ title, text, confirm, onConfirm, onCancel }: { t
     </div>
   </div>;
 }
-import { translate } from '../../i18n/texts.js';
-import { CONTROLS_TEXTS } from './controls.text.js';
-const t = (key: keyof typeof CONTROLS_TEXTS.en, values?: Record<string, string | number>) => translate(CONTROLS_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
+const t = (key: TextKeyOf<'editor-controls'>, values?: Record<string, string | number>) => translate('editor-controls', key, values);

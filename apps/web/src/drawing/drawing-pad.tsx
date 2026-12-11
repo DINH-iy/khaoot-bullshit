@@ -1,7 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { DRAWING_COLORS, DRAWING_SIZE, DRAWING_WIDTHS, MAX_DRAWING_POINTS, type Drawing, type Stroke } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { DRAWING_TEXTS } from './drawing.text.js';
 import { useText } from '../presentation/look.js';
 import { Strokes } from './drawing-view.js';
 import { Icon } from '../presentation/icons.js';
@@ -32,7 +31,7 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   /** The sizes show their name next to the dot (Fine, Medium…), as in the look builder. Off everywhere else. */
   namedSizes?: boolean;
 }) {
-  const t = useText(); const d = useTexts(DRAWING_TEXTS); const surface = useRef<SVGSVGElement>(null); const hintId = useId();
+  const t = useText(); const d = useTexts('drawing'); const surface = useRef<SVGSVGElement>(null); const hintId = useId();
   const pad = useRef<HTMLDivElement>(null); const toolbox = useRef<HTMLDivElement>(null);
   const fitted = useFitToScreen(pad, surface, toolbox);
   const [color, setColor] = useState(0); const [width, setWidth] = useState(1); const [current, setCurrent] = useState<Stroke | null>(null);

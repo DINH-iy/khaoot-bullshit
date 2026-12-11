@@ -1,14 +1,6 @@
 import { POOL_AIM_STEP, poolAngle } from '@party/contracts';
 import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
-
-const TEXTS = defineTexts('pool-fine-tune', {
-  aim: 'Aim', hint: 'Roll the wheel for small aim changes',
-}, {
-  nl: { aim: 'Richting', hint: 'Rol aan het wiel voor kleine aanpassingen' },
-  de: { aim: 'Winkel', hint: 'Am Rad drehen für feine Korrekturen' },
-  ro: { aim: 'Unghi', hint: 'Rotește roata pentru ajustări fine' },
-});
+import { useTexts } from '../../i18n/texts.js';
 
 /** Degrees of aim per pixel of wheel travel: a quarter degree for 6 pixels, turned continuously (not in steps). */
 const DEGREES_PER_PIXEL = .25 / 6;
@@ -19,7 +11,7 @@ const KEY_STEP = .25;
 export function PoolFineTune({ angle, disabled, sideways, onChange }: {
   angle: number; disabled: boolean; sideways: boolean; onChange: (angle: number) => void;
 }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('pool-fine-tune');
   const drag = useRef<{ pointerId: number; last: number; carry: number; exact: number }>(undefined);
   // Several moves can arrive before the next render, so keep turning from the newest angle.
   const latest = useRef(angle);

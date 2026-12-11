@@ -70,3 +70,13 @@ it("keeps the clock's own colours per layer: a scene changes one and keeps the g
   expect(ThemeSchema.safeParse({ timerColors: { ending: 'red' } }).success).toBe(false);
   expect(ThemeSchema.safeParse({ timerColors: { hand: '#ffffff' } }).success).toBe(false);
 });
+
+it('gives every built-in style the ring timer, and keeps a timer the game or a scene chose (owner, 11 Dec 2026)', () => {
+  for (const [preset, { theme }] of Object.entries(THEME_PRESETS)) {
+    expect(theme.timerStyle, preset).toBe('ring');
+    expect(resolveTheme({ preset }).timerStyle, preset).toBe('ring');
+  }
+  expect(resolveTheme().timerStyle).toBe('ring');
+  expect(resolveTheme({ preset: 'party', timerStyle: 'digits' }).timerStyle).toBe('digits');
+  expect(resolveTheme({ preset: 'pub' }, { timerStyle: 'clock' }).timerStyle).toBe('clock');
+});

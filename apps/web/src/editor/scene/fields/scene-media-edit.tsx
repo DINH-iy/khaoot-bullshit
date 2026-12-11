@@ -2,16 +2,13 @@ import { Dropdown } from '../../../ui/dropdown.js';
 import { useState } from 'react';
 import { CROP_RATIOS, MediaTrimSchema, sceneMediaUrl, type SceneMedia } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
-import { YOUTUBE_TEXTS } from '../../../presentation/youtube.text.js';
 import { StageMedia } from '../../../room/stage-media.js';
 import { AudioPlayerButton } from '../../../presentation/audio-player.js';
-import { MEDIA_TEXTS } from './media.text.js';
-import { SCENE_MEDIA_EDIT_TEXTS } from './scene-media-edit.text.js';
 
 export function SceneMediaEdit({ source, label, save, back }: { source: SceneMedia; label: string; save: (next: SceneMedia) => void; back: () => void }) {
-  const t = useTexts(SCENE_MEDIA_EDIT_TEXTS);
-  const times = useTexts(YOUTUBE_TEXTS);
-  const media = useTexts(MEDIA_TEXTS);
+  const t = useTexts('scene-media-edit');
+  const times = useTexts('youtube-clip');
+  const media = useTexts('editor-media');
   const [ratio, setRatio] = useState<keyof typeof CROP_RATIOS | 'original'>(source.crop?.ratio ?? 'original');
   const [x, setX] = useState(source.crop?.x ?? 50);
   const [y, setY] = useState(source.crop?.y ?? 50);

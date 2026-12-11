@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { DOT_HEIGHT, DOT_RADIUS, DOT_WIDTH, DotGuessSchema, MAX_DOT_GUESS, type DotPattern } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { useServerNow } from '../shared/clock.js';
-import { CONTROL_TEXTS } from '../shared/controls.text.js';
 import type { Result } from '../shared/countdown.js';
 import './count-the-dots.css';
 
 export function DotBoard({ pattern, highlight = false }: { pattern: DotPattern; highlight?: boolean }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   return <div className={`mg-dot-board${highlight ? ' is-counting' : ''}`} role="img" aria-label={t('dotPattern')} style={{ aspectRatio: DOT_WIDTH / DOT_HEIGHT }}>
     {pattern.map(([x, y]) => <span key={`${x}:${y}`} aria-hidden="true" style={{
       left: `${100 * x / DOT_WIDTH}%`, top: `${100 * y / DOT_HEIGHT}%`, width: `${200 * DOT_RADIUS / DOT_WIDTH}%`,
@@ -16,7 +15,7 @@ export function DotBoard({ pattern, highlight = false }: { pattern: DotPattern; 
 }
 
 export function DotGuessForm({ disabled, onResult }: { disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   const [answer, setAnswer] = useState('');
   const value = answer ? DotGuessSchema.safeParse(Number(answer)).data : undefined;
   return <form className="mg-dot-form" onSubmit={event => {
@@ -40,7 +39,7 @@ export function DotPhone({ pattern, guessAt, offset, disabled, onResult }: { pat
 }
 
 export function DotPhoneResult({ count, guess, points, label }: { count: number; guess?: number | undefined; points?: string | undefined; label: string }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   const difference = guess === undefined ? undefined : Math.abs(count - guess);
   return <div className="dot-result" role="region" aria-label={label}>
     <dl>

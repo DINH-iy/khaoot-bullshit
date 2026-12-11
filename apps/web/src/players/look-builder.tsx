@@ -4,8 +4,7 @@ import { defaultLook, emptyDrawing, LOOK_COLORS, LOOK_PARTS, PlayerLookSchema, t
 import { DrawingPad } from '../drawing/drawing-pad.js';
 import { uploadDrawing } from '../drawing/drawing-view.js';
 import { useTexts } from '../i18n/texts.js';
-import { describeLook, partName } from './character-parts.text.js';
-import { BUILDER_TEXTS } from './look-builder.text.js';
+import { describeLook, partName } from './character-parts.js';
 import { Avatar } from './avatar.js';
 import { Icon } from '../presentation/icons.js';
 
@@ -52,7 +51,7 @@ export async function sendPhoto(sessionId: string, file: File, playerId?: string
  * (`onApply`), and a drawing in progress is used when the player is done or `finishSignal` changes (the game starts).
  */
 export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, confirm = true, onApply, finishSignal = 0 }: { initial: PlayerLook; name: string; busy: boolean; sessionId: string; onSave: (look: PlayerLook) => void; onCancel: () => void; confirm?: boolean; onApply?: (look: PlayerLook) => void; finishSignal?: number }) {
-  const t = useTexts(BUILDER_TEXTS);
+  const t = useTexts('look-builder');
   const [look, setLookState] = useState(initial); const [tab, setTab] = useState<Tab>('body');
   const mode = tab === 'photo' || tab === 'draw' ? tab : 'body';
   const lastPart = useRef<typeof PARTS[number]>('body');

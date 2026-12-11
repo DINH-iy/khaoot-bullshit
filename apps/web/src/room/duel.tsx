@@ -3,16 +3,13 @@ import { lazy, Suspense, useState } from 'react';
 import { HEAD_TO_HEAD_GAMES, type HeadToHeadMove, type RoomSnapshot } from '@party/contracts';
 import { useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
-import { translate, useTexts } from '../i18n/texts.js';
-import { HOSTED_POOL_TEXTS } from '../head-to-head/eight-ball/hosted.text.js';
+import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { teamName } from './teams.js';
-import { PLAY_TEXTS } from './play.text.js';
-import { gameName } from '../presentation/catalog.text.js';
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+import { gameName } from '../presentation/game-names.js';
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { formatPoints } from './results.js';
 import { Icon } from '../presentation/icons.js';
-import { h } from '../head-to-head/h2h.text.js';
-import { SOCIAL_TEXTS } from './social.text.js';
+import { h } from '../head-to-head/h2h-words.js';
 import './social-stages.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -30,7 +27,7 @@ const HeadToHead = lazy(() => import('../head-to-head/boards.js').then(module =>
 export function DuelPanel({ state, stage, disabled, send, quiet = false, preview = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; quiet?: boolean;
   /** Drawn in the host's preview of the shared screen, which cannot be clicked: the host's controls are in DuelHostControls instead. */
   preview?: boolean }) {
-  const t = useText(); const poolText = useTexts(HOSTED_POOL_TEXTS); const so = useTexts(SOCIAL_TEXTS); const duel = stage.duel; const [repicking, setRepicking] = useState(false);
+  const t = useText(); const poolText = useTexts('hosted-pool'); const so = useTexts('social'); const duel = stage.duel; const [repicking, setRepicking] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
   if (!duel) return null;
   const host = state.role === 'host' && !preview; const me = state.selfPlayerId;
@@ -163,7 +160,7 @@ export function DuelHostControls({ state, stage, disabled, send }: { state: Room
 
 /** The host picks the two duelists: by hand, or two at random from everyone in the room. */
 function PickPair({ players, disabled, onPick, onCancel, pool }: { players: RoomSnapshot['players']; disabled: boolean; onPick: (ids: [string, string]) => void; onCancel: (() => void) | undefined; pool: boolean }) {
-  const poolText = useTexts(HOSTED_POOL_TEXTS);
+  const poolText = useTexts('hosted-pool');
   const [a, setA] = useState(players[0]?.id ?? ''); const [b, setB] = useState(players[1]?.id ?? '');
   if (players.length < 2) return <p>{p('needTwo')}</p>;
   const random = () => { const shuffled = [...players].sort(() => Math.random() - 0.5); onPick([shuffled[0]!.id, shuffled[1]!.id]); };

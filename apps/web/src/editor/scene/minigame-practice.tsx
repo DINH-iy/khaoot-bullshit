@@ -8,7 +8,7 @@ import {
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { DrawingView } from '../../drawing/drawing-view.js';
 import { useTexts } from '../../i18n/texts.js';
-import { AnimationFrames, ANIMATION_TEXTS, useAnimationWords } from '../../minigames/relay-drawing/animation-relay.js';
+import { AnimationFrames, useAnimationWords } from '../../minigames/relay-drawing/animation-relay.js';
 import { Countdown, type Result } from '../../minigames/shared/countdown.js';
 import { useServerNow } from '../../minigames/shared/clock.js';
 import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
@@ -18,7 +18,6 @@ import { DotBoard, DotGuessForm } from '../../minigames/count-the-dots/count-dot
 import { DotReveal } from '../../minigames/count-the-dots/dot-reveal.js';
 import { RouletteReveal } from '../../minigames/red-or-black-roulette/roulette.js';
 import { CoinReveal } from '../../minigames/heads-or-tails/coin.js';
-import { COIN_TEXTS } from '../../minigames/heads-or-tails/coin.text.js';
 import { minigameResult } from '../../minigames/shared/result-label.js';
 import { STEP_RENDERERS } from '../../minigames/shared/steps/renderers.js';
 import { StepChoices } from '../../minigames/shared/steps/step-game.js';
@@ -27,7 +26,6 @@ import { useText } from '../../presentation/look.js';
 import { formatPoints } from '../../room/results.js';
 import { formatRemaining } from '../../room/stage-timer.js';
 import type { Stage } from '../model.js';
-import { PRACTICE_TEXTS } from './scene-practice.text.js';
 
 const random = (count: number) => Math.floor(Math.random() * count);
 const ignoreTaps = () => {};
@@ -37,7 +35,7 @@ const sample = <T,>(source: readonly T[], count = source.length) => {
 };
 
 export function MinigamePractice({ game, stage, intro, shared = false, autoStart = false }: { game: MinigameKey; stage: Stage; intro: ReactNode; shared?: boolean; autoStart?: boolean }) {
-  const t = useTexts(PRACTICE_TEXTS);
+  const t = useTexts('scene-practice');
   const settings = parseMinigameSettings(game, stage['settings']) ?? MINIGAMES[game].defaults;
   // `autoStart` (Try this scene, owner 9 Dec 2026): the game runs as the dialog opens, without Start practice first.
   const [attempt, setAttempt] = useState<number | undefined>(() => autoStart ? Date.now() : undefined);
@@ -76,7 +74,7 @@ function PracticeAttempt({ game, settings, stage, attempt, shared }: {
   game: MinigameKey; settings: MinigameSettings; stage: Stage; attempt: number; shared: boolean;
 }) {
   const t = useText();
-  const coinText = useTexts(COIN_TEXTS);
+  const coinText = useTexts('coin');
   const countdown = typeof stage['countdownSeconds'] === 'number' ? stage['countdownSeconds'] * 1000 : MINIGAME_COUNTDOWN_MS;
   const starts = attempt + countdown;
   const startsAt = new Date(starts).toISOString();
@@ -154,7 +152,7 @@ function PracticeAttempt({ game, settings, stage, attempt, shared }: {
 
 function StepPractice({ game, settings, starts, expired }: { game: MinigameKey; settings: MinigameSettings; starts: number; expired: boolean }) {
   const text = useText();
-  const t = useTexts(PRACTICE_TEXTS);
+  const t = useTexts('scene-practice');
   const renderer = STEP_RENDERERS[game]!;
   const [played, setPlayed] = useState<string[]>([]);
   const [cell, setCell] = useState(SPEED_RUN_START);
@@ -211,8 +209,8 @@ function StepPractice({ game, settings, starts, expired }: { game: MinigameKey; 
 }
 
 function RelayPractice({ settings }: { settings: MinigameSettings<'relay-drawing'> }) {
-  const t = useTexts(PRACTICE_TEXTS);
-  const a = useTexts(ANIMATION_TEXTS);
+  const t = useTexts('scene-practice');
+  const a = useTexts('animation-relay');
   const text = useText();
   const words = useAnimationWords();
   const [word] = useState(() => words[random(words.length)]!);

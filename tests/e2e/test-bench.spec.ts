@@ -14,7 +14,7 @@ const definition = { formatVersion: 2, title: 'Bench navigation', startNodeKey: 
   nodes: [question('one', 'First pick'), question('two', 'Second pick'), question('three', 'Third pick')] };
 
 /** A practice room of a new game, opened on the bench with `phones` phones of `device`. */
-async function openBench(page: Page, baseURL: string, phones: number, device = 'iphone-13') {
+async function openBench(page: Page, baseURL: string, phones: number, device = 'iphone-13', query = '') {
   await page.goto(`${baseURL}/?host=1#owner=${token}`);
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   const gameId = randomUUID(); const headers = { 'x-party-request': '1', origin: baseURL }; const url = `${baseURL}/api/host/games`;
@@ -24,7 +24,7 @@ async function openBench(page: Page, baseURL: string, phones: number, device = '
   const rehearsal = await page.request.post(`${url}/${gameId}/rehearse`, { headers, data: { expectedRevision: (await saved.json()).data.revision, startNodeKey: null, sessionId: randomUUID(), commandId: randomUUID() } });
   const sessionId = (await rehearsal.json()).data.sessionId as string;
   await page.evaluate(([count, model]) => { localStorage.setItem('party_bench_phones', count!); localStorage.setItem('party-phone-device', model!); }, [String(phones), device]);
-  await page.goto(`${baseURL}/?bench=${sessionId}&fromEditor=${gameId}`);
+  await page.goto(`${baseURL}/?bench=${sessionId}&fromEditor=${gameId}${query}`);
   return { sessionId, headers };
 }
 /** Each player's points as the room shows them (revealed rounds only), by name. */
@@ -58,6 +58,27 @@ test('the bench keeps adding phones past four (they scroll) in the chosen phone 
   // The count is kept for the next visit.
   await page.reload();
   await expect(phones).toHaveCount(7);
+});
+
+test('Try this question opens straight at the question: phones are already in, nothing shows the lobby, and they can answer', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // A phone that ever shows the lobby's “You’re in” fails the test.
+  await page.addInitScript(() => {
+    new MutationObserver(() => { if (/You’re in, Player|You're in, Player/.test(document.body?.innerText ?? '')) (window.top as Window & { sawLobby?: boolean }).sawLobby = true; })
+      .observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  const { sessionId, headers } = await openBench(page, baseURL!, 2, 'iphone-13', '&start=1&at=two&atStage=main');
+  const phone = page.frameLocator('iframe[title="Phone of Player 2"]');
+  await expect(page.locator('.bench-nav-pick')).toHaveText(/Question 2 of 3/, { timeout: 20_000 });
+  const tile = phone.locator('.tile').filter({ hasText: 'Second pick yes' });
+  await tile.click();
+  await expect(tile).toHaveAttribute('data-on', 'true');
+  const snapshot = (await (await page.request.get(`${baseURL}/api/rooms/${sessionId}`, { headers })).json()).data as { players: { displayName: string }[] };
+  expect(snapshot.players.map(player => player.displayName).sort()).toEqual(['Player 1', 'Player 2']);
+  expect(await page.evaluate(() => (window as Window & { sawLobby?: boolean }).sawLobby ?? false)).toBe(false);
+  // The bench's list names each question by its text (the bench bar is outside the host screen).
+  await page.locator('.bench-nav-pick').click();
+  await expect(page.getByRole('dialog', { name: 'Go to a question' }).getByRole('button', { name: /^3\s*Third pick/ })).toBeVisible();
 });
 
 test('next, previous, any question from the list or the running order; leaving pays out, playing again replaces points', async ({ page, baseURL }) => {

@@ -114,8 +114,8 @@ export const ThemeSchema = z.object({
 }).strict();
 export type Theme = z.infer<typeof ThemeSchema>;
 export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors' | 'timerShowNumbers'>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> } & Pick<Theme, 'timerShowNumbers'>;
-// Defaults shared by the built-in styles.
-const PRESET_DEFAULTS = { markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, sliderStyle: 'blade' as const, timerStyle: 'digits' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
+// Defaults shared by the built-in styles. The timer is the ring, in the style's own accent (owner, 11 Dec 2026).
+const PRESET_DEFAULTS = { markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, sliderStyle: 'blade' as const, timerStyle: 'ring' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
 const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'condensed', radius: 14, textScale: 1, background: 'glow', backgroundMotion: 'starlight', tiles: 'glass', uppercaseHeadings: true, gradients: false,
     colors: { background: '#0a1024', background2: '#21113e', surface: '#18213c', text: '#f5f4ff', muted: '#bec9e8', accent: '#a3e6ff', accentText: '#081827', success: '#97f0ba', danger: '#ffa8bd',
       answers: ['#8c275c', '#23508e', '#795324', '#206754', '#584097', '#8c422e'], answerText: '#ffffff' } };

@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { FONT_FILE_ACCEPT, FONT_FILE_MAX, FONTS, FontLibrarySchema, FontUploadResultSchema, type FontName, type FontUploadResult, type FullTheme, type Theme, type ThemeFont, type UploadedFont } from '@party/contracts';
-import { translate, useTexts } from '../../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { fontCssFamily } from '../../presentation/theme-fonts.js';
 import { roomApi } from '../../room/api.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { Icon } from '../controls/icons.js';
-import { LOOK_TEXTS } from './look.text.js';
 
 const LABELS = { system: 'fSystem', rounded: 'fRounded', serif: 'fSerif', slab: 'fSlab', mono: 'fMono', condensed: 'fCondensed', playful: 'fPlayful', elegant: 'fElegant' } as const;
 const key = (font: ThemeFont) => typeof font === 'string' ? font : font.id;
-export const fontLabel = (font: ThemeFont) => typeof font === 'string' ? translate(LOOK_TEXTS, LABELS[font]) : font.name;
+export const fontLabel = (font: ThemeFont) => typeof font === 'string' ? translate('editor-look', LABELS[font]) : font.name;
 
 async function uploadFont(file: File) {
   if (file.size > FONT_FILE_MAX) throw new Error('FILE_TOO_LARGE');
@@ -31,11 +30,11 @@ async function uploadFont(file: File) {
 export function FontFields({ theme, full, inherited, onChange }: {
   theme: Theme; full: FullTheme; inherited?: FullTheme | undefined; onChange: (patch: Partial<Theme>) => void;
 }) {
-  const t = useTexts(LOOK_TEXTS);
+  const t = useTexts('editor-look');
   const [fonts, setFonts] = useState<UploadedFont[]>([]);
   const [googleUrl, setGoogleUrl] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<keyof typeof LOOK_TEXTS.en | ''>('');
+  const [error, setError] = useState<TextKeyOf<'editor-look'> | ''>('');
   const [added, setAdded] = useState<FontUploadResult>();
   const [managing, setManaging] = useState(false);
   const [removing, setRemoving] = useState<UploadedFont>();
@@ -66,7 +65,7 @@ export function FontFields({ theme, full, inherited, onChange }: {
       setAdded(result);
     } catch (cause) {
       const code = cause instanceof Error ? cause.message : '';
-      const errors: Record<string, keyof typeof LOOK_TEXTS.en> = { FILE_TOO_LARGE: 'fontTooLarge', UNSUPPORTED_MEDIA: 'fontUnsupported', INVALID_COMMAND: 'fontGoogleLink',
+      const errors: Record<string, TextKeyOf<'editor-look'>> = { FILE_TOO_LARGE: 'fontTooLarge', UNSUPPORTED_MEDIA: 'fontUnsupported', INVALID_COMMAND: 'fontGoogleLink',
         FONT_IMPORT_FAILED: 'fontImportFailed', STORAGE_FULL: 'fontStorageFull', RATE_LIMITED: 'fontBusy' };
       setError(errors[code] ?? 'fontAddFailed');
     } finally { setBusy(false); }

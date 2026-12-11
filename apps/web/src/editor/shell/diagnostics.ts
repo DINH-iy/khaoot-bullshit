@@ -50,13 +50,14 @@ const rules: Record<string, [string, string, string]> = {
 rules['Scene names must be unique'] = rules['Duplicate node key']!;
 
 export function localizeDiagnostics(issues: DefinitionIssue[], language: Language): DefinitionIssue[] {
-  if (language === 'en') return issues;
   const index = { nl: 0, de: 1, ro: 2 } as const;
-  const fallback = ['Controleer deze instelling', 'Prüfe diese Einstellung', 'Verifică această setare'][index[language]];
+  if (!(language in index)) return issues; // English, or a language these messages are not written in yet
+  const at = index[language as keyof typeof index];
+  const fallback = ['Controleer deze instelling', 'Prüfe diese Einstellung', 'Verifică această setare'][at];
   return issues.map(issue => ({
     ...issue,
     message: Object.hasOwn(rules, issue.code)
-      ? rules[issue.code]![index[language]]
+      ? rules[issue.code]![at]
       : `${fallback}${issue.path ? ` (${issue.path})` : ''}. ${issue.message}`,
   }));
 }

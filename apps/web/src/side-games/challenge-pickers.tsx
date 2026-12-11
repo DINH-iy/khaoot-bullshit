@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BRICK_MAPS, BRICK_PRESETS, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { BRICK_TEXTS } from '../minigames/brick-rally/brick-rally.text.js';
 import { BrickMapPreview } from '../minigames/brick-rally/board.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
@@ -47,7 +46,7 @@ export function OpponentPicker({ players, value, onChange }: { players: Challeng
 }
 
 export function ChallengeMapPicker({ value, onChange }: { value: ChallengePreset; onChange: (preset: ChallengePreset) => void }) {
-  const t = useTexts(BRICK_TEXTS);
+  const t = useTexts('brick-rally');
   const [open, setOpen] = useState(false);
   return <fieldset className="challenge-options">
     <legend>{t('map')}</legend>

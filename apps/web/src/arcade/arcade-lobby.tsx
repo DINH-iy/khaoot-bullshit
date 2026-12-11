@@ -7,7 +7,7 @@ import { CopyButton, useQr } from '../room/join-qr.js';
 import { Avatar } from '../players/avatar.js';
 import { savedLook } from '../players/look-builder.js';
 import { useMe } from '../people/use-me.js';
-import { gameName, gameDescription } from '../presentation/catalog.text.js';
+import { gameName, gameDescription } from '../presentation/game-names.js';
 import { Icon } from '../presentation/icons.js';
 import { GameSymbol } from '../presentation/game-symbol.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';

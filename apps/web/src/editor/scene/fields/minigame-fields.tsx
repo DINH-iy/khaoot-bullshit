@@ -1,12 +1,10 @@
 import { Icon } from '../../controls/icons.js';
 import { GameSymbol } from '../../../presentation/game-symbol.js';
-import { BAR_TEXTS } from '../../shell/bar.text.js';
 import { StepperRow } from '../../../ui/stepper-row.js';
-import { PANEL_TEXTS } from '../panel.text.js';
 import { BrickMapFields } from '../../../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../../../minigames/brick-rally/rule-fields.js';
 import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAME_KEYS, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
-import { NumberChoiceFields, NUMBER_CHOICE_TEXTS } from './number-choice-fields.js';
+import { NumberChoiceFields } from './number-choice-fields.js';
 import { storedGraphs } from '../../graph-library/stored-graphs.js';
 import { SavedGraphSelect } from './saved-graph-select.js';
 import { GraphFields } from './graph-fields.js';
@@ -17,11 +15,9 @@ import { MINIGAME_GROUPS } from '../../controls/minigame-groups.js';
 import { ChoiceDialog } from '../../controls/choice-dialog.js';
 import { updateStage, withMinigame, type Definition, type Node, type Stage } from '../../model.js';
 import { Segmented } from '../../controls/segmented.js';
-import { ANIMATION_TEXTS } from '../../../minigames/relay-drawing/animation-relay.js';
-import { translate, useTexts } from '../../../i18n/texts.js';
-import { FIELDS_TEXTS } from '../fields.text.js';
-import { gameDescription, gameName } from '../../../presentation/catalog.text.js';
-const t = (key: keyof typeof FIELDS_TEXTS.en, values?: Record<string, string | number>) => translate(FIELDS_TEXTS, key, values);
+import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
+import { gameDescription, gameName } from '../../../presentation/game-names.js';
+const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import { InfoTip } from '../../controls/info-tip.js';
 import { MinigameDrawFields } from './minigame-draw-fields.js';
 
@@ -41,8 +37,8 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
   hideGame?: boolean; onTry?: (() => void) | undefined;
   part: 'settings' | 'points' | 'card'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean; compactGraph?: boolean; graphSource?: ReactNode;
 }) {
-  const a = useTexts(ANIMATION_TEXTS); const b = useTexts(BAR_TEXTS); const panel = useTexts(PANEL_TEXTS);
-  const numberText = useTexts(NUMBER_CHOICE_TEXTS);
+  const a = useTexts('animation-relay'); const b = useTexts('editor-bar'); const panel = useTexts('scene-panel');
+  const numberText = useTexts('minigame-number-settings');
   const stage = node.stages[index]!; const game = String(stage['game'] ?? '');
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, index, change), `${node.key}:${index}:${field}`);
   const known = isMinigameKey(game); const [picking, setPicking] = useState(false);

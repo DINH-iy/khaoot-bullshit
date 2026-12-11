@@ -4,7 +4,6 @@ import { MIN_ANSWER_HEIGHT_PERCENT, MIN_ANSWER_WIDTH_PERCENT, type AnswerOption,
 import { useTexts } from '../../../i18n/texts.js';
 import { answerPlacementStyle } from '../../../presentation/slide-answers.js';
 import { slidePercent } from '../../../presentation/slide-object.js';
-import { ANSWER_PLACEMENT_TEXTS } from './answer-placement.text.js';
 import { CanvasObjectHandle, CORNER_GRIPS, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
 import { showSnapGuides, snapToSlide } from './canvas-snap.js';
 
@@ -30,7 +29,7 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
   option: AnswerOption; index: number; selected: boolean; select: () => void;
   change: (placement: AnswerPlacement) => void; accent: string; children: ReactNode;
 }) {
-  const t = useTexts(ANSWER_PLACEMENT_TEXTS);
+  const t = useTexts('answer-placement');
   const frame = useRef<HTMLLIElement>(null);
   const [preview, setPreview] = useState<AnswerPlacement>();
   const current = option.placement;

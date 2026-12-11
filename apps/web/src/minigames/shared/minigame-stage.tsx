@@ -4,10 +4,7 @@ import type { Stroke } from '@party/contracts';
 import type { LiveStrokes } from '../../drawing/live-strokes.js';
 import { defaultLook, isStepMinigame, MinigameValueSchema, ROULETTE_BET_FLOOR, rouletteBetLimit, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../i18n/texts.js';
-import { COIN_TEXTS } from '../heads-or-tails/coin.text.js';
-import { CATALOG_TEXTS } from '../../presentation/catalog.text.js';
 import { minigameResult, tenths } from './result-label.js';
-import { CONTROL_TEXTS } from './controls.text.js';
 import { useText } from '../../presentation/look.js';
 import { howToPlay } from './how-to-play.js';
 import { Avatar } from '../../players/avatar.js';
@@ -23,9 +20,8 @@ import { CutTarget } from '../cut-the-line/cut-line.js';
 import { CutResult } from '../cut-the-line/cut-result.js';
 import { AngleComparison, AngleTarget } from '../match-the-angle/match-angle.js';
 import { GraphChart } from '../draw-the-graph/graph-chart.js';
-import { GRAPH_TEXTS } from '../draw-the-graph/graph.text.js';
 import { DotBoard } from '../count-the-dots/count-dots.js';
-import { betSummary, ROULETTE_TEXTS } from '../red-or-black-roulette/roulette.js';
+import { betSummary } from '../red-or-black-roulette/roulette.js';
 import './minigames.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -39,9 +35,9 @@ export interface MinigameLive { strokes: LiveStrokes; sendStroke: (message: { st
  */
 export function MinigameStage({ state, stage, offset, canPlay, disabled, onResult, live, onPart, onMove, onUndercover }: { state: RoomSnapshot; stage: Stage; offset: number; canPlay: boolean; disabled: boolean; onResult: (result: Result) => void; live: MinigameLive; onPart: (turn: number, assetId: string) => void ; onMove: SendMove; onUndercover: UndercoverAct }) {
   const t = useText(); const minigame = stage.minigame!;
-  const c = useTexts(CONTROL_TEXTS);
-  const graphText = useTexts(GRAPH_TEXTS);
-  const rouletteText = useTexts(ROULETTE_TEXTS);
+  const c = useTexts('controls');
+  const graphText = useTexts('draw-the-graph');
+  const rouletteText = useTexts('roulette');
   const own = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value) : null;
   // Stable callbacks: the controllers redraw every frame, and their timers must not restart each time.
   const latest = useRef({ onResult, live }); latest.current = { onResult, live };
@@ -53,7 +49,7 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   if (stage.status === 'CLOSED' && state.role === 'player') {
     // Heads or Tails can wait for the host to flip: say so, instead of a plain "locked".
     const waitsForFlip = minigame.game === 'heads-or-tails' && (minigame.settings as MinigameSettings<'heads-or-tails'>).flip === 'host';
-    return <p className="mg-paused" role="status">{waitsForFlip ? translate(COIN_TEXTS, 'waitFlip') : t('progress.locked')}</p>;
+    return <p className="mg-paused" role="status">{waitsForFlip ? translate('coin', 'waitFlip') : t('progress.locked')}</p>;
   }
   const settings = minigame.settings as MinigameSettings;
   if (minigame.game === 'relay-drawing') return state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p>
@@ -102,7 +98,7 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
 
 /** The TV: name, how to play, the countdown and (in a reaction duel) the GO everyone waits for. */
 function ScreenView({ state, minigame, offset, progress }: { state: RoomSnapshot; minigame: Minigame; offset: number; progress: { playerId: string; count: number }[] }) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const name = useTexts(CATALOG_TEXTS); const now = useServerNow(offset, Boolean(minigame.startsAt));
+  const t = useText(); const c = useTexts('controls'); const name = useTexts('editor-catalog'); const now = useServerNow(offset, Boolean(minigame.startsAt));
   const left = minigame.startsAt ? Date.parse(minigame.startsAt) - now : null;
   const go = minigame.goAt ? now >= Date.parse(minigame.goAt) : false;
   const paused = state.view.status === 'PAUSED';
@@ -128,7 +124,7 @@ function ScreenView({ state, minigame, offset, progress }: { state: RoomSnapshot
 
 /** Live race: one bar per player, growing with every tap the server sees. */
 function RaceBars({ state, progress }: { state: RoomSnapshot; progress: { playerId: string; count: number }[] }) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const most = Math.max(10, ...progress.map(entry => entry.count));
+  const t = useText(); const c = useTexts('controls'); const most = Math.max(10, ...progress.map(entry => entry.count));
   const rows = [...progress].sort((a, b) => b.count - a.count).slice(0, 12);
   if (!rows.length) return <p className="mg-big">{t('minigame.tap')}</p>;
   return <ol className="mg-race" aria-label={c('taps')}>{rows.map(entry => <li key={entry.playerId}>

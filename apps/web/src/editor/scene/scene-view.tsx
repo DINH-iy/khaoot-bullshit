@@ -1,5 +1,7 @@
 import { measureAnswerPlacement } from './fields/answer-option-handles.js';
 import { measureTextPlacement } from './fields/text-box-handles.js';
+import { hasItemPanel, SelectionPanel } from './selection-panel.js';
+import { useSmallTexts } from './small-texts.js';
 import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { DefinitionIssue, EditorPeer } from '@party/contracts';
@@ -7,14 +9,12 @@ import { peersOn, PeerTags } from '../live/presence.js';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import type { SceneContentTarget } from './text-edits.js';
 import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canvas-actions.js';
-import { CANVAS_TOOLS_TEXTS } from './canvas-tools.text.js';
-import { PANEL_TEXTS } from './panel.text.js';
 import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
 import { useToasts } from '../../ui/toasts.js';
 import type { Command } from '../shell/bar-model.js';
 import { StageFields } from './inspector.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
-import { ReplaceSceneDialog, REPLACE_TEXTS } from './replace-scene.js';
+import { ReplaceSceneDialog } from './replace-scene.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { ScenePalette, type SceneChoice } from '../controls/scene-palette.js';
 import { ScenePicker } from '../controls/scene-picker.js';
@@ -24,17 +24,13 @@ import { isWheelScene, addDrawGames, addScene, COLUMN_STEP, cardText, connect, d
 import { sceneMenuActions } from '../flow/scene-menu.js';
 import { copyScenesToClipboard, readSceneClipboard } from '../flow/scene-clipboard.js';
 import { SavePrefab } from '../flow/save-prefab.js';
-import { FLOW_TEXTS } from '../flow/flow.text.js';
 import { grouped, ungrouped } from '../flow/groups.js';
-import { translate, useTexts } from '../../i18n/texts.js';
-import { SCENE_PRESENTATION_TEXTS } from './scene-presentation.text.js';
+import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { ScenePreview, ScenePreviewDialog } from './scene-preview.js';
 import { PhoneDevicePicker } from '../../ui/phone-devices.js';
-import { FIELDS_TEXTS } from './fields.text.js';
-const t = (key: keyof typeof FIELDS_TEXTS.en, values?: Record<string, string | number>) => translate(FIELDS_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import type { DraftState } from '../shell/use-draft.js';
-import { BAR_TEXTS } from '../shell/bar.text.js';
-import { gameName } from '../../presentation/catalog.text.js';
+import { gameName } from '../../presentation/game-names.js';
 import { PHONE, useMatches } from '../shell/bar-model.js';
 import { Sheet } from '../shell/popover.js';
 
@@ -79,15 +75,15 @@ export function sceneOrder(definition: Definition): { rows: Row[]; loose: Node[]
 export function SceneView({ d, selected, setSelected, peers, onOpenFlow, commands }: { d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void;
   /** The Scene editor's own entries for the command menu (Reset position, Reset layout), read when it opens. */
   commands?: { current: Command[] } }) {
-  const b = useTexts(BAR_TEXTS); const phone = useMatches(PHONE); const [listOpen, setListOpen] = useState(false);
+  const b = useTexts('editor-bar'); const phone = useMatches(PHONE); const [listOpen, setListOpen] = useState(false);
   const definition = d.definition!; const { change, positions } = d; const readOnly = d.readOnly;
-  const labels = useTexts(SCENE_PRESENTATION_TEXTS);
+  const labels = useTexts('scene-presentation');
   const { rows, loose } = useMemo(() => sceneOrder(definition), [definition]);
   const current = definition.nodes.find(node => node.key === selected[0]) ?? rows[0]?.node ?? definition.nodes[0]!;
   const [part, setPart] = useState(0); const [adding, setAdding] = useState<'scene' | 'part' | null>(null); const [confirming, setConfirming] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null); const partButton = useRef<HTMLButtonElement>(null);
   const index = Math.min(part, current.stages.length - 1);
-  const problems = d.issues.filter(issue => issue.nodeKey === current.key);
+  const issues = d.issues.filter(issue => issue.nodeKey === current.key);
   const [rowMenu, setRowMenu] = useState<{ node: Node; at: { x: number; y: number }; button: HTMLButtonElement }>();
   const closeRowMenu = useCallback(() => setRowMenu(undefined), []);
   const [prefabRequest, setPrefabRequest] = useState(0);
@@ -110,7 +106,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       },
       copy: () => {
         const copied = copyScenesToClipboard(definition, positions, [node.key], d.draft?.gameId ?? null);
-        d.setNotice(translate(FLOW_TEXTS, copied ? 'sceneCopiedFromMenu' : 'noCopy'));
+        d.setNotice(translate('editor-flow', copied ? 'sceneCopiedFromMenu' : 'noCopy'));
       },
       paste: () => {
         if (!clip) return;
@@ -126,8 +122,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       remove: () => setConfirming(true),
     });
   };
-  const panel = useTexts(PANEL_TEXTS);
-  const replacement = useTexts(REPLACE_TEXTS); const [replacing, setReplacing] = useState(false);
+  const panel = useTexts('scene-panel');
+  const replacement = useTexts('replaceScene'); const [replacing, setReplacing] = useState(false);
   const [canvasDevice, setCanvasDevice] = useState<'sharedScreen' | 'phone'>('sharedScreen');
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
   // A minigame is tried alone, in the practice preview (boards: “Try Tap race alone”). Any other scene opens on the test bench:
@@ -188,9 +184,15 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     deselect();
   };
   // Reset position / Reset layout (board SceneCanvas): one undo step each, with Undo in a toast and Ctrl/⌘ + Z.
-  const toasts = useToasts(); const tools = useTexts(CANVAS_TOOLS_TEXTS);
+  const toasts = useToasts(); const tools = useTexts('scene-canvas-tools');
   const canvasItem: CanvasItem | undefined = selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
   const partStage = current.stages[index];
+  // A text, answer or picture picked on the shared screen has the panel to itself (boards SceneCanvas…); the tabs come back after.
+  const itemPanel = !readOnly && !phone && canvasDevice === 'sharedScreen' && hasItemPanel(canvasItem);
+  // A text the canvas had to shrink a lot is a problem of the scene too (owner, 11 Dec 2026): an amber mark and a line here.
+  const small = useSmallTexts(preview, canvasDevice === 'sharedScreen', scenePart);
+  const problems: DefinitionIssue[] = [...issues, ...(partStage ? small.map(item => ({ code: 'text.small', path: '', nodeKey: current.key, stageIndex: index,
+    message: item === 'answers' ? tools('answersSmall') : tools('getsSmall', { item: canvasItemName(partStage, item, tools) }) })) : [])];
   const canvasActions: CanvasActions = {
     reset: item => {
       const stage = current.stages[index];
@@ -415,7 +417,11 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       {previewDevice && <ScenePreviewDialog definition={definition} node={current} index={index} initialDevice={previewDevice} returnToEditor onClose={() => setPreviewDevice(undefined)} />}
       {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
     </section>
-    <aside className="scene-props" aria-labelledby="scene-props-heading">
+    <aside className="scene-props" aria-labelledby="scene-props-heading" data-item={itemPanel || undefined}>
+      {itemPanel && partStage && canvasItem ? <SelectionPanel key={`${scenePart}:${canvasItem}`} stage={partStage} item={canvasItem} scene={currentText.banner || currentText.label} deselect={deselect}
+        edit={(update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)}
+        measureText={key => measureTextPlacement(preview.current, key)} measureAnswer={key => measureAnswerPlacement(preview.current, key)}
+        context={`${translate('editor-media', 'forGame', { game: definition.title })}`} /> : <>
       <div className="inspector-head props-head"><h2 id="scene-props-heading" className={`panel-chip thumb-${currentText.kind}${currentText.input ? ` thumb-${currentText.input}` : ''}`}><Icon name={sceneIcon(currentText.kind, currentText.input)} size={13} />{currentText.label}</h2>
         <ActionMenu dots label={t('sceneActions')} actions={[...(definition.startNodeKey === current.key || readOnly ? [] : [{ label: t('startHere'), icon: 'flag-triangle-right' as const, onSelect: () => change({ ...definition, startNodeKey: current.key }) }]),
           { label: t('changeLeads'), icon: 'split' as const, onSelect: () => onOpenFlow(current.key) }, ...(readOnly || isRoute(current) ? [] : [{ label: t('addPart'), icon: 'plus' as const, onSelect: () => setAdding('part') }]), ...(readOnly ? [] : [{ label: replacement('action'), icon: 'pencil' as const, onSelect: () => setReplacing(true) }, { label: t('deleteScene'), icon: 'trash-2' as const, danger: true, onSelect: () => setConfirming(true) }])]} /></div>
@@ -439,6 +445,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       </div>
       {confirming && <ConfirmDialog title={t('deleteAsk', { title: cardText(definition, current).title })} text={t('deleteText')} confirm={t('deleteConfirm')}
         onConfirm={() => { const kept = ungrouped(positions, [current.key]); delete kept[current.key]; setConfirming(false); change(deleteScene(definition, current.key), kept); setSelected([]); }} onCancel={() => setConfirming(false)} />}
+      </>}
     </aside>
     {canvasMenu && <ContextMenu label={tools('canvasMenu')} at={canvasMenu.at} onClose={() => setCanvasMenu(undefined)} actions={[
       ...(canvasMenu.item ? [{ label: tools('resetPosition'), icon: 'rotate-ccw' as const, disabled: !partStage || !hasOwnLayout(partStage, canvasMenu.item), onSelect: () => canvasActions.reset(canvasMenu.item) }] : []),

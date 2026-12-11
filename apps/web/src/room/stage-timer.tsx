@@ -1,8 +1,7 @@
 import { useLook, useText } from '../presentation/look.js';
 import { useEffect, useRef, useState } from 'react';
-import { translate } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../i18n/texts.js';
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import './stage-timer.css';
 import type { RoomSnapshot, TimerStyle } from '@party/contracts';
 

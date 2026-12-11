@@ -1,7 +1,6 @@
 import type { MouseEventHandler } from 'react';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { UI_TEXTS } from './components.text.js';
 import './components.css';
 
 export type ButtonKind = 'primary' | 'dark' | 'secondary' | 'ghost' | 'danger';
@@ -14,7 +13,7 @@ export function Button({ label, kind = 'primary', size = 'md', icon, kbd, busy =
   label?: string; kind?: ButtonKind; size?: 'sm' | 'md' | 'lg'; icon?: IconName; kbd?: string; busy?: boolean; busyLabel?: string;
   disabled?: boolean; full?: boolean; solid?: boolean; aria?: string; type?: 'button' | 'submit'; onClick?: MouseEventHandler<HTMLButtonElement>; className?: string | undefined;
 }) {
-  const t = useTexts(UI_TEXTS);
+  const t = useTexts('ui-components');
   const iconOnly = !label;
   const iconSize = size === 'lg' ? 18 : size === 'sm' ? 14 : 15;
   const text = busy && busyLabel ? busyLabel : label;

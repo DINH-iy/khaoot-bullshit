@@ -1,8 +1,6 @@
 import { Icon } from '../../presentation/icons.js';
 import { useTexts } from '../../i18n/texts.js';
 import { PeerDots, PeerNames } from '../live/presence.js';
-import { SHELL_TEXTS } from './shell.text.js';
-import { BAR_TEXTS } from './bar.text.js';
 import type { BarRow } from './bar-model.js';
 import { MenuRow, ProblemList, PublishButtons } from './bar-panels.js';
 import { Sheet } from './popover.js';
@@ -13,7 +11,7 @@ import { SaveStatus, TitleField, VIEWS, type BarProps } from './top-bar.js';
  * ••• game menu, which opens as a sheet (EditorPhoneMenu).
  */
 export function PhoneBar(p: BarProps) {
-  const t = useTexts(BAR_TEXTS); const long = useTexts(SHELL_TEXTS); const close = () => p.setPanel(null);
+  const t = useTexts('editor-bar'); const long = useTexts('editor-shell'); const close = () => p.setPanel(null);
   const names = p.live.peers.map(peer => peer.name);
   const others = names.length > 1 ? t('editingToo', { names: t('and', { list: names.slice(0, -1).join(', '), last: names.at(-1)! }) }) : names.length ? t('editingTooOne', { name: names[0]! }) : t('onlyYou');
   const find = (key: string) => p.game.find(row => row.key === key);
@@ -47,7 +45,7 @@ export function PhoneBar(p: BarProps) {
  * the round Play & publish button; the last two open one sheet (EditorPhonePublish).
  */
 export function PhoneDock(p: BarProps) {
-  const t = useTexts(BAR_TEXTS); const long = useTexts(SHELL_TEXTS); const close = () => p.setPanel(null);
+  const t = useTexts('editor-bar'); const long = useTexts('editor-shell'); const close = () => p.setPanel(null);
   const index = VIEWS.findIndex(entry => entry.view === p.view);
   return <nav className="bar-dock" aria-label={long('editorView')}>
     {p.problems.length > 0 ? <button type="button" className="bar-dock-problems ui-press" aria-label={p.problemCount} onClick={() => p.setPanel('publish')}>

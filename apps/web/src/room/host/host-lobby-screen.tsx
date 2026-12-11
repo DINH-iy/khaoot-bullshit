@@ -2,27 +2,23 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { formatRoomCode, type MusicProgress, type RoomSnapshot } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
-import { useTexts } from '../../i18n/texts.js';
+import { useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
 import { roomApi } from '../api.js';
-import { HOST_LOBBY_TEXTS } from '../host-lobby.js';
-import { HOST_TEXTS } from '../host.text.js';
 import { HostMusicControls } from '../host-music-controls.js';
 import { HostPhonePicker, PlayerTools } from '../host-player-list.js';
 import { ExpectedPeople } from '../room-people.js';
 import { JoinQr, publicJoinUrl } from '../join-qr.js';
 import { filterPlayers, HOST_LIST_SEARCH_FROM, type PlayerFilter } from '../../ui/growing-lists.js';
-import { GROWING_TEXTS } from '../../ui/growing-lists.text.js';
 import { HostBar } from './host-bar.js';
 import { useAnchored, type MenuItem } from './round-tools.js';
 import { rowName } from './running-order.js';
-import { HOST_ROOM_TEXTS } from './host-room.text.js';
 import type { HostStep } from './host-room.js';
 import './host-room.css';
 import './host-lobby-screen.css';
 
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 type Player = RoomSnapshot['players'][number];
-type T = ReturnType<typeof useTexts<keyof typeof HOST_LOBBY_TEXTS.en>>;
+type T = Translate<TextKeyOf<'host-lobby'>>;
 
 /**
  * The host's lobby (canvas page 15, boards LobbyHost, LobbyHostRequest, LobbyHost30, and on a phone LobbyHostPhone,
@@ -35,7 +31,7 @@ export function HostLobbyScreen({ connectionMenu, state, disabled, connection, m
   start: HostStep | null; onSettings: (tab?: 'sound' | 'waiting') => void; onInvite: () => void; requests: ReactNode; benchHref: string | undefined;
   connectionMenu?: ReactNode; music: MusicProgress | null | undefined; playersRef?: Ref<HTMLDivElement>; className: string; style?: CSSProperties | undefined; rootRef?: Ref<HTMLElement>; children?: ReactNode;
 }) {
-  const t = useTexts(HOST_LOBBY_TEXTS); const hr = useTexts(HOST_ROOM_TEXTS); const g = useTexts(GROWING_TEXTS);
+  const t = useTexts('host-lobby'); const hr = useTexts('host-room'); const g = useTexts('growing-lists');
   const [people, setPeople] = useState(false); const [sheet, setSheet] = useState(false);
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState<PlayerFilter>('all');
   const fresh = useFresh(state.players);
@@ -139,7 +135,7 @@ function useFresh(players: readonly Player[]): Set<string> {
 
 /** One player (board LobbyHost): face with the connection dot, name, how they are in; ••• opens their tools. */
 function LobbyRow({ player, fresh, state, disabled, send, onError, t }: { player: Player; fresh: boolean; state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void; t: T }) {
-  const { open, setOpen, box } = useAnchored(); const h = useTexts(HOST_TEXTS);
+  const { open, setOpen, box } = useAnchored(); const h = useTexts('host');
   const status = !player.connected ? 'away' : fresh ? 'new' : 'phone';
   return <div ref={box} role="listitem" className={`hl-row is-${status}${open ? ' is-open' : ''}`}>
     <span className="hl-face"><Avatar look={player.look} size={36} /><span className="hl-dot" aria-hidden="true" /></span>
@@ -198,7 +194,7 @@ function CopyButton({ text, label, done }: { text: string; label: string; done: 
 
 /** The players as a sheet from the bottom on a phone (board LobbyHostPhonePlayers). */
 function PlayersSheet({ title, action, onClose, children }: { title: string; action: ReactNode; onClose: () => void; children: ReactNode }) {
-  const t = useTexts(HOST_LOBBY_TEXTS);
+  const t = useTexts('host-lobby');
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { panel.current?.focus(); }, []);
   return <div className="hr-scrim hl-scrim" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>

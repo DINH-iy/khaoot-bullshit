@@ -65,6 +65,9 @@ export type StakePoints = z.infer<typeof StakePointsSchema>;
 export const MediaKindSchema = z.enum(['image', 'gif', 'video']);
 export type MediaKind = z.infer<typeof MediaKindSchema>;
 export const MAX_ANSWER_LABEL_LENGTH = 240;
+/** Lengths that still read well on the shared screen: the editor counts against them and warns past them (owner, 11 Dec 2026). */
+export const SOFT_QUESTION_LENGTH = 120;
+export const SOFT_ANSWER_LENGTH = 75;
 export const ChoiceOptionSchema = z.object({ key: GameKeySchema, label: z.string().trim().min(1).max(MAX_ANSWER_LABEL_LENGTH) }).strict();
 export const MIN_ANSWER_WIDTH_PERCENT = 8;
 export const MIN_ANSWER_HEIGHT_PERCENT = 5;
@@ -487,6 +490,8 @@ export const SessionViewSchema = z.object({
   // The game's own reactions and soundboard sounds (see party-extras.ts).
   party: PartyExtrasSchema.optional(),
   phoneEffects: z.boolean().optional(),
+  // The game shows a quiz or poll question on the phones too (left out: phones show only the answers).
+  phoneQuestion: z.boolean().optional(),
   // Once the game is finished: the slides of the end-of-game show (empty when the author switched it off).
   awards: z.array(FinaleSlideSchema).nullable(),
   // Totals of the game's current teams, following that lineup's carryover rule.

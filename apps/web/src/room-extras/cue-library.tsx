@@ -3,10 +3,9 @@ import { MediaLibrarySchema, type LibraryItem } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { AudioDialog } from '../presentation/audio-player.js';
 import { useTexts } from '../i18n/texts.js';
-import { MEDIA_TEXTS } from '../editor/scene/fields/media.text.js';
 
 export function CueLibrary({ onPick, close, onDrag }: { onDrag?: (item: LibraryItem | null) => void; onPick: (item: LibraryItem) => void; close: () => void }) {
-  const t = useTexts(MEDIA_TEXTS);
+  const t = useTexts('editor-media');
   const [items, setItems] = useState<LibraryItem[]>();
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');

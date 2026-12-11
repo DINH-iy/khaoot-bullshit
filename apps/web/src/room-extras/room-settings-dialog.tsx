@@ -4,7 +4,6 @@ import { formatRoomCode, type RoomSnapshot } from '@party/contracts';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
 import type { RoomSettingsPart } from './room-settings.js';
-import { SETTINGS_TEXTS } from './room-settings.text.js';
 import './room-settings-dialog.css';
 
 const TABS: readonly [RoomSettingsPart, IconName, 'tabGame' | 'tabSound' | 'tabHost' | 'tabWaiting' | 'tabJoining' | 'tabRoom'][] = [
@@ -19,7 +18,7 @@ const TABS: readonly [RoomSettingsPart, IconName, 'tabGame' | 'tabSound' | 'tabH
 export function RoomSettingsDialog({ state, tab, onTab, onClose, portal, children }: {
   state: RoomSnapshot; tab: RoomSettingsPart; onTab: (tab: RoomSettingsPart) => void; onClose: () => void; portal: HTMLElement | null; children: ReactNode;
 }) {
-  const t = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('room-settings');
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { const previous = document.activeElement as HTMLElement | null; box.current?.focus(); return () => previous?.focus?.(); }, []);
   const close = useRef(onClose); close.current = onClose;

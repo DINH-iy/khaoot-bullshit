@@ -2,30 +2,26 @@ import { useEffect, useState } from 'react';
 import { emptyDrawing, InputSchema, VotingModeSchema, voteChoices, type SubmissionValue, type ScenePrimaryTextPlacement, type TimerStyle } from '@party/contracts';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { DrawingView } from '../../drawing/drawing-view.js';
-import { useTexts } from '../../i18n/texts.js';
+import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { Countdown } from '../../minigames/shared/countdown.js';
 import { useLook, useText } from '../../presentation/look.js';
 import { AnswerInput, draftValue, emptyDraft } from '../../room/answer-input.js';
 import { formatGuess } from '../../room/number-input.js';
-import { QUESTION_TEXTS } from '../../room/question.text.js';
 import { formatPoints } from '../../room/results.js';
 import { SlideTimer } from '../../presentation/slide-timer.js';
 import { TimerReadout } from '../../room/stage-timer.js';
 import { Ballot } from '../../room/vote.js';
-import { PLAY_TEXTS } from '../../room/play.text.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { DrawBoard } from '../../room/minigame-draw.js';
 import { translate } from '../../i18n/texts.js';
 import { isDrawScene, isSharedDraw, type Definition, type Stage } from '../model.js';
-import { SETTINGS_TEXTS } from '../shell/settings.text.js';
-import { PRACTICE_TEXTS } from './scene-practice.text.js';
 
 type Option = { key: string; label: string };
 interface Wheel { key: string; title: string; spinSeconds: number; entries: { label: string }[]; colors?: string[] }
 const mediaTypes = { image: 'image/png,image/jpeg,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm,video/quicktime' };
 
 export function ScenePractice({ definition, stage, options, timerPlacement, timerStyle, autoStart = false }: { definition: Definition; stage: Stage; options: Option[]; timerPlacement?: ScenePrimaryTextPlacement | undefined; timerStyle: TimerStyle; autoStart?: boolean }) {
-  const t = useTexts(PRACTICE_TEXTS);
+  const t = useTexts('scene-practice');
   const [attempt, setAttempt] = useState<number | undefined>(() => autoStart ? Date.now() : undefined);
   const parsed = InputSchema.safeParse(stage.kind === 'route' ? { kind: 'choice', options } : stage['input']);
   const input = parsed.data;
@@ -46,7 +42,7 @@ export function ScenePractice({ definition, stage, options, timerPlacement, time
 }
 
 function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { stage: Stage; input: typeof InputSchema['_output'] | undefined; attempt: number; timerPlacement: ScenePrimaryTextPlacement | undefined; timerStyle: TimerStyle }) {
-  const t = useTexts(PRACTICE_TEXTS);
+  const t = useTexts('scene-practice');
   const text = useText();
   const { theme } = useLook();
   const [draft, setDraft] = useState(() => {
@@ -95,7 +91,7 @@ function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { 
     // Guess the number: the right number and how far off the guess was (points depend on everyone's guesses).
     if (value?.kind === 'number' && input?.kind === 'number' && scoring?.kind === 'closest-number') {
       const right = (scoring as { answer?: number }).answer ?? 0; const distance = Math.abs(value.value - right);
-      setResult(`${translate(QUESTION_TEXTS, 'rightNumber')}: ${formatGuess(right, input.unit)} · ${distance === 0 ? translate(QUESTION_TEXTS, 'spotOn') : translate(QUESTION_TEXTS, 'offBy', { amount: formatGuess(distance, input.unit) })}`);
+      setResult(`${translate('question', 'rightNumber')}: ${formatGuess(right, input.unit)} · ${distance === 0 ? translate('question', 'spotOn') : translate('question', 'offBy', { amount: formatGuess(distance, input.unit) })}`);
       return;
     }
     const correct = scoring?.kind === 'correct-choice' && value?.kind === 'choice' ? value.choiceKey === scoring.correctChoiceKey
@@ -134,7 +130,7 @@ function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { 
 }
 
 function WheelPractice({ wheel }: { wheel: Wheel }) {
-  const t = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('editor-settings');
   const [spin, setSpin] = useState<{ id: string; index: number; done: boolean }>();
   useEffect(() => {
     if (!spin || spin.done) return;
@@ -153,8 +149,8 @@ function WheelPractice({ wheel }: { wheel: Wheel }) {
 }
 
 function ChallengePractice({ stage, onAward }: { stage: Stage; onAward: (result: string) => void }) {
-  const t = useTexts(PRACTICE_TEXTS);
-  const p = useTexts(PLAY_TEXTS);
+  const t = useTexts('scene-practice');
+  const p = useTexts('play');
   const name = t('player', { number: 1 });
   const maximum = Number(stage['maxAwardMilli'] ?? 10000) / 1000;
   const [points, setPoints] = useState('0');
@@ -166,8 +162,8 @@ function ChallengePractice({ stage, onAward }: { stage: Stage; onAward: (result:
 }
 
 function SampleDuel({ stage, expired }: { stage: Stage; expired: boolean }) {
-  const t = useTexts(PRACTICE_TEXTS);
-  const p = useTexts(PLAY_TEXTS);
+  const t = useTexts('scene-practice');
+  const p = useTexts('play');
   const text = useText();
   const [bet, setBet] = useState<string>();
   const [winner, setWinner] = useState<string>();
@@ -185,7 +181,7 @@ function SampleDuel({ stage, expired }: { stage: Stage; expired: boolean }) {
 }
 
 function SampleTeams({ stage }: { stage: Stage }) {
-  const t = useTexts(PRACTICE_TEXTS);
+  const t = useTexts('scene-practice');
   const form = stage['form'] as { names?: string[]; split?: { teams?: number; sizes?: number[] } } | undefined;
   const total = Math.max(2, Math.min(12, form?.split?.teams ?? form?.split?.sizes?.length ?? 2));
   const [players, setPlayers] = useState(() => Array.from({ length: Math.max(4, total) }, (_, index) => index % total));
@@ -200,7 +196,7 @@ function SampleTeams({ stage }: { stage: Stage }) {
 /** Trying a minigame draw: the same cards and shuffle as in the room, drawn here at random, as often as you like. */
 function DrawPractice({ options }: { options: Option[] }) {
   const [draw, setDraw] = useState<{ index: number; at: number; seed: string } | null>(null);
-  const play = (key: keyof typeof PLAY_TEXTS.en) => translate(PLAY_TEXTS, key);
+  const play = (key: TextKeyOf<'play'>) => translate('play', key);
   return <div className="scene-practice">
     <DrawBoard key={draw?.seed ?? 'waiting'} options={options} drawn={draw?.index ?? null} at={draw?.at ?? null} seed={draw?.seed ?? ''} waiting={play('drawWho')} />
     <button className="primary" type="button" onClick={() => setDraw({ index: Math.floor(Math.random() * options.length), at: Date.now(), seed: String(Math.random()) })}>{play('drawNow')}</button>

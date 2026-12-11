@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { HeadToHeadReplay } from '@party/contracts';
 import { paintPool, POOL_CANVAS_HEIGHT, POOL_CANVAS_WIDTH } from './eight-ball/table.js';
 import { CREATURE_NAMES } from './creature-board.js';
-import { h } from './h2h.text.js';
+import { h } from './h2h-words.js';
 import { PIECES, RPS_ICONS, squaresOf } from './pieces.js';
 
 // A finished game, played back move by move on a canvas, which can be saved as a

@@ -1,13 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { REACTIONS, type OwnReaction, type RoomSnapshot, type Sound } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
-import { useTexts } from '../i18n/texts.js';
-import { SOUND_TEXTS } from './sounds.text.js';
+import { useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
 import { translate } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from '../room/extras.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import './room-extras.css';
 
 type Reaction = { id: number; playerId: string; at: number; value: string; kind: 'emoji' | 'sticker' | 'message' | 'own' };
@@ -81,7 +79,7 @@ function rememberReaction(index: number): number[] {
 
 export function ReactionTray({ onSend, choices, limit, own = [], reactions = true, sounds, onSound }: { onSend: (reaction: number) => void; choices: readonly number[]; limit: number;
   own?: readonly OwnReaction[]; reactions?: boolean; sounds?: { list: readonly Sound[]; waitUntil: number; offset: number } | undefined; onSound?: ((sound: number) => void) | undefined }) {
-  const t = useText(); const s = useTexts(SOUND_TEXTS); const [sent, setSent] = useState<number | null>(null);
+  const t = useText(); const s = useTexts('sounds'); const [sent, setSent] = useState<number | null>(null);
   // The same limit as the server (per 10 seconds), so the phone can say "slow down" instead of silently dropping.
   const [recent, setRecent] = useState<number[]>([]); const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer); }, []);
@@ -120,7 +118,7 @@ export function ReactionTray({ onSend, choices, limit, own = [], reactions = tru
 
 /** The soundboard on a phone: one button per sound, all waiting while this phone or the room has to wait. */
 function SoundButtons({ sounds, onSound, now, titled }: { sounds: { list: readonly Sound[]; waitUntil: number; offset: number }; onSound: (sound: number) => void; now: number; titled: boolean }) {
-  const s = useTexts(SOUND_TEXTS);
+  const s = useTexts('sounds');
   const left = Math.ceil((sounds.waitUntil - (now + sounds.offset)) / 1000);
   return <section className="sound-board" aria-label={s('sounds')}>
     {titled && <p className="sheet-title"><Icon name="zap" /> {s('sounds')}</p>}

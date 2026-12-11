@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { MEDIA_STAGE_TEXTS } from './media-stage.text.js';
 import { filePeaks } from './audio-waveform.js';
 import { formatRemaining } from './stage-timer.js';
 
@@ -26,7 +25,7 @@ function useBars(url: string, count: number, duration: number, start: number, en
  * plays (MTv_audio).
  */
 export function ScreenSong({ url, duration, start, end, elapsed }: { url: string; duration: number; start: number; end: number; elapsed: number }) {
-  const m = useTexts(MEDIA_STAGE_TEXTS);
+  const m = useTexts('media-stage');
   const length = Math.max(0, end - start); const sound = length > 0 && length <= SOUND_SECONDS;
   const share = length ? Math.min(1, elapsed / length) : 0;
   const bars = useBars(url, sound ? 48 : 16, duration, start, end);

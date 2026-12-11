@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react';
 import { BRICK_MAX_SECONDS, type BrickChallengeView } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { H2H_TEXTS } from '../head-to-head/h2h.text.js';
 import { BrickMapPreview, BrickRallyBoard } from '../minigames/brick-rally/board.js';
-import { BRICK_TEXTS } from '../minigames/brick-rally/brick-rally.text.js';
 import { Countdown } from '../minigames/shared/countdown.js';
 import { GameSymbol } from '../presentation/game-symbol.js';
-import { gameName } from '../presentation/catalog.text.js';
-import { BRICK_CHALLENGE_TEXTS } from './brick-challenge.text.js';
+import { gameName } from '../presentation/game-names.js';
 
 export function BrickChallenge({ view, names, offset, busy, onReady, onClear, onResign, onDeadline }: {
   view: BrickChallengeView; names: [string, string]; offset: number; busy: boolean;
   onReady: () => void; onClear: (trace: string) => void; onResign: () => void; onDeadline: () => Promise<void>;
 }) {
-  const t = useTexts(BRICK_CHALLENGE_TEXTS);
-  const b = useTexts(BRICK_TEXTS);
-  const h = useTexts(H2H_TEXTS);
+  const t = useTexts('brick-rally-challenge');
+  const b = useTexts('brick-rally');
+  const h = useTexts('head-to-head');
   const [confirm, setConfirm] = useState(false);
   const [expired, setExpired] = useState(false);
   const { seat, map, ready, startsAt, deadlineAt, times, outcome } = view;

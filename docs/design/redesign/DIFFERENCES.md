@@ -59,7 +59,12 @@ Reasons used below:
 | Try this scene on a phone | The round fills the page, the shared screen small on top | The phone frame with the Phone model picker, *Shared screen · Phone* to switch | AGENTS.md: every phone preview shows the Phone model picker and keeps the model's size. |
 | Canvas › moving one answer | The other answers stay where they are | Moving one answer places all of them (they can shift a few pixels) | App behaviour: a slide has either the automatic answer grid or placed answers, not a mix; saved games keep their layout until *Reset*. |
 | Canvas › answers | Sized to the board | A placed answer starts at 110 units wide | App behaviour: the size the room uses for placed answers, so the TV and the editor agree. |
-| Canvas › selected item | The panel turns into a panel for that item | The panel keeps its tabs; the text toolbar sits over the item | App behaviour: every setting stays in one place; the toolbar has what a selection needs. |
+| Canvas › selected item › path | *Question 4 / Text box 2 · Hint* | The scene's name as the list shows it (*Quiz / Text box 1 · Hint*) | App behaviour: the panel's head and the scene list name a scene the same way. |
+| Canvas › selected text › Text role | Heading · Body · Small · Instructions | Heading · Body · Small | App behaviour: there is no Instructions size; the *Instructions* text box is a Body box with its own words. |
+| Canvas › selected text › grid | Width and *Start on a new row* | Also *Start column* | App behaviour: the automatic grid could already start a box in a set column; the panel keeps that. |
+| Canvas › selected answer › toolbar | *Place freely* | *Place freely* while it lines up with the others, *Reset position* once it is placed | App behaviour: one button for the step that comes next. |
+| Canvas › size | 760 wide at 1440 × 900 | As large as the space next to the panels allows, as tall as the window leaves room for (at least 760) | Owner, 11 Dec 2026: the screen was too small on large monitors. |
+| Canvas › a question placed by hand | Free on the slide | Never above the head line (round chip, answered count, clock): it stops just under it, on the canvas and in the room | App behaviour: the board layout now also draws slides laid out by hand, and older placements were made without a head line. |
 | Canvas › text toolbar | *Reset* with a word | An icon with its name as a tooltip | The toolbar is one row on a narrow stage. |
 | Canvas › text toolbar | Over the canvas | It can cover the canvas tools row while a text near the top is selected | It follows the text; it moves away when nothing is selected. |
 | Text fields | A menu of their own on right-click | The browser's menu | App behaviour: copy, paste and spelling stay as people know them. |
@@ -258,6 +263,7 @@ Reasons used below:
 | Phone, ordering | *Lock in this order* | *Save answer* | Game's text. |
 | Phone, ordering | *Oldest* / *Newest* at the ends | None | No data: the game does not name the ends. |
 | Phone, list | A hint line “One answer. 8 options…” | None | It is the board's own note, not a text of the game. |
+| Phone, quiz or poll question | The question over the answers | Only the answers, which take its room; the question stays on the shared screen (and for screen readers) | Owner, 11 Dec 2026: as Kahoot does. *Game settings → Room → Show the question on phones* (`"phoneQuestion": true`) brings it back. |
 | Head line | “Question 4 of 8 · Music Mayhem” (the scene's name) | “Question 4 of 8 · <game>”, counting the parts of the scene; the game's title where a scene has one part | Owner's decision (9 Dec): flows branch, so there is no question number for the game; scenes have no names. |
 | Clock, shared screen | Always a ring with the seconds | The ring for styles with a ring timer; other styles keep their own timer face in that corner | Style. |
 | Clock, phone | Always the time and a bar | A style whose timer is a clock face keeps that clock | Style. |

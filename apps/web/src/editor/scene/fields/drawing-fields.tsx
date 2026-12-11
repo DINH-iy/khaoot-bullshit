@@ -2,20 +2,18 @@ import { useState } from 'react';
 import { emptyDrawing, type Drawing } from '@party/contracts';
 import { DrawingPad } from '../../../drawing/drawing-pad.js';
 import { DrawingView } from '../../../drawing/drawing-view.js';
-import { translate } from '../../../i18n/texts.js';
-import { FIELDS_TEXTS } from '../fields.text.js';
-const t = (key: keyof typeof FIELDS_TEXTS.en, values?: Record<string, string | number>) => translate(FIELDS_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../../../i18n/texts.js';
+const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import type { Stage } from '../../model.js';
 import { Icon } from '../../../presentation/icons.js';
 import { useTexts } from '../../../i18n/texts.js';
-import { PANEL_TEXTS } from '../panel.text.js';
 
 /**
  * A drawing round's options: drawing blind, how much may be drawn, and an
  * optional doodle every player gets to finish (drawn here, in the editor).
  */
 export function DrawingFields({ stage, onChange }: { stage: Stage; onChange: (next: Stage, field: string) => void }) {
-  const p = useTexts(PANEL_TEXTS);
+  const p = useTexts('scene-panel');
   const input = stage['input'] as { kind: 'drawing'; maxStrokes: number; blind?: boolean; start?: Drawing };
   const [editing, setEditing] = useState(false); const [doodle, setDoodle] = useState<Drawing>(input.start ?? emptyDrawing());
   const setInput = (next: typeof input, field: string) => onChange({ ...stage, input: next }, field);

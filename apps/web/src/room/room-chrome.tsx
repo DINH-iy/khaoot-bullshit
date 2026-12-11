@@ -6,10 +6,11 @@ import './room-chrome.css';
 import { StageTimer } from './stage-timer.js';
 import { useText } from '../presentation/look.js';
 import { howToPlay } from '../minigames/shared/how-to-play.js';
-import { translate } from '../i18n/texts.js';
-import { CONNECTION_KEYS, ROOM_TEXTS } from './room.text.js';
-const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../i18n/texts.js';
+const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 import { nameList } from './teams.js';
+/** How a connection state looks to the person (the code compares the English values). */
+const CONNECTION_KEYS: Record<string, TextKeyOf<'room'>> = { Connecting: 'sConnecting', Connected: 'sConnected', 'Disconnected — reconnecting': 'sDisconnected', 'Connection unavailable': 'sUnavailable' };
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 

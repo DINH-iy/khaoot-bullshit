@@ -1,12 +1,8 @@
-import { PHONE_FEEDBACK_TEXTS } from '../../room-extras/phone-feedback.text.js';
-import { ROUND_CONTROL_TEXTS } from '../../room/round-control.text.js';
-import { ROOM_MANAGEMENT_TEXTS } from '../../room/room-management.text.js';
 import { useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from '../controls/icons.js';
 import { TranslationsDialog } from '../scene/translations-dialog.js';
 import { gameLanguages } from '../scene/translations.js';
 import { LANGUAGES } from '../../i18n/language.js';
-import { BAR_TEXTS } from './bar.text.js';
 import { FINALE_STATS, GET_READY_MAX, MAX_IDLE_CLOSE_MINUTES, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT } from '@party/contracts';
 import { sceneName } from '../scene/inspector.js';
 import { GameMusicFields } from '../scene/fields/music-fields.js';
@@ -16,7 +12,6 @@ import { RoomStartSettings, roomChanges } from './room-start-settings.js';
 import { PartyFields } from './party-fields.js';
 import { estimateMinutes, type Definition } from '../model.js';
 import { useTexts } from '../../i18n/texts.js';
-import { SETTINGS_TEXTS } from './settings.text.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { PHONE, useMatches } from './bar-model.js';
 import { StepperRow } from '../../ui/stepper-row.js';
@@ -33,7 +28,7 @@ let lastPart: Part = 'general';
 
 /** Teams are not a game setting: a game is solo unless it has Pick teams scenes. This only says which it is. */
 function TeamsNote({ definition }: { definition: Definition }) {
-  const t = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('editor-settings');
   const picks = definition.nodes.filter(node => node.stages.some(stage => stage.kind === 'teams'));
   return picks.length
     ? <p className="hint">{t(picks.length === 1 ? 'teamsInOne' : 'teamsInMany', { count: picks.length, scenes: picks.map(node => sceneName(definition, node.key)).join(', ') })}</p>
@@ -49,10 +44,10 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
   // Each problem shows in the group where it is fixed (by the setting it is about); anything else under General.
   const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
   const problemsIn = (group: string) => problems.filter(problem => (GROUP[problem.path.split('.')[0] ?? ''] ?? 'general') === group).map(problem => problem.message);
-  const heading = useRef<HTMLHeadingElement>(null); const t = useTexts(SETTINGS_TEXTS); const management = useTexts(ROOM_MANAGEMENT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS);
-  const phone = useTexts(PHONE_FEEDBACK_TEXTS);
+  const heading = useRef<HTMLHeadingElement>(null); const t = useTexts('editor-settings'); const management = useTexts('roomManagement'); const rounds = useTexts('roundControls');
+  const phone = useTexts('phone-feedback');
   useEffect(() => { heading.current?.focus(); }, []);
-  const b = useTexts(BAR_TEXTS); const [part, setPartState] = useState<Part>(() => start ?? PARTS.flatMap(group => group.parts).find(entry => problemsIn(entry.key).length)?.key ?? lastPart); const setPart = (next: Part) => { lastPart = next; setPartState(next); };
+  const b = useTexts('editor-bar'); const [part, setPartState] = useState<Part>(() => start ?? PARTS.flatMap(group => group.parts).find(entry => problemsIn(entry.key).length)?.key ?? lastPart); const setPart = (next: Part) => { lastPart = next; setPartState(next); };
   const [translating, setTranslating] = useState(false);
   const all = PARTS.flatMap(group => group.parts); const current = all.find(entry => entry.key === part)!;
   const languages = gameLanguages(definition); const choices = definition.nodes.filter(node => node.stages.some(stage => stage.kind === 'route')).length;
@@ -84,7 +79,7 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
     </nav>
     <div className="settings-main" role="tabpanel" aria-label={b(current.name)}>
     <div className="inspector-head settings-head">{onPhone && <button type="button" className="settings-back" aria-label={t('allParts')} title={t('allParts')} onClick={() => setHome(true)}><Icon name="chevron-left" size={20} /></button>}<div><h3>{b(current.name)}</h3><p>{partSub}</p></div>
-      {part === 'room' && roomChanges(definition) > 0 && !readOnly && <button type="button" className="settings-standard ui-press" onClick={() => { const next = { ...definition }; delete next['room']; onChange(next, 'room'); }}>{t('backToStandard')}</button>}
+      {part === 'room' && roomChanges(definition) > 0 && !readOnly && <button type="button" className="settings-standard ui-press" onClick={() => { const next = { ...definition }; delete next['room']; delete next['phoneQuestion']; onChange(next, 'room'); }}>{t('backToStandard')}</button>}
       <button className="small-button icon-only settings-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></div>
     <div className="settings-body">
     <SectionOnly.Provider value={[current.group]}>

@@ -7,7 +7,6 @@ import { Icon } from '../presentation/icons.js';
 import { JoinQr } from './join-qr.js';
 import { Button } from '../ui/button.js';
 import { StatePage } from '../ui/state-page.js';
-import { ROOM_GONE_TEXTS } from './room-gone.text.js';
 import './room-gone.css';
 
 /**
@@ -18,7 +17,7 @@ import './room-gone.css';
 export interface FinalScores { selfId: string | null; rows: { playerId: string; name: string; amountMilli: string }[] }
 
 export function RoomGone({ reason, game, code, scores }: { reason: 'closed' | 'seat'; game?: string | undefined; code?: string | undefined; scores?: FinalScores | undefined }) {
-  const g = useTexts(ROOM_GONE_TEXTS); const [open, setOpen] = useState(false); const listId = useId();
+  const g = useTexts('room-gone'); const [open, setOpen] = useState(false); const listId = useId();
   if (reason === 'seat') return <StatePage icon="smartphone" tone="danger" title={g('seatTitle')} text={g('seatText')}
     actions={<Button label={g('joinAgain')} size="lg" full onClick={() => location.replace(code ? `/?code=${code}` : '/')} />} />;
   const rows = [...(scores?.rows ?? [])].sort((a, b) => Number(BigInt(b.amountMilli) - BigInt(a.amountMilli)));
@@ -35,14 +34,14 @@ export function RoomGone({ reason, game, code, scores }: { reason: 'closed' | 's
 
 /** Phone: the connection dropped (board StOffline). An answer not yet confirmed is kept and sent on reconnecting. */
 export function OfflineBanner({ kept }: { kept: boolean }) {
-  const g = useTexts(ROOM_GONE_TEXTS);
+  const g = useTexts('room-gone');
   return <div className="offline-banner" role="status"><Icon name="loader-circle" size={20} className="offline-spin" />
     <p><strong>{g('offline')}</strong><span>{g(kept ? 'offlineKept' : 'offlineSafe')}</span></p></div>;
 }
 
 /** Shared screen: its connection dropped (board StTv). The code and QR stay, so people can still join on their phones. */
 export function ScreenOffline({ roomCode, attempt }: { roomCode: string; attempt: number }) {
-  const g = useTexts(ROOM_GONE_TEXTS);
+  const g = useTexts('room-gone');
   return <div className="screen-offline" role="status">
     <div className="screen-offline-text">
       <p className="screen-offline-kicker"><Icon name="loader-circle" size={20} className="offline-spin" />{attempt > 0 ? g('tvAttempt', { count: attempt }) : g('tvReconnecting')}</p>

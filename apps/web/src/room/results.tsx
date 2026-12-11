@@ -1,7 +1,6 @@
 import { useReactions, type ReactionStore } from '../room-extras/reactions.js';
 import { PagedResultList } from '../ui/paged-result-list.js';
 import { scoreboardLayout } from '../ui/growing-lists.js';
-import { GROWING_TEXTS } from '../ui/growing-lists.text.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { useText } from '../presentation/look.js';
 import { cloneElement, isValidElement, useEffect, useState, type ReactNode } from 'react';
@@ -16,15 +15,12 @@ import { MinigameResults } from '../minigames/shared/shared-result.js';
 import { StoredDrawing } from '../drawing/drawing-view.js';
 import { Icon } from '../presentation/icons.js';
 import { Avatar } from '../players/avatar.js';
-import { translate, useTexts } from '../i18n/texts.js';
-import { ROUND_CONTROL_TEXTS } from './round-control.text.js';
-import { PLAY_TEXTS } from './play.text.js';
+import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { defaultLook, voteChoices } from '@party/contracts';
 import { PhoneVerdict, RevealTiles } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
-import { ROOM_TEXTS } from './room.text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
@@ -87,7 +83,7 @@ type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | '
  */
 function ResultCardBoard({ state, stage, entries, offset, title }: { state: RoomSnapshot; stage: Stage; entries: CardEntry[]; offset: number; title: string }) {
   const index = useCardIndex(stage.resultCards, entries.length, offset); const entry = entries[index];
-  const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+  const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
   if (!entry) return null;
   const look = entry.playerId ? state.players.find(player => player.id === entry.playerId)?.look ?? defaultLook(entry.playerId) : null;
   return <div className="card-board" role="region" aria-label={p('roundResults')}>
@@ -106,7 +102,7 @@ function ResultCardBoard({ state, stage, entries, offset, title }: { state: Room
 function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled }: {
   mode: Stage['resultCards']; items: ReactNode[]; offset: number; canAdvance: boolean; onNext?: () => void; disabled: boolean;
 }) {
-  const t = useTexts(ROUND_CONTROL_TEXTS);
+  const t = useTexts('roundControls');
   const [time, setTime] = useState(() => Date.now());
   useEffect(() => {
     if (!mode || typeof mode.mode !== 'number') return;
@@ -156,7 +152,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
   if (board && answer?.kind === 'number' && answer.answer !== null) return <NumberReveal state={state} stage={stage} answer={answer} board />;
   if (board && stage.resultCards && answer && (answer.kind === 'drawing' || answer.kind === 'media' || answer.kind === 'vote')) {
     const gained = (playerId: string | null | undefined) => { const award = playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined; return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : ''; };
-    const votes = (count: number) => translate(ROOM_TEXTS, count === 1 ? 'votesOne' : 'votesN', { count });
+    const votes = (count: number) => translate('room', count === 1 ? 'votesOne' : 'votesN', { count });
     const entries: CardEntry[] = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
         return { key: entry.assetId, by: 'drawnBy' as const, name, playerId: entry.playerId, meta: gained(entry.playerId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
       : answer.kind === 'media' ? answer.entries.map(entry => ({ key: entry.assetId, by: 'sentBy' as const, name: nameOf(state, entry.playerId), playerId: entry.playerId, meta: gained(entry.playerId),
@@ -255,7 +251,7 @@ export function leaderLine(state: RoomSnapshot): string {
 
 /** The standings. `compact`: the small floating card (no heading or note, small faces). */
 export function Scoreboard({ state, disabled, send, compact = false, reactions }: { state: RoomSnapshot; disabled: boolean; send: Send; compact?: boolean; reactions?: ReactionStore | undefined }) {
-  const t = useText(); const g = useTexts(GROWING_TEXTS);
+  const t = useText(); const g = useTexts('growing-lists');
   const recent = useReactions(reactions);
   const bubbles = new Map(recent.map(reaction => [reaction.playerId, reaction]));
   const [edit, setEdit] = useState(''); const [correcting, setCorrecting] = useState(false);
@@ -273,7 +269,7 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
       <span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={32} />
       <span className="score-name">{row.name}{row.id === state.selfPlayerId ? p('you') : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
         className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span>
-      {moved !== 0 && <span className={`sb-move ${moved > 0 ? 'up' : 'down'}`}><Icon name={moved > 0 ? 'arrow-up' : 'arrow-down'} size={13} /><span className="visually-hidden">{translate(ROOM_TEXTS, moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(moved)}</span>}
+      {moved !== 0 && <span className={`sb-move ${moved > 0 ? 'up' : 'down'}`}><Icon name={moved > 0 ? 'arrow-up' : 'arrow-down'} size={13} /><span className="visually-hidden">{translate('room', moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(moved)}</span>}
       {gain !== 0n && state.role !== 'player' && <span className="sb-gain">{gain > 0n ? '+' : ''}{formatPoints(String(gain))}</span>}
       <span className="score-points">{roundScene && BigInt(row.milli) > 0n ? '+' : ''}{formatPoints(row.milli)}</span></li>; };
   const ownIndex = rows.findIndex(row => row.id === state.selfPlayerId);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DEFAULT_POOL_START, POOL_MATCH_MAX_SECONDS, PoolMatchSecondsSchema, TEAM_MINIGAMES, MINIGAME_KEYS, TRYOUT_GAME_KEYS, type PoolBallBehavior, type PoolStart, type TryoutGame } from '@party/contracts';
-import { gameName } from '../../presentation/catalog.text.js';
+import { gameName } from '../../presentation/game-names.js';
 import { newId } from '../api.js';
 import { useRoom } from '../use-room.js';
 import { PoolBehaviorFields } from '../../head-to-head/eight-ball/behavior-fields.js';

@@ -7,8 +7,6 @@ import { useTexts } from '../../i18n/texts.js';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { OwnReactionView } from '../../room-extras/reactions.js';
 import { playSound } from '../../room-extras/sounds.js';
-import { SOUND_TEXTS } from '../../room-extras/sounds.text.js';
-import { PARTY_FIELDS_TEXTS } from './party-fields.text.js';
 import { AudioPlayerButton } from '../../presentation/audio-player.js';
 
 /**
@@ -16,7 +14,7 @@ import { AudioPlayerButton } from '../../presentation/audio-player.js';
  * left out, the standard four built-in sounds). Both are stored only when set.
  */
 export function PartyFields({ definition, onChange }: { definition: Definition; onChange: (next: Definition, group?: string) => void }) {
-  const t = useTexts(PARTY_FIELDS_TEXTS); const s = useTexts(SOUND_TEXTS);
+  const t = useTexts('party-fields'); const s = useTexts('sounds');
   const reactions = (definition['ownReactions'] as OwnReaction[] | undefined) ?? [];
   const sounds = (definition['soundboard'] as Sound[] | undefined) ?? DEFAULT_SOUNDBOARD;
   const [text, setText] = useState(''); const [picking, setPicking] = useState<'picture' | 'sound' | null>(null); const [adding, setAdding] = useState(false);

@@ -4,7 +4,6 @@ import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { Icon } from '../../presentation/icons.js';
 import { useServerNow } from '../shared/clock.js';
-import { UNDERCOVER_TEXTS } from './undercover.text.js';
 import './undercover.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -18,7 +17,7 @@ const lookOf = (state: RoomSnapshot, id: string) => state.players.find(player =>
  * anyone can once the time is up, so a player who left never stalls the table.
  */
 export function UndercoverTable({ state, stage, offset, disabled, onAct }: { state: RoomSnapshot; stage: Stage; offset: number; disabled: boolean; onAct: UndercoverAct }) {
-  const u = useTexts(UNDERCOVER_TEXTS); const data = stage.minigame?.undercover;
+  const u = useTexts('undercover'); const data = stage.minigame?.undercover;
   const view = data?.view;
   const ends = view ? view.phase === 'clues' ? view.turnEndsAt : view.phase === 'vote' ? view.voteEndsAt : view.phase === 'guess' ? view.guessEndsAt : null : null;
   const starts = stage.minigame?.startsAt ? Date.parse(stage.minigame.startsAt) : null;
@@ -82,7 +81,7 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
 
 /** This phone's own word, hidden until tapped so that nobody reads along. */
 function OwnWord({ word }: { word: string | null }) {
-  const u = useTexts(UNDERCOVER_TEXTS); const [shown, setShown] = useState(false);
+  const u = useTexts('undercover'); const [shown, setShown] = useState(false);
   return <div className="uc-word" role="group" aria-label={u('yourWord')}>
     {shown ? <><p className="uc-word-text">{word === null ? <><strong>{u('mrWhite')}</strong><small>{u('mrWhiteHint')}</small></> : <strong>{word}</strong>}</p>
       <button type="button" className="ghost" onClick={() => setShown(false)}><Icon name="lock" /> {u('hideWord')}</button></>
@@ -91,7 +90,7 @@ function OwnWord({ word }: { word: string | null }) {
 }
 
 function GuessForm({ disabled, onGuess }: { disabled: boolean; onGuess: (guess: string) => void }) {
-  const u = useTexts(UNDERCOVER_TEXTS); const [guess, setGuess] = useState('');
+  const u = useTexts('undercover'); const [guess, setGuess] = useState('');
   return <form className="uc-guess" onSubmit={event => { event.preventDefault(); if (guess.trim()) onGuess(guess.trim()); }}>
     <p className="uc-ask"><strong>{u('guessTitle')}</strong></p>
     <label>{u('guessLabel')}<input value={guess} maxLength={60} autoComplete="off" onChange={event => setGuess(event.target.value)} /></label>
@@ -101,7 +100,7 @@ function GuessForm({ disabled, onGuess }: { disabled: boolean; onGuess: (guess: 
 
 /** The words and everyone's role, for the results after the reveal. */
 export function UndercoverReveal({ state, reveal }: { state: RoomSnapshot; reveal: { words: [string, string]; roles: { playerId: string; role: UndercoverRole }[]; winner: UndercoverView['winner']; guess?: string | undefined } }) {
-  const u = useTexts(UNDERCOVER_TEXTS);
+  const u = useTexts('undercover');
   return <div className="uc-reveal-box">
     <p className="uc-winner">{reveal.winner ? u(reveal.winner === 'civilians' ? 'winCivilians' : reveal.winner === 'white' ? 'winWhite' : 'winImpostors') : u('tooFew')}</p>
     <p>{u('words', { civilian: reveal.words[0], undercover: reveal.words[1] })}</p>

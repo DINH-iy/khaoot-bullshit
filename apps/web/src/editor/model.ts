@@ -1,17 +1,13 @@
 import type { IconName } from '../presentation/icon-paths.js';
-import { HOSTED_POOL_TEXTS } from '../head-to-head/eight-ball/hosted.text.js';
 import { choiceLayout, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
-import { translate } from '../i18n/texts.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { LANGUAGES, type Language } from '../i18n/language.js';
 import { isDefaultGraphQuestion } from '../minigames/draw-the-graph/graph-question.js';
-import { GRAPH_TEXTS } from '../minigames/draw-the-graph/graph.text.js';
 import { moveTextMarks } from './scene/text-marks.js';
-import { MODEL_TEXTS } from './model.text.js';
-import { CATALOG_TEXTS } from '../presentation/catalog.text.js';
-import { gameDescription, gameName } from '../presentation/catalog.text.js';
+import { gameDescription, gameName } from '../presentation/game-names.js';
 
 // Texts in the editor's current language (read when used, so a switch shows at the next draw).
-const t = (key: keyof typeof MODEL_TEXTS.en, values?: Record<string, string | number>) => translate(MODEL_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-model'>, values?: Record<string, string | number>) => translate('editor-model', key, values);
 const LANGS = Object.keys(LANGUAGES) as Language[];
 // Flow editor model: pure functions over a game draft. The server validates
 // every save; this only keeps edits well formed and the canvas snappy.
@@ -188,7 +184,7 @@ export const WRITING_STARTERS = [
   { key: 'caption', get name() { return t('vCaption'); }, get prompt() { return t('pCaption'); } },
   { key: 'excuse', get name() { return t('vExcuse'); }, get prompt() { return t('pExcuse'); } },
 ];
-const minigamePrompt = (game: MinigameKey) => game === 'draw-the-graph' ? translate(GRAPH_TEXTS, 'sampleQuestion') : `${gameName(game)}!`;
+const minigamePrompt = (game: MinigameKey) => game === 'draw-the-graph' ? translate('draw-the-graph', 'sampleQuestion') : `${gameName(game)}!`;
 /** A minigame scene for one game, with its own timer; a team game gets round-only teams unless the game already plays in teams. */
 export function minigameStage(game: MinigameKey, definition: Definition): Stage {
   const stage: Stage = { key: 'main', kind: 'minigame', prompt: minigamePrompt(game), game, durationMs: MINIGAMES[game].defaultSeconds * 1000 };
@@ -207,14 +203,14 @@ export function withMinigame(stage: Stage, game: MinigameKey, definition: Defini
   delete copy['scoring']; delete copy['tiebreak'];
   // The old game's standard title in any language counts as untouched.
   if (!stage.prompt || (old === 'draw-the-graph' ? isDefaultGraphQuestion(stage.prompt)
-    : isMinigameKey(old) && LANGS.some(language => stage.prompt === `${translate(CATALOG_TEXTS, old, undefined, language)}!`))) copy.prompt = minigamePrompt(game);
+    : isMinigameKey(old) && LANGS.some(language => stage.prompt === `${translate('editor-catalog', old, undefined, language)}!`))) copy.prompt = minigamePrompt(game);
   if (TEAM_MINIGAMES.includes(game) && (copy['play'] as { kind?: string } | undefined)?.kind !== 'teams' && (definition['play'] as { kind?: string } | undefined)?.kind !== 'teams') copy['play'] = structuredClone(ROUND_TEAMS_PLAY);
   return copy;
 }
 // The standard question in every language, so switching the contest still recognises (and replaces) an untouched one.
 const duelPrompt = (contest: { kind?: string; game?: string } | undefined) => contest?.kind === 'game' && isHeadToHeadKey(contest.game) ? t('pDuelGame', { game: gameName(contest.game) }) : t('pDuelHost');
 const isStandardDuelPrompt = (prompt: string, contest: { kind?: string; game?: string } | undefined) => LANGS.some(language => prompt === (contest?.kind === 'game' && isHeadToHeadKey(contest.game)
-  ? translate(MODEL_TEXTS, 'pDuelGame', { game: translate(CATALOG_TEXTS, contest.game, undefined, language) }, language) : translate(MODEL_TEXTS, 'pDuelHost', undefined, language)));
+  ? translate('editor-model', 'pDuelGame', { game: translate('editor-catalog', contest.game, undefined, language) }, language) : translate('editor-model', 'pDuelHost', undefined, language)));
 /** Switches how a duel is won: 'host' (any contest the host judges) or a head-to-head game; the question follows when it was still the standard one. */
 export function withDuelContest(stage: Stage, choice: string): Stage {
   const old = stage['contest'] as { kind?: string; game?: string } | undefined;
@@ -291,7 +287,7 @@ export function uniqueKey(prefix: string, taken: Iterable<string>): string {
 }
 
 // ---------- card text ----------
-const KIND_LABEL: Record<string, keyof typeof MODEL_TEXTS.en> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams' };
+const KIND_LABEL: Record<string, TextKeyOf<'editor-model'>> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams' };
 export function stageLabel(stage: Stage): string {
   if (isDrawScene(stage)) return t('tDrawRoutes');
   if (isSharedDraw(stage)) return t('kDraw');
@@ -323,7 +319,7 @@ function stageLine(stage: Stage): string {
     const game = String(stage['game']); return [isMinigameKey(game) ? gameName(game) : t('chooseMinigame'), timer].filter(Boolean).join(' · ');
   }
   if (stage.kind === 'vote') return [t('voteOnAnswers'), timer].filter(Boolean).join(' · ');
-  if (stage.kind === 'duel') { const contest = stage['contest'] as { kind?: string; game?: string } | undefined; return [contest?.kind === 'game' && isHeadToHeadKey(contest.game) ? gameName(contest.game) : t('hostNamesWinner'), stage['pick'] === 'teams' ? translate(HOSTED_POOL_TEXTS, 'teams') : t(stage['pick'] === 'host' ? 'hostPicks' : 'randomPair'), timer && stage['pick'] !== 'teams' ? t('toBet', { time: timer }) : null].filter(Boolean).join(' · '); }
+  if (stage.kind === 'duel') { const contest = stage['contest'] as { kind?: string; game?: string } | undefined; return [contest?.kind === 'game' && isHeadToHeadKey(contest.game) ? gameName(contest.game) : t('hostNamesWinner'), stage['pick'] === 'teams' ? translate('hosted-pool', 'teams') : t(stage['pick'] === 'host' ? 'hostPicks' : 'randomPair'), timer && stage['pick'] !== 'teams' ? t('toBet', { time: timer }) : null].filter(Boolean).join(' · '); }
   const input = stage['input'] as { kind?: string; options?: unknown[] } | undefined;
   return [stageLabel(stage), input?.kind === 'choice' ? t('optionsN', { count: input.options?.length ?? 0 }) : null, timer].filter(Boolean).join(' · ');
 }
@@ -509,7 +505,7 @@ export function drawGameOf(definition: Definition, nodeKey: string, option: Opti
   const to = definition.edges.find(edge => edge.from === nodeKey && edge.option === option.key)?.to;
   const game = String(definition.nodes.find(node => node.key === to)?.stages[0]?.['game'] ?? '');
   if (isMinigameKey(game)) return game;
-  return MINIGAME_KEYS.find(key => LANGS.some(language => translate(CATALOG_TEXTS, key, undefined, language) === option.label)) ?? null;
+  return MINIGAME_KEYS.find(key => LANGS.some(language => translate('editor-catalog', key, undefined, language) === option.label)) ?? null;
 }
 /**
  * Gives every unconnected game of a draw its own minigame scene, connected to it.

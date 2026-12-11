@@ -5,7 +5,6 @@ import { useTexts } from '../../../i18n/texts.js';
 import { AudioWaveform } from '../../../room/audio-waveform.js';
 import { Dialog } from '../../../ui/dialog.js';
 import { Icon } from '../../controls/icons.js';
-import { AUDIO_EDIT_TEXTS } from './audio-edit.text.js';
 
 const STEP = .1;
 const round = (seconds: number) => Math.round(seconds * 10) / 10;
@@ -30,7 +29,7 @@ export function AudioTrim({ item, busy, foot, useLabel, spaceLeft, save }: {
   useLabel?: string | undefined;
   save: (request: TrimRequest, use: boolean) => void;
 }) {
-  const t = useTexts(AUDIO_EDIT_TEXTS);
+  const t = useTexts('audio-edit');
   const url = sceneMediaUrl(item.id);
   const player = useRef<HTMLAudioElement>(null);
   const [duration, setDuration] = useState(0);
@@ -152,7 +151,7 @@ function drag(event: ReactPointerEvent<HTMLElement>, move: (fraction: number) =>
 
 function Stepper({ label, name, value, onChange, snap, snapLabel, icon }: { label: string; name: string; value: number; onChange: (value: number) => void; snap?: () => void; snapLabel?: string; icon?: 'in' | 'out' }) {
   const [text, setText] = useState(shown(value)); useEffect(() => setText(shown(value)), [value]);
-  const t = useTexts(AUDIO_EDIT_TEXTS);
+  const t = useTexts('audio-edit');
   const commit = () => { const parsed = Number(text.replace(',', '.')); if (Number.isFinite(parsed)) onChange(parsed); else setText(shown(value)); };
   return <div className={`trim-stepper${icon ? ' fade' : ''}`}>
     <span className="trim-stepper-label">{icon && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon === 'in' ? 'M3 19L10 6h11' : 'M3 6h11l7 13'} /></svg>}<span>{label}</span>
@@ -170,7 +169,7 @@ function Stepper({ label, name, value, onChange, snap, snapLabel, icon }: { labe
 /** Board SceneMediaSave: what is cut, a name, the sound quality with the file's size, and whether to use it right away. */
 function SaveSong({ item, request, busy, useLabel, spaceLeft, playing, onPlay, onCancel, onSave }: { item: LibraryItem; request: TrimRequest; busy: boolean; useLabel?: string | undefined; spaceLeft?: string | undefined; playing: boolean;
   onPlay: () => void; onCancel: () => void; onSave: (request: TrimRequest, use: boolean) => void }) {
-  const t = useTexts(AUDIO_EDIT_TEXTS);
+  const t = useTexts('audio-edit');
   const [name, setName] = useState(`${item.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 115)} clip`);
   const [quality, setQuality] = useState<AudioQuality>('standard'); const [use, setUse] = useState(Boolean(useLabel));
   const length = request.end - request.start; const megabytes = (AUDIO_QUALITIES[quality] * 1000 / 8 * length / 1048576);

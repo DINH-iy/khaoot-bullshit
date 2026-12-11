@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { SavedStyleListSchema, SavedStyleSchema, type SavedStyle, type Theme } from '@party/contracts';
 import { newId, roomApi } from '../../room/api.js';
 import { useTexts } from '../../i18n/texts.js';
-import { LOOK_TEXTS } from './look.text.js';
 
 // Saved styles (contracts/styles.ts): the owner's and editors' own styles, next to the built-in ones.
 
@@ -86,7 +85,7 @@ export function useSavedStyles() {
 
 /** "Save as new style": names the current look and adds it to the saved styles. */
 export function NewStyleDialog({ defaultName, busy, error, onSave, onCancel }: { defaultName: string; busy: boolean; error: string; onSave: (name: string) => void; onCancel: () => void }) {
-  const t = useTexts(LOOK_TEXTS); const id = useId();
+  const t = useTexts('editor-look'); const id = useId();
   const [name, setName] = useState(defaultName.slice(0, 60)); const input = useRef<HTMLInputElement>(null);
   useEffect(() => { const previous = document.activeElement as HTMLElement | null; input.current?.select(); return () => previous?.focus?.(); }, []);
   return <div className="ed-dialog-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) onCancel(); }}>

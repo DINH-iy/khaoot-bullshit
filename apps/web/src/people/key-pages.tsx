@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../presentation/icons.js';
-import { translate } from '../i18n/texts.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { initial } from '../ui/faces.js';
 import { StepPage } from '../room/step-page.js';
-import { KEY_SEAT_TEXTS } from './key-seat.text.js';
-const k = (key: keyof typeof KEY_SEAT_TEXTS.en, values?: Record<string, string | number>) => translate(KEY_SEAT_TEXTS, key, values);
+const k = (key: TextKeyOf<'key-and-seat-pages'>, values?: Record<string, string | number>) => translate('key-and-seat-pages', key, values);
 
 type Look = { style: CSSProperties; className: string };
 const KEY_LENGTH = 12;

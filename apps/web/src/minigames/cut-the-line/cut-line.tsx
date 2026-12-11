@@ -1,19 +1,18 @@
 import { useState } from 'react';
 import { useTexts } from '../../i18n/texts.js';
 import { useLook } from '../../presentation/look.js';
-import { CONTROL_TEXTS } from '../shared/controls.text.js';
 import type { Result } from '../shared/countdown.js';
 import { tenths } from '../shared/result-label.js';
 import '../../ui/game-slider.css';
 import './cut-the-line.css';
 
 export function CutTarget({ target }: { target: number }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   return <p className="mg-cut-target">{t('cutTarget', { target })}</p>;
 }
 
 export function CutLine({ target, disabled, onResult }: { target: number; disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   const { theme } = useLook();
   // Tenths of a percent: fine enough that the marker glides instead of stepping in countable whole percents.
   const [cut, setCut] = useState(500);

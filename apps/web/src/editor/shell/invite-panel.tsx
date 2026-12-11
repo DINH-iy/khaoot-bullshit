@@ -5,7 +5,6 @@ import { PeoplePager } from '../../people/people-pager.js';
 import { roomApi } from '../../room/api.js';
 import { useTexts } from '../../i18n/texts.js';
 import { rich } from '../../i18n/rich.js';
-import { SETTINGS_TEXTS } from './settings.text.js';
 import type { HostRole } from '../../owner/use-host-access.js';
 import { GameSharingFields } from './game-sharing.js';
 import { Icon } from '../controls/icons.js';
@@ -20,7 +19,7 @@ const inviteLink = (gameId: string, key: string) => `${location.origin}/?edit=${
  * and opens this game), and the Editor role to give with one tap.
  */
 export function InvitePanel({ gameId, role, onClose }: { gameId: string; role: HostRole | null; onClose: () => void }) {
-  const heading = useRef<HTMLHeadingElement>(null); useEffect(() => { heading.current?.focus(); }, []); const t = useTexts(SETTINGS_TEXTS);
+  const heading = useRef<HTMLHeadingElement>(null); useEffect(() => { heading.current?.focus(); }, []); const t = useTexts('editor-settings');
   const [error, setError] = useState(''); const [copied, setCopied] = useState(''); const [busy, setBusy] = useState(false);
   const owner = role === 'owner';
   // Only the owner sees their people, a page at a time.

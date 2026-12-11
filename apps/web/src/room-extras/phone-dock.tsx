@@ -7,21 +7,16 @@ import { biggerText, rumble, rumbleAvailable, rumbleOn, screenEffect, setPhoneFe
 import { MicrophoneTest } from './microphone-test.js';
 import { RoomChat } from './chat.js';
 import { GifPicker } from './gif-picker.js';
-import { CHAT_TEXTS } from './chat.text.js';
 import { ReactionTray } from './reactions.js';
 import { ChallengeAlert } from './challenge-alert.js';
 import { recordSidePlay } from '../side-games/side-history.js';
 import { setSound, soundOn, unlockSound } from './celebrate.js';
 import { chooseLanguage, LANGUAGES, useLanguage, type Language } from '../i18n/language.js';
-import { translate, useTexts } from '../i18n/texts.js';
-import { PHONE_TEXTS } from '../room/phone.text.js';
+import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { openFeedback } from '../feedback/open-feedback.js';
-import { ROUND_CONTROL_TEXTS } from '../room/round-control.text.js';
 import { roomApi } from '../room/api.js';
-import { EXTRAS_TEXTS } from '../room/extras.text.js';
 import { Icon } from '../presentation/icons.js';
 import { PhoneMenuIcon } from './phone-menu-icon.js';
-import { DOCK_TEXTS } from './dock.text.js';
 import { filterPlayers, HOST_LIST_SEARCH_FROM, PHONE_PLAYERS_SHOWN } from '../ui/growing-lists.js';
 import { BottomSheet } from './bottom-sheet.js';
 import { SideGamesSheet, sideGameShortName as sideGameLabel, type SideGame } from '../side-games/side-games.js';
@@ -30,7 +25,7 @@ import { useSideWallet } from '../side-games/use-side-wallet.js';
 import { useChallenges } from '../side-games/use-challenges.js';
 import './room-extras.css';
 
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 
 /** 1st, 2nd… / 2e / 2. / locul 2: a place in the phone's language. */
 function place(n: number, language: Language) {
@@ -59,7 +54,7 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
 }) {
   // The soundboard shows while the host allows it and the game has sounds.
   const sounding = state.settings.soundboard !== false && (state.view.party?.sounds.length ?? 0) > 0;
-  const t = useText(); const chat = useTexts(CHAT_TEXTS); const rounds = useTexts(ROUND_CONTROL_TEXTS); const d = useTexts(DOCK_TEXTS);
+  const t = useText(); const chat = useTexts('room-chat'); const rounds = useTexts('roundControls'); const d = useTexts('phone-dock');
   const [birthdayError, setBirthdayError] = useState(false); const [birthdayBusy, setBirthdayBusy] = useState(false);
   const language = useLanguage(); const [sheet, setSheet] = useState<Sheet>(null); const [sound, setSoundState] = useState(soundOn);
   // A sheet opened from the menu (or from This phone) has a back arrow to where it came from.
@@ -224,7 +219,7 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
         <button type="button" className="leave-sheet-stay" onClick={() => (backTo ? open(backTo) : close())}>{d('stay')}</button></div>
     </BottomSheet>}
     {/* The phone's language: the game's standard texts follow it; what the game's author wrote stays as written. */}
-    {sheet === 'language' && <BottomSheet title={translate(PHONE_TEXTS, 'languageTitle')} onClose={close} leadingAction={back}><div className="language-choices" role="group" aria-label={translate(PHONE_TEXTS, 'language')}>
+    {sheet === 'language' && <BottomSheet title={translate('phone', 'languageTitle')} onClose={close} leadingAction={back}><div className="language-choices" role="group" aria-label={translate('phone', 'language')}>
       {(Object.keys(LANGUAGES) as Language[]).map(code => <button key={code} type="button" lang={code} aria-label={LANGUAGES[code]} aria-pressed={language === code} onClick={() => { chooseLanguage(code); close(); }}>
         <span className="language-names"><strong>{LANGUAGES[code]}</strong><small lang={language}>{languageName(code)}</small></span>{language === code && <Icon name="check" size={18} />}</button>)}</div>
       <p className="sheet-note">{x('languageNote')}</p></BottomSheet>}

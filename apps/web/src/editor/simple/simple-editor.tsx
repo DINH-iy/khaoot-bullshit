@@ -14,7 +14,6 @@ import type { SceneContentTarget } from '../scene/text-edits.js';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { MinigameFields } from '../scene/fields/minigame-fields.js';
 import { setAnswerLabel } from '../scene/answer-edits.js';
-import { SIMPLE_TEXTS } from './simple.text.js';
 import { Mark } from '../../presentation/mark-icons.js';
 import { buildLook } from '../../presentation/look.js';
 import { layerOf } from '../look/layer.js';
@@ -35,7 +34,7 @@ let moreOpen = false;
  * only the full editor has (routes, several parts in one scene, a duel, a wheel) is shown, not changed.
  */
 export function SimpleEditor({ d, gamesHref }: { d: DraftState; gamesHref: string | undefined }) {
-  const t = useTexts(SIMPLE_TEXTS); const phone = useMatches(PHONE);
+  const t = useTexts('editor-simple'); const phone = useMatches(PHONE);
   const definition = d.definition!; const positions = d.positions; const readOnly = d.readOnly;
   // One line of parts when the game is one; a game with routes (made in the full editor) is listed in play order and its order is left alone.
   const line = useMemo(() => lineOf(definition), [definition]);
@@ -126,7 +125,7 @@ type Change = (next: Definition, field: string) => void;
 
 /** What a part needs: its words, its answers, its time. */
 function PartFields({ definition, node, onChange, onPick, onTry, problems }: { definition: Definition; node: Node; onChange: Change; onPick: (key: string) => void; onTry: () => void; problems: string[] }) {
-  const t = useTexts(SIMPLE_TEXTS); const stage = node.stages[0]!; const language = useLanguage();
+  const t = useTexts('editor-simple'); const stage = node.stages[0]!; const language = useLanguage();
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, 0, change), field);
   // The answers' marks as the TV shows them (Look & feel › answer marks): shapes, letters or numbers.
   const gameLook = layerOf(definition, { kind: 'game' }); const sceneLook = layerOf(definition, { kind: 'scene', nodeKey: node.key, stageIndex: 0 });
@@ -172,7 +171,7 @@ function PartFields({ definition, node, onChange, onPick, onTry, problems }: { d
 
 /** Behind "More options": points (for a question with a right answer), a picture, music, and notes for the host. */
 function MoreFields({ definition, node, onChange, mediaOpen, setMediaOpen }: { definition: Definition; node: Node; onChange: Change; mediaOpen: boolean; setMediaOpen: (open: boolean) => void }) {
-  const t = useTexts(SIMPLE_TEXTS); const stage = node.stages[0]!;
+  const t = useTexts('editor-simple'); const stage = node.stages[0]!;
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, 0, change), field);
   const scoring = stage['scoring'] as { kind?: string; awardMilli?: string } | undefined; const scored = scoring?.kind === 'correct-choice' || scoring?.kind === 'correct-order' || scoring?.kind === 'closest-number';
   const media = ['collect', 'challenge', 'info'].includes(stage.kind);
@@ -188,7 +187,7 @@ function MoreFields({ definition, node, onChange, mediaOpen, setMediaOpen }: { d
 
 /** Picture (board Simple_more): one button that opens the library; with a picture, its name, Change and a red Remove. Where it sits and how big are the full editor's. */
 function SimplePicture({ stage, open, setOpen, onChange }: { stage: Stage; open: boolean; setOpen: (open: boolean) => void; onChange: (next: Stage) => void }) {
-  const t = useTexts(SIMPLE_TEXTS); const media = SceneMediaSchema.safeParse(stage['media']).data; const video = Boolean(stage['youtube']);
+  const t = useTexts('editor-simple'); const media = SceneMediaSchema.safeParse(stage['media']).data; const video = Boolean(stage['youtube']);
   const [name, setName] = useState<string>();
   useEffect(() => {
     if (!media) return; let current = true;
@@ -207,7 +206,7 @@ function SimplePicture({ stage, open, setOpen, onChange }: { stage: Stage; open:
 
 /** Music (board Simple_more): one select: the game's playlist, softer, silence, or a song of its own. The mix and timing stay in the full editor. */
 function SimpleMusic({ stage, onChange }: { stage: Stage; onChange: (next: Stage) => void }) {
-  const t = useTexts(SIMPLE_TEXTS); const music = (stage['music'] as SceneMusic | undefined) ?? { mode: 'keep' as const };
+  const t = useTexts('editor-simple'); const music = (stage['music'] as SceneMusic | undefined) ?? { mode: 'keep' as const };
   const [choosing, setChoosing] = useState(false);
   const set = (next: SceneMusic | undefined) => { const copy: Stage = { ...stage }; if (!next) delete copy['music']; else copy['music'] = next; onChange(copy); };
   return <div className="simple-row"><label className="simple-label" htmlFor="simple-music">{t('music')}</label>

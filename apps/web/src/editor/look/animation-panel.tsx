@@ -3,16 +3,15 @@ import { ANIMATION_PRESETS, DEFAULT_ANIMATIONS, EASINGS, MOMENTS, resolveAnimati
 import { play } from '../../presentation/look.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { Icon } from '../controls/icons.js';
-import { translate } from '../../i18n/texts.js';
-import { LOOK_TEXTS } from './look.text.js';
-const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
+import { hasText, translate, type TextKeyOf } from '../../i18n/texts.js';
+const t = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 import { describeAnimation, Timeline } from './timeline.js';
 
 type Frame = CustomAnimation['keyframes'][number];
-const EASING_LABELS = { smooth: 'eSmooth', linear: 'eLinear', 'ease-in': 'eIn', 'ease-out': 'eOut', springy: 'eSpringy', snappy: 'eSnappy' } as const satisfies Record<keyof typeof EASINGS, keyof typeof LOOK_TEXTS.en>;
+const EASING_LABELS = { smooth: 'eSmooth', linear: 'eLinear', 'ease-in': 'eIn', 'ease-out': 'eOut', springy: 'eSpringy', snappy: 'eSnappy' } as const satisfies Record<keyof typeof EASINGS, TextKeyOf<'editor-look'>>;
 /** A moment's and a ready-made animation's name in the editor's language. */
-export const momentName = (moment: Moment) => t(`m.${moment}` as keyof typeof LOOK_TEXTS.en);
-export const presetName = (key: string) => `a.${key}` in LOOK_TEXTS.en ? t(`a.${key}` as keyof typeof LOOK_TEXTS.en) : ANIMATION_PRESETS[key]?.name ?? key;
+export const momentName = (moment: Moment) => t(`m.${moment}` as TextKeyOf<'editor-look'>);
+export const presetName = (key: string) => hasText('editor-look', `a.${key}`) ? t(`a.${key}` as TextKeyOf<'editor-look'>) : ANIMATION_PRESETS[key]?.name ?? key;
 const LISTS: Moment[] = ['answersEnter', 'voteEnter', 'reveal', 'scoreboard'];
 /** One slider per thing a block can change. The empty state means "keep it as in the block before". */
 const PROPERTIES: { key: Exclude<keyof Frame, 'at'>; label: string; min: number; max: number; step: number; rest: number; unit: string }[] = [

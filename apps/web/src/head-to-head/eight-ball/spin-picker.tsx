@@ -1,15 +1,6 @@
 import type { PoolSpin } from '@party/contracts';
 import { useId, type CSSProperties, type PointerEvent } from 'react';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
-
-const TEXTS = defineTexts('pool-spin', {
-  spin: 'Spin', target: 'Cue-ball contact', position: 'Cue-ball contact · side {x}, height {y}',
-  hint: 'Drag the marker or use the arrow keys. Top adds follow, bottom adds draw.', center: 'Center', done: 'Done',
-}, {
-  nl: { spin: 'Effect', target: 'Raakpunt op de witte bal', position: 'Raakpunt · zijwaarts {x}, hoogte {y}', hint: 'Sleep de stip of gebruik de pijltjestoetsen. Boven geeft doorloop, onder geeft terugloop.', center: 'Midden', done: 'Klaar' },
-  de: { spin: 'Effet', target: 'Treffpunkt am Spielball', position: 'Treffpunkt · Seite {x}, Höhe {y}', hint: 'Ziehe die Markierung oder nutze die Pfeiltasten. Oben gibt Nachlauf, unten Rücklauf.', center: 'Mitte', done: 'Fertig' },
-  ro: { spin: 'Efect', target: 'Punct de contact pe bila albă', position: 'Punct de contact · lateral {x}, înălțime {y}', hint: 'Trage marcajul sau folosește săgețile. Sus dă efect înainte, jos efect înapoi.', center: 'Centru', done: 'Gata' },
-});
+import { useTexts } from '../../i18n/texts.js';
 
 const DEAD_CENTER: PoolSpin = [0, 0];
 const nudge: Record<string, PoolSpin> = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] };
@@ -20,7 +11,7 @@ function fitSpin(x: number, y: number): PoolSpin {
 const marker = ([x, y]: PoolSpin) => ({ '--spin-x': `${50 + x * .39}%`, '--spin-y': `${50 + y * .39}%` }) as CSSProperties;
 
 export function PoolSpinButton({ value, disabled, onClick }: { value: PoolSpin; disabled: boolean; onClick: () => void }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('pool-spin');
   return <button type="button" className="pool-spin-button" disabled={disabled} onClick={onClick}>
     <span className="pool-spin-ball" aria-hidden="true" style={marker(value)} />{t('spin')}
   </button>;
@@ -29,7 +20,7 @@ export function PoolSpinButton({ value, disabled, onClick }: { value: PoolSpin; 
 export function PoolSpinPicker({ value, sideways, onChange, onDone }: {
   value: PoolSpin; sideways: boolean; onChange: (next: PoolSpin) => void; onDone: () => void;
 }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('pool-spin');
   const hintId = useId();
   const move = (event: PointerEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();

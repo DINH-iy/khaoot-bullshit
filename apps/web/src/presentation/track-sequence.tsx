@@ -1,5 +1,4 @@
 import { useTexts } from '../i18n/texts.js';
-import { SEQUENCE_TEXTS } from './track-sequence.text.js';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { sceneMediaUrl, type GameMusic, type LibraryItem } from '@party/contracts';
 import { AudioWaveform } from '../room/audio-waveform.js';
@@ -19,7 +18,7 @@ const stamp = (n: number) => `${Math.floor(n / 60)}:${(n % 60).toFixed(1).padSta
 export function TrackSequence({ tracks, name, save }: {
   tracks: Track[]; name: (id: string) => string; save: (next: Track[]) => void;
 }) {
-  const t = useTexts(SEQUENCE_TEXTS);
+  const t = useTexts('music-timeline');
   const [adding, setAdding] = useState(false);
   const libraryDrag = useRef<LibraryItem | null>(null);
   const [dropTime, setDropTime] = useState<number>();

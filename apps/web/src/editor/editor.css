@@ -258,8 +258,8 @@
 /* The TV preview scales its text with its own width. */
 .tv { container-type: inline-size; }
 .tv-screen { align-content: start; }
-.tv-banner { font-size: 6.5cqw; } .tv-prompt { font-size: 3.6cqw; } .tv-options:not(.options-board) li { font-size: 2.6cqw; padding: 1.2cqw 2cqw; }
-.tv-options:not(.options-board) li > .answer-mark { width: 4cqw; height: 4cqw; font-size: 2.2cqw; } .tv-scores { font-size: 3cqw; } .tv-screen > * { min-height: 0; }
+.tv-banner { font-size: calc(6.5 * var(--cq, 1cqw)); } .tv-prompt { font-size: calc(3.6 * var(--cq, 1cqw)); } .tv-options:not(.options-board) li { font-size: calc(2.6 * var(--cq, 1cqw)); padding: calc(1.2 * var(--cq, 1cqw)) calc(2 * var(--cq, 1cqw)); }
+.tv-options:not(.options-board) li > .answer-mark { width: calc(4 * var(--cq, 1cqw)); height: calc(4 * var(--cq, 1cqw)); font-size: calc(2.2 * var(--cq, 1cqw)); } .tv-scores { font-size: calc(3 * var(--cq, 1cqw)); } .tv-screen > * { min-height: 0; }
 
 .minimap { position: absolute; right: 16px; bottom: 16px; border-radius: 10px; border: 1px solid var(--e-border); background: color-mix(in srgb, var(--e-panel) 92%, transparent); cursor: pointer; touch-action: none; }
 .mini-card { fill: var(--e-line); opacity: .55; } .mini-card.on { fill: var(--e-accent); opacity: 1; }
@@ -1110,6 +1110,8 @@
   clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 9px 9px, 9px calc(100% - 9px), calc(100% - 9px) calc(100% - 9px), calc(100% - 9px) 9px, 9px 9px);
 }
 .room .canvas-box-handle.move.drag-surface { inset: 0; clip-path: none; border-radius: 4px; }
+/* A picture is picked by clicking it (board SceneCanvasPicture), not only from the panel. */
+.room .canvas-box-frame > .canvas-box-handle.move.drag-surface { pointer-events: auto; }
 .room .canvas-box-handle.move:focus-visible { outline: 2px solid var(--e-focus, #8B74FF); outline-offset: -9px; }
 .room .canvas-box-handle.resize {
   width: 10px; height: 10px; margin: -5px; border-radius: 3px; background: #fff; border: 1.5px solid #8B74FF;

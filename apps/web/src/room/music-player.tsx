@@ -1,7 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { musicMixDefaults, type MusicMix, type MusicProgress, type PublicMusic, type RoomMusicTransport, type RoomSnapshot, type SceneSongClip } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
 import { Icon } from '../presentation/icons.js';
 import { audioClipGain, audioClipRange, backgroundMixLevel, updateAudioClip } from './audio-clip.js';
 
@@ -25,7 +24,7 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   stage: Stage; questionVisible: boolean; offset: number; transport: RoomMusicTransport | undefined;
   onProgress: (progress: MusicProgress | null) => void;
 }) {
-  const t = useTexts(EXTRAS_TEXTS);
+  const t = useTexts('room-extras');
   const primary = useRef<ChannelControl>(null);
   const secondary = useRef<ChannelControl>(null);
   const [primaryBlocked, setPrimaryBlocked] = useState(false);

@@ -2,9 +2,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '../../../presentation/icons.js';
 import { howToPlayKey, type MinigameKey, type MinigameSettings, type RoomSnapshot, type StepSideView, type TeamDecides } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
-import { CATALOG_TEXTS } from '../../../presentation/catalog.text.js';
 import { minigameResult } from '../result-label.js';
-import { CONTROL_TEXTS } from '../controls.text.js';
 import { useText } from '../../../presentation/look.js';
 import { useServerNow } from '../clock.js';
 import { STEP_RENDERERS } from './renderers.js';
@@ -37,7 +35,7 @@ export function StepChoices({ renderer, options, view, settings, disabled, onCho
       onClick={() => onChoose(option)}>{renderer.label(option, view, settings)}</button>)}</div>;
 }
 
-const nameOf = (state: RoomSnapshot, playerId: string | null) => state.players.find(player => player.id === playerId)?.displayName ?? translate(CONTROL_TEXTS, 'someone');
+const nameOf = (state: RoomSnapshot, playerId: string | null) => state.players.find(player => player.id === playerId)?.displayName ?? translate('controls', 'someone');
 
 /** Who may tap the move for this side now: anyone, the captain, or (in a vote) everyone who has not voted yet. */
 function canMove(state: RoomSnapshot, stage: Stage, side: StepSideView, decides: TeamDecides): 'move' | 'vote' | 'voted' | 'captain' {
@@ -50,7 +48,7 @@ function canMove(state: RoomSnapshot, stage: Stage, side: StepSideView, decides:
 
 /** A step game on a phone: the side's board, the question and its options, and in a team vote the split and the time left. */
 export function StepPhone({ state, stage, offset, canPlay, disabled, onMove }: { state: RoomSnapshot; stage: Stage; offset: number; canPlay: boolean; disabled: boolean; onMove: SendMove }) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const minigame = stage.minigame!; const steps = minigame.steps; const game = minigame.game as MinigameKey;
+  const t = useText(); const c = useTexts('controls'); const minigame = stage.minigame!; const steps = minigame.steps; const game = minigame.game as MinigameKey;
   const renderer = STEP_RENDERERS[game]!; const settings = minigame.settings as MinigameSettings; const me = state.selfPlayerId;
   const side = steps?.sides.find(entry => entry.playerId === me || (entry.teamId !== null && stage.teams?.teams.find(team => team.teamId === entry.teamId)?.memberIds.includes(me ?? '')));
   const starts = minigame.startsAt ? Date.parse(minigame.startsAt) : null;
@@ -97,7 +95,7 @@ export function StepPhone({ state, stage, offset, canPlay, disabled, onMove }: {
 
 /** Each side's board and whether it is choosing, voting or done: on the shared screen, or (compact, without this phone's side) on a phone with no screen. */
 function StepSides({ state, game, settings, sides, now, compact = false }: { state: RoomSnapshot; game: MinigameKey; settings: MinigameSettings; sides: StepSideView[]; now: number; compact?: boolean }) {
-  const c = useTexts(CONTROL_TEXTS); const renderer = STEP_RENDERERS[game]!;
+  const c = useTexts('controls'); const renderer = STEP_RENDERERS[game]!;
   const status = (side: StepSideView) => {
     if (!side.options) return side.result !== null ? minigameResult(game, side.result, settings) : game === 'speed-run' ? minigameResult(game, null, settings) : c('done');
     if (side.voteEndsAt) return c('voting', { count: side.voters.length, seconds: Math.max(0, Math.ceil((Date.parse(side.voteEndsAt) - now) / 1000)) });
@@ -110,7 +108,7 @@ function StepSides({ state, game, settings, sides, now, compact = false }: { sta
 
 /** Every side on the shared screen and for the host: its board, and whether it is choosing, voting or done. */
 export function StepScreen({ state, stage, offset }: { state: RoomSnapshot; stage: Stage; offset: number }) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const minigame = stage.minigame!; const game = minigame.game as MinigameKey; const name = useTexts(CATALOG_TEXTS);
+  const t = useText(); const c = useTexts('controls'); const minigame = stage.minigame!; const game = minigame.game as MinigameKey; const name = useTexts('editor-catalog');
   const settings = minigame.settings as MinigameSettings; const steps = minigame.steps;
   const start = minigame.startsAt ? Date.parse(minigame.startsAt) : 0;
   const now = useServerNow(offset, Boolean(steps?.sides.some(side => side.voteEndsAt)) || (game === 'speed-run' && start > Date.now() + offset));

@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import './media-stages.css';
 import { CROP_RATIOS, ZOOM_OUT_START, youtubeWatchUrl, type MediaControl, type MediaStatus, type PublicSceneMedia, type YouTubeClip } from '@party/contracts';
-import { MEDIA_STAGE_TEXTS } from './media-stage.text.js';
-import { MEDIA_CONTROL_TEXTS } from './media-control.text.js';
 import { useTexts } from '../i18n/texts.js';
-import { YOUTUBE_TEXTS } from '../presentation/youtube.text.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
 import { Icon } from '../presentation/icons.js';
 import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
 import { AudioWaveform } from './audio-waveform.js';
@@ -20,7 +16,7 @@ export type MediaReport = (state: MediaStatus['state'], position: number, durati
 
 /** “Paused by the host” or “One moment…” over the shared screen's clip (boards MTv_paused, MTv_youtube). */
 function ClipOverlay({ state, hostPaused }: { state: MediaStatus['state']; hostPaused: boolean }) {
-  const m = useTexts(MEDIA_STAGE_TEXTS);
+  const m = useTexts('media-stage');
   const waiting = state === 'loading' || state === 'failed';
   if (!waiting && !(hostPaused && state === 'paused')) return null;
   return <div className="clip-overlay" role="status"><Icon name={waiting ? 'loader-circle' : 'pause'} size={18} className={waiting ? 'clip-spin' : undefined} /> {m(state === 'failed' ? 'oneMomentFailed' : waiting ? 'oneMoment' : 'pausedByHost')}</div>;
@@ -29,7 +25,7 @@ const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
 const canPlayHere = (role: Role, displayConnected: boolean) => role === 'display' || (role === 'host' && !displayConnected);
 
 function MediaNote({ role, song = false, answering = false }: { role: Role; song?: boolean; answering?: boolean }) {
-  const t = useTexts(EXTRAS_TEXTS); const m = useTexts(MEDIA_STAGE_TEXTS);
+  const t = useTexts('room-extras'); const m = useTexts('media-stage');
   // Phones: a strip over the answers while it plays (board MPhone_music), or eyes (ears) up when there is nothing to answer (MPhone_watch, MPhone_listen).
   if (role === 'player' && answering) return <p className="media-strip"><span className="media-strip-bars" aria-hidden="true"><i /><i /><i /><i /></span>{m('playingOnScreen')}</p>;
   if (role === 'player') return <div className="media-eyes">
@@ -42,7 +38,7 @@ function MediaNote({ role, song = false, answering = false }: { role: Role; song
 
 /** Phones in a zoom-out picture round (board MPhone_zoom): eyes on the screen, and how far it has zoomed out. */
 export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean }) {
-  const m = useTexts(MEDIA_STAGE_TEXTS); const done = left === null ? 0 : 1 - Math.min(1, Math.max(0, left));
+  const m = useTexts('media-stage'); const done = left === null ? 0 : 1 - Math.min(1, Math.max(0, left));
   return <div className="media-eyes zoom-eyes">
     <span className="media-eyes-tile" aria-hidden="true"><Icon name="eye" size={56} /></span>
     <p className="media-eyes-title">{m('eyesTitle')}</p>
@@ -54,8 +50,8 @@ export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean 
 export function StageYouTube({ clip, role, displayConnected, label, paused = false, preview = false, control = null, report, answering = false }: {
   clip: YouTubeClip; role: Role; displayConnected: boolean; label: string; paused?: boolean; preview?: boolean; control?: MediaCommand; report?: MediaReport | undefined; answering?: boolean;
 }) {
-  const t = useTexts(YOUTUBE_TEXTS);
-  const x = useTexts(EXTRAS_TEXTS);
+  const t = useTexts('youtube-clip');
+  const x = useTexts('room-extras');
   const [opened, setOpened] = useState(false);
   if (!canPlayHere(role, displayConnected)) return <MediaNote role={role} answering={answering} />;
   return <figure className="stage-media youtube">
@@ -165,7 +161,7 @@ export function StageMedia({ media, role, displayConnected, label, paused = fals
   media: PublicSceneMedia; role: Role; displayConnected: boolean; label: string; paused?: boolean; preview?: boolean; control?: MediaCommand; renderPicture?: ((picture: ReactNode) => ReactNode) | undefined;
   report?: MediaReport | undefined; answering?: boolean; zoom?: PictureZoom | undefined;
 }) {
-  const t = useTexts(EXTRAS_TEXTS); const m = useTexts(MEDIA_STAGE_TEXTS);
+  const t = useTexts('room-extras'); const m = useTexts('media-stage');
   if (media.kind === 'image') {
     const crop = media.crop;
     const zoomed = zoom ? { '--media-zoom': String(1 + (ZOOM_OUT_START - 1) * Math.min(1, Math.max(0, zoom.left))) } : {};
@@ -182,7 +178,7 @@ export function StageMedia({ media, role, displayConnected, label, paused = fals
 }
 
 function Player({ media, label, paused, preview, control, report }: { media: PublicSceneMedia; label: string; paused: boolean; preview: boolean; control: MediaCommand; report?: MediaReport | undefined }) {
-  const t = useTexts(EXTRAS_TEXTS); const m = useTexts(MEDIA_STAGE_TEXTS);
+  const t = useTexts('room-extras'); const m = useTexts('media-stage');
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const started = useRef(false);
   const resume = useRef(false);
@@ -341,7 +337,7 @@ function Player({ media, label, paused, preview, control, report }: { media: Pub
 
 /** The host's buttons for the video, song or clip playing on the shared screen. */
 export function MediaHostControls({ onControl }: { onControl: (action: MediaControl['action']) => void }) {
-  const c = useTexts(MEDIA_CONTROL_TEXTS);
+  const c = useTexts('media-control');
   return <div className="media-host-controls" role="group" aria-label={c('controls')}>
     <span>{c('controls')}</span>
     <button type="button" aria-label={`${c('play')} · ${c('controls')}`} onClick={() => onControl('play')}><Icon name="play" /> {c('play')}</button>

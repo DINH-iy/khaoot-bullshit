@@ -1,15 +1,13 @@
 import { useTexts } from '../i18n/texts.js';
-import { CREATURE_TEXTS } from '../head-to-head/creature-board.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BRICK_PRESETS, CHALLENGE_GAMES, ChallengeSchema, HEAD_TO_HEAD_DEFAULTS, type BrickRaceSettings, type Challenge, type ChallengeGame, type HeadToHeadMove, type HeadToHeadSettings } from '@party/contracts';
 import { newId } from '../room/api.js';
 import { chips, sideApi, isMyTurn, st } from './side-api.js';
 import { rich } from '../i18n/rich.js';
-import { gameHowToPlay, gameName } from '../presentation/catalog.text.js';
+import { gameHowToPlay, gameName } from '../presentation/game-names.js';
 import { challengeProblem, type useChallenges } from './use-challenges.js';
 import { ChallengeMapPicker, OpponentPicker, type ChallengePlayer, type ChallengePreset } from './challenge-pickers.js';
-import { BRICK_CHALLENGE_TEXTS } from './brick-challenge.text.js';
 import { BrickRaceRuleFields } from '../minigames/brick-rally/rule-fields.js';
 import { GameSymbol } from '../presentation/game-symbol.js';
 import { Icon } from '../presentation/icons.js';
@@ -34,7 +32,7 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
   /** Open straight on a new challenge against this player (Challenge in the dock's Players sheet). */
   against?: string | null;
 }) {
-  const race = useTexts(BRICK_CHALLENGE_TEXTS);
+  const race = useTexts('brick-rally-challenge');
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const viewStart = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
@@ -126,8 +124,8 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
 const STAKE_STEP = 10;
 
 function NewChallenge({ initialGame, initialOpponent, players, balance, busy, onSend, withChips }: { initialGame: ChallengeGame; initialOpponent?: string | undefined; players: ChallengePlayer[]; balance: number; busy: boolean; onSend: (body: unknown) => void; withChips: boolean }) {
-  const c = useTexts(CREATURE_TEXTS);
-  const race = useTexts(BRICK_CHALLENGE_TEXTS);
+  const c = useTexts('creature-duel');
+  const race = useTexts('brick-rally-challenge');
   const [preset, setPreset] = useState<ChallengePreset>(BRICK_PRESETS[0]);
   const [brick, setBrick] = useState<BrickRaceSettings>({});
   const [size, setSize] = useState('1');

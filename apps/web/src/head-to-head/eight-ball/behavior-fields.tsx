@@ -1,18 +1,9 @@
 import { POOL_BALL_PRESETS, POOL_CUSTOM_RANGES, PoolBallBehaviorSchema, type PoolBallBehavior } from '@party/contracts';
 import { useId } from 'react';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
-
-export const POOL_BEHAVIOR_TEXTS = defineTexts('pool-ball-behavior', {
-  behavior: 'Ball behavior', realistic: 'Realistic Sim', arcade: 'Balanced Arcade', heavy: 'Casual / Heavy Felt', custom: 'Custom',
-  rollingResistance: 'Rolling resistance', railBounce: 'Rail bounce', stopSpeed: 'Stop speed',
-}, {
-  nl: { behavior: 'Balgedrag', realistic: 'Realistische simulatie', arcade: 'Gebalanceerde arcade', heavy: 'Casual / zwaar laken', custom: 'Aangepast', rollingResistance: 'Rolweerstand', railBounce: 'Bandterugslag', stopSpeed: 'Stopsnelheid' },
-  de: { behavior: 'Kugelverhalten', realistic: 'Realistische Simulation', arcade: 'Ausgewogenes Arcade-Spiel', heavy: 'Casual / schweres Tuch', custom: 'Benutzerdefiniert', rollingResistance: 'Rollwiderstand', railBounce: 'Bandensprung', stopSpeed: 'Stoppgeschwindigkeit' },
-  ro: { behavior: 'Comportamentul bilelor', realistic: 'Simulare realistă', arcade: 'Arcade echilibrat', heavy: 'Casual / postav greu', custom: 'Personalizat', rollingResistance: 'Rezistență la rulare', railBounce: 'Reculul mantinei', stopSpeed: 'Viteză de oprire' },
-});
+import { useTexts } from '../../i18n/texts.js';
 
 export function PoolBehaviorFields({ value, onChange }: { value: PoolBallBehavior; onChange: (next: PoolBallBehavior) => void }) {
-  const t = useTexts(POOL_BEHAVIOR_TEXTS);
+  const t = useTexts('pool-ball-behavior');
   const id = useId();
   return <>
     <label htmlFor={id}>{t('behavior')}<select id={id} value={value.preset} onChange={event => {

@@ -1,10 +1,9 @@
 import { Mark } from '../../presentation/mark-icons.js';
 import './majority.css';
-import { translate } from '../../i18n/texts.js';
-import { CONTROL_TEXTS } from '../shared/controls.text.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import type { StepRenderer } from '../shared/steps/step-game.js';
 
-const c = (key: keyof typeof CONTROL_TEXTS.en, values?: Record<string, string | number>) => translate(CONTROL_TEXTS, key, values);
+const c = (key: TextKeyOf<'controls'>, values?: Record<string, string | number>) => translate('controls', key, values);
 
 export const majority: StepRenderer = {
   question: () => c('majority'),

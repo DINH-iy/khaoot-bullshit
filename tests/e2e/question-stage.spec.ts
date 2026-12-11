@@ -56,6 +56,10 @@ test('a tap saves the answer and another tap changes it; three answers stand und
     await expect(tiles).toHaveAttribute('data-columns', '2');
     // The tiles fill the phone: the four of them take more than half of its height.
     expect((await tiles.boundingBox())!.height).toBeGreaterThan(422);
+    // The question is on the shared screen; the phone shows the answers only (Game settings › Show the question on
+    // phones, off unless the game turns it on). Screen readers still read it.
+    await expect(phone.locator('#stage-heading')).toHaveClass(/visually-hidden/);
+    await expect(phone.locator('#stage-heading')).toHaveText('Question one');
 
     // A tap is the answer; the others dim and the bar says it can still be changed.
     await phone.getByRole('radio', { name: 'Red', exact: true }).check();

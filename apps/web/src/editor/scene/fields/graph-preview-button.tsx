@@ -2,16 +2,14 @@ import { MINIGAMES, type GraphData } from '@party/contracts';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTexts } from '../../../i18n/texts.js';
-import { GRAPH_TEXTS } from '../../../minigames/draw-the-graph/graph.text.js';
 import { Icon } from '../../controls/icons.js';
 import { uniqueKey, type Definition, type Node } from '../../model.js';
-import { FIELDS_TEXTS } from '../fields.text.js';
 import { ScenePreviewDialog } from '../scene-preview.js';
 
 type GraphPreview = { definition: Definition; graph: GraphData; question?: string | undefined };
 
 export function GraphPreviewDialog({ definition, graph, question, root, onClose }: GraphPreview & { root: Element; onClose: () => void }) {
-  const graphText = useTexts(GRAPH_TEXTS);
+  const graphText = useTexts('draw-the-graph');
   const node: Node = {
     key: uniqueKey('graph-preview', definition.nodes.map(node => node.key)),
     stages: [{
@@ -25,7 +23,7 @@ export function GraphPreviewDialog({ definition, graph, question, root, onClose 
 }
 
 export function GraphPreviewButton(props: GraphPreview) {
-  const t = useTexts(FIELDS_TEXTS);
+  const t = useTexts('editor-fields');
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const root = open ? trigger.current?.closest('.editor') : null;

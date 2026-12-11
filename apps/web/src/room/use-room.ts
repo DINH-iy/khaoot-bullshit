@@ -4,12 +4,11 @@ import { io, type Socket } from 'socket.io-client';
 import { createLiveStrokes } from '../drawing/live-strokes.js';
 import { createReactionStore } from '../room-extras/reactions.js';
 import { createPoolAimStore } from '../head-to-head/eight-ball/live-aim.js';
-import { translate } from '../i18n/texts.js';
-import { ROOM_TEXTS } from './room.text.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { refusalText } from './refusals.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
-const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */

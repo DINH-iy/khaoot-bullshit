@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { MusicProgress, RoomSnapshot } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
-import { useTexts } from '../../i18n/texts.js';
-import { HOST_ROOM_TEXTS } from './host-room.text.js';
+import { useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
 import { RunningOrder, rowName } from './running-order.js';
 import { MoreMenu, TimeBox, type MenuItem, type TimerChange } from './round-tools.js';
 import { HostTabs } from './host-tabs.js';
@@ -36,7 +35,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   music: MusicProgress | null | undefined; onError: (message: string) => void; onSettings: () => void; onInvite: () => void;
   menu: readonly MenuItem[]; className: string; style?: CSSProperties | undefined; rootRef?: React.Ref<HTMLElement>; connectionMenu?: ReactNode;
 }) {
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   const status = state.view.status; const running = status === 'RUNNING'; const paused = status === 'PAUSED';
   const [askLobby, setAskLobby] = useState(false); const [timeSignal, setTimeSignal] = useState(0);
   // *Reveal straight away*: close the answers, then reveal as soon as the room says they are closed.
@@ -153,7 +152,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
 
 /** Who answered (board HostRoom): their faces, the count, and the ones still to answer as dashed chips (only when everyone may answer). */
 function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   if (!['collect', 'vote', 'minigame'].includes(stage.kind) || stage.eligibleCount === 0 || stage.teams?.forming || stage.explain) return null;
   const ids = new Set(stage.answeredIds ?? []);
   const faces = state.players.filter(player => ids.has(player.id));
@@ -175,7 +174,7 @@ function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
 /** The command each kind of next step sends, to tell which button an unconfirmed action belongs to. */
 const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', explain: 'stage.explained', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance' };
 
-type T = ReturnType<typeof useTexts<keyof typeof HOST_ROOM_TEXTS.en>>;
+type T = Translate<TextKeyOf<'host-room'>>;
 /** What is happening now, in a few words, over the screen. */
 function headingFor(state: RoomSnapshot, stage: Stage | null | undefined, t: T): string {
   if (state.view.status === 'FINISHED') return t('hFinished');

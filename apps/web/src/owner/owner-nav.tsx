@@ -3,15 +3,14 @@ import { openFeedback } from '../feedback/open-feedback.js';
 import { FEEDBACK_UI } from '../feedback/describe-element.js';
 import { openPatchNotes, PatchNotesButton } from '../patch-notes/patch-notes.js';
 import { Icon, type IconName } from '../presentation/icons.js';
-import { useTexts, type Translate } from '../i18n/texts.js';
+import { useTexts, type Translate, type TextKeyOf } from '../i18n/texts.js';
 import { chooseLanguage, LANGUAGES, useLanguage, type Language } from '../i18n/language.js';
 import type { HostRole } from './use-host-access.js';
 import { lastEditedGame } from './last-game.js';
-import { OWNER_TEXTS } from './owner.text.js';
 import './owner-nav.css';
 
 export type OwnerSection = 'play' | 'host' | 'games' | 'editor' | 'admin' | 'people' | 'packs' | 'look' | 'gifs' | 'logs' | 'rooms' | 'storage' | 'actions' | 'health' | 'roles';
-type T = Translate<keyof typeof OWNER_TEXTS.en>;
+type T = Translate<TextKeyOf<'owner'>>;
 type Text = Parameters<T>[0];
 type Link = { key: OwnerSection; label: Text; href: string; icon: IconName };
 type Tab = Link & { disabled?: boolean; tip: Text };
@@ -70,7 +69,7 @@ export type OwnerMenuItem = { label: string; icon: IconName; run: () => void; di
 export function OwnerNav({ current, role, permissions = [], title, items = [], name }: {
   current: OwnerSection; role: HostRole | null; permissions?: readonly string[] | undefined; title?: string; items?: OwnerMenuItem[]; name?: string | undefined;
 }) {
-  const menu = useMenu(); const languages = useMenu(); const t = useTexts(OWNER_TEXTS); const language = useLanguage();
+  const menu = useMenu(); const languages = useMenu(); const t = useTexts('owner'); const language = useLanguage();
   if (!role) return null;
   const places = tabs(role, permissions);
   const here = ADMIN_PAGES.has(current) ? 'admin' : current;

@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { currentLanguage, useLanguage, type Language } from '../i18n/language.js';
-import { translate } from '../i18n/texts.js';
-import { GAME_TEXTS } from './game-texts.text.js';
+import { asGameLanguage, type GameLanguage } from '../i18n/game-language.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { fontCssFamily, useThemeFonts } from './theme-fonts.js';
-import { gameHowToPlay } from './catalog.text.js';
+import { gameHowToPlay } from './game-names.js';
 import { contrast, EASINGS, fillText, resolveAnimation, resolveTheme, TEXT_DEFAULTS, ThemeSchema, type AnimationChoice, type CustomAnimation, type Moment, type TextKey, type TranslatedTexts, type Theme } from '@party/contracts';
 
 export interface LookInput { texts?: Record<string, string>; translations?: TranslatedTexts | undefined; animations?: Record<string, unknown>; themes?: unknown[] }
@@ -15,11 +15,15 @@ export const useLook = () => useContext(LookContext);
 export const useText = () => useContext(LookContext).text;
 
 const shine = (text: string) => contrast(text, '#ffffff') > contrast(text, '#000000') ? '#ffffff' : '#000000';
-/** Neutral timer colours with enough contrast on either a light or a dark slide. */
-export function defaultTimerColors({ background }: ReturnType<typeof resolveTheme>['colors']) {
+/**
+ * A timer's colours when the look sets none: the time left in the style's accent (owner, 11 Dec 2026: the timer's
+ * colour comes from the style), the face and the last seconds neutral, with enough contrast on a light or a dark slide.
+ */
+export function defaultTimerColors({ background, accent }: ReturnType<typeof resolveTheme>['colors']) {
   const onDark = { face: '#e3e4e7', time: '#c2c4c9', ending: '#dbbd94' };
   const onLight = { face: '#56595f', time: '#43474d', ending: '#805a35' };
-  return contrast(onDark.time, background) >= contrast(onLight.time, background) ? onDark : onLight;
+  const neutral = contrast(onDark.time, background) >= contrast(onLight.time, background) ? onDark : onLight;
+  return { ...neutral, time: accent };
 }
 
 /** CSS variables and classes for a resolved theme; the room styles read only these. */
@@ -49,16 +53,17 @@ export const themeClass = (theme: ReturnType<typeof resolveTheme>) => `bg-${them
  * A standard text (one the author did not change) in a language: the game's texts in every language, and the
  * minigames' “how to play” from the catalog. English is the source, and the fallback for anything missing.
  */
-export function standardText(key: TextKey, language: Language): string {
+export function standardText(key: TextKey, language: Language | GameLanguage): string {
   if (language === 'en') return TEXT_DEFAULTS[key];
   if (key.startsWith('minigame.how.')) { const game = key.slice('minigame.how.'.length); return gameHowToPlay(game, language) || TEXT_DEFAULTS[key]; }
-  return translate(GAME_TEXTS, key as keyof typeof GAME_TEXTS.en, undefined, language);
+  return translate('game-texts', key as TextKeyOf<'game-texts'>, undefined, language);
 }
 /** The look in a language: texts the author changed stay as written; every other text is the standard one in that language. */
-export function buildLook(look: LookInput | undefined, language: Language = currentLanguage()): Look {
+export function buildLook(look: LookInput | undefined, language: Language | GameLanguage = currentLanguage()): Look {
+  const translated = asGameLanguage(language) ? look?.translations?.[asGameLanguage(language)!] : undefined;
   const texts = look?.texts ?? {}; const animations = (look?.animations ?? {}) as Record<string, AnimationChoice>;
   const themes = (look?.themes ?? []).map(theme => ThemeSchema.safeParse(theme)).filter(result => result.success).map(result => result.data as Theme);
-  return { text: (key, values) => fillText(look?.translations?.[language]?.[key] ?? texts[key] ?? standardText(key, language), values), animation: moment => resolveAnimation(animations[moment], moment), theme: resolveTheme(...themes) };
+  return { text: (key, values) => fillText(translated?.[key] ?? texts[key] ?? standardText(key, language), values), animation: moment => resolveAnimation(animations[moment], moment), theme: resolveTheme(...themes) };
 }
 /** Builds the look once per change of its input; use with `LookContext.Provider`. */
 export const useBuiltLook = (look: LookInput | undefined) => { const language = useLanguage(); return useMemo(() => buildLook(look, language), [look, language]); };

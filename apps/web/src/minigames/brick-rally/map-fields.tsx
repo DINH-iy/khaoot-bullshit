@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { BRICK_COLUMNS, BRICK_MAPS, BRICK_ROWS, BRICK_PRESETS, BRICK_SPLIT_TILE, BRICK_TOUGHNESS, BRICK_WIDE_TILE, BrickMapSchema, brickMap, brickTileHits, type BrickSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
-import { BRICK_TEXTS } from './brick-rally.text.js';
 import { Icon } from '../../presentation/icons.js';
 import { BrickMapPreview } from './board.js';
 import './brick-rally.css';
@@ -11,7 +10,7 @@ type Tile = keyof typeof TILES;
 type Cell = { row: number; column: number };
 
 export function BrickMapFields({ settings, disabled = false, card = false, onChange }: { settings: BrickSettings; disabled?: boolean; card?: boolean; onChange: (settings: BrickSettings) => void }) {
-  const t = useTexts(BRICK_TEXTS);
+  const t = useTexts('brick-rally');
   const [editing, setEditing] = useState(false);
   // Board MinigameSpec (Brick Rally): in the editor's panel the map is a card, its picture, what is on it and Edit map.
   const map = brickMap(settings); const tiles = map.join('');
@@ -38,7 +37,7 @@ export function BrickMapFields({ settings, disabled = false, card = false, onCha
 }
 
 function BrickMapEditor({ map, onClose, onApply }: { map: readonly string[]; onClose: () => void; onApply: (map: string[]) => void }) {
-  const t = useTexts(BRICK_TEXTS);
+  const t = useTexts('brick-rally');
   const title = useId();
   const instructions = useId();
   const dialog = useRef<HTMLDialogElement>(null);

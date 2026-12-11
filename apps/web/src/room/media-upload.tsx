@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../presentation/icons.js';
-import { useTexts } from '../i18n/texts.js';
-import { QUESTION_TEXTS } from './question.text.js';
+import { useTexts, type TextKeyOf } from '../i18n/texts.js';
 import './media-upload.css';
 import { seatHeaders } from './test-seat.js';
 import { translate } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { UploadedAssetSchema, type MediaKind, type RoomReply } from '@party/contracts';
 
 export interface UploadedMedia { assetId: string; mediaKind: MediaKind }
@@ -63,7 +61,7 @@ export function MediaView({ sessionId, media, label }: { sessionId: string; medi
  * the progress along its foot), then Camera and Photos, and what each kind may weigh.
  */
 export function MediaUpload({ sessionId, accept, value, onChange }: { sessionId: string; accept: MediaKind[]; value: UploadedMedia | undefined; onChange: (media: UploadedMedia | undefined) => void }) {
-  const q = useTexts(QUESTION_TEXTS);
+  const q = useTexts('question');
   const [progress, setProgress] = useState<number>(); const [error, setError] = useState(''); const photos = useRef<HTMLInputElement>(null); const camera = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState<{ url: string; kind: MediaKind; bytes: number }>();
   useEffect(() => () => { if (chosen) URL.revokeObjectURL(chosen.url); }, [chosen]);
@@ -73,7 +71,7 @@ export function MediaUpload({ sessionId, accept, value, onChange }: { sessionId:
     const body = await prepare(file);
     setChosen({ url: URL.createObjectURL(body), kind, bytes: body.size });
     try { onChange(await send(sessionId, body, setProgress)); }
-    catch (cause) { onChange(undefined); setChosen(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as keyof typeof EXTRAS_TEXTS.en)); }
+    catch (cause) { onChange(undefined); setChosen(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as TextKeyOf<'room-extras'>)); }
     finally { setProgress(undefined); for (const input of [photos.current, camera.current]) if (input) input.value = ''; }
   };
   const wanted = accept.map(kind => names[kind]).join(accept.length > 2 ? ', ' : ' or ').replace(/, ([^,]*)$/, ' or $1');

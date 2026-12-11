@@ -13,15 +13,12 @@ import { AngleComparison } from '../match-the-angle/match-angle.js';
 import { DotPhoneResult } from '../count-the-dots/count-dots.js';
 import { GraphChart } from '../draw-the-graph/graph-chart.js';
 import { CoinReveal } from '../heads-or-tails/coin.js';
-import { betSummary, ROULETTE_TEXTS, RouletteReveal } from '../red-or-black-roulette/roulette.js';
-import { HANGMAN_TEXTS } from '../hangman/hangman.text.js';
+import { betSummary, RouletteReveal } from '../red-or-black-roulette/roulette.js';
 import { WordTiles } from '../hangman/board.js';
 import { UndercoverReveal } from '../undercover/undercover.js';
 import { DotReveal } from '../count-the-dots/dot-reveal.js';
 import { STEP_RENDERERS } from './steps/renderers.js';
 import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
-import { CONTROL_TEXTS } from './controls.text.js';
-import { PHONE_RESULT_TEXTS } from './phone-result.text.js';
 import { minigameResult, tenths } from './result-label.js';
 import { MinigameResults } from './shared-result.js';
 import './phone-result.css';
@@ -32,9 +29,9 @@ type Answer = Extract<Reveal['answer'], { kind: 'minigame' }>;
 export function MinigamePhoneResult({ stage, state, answer, reveal, label, offset }: {
   stage: Stage; state: RoomSnapshot; answer: Answer; reveal: Reveal; label: string; offset: number;
 }) {
-  const t = useTexts(PHONE_RESULT_TEXTS);
-  const c = useTexts(CONTROL_TEXTS);
-  const roulette = useTexts(ROULETTE_TEXTS);
+  const t = useTexts('minigame-phone-results');
+  const c = useTexts('controls');
+  const roulette = useTexts('roulette');
   const text = useText();
   const language = useLanguage();
   const game = answer.game;
@@ -110,8 +107,8 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
       break;
     }
     case 'hangman':
-      if (answer.word) visual = <div className="hangman-reveal"><p>{translate(HANGMAN_TEXTS, 'theWord')}</p><WordTiles pattern={answer.word} label={`${translate(HANGMAN_TEXTS, 'theWord')}: ${answer.word.toUpperCase()}`} /></div>;
-      facts = [[translate(HANGMAN_TEXTS, 'wrongLetters'), value == null ? translate(HANGMAN_TEXTS, 'hanged') : String(value)]];
+      if (answer.word) visual = <div className="hangman-reveal"><p>{translate('hangman', 'theWord')}</p><WordTiles pattern={answer.word} label={`${translate('hangman', 'theWord')}: ${answer.word.toUpperCase()}`} /></div>;
+      facts = [[translate('hangman', 'wrongLetters'), value == null ? translate('hangman', 'hanged') : String(value)]];
       break;
     case 'undercover':
       if (answer.undercover) visual = <UndercoverReveal state={state} reveal={answer.undercover} />;

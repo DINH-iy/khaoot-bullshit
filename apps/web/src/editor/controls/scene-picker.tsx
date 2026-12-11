@@ -5,8 +5,6 @@ import { GameCover } from '../../presentation/game-cover.js';
 import { GAME_COVERS } from '../../presentation/game-covers.js';
 import { useTexts } from '../../i18n/texts.js';
 import { MINIGAME_GROUPS } from './minigame-groups.js';
-import { CONTROLS_TEXTS } from './controls.text.js';
-import { PICKER_TEXTS } from './scene-picker.text.js';
 import { PrefabMenu, type SceneChoice } from './scene-palette.js';
 import { SCENE_GROUPS, SCENE_TYPES, SCENE_VARIANTS, type SceneType } from '../model.js';
 import './scene-picker.css';
@@ -30,7 +28,7 @@ let lastCategory = SCENE_GROUPS[0]!.key;
  */
 const QUICK: Record<string, SceneType> = { q: 'quiz', v: 'vote', m: 'minigame' };
 export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKeys = false }: { quickKeys?: boolean; where?: string | undefined; label: string; onPick: (choice: SceneChoice) => void; onCancel: () => void; onPrefab?: ((content: PrefabContent) => void) | undefined }) {
-  const t = useTexts(PICKER_TEXTS); const c = useTexts(CONTROLS_TEXTS); const id = useId();
+  const t = useTexts('editor-scene-picker'); const c = useTexts('editor-controls'); const id = useId();
   const [query, setQuery] = useState(''); const [level, setLevel] = useState<SceneType | null>(null);
   const [recent] = useState(readRecent);
   const [category, setCategory] = useState(() => lastCategory); const [sort, setSort] = useState('all');

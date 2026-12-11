@@ -28,7 +28,7 @@
 .room.q-phone .answer-form > button.primary { min-height: 56px; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
 
 /* Tiles: two across (three answers under each other), filling the screen. */
-.room .q-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; min-height: min(380px, calc(48 * var(--dvh, 1dvh))); margin: 0; min-width: 0; }
+.room .q-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; min-height: min(220px, calc(30 * var(--dvh, 1dvh))); margin: 0; min-width: 0; }
 .room .q-tiles[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
 .room fieldset.q-answers { display: contents; }
 .room .q-answers > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -95,11 +95,13 @@
 .q-screen-faces > .avatar { width: calc(34 * var(--qu)) !important; height: calc(34 * var(--qu)) !important; margin-left: calc(-10 * var(--qu)); border-radius: 50%; background: var(--r-surface); box-shadow: 0 0 0 calc(3 * var(--qu)) var(--r-bg1); }
 .room.q-screen .q-screen-answered .progress-line { margin: 0; color: var(--r-text); font-size: calc(19 * var(--qf)); font-weight: 700; white-space: nowrap; }
 .q-screen-timer { flex: none; display: grid; place-items: center; min-width: calc(66 * var(--qu)); min-height: calc(66 * var(--qu)); }
-.q-ring { width: calc(66 * var(--qu)); height: calc(66 * var(--qu)); border-radius: 50%; background: conic-gradient(var(--r-accent) 0 var(--q-share), var(--r-surface) var(--q-share) 100%); }
+.q-ring { width: calc(66 * var(--qu)); height: calc(66 * var(--qu)); border-radius: 50%; background: conic-gradient(var(--r-clock-time, var(--r-accent)) 0 var(--q-share), var(--r-surface) var(--q-share) 100%); }
 .q-ring:is(.is-ending, .is-up) { background: conic-gradient(var(--r-clock-ending, var(--r-bad)) 0 var(--q-share), var(--r-surface) var(--q-share) 100%); }
 .q-ring-face { display: grid; place-items: center; width: calc(52 * var(--qu)); height: calc(52 * var(--qu)); border-radius: 50%; background: var(--r-bg2, var(--r-bg1)); font-size: calc(22 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .room.q-screen .q-screen-timer .timer { font-size: calc(26 * var(--qf)); }
 .room.q-screen .stage-card h2 { flex: none; align-self: center; max-width: calc(1100 * var(--qu)); max-height: calc(160 * var(--qu)); margin: 0 auto; font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); font-weight: 800; line-height: 1.15; text-align: center; }
+/* A question placed by hand keeps the box the author gave it (its width, and its lines as its height), as on the editor's canvas. */
+.room.q-screen .stage-card .scene-slide-text-layer h2 { max-width: none; max-height: none; margin: 0; }
 /* A text the author styled (a challenge, an info scene) keeps its own weight, as in the editor; the quiz question has the board's. */
 .room:is(.q-screen, .q-phone) .stage-card h2.scene-slide-text:not([data-fit-text]) { font-weight: var(--slide-text-weight, 700); text-align: var(--slide-text-align, center); }
 .room.q-screen .stage-heading-row { justify-content: center; }
@@ -210,3 +212,15 @@
 .room.q-phone :is(.scene-composition-body, .composition-copy) { grid-template-columns: minmax(0, 1fr); }
 /* The heading sits in a row (with a slot for the round's action): it takes the row's width and may shrink, so the fit sees an overflow. */
 .room.q-phone .stage-card .stage-heading-row > h2 { flex: 1 1 0; min-width: 0; }
+
+/* Placed parts (question, clock, pictures, text boxes) on the board layout: shares of the whole screen, as the editor's
+   canvas measures them (not of the card inside the screen's margins), and the card keeps the board's flexible height. */
+.room.q-screen { position: relative; }
+.room.q-screen .stage-card:has(> .scene-slide-layer) { position: static; aspect-ratio: auto; }
+
+/* Answer tiles: the phone is one screen, never longer. The tiles share what the question leaves, and a long answer gets
+   smaller (fit-text) instead of running under Save and the dock. Other answers (typing, ordering) can still scroll. */
+.room.q-phone:has(.q-tiles):not(.phone-screen) { height: calc(100 * var(--dvh, 1dvh)); min-height: 0; overflow: hidden; }
+.room.q-phone:has(.q-tiles) :is(.room-grid, .room-main, .stage-card, .answers-slot, .answer-form) { min-height: 0; }
+.room.q-phone:has(.q-tiles) .q-tiles { min-height: 0; }
+.room.q-phone:has(.q-tiles) .q-tiles .tile { overflow: hidden; }

@@ -4,10 +4,7 @@ import { CELEBRATION_EMOJI, TEAM_SOUND_ACCEPT, TEAM_SOUND_MAX_BYTES, type RoomSn
 import { useTexts } from '../i18n/texts.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { playSound } from '../room-extras/sounds.js';
-import { SOUND_TEXTS } from '../room-extras/sounds.text.js';
-import { CELEBRATION_TEXTS } from './celebration.text.js';
 import './celebration.css';
-import { ROOM_TEXTS } from './room.text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
@@ -19,7 +16,7 @@ const ownSoundUrl = (sessionId: string, assetId: string) => `/api/rooms/${sessio
 export function CelebrationPicker({ state, stage, teamIndex, current, disabled, send, onClose }: {
   state: RoomSnapshot; stage: Stage; teamIndex: number; current: TeamCelebration | null | undefined; disabled: boolean; send: Send; onClose: () => void;
 }) {
-  const c = useTexts(CELEBRATION_TEXTS); const s = useTexts(SOUND_TEXTS); const sounds = state.view.party?.sounds ?? [];
+  const c = useTexts('celebration'); const s = useTexts('sounds'); const sounds = state.view.party?.sounds ?? [];
   const [emoji, setEmoji] = useState(current?.emoji ?? CELEBRATION_EMOJI[0]); const [text, setText] = useState(current?.text ?? ''); const [sound, setSound] = useState<number | null>(current?.sound ?? (sounds.length ? 0 : null));
   // One "+" tile each for the team's own emoji and own sound: it shows what the team chose; tapping it again replaces it.
   const [custom, setCustom] = useState<string | null>(current?.emoji && !(CELEBRATION_EMOJI as readonly string[]).includes(current.emoji) ? current.emoji : null);
@@ -91,7 +88,7 @@ function gameWinner(state: RoomSnapshot) {
  * with its sound, and on the winning team's own phones without sound. Once per round and once at the end.
  */
 export function TeamCelebrationShow({ state, playsSound }: { state: RoomSnapshot; playsSound: boolean }) {
-  const c = useTexts(CELEBRATION_TEXTS); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<ReturnType<typeof roundWinner>>(null);
+  const c = useTexts('celebration'); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<ReturnType<typeof roundWinner>>(null);
   const winner = gameWinner(state) ?? roundWinner(state.view.stage);
   const forMe = state.role !== 'player' ? playsSound : Boolean(winner && state.selfPlayerId && winner.memberIds.includes(state.selfPlayerId));
   useEffect(() => {
@@ -107,10 +104,10 @@ export function TeamCelebrationShow({ state, playsSound }: { state: RoomSnapshot
   // The whole screen for a moment (boards RTv_celebrate, RPhone_celebrate): confetti in the answer colours, the team's emoji, who won, their cheer.
   const phone = state.role === 'player';
   return <div className={`team-celebration${phone ? ' on-phone' : ''}`} role="status" style={{ '--team': showing.color } as React.CSSProperties}>
-    <span className="team-celebration-label" aria-hidden="true">{translate(ROOM_TEXTS, showing.key.startsWith('game:') ? 'gameWon' : 'roundWon')}</span>
+    <span className="team-celebration-label" aria-hidden="true">{translate('room', showing.key.startsWith('game:') ? 'gameWon' : 'roundWon')}</span>
     <div className="team-celebration-burst" aria-hidden="true">{Array.from({ length: phone ? 18 : 40 }, (_, index) =>
       <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>
     <p className="team-celebration-card"><span className="team-celebration-emoji" aria-hidden="true">{emoji}</span><strong>{c(!phone ? 'wins' : showing.key.startsWith('game:') ? 'winsGame' : 'winsRound', { team: showing.name })}</strong>
-      {text && !phone && <span className="team-celebration-text">“{text}”</span>}{phone && state.screenConnected && <small>{translate(ROOM_TEXTS, 'cheerOnScreen')}</small>}</p>
+      {text && !phone && <span className="team-celebration-text">“{text}”</span>}{phone && state.screenConnected && <small>{translate('room', 'cheerOnScreen')}</small>}</p>
   </div>;
 }

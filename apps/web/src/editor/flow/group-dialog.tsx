@@ -1,20 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { FLOW_GROUP_COLOURS, FLOW_GROUP_NAME_MAX, type FlowGroupColour } from '@party/contracts';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
-import { CONTROLS_TEXTS } from '../controls/controls.text.js';
+import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../controls/icons.js';
 import { ColorPicker } from '../../ui/color-picker.js';
-import { FLOW_TEXTS } from './flow.text.js';
-
-const COLOURS = defineTexts('flow group colours', {
-  default: 'Default', red: 'Red', orange: 'Orange', amber: 'Amber', green: 'Green',
-  custom: 'Custom', apply: 'Apply custom colour',
-  teal: 'Teal', blue: 'Blue', violet: 'Violet', pink: 'Pink',
-}, {
-  nl: { default: 'Standaard', red: 'Rood', orange: 'Oranje', amber: 'Amber', green: 'Groen', teal: 'Turkoois', blue: 'Blauw', violet: 'Violet', pink: 'Roze', custom: 'Aangepast', apply: 'Aangepaste kleur toepassen' },
-  de: { default: 'Standard', red: 'Rot', orange: 'Orange', amber: 'Bernstein', green: 'Grün', teal: 'Türkis', blue: 'Blau', violet: 'Violett', pink: 'Rosa', custom: 'Benutzerdefiniert', apply: 'Eigene Farbe übernehmen' },
-  ro: { default: 'Implicită', red: 'Roșu', orange: 'Portocaliu', amber: 'Chihlimbar', green: 'Verde', teal: 'Turcoaz', blue: 'Albastru', violet: 'Violet', pink: 'Roz', custom: 'Personalizată', apply: 'Aplică culoarea personalizată' },
-});
 
 function GroupDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const id = useId();
@@ -41,8 +29,8 @@ function GroupDialog({ title, onClose, children }: { title: string; onClose: () 
 export function RenameGroupDialog({ name, fallback, onClose, onSave }: {
   name: string | undefined; fallback: string; onClose: () => void; onSave: (name: string) => void;
 }) {
-  const t = useTexts(FLOW_TEXTS);
-  const controls = useTexts(CONTROLS_TEXTS);
+  const t = useTexts('editor-flow');
+  const controls = useTexts('editor-controls');
   const [value, setValue] = useState(name ?? '');
   return <GroupDialog title={t('renameGroup')} onClose={onClose}>
     <form onSubmit={event => { event.preventDefault(); onSave(value.trim()); }}>
@@ -60,9 +48,9 @@ export function RenameGroupDialog({ name, fallback, onClose, onSave }: {
 export function GroupColourDialog({ colour, onClose, onSelect }: {
   colour: FlowGroupColour | undefined; onClose: () => void; onSelect: (colour: FlowGroupColour | undefined) => void;
 }) {
-  const t = useTexts(FLOW_TEXTS);
-  const label = useTexts(COLOURS);
-  const controls = useTexts(CONTROLS_TEXTS);
+  const t = useTexts('editor-flow');
+  const label = useTexts('flow-group-colours');
+  const controls = useTexts('editor-controls');
   const [custom, setCustom] = useState(() => colour?.startsWith('#') ? colour : '#6d4fe0');
   return <GroupDialog title={t('groupColour')} onClose={onClose}>
     <div className="flow-group-colours">

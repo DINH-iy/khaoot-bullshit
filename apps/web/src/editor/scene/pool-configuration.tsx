@@ -1,29 +1,18 @@
-import { PANEL_TEXTS } from './panel.text.js';
 import { formatPoints } from '../../room/results.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { DEFAULT_POOL_START, placePoints, PoolFeltSchema, PoolStartSchema, rackPool, type Places } from '@party/contracts';
 import { paintPool, POOL_CANVAS_HEIGHT, POOL_CANVAS_WIDTH } from '../../head-to-head/eight-ball/table.js';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
-import { INSPECTOR_TEXTS } from './inspector.text.js';
+import { useTexts } from '../../i18n/texts.js';
 import { DuelFields } from './fields/duel-fields.js';
 import { Icon } from '../controls/icons.js';
 import type { Stage } from '../model.js';
 import './minigame-configuration.css';
 import './pool-configuration.css';
 
-const TEXTS = defineTexts('configure-pool', {
-  title: 'Configure 8-ball pool', configure: 'Configure pool', match: 'Match', table: 'Table', points: 'Points', preview: 'Pool table preview',
-  apply: 'Apply changes', cancel: 'Cancel', close: 'Close',
-}, {
-  nl: { title: '8-ball pool instellen', configure: 'Pool instellen', match: 'Wedstrijd', table: 'Tafel', points: 'Punten', preview: 'Voorbeeld pooltafel', apply: 'Wijzigingen toepassen', cancel: 'Annuleren', close: 'Sluiten' },
-  de: { title: '8-Ball-Billard konfigurieren', configure: 'Billard einstellen', match: 'Partie', table: 'Tisch', points: 'Punkte', preview: 'Billardtisch-Vorschau', apply: 'Änderungen übernehmen', cancel: 'Abbrechen', close: 'Schließen' },
-  ro: { title: 'Configurează biliardul 8-ball', configure: 'Setări biliard', match: 'Meci', table: 'Masă', points: 'Puncte', preview: 'Previzualizare masă de biliard', apply: 'Aplică modificările', cancel: 'Anulează', close: 'Închide' },
-});
-
 type Props = { stage: Stage; onChange: (stage: Stage, field: string) => void; addTeams?: ((stage: Stage) => void) | undefined };
 
 export function PoolConfiguration(props: Props) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('configure-pool');
   const [open, setOpen] = useState(false);
   return <div className="pool-configuration-launch">
     <button type="button" className="pool-configure" aria-haspopup="dialog" onClick={() => setOpen(true)}>
@@ -35,8 +24,8 @@ export function PoolConfiguration(props: Props) {
 }
 
 function PoolDialog({ stage, onChange, addTeams, close }: Props & { close: () => void }) {
-  const t = useTexts(TEXTS);
-  const inspector = useTexts(INSPECTOR_TEXTS);
+  const t = useTexts('configure-pool');
+  const inspector = useTexts('editor-inspector');
   const ref = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [draft, setDraft] = useState(stage);
@@ -46,7 +35,7 @@ function PoolDialog({ stage, onChange, addTeams, close }: Props & { close: () =>
   const previewStart = PoolStartSchema.safeParse(rawStart).data ?? DEFAULT_POOL_START;
   const previewSide = previewStart.side === 'random' ? 'left' : previewStart.side;
   const [panel, setPanel] = useState<'match' | 'table' | 'points'>('match');
-  const summary = useTexts(PANEL_TEXTS);
+  const summary = useTexts('scene-panel');
   useEffect(() => {
     const origin = document.activeElement as HTMLElement | null;
     const dialog = ref.current;

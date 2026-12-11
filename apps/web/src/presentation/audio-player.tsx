@@ -1,61 +1,11 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { SceneSongClipSchema, type SceneSongClip } from '@party/contracts';
-import { defineTexts, useTexts } from '../i18n/texts.js';
+import { useTexts } from '../i18n/texts.js';
 import { audioClipGain, audioClipRange, backgroundMixLevel, fadeProgress, loopSourceTime, updateAudioClip } from '../room/audio-clip.js';
 import { AudioWaveform } from '../room/audio-waveform.js';
 import { AudioClipHandles } from './audio-clip-handles.js';
 import { Icon } from './icons.js';
 import './audio-player.css';
-
-const TEXTS = defineTexts('scene song clip', {
-  open: 'Audio player', close: 'Close', playTrack: 'Play track', pauseTrack: 'Pause track', time: 'Track position', volume: 'Preview volume',
-  title: 'Song clip', start: 'Song in (seconds)', end: 'Song out (seconds)', trackEnd: 'End of track',
-  fadeIn: 'Fade in (seconds)', fadeOut: 'Fade out (seconds)', loop: 'Loop the clip',
-  preview: 'Preview clip', previewEnd: 'Preview ending', stop: 'Stop preview', reset: 'Reset clip',
-  invalid: 'Choose at least 0.1 seconds within the track. Fades can be up to 120 seconds each.',
-  unavailable: 'This track could not be previewed.',
-  drag: 'Drag the square handles to trim and the round handles to set the fades.',
-  fadeInCurve: 'Fade-in curve', fadeOutCurve: 'Fade-out curve', linear: 'Linear', curveHint: 'Left starts faster. Right starts slower.',
-  mixPreview: 'Preview mix', backdropTime: 'Playlist position at 0:00 (seconds)',
-  previewMode: 'Preview mode', fromPlayhead: 'From playhead', overlay: 'Overlay tracks', timeline: 'Audio timeline', scrollTimeline: 'Scroll timeline',
-}, {
-  nl: {
-    open: 'Audiospeler', close: 'Sluiten', playTrack: 'Nummer afspelen', pauseTrack: 'Nummer pauzeren', time: 'Positie in nummer', volume: 'Voorbeeldvolume',
-    title: 'Muziekfragment', start: 'Begin in nummer (seconden)', end: 'Einde in nummer (seconden)', trackEnd: 'Einde van het nummer',
-    fadeIn: 'Infaden (seconden)', fadeOut: 'Uitfaden (seconden)', loop: 'Fragment herhalen',
-    preview: 'Fragment beluisteren', previewEnd: 'Einde beluisteren', stop: 'Voorbeeld stoppen', reset: 'Fragment herstellen',
-    invalid: 'Kies minimaal 0,1 seconde binnen het nummer. Fades duren maximaal 120 seconden per stuk.',
-    unavailable: 'Dit nummer kon niet worden voorbeluisterd.',
-    drag: 'Sleep de vierkante handgrepen om te knippen en de ronde handgrepen voor de fades.',
-    fadeInCurve: 'Fade-incurve', fadeOutCurve: 'Fade-outcurve', linear: 'Lineair', curveHint: 'Links begint sneller. Rechts begint langzamer.',
-    mixPreview: 'Mix beluisteren', backdropTime: 'Positie in afspeellijstnummer op 0:00 (seconden)',
-    previewMode: 'Voorbeeldmodus', fromPlayhead: 'Vanaf afspeelpositie', overlay: 'Tracks overlappen', timeline: 'Audiotijdlijn', scrollTimeline: 'Verschuif tijdlijn',
-  },
-  de: {
-    open: 'Audioplayer', close: 'Schließen', playTrack: 'Titel abspielen', pauseTrack: 'Titel pausieren', time: 'Position im Titel', volume: 'Vorschaulautstärke',
-    title: 'Musikausschnitt', start: 'Einstieg im Titel (Sekunden)', end: 'Ausstieg im Titel (Sekunden)', trackEnd: 'Ende des Titels',
-    fadeIn: 'Einblenden (Sekunden)', fadeOut: 'Ausblenden (Sekunden)', loop: 'Ausschnitt wiederholen',
-    preview: 'Ausschnitt anhören', previewEnd: 'Ende anhören', stop: 'Vorschau stoppen', reset: 'Ausschnitt zurücksetzen',
-    invalid: 'Wähle mindestens 0,1 Sekunden innerhalb des Titels. Ein- und Ausblenden dauern jeweils höchstens 120 Sekunden.',
-    unavailable: 'Für diesen Titel war keine Vorschau verfügbar.',
-    drag: 'Ziehe die eckigen Griffe zum Zuschneiden und die runden Griffe für die Überblendungen.',
-    fadeInCurve: 'Einblendkurve', fadeOutCurve: 'Ausblendkurve', linear: 'Linear', curveHint: 'Links beginnt schneller. Rechts beginnt langsamer.',
-    mixPreview: 'Mix anhören', backdropTime: 'Playlist-Position bei 0:00 (Sekunden)',
-    previewMode: 'Vorschaumodus', fromPlayhead: 'Ab Abspielposition', overlay: 'Spuren überlagern', timeline: 'Audio-Zeitleiste', scrollTimeline: 'Zeitleiste scrollen',
-  },
-  ro: {
-    open: 'Player audio', close: 'Închide', playTrack: 'Redă piesa', pauseTrack: 'Pauză', time: 'Poziția în piesă', volume: 'Volum pentru previzualizare',
-    title: 'Fragment muzical', start: 'Început în melodie (secunde)', end: 'Final în melodie (secunde)', trackEnd: 'Sfârșitul melodiei',
-    fadeIn: 'Creștere treptată (secunde)', fadeOut: 'Estompare (secunde)', loop: 'Repetă fragmentul',
-    preview: 'Ascultă fragmentul', previewEnd: 'Ascultă finalul', stop: 'Oprește previzualizarea', reset: 'Resetează fragmentul',
-    invalid: 'Alege cel puțin 0,1 secunde din melodie. Fiecare tranziție poate dura cel mult 120 de secunde.',
-    unavailable: 'Această melodie nu a putut fi previzualizată.',
-    drag: 'Trage de mânerele pătrate pentru decupare și de cele rotunde pentru tranziții.',
-    fadeInCurve: 'Curba de intrare', fadeOutCurve: 'Curba de ieșire', linear: 'Liniară', curveHint: 'În stânga începe mai repede. În dreapta începe mai lent.',
-    mixPreview: 'Ascultă mixul', backdropTime: 'Poziția piesei de fundal la 0:00 (secunde)',
-    previewMode: 'Mod de previzualizare', fromPlayhead: 'De la poziția curentă', overlay: 'Suprapune pistele', timeline: 'Cronologie audio', scrollTimeline: 'Derulează cronologia',
-  },
-});
 
 function labelTime(seconds: number) {
   const whole = Math.floor(seconds);
@@ -71,7 +21,7 @@ type PreviewMode = 'fromPlayhead' | 'preview' | 'previewEnd' | 'mixPreview';
 type WaveformLayer = { url: string; duration: number; start?: number; end?: number; cue?: number; repeat?: boolean | undefined };
 
 export function AudioDialog({ title, close, children, wide = false }: { wide?: boolean; title: string; close: () => void; children: ReactNode }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('scene-song-clip');
   const headingId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
@@ -88,7 +38,7 @@ export function AudioDialog({ title, close, children, wide = false }: { wide?: b
 }
 
 export function AudioDialogButton({ label, title, accessibleLabel, children, wide = false }: { wide?: boolean; label?: string; title: string; accessibleLabel?: string; children: ReactNode }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('scene-song-clip');
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className="small-button audio-popup-trigger" aria-haspopup="dialog" aria-label={accessibleLabel}
@@ -98,13 +48,13 @@ export function AudioDialogButton({ label, title, accessibleLabel, children, wid
 }
 
 export function AudioPlayerButton({ label, title, ...props }: AudioPlayerProps & { label?: string; title?: string }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('scene-song-clip');
   return <AudioDialogButton wide={Boolean(props.onChange)} label={label ?? t('open')} title={title ?? props.trackName}
     accessibleLabel={`${label ?? t('open')} · ${props.trackName}`}><AudioPlayer key={props.url} {...props} /></AudioDialogButton>;
 }
 
 export function AudioPlayer({ url, trackName, clip, level = 1, onChange, children, showTrackName = Boolean(children), backing }: AudioPlayerProps) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('scene-song-clip');
   const player = useRef<HTMLAudioElement>(null);
   const playlistPlayer = useRef<HTMLAudioElement>(null);
   const timeline = useRef<HTMLDivElement>(null);
@@ -367,7 +317,7 @@ export function AudioTimeline({
   aligned?: WaveformLayer; layers?: readonly WaveformLayer[] | undefined; clipDuration?: number;
   resolution?: number; rulerWindow?: number | undefined; layer?: number; colorLayers?: boolean; backgroundLevel?: number;
 }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('scene-song-clip');
   const percentage = (seconds: number) => `${duration ? 100 * seconds / duration : 0}%`;
   const range = clip && audioClipRange(clip, clipDuration);
   const envelope = clip && range && (range.fadeIn > 0 || range.fadeOut > 0) && (!aligned || backgroundLevel !== undefined)

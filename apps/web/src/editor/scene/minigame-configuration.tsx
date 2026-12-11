@@ -1,29 +1,16 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { BRICK_MAX_SECONDS, isMinigameKey, MINIGAME_COUNTDOWN_MS, MINIGAMES, parseMinigameSettings, type MinigameSettings } from '@party/contracts';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
+import { useTexts } from '../../i18n/texts.js';
 import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-question.js';
-import { GRAPH_TEXTS } from '../../minigames/draw-the-graph/graph.text.js';
-import { gameName } from '../../presentation/catalog.text.js';
-import { ROUND_CONTROL_TEXTS } from '../../room/round-control.text.js';
+import { gameName } from '../../presentation/game-names.js';
 import { Icon } from '../controls/icons.js';
 import { isSharedDraw, updateStage, type Definition, type Node, type Stage } from '../model.js';
-import { FIELDS_TEXTS } from './fields.text.js';
 import { GraphDataImport, type GraphImport } from './fields/graph-data-import.js';
 import { storedGraphs } from '../graph-library/stored-graphs.js';
 import { SavedGraphSelect } from './fields/saved-graph-select.js';
-import { MODEL_TEXTS } from '../model.text.js';
 import { MinigameFields } from './fields/minigame-fields.js';
-import { INSPECTOR_TEXTS } from './inspector.text.js';
 import { ScenePreview } from './scene-preview.js';
 import './minigame-configuration.css';
-
-const TEXTS = defineTexts('minigame-configuration', {
-  title: 'Configure minigame', settings: 'Settings', timing: 'Text & timing', apply: 'Apply changes', cancel: 'Cancel',
-}, {
-  nl: { title: 'Minigame instellen', settings: 'Instellingen', timing: 'Tekst en tijd', apply: 'Wijzigingen toepassen', cancel: 'Annuleren' },
-  de: { title: 'Minispiel konfigurieren', settings: 'Einstellungen', timing: 'Text und Zeit', apply: 'Änderungen übernehmen', cancel: 'Abbrechen' },
-  ro: { title: 'Configurează minijocul', settings: 'Setări', timing: 'Text și timp', apply: 'Aplică modificările', cancel: 'Anulează' },
-});
 
 type EntryPanel = 'import' | 'settings';
 type Panel = EntryPanel | 'timing' | 'preview';
@@ -31,9 +18,9 @@ type Panel = EntryPanel | 'timing' | 'preview';
 type Props = { definition: Definition; node: Node; index: number; onApply: (stage: Stage, graphs: GraphImport[]) => void };
 
 export function MinigameConfiguration(props: Props) {
-  const t = useTexts(TEXTS);
-  const model = useTexts(MODEL_TEXTS);
-  const graphText = useTexts(GRAPH_TEXTS);
+  const t = useTexts('minigame-configuration');
+  const model = useTexts('editor-model');
+  const graphText = useTexts('draw-the-graph');
   const [open, setOpen] = useState<EntryPanel>();
   const stage = props.node.stages[props.index]!;
   const game = String(stage['game'] ?? '');
@@ -50,12 +37,12 @@ export function MinigameConfiguration(props: Props) {
 }
 
 function ConfigurationDialog({ definition, node, index, onApply, initial, initialPanel, onClose }: Props & { initial: Stage; initialPanel: EntryPanel; onClose: () => void }) {
-  const t = useTexts(TEXTS);
-  const model = useTexts(MODEL_TEXTS);
-  const fields = useTexts(FIELDS_TEXTS);
-  const graphText = useTexts(GRAPH_TEXTS);
-  const inspector = useTexts(INSPECTOR_TEXTS);
-  const rounds = useTexts(ROUND_CONTROL_TEXTS);
+  const t = useTexts('minigame-configuration');
+  const model = useTexts('editor-model');
+  const fields = useTexts('editor-fields');
+  const graphText = useTexts('draw-the-graph');
+  const inspector = useTexts('editor-inspector');
+  const rounds = useTexts('roundControls');
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const navigation = useRef<HTMLDivElement>(null);

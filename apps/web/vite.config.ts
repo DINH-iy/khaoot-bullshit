@@ -2,10 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sourceTags } from './tooling/source-tags.js';
 import { patchNotes } from './tooling/patch-notes.js';
+import { splitTexts } from './tooling/split-texts.js';
 // The proxy keeps the page's own Host header (Vite's string shorthand would rewrite it to the target), so the server's
 // same-origin check accepts GETs that come without an Origin header.
 const server = 'http://127.0.0.1:3001';
 export default defineConfig({
-  plugins: [sourceTags(), react(), patchNotes()],
+  plugins: [splitTexts(), sourceTags(), react(), patchNotes()],
   server: { port: 5173, strictPort: true, proxy: { '/api': { target: server, changeOrigin: false }, '/socket.io': { target: server, changeOrigin: false, ws: true } } },
 });

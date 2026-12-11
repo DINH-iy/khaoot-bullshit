@@ -2,7 +2,6 @@ import { GRAPH_LEVEL, GRAPH_SAMPLES, type GraphView } from '@party/contracts';
 import { useId, type ReactNode } from 'react';
 import { useLanguage } from '../../i18n/language.js';
 import { useTexts } from '../../i18n/texts.js';
-import { GRAPH_TEXTS } from './graph.text.js';
 import './draw-the-graph.css';
 
 const LEFT = 36;
@@ -19,7 +18,7 @@ export function GraphChart({ chart, traces = [], answer, cursor, portrait = fals
   chart: GraphView; traces?: Trace[]; answer?: number[]; cursor?: { step: number; height: number; hue: number };
   portrait?: boolean; showDifference?: boolean; animateReveal?: boolean; accessibleLabel?: string; children?: ReactNode | ((plot: Plot) => ReactNode); fixedAxis?: boolean;
 }) {
-  const t = useTexts(GRAPH_TEXTS);
+  const t = useTexts('draw-the-graph');
   const revealClip = useId();
   const revealing = animateReveal && Boolean(answer);
   const language = useLanguage();

@@ -3,9 +3,8 @@ import type { PrefabContent } from '@party/contracts';
 import type { IconName } from '../../presentation/icons.js';
 import { Icon } from '../controls/icons.js';
 import { Dialog } from '../../ui/dialog.js';
-import { translate } from '../../i18n/texts.js';
-import { CONTROLS_TEXTS } from '../controls/controls.text.js';
-const t = (key: keyof typeof CONTROLS_TEXTS.en, values?: Record<string, string | number>) => translate(CONTROLS_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
+const t = (key: TextKeyOf<'editor-controls'>, values?: Record<string, string | number>) => translate('editor-controls', key, values);
 import { newId, roomApi } from '../../room/api.js';
 
 /**

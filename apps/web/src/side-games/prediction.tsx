@@ -2,7 +2,6 @@ import { useId, useState } from 'react';
 import { BETS, CoinResultSchema, NetworkErrorCodeSchema, type CoinResult, type CoinSide } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { CoinChoices, CoinReveal } from '../minigames/heads-or-tails/coin.js';
-import { COIN_TEXTS } from '../minigames/heads-or-tails/coin.text.js';
 import { newId } from '../room/api.js';
 import { chips, sideApi, sideProblem, st } from './side-api.js';
 
@@ -12,7 +11,7 @@ type FlipRequest = { roundId: string; bet: typeof stakes[number]; guess: CoinSid
 export function SoloCoin({ sessionId, balance, onBalance, forChips }: {
   sessionId: string; balance: number; onBalance: (balance: number) => void; forChips: boolean;
 }) {
-  const t = useTexts(COIN_TEXTS);
+  const t = useTexts('coin');
   const group = useId();
   const [bet, setBet] = useState<FlipRequest['bet']>(0);
   const [result, setResult] = useState<CoinResult>();

@@ -2,14 +2,13 @@ import type { RoomSnapshot } from '@party/contracts';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { useText } from '../presentation/look.js';
-import { translate } from '../i18n/texts.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { PhoneMenuIcon } from '../room-extras/phone-menu-icon.js';
 import { PLAYABLE_SIDE_GAMES, sideGameName, type SideGame } from '../side-games/side-games.js';
 import { quickPicks, readSideHistory } from '../side-games/side-history.js';
 import { useSideWallet } from '../side-games/use-side-wallet.js';
 import { stackFaces } from '../ui/faces.js';
-import { ROOM_TEXTS } from './room.text.js';
-const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 
 type Player = RoomSnapshot['players'][number];
 

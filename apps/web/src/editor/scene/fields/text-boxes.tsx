@@ -1,4 +1,5 @@
-import { scenePlaceAwards, TIMER_STYLES, TimerStyleSchema } from '@party/contracts';
+import { scenePlaceAwards, SOFT_QUESTION_LENGTH, TIMER_STYLES, TimerStyleSchema } from '@party/contracts';
+import { LengthCounter } from '../../controls/length-counter.js';
 import { useScenePlaceAwards } from '../../../presentation/scene-place-awards.js';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -11,14 +12,11 @@ import { ColorPicker } from '../../../ui/color-picker.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { NumberSetting } from '../../controls/number-setting.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
-import { LOOK_TEXTS, TIMER_STYLE_LABELS } from '../../look/look.text.js';
+import { TIMER_STYLE_LABELS } from '../../look/timer-styles.js';
 import { formatSelection } from '../text-marks.js';
-import { TEXT_BOX_TEXTS } from './text-boxes.text.js';
 import { useCanvasActions } from '../canvas-actions.js';
-import { CANVAS_TOOLS_TEXTS } from '../canvas-tools.text.js';
 import { resetSceneLayout } from '../layout-reset.js';
 import { Icon } from '../../../presentation/icons.js';
-import { INSPECTOR_TEXTS } from '../inspector.text.js';
 import { uniqueKey, withRemappedText, type Stage } from '../../model.js';
 import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
 
@@ -35,10 +33,10 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
   measurePlacement: (key: string) => SceneTextBoxPlacement | undefined;
   edit: (change: (stage: Stage) => Stage, field: string) => void;
 }) {
-  const t = useTexts(TEXT_BOX_TEXTS);
-  const fields = useTexts(INSPECTOR_TEXTS);
-  const lookText = useTexts(LOOK_TEXTS);
-  const tools = useTexts(CANVAS_TOOLS_TEXTS);
+  const t = useTexts('scene-text-boxes');
+  const fields = useTexts('editor-inspector');
+  const lookText = useTexts('editor-look');
+  const tools = useTexts('scene-canvas-tools');
   const canvasActions = useCanvasActions();
   const boxes = sceneTextBoxes(stage);
   const pointsText = useScenePlaceAwards(scenePlaceAwards(stage), true);
@@ -150,7 +148,10 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
       }, 'shared-timer-style')} /></label>}
     {!timerSelected && (selected || primaryField === 'title' || stage.kind !== 'minigame') && <label>{textLabel}<textarea key={target} rows={selected ? 2 : 3}
       maxLength={primaryField === 'title' ? MAX_SCENE_TITLE_LENGTH : MAX_SCENE_TEXT_LENGTH} value={textValue} disabled={readOnly}
-      readOnly={selected?.source === 'places'} onChange={event => editText(event.currentTarget.value, event.currentTarget.selectionEnd)} /></label>}
+      readOnly={selected?.source === 'places'} onChange={event => editText(event.currentTarget.value, event.currentTarget.selectionEnd)} />
+      {/* A quiz question: how long it is against what reads well on the screen. */}
+      {!selected && primaryField === 'prompt' && stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice'
+        && <LengthCounter value={textValue} soft={SOFT_QUESTION_LENGTH} />}</label>}
     {!readOnly && selected && <>
       <div className="canvas-text-tools canvas-text-order">
         <button type="button" className="small-button" disabled={index <= 0} onClick={() => move(-1)}>{t('up')}</button>
@@ -238,7 +239,7 @@ const characterToggles = ['bold', 'italic', 'underline', 'strike'] as const;
 export function CharacterFlags({ format, onFormat, compact, keys = characterToggles }: {
   format: SceneCharacterStyle; onFormat: (patch: SceneCharacterStyle) => void; compact?: boolean; keys?: readonly (typeof characterToggles)[number][];
 }) {
-  const t = useTexts(TEXT_BOX_TEXTS);
+  const t = useTexts('scene-text-boxes');
   return keys.map(key => {
     const pressed = format[key] ?? key === 'bold';
     return <button type="button" className="small-button" key={key} aria-pressed={pressed}
@@ -265,12 +266,12 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   /** Fit the text to its box as the room does (presentation/fit-text.ts): `line` for the question and answers, `wrap` for a box with a set height. */
   fit?: 'line' | 'wrap' | undefined;
 }) {
-  const t = useTexts(TEXT_BOX_TEXTS);
+  const t = useTexts('scene-text-boxes');
   const field = useRef<HTMLTextAreaElement>(null);
   const mirror = useRef<HTMLDivElement>(null);
   const [inset, setInset] = useState(0);
   const [more, setMore] = useState(false);
-  const fonts = useTexts(LOOK_TEXTS);
+  const fonts = useTexts('editor-look');
   const tools = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<TextSelection>();
   const [focused, setFocused] = useState(false);

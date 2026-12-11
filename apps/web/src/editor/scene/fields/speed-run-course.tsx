@@ -1,24 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { COURSE_HEIGHT, COURSE_WIDTH, SPEED_RUN_COURSE, SPEED_RUN_FINISH, SPEED_RUN_START, raceCourseHasRoute } from '@party/contracts';
-import { defineTexts, useTexts } from '../../../i18n/texts.js';
+import { useTexts } from '../../../i18n/texts.js';
 import { Icon } from '../../controls/icons.js';
 import './speed-run-course.css';
-
-const TEXTS = defineTexts('speed-run-course-editor', {
-  title: 'Obstacle course', instructions: 'Tap a square to add or remove a wall.',
-  cell: 'Row {row}, column {column}', blocked: 'Leave a path from the start to the flag.',
-  standard: 'Use built-in course', edit: 'Customize course', save: 'Apply course', cancel: 'Cancel',
-  wall: 'Wall', start: 'Start', flag: 'Flag', builtIn: 'Built-in course', own: 'Your own course', close: 'Close',
-  everyone: 'Everyone runs the same course; {width} × {height}',
-}, {
-  nl: { title: 'Hindernisbaan', instructions: 'Tik op een vakje om een muur toe te voegen of te verwijderen.', cell: 'Rij {row}, kolom {column}', blocked: 'Laat een pad open van de start naar de vlag.', standard: 'Gebruik de standaardbaan', edit: 'Baan aanpassen', save: 'Baan toepassen', cancel: 'Annuleren',
-    // English until the language pass.
-    wall: 'Wall', start: 'Start', flag: 'Flag', builtIn: 'Built-in course', own: 'Your own course', close: 'Close', everyone: 'Everyone runs the same course; {width} × {height}' },
-  de: { title: 'Hindernisparcours', instructions: 'Tippe auf ein Feld, um eine Mauer hinzuzufügen oder zu entfernen.', cell: 'Zeile {row}, Spalte {column}', blocked: 'Lass einen Weg vom Start bis zur Flagge frei.', standard: 'Standardparcours verwenden', edit: 'Parcours anpassen', save: 'Parcours übernehmen', cancel: 'Abbrechen',
-    wall: 'Wall', start: 'Start', flag: 'Flag', builtIn: 'Built-in course', own: 'Your own course', close: 'Close', everyone: 'Everyone runs the same course; {width} × {height}' },
-  ro: { title: 'Traseu cu obstacole', instructions: 'Atinge o celulă pentru a adăuga sau elimina un zid.', cell: 'Rândul {row}, coloana {column}', blocked: 'Lasă o cale liberă de la start până la steag.', standard: 'Folosește traseul standard', edit: 'Personalizează traseul', save: 'Aplică traseul', cancel: 'Anulează',
-    wall: 'Wall', start: 'Start', flag: 'Flag', builtIn: 'Built-in course', own: 'Your own course', close: 'Close', everyone: 'Everyone runs the same course; {width} × {height}' },
-});
 
 /** The course in small, as on the panel's card. */
 function CourseThumb({ course }: { course: string[] }) {
@@ -31,7 +15,7 @@ function CourseThumb({ course }: { course: string[] }) {
  * the grid in a dialog: tap a square for a wall, the start and the flag stay; *Use built-in course* goes back to the standard.
  */
 export function SpeedRunCourseFields({ course, onChange }: { course?: string[] | undefined; onChange: (value?: string[]) => void }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('speed-run-course-editor');
   const [editing, setEditing] = useState<string[]>();
   return <>
     <div className="course-card">
@@ -45,7 +29,7 @@ export function SpeedRunCourseFields({ course, onChange }: { course?: string[] |
 }
 
 function CourseDialog({ start, custom, onCancel, onApply }: { start: string[]; custom: boolean; onCancel: () => void; onApply: (course?: string[]) => void }) {
-  const t = useTexts(TEXTS); const id = useId();
+  const t = useTexts('speed-run-course-editor'); const id = useId();
   const [editing, setEditing] = useState(start);
   // A native modal dialog: it also stacks over the Configure minigame dialog, which is one too.
   const dialog = useRef<HTMLDialogElement>(null);

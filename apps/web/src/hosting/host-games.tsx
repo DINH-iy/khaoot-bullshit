@@ -4,9 +4,7 @@ import { Icon } from '../presentation/icons.js';
 import type { IconName } from '../presentation/icons.js';
 import { Button } from '../ui/button.js';
 import { Dialog } from '../ui/dialog.js';
-import { useTexts } from '../i18n/texts.js';
-import { HOSTING_TEXTS } from './hosting.text.js';
-import { SHARE_TEXTS } from '../editor/shell/share.text.js';
+import { useTexts, type TextKeyOf } from '../i18n/texts.js';
 
 /** Who made a game, as the one looking reads it: by you, by Sam, or by the owner (games without an author are the owner's). */
 export function madeBy(game: { author?: { name: string; you: boolean } | null | undefined }, viewerIsOwner: boolean, s: (key: 'byYou' | 'byAuthor' | 'byOwner', values?: { name: string }) => string) {
@@ -18,7 +16,7 @@ type BuiltIn = HostMenu['games'][number];
 type Mine = HostMenu['myGames'][number];
 type Feature = BuiltIn['features'][number];
 type Colors = BuiltIn['colors'];
-type Text = keyof typeof HOSTING_TEXTS.en;
+type Text = TextKeyOf<'hosting'>;
 
 const FEATURES: Record<Feature, { label: Text; icon: IconName }> = {
   quiz: { label: 'fQuiz', icon: 'circle-help' }, order: { label: 'fOrder', icon: 'list-ordered' }, writing: { label: 'fWriting', icon: 'pencil-line' },
@@ -41,7 +39,7 @@ export const coverBackground = (colors?: { from: string; to: string } | undefine
 
 /** Your open rooms (canvas boards Host, HostClose): two cards a row, the code big (click to copy), Return to room; ✕ asks first. */
 export function OpenRooms({ rooms, busy, onReturn, onClose }: { rooms: Room[]; busy: boolean; onReturn: (room: Room) => void; onClose: (room: Room) => void }) {
-  const t = useTexts(HOSTING_TEXTS);
+  const t = useTexts('hosting');
   const [copied, setCopied] = useState<string | null>(null); const [closing, setClosing] = useState<Room | null>(null);
   useEffect(() => { if (!copied) return; const timer = setTimeout(() => setCopied(null), 1600); return () => clearTimeout(timer); }, [copied]);
   if (!rooms.length) return null;
@@ -77,7 +75,7 @@ export function GameGrid({ builtIn, mine, busy, owner = false, onOpenBuiltIn, on
   builtIn: BuiltIn[]; mine: Mine[]; busy: boolean; owner?: boolean; onOpenBuiltIn: ((key: string) => void) | null; onOpenMine: ((gameId: string) => void) | null;
   onEditBuiltIn?: ((key: string) => void) | undefined; onRestoreBuiltIn?: ((key: string) => void) | undefined;
 }) {
-  const t = useTexts(HOSTING_TEXTS); const s = useTexts(SHARE_TEXTS);
+  const t = useTexts('hosting'); const s = useTexts('share');
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState<Feature | null>(null); const [selected, setSelected] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   // “/” jumps to Find a game, as the board's kbd chip says.
@@ -122,7 +120,7 @@ export function GameGrid({ builtIn, mine, busy, owner = false, onOpenBuiltIn, on
 }
 
 function Cover({ card, large = false }: { card: Card; large?: boolean }) {
-  const t = useTexts(HOSTING_TEXTS);
+  const t = useTexts('hosting');
   const colors = card.colors; const ink = colors ? inkOn(colors.from) : '#18181b';
   const meta = card.stageCount !== undefined && card.minutes !== undefined ? t(card.branches ? 'cardRoundsUpTo' : card.stageCount === 1 ? 'cardRoundOne' : 'cardRounds', { count: card.stageCount, minutes: card.minutes }) : null;
   return <div className={`host-cover${large ? ' large' : ''}`} style={colors ? { background: coverBackground(colors), color: ink } : undefined}>
@@ -133,7 +131,7 @@ function Cover({ card, large = false }: { card: Card; large?: boolean }) {
 }
 
 function GameCard({ card, selected, onSelect }: { card: Card; selected: boolean; onSelect: () => void }) {
-  const t = useTexts(HOSTING_TEXTS);
+  const t = useTexts('hosting');
   const meta = card.stageCount !== undefined && card.minutes !== undefined ? t(card.branches ? 'cardRoundsUpTo' : card.stageCount === 1 ? 'cardRoundOne' : 'cardRounds', { count: card.stageCount, minutes: card.minutes }) : null;
   const tags = card.features.slice(0, 3); const more = card.features.length - tags.length;
   return <button type="button" className="host-card" aria-pressed={selected} onClick={onSelect}>
@@ -146,7 +144,7 @@ function GameCard({ card, selected, onSelect }: { card: Card; selected: boolean;
 
 /** The picked game (canvas board HostBar): cover, what it is, rounds · time · timing, what is in it, then Open room and its other actions. */
 function GamePanel({ card, busy, onClose }: { card: Card; busy: boolean; onClose: () => void }) {
-  const t = useTexts(HOSTING_TEXTS);
+  const t = useTexts('hosting');
   const [restoring, setRestoring] = useState(false);
   useEffect(() => { const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); }, [onClose]);
   return <aside className="host-panel" aria-label={card.title}>

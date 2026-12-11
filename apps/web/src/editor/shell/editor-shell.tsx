@@ -21,12 +21,8 @@ import { chooseTheme, currentTheme } from '../../theme.js';
 import { HistoryPanel } from './history-panel.js';
 import { SavePointsPanel } from './save-points-panel.js';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
-import { MEDIA_TEXTS } from '../scene/fields/media.text.js';
 import { GraphLibraryDialog } from '../graph-library/graph-library.js';
-import { GRAPH_LIBRARY_TEXTS } from '../graph-library/graph-library.text.js';
-import { useTexts } from '../../i18n/texts.js';
-import { SHELL_TEXTS } from './shell.text.js';
-import { BAR_TEXTS } from './bar.text.js';
+import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { KEYS, PHONE, barKeys, useMatches, type BarPanel, type BarRow, type Command, type ProblemRow, type PublishModel } from './bar-model.js';
 import { TopBar, VIEWS, type BarProps } from './top-bar.js';
 import { PhoneBar, PhoneDock } from './phone-bar.js';
@@ -45,14 +41,14 @@ import '../scene/media.css';
 import './settings.css';
 
 type View = 'flow' | 'scene' | 'look';
-const VIEW_NAMES = { flow: 'viewFlow', scene: 'viewScene', look: 'viewLook' } as const satisfies Record<View, keyof typeof SHELL_TEXTS.en>;
+const VIEW_NAMES = { flow: 'viewFlow', scene: 'viewScene', look: 'viewLook' } as const satisfies Record<View, TextKeyOf<'editor-shell'>>;
 
 /**
  * The editor page: the owner or editor bar (when signed in) above the editors. An
  * invite link (…#person=<key>) signs this device in first; the editor waits for it.
  */
 export function EditorShell({ gameId }: { gameId: string }) {
-  const [ready, setReady] = useState(() => !pendingClaim()); const t = useTexts(SHELL_TEXTS);
+  const [ready, setReady] = useState(() => !pendingClaim()); const t = useTexts('editor-shell');
   useEffect(() => { const claim = pendingClaim(); if (claim) void claim.finally(() => setReady(true)); }, []);
   return ready ? <EditorPage gameId={gameId} /> : <main className="editor-message"><p role="status">{t('signingIn')}</p></main>;
 }
@@ -76,8 +72,8 @@ const TYPING = 'input, textarea, select, [role=combobox], [role=menu], [role=dia
 const VIEW_KEYS: Record<string, View> = { f: 'flow', s: 'scene', l: 'look' };
 const ADD_KEYS: Record<string, SceneType> = { q: 'quiz', v: 'vote', m: 'minigame' };
 function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId: string; role: HostRole | null; allowed: Allowed; historyIdentity: string | undefined; simple: boolean }) {
-  const d = useDraft(gameId, historyIdentity); const t = useTexts(SHELL_TEXTS); const b = useTexts(BAR_TEXTS);
-  const mediaText = useTexts(MEDIA_TEXTS); const graphText = useTexts(GRAPH_LIBRARY_TEXTS);
+  const d = useDraft(gameId, historyIdentity); const t = useTexts('editor-shell'); const b = useTexts('editor-bar');
+  const mediaText = useTexts('editor-media'); const graphText = useTexts('graph-library');
   const [zoomShortcuts, setZoomShortcuts] = useState(readZoomShortcuts);
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -277,7 +273,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
 /** The whole game as text: to keep a copy, or to give to an AI with a request and import its answer. */
 /** Copy or export (board DlgExport): the game as text to copy or download, or a copy of the game, on two tabs. */
 function ExportPanel({ text, outline, title, scenes, onCopyGame, onClose }: { text: string; outline: () => string; title: string; scenes: number; onCopyGame: (() => void) | null; onClose: () => void }) {
-  const [copied, setCopied] = useState(false); const t = useTexts(SHELL_TEXTS); const b = useTexts(BAR_TEXTS); const [tab, setTab] = useState<'text' | 'copy'>('text');
+  const [copied, setCopied] = useState(false); const t = useTexts('editor-shell'); const b = useTexts('editor-bar'); const [tab, setTab] = useState<'text' | 'copy'>('text');
   // The exact game (.json, what Import takes back) or a readable outline (.txt).
   const download = (body: string, type: string, extension: string) => { const url = URL.createObjectURL(new Blob([body], { type })); const link = document.createElement('a'); link.href = url; link.download = `${title.replace(/[^\w-]+/g, '-').slice(0, 60) || 'game'}.${extension}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
   const size = Math.max(1, Math.round(new Blob([text]).size / 1024));

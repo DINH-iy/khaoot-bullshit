@@ -7,9 +7,7 @@ import { uniqueKey, updateStage, type Definition, type Node, type Stage } from '
 import { Section } from '../controls/section.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { Swatches } from '../controls/swatches.js';
-import { useTexts } from '../../i18n/texts.js';
-import { SETTINGS_TEXTS } from './settings.text.js';
-import { PANEL_TEXTS } from '../scene/panel.text.js';
+import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { Icon } from '../controls/icons.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 import { STAT_ICON, WheelDisc } from '../../room-extras/show-extras.js';
@@ -21,7 +19,7 @@ const withWheels = (definition: Definition, wheels: Wheel[]): Definition => { co
 
 /** Wheels of fortune for this game: entries, whether a picked entry leaves the wheel, and how long it spins. */
 export function WheelSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
-  const wheels = wheelsOf(definition); const t = useTexts(SETTINGS_TEXTS);
+  const wheels = wheelsOf(definition); const t = useTexts('editor-settings');
   const [chosen, setChosen] = useState<string | undefined>(wheels[0]?.key);
   const wheel = wheels.find(entry => entry.key === chosen) ?? wheels[0];
   const set = (key: string, change: (wheel: Wheel) => Wheel, field: string) => onChange(withWheels(definition, wheels.map(wheel => wheel.key === key ? change(wheel) : wheel)), `wheel:${key}:${field}`);
@@ -56,7 +54,7 @@ function scenesSpinning(definition: Definition, key: string) {
 
 /** One wheel's name, entries, whether a picked entry leaves the wheel, its spin time, its colours, and a test spin. */
 function WheelFields({ definition, wheel, set, onRemove }: { definition: Definition; wheel: Wheel; set: (change: (wheel: Wheel) => Wheel, field: string) => void; onRemove?: () => void }) {
-  const [testing, setTesting] = useState(false); const t = useTexts(SETTINGS_TEXTS);
+  const [testing, setTesting] = useState(false); const t = useTexts('editor-settings');
   // Without its own colours a wheel uses the game's answer colours (the look's), which are also where own colours start.
   const gameColors = resolveTheme(layerOf(definition, { kind: 'game' }).theme).colors.answers;
   const colors = wheel.colors;
@@ -104,7 +102,7 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
  */
 export function WheelOfScene({ definition, stage, onChange, onStage }: { definition: Definition; stage: Stage; onChange: Change; onStage: (change: (current: Stage) => Stage) => void }) {
   const wheels = wheelsOf(definition); const key = (stage['spin'] as { wheel?: string } | undefined)?.wheel;
-  const wheel = wheels.find(entry => entry.key === key); const t = useTexts(SETTINGS_TEXTS); const panel = useTexts(PANEL_TEXTS);
+  const wheel = wheels.find(entry => entry.key === key); const t = useTexts('editor-settings'); const panel = useTexts('scene-panel');
   const [testing, setTesting] = useState(false); const [dragged, setDragged] = useState<number | null>(null); const focusNew = useRef(false);
   if (!wheel) return <p className="hint warn">{t('wheelMissing')}</p>;
   const set = (change: (current: Wheel) => Wheel, field: string) => onChange(withWheels(definition, wheels.map(entry => entry.key === wheel.key ? change(entry) : entry)), `wheel:${wheel.key}:${field}`);
@@ -142,7 +140,7 @@ export function WheelOfScene({ definition, stage, onChange, onStage }: { definit
 
 /** On a scene: spin one of the game's wheels here, or stop showing the last result. */
 export function SpinFields({ definition, node, index, onChange }: { definition: Definition; node: Node; index: number; onChange: Change }) {
-  const wheels = wheelsOf(definition); const stage = node.stages[index]!; const spin = (stage['spin'] as { wheel?: string } | undefined)?.wheel ?? ''; const t = useTexts(SETTINGS_TEXTS);
+  const wheels = wheelsOf(definition); const stage = node.stages[index]!; const spin = (stage['spin'] as { wheel?: string } | undefined)?.wheel ?? ''; const t = useTexts('editor-settings');
   if (!wheels.length) return null;
   const edit = (change: (current: Stage) => Stage) => onChange(updateStage(definition, node.key, index, change));
   return <fieldset><legend>{t('wheelOfFortune')}</legend>
@@ -155,7 +153,7 @@ export function SpinFields({ definition, node, index, onChange }: { definition: 
 
 // How each award is decided (as the server works it out), for the add-an-award popup.
 const AWARD_RULES = { winner: 'rWinner', teamWinner: 'rTeamWinner', mostCorrect: 'rMostCorrect', mostWrong: 'rMostWrong', fastest: 'rFastest', slowest: 'rSlowest', mostVotes: 'rMostVotes',
-  minigameChamp: 'rMinigameChamp', luckiest: 'rLuckiest', mostReactions: 'rMostReactions', scene: 'rScene', fewest: 'rFewest' } as const satisfies Record<AwardRule, keyof typeof SETTINGS_TEXTS.en>;
+  minigameChamp: 'rMinigameChamp', luckiest: 'rLuckiest', mostReactions: 'rMostReactions', scene: 'rScene', fewest: 'rFewest' } as const satisfies Record<AwardRule, TextKeyOf<'editor-settings'>>;
 interface Award { rule: AwardRule; title?: string; nodeKey?: string }
 /**
  * The end-of-game show: which awards appear, in which order, each with its own title if
@@ -163,7 +161,7 @@ interface Award { rule: AwardRule; title?: string; nodeKey?: string }
  * by themselves. Older games keep a plain list of rules; it becomes this list when edited.
  */
 export function FinaleSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
-  const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[] } | undefined; const t = useTexts(SETTINGS_TEXTS);
+  const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[] } | undefined; const t = useTexts('editor-settings');
   const chosen: Award[] = finale?.awards ?? (finale?.stats ?? [...FINALE_STATS]).map(rule => ({ rule }));
   const set = (awards: Award[], field = 'finale') => onChange({ ...definition, finale: { awards } }, field);
   const standard = (rule: AwardRule) => TEXT_DEFAULTS[`stat.${rule}` as TextKey];
@@ -197,7 +195,7 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
 }
 /** Board DlgAwardsAdd: the awards not in the game yet as a list under the button, with a search; Enter adds the first. */
 function AwardPicker({ choices, onPick, onClose }: { choices: { rule: AwardRule; name: string; line: string }[]; onPick: (rule: AwardRule) => void; onClose: () => void }) {
-  const t = useTexts(SETTINGS_TEXTS); const [query, setQuery] = useState(''); const box = useRef<HTMLDivElement>(null);
+  const t = useTexts('editor-settings'); const [query, setQuery] = useState(''); const box = useRef<HTMLDivElement>(null);
   useEffect(() => { const outside = (event: PointerEvent) => { if (!box.current?.parentElement?.contains(event.target as globalThis.Node)) onClose(); };
     document.addEventListener('pointerdown', outside, true); return () => document.removeEventListener('pointerdown', outside, true); }, [onClose]);
   const words = query.trim().toLowerCase(); const shown = choices.filter(choice => !words || `${choice.name} ${choice.line}`.toLowerCase().includes(words));

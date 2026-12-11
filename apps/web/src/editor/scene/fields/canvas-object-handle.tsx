@@ -28,7 +28,7 @@ export function rotationGesture(element: HTMLElement, start: CanvasPoint, rotati
   return { update: point => preview(value(point)), commit: point => { preview(); commit(value(point)); }, cancel: () => preview() };
 }
 
-const GRIP_SIGNS: Record<CanvasGrip, [number, number]> = {
+export const GRIP_SIGNS: Record<CanvasGrip, [number, number]> = {
   nw: [-1, -1], n: [0, -1], ne: [1, -1], e: [1, 0], se: [1, 1], s: [0, 1], sw: [-1, 1], w: [-1, 0],
 };
 
@@ -61,7 +61,8 @@ function asCornerPoint(grip: CanvasGrip, angle: number, origin: CanvasPoint, poi
  */
 export function CanvasObjectHandle({ action, label, description, select, start, arrow, surface, grips = ['se'] }: {
   action: CanvasAction; surface?: boolean; label: string; description: string; select: () => void; grips?: readonly CanvasGrip[];
-  start: (point: CanvasPoint) => Gesture | undefined; arrow: (x: number, y: number, shift: boolean) => void;
+  /** `grip`: the resize grip that was taken (a box that keeps its opposite side still needs to know which). */
+  start: (point: CanvasPoint, grip: CanvasGrip) => Gesture | undefined; arrow: (x: number, y: number, shift: boolean) => void;
 }) {
   const active = useRef<{ id: number; origin: CanvasPoint; gesture: Gesture; grip: CanvasGrip; angle: number }>(undefined);
   const point = (event: { clientX: number; clientY: number; shiftKey: boolean; altKey: boolean }) =>
@@ -84,7 +85,7 @@ export function CanvasObjectHandle({ action, label, description, select, start, 
     onPointerDown={event => {
       if (event.button !== 0 || !event.isPrimary) return;
       const origin = point(event);
-      const gesture = start(origin);
+      const gesture = start(origin, grip);
       if (!gesture) return;
       event.preventDefault();
       select();

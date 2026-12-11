@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { MusicProgress, RoomMusicTransport, RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { AUDIO_CONTROL_TEXTS } from '../room-extras/audio-controls.js';
 import { newId, roomApi } from './api.js';
-import { HOST_TEXTS } from './host.text.js';
 import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
 import { Icon } from '../presentation/icons.js';
 import { effectiveMusicTransport } from './music-player.js';
 
 export function HostMusicControls({ state, progress, onError }: { state: RoomSnapshot; progress: MusicProgress | null | undefined; onError: (message: string) => void }) {
-  const t = useTexts(AUDIO_CONTROL_TEXTS);
-  const host = useTexts(HOST_TEXTS);
+  const t = useTexts('audio-controls');
+  const host = useTexts('host');
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<RoomMusicTransport>();
   const [volume, setVolume] = useState<number>();

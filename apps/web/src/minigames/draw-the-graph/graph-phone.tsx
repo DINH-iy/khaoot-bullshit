@@ -5,12 +5,11 @@ import { graphPeriod, graphValue } from './graph-reading.js';
 import { useTexts } from '../../i18n/texts.js';
 import type { Result } from '../shared/countdown.js';
 import { GraphChart, graphDrawArea } from './graph-chart.js';
-import { GRAPH_TEXTS } from './graph.text.js';
 
 const clip = (height: number) => Math.max(0, Math.min(GRAPH_LEVEL, height));
 
 export function GraphPhone({ graph, disabled, onResult }: { graph: GraphRoundView; disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts(GRAPH_TEXTS);
+  const t = useTexts('draw-the-graph');
   const helpId = useId();
   const language = useLanguage();
   const { left, start, top, right, bottom } = graphDrawArea(graph.chart, true);

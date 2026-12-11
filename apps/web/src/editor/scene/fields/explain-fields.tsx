@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { howToPlayKey, isMinigameKey, pointsAtStake, sceneMediaUrl, TEXT_DEFAULTS, type SceneMedia, type StakePoints } from '@party/contracts';
-import { translate } from '../../../i18n/texts.js';
+import { translate, type TextKeyOf } from '../../../i18n/texts.js';
 import { marked } from '../../../i18n/rich.js';
 import { formatPoints } from '../../../room/results.js';
 import { Icon } from '../../controls/icons.js';
-import { FIELDS_TEXTS } from '../fields.text.js';
-const t = (key: keyof typeof FIELDS_TEXTS.en, values?: Record<string, string | number>) => translate(FIELDS_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import type { Definition, Stage } from '../../model.js';
 import { MediaLibraryDialog } from './media-field.js';
 

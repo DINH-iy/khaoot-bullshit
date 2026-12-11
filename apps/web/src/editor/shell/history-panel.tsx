@@ -1,8 +1,6 @@
 import { useCornerPanel } from './corner-panels.js';
 import { Icon } from '../controls/icons.js';
 import { useTexts } from '../../i18n/texts.js';
-import { SHELL_TEXTS } from './shell.text.js';
-import { BAR_TEXTS } from './bar.text.js';
 
 const KEY = 'party.editor.historyOpen';
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -16,7 +14,7 @@ interface Entry { label: string; at: number }
  * as pressing Undo or Redo that many times, so other people's changes stay.
  */
 export function HistoryPanel({ steps, disabled, keys, onRestore }: { steps: { undo: Entry[]; redo: Entry[] }; disabled: boolean; keys: string; onRestore: (kind: 'undo' | 'redo', count: number) => void }) {
-  const [open, setOpen] = useCornerPanel('history', KEY); const t = useTexts(SHELL_TEXTS); const b = useTexts(BAR_TEXTS);
+  const [open, setOpen] = useCornerPanel('history', KEY); const t = useTexts('editor-shell'); const b = useTexts('editor-bar');
   const { undo, redo } = steps; const total = undo.length + redo.length;
   const row = (entry: Entry, kind: 'undo' | 'redo', count: number, undone: boolean) => {
     const now = !undone && count === 0;

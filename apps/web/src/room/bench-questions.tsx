@@ -7,7 +7,6 @@ import { showToast } from '../ui/toasts.js';
 import { newId } from './api.js';
 import { useRoom } from './use-room.js';
 import { rowName } from './host/running-order.js';
-import { HOST_ROOM_TEXTS } from './host/host-room.text.js';
 import '../ui/motion.css';
 
 /** Keys of the bench (outside the frames): Shift + ← / → for the previous / next question, G then Q for the list (like the editor's G chords). */
@@ -22,7 +21,7 @@ export const BENCH_KEYS = { previous: 'Shift + ←', next: 'Shift + →', list: 
  */
 export function BenchQuestions({ sessionId }: { sessionId: string }) {
   const room = useRoom(sessionId);
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   const questions = room.snapshot?.benchQuestions;
   const view = room.snapshot?.view; const stage = view?.stage;
   const [open, setOpen] = useState(false);
@@ -104,8 +103,8 @@ export function BenchQuestions({ sessionId }: { sessionId: string }) {
         const current = index === at;
         return <button type="button" key={`${question.nodeKey}:${question.stageKey}`} className={`bench-pop-row ui-press${current ? ' is-now' : ''}`} aria-current={current ? 'step' : undefined} disabled={busy} onClick={() => go(index)}>
           <span className="bench-pop-num">{index + 1}</span>
-          <span className="bench-pop-text"><span className="bench-pop-name">{name(question)}</span>
-            {question.parts > 1 && <span className="bench-pop-sub">Question {question.part} of {question.parts}</span>}</span>
+          <span className="bench-pop-text" title={question.prompt}><span className="bench-pop-name">{question.prompt || name(question)}</span>
+            <span className="bench-pop-sub">{[question.prompt ? name(question) : '', question.parts > 1 ? `Question ${question.part} of ${question.parts}` : ''].filter(Boolean).join(' · ')}</span></span>
           {current ? <span className="bench-pop-tag">Now</span> : <Icon name={index < at ? 'rotate-cw' : 'chevron-right'} size={14} />}
         </button>;
       })}</div>

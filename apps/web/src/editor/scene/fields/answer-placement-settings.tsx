@@ -2,7 +2,6 @@ import { MIN_ANSWER_HEIGHT_PERCENT, MIN_ANSWER_WIDTH_PERCENT, type AnswerOption,
 import { useTexts } from '../../../i18n/texts.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { NumberSetting } from '../../controls/number-setting.js';
-import { ANSWER_PLACEMENT_TEXTS } from './answer-placement.text.js';
 
 const controls = [
   { key: 'x', min: 0 }, { key: 'y', min: 0 },
@@ -14,7 +13,7 @@ export function AnswerPlacementSettings({ options, selected, select, measure, ch
   options: readonly AnswerOption[]; selected: string | undefined; select: (key: string) => void;
   measure: (key: string) => AnswerPlacement | undefined; change: (key: string, placement?: AnswerPlacement) => void;
 }) {
-  const t = useTexts(ANSWER_PLACEMENT_TEXTS);
+  const t = useTexts('answer-placement');
   const active = options.find(option => option.key === selected);
   const position = active?.placement;
   return <div className="answer-placement-settings">

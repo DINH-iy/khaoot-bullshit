@@ -3,7 +3,6 @@ import { HangmanWordSchema, UndercoverPairSchema, type RoomSnapshot } from '@par
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
-import { ROOM_WORDS_TEXTS } from './room-words.text.js';
 
 const lines = (text: string) => text.split('\n').map(line => line.trim()).filter(Boolean);
 
@@ -12,7 +11,7 @@ const lines = (text: string) => text.split('\n').map(line => line.trim()).filter
  * instead of the game's own; the server keeps them from the phones and the shared screen.
  */
 export function RoomWords({ state, sessionId }: { state: RoomSnapshot; sessionId: string }) {
-  const w = useTexts(ROOM_WORDS_TEXTS); const own = state.ownWords ?? { words: [], pairs: [] };
+  const w = useTexts('room-words'); const own = state.ownWords ?? { words: [], pairs: [] };
   const [words, setWords] = useState(own.words.join('\n')); const [pairs, setPairs] = useState(own.pairs.map(pair => pair.join(', ')).join('\n'));
   const [busy, setBusy] = useState(false); const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const save = (next: { words: string; pairs: string }) => {

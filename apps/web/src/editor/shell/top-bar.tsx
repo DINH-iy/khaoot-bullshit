@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '../../presentation/icons.js';
-import { useTexts } from '../../i18n/texts.js';
+import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import type { LiveState } from '../live/use-live.js';
 import { PeerDots, PeerNames, PeerPanel } from '../live/presence.js';
-import { SETTINGS_TEXTS } from './settings.text.js';
-import { SHELL_TEXTS } from './shell.text.js';
-import { BAR_TEXTS } from './bar.text.js';
 import { KEYS, type BarPanel, type BarRow, type BarView, type ProblemRow, type PublishModel } from './bar-model.js';
 import { LanguageRows, MenuRow, MenuRows, ProblemList, PublishButtons } from './bar-panels.js';
 import { Popover } from './popover.js';
@@ -16,8 +13,8 @@ export const VIEWS: { view: BarView; short: 'tabFlow' | 'tabScene' | 'tabLook'; 
   { view: 'scene', short: 'tabScene', full: 'viewScene', key: 'S', icon: 'scene' },
   { view: 'look', short: 'tabLook', full: 'viewLook', key: 'L', icon: 'look' },
 ];
-const SAVE = { saved: 'saved', pending: 'saving', saving: 'saving', error: 'notSaved' } as const satisfies Record<SaveState, keyof typeof BAR_TEXTS.en>;
-const SAVE_LONG = { saved: 'saved', pending: 'pending', saving: 'saving', error: 'saveError' } as const satisfies Record<SaveState, keyof typeof SHELL_TEXTS.en>;
+const SAVE = { saved: 'saved', pending: 'saving', saving: 'saving', error: 'notSaved' } as const satisfies Record<SaveState, TextKeyOf<'editor-bar'>>;
+const SAVE_LONG = { saved: 'saved', pending: 'pending', saving: 'saving', error: 'saveError' } as const satisfies Record<SaveState, TextKeyOf<'editor-shell'>>;
 
 /** Everything the frame shows; the desktop bar and the phone bar draw the same things. */
 export interface BarProps {
@@ -31,7 +28,7 @@ export interface BarProps {
 
 /** What the game's save state looks like: a tick, a pulsing dot or a warning, with the short word. The full sentence is there for screen readers. */
 export function SaveStatus({ save, extra }: { save: SaveState; extra?: ReactNode }) {
-  const t = useTexts(BAR_TEXTS); const long = useTexts(SHELL_TEXTS);
+  const t = useTexts('editor-bar'); const long = useTexts('editor-shell');
   return <span role="status" className={`bar-save save-${save}`} title={long(SAVE_LONG[save])}>
     {save === 'saved' ? <Icon name="check" size={13} /> : save === 'error' ? <Icon name="triangle-alert" size={13} /> : <span className="bar-save-dot" aria-hidden="true" />}
     <span aria-hidden="true">{t(SAVE[save])}{extra}</span><span className="visually-hidden">{long(SAVE_LONG[save])}</span>
@@ -40,7 +37,7 @@ export function SaveStatus({ save, extra }: { save: SaveState; extra?: ReactNode
 
 /** The name of the game: looks like text, becomes a field on hover or focus. */
 export function TitleField({ title, rename, readOnly }: { title: string; rename: (title: string) => void; readOnly: boolean }) {
-  const long = useTexts(SHELL_TEXTS);
+  const long = useTexts('editor-shell');
   return <><label className="visually-hidden" htmlFor="game-title">{long('gameName')}</label>
     {/* The hidden copy gives the field the width of its text, so the badges sit right after the name. */}
     <span className="bar-title-box"><span className="bar-title-size" aria-hidden="true">{title || ' '}</span>
@@ -52,7 +49,7 @@ export function TitleField({ title, rename, readOnly }: { title: string; rename:
  * Scene / Look in the middle; Search, Undo, Redo, who is editing, Rehearse and Publish on the right.
  */
 export function TopBar(p: BarProps) {
-  const t = useTexts(BAR_TEXTS); const long = useTexts(SHELL_TEXTS); const s = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('editor-bar'); const long = useTexts('editor-shell'); const s = useTexts('editor-settings');
   const toggle = (panel: BarPanel) => () => p.setPanel(p.panel === panel ? null : panel); const close = () => p.setPanel(null);
   const index = VIEWS.findIndex(entry => entry.view === p.view);
   const names = p.live.peers.map(peer => peer.name);

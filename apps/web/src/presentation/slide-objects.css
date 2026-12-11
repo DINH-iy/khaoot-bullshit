@@ -46,3 +46,14 @@
 :is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) .timer-with-numbers .timer-clock {
   width: 1.8em; margin-inline: 0;
 }
+
+/* The usual place of a question that was placed by hand: kept (invisible) so the rest of the slide stays where it is. */
+[data-spacer] { visibility: hidden; pointer-events: none; user-select: none; }
+
+/* On a question's board layout the head line (round chip, answered count, clock) stays readable: a question placed by
+   hand never starts above it (40 margin + 66 head + 22 gap = 128 of the board's 810 units). Same rule in the room and on
+   the editor's canvas, also while dragging. */
+.room.q-screen .scene-positioned-text-box:has(> h2#stage-heading),
+.tv-screen[data-question] .scene-positioned-text-box:has([data-text-box-key="promptStyle"]) {
+  translate: -50% max(-50%, calc((128 - var(--slide-y, 50) * 8.1) * var(--qu)));
+}

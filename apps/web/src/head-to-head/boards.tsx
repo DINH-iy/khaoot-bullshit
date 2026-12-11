@@ -5,8 +5,8 @@ import { PoolBoard } from './eight-ball/pool-board.js';
 import type { PoolLive } from './eight-ball/live-aim.js';
 import { Replay } from './replay.js';
 import { PIECES, RPS_ICONS, squaresOf } from './pieces.js';
-import { h, listItem } from './h2h.text.js';
-import { gameName } from '../presentation/catalog.text.js';
+import { h, listItem } from './h2h-words.js';
+import { gameName } from '../presentation/game-names.js';
 import './head-to-head.css';
 
 type Board<K extends HeadToHeadKey> = Extract<HeadToHeadView['board'], { game: K }>;

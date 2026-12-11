@@ -1,7 +1,6 @@
 import { useSyncExternalStore, type CSSProperties } from 'react';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { UI_TEXTS } from './components.text.js';
 import { toastLifetime, type ToastTone } from './toast.js';
 import './components.css';
 
@@ -50,7 +49,7 @@ export function AppToasts() {
 
 /** One toast. Errors are announced at once (alert); everything else politely (status). */
 export function Toast({ toast, dismiss }: { toast: ToastMessage & { leaving?: boolean }; dismiss: () => void }) {
-  const t = useTexts(UI_TEXTS);
+  const t = useTexts('ui-components');
   const icon = toast.undo ? 'undo-2' : TONE_ICON[toast.tone];
   const lifetime = lifetimeOf(toast);
   return <div className={`ui-toast ${toast.tone}${toast.leaving ? ' leaving' : ''}`} role={toast.tone === 'error' ? 'alert' : 'status'}>

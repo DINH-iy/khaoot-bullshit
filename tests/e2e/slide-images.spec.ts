@@ -30,6 +30,9 @@ test('two pictures can be positioned freely and the points box follows the scene
   const pointsLine = canvas.getByRole('textbox', { name: 'Text box 1', exact: true });
   await expect(pointsLine).toHaveValue('1st: 3 points · 2nd: 2 points · 3rd: 1 point');
   await expect(pointsLine).toHaveAttribute('readonly', '');
+  // The new box is selected and has the panel (board SceneCanvas); back to the scene's tabs.
+  const back = async () => { if (await side.locator('.item-panel').count()) await side.locator('.item-panel-back').click(); };
+  await back();
   await side.getByRole('tab', { name: 'Points' }).click();
   await side.locator('.place-boxes input').first().fill('8');
   const awards = '1st: 8 points · 2nd: 2 points · 3rd: 1 point';
@@ -44,7 +47,8 @@ test('two pictures can be positioned freely and the points box follows the scene
   await intro.uncheck();
   await side.getByRole('tab', { name: /^(Content|Question)$/ }).click();
 
-  const settings = side.getByRole('group', { name: 'Slide pictures' });
+  // A new picture is selected: its fields are in its panel (board SceneCanvasPicture).
+  const settings = side;
   const layer = canvas.locator('.scene-slide-images');
   const horizontal = settings.getByRole('spinbutton', { name: 'Horizontal position (%)' });
   const vertical = settings.getByRole('spinbutton', { name: 'Vertical position (%)' });
@@ -77,6 +81,7 @@ test('two pictures can be positioned freely and the points box follows the scene
       art.fillStyle = '#f9e6b7'; art.fillRect(153, 81, 14, 83); art.fillRect(104, 113, 112, 9);
       return canvas.toDataURL().split(',')[1]!;
     }, { background, paper });
+    await back();
     await page.locator('.scene-props').getByRole('button', { name: /^Add (media|a picture)/ }).click();
     const library = page.getByRole('dialog', { name: 'Media library' });
     await library.getByLabel('Place pictures freely on the slide').check();

@@ -2,7 +2,6 @@ import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { MediaLayout } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
-import { SCENE_PRESENTATION_TEXTS } from '../scene-presentation.text.js';
 import { ALL_GRIPS, CanvasObjectHandle, normalizeRotation, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
 
 const widthPercent = (value: number) => Math.min(80, Math.max(10, Math.round(value)));
@@ -10,7 +9,7 @@ const widthPercent = (value: number) => Math.min(80, Math.max(10, Math.round(val
 export function ImageHandles({ layout, onChange, children }: {
   layout: MediaLayout; onChange: (patch: Partial<MediaLayout>) => void; children: ReactNode;
 }) {
-  const t = useTexts(SCENE_PRESENTATION_TEXTS);
+  const t = useTexts('scene-presentation');
   const frame = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(false);
   const [angle, setAngle] = useState<number>();

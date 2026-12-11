@@ -1,9 +1,8 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { useTexts } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from '../room/extras.text.js';
 
 export function LeaveRoom({ children, host = false, hostMenu }: { children?: ReactNode; host?: boolean; hostMenu?: string | undefined }) {
-  const t = useTexts(EXTRAS_TEXTS);
+  const t = useTexts('room-extras');
   const dialog = useRef<HTMLDialogElement>(null);
   const stay = useRef<HTMLButtonElement>(null);
   const title = useId();

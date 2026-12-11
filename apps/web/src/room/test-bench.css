@@ -51,7 +51,7 @@
 .bench-nav-label { min-width: 118px; text-align: left; }
 
 /* The question list: a popover under its button (grows from it), every question numbered with its scene. */
-.bench-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; display: flex; flex-direction: column; width: 320px; max-height: min(520px, calc(100 * var(--dvh, 1dvh) - 80px)); border-radius: var(--ui-radius-popover); background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border), var(--ui-shadow); overflow: hidden; }
+.bench-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; display: flex; flex-direction: column; width: 400px; max-width: calc(100vw - 24px); max-height: min(520px, calc(100 * var(--dvh, 1dvh) - 80px)); border-radius: var(--ui-radius-popover); background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border), var(--ui-shadow); overflow: hidden; }
 .bench-pop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 12px 14px 8px; font: var(--ui-text-section); letter-spacing: var(--ui-section-tracking); text-transform: uppercase; color: var(--ui-muted); }
 .bench-pop-keys { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .bench-pop-list { display: grid; gap: 1px; padding: 0 6px 6px; overflow: auto; overscroll-behavior: contain; }
@@ -63,7 +63,7 @@
 .bench-pop-row.is-now .bench-pop-num { background: var(--ui-accent); color: var(--ui-on-accent); }
 .bench-pop-text { flex: 1; min-width: 0; display: grid; }
 .bench-pop-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
-.bench-pop-sub { font-size: 11px; color: var(--ui-muted); }
+.bench-pop-sub { font-size: 11px; color: var(--ui-muted); } .bench-pop-sub:empty { display: none; }
 .bench-pop-tag { flex: none; font-size: 11px; font-weight: 700; color: var(--ui-accent-text); }
 .bench-pop-foot { margin: 0; padding: 8px 14px 10px; border-top: 1px solid var(--ui-border-soft); font: var(--ui-text-hint); color: var(--ui-muted); }
 
@@ -113,3 +113,9 @@
 }
 .bench .text-icon { width: 1em; height: 1em; display: block; }
 @media (prefers-reduced-motion: reduce) { .bench-switch, .bench-switch > span, .bench-nav-pick > .app-icon { transition: none; } }
+
+/* Try this question: while the bench joins its phones and starts the room, one quiet line instead of the frames (no lobby on screen). */
+.bench-starting { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font: var(--ui-text-body, 500 14px/1.4 var(--ui-font)); color: var(--ui-muted); }
+.bench-starting-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-accent); animation: bench-starting 1s ease-in-out infinite alternate; }
+@keyframes bench-starting { from { opacity: .3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bench-starting-dot { animation: none; } }

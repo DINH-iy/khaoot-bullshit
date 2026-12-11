@@ -3,9 +3,8 @@ import { createPortal } from 'react-dom';
 import { MAX_SCENE_TEXT_LINES, type SceneTextBoxPlacement } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { slideObjectStyle, slidePercent } from '../../../presentation/slide-object.js';
-import { CanvasObjectHandle, TEXT_GRIPS, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
+import { CanvasObjectHandle, GRIP_SIGNS, TEXT_GRIPS, type CanvasGrip, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
 import { showSnapGuides, snapToSlide, type SnapGuides } from './canvas-snap.js';
-import { TEXT_BOX_TEXTS } from './text-boxes.text.js';
 
 type PlacementChange = { placement: SceneTextBoxPlacement; lines?: number; guides?: SnapGuides };
 const textLines = (value: number) => Math.min(MAX_SCENE_TEXT_LINES, Math.max(1, value));
@@ -38,7 +37,7 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
   selected: boolean; onSelect: () => void; onPlace: (placement: SceneTextBoxPlacement, lines?: number) => void;
   onRotate: (degrees: number) => void; children: ReactNode;
 }) {
-  const t = useTexts(TEXT_BOX_TEXTS);
+  const t = useTexts('scene-text-boxes');
   const wrapper = useRef<HTMLDivElement>(null);
   const [previewRotation, setPreviewRotation] = useState<number>();
   const [positionPreview, setPositionPreview] = useState<SceneTextBoxPlacement>();
@@ -51,7 +50,7 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
     )?.focus({ preventScroll: true }));
   };
 
-  const begin = (action: CanvasAction, origin: CanvasPoint) => {
+  const begin = (action: CanvasAction, origin: CanvasPoint, grip: CanvasGrip = 'se') => {
     const element = wrapper.current;
     if (!element) return;
     if (action === 'rotate') return rotationGesture(element, origin, rotation, setPreviewRotation, onRotate);
@@ -69,11 +68,20 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
           initial.width, height * 100 / board.height, point.altKey);
         return { placement: { ...initial, x: slidePercent(snapped.x), y: slidePercent(snapped.y) }, guides: snapped.guides };
       }
+      // The grip follows the pointer and the opposite side stays where it is (the drag arrives as the bottom-right
+      // corner's, canvas-object-handle.tsx): the box grows by the drag, and its centre moves half of it that way.
       const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
       const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
-      const change = Math.round(localY / lineHeight);
-      return { placement: { ...initial, width: slidePercent(initial.width + localX * 200 / board.width, 2) },
-        ...(resizeLines && change ? { lines: textLines(initialLines + change) } : {}) };
+      const [sx, sy] = GRIP_SIGNS[grip];
+      const width = Math.max(2, initial.width + localX * 100 / board.width);
+      const grownX = (width - initial.width) * board.width / 100;
+      const nextLines = resizeLines ? textLines(initialLines + Math.round(localY / lineHeight)) : initialLines;
+      const grownY = resizeLines && nextLines !== initialLines ? (nextLines - initialLines) * lineHeight : 0;
+      const shiftX = sx * grownX / 2; const shiftY = sy * grownY / 2;
+      return { placement: { ...initial, width: slidePercent(width, 2),
+        x: slidePercent(initial.x + (shiftX * Math.cos(angle) - shiftY * Math.sin(angle)) * 100 / board.width),
+        y: slidePercent(initial.y + (shiftX * Math.sin(angle) + shiftY * Math.cos(angle)) * 100 / board.height) },
+        ...(resizeLines && nextLines !== initialLines ? { lines: nextLines } : {}) };
     };
     const cancel = () => { setOutline(undefined); setPositionPreview(undefined); showSnapGuides(undefined); };
     return {
@@ -113,7 +121,7 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
     {children}
     {(['move', 'resize', 'rotate'] as const).map(action =>
       <CanvasObjectHandle key={action} action={action} label={t(action === 'move' ? 'moveCanvas' : action === 'resize' ? 'resizeCanvas' : 'rotateCanvas', { box: label })}
-        description={t('canvasKeys')} select={onSelect} grips={TEXT_GRIPS} start={point => begin(action, point)} arrow={(x, y, shift) => key(action, x, y, shift)} />)}
+        description={t('canvasKeys')} select={onSelect} grips={TEXT_GRIPS} start={(point, grip) => begin(action, point, grip)} arrow={(x, y, shift) => key(action, x, y, shift)} />)}
     {outline && editor && createPortal(<div className="canvas-box-preview" aria-hidden="true" style={{ ...outline, rotate: rotation ? `${rotation}deg` : undefined }} />, editor)}
   </div>;
   return placement ? <div className="scene-positioned-text-box" style={slideObjectStyle(positionPreview ?? placement)}>{frame}</div> : frame;

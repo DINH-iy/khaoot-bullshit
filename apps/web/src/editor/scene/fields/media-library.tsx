@@ -8,18 +8,13 @@ import { RoomApiError, roomApi } from '../../../room/api.js';
 import { AudioPlayerButton } from '../../../presentation/audio-player.js';
 import { uploadLibraryFile } from '../../../presentation/library-upload.js';
 import { Icon } from '../../controls/icons.js';
-import { translate, useTexts } from '../../../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { AudioEditForm, type AudioEdit } from './audio-edit.js';
 import { AudioTrim } from './audio-trim.js';
-import { AUDIO_EDIT_TEXTS } from './audio-edit.text.js';
-import { SLIDE_IMAGE_TEXTS } from './slide-images.text.js';
-import { MEDIA_TEXTS } from './media.text.js';
-import { YOUTUBE_TEXTS } from '../../../presentation/youtube.text.js';
 import { SceneMediaEdit } from './scene-media-edit.js';
-import { SCENE_MEDIA_EDIT_TEXTS } from './scene-media-edit.text.js';
 import { YouTubeField } from './youtube-field.js';
 
-const t = (key: keyof typeof MEDIA_TEXTS.en, values?: Record<string, string | number>) => translate(MEDIA_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-media'>, values?: Record<string, string | number>) => translate('editor-media', key, values);
 const kindName = (item: Pick<LibraryItem, 'kind' | 'contentType'>) => item.contentType === 'image/gif' ? t('gif') : item.kind === 'audio' ? t('song') : t(item.kind);
 const problems: Record<string, () => string> = {
   UNSUPPORTED_MEDIA: () => t('unsupported'), FILE_TOO_LARGE: () => t('tooLarge', { image: LIBRARY_LIMITS.image / 1048576, audio: LIBRARY_LIMITS.audio / 1048576, video: LIBRARY_LIMITS.video / 1048576 }),
@@ -65,12 +60,12 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   context?: string | undefined;
   onPick?: ((item: LibraryItem) => void) | undefined; scene?: ScenePicker; editCurrent?: boolean; onSlideImage?: ((item: LibraryItem) => void) | undefined; onClose: () => void; readOnly?: boolean;
 }) {
-  const mediaText = useTexts(MEDIA_TEXTS);
-  const pictures = useTexts(SLIDE_IMAGE_TEXTS);
+  const mediaText = useTexts('editor-media');
+  const pictures = useTexts('slide-images');
   const [freePicture, setFreePicture] = useState(false);
-  const audioText = useTexts(AUDIO_EDIT_TEXTS);
-  const yt = useTexts(YOUTUBE_TEXTS);
-  const sceneText = useTexts(SCENE_MEDIA_EDIT_TEXTS);
+  const audioText = useTexts('audio-edit');
+  const yt = useTexts('youtube-clip');
+  const sceneText = useTexts('scene-media-edit');
   const [sceneFile, setSceneFile] = useState<SceneMedia | undefined>(editCurrent ? scene?.media : undefined);
   const [youtube, setYouTube] = useState(editCurrent && Boolean(scene?.clip));
   const [library, setLibrary] = useState<MediaLibrary>(); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);

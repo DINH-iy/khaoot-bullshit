@@ -166,6 +166,8 @@ export const GameDefinitionSchema = z.object({
   // The host's quick time button (+30 s by default): how many seconds it adds to a round.
   birthdayVote: z.boolean().optional(),
   phoneEffects: z.boolean().optional(),
+  // The quiz or poll question on the players' phones as well (left out: only the answers, the question is on the shared screen).
+  phoneQuestion: z.boolean().optional(),
   autoRevealSeconds: AutoRevealSecondsSchema.optional(),
   idleCloseMinutes: IdleCloseMinutesSchema.optional(),
   quickTimeSeconds: z.number().int().min(5).max(600).optional(),

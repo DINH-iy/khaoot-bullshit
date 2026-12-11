@@ -6,7 +6,6 @@ import { ConfirmDialog } from '../../controls/confirm-dialog.js';
 import { NumberSetting } from '../../controls/number-setting.js';
 import { type Stage } from '../../model.js';
 import { sceneSlideImages, setSlideImages, updateSlideImage } from '../slide-image-edits.js';
-import { SLIDE_IMAGE_TEXTS } from './slide-images.text.js';
 
 const fields = [
   { name: 'x', min: 0, max: 100, step: 0.1 },
@@ -19,7 +18,7 @@ export function SlideImageSettings({ stage, selected, select, edit }: {
   stage: Stage; selected: string | undefined; select: (key?: string) => void;
   edit: (change: (stage: Stage) => Stage, field: string) => void;
 }) {
-  const t = useTexts(SLIDE_IMAGE_TEXTS);
+  const t = useTexts('slide-images');
   const images = sceneSlideImages(stage);
   const index = images.findIndex(image => image.key === selected);
   const picture = images[index];

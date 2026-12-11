@@ -5,12 +5,11 @@ import { slideObjectStyle, slidePercent } from '../../../presentation/slide-obje
 import { SlidePicture } from '../../../presentation/slide-images.js';
 import { ALL_GRIPS, CanvasObjectHandle, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
 import { showSnapGuides, snapToSlide } from './canvas-snap.js';
-import { SLIDE_IMAGE_TEXTS } from './slide-images.text.js';
 
 export function SlideImageHandles({ image, index, selected, select, change }: {
   image: SlideImage; index: number; selected: boolean; select: () => void; change: (patch: Partial<SlideImage>) => void;
 }) {
-  const t = useTexts(SLIDE_IMAGE_TEXTS);
+  const t = useTexts('slide-images');
   const frame = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<Partial<SlideImage>>();
   const current = { ...image, ...preview };
@@ -59,5 +58,8 @@ export function SlideImageHandles({ image, index, selected, select, change }: {
         <CanvasObjectHandle key={action} action={action} surface={action === 'move'} grips={ALL_GRIPS} label={t(action, { picture: name })}
           description={t('keys')} select={select} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
     </div>
+    {/* Where it is, while it is selected (board SceneCanvasPicture): the numbers of the panel, under the picture. */}
+    {selected && <span className="canvas-readout" aria-hidden="true">{`X ${round(current.x)}% · Y ${round(current.y)}% · W ${round(current.width)}% · ${current.rotation < 0 ? '−' : ''}${Math.abs(current.rotation)}°`}</span>}
   </div>;
 }
+const round = (value: number) => Math.round(value * 10) / 10;

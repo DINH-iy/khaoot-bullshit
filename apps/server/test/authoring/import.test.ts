@@ -242,6 +242,14 @@ describe('importing a game from text', () => {
     expect(check(example).definition.room).toEqual({ showScores: false, saveOnTap: true, autoCloseSeconds: 5, eventCues: { tick: 'off', end: 'ding', reveal: 'percussion' }, lobbyMusicAutoplay: true });
   });
 
+  it('shows a quiz question on the phones only when the game asks for it ("phoneQuestion": true)', () => {
+    const game = (extra: object) => check(JSON.stringify({ title: 'Phones', ...extra, scenes: [{ type: 'quiz', question: 'Which?', answers: ['A', 'B'], correct: 'A' }] })).definition;
+    expect(game({}).phoneQuestion).toBeUndefined();
+    expect(game({ phoneQuestion: 'yes' }).phoneQuestion).toBeUndefined();
+    expect(game({ phoneQuestion: true }).phoneQuestion).toBe(true);
+    expect(check(example).definition.phoneQuestion).toBe(true);
+  });
+
   it('fills in names, the start, the order and defaults for a bare minimum game', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'Mini', scenes: [
       { type: 'cutscene', title: 'Hi', text: 'Welcome' },

@@ -10,8 +10,6 @@ import { isLocalOwnerPage } from '../owner/owner-session.js';
 import { isUnavailablePageError, replaceWithHome } from '../navigation.js';
 import { pendingClaim } from '../people/use-me.js';
 import { translate, useTexts } from '../i18n/texts.js';
-import { OWNER_TEXTS } from '../owner/owner.text.js';
-import { HOSTING_TEXTS } from './hosting.text.js';
 import './host-menu.css';
 
 const initial = new URL(location.href);
@@ -22,13 +20,13 @@ if (ownerToken) history.replaceState(null, '', `${initial.pathname}${initial.sea
 // Messages are looked up when they are shown, so they are in the language chosen at that moment.
 const explain = (cause: unknown) => {
   const code = cause instanceof Error ? cause.message : '';
-  return code === 'UNAUTHORIZED' ? translate(OWNER_TEXTS, 'signedOut') : translate(HOSTING_TEXTS, code === 'AUTH_UNAVAILABLE' ? 'notSetUp' : code === 'RATE_LIMITED' ? 'tooMany' : 'unreachable');
+  return code === 'UNAUTHORIZED' ? translate('owner', 'signedOut') : translate('hosting', code === 'AUTH_UNAVAILABLE' ? 'notSetUp' : code === 'RATE_LIMITED' ? 'tooMany' : 'unreachable');
 };
 
 
 export function HostMenu() {
   const [menu, setMenu] = useState<HostMenu>(); const [error, setError] = useState(''); const [busy, setBusy] = useState(true);
-  const t = useTexts(HOSTING_TEXTS);
+  const t = useTexts('hosting');
   // One request identity per page load: a repeated click or retry returns the same room.
   const [request] = useState(() => ({ sessionId: newId(), commandId: newId() }));
   const [tryoutRequest] = useState(() => ({ sessionId: newId(), commandId: newId() }));

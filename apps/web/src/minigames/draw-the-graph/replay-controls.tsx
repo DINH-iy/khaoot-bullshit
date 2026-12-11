@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { GRAPH_REVEAL_MS, graphPlaybackPosition, type GraphPlayback, type GraphPlaybackAction } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
-import { GRAPH_TEXTS } from './graph.text.js';
 
 export function GraphReplayControls({ playback, offset, disabled, onAction }: {
   playback: GraphPlayback; offset: number; disabled: boolean; onAction: (action: GraphPlaybackAction) => void;
 }) {
-  const t = useTexts(GRAPH_TEXTS);
+  const t = useTexts('draw-the-graph');
   const [finishedRun, setFinishedRun] = useState<string>();
   const { playingSince, positionMs } = playback;
   useEffect(() => {

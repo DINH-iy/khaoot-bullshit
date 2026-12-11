@@ -1,10 +1,9 @@
 import type { BenchQuestion, RunningOrderRow } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
-import { gameName } from '../../presentation/catalog.text.js';
-import { useTexts, type Translate } from '../../i18n/texts.js';
-import { HOST_ROOM_TEXTS } from './host-room.text.js';
+import { gameName } from '../../presentation/game-names.js';
+import { useTexts, type Translate, type TextKeyOf } from '../../i18n/texts.js';
 
-type T = Translate<keyof typeof HOST_ROOM_TEXTS.en>;
+type T = Translate<TextKeyOf<'host-room'>>;
 const KIND = { quiz: 'kindQuiz', text: 'kindText', order: 'kindOrder', number: 'kindNumber', media: 'kindMedia', drawing: 'kindDrawing', info: 'kindInfo', scoreboard: 'kindScoreboard', vote: 'kindVote',
   minigame: 'kindMinigame', challenge: 'kindChallenge', duel: 'kindDuel', route: 'kindRoute', teams: 'kindTeams' } as const;
 
@@ -35,13 +34,14 @@ function benchRows(rows: readonly RunningOrderRow[], jump: OrderJump): { row: Ru
     const first = parts[0]!; const now = jump.current?.nodeKey === key;
     const part = now ? parts.findIndex(question => question.stageKey === jump.current!.stageKey) + 1 : 0;
     return { parts, row: { key, state: now ? 'now' : played.has(key) ? 'done' : 'next', kind: first.kind, parts: first.parts, ...(part ? { part } : {}),
-      ...(first.title ? { title: first.title } : {}), ...(first.game ? { game: first.game } : {}) } };
+      // On the bench (nobody real is playing) a round goes by its question, the kind under it; a scene with a name keeps it.
+      ...(first.title || first.prompt ? { title: first.title ?? first.prompt! } : {}), ...(first.game ? { game: first.game } : {}) } };
   });
 }
 
 /** The running order (board HostRoom, left column): played scenes ticked and faded, the current one raised, the rest numbered. On the bench every row goes there. */
 export function RunningOrder({ rows, onLobby, jump }: { rows: readonly RunningOrderRow[]; onLobby?: (() => void) | undefined; jump?: OrderJump | undefined }) {
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   const shown = jump?.questions.length ? benchRows(rows, jump) : rows.map(row => ({ row, parts: [] as BenchQuestion[] }));
   const branches = !jump && rows.at(-1)?.kind === 'route' && rows.at(-1)?.state !== 'done';
   return <nav className="hr-order" aria-label={t('runningOrder')}>

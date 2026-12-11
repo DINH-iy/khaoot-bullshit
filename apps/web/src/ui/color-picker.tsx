@@ -1,10 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { translate } from '../i18n/texts.js';
-import { CONTROLS_TEXTS } from '../editor/controls/controls.text.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { hsvToRgb, parseColor, rgbToHsv, toHex, toRgbaText, type Hsva, type Rgba } from './color.js';
 import './color-picker.css';
-const t = (key: keyof typeof CONTROLS_TEXTS.en, values?: Record<string, string | number>) => translate(CONTROLS_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-controls'>, values?: Record<string, string | number>) => translate('editor-controls', key, values);
 
 type Format = 'hex' | 'rgba';
 const FORMAT_KEY = 'colour-picker-format';

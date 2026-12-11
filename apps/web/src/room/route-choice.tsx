@@ -1,11 +1,10 @@
 import { answerMark } from '@party/contracts';
 import { useLook, useText } from '../presentation/look.js';
 import type { RoomSnapshot } from '@party/contracts';
-import { translate } from '../i18n/texts.js';
-import { PLAY_TEXTS } from './play.text.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { rich } from '../i18n/rich.js';
 const joinAnd = (items: string[]) => items.length > 1 ? p('or', { list: items.slice(0, -1).join(', '), last: items.at(-1)! }) : items[0] ?? '';
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { SavedVoteBadge, savedVote } from './vote.js';
 import { Mark } from '../presentation/mark-icons.js';
 
@@ -13,8 +12,8 @@ type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Route = NonNullable<Stage['route']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
 const labelOf = (route: Route, key: string) => route.options.find(option => option.key === key)?.label ?? key;
-const why = { majority: 'byVote', host: 'byHost', default: 'byDefault', random: 'byRandom', draw: 'byDraw' } as const satisfies Record<NonNullable<Route['decision']>['resolution'], keyof typeof PLAY_TEXTS.en>;
-const who = { players: 'everyoneVotes', captains: 'captainsVote', host: 'hostDecides', draw: 'drawWho', random: 'randomWho' } as const satisfies Record<Route['method'], keyof typeof PLAY_TEXTS.en>;
+const why = { majority: 'byVote', host: 'byHost', default: 'byDefault', random: 'byRandom', draw: 'byDraw' } as const satisfies Record<NonNullable<Route['decision']>['resolution'], TextKeyOf<'play'>>;
+const who = { players: 'everyoneVotes', captains: 'captainsVote', host: 'hostDecides', draw: 'drawWho', random: 'randomWho' } as const satisfies Record<Route['method'], TextKeyOf<'play'>>;
 
 /** Counts, the decision, and for the host: choose a route at any time until one is recorded. */
 export function RouteChoice({ state, stage, disabled, send, quiet = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; quiet?: boolean }) {

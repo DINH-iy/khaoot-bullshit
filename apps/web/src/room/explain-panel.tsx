@@ -4,12 +4,10 @@ import { formatPoints } from './results.js';
 import { useText } from '../presentation/look.js';
 import { howToPlay } from '../minigames/shared/how-to-play.js';
 import { Avatar } from '../players/avatar.js';
-import { translate, useTexts } from '../i18n/texts.js';
-import { SOCIAL_TEXTS } from './social.text.js';
+import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { SavedBar } from './question-stage.js';
 import './social-stages.css';
-import { EXTRAS_TEXTS } from './extras.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { Icon } from '../presentation/icons.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -21,7 +19,7 @@ type Send = (type: string, extra: Record<string, unknown>) => void;
  * Screen only: the phones just wait for the round, and nobody needs to tap anything.
  */
 export function ExplainPanel({ state, stage, disabled, send, board = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; board?: boolean }) {
-  const t = useText(); const so = useTexts(SOCIAL_TEXTS); const explain = stage.explain; if (!explain) return null;
+  const t = useText(); const so = useTexts('social'); const explain = stage.explain; if (!explain) return null;
   if (explain.screenOnly && state.role === 'player') return <section className="explain-panel"><p className="wait-note" role="status"><Icon name="tv" /> {t('explain.lookUp')}</p></section>;
   // The scene's own text, or the minigame's “how to play” from this game's texts.
   const text = explain.text ?? (stage.minigame ? howToPlay(t, { ...stage.minigame, game: stage.minigame.game as MinigameKey }) : '');

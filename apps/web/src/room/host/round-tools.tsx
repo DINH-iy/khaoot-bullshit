@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../../presentation/icons.js';
 import { useTexts } from '../../i18n/texts.js';
-import { HOST_ROOM_TEXTS } from './host-room.text.js';
 
 /** A small panel that opens above its button and closes on Escape or a click outside (boards HostRoomTime, HostRoomClosed). */
 export function useAnchored() {
@@ -30,7 +29,7 @@ export type TimerChange = { kind: 'add'; ms: number } | { kind: 'set'; ms: numbe
 export function TimeBox({ remaining, quickSeconds, canChange, disabled, onTimer, openSignal }: {
   remaining: number | null; quickSeconds: number; canChange: boolean; disabled: boolean; onTimer: (change: TimerChange) => void; openSignal?: number;
 }) {
-  const t = useTexts(HOST_ROOM_TEXTS); const { open, setOpen, box } = useAnchored();
+  const t = useTexts('host-room'); const { open, setOpen, box } = useAnchored();
   const [seconds, setSeconds] = useState('45'); const input = useRef<HTMLInputElement>(null);
   useEffect(() => { if (openSignal && canChange) setOpen(true); }, [openSignal]);
   useEffect(() => { if (open) input.current?.select(); }, [open]);
@@ -65,7 +64,7 @@ export interface MenuItem { key: string; label: string; icon: IconName; run: () 
 
 /** *More* (board HostRoomClosed): the round's less frequent tools as a menu above the button. */
 export function MoreMenu({ items, label, children, head }: { items: readonly MenuItem[]; label?: string; children?: ReactNode; head?: ReactNode }) {
-  const t = useTexts(HOST_ROOM_TEXTS); const { open, setOpen, box } = useAnchored();
+  const t = useTexts('host-room'); const { open, setOpen, box } = useAnchored();
   if (!items.length) return null;
   // On a phone the menu is a sheet from the bottom over a scrim (board HostRoomPhoneTools); a tap on the scrim closes it.
   return <>{open && <span className="hr-sheet-scrim" aria-hidden="true" />}<div ref={box} className="hr-anchor">

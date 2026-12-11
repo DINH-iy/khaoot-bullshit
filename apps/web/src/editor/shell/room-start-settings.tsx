@@ -3,8 +3,6 @@ import type { GameRoomSettings } from '@party/contracts';
 import { Section } from '../controls/section.js';
 import type { Definition } from '../model.js';
 import { useTexts } from '../../i18n/texts.js';
-import { HOST_TEXTS } from '../../room/host.text.js';
-import { SETTINGS_TEXTS } from './settings.text.js';
 import { RoundSoundControls } from '../../room-extras/audio-controls.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 
@@ -14,14 +12,15 @@ type Key = keyof typeof ROOM_STANDARD;
 type Toggle = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'breakVotes' | 'autoClose' | 'saveOnTap';
 
 /** How many of the room's settings this game sets to something else than the standard. */
-export const roomChanges = (definition: Definition) => Object.keys((definition['room'] ?? {}) as object).filter(key => key in ROOM_STANDARD || key === 'eventCues').length;
+export const roomChanges = (definition: Definition) => Object.keys((definition['room'] ?? {}) as object).filter(key => key in ROOM_STANDARD || key === 'eventCues').length
+  + (definition['phoneQuestion'] === true ? 1 : 0);
 
 /**
  * One setting (board DlgRoom): its name and a quiet line on the left, the switch on the right, *CHANGED* when it is not
  * the standard, and the setting's own fields indented under it while it is on.
  */
 function Row({ label, hint, on, changed, onChange, children }: { label: string; hint?: string | undefined; on: boolean; changed: boolean; onChange: (on: boolean) => void; children?: ReactNode }) {
-  const t = useTexts(SETTINGS_TEXTS); const labelId = useId(); const hintId = useId();
+  const t = useTexts('editor-settings'); const labelId = useId(); const hintId = useId();
   return <div className="room-row">
     <div className="ui-control-row">
       <span className="ui-control-text">
@@ -36,7 +35,7 @@ function Row({ label, hint, on, changed, onChange, children }: { label: string; 
 
 /** Game settings → Room: what a room of this game starts with. The host can change them in the room (closing a round only in the lobby). */
 export function RoomStartSettings({ definition, onChange, problems }: { definition: Definition; onChange: (next: Definition) => void; problems: string[] }) {
-  const t = useTexts(SETTINGS_TEXTS); const h = useTexts(HOST_TEXTS);
+  const t = useTexts('editor-settings'); const h = useTexts('host');
   const room = (definition['room'] ?? {}) as GameRoomSettings;
   const value = <K extends Key>(key: K) => (room[key] ?? ROOM_STANDARD[key]) as NonNullable<GameRoomSettings[K]>;
   const set = (key: Key, next: boolean | number) => {
@@ -55,6 +54,9 @@ export function RoomStartSettings({ definition, onChange, problems }: { definiti
     <div className="room-rows">
       {row('showScores', h('sShowScores'))}
       {row('saveOnTap', t('rSaveOnTap'), t('rSaveOnTapHint'))}
+      {/* Stored on the game itself (not a room setting the host changes): only when on. */}
+      <Row label={t('rPhoneQuestion')} hint={t('rPhoneQuestionHint')} on={definition['phoneQuestion'] === true} changed={definition['phoneQuestion'] === true}
+        onChange={on => { const next = { ...definition }; if (on) next['phoneQuestion'] = true; else delete next['phoneQuestion']; onChange(next); }} />
       {row('reactions', t('rReactions'), undefined, number('reactionLimit', t('reactionLimit'), 1, 30), ['reactionLimit'])}
       {row('soundboard', t('rSoundboard'), t('rSoundboardHint'))}
       {row('eventSounds', t('rEventSounds'), t('rEventSoundsHint'), <RoundSoundControls value={room.eventCues} oldReveal={room.revealSound}

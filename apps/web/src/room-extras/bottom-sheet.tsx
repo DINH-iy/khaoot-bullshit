@@ -1,21 +1,13 @@
 import { Icon } from '../presentation/icons.js';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { defineTexts, useTexts } from '../i18n/texts.js';
-
-const TEXTS = defineTexts('phone-sheet', {
-  close: 'Close', resize: 'Resize panel',
-}, {
-  nl: { close: 'Sluiten', resize: 'Paneelhoogte aanpassen' },
-  de: { close: 'Schließen', resize: 'Panelhöhe ändern' },
-  ro: { close: 'Închide', resize: 'Redimensionează panoul' },
-});
+import { useTexts } from '../i18n/texts.js';
 
 export function BottomSheet({ title, onClose, children, actions, leadingAction, resizable = false, roomy = false, headless = false }: {
   title: string; onClose: () => void; children: ReactNode; actions?: ReactNode; leadingAction?: ReactNode; resizable?: boolean; roomy?: boolean;
   /** Only the grabber shows (board LobbyPhoneMore): the title and ✕ stay for screen readers and the keyboard. */
   headless?: boolean;
 }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('phone-sheet');
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const panel = useRef<HTMLDivElement>(null);

@@ -96,6 +96,8 @@ export type RunningOrderRow = z.infer<typeof RunningOrderRowSchema>;
 export const BenchQuestionSchema = z.object({
   nodeKey: GameKeySchema, stageKey: GameKeySchema, kind: RunningOrderRowSchema.shape.kind,
   part: z.number().int().min(1), parts: z.number().int().min(1), title: z.string().max(2000).optional(), game: z.string().max(64).optional(),
+  // The part's question, cut short (bench rooms only, for the bench bar's list outside the host screen).
+  prompt: z.string().max(120).optional(),
 }).strict();
 export type BenchQuestion = z.infer<typeof BenchQuestionSchema>;
 export const RoomSnapshotSchema = z.object({

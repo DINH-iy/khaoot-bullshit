@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Icon } from '../../presentation/icons.js';
 import { useTexts } from '../../i18n/texts.js';
 import { LANGUAGES, chooseLanguage, useLanguage, type Language } from '../../i18n/language.js';
-import { BAR_TEXTS } from './bar.text.js';
 import type { BarRow, ProblemRow, PublishModel } from './bar-model.js';
 
 // The lists inside the frame's popovers and sheets: menu rows, the problems, and Publish / Play.
@@ -34,7 +33,7 @@ export function MenuRows({ rows, onPick }: { rows: BarRow[]; onPick: () => void 
 
 /** "Language: English": the row swaps the menu for the list of languages, with a way back. */
 export function LanguageRows({ onPick, children }: { onPick: () => void; children: (row: BarRow) => React.ReactNode }) {
-  const t = useTexts(BAR_TEXTS); const language = useLanguage(); const [choosing, setChoosing] = useState(false);
+  const t = useTexts('editor-bar'); const language = useLanguage(); const [choosing, setChoosing] = useState(false);
   if (!choosing) return <>{children({ key: 'language', icon: 'globe', label: t('language', { language: LANGUAGES[language] }), run: () => setChoosing(true) })}</>;
   return <>
     <button type="button" className="bar-row" role="menuitem" onClick={() => setChoosing(false)}><Icon name="chevron-left" size={16} className="bar-row-icon" /><span className="bar-row-text"><span>{t('back')}</span></span></button>

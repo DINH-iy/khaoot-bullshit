@@ -2,10 +2,9 @@ import type { DefinitionIssue } from '@party/contracts';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import { cardText, type Definition } from '../model.js';
 import { sceneOrder } from '../scene/scene-view.js';
-import { translate } from '../../i18n/texts.js';
-import { FLOW_TEXTS } from './flow.text.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 
-const t = (key: keyof typeof FLOW_TEXTS.en, values?: Record<string, string | number>) => translate(FLOW_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-flow'>, values?: Record<string, string | number>) => translate('editor-flow', key, values);
 const DOTS = ['#f59e0b', '#22c55e', '#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6'];
 const TINT: Record<string, string> = { info: 'violet', route: 'violet', teams: 'violet', scoreboard: 'violet', minigame: 'green', duel: 'green', wheel: 'green', draw: 'green' };
 

@@ -98,6 +98,18 @@ test('a long question and long answers stay inside their boxes on the canvas and
   }
   // One answer stays one card: its words are not split over two columns.
   await expect(answers.nth(1).locator('textarea')).toHaveValue('Amarantis Onderwijsgroep ROC');
+  // Past the length that reads well the question's count turns amber; the text is still accepted (owner, 11 Dec 2026).
+  const counter = page.locator('.scene-props .length-counter').first();
+  await expect(counter).toHaveText(`May get small on the screen${LONG_QUESTION.length}/120`);
+  await expect(counter).toHaveAttribute('data-over');
+  // An answer the canvas has to shrink below 70 % gets an amber mark and a line in the scene's problems; shorter, both go.
+  const longest = answers.nth(3).locator('textarea');
+  await longest.fill(`Deltion College ${'in Zwolle aan de IJssel '.repeat(8)}`.trim());
+  await expect(canvas.locator('li.canvas-answer[data-small]')).toHaveCount(1);
+  await expect(page.locator('.canvas-problem')).toContainText('The answers get small on the screen');
+  await longest.fill('Deltion College');
+  await expect(canvas.locator('[data-small]')).toHaveCount(0);
+  await expect(page.locator('.canvas-problem')).toHaveCount(0);
 
   // The room's shared screen fits the same texts the same way.
   const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;

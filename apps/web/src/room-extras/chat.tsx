@@ -3,7 +3,6 @@ import { ChatViewSchema, defaultLook, type ChatSend, type RoomSnapshot } from '@
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { Dropdown } from '../ui/dropdown.js';
-import { CHAT_TEXTS } from './chat.text.js';
 import { Icon } from '../presentation/icons.js';
 import { seatHeaders } from '../room/test-seat.js';
 import { Avatar } from '../players/avatar.js';
@@ -27,7 +26,7 @@ const CHANNELS = ['room', 'team', 'private'] as const;
 
 /** onGifs: opens the GIF picker (board DockGifs) when the owner has added a KLIPY key. */
 export function RoomChat({ state, onGifs }: { state: RoomSnapshot; onGifs?: () => void }) {
-  const t = useTexts(CHAT_TEXTS);
+  const t = useTexts('room-chat');
   const path = `/api/rooms/${state.view.sessionId}/chat`;
   const host = state.role === 'host';
   const me = state.selfPlayerId;

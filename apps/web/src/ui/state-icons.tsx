@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { UI_TEXTS } from './components.text.js';
 import { Button, type ButtonKind } from './button.js';
 import './motion.css';
 
@@ -20,7 +19,7 @@ export function SwapIcon({ on, off, to, size }: { on: boolean; off: IconName; to
 
 /** A copy button: copies `text`, shows a check for 1.5 s (✕ if copying failed), and says so to screen readers. */
 export function CopyButton({ text, label, kind = 'secondary', size = 'md', showLabel = false }: { text: string; label: string; kind?: ButtonKind; size?: 'sm' | 'md' | 'lg'; showLabel?: boolean }) {
-  const t = useTexts(UI_TEXTS);
+  const t = useTexts('ui-components');
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   useEffect(() => { if (state === 'idle') return; const timer = setTimeout(() => setState('idle'), 1500); return () => clearTimeout(timer); }, [state]);
   const said = state === 'copied' ? t('copied') : state === 'failed' ? t('copyFailed') : label;

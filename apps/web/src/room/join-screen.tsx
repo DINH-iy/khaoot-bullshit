@@ -4,19 +4,15 @@ import { roomApi } from './api.js';
 import { Icon } from '../presentation/icons.js';
 import { CodeBoxes } from './code-boxes.js';
 import { PickYourName } from './room-people.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
 import { PatchNotesButton } from '../patch-notes/patch-notes.js';
 import { LanguagePicker } from '../i18n/language-picker.js';
 import { hostMenuHref, useHostAccess } from '../owner/use-host-access.js';
-import { OWNER_TEXTS } from '../owner/owner.text.js';
 import { standardText, useText } from '../presentation/look.js';
 import { useLanguage } from '../i18n/language.js';
-import { translate } from '../i18n/texts.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import type { Person } from '../people/use-me.js';
 import { initial } from '../ui/faces.js';
-import { PHONE_TEXTS } from './phone.text.js';
-import { ROOM_TEXTS } from './room.text.js';
-const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 
 const NAME_LENGTH = 40;
 export type JoinProblems = { code?: string; name?: string };
@@ -102,7 +98,7 @@ export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, 
       <p className="join-brand"><span className="join-brand-mark" aria-hidden="true">p.</span>Party</p>
       <nav className="join-top-links" aria-label={r('moreOptions')}>{links('top')}</nav>
       {/* The phone's own language (the game's standard texts follow it; the author's own texts stay as written). */}
-      <LanguagePicker label={translate(PHONE_TEXTS, 'language')} className="join-language" compact />
+      <LanguagePicker label={translate('phone', 'language')} className="join-language" compact />
     </header>
     <section className="join-card" aria-labelledby="join-heading">
       {person && !asking && <div className="join-person">
@@ -142,12 +138,12 @@ export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, 
         </button>}
       </form>
       {!asking && <div className="join-extras">
-        {person === null && <button type="button" ref={keyRef} className="key-sign-in-trigger" onClick={onKey}>{translate(EXTRAS_TEXTS, 'haveKey')}</button>}
+        {person === null && <button type="button" ref={keyRef} className="key-sign-in-trigger" onClick={onKey}>{translate('room-extras', 'haveKey')}</button>}
         {/* Taking over a seat only makes sense once the code belongs to a room. */}
         {room && codeComplete && <button type="button" ref={seatRef} className="join-quiet" onClick={onReclaim} title={t('join.reclaim')}>{t('join.reclaimButton')}</button>}
-        {access?.localSignIn && <button type="button" className="join-quiet join-owner" disabled={signingInOwner} onClick={signInOwner}>{translate(OWNER_TEXTS, 'ownerSignIn')}</button>}
+        {access?.localSignIn && <button type="button" className="join-quiet join-owner" disabled={signingInOwner} onClick={signInOwner}>{translate('owner', 'ownerSignIn')}</button>}
       </div>}
-      {ownerSignInFailed && <p role="alert" className="join-error">{translate(OWNER_TEXTS, 'ownerSignInFailed')}</p>}
+      {ownerSignInFailed && <p role="alert" className="join-error">{translate('owner', 'ownerSignInFailed')}</p>}
     </section>
     {!asking && <nav className="join-foot" aria-label={r('moreOptions')}>{links('foot')}</nav>}
   </main>;

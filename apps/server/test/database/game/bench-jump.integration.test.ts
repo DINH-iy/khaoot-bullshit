@@ -39,10 +39,15 @@ async function playQ1(f: World) {
 }
 
 describe('test bench question navigation', () => {
-  it('lists every question in playing order, named by scene and kind (never by its prompt)', () => {
+  it('lists every question in playing order, named by scene and kind; the prompt only as its own short field', () => {
     const list = benchQuestions(game);
     expect(list.map(q => q.nodeKey)).toEqual(['q1', 'q2', 'q3']);
-    expect(JSON.stringify(list)).not.toContain('Capital');
+    expect(list.some(q => q.title?.includes('Capital'))).toBe(false);
+    expect(list[0]!.prompt).toContain('Capital');
+    const long = structuredClone(game);
+    (long.nodes[0]!.stages[0] as { prompt: string }).prompt = `Why\n  ${'very '.repeat(40)}long`;
+    const prompt = benchQuestions(long)[0]!.prompt!;
+    expect(prompt.length).toBeLessThanOrEqual(120); expect(prompt).toMatch(/^Why very .*…$/);
   });
 
   it('is refused in a real game, to players and to a host phone, and changes nothing', async () => {

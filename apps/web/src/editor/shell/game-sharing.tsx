@@ -3,7 +3,6 @@ import { EDITOR_ROLE_ID, GameSharingSchema, type GameSharing } from '@party/cont
 import { roomApi } from '../../room/api.js';
 import { useTexts } from '../../i18n/texts.js';
 import { Dropdown } from '../../ui/dropdown.js';
-import { SHARE_TEXTS } from './share.text.js';
 
 type Shares = GameSharing['shares'];
 
@@ -13,7 +12,7 @@ type Shares = GameSharing['shares'];
  * with at once as Editor.
  */
 export function GameSharingFields({ gameId, added }: { gameId: string; added: string | null }) {
-  const t = useTexts(SHARE_TEXTS); const [sharing, setSharing] = useState<GameSharing | null>(null); const [note, setNote] = useState('');
+  const t = useTexts('share'); const [sharing, setSharing] = useState<GameSharing | null>(null); const [note, setNote] = useState('');
   useEffect(() => { void roomApi(`/api/host/games/${gameId}/sharing`).then(data => setSharing(GameSharingSchema.parse(data))).catch(() => setSharing(null)); }, [gameId]);
   // A change shows at once; the server's answer then confirms it (or it goes back).
   const save = (next: { shares: Shares; authorPersonId?: string | null }) => {

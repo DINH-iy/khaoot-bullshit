@@ -1,12 +1,10 @@
 import { GRAPH_MAX_READINGS, GraphDataSchema, graphReadingAt, SAMPLE_GRAPH, type GraphData } from '@party/contracts';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTexts } from '../../../i18n/texts.js';
-import { GRAPH_TEXTS } from '../../../minigames/draw-the-graph/graph.text.js';
 
 import { Icon } from '../../controls/icons.js';
 import { DialSlider } from '../../../ui/dial-slider.js';
 import { GraphCutoffChart } from './graph-cutoff.js';
-import { GRAPH_EDITOR_TEXTS } from './graph-editor.text.js';
 import './graph-data-import.css';
 
 const AXIS_LABELS = [
@@ -16,8 +14,8 @@ const AXIS_LABELS = [
 export function GraphFields({ graph, onChange, required = false, readOnly = false, compactControls }: {
   graph: GraphData | undefined; onChange: (graph?: GraphData) => void; required?: boolean; readOnly?: boolean; compactControls?: ReactNode;
 }) {
-  const t = useTexts(GRAPH_TEXTS);
-  const editor = useTexts(GRAPH_EDITOR_TEXTS);
+  const t = useTexts('draw-the-graph');
+  const editor = useTexts('graph-authoring');
   const custom = !required && <label key="custom" className="check"><input type="checkbox" checked={Boolean(graph)} onChange={event => onChange(
     event.target.checked ? { ...SAMPLE_GRAPH, hidden: [58, 60, 64, 70, 68, 76, 80, 87] } : undefined,
   )} />{t('custom')}</label>;
@@ -56,8 +54,8 @@ export function GraphFields({ graph, onChange, required = false, readOnly = fals
 }
 
 function GraphCutoffFields({ graph, onChange, compact }: { graph: GraphData; onChange: ((graph: GraphData) => void) | undefined; compact: boolean }) {
-  const t = useTexts(GRAPH_EDITOR_TEXTS);
-  const graphText = useTexts(GRAPH_TEXTS);
+  const t = useTexts('graph-authoring');
+  const graphText = useTexts('draw-the-graph');
   const id = useId();
   const original = useRef(graph);
   const lastApplied = useRef(graph);
@@ -104,7 +102,7 @@ function GraphCutoffFields({ graph, onChange, compact }: { graph: GraphData; onC
 }
 
 function GraphReadings({ label, values, scale, onCommit }: { label: string; values: number[]; scale: GraphData['scale']; onCommit: (values: number[]) => void }) {
-  const t = useTexts(GRAPH_TEXTS);
+  const t = useTexts('draw-the-graph');
   const [draft, setDraft] = useState<string>();
   const [invalid, setInvalid] = useState(false);
   const { min, max } = scale ?? { min: 0, max: 100 };

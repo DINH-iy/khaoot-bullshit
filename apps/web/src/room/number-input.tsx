@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { snapGuess, type NumberInput as NumberRound, type RoomSnapshot } from '@party/contracts';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
-import { translate } from '../i18n/texts.js';
-import { QUESTION_TEXTS } from './question.text.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import './number-input.css';
 
-const q = (key: keyof typeof QUESTION_TEXTS.en, values?: Record<string, string | number>) => translate(QUESTION_TEXTS, key, values);
+const q = (key: TextKeyOf<'question'>, values?: Record<string, string | number>) => translate('question', key, values);
 
 /** A number as the boards write it: groups of three with a thin space (1 000), never more decimals than it has. */
 export function formatGuess(value: number, unit?: string): string {

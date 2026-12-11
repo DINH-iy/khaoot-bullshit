@@ -4,20 +4,17 @@ import type { CSSProperties } from 'react';
 import { Icon } from '../presentation/icons.js';
 import { faceColour, initial } from '../ui/faces.js';
 import { StepPage } from './step-page.js';
-import { KEY_SEAT_TEXTS } from '../people/key-seat.text.js';
-const k = (key: keyof typeof KEY_SEAT_TEXTS.en, values?: Record<string, string | number>) => translate(KEY_SEAT_TEXTS, key, values);
+const k = (key: TextKeyOf<'key-and-seat-pages'>, values?: Record<string, string | number>) => translate('key-and-seat-pages', key, values);
 type SeatList = ReturnType<typeof SeatListSchema.parse>;
-import { useTexts } from '../i18n/texts.js';
-import { HOST_TEXTS } from './host.text.js';
+import { useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { translate } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { newId, roomApi } from './api.js';
 
 const problems: Record<string, string> = {
   ROOM_NOT_AVAILABLE: 'noRoom', INVALID_COMMAND: 'checkCode', SEAT_UNAVAILABLE: 'seatGone', SEAT_DENIED: 'seatDenied', RATE_LIMITED: 'tooMany',
 };
-const explain = (cause: unknown) => x((problems[cause instanceof Error ? cause.message : ''] ?? 'unreachable') as keyof typeof EXTRAS_TEXTS.en);
+const explain = (cause: unknown) => x((problems[cause instanceof Error ? cause.message : ''] ?? 'unreachable') as TextKeyOf<'room-extras'>);
 type Waiting = { requestId: string; playerId: string; name: string };
 const storageKey = (code: string) => `party_reclaim_${code}`;
 
@@ -104,7 +101,7 @@ export function SeatReclaim({ roomCode, roomTitle, onJoined, onCancel, style, cl
 
 /** Host: the approval setting and any phones waiting to take over a seat. */
 function useSeatAction(onError: (message: string) => void) {
-  const [busy, setBusy] = useState(false); const h = useTexts(HOST_TEXTS);
+  const [busy, setBusy] = useState(false); const h = useTexts('host');
   const act = (path: string, body: object) => { setBusy(true); void roomApi(path, body).catch(() => onError(h('seatFailed'))).finally(() => setBusy(false)); };
   return { busy, act, h };
 }

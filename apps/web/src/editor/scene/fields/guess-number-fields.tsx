@@ -1,15 +1,9 @@
 import { useEffect, useState } from 'react';
 import { NUMBER_LIMIT } from '@party/contracts';
-import { defineTexts, useTexts } from '../../../i18n/texts.js';
+import { useTexts } from '../../../i18n/texts.js';
 import type { Stage } from '../../model.js';
 
 // Guess the number (redesign step 4.1). English only for now (OPEN_POINTS.md, language pass).
-const EN = {
-  answer: 'Right number', lowest: 'Lowest', highest: 'Highest', step: 'Steps of', unit: 'Unit', unitHint: 'm, years, km…',
-  range: 'The slider', rangeHint: 'Players slide between the lowest and the highest number. The right number is never sent to the phones before the reveal.',
-  outside: 'The right number must be between the lowest and the highest.', order: 'The lowest number must be below the highest.',
-} as const;
-export const GUESS_NUMBER_TEXTS = defineTexts('editor-guess-number', EN, { nl: EN, de: EN, ro: EN });
 
 interface NumberRound { kind: 'number'; min: number; max: number; step?: number | undefined; unit?: string | undefined }
 type Edit = (change: (current: Stage) => Stage, field: string) => void;
@@ -29,7 +23,7 @@ function NumberField({ label, value, onChange, step, disabled }: { label: string
  * `className` is the surrounding editor's own field style.
  */
 export function GuessNumberFields({ stage, edit, readOnly = false, className = 'field-pair' }: { stage: Stage; edit: Edit; readOnly?: boolean; className?: string }) {
-  const t = useTexts(GUESS_NUMBER_TEXTS);
+  const t = useTexts('editor-guess-number');
   const input = stage['input'] as NumberRound; const scoring = stage['scoring'] as { kind?: string; answer?: number } | undefined;
   const setInput = (change: Partial<NumberRound>, field: string) => edit(current => {
     const next = { ...(current['input'] as NumberRound), ...change }; if (next.step === undefined) delete next.step; if (!next.unit) delete next.unit;

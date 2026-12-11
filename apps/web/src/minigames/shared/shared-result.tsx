@@ -5,7 +5,6 @@ import { useTexts } from '../../i18n/texts.js';
 import { useText } from '../../presentation/look.js';
 import { Avatar } from '../../players/avatar.js';
 import { formatPoints } from '../../room/results.js';
-import { PLAY_TEXTS } from '../../room/play.text.js';
 import { teamName } from '../../room/teams.js';
 import { PagedResultList } from '../../ui/paged-result-list.js';
 import { DrawingView, StoredDrawing } from '../../drawing/drawing-view.js';
@@ -13,18 +12,13 @@ import { CutResult } from '../cut-the-line/cut-result.js';
 import { DotReveal } from '../count-the-dots/dot-reveal.js';
 import { AngleTarget } from '../match-the-angle/match-angle.js';
 import { chartInk, GraphChart } from '../draw-the-graph/graph-chart.js';
-import { GRAPH_TEXTS } from '../draw-the-graph/graph.text.js';
 import { CoinReveal } from '../heads-or-tails/coin.js';
-import { COIN_TEXTS } from '../heads-or-tails/coin.text.js';
-import { ROULETTE_TEXTS, RouletteReveal } from '../red-or-black-roulette/roulette.js';
-import { HANGMAN_TEXTS } from '../hangman/hangman.text.js';
+import { RouletteReveal } from '../red-or-black-roulette/roulette.js';
 import { WordTiles } from '../hangman/board.js';
 import { UndercoverReveal } from '../undercover/undercover.js';
 import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
 import { STEP_RENDERERS } from './steps/renderers.js';
 import { minigameResult } from './result-label.js';
-import { CONTROL_TEXTS } from './controls.text.js';
-import { PHONE_RESULT_TEXTS } from './phone-result.text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Reveal = NonNullable<Stage['reveal']>;
@@ -41,12 +35,12 @@ export function MinigameResults({ state, stage, reveal, answer, offset, standing
   state: RoomSnapshot; stage: Stage; reveal: Reveal; answer: Answer; offset: number; standingsOnly?: boolean;
 }) {
   const t = useText();
-  const c = useTexts(CONTROL_TEXTS);
-  const coinText = useTexts(COIN_TEXTS);
-  const rouletteText = useTexts(ROULETTE_TEXTS);
-  const graphText = useTexts(GRAPH_TEXTS);
-  const labels = useTexts(PHONE_RESULT_TEXTS);
-  const playText = useTexts(PLAY_TEXTS);
+  const c = useTexts('controls');
+  const coinText = useTexts('coin');
+  const rouletteText = useTexts('roulette');
+  const graphText = useTexts('draw-the-graph');
+  const labels = useTexts('minigame-phone-results');
+  const playText = useTexts('play');
   const game = answer.game;
   const minigame = stage.minigame;
   const settings = (minigame?.settings ?? MINIGAMES[game].defaults) as MinigameSettings;
@@ -121,7 +115,7 @@ export function MinigameResults({ state, stage, reveal, answer, offset, standing
     {coin && <CoinReveal coin={coin} animate />}
     {answer.roulette !== undefined && <RouletteReveal pocket={answer.roulette} animate={animateRoulette} />}
     {answer.undercover && <UndercoverReveal state={state} reveal={answer.undercover} />}
-    {answer.word && <div className="hangman-reveal"><p>{translate(HANGMAN_TEXTS, 'theWord')}</p><WordTiles pattern={answer.word} label={`${translate(HANGMAN_TEXTS, 'theWord')}: ${answer.word.toUpperCase()}`} /></div>}
+    {answer.word && <div className="hangman-reveal"><p>{translate('hangman', 'theWord')}</p><WordTiles pattern={answer.word} label={`${translate('hangman', 'theWord')}: ${answer.word.toUpperCase()}`} /></div>}
     {minigame?.cutTarget !== undefined && <CutResult target={minigame.cutTarget} cut={cut} shared />}
     {minigame?.angleTarget !== undefined && <AngleTarget target={minigame.angleTarget} />}
     {answer.graph && <>

@@ -3,15 +3,13 @@ import { ANIMATION_WORDS, emptyDrawing, MinigameValueSchema, type Drawing, type 
 import { useLiveStrokes, type LiveStrokes } from '../../drawing/live-strokes.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { translate, useTexts } from '../../i18n/texts.js';
-import { CONTROL_TEXTS } from '../shared/controls.text.js';
 import { PagedResultList } from '../../ui/paged-result-list.js';
 import { useText } from '../../presentation/look.js';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
-import { DRAWING_TEXTS } from '../../drawing/drawing.text.js';
 import { Icon } from '../../presentation/icons.js';
 import { StageAction } from '../../room/stage-action.js';
 import { DrawingView, uploadDrawing, useDrawings } from '../../drawing/drawing-view.js';
-import { ANIMATION_TEXTS, DrawingAnimation, useAnimationWords } from './animation-relay.js';
+import { DrawingAnimation, useAnimationWords } from './animation-relay.js';
 import { Countdown } from '../shared/countdown.js';
 import { useServerNow } from '../shared/clock.js';
 import './relay-drawing.css';
@@ -19,7 +17,7 @@ import './relay-drawing.css';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Relay = NonNullable<NonNullable<Stage['minigame']>['relay']>;
 type Team = Relay['teams'][number];
-const nameOf = (state: RoomSnapshot, playerId: string | undefined) => state.players.find(player => player.id === playerId)?.displayName ?? translate(CONTROL_TEXTS, 'someone');
+const nameOf = (state: RoomSnapshot, playerId: string | undefined) => state.players.find(player => player.id === playerId)?.displayName ?? translate('controls', 'someone');
 
 /** A team's picture so far: its saved turns, plus the strokes of turns still being drawn, as they come in. */
 function TeamPicture({ sessionId, stageRunId, team, strokes, label }: { sessionId: string; stageRunId: string; team: Team; strokes: LiveStrokes; label: string }) {
@@ -36,8 +34,8 @@ function TeamPicture({ sessionId, stageRunId, team, strokes, label }: { sessionI
 export function RelayDrawing({ state, stage, offset, canPlay, disabled, onVote, onPart, live }: {
   state: RoomSnapshot; stage: Stage; offset: number; canPlay: boolean; disabled: boolean; onVote: (teamId: string, word?: number) => void; onPart: (turn: number, assetId: string) => void; live: MinigameLive;
 }) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const minigame = stage.minigame!; const relay = minigame.relay; const settings = minigame.settings as MinigameSettings<'relay-drawing'>;
-  const a = useTexts(ANIMATION_TEXTS);
+  const t = useText(); const c = useTexts('controls'); const minigame = stage.minigame!; const relay = minigame.relay; const settings = minigame.settings as MinigameSettings<'relay-drawing'>;
+  const a = useTexts('animation-relay');
   const words = useAnimationWords();
   const now = useServerNow(offset, Boolean(minigame.startsAt));
   if (!relay || !minigame.startsAt) return <p className="wait-note">{t('wait.forming')}</p>;
@@ -80,7 +78,7 @@ export function RelayDrawing({ state, stage, offset, canPlay, disabled, onVote, 
 
 /** This player's turn: draw on top of the team's picture; the strokes are sent when the turn ends (or earlier, when done). */
 function MyTurn({ sessionId, stageRunId, team, animation, turn, turnLeft, disabled, onPart, sendStroke }: { sessionId: string; stageRunId: string; team: Team; animation: boolean; turn: number; turnLeft: number; disabled: boolean; onPart: (turn: number, assetId: string) => void; sendStroke: MinigameLive['sendStroke'] }) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const d = useTexts(DRAWING_TEXTS); const [drawing, setDrawing] = useState(emptyDrawing()); const sent = useRef(false); const [error, setError] = useState('');
+  const t = useText(); const c = useTexts('controls'); const d = useTexts('drawing'); const [drawing, setDrawing] = useState(emptyDrawing()); const sent = useRef(false); const [error, setError] = useState('');
   const parts = useDrawings(sessionId, team.parts.map(part => part.assetId));
   const latest = useRef(drawing); latest.current = drawing;
   // Others see the strokes as they are drawn: a growing stroke at most every 100 ms, every finished stroke, and undo.
@@ -107,7 +105,7 @@ function MyTurn({ sessionId, stageRunId, team, animation, turn, turnLeft, disabl
 }
 
 function RelayVote({ state, relay, mine, disabled, onVote, live }: { state: RoomSnapshot; relay: Relay; mine: Team; disabled: boolean; onVote: (teamId: string) => void; live: MinigameLive }) {
-  const t = useText(); const c = useTexts(CONTROL_TEXTS); const [choice, setChoice] = useState('');
+  const t = useText(); const c = useTexts('controls'); const [choice, setChoice] = useState('');
   const own = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value) : null;
   if (own?.success) return <p role="status" className="answer-in">{t('vote.saved')}</p>;
   const others = relay.teams.filter(team => team.teamId !== mine.teamId);
@@ -123,7 +121,7 @@ function AnimationGuess({ state, relay, disabled, onVote }: {
   state: RoomSnapshot; relay: Relay; disabled: boolean; onVote: (teamId: string, word: number) => void;
 }) {
   const t = useText();
-  const a = useTexts(ANIMATION_TEXTS);
+  const a = useTexts('animation-relay');
   const words = useAnimationWords();
   const [choice, setChoice] = useState<number>();
   const other = relay.teams.find(team => team.teamId === relay.animation?.targetTeamId);

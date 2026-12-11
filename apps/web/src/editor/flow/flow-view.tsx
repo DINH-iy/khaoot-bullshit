@@ -23,9 +23,8 @@ import { MINIGAME_KEYS, type PrefabContent } from '@party/contracts';
 import { readMemory, rememberPlace } from '../shell/editor-memory.js';
 import type { DraftState } from '../shell/use-draft.js';
 import type { LiveState } from '../live/use-live.js';
-import { translate } from '../../i18n/texts.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import { marked } from '../../i18n/rich.js';
-import { FLOW_TEXTS } from './flow.text.js';
 import { PeerCursors, peerOutline, peersOn, PeerTags } from '../live/presence.js';
 import { CardThumb } from './card-thumb.js';
 import { FlowList } from './flow-list.js';
@@ -36,7 +35,7 @@ interface Box { from: Point; to: Point }
 interface BendDrag { edge: string; index: number; anchor: Point; origin: Point; insert: boolean; pointerId: number; moved: boolean }
 // ⌘ on a Mac, Ctrl elsewhere: how shortcuts are written in the menus.
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
-const t = (key: keyof typeof FLOW_TEXTS.en, values?: Record<string, string | number>) => translate(FLOW_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-flow'>, values?: Record<string, string | number>) => translate('editor-flow', key, values);
 // Room kept free above and below the cards when the map fits the game on screen.
 const FLOAT_TOP = 44; const FLOAT_BOTTOM = 36;
 const BLOCKED = { self: 'bSelf', circle: 'bCircle', 'same-scene': 'bSame' } as const;

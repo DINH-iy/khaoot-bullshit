@@ -1,17 +1,16 @@
 import { AnswerPlacementSettings } from './fields/answer-placement-settings.js';
 import { setAnswerLabel, setAnswerPlacement } from './answer-edits.js';
-import { ROUND_CONTROL_TEXTS } from '../../room/round-control.text.js';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
 import { LanguageRows } from './translations-dialog.js';
 import { ExplainFields } from './fields/explain-fields.js';
 import { ActionMenu, type MenuAction } from '../controls/action-menu.js';
 import { CardThumb } from '../flow/card-thumb.js';
-import { BAR_TEXTS } from '../shell/bar.text.js';
-import { ReplaceSceneDialog, REPLACE_TEXTS } from './replace-scene.js';
+import { ReplaceSceneDialog } from './replace-scene.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { SavePrefab } from '../flow/save-prefab.js';
 import { Segmented } from '../controls/segmented.js';
+import { LengthCounter } from '../controls/length-counter.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { buildLook } from '../../presentation/look.js';
 import { Mark } from '../../presentation/mark-icons.js';
@@ -28,24 +27,21 @@ import { PoolConfiguration } from './pool-configuration.js';
 import { DrawingFields } from './fields/drawing-fields.js';
 import { DuelFields } from './fields/duel-fields.js';
 import { GuessNumberFields } from './fields/guess-number-fields.js';
-import { translate, useTexts } from '../../i18n/texts.js';
-import { INSPECTOR_TEXTS } from './inspector.text.js';
-import { PANEL_TEXTS } from './panel.text.js';
+import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import type { SceneContentTarget } from './text-edits.js';
 import { SceneTextSettings } from './fields/text-boxes.js';
 import { defaultSlideImagePlace, sceneSlideImages, setSlideImages } from './slide-image-edits.js';
 import { SlideImageSettings } from './fields/slide-image-settings.js';
 import { MediaField } from './fields/media-field.js';
-import { MEDIA_TEXTS } from './fields/media.text.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
 import { DEFAULT_TEAM_NAMES, defaultTeamColor, isMinigameKey, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
-import { gameName } from '../../presentation/catalog.text.js';
+import { gameName } from '../../presentation/game-names.js';
 import { drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
 type PanelTab = 'content' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
 // In the current language; the editor redraws its panels when the language changes.
-const t = (key: keyof typeof INSPECTOR_TEXTS.en, values?: Record<string, string | number>) => translate(INSPECTOR_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-inspector'>, values?: Record<string, string | number>) => translate('editor-inspector', key, values);
 const toSeconds = (ms: unknown) => typeof ms === 'number' ? String(Math.round(ms / 1000)) : '';
 const toMs = (text: string) => { const value = Number(text); return text.trim() === '' ? null : Number.isFinite(value) ? Math.round(Math.min(3600, Math.max(1, value))) * 1000 : null; };
 const points = (milli: unknown) => typeof milli === 'string' ? String(Number(milli) / 1000) : '';
@@ -73,7 +69,7 @@ const scoreboardShows = () => [{ value: 'players', label: t('showPlayers') }, { 
  * duel is won) is chosen when adding it, so it is shown here, not asked again.
  */
 export function StageFields({ definition, node, index, onChange, addTeams, mediaOpen, editCurrentMedia, openMedia, closeMedia, textTarget, selectText, measureTextPlacement, selectedImage, selectImage, selectedAnswer, selectAnswer, measureAnswer, readOnly, extra, problems = 0, onTry }: { onTry?: (() => void) | undefined; extra?: ReactNode; problems?: number; definition: Definition; node: Node; index: number; onChange: Change; addTeams: (stage: Stage) => void; mediaOpen: boolean; editCurrentMedia: boolean; openMedia: () => void; closeMedia: () => void; textTarget: SceneContentTarget; selectText: (target: SceneContentTarget) => void; measureTextPlacement: (key: string) => SceneTextBoxPlacement | undefined; selectedImage: string | undefined; selectImage: (key?: string) => void; selectedAnswer: string | undefined; selectAnswer: (key: string) => void; measureAnswer: (key: string) => AnswerPlacement | undefined; readOnly: boolean }) {
-  const rounds = useTexts(ROUND_CONTROL_TEXTS);
+  const rounds = useTexts('roundControls');
   const stage = node.stages[index]!; const group = `${node.key}:${index}`;
   const edit = (change: (current: Stage) => Stage, field = '') => onChange(updateStage(definition, node.key, index, change), `${group}:${field}`);
   const inlineMedia = ['collect', 'challenge', 'info'].includes(stage.kind);
@@ -105,7 +101,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const hasTeamSetup = node.stages.slice(0, index).some(part => part.kind === 'teams') ||
     (node.key !== definition.startNodeKey && incoming.length > 0 && incoming.every(edge =>
       definition.nodes.find(candidate => candidate.key === edge.from)?.stages.some(part => part.kind === 'teams')));
-  const b = useTexts(BAR_TEXTS); const panel = useTexts(PANEL_TEXTS);
+  const b = useTexts('editor-bar'); const panel = useTexts('scene-panel');
   const routeVotes = stage.kind === 'route' && (stage['decide'] as { method?: string }).method !== 'draw';
   const quiz = stage.kind === 'collect' && input?.kind === 'choice';
   // The timer sits with the players (or with who decides), except on a quiz question, where it is part of the question.
@@ -152,7 +148,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
           onClick={() => edit(current => ({ ...current, prompt: starter.prompt }), 'writing-starter')}>{starter.name}</button>)}</div>
       </div>}
       {(inlineMedia || !readOnly) && <MediaField stage={stage} inline={inlineMedia} open={mediaOpen} editCurrent={editCurrentMedia} onOpen={openMedia} onClose={closeMedia}
-        context={`${translate(MEDIA_TEXTS, 'forGame', { game: definition.title })} · ${stageLabel(stage)}`}
+        context={`${translate('editor-media', 'forGame', { game: definition.title })} · ${stageLabel(stage)}`}
         onSlideImage={images.length < MAX_SLIDE_IMAGES ? addSlidePicture : undefined} onChange={next => edit(() => next, 'media')}>
         {!readOnly && <SlideImageSettings key={`pictures-${group}`} stage={stage} selected={selectedImage} select={selectImage} edit={edit} />}
       </MediaField>}
@@ -165,7 +161,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       </section>}
 
       {stage.kind === 'collect' && input?.kind === 'choice' && <QuizAnswerFields definition={definition} node={node} index={index} input={input} scoring={scoring} timerField={!timerApart && timed ? toSeconds(stage.durationMs) : null}
-        readOnly={Boolean(readOnly)} edit={edit} selectAnswer={selectAnswer} />}
+        readOnly={Boolean(readOnly)} edit={edit} />}
       {stage.kind === 'collect' && input?.kind === 'choice' && !readOnly && <div className="answer-placement-more"><AnswerPlacementSettings options={input.options ?? []} selected={selectedAnswer} select={selectAnswer} measure={measureAnswer}
           change={(key, placement) => edit(current => setAnswerPlacement(current, key, placement), `answer-placement-${key}`)} /></div>}
       {stage.kind === 'collect' && input?.kind === 'order' && <fieldset><legend>{t('itemsOrder')}</legend>
@@ -322,7 +318,7 @@ function withNames(form: Form): Form {
  * as a scene always has a title.
  */
 function MinigameTitle({ stage, readOnly, onChange }: { stage: Stage; readOnly: boolean; onChange: (prompt: string) => void }) {
-  const panel = useTexts(PANEL_TEXTS);
+  const panel = useTexts('scene-panel');
   const standard = typeof stage['game'] === 'string' && isMinigameKey(stage['game']) ? gameName(stage['game']) : '';
   const saved = String(stage['prompt'] ?? '');
   const [typed, setTyped] = useState(saved === standard ? '' : saved);
@@ -346,7 +342,7 @@ function TeamNameFields({ form, onChange }: { form: Form; onChange: (form: Form)
   };
   const shown = Array.from({ length: count }, (_, index) => (typed[index] ?? '').trim() || standard[index]!);
   const repeated = new Set(shown.map(name => name.toLowerCase())).size !== shown.length;
-  const panel = useTexts(PANEL_TEXTS);
+  const panel = useTexts('scene-panel');
   const [dragged, setDragged] = useState<number | null>(null);
   // Board SceneTypeTeams: a row per team (grip, its colour, its name, remove) and + Add team under them.
   const withTeams = (names: string[], split: Form['split']) => {
@@ -392,7 +388,7 @@ const carryover = () => [{ value: 'fresh', label: t('cFresh') }, { value: 'keep'
 function PlayFields({ definition, node, index, onChange }: { definition: Definition; node: Node; index: number; onChange: Change }) {
   const stage = node.stages[index]!; const play = stage['play'] as { kind: string; lineup?: { kind: string; form?: Form; carryover?: string }; answers?: string; points?: string } | undefined;
   // Without a game-wide default (games made with Pick teams scenes), no setting means everyone for themselves.
-  const gameDefault = Boolean(definition['play']); const b = useTexts(BAR_TEXTS);
+  const gameDefault = Boolean(definition['play']); const b = useTexts('editor-bar');
   const mode = !play ? (gameDefault ? 'game-default' : 'solo') : play.kind === 'solo' ? 'solo' : play.lineup?.kind ?? 'game';
   // A solo game has no teams to play in: that choice appears once the game has a Pick teams scene.
   const teamScenes = definition.nodes.some(other => other.stages.some(part => part.kind === 'teams'));
@@ -427,7 +423,7 @@ function CaptainPickField({ form, onChange }: { form: Form; onChange: (form: For
 /** How teams are made: a number of teams or exact sizes like "1, rest" or "2, 2"; random, by the host, or by the players. */
 export function FormFields({ form, onChange }: { form: Form; onChange: (form: Form) => void }) {
   const sizes = form.split.kind === 'sizes' ? form.split.sizes.join(', ') : '';
-  const [text, setText] = useState(sizes); useEffect(() => setText(sizes), [sizes]); const b = useTexts(BAR_TEXTS);
+  const [text, setText] = useState(sizes); useEffect(() => setText(sizes), [sizes]); const b = useTexts('editor-bar');
   return <>
     <Segmented label={t('split')} value={form.split.kind} choices={[{ value: 'count', label: b('splitEqual') }, { value: 'sizes', label: b('splitExact') }]}
       onChange={value => onChange({ ...form, split: value === 'count' ? { kind: 'count', teams: 2 } : { kind: 'sizes', sizes: [1, 'rest'] } })} />
@@ -462,11 +458,11 @@ export function NextFields({ definition, node, onChange }: { definition: Definit
  * A quiz question's own fields in the board's shape (SceneDesktop): how it is shown, Time next to Points, and the answers as
  * rows with a grip (drag, or arrow keys, to reorder), the answer's mark in its colour, the text, a “Correct?” pill and ×.
  */
-function QuizAnswerFields({ definition, node, index, input, scoring, timerField, readOnly, edit, selectAnswer, children }: {
+function QuizAnswerFields({ definition, node, index, input, scoring, timerField, readOnly, edit, children }: {
   definition: Definition; node: Node; index: number; input: { kind?: string; options?: AnswerOption[]; layout?: string }; scoring: { kind?: string; correctChoiceKey?: string; awardMilli?: string } | undefined; timerField: string | null; readOnly: boolean;
-  edit: (change: (current: Stage) => Stage, field?: string) => void; selectAnswer: (key: string) => void; children?: ReactNode;
+  edit: (change: (current: Stage) => Stage, field?: string) => void; children?: ReactNode;
 }) {
-  const b = useTexts(BAR_TEXTS); const language = useLanguage(); const options = input.options ?? []; const kind = quizKind(input);
+  const b = useTexts('editor-bar'); const language = useLanguage(); const options = input.options ?? []; const kind = quizKind(input);
   const gameLook = layerOf(definition, { kind: 'game' }); const sceneLook = layerOf(definition, { kind: 'scene', nodeKey: node.key, stageIndex: index });
   const { theme } = buildLook({ ...mergePresentationTexts(gameLook, sceneLook), themes: [gameLook.theme, sceneLook.theme] }, language);
   const colours = theme.colors.answers ?? []; const [dragged, setDragged] = useState<string | null>(null);
@@ -484,14 +480,14 @@ function QuizAnswerFields({ definition, node, index, input, scoring, timerField,
     </div>
     <fieldset className="answer-rows"><legend><span>{b('answersHead')}</span>{correct && <small>{b('answersHint')}</small>}</legend>
       {options.map((option, position) => { const mark = answerMark(theme, position, options.length, false); const colour = colours[position % Math.max(1, colours.length)] ?? 'var(--ui-accent)';
-        return <div key={option.key} className={`option-row answer-row${dragged === option.key ? ' dragging' : ''}`}
+        return <Fragment key={option.key}><div className={`option-row answer-row${dragged === option.key ? ' dragging' : ''}`}
           onDragOver={event => { if (dragged && dragged !== option.key) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
           onDrop={event => { event.preventDefault(); if (dragged) move(dragged, position); setDragged(null); }}>
           {kind !== 'true-false' && <button type="button" className="answer-grip" draggable aria-label={b('moveAnswer', { number: position + 1 })} title={b('moveAnswer', { number: position + 1 })}
             onDragStart={event => { setDragged(option.key); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', option.key); }} onDragEnd={() => setDragged(null)}
             onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); move(option.key, position - 1); } else if (event.key === 'ArrowDown') { event.preventDefault(); move(option.key, position + 1); } }}><Icon name="grip" size={14} /></button>}
           <span className="answer-chip" aria-hidden="true" style={{ background: colour }}>{mark && <Mark text={mark} />}</span>
-          <input aria-label={t('answerOption', { number: position + 1 })} onFocus={() => selectAnswer(option.key)} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onChange={event => {
+          <input aria-label={t('answerOption', { number: position + 1 })} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onChange={event => {
             const { value, selectionEnd } = event.currentTarget;
             edit(current => setAnswerLabel(current, option.key, value, selectionEnd), `option-${option.key}`);
           }} />
@@ -500,7 +496,9 @@ function QuizAnswerFields({ definition, node, index, input, scoring, timerField,
           <button type="button" className="icon-button danger-icon" disabled={options.length <= 2} aria-label={t('removeAnswer', { number: position + 1 })} onClick={() => edit(current => {
             const left = options.filter(entry => entry.key !== option.key);
             return { ...current, input: { ...input, options: left }, ...(correct && scoring!.correctChoiceKey === option.key ? { scoring: { ...scoring, correctChoiceKey: left[0]!.key } } : {}) };
-          })}><Icon name="x" size={14} /></button></div>; })}
+          })}><Icon name="x" size={14} /></button></div>
+          {/* Quiet until an answer gets close to what reads well on the screen. */}
+          <LengthCounter value={option.label} soft={SOFT_ANSWER_LENGTH} from={SOFT_ANSWER_LENGTH - 15} /></Fragment>; })}
       {kind !== 'true-false' && <button type="button" className="small-button" disabled={options.length >= 12} onClick={() => edit(current => ({ ...current, input: { ...input, options: [...options, { key: uniqueKey('answer', options.map(entry => entry.key)), label: t('newAnswer') }] } }))}><Icon name="plus" size={14} />{b('addAnswerRow')}</button>}
       {readOnly ? null : children}
     </fieldset>
@@ -529,7 +527,7 @@ export function nextSummary(definition: Definition, node: Node): string {
  * ("Edit this scene"). The scene's actions are in the ☰ menu next to Close.
  */
 export function Inspector({ definition, node, problems, onChange, onDelete, onClose, onOpen, onTry, onDuplicate, prefab, readOnly = false, asked = null, onAsked }: { onTry?: (() => void) | undefined; definition: Definition; node: Node; problems: DefinitionIssue[]; onChange: Change; onDelete: (next: Definition) => void; onClose: () => void; onOpen: () => void; onDuplicate?: () => void; readOnly?: boolean; prefab?: { content: () => PrefabContent; defaultName: string }; asked?: 'replace' | 'prefab' | null; onAsked?: () => void }) {
-  const replacement = useTexts(REPLACE_TEXTS); const b = useTexts(BAR_TEXTS); const [replacing, setReplacing] = useState(false);
+  const replacement = useTexts('replaceScene'); const b = useTexts('editor-bar'); const [replacing, setReplacing] = useState(false);
   const [confirming, setConfirming] = useState(false); const [saving, setSaving] = useState(false);
   useEffect(() => { setConfirming(false); setSaving(false); }, [node.key]);
   // Replace or Save as prefab chosen elsewhere (the scene's right-click menu on the map) opens here.
@@ -652,7 +650,7 @@ const FLOW_ROUTE_DOTS = ['#F59E0B', '#22C55E', '#3B82F6', '#EC4899', '#8B5CF6', 
  * the default route's chip), Add route, who decides, and the vote time next to what happens on a tie.
  */
 function FlowRoutes({ definition, node, onChange }: { definition: Definition; node: Node; onChange: Change }) {
-  const b = useTexts(BAR_TEXTS); const options = optionsOf(node); const stage = node.stages[0]!;
+  const b = useTexts('editor-bar'); const options = optionsOf(node); const stage = node.stages[0]!;
   const decide = stage['decide'] as { method: string; tie?: string; noVotes?: string; counts?: string };
   const fallback = typeof stage['defaultOptionKey'] === 'string' ? stage['defaultOptionKey'] : null;
   const others = definition.nodes.filter(other => other.key !== node.key);
@@ -701,7 +699,7 @@ function FlowRoutes({ definition, node, onChange }: { definition: Definition; no
 
 /** A party choice's routes (its outputs): their names, and adding or removing one. In both editors. */
 function RouteNames({ definition, node, onChange }: { definition: Definition; node: Node; onChange: Change }) {
-  const b = useTexts(BAR_TEXTS); const options = optionsOf(node);
+  const b = useTexts('editor-bar'); const options = optionsOf(node);
   const target = (option: string) => { const edge = definition.edges.find(candidate => candidate.from === node.key && candidate.option === option); return edge ? sceneName(definition, edge.to) : null; };
   return <fieldset className="route-rows"><legend>{b('optionsHead')}</legend>
     {options.map((option, position) => { const to = target(option.key); return <div key={option.key} className="option-row route-row">

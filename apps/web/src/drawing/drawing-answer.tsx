@@ -3,7 +3,6 @@ import { StageAction } from '../room/stage-action.js';
 import { useEffect, useState } from 'react';
 import { DrawingSchema, emptyDrawing, type Drawing } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
-import { DRAWING_TEXTS } from './drawing.text.js';
 import { useText } from '../presentation/look.js';
 import { DrawingPad } from './drawing-pad.js';
 import { uploadDrawing } from './drawing-view.js';
@@ -25,7 +24,7 @@ function useKeptDrawing(stageRunId: string): [Drawing, (drawing: Drawing) => voi
 export function DrawingAnswer({ sessionId, stageRunId, input, disabled, timeUp, pinned = false, onSubmit }: {
   sessionId: string; stageRunId: string; input: { maxStrokes: number; blind?: boolean | undefined; start?: Drawing | undefined }; disabled: boolean; timeUp: boolean; pinned?: boolean; onSubmit: (assetId: string) => void;
 }) {
-  const t = useText(); const d = useTexts(DRAWING_TEXTS); const [drawing, setDrawing] = useKeptDrawing(stageRunId); const [sending, setSending] = useState(false); const [error, setError] = useState('');
+  const t = useText(); const d = useTexts('drawing'); const [drawing, setDrawing] = useKeptDrawing(stageRunId); const [sending, setSending] = useState(false); const [error, setError] = useState('');
   const send = async () => {
     setSending(true); setError('');
     try { const { assetId } = await uploadDrawing(sessionId, 'answer', drawing); onSubmit(assetId); }

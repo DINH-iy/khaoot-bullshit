@@ -4,7 +4,6 @@ import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
 import { lobbyLayout } from '../ui/growing-lists.js';
-import { GROWING_TEXTS } from '../ui/growing-lists.text.js';
 
 const SEAT_FACE = { large: 88, medium: 70, small: 58 } as const;
 
@@ -13,7 +12,7 @@ const SEAT_FACE = { large: 88, medium: 70, small: 58 } as const;
  * empty ones; then smaller seats, 5 and 6 a row; past 30 a wall of name chips, newest first, and “and N more”.
  */
 export function LobbySeats({ players, listRef, label }: { players: RoomSnapshot['players']; listRef?: Ref<HTMLUListElement>; label: string }) {
-  const g = useTexts(GROWING_TEXTS);
+  const g = useTexts('growing-lists');
   const layout = lobbyLayout(players.length);
   if (layout.kind === 'wall') {
     const newest = players.slice().reverse().slice(0, layout.shown);

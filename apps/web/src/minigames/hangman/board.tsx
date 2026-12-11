@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { HANGMAN_PARTS, hangmanParts, hangmanWordMove, HangmanOwnViewSchema, HangmanViewSchema, HangmanWordSchema, readHangmanWordMove, type StepSideView } from '@party/contracts';
-import { translate } from '../../i18n/texts.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import type { StepRenderer } from '../shared/steps/step-game.js';
-import { HANGMAN_TEXTS } from './hangman.text.js';
 import './hangman.css';
 
-const h = (key: keyof typeof HANGMAN_TEXTS.en, values?: Record<string, string | number>) => translate(HANGMAN_TEXTS, key, values);
+const h = (key: TextKeyOf<'hangman'>, values?: Record<string, string | number>) => translate('hangman', key, values);
 
 // The gallows in HANGMAN_PARTS strokes, drawn in this order: ground, pole, beam, brace, rope, head, body, arms, legs.
 const STROKES = ['M8 92h52', 'M22 92V8', 'M22 8h42', 'M22 26 40 8', 'M64 8v12', 'circle', 'M64 40v26', 'M64 48 52 58M64 48l12 10', 'M64 66 54 82', 'M64 66l10 16'];

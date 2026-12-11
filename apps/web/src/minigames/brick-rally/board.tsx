@@ -4,7 +4,6 @@ import {
   brickControl, brickElapsed, brickPaddleWidth, brickRect, startBrickRun, tickBrickRun, type BrickRun,
 } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
-import { BRICK_TEXTS } from './brick-rally.text.js';
 import './brick-rally.css';
 
 function paintField(context: CanvasRenderingContext2D, run: BrickRun) {
@@ -70,7 +69,7 @@ export type BrickResult = { value: number; brickTrace: string };
 export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onClear, raceStart }: {
   map: readonly string[]; lives?: number | undefined; timeLimitMs?: number | undefined; disabled?: boolean; raceStart?: number; onClear?: (result: BrickResult) => void;
 }) {
-  const t = useTexts(BRICK_TEXTS);
+  const t = useTexts('brick-rally');
   const canvas = useRef<HTMLCanvasElement>(null);
   const target = useRef(BRICK_WIDTH / 2);
   const keys = useRef(new Set<string>());

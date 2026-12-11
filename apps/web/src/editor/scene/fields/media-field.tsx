@@ -1,4 +1,3 @@
-import { PANEL_TEXTS } from '../panel.text.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { useEffect, useState, type ReactNode } from 'react';
 import { MediaLibraryDialog, LibraryPreview as Preview } from './media-library.js';
@@ -7,14 +6,9 @@ import { roomApi } from '../../../room/api.js';
 import { Icon } from '../../controls/icons.js';
 import { NumberSetting } from '../../controls/number-setting.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
-import { translate, useTexts } from '../../../i18n/texts.js';
-import { SLIDE_IMAGE_TEXTS } from './slide-images.text.js';
-import { MEDIA_TEXTS } from './media.text.js';
-import { YOUTUBE_TEXTS } from '../../../presentation/youtube.text.js';
-import { SCENE_MEDIA_EDIT_TEXTS } from './scene-media-edit.text.js';
-import { SCENE_PRESENTATION_TEXTS } from '../scene-presentation.text.js';
+import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import type { Stage } from '../../model.js';
-const t = (key: keyof typeof MEDIA_TEXTS.en, values?: Record<string, string | number>) => translate(MEDIA_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-media'>, values?: Record<string, string | number>) => translate('editor-media', key, values);
 
 // A scene's picture, video or song (contracts/media.ts), from the media library shared by the owner and editors (media-library.tsx).
 const kindName = (kind: SceneMediaKind) => t(kind);
@@ -36,11 +30,11 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
   stage: Stage; open: boolean; editCurrent: boolean; onOpen: () => void; onClose: () => void; onChange: (next: Stage) => void;
   inline: boolean; onSlideImage: ((item: LibraryItem) => void) | undefined; children?: ReactNode;
 }) {
-  const pictures = useTexts(SLIDE_IMAGE_TEXTS);
-  const yt = useTexts(YOUTUBE_TEXTS);
-  const layoutText = useTexts(SCENE_PRESENTATION_TEXTS);
-  const sceneMediaText = useTexts(SCENE_MEDIA_EDIT_TEXTS);
-  const panel = useTexts(PANEL_TEXTS);
+  const pictures = useTexts('slide-images');
+  const yt = useTexts('youtube-clip');
+  const layoutText = useTexts('scene-presentation');
+  const sceneMediaText = useTexts('scene-media-edit');
+  const panel = useTexts('scene-panel');
   const media = SceneMediaSchema.safeParse(stage['media']).data;
   const clip = stage['youtube'] as YouTubeClip | undefined;
   const layout = MediaLayoutSchema.safeParse(stage['mediaLayout']).data ?? DEFAULT_MEDIA_LAYOUT;

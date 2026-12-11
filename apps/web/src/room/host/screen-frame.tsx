@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '../../presentation/icons.js';
 import { useTexts } from '../../i18n/texts.js';
-import { HOST_ROOM_TEXTS } from './host-room.text.js';
 
 /**
  * The size the frame draws the shared screen at before scaling it to fit: this window's width (the shared screen's
@@ -14,7 +13,7 @@ const drawnWidth = () => Math.round(Math.min(1440, Math.max(960, window.innerWid
  * *Show it big* fills this window with it (for a host whose screen is the one the room looks at); Esc goes back.
  */
 export function ScreenFrame({ children, className, style }: { children: ReactNode; className: string; style?: CSSProperties | undefined }) {
-  const t = useTexts(HOST_ROOM_TEXTS);
+  const t = useTexts('host-room');
   const box = useRef<HTMLDivElement>(null); const [scale, setScale] = useState(0.5); const [big, setBig] = useState(false);
   const [width, setWidth] = useState(drawnWidth); const height = Math.round(width * 9 / 16);
   useEffect(() => { const resize = () => setWidth(drawnWidth()); window.addEventListener('resize', resize); return () => window.removeEventListener('resize', resize); }, []);

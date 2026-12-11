@@ -1,13 +1,5 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
-
-const TEXTS = defineTexts('pool-power-bar', {
-  power: 'Power', hint: 'Pull down and let go to shoot',
-}, {
-  nl: { power: 'Kracht', hint: 'Trek omlaag en laat los om te stoten' },
-  de: { power: 'Stärke', hint: 'Nach unten ziehen und loslassen zum Stoßen' },
-  ro: { power: 'Putere', hint: 'Trage în jos și dă drumul pentru a lovi' },
-});
+import { useTexts } from '../../i18n/texts.js';
 
 /** Below this the pull counts as a cancel, so a slip of the finger never shoots. */
 const MIN_SHOT = 3;
@@ -22,7 +14,7 @@ export function PoolPowerBar({ power, disabled, sideways, onPull, onPower, onSho
   power: number; disabled: boolean; sideways: boolean;
   onPull: (power: number | undefined) => void; onPower: (power: number) => void; onShoot: (power: number) => void;
 }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('pool-power-bar');
   const drag = useRef<{ pointerId: number; start: number; size: number; value: number }>(undefined);
   const [pulled, setPulled] = useState<number>();
   const along = (event: PointerEvent) => sideways ? -event.clientX : event.clientY;

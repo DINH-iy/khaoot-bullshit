@@ -1,13 +1,11 @@
 import { useId, useState } from 'react';
 import { voteChoices, type SubmissionValue, type RoomSnapshot } from '@party/contracts';
 import { MediaView } from './media-upload.js';
-import { translate, useTexts } from '../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { useText } from '../presentation/look.js';
-import { SOCIAL_TEXTS } from './social.text.js';
 import { Icon } from '../presentation/icons.js';
 import './social-stages.css';
-import { PLAY_TEXTS } from './play.text.js';
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { StoredDrawing } from '../drawing/drawing-view.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -37,7 +35,7 @@ export function Ballot({ sessionId, ballot, mode, limit, saved, canVote, disable
   canVote: boolean; disabled: boolean; onVote: (value: SubmissionValue) => void;
 }) {
   const t = useText();
-  const s = useTexts(SOCIAL_TEXTS);
+  const s = useTexts('social');
   const [choices, setChoices] = useState<string[]>([]);
   const toggle = (id: string) => setChoices(previous => mode === 'single' ? [id] : previous.includes(id) ? previous.filter(choice => choice !== id) : [...previous, id].slice(0, limit));
   const ids = useId();

@@ -1,18 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../presentation/icons.js';
-import { useTexts } from '../../i18n/texts.js';
-import { BAR_TEXTS } from './bar.text.js';
+import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import type { Command } from './bar-model.js';
 
-const GROUPS = { scenes: 'groupScenes', add: 'groupAdd', game: 'groupGame', goTo: 'groupGoTo' } as const satisfies Record<Command['group'], keyof typeof BAR_TEXTS.en>;
+const GROUPS = { scenes: 'groupScenes', add: 'groupAdd', game: 'groupGame', goTo: 'groupGoTo' } as const satisfies Record<Command['group'], TextKeyOf<'editor-bar'>>;
 
 /**
  * The command menu (Ctrl/⌘ K, board EditorDesktopCommand): find a scene, add one, or run a command. Without a
  * search it shows the short list (`always`); typing searches every scene and command. ↑ ↓ move, ↵ runs, Esc closes.
  */
 export function CommandMenu({ commands, onClose }: { commands: Command[]; onClose: () => void }) {
-  const t = useTexts(BAR_TEXTS); const [query, setQuery] = useState(''); const [at, setAt] = useState(0); const id = useId();
+  const t = useTexts('editor-bar'); const [query, setQuery] = useState(''); const [at, setAt] = useState(0); const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);

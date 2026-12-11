@@ -1,16 +1,15 @@
 import { type RoomSnapshot } from '@party/contracts';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useText } from '../presentation/look.js';
-import { useTexts } from '../i18n/texts.js';
+import { useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import './round-about.css';
 import { roundDetails } from './room-chrome.js';
-import { ROUND_ABOUT_TEXTS } from './round-about.text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
 /** The kind of round in a word and an icon (the sheet's tile). */
-function kindOf(stage: Stage): { icon: IconName; word: keyof typeof ROUND_ABOUT_TEXTS.en } {
+function kindOf(stage: Stage): { icon: IconName; word: TextKeyOf<'round-about'> } {
   const input = stage.input?.kind;
   if (stage.kind === 'vote') return { icon: 'vote', word: 'vote' };
   if (stage.kind === 'route') return { icon: 'flag', word: 'route' };
@@ -32,7 +31,7 @@ const clock = (ms: number) => { const seconds = Math.round(ms / 1000); return `$
 export function RoundAbout({ stage, title, players, connection, onClose }: {
   stage: Stage; title: string; players: number; connection: { ok: boolean; slow: boolean; ms: number | null }; onClose: () => void;
 }) {
-  const a = useTexts(ROUND_ABOUT_TEXTS); const t = useText();
+  const a = useTexts('round-about'); const t = useText();
   const kind = kindOf(stage); const details = roundDetails(stage, t);
   const count = stage.eligibleCount || players;
   const rows: [IconName, string, string, string?][] = [
@@ -43,7 +42,7 @@ export function RoundAbout({ stage, title, players, connection, onClose }: {
   return <BottomSheet title={a(kind.word)} onClose={onClose}
     leadingAction={<span className="about-tile" aria-hidden="true"><Icon name={kind.icon} size={22} /></span>}>
     <p className="about-sub">{stage.part ? `${a('roundOf', stage.part)} · ${title}` : title}</p>
-    {details.length ? details.map(([, text]) => <p key={text} className="about-text">{text}</p>) : <p className="about-text">{a(`${kind.word}Hint` as keyof typeof ROUND_ABOUT_TEXTS.en)}</p>}
+    {details.length ? details.map(([, text]) => <p key={text} className="about-text">{text}</p>) : <p className="about-text">{a(`${kind.word}Hint` as TextKeyOf<'round-about'>)}</p>}
     <dl className="about-rows">{rows.map(([icon, label, value, tone]) => <div key={label}><dt><Icon name={icon} size={18} />{label}</dt><dd className={tone ? `is-${tone}` : undefined}>{value}</dd></div>)}</dl>
   </BottomSheet>;
 }

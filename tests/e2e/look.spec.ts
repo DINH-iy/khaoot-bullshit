@@ -214,7 +214,7 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
   const section = page.getByRole('dialog', { name: 'Import a game from text' });
-  await section.getByLabel('Game text').fill(JSON.stringify({ title: `Clock colours ${Date.now()}`, look: { theme: { colors: { accent: '#00ff00' } } }, scenes: [
+  await section.getByLabel('Game text').fill(JSON.stringify({ title: `Clock colours ${Date.now()}`, look: { theme: { colors: { accent: '#ff00ff' } } }, scenes: [
     { id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris', seconds: 60 },
   ] }));
   await section.getByRole('button', { name: 'Import' }).click();
@@ -227,7 +227,7 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   await page.getByRole('tab', { name: 'Timer & sliders', exact: true }).click();
   const timer = page.locator('.ed-section-open[data-section="look:timer"]');
   await timer.getByRole('button', { name: 'Shrinking clock' }).click();
-  await expect(previewTimer.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(194, 196, 201)');
+  await expect(previewTimer.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(255, 0, 255)');
   await expect(numbers).not.toBeChecked();
   await numbers.check();
   await expect(interactive.locator('.timer-text')).toHaveText('0:10 left');
@@ -277,7 +277,7 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   await interactive.getByRole('button', { name: 'Replay preview' }).click();
   await expect(readout).toHaveText('0:10 left');
   await timer.getByRole('button', { name: 'Standard clock colours', exact: true }).click();
-  await expect(previewTimer.locator('.timer-track-fill').first()).toHaveCSS('background-color', 'rgb(194, 196, 201)');
+  await expect(previewTimer.locator('.timer-track-fill').first()).toHaveCSS('background-color', 'rgb(255, 0, 255)');
   await expect(timer.getByRole('button', { name: /^Almost up Standard/ }).locator('.color-chip > i')).toHaveCSS('background-color', 'rgb(219, 189, 148)');
   await page.setViewportSize({ width: 1024, height: 900 });
   for (const mode of ['light', 'dark']) {

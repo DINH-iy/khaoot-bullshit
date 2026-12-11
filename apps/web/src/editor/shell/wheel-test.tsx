@@ -3,7 +3,6 @@ import { buildLook, LookContext, useThemeStyle } from '../../presentation/look.j
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { layerOf } from '../look/layer.js';
 import { useTexts } from '../../i18n/texts.js';
-import { SETTINGS_TEXTS } from './settings.text.js';
 import type { Definition } from '../model.js';
 
 /** The disc's angle right now (0–360), also halfway through a turn. */
@@ -20,7 +19,7 @@ export function WheelTest({ definition, wheel, onClose }: {
   const look = buildLook({ themes: [layerOf(definition, { kind: 'game' }).theme] });
   const style = useThemeStyle(look.theme);
   const entries = wheel.entries.map(entry => entry.label);
-  const t = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('editor-settings');
   const [result, setResult] = useState<number | null>(null); const [spinning, setSpinning] = useState(false); const [boosts, setBoosts] = useState(0);
   const box = useRef<HTMLDivElement>(null); const stage = useRef<HTMLDivElement>(null); const turning = useRef<Animation | null>(null); const id = useId();
   useEffect(() => { const previous = document.activeElement as HTMLElement | null; box.current?.querySelector<HTMLElement>('.actions button.accent')?.focus(); return () => { turning.current?.cancel(); previous?.focus?.(); }; }, []);

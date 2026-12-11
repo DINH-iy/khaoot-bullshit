@@ -3,24 +3,8 @@ import { isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, type MinigameK
 import { updateStage, type Definition, type Node, type Stage } from '../../model.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { Icon } from '../../controls/icons.js';
-import { defineTexts, useTexts } from '../../../i18n/texts.js';
-import { gameName } from '../../../presentation/catalog.text.js';
-
-const TEXTS = defineTexts('minigame draw fields', {
-  games: 'Games in the draw', gameN: 'Game {number}', edit: 'Change the settings of {game}',
-  remove: 'Remove {game} from the draw', add: 'Add a game', hint: 'When the scene starts, one of these games is drawn at random and played here, with its own settings.',
-  title: '{game} in the draw', seconds: 'Time to play', done: 'Done', teams: '(teams)',
-}, {
-  nl: { games: 'Spellen in de loting', gameN: 'Spel {number}', edit: 'Instellingen van {game} aanpassen',
-    remove: '{game} uit de loting halen', add: 'Spel toevoegen', hint: 'Als de scène begint, wordt een van deze spellen willekeurig gekozen en hier gespeeld, met zijn eigen instellingen.',
-    title: '{game} in de loting', seconds: 'Speeltijd', done: 'Klaar', teams: '(teams)' },
-  de: { games: 'Spiele in der Auslosung', gameN: 'Spiel {number}', edit: 'Einstellungen von {game} ändern',
-    remove: '{game} aus der Auslosung nehmen', add: 'Spiel hinzufügen', hint: 'Beginnt die Szene, wird eines dieser Spiele zufällig gezogen und hier gespielt, mit seinen eigenen Einstellungen.',
-    title: '{game} in der Auslosung', seconds: 'Spielzeit', done: 'Fertig', teams: '(Teams)' },
-  ro: { games: 'Jocuri în tragere', gameN: 'Jocul {number}', edit: 'Schimbă setările pentru {game}',
-    remove: 'Scoate {game} din tragere', add: 'Adaugă un joc', hint: 'Când începe scena, unul dintre aceste jocuri este tras la sorți și jucat aici, cu propriile setări.',
-    title: '{game} în tragere', seconds: 'Timp de joc', done: 'Gata', teams: '(echipe)' },
-});
+import { useTexts } from '../../../i18n/texts.js';
+import { gameName } from '../../../presentation/game-names.js';
 
 type Entry = { game: string; settings?: Record<string, unknown>; durationMs?: number | null };
 type Change = (next: Definition, group?: string) => void;
@@ -34,7 +18,7 @@ export function MinigameDrawFields({ definition, node, index, onChange, settings
   definition: Definition; node: Node; index: number; onChange: Change;
   settingsFor: (stage: Stage, onStage: (next: Stage) => void) => React.ReactNode;
 }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('minigame-draw-fields');
   const stage = node.stages[index]!;
   const draw = Array.isArray(stage['draw']) ? stage['draw'] as Entry[] : null;
   const [editing, setEditing] = useState<number | null>(null);

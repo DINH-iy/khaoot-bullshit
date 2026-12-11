@@ -37,8 +37,8 @@ export async function isBenchRoom(tx: Pick<Transaction, 'sessionPlayer'>, sessio
 
 /**
  * Every question of the game in playing order (scenes in flow order, then each scene's parts), for the bench's
- * picker and its previous / next buttons. Like the running order, a question is named by its scene and kind, never
- * by its prompt: the host screen may be what a room looks at.
+ * picker and its previous / next buttons. Like the running order, a question is named by its scene and kind; its
+ * prompt comes along cut short, for the bench bar's list only (outside the host screen, which a room may look at).
  */
 export function benchQuestions(definition: GameDefinition): BenchQuestion[] {
   const order = topologicalOrder(definition) ?? definition.nodes.map(node => node.key);
@@ -46,9 +46,17 @@ export function benchQuestions(definition: GameDefinition): BenchQuestion[] {
   return order.flatMap(key => {
     const node = nodes.get(key); if (!node) return [];
     const first = node.stages[0]!; const title = nameOf(first);
-    return node.stages.map((stage, index) => ({ nodeKey: node.key, stageKey: stage.key, kind: kindOf(first), part: index + 1, parts: node.stages.length,
-      ...(title ? { title } : {}), ...(first.kind === 'minigame' && !first.draw ? { game: first.game } : {}) }));
+    return node.stages.map((stage, index) => { const prompt = shortPrompt(stage);
+      return { nodeKey: node.key, stageKey: stage.key, kind: kindOf(first), part: index + 1, parts: node.stages.length,
+        ...(title ? { title } : {}), ...(first.kind === 'minigame' && !first.draw ? { game: first.game } : {}), ...(prompt ? { prompt } : {}) }; });
   });
+}
+
+/** A part's question on one line, at most 120 characters (an info card's title when it has no question). */
+function shortPrompt(stage: GameDefinition['nodes'][number]['stages'][number]): string {
+  const raw = 'prompt' in stage && typeof stage.prompt === 'string' && stage.prompt.trim() ? stage.prompt : stage.kind === 'info' ? stage.title : '';
+  const line = raw.replace(/\s+/g, ' ').trim();
+  return line.length > 120 ? `${line.slice(0, 119).trimEnd()}…` : line;
 }
 
 /** The REVERSAL entries that cancel what earlier runs of this question still count (each entry once, never twice). */

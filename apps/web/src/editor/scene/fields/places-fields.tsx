@@ -1,7 +1,6 @@
 import { placePoints, PlacesSchema, type Places } from '@party/contracts';
-import { translate } from '../../../i18n/texts.js';
-import { FIELDS_TEXTS } from '../fields.text.js';
-const t = (key: keyof typeof FIELDS_TEXTS.en, values?: Record<string, string | number>) => translate(FIELDS_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../../../i18n/texts.js';
+const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import { Segmented } from '../../controls/segmented.js';
 
 const toPoints = (milli: string) => String(Number(milli) / 1000);

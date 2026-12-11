@@ -1,7 +1,6 @@
 import { BrickRallySolo } from '../minigames/brick-rally/solo.js';
-import { BRICK_TEXTS } from '../minigames/brick-rally/brick-rally.text.js';
 import { useTexts } from '../i18n/texts.js';
-import { gameName } from '../presentation/catalog.text.js';
+import { gameName } from '../presentation/game-names.js';
 import { Loader } from '../ui/loader.js';
 import { useEffect, useState } from 'react';
 import { navigate } from '../navigation.js';
@@ -21,7 +20,7 @@ export const openLobby = (lobbyId: string) => { navigate(`/?arcade=${lobbyId}`);
 /** The arcade's front page: open lobbies to join, opening your own, and the all-time leaderboards. */
 export function ArcadeHome() {
   const frame = useSiteLookFrame();
-  const brick = useTexts(BRICK_TEXTS);
+  const brick = useTexts('brick-rally');
   const [solo, setSolo] = useState(false);
   const account = useMe();
   const [list, setList] = useState<ArcadeList | null>(null); const [board, setBoard] = useState<ArcadeLeaderboard | null>(null);

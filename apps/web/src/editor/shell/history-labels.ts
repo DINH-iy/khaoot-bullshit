@@ -1,12 +1,10 @@
 import type { Definition, Node, Positions, Stage } from '../model.js';
 import { isBendKey, isCardKey, isGroupKey } from '../model.js';
-import { translate } from '../../i18n/texts.js';
-import { SHELL_TEXTS } from './shell.text.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import { currentLanguage } from '../../i18n/language.js';
-import { HISTORY_FIELDS } from './history-fields.text.js';
 
 // Named in the language chosen when the edit was made.
-const t = (key: keyof typeof SHELL_TEXTS.en, values?: Record<string, string | number>) => translate(SHELL_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-shell'>, values?: Record<string, string | number>) => translate('editor-shell', key, values);
 
 /** A scene's name as the scene list shows it: a cutscene's title, else the question or instruction (shortened). */
 export function sceneName(definition: Definition, key: string) {
@@ -17,9 +15,9 @@ export function sceneName(definition: Definition, key: string) {
 }
 
 const json = (value: unknown) => JSON.stringify(value ?? null);
-const detail = (key: keyof typeof HISTORY_FIELDS.en, values?: Record<string, string | number>) => translate(HISTORY_FIELDS, key, values);
+const detail = (key: TextKeyOf<'editor-history-fields'>, values?: Record<string, string | number>) => translate('editor-history-fields', key, values);
 const list = (fields: string[]) => new Intl.ListFormat(currentLanguage()).format([...new Set(fields)]);
-type FieldGroup = [label: keyof typeof HISTORY_FIELDS.en, keys: string[]];
+type FieldGroup = [label: TextKeyOf<'editor-history-fields'>, keys: string[]];
 const sceneFields: FieldGroup[] = [
   ['type', ['kind']], ['title', ['title']], ['prompt', ['prompt']], ['answers', ['input', 'voteMode', 'voteLimit']],
   ['points', ['places', 'placementMilli', 'maxAwardMilli', 'awardPerVoteMilli', 'betMilli', 'teamResult', 'tiebreak']],

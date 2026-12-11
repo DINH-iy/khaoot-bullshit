@@ -320,6 +320,8 @@ export function importDefinition(input: string): Json | null {
     ...(raw['sideGames'] === false ? { sideGames: false } : {}), ...(raw['chips'] === true ? { chips: true } : {}),
     ...(raw['autoRevealSeconds'] !== undefined ? { autoRevealSeconds: raw['autoRevealSeconds'] } : {}),
     ...(raw['phoneEffects'] === true ? { phoneEffects: true } : {}),
+    // The question on the phones as well; left out, phones show only the answers (owner, 11 Dec 2026).
+    ...(raw['phoneQuestion'] === true ? { phoneQuestion: true } : {}),
     ...(raw['birthdayVote'] === true ? { birthdayVote: true } : {}),
     // The host's quick time button in seconds (default 30).
     ...(IdleCloseMinutesSchema.safeParse(raw['idleCloseMinutes']).success ? { idleCloseMinutes: raw['idleCloseMinutes'] } : {}),

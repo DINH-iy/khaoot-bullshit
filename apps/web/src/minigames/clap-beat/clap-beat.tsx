@@ -1,24 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CLAP_BEATS_MS, CLAP_END_MS, clapBeatAt } from '@party/contracts';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
+import { useTexts } from '../../i18n/texts.js';
 import { listenToMicrophone, microphoneAvailable } from '../../room-extras/microphone-level.js';
 import { useText } from '../../presentation/look.js';
 import { useServerNow } from '../shared/clock.js';
 import type { Result } from '../shared/countdown.js';
 import './clap-beat.css';
 
-const TEXTS = defineTexts('clap-beat', {
-  enable: 'Use microphone', disable: 'Turn microphone off', requesting: 'Waiting for microphone permission…',
-  failed: 'Microphone unavailable. You can still tap.', privacy: 'Audio stays on this device.',
-  tap: 'Tap beat', ready: 'Wait for the beat', hit: 'Clap or tap now!', result: '{hits} of {total} beats',
-}, {
-  nl: { enable: 'Gebruik microfoon', disable: 'Zet microfoon uit', requesting: 'Wachten op microfoontoegang…', failed: 'Microfoon niet beschikbaar. Je kunt nog steeds tikken.', privacy: 'Audio blijft op dit apparaat.', tap: 'Tik op de maat', ready: 'Wacht op de maat', hit: 'Klap of tik nu!', result: '{hits} van {total} tellen' },
-  de: { enable: 'Mikrofon verwenden', disable: 'Mikrofon ausschalten', requesting: 'Warte auf Mikrofonzugriff…', failed: 'Mikrofon nicht verfügbar. Du kannst weiterhin tippen.', privacy: 'Der Ton bleibt auf diesem Gerät.', tap: 'Im Takt tippen', ready: 'Warte auf den Takt', hit: 'Jetzt klatschen oder tippen!', result: '{hits} von {total} Takten' },
-  ro: { enable: 'Folosește microfonul', disable: 'Oprește microfonul', requesting: 'Se așteaptă accesul la microfon…', failed: 'Microfon indisponibil. Poți atinge ecranul.', privacy: 'Sunetul rămâne pe acest dispozitiv.', tap: 'Atinge în ritm', ready: 'Așteaptă ritmul', hit: 'Bate din palme sau atinge acum!', result: '{hits} din {total} bătăi' },
-});
-
 export function ClapCue({ elapsed }: { elapsed: number }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('clap-beat');
   const game = useText();
   if (elapsed >= CLAP_END_MS) return <p role="status" className="clap-cue wait">{game('timer.up')}</p>;
   const active = clapBeatAt(elapsed) >= 0;
@@ -26,7 +16,7 @@ export function ClapCue({ elapsed }: { elapsed: number }) {
 }
 
 export function ClapBeat({ startsAt, offset, disabled, onResult }: { startsAt: string; offset: number; disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts(TEXTS);
+  const t = useTexts('clap-beat');
   const tGame = useText();
   const start = Date.parse(startsAt);
   const elapsed = useServerNow(offset, true) - start;

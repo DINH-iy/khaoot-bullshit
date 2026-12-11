@@ -3,7 +3,6 @@ import { DEFAULT_SONGS, MediaLibrarySchema, sceneMediaUrl, type MediaLibrary } f
 import { roomApi } from '../../../room/api.js';
 import { useTexts } from '../../../i18n/texts.js';
 import { Icon } from '../../controls/icons.js';
-import { PANEL_TEXTS } from '../panel.text.js';
 
 type Song = MediaLibrary['items'][number];
 
@@ -15,7 +14,7 @@ type Song = MediaLibrary['items'][number];
 export function SongPicker({ taken, room, onAdd, onUpload, onClose }: {
   taken: string[]; room: number; onAdd: (ids: string[]) => void; onUpload: () => void; onClose: () => void;
 }) {
-  const t = useTexts(PANEL_TEXTS);
+  const t = useTexts('scene-panel');
   const [songs, setSongs] = useState<Song[]>(); const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState(''); const [chosen, setChosen] = useState<string[]>([]);
   const [playing, setPlaying] = useState<string>(); const audio = useRef<HTMLAudioElement | null>(null);

@@ -3,15 +3,12 @@ import { PlacesFields } from './places-fields.js';
 import { useState } from 'react';
 import { ChoiceDialog, type CardChoice } from '../../controls/choice-dialog.js';
 import { withDuelContest, type Stage } from '../../model.js';
-import { CREATURE_TEXTS } from '../../../head-to-head/creature-board.js';
-import { HOSTED_POOL_TEXTS } from '../../../head-to-head/eight-ball/hosted.text.js';
 import { PoolBehaviorFields } from '../../../head-to-head/eight-ball/behavior-fields.js';
 import { PoolStartFields } from '../../../head-to-head/eight-ball/start-fields.js';
 import { PoolFeltFields } from '../../../head-to-head/eight-ball/felt-fields.js';
-import { translate, useTexts } from '../../../i18n/texts.js';
-import { FIELDS_TEXTS } from '../fields.text.js';
-import { gameDescription, gameHowToPlay, gameName } from '../../../presentation/catalog.text.js';
-const t = (key: keyof typeof FIELDS_TEXTS.en, values?: Record<string, string | number>) => translate(FIELDS_TEXTS, key, values);
+import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
+import { gameDescription, gameHowToPlay, gameName } from '../../../presentation/game-names.js';
+const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import { Segmented } from '../../controls/segmented.js';
 import { Icon } from '../../controls/icons.js';
 import './pool-matchup.css';
@@ -29,8 +26,8 @@ const duelChoices = (): CardChoice[] => [{ value: 'host', label: t('anyContest')
  * its settings), the points for the winner and runner-up, and for each right bet.
  */
 export function DuelFields({ part, stage, onChange, addTeams }: { part: 'settings' | 'points' | 'contest' | 'matchup' | 'table' | 'card'; stage: Stage; onChange: (next: Stage, field: string) => void; addTeams?: (() => void) | undefined }) {
-  const c = useTexts(CREATURE_TEXTS);
-  const pool = useTexts(HOSTED_POOL_TEXTS);
+  const c = useTexts('creature-duel');
+  const pool = useTexts('hosted-pool');
   const contest = (stage['contest'] as { kind: 'host' } | { kind: 'game'; game: string; settings?: Record<string, unknown> } | undefined) ?? { kind: 'host' };
   const game = contest.kind === 'game' && isHeadToHeadKey(contest.game) ? contest.game : null;
   const settings = contest.kind === 'game' ? contest.settings ?? {} : {};

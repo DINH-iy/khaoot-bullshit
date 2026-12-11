@@ -38,7 +38,7 @@ Every game and every style that exists now must keep working and look the way it
 
 - Read DESIGN.md (the redesign rules) and the app’s docs/design/style.md before a screen. Tokens and motion (DESIGN.md §2–3) are merged into style.md (step 1.1); the other sections follow as their steps land, so there is one source.
 - Build phone and desktop together from the same parts; phone previews keep the shared Phone model picker (AGENTS.md).
-- All texts in en, nl, de and ro (the app’s defineTexts).
+- All texts in en, nl, de and ro (apps/web/src/i18n/texts.json; new texts English only for now, see OPEN_POINTS.md).
 - Author-facing changes (scene types, settings, look options…) also update the AI instructions in docs/guides/importing-games.md and the text import.
 - Each step: npm run check + tests for permissions, scoring and recovery where they change, and the board comparison above.
 - **Motion is part of done.** A screen isn’t finished until its menus open from the right corner, its panels slide, its icons show their state and its reduced-motion version works (DESIGN.md §3). Each step checks this on the canvas board and on a real phone.

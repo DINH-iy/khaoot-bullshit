@@ -1,4 +1,3 @@
-import { BAR_TEXTS } from '../shell/bar.text.js';
 import { DEFAULT_TEAM_NAMES, defaultTeamColor } from '@party/contracts';
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { Icon } from '../controls/icons.js';
@@ -7,27 +6,25 @@ import { AnswerOptionHandles } from './fields/answer-option-handles.js';
 import { setAnswerLabel, setAnswerPlacement, setAnswerMarks } from './answer-edits.js';
 import { choiceLayout, NumberInputSchema, scenePlaceAwards, screenTileColumns, type SceneTextBox, type AnswerOption } from '@party/contracts';
 import { NumberGuess, NumberScreen, startGuess } from '../../room/number-input.js';
-import { isAuthoredStage, type CanvasItem } from './layout-reset.js';
+import type { CanvasItem } from './layout-reset.js';
 import { useScenePlaceAwards } from '../../presentation/scene-place-awards.js';
 import { BrickMapPreview } from '../../minigames/brick-rally/board.js';
 import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
 import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-question.js';
-import { GRAPH_TEXTS } from '../../minigames/draw-the-graph/graph.text.js';
 import { DotGuessForm } from '../../minigames/count-the-dots/count-dots.js';
 import { SpeedRunBoard } from '../../minigames/speed-run/speed-run.js';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { brickMap, BrickSettingsSchema, GraphSettingsSchema, SAMPLE_GRAPH, MINIGAMES, howToPlayKey, isMinigameKey, answerMark, DEFAULT_MEDIA_LAYOUT, MediaLayoutSchema, SceneMediaSchema, YouTubeClipSchema, mergePresentationTexts, sceneMediaUrl, type SceneTranslations } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { translate, useTexts } from '../../i18n/texts.js';
+import { asGameLanguage } from '../../i18n/game-language.js';
 import { DrawBoard } from '../../room/minigame-draw.js';
 import { formatRemaining, TimerReadout } from '../../room/stage-timer.js';
-import { ROOM_TEXTS } from '../../room/room.text.js';
 import '../../room/question-stage.css';
 import { progressText, questionLabel } from '../../room/question-stage.js';
-import { PLAY_TEXTS } from '../../room/play.text.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
-import { gameDescription, gameName } from '../../presentation/catalog.text.js';
+import { gameDescription, gameName } from '../../presentation/game-names.js';
 import { Mark } from '../../presentation/mark-icons.js';
 import { AnswerOptionLabel, withAnswerTranslation, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../../presentation/scene-text.js';
 import { SlideTimer } from '../../presentation/slide-timer.js';
@@ -40,21 +37,17 @@ import { answerFit } from '../../room/answer-fit.js';
 import { layerOf } from '../look/layer.js';
 import { PhoneQuestion, roomInput } from './phone-question.js';
 import { cardText, isWheelScene, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
-import { FIELDS_TEXTS } from './fields.text.js';
-import { INSPECTOR_TEXTS } from './inspector.text.js';
-import { SCENE_PRESENTATION_TEXTS } from './scene-presentation.text.js';
 import { MinigamePractice } from './minigame-practice.js';
 import { GAME_COVERS } from '../../presentation/game-covers.js';
 import { MINIGAME_GROUPS } from '../controls/minigame-groups.js';
 import { ScenePractice } from './scene-practice.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
-import { PRACTICE_TEXTS } from './scene-practice.text.js';
 import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
 import { CanvasText } from './fields/text-boxes.js';
 import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget } from './text-edits.js';
-import { TEXT_BOX_TEXTS } from './fields/text-boxes.text.js';
 import { CanvasToolbar } from './fields/canvas-toolbar.js';
+import { useScreenUnits } from './screen-units.js';
 
 // `both`: the shared screen and the phone side by side (Look & feel's “This scene”).
 type Device = 'sharedScreen' | 'phone' | 'both';
@@ -79,13 +72,14 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   /** false: the phone model is chosen somewhere else on the page (the Scene editor's toolbar). */
   phonePicker?: boolean;
 }) {
-  const t = useTexts(FIELDS_TEXTS);
-  const fields = useTexts(INSPECTOR_TEXTS);
-  const labels = useTexts(SCENE_PRESENTATION_TEXTS);
-  const boxText = useTexts(TEXT_BOX_TEXTS);
-  const graphText = useTexts(GRAPH_TEXTS);
+  const t = useTexts('editor-fields');
+  const fields = useTexts('editor-inspector');
+  const labels = useTexts('scene-presentation');
+  const boxText = useTexts('scene-text-boxes');
+  const graphText = useTexts('draw-the-graph');
   const radioGroup = useId();
   const slideRef = useRef<HTMLDivElement>(null);
+  useScreenUnits(slideRef);
   const language = useLanguage();
   const stage = node.stages[index]!;
   const boxes = sceneTextBoxes(stage);
@@ -108,7 +102,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const sceneLook = layerOf(definition, { kind: 'scene', nodeKey: node.key, stageIndex: index });
   const look = buildLook({ ...mergePresentationTexts(gameLook, sceneLook), themes: [gameLook.theme, sceneLook.theme] }, language);
   const { theme } = look;
-  const translations = canvas ? undefined : (stage['translations'] as SceneTranslations | undefined)?.[language];
+  const gameLanguage = asGameLanguage(language);
+  const translations = canvas || !gameLanguage ? undefined : (stage['translations'] as SceneTranslations | undefined)?.[gameLanguage];
   const prompt = translations?.prompt ?? stage.prompt ?? '';
   const title = translations?.title ?? String(stage.title ?? '');
   const visiblePromptStyle = prompt === stage.prompt ? promptStyle : withoutMarks(promptStyle);
@@ -123,8 +118,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const sharedTimerStyle = sceneTimerStyle(stage) ?? theme.timerStyle;
   // A question on the shared screen is drawn as the room draws it (canvas page 17, room/question-stage.tsx): the part's
   // number as a chip and the kind of round in the corner, the clock as a ring in the other corner when the style has a ring.
-  // Only while the room uses that layout too: a slide laid out by hand keeps the author's arrangement (isAuthoredStage).
-  const questionStage = device === 'sharedScreen' && !interactive && stage.kind === 'collect' && !isAuthoredStage(stage);
+  // A slide laid out by hand too: its placed parts float over the same layout, as in the room (room-screen.tsx).
+  const questionStage = device === 'sharedScreen' && !interactive && stage.kind === 'collect';
   // A question's text and answers fit their boxes on the canvas as in the room (presentation/fit-text.ts).
   const fitQuestion = device === 'sharedScreen' && !interactive && stage.kind === 'collect';
   // Writing, drawing and upload rounds: the room's seats that fill as answers come in (board QTv_text), three sample players, empty.
@@ -164,7 +159,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const draw = isDrawScene(stage) || sharedDraw;
   const drawOptions = sharedDraw ? (stage['draw'] as { game: string }[]).flatMap(({ game }) =>
     isMinigameKey(game) ? [{ key: game, label: gameName(game) }] : []) : options;
-  const drawHint = translate(PLAY_TEXTS, 'drawWho');
+  const drawHint = translate('play', 'drawWho');
   const scoring = stage['scoring'] as { kind?: string; correctChoiceKey?: string } | undefined;
   const choices = input?.kind === 'choice' ? input.options : undefined;
   const canPlaceAnswers = Boolean(canvas && !canvas.readOnly && choices?.length);
@@ -290,6 +285,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}
           {!promptPlacement && (canvas ? primaryCanvasText('promptStyle')
             : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)} {...(questionStage ? { 'data-fit-text': 'line' } : {})}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
+          {/* A question placed by hand floats; its usual place stays, so the answers keep theirs (as in the room). */}
+          {promptPlacement && questionStage && <p {...sceneTextProps({ ...(visiblePromptStyle?.size ? { size: visiblePromptStyle.size } : {}), ...(visiblePromptStyle?.scale ? { scale: visiblePromptStyle.scale } : {}) })} data-fit-text="line" aria-hidden="true" data-spacer="">{prompt}</p>}
           <SceneTextBoxes boxes={boxes} placeText={editorPlaceText} phoneColumns={stage['textBoxPhoneColumns'] === true}
             {...(renderBox ? { renderBox } : {})} />
           {/* Board SceneDesktop: a dashed place for media under the text, while the scene has none. */}
@@ -312,17 +309,19 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {!interactive && draw && <DrawBoard options={drawOptions} drawn={null} at={null} seed="" waiting={drawHint} />}
         {!interactive && seatsHint && <div className="canvas-seats" aria-hidden="true"><ul className="q-seats" style={{ '--q-cols': 3 } as CSSProperties}>
           {[t('playerOne'), t('playerTwo'), t('playerThree')].map(name => <li key={name}><span className="q-seat"><span>…</span></span><span className="q-seat-name">{name}</span></li>)}
-        </ul><p className="q-seats-hint">{translate(ROOM_TEXTS, seatsHint)}</p></div>}
+        </ul><p className="q-seats-hint">{translate('room', seatsHint)}</p></div>}
         {/* Guess the number (board QTv_number): the range as a bar. */}
         {!interactive && numberRound && <NumberScreen input={numberRound} />}
-        {!interactive && !draw && options.length > placedAnswerCount && <ul className={`${canvas ? `tv-options${choices ? ' options-board' : ''}` : 'options-board'}${ordered || (canvas && shownLayout === 'list') ? ' order' : ''}`}
+        {!interactive && !draw && options.length > placedAnswerCount && <ul data-fit-same className={`${canvas ? `tv-options${choices ? ' options-board' : ''}` : 'options-board'}${ordered ? ' order' : ''}`}
+          // A list is the room's list (two columns of rows, room/question-stage.css), not one column of tiles.
+          data-list={!ordered && shownLayout === 'list' && (canvas || questionStage) ? '' : undefined}
           data-columns={(canvas || questionStage) && choices && shownLayout === 'tiles' ? screenTileColumns(options.length) : undefined}
           style={canvas || questionStage ? undefined : answerFit(options.map(option => option.label))}>
           {options.map((option, position) => choices?.[position]?.placement
             ? <li key={option.key} className="answer-slot-placeholder" aria-hidden="true">{'\u00a0'}</li>
             : renderAnswer(option, position))}
         </ul>}
-        {canPlaceAnswers ? <ul className="scene-slide-layer scene-slide-answers tv-options options-board" data-editable>
+        {canPlaceAnswers ? <ul className="scene-slide-layer scene-slide-answers tv-options options-board" data-editable data-fit-same>
           {options.map((option, position) => choices?.[position]?.placement ? renderAnswer(option, position) : null)}
         </ul> : !interactive && choices && <SlideAnswers options={choices.map((choice, index) => withAnswerTranslation(choice, options[index]?.label ?? choice.label))}
           theme={theme} label={fields('answers')} />}
@@ -340,7 +339,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}>{phoneRound ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         <PhoneQuestion stage={stage} input={phoneRound} prompt={phoneLabel} promptStyle={phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} gameTitle={String(definition.title ?? '')}
           part={node.stages.length > 1 ? { index: index + 1, count: node.stages.length } : undefined} saveOnTap={(definition['room'] as { saveOnTap?: boolean } | undefined)?.saveOnTap === true}
-          media={contentMedia('player')} layout={layout} />
+          showQuestion={definition['phoneQuestion'] === true} media={contentMedia('player')} layout={layout} />
         <SlideImages images={images} responsive />
       </div> : <div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
         <SceneComposition layout={layout} media={contentMedia('player')}>
@@ -369,7 +368,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
 }
 
 function MinigamePreview({ stage, game, text, compact }: { stage: Stage; game: keyof typeof MINIGAMES; text: ReturnType<typeof buildLook>['text']; compact: boolean }) {
-  const t = useTexts(FIELDS_TEXTS);
+  const t = useTexts('editor-fields');
   const settings = stage['settings'] as { targetMs?: number; course?: string[] } | undefined;
   const explanation = stage['explain'] as { text?: string } | undefined;
   const target = game === 'stop-clock' ? ((settings?.targetMs ?? MINIGAMES['stop-clock'].defaults.targetMs) / 1000).toLocaleString() : null;
@@ -396,9 +395,9 @@ function MinigamePreview({ stage, game, text, compact }: { stage: Stage; game: k
 export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = false, returnToEditor: _returnToEditor, ...preview }: PreviewProps & {
   initialDevice: Device; onClose: () => void; compactIntro?: boolean; returnToEditor?: boolean;
 }) {
-  const t = useTexts(FIELDS_TEXTS);
-  const labels = useTexts(SCENE_PRESENTATION_TEXTS);
-  const practice = useTexts(PRACTICE_TEXTS);
+  const t = useTexts('editor-fields');
+  const labels = useTexts('scene-presentation');
+  const practice = useTexts('scene-practice');
   // On a phone the page opens on the phone: that is the device in your hand (board PhoneTry).
   const [device, setDevice] = useState<Device>(() => matchMedia('(max-width: 640px)').matches ? 'phone' : initialDevice);
   const [part, setPart] = useState(preview.index);
@@ -411,7 +410,7 @@ export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = fals
     element?.showModal();
     return () => { element?.close(); previous?.focus(); };
   }, []);
-  const name = cardText(preview.definition, preview.node); const bar = useTexts(BAR_TEXTS);
+  const name = cardText(preview.definition, preview.node); const bar = useTexts('editor-bar');
   // Board SceneTry: on a wide window the shared screen and the phone stand side by side and the phone is the one you play on.
   // A minigame is played on one device at a time (its shared screen has a live view of its own), as is everything on a narrow window.
   // Either way practice starts as the dialog opens (board PhoneTry; owner, 9 Dec 2026).

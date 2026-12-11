@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { mergePresentationTexts, TEXT_DEFAULTS, TEXT_GROUPS, TEXT_KEYS, TEXT_LABELS, type Presentation, type TextKey } from '@party/contracts';
-import type { Language } from '../../i18n/language.js';
+import type { GameLanguage } from '../../i18n/game-language.js';
 import { standardText } from '../../presentation/look.js';
 import { TranslationLanguage } from '../scene/fields/translation-fields.js';
-import { translate } from '../../i18n/texts.js';
-import { LOOK_TEXTS } from './look.text.js';
-import { gameName } from '../../presentation/catalog.text.js';
-const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
+import { hasText, translate, type TextKeyOf } from '../../i18n/texts.js';
+import { gameName } from '../../presentation/game-names.js';
+const t = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 import { Section } from '../controls/section.js';
 import { Icon } from '../controls/icons.js';
 
 export function TranslatedTextsPanel({ layer, below, language, onLanguageChange, onChange }: {
-  layer: Presentation; below: Presentation; language: Language | ''; onLanguageChange: (language: Language | '') => void;
+  layer: Presentation; below: Presentation; language: GameLanguage | ''; onLanguageChange: (language: GameLanguage | '') => void;
   onChange: (patch: Partial<Presentation>, group: string) => void;
 }) {
   const inherited = mergePresentationTexts(below, layer);
@@ -32,10 +31,10 @@ export function TranslatedTextsPanel({ layer, below, language, onLanguageChange,
 }
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]!);
-const PLACEHOLDER_HELP: Record<string, keyof typeof LOOK_TEXTS.en> = { time: 'hTime', host: 'hHost', captain: 'hCaptain', team: 'hTeam', name: 'hName', count: 'hCount', total: 'hTotal', answer: 'hAnswer', points: 'hPoints', route: 'hRoute' };
+const PLACEHOLDER_HELP: Record<string, TextKeyOf<'editor-look'>> = { time: 'hTime', host: 'hHost', captain: 'hCaptain', team: 'hTeam', name: 'hName', count: 'hCount', total: 'hTotal', answer: 'hAnswer', points: 'hPoints', route: 'hRoute' };
 // A long text's short name (a minigame's “how to play”), in the editor's language.
 const labelOf = (key: TextKey) => { const game = key.startsWith('minigame.how.') ? key.slice('minigame.how.'.length) : null; return game ? t('howToPlay', { game: gameName(game) }) : TEXT_LABELS[key]; };
-const groupTitle = (prefix: string, fallback: string) => `g.${prefix}` in LOOK_TEXTS.en ? t(`g.${prefix}` as keyof typeof LOOK_TEXTS.en) : fallback;
+const groupTitle = (prefix: string, fallback: string) => hasText('editor-look', `g.${prefix}`) ? t(`g.${prefix}` as TextKeyOf<'editor-look'>) : fallback;
 
 /** Every word the players, the screen and the host see. Empty means the standard text. */
 export function TextsPanel({ texts, below, onChange }: { texts: Record<string, string> | undefined; below: Record<string, string>; onChange: (texts: Record<string, string>) => void }) {

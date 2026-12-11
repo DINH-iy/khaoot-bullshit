@@ -1,7 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { authoredGraphs, AuthoredGraphsSchema, DraftSchema, graphDataKey, type AuthoredGraph, type Draft, type GraphData } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
-import { GRAPH_TEXTS } from '../../minigames/draw-the-graph/graph.text.js';
 import { GraphDataImport } from '../scene/fields/graph-data-import.js';
 import { addStoredGraphs, storedGraphs } from './stored-graphs.js';
 import { PageButtons } from '../../ui/paged-result-list.js';
@@ -13,7 +12,6 @@ import { GraphPreviewButton, GraphPreviewDialog } from '../scene/fields/graph-pr
 import { GraphFields } from '../scene/fields/graph-fields.js';
 import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
 import type { DraftState } from '../shell/use-draft.js';
-import { GRAPH_LIBRARY_TEXTS } from './graph-library.text.js';
 import './graph-library.css';
 
 const PAGE_SIZE = 12;
@@ -44,8 +42,8 @@ function replaceGraph(definition: Definition, entry: AuthoredGraph, graph?: Grap
 }
 
 export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () => void }) {
-  const t = useTexts(GRAPH_LIBRARY_TEXTS);
-  const graphText = useTexts(GRAPH_TEXTS);
+  const t = useTexts('graph-library');
+  const graphText = useTexts('draw-the-graph');
   const title = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);

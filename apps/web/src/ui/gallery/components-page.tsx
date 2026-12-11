@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
+import { useTexts } from '../../i18n/texts.js';
 import { Button } from '../button.js';
 import { SwitchRow } from '../switch-row.js';
 import { Segmented } from '../segmented.js';
@@ -16,19 +16,6 @@ import { CopyButton, SwapIcon, TurnIcon } from '../state-icons.js';
 import { CountUp, useListMotion } from '../motion-hooks.js';
 import { Dropdown } from '../dropdown.js';
 import './components-page.css';
-
-// The examples are the canvas's own (page 00, “Components”), in English; only the page around them is translated.
-const TEXTS = defineTexts('components page', {
-  title: 'Components', intro: 'The shared parts of the app, as on canvas page 00. Every screen builds from these.', light: 'Light', dark: 'Dark',
-  colours: 'Colour tokens', buttons: 'Button', controls: 'Switch, segmented, stepper', rows: 'List row', toasts: 'Toast & avatar stack', dialogs: 'Dialog and phone sheet', covers: 'Minigame covers', motion: 'Motion',
-}, {
-  nl: { title: 'Onderdelen', intro: 'De gedeelde onderdelen van de app, zoals op canvaspagina 00. Elk scherm is hiermee gebouwd.', light: 'Licht', dark: 'Donker',
-    colours: 'Kleurtokens', buttons: 'Knop', controls: 'Schakelaar, segmenten, stapper', rows: 'Lijstregel', toasts: 'Melding en gezichten', dialogs: 'Dialoog en telefoonpaneel', covers: 'Minigame-covers', motion: 'Beweging' },
-  de: { title: 'Bausteine', intro: 'Die gemeinsamen Bausteine der App, wie auf Canvas-Seite 00. Jeder Bildschirm baut darauf auf.', light: 'Hell', dark: 'Dunkel',
-    colours: 'Farbtokens', buttons: 'Schaltfläche', controls: 'Schalter, Segmente, Stepper', rows: 'Listenzeile', toasts: 'Meldung und Gesichter', dialogs: 'Dialog und Handy-Panel', covers: 'Minispiel-Cover', motion: 'Bewegung' },
-  ro: { title: 'Componente', intro: 'Părțile comune ale aplicației, ca pe pagina 00 a planșei. Fiecare ecran e construit din ele.', light: 'Luminos', dark: 'Întunecat',
-    colours: 'Tokenuri de culoare', buttons: 'Buton', controls: 'Comutator, segmente, pas cu pas', rows: 'Rând de listă', toasts: 'Notificare și fețe', dialogs: 'Dialog și panou de telefon', covers: 'Coperți de minijocuri', motion: 'Mișcare' },
-});
 
 const SWATCHES = ['bg', 'panel', 'soft', 'border', 'text', 'muted', 'accent', 'accent-soft', 'warn'];
 const PEOPLE = ['Mila', 'Joris', 'Sam', 'Noor', 'Eva', 'Tom', 'Daan', 'Lotte', 'Bram'].map(name => ({ name }));
@@ -47,7 +34,7 @@ function Swatch({ name }: { name: string }) {
 }
 
 export function ComponentsPage() {
-  const t = useTexts(TEXTS);
+  const t = useTexts('components-page');
   return <main className="components-page">
     <header><h1>{t('title')}</h1><p>{t('intro')}</p></header>
     <div className="components-halves">
@@ -60,7 +47,7 @@ export function ComponentsPage() {
 }
 
 function Library() {
-  const t = useTexts(TEXTS);
+  const t = useTexts('components-page');
   const [scores, setScores] = useState(true); const [breaks, setBreaks] = useState(false);
   const [cards, setCards] = useState<'all' | 'advance' | 'timed'>('advance'); const [quick, setQuick] = useState(30);
   const [picked, setPicked] = useState(true);
@@ -143,7 +130,7 @@ function Library() {
 const SCORES = [['Mila', 3400], ['Joris', 3110], ['Sam', 2950], ['Noor', 2700], ['Eva', 2520]] as const;
 /** The motion rules to try: icons that show their state, copy → check, a count-up, rows that move, a dropdown that grows from its button. */
 function MotionCard() {
-  const t = useTexts(TEXTS);
+  const t = useTexts('components-page');
   const [open, setOpen] = useState(false); const [playing, setPlaying] = useState(false);
   const [points, setPoints] = useState(1200);
   const [order, setOrder] = useState<string[]>(SCORES.map(([name]) => name));

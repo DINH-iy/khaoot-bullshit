@@ -1,16 +1,8 @@
 import { POOL_START_MAX_PERCENT, POOL_START_MIN_PERCENT, PoolStartSchema, type PoolStart } from '@party/contracts';
-import { defineTexts, useTexts } from '../../i18n/texts.js';
-
-export const POOL_START_TEXTS = defineTexts('pool-start', {
-  side: 'Starting side', left: 'Left', right: 'Right', random: 'Random', line: 'Starting line (% from edge)', lineShort: 'Starting line',
-}, {
-  nl: { side: 'Startkant', left: 'Links', right: 'Rechts', random: 'Willekeurig', line: 'Startlijn (% vanaf rand)', lineShort: 'Startlijn' },
-  de: { side: 'Startseite', left: 'Links', right: 'Rechts', random: 'Zufällig', line: 'Startlinie (% vom Rand)', lineShort: 'Startlinie' },
-  ro: { side: 'Partea de start', left: 'Stânga', right: 'Dreapta', random: 'Aleatoriu', line: 'Linia de start (% de la margine)', lineShort: 'Linia de start' },
-});
+import { useTexts } from '../../i18n/texts.js';
 
 export function PoolStartFields({ value, onChange, lineLabel }: { value: PoolStart; lineLabel?: string; onChange: (start: PoolStart) => void }) {
-  const t = useTexts(POOL_START_TEXTS);
+  const t = useTexts('pool-start');
   return <>
     <label>{t('side')}<select value={value.side} onChange={event => {
       const parsed = PoolStartSchema.safeParse({ ...value, side: event.currentTarget.value });

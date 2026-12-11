@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { UI_TEXTS } from './components.text.js';
 import { clampValue, parseTyped, stepValue } from './stepper.js';
 import './components.css';
 
@@ -12,7 +11,7 @@ import './components.css';
 export function StepperRow({ label, hint, value, onChange, step = 1, min, max, unit, disabled = false }: {
   label: string; hint?: string; value: number; onChange: (value: number) => void; step?: number; min?: number; max?: number; unit?: string; disabled?: boolean;
 }) {
-  const t = useTexts(UI_TEXTS);
+  const t = useTexts('ui-components');
   const hintId = useId();
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);

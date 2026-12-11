@@ -2,11 +2,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { PrefabListSchema, PrefabSchema, type PrefabContent, type PrefabSummary } from '@party/contracts';
 import { roomApi } from '../../room/api.js';
 import { Icon } from './icons.js';
-import { translate } from '../../i18n/texts.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import { marked } from '../../i18n/rich.js';
 import { MINIGAME_GROUPS } from './minigame-groups.js';
-import { CONTROLS_TEXTS } from './controls.text.js';
-const t = (key: keyof typeof CONTROLS_TEXTS.en, values?: Record<string, string | number>) => translate(CONTROLS_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-controls'>, values?: Record<string, string | number>) => translate('editor-controls', key, values);
 import { SCENE_GROUPS, SCENE_TYPES, SCENE_VARIANTS, type SceneType } from '../model.js';
 
 export interface SceneChoice { type: SceneType; variant?: string }

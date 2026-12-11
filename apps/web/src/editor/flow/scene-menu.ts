@@ -1,9 +1,8 @@
 import type { MenuAction } from '../controls/action-menu.js';
-import { translate } from '../../i18n/texts.js';
-import { FLOW_TEXTS } from './flow.text.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import { editingLabel, modLabel, type ZoomShortcuts } from './zoom-shortcuts.js';
 
-const t = (key: keyof typeof FLOW_TEXTS.en, values?: Record<string, string | number>) => translate(FLOW_TEXTS, key, values);
+const t = (key: TextKeyOf<'editor-flow'>, values?: Record<string, string | number>) => translate('editor-flow', key, values);
 
 /** What the right-clicked scenes are: one scene, or several (a selection or a group), and what can be done with them. */
 export interface SceneMenuFacts { count: number; isStart: boolean; readOnly: boolean; canPaste: boolean; oneGroup: boolean; anyGrouped: boolean; openInFlow?: string }

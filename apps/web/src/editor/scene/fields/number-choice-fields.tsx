@@ -1,21 +1,12 @@
 import type { NumberChoice } from '@party/contracts';
-import { defineTexts, useTexts } from '../../../i18n/texts.js';
+import { useTexts } from '../../../i18n/texts.js';
 import { Segmented } from '../../controls/segmented.js';
-
-export const NUMBER_CHOICE_TEXTS = defineTexts('minigame number settings', {
-  target: 'Target percentage', count: 'Dot count', overlap: 'Allow slight overlap', random: 'Random', exact: 'Exact',
-  range: 'Random range', minimum: 'Minimum', maximum: 'Maximum',
-}, {
-  nl: { target: 'Doelpercentage', count: 'Aantal stippen', overlap: 'Lichte overlap toestaan', random: 'Willekeurig', exact: 'Vast', range: 'Willekeurig bereik', minimum: 'Minimum', maximum: 'Maximum' },
-  de: { target: 'Zielprozentsatz', count: 'Punktanzahl', overlap: 'Leichte Überlappung zulassen', random: 'Zufällig', exact: 'Fest', range: 'Zufallsbereich', minimum: 'Minimum', maximum: 'Maximum' },
-  ro: { target: 'Procent țintă', count: 'Număr de puncte', overlap: 'Permite suprapunerea ușoară', random: 'Aleatoriu', exact: 'Fix', range: 'Interval aleatoriu', minimum: 'Minim', maximum: 'Maxim' },
-});
 
 export function NumberChoiceFields({ label, value, min, max, initial, range, onChange }: {
   label: string; value?: NumberChoice | undefined; min: number; max: number; initial: number;
   range: readonly [number, number]; onChange: (value: NumberChoice | undefined) => void;
 }) {
-  const t = useTexts(NUMBER_CHOICE_TEXTS);
+  const t = useTexts('minigame-number-settings');
   const input = (label: string, number: number, update: (next: number) => void) =>
     <label>{label}<input type="number" min={min} max={max} step={1} value={number} onChange={event => {
       const next = event.currentTarget.valueAsNumber;

@@ -6,17 +6,15 @@ import type { Definition, Stage } from '../model.js';
 import type { Scope } from './layer.js';
 import { answerFit } from '../../room/answer-fit.js';
 import { CorrectRoundAnswer, OwnRoundPoints, RoundResultsCard } from '../../room/results.js';
-import { translate } from '../../i18n/texts.js';
-import { LOOK_TEXTS } from './look.text.js';
-const tx = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
+const tx = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 import { Mark } from '../../presentation/mark-icons.js';
 import { ScenePreview } from '../scene/scene-preview.js';
 import { TimerReadout } from '../../room/stage-timer.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
-import { FIELDS_TEXTS } from '../scene/fields.text.js';
 
 type Moment_ = 'scene' | 'join' | 'lobby' | 'question' | 'saved' | 'results' | 'scores';
-const MOMENTS_SHOWN = { scene: 'vScene', join: 'vJoin', lobby: 'vLobby', question: 'vQuestion', saved: 'vSaved', results: 'vResults', scores: 'vScores' } as const satisfies Record<Moment_, keyof typeof LOOK_TEXTS.en>;
+const MOMENTS_SHOWN = { scene: 'vScene', join: 'vJoin', lobby: 'vLobby', question: 'vQuestion', saved: 'vSaved', results: 'vResults', scores: 'vScores' } as const satisfies Record<Moment_, TextKeyOf<'editor-look'>>;
 const PLAYS: Record<Moment_, { moment: Moment; list: boolean }> = { scene: { moment: 'sceneEnter', list: false }, join: { moment: 'sceneEnter', list: false }, lobby: { moment: 'lobbyJoin', list: false }, question: { moment: 'answersEnter', list: true }, saved: { moment: 'answerSaved', list: false }, results: { moment: 'reveal', list: true }, scores: { moment: 'scoreboard', list: true } };
 
 /** A question to show: the scene being styled, or else the first question in the game, or else an example. */
@@ -80,7 +78,7 @@ export function LookPreview({ definition, scope, style, className, selected, own
                 </RoundResultsCard>}
             </section>}
         </div></div></figure>}
-      {device === 'phone' && <PhoneFrame className="look-phone" caption={tx('phone')} pickerLabel={translate(FIELDS_TEXTS, 'phoneModel')}>
+      {device === 'phone' && <PhoneFrame className="look-phone" caption={tx('phone')} pickerLabel={translate('editor-fields', 'phoneModel')}>
         <div className={`room room-player room-preview ${className}`} style={style}><div ref={phoneRef} className="preview-body">
           {shown === 'join' ? <section className="join-card"><p className="brand">party<span>.</span></p><h2>{t('join.title')}</h2><p className="room-game">{definition.title}</p>
             <label>{t('join.code')}<input className="code-input" readOnly value="ABC-123" /></label><label>{t('join.name')}<input readOnly value="Sam" /></label><button className="primary" type="button">{t('join.button')}</button></section>

@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { BRICK_MAX_SECONDS, BrickRaceSettingsSchema, brickMap, type BrickRaceSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
-import { BRICK_TEXTS } from './brick-rally.text.js';
 import { BrickMapPreview, BrickRallyBoard } from './board.js';
 import { BrickMapFields } from './map-fields.js';
 import { BrickRaceRuleFields } from './rule-fields.js';
@@ -13,7 +12,7 @@ function savedMap(): BrickRaceSettings {
 }
 
 export function BrickRallySolo({ onClose }: { onClose: () => void }) {
-  const t = useTexts(BRICK_TEXTS);
+  const t = useTexts('brick-rally');
   const title = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [settings, setSettings] = useState(savedMap);

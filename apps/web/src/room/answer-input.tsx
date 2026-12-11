@@ -6,9 +6,8 @@ import { answerFit } from './answer-fit.js';
 import { answerMark, choiceLayout, tileColumns } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
 import { useLook } from '../presentation/look.js';
-import { translate } from '../i18n/texts.js';
-import { PLAY_TEXTS } from './play.text.js';
-const p = (key: keyof typeof PLAY_TEXTS.en, values?: Record<string, string | number>) => translate(PLAY_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../i18n/texts.js';
+const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { Mark } from '../presentation/mark-icons.js';
 import { NumberGuess, startGuess } from './number-input.js';
 
@@ -48,7 +47,7 @@ export function AnswerInput({ sessionId, input, draft, onChange, legend, route =
     // A question (canvas page 17): tiles two across (three answers under each other), or a list; the author's layout, else by the number of answers.
     const tiles = choiceLayout(input) === 'tiles';
     // (The grid is a box inside the fieldset: a fieldset does not stretch its rows to the height it is given.)
-    return <fieldset className={tiles ? 'tiles q-answers' : 'q-answers'}><legend>{legend}</legend><div className={tiles ? 'q-tiles' : 'q-list'} data-columns={tiles ? tileColumns(input.options.length) : undefined} data-saved={saved || undefined}>{input.options.map((option, index) => {
+    return <fieldset className={tiles ? 'tiles q-answers' : 'q-answers'}><legend>{legend}</legend><div className={tiles ? 'q-tiles' : 'q-list'} data-fit-same data-columns={tiles ? tileColumns(input.options.length) : undefined} data-saved={saved || undefined}>{input.options.map((option, index) => {
       const on = draft.text === option.key; const mark = answerMark(theme, index, input.options.length);
       return <label className={tiles ? 'tile' : 'choice q-row'} key={option.key} data-on={on || undefined} data-fit-text={tiles ? 'line' : undefined}>
         <input type="radio" name="answer" value={option.key} checked={on} disabled={locked} onChange={() => pick(option.key)} />

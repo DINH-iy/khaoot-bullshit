@@ -35,7 +35,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 
 **Everywhere**
 - Board icons spot by spot: not yet compared in Game settings parts, Look parts, host and room screens and the phone dock (the boards' `data-i` emoji each stand for a Lucide icon; style.md says how). Emoji still used as UI icons in admin (leaderboard titles, with 9.x), game symbols, a few editor spots and the minigames' own marks (undercover's speaker, the bus game's drinks, with step 5); the room, side games, teams, media and drawing ones were replaced on 11 Dec.
-- Language pass: texts from step 3.7 on are English only (nl/de/ro hold the English words); steps 2.1–3.6 have real translations to review. Game settings part names are English in every language. Unused texts (`openRoomLabel`, `codeCopied`, `copyCodeLabel`, old shell texts) and the old `.app-logo-*` / `.app-navigation*` rules go in the same pass.
+- Language pass, in `apps/web/src/i18n/texts.json` (since 11 Dec every app text is in that one file): texts from step 3.7 on are English only (nl/de/ro hold the English words; `npm run texts:missing nl` lists them, about 1,700 per language); steps 2.1–3.6 have real translations to review. Game settings part names are English in every language. The 132 texts no code uses are listed in `apps/web/test/i18n/known-unused.ts` (`codeCopied`, `copyCodeLabel`, most old arcade and shell texts); they and the old `.app-logo-*` / `.app-navigation*` rules go with the clean-up.
 
 ## 3. Not compared with their boards yet
 
@@ -47,6 +47,9 @@ Not checked at all: a real phone; the team game, minigames, drawing and picture 
 
 **Failing**
 - `scene-media.spec` › *a song goes on the game's playlist…* (“Advanced mix” order): settle with the mixer (6.5).
+- `host-controls.spec` › *Undo takes back…* and *a step the server…*: the host's *Answers closed* / *Not confirmed yet…* toasts are not found (host screens, not the canvas or the phones).
+- `timer-clock.spec` › *the timer can…*: after time is up the host has *Reveal results*, not *Next*, so the test waits for *Next*.
+- `scene-text.spec` › *slide text, blank lines and selected letters…*: a challenge's text is weight 700 on the editor's canvas and 800 in the room (the room draws a challenge in the board layout, the canvas does not yet). It used to stop earlier, where the question ran over the text box under it (fixed 11 Dec).
 - `languages.spec` › *the editor's frame in Dutch*: the Help dialog's tabs and headings are English only since it was rebuilt (the test expects “Sneltoetsen”): with the language pass.
 
 **Not run since the latest changes**: the other minigame files, roles; the phone project ran only question-stage, round-extras and connection-states (10 Dec).

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useTexts } from '../i18n/texts.js';
-import { SETTINGS_TEXTS } from './room-settings.text.js';
 
 /**
  * One setting as a row (boards HostRoomSettings*): the name and a short line under it on the left, the switch on the
@@ -10,7 +9,7 @@ import { SETTINGS_TEXTS } from './room-settings.text.js';
 export function SettingToggle({ label, checked, onChange, disabled, hint, locked, children }: {
   label: string; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; hint?: string; locked?: boolean; children?: ReactNode;
 }) {
-  const t = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('room-settings');
   const row = <label className="room-toggle">
     <span className="room-toggle-copy"><span>{label}{locked && <em className="room-toggle-badge">{t('setByGame')}</em>}</span>{hint && <small>{hint}</small>}</span>
     <input className="room-toggle-track" type="checkbox" role="switch" aria-label={label} aria-checked={checked} checked={checked} disabled={disabled || locked}
@@ -24,7 +23,7 @@ export function SettingToggle({ label, checked, onChange, disabled, hint, locked
 export function Stepper({ label, value, unit, min, max, step = 1, onChange, disabled, small }: {
   label: string; value: number; unit?: string; min: number; max: number; step?: number; onChange: (value: number) => void; disabled?: boolean; small?: boolean;
 }) {
-  const t = useTexts(SETTINGS_TEXTS);
+  const t = useTexts('room-settings');
   const go = (next: number) => { const clamped = Math.min(max, Math.max(min, next)); if (clamped !== value) onChange(clamped); };
   return <span className={`room-stepper${small ? ' is-small' : ''}`} role="group" aria-label={label}>
     <button type="button" aria-label={t('less', { name: label })} disabled={disabled || value <= min} onClick={() => go(value - step)}>−</button>

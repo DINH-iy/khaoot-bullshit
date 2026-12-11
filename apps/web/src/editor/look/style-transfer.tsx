@@ -2,34 +2,9 @@ import { useRef, useState } from 'react';
 import { GameStyleFileSchema } from '@party/contracts';
 import type { Definition } from '../model.js';
 import { layerOf } from './layer.js';
-import { defineTexts, translate } from '../../i18n/texts.js';
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
 
-const labels = defineTexts('game-style-json', {
-  paste: 'Paste JSON', pasteBlocked: 'Clipboard unavailable. Paste directly into the text field.', empty: 'The clipboard contains no text.',
-  copy: 'Copy JSON', copied: 'Style JSON copied.', blocked: 'Clipboard access was blocked. Use Export JSON.',
-  title: 'Game style JSON', download: 'Export JSON', input: 'Paste style JSON', upload: 'Open JSON file', apply: 'Apply style',
-  hint: 'Includes the whole game look and matching scene parts. Fonts and media use library references.',
-  invalid: 'Check the file. A version 1 game style JSON object is required.', done: 'Game style imported.',
-}, { nl: {
-  paste: 'JSON plakken', pasteBlocked: 'Klembord niet beschikbaar. Plak rechtstreeks in het tekstveld.', empty: 'Het klembord bevat geen tekst.',
-  copy: 'JSON kopiëren', copied: 'Stijl-JSON gekopieerd.', blocked: 'Klembordtoegang is geblokkeerd. Gebruik JSON exporteren.',
-  title: 'Spelstijl als JSON', download: 'JSON exporteren', input: 'Plak stijl-JSON', upload: 'JSON-bestand openen', apply: 'Stijl toepassen',
-  hint: 'Bevat de spelstijl en bijpassende scèneonderdelen. Lettertypen en media verwijzen naar de bibliotheek.',
-  invalid: 'Controleer het bestand. Een spelstijl in JSON-formaat met versie 1 is vereist.', done: 'Spelstijl geïmporteerd.',
-}, de: {
-  paste: 'JSON einfügen', pasteBlocked: 'Zwischenablage nicht verfügbar. Füge den Text direkt ins Textfeld ein.', empty: 'Die Zwischenablage enthält keinen Text.',
-  copy: 'JSON kopieren', copied: 'Stil-JSON kopiert.', blocked: 'Zugriff auf die Zwischenablage blockiert. Verwende JSON exportieren.',
-  title: 'Spielstil als JSON', download: 'JSON exportieren', input: 'Stil-JSON einfügen', upload: 'JSON-Datei öffnen', apply: 'Stil anwenden',
-  hint: 'Enthält den Spielstil und passende Szenenteile. Schriften und Medien verweisen auf die Bibliothek.',
-  invalid: 'Eine Spielstil-JSON-Datei der Version 1 ist erforderlich.', done: 'Spielstil importiert.',
-}, ro: {
-  paste: 'Lipește JSON', pasteBlocked: 'Clipboard indisponibil. Lipește direct în câmpul de text.', empty: 'Clipboardul nu conține text.',
-  copy: 'Copiază JSON', copied: 'Stilul JSON a fost copiat.', blocked: 'Accesul la clipboard a fost blocat. Folosește Exportă JSON.',
-  title: 'Stilul jocului în JSON', download: 'Exportă JSON', input: 'Lipește stilul JSON', upload: 'Deschide fișierul JSON', apply: 'Aplică stilul',
-  hint: 'Include stilul jocului și părțile scenelor corespunzătoare. Fonturile și fișierele media folosesc referințe la bibliotecă.',
-  invalid: 'Este necesar un obiect JSON de stil de joc cu versiunea 1.', done: 'Stil importat.',
-} });
-const t = (key: keyof typeof labels.en) => translate(labels, key);
+const t = (key: TextKeyOf<'game-style-json'>) => translate('game-style-json', key);
 
 export function StyleTransfer({ definition, readOnly, apply }: { definition: Definition; readOnly: boolean; apply: (next: Definition) => void }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);

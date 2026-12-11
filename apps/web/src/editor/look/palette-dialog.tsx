@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { FullTheme } from '@party/contracts';
-import { translate } from '../../i18n/texts.js';
-import { LOOK_TEXTS } from './look.text.js';
-const t = (key: keyof typeof LOOK_TEXTS.en, values?: Record<string, string | number>) => translate(LOOK_TEXTS, key, values);
+import { translate, type TextKeyOf } from '../../i18n/texts.js';
+const t = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 import { applyPalette, namedColors, parsePaletteFile, parsePaletteText, toAse, toHexList, toTokens } from './palette.js';
 
 type Colors = FullTheme['colors'];

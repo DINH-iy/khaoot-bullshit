@@ -1,7 +1,8 @@
 import { MINIGAME_KEYS } from '@party/contracts';
 import { COLUMN_STEP, addScene, connect, deleteScene, isRoute, snap, updateStage, type Definition, type Node, type SceneType, type Stage } from '../model.js';
 import type { IconName } from '../controls/icons.js';
-import type { SimpleKey } from './simple.text.js';
+import type { TextKeyOf } from '../../i18n/texts.js';
+type SimpleKey = TextKeyOf<'editor-simple'>;
 
 // The Simple editor's view of a game: its parts in one line. Everything here writes the same definition the full
 // editor does, so a game can move between the two.

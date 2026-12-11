@@ -5,15 +5,13 @@ import { Mark } from '../presentation/mark-icons.js';
 import { AnswerOptionLabel } from '../presentation/scene-text.js';
 import { useLook, useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
-import { translate } from '../i18n/texts.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
-import { ROOM_TEXTS } from './room.text.js';
-import { PLAY_TEXTS } from './play.text.js';
 import { ownTeam } from './teams.js';
 import { placeChange } from './place-change.js';
 import './reveal-stage.css';
 
-const r = (key: keyof typeof ROOM_TEXTS.en, values?: Record<string, string | number>) => translate(ROOM_TEXTS, key, values);
+const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type ChoiceAnswer = Extract<NonNullable<NonNullable<Stage['reveal']>['answer']>, { kind: 'choice' }>;
 
@@ -80,14 +78,14 @@ export function RevealTiles({ state, stage, answer }: { state: RoomSnapshot; sta
   const rightIds = answer.correctIds ?? []; const faces = rightIds.flatMap(id => state.players.filter(player => player.id === id)).slice(0, 6);
   const fastest = faces[0]?.displayName;
   const rightCount = answer.counts.find(row => row.choiceKey === answer.correctChoiceKey)?.count ?? 0;
-  return <div className="r-reveal" role="region" aria-label={translate(PLAY_TEXTS, 'roundResults')}>
+  return <div className="r-reveal" role="region" aria-label={translate('play', 'roundResults')}>
     <ol className="r-tiles" data-many={options.length > 6 || undefined}>{options.map((option, index) => {
       const count = answer.counts.find(row => row.choiceKey === option.key)?.count ?? 0; const right = option.key === answer.correctChoiceKey; const mark = answerMark(theme, index, options.length);
       return <li key={option.key} className={`r-tile${quiz ? right ? ' right' : ' wrong' : ''}`} style={{ '--r-tile': `var(--a${index % 8 + 1})`, '--share': `${total ? Math.round(count / total * 100) : 0}%` } as CSSProperties}>
         <span className="r-tile-share" aria-hidden="true" />
         {mark !== null && <span className="answer-mark" aria-hidden="true"><Mark text={mark} /></span>}
         <span className="r-tile-label"><AnswerOptionLabel option={option} /></span>
-        <span className="r-tile-count">{translate(PLAY_TEXTS, count === 1 ? 'answerOne' : 'answerMany', { count })}
+        <span className="r-tile-count">{translate('play', count === 1 ? 'answerOne' : 'answerMany', { count })}
           {right && <span className="r-tile-tick"><Icon name="check" size={26} label={r('correctMark')} /></span>}</span>
       </li>; })}</ol>
     <p className="r-reveal-foot">{faces.length > 0 && <span className="r-reveal-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}

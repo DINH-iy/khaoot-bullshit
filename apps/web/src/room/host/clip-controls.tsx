@@ -1,7 +1,6 @@
 import type { MediaControl, MediaStatus, RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
-import { MEDIA_STAGE_TEXTS } from '../media-stage.text.js';
 import { formatRemaining } from '../stage-timer.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -15,7 +14,7 @@ const clock = (seconds: number) => formatRemaining(Math.max(0, seconds) * 1000);
 export function ClipControls({ stage, status, disabled, onControl }: {
   stage: Stage; status: MediaStatus | null; disabled: boolean; onControl: (action: MediaControl['action']) => void;
 }) {
-  const m = useTexts(MEDIA_STAGE_TEXTS);
+  const m = useTexts('media-stage');
   const current = status?.stageRunId === stage.id ? status : null;
   const state = current?.state ?? 'loading';
   const position = current?.position ?? 0; const duration = current?.duration ?? 0;

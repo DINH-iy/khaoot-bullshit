@@ -5,11 +5,9 @@ import { PeoplePager } from '../people/people-pager.js';
 import { newId, roomApi } from './api.js';
 import { Icon } from '../presentation/icons.js';
 import { rich } from '../i18n/rich.js';
-import { useTexts } from '../i18n/texts.js';
+import { useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { translate } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from './extras.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
-import { HOST_TEXTS } from './host.text.js';
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { faceColour, initial } from '../ui/faces.js';
 
 // People in a room, for players without their personal key at hand (server: rooms/room-people.ts).
@@ -19,7 +17,7 @@ import { faceColour, initial } from '../ui/faces.js';
 const problems: Record<string, string> = {
   SEAT_DENIED: 'pDenied', SEAT_UNAVAILABLE: 'pGone', ROOM_NOT_AVAILABLE: 'noRoom', RATE_LIMITED: 'tooMany', NAME_TAKEN: 'pTaken', FORBIDDEN: 'pForbidden',
 };
-const explain = (cause: unknown) => x((problems[cause instanceof Error ? cause.message : ''] ?? 'unreachable') as keyof typeof EXTRAS_TEXTS.en);
+const explain = (cause: unknown) => x((problems[cause instanceof Error ? cause.message : ''] ?? 'unreachable') as TextKeyOf<'room-extras'>);
 type Waiting = { requestId: string; personId: string; name: string };
 const storageKey = (code: string) => `party_pick_${code}`;
 
@@ -73,7 +71,7 @@ function useHostAction(onError: (message: string) => void) {
 
 /** Phones asking to sign in as one of the added people, in the host panel (nothing when there are none). */
 export function NameRequests({ state, sessionId, onError }: { state: RoomSnapshot; sessionId: string; onError: (message: string) => void }) {
-  const { busy, act } = useHostAction(onError); const h = useTexts(HOST_TEXTS);
+  const { busy, act } = useHostAction(onError); const h = useTexts('host');
   const requests = state.nameRequests ?? []; if (!requests.length) return null;
   const name = (personId: string) => state.expected?.find(person => person.personId === personId)?.name ?? h('someone');
   return <div className="seat-requests" role="region" aria-label={h('nameRequests')}><h3>{h('whoIsThis')}</h3><ul className="plain-list">{requests.map(request => {
@@ -86,7 +84,7 @@ export function NameRequests({ state, sessionId, onError }: { state: RoomSnapsho
 
 /** Players sheet: the people added to this room (with their code and whether they are in), and a picker to add more. */
 export function ExpectedPeople({ state, sessionId, onError }: { state: RoomSnapshot; sessionId: string; onError: (message: string) => void }) {
-  const { busy, act } = useHostAction(onError); const h = useTexts(HOST_TEXTS);
+  const { busy, act } = useHostAction(onError); const h = useTexts('host');
   const expected = useMemo(() => state.expected ?? [], [state.expected]);
   const [keys, setKeys] = useState<Record<string, string>>({}); const [picking, setPicking] = useState(false);
   // The host is the owner, so the keys can be looked up (as on the People page); one request per person, once.
@@ -113,7 +111,7 @@ export function ExpectedPeople({ state, sessionId, onError }: { state: RoomSnaps
 /** The people (from the People page, a page at a time), to tick who is expected; a group (People → Groups) ticks all its members at once. */
 function PeoplePicker({ chosen, busy, onChange }: { chosen: string[]; busy: boolean; onChange: (personIds: string[]) => void }) {
   const paging = usePeoplePage(); const { data, search, setSearch, query } = paging;
-  const [groups, setGroups] = useState<PersonGroup[]>([]); const h = useTexts(HOST_TEXTS);
+  const [groups, setGroups] = useState<PersonGroup[]>([]); const h = useTexts('host');
   // Without groups (or when they cannot be loaded) the list of people works as before.
   useEffect(() => { void roomApi('/api/host/groups').then(data => setGroups(PersonGroupListSchema.parse(data).groups.filter(group => group.personIds.length > 0))).catch(() => undefined); }, []);
   const toggleGroup = (group: PersonGroup, add: boolean) => onChange(add ? [...new Set([...chosen, ...group.personIds])] : chosen.filter(id => !group.personIds.includes(id)));

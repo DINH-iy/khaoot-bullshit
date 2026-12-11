@@ -1,5 +1,5 @@
 import type { SceneTranslations } from '@party/contracts';
-import { LANGUAGES, type Language } from '../../i18n/language.js';
+import { GAME_LANGUAGE_NAMES, type GameLanguage } from '../../i18n/game-language.js';
 import { cardText, updateStage, type Definition, type Stage } from '../model.js';
 
 // Every text of a game that can be translated, and reading and writing one translation. A stage keeps its own
@@ -35,7 +35,7 @@ export function textRows(definition: Definition, order: string[]): TextRow[] {
   return rows;
 }
 
-export function translationOf(definition: Definition, row: TextRow, language: Language): string {
+export function translationOf(definition: Definition, row: TextRow, language: GameLanguage): string {
   const entry = ((definition.nodes.find(node => node.key === row.nodeKey)?.stages[row.stageIndex]?.['translations'] ?? {}) as SceneTranslations)[language];
   if (!entry) return '';
   if (row.field.startsWith('label:')) return entry.labels?.[row.field.slice(6)] ?? '';
@@ -43,7 +43,7 @@ export function translationOf(definition: Definition, row: TextRow, language: La
 }
 
 /** One stage with one translation set (or, empty, removed); empty entries and languages are left out, as the panel always did. */
-export function withTranslation(stage: Stage, language: Language, field: TextField, value: string): Stage {
+export function withTranslation(stage: Stage, language: GameLanguage, field: TextField, value: string): Stage {
   const translations = { ...((stage['translations'] ?? {}) as SceneTranslations) };
   const entry: Record<string, unknown> = { ...(translations[language] ?? {}) };
   if (field.startsWith('label:')) {
@@ -51,24 +51,24 @@ export function withTranslation(stage: Stage, language: Language, field: TextFie
     if (value.trim()) labels[field.slice(6)] = value; else delete labels[field.slice(6)];
     if (Object.keys(labels).length) entry['labels'] = labels; else delete entry['labels'];
   } else if (value.trim()) entry[field] = value; else delete entry[field];
-  if (Object.keys(entry).length) translations[language] = entry as NonNullable<SceneTranslations[Language]>; else delete translations[language];
+  if (Object.keys(entry).length) translations[language] = entry as NonNullable<SceneTranslations[GameLanguage]>; else delete translations[language];
   const next = { ...stage };
   if (Object.keys(translations).length) next['translations'] = translations; else delete next['translations'];
   return next;
 }
 
-export const setTranslation = (definition: Definition, row: TextRow, language: Language, value: string): Definition =>
+export const setTranslation = (definition: Definition, row: TextRow, language: GameLanguage, value: string): Definition =>
   updateStage(definition, row.nodeKey, row.stageIndex, stage => withTranslation(stage, language, row.field, value));
 
 /** The languages this game has at least one translated text in, in the app's order. */
-export function gameLanguages(definition: Definition): Language[] {
+export function gameLanguages(definition: Definition): GameLanguage[] {
   const used = new Set<string>();
   for (const node of definition.nodes) for (const stage of node.stages) for (const code of Object.keys((stage['translations'] ?? {}) as object)) used.add(code);
-  return (Object.keys(LANGUAGES) as Language[]).filter(code => used.has(code));
+  return (Object.keys(GAME_LANGUAGE_NAMES) as GameLanguage[]).filter(code => used.has(code));
 }
 
 /** Every text of one language gone, in every scene. */
-export function withoutLanguage(definition: Definition, language: Language): Definition {
+export function withoutLanguage(definition: Definition, language: GameLanguage): Definition {
   return { ...definition, nodes: definition.nodes.map(node => ({ ...node, stages: node.stages.map(stage => {
     const translations = (stage['translations'] ?? {}) as SceneTranslations; if (!translations[language]) return stage;
     const kept = { ...translations }; delete kept[language]; const next = { ...stage };

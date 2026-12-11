@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { UI_TEXTS } from './components.text.js';
 import './components.css';
 
 /**
@@ -11,7 +10,7 @@ import './components.css';
 export function SwitchRow({ label, hint, on, onChange, disabled = false, locked, surface = 'desktop' }: {
   label: string; hint?: string; on: boolean; onChange: (on: boolean) => void; disabled?: boolean; locked?: string; surface?: 'desktop' | 'phone';
 }) {
-  const t = useTexts(UI_TEXTS);
+  const t = useTexts('ui-components');
   const labelId = useId(); const hintId = useId();
   const off = disabled || Boolean(locked);
   return <div className={`ui-control-row${surface === 'phone' ? ' phone' : ''}${disabled ? ' disabled' : ''}`}>

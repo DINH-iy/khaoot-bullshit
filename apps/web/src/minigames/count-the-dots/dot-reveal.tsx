@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { type DotPattern, type RevealEasing } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
-import { CONTROL_TEXTS } from '../shared/controls.text.js';
 import { DotBoard } from './count-dots.js';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -26,7 +25,7 @@ function curveAt(progress: number, easing: Exclude<RevealEasing, 'instant'>) {
 export function DotReveal({ pattern, startedAt, offset, easing, children }: {
   pattern: DotPattern; startedAt: string; offset: number; easing: RevealEasing; children?: ReactNode;
 }) {
-  const t = useTexts(CONTROL_TEXTS);
+  const t = useTexts('controls');
   const total = pattern.length;
   const start = Date.parse(startedAt);
   // Large patterns reveal several dots per frame so the standings stay prompt.

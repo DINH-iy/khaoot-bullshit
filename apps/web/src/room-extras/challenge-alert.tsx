@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import type { Challenge, RoomSnapshot } from '@party/contracts';
-import { translate } from '../i18n/texts.js';
-import { EXTRAS_TEXTS } from '../room/extras.text.js';
+import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { rich } from '../i18n/rich.js';
-import { BRICK_CHALLENGE_TEXTS } from '../side-games/brick-challenge.text.js';
-import { gameName } from '../presentation/catalog.text.js';
-const x = (key: keyof typeof EXTRAS_TEXTS.en, values?: Record<string, string | number>) => translate(EXTRAS_TEXTS, key, values);
+import { gameName } from '../presentation/game-names.js';
+const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { chips, isMyTurn } from '../side-games/side-api.js';
 
 /** What the alert is about: someone challenged you, or it is your move. */
@@ -28,7 +26,7 @@ export function ChallengeAlert({ state, challenges, needed, onOpen }: { state: R
   const game = gameName(challenge.game);
   return <div className="challenge-alert" role="alert">
     <span className="challenge-alert-icon" aria-hidden="true">⚔️</span>
-    <p>{rich(alert.kind === 'invite' ? x(challenge.stake ? 'challengesYouFor' : 'challengesYou', { game, ...(challenge.stake ? { stake: chips(challenge.stake) } : {}) }) : challenge.game === 'brick-rally' ? translate(BRICK_CHALLENGE_TEXTS, 'readyAlert') : x('yourMove', { game }), { name: <strong>{name}</strong> })}</p>
+    <p>{rich(alert.kind === 'invite' ? x(challenge.stake ? 'challengesYouFor' : 'challengesYou', { game, ...(challenge.stake ? { stake: chips(challenge.stake) } : {}) }) : challenge.game === 'brick-rally' ? translate('brick-rally-challenge', 'readyAlert') : x('yourMove', { game }), { name: <strong>{name}</strong> })}</p>
     <div className="challenge-alert-actions">
       {/* During a round side games are paused; the alert stays so it can be answered right after. */}
       <button type="button" className="small-button primary" disabled={needed} onClick={() => { setDismissed(keys => [...keys, alert.key]); onOpen(); }}>{x(needed ? 'afterRound' : 'open')}</button>

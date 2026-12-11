@@ -2,17 +2,11 @@ import { Dropdown } from '../ui/dropdown.js';
 import { useEffect, useState, type Ref } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
 import { Avatar } from '../players/avatar.js';
-import { BUILDER_TEXTS } from '../players/look-builder.text.js';
 import { sendPhoto } from '../players/look-builder.js';
 import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
-import { HOST_TEXTS } from './host.text.js';
-import { ROUND_CONTROL_TEXTS } from './round-control.text.js';
-import { ROOM_MANAGEMENT_TEXTS } from './room-management.text.js';
 import { roomApi } from './api.js';
 import { filterPlayers, HOST_LIST_SEARCH_FROM, type PlayerFilter } from '../ui/growing-lists.js';
-import { GROWING_TEXTS } from '../ui/growing-lists.text.js';
-import { HOST_ROOM_TEXTS } from './host/host-room.text.js';
 
 type Player = RoomSnapshot['players'][number];
 
@@ -20,10 +14,10 @@ export function HostPlayerList({ state, disabled, send, onError, listRef }: {
   state: RoomSnapshot; disabled: boolean; send: (type: string, extra: Record<string, unknown>) => void;
   onError: (message: string) => void; listRef?: Ref<HTMLUListElement>;
 }) {
-  const h = useTexts(HOST_TEXTS); const t = useTexts(ROOM_MANAGEMENT_TEXTS);
+  const h = useTexts('host'); const t = useTexts('roomManagement');
   const [editing, setEditing] = useState<string>();
   // Past 12 players: find a player by name, or show only those reconnecting.
-  const g = useTexts(GROWING_TEXTS);
+  const g = useTexts('growing-lists');
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState<PlayerFilter>('all');
   const searchable = state.players.length >= HOST_LIST_SEARCH_FROM;
   const shown = searchable ? filterPlayers(state.players, query, filter) : state.players;
@@ -65,7 +59,7 @@ export function HostPlayerList({ state, disabled, send, onError, listRef }: {
 
 /** Which player's phone may also run the game (Start, Close answers…) from the phone's own controls. */
 export function HostPhonePicker({ state, disabled, onError }: { state: RoomSnapshot; disabled: boolean; onError: (message: string) => void }) {
-  const rounds = useTexts(ROUND_CONTROL_TEXTS); const [assigning, setAssigning] = useState(false);
+  const rounds = useTexts('roundControls'); const [assigning, setAssigning] = useState(false);
   return <label className="host-phone-picker">{rounds('hostPhone')}
     <Dropdown disabled={disabled || assigning} value={state.hostPhonePlayerId ?? ''} onChange={value => {
       setAssigning(true);
@@ -81,7 +75,7 @@ export function HostPhonePicker({ state, disabled, onError }: { state: RoomSnaps
 export function PlayerTools({ player, state, disabled, send, onError }: {
   player: Player; state: RoomSnapshot; disabled: boolean; send: (type: string, extra: Record<string, unknown>) => void; onError: (message: string) => void;
 }) {
-  const h = useTexts(HOST_TEXTS); const t = useTexts(ROOM_MANAGEMENT_TEXTS); const hr = useTexts(HOST_ROOM_TEXTS);
+  const h = useTexts('host'); const t = useTexts('roomManagement'); const hr = useTexts('host-room');
   const sessionId = state.view.sessionId;
   const kick = (ban: boolean) => {
     if (ban && !confirm(t('banAsk', { name: player.displayName }))) return;
@@ -106,7 +100,7 @@ function PlayerModeration({ player, sessionId, disabled, change, onError, onBan 
   player: Player; sessionId: string; disabled: boolean; change: (fields: { displayName?: string; photoId?: string }) => void;
   onError: (message: string) => void; onBan?: () => void;
 }) {
-  const t = useTexts(ROOM_MANAGEMENT_TEXTS); const look = useTexts(BUILDER_TEXTS);
+  const t = useTexts('roomManagement'); const look = useTexts('look-builder');
   const [name, setName] = useState(player.displayName);
   const [uploading, setUploading] = useState(false);
   const [photoId, setPhotoId] = useState<string>();

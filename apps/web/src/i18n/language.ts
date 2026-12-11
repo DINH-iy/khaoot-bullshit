@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react';
+import data from './texts.json' with { type: 'json' };
 
 /**
  * The language of the app's own screens: the host menu, the host's room controls, the editor and the admin pages.
  * Chosen per browser, starting from the browser's own language. Rooms use this choice for built-in text
  * and any translations the game's author supplies.
+ * The list, with each language's own name, is `languages` in texts.json: adding a language there adds it here.
  */
-export const LANGUAGES = { en: 'English', nl: 'Nederlands', de: 'Deutsch', ro: 'Română' } as const;
+export const LANGUAGES: Readonly<Record<keyof typeof data.languages, string>> = data.languages;
 export type Language = keyof typeof LANGUAGES;
 export const isLanguage = (value: unknown): value is Language => typeof value === 'string' && Object.hasOwn(LANGUAGES, value);
 const KEY = 'party_ui_language';
@@ -25,8 +27,14 @@ const apply = () => { if (typeof document !== 'undefined') document.documentElem
 apply();
 
 export const currentLanguage = () => current;
-/** Switches every open screen of this browser tab at once, and remembers the choice in this browser. */
-export function chooseLanguage(language: Language) {
+// Fetches a language's texts before it shows (the browser build splits them per language, i18n/load-language.ts).
+let load: (language: Language) => Promise<void> = async () => {};
+export const setLanguageLoader = (loader: typeof load) => { load = loader; };
+/** Resolves once the starting language's texts are in: the app waits for it before its first screen. */
+export const languageReady = () => load(current);
+/** Switches every open screen of this browser tab at once (once its texts are in), and remembers the choice in this browser. */
+export async function chooseLanguage(language: Language) {
+  await load(language);
   current = language; apply();
   try { localStorage.setItem(KEY, language); } catch { /* still switched for this visit */ }
   for (const listener of listeners) listener();
