@@ -314,6 +314,10 @@
 .editor .scene-editor .scene-props .ed-unit { display: flex; align-items: center; height: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); font: 400 .75rem/1 var(--ui-font); color: var(--ui-muted); }
 .editor .scene-editor .scene-props .ed-unit input { flex: 1; min-width: 0; min-height: 0; height: 32px; padding: 0; border: 0; background: none; box-shadow: none; font-size: .875rem; }
 .editor .scene-editor .scene-props .ed-unit:focus-within { border-color: var(--ui-accent); box-shadow: var(--ui-focus-ring); }
+/* The box shows the focus (above): no second ring or spin arrows on the number inside it. */
+.editor .scene-editor .scene-props .ed-unit input:focus, .editor .flow-panel .ed-unit input:focus { outline: none; box-shadow: none; }
+.editor .scene-editor .scene-props .ed-unit input[type=number], .editor .flow-panel .ed-unit input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.editor .scene-editor .scene-props .ed-unit input::-webkit-inner-spin-button, .editor .flow-panel .ed-unit input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 /* Media: one dashed "add" until there is a file; where it sits only once there is one. */
 .editor .scene-editor .scene-props fieldset.media-field { margin: 0; padding: 0; border: 0; } .editor .scene-editor .scene-props fieldset.media-field > legend { display: none; }
 .editor .scene-editor .scene-props .media-field:not(:has(.actions .danger-icon)) .actions > .small-button.with-icon { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px; border: 1px dashed var(--ui-border-strong); border-radius: 10px; background: none; color: var(--ui-muted); font: 500 .875rem/1 var(--ui-font); }
@@ -560,8 +564,6 @@
 .duel-stage-pair b { font-size: max(18px, calc(4 * var(--cq, 1cqw))); color: var(--r-accent); }
 
 /* Board SceneCanvas footer: what the mouse and keys do with the selected item. */
-.scene-editor .canvas-hints { margin: 8px 0 0; text-align: center; color: var(--ui-muted); font-size: .72rem; visibility: hidden; }
-.scene-editor .canvas-hints[data-shown] { visibility: visible; }
 
 /* A drawing round (board SceneTypeDrawing): the strokes and Draw blind as rows, the doodle to finish as a card. */
 .scene-props .drawing-fields { display: grid; gap: 14px; }
@@ -690,3 +692,16 @@
   background-image: linear-gradient(to right, rgb(236 72 153 / .22) 1px, transparent 1px), linear-gradient(to bottom, rgb(236 72 153 / .22) 1px, transparent 1px);
   background-size: calc(100% / var(--canvas-grid)) calc(100% * 16 / 9 / var(--canvas-grid));
 }
+/* Example: the switch in the canvas tools (pressed: the accent, as a selected segment). */
+.editor .scene-editor .scene-canvas-tools .canvas-example { display: inline-flex; align-items: center; gap: 6px; height: 34px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
+.editor .scene-editor .scene-canvas-tools .canvas-example[aria-pressed="true"] { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+/* The line under the tools: hints in muted text; the Example and a warning as small badges. Always there, so the canvas does not jump. */
+.scene-editor .canvas-notes { display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; justify-content: center; gap: 8px; min-height: 24px; margin: -4px 0 0; font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.scene-editor .canvas-note { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 24px; padding: 0 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scene-editor .canvas-note strong { font-weight: 600; }
+.scene-editor .canvas-note.accent { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.scene-editor .canvas-note.warn { background: var(--ui-warn-bg); color: var(--ui-warn); cursor: help; }
+.scene-editor .canvas-note .app-icon { flex: none; }
+.scene-editor .canvas-note { flex: none; } .scene-editor .canvas-note.accent { flex: 0 1 auto; min-width: 0; }
+.scene-editor .canvas-note-hints { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scene-editor.on-phone .canvas-notes { order: 2; }

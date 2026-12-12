@@ -400,6 +400,12 @@
 @media (prefers-reduced-motion: reduce) { .ed-section > summary::before, .game-settings-panel details.game-settings > summary::before { transition: none; } }
 /* A boxed group's small heading sits inside the box, not on its edge. */
 .ed-section .places-fields { display: block; padding: 12px; }
+/* Judging criteria: a name, its points and a red remove per row. */
+.ed-section .criteria-fields { display: block; padding: 12px; border-radius: 10px; background: var(--e-bg); }
+.criteria-fields .criterion-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.editor .scene-props .criteria-fields .criterion-row > input { flex: 1; min-width: 0; height: 36px; min-height: 0; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); font-size: .875rem; }
+.editor .scene-props .criteria-fields .criterion-row > input:focus { border-color: var(--ui-accent); box-shadow: var(--ui-focus-ring); }
+.editor .criteria-fields .criterion-row .icon-button { flex: none; width: 36px; height: 36px; min-height: 36px !important; border-radius: 8px; }
 .ed-section .places-fields > legend { float: left; width: 100%; margin: 0 0 8px; }
 .ed-section .places-fields > legend + * { clear: both; }
 .ed-section .places-fields > * + * { margin-top: 10px; }
@@ -1099,8 +1105,10 @@
 }
 
 /* The toolbar over a selected item (board SceneCanvas): one row of small tools on a white card, ⋯ opens the rest. */
-.canvas-object-toolbar { position: fixed; z-index: 148; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: min(720px, calc(100vw - 16px));
+.canvas-object-toolbar { position: fixed; z-index: 148; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: min(768px, calc(100vw - 16px));
   padding: 4px; color: var(--e-text); background: var(--e-panel); border: 1px solid var(--e-border); border-radius: 11px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+/* Game settings open over the canvas: its toolbars wait underneath. */
+body:has(.game-settings-panel) .canvas-object-toolbar,
 .editor:has(.canvas-selection-tools) .canvas-object-toolbar:not(.canvas-selection-tools),
 .editor:has(.canvas-box-frame[data-dragging]) .canvas-object-toolbar { visibility: hidden; }
 .editor .canvas-object-toolbar :is(button, .canvas-selection-color) { display: inline-flex; align-items: center; justify-content: center; gap: 6px;

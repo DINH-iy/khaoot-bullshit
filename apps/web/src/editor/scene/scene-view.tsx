@@ -1,3 +1,8 @@
+import { exampleFill } from './placeholder-example.js';
+import { exampleTexts, unknownGames, usesPlaceholders } from './placeholder-check.js';
+import { fieldsOf } from '../shell/field-settings.js';
+import { PlaceholderExampleContext, PlaceholderFillContext } from '../../presentation/scene-text.js';
+import { PlaceholderCheck } from './placeholder-check.js';
 import { measureAnswerPlacement } from './fields/answer-option-handles.js';
 import { measureTextPlacement } from './fields/text-box-handles.js';
 import { hasItemPanel, SelectionPanel } from './selection-panel.js';
@@ -188,6 +193,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   };
   // Reset position / Reset layout (board SceneCanvas): one undo step each, with Undo in a toast and Ctrl/⌘ + Z.
   const toasts = useToasts(); const tools = useTexts('scene-canvas-tools'); const grid = useCanvasGrid();
+  // Example: the scene filled in with a made-up room (the canvas is a preview meanwhile).
+  const [example, setExample] = useState(false); const roomText = useTexts('room');
   const canvasItem: CanvasItem | undefined = selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
   const partStage = current.stages[index];
   // A text, answer or picture picked on the shared screen has the panel to itself (boards SceneCanvas…); the tabs come back after.
@@ -440,13 +447,26 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
           {CANVAS_GRIDS.map(size => <button key={size} type="button" aria-pressed={grid === size} onClick={() => setCanvasGrid(size)}>
             {tools(size === 0 ? 'gridOff' : size === 12 ? 'gridCoarse' : size === 24 ? 'gridMedium' : 'gridFine')}</button>)}
         </div>}
+        {/* Example: what the placeholders turn into, in a made-up room. Only when the scene has any. */}
+        {(example || usesPlaceholders(definition, current.stages[index])) && <button type="button" className="canvas-example ui-press" aria-pressed={example} title={tools('exampleHint')}
+          onClick={() => setExample(!example)}><Icon name="braces" size={15} />{tools('example')}</button>}
         <button type="button" className="try-scene ui-press" aria-haspopup={practiceOnly(tryStage) || !d.can('game.rehearse') ? 'dialog' : undefined} disabled={d.busy} aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{phone ? b('tryIt') : tryName}<kbd aria-hidden="true" data-key="T" /></button>
       </div>
-      <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
-        canvas={canvasDevice === 'sharedScreen' && !phone ? {
+      {/* One quiet line under the tools: how to move what is selected, the Example's room, a won:/lost: name that matches no scene. */}
+      <div className="canvas-notes">
+        {example ? <span className="canvas-note accent" role="status"><Icon name="braces" size={13} /><strong>{tools('exampleTitle')}</strong>{tools('exampleRoom')}{canvasDevice === 'phone' && ` · ${tools('examplePhone')}`}</span>
+          : !readOnly && !phone && canvasDevice === 'sharedScreen' && canvasItem && <span className="canvas-note-hints" aria-hidden="true">{tools('hints')}</span>}
+        {current.stages[index] && <PlaceholderCheck definition={definition} stage={current.stages[index]!} />}
+      </div>
+      <PlaceholderFillContext.Provider value={example && current.stages[index] ? exampleFill(exampleTexts(definition, current.stages[index]!), fieldsOf(definition),
+        canvasDevice === 'phone' ? { me: 'Bo', myTeam: 'Red' } : { me: roomText('placeholderEveryone'), myTeam: roomText('placeholderEveryTeam') },
+        unknownGames(definition, exampleTexts(definition, current.stages[index]!))) : null}>
+      <PlaceholderExampleContext.Provider value={example}>
+      <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
+        canvas={canvasDevice === 'sharedScreen' && !phone && !example ? {
           readOnly, selectedText: canvasText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, editMedia: () => editMedia(true), edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
         } : undefined} /></FitWidth>
-      {!readOnly && !phone && canvasDevice === 'sharedScreen' && <p className="canvas-hints" aria-hidden="true" data-shown={Boolean(canvasItem) || undefined}>{tools('hints')}</p>}
+      </PlaceholderExampleContext.Provider></PlaceholderFillContext.Provider>
       {problems.some(issue => issue.stageIndex === null || issue.stageIndex === index) && <p className="canvas-problem"><Icon name="triangle-alert" size={15} />{shownProblem!.message}
         {!readOnly && shownSmall && <button type="button" className="canvas-problem-fit" onClick={() => void fitText(shownSmall as FitTarget)}>
           <Icon name="sparkles" size={14} />{tools('suggestFit')}</button>}</p>}

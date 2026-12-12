@@ -1,0 +1,95 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import { closeRoundsByHand } from './helpers.js';
+
+const token = process.env['LOCAL_OWNER_TOKEN'];
+if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
+const criteria = { Naam: 3, Presentatie: 5, Smaak: 10 };
+
+test('the host gives each judging criterion to its winners, ties included, and the results list them', async ({ page: host, browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'Host and phones are separate contexts.');
+  test.setTimeout(60_000);
+  await host.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID(); const roomId = randomUUID();
+  const games = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
+  const text = JSON.stringify({ title: `Cocktails ${Date.now()}`, scenes: [{ id: 'mix', type: 'challenge', question: 'Cocktail ronde', criteria }] });
+  expect((await host.request.post(`${games}/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
+  const draft = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
+  expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
+  expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await host.goto(`${baseURL}/?room=${roomId}`);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  await closeRoundsByHand(host);
+
+  const phones = [];
+  try {
+    for (const name of ['Ada', 'Bo']) {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+      phones.push(context); const phone = await context.newPage();
+      await phone.goto(`${baseURL}/?code=${code}`);
+      await phone.getByLabel('Your name').fill(name);
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
+      await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
+    }
+    await host.getByRole('button', { name: 'Start the game' }).click();
+    await host.getByRole('button', { name: 'Close answers' }).click();
+
+    const panel = host.getByRole('group', { name: 'Judging categories' });
+    await expect(panel.getByRole('heading', { name: 'Smaak · 10 points' })).toBeVisible();
+    // Free points are not offered next to the criteria.
+    await expect(host.getByRole('group', { name: 'Judge players' })).toHaveCount(0);
+    const winners = (criterion: string) => panel.getByRole('group', { name: `Winners of ${criterion}` });
+    await winners('Naam').getByRole('button', { name: 'Ada' }).click();
+    await expect(winners('Naam').getByRole('button', { name: 'Ada' })).toHaveAttribute('aria-pressed', 'true');
+    // A tie on Smaak; Presentatie first given to Bo, then taken back.
+    await winners('Smaak').getByRole('button', { name: 'Ada' }).click();
+    await expect(winners('Smaak').getByRole('button', { name: 'Ada' })).toHaveAttribute('aria-pressed', 'true');
+    await winners('Smaak').getByRole('button', { name: 'Bo' }).click();
+    await expect(winners('Smaak').getByRole('button', { name: 'Bo' })).toHaveAttribute('aria-pressed', 'true');
+    await winners('Presentatie').getByRole('button', { name: 'Bo' }).click();
+    await expect(winners('Presentatie').getByRole('button', { name: 'Bo' })).toHaveAttribute('aria-pressed', 'true');
+    await winners('Presentatie').getByRole('button', { name: 'Bo' }).click();
+    await expect(winners('Presentatie').getByRole('button', { name: 'Bo' })).toHaveAttribute('aria-pressed', 'false');
+    await panel.screenshot({ path: test.info().outputPath('host-criteria.png') });
+
+    await host.getByRole('button', { name: 'Reveal results' }).click();
+    const list = host.getByRole('list', { name: 'Judging categories' });
+    await expect(list.getByRole('listitem').filter({ hasText: 'Naam · 3 points' })).toContainText('Ada');
+    await expect(list.getByRole('listitem').filter({ hasText: 'Smaak · 10 points' })).toContainText('Ada & Bo');
+    await expect(list.getByRole('listitem').filter({ hasText: 'Presentatie · 5 points' })).toContainText('Nobody');
+    const ada = await phones[0]!.pages()[0]!;
+    await expect(ada.getByRole('list', { name: 'Judging categories' })).toContainText('Ada & Bo');
+    await ada.screenshot({ path: test.info().outputPath('phone-results.png') });
+  } finally {
+    for (const context of phones) await context.close();
+  }
+});
+
+test('the editor sets judging criteria instead of free points', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'Desktop editor.');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID(); const headers = { 'x-party-request': '1', origin: baseURL! };
+  const text = JSON.stringify({ title: `Criteria editor ${Date.now()}`, scenes: [{ id: 'mix', type: 'challenge', question: 'Cocktail ronde', maxPoints: 10 }] });
+  expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
+  await page.goto(`${baseURL}/?edit=${gameId}`);
+  await page.getByRole('tab', { name: 'Scene editor' }).click();
+  const side = page.locator('.scene-props');
+  await side.getByRole('tab', { name: 'Points' }).click();
+  await side.getByRole('group', { name: 'How the host scores' }).getByRole('button', { name: 'Categories', exact: true }).click();
+  await expect(side.getByLabel('Most the host can give')).toHaveCount(0);
+  await side.getByRole('textbox', { name: 'Category 1' }).fill('Naam');
+  await side.getByRole('spinbutton', { name: 'Points for Naam' }).fill('3');
+  await side.getByRole('button', { name: 'Add category' }).click();
+  await side.getByRole('textbox', { name: 'Category 2' }).fill('Smaak');
+  await side.getByRole('spinbutton', { name: 'Points for Smaak' }).fill('10');
+  await expect(side.getByText('Categories: Naam 3 · Smaak 10')).toBeVisible();
+  await side.locator('.criteria-fields').screenshot({ path: test.info().outputPath('editor-criteria.png') });
+  // The saved draft carries them.
+  await expect.poll(async () => (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data.definition.nodes[0].stages[0].criteria?.map((entry: { name: string }) => entry.name)).toEqual(['Naam', 'Smaak']);
+  await side.getByRole('button', { name: 'Remove Smaak' }).click();
+  await expect(side.getByRole('textbox', { name: 'Category 2' })).toHaveCount(0);
+  await expect(side.getByRole('button', { name: 'Remove Naam' })).toBeDisabled();
+});

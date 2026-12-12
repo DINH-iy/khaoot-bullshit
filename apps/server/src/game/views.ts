@@ -2,11 +2,12 @@ import { ballotTally } from './scoring/ballot.js';
 import { introView, readExplain } from './explain.js';
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
+import { filledView, viewFill } from './placeholders.js';
 import { pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
-import { isVoteSource, judging, minigameRules, parseDefinition, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
+import { isVoteSource, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { readGraphPlayback } from '../minigames/draw-the-graph/playback.js';
@@ -99,6 +100,15 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
       const judged = current && stageEntry && judging(stageEntry) ? await tx.stageJudgment.findMany({ where: { stageRunId: current.id }, select: { playerId: true }, orderBy: { playerId: 'asc' } }) : [];
       const revealed = Boolean(current?.revealedAt);
+      // Judging criteria and who won each: the host sees them as given, everyone else once the round's results are shown.
+      const criteria = current && stageEntry ? stageCriteria(stageEntry) : null;
+      const criterionWins = criteria && (revealed || actor.data.role === 'host') ? await tx.scoreEntry.findMany({ where: { stageRunId: current!.id, kind: 'AWARD',
+        awardKey: { startsWith: `criterion:${current!.id}:` }, corrections: { none: { kind: 'REVERSAL' } } }, select: { awardKey: true, recipientPlayerId: true, recipientTeamId: true } }) : [];
+      const criteriaView = criteria?.map(criterion => {
+        const mine = criterionWins.filter(row => row.awardKey.split(':')[2] === criterion.key);
+        const teamIds = context ? [...new Set(mine.flatMap(row => row.recipientTeamId ? [row.recipientTeamId] : row.recipientPlayerId && context.teamOf.get(row.recipientPlayerId) ? [context.teamOf.get(row.recipientPlayerId)!] : []))] : [];
+        return { key: criterion.key, name: criterion.name, awardMilli: criterion.awardMilli, playerIds: context ? [] : [...new Set(mine.flatMap(row => row.recipientPlayerId ? [row.recipientPlayerId] : []))].sort(), teamIds: teamIds.sort() };
+      });
       const awards = current && revealed ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: current.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
       const teamAwards = current && revealed ? await tx.scoreEntry.groupBy({ by: ['recipientTeamId'], where: { stageRunId: current.id, recipientTeamId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientTeamId: 'asc' } }) : [];
       const teams = current ? await stageTeams(tx, current, viewer, context) : null;
@@ -195,7 +205,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ownValue = { kind: 'minigame', value: 0 };
       }
       const voteAnswer = revealed && voteSource?.success ? { kind: 'vote', entries: candidates.map(candidate => ({ submissionId: candidate.id, playerId: candidate.playerId, teamId: candidate.teamId, votes: totalsByAnswer?.get(candidate.id) ?? 0 })).sort((a, b) => b.votes - a.votes || (a.submissionId < b.submissionId ? -1 : 1)) } : null;
-      return SessionViewSchema.parse({ formatVersion: 1, sessionId: session.id, revision: session.revision, status: session.status, title: definition.title,
+      const view = SessionViewSchema.parse({ formatVersion: 1, sessionId: session.id, revision: session.revision, status: session.status, title: definition.title,
         stage: current && entry ? { id: current.id, nodeKey: current.nodeKey, stageKey: current.stageKey, kind: entry.stage.kind, prompt: entry.stage.prompt, translations: entry.stage.translations,
           input: entry.stage.kind === 'collect' ? publicInput(entry.stage.input, `${current.id}:${actorKey(actor.data)}`)
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,
@@ -211,7 +221,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),
           submittedCount: submissions.length, eligibleCount: choice ? choice.voterCount : eligible?.success ? eligible.data.playerIds.length : 0,
           // The host's judging: a challenge, or a writing, upload or drawing round with host points.
-          challenge: judging(entry.stage) ? { maxAwardMilli: judging(entry.stage)!.maxAwardMilli, placesMilli: stagePlaces(entry.stage), judgedPlayerIds: judged.map(row => row.playerId), judgedTeamIds: [...new Set(judged.map(row => context?.teamOf.get(row.playerId)).filter(id => id !== undefined))] } : null,
+          challenge: judging(entry.stage) ? { maxAwardMilli: judging(entry.stage)!.maxAwardMilli, placesMilli: stagePlaces(entry.stage), judgedPlayerIds: judged.map(row => row.playerId), judgedTeamIds: [...new Set(judged.map(row => context?.teamOf.get(row.playerId)).filter(id => id !== undefined))], ...(criteriaView ? { criteria: criteriaView } : {}) } : null,
           teams, route: choice?.view ?? null,
           explain: current.status === 'ACTIVE' && readExplain(current.presentation) ? introView(entry.stage, readExplain(current.presentation)!.readyIds) : null,
           youtube: entry.stage.youtube,
@@ -252,6 +262,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         music: musicView(definition, current && entry ? entry.stage : null, await songInfo(tx, definition, current && entry ? entry.stage : null)),
         awards: session.status === 'FINISHED' ? await finaleSlides(tx, session.id, definition) : null,
       });
+      // Placeholders ({player}, {team}, {me}…) filled in, as picked when the scene opened.
+      return current ? filledView(view, await viewFill(tx, current, view, viewer)) : view;
     }, { isolationLevel: 'RepeatableRead', maxWait: 2000, timeout: 5000 });
   } catch (error) { throw error instanceof GameError ? error : new GameError('GAME_UNAVAILABLE', { cause: error }); }
 }

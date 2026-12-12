@@ -145,7 +145,7 @@ function PartFields({ definition, node, onChange, onPick, onTry, problems }: { d
     {quiz && <div className="simple-answers" role="group" aria-label={t('answers')}><p className="simple-label">{t('answers')} <span>· {t('tapRight')}</span></p>
       {(input.options ?? []).map((option, position) => { const right = scoring?.kind === 'correct-choice' && scoring.correctChoiceKey === option.key;
         return <div key={option.key} className="simple-answer"><span className={`simple-mark mark-${position % 6}`} aria-hidden="true">{(() => { const mark = answerMark(theme, position, input.options!.length); return mark && <Mark text={mark} />; })()}</span>
-          <input aria-label={t('answerN', { number: position + 1 })} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onFocus={() => onPick(option.key)}
+          <input data-placeholders="" aria-label={t('answerN', { number: position + 1 })} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onFocus={() => onPick(option.key)}
             onChange={event => { const { value, selectionEnd } = event.currentTarget; edit(current => setAnswerLabel(current, option.key, value, selectionEnd), `option-${option.key}`); }} />
           {scoring?.kind === 'correct-choice' && <button type="button" className="simple-tick ui-press" aria-pressed={right} aria-label={t(right ? 'rightAnswer' : 'makeRight', { answer: option.label || t('answerN', { number: position + 1 }) })}
             onClick={() => edit(current => ({ ...current, scoring: { ...scoring, correctChoiceKey: option.key } }), 'correct')}><Icon name="check" size={16} /></button>}
@@ -157,7 +157,7 @@ function PartFields({ definition, node, onChange, onPick, onTry, problems }: { d
     </div>}
     {ordering && <div className="simple-answers" role="group" aria-label={t('items')}><p className="simple-label">{t('items')}</p>
       {(input.items ?? []).map((item, position) => <div key={item.key} className="simple-answer"><span className="simple-order" aria-hidden="true">{position + 1}</span>
-        <input aria-label={t('itemN', { number: position + 1 })} value={item.label} maxLength={240} onChange={event => setItems(input.items!.map(entry => entry.key === item.key ? { ...entry, label: event.target.value } : entry))} />
+        <input data-placeholders="" aria-label={t('itemN', { number: position + 1 })} value={item.label} maxLength={240} onChange={event => setItems(input.items!.map(entry => entry.key === item.key ? { ...entry, label: event.target.value } : entry))} />
         <button type="button" className="simple-tick ui-press" aria-label={t('itemUp', { number: position + 1 })} disabled={position === 0} onClick={() => { const items = [...input.items!]; [items[position - 1], items[position]] = [items[position]!, items[position - 1]!]; setItems(items); }}><Icon name="arrow-up" size={15} /></button>
         <button type="button" className="simple-x ui-press" aria-label={t('removeItem', { number: position + 1 })} disabled={(input.items ?? []).length <= 2} onClick={() => setItems(input.items!.filter(entry => entry.key !== item.key))}><Icon name="x" size={14} /></button></div>)}
       {(input.items ?? []).length < 8 && <button type="button" className="simple-link ui-press" onClick={() => setItems([...input.items!, { key: uniqueKey('item', input.items!.map(entry => entry.key)), label: t('newItem') }])}><Icon name="plus" size={14} />{t('addItem')}</button>}

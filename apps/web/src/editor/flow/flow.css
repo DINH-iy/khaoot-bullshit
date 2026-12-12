@@ -45,7 +45,9 @@
 .card-label > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .card-label > .app-icon { flex: none; }
 .kind-route .card-label { color: var(--ui-accent-text); }
 /* Played in teams (its own Who plays, or following a Pick teams scene): a small badge at the end of the label row. */
-.card-label > .card-team { flex: none; display: grid; place-items: center; width: 20px; height: 16px; margin-left: auto; border-radius: 4px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.card-label > .card-team { flex: none; display: grid; place-items: center; width: 20px; height: 16px; margin-left: auto; margin-right: -40px; border-radius: 4px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+/* In the card's top-right corner (the room kept for the problems badge), and before the badge when there is one. */
+.scene-card:has(.card-problems) .card-label > .card-team { margin-right: 0; }
 /* An End teams scene not connected yet. */
 .card-flag.spare-flag { background: var(--ui-soft); color: var(--ui-muted); }
 .card-thumb { display: grid; place-items: center; height: 64px; margin-bottom: 8px; padding: 0 10px; border-radius: 7px; background: var(--ui-soft); color: var(--ui-muted); font: 800 1rem/1.15 var(--ui-font); letter-spacing: .01em; text-align: center; overflow: hidden; }

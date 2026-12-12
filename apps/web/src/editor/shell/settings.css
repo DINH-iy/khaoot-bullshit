@@ -318,3 +318,13 @@
 .room-rows, .room-row, .room-row-more { min-width: 0; }
 .room-row-more { overflow-x: auto; }
 .editor .game-settings-layer .game-settings-panel .settings-body { min-width: 0; overflow-x: hidden; }
+
+/* Fields (Game settings → Fields): a card per field, its name between braces, its values one per line. */
+.field-cards { display: grid; gap: 12px; margin-block: 8px 12px; }
+.field-card { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); }
+.field-card-head { display: flex; align-items: end; gap: 8px; } .field-card-head > label { flex: 1; }
+.field-name-input { display: flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.field-name-input input { flex: 1; font-family: inherit; }
+/* The remove button as tall as the name box beside it (settings inputs are 44 high). */
+.editor .field-card-head .icon-button { box-sizing: border-box; width: 44px; height: 44px; min-height: 44px !important; border-radius: 8px; }
+.field-card textarea { resize: vertical; }

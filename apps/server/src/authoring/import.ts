@@ -1,4 +1,4 @@
-import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, pointsAtStake } from '@party/contracts';
+import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_CRITERIA, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
@@ -119,10 +119,22 @@ function introFrom(raw: Json, stage: Json): Json {
   return { explain: intro };
 }
 /**
+ * Judging criteria (categories in the app) on a challenge or a writing, upload or drawing round: `"criteria"` or `"categories"`: `{"Name": 3, "Taste": 10}`
+ * or `[{ "name": "Name", "points": 3 }]`. The host gives each to its winner(s); they replace `places` and `maxPoints`.
+ */
+function criteriaFrom(raw: Json): Json | null {
+  const given = raw['criteria'] ?? raw['categories'];
+  const rows = Array.isArray(given) ? given.filter(isObject).map(entry => [text(entry['name']), entry['points']] as const)
+    : isObject(given) ? Object.entries(given).map(([name, points]) => [name.trim(), points] as const) : [];
+  const criteria = rows.filter(([name]) => name).slice(0, MAX_CRITERIA).map(([name, points], index) => ({ key: `c${index + 1}`, name: name.slice(0, 40), awardMilli: milli(points) ?? '0' }));
+  return criteria.length ? { criteria } : null;
+}
+/**
  * Points on a writing, upload or drawing round: `"maxPoints"` (and optionally `"places"`) means the host
  * gives points after the answers are shown; without them the round gives none (it can then be voted on).
  */
 function judgedFrom(raw: Json): Json {
+  if (criteriaFrom(raw)) return { kind: 'judged', maxAwardMilli: '0' };
   const max = raw['maxPoints'] !== undefined ? milli(raw['maxPoints']) : undefined;
   const placed = raw['places'] !== undefined ? placesFrom(raw) : {};
   if ((!max || max === '0') && !('places' in placed)) return { kind: 'none' };
@@ -209,13 +221,13 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         ...(game ? { contest: { kind: 'game', game, ...(isObject(raw['settings']) ? { settings: raw['settings'] } : {}) } } : {}) };
     }
     // `"clockStart": "host"` (with `seconds`): the clock waits for the host's Start the clock.
-    case 'challenge': return { key, kind: 'challenge', prompt, durationMs, maxAwardMilli: milli(raw['maxPoints'] ?? raw['points'] ?? 10) ?? '10000', ...placesFrom(raw), ...play,
+    case 'challenge': return { key, kind: 'challenge', prompt, durationMs, maxAwardMilli: milli(raw['maxPoints'] ?? raw['points'] ?? 10) ?? '10000', ...(criteriaFrom(raw) ?? placesFrom(raw)), ...play,
       ...(text(raw['clockStart']) === 'host' && durationMs ? { clockStart: 'host' } : {}) };
-    case 'drawing': return { key, kind: 'collect', prompt, durationMs: durationMs ?? 60_000, input: { kind: 'drawing', maxStrokes: 400, ...(raw['blind'] === true ? { blind: true } : {}) }, scoring: judgedFrom(raw), ...play };
-    case 'writing': return { key, kind: 'collect', prompt, durationMs: durationMs ?? 60_000, input: { kind: 'text', maxLength: Math.max(1, Math.min(2000, Number(raw['maxLength']) || 240)) }, scoring: judgedFrom(raw), ...play };
+    case 'drawing': return { key, kind: 'collect', prompt, durationMs: durationMs ?? 60_000, input: { kind: 'drawing', maxStrokes: 400, ...(raw['blind'] === true ? { blind: true } : {}) }, scoring: judgedFrom(raw), ...criteriaFrom(raw), ...play };
+    case 'writing': return { key, kind: 'collect', prompt, durationMs: durationMs ?? 60_000, input: { kind: 'text', maxLength: Math.max(1, Math.min(2000, Number(raw['maxLength']) || 240)) }, scoring: judgedFrom(raw), ...criteriaFrom(raw), ...play };
     case 'upload': {
       const accept = (Array.isArray(raw['accept']) ? raw['accept'] : ['image', 'gif']).map(entry => text(entry).toLowerCase().replace(/s$/, '').replace('picture', 'image').replace('photo', 'image')).filter(entry => ['image', 'gif', 'video'].includes(entry));
-      return { key, kind: 'collect', prompt, durationMs: durationMs ?? 90_000, input: { kind: 'media', accept: accept.length ? [...new Set(accept)] : ['image'] }, scoring: judgedFrom(raw), ...play };
+      return { key, kind: 'collect', prompt, durationMs: durationMs ?? 90_000, input: { kind: 'media', accept: accept.length ? [...new Set(accept)] : ['image'] }, scoring: judgedFrom(raw), ...criteriaFrom(raw), ...play };
     }
     case 'order': {
       const items = options(raw['items'] ?? raw['answers'] ?? raw['options'], 'item');
@@ -328,6 +340,11 @@ export function importDefinition(input: string): Json | null {
       entries: options(wheel['entries'], 'entry'), removePicked: wheel['removePicked'] !== false, spinSeconds: Math.max(2, Math.min(15, Math.round(Number(wheel['spinSeconds']) || 5))),
       // Its own slice colours ("#rrggbb"), when given; otherwise the game's answer colours.
       ...wheelColors(wheel['colors']) })) } : {}),
+    // The game's own placeholder fields: `"fields": { "fruits": ["apple", "banana"] }` (or a list of { "name", "values" }).
+    ...(isObject(raw['fields']) || Array.isArray(raw['fields']) ? { fields: (Array.isArray(raw['fields'])
+      ? raw['fields'].filter(isObject).map(field => [text(field['name']), field['values']] as const) : Object.entries(raw['fields'] as Record<string, unknown>))
+      .filter(([, values]) => Array.isArray(values)).slice(0, 20)
+      .map(([name, values]) => ({ name: String(name).replace(/[^A-Za-z0-9]/g, '').slice(0, 30), values: (values as unknown[]).map(value => text(value).trim().slice(0, 80)).filter(Boolean).slice(0, 200) })) } : {}),
     // Awards: names (["winner", "mostWrong"]) or, for an own title or a scene, objects such as
     // { "award": "scene", "scene": "karaoke", "title": "Karaoke champion" }; a list with any object becomes the own list.
     // The wooden spoon (`fewest`) is not one of the old stats, so a list with it becomes the own list too.

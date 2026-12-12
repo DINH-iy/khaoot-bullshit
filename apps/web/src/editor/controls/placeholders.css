@@ -1,0 +1,17 @@
+/*
+ * Placeholders in the editor: each {token} in a scene text sits in a soft chip of the text's own colour (something the
+ * room fills in), so it suits any game look; only the background and an inset line change, never the letters' width.
+ * Also the list typing `{` opens. --ui-* tokens.
+ */
+.editor .placeholder-token { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 38%, transparent); border-radius: .22em; }
+/* Written in with placeholders and no marks: the coloured copy stays visible, the field's own letters see-through. */
+.scene-canvas .canvas-text-box[data-live][data-reading] > textarea { opacity: 1; -webkit-text-fill-color: transparent; }
+.scene-canvas .canvas-text-box[data-live][data-reading] > textarea::placeholder { -webkit-text-fill-color: currentColor; }
+
+.placeholder-suggest { position: fixed; z-index: 80; display: grid; min-width: 220px; max-width: 320px; max-height: min(300px, 50dvh); overflow: auto; padding: 5px;
+  border-radius: 10px; border: 1px solid var(--ui-border); background: var(--ui-panel); box-shadow: var(--ui-shadow); font-family: var(--ui-font); transform-origin: top left; }
+.placeholder-suggest-item { display: flex; align-items: baseline; gap: 10px; min-height: 30px; padding: 6px 8px; border-radius: 6px; cursor: pointer; color: var(--ui-text); font: 400 .8125rem/1.3 var(--ui-font); }
+.placeholder-suggest-item code { flex: none; font: 600 .78rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ui-accent-text); }
+.placeholder-suggest-item span { color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placeholder-suggest-item:hover, .placeholder-suggest-item[aria-selected=true] { background: var(--ui-hover); }
+.placeholder-suggest-item[aria-selected=true] { box-shadow: inset 2px 0 var(--ui-accent); }

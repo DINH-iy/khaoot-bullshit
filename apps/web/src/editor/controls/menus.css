@@ -14,3 +14,7 @@
 .editor .action-menu-list .danger-item, .editor .action-menu-list .danger-item .action-menu-icon { color: var(--ui-danger); }
 .editor .action-menu-list .danger-item:hover:not(:disabled), .editor .action-menu-list .danger-item:focus-visible { background: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-panel)); }
 .action-menu-problems { background: var(--ui-warn-bg); color: var(--ui-warn); }
+/* An item with a submenu: a chevron on the right; open, it stays lit. */
+.editor .action-menu-list .action-menu-more { display: inline-flex; margin-left: auto; padding-left: 12px; color: var(--ui-muted); }
+.editor .action-menu-list button[aria-expanded="true"] { background: var(--ui-hover); }
+.editor .action-menu-list.action-submenu { z-index: 71; width: auto; min-width: 220px; max-width: 320px; }

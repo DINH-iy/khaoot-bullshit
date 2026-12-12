@@ -57,7 +57,7 @@ import './room.css';
 import { LookContext, themeClass, useThemeStyle, useBuiltLook, useLook, useMoment, type LookInput } from '../presentation/look.js';
 import { useSiteThemeState } from '../presentation/site-look.js';
 import { LeaveRoom } from '../room-extras/leave-room.js';
-import { AnswerOptionLabel, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../presentation/scene-text.js';
+import { AnswerOptionLabel, PlaceholderFillContext, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../presentation/scene-text.js';
 import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
 import { SlideTimer } from '../presentation/slide-timer.js';
 import { SlideImages } from '../presentation/slide-images.js';
@@ -862,7 +862,9 @@ export function RoomScreen() {
     panels={hostPanels} requests={<><SeatRequests state={state} sessionId={state.view.sessionId} onError={setError} /><NameRequests state={state} sessionId={state.view.sessionId} onError={setError} /></>}
     toasts={toasts} music={state.displayConnected ? room.displayMusic : localMusic} onError={setError}
     onSettings={() => setSheet('settings')} onInvite={() => setSheet('invite')} menu={hostMenu} connectionMenu={connectionMenu} />;
-  const providers = (children: React.ReactNode) => <LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><RoomSessionContext.Provider value={sessionId ?? null}><StageActionSlot.Provider value={actionSlot}>{children}</StageActionSlot.Provider></RoomSessionContext.Provider></PoolAimContext.Provider></LookContext.Provider>;
+  // Placeholders the server leaves to the screen: {me} and {myTeam} where nobody in particular is watching.
+  const placeholderFill = { '{me}': translate('room', 'placeholderEveryone'), '{myTeam}': translate('room', role === 'player' ? 'placeholderYourTeam' : 'placeholderEveryTeam') };
+  const providers = (children: React.ReactNode) => <PlaceholderFillContext.Provider value={placeholderFill}><LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><RoomSessionContext.Provider value={sessionId ?? null}><StageActionSlot.Provider value={actionSlot}>{children}</StageActionSlot.Provider></RoomSessionContext.Provider></PoolAimContext.Provider></LookContext.Provider></PlaceholderFillContext.Provider>;
   // The host's own lobby (board LobbyHost); the test bench and a tryout keep the panel on the right.
   if (host && state && state.view.status === 'LOBBY' && !state.tryout && !state.arcade && !onBench) return providers(<>
     <HostLobbyScreen rootRef={roomRoot} className={`room room-host in-lobby hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}

@@ -151,7 +151,7 @@ function PhoneTranslate({ definition, rows, language, readOnly, onChange, onClos
     <p className="tr-where"><span className={`tr-dot thumb-${row.kind}`} aria-hidden="true" />{row.scene} · {where(row)}</p>
     <div className="tr-phone-original"><span>{t('original')}</span><p>{row.original}</p></div>
     <label className="tr-phone-field"><span lang={language}>{GAME_LANGUAGE_NAMES[language]}</span>
-      <textarea key={row.id} lang={language} rows={3} value={value} placeholder={t('empty')} disabled={readOnly} className={value.trim() ? undefined : 'missing'}
+      <textarea key={row.id} data-placeholders="" lang={language} rows={3} value={value} placeholder={t('empty')} disabled={readOnly} className={value.trim() ? undefined : 'missing'}
         maxLength={row.field === 'prompt' ? 2000 : row.field === 'explanation' ? 1000 : row.field === 'title' ? 120 : 240} onChange={event => set(event.target.value)} /></label>
     <button type="button" className="tr-phone-copy ui-press" disabled={readOnly || value === row.original} onClick={() => set(row.original)}>{t('copyOriginal')}</button>
     <div className="tr-phone-foot">

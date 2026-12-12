@@ -1,3 +1,4 @@
+import { pickPlaceholders } from './placeholders.js';
 import { newRoundOf, ROUND_CARD_MS } from './rounds.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { TeamCelebration } from '@party/contracts';
@@ -5,7 +6,7 @@ import type { PoolBallBehavior, PoolStart } from '@party/contracts';
 import { SubmissionValueSchema, BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
 import type { GameSession, StageRun } from '../generated/prisma/client.js';
 import { withRoomWords } from './room-settings.js';
-import { drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
+import { drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { earned, revealAwards } from './scoring/place-awards.js';
 import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel } from './duel.js';
 import { matchOutcome } from '../head-to-head/match.js';
@@ -127,6 +128,9 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   const poolSeconds = duelStartsImmediately && !teamDuelUnavailable && entry.stage.kind === 'duel' ? poolTryout?.seconds ?? entry.stage.matchSeconds : undefined;
   const played = poolSeconds !== undefined ? poolSeconds * 1000 : timed ? await startedDuration(tx, entry.stage, lineupId, presentation, startsAt) : null;
   const duration = played === null ? null : played + (poolSeconds !== undefined ? 0 : card);
+  // Placeholders in the scene's texts ({player}, {team}, {dice}…) are picked now, once, for every screen.
+  const fill = await pickPlaceholders(tx, sessionId, definition, entry.stage, ids, lineupId);
+  if (fill) presentation = { ...presentation, fill };
   const stage = await tx.stageRun.create({ data: { sessionId, number, nodeKey: entry.nodeKey, stageKey: entry.stage.key, openedAt: now, presentation, lineupId,
     ...(duelStartsImmediately ? { status: 'CLOSED', closedAt: now, ...(teamDuelUnavailable ? { revealedAt: now } : {}) } : {}),
     ...timerColumns(duration, false, now), eligibility: { formatVersion: 1, playerIds: eligible } } });
@@ -636,6 +640,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // An undecided vote may be reopened (existing votes stay); a recorded route is final.
     requireGame(!decided, 'ALREADY_DECIDED');
     requireGame(await tx.stageJudgment.count({ where: { stageRunId: stage.id } }) === 0, 'ALREADY_JUDGED');
+    requireGame(await tx.scoreEntry.count({ where: { stageRunId: stage.id, kind: 'AWARD', awardKey: { startsWith: `criterion:${stage.id}:` }, corrections: { none: { kind: 'REVERSAL' } } } }) === 0, 'ALREADY_JUDGED');
     // A reopened minigame starts again for those who have not played; results already sent stay.
     const previousGame = readMinigameRun(stage.presentation);
     const steps = previousGame?.steps; // A step game keeps what its sides have played.
@@ -670,7 +675,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // One decision per team, recorded for each member so nobody is judged twice.
     // A challenge is judged once closed; an open round with host points once its answers are shown (closed, too).
     const limit = judgeLimit(entry.stage);
-    requireGame(stage.status === 'CLOSED' && limit !== null && context, 'INVALID_STATE');
+    requireGame(stage.status === 'CLOSED' && limit !== null && context && !stageCriteria(entry.stage), 'INVALID_STATE');
     const members = (context.members.get(command.teamId) ?? []).filter(id => eligible.data.playerIds.includes(id));
     requireGame(members.length, 'INELIGIBLE');
     const amountMilli = BigInt(command.amountMilli);
@@ -679,9 +684,28 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: stage.id, judgments: members.map(playerId => ({ playerId, amountMilli, stageRunId: stage.id })),
       awards: route({ amountMilli, stageRunId: stage.id, awardKey: `judgment:${stage.id}:team:${command.teamId}`, reason: 'Host judgment' }, { teamId: command.teamId }, context) };
   }
+  if (command.type === 'stage.criterion') {
+    // A criterion's winners, once the round is closed (an open round: once its answers are shown). Choosing again
+    // takes the earlier winners' points back (REVERSAL entries) and gives them to the new ones.
+    const criterion = stageCriteria(entry.stage)?.find(candidate => candidate.key === command.criterionKey);
+    requireGame(stage.status === 'CLOSED' && criterion, 'INVALID_STATE');
+    requireGame(context ? !command.playerIds.length : !command.teamIds.length, 'INVALID_SUBMISSION');
+    requireGame(new Set(command.playerIds).size === command.playerIds.length && new Set(command.teamIds).size === command.teamIds.length, 'INVALID_SUBMISSION');
+    for (const playerId of command.playerIds) requireGame(eligible.data.playerIds.includes(playerId), 'INELIGIBLE');
+    for (const teamId of command.teamIds) requireGame((context?.members.get(teamId) ?? []).some(id => eligible.data.playerIds.includes(id)), 'INELIGIBLE');
+    const prefix = `criterion:${stage.id}:${criterion.key}:`;
+    const earlier = await tx.scoreEntry.findMany({ where: { stageRunId: stage.id, kind: 'AWARD', awardKey: { startsWith: prefix }, corrections: { none: { kind: 'REVERSAL' } } }, orderBy: { awardKey: 'asc' } });
+    const taken: Award[] = earlier.map(given => ({
+      ...(given.recipientPlayerId ? { playerId: given.recipientPlayerId } : { teamId: given.recipientTeamId! }), ...(given.lineupId ? { lineupId: given.lineupId } : {}),
+      amountMilli: -given.amountMilli, stageRunId: stage.id, awardKey: `${given.awardKey}:retake:${command.commandId}`, reason: criterion.name, kind: 'REVERSAL', reversesEntryId: given.id }));
+    const base = { amountMilli: BigInt(criterion.awardMilli), stageRunId: stage.id, reason: criterion.name };
+    const given = context ? command.teamIds.flatMap(teamId => route({ ...base, awardKey: `${prefix}${command.commandId}:team-${teamId}` }, { teamId }, context))
+      : command.playerIds.flatMap(playerId => route({ ...base, awardKey: `${prefix}${command.commandId}:${playerId}` }, { playerId }, null));
+    return { ...empty, stageRunId: stage.id, awards: [...taken, ...given] };
+  }
   if (command.type === 'stage.judge') {
     const limit = judgeLimit(entry.stage);
-    requireGame(stage.status === 'CLOSED' && limit !== null && !context, 'INVALID_STATE');
+    requireGame(stage.status === 'CLOSED' && limit !== null && !context && !stageCriteria(entry.stage), 'INVALID_STATE');
     requireGame(eligible.data.playerIds.includes(command.playerId), 'INELIGIBLE');
     const amountMilli = BigInt(command.amountMilli);
     requireGame(amountMilli <= limit, 'INVALID_SUBMISSION');

@@ -182,6 +182,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
     {answer?.kind === 'drawing' && (answer.entries.length ? <ul className="drawing-gallery">{cards(answer.entries.map(entry => { const author = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
       return <li key={entry.assetId}><StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name: author })} /><span>{author}</span></li>; }))}</ul> : <p>{p('nobodyDrew')}</p>)}
     {answer?.kind === 'number' && <NumberReveal state={state} stage={stage} answer={answer} board={false} />}
+    {stage.challenge?.criteria && <CriteriaWinners state={state} criteria={stage.challenge.criteria} />}
     {answer?.kind === 'order' && answer.correctOrder && <><p>{p('correctOrder')}</p><ol>{answer.correctOrder.map(key => <li key={key}>{label(key)}</li>)}</ol></>}
     {answer?.kind === 'vote' && (answer.entries.length ? <ol className="ballot">{cards(answer.entries.map(row => {
       const entry = stage.ballot?.find(candidate => candidate.submissionId === row.submissionId); const author = row.teamId ? teamName(state, row.teamId) : row.playerId ? nameOf(state, row.playerId) : p('formerPlayer');
@@ -211,9 +212,37 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
 }
 
 /** Host judging of a closed challenge: one award per player, then reveal. */
+type Criteria = NonNullable<NonNullable<Stage['challenge']>['criteria']>;
+
+/** Each judging criterion and who won it (shown at the reveal): “Smaak · 10 points — Ada & Bo”. */
+function CriteriaWinners({ state, criteria }: { state: RoomSnapshot; criteria: Criteria }) {
+  return <ul className="plain-list criteria-winners" aria-label={p('criteria')}>{criteria.map(criterion => {
+    // In the room's order (who joined first), the same on every screen.
+    const order = (id: string) => { const at = state.players.findIndex(player => player.id === id); return at < 0 ? Infinity : at; };
+    const names = [...criterion.teamIds.map(teamId => teamName(state, teamId)), ...[...criterion.playerIds].sort((a, b) => order(a) - order(b)).map(playerId => nameOf(state, playerId))];
+    return <li key={criterion.key}><span>{p('criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}</span><strong>{names.length ? names.join(' & ') : p('criterionNobody')}</strong></li>;
+  })}</ul>;
+}
+
+/** The host gives each criterion to its winner(s): a tap gives it, a second tap takes it back, two names tie. */
+function CriteriaPanel({ state, stage, criteria, disabled, send }: { state: RoomSnapshot; stage: Stage; criteria: Criteria; disabled: boolean; send: Send }) {
+  const teams = stage.teams && !stage.teams.forming ? stage.teams.teams.filter(team => team.teamId) : null;
+  const options = teams ? teams.map(team => ({ id: team.teamId!, name: team.name })) : state.players.map(player => ({ id: player.id, name: player.displayName }));
+  return <div role="group" aria-label={p('criteria')} className="criteria-panel"><h3>{p(teams ? 'criteriaTeams' : 'criteriaPlayers')}</h3>
+    {criteria.map(criterion => { const winners = teams ? criterion.teamIds : criterion.playerIds;
+      const toggle = (id: string) => { const next = winners.includes(id) ? winners.filter(other => other !== id) : [...winners, id];
+        send('stage.criterion', { stageRunId: stage.id, criterionKey: criterion.key, playerIds: teams ? [] : next, teamIds: teams ? next : [] }); };
+      return <section key={criterion.key} className="criterion" aria-label={criterion.name}><h4>{p('criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}</h4>
+        <div className="place-buttons" role="group" aria-label={p('criterionWinners', { name: criterion.name })}>{options.map(option =>
+          <button key={option.id} type="button" className="small-button" aria-pressed={winners.includes(option.id)} disabled={disabled} onClick={() => toggle(option.id)}>{option.name}</button>)}</div></section>; })}
+    <p>{p('criteriaHint')}</p>
+  </div>;
+}
+
 export function JudgePanel({ state, stage, disabled, send }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send }) {
   const [points, setPoints] = useState<Record<string, string>>({});
   const challenge = stage.challenge; if (!challenge) return null;
+  if (challenge.criteria) return <CriteriaPanel state={state} stage={stage} criteria={challenge.criteria} disabled={disabled} send={send} />;
   // With points by place the host gives each a place in one tap (any place, ties allowed); typing points stays possible.
   const placesMilli = challenge.placesMilli;
   const limit = placesMilli?.[0] && BigInt(placesMilli[0]) > BigInt(challenge.maxAwardMilli) ? placesMilli[0] : challenge.maxAwardMilli;

@@ -1,6 +1,6 @@
-import { Children, Fragment, type CSSProperties, type ReactNode } from 'react';
+import { Children, createContext, Fragment, useContext, type CSSProperties, type ReactNode } from 'react';
 import { placeTextBoxes } from './scene-text-layout.js';
-import { FONTS, SCENE_TEXT_GRID_COLUMNS, type SceneCharacterStyle, type AnswerOption, type SceneTextBoxPlacement, type SceneTextBox, type SceneTextStyle } from '@party/contracts';
+import { fillPlaceholders, placeholderRanges, FONTS, SCENE_TEXT_GRID_COLUMNS, type SceneCharacterStyle, type AnswerOption, type SceneTextBoxPlacement, type SceneTextBox, type SceneTextStyle } from '@party/contracts';
 
 import { slideObjectStyle } from './slide-object.js';
 
@@ -33,17 +33,42 @@ function decoration({ underline, strike }: SceneCharacterStyle = {}) {
   return [underline && 'underline', strike && 'line-through'].filter(Boolean).join(' ') || undefined;
 }
 
-export function SceneTextContent({ text, format, selection }: {
+/**
+ * In the room: the placeholders the server leaves for the screen to fill (`{me}` and `{myTeam}` on the shared screen and
+ * the host's: everyone, every team). The editor has none, so authors see their placeholders as written.
+ */
+export const PlaceholderFillContext = createContext<Readonly<Record<string, string>> | null>(null);
+/** The editor's Example: placeholders are filled in with a made-up room, and what they became is tinted. */
+export const PlaceholderExampleContext = createContext(false);
+/** The game's own field names (the editor), so `{fruits}` is shown as a placeholder too. */
+export const PlaceholderFieldsContext = createContext<readonly string[]>([]);
+
+export function SceneTextContent({ text: written, format: style, selection }: {
   text: string;
   format?: SceneTextStyle | undefined;
   selection?: { start: number; end: number } | undefined;
 }) {
+  const fill = useContext(PlaceholderFillContext); const fields = useContext(PlaceholderFieldsContext); const example = useContext(PlaceholderExampleContext);
+  const filled = fill && !selection && written.includes('{') ? fillPlaceholders(written, fill, style?.marks) : null;
+  const text = filled?.text ?? written;
+  const format = filled && style?.marks ? { ...style, marks: filled.marks } : style;
   const marks = format?.marks;
+  // Not filled in (the editor and its previews): each placeholder is shown in its own colour, as something that changes.
+  const tokens = fill ? (example ? filled?.filled ?? [] : []) : placeholderRanges(text, fields);
+  const plain = (start: number, end: number) => {
+    const inside = tokens.filter(token => token.start < end && token.end > start);
+    if (!inside.length) return text.slice(start, end);
+    let cursor = start;
+    return <>{inside.map(token => {
+      const from = Math.max(start, token.start); const to = Math.min(end, token.end); const before = text.slice(cursor, from); cursor = to;
+      return <Fragment key={token.start}>{before}<span className="placeholder-token">{text.slice(from, to)}</span></Fragment>;
+    })}{text.slice(cursor, end)}</>;
+  };
   const slice = (start: number, end: number) => {
-    if (!selection || selection.start >= end || selection.end <= start) return text.slice(start, end);
+    if (!selection || selection.start >= end || selection.end <= start) return plain(start, end);
     const from = Math.max(start, selection.start);
     const to = Math.min(end, selection.end);
-    return <>{text.slice(start, from)}<span className="canvas-selected-text">{text.slice(from, to)}</span>{text.slice(to, end)}</>;
+    return <>{plain(start, from)}<span className="canvas-selected-text">{plain(from, to)}</span>{plain(to, end)}</>;
   };
   if (!marks?.length) return slice(0, text.length);
   let cursor = 0;

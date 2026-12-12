@@ -1,13 +1,16 @@
 import { scenePlaceAwards, SOFT_QUESTION_LENGTH, TIMER_STYLES, TimerStyleSchema } from '@party/contracts';
 import { LengthCounter } from '../../controls/length-counter.js';
 import { useScenePlaceAwards } from '../../../presentation/scene-place-awards.js';
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_ANSWER_LABEL_LENGTH, MAX_SCENE_TEXT_BOXES, MAX_SCENE_TEXT_LENGTH, MAX_SCENE_TEXT_LINES, MAX_SCENE_TITLE_LENGTH, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_ALIGNMENTS, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_SIZES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_WRAPS, type SceneCharacterStyle, type SceneTextBoxLayout, type SceneTextBoxPlacement, type SceneTextMark, type SceneTextStyle } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { slidePercent } from '../../../presentation/slide-object.js';
 import { lastTextBoxRow, placeTextBoxes } from '../../../presentation/scene-text-layout.js';
-import { SceneTextContent, sceneTextProps } from '../../../presentation/scene-text.js';
+import { PlaceholderFieldsContext, SceneTextContent, sceneTextProps } from '../../../presentation/scene-text.js';
+import { placeholderRanges } from '@party/contracts';
+import { ContextMenu } from '../../controls/action-menu.js';
+import { placeholderActions } from '../../controls/placeholder-menu.js';
 import { ColorPicker } from '../../../ui/color-picker.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { NumberSetting } from '../../controls/number-setting.js';
@@ -146,7 +149,7 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
         else delete next['sharedTimerStyle'];
         return next;
       }, 'shared-timer-style')} /></label>}
-    {!timerSelected && (selected || primaryField === 'title' || stage.kind !== 'minigame') && <label>{textLabel}<textarea key={target} rows={selected ? 2 : 3}
+    {!timerSelected && (selected || primaryField === 'title' || stage.kind !== 'minigame') && <label>{textLabel}<textarea key={target} data-placeholders="" rows={selected ? 2 : 3}
       maxLength={primaryField === 'title' ? MAX_SCENE_TITLE_LENGTH : MAX_SCENE_TEXT_LENGTH} value={textValue} disabled={readOnly}
       readOnly={selected?.source === 'places'} onChange={event => editText(event.currentTarget.value, event.currentTarget.selectionEnd)} />
       {/* A quiz question: how long it is against what reads well on the screen. */}
@@ -278,6 +281,8 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   const tools = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<TextSelection>();
   const [focused, setFocused] = useState(false);
+  const [textMenu, setTextMenu] = useState<{ x: number; y: number }>();
+  const fieldNames = useContext(PlaceholderFieldsContext);
   const showingTools = Boolean(selection);
   useEffect(() => {
     if (!showingTools) return;
@@ -317,7 +322,11 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
     return () => watch.disconnect();
   }, [vertical, value]);
   const offset = vertical && vertical !== 'top' ? inset : 0;
-  const showReading = Boolean(value && (selection || marks.length || format?.lines || format?.wrap || format?.overflow));
+  // Placeholders show in their own colour: the formatted copy stays over the text while it is written (only without
+  // marks, whose sizes and fonts the plain text field cannot follow), with the field's own letters see-through.
+  const tokens = Boolean(value.includes('{') && placeholderRanges(value, fieldNames).length);
+  const live = tokens && focused && !readOnly && !selection && !marks.length;
+  const showReading = Boolean(value && (selection || marks.length || tokens || format?.lines || format?.wrap || format?.overflow));
   const captureSelection = (element: HTMLTextAreaElement) => {
     const { selectionStart: start, selectionEnd: end } = element;
     if (!onMarks || readOnly || start === end || document.activeElement !== element) {
@@ -367,24 +376,32 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
     if (selection) onMarks?.(formatSelection(marks, selection, patch));
   };
   return <div className={`canvas-text-box scene-text-mirror ${typography}${answer ? ' canvas-answer-text' : ''}${main ? ' canvas-main-text' : ''}`} data-text={value || label}
-    data-fixed={useFixedHeight || undefined} data-reading={showReading && (!focused || readOnly) || undefined} data-fit-text={fit} style={style}>
+    data-fixed={useFixedHeight || undefined} data-reading={showReading && (!focused || readOnly || live) || undefined} data-live={live || undefined} data-fit-text={fit} style={style}>
     <div ref={mirror} className={`${typography} canvas-text-anchor`} aria-hidden="true">{value}<span>{'\u200b'}</span></div>
     {showReading && <div className={`${typography} canvas-text-reading`} aria-hidden="true">
       <SceneTextContent text={value} format={format} selection={selection} />
     </div>}
     <textarea ref={field} className={`${typography} ${main ? 'canvas-prompt' : title ? 'tv-banner canvas-title' : 'canvas-extra-text'}`} rows={1}
-      aria-label={label} placeholder={label} value={value} readOnly={readOnly} maxLength={answer ? MAX_ANSWER_LABEL_LENGTH : title ? MAX_SCENE_TITLE_LENGTH : MAX_SCENE_TEXT_LENGTH}
+      data-placeholders="" aria-label={label} placeholder={label} value={value} readOnly={readOnly} maxLength={answer ? MAX_ANSWER_LABEL_LENGTH : title ? MAX_SCENE_TITLE_LENGTH : MAX_SCENE_TEXT_LENGTH}
       wrap={format?.wrap === 'none' ? 'off' : 'soft'} style={offset ? { paddingBlockStart: offset } : undefined}
       onFocus={() => { setFocused(true); onFocus?.(); }} onBlur={() => setFocused(false)}
       onKeyDown={shortcut} onSelect={event => captureSelection(event.currentTarget)}
       onPointerUp={event => { if (event.button === 0) captureSelection(event.currentTarget); }}
       onContextMenu={event => {
-        if (readOnly || !onMarks || event.currentTarget.selectionStart === event.currentTarget.selectionEnd) return;
+        if (readOnly) return;
+        // No words selected: paste, or put in a placeholder at the cursor.
+        if (event.currentTarget.selectionStart === event.currentTarget.selectionEnd) { event.preventDefault(); setTextMenu({ x: event.clientX, y: event.clientY }); return; }
+        if (!onMarks) return;
         event.preventDefault();
         captureSelection(event.currentTarget);
         tools.current?.querySelector('button')?.focus();
       }}
       onChange={event => { setSelection(undefined); setMore(false); onChange(answer ? event.target.value.replace(/[\r\n]/g, ' ') : event.target.value, event.target.selectionEnd); }} />
+    {textMenu && <ContextMenu label={t('textMenu')} at={textMenu} returnFocus={field.current} onClose={() => setTextMenu(undefined)} actions={[
+      { label: t('paste'), icon: 'clipboard-paste', onSelect: () => { const target = field.current; void navigator.clipboard?.readText().then(text => {
+        if (!target || !text) return; target.focus(); target.setRangeText(answer ? text.replace(/[\r\n]/g, ' ') : text, target.selectionStart, target.selectionEnd, 'end');
+        target.dispatchEvent(new Event('input', { bubbles: true })); }).catch(() => undefined); } },
+      ...placeholderActions(field.current).map((action, index) => index === 0 ? { ...action, separated: true } : action)]} />}
     {selection && portal && createPortal(<div ref={tools} className="canvas-object-toolbar canvas-selection-tools" role="group"
       aria-label={t('selection')} style={{ left, ...toolbarPosition }}
       onKeyDown={event => {

@@ -4632,6 +4632,9 @@
       "de": "Extras",
       "ro": "Extras"
     },
+    "editor-bar.setFields": {
+      "en": "Fields"
+    },
     "editor-bar.setGame": {
       "en": "The game",
       "nl": "The game",
@@ -4805,6 +4808,9 @@
       "nl": "{count} awards, shown one by one at the end",
       "de": "{count} awards, shown one by one at the end",
       "ro": "{count} awards, shown one by one at the end"
+    },
+    "editor-bar.subFields": {
+      "en": "{count} fields"
     },
     "editor-bar.subHost": {
       "en": "Buttons the host gets in the room",
@@ -5928,6 +5934,9 @@
       "de": "Eine Szene nach dieser hinzufügen",
       "ro": "Adaugă o scenă după aceasta"
     },
+    "editor-fields.addCriterion": {
+      "en": "Add category"
+    },
     "editor-fields.addDoor": {
       "en": "Add a door",
       "nl": "Een deur toevoegen",
@@ -6155,6 +6164,21 @@
       "nl": "Een wedstrijd naar keuze in de kamer",
       "de": "Ein beliebiger Wettkampf im Raum",
       "ro": "Orice concurs în cameră"
+    },
+    "editor-fields.criteria": {
+      "en": "Categories"
+    },
+    "editor-fields.criteriaHint": {
+      "en": "For example Name, Presentation and Taste. They replace the points by place."
+    },
+    "editor-fields.criterionExample": {
+      "en": "Presentation"
+    },
+    "editor-fields.criterionName": {
+      "en": "Category {number}"
+    },
+    "editor-fields.criterionPointsFor": {
+      "en": "Points for {name}"
     },
     "editor-fields.deleteAsk": {
       "en": "Delete “{title}”?",
@@ -6432,11 +6456,26 @@
       "de": "Höher oder tiefer",
       "ro": "Mai mare sau mai mică"
     },
+    "editor-fields.hostCriteria": {
+      "en": "Categories"
+    },
+    "editor-fields.hostCriteriaHint": {
+      "en": "Each category has its own points; the host gives it to the winner. Ties get the full points each."
+    },
+    "editor-fields.hostFree": {
+      "en": "Points per player"
+    },
+    "editor-fields.hostFreeHint": {
+      "en": "The host types each player’s points, up to a maximum."
+    },
     "editor-fields.hostPicks": {
       "en": "The host picks",
       "nl": "De host kiest",
       "de": "Der Host wählt",
       "ro": "Alege gazda"
+    },
+    "editor-fields.hostScores": {
+      "en": "How the host scores"
     },
     "editor-fields.howSplit": {
       "en": "How it is split",
@@ -6821,6 +6860,9 @@
       "nl": "Weghalen",
       "de": "Entfernen",
       "ro": "Elimină"
+    },
+    "editor-fields.removeCriterion": {
+      "en": "Remove {name}"
     },
     "editor-fields.removeDoodle": {
       "en": "Remove the doodle",
@@ -9023,6 +9065,9 @@
       "nl": "Spelers zien het aantal stemmen",
       "de": "Spieler sehen die Stimmenzahlen",
       "ro": "Jucătorii văd numărul de voturi"
+    },
+    "editor-inspector.criteriaSummary": {
+      "en": "Categories: {list}"
     },
     "editor-inspector.deleteAsk": {
       "en": "Delete “{title}”?",
@@ -14604,6 +14649,9 @@
       "de": "+ Feld",
       "ro": "+ Câmp"
     },
+    "editor-settings.addField": {
+      "en": "Field"
+    },
     "editor-settings.addSlice": {
       "en": "Add a slice colour",
       "nl": "Een vakkleur toevoegen",
@@ -14795,6 +14843,36 @@
       "nl": "Iedereen die nu bewerkt",
       "de": "Alle, die gerade bearbeiten",
       "ro": "Toți cei care editează acum"
+    },
+    "editor-settings.fieldName": {
+      "en": "Name"
+    },
+    "editor-settings.fieldNameBad": {
+      "en": "Use letters and digits only, starting with a letter."
+    },
+    "editor-settings.fieldNameTaken": {
+      "en": "This name is already a placeholder or another field: choose another."
+    },
+    "editor-settings.fieldSample1": {
+      "en": "apple"
+    },
+    "editor-settings.fieldSample2": {
+      "en": "banana"
+    },
+    "editor-settings.fieldSample3": {
+      "en": "strawberry"
+    },
+    "editor-settings.fieldUse": {
+      "en": "Use {token} for one at random, or {list} for two as a list."
+    },
+    "editor-settings.fieldValues": {
+      "en": "Values, one per line ({count})"
+    },
+    "editor-settings.fields": {
+      "en": "Fields"
+    },
+    "editor-settings.fieldsHint": {
+      "en": "Your own lists for this game. Put a field’s name in braces in any text, answer or wheel entry, and the room puts in one of its values at random, new on every scene."
     },
     "editor-settings.findAward": {
       "en": "Find an award",
@@ -15245,6 +15323,9 @@
       "nl": "Vak {number} van {wheel} weghalen",
       "de": "Feld {number} von {wheel} entfernen",
       "ro": "Elimină câmpul {number} din {wheel}"
+    },
+    "editor-settings.removeField": {
+      "en": "Remove field {name}"
     },
     "editor-settings.removePicked": {
       "en": "Take a picked entry off the wheel",
@@ -24633,6 +24714,132 @@
       "de": "Sprache auf diesem Handy",
       "ro": "Limba pe acest telefon"
     },
+    "placeholders.captain": {
+      "en": "Captain of that team"
+    },
+    "placeholders.chainCount": {
+      "en": "How many names contain “an”"
+    },
+    "placeholders.chainField": {
+      "en": "Two of a field, as a list"
+    },
+    "placeholders.chainList": {
+      "en": "Players starting with A, as a list"
+    },
+    "placeholders.chainLost": {
+      "en": "Everyone who lost “Karaoke”"
+    },
+    "placeholders.chainPlace": {
+      "en": "Teams in the top 3"
+    },
+    "placeholders.chainPoints": {
+      "en": "Players with 10 points or more"
+    },
+    "placeholders.chainTeam": {
+      "en": "Two players of team Red"
+    },
+    "placeholders.chainWon": {
+      "en": "Who won the previous round"
+    },
+    "placeholders.chance": {
+      "en": "Chance"
+    },
+    "placeholders.dice": {
+      "en": "A dice roll (1–6)"
+    },
+    "placeholders.everyoneA": {
+      "en": "Everyone whose name starts with A"
+    },
+    "placeholders.field": {
+      "en": "One of “{name}”"
+    },
+    "placeholders.gameFields": {
+      "en": "This game's fields"
+    },
+    "placeholders.insert": {
+      "en": "Insert a placeholder"
+    },
+    "placeholders.insertHint": {
+      "en": "Insert a placeholder: a random player, a team, the leader, a dice roll… The room fills it in when the scene opens."
+    },
+    "placeholders.last": {
+      "en": "Player in last place"
+    },
+    "placeholders.lastTeam": {
+      "en": "Team in last place"
+    },
+    "placeholders.leader": {
+      "en": "Player in first place"
+    },
+    "placeholders.leaderTeam": {
+      "en": "Team in first place"
+    },
+    "placeholders.lists": {
+      "en": "Lists & filters"
+    },
+    "placeholders.loser": {
+      "en": "Worst of the last round"
+    },
+    "placeholders.me": {
+      "en": "Each player’s own name"
+    },
+    "placeholders.myTeam": {
+      "en": "Each player’s own team"
+    },
+    "placeholders.number": {
+      "en": "A number from … to …"
+    },
+    "placeholders.people": {
+      "en": "People, at random"
+    },
+    "placeholders.pick": {
+      "en": "One of these, at random"
+    },
+    "placeholders.place": {
+      "en": "Player in place …"
+    },
+    "placeholders.player": {
+      "en": "A random player"
+    },
+    "placeholders.player2": {
+      "en": "Another random player"
+    },
+    "placeholders.playerA": {
+      "en": "A player whose name starts with A"
+    },
+    "placeholders.players": {
+      "en": "Number of players"
+    },
+    "placeholders.room": {
+      "en": "About the room"
+    },
+    "placeholders.round": {
+      "en": "Round number"
+    },
+    "placeholders.roundName": {
+      "en": "Round name"
+    },
+    "placeholders.scores": {
+      "en": "From the scores"
+    },
+    "placeholders.team": {
+      "en": "A random team"
+    },
+    "placeholders.team2": {
+      "en": "Another random team"
+    },
+    "placeholders.teamPlace": {
+      "en": "Team in place …"
+    },
+    "placeholders.unknownGame": {
+      "en": "No scene is called {names}: won and lost there show “—”. Use the scene’s question or title, or last."
+    },
+    "placeholders.unknownGameShort": {
+      "en": "No scene called {names}"
+    },
+    "placeholders.winner": {
+      "en": "Best of the last round"
+    },
     "play.acceptedByYou": {
       "en": "counted as correct by you",
       "nl": "door jou goed gerekend",
@@ -24875,6 +25082,27 @@
       "nl": "Goed rekenen: {name}",
       "de": "Als richtig werten: {name}",
       "ro": "Consideră corect: {name}"
+    },
+    "play.criteria": {
+      "en": "Judging categories"
+    },
+    "play.criteriaHint": {
+      "en": "Tap a name to give the points, tap it again to take them back. Tap more names for a tie: each gets the full points."
+    },
+    "play.criteriaPlayers": {
+      "en": "Give each category to its winner"
+    },
+    "play.criteriaTeams": {
+      "en": "Give each category to the winning team"
+    },
+    "play.criterionNobody": {
+      "en": "Nobody"
+    },
+    "play.criterionPoints": {
+      "en": "{name} · {points} points"
+    },
+    "play.criterionWinners": {
+      "en": "Winners of {name}"
     },
     "play.different": {
       "en": "Pick two different players.",
@@ -28383,6 +28611,15 @@
       "de": "Picture round",
       "ro": "Picture round"
     },
+    "room.placeholderEveryTeam": {
+      "en": "every team"
+    },
+    "room.placeholderEveryone": {
+      "en": "everyone"
+    },
+    "room.placeholderYourTeam": {
+      "en": "your team"
+    },
     "room.playedLast": {
       "en": "Played last",
       "nl": "Laatst gespeeld",
@@ -29546,6 +29783,21 @@
     },
     "scene-canvas-tools.duplicated": {
       "en": "Picture duplicated"
+    },
+    "scene-canvas-tools.example": {
+      "en": "Example"
+    },
+    "scene-canvas-tools.exampleHint": {
+      "en": "Show the placeholders filled in, as in a made-up room"
+    },
+    "scene-canvas-tools.examplePhone": {
+      "en": "this is Bo’s phone"
+    },
+    "scene-canvas-tools.exampleRoom": {
+      "en": "Red: Anna, Daan, Bo · Blue: Ahmed, Cleo · Anna won the last round, Cleo lost"
+    },
+    "scene-canvas-tools.exampleTitle": {
+      "en": "Example room"
     },
     "scene-canvas-tools.fitAnswerRoom": {
       "en": "bigger answer boxes"
@@ -31011,6 +31263,9 @@
       "de": "Überlauf",
       "ro": "Depășire"
     },
+    "scene-text-boxes.paste": {
+      "en": "Paste"
+    },
     "scene-text-boxes.phoneColumns": {
       "en": "Keep columns on phones",
       "nl": "Kolommen op telefoons behouden",
@@ -31136,6 +31391,9 @@
       "nl": "Doorhalen",
       "de": "Durchgestrichen",
       "ro": "Tăiat"
+    },
+    "scene-text-boxes.textMenu": {
+      "en": "Text"
     },
     "scene-text-boxes.themeColor": {
       "en": "Theme color",

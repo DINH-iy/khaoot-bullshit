@@ -230,6 +230,26 @@ describe('importing a game from text', () => {
     expect((definition.nodes as { stages: { newRound?: unknown }[] }[]).map(node => node.stages[0]!.newRound)).toEqual([{}, { name: 'Geography' }, { name: 'Music' }, undefined]);
   });
 
+  it('takes judging criteria as an object or a list, instead of places and the maximum', () => {
+    const object = check(JSON.stringify({ title: 'Cocktails', scenes: [{ type: 'challenge', question: 'Cocktail ronde', criteria: { Naam: 3, Presentatie: 5, Smaak: 10 }, places: [10, 5] }] }));
+    expect(object.issues).toEqual([]);
+    const challenge = (object.definition.nodes as { stages: object[] }[])[0]!.stages[0]!;
+    expect(challenge).toMatchObject({ criteria: [{ key: 'c1', name: 'Naam', awardMilli: '3000' }, { key: 'c2', name: 'Presentatie', awardMilli: '5000' }, { key: 'c3', name: 'Smaak', awardMilli: '10000' }] });
+    expect(challenge).not.toHaveProperty('places');
+    const listed = check(JSON.stringify({ title: 'Jokes', scenes: [{ type: 'writing', question: 'Best joke', categories: [{ name: 'Funniest', points: 5 }] }] }));
+    expect((listed.definition.nodes as { stages: object[] }[])[0]!.stages[0]).toMatchObject({ scoring: { kind: 'judged' }, criteria: [{ key: 'c1', name: 'Funniest', awardMilli: '5000' }] });
+  });
+  it('takes the game\'s own placeholder fields, as an object or as exported', () => {
+    const scenes = [{ type: 'cutscene', title: 'Eat a {fruits}', text: '{players | startsWith:A | list}' }];
+    const object = check(JSON.stringify({ title: 'Fields', fields: { fruits: ['apple', ' banana ', ''] }, scenes }));
+    expect(object.issues).toEqual([]);
+    expect(object.definition.fields).toEqual([{ name: 'fruits', values: ['apple', 'banana'] }]);
+    const exported = check(JSON.stringify({ title: 'Fields', fields: [{ name: 'fruits', values: ['apple'] }], scenes }));
+    expect(exported.definition.fields).toEqual([{ name: 'fruits', values: ['apple'] }]);
+    // A name that is already a placeholder is a problem to fix.
+    expect(check(JSON.stringify({ title: 'Fields', fields: { player: ['x'] }, scenes })).issues).not.toEqual([]);
+  });
+
   it('takes a challenge clock the host starts, only when the challenge has a timer', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'Clock', scenes: [
       { type: 'challenge', question: 'Sing!', seconds: 60, clockStart: 'host' }, { type: 'challenge', question: 'Dance!', clockStart: 'host' }] }));

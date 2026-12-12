@@ -1,0 +1,47 @@
+import { placeholderChain, placeholderForm, placeholderTokens, runPlaceholderChain, type ChainItem, type PlaceholderField } from '@party/contracts';
+
+/**
+ * The editor's Example: a made-up room (five players in two teams, with scores and a previous round) that fills in a
+ * scene's placeholders, so an author sees what `{player}` or `{players | team:Red | pick:2 | list}` turns into.
+ * The room itself picks at random; here the picks are fixed, so the example stays the same while you look at it.
+ */
+const PLAYERS: ChainItem[] = [
+  { name: 'Anna', team: 'Red', points: 12, place: 1, outcomes: { last: 'won' } },
+  { name: 'Ahmed', team: 'Blue', points: 12, place: 1 },
+  { name: 'Daan', team: 'Red', points: 8, place: 3 },
+  { name: 'Bo', team: 'Red', points: 5, place: 4 },
+  { name: 'Cleo', team: 'Blue', points: 0, place: 5, outcomes: { last: 'lost' } },
+];
+const TEAMS: ChainItem[] = [{ name: 'Red', points: 25, place: 1, outcomes: { last: 'won' } }, { name: 'Blue', points: 12, place: 2, outcomes: { last: 'lost' } }];
+const PLAIN: Record<string, string> = {
+  '{player}': 'Bo', '{name}': 'Bo', '{player2}': 'Cleo', '{team}': 'Red', '{team2}': 'Blue', '{captain}': 'Anna',
+  '{leader}': 'Anna', '{last}': 'Cleo', '{leaderTeam}': 'Red', '{lastTeam}': 'Blue', '{winner}': 'Anna', '{loser}': 'Cleo',
+  '{round}': '2', '{roundName}': 'Music', '{players}': String(PLAYERS.length), '{dice}': '4',
+};
+
+/**
+ * The example's value of each placeholder in these texts. `me` and `myTeam` are what the screen shown says (the shared
+ * screen speaks to everyone; a phone is Bo's). A game in `won:`/`lost:` by name went as the previous round did; one that
+ * names no scene shows "—", as in the room.
+ */
+export function exampleFill(texts: readonly string[], fields: readonly PlaceholderField[], me: { me: string; myTeam: string }, unknownGames: readonly string[] = []): Record<string, string> {
+  const names = fields.map(field => field.name);
+  const fill: Record<string, string> = { ...PLAIN, '{me}': me.me, '{myTeam}': me.myTeam };
+  for (const field of fields) fill[`{${field.name}}`] = field.values[0] ?? '';
+  const tokens = new Set(texts.flatMap(text => placeholderTokens(text, names)));
+  const room = { players: PLAYERS, teams: TEAMS, fields: Object.fromEntries(fields.map(field => [field.name, field.values])) };
+  for (const token of tokens) {
+    const form = placeholderForm(token);
+    if (form?.kind === 'number') fill[token] = String(Math.round((form.min + form.max) / 2));
+    else if (form?.kind === 'pick') fill[token] = form.options[0] ?? '';
+    else if (form?.kind === 'place') fill[token] = [...PLAYERS].sort((a, b) => b.points! - a.points!)[form.place - 1]?.name ?? token;
+    else if (form?.kind === 'teamPlace') fill[token] = TEAMS[form.place - 1]?.name ?? token;
+    const chain = placeholderChain(token, names);
+    if (!chain) continue;
+    // Any game asked about by name went as the previous round did.
+    const asked = chain.filters.flatMap(filter => 'game' in filter && !unknownGames.includes(filter.game) ? [filter.game] : []);
+    const withGames = (items: ChainItem[]) => items.map(item => ({ ...item, outcomes: Object.fromEntries(asked.flatMap(game => item.outcomes?.['last'] ? [[game, item.outcomes['last']]] : [])) }));
+    fill[token] = runPlaceholderChain(chain, { ...room, players: withGames(PLAYERS), teams: withGames(TEAMS) }, () => 0);
+  }
+  return fill;
+}

@@ -1,5 +1,5 @@
 import { StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
-import { PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
+import { JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_ONLY_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
@@ -82,9 +82,11 @@ const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optio
   explain: z.object({ text: z.string().trim().min(1).max(1000).optional(), points: z.boolean().optional(), picture: SceneMediaSchema.optional(), screenOnly: z.boolean().optional() }).strict().optional() };
 const common = { key: GameKeySchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(), play: PlaySchema.optional(), resultCards: ResultCardsSchema.optional(), countdownSeconds: z.number().int().min(0).max(15).optional(), ...look };
 const stageSchema = z.discriminatedUnion('kind', [
-  z.object({ ...common, kind: z.literal('collect'), input: InputSchema, scoring }).strict(),
+  // `criteria`: judging criteria of an open round the host scores (`scoring.kind: 'judged'`), instead of places.
+  z.object({ ...common, kind: z.literal('collect'), input: InputSchema, scoring, criteria: JudgingCriteriaSchema.optional() }).strict(),
   // `clockStart: 'host'`: the timer waits until the host starts the clock (the shared screen then shows it big); left out, it runs when the round opens.
-  z.object({ ...common, kind: z.literal('challenge'), maxAwardMilli: AwardMilliSchema, places: PlacesSchema.optional(), clockStart: z.literal('host').optional() }).strict(),
+  // `criteria`: judging criteria (Naam 3, Presentatie 5, Smaak 10), each given by the host to a winner; they replace `places`.
+  z.object({ ...common, kind: z.literal('challenge'), maxAwardMilli: AwardMilliSchema, places: PlacesSchema.optional(), clockStart: z.literal('host').optional(), criteria: JudgingCriteriaSchema.optional() }).strict(),
   // Players vote for one answer from an earlier text or upload round. Each vote gives its author points.
   z.object({ ...common, kind: z.literal('vote'), voteMode: VotingModeSchema.optional(), voteLimit: z.number().int().min(2).max(MAX_BALLOT_SELECTIONS).optional(), source: z.object({ nodeKey: GameKeySchema, stageKey: GameKeySchema }).strict(), awardPerVoteMilli: AwardMilliSchema, places: PlacesSchema.optional() }).strict(),
   // Show-only scenes: no answers, no points, no team play. The host continues
@@ -163,7 +165,9 @@ export const GameDefinitionSchema = z.object({
   // The game's texts, look and animations; defaults fill in anything left out.
   presentation: PresentationSchema.optional(),
   // Wheels of fortune that scenes can spin, and the statistics of the end-of-game show (left out: the standard set; empty: no show).
-  wheels: z.array(WheelSchema).max(10).optional(), finale: z.object({
+  wheels: z.array(WheelSchema).max(10).optional(),
+  // The game's own placeholder fields: `{fruits}` in a text is one of its values (packages/contracts/src/placeholders.ts).
+  fields: PlaceholderFieldsSchema.optional(), finale: z.object({
     stats: z.array(z.enum(FINALE_STATS)).max(FINALE_STATS.length).optional(),
     // The author's own list (used instead of `stats`): each award a rule, an optional own title, and for "scene" the scene it is about.
     awards: z.array(z.object({ rule: z.enum(AWARD_RULES), title: z.string().trim().min(1).max(60).optional(), nodeKey: GameKeySchema.optional() }).strict()).max(16).optional(),
@@ -253,6 +257,8 @@ export const GameDefinitionSchema = z.object({
       if (stage.kind === 'minigame' && isMinigameKey(stage.game) && stage.scoring && !minigameScoring(stage.game, stage.scoring)) ctx.addIssue({ code: 'custom', message: MINIGAMES[stage.game].closeness ? 'The distance is too far for this minigame' : 'This minigame gives points by place only', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage), 'scoring'] });
       if (stage.kind === 'minigame' && isMinigameKey(stage.game) && !parseMinigameSettings(stage.game, stage.settings)) ctx.addIssue({ code: 'custom', message: 'Minigame settings are not valid', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       if (stage.kind === 'collect' && stage.scoring.kind === 'judged' && !['text', 'media', 'drawing'].includes(stage.input.kind)) at('Only open rounds are judged', stageIndex);
+      if (stage.kind === 'collect' && stage.criteria && stage.scoring.kind !== 'judged') at('Only rounds the host scores have judging criteria', stageIndex);
+      if ((stage.kind === 'challenge' && stage.criteria && stage.places) || (stage.kind === 'collect' && stage.criteria && stage.scoring.kind === 'judged' && stage.scoring.places)) at('Judging criteria replace the points by place: remove one of them', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'closest-number' && (stage.input.kind !== 'number' || stage.scoring.answer < stage.input.min || stage.scoring.answer > stage.input.max)) at('The right number must be between the lowest and the highest number', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'correct-order') {
         const rule = stage.scoring; const keys = stage.input.kind === 'order' ? stage.input.items.map(item => item.key) : [];
@@ -339,6 +345,10 @@ export function judging(stage: StageDefinition): { maxAwardMilli: string } | nul
   if (stage.kind === 'challenge') return { maxAwardMilli: stage.maxAwardMilli };
   if (stage.kind === 'collect' && stage.scoring.kind === 'judged') return { maxAwardMilli: stage.scoring.maxAwardMilli };
   return null;
+}
+/** A judged round's criteria, if it has any (they replace its places and the host's free points). */
+export function stageCriteria(stage: StageDefinition) {
+  return (stage.kind === 'challenge' || (stage.kind === 'collect' && stage.scoring.kind === 'judged')) ? stage.criteria ?? null : null;
 }
 export function stagePlaces(stage: StageDefinition): string[] | null {
   return configuredPlacePoints(stage);

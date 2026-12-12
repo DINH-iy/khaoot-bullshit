@@ -1,3 +1,4 @@
+import { FieldSettings } from './field-settings.js';
 import { useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from '../controls/icons.js';
 import { TranslationsDialog } from '../scene/translations-dialog.js';
@@ -18,11 +19,11 @@ import { StepperRow } from '../../ui/stepper-row.js';
 
 type Change = (next: Definition, group?: string) => void;
 // The parts of Game settings (board EditorDialog), each one of the groups below by its `memory` name.
-type Part = 'general' | 'teams' | 'music' | 'room' | 'host' | 'side' | 'party' | 'wheels' | 'awards';
-const PARTS: { head: 'setGame' | 'setRoom' | 'setExtras'; parts: { key: Part; name: 'setGeneral' | 'setTeams' | 'setMusic' | 'setRoomPart' | 'setHost' | 'setSide' | 'setParty' | 'setWheels' | 'setAwards'; icon: IconName; group: string }[] }[] = [
+type Part = 'general' | 'teams' | 'music' | 'room' | 'host' | 'side' | 'party' | 'wheels' | 'fields' | 'awards';
+const PARTS: { head: 'setGame' | 'setRoom' | 'setExtras'; parts: { key: Part; name: 'setGeneral' | 'setTeams' | 'setMusic' | 'setRoomPart' | 'setHost' | 'setSide' | 'setParty' | 'setWheels' | 'setFields' | 'setAwards'; icon: IconName; group: string }[] }[] = [
   { head: 'setGame', parts: [{ key: 'general', name: 'setGeneral', icon: 'text', group: 'General' }, { key: 'teams', name: 'setTeams', icon: 'users', group: 'Teams' }, { key: 'music', name: 'setMusic', icon: 'volume-2', group: 'Music' }] },
   { head: 'setRoom', parts: [{ key: 'room', name: 'setRoomPart', icon: 'monitor', group: 'Room settings' }, { key: 'host', name: 'setHost', icon: 'clock', group: 'Host tools' }, { key: 'side', name: 'setSide', icon: 'gamepad-2', group: 'Side games & chips' }, { key: 'party', name: 'setParty', icon: 'smile', group: 'Reactions & sounds' }] },
-  { head: 'setExtras', parts: [{ key: 'wheels', name: 'setWheels', icon: 'sparkles', group: 'Wheels of fortune' }, { key: 'awards', name: 'setAwards', icon: 'trophy', group: 'End-of-game awards' }] },
+  { head: 'setExtras', parts: [{ key: 'wheels', name: 'setWheels', icon: 'sparkles', group: 'Wheels of fortune' }, { key: 'fields', name: 'setFields', icon: 'braces', group: 'Fields' }, { key: 'awards', name: 'setAwards', icon: 'trophy', group: 'End-of-game awards' }] },
 ];
 let lastPart: Part = 'general';
 
@@ -42,7 +43,7 @@ function TeamsNote({ definition }: { definition: Definition }) {
  */
 export function GameSettingsPanel({ definition, onChange, onLook, onClose, readOnly = false, problems = [], start }: { start?: Part | undefined; definition: Definition; onChange: Change; onLook: () => void; onClose: () => void; readOnly?: boolean; problems?: { message: string; path: string }[] }) {
   // Each problem shows in the group where it is fixed (by the setting it is about); anything else under General.
-  const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
+  const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', fields: 'fields', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
   const problemsIn = (group: string) => problems.filter(problem => (GROUP[problem.path.split('.')[0] ?? ''] ?? 'general') === group).map(problem => problem.message);
   const heading = useRef<HTMLHeadingElement>(null); const t = useTexts('editor-settings'); const management = useTexts('roomManagement'); const rounds = useTexts('roundControls');
   const phone = useTexts('phone-feedback');
@@ -51,14 +52,14 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
   const [translating, setTranslating] = useState(false);
   const all = PARTS.flatMap(group => group.parts); const current = all.find(entry => entry.key === part)!;
   const languages = gameLanguages(definition); const choices = definition.nodes.filter(node => node.stages.some(stage => stage.kind === 'route')).length;
-  const counts: Partial<Record<Part, number>> = { room: roomChanges(definition), music: (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0, wheels: (definition['wheels'] as unknown[] | undefined)?.length ?? 0, awards: (() => { const finale = definition['finale'] as { awards?: unknown[]; stats?: unknown[] } | undefined; return finale?.awards?.length ?? finale?.stats?.length ?? FINALE_STATS.length; })() };
+  const counts: Partial<Record<Part, number>> = { room: roomChanges(definition), music: (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0, wheels: (definition['wheels'] as unknown[] | undefined)?.length ?? 0, fields: (definition['fields'] as unknown[] | undefined)?.length ?? 0, awards: (() => { const finale = definition['finale'] as { awards?: unknown[]; stats?: unknown[] } | undefined; return finale?.awards?.length ?? finale?.stats?.length ?? FINALE_STATS.length; })() };
   const teamGame = definition.nodes.some(node => node.stages.some(stage => stage.kind === 'teams'));
   // Under a part's name: what it holds, in a few words (boards EditorDialog, DlgRoom, DlgWheels…).
   const party = definition['party'] as { reactions?: unknown[]; sounds?: unknown[] } | undefined;
   const subOf = (part: Part) => part === 'general' ? `${t('aboutMinutes', { minutes: estimateMinutes(definition) })} · ${b(definition.nodes.length === 1 ? 'sceneOne' : 'sceneMany', { count: definition.nodes.length })}`
     : part === 'teams' ? t(teamGame ? 'teamsMade' : 'everyone') : part === 'music' ? b('subMusic', { count: counts.music ?? 0 }) : part === 'room' ? `${b('subRoom')}${roomChanges(definition) ? ` · ${t('nChanged', { count: roomChanges(definition) })}` : ''}` : part === 'host' ? b('subHost')
     : part === 'side' ? t(definition['sideGames'] === false ? 'noSide' : definition['chips'] === true ? 'sideChips' : 'sideFun') : part === 'party' ? b('subParty', { reactions: party?.reactions?.length ?? 0, sounds: party?.sounds?.length ?? 0 })
-    : part === 'wheels' ? b('subWheels', { count: counts.wheels ?? 0 }) : b('subAwards', { count: counts.awards ?? 0 });
+    : part === 'wheels' ? b('subWheels', { count: counts.wheels ?? 0 }) : part === 'fields' ? b('subFields', { count: counts.fields ?? 0 }) : b('subAwards', { count: counts.awards ?? 0 });
   const partSub = subOf(part);
   // On a phone (board EditorDialogPhone): the parts as a list with what each holds; a part opens on its own page with ‹ back.
   const onPhone = useMatches(PHONE); const [home, setHome] = useState(!start);
@@ -138,6 +139,7 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
         onChange={event => onChange({ ...definition, birthdayVote: event.target.checked })} />{rounds('birthday')}</label>
     </Section>
     <WheelSettings definition={definition} onChange={onChange} problems={problemsIn('wheels')} />
+    <FieldSettings definition={definition} onChange={onChange} problems={problemsIn('fields')} />
     <FinaleSettings definition={definition} onChange={onChange} problems={problemsIn('awards')} />
     </fieldset>
     </SectionOnly.Provider>

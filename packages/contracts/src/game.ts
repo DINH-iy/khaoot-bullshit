@@ -32,6 +32,15 @@ export const AdjustmentMilliSchema = z.string().regex(/^-?[1-9][0-9]{0,11}$/);
  * halves each place (4, 2, 1), `equal` gives every place the same. Equal
  * results share a place and each get its points.
  */
+/**
+ * Judging criteria of a judged round (a challenge, or an open round the host scores): each a name and its points, given
+ * by the host to one winner (or several, tied: each gets the points). They replace the round's places.
+ */
+// A generous ceiling only (the author decides how many); it keeps one game definition a sensible size.
+export const MAX_CRITERIA = 50;
+export const JudgingCriteriaSchema = z.array(z.object({ key: GameKeySchema, name: z.string().trim().min(1).max(40), awardMilli: AwardMilliSchema }).strict())
+  .min(1).max(MAX_CRITERIA).refine(criteria => new Set(criteria.map(entry => entry.key)).size === criteria.length, 'Criteria keys must be unique');
+export type JudgingCriterion = z.infer<typeof JudgingCriteriaSchema>[number];
 export const PlacesSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('list'), pointsMilli: z.array(AwardMilliSchema).min(1).max(12) }).strict(),
   z.object({ kind: z.literal('split'), totalMilli: AwardMilliSchema, places: z.number().int().min(1).max(12), curve: z.enum(['even', 'steep', 'equal']) }).strict(),
@@ -240,6 +249,9 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('teams.celebration'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11), celebration: TeamCelebrationSchema.nullable() }).strict(),
   // In a team round the host judges each team.
   z.object({ ...hostEnvelope, type: z.literal('stage.judgeTeam'), stageRunId: GameIdSchema, teamId: GameIdSchema, amountMilli: AwardMilliSchema }).strict(),
+  // A judging criterion's winners (players, or teams in a team round; several: tied, each gets its points). Sent again
+  // with others, or none, it replaces the earlier choice: those points are taken back.
+  z.object({ ...hostEnvelope, type: z.literal('stage.criterion'), stageRunId: GameIdSchema, criterionKey: GameKeySchema, playerIds: z.array(GameIdSchema).max(100), teamIds: z.array(GameIdSchema).max(24) }).strict(),
   // The host picks a route at any time before one is recorded: while voting
   // (which closes the vote), on a tie, or when nobody voted. Final once recorded.
   z.object({ ...hostEnvelope, type: z.literal('route.decide'), stageRunId: GameIdSchema, optionKey: GameKeySchema }).strict(),
@@ -439,7 +451,9 @@ export const PublicStageSchema = z.object({
   // The scene has several parts: which one this is, counted from 1 (absent for a scene with one part and in older views).
   part: z.object({ index: z.number().int().min(1), count: z.number().int().min(2) }).strict().optional(),
   // `placesMilli`: points for 1st, 2nd… when the challenge pays by place (the host picks each player's place).
-  challenge: z.object({ maxAwardMilli: AwardMilliSchema, placesMilli: z.array(AwardMilliSchema).nullable(), judgedPlayerIds: z.array(GameIdSchema), judgedTeamIds: z.array(GameIdSchema) }).strict().nullable(),
+  // `criteria`: the round's judging criteria and who won each (the host sees them as given; others once revealed).
+  challenge: z.object({ maxAwardMilli: AwardMilliSchema, placesMilli: z.array(AwardMilliSchema).nullable(), judgedPlayerIds: z.array(GameIdSchema), judgedTeamIds: z.array(GameIdSchema),
+    criteria: z.array(z.object({ key: GameKeySchema, name: z.string(), awardMilli: AwardMilliSchema, playerIds: z.array(GameIdSchema), teamIds: z.array(GameIdSchema) }).strict()).optional() }).strict().nullable(),
   teams: StageTeamsSchema.nullable(),
   // Shown before the round starts, until the host continues: the scene's own text (null: the minigame's standard
   // “how to play” from the game's texts) and who has tapped “Got it”.

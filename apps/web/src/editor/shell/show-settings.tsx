@@ -7,7 +7,8 @@ import { uniqueKey, updateStage, type Definition, type Node, type Stage } from '
 import { Section } from '../controls/section.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { Swatches } from '../controls/swatches.js';
-import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
+import { unknownGames } from '../scene/placeholder-check.js';
 import { Icon } from '../controls/icons.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 import { STAT_ICON, WheelDisc } from '../../room-extras/show-extras.js';
@@ -72,7 +73,7 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
     <p className="field-title wheel-entries-head"><span>{t('entries')}</span><span>{t('entriesCount', { count: wheel.entries.length })}</span></p>
     <div className="wheel-entries">{wheel.entries.map((entry, position) => <div key={entry.key} className="wheel-entry">
       <i style={{ background: (colors ?? gameColors)[position % (colors ?? gameColors).length] }} aria-hidden="true" />
-      <input aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80}
+      <input data-placeholders="" aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80}
         ref={position === wheel.entries.length - 1 && focusNew.current ? node => { if (node) { focusNew.current = false; node.focus(); node.select(); } } : undefined}
         onChange={event => set(current => ({ ...current, entries: current.entries.map(item => item.key === entry.key ? { ...item, label: event.target.value } : item) }), `entry-${entry.key}`)} />
       <button className="wheel-entry-remove" disabled={wheel.entries.length <= 2} aria-label={t('removeEntry', { number: position + 1, wheel: wheel.title })} title={t('removeEntry', { number: position + 1, wheel: wheel.title })}
@@ -80,6 +81,8 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
       {/* Board DlgEntryNew: + Entry adds an empty entry, ready to type. */}
       <button className="wheel-entry-add" disabled={wheel.entries.length >= 40} onClick={() => { focusNew.current = true; set(current => ({ ...current, entries: [...current.entries, { key: uniqueKey('entry', current.entries.map(item => item.key)), label: '' }] }), 'entries'); }}>{t('addEntry')}</button>
     </div>
+    {unknownGames(definition, wheel.entries.map(entry => entry.label)).length > 0 && <p className="hint warn" role="status">
+      {translate('placeholders', 'unknownGame', { names: unknownGames(definition, wheel.entries.map(entry => entry.label)).map(name => `“${name}”`).join(', ') })}</p>}
     <label className="choice wheel-switch"><input type="checkbox" checked={wheel.removePicked} onChange={event => set(current => ({ ...current, removePicked: event.target.checked }), 'remove')} />{t('removePicked')}</label>
     <div className="wheel-bottom">
       <Segmented label={t('sliceColours')} value={colors ? 'own' : 'game'} choices={[{ value: 'game', label: t('gameColours') }, { value: 'own', label: t('ownColours') }]}
@@ -123,7 +126,7 @@ export function WheelOfScene({ definition, stage, onChange, onStage }: { definit
         onDragStart={event => { setDragged(position); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(position)); }} onDragEnd={() => setDragged(null)}
         onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); move(position, position - 1); } else if (event.key === 'ArrowDown') { event.preventDefault(); move(position, position + 1); } }}><Icon name="grip" size={14} /></button>
       <span className="team-dot" aria-hidden="true" style={{ background: colors[position % colors.length] }} />
-      <input aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80}
+      <input data-placeholders="" aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80}
         ref={position === entries.length - 1 && focusNew.current ? node => { if (node) { focusNew.current = false; node.focus(); } } : undefined}
         onChange={event => set(current => ({ ...current, entries: current.entries.map(item => item.key === entry.key ? { ...item, label: event.target.value } : item) }), `entry-${entry.key}`)} />
       <button type="button" className="icon-button danger-icon" disabled={entries.length <= 2} aria-label={t('removeEntry', { number: position + 1, wheel: wheel.title })}

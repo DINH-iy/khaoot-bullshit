@@ -1,7 +1,7 @@
 import { AnswerPlacementSettings } from './fields/answer-placement-settings.js';
 import { setAnswerLabel, setAnswerPlacement } from './answer-edits.js';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
+import { type JudgingCriterion, MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, type SceneTextBoxPlacement, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type AnswerPlacement, type LibraryItem } from '@party/contracts';
 import { LanguageRows } from './translations-dialog.js';
 import { ExplainFields } from './fields/explain-fields.js';
 import { ActionMenu, type MenuAction } from '../controls/action-menu.js';
@@ -20,6 +20,7 @@ import { answerMark, mergePresentationTexts } from '@party/contracts';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import { WheelOfScene } from '../shell/show-settings.js';
 import { PlacesFields } from './fields/places-fields.js';
+import { CriteriaChoice, CriteriaFields } from './fields/criteria-fields.js';
 import { MinigameFields } from './fields/minigame-fields.js';
 import { addStoredGraphs } from '../graph-library/stored-graphs.js';
 import { MinigameConfiguration } from './minigame-configuration.js';
@@ -53,6 +54,8 @@ function pointsSummary(stage: Stage): string {
   const placesOf = (value: unknown) => { const parsed = PlacesSchema.safeParse(value); return parsed.success ? placePoints(parsed.data).map(entry => Number(entry) / 1000).join('/') : null; };
   const scoring = stage['scoring'] as { kind?: string; awardMilli?: string; places?: unknown } | undefined;
   const withPlaces = (main: string, value: unknown, label: string) => { const list = placesOf(value); return list ? t('withPlaces', { main, label, list }) : main; };
+  const criteria = stage['criteria'] as JudgingCriterion[] | undefined;
+  if (criteria && (stage.kind === 'challenge' || scoring?.kind === 'judged')) return t('criteriaSummary', { list: criteria.map(entry => `${entry.name} ${points(entry.awardMilli)}`).join(' · ') });
   if (stage.kind === 'collect' && scoring?.kind === 'judged') return withPlaces(t('upTo', { count: points((scoring as { maxAwardMilli?: string }).maxAwardMilli) }), scoring.places, t('placesL'));
   if (stage.kind === 'collect') return scoring?.kind === 'none' || !scoring ? t('noPoints') : withPlaces(t('pointsN', { count: points(scoring.awardMilli) }), scoring.places, t('fastestL'));
   if (stage.kind === 'challenge') return withPlaces(t('upTo', { count: points(stage['maxAwardMilli']) }), stage['places'], t('placesL'));
@@ -84,6 +87,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const input = stage['input'] as { kind?: string; options?: AnswerOption[]; items?: Option[]; layout?: string; maxLength?: number; accept?: string[] } | undefined;
   const scoring = stage['scoring'] as { kind?: string; correctChoiceKey?: string; correctOrder?: string[]; awardMilli?: string; places?: Places } | undefined;
   // Optional points by place on a stage (or its scoring): left out entirely when switched off.
+  const criteria = stage['criteria'] as JudgingCriterion[] | undefined;
   const withPlaces = <T extends Record<string, unknown>>(base: T, places: Places | undefined): T => { const copy: Record<string, unknown> = { ...base }; if (places) copy['places'] = places; else delete copy['places']; return copy as T; };
   const fastest = (legendFor: string) => <PlacesFields legend={t('extraFastest', { what: legendFor })} hint={t('extraFastestHint')} value={scoring?.places} onChange={places => edit(current => ({ ...current, scoring: withPlaces(scoring ?? {}, places) }), 'places')} />;
   const poolStage = stage.kind === 'duel' && (stage['contest'] as { kind?: string; game?: string } | undefined)?.game === 'eight-ball';
@@ -188,7 +192,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       {stage.kind === 'collect' && input?.kind === 'order' && <fieldset><legend>{t('itemsOrder')}</legend>
         {(input.items ?? []).map((item, position) => <div key={item.key} className="option-row">
           <span className="order-number">{position + 1}.</span>
-          <input aria-label={t('item', { number: position + 1 })} value={item.label} maxLength={240} onChange={event => edit(current => ({ ...current, input: { ...input, items: input.items!.map(entry => entry.key === item.key ? { ...entry, label: event.target.value } : entry) } }), `item-${item.key}`)} />
+          <input data-placeholders="" aria-label={t('item', { number: position + 1 })} value={item.label} maxLength={240} onChange={event => edit(current => ({ ...current, input: { ...input, items: input.items!.map(entry => entry.key === item.key ? { ...entry, label: event.target.value } : entry) } }), `item-${item.key}`)} />
           <button className="icon-button" aria-label={t('moveItemUp', { number: position + 1 })} disabled={position === 0} onClick={() => edit(current => { const items = [...input.items!]; [items[position - 1], items[position]] = [items[position]!, items[position - 1]!]; return { ...current, input: { ...input, items }, scoring: { ...scoring, kind: 'correct-order', correctOrder: items.map(entry => entry.key) } }; })}>↑</button>
           <button className="icon-button danger-icon" aria-label={t('removeItem', { number: position + 1 })} disabled={(input.items ?? []).length <= 2} onClick={() => edit(current => { const items = input.items!.filter(entry => entry.key !== item.key); return { ...current, input: { ...input, items }, scoring: { ...scoring, kind: 'correct-order', correctOrder: items.map(entry => entry.key) } }; })}>×</button></div>)}
         <button className="small-button" disabled={(input.items ?? []).length >= 8} onClick={() => edit(current => { const items = [...input.items!, { key: uniqueKey('item', input.items!.map(entry => entry.key)), label: t('newItem') }]; return { ...current, input: { ...input, items }, scoring: { ...scoring, kind: 'correct-order', correctOrder: items.map(entry => entry.key) } }; })}>{t('addItem')}</button>
@@ -243,7 +247,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       {timed && timerField}
     </>}
     {tab === 'notes' && <>
-      <label>{t('hostScript')}<textarea rows={4} maxLength={MAX_HOST_NOTES_LENGTH} value={String(stage['hostNotes'] ?? '')}
+      <label>{t('hostScript')}<textarea data-placeholders="" rows={4} maxLength={MAX_HOST_NOTES_LENGTH} value={String(stage['hostNotes'] ?? '')}
         placeholder={t('hostNotesPlaceholder')} onChange={event => {
           const value = event.target.value;
           edit(current => {
@@ -275,15 +279,19 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       </>}
       {openRound && <>
         <Segmented label={t('scoring')} stacked value={scoring?.kind === 'judged' ? 'host' : 'none'} choices={[{ value: 'none', label: t('openNone'), hint: t('openNoneHint') }, { value: 'host', label: t('openHost'), hint: t('openHostHint') }]}
-          onChange={value => { if (value === 'host' && votedOn) return; edit(current => ({ ...current, scoring: value === 'host' ? { kind: 'judged', maxAwardMilli: '10000' } : { kind: 'none' } }), 'scoring'); }} />
+          onChange={value => { if (value === 'host' && votedOn) return; edit(current => { const { criteria: _old, ...rest } = current; return { ...rest, scoring: value === 'host' ? { kind: 'judged', maxAwardMilli: '10000' } : { kind: 'none' } }; }, 'scoring'); }} />
         {votedOn && scoring?.kind !== 'judged' && <p className="hint">{t('votedOn')}</p>}
         {scoring?.kind === 'judged' && <>
+          <CriteriaChoice value={criteria} onChange={next => edit(current => { const { criteria: _old, ...rest } = current; return next ? { ...rest, criteria: next, scoring: withPlaces(scoring, undefined) } : rest; }, 'criteria')} />
+          {criteria ? <CriteriaFields value={criteria} onChange={next => edit(current => ({ ...current, criteria: next }), 'criteria')} /> : <>
           <label className="ed-inline">{t('mostHost')}<input type="number" min={0} value={points((scoring as { maxAwardMilli?: string }).maxAwardMilli)} onChange={event => edit(current => ({ ...current, scoring: { ...scoring, maxAwardMilli: milli(event.target.value) } }), 'points')} /></label>
-          <PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} value={scoring.places} onChange={places => edit(current => ({ ...current, scoring: withPlaces(scoring, places) }), 'places')} /></>}
+          <PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} value={scoring.places} onChange={places => edit(current => ({ ...current, scoring: withPlaces(scoring, places) }), 'places')} /></>}</>}
       </>}
       {stage.kind === 'challenge' && <>
+        <CriteriaChoice value={criteria} onChange={next => edit(current => { const { criteria: _old, ...rest } = current; return next ? { ...withPlaces(rest, undefined), criteria: next } : rest; }, 'criteria')} />
+        {criteria ? <CriteriaFields value={criteria} onChange={next => edit(current => ({ ...current, criteria: next }), 'criteria')} /> : <>
         <label className="ed-inline">{t('mostHost')}<input type="number" min={0} value={points(stage['maxAwardMilli'])} onChange={event => edit(current => ({ ...current, maxAwardMilli: milli(event.target.value) }), 'points')} /></label>
-        <PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} value={stage['places'] as Places | undefined} onChange={places => edit(current => withPlaces(current, places), 'places')} /></>}
+        <PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} value={stage['places'] as Places | undefined} onChange={places => edit(current => withPlaces(current, places), 'places')} /></>}</>}
       {stage.kind === 'vote' && <>
         <label className="ed-inline">{t('perVoteLabel')}<input type="number" min={0} value={points(stage['awardPerVoteMilli'])} onChange={event => edit(current => ({ ...current, awardPerVoteMilli: milli(event.target.value) }), 'points')} /></label>
         <PlacesFields legend={t('extraVoted')} hint={t('extraVotedHint')} value={stage['places'] as Places | undefined} onChange={places => edit(current => withPlaces(current, places), 'places')} /></>}
@@ -515,7 +523,7 @@ function QuizAnswerFields({ definition, node, index, input, scoring, timerField,
             onDragStart={event => { setDragged(option.key); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', option.key); }} onDragEnd={() => setDragged(null)}
             onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); move(option.key, position - 1); } else if (event.key === 'ArrowDown') { event.preventDefault(); move(option.key, position + 1); } }}><Icon name="grip" size={14} /></button>}
           <span className="answer-chip" aria-hidden="true" style={{ background: colour }}>{mark && <Mark text={mark} />}</span>
-          <input aria-label={t('answerOption', { number: position + 1 })} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onChange={event => {
+          <input data-placeholders="" aria-label={t('answerOption', { number: position + 1 })} value={option.label} maxLength={MAX_ANSWER_LABEL_LENGTH} onChange={event => {
             const { value, selectionEnd } = event.currentTarget;
             edit(current => setAnswerLabel(current, option.key, value, selectionEnd), `option-${option.key}`);
           }} />
@@ -705,7 +713,7 @@ function FlowRoutes({ definition, node, onChange }: { definition: Definition; no
       {options.map((option, position) => <div key={option.key} className="flow-route">
         <span className="route-dot" aria-hidden="true" style={{ background: FLOW_ROUTE_DOTS[position % FLOW_ROUTE_DOTS.length] }} />
         <span className="flow-route-text">
-          <input aria-label={t('routeName', { number: position + 1 })} value={option.label} maxLength={240} onChange={event => onChange(setRouteOptions(definition, node.key, options.map(entry => entry.key === option.key ? { ...entry, label: event.target.value } : entry)), `${node.key}:route-${option.key}`)} />
+          <input data-placeholders="" aria-label={t('routeName', { number: position + 1 })} value={option.label} maxLength={240} onChange={event => onChange(setRouteOptions(definition, node.key, options.map(entry => entry.key === option.key ? { ...entry, label: event.target.value } : entry)), `${node.key}:route-${option.key}`)} />
           <span className="flow-route-to"><span aria-hidden="true">{b('routeTo')}</span><Dropdown label={t('leadsTo', { option: option.label })} value={nextFor(option.key)} onChange={to => setNext(option.key, to)} options={[{ value: '', label: t('notConnected') },
             ...others.map(other => { const problem = connectProblem(definition, node.key, option.key, other.key); return { value: other.key, disabled: Boolean(problem) && nextFor(option.key) !== other.key,
               label: `${sceneName(definition, other.key)}${problem === 'circle' ? t('circle') : problem === 'same-scene' ? t('sameScene') : ''}` }; })]} /></span>
@@ -735,7 +743,7 @@ function RouteNames({ definition, node, onChange }: { definition: Definition; no
   return <fieldset className="route-rows"><legend>{b('optionsHead')}</legend>
     {options.map((option, position) => { const to = target(option.key); return <div key={option.key} className="option-row route-row">
       <span className="route-dot" aria-hidden="true" style={{ background: FLOW_ROUTE_DOTS[position % FLOW_ROUTE_DOTS.length] }} />
-      <input aria-label={t('routeName', { number: position + 1 })} value={option.label} maxLength={240} onChange={event => onChange(setRouteOptions(definition, node.key, options.map(entry => entry.key === option.key ? { ...entry, label: event.target.value } : entry)), `${node.key}:route-${option.key}`)} />
+      <input data-placeholders="" aria-label={t('routeName', { number: position + 1 })} value={option.label} maxLength={240} onChange={event => onChange(setRouteOptions(definition, node.key, options.map(entry => entry.key === option.key ? { ...entry, label: event.target.value } : entry)), `${node.key}:route-${option.key}`)} />
       <span className={`route-to${to ? '' : ' none'}`} title={to ?? undefined}>{to ? <><Icon name="arrow" size={11} />{to}</> : b('notConnectedShort')}</span>
       <button type="button" className="icon-button danger-icon" disabled={options.length <= 2} aria-label={t('removeRoute', { number: position + 1 })} onClick={() => onChange(setRouteOptions(definition, node.key, options.filter(entry => entry.key !== option.key)))}><Icon name="x" size={14} /></button></div>; })}
     <button type="button" className="small-button" disabled={options.length >= 8} onClick={() => onChange(setRouteOptions(definition, node.key, [...options, { key: uniqueKey('route', options.map(entry => entry.key)), label: t('routeN', { number: options.length + 1 }) }]))}><Icon name="plus" size={14} />{b('addOption')}</button>

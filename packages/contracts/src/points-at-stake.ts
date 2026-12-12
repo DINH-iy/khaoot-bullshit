@@ -16,6 +16,9 @@ const firstPlace = (places: unknown): bigint => { const parsed = PlacesSchema.sa
  */
 export function pointsAtStake(stage: Record<string, unknown>): StakePoints | null {
   const round = (total: bigint, upTo: boolean): StakePoints | null => total > 0n ? { kind: 'round', milli: String(total), upTo } : null;
+  // Judging criteria: someone who wins every criterion gets them all.
+  const criteria = Array.isArray(stage['criteria']) ? (stage['criteria'] as { awardMilli?: unknown }[]).reduce((sum, entry) => sum + milli(entry.awardMilli), 0n) : null;
+  if (criteria !== null && (stage['kind'] === 'challenge' || (stage['scoring'] as Record<string, unknown> | undefined)?.['kind'] === 'judged')) return round(criteria, true);
   if (stage['kind'] === 'collect') {
     const scoring = stage['scoring'] as Record<string, unknown> | undefined;
     // The host gives up to the maximum, or a place's points.

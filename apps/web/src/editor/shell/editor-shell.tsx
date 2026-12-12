@@ -36,6 +36,9 @@ import './history.css';
 import '../controls/menus.css';
 import '../flow/flow.css';
 import { gameOutline } from './game-outline.js';
+import { PlaceholderSuggestions, useGameFields } from '../controls/placeholder-menu.js';
+import { fieldsOf } from './field-settings.js';
+import { PlaceholderFieldsContext } from '../../presentation/scene-text.js';
 import '../scene/scene.css';
 import '../scene/media.css';
 import './settings.css';
@@ -63,7 +66,7 @@ function EditorPage({ gameId }: { gameId: string }) {
   // No separate bar above the editor: its own "p." menu opens the other places, so it keeps one header.
   // The Simple editor for people the owner switched it on for (Admin, People); the owner can look at it with ?simple=1.
   const simple = check?.simpleEditor === true || (role === 'owner' && new URLSearchParams(location.search).get('simple') === '1');
-  return <div className="editor-page"><EditorBody key={gameId} gameId={gameId} role={role} allowed={allowed} historyIdentity={historyIdentity} simple={simple} /><FieldLimit /></div>;
+  return <div className="editor-page"><EditorBody key={gameId} gameId={gameId} role={role} allowed={allowed} historyIdentity={historyIdentity} simple={simple} /><FieldLimit /><PlaceholderSuggestions /></div>;
 }
 
 /** Both editors over one draft: the Flow editor (the map) and the Scene editor (slide by slide). */
@@ -73,6 +76,8 @@ const VIEW_KEYS: Record<string, View> = { f: 'flow', s: 'scene', l: 'look' };
 const ADD_KEYS: Record<string, SceneType> = { q: 'quiz', v: 'vote', m: 'minigame' };
 function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId: string; role: HostRole | null; allowed: Allowed; historyIdentity: string | undefined; simple: boolean }) {
   const d = useDraft(gameId, historyIdentity); const t = useTexts('editor-shell'); const b = useTexts('editor-bar');
+  // The game's own placeholder fields: tinted in texts, offered in the { } menu and the suggestions.
+  const fieldNames = (d.definition ? fieldsOf(d.definition) : []).map(field => field.name); useGameFields(fieldNames);
   const mediaText = useTexts('editor-media'); const graphText = useTexts('graph-library');
   const [zoomShortcuts, setZoomShortcuts] = useState(readZoomShortcuts);
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
@@ -116,7 +121,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const gamesHref = hostMenuHref(role);
   if (d.loadError) return <main className="editor-message"><p role="alert" className="error">{d.loadError}</p>{gamesHref && <p><a href={gamesHref}>{t('backToGames')}</a></p>}</main>;
   if (!d.definition || !d.draft) return <main className="editor-message"><p role="status">{t('opening')}</p></main>;
-  if (simple) return <div className="editor" data-theme={theme}><SimpleEditor d={d} gamesHref={gamesHref} /></div>;
+  if (simple) return <PlaceholderFieldsContext.Provider value={fieldNames}><div className="editor" data-theme={theme}><SimpleEditor d={d} gamesHref={gamesHref} /></div></PlaceholderFieldsContext.Provider>;
   const { definition, draft } = d; const nodes = definition.nodes; const routes = nodes.filter(isRoute).length;
   const ready = d.issues.length === 0 && d.save === 'saved';
   // Problems of the whole game (not on a scene) are fixed in Game settings: that menu item shows their count.
@@ -249,7 +254,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const bar: BarProps = { view, setView, panel, setPanel, title: definition.title, rename: title => d.change({ ...definition, title }, undefined, 'title'), readOnly: d.readOnly, mayEdit: d.mayEdit, setReadOnly: d.setReadOnly,
     save: d.save, minutes: t('minutes', { minutes: estimateMinutes(definition) }), overview, badge, builtIn: draft.builtIn?.title ?? null, problems, problemCount, game, places, theme: themeRow, help: helpRow,
     rehearse, publish, undo, redo, live, gamesHref };
-  return <div className={`editor${d.readOnly ? ' viewing' : ''}${phone ? ' phone-editor' : ''}`}>
+  return <PlaceholderFieldsContext.Provider value={fieldNames}><div className={`editor${d.readOnly ? ' viewing' : ''}${phone ? ' phone-editor' : ''}`}>
     {phone ? <PhoneBar {...bar} /> : <TopBar {...bar} />}
     {panel === 'command' && <CommandMenu commands={commands} onClose={() => setPanel(null)} />}
     {helping && <HelpPanel zoomShortcuts={zoomShortcuts} onZoomShortcuts={changeZoomShortcuts} onClose={() => setHelping(false)} />}
@@ -267,7 +272,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
       {phone ? <PhoneDock {...bar} /> : <div className="editor-corner"><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} />
         <HistoryPanel steps={d.steps} disabled={d.readOnly} keys={`${undo.kbd} / ${redo.kbd}`} onRestore={d.restore} /></div></div>}
     </main>
-  </div>;
+  </div></PlaceholderFieldsContext.Provider>;
 }
 
 /** The whole game as text: to keep a copy, or to give to an AI with a request and import its answer. */

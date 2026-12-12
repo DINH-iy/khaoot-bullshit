@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
+import { fillPlaceholders } from '@party/contracts';
 import type { GameDefinition, StageDefinition } from '../definition.js';
 import { locateRunStage } from '../graph.js';
 import { requireGame } from '../errors.js';
@@ -47,7 +48,9 @@ export async function wheelView(tx: Transaction, sessionId: string, definition: 
     const entry = locateRunStage(definition, run); const spin = readSpin(run.presentation); const wheel = spin ? wheelOf(definition, spin.wheel) : null;
     if (entry?.stage.wheelClear) last = null;
     const picked = wheel?.entries.find(candidate => candidate.key === spin?.entryKey);
-    if (wheel && picked) last = { title: wheel.title, label: picked.label };
+    // Filled with the values of the scene it was spun on, so it reads the same on the scenes after it.
+    const fill = (run.presentation as { fill?: Record<string, string> } | null)?.fill;
+    if (wheel && picked) last = { title: wheel.title, label: fill ? fillPlaceholders(picked.label, fill).text : picked.label };
   }
   const stage = current ? locateRunStage(definition, current)?.stage : null;
   const here = stage?.spin ? wheelOf(definition, stage.spin.wheel) : null; const spin = current ? readSpin(current.presentation) : null;

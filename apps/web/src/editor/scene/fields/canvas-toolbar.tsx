@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { PlaceholderButton } from '../../controls/placeholder-menu.js';
 import { createPortal } from 'react-dom';
 import { MAX_SCENE_TEXT_LINES, MAX_SLIDE_IMAGES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_SIZES, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_WRAPS, type AnswerOption, type SceneTextStyle } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
@@ -50,6 +51,10 @@ function useToolbarPlace(item: CanvasItem, bar: React.RefObject<HTMLDivElement |
  * colour and alignment, with the rest under ⋯; for an answer Make correct and Remove; for a picture its layer and
  * Remove. Every item has Reset position. Hidden while a part of a text is selected (that has its own toolbar).
  */
+/** The canvas text field of a text or answer, for the { } button (the field's cursor, else its end). */
+const canvasField = (item: CanvasItem) => document.querySelector<HTMLTextAreaElement>(item.startsWith('answer:')
+  ? `.scene-canvas [data-canvas-answer-key="${CSS.escape(item.slice(7))}"] textarea` : `.scene-canvas [data-text-box-key="${CSS.escape(item)}"] textarea`);
+
 export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: CanvasItem; edit: Edit }) {
   const t = useTexts('scene-canvas-tools');
   const boxes = useTexts('scene-text-boxes');
@@ -95,6 +100,7 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
           aria-label={t(align === 'left' ? 'alignLeft' : align === 'center' ? 'alignCenter' : 'alignRight')} onClick={() => onFormat({ align })}>
           <Icon name={`align-${align}`} size={15} /></button>)}
       </span>
+      <PlaceholderButton field={() => canvasField(item)} />
       {reset}
       <button type="button" aria-label={boxes('more')} aria-expanded={more} onClick={() => setMore(!more)}><Icon name="ellipsis" size={16} /></button>
       {more && <div className="canvas-tool-more">
@@ -135,6 +141,7 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
       }}><Icon name="move" size={14} /><span>{t('placeFreely')}</span></button>}
       {actions?.fit && actions.small?.includes('answers') && <button type="button" className="canvas-tool-wide" onClick={() => actions.fit!('answers')}>
         <Icon name="sparkles" size={14} /><span>{t('suggestFit')}</span></button>}
+      <PlaceholderButton field={() => canvasField(item)} />
       <button type="button" className="canvas-tool-remove" aria-label={t('removeAnswer')} disabled={options.length <= 2} onClick={() => {
         const left = options.filter(option => option.key !== key);
         edit(current => ({ ...current, input: { ...input, options: left }, ...(isCorrect ? { scoring: { ...scoring, correctChoiceKey: left[0]!.key } } : {}) }), 'answers');

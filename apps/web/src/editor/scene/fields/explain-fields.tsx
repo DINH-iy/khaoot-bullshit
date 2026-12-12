@@ -39,7 +39,7 @@ export function ExplainFields({ definition, stage, onChange }: { definition: Def
         {t('showPoints')}</label>
       {!stake && <p className="hint">{t('noStake')}</p>}
       <label>{t('explanation')}
-        <textarea rows={4} maxLength={1000} value={intro.text ?? ''} placeholder={standard ?? t('explainPlaceholder')}
+        <textarea data-placeholders="" rows={4} maxLength={1000} value={intro.text ?? ''} placeholder={standard ?? t('explainPlaceholder')}
           onChange={event => set({ text: event.target.value }, 'explain-text')} /></label>
       <div className="intro-picture">
         <span className="intro-picture-label">{t('introPicture')}</span>

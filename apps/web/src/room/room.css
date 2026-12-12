@@ -181,6 +181,10 @@
 .person-badge { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--r-card-strong); }
 /* Challenge by place: one button per place for each player or team. */
 .place-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .place-buttons .small-button { margin: 0; }
+/* Judging criteria: one row of names per criterion; a pressed name won it (ties: several pressed). */
+.criteria-panel .criterion { margin: 10px 0; } .criteria-panel h4 { margin: 0; }
+.criteria-panel .small-button[aria-pressed=true] { background: var(--r-accent); color: var(--r-accent-ink); border-color: var(--r-accent); }
+.criteria-winners li { display: flex; justify-content: space-between; gap: 12px; }
 /* A duel: the two duelists side by side, their bets, and the host's winner buttons. */
 .duel { display: grid; gap: 12px; }
 .duel-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
