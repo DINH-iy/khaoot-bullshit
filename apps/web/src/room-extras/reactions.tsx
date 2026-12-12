@@ -65,19 +65,20 @@ export function OwnReactionView({ reaction }: { reaction: OwnReaction }) {
   return reaction.kind === 'picture' ? <img className="own-reaction-picture" src={`/api/media/${reaction.id}`} alt="" /> : <>{reaction.text}</>;
 }
 
-/** The phone's reaction tray: tap as often as you like (the server limits the pace). Below it, the game's sounds. */
-const RECENT = 'party_recent_reactions';
-/** The standard reactions this phone sent, newest first (at most 6; a convenience on this phone only). */
-function readRecentReactions(): number[] {
-  try { const parsed = JSON.parse(localStorage.getItem(RECENT) ?? '[]') as unknown; return Array.isArray(parsed) ? parsed.filter((value): value is number => Number.isInteger(value) && value >= 0 && value < REACTIONS.length) : []; } catch { return []; }
+/** Kept per player, so phones sharing one browser (the testbench) each keep their own list. */
+const recentKey = (playerId: string | null) => `party_recent_reactions${playerId ? `:${playerId}` : ''}`;
+/** The standard reactions this player sent on this phone, newest first (at most 6; a convenience only). */
+function readRecentReactions(playerId: string | null): number[] {
+  try { const parsed = JSON.parse(localStorage.getItem(recentKey(playerId)) ?? '[]') as unknown; return Array.isArray(parsed) ? parsed.filter((value): value is number => Number.isInteger(value) && value >= 0 && value < REACTIONS.length) : []; } catch { return []; }
 }
-function rememberReaction(index: number): number[] {
-  const next = [index, ...readRecentReactions().filter(value => value !== index)].slice(0, 6);
-  try { localStorage.setItem(RECENT, JSON.stringify(next)); } catch { /* only a convenience */ }
+function rememberReaction(playerId: string | null, index: number): number[] {
+  const next = [index, ...readRecentReactions(playerId).filter(value => value !== index)].slice(0, 6);
+  try { localStorage.setItem(recentKey(playerId), JSON.stringify(next)); } catch { /* only a convenience */ }
   return next;
 }
 
-export function ReactionTray({ onSend, choices, limit, own = [], reactions = true, sounds, onSound }: { onSend: (reaction: number) => void; choices: readonly number[]; limit: number;
+/** The phone's reaction tray: tap as often as you like (the server limits the pace). Below it, the game's sounds. */
+export function ReactionTray({ onSend, choices, limit, playerId = null, own = [], reactions = true, sounds, onSound }: { onSend: (reaction: number) => void; choices: readonly number[]; limit: number; playerId?: string | null;
   own?: readonly OwnReaction[]; reactions?: boolean; sounds?: { list: readonly Sound[]; waitUntil: number; offset: number } | undefined; onSound?: ((sound: number) => void) | undefined }) {
   const t = useText(); const s = useTexts('sounds'); const [sent, setSent] = useState<number | null>(null);
   // The same limit as the server (per 10 seconds), so the phone can say "slow down" instead of silently dropping.
@@ -85,9 +86,9 @@ export function ReactionTray({ onSend, choices, limit, own = [], reactions = tru
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer); }, []);
   const live = recent.filter(at => now - at < 10_000); const waiting = live.length >= limit;
   // The reactions this phone sent last come first (kept on the phone; only the standard ones, which are the same in every game).
-  const [used, setUsed] = useState(readRecentReactions);
+  const [used, setUsed] = useState(() => readRecentReactions(playerId));
   const send = (index: number) => { const at = Date.now(); const kept = recent.filter(time => at - time < 10_000); if (kept.length >= limit) return; setRecent([...kept, at]); setNow(at); onSend(index); setSent(index);
-    if (index < REACTIONS.length) setUsed(rememberReaction(index)); };
+    if (index < REACTIONS.length) setUsed(rememberReaction(playerId, index)); };
   const button = (index: number, place: string) => { const value = REACTIONS[index]!;
     return <button key={`${place}-${value}`} type="button" className={/^[A-Z]/.test(value) ? 'sticker' : undefined} aria-label={x('send', { reaction: value })} disabled={waiting} onClick={() => send(index)}>{value}</button>; };
   const recentShown = used.filter(index => choices.includes(index)).slice(0, 3);

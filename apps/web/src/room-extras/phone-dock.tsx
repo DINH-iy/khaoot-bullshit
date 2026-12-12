@@ -261,7 +261,7 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
       sessionId={sessionId} selfId={state.selfPlayerId} players={state.players} withChips={chips} state={challenges} offset={offset} startWith={challengeGame} against={challengeWho} />}
     {sheet === 'chat' && state.settings.chat && <BottomSheet title={chat('title')} onClose={close} leadingAction={back}><RoomChat state={state} onGifs={() => open('gifs', 'chat')} /></BottomSheet>}
     {sheet === 'gifs' && state.settings.chat && <BottomSheet title={chat('gifs')} onClose={close} leadingAction={back}><GifPicker sessionId={state.view.sessionId} onSent={() => open('chat')} /></BottomSheet>}
-    {sheet === 'react' && <BottomSheet title={t('react.open')} onClose={close}><ReactionTray onSend={onReact} choices={state.settings.reactionChoices} limit={state.settings.reactionLimit}
+    {sheet === 'react' && <BottomSheet title={t('react.open')} onClose={close}><ReactionTray onSend={onReact} choices={state.settings.reactionChoices} limit={state.settings.reactionLimit} playerId={state.selfPlayerId}
       own={state.view.party?.reactions ?? []} reactions={state.settings.reactions} onSound={onSound}
       sounds={sounding ? { list: state.view.party?.sounds ?? [], waitUntil: soundUntil, offset } : undefined} /></BottomSheet>}
   </>;
