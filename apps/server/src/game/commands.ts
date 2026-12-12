@@ -4,7 +4,7 @@ import type { PoolBallBehavior, PoolStart } from '@party/contracts';
 import { SubmissionValueSchema, BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
 import type { GameSession, StageRun } from '../generated/prisma/client.js';
 import { withRoomWords } from './room-settings.js';
-import { drawnStage, effectivePlay, isShowOnly, isVoteSource, judging, minigameRules, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
+import { drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { earned, revealAwards } from './scoring/place-awards.js';
 import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel } from './duel.js';
 import { matchOutcome } from '../head-to-head/match.js';
@@ -26,7 +26,7 @@ import { explainsFirst, readExplain, withReady, withoutExplain } from './explain
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { replacedPoints, requireBenchRoom } from './bench-jump.js';
-import { formingCommand, gameLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
+import { followedTeams, formingCommand, gameLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
 
 export interface Effect {
   stageRunId: string | null;
@@ -69,7 +69,8 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   // A Pick teams scene: the game's teams are proposed here and wait, untimed, for the host to confirm them.
   if (entry.stage.kind === 'teams') {
     const teamPlay = { kind: 'teams' as const, lineup: { kind: 'game' as const }, answers: entry.stage.captains ? 'captain' as const : 'everyone' as const, points: 'both' as const };
-    presentation = { teamPlay: { answers: teamPlay.answers, points: teamPlay.points }, forming: await startForming(tx, sessionId, entry.stage.form, teamPlay, 'game', entry.stage.carryover ?? 'fresh', ids) };
+    const follow = entry.stage.follow ? { answers: teamPlay.answers, points: teamPlay.points } : undefined;
+    presentation = { teamPlay: { answers: teamPlay.answers, points: teamPlay.points }, forming: await startForming(tx, sessionId, entry.stage.form, teamPlay, 'game', entry.stage.carryover ?? 'fresh', ids, follow) };
     eligible = []; timed = false;
   }
   // A duel: everyone but the two duelists bets; when the host picks the pair, betting waits (untimed) until then.
@@ -97,7 +98,10 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
       presentation = { duel: opened.duel }; eligible = opened.eligible; timed = opened.timed;
     }
   }
-  const play = entry.stage.kind === 'route' || entry.stage.kind === 'duel' || entry.stage.kind === 'teams' || isShowOnly(entry.stage) ? { kind: 'solo' as const } : effectivePlay(definition, entry.stage);
+  // A scene without its own Who plays follows the teams of a Pick teams scene with `follow`, until an End teams scene has run.
+  const followed = entry.stage.kind === 'route' || entry.stage.kind === 'duel' || entry.stage.kind === 'teams' || isShowOnly(entry.stage) || 'play' in entry.stage && entry.stage.play || definition.play
+    ? null : await followedTeams(tx, sessionId, endTeamsStages(definition));
+  const play = entry.stage.kind === 'route' || entry.stage.kind === 'duel' || entry.stage.kind === 'teams' || isShowOnly(entry.stage) ? { kind: 'solo' as const } : effectivePlay(definition, entry.stage, followed);
   if (play.kind === 'teams') {
     const teamPlay = { answers: play.answers, points: play.points };
     const existing = play.lineup.kind === 'game' ? await gameLineupForRound(tx, sessionId, ids) : null;
@@ -535,7 +539,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   if (command.type.startsWith('teams.')) {
     requireGame(stage.status === 'ACTIVE' && forming, 'INVALID_STATE');
     if (command.type === 'teams.choose' || command.type === 'teams.vote') requireGame(actor.role === 'player', 'FORBIDDEN');
-    const result = await formingCommand(tx, session.id, forming, command as { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string }, actor.role === 'player' ? actor.playerId : null, await present(tx, session.id));
+    const result = await formingCommand(tx, session.id, forming, command as { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string }, actor.role === 'player' ? actor.playerId : null, await present(tx, session.id), stage.number);
     const { forming: _done, ...rest } = stage.presentation as Record<string, unknown>;
     if ('lineupId' in result) {
       // Confirmed: the round starts now, with its timer, for the players in a team (after its explanation, if it has one).

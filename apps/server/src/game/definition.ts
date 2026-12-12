@@ -1,8 +1,8 @@
 import { StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
-import { configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
+import { PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
+import { CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_ONLY_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
 import { allStages, graphIssues } from './graph.js';
 import { GameError } from './errors.js';
 
@@ -34,6 +34,8 @@ export const FormationSchema = z.object({
   names: z.array(z.string().trim().min(1).max(30)).max(12).optional(),
   // Who picks the team colours while teams are made: the host (left out), or each team for itself (the host still can).
   colors: z.enum(['host', 'teams']).optional(),
+  // Who names the teams while they are made: the host (left out), or each team for itself, its captain when it has one (the host can still rename).
+  naming: z.enum(['host', 'teams']).optional(),
   // How captains are picked when the teams have captains: assigned (left out: the host picks, else one at random) or elected by their teammates.
   captainPick: z.enum(CAPTAIN_PICKS).optional(),
 }).strict().superRefine((form, ctx) => {
@@ -71,7 +73,8 @@ export const WheelSchema = z.object({
 // All optional, so earlier definitions keep their hash.
 // `media`: a picture, video or song from the media library shown with the scene's text (optional; earlier definitions keep their hash).
 // `music`: what the scene does with the game's music (keep it, its own song, quieter, silent).
-const look = { slideImages: SlideImagesSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema }).strict().optional(), wheelClear: z.boolean().optional(),
+// `phoneShows`: what phones show of the scene's texts and media: only the title, or nothing (look at the screen); left out, everything.
+const look = { phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema }).strict().optional(), wheelClear: z.boolean().optional(),
   // An intro shown before the scene starts, until the host continues. No `text`: a minigame's “how to play”.
   // `points`: also show the points at stake (worked out from the scene's scoring). `picture`: a picture from the
   // media library. `screenOnly`: only the shared screen shows it; phones wait without “Got it”.
@@ -85,7 +88,10 @@ const stageSchema = z.discriminatedUnion('kind', [
   // Show-only scenes: no answers, no points, no team play. The host continues
   // whenever they like; an optional countdown only informs the room.
   // An info scene (cutscene, rules, announcement): a title and text on every screen.
-  z.object({ ...look, titleStyle: SceneTextStyleSchema.optional(), titlePlacement: ScenePrimaryTextPlacementSchema.optional(), key: GameKeySchema, kind: z.literal('info'), title: SceneTitleSchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable() }).strict(),
+  // `endTeams` (End teams, “Back to playing alone”): once it has run, scenes without their own *Who plays* no longer
+  // follow the teams of a Pick teams scene (see `follow`). Left unconnected, the teams go on to the end.
+  z.object({ ...look, titleStyle: SceneTextStyleSchema.optional(), titlePlacement: ScenePrimaryTextPlacementSchema.optional(), key: GameKeySchema, kind: z.literal('info'), title: SceneTitleSchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
+    endTeams: z.literal(true).optional() }).strict(),
   // A scoreboard scene: the standings of players, the game's teams, or both.
   z.object({ ...look, key: GameKeySchema, kind: z.literal('scoreboard'), prompt: ScenePromptSchema, show: z.enum(['players', 'teams', 'both']), durationMs: StageDurationSchema.nullable(),
     // `round`: Points this round (board RTv_points): what the last scored round gave each player, instead of the totals. Optional, so earlier definitions keep their hash.
@@ -121,8 +127,10 @@ const stageSchema = z.discriminatedUnion('kind', [
   // Pick teams: the teams are made here (`form`) and the rounds after it play in them (a round's `play` of the game's
   // teams) until the next Pick teams scene. The host sees the proposal, can change it (also add or remove teams) and
   // confirms; then moves on. `carryover`: the team scores when teams are made again. `captains`: each team gets a captain.
+  // `follow` (left out in games made before it, which keep their behaviour): the later scenes without their own *Who plays*
+  // play in these teams, the captains answering when `captains` is on, until an End teams scene (`endTeams`) has run.
   z.object({ ...look, key: GameKeySchema, kind: z.literal('teams'), prompt: ScenePromptSchema, durationMs: z.null(),
-    form: FormationSchema, carryover: z.enum(CARRYOVERS).optional(), captains: z.boolean().optional() }).strict(),
+    form: FormationSchema, carryover: z.enum(CARRYOVERS).optional(), captains: z.boolean().optional(), follow: z.literal(true).optional() }).strict(),
   // Format 2: the party picks one route. It is the only stage of its node, each
   // option is connected by one edge naming it, and it never awards points. It
   // has no `play`: who decides is part of `decide`.
@@ -219,7 +227,7 @@ export const GameDefinitionSchema = z.object({
       if (stage.explain && !stage.explain.text && !stage.explain.picture && !(stage.explain.points && pointsAtStake(stage)) && stage.kind !== 'minigame') ctx.addIssue({ code: 'custom', message: 'Write the explanation for this scene, show its points or a picture, or switch it off', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       if (stage.spin && !wheels.has(stage.spin.wheel)) ctx.addIssue({ code: 'custom', message: 'This scene spins a wheel that does not exist', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       // Pass the pencil is drawn by teams: it needs team play, from the round or the game.
-      if (stage.kind === 'minigame' && TEAM_MINIGAMES.includes(stage.game as MinigameKey) && (stage.play ?? definition.play ?? { kind: 'solo' }).kind !== 'teams') ctx.addIssue({ code: 'custom', message: 'This minigame needs teams', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
+      if (stage.kind === 'minigame' && TEAM_ONLY_MINIGAMES.includes(stage.game as MinigameKey) && (stage.play ?? definition.play ?? { kind: 'solo' }).kind !== 'teams') ctx.addIssue({ code: 'custom', message: 'This minigame needs teams', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       if (stage.kind === 'duel' && stage.contest?.kind === 'game' && !parseHeadToHeadSettings(stage.contest.game, stage.contest.settings)) ctx.addIssue({ code: 'custom', message: 'Duel game settings are not valid', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       if (stage.kind === 'duel' && stage.pick === 'teams' && (stage.contest?.kind !== 'game' || stage.contest.game !== 'eight-ball')) ctx.addIssue({ code: 'custom', message: 'Team representatives are available for 8-ball pool', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       if (stage.kind === 'duel' && stage.matchSeconds !== undefined && (stage.contest?.kind !== 'game' || stage.contest.game !== 'eight-ball')) ctx.addIssue({ code: 'custom', message: 'The match clock is available for 8-ball pool', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage), 'matchSeconds'] });
@@ -231,7 +239,7 @@ export const GameDefinitionSchema = z.object({
           const at = ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage), 'draw', position];
           if (!isMinigameKey(entry.game)) { ctx.addIssue({ code: 'custom', message: `“${entry.game}” is not a minigame`, path: at }); return; }
           if (!parseMinigameSettings(entry.game, entry.settings)) ctx.addIssue({ code: 'custom', message: 'Minigame settings are not valid', path: at });
-          if (TEAM_MINIGAMES.includes(entry.game) && (stage.play ?? definition.play ?? { kind: 'solo' }).kind !== 'teams') ctx.addIssue({ code: 'custom', message: `${MINIGAMES[entry.game].name} needs teams: play this scene in teams, or take it out of the draw`, path: at });
+          if (TEAM_ONLY_MINIGAMES.includes(entry.game) && (stage.play ?? definition.play ?? { kind: 'solo' }).kind !== 'teams') ctx.addIssue({ code: 'custom', message: `${MINIGAMES[entry.game].name} needs teams: play this scene in teams, or take it out of the draw`, path: at });
           const ms = entry.durationMs === undefined ? stage.durationMs : entry.durationMs;
           if (entry.game === 'clap-beat' && ms !== null && ms < CLAP_END_MS) ctx.addIssue({ code: 'custom', message: `Clap the beat needs at least ${Math.ceil(CLAP_END_MS / 1000)} seconds`, path: at });
         });
@@ -311,12 +319,18 @@ export function minigameRules(stage: MinigameStage): { game: MinigameKey; settin
     decide: stage.decide ?? 'anyone', voteSeconds: stage.voteSeconds ?? 20 };
 }
 export { MINIGAMES };
-export function effectivePlay(definition: GameDefinition, stage: StageDefinition): Play {
+/**
+ * Who plays a stage. `followed`: the teams a Pick teams scene with `follow` made, while no End teams scene has run since
+ * (the room's state, see followedTeams); a stage without its own *Who plays* plays in them.
+ */
+export function effectivePlay(definition: GameDefinition, stage: StageDefinition, followed: { answers: 'everyone' | 'captain'; points: 'team' | 'members' | 'both' } | null = null): Play {
   if (stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'duel' || stage.kind === 'teams') throw new GameError('INVALID_STATE');
   // Some minigames are always played alone (each player for themselves), also in a team game.
   if (stage.kind === 'minigame' && (SOLO_MINIGAMES as readonly string[]).includes(stage.game)) return { kind: 'solo' };
-  return stage.play ?? definition.play ?? { kind: 'solo' };
+  return stage.play ?? definition.play ?? (followed ? { kind: 'teams', lineup: { kind: 'game' }, ...followed } : { kind: 'solo' });
 }
+/** The End teams scenes, as `node/stage`. */
+export const endTeamsStages = (definition: GameDefinition) => new Set(allStages(definition).flatMap(({ nodeKey, stage }) => stage.kind === 'info' && stage.endTeams ? [`${nodeKey}/${stage.key}`] : []));
 /** Points by place for a stage that has them (fastest correct, most votes, host places), or null. */
 /** Whether the host judges this stage (a challenge, or a writing, upload or drawing round with host points), and its maximum. */
 export function judging(stage: StageDefinition): { maxAwardMilli: string } | null {

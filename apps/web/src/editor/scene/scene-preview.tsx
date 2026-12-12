@@ -171,6 +171,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const phoneLabel = compactPhone && minigame === 'draw-the-graph' && isDefaultGraphQuestion(label)
     ? graphText(GraphSettingsSchema.safeParse(stage['settings']).data?.graph ? 'trendQuestion' : 'sampleQuestion')
     : compactPhone && !label && minigame ? gameName(minigame) : label;
+  // The scene's On phones (as in the room): only its title, or nothing but “Look at the screen”.
+  const phoneShows = stage['phoneShows'] === 'title' || stage['phoneShows'] === 'nothing' ? stage['phoneShows'] : undefined;
+  const lookAtScreen = phoneShows === 'nothing' && <p className="wait-note look-at-screen"><Icon name="tv" /> {translate('room', 'lookAtScreen')}</p>;
   const minigameIntro = minigame ? <MinigamePreview stage={stage} game={minigame} text={look.text} compact={Boolean(compactIntro)} /> : null;
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
@@ -339,14 +342,16 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}>{phoneRound ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         <PhoneQuestion stage={stage} input={phoneRound} prompt={phoneLabel} promptStyle={phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} gameTitle={String(definition.title ?? '')}
           part={node.stages.length > 1 ? { index: index + 1, count: node.stages.length } : undefined} saveOnTap={(definition['room'] as { saveOnTap?: boolean } | undefined)?.saveOnTap === true}
-          showQuestion={definition['phoneQuestion'] === true} media={contentMedia('player')} layout={layout} />
-        <SlideImages images={images} responsive />
+          showQuestion={definition['phoneQuestion'] === true && phoneShows !== 'nothing'} media={phoneShows ? undefined : contentMedia('player')} layout={layout} />
+        {!phoneShows && <SlideImages images={images} responsive />}
+        {lookAtScreen}
       </div> : <div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
-        <SceneComposition layout={layout} media={contentMedia('player')}>
-          {stage.kind === 'info' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}
-          {((promptStyle || usesSlideTypography(stage.kind)) ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={stage.kind === 'info' ? prompt : phoneLabel}
+        <SceneComposition layout={layout} media={phoneShows ? undefined : contentMedia('player')}>
+          {stage.kind === 'info' && phoneShows !== 'nothing' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}
+          {!(stage.kind === 'info' ? phoneShows : phoneShows === 'nothing') && ((promptStyle || usesSlideTypography(stage.kind)) ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={stage.kind === 'info' ? prompt : phoneLabel}
             format={stage.kind === 'info' || phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} /></p> : <p className="phone-prompt">{phoneLabel}</p>)}
-          <SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />
+          {!phoneShows && <SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />}
+          {lookAtScreen}
         </SceneComposition>
         {!interactive && previewTimer(theme.timerStyle)}
         {minigameCard}

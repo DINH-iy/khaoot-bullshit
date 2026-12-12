@@ -162,8 +162,10 @@ export const MINIGAMES: { [K in MinigameKey]: MinigameInfo & { defaults: Minigam
     howToPlay: 'Your phone shows your secret word. In turns, say one clue about it out loud, without saying the word. Then vote out who you think has another word. Civilians win when every impostor is out; impostors win when they are as many as the civilians. A voted-out Mr. White may guess the word to win.',
     better: 'none', defaults: { undercovers: 1, mrWhite: true, turnSeconds: 30, voteSeconds: 45, wordLanguage: 'en' }, defaultSeconds: 900 },
 };
-/** Minigames that only work as a team round. */
+/** Team games: played in teams unless the scene says otherwise (a new scene gets the game's teams, or teams of its own). */
 export const TEAM_MINIGAMES: readonly MinigameKey[] = ['relay-drawing', 'bus'];
+/** Minigames that only work as a team round. Drive the bus can also be played alone (each player their own bus; owner, 12 Dec 2026). */
+export const TEAM_ONLY_MINIGAMES: readonly MinigameKey[] = ['relay-drawing'];
 /** Minigames always played alone, also in a team game (each player for themselves). */
 export const SOLO_MINIGAMES: readonly MinigameKey[] = ['draw-the-graph', 'heads-or-tails', 'red-or-black-roulette', 'undercover', 'brick-rally'];
 /** Games that require a host or shared display, unavailable in phone-only Arcade lobbies. */

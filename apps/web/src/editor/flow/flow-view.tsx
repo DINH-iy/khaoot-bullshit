@@ -8,7 +8,7 @@ import { Minimap, type FlowBox } from './minimap.js';
 import { anyGrouped, collapsedConnections, grouped, groupAppearance, groupsIn, groupView, type FlowGroup, isOneGroup, updateGroupAppearance, ungrouped, withWholeGroups } from './groups.js';
 import {
   addConnectedScene, addDrawGames, addScene, autoLayout, duplicateScenes, pasteScenes, CARD_HEIGHT, CARD_WIDTH, cardHeight, cardText, connect, connectProblem, deleteScene, disconnect, freeSpot, GRID, inputPort,
-  SCENE_TYPES, bendsOf, closestPointOnRoute, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, pointOnRoute, PORT_Y, routeSegments, routedPath, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
+  SCENE_TYPES, followingScenes, isEndTeamsScene, playsInTeams, bendsOf, closestPointOnRoute, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, pointOnRoute, PORT_Y, routeSegments, routedPath, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
 } from '../model.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
 import { copyScenesToClipboard, readSceneClipboard } from './scene-clipboard.js';
@@ -57,6 +57,8 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     return at ? [{ key: node.key, at, height: cardHeight(node) }] : [];
   }), [definition, positions, hidden]);
   const visibleLinks = useMemo(() => collapsedConnections(definition, hidden), [definition, hidden]);
+  // Scenes that follow a Pick teams scene's teams: their cards get the team badge too.
+  const following = useMemo(() => followingScenes(definition), [definition]);
   // On a phone the game is a list first; the map is one tap away (remembered in this browser).
   const phone = useMatches(PHONE);
   const [phoneMap, setPhoneMapState] = useState(() => { try { return localStorage.getItem('party.editor.phoneMap') === '1'; } catch { return false; } });
@@ -706,13 +708,17 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
           const position = positions[node.key]; if (!position || hidden.has(node.key)) return null;
           const text = cardText(definition, node); const problems = problemsBy.get(node.key) ?? []; const isTarget = connecting?.target === node.key; const on = selected.includes(node.key);
           const incoming = definition.edges.some(edge => edge.to === node.key); const others = peersOn(live.peers, node.key);
+          const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following));
+          // A Pick teams scene's End teams scene that is not connected yet: the teams then last to the end.
+          const spare = isEndTeamsScene(node.stages[0]) && !incoming && !definition.edges.some(edge => edge.from === node.key);
           return <div key={node.key} className={`scene-card kind-${text.kind}${problems.length ? ' has-problems' : ''}${others.length ? ' peer-selected' : ''}${pending && pending.from !== node.key ? ' tap-target' : ''}${on ? ' selected' : ''}${isTarget ? (connecting?.blocked ? ' drop-blocked' : ' drop-target') : ''}`}
             style={{ ...peerOutline(others), left: position.x, top: position.y, width: CARD_WIDTH, height: cardHeight(node) }} tabIndex={0} role="group" aria-roledescription="scene card"
-            aria-label={`${text.label}: ${text.banner ? `${text.banner}. ` : ''}${text.title}. ${text.line}.${definition.startNodeKey === node.key ? t('startScene') : ''}${on ? t('selected') : ''}${others.length ? t('workingHere', { names: others.map(peer => peer.name).join(', ') }) : ''}${problems.length ? t('problemsN', { count: problems.length }) : ''}`}
+            aria-label={`${text.label}: ${text.banner ? `${text.banner}. ` : ''}${text.title}. ${text.line}.${definition.startNodeKey === node.key ? t('startScene') : ''}${inTeams ? t('inTeamsLabel') : ''}${spare ? t('notConnectedLabel') : ''}${on ? t('selected') : ''}${others.length ? t('workingHere', { names: others.map(peer => peer.name).join(', ') }) : ''}${problems.length ? t('problemsN', { count: problems.length }) : ''}`}
             data-scene={node.key} onPointerDown={event => startCardDrag(event, node.key)} onKeyDown={event => cardKey(event, node.key)} onDoubleClick={() => onOpenScene(node.key)}>
             <PeerTags peers={others} />
-            {definition.startNodeKey === node.key ? <span className="card-flag start-flag">{t('startFlag')}</span> : incoming && !definition.edges.some(edge => edge.from === node.key) && <span className="card-flag" aria-hidden="true">{t('end')}</span>}
-            <p className="card-label"><Icon name={sceneIcon(text.kind, text.input)} size={12} /><span>{text.label}</span></p>
+            {definition.startNodeKey === node.key ? <span className="card-flag start-flag">{t('startFlag')}</span> : spare ? <span className="card-flag spare-flag" aria-hidden="true">{t('notConnected')}</span> : incoming && !definition.edges.some(edge => edge.from === node.key) && <span className="card-flag" aria-hidden="true">{t('end')}</span>}
+            <p className="card-label"><Icon name={sceneIcon(text.kind, text.input)} size={12} /><span>{text.label}</span>
+              {inTeams && <span className="card-team" title={t('inTeams')} aria-hidden="true"><Icon name="teams" size={12} /></span>}</p>
             <CardThumb node={node} text={text} />
             <p className="card-title">{text.title}</p><p className="card-line">{text.line}</p>
             {problems.length > 0 && <p className="card-problems" title={problems.map(issue => issue.message).join('\n')}><Icon name="triangle-alert" size={11} />{problems.length}<span className="visually-hidden"> {problems.length === 1 ? 'problem' : 'problems'}</span></p>}

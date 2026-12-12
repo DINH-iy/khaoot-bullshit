@@ -88,7 +88,8 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
       return <li key={team.index} className={`team-column${mine ? ' mine' : ''}${picked && !team.memberIds.includes(picked) ? ' target' : ''}`} style={{ '--team': color } as React.CSSProperties} {...dropTo(team.index)}>
         <div className="team-column-head">{host && <ColorPicker className="team-color-pick" value={color} label={p('teamColour', { team: team.name })} title={p('teamColour', { team: team.name })}
             suggestions={TEAM_SWATCHES.filter(swatch => !taken.has(swatch))} onChange={hex => { const next = solid(hex); if (!taken.has(next) && next !== color) send('teams.color', { stageRunId: stage.id, teamIndex: team.index, color: next }); }} />}
-          <strong>{team.name}</strong><span className="team-count">{team.targetSize !== null ? p('ofTarget', { count: team.memberIds.length, target: team.targetSize }) : ` · ${team.memberIds.length}`}</span>
+          {host ? <TeamName key={team.name} name={team.name} label={p('teamNameOf', { team: team.name })} disabled={disabled} className="team-name-edit"
+            onSave={name => send('teams.name', { stageRunId: stage.id, teamIndex: team.index, name })} /> : <strong>{team.name}</strong>}<span className="team-count">{team.targetSize !== null ? p('ofTarget', { count: team.memberIds.length, target: team.targetSize }) : ` · ${team.memberIds.length}`}</span>
           {host && teams.teams.length > 1 && <button type="button" className="team-remove danger" disabled={disabled} aria-label={p('removeTeam', { team: team.name })} onClick={() => send('teams.remove', { stageRunId: stage.id, teamIndex: team.index })}>×</button>}</div>
         {/* What the team starts with when old scores are shared out or the host types them (hidden while scores are secret). */}
         {team.startMilli !== undefined && (host && teams.carryover === 'manual'
@@ -139,6 +140,9 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
   const voter = captains && teams.forming && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
   const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
   const taken = new Set(teams.teams.filter(other => other.index !== mine?.index).map(other => other.color));
+  // Teams name themselves (when the scene lets them): the captain when the team has one, else anyone in it.
+  const naming = Boolean(player && mine && teams.forming && teams.namesBy === 'teams' && stage.status === 'ACTIVE');
+  const namer = naming && (!captains || !mine!.captainId || mine!.captainId === state.selfPlayerId);
   const count = (team: Team) => team.targetSize !== null ? `${team.memberIds.length} / ${team.targetSize}` : s(team.memberIds.length === 1 ? 'playerOne' : 'playersN', { count: team.memberIds.length });
   const captainNames = teams.teams.flatMap(team => team.captainId ? [nameOf(state, team.captainId)] : []);
   const card = (team: Team) => {
@@ -166,7 +170,10 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
     {teams.unassignedIds.length > 0 && !player && <div className="tb-bench"><p>{p('notInTeam')}</p><ul className="tb-chips">{teams.unassignedIds.map(id =>
       <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span></li>)}</ul></div>}
     {/* Your own team: vote for its captain, pick its colour, choose its celebration. */}
-    {player && mine && (voter || teams.colorsBy === 'teams' || stage.status === 'ACTIVE') && <div className="tb-own">
+    {player && mine && (voter || teams.colorsBy === 'teams' || naming || stage.status === 'ACTIVE') && <div className="tb-own">
+      {namer && <TeamName key={mine.name} name={mine.name} label={p('ourName')} disabled={disabled} className="tb-name-edit" visibleLabel
+        onSave={name => send('teams.name', { stageRunId: stage.id, teamIndex: mine.index, name })} />}
+      {naming && !namer && <p className="team-vote-note">{p('captainNames', { name: nameOf(state, mine.captainId!) })}</p>}
       {voter && mine.memberIds.length > 1 && <><p className="team-vote-note" role="status">{teams.ownCaptainVote ? p('votedFor', { name: nameOf(state, teams.ownCaptainVote) }) : p('voteCaptain')}</p>
         <ul className="team-members">{mine.memberIds.map(id => chip(id, mine))}</ul></>}
       {teams.colorsBy === 'teams' && <div className="team-swatches" role="radiogroup" aria-label={p('ourColour')}>{TEAM_SWATCHES.map(swatch =>
@@ -184,6 +191,15 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
 /** During a team round: who is in which team. */
 /** “Ben and Cleo”: the names, joined for a sentence. */
 export const nameList = (state: RoomSnapshot, ids: string[]) => list(state, ids);
+
+/** A team's name to type: saved when the field is left or on Enter; an empty field goes back to the name. */
+function TeamName({ name, label, disabled, onSave, className, visibleLabel = false }: { name: string; label: string; disabled: boolean; onSave: (name: string) => void; className: string; visibleLabel?: boolean }) {
+  const [text, setText] = useState(name);
+  const save = () => { const next = text.trim().slice(0, 30); if (!next) { setText(name); return; } if (next !== name) onSave(next); };
+  const input = <input value={text} maxLength={30} disabled={disabled} aria-label={visibleLabel ? undefined : label} enterKeyHint="done"
+    onChange={event => setText(event.target.value)} onBlur={save} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); if (event.key === 'Escape') { setText(name); } }} />;
+  return visibleLabel ? <label className={className}>{label}{input}</label> : <span className={className}>{input}</span>;
+}
 
 /** The host types what a team starts with (whole or decimal points); saved when the field is left or on Enter. */
 function StartTotal({ team, milli, disabled, onSave }: { team: string; milli: string; disabled: boolean; onSave: (amountMilli: string) => void }) {

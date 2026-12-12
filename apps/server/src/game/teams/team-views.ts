@@ -22,7 +22,7 @@ export async function stageTeams(tx: Transaction, stage: StageRun, viewerPlayerI
       ...(elected ? { captainVotes: captainTally(forming, index, present) } : {}), ...(starts ? { startMilli: starts[index]!.toString() } : {}) }));
     const own = viewerPlayerId ? forming.assignment[viewerPlayerId] : undefined;
     const ownVote = viewerPlayerId ? forming.captainVotes?.[viewerPlayerId] : undefined;
-    return { forming: true, formation: forming.formation, colorsBy: forming.colorsBy ?? 'host', scope: forming.scope, ...(forming.scope === 'game' ? { carryover: forming.carryover } : {}), answers: forming.answers, points: forming.points, teams,
+    return { forming: true, formation: forming.formation, colorsBy: forming.colorsBy ?? 'host', ...(forming.namesBy === 'teams' ? { namesBy: 'teams' as const } : {}), scope: forming.scope, ...(forming.scope === 'game' ? { carryover: forming.carryover } : {}), answers: forming.answers, points: forming.points, teams,
       ...(forming.answers === 'captain' ? { captainPick: elected ? 'elected' as const : 'assigned' as const } : {}),
       ...(elected && viewerPlayerId ? { ownCaptainVote: ownVote && own !== undefined && own !== null && forming.assignment[ownVote] === own ? ownVote : null } : {}),
       unassignedIds: present.filter(id => forming.assignment[id] === undefined || forming.assignment[id] === null), ownTeamIndex: own ?? null };

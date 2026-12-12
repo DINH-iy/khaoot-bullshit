@@ -1098,12 +1098,10 @@
   background: color-mix(in srgb, var(--e-accent) 16%, transparent);
 }
 
-.canvas-selection-tools { position: fixed; z-index: 150; padding: 4px; color: var(--e-text); background: var(--e-panel);
-  overflow: auto; border: 1px solid var(--e-border); border-radius: 10px; box-shadow: 0 6px 20px rgb(0 0 0 / .24); }
 /* The toolbar over a selected item (board SceneCanvas): one row of small tools on a white card, ⋯ opens the rest. */
 .canvas-object-toolbar { position: fixed; z-index: 148; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: min(720px, calc(100vw - 16px));
   padding: 4px; color: var(--e-text); background: var(--e-panel); border: 1px solid var(--e-border); border-radius: 11px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
-.editor:has(.canvas-selection-tools) .canvas-object-toolbar,
+.editor:has(.canvas-selection-tools) .canvas-object-toolbar:not(.canvas-selection-tools),
 .editor:has(.canvas-box-frame[data-dragging]) .canvas-object-toolbar { visibility: hidden; }
 .editor .canvas-object-toolbar :is(button, .canvas-selection-color) { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-width: 32px; min-height: 32px; margin: 0; padding: 0 6px; color: var(--e-text); background: transparent; border: 0; border-radius: 7px; font-size: .82rem; font-weight: 600; box-shadow: none; }
@@ -1122,23 +1120,11 @@
 .canvas-tool-more label { display: grid; gap: 2px; font-size: .75rem; color: var(--e-muted, inherit); }
 .canvas-tool-more .canvas-tool-wide { grid-column: 1 / -1; display: flex; gap: 4px; }
 .editor .canvas-tool-more .canvas-tool-wide button { border: 1px solid var(--e-border); }
-.canvas-selection-row, .canvas-selection-flags, .canvas-selection-more { display: flex; align-items: center; gap: 8px; }
-.canvas-selection-row { flex-wrap: wrap; }
-.canvas-selection-flags { padding-inline: 4px; border-inline: 1px solid var(--e-border); }
-.editor .canvas-selection-tools :is(button, select, .canvas-selection-color) {
-  min-height: 44px; margin: 0; color: var(--e-text); background: transparent; border: 0; border-radius: 6px; font-size: .9rem;
-}
-.editor .canvas-selection-tools select { flex: 1 0 100px; min-width: 0; width: 100px; max-width: 128px; padding: 4px 6px; }
-.editor .canvas-selection-row button, .canvas-selection-color { width: 44px; min-width: 44px; padding: 0; }
-.editor .canvas-selection-tools :is(button, select, .canvas-selection-color):hover,
-.editor .canvas-selection-tools button[aria-pressed="true"],
-.editor .canvas-selection-tools button[aria-expanded="true"] { background: var(--e-accent-soft); }
-.editor .canvas-selection-row .canvas-selection-color { justify-content: center; }
+/* Selected words get the same white toolbar as a whole text (above), over it while the words stay selected. */
+.canvas-object-toolbar.canvas-selection-tools { z-index: 150; flex-wrap: nowrap; overflow: visible; }
+.editor .canvas-object-toolbar .canvas-selection-color { justify-content: center; }
 .canvas-selection-color .color-chip { display: none; }
 .canvas-color-letter { border-bottom: 2px solid; line-height: 1.15; font-size: 1rem; font-weight: 750; }
-.canvas-selection-more { flex-wrap: wrap; border-top: 1px solid var(--e-border); padding: 6px 4px 0; }
-.editor .canvas-selection-size input { width: 58px; min-height: 44px; padding: 4px 6px; color: var(--e-text); background: var(--e-bg); border-color: var(--e-border); }
-.editor .canvas-selection-more button { padding: 4px 10px; }
 .character-icon.character-bold { font-weight: 900; }
 .character-icon.character-italic { font-style: italic; }
 .character-icon:is(.character-underline, .character-strike)::after { content: ''; display: block; width: .75em; border-bottom: 1px solid currentColor; margin: -2px auto 0; }
@@ -1172,5 +1158,7 @@
    round (where the room's fixed dock sits, 20px off the bottom) and the round keeps the room's 96px clear above it. */
 .preview .phone-screen.q-phone { position: relative; display: flex; flex-direction: column; gap: 0; padding: var(--phone-top, 0px) 0 calc(var(--phone-bottom, 0px) + 20px); overflow: hidden; }
 .preview .phone-screen.q-phone .room-grid { min-height: 0; overflow: hidden; padding-bottom: 25px; }
-.preview .phone-screen.q-phone .answer-form > button.primary { bottom: 21px; }
+/* The grid's bottom padding already keeps Save off the dock: a sticky button keeps that much room from the scrolling
+   grid's content edge, so any extra offset lifted it over the last answer tiles. */
+.preview .phone-screen.q-phone .answer-form > button.primary { bottom: 0; }
 .preview .phone-screen.q-phone > .phone-dock-bar { position: static; flex: none; translate: none; margin: 0 auto; width: calc(100% - 24px); pointer-events: none; }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_SOUNDS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema } from '@party/contracts';
+import { PHONE_SHOWS, BUILTIN_SOUNDS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema } from '@party/contracts';
 
 // The instructions the app copies for an AI ("Copy instructions for an AI") must know every
 // feature an author can use, or AI-made games silently miss them. When a feature is added,
@@ -60,8 +60,12 @@ describe('the instructions for an AI know every feature', () => {
   it('the game\'s own reactions and its soundboard with every built-in sound', () => {
     expect(missing(['ownReactions', 'soundboard', ...BUILTIN_SOUNDS])).toEqual([]);
   });
+  it('what phones show of a scene', () => {
+    expect(missing(['phones', 'everything', ...PHONE_SHOWS])).toEqual([]);
+  });
   it('how team captains are picked', () => {
     expect(missing(['captains', 'elected'])).toEqual([]);
+    expect(missing(['naming'])).toEqual([]);
   });
   it('the game\'s starting room settings and each of them', () => {
     expect(missing(['room', ...Object.keys(GameRoomSettingsSchema.shape)])).toEqual([]);

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { chooseOption, closeHostFold, openHostFold } from './helpers.js';
+import { chooseOption, closeHostFold, hostTools, openHostFold } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -45,7 +45,8 @@ test('slide text, blank lines and selected letters survive editing, publishing a
   const box = canvas.getByRole('textbox', { name: 'Text box 1', exact: true });
   await box.fill(points);
 
-  await box.press('Home');
+  // The caret to the start (Home does not move it in a Mac's Firefox, where Cmd+← does).
+  await box.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(0, 0));
   await box.press('Shift+ArrowRight');
   await box.press('Shift+ArrowRight');
   const mini = page.getByRole('group', { name: 'Format selected text' });
@@ -58,7 +59,7 @@ test('slide text, blank lines and selected letters survive editing, publishing a
   await expect(mini).toBeVisible();
   await mini.getByRole('button', { name: 'Italic', exact: true }).click();
   await mini.getByRole('button', { name: 'Underline', exact: true }).click();
-  await mini.getByRole('combobox', { name: 'Font', exact: true }).selectOption('mono');
+  await chooseOption(mini.getByRole('combobox', { name: 'Font', exact: true }), 'mono');
   await mini.getByRole('button', { name: 'Text color', exact: true }).click();
   const colorPicker = page.getByRole('dialog', { name: 'Text color' });
   const hex = colorPicker.locator('.color-code input');
@@ -122,6 +123,8 @@ test('slide text, blank lines and selected letters survive editing, publishing a
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(page.getByText('Guest · connected')).toBeVisible();
     await page.getByRole('button', { name: 'Start the game' }).click();
+    // The host's screen changes from the lobby to the game: a menu opened during that change closes again.
+    await expect(hostTools(page)).toBeVisible();
     await openHostFold(page, 'Shared screen & invite');
     await page.getByRole('button', { name: 'Create display link' }).click();
     const href = await page.getByRole('link', { name: 'Open shared display' }).getAttribute('href');
@@ -596,14 +599,15 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await expect(neighbor).toHaveCSS('rotate', '-9deg');
 
   const answer = first.getByRole('textbox');
-  await answer.press('End');
+  await answer.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(field.value.length, field.value.length));
   for (const _ of 'Saturn') await answer.press('Shift+ArrowLeft');
   const toolbar = page.getByRole('group', { name: 'Format selected text' });
   await expect(toolbar).toBeVisible();
   await toolbar.getByRole('button', { name: 'Italic', exact: true }).click();
   await toolbar.getByRole('button', { name: 'Underline', exact: true }).click();
-  await toolbar.getByRole('combobox', { name: 'Font', exact: true }).selectOption('serif');
-  await set(toolbar.getByRole('spinbutton', { name: 'Size (%)' }), '145');
+  await chooseOption(toolbar.getByRole('combobox', { name: 'Font', exact: true }), 'serif');
+  for (let step = 0; step < 5; step++) await toolbar.getByRole('button', { name: 'Larger', exact: true }).click();
+  await expect(toolbar.locator('output')).toHaveText('150%');
   await toolbar.getByRole('button', { name: 'Text color', exact: true }).click();
   const hex = page.getByRole('dialog', { name: 'Text color' }).locator('.color-code input');
   await hex.fill('#f0c45c');
@@ -648,7 +652,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await expect(selectedWord).toHaveCSS('font-style', 'italic');
   await expect(selectedWord).toHaveCSS('text-decoration-line', 'underline');
   await expect(selectedWord).toHaveCSS('color', 'rgb(240, 196, 92)');
-  await expect(selectedWord).toHaveAttribute('style', /font-size: 145%/);
+  await expect(selectedWord).toHaveAttribute('style', /font-size: 150%/);
   const cardFit = await placed.evaluate(element => ({
     height: element.offsetHeight,
     minimum: element.parentElement!.clientHeight * 0.163,

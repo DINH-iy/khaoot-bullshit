@@ -44,7 +44,7 @@ import { ReactionsOverlay } from '../room-extras/reactions.js';
 import { RoomSettings, type RoomSettingsPart } from '../room-extras/room-settings.js';
 import { RoomSettingsDialog } from '../room-extras/room-settings-dialog.js';
 import { PointsCelebration } from '../room-extras/celebrate.js';
-import { BreakOverlay, FinaleShow, WheelBadge, WheelOverlay } from '../room-extras/show-extras.js';
+import { BreakOverlay, FinaleShow, WheelBadge, WheelDisc, WheelOverlay } from '../room-extras/show-extras.js';
 import { formatPoints } from './results.js';
 import { RoomSessionContext } from '../players/avatar.js';
 import { LookBuilder, rememberLook, savedLook } from '../players/look-builder.js';
@@ -451,6 +451,8 @@ export function RoomScreen() {
   // A quiz or poll question is on the shared screen; a phone shows only the answers unless the game asks for the
   // question there too (Game settings, owner 11 Dec 2026). Screen readers still read it.
   const questionOffPhone = role === 'player' && choiceRound && !stage.revealed && state?.view.phoneQuestion !== true;
+  // The scene's On phones: only its title, or nothing but “Look at the screen”. Answers, votes and games stay; screen readers still read the title.
+  const phoneShows = role === 'player' && showingScene ? stage?.phoneShows : undefined;
   const tapSaves = Boolean(choiceRound && state?.settings.saveOnTap);
   const answering = Boolean(stage && stage.status === 'ACTIVE' && running && !timeUp);
   // The answer revealed (canvas page 20): a phone shows your own result first for a question with a right answer; the shared
@@ -568,7 +570,7 @@ export function RoomScreen() {
       {timerPlacement && <SlideTimer placement={timerPlacement} timerRef={timerRef}><StageTimer stage={stage} remaining={remaining} /></SlideTimer>}
       {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
         <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
-      <SceneComposition layout={stage.mediaLayout} media={showingScene && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
+      <SceneComposition layout={stage.mediaLayout} media={showingScene && !phoneShows && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
         {stage.zoomOut && !stage.revealed && !stage.media && <ZoomEyes left={zoomLeft} speed={stage.zoomOut.speed} />}
         {stage.youtube ? <StageYouTube key={stage.id} clip={stage.youtube} role={role} displayConnected={Boolean(state.displayConnected)} label={stage.info?.title ?? stage.prompt} paused={state.view.status === 'PAUSED' || state.view.status === 'FINISHED'}
             control={clipControl} report={reportMedia} answering={Boolean(stage.input) && !stage.revealed} />
@@ -579,10 +581,10 @@ export function RoomScreen() {
           && <MediaHostControls onControl={action => room.sendMediaControl(stage.id, action)} />
         }
       </div> : null}>
-        {stage.info && !titlePlacement && <p {...sceneTextProps(stage.titleStyle, 'heading')}><SceneTextContent text={stage.info.title} format={stage.titleStyle} /></p>}
+        {stage.info && !titlePlacement && phoneShows !== 'nothing' && <p {...sceneTextProps(stage.titleStyle, 'heading')}><SceneTextContent text={stage.info.title} format={stage.titleStyle} /></p>}
         {/* While teams are picked, the round's question waits: one thing at a time. */}
         {/* The title, with the round's main action (such as Send) next to it when the round puts one there. */}
-        <div className="stage-heading-row">{!positionedHeading && <h2 id="stage-heading" {...(stage.info || questionOffPhone ? { className: 'visually-hidden' }
+        <div className="stage-heading-row">{!positionedHeading && <h2 id="stage-heading" {...(stage.info || questionOffPhone || phoneShows === 'nothing' ? { className: 'visually-hidden' }
           : !forming && (headingStyle || usesSlideTypography(stage.kind)) ? sceneTextProps(headingStyle) : {})}
           // A quiz question fits on one line as in the editor; other texts keep the author's own wrapping, and shrink
           // when that is taller than the heading's room (never over the text boxes under it).
@@ -593,9 +595,13 @@ export function RoomScreen() {
         {positionedHeading && boardScreen && !stage.info && <p {...sceneTextProps({ ...(headingStyle?.size ? { size: headingStyle.size } : {}), ...(headingStyle?.scale ? { scale: headingStyle.scale } : {}) })}
           aria-hidden="true" data-spacer="" data-fit-text="line">{stageHeading}</p>}
         <div ref={setActionSlot} className="stage-action-slot" /></div>
-        {stage.info && !promptPlacement && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
-        {showingScene && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
+        {stage.info && !promptPlacement && !phoneShows && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
+        {showingScene && !phoneShows && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
+        {phoneShows === 'nothing' && <p className="wait-note look-at-screen"><Icon name="tv" /> {r('lookAtScreen')}</p>}
       </SceneComposition>
+      {/* Board SceneTypeWheel: before its spin the shared screen shows this scene's wheel standing still, as the editor does. */}
+      {(role === 'display' || hostLayout) && state.view.wheel.ready && state.view.wheel.ready.entries.length > 1 && <div className="room-wheel-still" aria-hidden="true">
+        <WheelDisc entries={state.view.wheel.ready.entries} index={0} seconds={0} spinKey="still" colors={state.view.wheel.ready.colors} still /></div>}
       {forming && role === 'player' && !teamPhone && <p className="wait-note">{t('wait.forming')}</p>}
       {stage.teams && <div ref={teamMomentRef}>
         <TeamForming state={state} stage={stage} disabled={disabled} send={command} asScreen={hostLayout} />

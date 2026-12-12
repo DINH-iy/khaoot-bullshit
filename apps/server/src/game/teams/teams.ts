@@ -24,6 +24,8 @@ const FormingSchema = z.object({
   // `celebration`: the team's winning celebration, picked by its members while teams are made.
   teams: z.array(z.object({ name: z.string().min(1).max(30), targetSize: z.number().int().min(1).nullable(), color: TeamColorSchema.optional(), celebration: TeamCelebrationSchema.nullable().optional() }).strict()).min(1).max(12),
   colorsBy: z.enum(['host', 'teams']).optional(),
+  // `namesBy`: who may rename a team: the host, or also the team itself (its captain when it has one).
+  namesBy: z.enum(['host', 'teams']).optional(),
   // Player ID -> team index, or null for sitting out. Players not listed are unassigned.
   assignment: z.record(GameIdSchema, z.number().int().min(0).max(11).nullable()),
   captains: z.record(z.string().regex(/^\d{1,2}$/), GameIdSchema),
@@ -31,13 +33,18 @@ const FormingSchema = z.object({
   captainPick: z.enum(CAPTAIN_PICKS).optional(), captainVotes: z.record(GameIdSchema, GameIdSchema).optional(),
   // "Host sets": the totals the host typed per team index, in thousandths of a point (a team without one starts at 0).
   startTotals: z.record(z.string().regex(/^\d{1,2}$/), z.string().regex(/^-?(0|[1-9][0-9]{0,11})$/)).optional(),
+  // A Pick teams scene with `follow`: how the later scenes that follow these teams answer and score.
+  follow: z.object({ answers: z.enum(['everyone', 'captain']), points: z.enum(['team', 'members', 'both']) }).strict().optional(),
 }).strict();
 export type Forming = z.infer<typeof FormingSchema>;
 // `order` keeps the teams in the order the game defines them (Red before Blue).
 // `start`: with "share out" or "host sets", what each team (by name) started with, in thousandths of a point.
-export const LineupInfoSchema = z.object({ formatVersion: z.literal(1), scope: z.enum(['game', 'round']), carryover: z.enum(CARRYOVERS), order: z.array(z.string().min(1).max(60)).max(12).optional(),
-  start: z.record(z.string().min(1).max(60), z.string().regex(/^-?(0|[1-9][0-9]*)$/)).optional() }).strict();
 const StagePlaySchema = z.object({ answers: z.enum(['everyone', 'captain']), points: z.enum(['team', 'members', 'both']) }).strict();
+// `follow`: made by a Pick teams scene whose later scenes play in these teams (how they answer and score); `formedAt`: the
+// number of the stage run that made them, so an End teams scene run after it ends that (kept when late joiners are added).
+export const LineupInfoSchema = z.object({ formatVersion: z.literal(1), scope: z.enum(['game', 'round']), carryover: z.enum(CARRYOVERS), order: z.array(z.string().min(1).max(60)).max(12).optional(),
+  start: z.record(z.string().min(1).max(60), z.string().regex(/^-?(0|[1-9][0-9]*)$/)).optional(),
+  follow: StagePlaySchema.optional(), formedAt: z.number().int().min(1).optional() }).strict();
 
 export const readForming = (presentation: unknown): Forming | null => {
   const value = (presentation as { forming?: unknown } | null)?.forming;
@@ -83,12 +90,13 @@ async function bySkill(tx: Transaction, sessionId: string, teams: Forming['teams
   return skillTeams(shuffle(playerIds), sizes, await teamRatings(tx, sessionId, playerIds));
 }
 
-export async function startForming(tx: Transaction, sessionId: string, form: Formation, play: TeamPlay, scope: 'game' | 'round', carryover: Carryover, playerIds: string[]): Promise<Forming> {
+export async function startForming(tx: Transaction, sessionId: string, form: Formation, play: TeamPlay, scope: 'game' | 'round', carryover: Carryover, playerIds: string[], follow?: Forming['follow']): Promise<Forming> {
   const names = form.names ?? DEFAULT_TEAM_NAMES;
   const teams = distinctColors(targets(form).slice(0, teamCount(form)).map((targetSize, index) => ({ name: names[index]!, targetSize, color: defaultTeamColor(names[index]!, index) })));
   return { scope, carryover, formation: form.formation, answers: play.answers, points: play.points, teams, colorsBy: form.colors ?? 'host',
+    ...(form.naming === 'teams' ? { namesBy: 'teams' as const } : {}),
     assignment: form.formation === 'skill' ? await bySkill(tx, sessionId, teams, playerIds) : form.formation === 'random' ? randomAssignment(teams, playerIds, form.split.kind === 'count') : {}, captains: {},
-    ...(form.captainPick === 'elected' ? { captainPick: 'elected' as const, captainVotes: {} } : {}) };
+    ...(form.captainPick === 'elected' ? { captainPick: 'elected' as const, captainVotes: {} } : {}), ...(follow ? { follow } : {}) };
 }
 
 /** The valid votes for a team's captain: voter and teammate both present in that team. Most votes first. */
@@ -141,12 +149,28 @@ export async function gameLineupForRound(tx: Transaction, sessionId: string, pre
   const teams = (await tx.sessionTeam.findMany({ where: { id: { in: [...new Set(lineup.members.map(member => member.teamId))] } } })).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   const groups = teams.map(team => ({ name: team.name, members: lineup.members.filter(member => member.teamId === team.id).map(member => member.playerId), captain: lineup.members.find(member => member.teamId === team.id && member.isCaptain)?.playerId ?? null }));
   for (const id of late) groups.reduce((smallest, group) => group.members.filter(m => presentIds.includes(m)).length < smallest.members.filter(m => presentIds.includes(m)).length ? group : smallest).members.push(id);
-  const created = await createLineup(tx, sessionId, { formatVersion: 1, scope: 'game', carryover: 'keep' }, groups);
+  const { follow, formedAt } = LineupInfoSchema.parse(lineup.carryover);
+  const created = await createLineup(tx, sessionId, { formatVersion: 1, scope: 'game', carryover: 'keep', ...(follow ? { follow } : {}), ...(formedAt ? { formedAt } : {}) }, groups);
   return tx.teamLineup.findUniqueOrThrow({ where: { id: created.id }, include: { members: true } });
 }
 
+/**
+ * The teams later scenes follow (a Pick teams scene with `follow`): how they answer and score, or null when the game's
+ * teams were not made that way or an End teams scene (`endTeams`, as `node/stage`) has run since they were made.
+ */
+export async function followedTeams(tx: Transaction, sessionId: string, endTeams: ReadonlySet<string>) {
+  const lineup = await currentGameLineup(tx, sessionId); if (!lineup) return null;
+  const { follow, formedAt } = LineupInfoSchema.parse(lineup.carryover);
+  if (!follow || formedAt === undefined) return null;
+  if (endTeams.size) {
+    const since = await tx.stageRun.findMany({ where: { sessionId, number: { gt: formedAt } }, select: { nodeKey: true, stageKey: true } });
+    if (since.some(run => endTeams.has(`${run.nodeKey}/${run.stageKey}`))) return null;
+  }
+  return follow;
+}
+
 /** Applies a team-forming command to the proposal; returns the updated proposal, or the confirmed lineup. */
-export async function formingCommand(tx: Transaction, sessionId: string, forming: Forming, command: { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string }, actorPlayerId: string | null, presentIds: string[]) {
+export async function formingCommand(tx: Transaction, sessionId: string, forming: Forming, command: { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string }, actorPlayerId: string | null, presentIds: string[], stageNumber?: number) {
   const present = new Set(presentIds);
   const size = (index: number) => Object.entries(forming.assignment).filter(([id, team]) => team === index && present.has(id)).length;
   // More or fewer teams than the game proposed: a new team gets the next free colour name; at least one team stays.
@@ -205,6 +229,19 @@ export async function formingCommand(tx: Transaction, sessionId: string, forming
       && !teams.some((team, position) => position !== index && team.name.toLowerCase() === named.toLowerCase()) ? named : current;
     return { forming: { ...forming, teams: teams.map((team, position) => position === index ? { ...team, color, name: renamed } : team) } };
   }
+  if (command.type === 'teams.name') {
+    // The host renames any team; with teams naming themselves, a member renames their own team: its captain when it has
+    // one (picked by the host, or leading the election), else anyone in it. Two teams never share a name.
+    const index = command.teamIndex ?? -1; const name = (command.name ?? '').trim();
+    requireGame(index >= 0 && index < forming.teams.length && name.length >= 1 && name.length <= 30, 'INVALID_COMMAND');
+    if (actorPlayerId) {
+      requireGame(forming.namesBy === 'teams' && forming.assignment[actorPlayerId] === index, 'FORBIDDEN');
+      const captain = forming.answers === 'captain' ? forming.captains[String(index)] ?? electionLeader(forming, index, presentIds) : null;
+      requireGame(!captain || captain === actorPlayerId, 'FORBIDDEN');
+    }
+    requireGame(!forming.teams.some((team, position) => position !== index && team.name.toLowerCase() === name.toLowerCase()), 'INVALID_COMMAND');
+    return { forming: { ...forming, teams: forming.teams.map((team, position) => position === index ? { ...team, name } : team) } };
+  }
   if (command.type === 'teams.celebration') {
     // A member picks their own team's celebration; the host may set any team's.
     const index = command.teamIndex ?? -1;
@@ -257,7 +294,8 @@ export async function formingCommand(tx: Transaction, sessionId: string, forming
   // "Share out" and "host sets" fix each team's start now, from the proposal the host confirms.
   const starts = await proposedStarts(tx, sessionId, forming, presentIds);
   const start = starts ? { start: Object.fromEntries(forming.teams.flatMap((team, index) => groups.some(group => group.name === team.name) ? [[team.name, starts[index]!.toString()]] : [])) } : {};
-  const lineup = await createLineup(tx, sessionId, { formatVersion: 1, scope: forming.scope, carryover: forming.carryover, ...start }, groups);
+  const follows = forming.scope === 'game' && forming.follow && stageNumber !== undefined ? { follow: forming.follow, formedAt: stageNumber } : {};
+  const lineup = await createLineup(tx, sessionId, { formatVersion: 1, scope: forming.scope, carryover: forming.carryover, ...start, ...follows }, groups);
   return { lineupId: lineup.id, playerIds: groups.flatMap(group => group.members) };
 }
 

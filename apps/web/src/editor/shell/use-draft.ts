@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DraftSchema, type DefinitionIssue, type Draft } from '@party/contracts';
 import { newId, roomApi } from '../../room/api.js';
 import { isUnavailablePageError, replaceWithHome } from '../../navigation.js';
-import { convertLegacyTeams, type Definition, type Positions } from '../model.js';
+import { convertLegacyTeams, placeUnplaced, type Definition, type Positions } from '../model.js';
 import { combine, fromDoc, toDoc, type Doc, type Snapshot } from '../live/document.js';
 import { same } from '../live/merge.js';
 import { useLanguage } from '../../i18n/language.js';
@@ -139,7 +139,8 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
   const change = useCallback((next: Definition, nextPositions?: Positions, group = '', before?: Positions) => {
     const current = latest.current; const now = Date.now(); if (!current.definition || viewing.current) return;
     // `before`: card positions from before a drag, since the screen already shows the dragged ones.
-    const from = { definition: current.definition, positions: before ?? current.positions }; const to = { definition: next, positions: nextPositions ?? current.positions };
+    const from = { definition: current.definition, positions: before ?? current.positions }; // A scene added along with another (a Pick teams scene's End teams) gets a spot too.
+    const to = { definition: next, positions: placeUnplaced(next, nextPositions ?? current.positions) };
     const grouped = Boolean(group) && group === lastRecord.current.group && now - lastRecord.current.at < 1200;
     setHistory(previous => {
       if (grouped && previous.undo.length) { const first = previous.undo.at(-1)!.before; return { undo: [...previous.undo.slice(0, -1), { before: first, after: to, label: describeStep(first as Required<Snapshot>, to as Required<Snapshot>), at: now }], redo: [] }; }

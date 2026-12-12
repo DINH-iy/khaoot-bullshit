@@ -36,7 +36,7 @@ import { MediaField } from './fields/media-field.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
 import { DEFAULT_TEAM_NAMES, defaultTeamColor, isMinigameKey, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { gameName } from '../../presentation/game-names.js';
-import { drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
+import { drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, isEndTeamsScene, followingScenes, playsInTeams, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
 type PanelTab = 'content' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
@@ -152,7 +152,15 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         onSlideImage={images.length < MAX_SLIDE_IMAGES ? addSlidePicture : undefined} onChange={next => edit(() => next, 'media')}>
         {!readOnly && <SlideImageSettings key={`pictures-${group}`} stage={stage} selected={selectedImage} select={selectImage} edit={edit} />}
       </MediaField>}
+      {/* On phones: a scene with a lot of text can keep it on the shared screen. Answers, votes and games stay on the phones. */}
+      {['info', 'collect', 'challenge', 'vote'].includes(stage.kind) && <section className="panel-group" aria-label={panel('onPhones')}><h3 className="panel-group-head">{panel('onPhones')}</h3>
+        <Segmented label={panel('phonesShow')} value={stage['phoneShows'] === 'title' || stage['phoneShows'] === 'nothing' ? stage['phoneShows'] : 'everything'}
+          choices={[{ value: 'everything', label: panel('phonesEverything') }, { value: 'title', label: panel('phonesTitle') }, { value: 'nothing', label: panel('phonesNothing') }]}
+          onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'everything') delete next['phoneShows']; else next['phoneShows'] = value; return next; }, 'phone-shows')} />
+        <p className="hint">{panel(stage['phoneShows'] === 'nothing' ? 'phonesNothingHint' : stage['phoneShows'] === 'title' ? 'phonesTitleHint' : 'phonesEverythingHint')}</p>
+      </section>}
       {!timerApart && !quiz && stage.kind !== 'info' && timerField}
+      {isEndTeamsScene(stage) && <p className="hint">{t('endTeamsHint')}</p>}
       {stage.kind === 'info' && !isWheelScene(stage) && <section className="panel-group" aria-label={panel('movingOn')}><h3 className="panel-group-head">{panel('movingOn')}</h3>
         <Segmented label={panel('movesOn')} value={stage.durationMs ? 'timer' : 'host'} choices={[{ value: 'host', label: panel('hostContinues') }, { value: 'timer', label: panel('afterTimer') }]}
           onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'timer') next.durationMs = current.durationMs || 30_000; else delete next.durationMs; return next; }, 'timer')} />
@@ -293,9 +301,14 @@ function PickTeamsFields({ definition, node, stage, onChange }: { definition: De
     <TeamNameFields form={form} onChange={next => set('form', next)} />
     <label className="choice"><input type="checkbox" checked={stage['captains'] === true} onChange={event => set('captains', event.target.checked ? true : undefined)} />{t('captains')}</label>
     {stage['captains'] === true && <CaptainPickField form={form} onChange={next => set('form', next)} />}
+    <label className="choice"><input type="checkbox" checked={stage['follow'] === true} onChange={event => set('follow', event.target.checked ? true : undefined)} />{t('followTeams')}</label>
+    <p className="hint">{t(stage['follow'] !== true ? 'followOffHint' : stage['captains'] === true ? 'followCaptainsHint' : 'followHint')}</p>
     <Segmented label={t('colorsBy')} value={form.colors === 'teams' ? 'teams' : 'host'} choices={[{ value: 'host', label: t('colorsHost') }, { value: 'teams', label: t('colorsTeams') }]}
       onChange={value => { const next = { ...form }; if (value === 'teams') next.colors = 'teams'; else delete next.colors; set('form', next); }} />
     {form.colors === 'teams' && <p className="hint">{t('colorsHint')}</p>}
+    <Segmented label={t('namesBy')} value={form.naming === 'teams' ? 'teams' : 'host'} choices={[{ value: 'host', label: t('namesHost') }, { value: 'teams', label: t('namesTeams') }]}
+      onChange={value => { const next = { ...form }; if (value === 'teams') next.naming = 'teams'; else delete next.naming; set('form', next); }} />
+    {form.naming === 'teams' && <p className="hint">{t('namesHint')}</p>}
     {again && <Segmented label={t('scoresAgain')} stacked value={String(stage['carryover'] ?? 'fresh')} choices={carryover()} onChange={value => set('carryover', value === 'fresh' ? undefined : value)} />}
     <p className="hint">{t('teamsHint')}</p>
   </>;
@@ -389,7 +402,9 @@ function PlayFields({ definition, node, index, onChange }: { definition: Definit
   const stage = node.stages[index]!; const play = stage['play'] as { kind: string; lineup?: { kind: string; form?: Form; carryover?: string }; answers?: string; points?: string } | undefined;
   // Without a game-wide default (games made with Pick teams scenes), no setting means everyone for themselves.
   const gameDefault = Boolean(definition['play']); const b = useTexts('editor-bar');
-  const mode = !play ? (gameDefault ? 'game-default' : 'solo') : play.kind === 'solo' ? 'solo' : play.lineup?.kind ?? 'game';
+  // After a Pick teams scene whose later scenes follow its teams: no setting means those teams (until End teams).
+  const following = !gameDefault && followingScenes(definition).has(node.key);
+  const mode = !play ? (gameDefault ? 'game-default' : following ? 'follow' : 'solo') : play.kind === 'solo' ? 'solo' : play.lineup?.kind ?? 'game';
   // A solo game has no teams to play in: that choice appears once the game has a Pick teams scene.
   const teamScenes = definition.nodes.some(other => other.stages.some(part => part.kind === 'teams'));
   const set = (next: unknown) => onChange(updateStage(definition, node.key, index, current => { const copy: Stage = { ...current }; if (next === undefined) delete copy['play']; else copy['play'] = next; return copy; }));
@@ -397,12 +412,12 @@ function PlayFields({ definition, node, index, onChange }: { definition: Definit
   const defaultForm: Form = { split: { kind: 'count', teams: 2 }, formation: 'random' };
   return <fieldset className="plain-fields"><legend className="visually-hidden">{t('whoPlaysThis')}</legend>
     <Segmented label={t('whoPlays')} value={mode} choices={[
-      ...(gameDefault ? [{ value: 'game-default', label: b('whoGame') }] : []), { value: 'solo', label: b('whoSolo') },
+      ...(gameDefault ? [{ value: 'game-default', label: b('whoGame') }] : []), ...(following ? [{ value: 'follow', label: b('whoFollow') }] : []), { value: 'solo', label: b('whoSolo') },
       ...(teamScenes || mode === 'game' ? [{ value: 'game', label: b('whoTeams') }] : []),
       { value: 'round', label: b('whoSpecial') }, ...(mode === 'reform' ? [{ value: 'reform', label: t('reform') }] : [])]}
-      onChange={value => set(value === 'game-default' ? undefined : value === 'solo' ? (gameDefault ? { kind: 'solo' } : undefined) : value === 'game' ? teamsWith({ kind: 'game' })
+      onChange={value => set(value === 'game-default' || value === 'follow' ? undefined : value === 'solo' ? (gameDefault || following ? { kind: 'solo' } : undefined) : value === 'game' ? teamsWith({ kind: 'game' })
         : value === 'round' ? teamsWith({ kind: 'round', form: play?.lineup?.form ?? defaultForm }) : teamsWith({ kind: 'reform', form: play?.lineup?.form ?? defaultForm, carryover: 'fresh' }))} />
-    <p className="hint">{mode === 'solo' ? b('whoSoloHint') : mode === 'game' ? b('whoTeamsHint') : mode === 'round' ? b('whoSpecialHint') : mode === 'game-default' ? b('whoGameHint') : ''}</p>
+    <p className="hint">{mode === 'follow' ? b('whoFollowHint') : mode === 'solo' ? b('whoSoloHint') : mode === 'game' ? b('whoTeamsHint') : mode === 'round' ? b('whoSpecialHint') : mode === 'game-default' ? b('whoGameHint') : ''}</p>
     {mode === 'game' && !teamScenes && <p className="hint warn">{t('noTeamScene')}</p>}
     {play?.kind === 'teams' && <>
       {(play.lineup?.kind === 'round' || play.lineup?.kind === 'reform') && <FormFields form={play.lineup.form ?? defaultForm} onChange={form => set({ ...play, lineup: { ...play.lineup, form } })} />}
@@ -413,7 +428,7 @@ function PlayFields({ definition, node, index, onChange }: { definition: Definit
     </>}
   </fieldset>;
 }
-type Form = { split: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: (number | 'rest')[] }; formation: string; names?: string[]; colors?: 'host' | 'teams'; captainPick?: 'elected' };
+type Form = { split: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: (number | 'rest')[] }; formation: string; names?: string[]; colors?: 'host' | 'teams'; naming?: 'host' | 'teams'; captainPick?: 'elected' };
 /** How captains are picked: assigned (the host, else at random; the default, left out) or elected by teammates. */
 function CaptainPickField({ form, onChange }: { form: Form; onChange: (form: Form) => void }) {
   return <Segmented label={t('captainPick')} stacked value={form.captainPick === 'elected' ? 'elected' : 'assigned'}
@@ -548,13 +563,16 @@ export function Inspector({ definition, node, problems, onChange, onDelete, onCl
   const quick = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, 0, change), `${node.key}:0:${field}`);
   // A party choice shows its routes, who decides and the vote time as on board FlowDesktop; other rounds can switch solo / teams here.
   const plainRoute = isRoute(node) && !isDrawScene(first);
-  const stagePlay = first['play'] as { kind?: string } | undefined; const inTeams = stagePlay ? stagePlay.kind === 'teams' : (definition['play'] as { kind?: string } | undefined)?.kind === 'teams';
+  // Following a Pick teams scene's teams: In teams leaves Who plays empty, Alone writes it down.
+  const following = !definition['play'] && followingScenes(definition).has(node.key);
+  const stagePlay = first['play'] as { kind?: string } | undefined; const inTeams = stagePlay ? stagePlay.kind === 'teams' : (definition['play'] as { kind?: string } | undefined)?.kind === 'teams' || following;
   const quickWho = one && ['collect', 'challenge'].includes(first.kind);
   const cameFrom = [...new Set(definition.edges.filter(edge => edge.to === node.key).map(edge => sceneName(definition, edge.from)))];
   return <aside className="inspector flow-panel" aria-labelledby="inspector-kind">
     <div className="panel-head">
       <div className="panel-top">
         <h2 id="inspector-kind" className={`panel-chip thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`}><Icon name={sceneIcon(text.kind, text.input)} size={13} />{text.label}</h2>
+        {node.stages.some(stage => playsInTeams(definition, node.key, stage)) && <span className="panel-chip panel-team"><Icon name="teams" size={13} />{translate('editor-flow', 'inTeams')}</span>}
         {start && <small className="panel-start">{t('startsHere')}</small>}
         <span className="panel-buttons">{!readOnly && <ActionMenu label={t('sceneActions')} actions={actions} dots />}
           <button type="button" className="panel-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></span>
@@ -583,7 +601,7 @@ export function Inspector({ definition, node, problems, onChange, onDelete, onCl
       {quickScored && <label className="ed-inline">{b('quickPoints')}<span className="ed-unit"><input type="number" min={0} value={points(firstScoring!.awardMilli)}
         onChange={event => quick(current => ({ ...current, scoring: { ...firstScoring, awardMilli: milli(event.target.value) } }), 'points')} />{b('pts')}</span></label>}
       {quickWho && <div className="ed-inline quick-who"><span>{b('quickWho')}</span><Segmented label={b('quickWho')} value={inTeams ? 'teams' : 'solo'} choices={[{ value: 'solo', label: b('whoSolo') }, { value: 'teams', label: b('whoTeams') }]}
-        onChange={value => quick(current => { const copy: Stage = { ...current }; if (value === 'teams') copy['play'] = { kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points: 'both' }; else if (definition['play']) copy['play'] = { kind: 'solo' }; else delete copy['play']; return copy; }, 'play')} /></div>}
+        onChange={value => quick(current => { const copy: Stage = { ...current }; if (value === 'teams') { if (following) delete copy['play']; else copy['play'] = { kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points: 'both' }; } else if (definition['play'] || following) copy['play'] = { kind: 'solo' }; else delete copy['play']; return copy; }, 'play')} /></div>}
     </section> : null}
     {isRoute(node) && !plainRoute && <section className="panel-group panel-next" aria-label={t('whereNext')}><h3 className="panel-group-head">{t('whereNext')} <span>{nextSummary(definition, node)}</span></h3>
       <NextFields definition={definition} node={node} onChange={onChange} /></section>}

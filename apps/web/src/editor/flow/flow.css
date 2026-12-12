@@ -44,6 +44,10 @@
 .card-label { display: flex; align-items: center; gap: 6px; height: 16px; margin: 0 0 8px; padding-right: 40px; font: 600 .6875rem/16px var(--ui-font); letter-spacing: .04em; text-transform: uppercase; color: var(--ui-muted); }
 .card-label > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .card-label > .app-icon { flex: none; }
 .kind-route .card-label { color: var(--ui-accent-text); }
+/* Played in teams (its own Who plays, or following a Pick teams scene): a small badge at the end of the label row. */
+.card-label > .card-team { flex: none; display: grid; place-items: center; width: 20px; height: 16px; margin-left: auto; border-radius: 4px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+/* An End teams scene not connected yet. */
+.card-flag.spare-flag { background: var(--ui-soft); color: var(--ui-muted); }
 .card-thumb { display: grid; place-items: center; height: 64px; margin-bottom: 8px; padding: 0 10px; border-radius: 7px; background: var(--ui-soft); color: var(--ui-muted); font: 800 1rem/1.15 var(--ui-font); letter-spacing: .01em; text-align: center; overflow: hidden; }
 .card-thumb.thumb-info { background: light-dark(#15151a, #ededf0); color: light-dark(#fff, #15151a); text-transform: uppercase; }
 .card-thumb.thumb-route { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
@@ -111,6 +115,8 @@
 .flow-panel .action-menu > button .app-icon path { stroke-width: 3; }
 .panel-names { display: flex; flex-direction: column; gap: 4px; }
 .inspector.flow-panel h2.panel-chip { margin: 0; }
+/* Played in teams: a chip next to the scene type (Flow and Scene editor panels). */
+.panel-chip.panel-chip.panel-team.panel-team { flex: none; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
 .panel-names p { margin: 0; font: 400 .8125rem/1.45 var(--ui-font); color: var(--ui-muted); }
 .panel-names p.panel-name { font: 650 1.125rem/1.3 var(--ui-font); letter-spacing: -.01em; color: var(--ui-text); overflow-wrap: anywhere; }
 .panel-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 12px 14px; }

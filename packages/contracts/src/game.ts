@@ -232,6 +232,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('teams.choose'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11) }).strict(),
   // A team's colour while teams are made: the host picks any colour; a member picks one of the swatches for their own team when the scene lets teams choose.
   z.object({ ...envelope, type: z.literal('teams.color'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11), color: TeamColorSchema }).strict(),
+  // A team's name while teams are made: the host renames any team; a team names itself (its captain when it has one) when the scene lets teams choose.
+  z.object({ ...envelope, type: z.literal('teams.name'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11), name: z.string().trim().min(1).max(30) }).strict(),
   // A team's winning celebration while teams are made: a member for their own team, or the host for any.
   z.object({ ...envelope, type: z.literal('teams.celebration'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11), celebration: TeamCelebrationSchema.nullable() }).strict(),
   // In a team round the host judges each team.
@@ -281,7 +283,7 @@ export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
 export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.reveal', 'stage.nextResult'] as const;
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'teams.choose', 'teams.color', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),
@@ -346,6 +348,8 @@ export const StageTeamsSchema = z.object({
   answers: z.enum(['everyone', 'captain']), points: z.enum(['team', 'members', 'both']),
   // `color`: the team's colour (picked by the host, or by the team when the scene allows it). `colorsBy`: who may pick it now.
   colorsBy: z.enum(['host', 'teams']).optional(),
+  // `namesBy`: whether a team names itself while teams are made (its captain when it has one); the host always can.
+  namesBy: z.enum(['host', 'teams']).optional(),
   // While forming with captains: how they are picked. Elected: each team's votes per teammate, and whom this viewer voted for.
   captainPick: z.enum(CAPTAIN_PICKS).optional(), ownCaptainVote: GameIdSchema.nullable().optional(),
   teams: z.array(z.object({ index: z.number().int().min(0), name: z.string().min(1).max(30), color: TeamColorSchema, teamId: GameIdSchema.nullable(), targetSize: z.number().int().min(1).nullable(),
@@ -392,6 +396,10 @@ export const SceneTranslationsSchema = z.partialRecord(z.enum(GAME_LANGUAGES), z
 export type SceneTranslations = z.infer<typeof SceneTranslationsSchema>;
 export const MAX_HOST_NOTES_LENGTH = 4000;
 export const HostNotesSchema = z.string().max(MAX_HOST_NOTES_LENGTH);
+/** What phones show of a scene's texts and media (On phones): only the title, or nothing but “Look at the screen”. Left out: everything. */
+export const PHONE_SHOWS = ['title', 'nothing'] as const;
+export const PhoneShowsSchema = z.enum(PHONE_SHOWS);
+export type PhoneShows = z.infer<typeof PhoneShowsSchema>;
 export const PublicStageSchema = z.object({
   id: GameIdSchema, nodeKey: GameKeySchema, stageKey: GameKeySchema,
   kind: z.enum(['collect', 'challenge', 'vote', 'route', 'info', 'scoreboard', 'minigame', 'duel', 'teams']), prompt: z.string().min(1).max(2000),
@@ -400,6 +408,8 @@ export const PublicStageSchema = z.object({
   slideImages: SlideImagesSchema.optional(),
   boxPlaceAwards: z.object({ amounts: z.array(AwardMilliSchema).max(12), bonus: z.boolean() }).strict().optional(),
   textBoxPhoneColumns: z.boolean().optional(),
+  // Phones only: what they show of the scene's texts and media (the scene's On phones).
+  phoneShows: PhoneShowsSchema.optional(),
   promptStyle: SceneTextStyleSchema.optional(),
   titleStyle: SceneTextStyleSchema.optional(),
   promptPlacement: ScenePrimaryTextPlacementSchema.optional(),
@@ -463,9 +473,11 @@ export type AwardRule = typeof AWARD_RULES[number];
 export const FinaleSlideSchema = z.object({ stat: z.enum(AWARD_RULES), title: z.string().max(60).optional(), playerIds: z.array(GameIdSchema), value: z.string().max(60),
   team: z.object({ name: z.string().min(1).max(60), color: TeamColorSchema }).strict().optional() }).strict();
 // The wheel of fortune as screens see it: a spin on the current scene (with every entry, to draw the wheel),
-// and the last result, which stays in a corner until the next spin or until a scene clears it.
+// and the last result, which stays in a corner until the next spin or until a scene clears it. `ready`: the wheel this
+// scene spins, before its spin, for the shared screen to show standing still (as the editor shows it).
 export const WheelViewSchema = z.object({
   canSpin: z.boolean(),
+  ready: z.object({ title: z.string(), entries: z.array(z.string()), colors: z.array(ColorSchema).max(8).optional() }).strict().nullable().optional(),
   spin: z.object({ title: z.string(), entries: z.array(z.string()), index: z.number().int().min(0), label: z.string(), spunAt: z.string().datetime(), seconds: z.number().int(),
     colors: z.array(ColorSchema).max(8).optional() }).strict().nullable(),
   current: z.object({ title: z.string(), label: z.string() }).strict().nullable(),

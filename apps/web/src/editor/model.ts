@@ -1,5 +1,5 @@
 import type { IconName } from '../presentation/icon-paths.js';
-import { choiceLayout, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
+import { choiceLayout, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { LANGUAGES, type Language } from '../i18n/language.js';
 import { isDefaultGraphQuestion } from '../minigames/draw-the-graph/graph-question.js';
@@ -127,7 +127,7 @@ export function closestPointOnRoute(segments: Point[][], pointer: Point): { inde
 }
 
 // ---------- scene types ----------
-export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'scoreboard' | 'points' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
+export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.
 export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint: string }[] = [
   { type: 'intro', icon: 'pennant' as const, get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
@@ -142,6 +142,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
   { type: 'vote', icon: 'vote' as const, get name() { return t('tVote'); }, get hint() { return t('hVote'); } },
   { type: 'route', icon: 'route' as const, get name() { return t('tRoute'); }, get hint() { return t('hRoute'); } },
   { type: 'teams', icon: 'teams' as const, get name() { return t('tTeams'); }, get hint() { return t('hTeams'); } },
+  { type: 'end-teams', icon: 'log-out' as const, get name() { return t('tEndTeams'); }, get hint() { return t('hEndTeams'); } },
   { type: 'scoreboard', icon: 'bars' as const, get name() { return t('tScoreboard'); }, get hint() { return t('hScoreboard'); } },
   { type: 'points', icon: 'star' as const, get name() { return t('tPoints'); }, get hint() { return t('hPoints'); } },
   { type: 'minigame', icon: 'game' as const, get name() { return t('tMinigame'); }, get hint() { return t('hMinigame'); } },
@@ -154,8 +155,37 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
 export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] = [
   { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote'] },
   { key: 'games', get name() { return t('gGames'); }, types: ['minigame', 'draw', 'draw-routes', 'duel', 'wheel'] },
-  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'points', 'route', 'teams'] },
+  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'points', 'route', 'teams', 'end-teams'] },
 ];
+/** An End teams scene: a show scene after which the scenes that follow the teams are played alone again. */
+export const isEndTeamsScene = (stage: Stage | undefined) => stage?.kind === 'info' && stage['endTeams'] === true;
+/** A Pick teams scene whose later scenes play in its teams (until an End teams scene). */
+export const followsTeams = (stage: Stage | undefined) => stage?.kind === 'teams' && stage['follow'] === true;
+/** Scene kinds that can be played in teams (show-only scenes, party choices and duels cannot). */
+export const canPlayInTeams = (stage: Stage | undefined) => Boolean(stage && ['collect', 'challenge', 'vote', 'minigame'].includes(stage.kind));
+/**
+ * The scenes that play in a Pick teams scene's teams when they have no *Who plays* of their own: those after a Pick teams
+ * scene with `follow` on some path, without an End teams scene in between (the room decides by what was played).
+ */
+export function followingScenes(definition: Definition): Set<string> {
+  const found = new Set<string>(); const queue: string[] = [];
+  const next = (key: string) => definition.edges.filter(edge => edge.from === key).map(edge => edge.to);
+  for (const node of definition.nodes) if (node.stages.some(followsTeams)) queue.push(...next(node.key));
+  while (queue.length) {
+    const key = queue.shift()!; if (found.has(key)) continue;
+    const node = definition.nodes.find(entry => entry.key === key); if (!node) continue;
+    found.add(key);
+    if (node.stages.some(isEndTeamsScene) || node.stages.some(stage => stage.kind === 'teams' && !followsTeams(stage))) continue;
+    queue.push(...next(key));
+  }
+  return found;
+}
+/** Whether a scene part plays in teams: its own *Who plays*, the game's, or following a Pick teams scene. */
+export function playsInTeams(definition: Definition, nodeKey: string, stage: Stage, following = followingScenes(definition)): boolean {
+  if (!canPlayInTeams(stage)) return false;
+  const own = stage['play'] as { kind?: string } | undefined; const game = definition['play'] as { kind?: string } | undefined;
+  return own ? own.kind === 'teams' : game ? game.kind === 'teams' : following.has(nodeKey);
+}
 /** A Wheel of fortune scene: a show scene whose purpose is spinning one of the game's wheels. */
 export const isWheelScene = (stage: Stage | undefined) => stage?.kind === 'info' && Boolean((stage['spin'] as { wheel?: string } | undefined)?.wheel);
 /** A Minigame draw scene: a party choice that a random draw decides; each route is one minigame's scene. */
@@ -185,10 +215,23 @@ export const WRITING_STARTERS = [
   { key: 'excuse', get name() { return t('vExcuse'); }, get prompt() { return t('pExcuse'); } },
 ];
 const minigamePrompt = (game: MinigameKey) => game === 'draw-the-graph' ? translate('draw-the-graph', 'sampleQuestion') : `${gameName(game)}!`;
-/** A minigame scene for one game, with its own timer; a team game gets round-only teams unless the game already plays in teams. */
+/**
+ * Who plays a new team game scene (Drive the bus, Pass the pencil), or undefined to leave Who plays empty. In a game with
+ * Pick teams scenes it plays in the game's teams: Drive the bus by following them when a Pick teams scene's later scenes
+ * do (it can be played alone, so an empty Who plays is fine); otherwise the game's teams. A game without teams: teams of two
+ * for that round. The author can still choose Alone for Drive the bus.
+ */
+function teamGamePlay(game: MinigameKey, definition: Definition): unknown {
+  if (!TEAM_MINIGAMES.includes(game) || (definition['play'] as { kind?: string } | undefined)?.kind === 'teams') return undefined;
+  const pickTeams = definition.nodes.flatMap(node => node.stages).filter(stage => stage.kind === 'teams');
+  if (!pickTeams.length) return structuredClone(ROUND_TEAMS_PLAY);
+  if (!TEAM_ONLY_MINIGAMES.includes(game) && pickTeams.some(followsTeams)) return undefined;
+  return { kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points: 'both' };
+}
+/** A minigame scene for one game, with its own timer; a team game plays in teams (teamGamePlay). */
 export function minigameStage(game: MinigameKey, definition: Definition): Stage {
   const stage: Stage = { key: 'main', kind: 'minigame', prompt: minigamePrompt(game), game, durationMs: MINIGAMES[game].defaultSeconds * 1000 };
-  if (TEAM_MINIGAMES.includes(game) && (definition['play'] as { kind?: string } | undefined)?.kind !== 'teams') stage['play'] = structuredClone(ROUND_TEAMS_PLAY);
+  const play = teamGamePlay(game, definition); if (play) stage['play'] = play;
   return stage;
 }
 /**
@@ -204,7 +247,9 @@ export function withMinigame(stage: Stage, game: MinigameKey, definition: Defini
   // The old game's standard title in any language counts as untouched.
   if (!stage.prompt || (old === 'draw-the-graph' ? isDefaultGraphQuestion(stage.prompt)
     : isMinigameKey(old) && LANGS.some(language => stage.prompt === `${translate('editor-catalog', old, undefined, language)}!`))) copy.prompt = minigamePrompt(game);
-  if (TEAM_MINIGAMES.includes(game) && (copy['play'] as { kind?: string } | undefined)?.kind !== 'teams' && (definition['play'] as { kind?: string } | undefined)?.kind !== 'teams') copy['play'] = structuredClone(ROUND_TEAMS_PLAY);
+  // Switching to a team game: in teams, unless the scene already says how (in teams, or alone for a game that allows it).
+  const own = (copy['play'] as { kind?: string } | undefined)?.kind;
+  if (own !== 'teams' && !(own === 'solo' && !TEAM_ONLY_MINIGAMES.includes(game))) { const play = teamGamePlay(game, definition); if (play) copy['play'] = play; }
   return copy;
 }
 // The standard question in every language, so switching the contest still recognises (and replaces) an untouched one.
@@ -251,7 +296,9 @@ function baseStage(type: SceneType, definition: Definition): Stage {
     case 'scoreboard': return { key: 'main', kind: 'scoreboard', prompt: t('nScoreboard'), show: 'players', durationMs: null };
     // Points this round (board RTv_points; owner, 9 Dec 2026): a scoreboard that lists the last scored round's points.
     case 'points': return { key: 'main', kind: 'scoreboard', prompt: t('tPoints'), show: 'players', durationMs: null, round: true };
-    case 'teams': return { key: 'main', kind: 'teams', prompt: t('nTeams'), durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' } };
+    // A new Pick teams scene's later scenes play in its teams (owner, 12 Dec 2026); addScene adds its End teams scene.
+    case 'teams': return { key: 'main', kind: 'teams', prompt: t('nTeams'), durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' }, follow: true };
+    case 'end-teams': return { key: 'main', kind: 'info', title: t('tEndTeamsTitle'), prompt: t('nEndTeams'), durationMs: null, endTeams: true };
     case 'order': return { key: 'main', kind: 'collect', prompt: t('nOrder'), durationMs: 30_000,
       input: { kind: 'order', items: [{ key: 'first', label: t('first') }, { key: 'second', label: t('second') }, { key: 'third', label: t('third') }] },
       scoring: { kind: 'correct-order', correctOrder: ['first', 'second', 'third'], awardMilli: '10000' } };
@@ -328,13 +375,13 @@ export function cardText(definition: Definition, node: Node) {
   const first = node.stages[0]!;
   const incoming = definition.edges.filter(edge => edge.to === node.key);
   const viaOption = incoming.length === 1 && incoming[0]!.option ? optionsOf(definition.nodes.find(other => other.key === incoming[0]!.from)).find(option => option.key === incoming[0]!.option) : undefined;
-  const base = viaOption ? t('routeLabel', { option: viaOption.label }) : isWheelScene(first) ? t('tWheel') : stageLabel(first);
+  const base = viaOption ? t('routeLabel', { option: viaOption.label }) : isWheelScene(first) ? t('tWheel') : isEndTeamsScene(first) ? t('tEndTeams') : stageLabel(first);
   const label = incoming.length > 1 ? t('rejoin', { kind: stageLabel(first) }) : base;
   // An info card shows its title in the strip and its text below, like a slide.
   const title = first.prompt ?? node.key;
   const banner = first.kind === 'info' ? String(first.title ?? '') : null;
   const line = node.stages.length > 1 ? t('partsN', { count: node.stages.length, line: stageLine(first) }) : stageLine(first);
-  return { label, title: String(title), banner, line, kind: isWheelScene(first) ? 'wheel' : isDrawScene(first) || isSharedDraw(first) ? 'draw' : first.kind, input: (first['input'] as { kind?: string } | undefined)?.kind ?? null };
+  return { label, title: String(title), banner, line, kind: isWheelScene(first) ? 'wheel' : isEndTeamsScene(first) ? 'end-teams' : isDrawScene(first) || isSharedDraw(first) ? 'draw' : first.kind, input: (first['input'] as { kind?: string } | undefined)?.kind ?? null };
 }
 
 // ---------- layout and snapping ----------
@@ -451,7 +498,27 @@ export function addScene(definition: Definition, type: SceneType, variant?: stri
     return { key, definition: { ...definition, ...(wheel ? { wheels: [...wheels, wheel] } : {}), nodes: [...definition.nodes, node] } };
   }
   const node: Node = { key, stages: [newStage(type, definition, variant)] };
-  return { key, definition: { ...definition, ...(isRoute(node) ? { formatVersion: 2 } : {}), nodes: [...definition.nodes, node] } };
+  const next = { ...definition, ...(isRoute(node) ? { formatVersion: 2 } : {}), nodes: [...definition.nodes, node] };
+  if (type !== 'teams') return { key, definition: next };
+  // A new Pick teams scene comes with its End teams scene (owner, 12 Dec 2026), not connected: the author connects it
+  // where the teams should end; left unconnected, the teams last to the end. Placed under it (placeUnplaced).
+  const end: Node = { key: uniqueKey('end-teams', next.nodes.map(entry => entry.key)), stages: [newStage('end-teams', next)] };
+  return { key, definition: { ...next, nodes: [...next.nodes, end] } };
+}
+/**
+ * Gives a position to scenes that have none (a scene added along with another, like a Pick teams scene's End teams):
+ * a row under the scene before it in the game, in a free spot.
+ */
+export function placeUnplaced(definition: Definition, positions: Positions): Positions {
+  let placed = positions;
+  definition.nodes.forEach((node, index) => {
+    if (placed[node.key]) return;
+    const before = definition.nodes.slice(0, index).reverse().find(other => placed[other.key]);
+    const base = before ? placed[before.key]! : { x: 0, y: 0 };
+    const wanted = { x: snap(base.x), y: snap(base.y + CARD_HEIGHT + GRID * 4) };
+    placed = { ...placed, [node.key]: freeSpot(definition, { ...placed, [node.key]: wanted }, node.key, wanted) };
+  });
+  return placed;
 }
 export function deleteScene(definition: Definition, key: string): Definition {
   const nodes = definition.nodes.filter(node => node.key !== key);

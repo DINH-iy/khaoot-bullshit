@@ -35,6 +35,8 @@ export function gameFacts(definition: GameDefinition, builtInKey?: string): { fe
     if (stage.kind === 'route') found.add('routes');
     if (stage.kind === 'duel') found.add('duels');
     if ('play' in stage && stage.play?.kind === 'teams') found.add('teams');
+    // A Pick teams scene whose later scenes play in its teams.
+    if (stage.kind === 'teams' && stage.follow) found.add('teams');
   }
   if (definition.play?.kind === 'teams') found.add('teams');
   // Rounds on the longest path: their timers (or a minute when untimed), plus time to read results.

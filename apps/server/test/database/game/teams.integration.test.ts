@@ -115,6 +115,46 @@ describe('team rounds', () => {
     expect(await totals(f)).toEqual(new Map([['Red', '10000'], ['Blue', '0']]));
   });
 
+  it('a Pick teams scene with follow: later scenes without Who plays play in its teams, captains answering, until End teams', async () => {
+    const pick = { key: 'pick', stages: [{ key: 'teams', kind: 'teams', prompt: 'Pick your teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' }, captains: true, follow: true }] };
+    const end = { key: 'end', stages: [{ key: 'main', kind: 'info', title: 'Back to playing alone', prompt: 'Everyone for themselves', durationMs: null, endTeams: true }] };
+    const f = await fixture(4, game([pick, quiz('a'), quiz('b', { kind: 'solo' }), end, quiz('c')]));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    for (const [index, team] of [[0, 0], [1, 0], [2, 1], [3, 1]] as const) await act(f, index, 'teams.choose', { stageRunId, teamIndex: team });
+    await hostCommand(f, 'teams.captain', { stageRunId, playerId: f.players[0]!.id });
+    await hostCommand(f, 'teams.captain', { stageRunId, playerId: f.players[2]!.id });
+    await hostCommand(f, 'teams.confirm', { stageRunId });
+    // No Who plays of its own: the round follows the teams, and only the captains answer.
+    const a = (await hostCommand(f, 'stage.advance', { stageRunId })).stageRunId!;
+    expect((await hostView(f)).stage!.teams).toMatchObject({ forming: false, answers: 'captain', points: 'both' });
+    await expect(answer(f, 1, a)).rejects.toMatchObject({ code: 'INELIGIBLE' });
+    await answer(f, 0, a);
+    await close(f, a);
+    expect(await totals(f)).toEqual(new Map([['Red', '10000'], ['Blue', '0']]));
+    // A round that says Alone is played alone, also between Pick teams and End teams.
+    const b = (await hostCommand(f, 'stage.advance', { stageRunId: a })).stageRunId!;
+    expect((await hostView(f)).stage!.teams).toBeNull();
+    await answer(f, 1, b);
+    await close(f, b);
+    // After End teams the scenes without Who plays are played alone again; the team scores stay.
+    const ended = (await hostCommand(f, 'stage.advance', { stageRunId: b })).stageRunId!;
+    const c = (await hostCommand(f, 'stage.advance', { stageRunId: ended })).stageRunId!;
+    expect((await hostView(f)).stage!.teams).toBeNull();
+    await answer(f, 1, c);
+    await answer(f, 3, c, 'sydney');
+    await close(f, c);
+    expect(await totals(f)).toEqual(new Map([['Red', '10000'], ['Blue', '0']]));
+  });
+
+  it('a Pick teams scene without follow (games made before it) leaves later scenes without Who plays alone', async () => {
+    const pick = { key: 'pick', stages: [{ key: 'teams', kind: 'teams', prompt: 'Pick your teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'random' }, captains: true }] };
+    const f = await fixture(2, game([pick, quiz('a')]));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'teams.confirm', { stageRunId });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await hostView(f)).stage!.teams).toBeNull();
+  });
+
   it('makes the game teams in a Pick teams scene: players choose, the host adds and removes teams, later rounds play in them', async () => {
     const pick = { key: 'pick', stages: [{ key: 'teams', kind: 'teams', prompt: 'Pick your teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' }, captains: true }] };
     const f = await fixture(4, game([pick, quiz('a', teams('captain', 'team')), quiz('b', { kind: 'solo' })]));
@@ -204,6 +244,38 @@ describe('team rounds', () => {
     expect((await hostView(f)).stage!.teams!.teams.find(team => team.name === 'Red')?.celebration).toEqual(cheer);
     await answer(f, 0, round); await close(f, round);
     expect((await hostView(f)).teamStandings[0]).toMatchObject({ name: 'Red', celebration: cheer });
+  });
+
+  it('lets teams name themselves when the scene allows it: the captain when the team has one, else anyone; the host renames any team; names stay unique', async () => {
+    const pickScene = (naming?: 'teams') => ({ key: 'pick', stages: [{ key: 'teams', kind: 'teams', prompt: 'Pick your teams', durationMs: null, captains: true,
+      form: { split: { kind: 'count', teams: 2 }, formation: 'players', ...(naming ? { naming } : {}) } }] });
+    const hostName = (world: World, extra: object) => service.execute(world.host, { formatVersion: 1, commandId: randomUUID(), sessionId: world.sessionId, type: 'teams.name', ...extra });
+    const f = await fixture(4, game([pickScene('teams'), quiz('a', teams('captain', 'team'))]));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    const names = async () => (await hostView(f)).stage!.teams!.teams.map(team => team.name);
+    expect((await view(f, 0)).stage!.teams!.namesBy).toBe('teams');
+    for (const [index, team] of [[0, 0], [1, 0], [2, 1], [3, 1]] as const) await act(f, index, 'teams.choose', { stageRunId, teamIndex: team });
+    // No captain yet: anyone in the team names it, only their own team.
+    await act(f, 1, 'teams.name', { stageRunId, teamIndex: 0, name: '  Sharks ' });
+    await expect(act(f, 1, 'teams.name', { stageRunId, teamIndex: 1, name: 'Jets' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    // Two teams never share a name (case does not count).
+    await expect(act(f, 2, 'teams.name', { stageRunId, teamIndex: 1, name: 'sharks' })).rejects.toMatchObject({ code: 'INVALID_COMMAND' });
+    expect(await names()).toEqual(['Sharks', 'Blue']);
+    // Once the team has a captain, only the captain names it.
+    await hostCommand(f, 'teams.captain', { stageRunId, playerId: f.players[0]!.id });
+    await expect(act(f, 1, 'teams.name', { stageRunId, teamIndex: 0, name: 'Whales' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await act(f, 0, 'teams.name', { stageRunId, teamIndex: 0, name: 'Orcas' });
+    // The host renames any team.
+    await hostName(f, { stageRunId, teamIndex: 1, name: 'Lions' });
+    await hostCommand(f, 'teams.confirm', { stageRunId });
+    expect((await hostView(f)).teamStandings.map(team => team.name).sort()).toEqual(['Lions', 'Orcas']);
+    // Without the setting only the host names the teams.
+    const hostOnly = await fixture(1, game([pickScene()]));
+    const run = (await hostCommand(hostOnly, 'session.start')).stageRunId!;
+    await act(hostOnly, 0, 'teams.choose', { stageRunId: run, teamIndex: 0 });
+    await expect(act(hostOnly, 0, 'teams.name', { stageRunId: run, teamIndex: 0, name: 'Mine' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await hostName(hostOnly, { stageRunId: run, teamIndex: 0, name: 'Owls' });
+    expect((await readSessionView(prisma, hostOnly.host, hostOnly.sessionId)).stage!.teams!.teams[0]!.name).toBe('Owls');
   });
 
   it('gives teams colours: the host picks any colour, a team picks a swatch for itself when allowed; two teams never share one, and the colour stays', async () => {

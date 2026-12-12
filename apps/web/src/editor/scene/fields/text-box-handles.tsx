@@ -4,7 +4,7 @@ import { MAX_SCENE_TEXT_LINES, type SceneTextBoxPlacement } from '@party/contrac
 import { useTexts } from '../../../i18n/texts.js';
 import { slideObjectStyle, slidePercent } from '../../../presentation/slide-object.js';
 import { CanvasObjectHandle, GRIP_SIGNS, TEXT_GRIPS, type CanvasGrip, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
-import { showSnapGuides, snapToSlide, type SnapGuides } from './canvas-snap.js';
+import { showSnapGuides, snapContext, snapToSlide, type SnapGuides } from './canvas-snap.js';
 
 type PlacementChange = { placement: SceneTextBoxPlacement; lines?: number; guides?: SnapGuides };
 const textLines = (value: number) => Math.min(MAX_SCENE_TEXT_LINES, Math.max(1, value));
@@ -60,12 +60,14 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
     const initial = placement ?? geometry.placement;
     const initialLines = lines ?? Math.max(1, Math.round(height / lineHeight));
     const angle = rotation * Math.PI / 180;
+    // The other objects to line up with, measured once as the drag starts.
+    const around = action === 'move' ? snapContext(element, layer) : undefined;
     const next = (point: CanvasPoint): PlacementChange => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
       if (action === 'move') {
         const snapped = snapToSlide(initial.x + dx * 100 / board.width, initial.y + dy * 100 / board.height,
-          initial.width, height * 100 / board.height, point.altKey);
+          initial.width, height * 100 / board.height, point.altKey, around);
         return { placement: { ...initial, x: slidePercent(snapped.x), y: slidePercent(snapped.y) }, guides: snapped.guides };
       }
       // The grip follows the pointer and the opposite side stays where it is (the drag arrives as the bottom-right

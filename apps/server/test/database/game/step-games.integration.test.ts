@@ -114,6 +114,24 @@ describe('step games: one engine for games played move by move', () => {
     expect(paid.map(entry => entry.recipientTeamId).sort()).toEqual(best.sort());
   });
 
+  it('Drive the bus alone: each player drives their own bus, and the fewest sips win (Pass the pencil still needs teams)', async () => {
+    const w = world(); const f = await fixture(2, game({ game: 'bus', settings: { sips: [1, 2, 3, 4], rainbow: false }, placementMilli: ['10000'] }));
+    const stageRunId = (await host(w, f, 'session.start')).stageRunId!; w.advance(3500);
+    const guesses: BusGuess[][] = [['red', 'higher', 'inside', 'hearts'], ['black', 'lower', 'outside', 'spades']];
+    for (let step = 0; step < 4; step++) for (const index of [0, 1]) await move(w, f, index, stageRunId, step, guesses[index]![step]!);
+    const run = await runOf(stageRunId);
+    const sipsOf = (index: number) => { const cards = (run.steps![`player:${f.players[index]!.id}`]!.state as { cards: PlayingCard[] }).cards;
+      return guesses[index]!.reduce((total, guess, round) => total + (busGuessRight(round, guess, cards) ? 0 : round + 1), 0); };
+    const sides = (await viewOf(f, 0)).stage!.minigame!.steps!.sides;
+    expect(sides.map(side => side.teamId)).toEqual([null, null]);
+    expect(sides.find(side => side.playerId === f.players[1]!.id)!.result).toBe(sipsOf(1));
+    await host(w, f, 'stage.close', { stageRunId }); await host(w, f, 'stage.reveal', { stageRunId });
+    const paid = await prisma.scoreEntry.findMany({ where: { sessionId: f.sessionId }, select: { recipientPlayerId: true } });
+    const best = sipsOf(0) === sipsOf(1) ? [0, 1] : [sipsOf(0) < sipsOf(1) ? 0 : 1];
+    expect(paid.map(entry => entry.recipientPlayerId).sort()).toEqual(best.map(index => f.players[index]!.id).sort());
+    expect(() => game({ game: 'relay-drawing' })).toThrow('INVALID_DEFINITION');
+  });
+
   it('a team vote: each member votes once, it waits for the vote time, only the votes cast count, and other teams never see the split', async () => {
     const w = world(); const f = await fixture(4, game({ game: 'bus', decide: 'vote', voteSeconds: 20, ...inTeams(3) }));
     const { stageRunId, teamOf } = await startTeams(w, f, 3); const teamA = await teamOf(0);

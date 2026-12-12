@@ -5,7 +5,7 @@ import { useTexts } from '../../../i18n/texts.js';
 import { answerPlacementStyle } from '../../../presentation/slide-answers.js';
 import { slidePercent } from '../../../presentation/slide-object.js';
 import { CanvasObjectHandle, CORNER_GRIPS, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
-import { showSnapGuides, snapToSlide } from './canvas-snap.js';
+import { showSnapGuides, snapContext, snapToSlide } from './canvas-snap.js';
 
 function measureAnswer(element: HTMLElement) {
   const slide = element.closest('.tv-screen');
@@ -53,11 +53,12 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
       angle => commit(slide, action, { ...initial, rotation: angle }));
 
     const radians = rotation * Math.PI / 180;
+    const around = action === 'move' && layer ? snapContext(element, layer) : undefined;
     const position = (point: CanvasPoint): AnswerPlacement => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
       if (action === 'move') {
-        const snapped = snapToSlide(initial.x + dx * 100 / board.width, initial.y + dy * 100 / board.height, initial.width, initial.height, point.altKey);
+        const snapped = snapToSlide(initial.x + dx * 100 / board.width, initial.y + dy * 100 / board.height, initial.width, initial.height, point.altKey, around);
         showSnapGuides(layer, snapped.guides);
         return { ...initial, x: slidePercent(snapped.x), y: slidePercent(snapped.y) };
       }

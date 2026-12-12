@@ -48,7 +48,8 @@
 }
 
 /* The usual place of a question that was placed by hand: kept (invisible) so the rest of the slide stays where it is. */
-[data-spacer] { visibility: hidden; pointer-events: none; user-select: none; }
+/* It only holds height: never wider than the slide, or a long unwrapped question made the editor's stage scroll sideways. */
+[data-spacer] { visibility: hidden; pointer-events: none; user-select: none; max-width: 100%; overflow: hidden; }
 
 /* On a question's board layout the head line (round chip, answered count, clock) stays readable: a question placed by
    hand never starts above it (40 margin + 66 head + 22 gap = 128 of the board's 810 units). Same rule in the room and on

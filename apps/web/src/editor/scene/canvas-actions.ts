@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Stage } from '../model.js';
-import { sceneTextBoxes } from './text-edits.js';
+import { sceneTextBoxes, type SceneTextTarget } from './text-edits.js';
 import { sceneSlideImages } from './slide-image-edits.js';
 import type { CanvasItem } from './layout-reset.js';
 
@@ -14,6 +14,9 @@ export interface CanvasActions {
   /** A short message with Undo, after a change made from the canvas (such as removing a picture). */
   notify: (text: string) => void;
   deselect: () => void;
+  /** The texts the shared screen shrinks a lot now (small-texts.ts), and Suggest a fit for one of them. */
+  small?: readonly (CanvasItem | 'answers')[];
+  fit?: (item: SceneTextTarget | 'answers') => void;
 }
 
 export const CanvasActionsContext = createContext<CanvasActions | undefined>(undefined);

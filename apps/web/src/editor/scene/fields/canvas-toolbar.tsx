@@ -106,6 +106,9 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
           options={SCENE_TEXT_VERTICAL_ALIGNMENTS.map(value => ({ value, label: boxes(value) }))} /></label>
         <label>{boxes('lines')}<Dropdown value={String(format.lines ?? '')} onChange={value => onFormat({ lines: value ? Number(value) : undefined })}
           options={[{ value: '', label: boxes('auto') }, ...Array.from({ length: Math.min(8, MAX_SCENE_TEXT_LINES) }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))]} /></label>
+        {actions?.fit && actions.small?.includes(item) && <span className="canvas-tool-wide">
+          <button type="button" onClick={() => { setMore(false); actions.fit!(target); }}><Icon name="sparkles" size={14} />{t('suggestFit')}</button>
+        </span>}
         <span className="canvas-tool-wide">
           <button type="button" onClick={() => onFormat(null)}>{boxes('reset')}</button>
           <button type="button" disabled={!hasOwnLayout(stage, item)} onClick={() => actions?.reset(item)}><Icon name="rotate-ccw" size={14} />{t('resetPosition')}</button>
@@ -130,6 +133,8 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
         const at = measureAnswerPlacement(preview, key) ?? { x: 50, y: 65, width: 40, height: 12 };
         edit(current => setAnswerPlacement(current, key, at), `answer-placement-${key}`);
       }}><Icon name="move" size={14} /><span>{t('placeFreely')}</span></button>}
+      {actions?.fit && actions.small?.includes('answers') && <button type="button" className="canvas-tool-wide" onClick={() => actions.fit!('answers')}>
+        <Icon name="sparkles" size={14} /><span>{t('suggestFit')}</span></button>}
       <button type="button" className="canvas-tool-remove" aria-label={t('removeAnswer')} disabled={options.length <= 2} onClick={() => {
         const left = options.filter(option => option.key !== key);
         edit(current => ({ ...current, input: { ...input, options: left }, ...(isCorrect ? { scoring: { ...scoring, correctChoiceKey: left[0]!.key } } : {}) }), 'answers');

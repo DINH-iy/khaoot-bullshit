@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { lineUp, straightenAll, bendKey, bendsOf, isBendKey, pointOnRoute, routeSegments, routedPath, withBends, duplicateScenes, pasteScenes, addScene, SCENE_TYPES, SCENE_VARIANTS, addConnectedScene, autoLayout, CARD_WIDTH, COLUMN_STEP, cardHeight, connect, connectProblem, deleteScene, freeSpot, GRID, inputPort, outputPort, PORT_Y, quizKind, SCENE_GROUPS, setRouteOptions, snapCard, withDuelContest, withMinigame, withQuizKind, type Definition, type Stage } from '../../src/editor/model.js';
 import { toDoc } from '../../src/editor/live/document.js';
-import { insertTeamsBefore } from '../../src/editor/model.js';
+import { followingScenes, insertTeamsBefore, placeUnplaced, playsInTeams } from '../../src/editor/model.js';
 
 const scene = (key: string) => ({ key, stages: [{ key: 'main', kind: 'info', title: key, prompt: key, durationMs: null }] });
 const choice = (key: string) => ({ key, stages: [{ key: 'main', kind: 'route', prompt: 'Which way?', durationMs: null, options: [{ key: 'left', label: 'Left' }, { key: 'right', label: 'Right' }], decide: { method: 'host' } }] });
@@ -27,6 +27,39 @@ it('inserts Pick teams before a route rejoin while keeping both choice options',
   ]);
   expect(next.edges.find(edge => edge.from === key)?.to).toBe('c');
   expect(next.startNodeKey).toBe('a');
+});
+
+it('adds an End teams scene, unconnected, with every new Pick teams scene, and places it under it', () => {
+  const { key, definition } = addScene(game(), 'teams');
+  const pick = definition.nodes.find(node => node.key === key)!; const end = definition.nodes.at(-1)!;
+  expect(pick.stages[0]).toMatchObject({ kind: 'teams', follow: true });
+  expect(end.stages[0]).toMatchObject({ kind: 'info', endTeams: true });
+  expect(definition.edges.some(edge => edge.from === end.key || edge.to === end.key)).toBe(false);
+  const placed = placeUnplaced(definition, { a: { x: 0, y: 0 }, b: { x: 288, y: 0 }, c: { x: 576, y: 0 }, d: { x: 864, y: 0 }, [key]: { x: 1152, y: 0 } });
+  expect(placed[end.key]!.x).toBe(1152); expect(placed[end.key]!.y).toBeGreaterThan(0);
+});
+
+it('knows which scenes follow a Pick teams scene\'s teams: after it, until End teams, unless they say otherwise', () => {
+  const quiz = (key: string, play?: object) => ({ key, stages: [{ key: 'main', kind: 'collect', prompt: key, durationMs: null, input: { kind: 'text', maxLength: 50 }, scoring: { kind: 'none' }, ...(play ? { play } : {}) }] });
+  const definition: Definition = { formatVersion: 1, title: 'T', startNodeKey: 'q0', nodes: [quiz('q0'), { key: 'pick', stages: [{ key: 'main', kind: 'teams', prompt: 'Teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'random' }, follow: true }] },
+    quiz('q1'), quiz('q2', { kind: 'solo' }), { key: 'end', stages: [{ key: 'main', kind: 'info', title: 'Alone', prompt: 'Alone', durationMs: null, endTeams: true }] }, quiz('q3')],
+    edges: [['q0', 'pick'], ['pick', 'q1'], ['q1', 'q2'], ['q2', 'end'], ['end', 'q3']].map(([from, to]) => ({ key: `${from}-${to}`, from: from!, to: to! })) };
+  const following = followingScenes(definition);
+  const inTeams = (key: string) => playsInTeams(definition, key, definition.nodes.find(node => node.key === key)!.stages[0]!, following);
+  expect(['q0', 'q1', 'q2', 'q3'].map(inTeams)).toEqual([false, true, false, false]);
+  // A Pick teams scene without follow (games made before it): nothing follows.
+  const older = { ...definition, nodes: definition.nodes.map(node => node.key === 'pick' ? { ...node, stages: [{ ...node.stages[0]!, follow: undefined }] } : node) };
+  expect(followingScenes(older).size).toBe(0);
+});
+
+it('gives a new Drive the bus scene the game\'s teams: following a Pick teams scene, its teams, or teams of two without any', () => {
+  const pick = (follow: boolean) => ({ key: 'pick', stages: [{ key: 'main', kind: 'teams', prompt: 'Teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'random' }, ...(follow ? { follow: true } : {}) }] });
+  const bus = (definition: Definition) => addScene(definition, 'minigame', 'bus').definition.nodes.at(-1)!.stages[0]!['play'];
+  expect(bus({ ...game(), nodes: [...game().nodes, pick(true)] })).toBeUndefined();
+  expect(bus({ ...game(), nodes: [...game().nodes, pick(false)] })).toEqual({ kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points: 'both' });
+  expect(bus(game())).toMatchObject({ kind: 'teams', lineup: { kind: 'round' } });
+  // Pass the pencil only works in teams, so it is always set to them.
+  expect(addScene({ ...game(), nodes: [...game().nodes, pick(true)] }, 'minigame', 'relay-drawing').definition.nodes.at(-1)!.stages[0]!['play']).toMatchObject({ kind: 'teams', lineup: { kind: 'game' } });
 });
 
 describe('replacing a scene type', () => {

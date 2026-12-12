@@ -22,7 +22,7 @@ const sceneFields: FieldGroup[] = [
   ['type', ['kind']], ['title', ['title']], ['prompt', ['prompt']], ['answers', ['input', 'voteMode', 'voteLimit']],
   ['points', ['places', 'placementMilli', 'maxAwardMilli', 'awardPerVoteMilli', 'betMilli', 'teamResult', 'tiebreak']],
   ['timer', ['countdownSeconds', 'timerPlacement', 'sharedTimerStyle']],
-  ['textLayout', ['textBoxes', 'textBoxPhoneColumns', 'promptStyle', 'promptPlacement', 'titleStyle', 'titlePlacement']],
+  ['textLayout', ['textBoxes', 'textBoxPhoneColumns', 'phoneShows', 'promptStyle', 'promptPlacement', 'titleStyle', 'titlePlacement']],
   ['media', ['media', 'mediaLayout', 'youtube']], ['slides', ['slideImages']], ['notes', ['hostNotes']], ['intro', ['explain']],
   ['look', ['presentation']], ['translation', ['translations']], ['participants', ['play', 'teamMode', 'pick']],
   ['minigame', ['game', 'draw', 'contest', 'decide', 'voteSeconds']], ['result', ['resultCards', 'show']],

@@ -52,6 +52,15 @@ describe('branching definitions', () => {
     expect(issues(diamond(overrides as never))).toContain(message);
   });
 
+  it('lets a spare End teams scene stay unconnected (the teams then last to the end), but nothing else', () => {
+    const endTeams = (key: string) => ({ key, stages: [{ key: 'main', kind: 'info', title: 'Back to playing alone', prompt: 'Alone again', durationMs: null, endTeams: true }] });
+    expect(issues(diamond({ nodes: [...diamond().nodes, endTeams('end-teams-1')] }))).toEqual([]);
+    // Leading on to a scene, it is no longer spare: it must be reached like any scene.
+    expect(issues(diamond({ nodes: [...diamond().nodes, endTeams('end-teams-1'), quiz('after')], edges: [...diamond().edges, edge('end-teams-1', 'after')] }))).toContain('Unreachable node');
+    // Connected, it simply plays.
+    expect(issues(diamond({ nodes: [...diamond().nodes, endTeams('end-teams-1')], edges: [...diamond().edges, edge('end', 'end-teams-1')] }))).toEqual([]);
+  });
+
   it('rejects route options with duplicate labels, too many options and a route carrying play settings', () => {
     expect(issues(diamond({ nodes: [quiz('start'), { key: 'choose', stages: [{ ...route('choose').stages[0], options: [{ key: 'left', label: 'Same' }, { key: 'right', label: 'same' }] }] }, quiz('left'), quiz('right'), quiz('end')] }))).toContain('Route options must be unique');
     expect(issues(diamond({ nodes: [quiz('start'), route('choose', ['a', 'b', 'c', 'd', 'e', 'f', 'g']), quiz('left'), quiz('right'), quiz('end')] })).length).toBeGreaterThan(0);

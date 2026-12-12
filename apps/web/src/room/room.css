@@ -647,6 +647,9 @@
 
 /* The host screen uses the width: a wide stage and a fixed panel. */
 @media (min-width: 861px) { .room-host .room-grid { max-width: 1680px; grid-template-columns: minmax(0, 1fr) 360px; } }
+/* The shared screen shown inside the host page is one column, as on the real screen: the host's panel column (above)
+   must not reach into it, or a scene there leaves an empty column on the right. */
+.room-host .room-display .room-grid { max-width: 1600px; grid-template-columns: minmax(0, 1fr); align-items: normal; }
 
 /* Lobby: the QR code next to the big code, with the address under it; copy buttons right next to what they copy. */
 .room .lobby-join { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; }

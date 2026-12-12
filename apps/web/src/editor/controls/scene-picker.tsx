@@ -112,7 +112,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
     duel: { kind: 'big', long: t('longDuel'), facts: [t('fTwoPlayers'), t('fBets')] }, wheel: { kind: 'big', long: t('longWheel'), facts: [t('fHostSpins')] },
     intro: { kind: 'big', long: t('longIntro'), facts: [t('fEveryScreen')] }, info: { kind: 'big', long: t('longInfo'), facts: [t('fEveryScreen')] },
     scoreboard: { kind: 'bars', long: t('longScoreboard'), facts: [t('fEveryScreen')] }, points: { kind: 'bars', long: t('longPoints'), facts: [t('fEveryScreen')] }, route: { kind: 'bars', long: t('longRoute'), facts: [t('fBranches'), t('fVote')] },
-    teams: { kind: 'big', long: t('longTeams'), facts: [t('fTeams')] } };
+    teams: { kind: 'big', long: t('longTeams'), facts: [t('fTeams')] }, 'end-teams': { kind: 'big', long: t('longEndTeams'), facts: [t('fEveryScreen')] } };
   const example = shown ? examples[shown.type] : undefined;
   return <div className="scene-picker ui-pop-in" role="dialog" aria-label={heading} onPointerDown={event => event.stopPropagation()} onKeyDown={onKey}>
     {/* On a phone the picker is a sheet with its own title and Cancel. */}

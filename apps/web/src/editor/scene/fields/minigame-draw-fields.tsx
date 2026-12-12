@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
+import { isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { updateStage, type Definition, type Node, type Stage } from '../../model.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { Icon } from '../../controls/icons.js';
@@ -26,7 +26,8 @@ export function MinigameDrawFields({ definition, node, index, onChange, settings
   const teams = (stage['play'] as { kind?: string } | undefined)?.kind === 'teams' || (definition['play'] as { kind?: string } | undefined)?.kind === 'teams';
   // The scene's `game` is always the draw's first game, so everything that shows one game shows a real one.
   const setDraw = (next: Entry[], field: string) => edit(current => ({ ...current, draw: next, game: next[0]!.game }), field);
-  const playable = (key: MinigameKey) => teams || !TEAM_MINIGAMES.includes(key);
+  // Drive the bus can also be played alone; Pass the pencil only in teams.
+  const playable = (key: MinigameKey) => teams || !TEAM_ONLY_MINIGAMES.includes(key);
   const unused = MINIGAME_KEYS.find(key => playable(key) && !draw?.some(entry => entry.game === key));
   if (!draw) return null;
   const name = (game: string) => isMinigameKey(game) ? gameName(game) : game;

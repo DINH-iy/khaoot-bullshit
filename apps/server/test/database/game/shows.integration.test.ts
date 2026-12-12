@@ -20,10 +20,12 @@ describe('wheel of fortune, awards, breaks and auto-close', () => {
     const f = await fixture(1, game);
     const first = (await hostCommand(f, 'session.start')).stageRunId!;
     await expect(service.execute(as(f.players[0]!.id), { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: 1, type: 'wheel.spin', stageRunId: first })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    expect((await readSessionView(prisma, f.host, f.sessionId)).wheel).toEqual({ canSpin: true, spin: null, current: null });
+    // Before its spin the screens get the scene's wheel, to show it standing still.
+    expect((await readSessionView(prisma, f.host, f.sessionId)).wheel).toEqual({ canSpin: true, ready: { title: 'Forfeits', entries: ['Sing', 'Dance'] }, spin: null, current: null });
     await hostCommand(f, 'wheel.spin', { stageRunId: first });
     const spun = (await readSessionView(prisma, as(f.players[0]!.id), f.sessionId)).wheel;
     expect(spun.canSpin).toBe(false); // players never spin
+    expect(spun.ready).toBeNull(); // spun: the spin draws the wheel now
     expect(spun.spin).toMatchObject({ title: 'Forfeits', entries: ['Sing', 'Dance'], seconds: 3 });
     expect(spun.current).toEqual({ title: 'Forfeits', label: spun.spin!.label });
     await hostCommand(f, 'stage.close', { stageRunId: first });
@@ -35,7 +37,7 @@ describe('wheel of fortune, awards, breaks and auto-close', () => {
     expect([spun.spin!.label, other].sort()).toEqual(['Dance', 'Sing']);
     await hostCommand(f, 'stage.close', { stageRunId: second });
     const third = (await hostCommand(f, 'stage.advance', { stageRunId: second })).stageRunId!;
-    expect((await readSessionView(prisma, f.host, f.sessionId)).wheel).toEqual({ canSpin: false, spin: null, current: null });
+    expect((await readSessionView(prisma, f.host, f.sessionId)).wheel).toEqual({ canSpin: false, ready: null, spin: null, current: null });
     await expect(hostCommand(f, 'wheel.spin', { stageRunId: third })).rejects.toMatchObject({ code: 'INVALID_STATE' });
     expect(() => parseDefinition({ ...game, nodes: [quiz('a', { spin: { wheel: 'missing' } })], edges: [] })).toThrow();
   });

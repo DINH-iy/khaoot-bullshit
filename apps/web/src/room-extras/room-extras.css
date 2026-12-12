@@ -556,3 +556,8 @@
 .gif-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(transparent, var(--r-surface)); pointer-events: none; }
 .gif-search input::-webkit-search-cancel-button { appearance: none; }
 .gif-foot strong { color: var(--r-text); font-weight: 700; opacity: .8; }
+
+/* A wheel scene before its spin: the wheel standing still under the title (board SceneTypeWheel), like the editor shows. */
+.room .room-wheel-still { justify-self: center; align-self: center; width: min(calc(40 * var(--dvh, 1dvh)), 46%); margin: 1.5% auto 0; }
+.room .room-wheel-still .wheel-frame { width: 100%; }
+.room .room-wheel-still .wheel-disc { box-shadow: none; }

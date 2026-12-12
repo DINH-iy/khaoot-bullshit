@@ -1,5 +1,5 @@
 import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, pointsAtStake } from '@party/contracts';
-import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
+import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
 // seconds instead of milliseconds, points as plain numbers, answers as plain
@@ -51,7 +51,7 @@ const findKey = (list: { key: string; label: string }[], wanted: unknown) => {
 const TYPES: Record<string, string> = { cutscene: 'info', info: 'info', text: 'info', quiz: 'quiz', question: 'quiz', choice: 'quiz', poll: 'poll', writing: 'writing', write: 'writing', joke: 'writing', caption: 'writing',
   upload: 'upload', picture: 'upload', photo: 'upload', video: 'upload', order: 'order', ordering: 'order', number: 'number', 'guess-the-number': 'number', guess: 'number', estimate: 'number', challenge: 'challenge', vote: 'vote', voting: 'vote',
   route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
-  teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
+  teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'end-teams': 'end-teams', 'stop-teams': 'end-teams', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
 
 /**
  * Points by place in the simple format: `places: [10, 6, 3]` (points for 1st, 2nd, 3rd),
@@ -77,8 +77,10 @@ function stageFrom(raw: Json, key: string): Json {
   const type = requested === 'minigame-draw' && 'draw' in raw ? 'minigame' : requested;
   const prompt = sceneText(raw['prompt'] ?? raw['question'] ?? raw['text'] ?? raw['title'], 'Untitled');
   const durationMs = seconds(raw);
-  // `"inTeams": true` is short for playing the round in the teams made by the last Pick teams scene.
-  const play = isObject(raw['play']) ? { play: raw['play'] } : raw['inTeams'] === true ? { play: { kind: 'teams', lineup: { kind: 'game' }, answers: raw['captain'] === true ? 'captain' : 'everyone', points: 'both' } } : {};
+  // `"inTeams": true` is short for playing the round in the teams made by the last Pick teams scene; `"alone": true` for
+  // everyone for themselves, also after a Pick teams scene whose later scenes follow its teams (`"follow": true`).
+  const play = isObject(raw['play']) ? { play: raw['play'] } : raw['inTeams'] === true ? { play: { kind: 'teams', lineup: { kind: 'game' }, answers: raw['captain'] === true ? 'captain' : 'everyone', points: 'both' } }
+    : raw['alone'] === true ? { play: { kind: 'solo' } } : {};
   const stage = stageOfType(raw, key, type, prompt, durationMs, play);
   // A scene can have its own look (texts, style, animations); the definition check validates it.
   // `spin`: the name of a wheel of fortune the host spins on this scene.
@@ -89,7 +91,10 @@ function stageFrom(raw: Json, key: string): Json {
   const media = SceneMediaSchema.safeParse(raw['media']);
   // `music`: what the scene does with the game's music; "keep", "quiet" and "stop" can be written as text, a song of its own only from the library.
   const music = SceneMusicSchema.safeParse(typeof raw['music'] === 'string' ? { mode: raw['music'] } : raw['music']);
-  const extras = { ...spun, ...explain, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
+  // `phones`: what phones show of the scene ("everything", "title" or "nothing"); `phoneShows` as exported games carry it.
+  const phones = raw['phones'] ?? raw['phoneShows'];
+  const phoneShows = phones === 'title' || phones === 'nothing' ? { phoneShows: phones } : {};
+  const extras = { ...spun, ...explain, ...phoneShows, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
   return isObject(raw['look'] ?? raw['presentation']) ? { ...stage, ...extras, presentation: raw['look'] ?? raw['presentation'] } : { ...stage, ...extras };
 }
 /**
@@ -123,16 +128,23 @@ function judgedFrom(raw: Json): Json {
 function stageOfType(raw: Json, key: string, type: string, prompt: string, durationMs: ReturnType<typeof seconds>, play: Json): Json {
   switch (type) {
     case 'info': return { key, kind: 'info', title: sceneText(raw['title'], prompt).slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], prompt), durationMs };
+    // End teams: from here on the scenes that follow the teams (`"follow": true` on Pick teams) are played alone again.
+    case 'end-teams': return { key, kind: 'info', title: sceneText(raw['title'], 'Back to playing alone').slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], 'From now on everyone plays for themselves.'), durationMs, endTeams: true };
     // Pick teams: `"teams": 3` (equal teams, default 2) or a full `form`; `"how"`: random, host or players (default players).
     case 'teams': {
       const how = ['random', 'skill', 'host', 'players'].includes(text(raw['how'] ?? raw['formation'])) ? text(raw['how'] ?? raw['formation']) : 'players';
       const count = Math.max(2, Math.min(12, Math.round(Number(raw['teams']) || 2)));
       return { key, kind: 'teams', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Pick your teams'), durationMs: null, form: isObject(raw['form']) ? raw['form'] : { split: { kind: 'count', teams: count }, formation: how, ...(text(raw['colors']) === 'teams' ? { colors: 'teams' } : {}),
+          // `"naming": "teams"`: each team types its own name (its captain when it has one); the host can still change it.
+          ...(text(raw['naming']) === 'teams' ? { naming: 'teams' } : {}),
           // `"captains": "elected"`: each team votes for its captain (`true`: the host assigns them, or at random).
           ...(raw['captains'] === 'elected' ? { captainPick: 'elected' } : {}),
           // `names`: the teams' own names, one per team (the standard colour names fill any missing ones).
           ...(Array.isArray(raw['names']) && raw['names'].length ? { names: Array.from({ length: count }, (_, index) => text((raw['names'] as unknown[])[index]).slice(0, 30) || DEFAULT_TEAM_NAMES[index]!) } : {}) },
         ...(raw['captains'] === true || raw['captains'] === 'elected' ? { captains: true } : {}),
+        // `"follow": true`: the later scenes without `inTeams`, `alone` or `play` play in these teams (only the captains
+        // answering when `captains` is on) until an `end-teams` scene.
+        ...(raw['follow'] === true ? { follow: true } : {}),
         // `scores`: the team scores when teams are made again (a later Pick teams scene). Standard: "fresh".
         ...((CARRYOVERS as readonly string[]).includes(text(raw['scores'])) && text(raw['scores']) !== 'fresh' ? { carryover: text(raw['scores']) } : {}) };
     }
@@ -271,9 +283,12 @@ export function importDefinition(input: string): Json | null {
     stage['source'] = { nodeKey: target?.key ?? text((stage['source'] as Json)['nodeKey'], 'missing'), stageKey: text(round?.['key'], 'main') };
   }
   // A team minigame not played in the game's teams (`"inTeams"`) gets teams of two for that round only, as in the editor;
-  // so a minigame draw may include team games.
+  // so a minigame draw may include team games. Drive the bus after a Pick teams scene with `"follow": true` follows
+  // those teams instead (it can also be played alone: `"alone": true`).
+  const follows = nodes.some(node => node.stages.some(stage => stage['kind'] === 'teams' && stage['follow'] === true));
   if ((raw['play'] as Json | undefined)?.['kind'] !== 'teams') for (const node of nodes) for (const stage of node.stages) {
-    if (stage['kind'] === 'minigame' && TEAM_MINIGAMES.includes(text(stage['game']) as MinigameKey) && !stage['play'])
+    const game = text(stage['game']) as MinigameKey;
+    if (stage['kind'] === 'minigame' && TEAM_MINIGAMES.includes(game) && !stage['play'] && !(follows && !TEAM_ONLY_MINIGAMES.includes(game)))
       stage['play'] = { kind: 'teams', lineup: { kind: 'round', form: { split: { kind: 'count', teams: 2 }, formation: 'random' } }, answers: 'everyone', points: 'members' };
   }
   let edges: Json[] = [];

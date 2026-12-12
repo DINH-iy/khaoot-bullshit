@@ -88,9 +88,9 @@ describe('importing a game from text', () => {
   });
 
   it('names the teams of a Pick teams scene, filling missing names with the standard ones', () => {
-    const { issues, definition } = check(JSON.stringify({ title: 'Named', scenes: [{ id: 'pick', type: 'pick-teams', teams: 3, names: ['Sharks', 'Jets'], colors: 'teams' }] }));
+    const { issues, definition } = check(JSON.stringify({ title: 'Named', scenes: [{ id: 'pick', type: 'pick-teams', teams: 3, names: ['Sharks', 'Jets'], colors: 'teams', naming: 'teams' }] }));
     expect(issues).toEqual([]);
-    expect((definition as { nodes: { stages: Record<string, unknown>[] }[] }).nodes[0]!.stages[0]!['form']).toMatchObject({ names: ['Sharks', 'Jets', 'Green'], colors: 'teams' });
+    expect((definition as { nodes: { stages: Record<string, unknown>[] }[] }).nodes[0]!.stages[0]!['form']).toMatchObject({ names: ['Sharks', 'Jets', 'Green'], colors: 'teams', naming: 'teams' });
   });
 
   it('imports a minigame draw with a timer, so it draws by itself', () => {
@@ -138,6 +138,22 @@ describe('importing a game from text', () => {
     expect(again('redistribute')).toMatchObject({ carryover: 'redistribute' });
     expect(again('manual')).toMatchObject({ carryover: 'manual' });
     expect(again('sideways')).not.toHaveProperty('carryover');
+  });
+
+  it('imports a Pick teams scene whose later rounds follow its teams, a round played alone and an End teams scene', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Follow night', scenes: [
+      { id: 'teams', type: 'pick-teams', captains: true, follow: true },
+      { id: 'q1', type: 'quiz', question: 'Longest river?', answers: ['Nile', 'Amazon'], correct: 'Nile' },
+      { id: 'q2', type: 'quiz', question: 'Two plus two?', answers: ['4', '5'], correct: '4', alone: true },
+      { id: 'solo', type: 'end-teams' },
+      { id: 'q3', type: 'quiz', question: 'Three plus three?', answers: ['6', '7'], correct: '6' },
+    ] }));
+    expect(issues).toEqual([]);
+    const stages = (definition as { nodes: { stages: Record<string, unknown>[] }[] }).nodes.map(node => node.stages[0]!);
+    expect(stages[0]).toMatchObject({ kind: 'teams', captains: true, follow: true });
+    expect(stages[1]!['play']).toBeUndefined();
+    expect(stages[2]).toMatchObject({ play: { kind: 'solo' } });
+    expect(stages[3]).toMatchObject({ kind: 'info', title: 'Back to playing alone', endTeams: true });
   });
 
   it('keeps a picture\'s alt text and a caption on scene media', () => {
@@ -204,6 +220,17 @@ describe('importing a game from text', () => {
     expect(issues).toEqual([]);
     expect((definition.nodes as { stages: { explain?: unknown }[] }[]).map(node => node.stages[0]!.explain)).toEqual([
       { points: true }, { text: 'Read carefully.' }, { picture, screenOnly: true }, undefined]);
+  });
+
+  it('takes what phones show of a scene: only the title or nothing; everything and anything else leave it out', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Phones', scenes: [
+      { type: 'cutscene', title: 'Rules', text: 'A long story…', phones: 'title' },
+      { type: 'quiz', question: 'Capital?', answers: ['Canberra', 'Sydney'], correct: 'Canberra', phones: 'nothing' },
+      { type: 'cutscene', title: 'Hi', text: 'Short', phones: 'everything' },
+      { type: 'cutscene', title: 'Hi', text: 'Short', phones: 'sometimes' },
+      { type: 'cutscene', title: 'Exported', text: 'As exported', phoneShows: 'nothing' }] }));
+    expect(issues).toEqual([]);
+    expect((definition.nodes as { stages: { phoneShows?: unknown }[] }[]).map(node => node.stages[0]!.phoneShows)).toEqual(['title', 'nothing', undefined, undefined, 'nothing']);
   });
 
   it('takes the open challenge invites per player from "openInvites", within 1 to 10', () => {

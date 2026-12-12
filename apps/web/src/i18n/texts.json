@@ -5118,6 +5118,12 @@
       "de": "Votes per player",
       "ro": "Votes per player"
     },
+    "editor-bar.whoFollow": {
+      "en": "Follow"
+    },
+    "editor-bar.whoFollowHint": {
+      "en": "In the teams of the Pick teams scene before it (only the captains answer if that scene says so); alone after an End teams scene."
+    },
     "editor-bar.whoGame": {
       "en": "Game setting",
       "nl": "Game setting",
@@ -7512,6 +7518,12 @@
       "de": "{count} Szenen gruppiert. Ein Klick wählt alle; Alt-Klick wählt eine Szene.",
       "ro": "{count} scene grupate. Un clic le alege pe toate; Alt-clic alege o singură scenă."
     },
+    "editor-flow.inTeams": {
+      "en": "Played in teams"
+    },
+    "editor-flow.inTeamsLabel": {
+      "en": " Played in teams."
+    },
     "editor-flow.insertedMany": {
       "en": "Inserted {count} scenes from the prefab.",
       "nl": "{count} scènes uit de prefab ingevoegd.",
@@ -7643,6 +7655,9 @@
       "nl": "Not connected yet",
       "de": "Not connected yet",
       "ro": "Not connected yet"
+    },
+    "editor-flow.notConnectedLabel": {
+      "en": " Not connected: the teams go on to the end."
     },
     "editor-flow.pastedMany": {
       "en": "Pasted {count} scenes. Connect them where you want them to play.",
@@ -9066,6 +9081,9 @@
       "de": "Diese Szene bearbeiten →",
       "ro": "Editează această scenă →"
     },
+    "editor-inspector.endTeamsHint": {
+      "en": "The scenes after this one that follow the teams are played alone again. Not connected, the teams go on to the end of the game."
+    },
     "editor-inspector.endsHere": {
       "en": "The game ends here",
       "nl": "Het spel eindigt hier",
@@ -9149,6 +9167,18 @@
       "nl": "snelste",
       "de": "Schnellste",
       "ro": "cei mai rapizi"
+    },
+    "editor-inspector.followCaptainsHint": {
+      "en": "Every scene after this one plays in these teams, and only the captains answer for their team, unless its Who plays says otherwise, until an End teams scene."
+    },
+    "editor-inspector.followHint": {
+      "en": "Every scene after this one plays in these teams unless its Who plays says otherwise, until an End teams scene."
+    },
+    "editor-inspector.followOffHint": {
+      "en": "Each later scene plays in these teams only when its Who plays says In teams."
+    },
+    "editor-inspector.followTeams": {
+      "en": "Later scenes play in these teams"
     },
     "editor-inspector.gameCountdown": {
       "en": "Game: {seconds}",
@@ -9317,6 +9347,18 @@
       "nl": "Muziek",
       "de": "Musik",
       "ro": "Muzică"
+    },
+    "editor-inspector.namesBy": {
+      "en": "Team names chosen by"
+    },
+    "editor-inspector.namesHint": {
+      "en": "While teams are made, each team types its own name on the phones: the captain when the team has one, else anyone in it. The host can always change it."
+    },
+    "editor-inspector.namesHost": {
+      "en": "The host"
+    },
+    "editor-inspector.namesTeams": {
+      "en": "Teams and host"
     },
     "editor-inspector.never": {
       "en": "Never",
@@ -9787,10 +9829,10 @@
       "ro": "Echipe"
     },
     "editor-inspector.teamsHint": {
-      "en": "In the room the host sees the teams first, can move players, add or remove teams, and starts when they are right. The rounds after this scene play in these teams until the next Pick teams scene.",
-      "nl": "In de kamer ziet de host eerst de teams, kan spelers verplaatsen, teams toevoegen of weghalen, en begint als ze kloppen. De rondes na deze scène spelen in deze teams tot de volgende Teams kiezen-scène.",
-      "de": "Im Raum sieht der Host zuerst die Teams, kann Spieler verschieben, Teams hinzufügen oder entfernen und startet, wenn sie stimmen. Die Runden nach dieser Szene spielen in diesen Teams bis zur nächsten Teams-wählen-Szene.",
-      "ro": "În cameră gazda vede întâi echipele, poate muta jucători, adăuga sau elimina echipe și pornește când sunt bune. Rundele de după această scenă se joacă în aceste echipe până la următoarea scenă Alege echipele."
+      "en": "In the room the host sees the teams first, can move players, add or remove teams, and starts when they are right.",
+      "nl": "In de kamer ziet de host eerst de teams, kan spelers verplaatsen, teams toevoegen of weghalen, en begint als ze kloppen.",
+      "de": "Im Raum sieht der Host zuerst die Teams, kann Spieler verschieben, Teams hinzufügen oder entfernen und startet, wenn sie stimmen.",
+      "ro": "În cameră gazda vede întâi echipele, poate muta jucători, adăuga sau elimina echipe și pornește când sunt bune."
     },
     "editor-inspector.teamsMade": {
       "en": "Teams are made",
@@ -13176,6 +13218,9 @@
       "de": "Zwei Spieler treten gegeneinander an, alle wetten auf den Sieger",
       "ro": "Doi jucători față în față, toți pariază pe câștigător"
     },
+    "editor-model.hEndTeams": {
+      "en": "Everyone plays alone again from here. Comes with every new Pick teams scene: connect it where the teams should end."
+    },
     "editor-model.hInfo": {
       "en": "Text on every screen",
       "nl": "Tekst op elk scherm",
@@ -13409,6 +13454,9 @@
       "nl": "Teken een kat op een skateboard.",
       "de": "Zeichne eine Katze auf einem Skateboard.",
       "ro": "Desenează o pisică pe un skateboard."
+    },
+    "editor-model.nEndTeams": {
+      "en": "From now on everyone plays for themselves."
     },
     "editor-model.nInfo": {
       "en": "Text shown on every screen.",
@@ -13661,6 +13709,12 @@
       "nl": "Duel",
       "de": "Duell",
       "ro": "Duel"
+    },
+    "editor-model.tEndTeams": {
+      "en": "End teams"
+    },
+    "editor-model.tEndTeamsTitle": {
+      "en": "Back to playing alone"
     },
     "editor-model.tInfo": {
       "en": "Cutscene or info",
@@ -14339,6 +14393,9 @@
       "nl": "Two players play each other. Everyone else bets points on the winner.",
       "de": "Two players play each other. Everyone else bets points on the winner.",
       "ro": "Two players play each other. Everyone else bets points on the winner."
+    },
+    "editor-scene-picker.longEndTeams": {
+      "en": "After this scene everyone plays alone again. Every new Pick teams scene brings one: connect it where the teams should end."
     },
     "editor-scene-picker.longInfo": {
       "en": "Text, an image or a video on every screen. The host moves on.",
@@ -24624,6 +24681,9 @@
       "de": "per Abstimmung",
       "ro": "prin vot"
     },
+    "play.captainNames": {
+      "en": "{name}, your captain, names the team."
+    },
     "play.captainOf": {
       "en": "captain: {name}",
       "nl": "aanvoerder: {name}",
@@ -25116,6 +25176,9 @@
       "de": "Farbe deines Teams",
       "ro": "Culoarea echipei tale"
     },
+    "play.ourName": {
+      "en": "Your team’s name"
+    },
     "play.ownAccepted": {
       "en": "The host counted your answer as correct.",
       "nl": "De host heeft je antwoord goed gerekend.",
@@ -25361,6 +25424,9 @@
       "nl": "Teams maken",
       "de": "Teams bilden",
       "ro": "Formarea echipelor"
+    },
+    "play.teamNameOf": {
+      "en": "Name of team {team}"
     },
     "play.teamRejected": {
       "en": "The host did not count your team’s answer as correct.",
@@ -28098,6 +28164,9 @@
       "de": "1 Spieler in der Lobby",
       "ro": "1 jucător în lobby"
     },
+    "room.lookAtScreen": {
+      "en": "Look at the screen"
+    },
     "room.makeAccount": {
       "en": "Make me an account",
       "nl": "Maak een account voor me",
@@ -29442,8 +29511,44 @@
     "scene-canvas-tools.duplicated": {
       "en": "Picture duplicated"
     },
+    "scene-canvas-tools.fitAnswerRoom": {
+      "en": "bigger answer boxes"
+    },
+    "scene-canvas-tools.fitCondensed": {
+      "en": "a narrower font"
+    },
+    "scene-canvas-tools.fitDone": {
+      "en": "Fits now, with {changes}."
+    },
+    "scene-canvas-tools.fitLines": {
+      "en": "a line more"
+    },
+    "scene-canvas-tools.fitNothing": {
+      "en": "Nothing left to try: shorten the text."
+    },
+    "scene-canvas-tools.fitStill": {
+      "en": "Still small with {changes}: shorten the text."
+    },
+    "scene-canvas-tools.fitTiles": {
+      "en": "big tiles"
+    },
+    "scene-canvas-tools.fitWider": {
+      "en": "a wider box"
+    },
     "scene-canvas-tools.getsSmall": {
       "en": "{item} gets small on the screen: shorten it, or give it more room."
+    },
+    "scene-canvas-tools.gridCoarse": {
+      "en": "Coarse"
+    },
+    "scene-canvas-tools.gridFine": {
+      "en": "Fine"
+    },
+    "scene-canvas-tools.gridMedium": {
+      "en": "Medium"
+    },
+    "scene-canvas-tools.gridOff": {
+      "en": "Off"
     },
     "scene-canvas-tools.hints": {
       "en": "Drag the edge to move · Corners resize · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects",
@@ -29565,8 +29670,17 @@
       "de": "Smaller",
       "ro": "Smaller"
     },
+    "scene-canvas-tools.snapToGrid": {
+      "en": "Snap to grid"
+    },
+    "scene-canvas-tools.snapToGridHint": {
+      "en": "Objects you drag put their left and top side on the grid when they line up with nothing else. Hold Alt to place freely."
+    },
     "scene-canvas-tools.straighten": {
       "en": "Straighten (back to 0°)"
+    },
+    "scene-canvas-tools.suggestFit": {
+      "en": "Suggest a fit"
     },
     "scene-canvas-tools.textBox": {
       "en": "Text box {number}",
@@ -29960,6 +30074,30 @@
       "nl": "No songs in the library yet: upload one.",
       "de": "No songs in the library yet: upload one.",
       "ro": "No songs in the library yet: upload one."
+    },
+    "scene-panel.onPhones": {
+      "en": "On phones"
+    },
+    "scene-panel.phonesEverything": {
+      "en": "Everything"
+    },
+    "scene-panel.phonesEverythingHint": {
+      "en": "Phones show the scene’s texts, text boxes and picture too."
+    },
+    "scene-panel.phonesNothing": {
+      "en": "Nothing"
+    },
+    "scene-panel.phonesNothingHint": {
+      "en": "Phones say “Look at the screen”; everything is on the shared screen. Answers and votes stay on the phones."
+    },
+    "scene-panel.phonesShow": {
+      "en": "Phones show"
+    },
+    "scene-panel.phonesTitle": {
+      "en": "Only the title"
+    },
+    "scene-panel.phonesTitleHint": {
+      "en": "Phones show only the title (or the question); the rest of the text stays on the shared screen. Answers and votes stay on the phones."
     },
     "scene-panel.playSong": {
       "en": "Listen to {name}",

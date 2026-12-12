@@ -130,13 +130,16 @@ export function graphIssues(definition: GameDefinition): GraphIssue[] {
   if (!order) { fail('Cycle or invalid route'); return [...issues.values()]; }
   const reached = new Set<string>(); const queue = keys.has(definition.startNodeKey) ? [definition.startNodeKey] : [];
   while (queue.length) { const key = queue.shift()!; if (reached.has(key)) continue; reached.add(key); for (const edge of outgoing(definition, key)) queue.push(edge.to); }
-  if (reached.size !== keys.size) { for (const key of keys) if (!reached.has(key)) fail('Unreachable node', key); return [...issues.values()]; }
+  // A spare End teams scene may stay unconnected (nothing leads to it or from it): the teams then last to the end.
+  const spare = (key: string) => !outgoing(definition, key).length && nodeOf(definition, key)!.stages.every(stage => stage.kind === 'info' && stage.endTeams);
+  if ([...keys].some(key => !reached.has(key) && !spare(key))) { for (const key of keys) if (!reached.has(key) && !spare(key)) fail('Unreachable node', key); return [...issues.values()]; }
 
   const predecessors = (key: string) => definition.edges.filter(edge => edge.to === key && keys.has(edge.from)).map(edge => edge.from);
   const stagesById = new Map(allStages(definition).map(entry => [`${entry.nodeKey}/${entry.stage.key}`, entry.stage]));
   // Forward pass: which stages have certainly run, whether game teams are defined, and whether a lineup was formed.
   const after = new Map<string, { seen: Set<string>; teams: boolean; formed: boolean }>();
   for (const key of order) {
+    if (!reached.has(key)) continue;
     const before = predecessors(key).map(from => after.get(from)!);
     const seen = key === definition.startNodeKey ? new Set<string>() : new Set([...before[0]!.seen].filter(id => before.every(state => state.seen.has(id))));
     let teams = key === definition.startNodeKey ? Boolean(definition.teams) : before.every(state => state.teams);

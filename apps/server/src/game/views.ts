@@ -213,6 +213,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(entry.stage.textBoxes?.some(box => box.source === 'places') && stageEntry ? { boxPlaceAwards: scenePlaceAwards(stageEntry) } : {}),
           slideImages: entry.stage.slideImages,
           textBoxPhoneColumns: entry.stage.textBoxPhoneColumns,
+          ...(viewer && 'phoneShows' in entry.stage && entry.stage.phoneShows ? { phoneShows: entry.stage.phoneShows } : {}),
           ...(actor.data.role === 'host' && entry.stage.hostNotes?.trim() ? { hostNotes: entry.stage.hostNotes } : {}),
           promptStyle: entry.stage.promptStyle,
           titleStyle: entry.stage.kind === 'info' ? entry.stage.titleStyle : undefined,

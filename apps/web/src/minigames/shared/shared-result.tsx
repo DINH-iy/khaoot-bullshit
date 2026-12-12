@@ -79,7 +79,8 @@ export function MinigameResults({ state, stage, reveal, answer, offset, standing
     <PagedResultList ordered className="mg-podium" pageSize={standingsOnly ? PHONE_PAGE_SIZE : PAGE_SIZE} rows={answer.entries.map(entry => {
       const { playerId, teamId } = entry;
       const name = playerId ? nameOf(playerId) : teamId ? teamName(state, teamId) : playText('formerPlayer');
-      const bus = !playerId && game === 'bus' ? minigame?.steps?.sides.find(side => side.teamId === teamId) : undefined;
+      // A bus per team, or per player when it is played alone.
+      const bus = game === 'bus' ? minigame?.steps?.sides.find(side => playerId ? side.playerId === playerId : side.teamId === teamId) : undefined;
       const drawing = !playerId && game === 'relay-drawing' ? minigame?.relay?.teams.find(side => side.teamId === teamId) : undefined;
       const assetIds = drawing?.parts.map(part => part.assetId) ?? [];
       const picture = assetIds.length > 0 && ((settings as MinigameSettings<'relay-drawing'>).animation

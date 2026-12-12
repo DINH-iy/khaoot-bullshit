@@ -4,7 +4,7 @@ import { useTexts } from '../../../i18n/texts.js';
 import { slideObjectStyle, slidePercent } from '../../../presentation/slide-object.js';
 import { SlidePicture } from '../../../presentation/slide-images.js';
 import { ALL_GRIPS, CanvasObjectHandle, normalizeRotation, nudgeStep, rotationGesture, type CanvasAction, type CanvasPoint } from './canvas-object-handle.js';
-import { showSnapGuides, snapToSlide } from './canvas-snap.js';
+import { showSnapGuides, snapContext, snapToSlide } from './canvas-snap.js';
 
 export function SlideImageHandles({ image, index, selected, select, change }: {
   image: SlideImage; index: number; selected: boolean; select: () => void; change: (patch: Partial<SlideImage>) => void;
@@ -24,12 +24,13 @@ export function SlideImageHandles({ image, index, selected, select, change }: {
     if (!bounds.width || !bounds.height) return;
     const angle = image.rotation * Math.PI / 180;
     const ratio = element.offsetHeight / Math.max(1, element.offsetWidth);
+    const around = action === 'move' ? snapContext(element, layer) : undefined;
     const next = (point: CanvasPoint) => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
       if (action === 'move') {
         const snapped = snapToSlide(image.x + dx * 100 / bounds.width, image.y + dy * 100 / bounds.height,
-          image.width, element.offsetHeight * 100 / Math.max(1, (layer as HTMLElement).offsetHeight), point.altKey);
+          image.width, element.offsetHeight * 100 / Math.max(1, (layer as HTMLElement).offsetHeight), point.altKey, around);
         showSnapGuides(layer, snapped.guides);
         return { x: slidePercent(snapped.x), y: slidePercent(snapped.y) };
       }

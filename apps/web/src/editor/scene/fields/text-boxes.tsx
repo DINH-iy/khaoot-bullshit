@@ -253,6 +253,8 @@ export function CharacterFlags({ format, onFormat, compact, keys = characterTogg
 function withinSelectionTools(tools: HTMLElement | null, target: Node | null) {
   if (!tools || !target) return false;
   if (tools.contains(target)) return true;
+  // The font list opens outside the toolbar (in a portal), like the colour picker.
+  if (target instanceof Element && target.closest('.ed-dropdown-list')) return true;
   const popover = tools.querySelector('.color-trigger')?.getAttribute('aria-controls');
   return Boolean(popover && document.getElementById(popover)?.contains(target));
 }
@@ -272,6 +274,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   const [inset, setInset] = useState(0);
   const [more, setMore] = useState(false);
   const fonts = useTexts('editor-look');
+  const canvasTools = useTexts('scene-canvas-tools');
   const tools = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<TextSelection>();
   const [focused, setFocused] = useState(false);
@@ -342,7 +345,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
     if (!selection) return;
     const command = event.key.toLowerCase();
     if (event.key === 'Escape') { event.stopPropagation(); setSelection(undefined); setMore(false); }
-    else if (event.altKey && event.key === 'F10') { event.preventDefault(); tools.current?.querySelector('select')?.focus(); }
+    else if (event.altKey && event.key === 'F10') { event.preventDefault(); tools.current?.querySelector('button')?.focus(); }
     else if ((event.ctrlKey || event.metaKey) && ['b', 'i', 'u'].includes(command)) {
       event.preventDefault();
       const key = command === 'b' ? 'bold' : command === 'i' ? 'italic' : 'underline';
@@ -352,7 +355,8 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   const firstMark = selection && marks.find(mark => mark.start <= selection.start && mark.end > selection.start);
   const selectedStyle = { ...format, ...firstMark };
   const portal = field.current?.closest('.editor');
-  const width = Math.min(456, window.innerWidth - 16);
+  // About the toolbar's width (one row), to keep it on the screen.
+  const width = Math.min(420, window.innerWidth - 16);
   const left = selection && Math.max(8, Math.min(selection.x - width / 2, window.innerWidth - width - 8));
   // Put the toolbar above the highlight when there is room and flip below near the top.
   const above = selection && selection.top >= (more ? 145 : 76);
@@ -378,11 +382,11 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
         if (readOnly || !onMarks || event.currentTarget.selectionStart === event.currentTarget.selectionEnd) return;
         event.preventDefault();
         captureSelection(event.currentTarget);
-        tools.current?.querySelector('select')?.focus();
+        tools.current?.querySelector('button')?.focus();
       }}
       onChange={event => { setSelection(undefined); setMore(false); onChange(answer ? event.target.value.replace(/[\r\n]/g, ' ') : event.target.value, event.target.selectionEnd); }} />
-    {selection && portal && createPortal(<div ref={tools} className="canvas-selection-tools" role="group"
-      aria-label={t('selection')} style={{ width, left, ...toolbarPosition }}
+    {selection && portal && createPortal(<div ref={tools} className="canvas-object-toolbar canvas-selection-tools" role="group"
+      aria-label={t('selection')} style={{ left, ...toolbarPosition }}
       onKeyDown={event => {
         if (event.key !== 'Escape') return;
         event.stopPropagation(); field.current?.focus(); setSelection(undefined); setMore(false);
@@ -391,30 +395,30 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
         if (!event.relatedTarget || event.relatedTarget === field.current || withinSelectionTools(event.currentTarget, event.relatedTarget)) return;
         setSelection(undefined); setMore(false);
       }}>
-      <div className="canvas-selection-row">
-        <select aria-label={t('font')} title={t('font')} value={selectedStyle.font ?? ''} onChange={event =>
-          formatSelected({ font: (event.target.value || undefined) as SceneCharacterStyle['font'] })}>
-          <option value="">{t('followTheme')}</option>
-          {SCENE_TEXT_FONTS.map(value => <option key={value} value={value}>{fonts(fontNames[value])}</option>)}
-        </select>
-        <span className="canvas-selection-size" title={t('scale')}>
-          <NumberSetting value={selectedStyle.scale} min={50} max={200} placeholder="100" label={t('scale')} onChange={scale => formatSelected({ scale })} />
+      {/* The same tools, in the same look, as the toolbar over a whole text (canvas-toolbar.tsx), for the selected words. */}
+      <Dropdown className="canvas-tool-font" label={t('font')} title={t('font')} value={selectedStyle.font ?? ''}
+        onChange={value => formatSelected({ font: (value || undefined) as SceneCharacterStyle['font'] })}
+        options={[{ value: '', label: t('followTheme') }, ...SCENE_TEXT_FONTS.map(value => ({ value, label: fonts(fontNames[value]) }))]} />
+      <span className="canvas-tool-group" role="group" aria-label={t('scale')}>
+        <button type="button" aria-label={canvasTools('smaller')} disabled={(selectedStyle.scale ?? 100) <= 50}
+          onClick={() => formatSelected({ scale: Math.max(50, (selectedStyle.scale ?? 100) - 10) })}><Icon name="minus" size={14} /></button>
+        <output aria-live="polite">{selectedStyle.scale ?? 100}%</output>
+        <button type="button" aria-label={canvasTools('larger')} disabled={(selectedStyle.scale ?? 100) >= 200}
+          onClick={() => formatSelected({ scale: Math.min(200, (selectedStyle.scale ?? 100) + 10) })}><Icon name="plus" size={14} /></button>
+      </span>
+      <span className="canvas-tool-group"><CharacterFlags compact format={selectedStyle} onFormat={formatSelected} /></span>
+      <ColorPicker className="canvas-selection-color" opaque label={t('color')} title={t('color')}
+        value={selectedStyle.color ?? (field.current && getComputedStyle(field.current).getPropertyValue('--r-text').trim().slice(0, 7) || '#ffffff')}
+        onChange={color => formatSelected({ color })}>
+        <span className="visually-hidden">{t('color')}</span>
+        <span className="canvas-color-letter" aria-hidden="true" style={{ borderColor: selectedStyle.color ?? 'currentColor' }}>A</span>
+      </ColorPicker>
+      <button type="button" aria-label={t('more')} title={t('more')} aria-expanded={more} onClick={() => setMore(!more)}><Icon name="ellipsis" size={16} /></button>
+      {more && <div className="canvas-tool-more">
+        <span className="canvas-tool-wide">
+          {selectedStyle.color && <button type="button" onClick={() => formatSelected({ color: undefined })}>{t('themeColor')}</button>}
+          <button type="button" onClick={() => formatSelected(null)}>{t('reset')}</button>
         </span>
-        <div className="canvas-selection-flags">
-          <CharacterFlags compact keys={['bold', 'italic', 'underline']} format={selectedStyle} onFormat={formatSelected} />
-        </div>
-        <ColorPicker className="canvas-selection-color" opaque label={t('color')} title={t('color')}
-          value={selectedStyle.color ?? (field.current && getComputedStyle(field.current).getPropertyValue('--r-text').trim().slice(0, 7) || '#ffffff')}
-          onChange={color => formatSelected({ color })}>
-          <span className="visually-hidden">{t('color')}</span>
-          <span className="canvas-color-letter" aria-hidden="true" style={{ borderColor: selectedStyle.color ?? 'currentColor' }}>A</span>
-        </ColorPicker>
-        <button type="button" aria-label={t('more')} title={t('more')} aria-expanded={more} onClick={() => setMore(!more)}>⋯</button>
-      </div>
-      {more && <div className="canvas-selection-more">
-        <CharacterFlags keys={['strike']} format={selectedStyle} onFormat={formatSelected} />
-        {selectedStyle.color && <button type="button" onClick={() => formatSelected({ color: undefined })}>{t('themeColor')}</button>}
-        <button type="button" onClick={() => formatSelected(null)}>{t('reset')}</button>
       </div>}
     </div>, portal)}
   </div>;

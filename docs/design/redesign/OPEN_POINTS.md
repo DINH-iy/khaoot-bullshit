@@ -15,6 +15,12 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 - **Your own awards** (decision 7): an optional award kind in the game file with a default; AI instructions and the text import updated.
 - **Foundation details** (decision 8, board 00): done on 11 Dec: Undo pie, no ✕ on a warning toast with its own action (the app closes it; an error toast keeps its ✕), locked switch in full accent, list rows 52 px with a grey icon square, face colours by position, phone sheet tabs wrap, key chip 26 px, hex captions on `/?components`. Still to compare: the switch rows' spacing, the ••• button and the cover corner icon.
 
+**Feature requests of 4 December 2026 (planned 12 Dec)**, built in this order; each new authoring option also goes into the guide, the AI instructions and the text import. None has a board: new screens follow DESIGN.md.
+- *Phase 1:* (1) a challenge's timer can wait for the host: *Start the clock* when the host says so (not when the round opens), then the clock shows big on the shared screen (owner, 12 Dec). Built after item 8.
+- *Phase 4, new mechanics:* (9) *Starts a new round* on a scene, numbered along the path played, shown on the shared screen, phones and the flow card; (10) `{player}`, `{player2}`, `{team}`, `{captain}` in scene texts, picked once by the server when the scene opens and stored; (11) criteria for judged challenges and rounds (name + maximum points), scored per criterion, shown per criterion and as a total; (12) collect and reuse, in this order (owner, 12 Dec): a *Show answers* scene, *Who wrote this?*, questions about players.
+- *Phase 5:* (13) a room language for everyone (host's Room settings), the shared screen included.
+- *Postponed (owner, 12 Dec):* translating with an AI provider, and a grandma/grandpa mode (the Simple editor exists; whether authors switch it on themselves or a lighter full editor comes later).
+
 ## 2. Not built yet
 
 **Tests that fail**
@@ -49,7 +55,6 @@ Not checked at all: a real phone; the team game, minigames, drawing and picture 
 - `scene-media.spec` › *a song goes on the game's playlist…* (“Advanced mix” order): settle with the mixer (6.5).
 - `host-controls.spec` › *Undo takes back…* and *a step the server…*: the host's *Answers closed* / *Not confirmed yet…* toasts are not found (host screens, not the canvas or the phones).
 - `timer-clock.spec` › *the timer can…*: after time is up the host has *Reveal results*, not *Next*, so the test waits for *Next*.
-- `scene-text.spec` › *slide text, blank lines and selected letters…*: a challenge's text is weight 700 on the editor's canvas and 800 in the room (the room draws a challenge in the board layout, the canvas does not yet). It used to stop earlier, where the question ran over the text box under it (fixed 11 Dec).
 - `languages.spec` › *the editor's frame in Dutch*: the Help dialog's tabs and headings are English only since it was rebuilt (the test expects “Sneltoetsen”): with the language pass.
 
 **Not run since the latest changes**: the other minigame files, roles; the phone project ran only question-stage, round-extras and connection-states (10 Dec).

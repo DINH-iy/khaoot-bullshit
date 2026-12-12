@@ -103,7 +103,8 @@
 /* A question placed by hand keeps the box the author gave it (its width, and its lines as its height), as on the editor's canvas. */
 .room.q-screen .stage-card .scene-slide-text-layer h2 { max-width: none; max-height: none; margin: 0; }
 /* A text the author styled (a challenge, an info scene) keeps its own weight, as in the editor; the quiz question has the board's. */
-.room:is(.q-screen, .q-phone) .stage-card h2.scene-slide-text:not([data-fit-text]) { font-weight: var(--slide-text-weight, 700); text-align: var(--slide-text-align, center); }
+/* Not the quiz question (one line, fit-text `line`); other headings that wrap to fit (`wrap`) keep their own weight too. */
+.room:is(.q-screen, .q-phone) .stage-card h2.scene-slide-text:not([data-fit-text="line"]) { font-weight: var(--slide-text-weight, 700); text-align: var(--slide-text-align, center); }
 .room.q-screen .stage-heading-row { justify-content: center; }
 .room.q-screen .answers-slot { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
 /* Tiles: two across, three across for three answers and for five or more. */
@@ -223,4 +224,6 @@
 .room.q-phone:has(.q-tiles):not(.phone-screen) { height: calc(100 * var(--dvh, 1dvh)); min-height: 0; overflow: hidden; }
 .room.q-phone:has(.q-tiles) :is(.room-grid, .room-main, .stage-card, .answers-slot, .answer-form) { min-height: 0; }
 .room.q-phone:has(.q-tiles) .q-tiles { min-height: 0; }
+/* One screen, nothing scrolls: Save simply follows the tiles (sticky could lift it over them). */
+.room.q-phone:has(.q-tiles) .answer-form > button.primary { position: static; }
 .room.q-phone:has(.q-tiles) .q-tiles .tile { overflow: hidden; }

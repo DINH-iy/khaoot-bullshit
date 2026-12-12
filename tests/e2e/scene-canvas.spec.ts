@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { chooseOption, closeRoundsByHand } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
 // The scene canvas (step 7.3, board SceneCanvas): selecting, typing, long texts and putting things back.
 const LONG_QUESTION = 'Welke onderwijsinstelling werd in 2004 de grootste fusie van middelbaar beroepsonderwijs in Nederland, en waar zit hun hoofdkantoor?';
+const LONG_ANSWER = 'Mars, de rode planeet met de hoogste vulkaan van het hele zonnestelsel en twee kleine manen';
 const LONG_ANSWERS = ['Scutos/Abstede groep', 'Amarantis Onderwijsgroep ROC', 'Scutos Onderwijs MBO', 'Deltion College'];
 
 async function importQuiz(page: Page, baseURL: string, question: string, answers: string[]) {
@@ -52,7 +53,8 @@ test('selecting a text and typing in it does not move it; a click elsewhere and 
 
   await question.locator('textarea').click();
   await expect(question).toHaveAttribute('data-selected', 'true');
-  await page.keyboard.press('End');
+  // The caret to the end (End does not move it in a Mac's Firefox, where Cmd+→ does).
+  await question.locator('textarea').evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(field.value.length, field.value.length));
   await page.keyboard.type(' And which has the most moons?');
   // A click on an empty spot of the stage: nothing selected, and the question still where it was.
   const stage = (await page.locator('.scene-stage').boundingBox())!;
@@ -134,6 +136,50 @@ test('a long question and long answers stay inside their boxes on the canvas and
       await expectApart(heading, cards.nth(index));
     }
   } finally { await screenContext.close(); }
+});
+
+test('Suggest a fit lets a question that gets small keep its size, in one step that Undo takes back', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { gameId } = await importQuiz(page, baseURL!, LONG_QUESTION, ['Saturn', 'Mercury', 'Venus', 'Mars']);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const canvas = page.locator('.scene-canvas');
+  const question = canvas.locator('.canvas-box-frame[data-text-box-key="promptStyle"]');
+  await question.locator('textarea').click();
+  // Kept on one line, the long question has to shrink a lot: the amber mark and a line under the canvas, with the button.
+  const toolbar = page.getByRole('toolbar', { name: 'Question tools' });
+  await toolbar.getByRole('button', { name: 'More text options' }).click();
+  await chooseOption(toolbar.locator('.canvas-tool-more label', { hasText: 'Wrapping' }).getByRole('combobox'), 'none');
+  await expect(question).toHaveAttribute('data-small');
+  await expect(toolbar.getByRole('button', { name: 'Suggest a fit' })).toBeVisible();
+  const problem = page.locator('.canvas-problem');
+  await expect(problem).toContainText('gets small on the screen');
+  await problem.getByRole('button', { name: 'Suggest a fit' }).click();
+  const done = page.getByRole('status').filter({ hasText: /^Fits now, with a line more/ });
+  await expect(done).toBeVisible();
+  await expect(question).not.toHaveAttribute('data-small');
+  await expect(problem).toHaveCount(0);
+  // One Undo puts the single line (and the warning) back.
+  await done.getByRole('button', { name: 'Undo' }).click();
+  await expect(question).toHaveAttribute('data-small');
+  await expect(problem).toContainText('gets small on the screen');
+
+  // The answers share one size: an answer placed by hand in a small box makes them all small; bigger boxes fix that.
+  await page.keyboard.press('Control+z');
+  await expect(question).not.toHaveAttribute('data-small');
+  const answer = canvas.locator('li.canvas-answer').nth(3);
+  await answer.locator('textarea').fill(LONG_ANSWER);
+  await page.getByRole('toolbar', { name: 'Answer 4 tools' }).getByRole('button', { name: 'Place freely' }).click();
+  const side = page.locator('.scene-props');
+  for (const [name, value] of [['Answer width (%)', '20'], ['Minimum answer height (%)', '9']] as const) {
+    const field = side.getByRole('spinbutton', { name, exact: true });
+    await field.fill(value); await field.press('Enter');
+  }
+  await expect(canvas.locator('li.canvas-answer[data-small]')).toHaveCount(1);
+  await expect(problem).toContainText('The answers get small on the screen');
+  await problem.getByRole('button', { name: 'Suggest a fit' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /^Fits now, with bigger answer boxes/ })).toBeVisible();
+  await expect(canvas.locator('li.canvas-answer[data-small]')).toHaveCount(0);
+  await expect(problem).toHaveCount(0);
 });
 
 test('Reset position and Reset layout put moved items back, and Undo brings them back', async ({ page, baseURL }) => {

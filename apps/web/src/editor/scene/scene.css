@@ -25,6 +25,9 @@
 .scene-editor .row-icon:is(.thumb-minigame, .thumb-duel, .thumb-wheel, .thumb-draw, .thumb-challenge) { background: light-dark(#dcfce7, #15301f); color: light-dark(#166534, #86efac); }
 .scene-editor .row-text { display: flex; flex-direction: column-reverse; gap: 1px; }
 .scene-editor .row-text small { font: 400 .75rem/1.25 var(--ui-font); letter-spacing: 0; text-transform: none; color: var(--ui-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Played in teams: a small badge at the row's end (not in the folded rail). */
+.scene-editor .row-team { flex: none; display: grid; place-items: center; width: 22px; height: 18px; border-radius: 5px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.scene-editor.rail .row-team { display: none; }
 .scene-editor .row-problems { min-width: 18px; padding: 0 5px; box-sizing: border-box; background: #fde68a; color: #78350f; font: 700 .6875rem/18px var(--ui-font); text-align: center; }
 .editor .scene-editor .route-group { min-height: 32px; border: 0; background: none; color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); letter-spacing: 0; text-transform: none; }
 .scene-editor .route-group small { font: 400 .75rem/1 var(--ui-font); color: var(--ui-muted); }
@@ -107,6 +110,10 @@
 
 /* The first problem of this part, under the canvas (amber: it blocks publishing, not editing). */
 .canvas-problem { order: 8; align-self: center; display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 0; padding: 8px 12px; border-radius: 10px; background: light-dark(#fef3c7, #3b2a0a); color: light-dark(#78350f, #fcd34d); font: 500 .8125rem/1.35 var(--ui-font); }
+.editor .scene-editor .canvas-problem .canvas-problem-fit { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 28px; margin: -2px -4px -2px 4px; padding: 0 10px;
+  border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: 600 .78rem/1 var(--ui-font); cursor: pointer; box-shadow: none; }
+.editor .scene-editor .canvas-problem .canvas-problem-fit:hover { background: light-dark(#fde68a, #52390d); }
+.editor .scene-editor .canvas-problem .canvas-problem-fit:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* The list folded to a rail: icons only, the selected one ringed. */
 @media (min-width: 1001px) {
 .scene-editor.rail { grid-template-columns: 64px minmax(0, 1fr) 368px; }
@@ -383,7 +390,7 @@
 
 /* Tick boxes in the panel are the boards' switch rows: the words left, the switch right. Groups of tick boxes (what may be uploaded) are chips. */
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) { flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; gap: 12px; min-height: 0; padding: 2px 0; font: 500 .875rem/1.4 var(--ui-font); color: var(--ui-text); }
-.editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox] { appearance: none; position: relative; flex: none; width: 36px; height: 22px; min-height: 0; margin: 0; border: 0; border-radius: 999px; background: var(--ui-border-strong); cursor: pointer; transition: background var(--ui-fast, .12s); }
+.editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox] { appearance: none; position: relative; flex: none; width: 36px !important; min-width: 36px; height: 22px !important; min-height: 0; margin: 0; border: 0; border-radius: 999px; background: var(--ui-border-strong); cursor: pointer; transition: background var(--ui-fast, .12s); }
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform var(--ui-fast, .12s); }
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox]:checked { background: var(--ui-accent); }
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox]:checked::after { transform: translateX(14px); }
@@ -391,7 +398,10 @@
 .editor .scene-editor .scene-props label.choice > input[type=checkbox]:disabled { opacity: .5; cursor: default; }
 .scene-props .ed-checks { gap: 6px; }
 .editor .scene-editor .scene-props .ed-checks label.choice { position: relative; min-height: 0; height: 30px; padding: 0 12px; gap: 0; border: 1px solid var(--ui-border); border-radius: 999px; background: var(--ui-panel); color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); cursor: pointer; }
-.editor .scene-editor .scene-props .ed-checks label.choice > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* The chip is the control: its checkbox stays invisible, also when it is the last one left on (disabled). */
+.editor .scene-editor .scene-props .ed-checks label.choice > input { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0; opacity: 0 !important; cursor: pointer; }
+.editor .scene-editor .scene-props .ed-checks label.choice:has(> input:disabled) { cursor: default; }
+.editor .scene-editor .scene-props .ed-checks label.choice > input:disabled { cursor: default; }
 .editor .scene-editor .scene-props .ed-checks label.choice:has(input:checked) { border-color: transparent; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-weight: 600; }
 .editor .scene-editor .scene-props .ed-checks label.choice:has(input:focus-visible) { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 /* Prompt starters as chips (board SceneType). */
@@ -672,3 +682,11 @@
 :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+3) > .answer-mark { background: var(--a3); } :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+4) > .answer-mark { background: var(--a4); }
 :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+5) > .answer-mark { background: var(--a5); } :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+6) > .answer-mark { background: var(--a6); }
 :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+7) > .answer-mark { background: var(--a7); } :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+8) > .answer-mark { background: var(--a8); }
+
+/* Snap to grid: the grid over the slide while it is on (square cells, --canvas-grid columns across). */
+.scene-editor .scene-canvas-tools .canvas-grid { align-items: center; }
+.scene-editor .scene-canvas-tools .canvas-grid > .app-icon { margin: 0 6px 0 7px; color: var(--ui-muted); }
+.scene-editor .scene-stage[data-grid] .tv-screen .scene-slide-text-layer {
+  background-image: linear-gradient(to right, rgb(236 72 153 / .22) 1px, transparent 1px), linear-gradient(to bottom, rgb(236 72 153 / .22) 1px, transparent 1px);
+  background-size: calc(100% / var(--canvas-grid)) calc(100% * 16 / 9 / var(--canvas-grid));
+}

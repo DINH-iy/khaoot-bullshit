@@ -32,7 +32,8 @@ describe('server-only game definitions', () => {
     expect(withMinigame({ draw: [{ game: 'reaction' }, { game: 'reaction' }] })).toThrow('INVALID_DEFINITION'); // each once
     expect(withMinigame({ draw: [{ game: 'reaction' }, { game: 'quidditch' }] })).toThrow('INVALID_DEFINITION');
     expect(withMinigame({ draw: [{ game: 'reaction' }, { game: 'tap-race', settings: { seconds: 999 } }] })).toThrow('INVALID_DEFINITION');
-    expect(withMinigame({ draw: [{ game: 'reaction' }, { game: 'bus' }] })).toThrow('INVALID_DEFINITION'); // a team game, solo scene
+    expect(withMinigame({ draw: [{ game: 'reaction' }, { game: 'relay-drawing' }] })).toThrow('INVALID_DEFINITION'); // a team-only game, solo scene
+    expect(withMinigame({ draw: [{ game: 'reaction' }, { game: 'bus' }] })).not.toThrow(); // Drive the bus can be played alone
     expect(withMinigame({ draw: [{ game: 'reaction' }, { game: 'clap-beat', durationMs: 2000 }] })).toThrow('INVALID_DEFINITION');
   });
 
