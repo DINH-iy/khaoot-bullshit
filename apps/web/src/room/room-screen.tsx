@@ -471,7 +471,9 @@ export function RoomScreen() {
   const scoreScreen = screenLike && (scoreScene || (scoresNow && Boolean(state?.players.length))); const scorePhone = role === 'player' && scoreScene && stage?.scoreboard?.show === 'players';
   const verdictPhone = role === 'player' && revealed?.correctChoiceKey != null; // Guess the number, revealed: the right number and the closest guesses fill the screen too.
   const numberShown = Boolean(showingScene && state?.view.status !== 'FINISHED' && stage?.revealed && stage.reveal?.answer?.kind === 'number' && stage.reveal.answer.answer !== null);
-  const revealScreen = screenLike && (Boolean(revealed) || numberShown) && Boolean(stage);
+  // A slide laid out by hand (the recommended layout places the question and answers too) keeps its own arrangement:
+  // the board's tiles would sit under the placed question.
+  const revealScreen = screenLike && (Boolean(revealed) || numberShown) && Boolean(stage) && !isAuthoredSlide(stage!);
   // Results shown one card at a time (board RTv_cards): drawings, uploads and voted answers, each filling the shared screen.
   const cardKind = stage?.revealed && stage.resultCards && state?.view.status !== 'FINISHED' && showingScene ? stage.reveal?.answer?.kind : undefined;
   const cardScreen = screenLike && Boolean(stage) && !isAuthoredSlide(stage!) && (cardKind === 'drawing' || cardKind === 'media' || cardKind === 'vote')
