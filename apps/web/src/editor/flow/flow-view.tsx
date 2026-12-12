@@ -709,6 +709,8 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
           const text = cardText(definition, node); const problems = problemsBy.get(node.key) ?? []; const isTarget = connecting?.target === node.key; const on = selected.includes(node.key);
           const incoming = definition.edges.some(edge => edge.to === node.key); const others = peersOn(live.peers, node.key);
           const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following));
+          // A scene that starts a new round (its name, when it has one): the number depends on the path played.
+          const round = node.stages.map(stage => stage['newRound'] as { name?: string } | undefined).find(Boolean);
           // A Pick teams scene's End teams scene that is not connected yet: the teams then last to the end.
           const spare = isEndTeamsScene(node.stages[0]) && !incoming && !definition.edges.some(edge => edge.from === node.key);
           return <div key={node.key} className={`scene-card kind-${text.kind}${problems.length ? ' has-problems' : ''}${others.length ? ' peer-selected' : ''}${pending && pending.from !== node.key ? ' tap-target' : ''}${on ? ' selected' : ''}${isTarget ? (connecting?.blocked ? ' drop-blocked' : ' drop-target') : ''}`}
@@ -718,7 +720,8 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
             <PeerTags peers={others} />
             {definition.startNodeKey === node.key ? <span className="card-flag start-flag">{t('startFlag')}</span> : spare ? <span className="card-flag spare-flag" aria-hidden="true">{t('notConnected')}</span> : incoming && !definition.edges.some(edge => edge.from === node.key) && <span className="card-flag" aria-hidden="true">{t('end')}</span>}
             <p className="card-label"><Icon name={sceneIcon(text.kind, text.input)} size={12} /><span>{text.label}</span>
-              {inTeams && <span className="card-team" title={t('inTeams')} aria-hidden="true"><Icon name="teams" size={12} /></span>}</p>
+              {round && <span className="card-round" title={round.name ? t('roundNamed', { name: round.name }) : t('newRound')}><Icon name="flag" size={11} /><span aria-hidden="true">{round.name ?? t('roundShort')}</span><span className="visually-hidden">{round.name ? t('roundNamed', { name: round.name }) : t('newRound')}</span></span>}
+              {inTeams && <span className={`card-team${round ? ' after-round' : ''}`} title={t('inTeams')} aria-hidden="true"><Icon name="teams" size={12} /></span>}</p>
             <CardThumb node={node} text={text} />
             <p className="card-title">{text.title}</p><p className="card-line">{text.line}</p>
             {problems.length > 0 && <p className="card-problems" title={problems.map(issue => issue.message).join('\n')}><Icon name="triangle-alert" size={11} />{problems.length}<span className="visually-hidden"> {problems.length === 1 ? 'problem' : 'problems'}</span></p>}

@@ -12,7 +12,8 @@ import { useRoom } from './use-room.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { BigCode, CopyIcon, JoinLink, JoinQr, publicJoinUrl } from './join-qr.js';
 import { HostInviteCard, HostLobbyChecks } from './host-lobby.js';
-import { StageTimer, useRemaining } from './stage-timer.js';
+import { formatRemaining, StageTimer, useRemaining } from './stage-timer.js';
+import { RoundCard, useRoundCard } from './round-card.js';
 import { ConnectionMenu, FloatingScores, HostDialog, Popover, RoundBar } from './room-chrome.js';
 import { Icon } from '../presentation/icons.js';
 import { AnswerInput, draftValue, emptyDraft } from './answer-input.js';
@@ -78,7 +79,7 @@ import { previewEditorId } from '../navigation.js';
 import { answerFit } from './answer-fit.js';
 import { Mark } from '../presentation/mark-icons.js';
 import { LobbySeats } from './lobby-seats.js';
-import { AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCard, TeamBanner, isAuthoredSlide, isQuestionStage, progressKey, progressText, QuestionHead, questionLabel, SavedBar, ScreenHead } from './question-stage.js';
+import { AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCard, ChallengeClock, TeamBanner, isAuthoredSlide, isQuestionStage, progressKey, progressText, QuestionHead, questionLabel, SavedBar, ScreenHead } from './question-stage.js';
 import { quizReveal } from './reveal-stage.js';
 import { HostRoom, type HostStep } from './host/host-room.js';
 import { HostLobbyScreen } from './host/host-lobby-screen.js';
@@ -212,6 +213,7 @@ export function RoomScreen() {
   const poolText = useTexts('hosted-pool'); const playText = useTexts('play');
   const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
   const stage = state?.view.stage; const disabled = room.saving || Boolean(room.pending) || room.connection !== 'Connected';
+  const roundCard = useRoundCard(stage, room.clockOffset);
   const remaining = useRemaining(stage, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
   // Time is up with an answer chosen or typed but not sent (a choice, text, an order, an upload, a route vote): send it
   // anyway; the server still takes it during its short grace period. Drawings do the same in DrawingAnswer.
@@ -377,6 +379,8 @@ export function RoomScreen() {
     : running && stage?.status === 'ACTIVE' && stage.teams?.forming ? { kind: 'teams', label: t('host.startTeams'), run: () => command('teams.confirm', { stageRunId: stage.id }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
     // A scene that explains itself first: the host starts it once everyone has read it.
     : running && stage?.status === 'ACTIVE' && stage.explain ? { kind: 'explain', label: t('explain.start'), run: () => command('stage.explained', { stageRunId: stage.id }) }
+    // A challenge whose clock the host starts: Start the clock first (Close answers stays next to it).
+    : running && stage?.status === 'ACTIVE' && stage.clockWaitMs ? { kind: 'clock', label: h('startClock', { time: formatRemaining(stage.clockWaitMs) }), run: () => timer({ kind: 'set', ms: stage.clockWaitMs }) }
     : running && stage?.status === 'ACTIVE' && !stage.teams?.forming && !showOnly && !(stage.kind === 'duel' && !stage.duel?.duelistIds) ? { kind: stage.route?.method === 'draw' ? 'draw' : 'close', label: poolDuel ? poolText('closeVotes') : stage.route?.method === 'draw' ? playText('drawNow') : t('host.close'), run: () => command('stage.close', { stageRunId: stage.id }) }
     : running && stage?.status === 'CLOSED' && !stage.revealed && !showOnly && !stage.revealAfterVote && stage.kind !== 'duel' && (stage.kind !== 'route' || stage.route?.decision) ? { kind: stage.kind === 'route' ? 'announce' : 'reveal', label: stage.kind === 'route' ? t('host.announce') : stage.minigame?.game === 'heads-or-tails' ? translate('coin', 'flipNow') : t('host.reveal'), run: () => command('stage.reveal', { stageRunId: stage.id }) }
     : !state.tryout && running && stage && (stage.status === 'CLOSED' || (stage.status === 'ACTIVE' && showOnly)) && (stage.kind !== 'route' || stage.route?.decision) && (stage.kind !== 'duel' || stage.duel?.winnerId || (poolDuel && stage.revealed)) ? { kind: 'next', label: t('host.next'), run: () => command('stage.advance', { stageRunId: stage.id }) }
@@ -550,6 +554,7 @@ export function RoomScreen() {
           </div></>}
     </section>}
     {stage && !scoresNow && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
+      {roundCard && stage.round && <RoundCard round={stage.round} />}
       {explainScreen && stage.explain && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p>
         {!stage.explain.screenOnly && <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => stage.explain!.readyIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
           <p className="progress-line">{t('explain.ready', { count: state.players.filter(player => stage.explain!.readyIds.includes(player.id)).length, total: state.players.length })}</p></div>}</div>}
@@ -614,6 +619,7 @@ export function RoomScreen() {
       {boardScreen && stage.input?.kind === 'number' && <p className="q-seats-hint">{translate('question', 'screenNumberHint')}</p>}
       {boardScreen && stage.input && ['text', 'media', 'drawing'].includes(stage.input.kind) && <AnsweredSeats stage={stage} players={state.players} hint={r(stage.input.kind === 'text' ? 'writeHint' : stage.input.kind === 'drawing' ? 'drawHint' : 'uploadHint')} />}
       {question && stage.kind === 'challenge' && <ChallengeCard stage={stage} screen={screenLike} />}
+      {question && stage.kind === 'challenge' && stage.hostClock && (screenLike || role === 'player') && <ChallengeClock stage={stage} remaining={remaining} screen={screenLike} />}
       {stage.kind === 'vote' && !stage.revealed && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
         onVote={value => command('submission.submit', { stageRunId: stage.id, value })} />{boardScreen && <p className="q-seats-hint">{translate('social', 'screenVoteHint')}</p>}</div>}
       {/* Phones see the count in the top bar (x/y); the host and the shared screen keep the line. */}
@@ -849,6 +855,7 @@ export function RoomScreen() {
     onReopen={running && stage?.status === 'CLOSED' && !stage.revealed && !poolDuel && !showOnly && !stage.route?.decision && stage.route?.method !== 'host'
       ? ms => command('stage.reopen', { stageRunId: stage.id, durationMs: ms }) : null}
     onBreak={() => { void roomApi(`/api/rooms/${sessionId}/break`, {}).catch(() => setError(h('breakFailed'))); }}
+    skipRoundCard={running && stage && roundCard ? () => command('stage.skipRoundCard', { stageRunId: stage.id }) : null}
     onScores={running && stage ? show => { void roomApi(`/api/rooms/${sessionId}/settings`, { scoresShown: show }).catch(() => setError(h('settingFailed'))); } : null}
     onLobby={hostAccess?.role === 'owner' ? backToLobby : null}
     screen={screen} screenClass={`room room-display${screenClasses} ${lookClass}`} screenStyle={lookStyle}

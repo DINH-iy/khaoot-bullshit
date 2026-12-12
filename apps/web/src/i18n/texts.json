@@ -7644,6 +7644,9 @@
       "de": "Verschiebe die Auswahl per Ziehen oder mit den Pfeiltasten. Ändere sie per Umschalt-Klick.",
       "ro": "Mută selecția trăgând o scenă sau cu săgețile. Folosește Shift-clic pentru a o schimba."
     },
+    "editor-flow.newRound": {
+      "en": "Starts a new round"
+    },
     "editor-flow.noCopy": {
       "en": "This browser does not allow copying here. Use Duplicate instead.",
       "nl": "Deze browser staat kopiëren hier niet toe. Gebruik Dupliceren.",
@@ -7700,6 +7703,12 @@
       "nl": "Groep hernoemen",
       "de": "Gruppe umbenennen",
       "ro": "Redenumește grupul"
+    },
+    "editor-flow.roundNamed": {
+      "en": "Starts a new round: {name}"
+    },
+    "editor-flow.roundShort": {
+      "en": "New round"
     },
     "editor-flow.saveGroupName": {
       "en": "Save name",
@@ -8936,6 +8945,18 @@
       "nl": " (zou in een kringetje gaan)",
       "de": " (würde im Kreis gehen)",
       "ro": " (s-ar învârti în cerc)"
+    },
+    "editor-inspector.clockHost": {
+      "en": "When the host starts it"
+    },
+    "editor-inspector.clockHostHint": {
+      "en": "The round opens without a clock; the host presses Start the clock when the challenge begins, and the shared screen shows the clock big."
+    },
+    "editor-inspector.clockOpens": {
+      "en": "When the round opens"
+    },
+    "editor-inspector.clockStart": {
+      "en": "Clock starts"
     },
     "editor-inspector.close": {
       "en": "Close",
@@ -19941,6 +19962,9 @@
       "de": "Close the room",
       "ro": "Close the room"
     },
+    "host-room.closeWithoutClock": {
+      "en": "Close answers"
+    },
     "host-room.connected": {
       "en": "Connected",
       "nl": "Connected",
@@ -20673,6 +20697,9 @@
       "de": "Skip this question",
       "ro": "Skip this question"
     },
+    "host-room.skipRoundCard": {
+      "en": "Skip the round card"
+    },
     "host-room.slow": {
       "en": "Slow connection · retrying",
       "nl": "Slow connection · retrying",
@@ -21374,6 +21401,9 @@
       "nl": "iemand",
       "de": "jemand",
       "ro": "cineva"
+    },
+    "host.startClock": {
+      "en": "Start the clock · {time}"
     },
     "host.takeOff": {
       "en": "Take {name} off the list",
@@ -28467,6 +28497,12 @@
       "de": "Prüfen / ursprüngliche Aktion wiederholen",
       "ro": "Verifică / reîncearcă acțiunea inițială"
     },
+    "room.roundKicker": {
+      "en": "Round"
+    },
+    "room.roundN": {
+      "en": "Round {number}"
+    },
     "room.roundTripNote": {
       "en": "Round trip includes the connection and the server’s access check.",
       "nl": "De rondreis omvat de verbinding en de toegangscontrole van de server.",
@@ -30141,6 +30177,18 @@
       "de": "Remove team {number}",
       "ro": "Remove team {number}"
     },
+    "scene-panel.roundGroup": {
+      "en": "Round"
+    },
+    "scene-panel.roundName": {
+      "en": "Round name (optional)"
+    },
+    "scene-panel.roundNamePlaceholder": {
+      "en": "Music"
+    },
+    "scene-panel.roundOffHint": {
+      "en": "Group the game into rounds: tick this on the first scene of each round."
+    },
     "scene-panel.sec": {
       "en": "sec",
       "nl": "sec",
@@ -30188,6 +30236,12 @@
       "nl": "Standard songs",
       "de": "Standard songs",
       "ro": "Standard songs"
+    },
+    "scene-panel.startsRound": {
+      "en": "Starts a new round"
+    },
+    "scene-panel.startsRoundHint": {
+      "en": "A short round card (Round 2 · its name) shows on every screen before this scene; its clock starts after the card. Rounds are numbered in the order they are played, and the shared screen and phones show the round."
     },
     "scene-panel.stopSong": {
       "en": "Stop {name}",
@@ -32528,6 +32582,9 @@
       "nl": "Talk it over. Only the captain’s tap counts.",
       "de": "Talk it over. Only the captain’s tap counts.",
       "ro": "Talk it over. Only the captain’s tap counts."
+    },
+    "social.clockSoon": {
+      "en": "The clock starts when the host says go"
     },
     "social.doItInRoom": {
       "en": "Do it in the room!",

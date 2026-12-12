@@ -107,10 +107,15 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   // The timer sits with the players (or with who decides), except on a quiz question, where it is part of the question.
   // An info scene says how it moves on in its Content tab (board SceneType: Moving on), so it has no Players & time tab.
   const timerApart = (hasPlay && !quiz) || routeVotes;
-  const timerField = timed && stage.kind !== 'minigame' && <label className="ed-inline">{t(stage.kind === 'duel' ? 'bettingTime' : isDrawScene(stage) ? 'drawTimer' : 'timer')}
+  const timerField = timed && stage.kind !== 'minigame' && <><label className="ed-inline">{t(stage.kind === 'duel' ? 'bettingTime' : isDrawScene(stage) ? 'drawTimer' : 'timer')}
         <span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
           placeholder={t('none')} value={toSeconds(stage.durationMs)}
-          onChange={event => edit(current => ({ ...current, durationMs: toMs(event.target.value) }), 'timer')} />{t('sec')}</span></label>;
+          onChange={event => edit(current => ({ ...current, durationMs: toMs(event.target.value) }), 'timer')} />{t('sec')}</span></label>
+    {/* A challenge's clock can wait for the host (Start the clock), then shows big on the shared screen. */}
+    {stage.kind === 'challenge' && Boolean(stage.durationMs) && <>
+      <Segmented label={t('clockStart')} value={stage['clockStart'] === 'host' ? 'host' : 'opens'} choices={[{ value: 'opens', label: t('clockOpens') }, { value: 'host', label: t('clockHost') }]}
+        onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'host') next['clockStart'] = 'host'; else delete next['clockStart']; return next; }, 'clock-start')} />
+      {stage['clockStart'] === 'host' && <p className="hint">{t('clockHostHint')}</p>}</>}</>;
   const whoPlays = hasPlay && !graphRound && !(stage.kind === 'minigame' && isSharedPrediction(String(stage['game'])));
   const tabs = ([
     ['content', b(quiz ? 'tabQuestion' : stage.kind === 'minigame' ? 'tabGame' : stage.kind === 'teams' ? 'tabTeams' : 'tabContent'), b(stage.kind === 'teams' ? 'tipTeams' : stage.kind === 'minigame' ? 'tipGame' : 'tipContent')],
@@ -158,6 +163,14 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
           choices={[{ value: 'everything', label: panel('phonesEverything') }, { value: 'title', label: panel('phonesTitle') }, { value: 'nothing', label: panel('phonesNothing') }]}
           onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'everything') delete next['phoneShows']; else next['phoneShows'] = value; return next; }, 'phone-shows')} />
         <p className="hint">{panel(stage['phoneShows'] === 'nothing' ? 'phonesNothingHint' : stage['phoneShows'] === 'title' ? 'phonesTitleHint' : 'phonesEverythingHint')}</p>
+      </section>}
+      {/* Rounds: this scene starts a new round (numbered along the path played), optionally named; a round card shows first. */}
+      {stage.kind !== 'teams' && <section className="panel-group" aria-label={panel('roundGroup')}><h3 className="panel-group-head">{panel('roundGroup')}</h3>
+        <label className="choice"><input type="checkbox" checked={Boolean(stage['newRound'])} disabled={readOnly}
+          onChange={event => edit(current => { const next: Stage = { ...current }; if (event.target.checked) next['newRound'] = {}; else delete next['newRound']; return next; }, 'new-round')} />{panel('startsRound')}</label>
+        {Boolean(stage['newRound']) && <label>{panel('roundName')}<input value={String((stage['newRound'] as { name?: string }).name ?? '')} maxLength={40} placeholder={panel('roundNamePlaceholder')} disabled={readOnly}
+          onChange={event => edit(current => { const name = event.target.value; return { ...current, newRound: name.trim() ? { name } : {} }; }, 'round-name')} /></label>}
+        <p className="hint">{panel(stage['newRound'] ? 'startsRoundHint' : 'roundOffHint')}</p>
       </section>}
       {!timerApart && !quiz && stage.kind !== 'info' && timerField}
       {isEndTeamsScene(stage) && <p className="hint">{t('endTeamsHint')}</p>}

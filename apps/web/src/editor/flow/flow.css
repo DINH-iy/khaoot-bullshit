@@ -316,3 +316,8 @@
 .group-edit-dialog .actions { display: flex; justify-content: flex-end; gap: 6px; }
 /* While Add scene is open nothing behind it scrolls (the phone's list, the page): only the picker does. */
 html:has(.add-menu-anchor .scene-picker), html:has(.add-menu-anchor .scene-picker) body, .editor-body:has(.add-menu-anchor .scene-picker) { overflow: hidden; overscroll-behavior: none; }
+
+/* A scene that starts a new round: a flag in the card's label row (its name on hover). */
+.card-label > .card-round { flex: 0 1 auto; display: flex; align-items: center; gap: 3px; min-width: 0; max-width: 110px; height: 16px; margin-left: auto; padding: 0 5px; border-radius: 4px; font-size: .625rem; font-weight: 700; letter-spacing: .02em; text-transform: none; background: color-mix(in srgb, #f59e0b 18%, transparent); color: #b45309; }
+.card-label > .card-team.after-round { margin-left: 4px; }
+.card-label > .card-round > span[aria-hidden] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

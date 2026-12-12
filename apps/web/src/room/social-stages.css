@@ -237,3 +237,12 @@
 .room .team-name-edit { flex: 1; min-width: 0; }
 .room .tb-name-edit { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 .room .tb-name-edit input { min-height: 48px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 1.05rem; }
+
+/* A challenge whose clock the host starts: the clock, big, on the shared screen. */
+.room .challenge-clock { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 auto; padding-bottom: 12px; text-align: center; }
+.room .challenge-clock-time { font: 800 clamp(4rem, 19vh, 12rem)/1 var(--r-heading-font, inherit); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--r-text); text-shadow: 0 4px 24px rgb(0 0 0 / .35); }
+.room .challenge-clock[data-waiting] .challenge-clock-time { color: var(--r-muted); }
+.room .challenge-clock[data-ending] .challenge-clock-time { color: var(--r-danger, #e8505b); animation: challenge-clock-pulse 1s ease-in-out infinite; }
+.room .challenge-clock-note { color: var(--r-muted); font-size: clamp(1rem, 2.6vh, 1.5rem); font-weight: 600; }
+@keyframes challenge-clock-pulse { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .room .challenge-clock[data-ending] .challenge-clock-time { animation: none; } }

@@ -1,3 +1,4 @@
+import { newRoundOf, ROUND_CARD_MS } from './rounds.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { TeamCelebration } from '@party/contracts';
 import type { PoolBallBehavior, PoolStart } from '@party/contracts';
@@ -118,10 +119,14 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   }
   // A scene that explains itself first waits, untimed (and a minigame unstarted), until the host starts it.
   if (explainsFirst(entry.stage)) { presentation = { ...presentation, explain: { readyIds: [] } }; timed = false; }
+  // A scene that starts a round shows its round card first: the round itself (its countdown, minigame start and clock) starts after it.
+  const card = newRoundOf(entry.stage) && !duelStartsImmediately ? ROUND_CARD_MS : 0;
+  const startsAt = new Date(now.getTime() + card);
   // A minigame starts (after its countdown) as soon as players can play it.
-  if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, now, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
+  if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, startsAt, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
   const poolSeconds = duelStartsImmediately && !teamDuelUnavailable && entry.stage.kind === 'duel' ? poolTryout?.seconds ?? entry.stage.matchSeconds : undefined;
-  const duration = poolSeconds !== undefined ? poolSeconds * 1000 : timed ? await startedDuration(tx, entry.stage, lineupId, presentation, now) : null;
+  const played = poolSeconds !== undefined ? poolSeconds * 1000 : timed ? await startedDuration(tx, entry.stage, lineupId, presentation, startsAt) : null;
+  const duration = played === null ? null : played + (poolSeconds !== undefined ? 0 : card);
   const stage = await tx.stageRun.create({ data: { sessionId, number, nodeKey: entry.nodeKey, stageKey: entry.stage.key, openedAt: now, presentation, lineupId,
     ...(duelStartsImmediately ? { status: 'CLOSED', closedAt: now, ...(teamDuelUnavailable ? { revealedAt: now } : {}) } : {}),
     ...timerColumns(duration, false, now), eligibility: { formatVersion: 1, playerIds: eligible } } });
@@ -168,6 +173,8 @@ async function startedDuration(tx: Transaction, stage: StageDefinition, lineupId
     const countdown = stage.countdownSeconds === undefined ? MINIGAME_COUNTDOWN_MS : stage.countdownSeconds * 1000;
     return countdown + (stage.durationMs ?? MINIGAMES[stage.game].defaultSeconds * 1000);
   }
+  // A challenge whose clock the host starts: no timer until then (the host's Start the clock sets it).
+  if (stage.kind === 'challenge' && stage.clockStart === 'host') return null;
   const playable = playableDuration(stage, stage.durationMs);
   // An answer round's countdown comes on top of its time.
   const startsAt = stage.kind === 'collect' ? drawingStartsAt(presentation) : undefined;
@@ -583,6 +590,12 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const presentation = stage.presentation as Record<string, unknown>;
     const graphPlayback = changeGraphPlayback(presentation, stage.revealedAt, command.action, now);
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, graphPlayback } } });
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (command.type === 'stage.skipRoundCard') {
+    // The round's own clock keeps the card's seconds: skipping only takes the card away.
+    requireGame(newRoundOf(entry.stage), 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as Record<string, unknown> | null), roundCardSkipped: true } as object } });
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.nextResult') {

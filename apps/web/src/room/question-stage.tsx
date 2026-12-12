@@ -48,7 +48,13 @@ export const isAuthoredSlide = (stage: Stage): boolean => Boolean(stage.promptPl
  * The line over a round: “Question 4 of 8 · <game>” inside a scene with several parts, else the kind of round (for
  * rounds that are not a plain question) and the game's title. Flows branch, so there is no question number for the game.
  */
+/** The round's label. Once the game has rounds, the round (Round 2 · Music) takes the game title's place, or leads the label. */
 export function questionLabel(stage: Stage, title: string): string {
+  const round = stage.round ? `${r('roundN', { number: stage.round.number })}${stage.round.name ? ` · ${stage.round.name}` : ''}` : null;
+  const label = kindLabel(stage, round ?? title);
+  return round && !label.includes(round) ? `${round} · ${label}` : label;
+}
+function kindLabel(stage: Stage, title: string): string {
   const kind = stage.input?.kind;
   if (stage.kind === 'duel') return `${translate('social', 'duelRound')} · ${stage.prompt}`;
   if (stage.kind === 'challenge') return translate('social', 'challengeRound');
@@ -136,7 +142,8 @@ export function ScreenHead({ stage, title, players, remaining, timerRef, placedT
       <p className="progress-line" aria-hidden="true">{line}</p></div>
     : <div className="q-screen-answered">{faces.length > 0 && <span className="q-screen-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
       <p className="progress-line">{line}</p></div>}
-    {placedTimer ? <span className="q-screen-timer" /> : <ScreenClock stage={stage} remaining={remaining} timerRef={timerRef} />}
+    {/* A challenge clock the host starts is the big clock under the challenge, not this one. */}
+    {placedTimer || stage.hostClock ? <span className="q-screen-timer" /> : <ScreenClock stage={stage} remaining={remaining} timerRef={timerRef} />}
   </div>;
 }
 /** The newest faces next to the count: more would push the line off its row. */
@@ -167,6 +174,22 @@ export function ChallengeCard({ stage, screen }: { stage: Stage; screen: boolean
     <span className="q-challenge-chips">{points && <span>{s('upToPoints', { points })}</span>}<span>{s('hostJudges')}</span></span></div>
     : <div className="q-challenge"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span><strong>{s('doItInRoom')}</strong>
       <span>{points ? s('challengeText', { points }) : s('challengeTextPlain')}</span></div>;
+}
+
+/**
+ * A challenge whose clock the host starts: on the shared screen the clock, big. While it waits, the time it will start
+ * with and that the host starts it; then it counts down, red in the last seconds. On a phone only the waiting line.
+ */
+export function ChallengeClock({ stage, remaining, screen }: { stage: Stage; remaining: number | null; screen: boolean }) {
+  const s = (key: TextKeyOf<'social'>) => translate('social', key);
+  const waiting = stage.clockWaitMs;
+  if (!screen) return waiting ? <p className="wait-note challenge-clock-wait" role="status"><Icon name="timer" /> {s('clockSoon')}</p> : null;
+  const ms = waiting ?? remaining; if (ms === null || ms === undefined) return null;
+  const paused = stage.pausedRemainingMs !== null;
+  return <div className="challenge-clock" role="timer" data-waiting={waiting ? '' : undefined} data-ending={!waiting && !paused && ms <= ENDING_MS ? '' : undefined}>
+    <span className="challenge-clock-time">{formatRemaining(ms)}</span>
+    {waiting && <span className="challenge-clock-note">{s('clockSoon')}</span>}
+  </div>;
 }
 
 type TeamView = NonNullable<Stage['teams']>['teams'][number];

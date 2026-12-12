@@ -14,7 +14,7 @@ import { openFeedback } from '../../feedback/open-feedback.js';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 /** The host's next step, as room-screen.tsx works it out; `kind` gives it its key and the step that may go next to it. */
-export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'close' | 'reveal' | 'next' | 'draw' | 'announce'; label: string; run: () => void; blocked?: boolean }
+export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'clock' | 'close' | 'reveal' | 'next' | 'draw' | 'announce'; label: string; run: () => void; blocked?: boolean }
 
 /**
  * The host's screen during a game (canvas page 16, boards HostRoom, …Closed, …Revealed, …Time, …Lobby, …Retry and the
@@ -22,13 +22,15 @@ export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'cl
  * screen as it is now, who answered, the round's tools and one big next step; the room's tabs. On a phone: the screen,
  * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the app's (light or dark); only the shared screen in the frame wears the game's look.
  */
-export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, onReopen, onBreak, onLobby, onScores, screen, screenClass, screenStyle,
+export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, skipRoundCard, onReopen, onBreak, onLobby, onScores, screen, screenClass, screenStyle,
   panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu }: {
   state: RoomSnapshot; stage: Stage | null | undefined; remaining: number | null; disabled: boolean;
   /** The type of the host's action the server has not confirmed in time (it is kept and sent again), or null. */
   unconfirmed: string | null; onSaved: () => void;
   connection: { ok: boolean; slow: boolean }; send: Send; onTimer: (change: TimerChange) => void;
-  step: HostStep | null; skip: (() => void) | null; onReopen: ((ms: number | null) => void) | null; onBreak: () => void; onLobby: (() => void) | null;
+  step: HostStep | null; skip: (() => void) | null;
+  /** While a round card shows: takes it away on every screen. */
+  skipRoundCard: (() => void) | null; onReopen: ((ms: number | null) => void) | null; onBreak: () => void; onLobby: (() => void) | null;
   /** The scores on the shared screen and phones now, between rounds (decision 14); null when there is no round. */
   onScores: ((show: boolean) => void) | null;
   screen: ReactNode; screenClass: string; screenStyle?: CSSProperties | undefined; panels: ReactNode; requests: ReactNode; toasts: ReactNode;
@@ -52,8 +54,11 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const nextRow = state.runningOrder?.find(row => row.state === 'next');
   const scoresShown = Boolean(state.settings.scoresShown);
   // The scores between rounds (decision 14): *Show scores first* next to Next once a round is revealed; while they show, *Back to the round*.
-  const secondary = scoresShown && onScores ? { label: t('backToRound'), run: () => onScores(false) }
+  const secondary = skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
+    : scoresShown && onScores ? { label: t('backToRound'), run: () => onScores(false) }
     : step?.kind === 'next' && stage?.revealed && onScores ? { label: t('showScoresFirst'), run: () => onScores(true) }
+    // A challenge waiting for its clock can still be closed without one.
+    : step?.kind === 'clock' && stage ? { label: t('closeWithoutClock'), run: () => send('stage.close', { stageRunId: stage.id }) }
     : step?.kind === 'close' && stage?.input ? { label: t('revealNow'), run: () => { setRevealAfter(stage.id); step.run(); } }
     : step?.kind === 'reveal' && onReopen ? { label: t('reopen'), run: () => onReopen(30_000) }
     : running && stage && state.view.wheel.canSpin ? { label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), run: () => send('wheel.spin', { stageRunId: stage.id }) } : null;
@@ -172,7 +177,7 @@ function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
 }
 
 /** The command each kind of next step sends, to tell which button an unconfirmed action belongs to. */
-const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', explain: 'stage.explained', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance' };
+const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', explain: 'stage.explained', clock: 'stage.timer', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance' };
 
 type T = Translate<TextKeyOf<'host-room'>>;
 /** What is happening now, in a few words, over the screen. */

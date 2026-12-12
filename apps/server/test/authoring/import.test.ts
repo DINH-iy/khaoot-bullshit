@@ -222,6 +222,21 @@ describe('importing a game from text', () => {
       { points: true }, { text: 'Read carefully.' }, { picture, screenOnly: true }, undefined]);
   });
 
+  it('takes a scene that starts a new round, with or without its name', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Rounds', scenes: [
+      { type: 'cutscene', title: 'Hi', text: 'Welcome', newRound: true }, { type: 'quiz', question: 'Capital?', answers: ['Canberra', 'Sydney'], correct: 'Canberra', newRound: 'Geography' },
+      { type: 'cutscene', title: 'Exported', text: 'As exported', newRound: { name: 'Music' } }, { type: 'cutscene', title: 'No', text: 'Not a round', newRound: false }] }));
+    expect(issues).toEqual([]);
+    expect((definition.nodes as { stages: { newRound?: unknown }[] }[]).map(node => node.stages[0]!.newRound)).toEqual([{}, { name: 'Geography' }, { name: 'Music' }, undefined]);
+  });
+
+  it('takes a challenge clock the host starts, only when the challenge has a timer', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Clock', scenes: [
+      { type: 'challenge', question: 'Sing!', seconds: 60, clockStart: 'host' }, { type: 'challenge', question: 'Dance!', clockStart: 'host' }] }));
+    expect(issues).toEqual([]);
+    expect((definition.nodes as { stages: { clockStart?: unknown }[] }[]).map(node => node.stages[0]!.clockStart)).toEqual(['host', undefined]);
+  });
+
   it('takes what phones show of a scene: only the title or nothing; everything and anything else leave it out', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'Phones', scenes: [
       { type: 'cutscene', title: 'Rules', text: 'A long story…', phones: 'title' },

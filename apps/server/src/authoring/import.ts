@@ -94,7 +94,10 @@ function stageFrom(raw: Json, key: string): Json {
   // `phones`: what phones show of the scene ("everything", "title" or "nothing"); `phoneShows` as exported games carry it.
   const phones = raw['phones'] ?? raw['phoneShows'];
   const phoneShows = phones === 'title' || phones === 'nothing' ? { phoneShows: phones } : {};
-  const extras = { ...spun, ...explain, ...phoneShows, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
+  // `newRound`: this scene starts a new round: `true`, or the round's name ("Music"); exported games carry `{ "name": "…" }`.
+  const round = raw['newRound']; const roundName = typeof round === 'string' ? round : isObject(round) ? text(round['name']) : '';
+  const newRound = round === true || roundName.trim() ? { newRound: roundName.trim() ? { name: roundName.trim().slice(0, 40) } : {} } : {};
+  const extras = { ...spun, ...explain, ...phoneShows, ...newRound, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
   return isObject(raw['look'] ?? raw['presentation']) ? { ...stage, ...extras, presentation: raw['look'] ?? raw['presentation'] } : { ...stage, ...extras };
 }
 /**
@@ -205,7 +208,9 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         ...(game === 'eight-ball' && raw['matchSeconds'] !== undefined ? { matchSeconds: Number(raw['matchSeconds']) } : {}),
         ...(game ? { contest: { kind: 'game', game, ...(isObject(raw['settings']) ? { settings: raw['settings'] } : {}) } } : {}) };
     }
-    case 'challenge': return { key, kind: 'challenge', prompt, durationMs, maxAwardMilli: milli(raw['maxPoints'] ?? raw['points'] ?? 10) ?? '10000', ...placesFrom(raw), ...play };
+    // `"clockStart": "host"` (with `seconds`): the clock waits for the host's Start the clock.
+    case 'challenge': return { key, kind: 'challenge', prompt, durationMs, maxAwardMilli: milli(raw['maxPoints'] ?? raw['points'] ?? 10) ?? '10000', ...placesFrom(raw), ...play,
+      ...(text(raw['clockStart']) === 'host' && durationMs ? { clockStart: 'host' } : {}) };
     case 'drawing': return { key, kind: 'collect', prompt, durationMs: durationMs ?? 60_000, input: { kind: 'drawing', maxStrokes: 400, ...(raw['blind'] === true ? { blind: true } : {}) }, scoring: judgedFrom(raw), ...play };
     case 'writing': return { key, kind: 'collect', prompt, durationMs: durationMs ?? 60_000, input: { kind: 'text', maxLength: Math.max(1, Math.min(2000, Number(raw['maxLength']) || 240)) }, scoring: judgedFrom(raw), ...play };
     case 'upload': {

@@ -201,6 +201,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('stage.autoReveal'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema }).strict(),
+  // The host skips the round card of a scene that starts a new round.
+  z.object({ ...hostEnvelope, type: z.literal('stage.skipRoundCard'), stageRunId: GameIdSchema }).strict(),
   // Takes back the host's latest Close answers, Reveal or Next (`stepCommandId`: that step's commandId), within
   // UNDO_SECONDS and only while nothing else happened since. Points it gave are taken back with new score entries.
   z.object({ ...hostEnvelope, type: z.literal('stage.undo'), stepCommandId: GameIdSchema }).strict(),
@@ -423,6 +425,11 @@ export const PublicStageSchema = z.object({
   deadlineAt: z.string().datetime().nullable(), pausedRemainingMs: z.number().int().min(0).nullable(),
   // The scene's own timer length, so a clock can show how much of it is left (absent in older views; null: no timer).
   timerMs: z.number().int().min(0).nullable().optional(),
+  // A challenge whose clock the host starts (`hostClock`): the shared screen shows it big. `clockWaitMs`: the time it starts with, while it waits for the host.
+  hostClock: z.literal(true).optional(), clockWaitMs: z.number().int().min(1).optional(),
+  // The round this scene plays in (numbered along the path played; absent before the first round), and while a scene that
+  // starts it opens, until when its round card shows (server clock).
+  round: z.object({ number: z.number().int().min(1), name: z.string().min(1).max(40).optional() }).strict().optional(), roundCardUntil: z.string().datetime().optional(),
   // Progress is public; what was answered is not.
   submittedCount: z.number().int().min(0), eligibleCount: z.number().int().min(0),
   // Who has answered so far, in the order the answers came in (players only; absent in older views and where a team answers as one).

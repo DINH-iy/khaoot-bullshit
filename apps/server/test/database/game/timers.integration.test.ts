@@ -5,6 +5,7 @@ import { revealDueStages } from '../../../src/game/auto-reveal.js';
 import { createGameService } from '../../../src/game/service.js';
 import { ACCEPTANCE_GRACE_MS, SETTLE_MS, closeExpiredStages } from '../../../src/game/timing.js';
 import { readSessionView } from '../../../src/game/views.js';
+import { ROUND_CARD_MS } from '../../../src/game/rounds.js';
 import { answer, db, fixture, prisma } from '../game-fixture.js';
 
 const DURATION = 20_000;
@@ -134,6 +135,60 @@ describe('timed stages', () => {
     await w.host('stage.reveal', { stageRunId: w.stageRunId });
     expect((await readSessionView(prisma, w.player(1), w.f.sessionId, w.clock)).standings).toEqual([{ playerId: w.f.players[0]!.id, amountMilli: '10000' }]);
     expect(await prisma.scoreEntry.count({ where: { sessionId: w.f.sessionId } })).toBe(1);
+  });
+
+  it('numbers rounds in the order played, shows the round card first and starts the clock after it; the host can skip the card', async () => {
+    const quizStage = (key: string, extra: object = {}) => ({ key, stages: [{ key: 'q', kind: 'collect', prompt: `Question ${key}`, durationMs: DURATION,
+      input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '1000' }, ...extra }] });
+    const rounds = parseDefinition({ formatVersion: 1, title: 'Rounds', startNodeKey: 'intro',
+      nodes: [{ key: 'intro', stages: [{ key: 'hi', kind: 'info', title: 'Hi', prompt: 'Welcome', durationMs: null }] },
+        quizStage('one', { newRound: { name: 'Music' } }), quizStage('two'), quizStage('three', { newRound: {} })],
+      edges: [{ key: 'e1', from: 'intro', to: 'one' }, { key: 'e2', from: 'one', to: 'two' }, { key: 'e3', from: 'two', to: 'three' }] });
+    const w = await world(1, rounds);
+    const view = async () => (await readSessionView(prisma, w.player(0), w.f.sessionId)).stage!;
+    // Before the first round: no round.
+    expect((await view()).round).toBeUndefined();
+    const next = async () => {
+      const current = await prisma.stageRun.findFirstOrThrow({ where: { sessionId: w.f.sessionId }, orderBy: { number: 'desc' } });
+      if (current.status === 'ACTIVE') await w.host('stage.close', { stageRunId: current.id });
+      if (current.status === 'ACTIVE' && current.nodeKey !== 'intro') await w.host('stage.reveal', { stageRunId: current.id });
+      await w.host('stage.advance', { stageRunId: current.id });
+      return prisma.stageRun.findFirstOrThrow({ where: { sessionId: w.f.sessionId }, orderBy: { number: 'desc' } });
+    };
+    // Round 1 · Music: the card shows first, the clock has the card's seconds on top.
+    const one = await next();
+    expect(await view()).toMatchObject({ round: { number: 1, name: 'Music' }, roundCardUntil: new Date(w.at() + ROUND_CARD_MS).toISOString() });
+    expect(one.deadlineAt!.getTime()).toBe(w.at() + ROUND_CARD_MS + DURATION);
+    // The host skips the card: it is gone everywhere, the clock stays.
+    await w.host('stage.skipRoundCard', { stageRunId: one.id });
+    expect((await view()).roundCardUntil).toBeUndefined();
+    expect((await prisma.stageRun.findUniqueOrThrow({ where: { id: one.id } })).deadlineAt).toEqual(one.deadlineAt);
+    // The next scene stays in round 1, without a card and without the extra seconds.
+    const two = await next();
+    expect(await view()).toMatchObject({ round: { number: 1, name: 'Music' } });
+    expect((await view()).roundCardUntil).toBeUndefined();
+    expect(two.deadlineAt!.getTime()).toBe(w.at() + DURATION);
+    // Round 2, without a name.
+    await next();
+    expect((await view()).round).toEqual({ number: 2 });
+    // A scene that does not start a round cannot skip a card.
+    await expect(w.host('stage.skipRoundCard', { stageRunId: two.id })).rejects.toBeTruthy();
+  });
+
+  it('lets a challenge clock wait for the host: no clock when it opens, then Start the clock runs it and nothing waits any more', async () => {
+    const hostClock = parseDefinition({ formatVersion: 1, title: 'Clock', startNodeKey: 'challenge', edges: [],
+      nodes: [{ key: 'challenge', stages: [{ key: 'perform', kind: 'challenge', prompt: 'Sing!', durationMs: 60_000, maxAwardMilli: '5000', clockStart: 'host' }] }] });
+    const w = await world(1, hostClock);
+    expect(await w.stage()).toMatchObject({ status: 'ACTIVE', deadlineAt: null, pausedRemainingMs: null });
+    const waiting = (await readSessionView(prisma, w.player(0), w.f.sessionId)).stage!;
+    expect(waiting).toMatchObject({ hostClock: true, clockWaitMs: 60_000 });
+    // Nothing closes it while it waits.
+    w.advance(120_000); await w.sweep();
+    expect((await w.stage()).status).toBe('ACTIVE');
+    await w.timer({ kind: 'set', ms: 60_000 });
+    expect((await w.stage()).deadlineAt?.getTime()).toBe(w.at() + 60_000);
+    const running = (await readSessionView(prisma, w.player(0), w.f.sessionId)).stage!;
+    expect(running.hostClock).toBe(true); expect(running.clockWaitMs).toBeUndefined();
   });
 
   it('keeps the host in control: pause freezes the clock and time can be added, replaced or removed', async () => {

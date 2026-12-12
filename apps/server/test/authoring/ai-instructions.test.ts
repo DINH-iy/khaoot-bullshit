@@ -67,6 +67,12 @@ describe('the instructions for an AI know every feature', () => {
     expect(missing(['captains', 'elected'])).toEqual([]);
     expect(missing(['naming'])).toEqual([]);
   });
+  it('rounds', () => {
+    expect(missing(['newRound'])).toEqual([]);
+  });
+  it('a challenge clock the host starts', () => {
+    expect(missing(['clockStart'])).toEqual([]);
+  });
   it('the game\'s starting room settings and each of them', () => {
     expect(missing(['room', ...Object.keys(GameRoomSettingsSchema.shape)])).toEqual([]);
   });

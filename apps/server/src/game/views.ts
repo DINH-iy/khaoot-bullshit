@@ -1,5 +1,7 @@
 import { ballotTally } from './scoring/ballot.js';
 import { introView, readExplain } from './explain.js';
+import { readForming } from './teams/teams.js';
+import { roundCardUntil, roundOf } from './rounds.js';
 import { pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
@@ -87,6 +89,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const own = current && viewer ? await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: current.id, actorKey: answerKeyFor(context, viewer, actorKey(actor.data)), slotKey: 'answer' } } }) : null;
       const totals = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId: session.id, OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
       const stageEntry = entry?.stage;
+      const round = current ? await roundOf(tx, session.id, definition, current.number) : null;
+      const cardUntil = current && entry && !current.revealedAt ? roundCardUntil(entry.stage, current) : null;
       const eligible = current ? EligibilitySchema.safeParse(current.eligibility) : null;
       // Only answers count; the turns of a relay drawing are parts, not answers.
       // The last revealed round that gave players points: what a scoreboard shows as each player's gain and move.
@@ -196,6 +200,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           input: entry.stage.kind === 'collect' ? publicInput(entry.stage.input, `${current.id}:${actorKey(actor.data)}`)
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,
           timerMs: 'durationMs' in entry.stage && typeof entry.stage.durationMs === 'number' ? entry.stage.durationMs : null,
+          ...(round ? { round } : {}), ...(cardUntil ? { roundCardUntil: cardUntil } : {}),
+          ...(entry.stage.kind === 'challenge' && entry.stage.clockStart === 'host' && entry.stage.durationMs ? { hostClock: true as const,
+            ...(current.status === 'ACTIVE' && !current.deadlineAt && current.pausedRemainingMs === null && !readExplain(current.presentation) && !readForming(current.presentation) ? { clockWaitMs: entry.stage.durationMs } : {}) } : {}),
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
           // Who answered (never what): the faces next to “7 of 9 answered”. Left out where teams answer as one.
           ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),

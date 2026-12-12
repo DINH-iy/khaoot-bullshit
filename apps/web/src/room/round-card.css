@@ -1,0 +1,23 @@
+/* The round card (item 9): fills the screen in the game's look for about 3 seconds, then the scene shows. */
+.room .round-card { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r-accent) 26%, var(--r-bg1)), var(--r-bg2) 70%);
+  color: var(--r-text); animation: round-card-in .35s ease-out both, round-card-out .35s ease-in 3.15s forwards; }
+/* In the host's preview of the shared screen the card covers only the preview. */
+.room-host .round-card { position: absolute; border-radius: inherit; }
+.room .round-card-burst { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--r-accent) 16%, transparent) 0 8deg, transparent 8deg 20deg);
+  animation: round-card-spin 6s linear infinite; mask: radial-gradient(circle, #000 20%, transparent 60%); }
+.room .round-card-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: .1em; text-align: center; font-family: var(--r-heading-font); }
+.room .round-card-kicker { font-size: clamp(1.2rem, 5vmin, 3rem); font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: var(--r-accent);
+  animation: round-card-rise .5s ease-out .1s both; }
+.room .round-card-number { font-size: clamp(6rem, 38vmin, 22rem); font-weight: 900; line-height: .9; text-shadow: 0 8px 40px rgb(0 0 0 / .4);
+  animation: round-card-pop .6s cubic-bezier(.2, 1.6, .4, 1) .2s both; }
+.room .round-card-name { max-width: 85vw; font-size: clamp(1.5rem, 7vmin, 4rem); font-weight: 800; overflow-wrap: anywhere; animation: round-card-rise .5s ease-out .45s both; }
+.room-host .round-card-kicker { font-size: 1rem; } .room-host .round-card-number { font-size: 7rem; } .room-host .round-card-name { font-size: 1.4rem; }
+@keyframes round-card-in { from { opacity: 0; } }
+@keyframes round-card-out { to { opacity: 0; visibility: hidden; } }
+@keyframes round-card-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes round-card-rise { from { opacity: 0; transform: translateY(.6em); } }
+@keyframes round-card-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .room .round-card, .room .round-card-burst, .room .round-card-kicker, .room .round-card-number, .room .round-card-name { animation: none; }
+}
