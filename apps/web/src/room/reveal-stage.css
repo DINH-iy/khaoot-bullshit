@@ -50,7 +50,7 @@
 .room.r-screen > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
 .room.r-screen > .room-bar :is(.brand, .room-connection) { display: none; }
 .room.r-screen .room-grid { flex: 1; display: flex; width: 100%; box-sizing: border-box; max-width: none; min-height: 0; margin: 0; padding: calc(36 * var(--qu)) calc(56 * var(--qu)) calc(32 * var(--qu)); }
-.room.r-screen :is(.room-main, .answers-slot, .results-slot) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.room.r-screen :is(.room-main, .answers-slot, .results-slot, .answers-slot-show) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .room.r-screen .stage-card { flex: 1; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); min-height: 0; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
 .room.r-screen .q-screen-head { min-height: calc(40 * var(--qu)); }
 .room.r-screen .stage-card h2 { align-self: center; margin: calc(-10 * var(--qu)) auto 0; font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
@@ -162,8 +162,15 @@
 @keyframes team-bar-grow { from { transform: scaleY(0); } }
 
 /* Results one card at a time on the shared screen (results.tsx; board RTv_cards). */
-.room.c-screen .stage-card > :not(.results-slot, .answers-slot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.room.c-screen .answers-slot > :not(.results-slot) { display: none; }
+.room.c-screen .stage-card > :not(.results-slot, .answers-slot, .answers-slot-show) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.c-screen .answers-slot > :not(.results-slot, .answers-slot-show) { display: none; }
+/* Show answers all at once on the shared screen: a wall of up to 8 cards a page, two columns, sized for the room. */
+.room.r-screen .answers-show:not(.card-board) { display: flex; flex-direction: column; gap: calc(22 * var(--qu)); }
+.room.r-screen .answers-show .ballot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(16 * var(--qu)); margin: 0; }
+.room.r-screen .answers-show .ballot-entry { gap: calc(16 * var(--qu)); padding: calc(20 * var(--qu)) calc(24 * var(--qu)); border-radius: min(calc(20 * var(--qu)), var(--r-radius)); font-size: calc(26 * var(--qf)); line-height: 1.25; }
+.room.r-screen .answers-show .ballot-num { width: calc(40 * var(--qu)); height: calc(40 * var(--qu)); font-size: calc(18 * var(--qf)); }
+.room.r-screen .answers-show .shown-answer-by { font-size: calc(20 * var(--qf)); }
+.room.r-screen .answers-show .ballot-text { font-size: inherit; font-weight: 800; }
 .card-board { flex: 1; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); min-height: 0; }
 .card-board-main { flex: 1; display: flex; align-items: center; justify-content: center; gap: calc(40 * var(--qu)); min-height: 0; }
 .card-board-picture { height: 100%; max-height: calc(520 * var(--qu)); aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; border-radius: min(calc(24 * var(--qu)), var(--r-radius)); background: #fff; color: #18181b; box-shadow: 0 calc(30 * var(--qu)) calc(80 * var(--qu)) rgb(0 0 0 / .45); }

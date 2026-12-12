@@ -11,8 +11,8 @@ describe('every kind in the add menu', () => {
   const choices = SCENE_TYPES.flatMap(type => (SCENE_VARIANTS[type.type] ?? [{ key: undefined }]).map(variant => ({ type: type.type, variant: variant.key })));
   it.each(choices)('adds a scene the server accepts: $type $variant', ({ type, variant }) => {
     let definition = blank();
-    // A vote needs an open round to vote on.
-    if (type === 'vote') definition = addConnectedScene(definition, 'writing', 'welcome', undefined).definition;
+    // A vote needs an open round to vote on; Show answers a round to show.
+    if (type === 'vote' || type === 'answers') definition = addConnectedScene(definition, 'writing', 'welcome', undefined).definition;
     const from = definition.nodes.at(-1)!.key;
     const added = addConnectedScene(definition, type, from, undefined, variant);
     // A routed draw comes with a scene per game, as the canvas adds it.
@@ -49,7 +49,7 @@ describe('kinds chosen in the scene panel', () => {
 });
 
 describe('adding a scene on an arrow', () => {
-  it.each(SCENE_TYPES.map(type => type.type).filter(type => type !== 'vote'))('puts a %s between the two scenes, and the game stays valid', type => {
+  it.each(SCENE_TYPES.map(type => type.type).filter(type => type !== 'vote' && type !== 'answers'))('puts a %s between the two scenes, and the game stays valid', type => {
     const start = addConnectedScene(blank(), 'info', 'welcome', undefined).definition;
     const edge = start.edges[0]!;
     const inserted = insertOnEdge(start, edge.key, type)!;

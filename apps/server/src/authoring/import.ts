@@ -1,4 +1,4 @@
-import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_CRITERIA, pointsAtStake } from '@party/contracts';
+import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
@@ -50,7 +50,7 @@ const findKey = (list: { key: string; label: string }[], wanted: unknown) => {
 
 const TYPES: Record<string, string> = { cutscene: 'info', info: 'info', text: 'info', quiz: 'quiz', question: 'quiz', choice: 'quiz', poll: 'poll', writing: 'writing', write: 'writing', joke: 'writing', caption: 'writing',
   upload: 'upload', picture: 'upload', photo: 'upload', video: 'upload', order: 'order', ordering: 'order', number: 'number', 'guess-the-number': 'number', guess: 'number', estimate: 'number', challenge: 'challenge', vote: 'vote', voting: 'vote',
-  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
+  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', answers: 'answers', 'show-answers': 'answers', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
   teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'end-teams': 'end-teams', 'stop-teams': 'end-teams', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
 
 /**
@@ -246,6 +246,15 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       return { key, kind: 'collect', prompt, durationMs: durationMs ?? 20_000, input: { kind: 'number', min, max, ...(Number.isFinite(step) && step > 0 ? { step } : {}), ...(unit ? { unit } : {}) },
         scoring: known && points && (points !== '0' || raw['places'] !== undefined) ? { kind: 'closest-number', answer, awardMilli: points, ...placesFrom(raw) } : { kind: 'none' }, ...play };
     }
+    // Show answers: `"from"`: the scene (or scenes) whose answers it shows again; `"layout"`: "one" (one at a time, the
+    // default) or "all"; `"names"`: "shown", "hidden" or "host" (the host shows each name; the default).
+    case 'answers': {
+      const from = raw['sources'] ?? (Array.isArray(raw['from']) ? raw['from'] : raw['from'] !== undefined ? [raw['from']] : []);
+      const sources = Array.isArray(from) ? from.slice(0, MAX_ANSWER_SOURCES).map(entry => isObject(entry) ? entry : { nodeKey: text(entry), stageKey: '' }) : [];
+      const layout = text(raw['layout']).toLowerCase(); const names = text(raw['names']).toLowerCase();
+      return { key, kind: 'answers', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Your answers'), durationMs: null, sources,
+        layout: layout === 'all' || layout === 'all-at-once' ? 'all' : 'one', names: (SHOWN_ANSWER_NAMES as readonly string[]).includes(names) ? names : 'host' };
+    }
     case 'vote': return { key, kind: 'vote', prompt, durationMs, source: raw['source'] ?? { nodeKey: text(raw['votesOn'] ?? raw['on']), stageKey: '' }, awardPerVoteMilli: milli(raw['pointsPerVote'] ?? raw['points'] ?? 5) ?? '5000', ...placesFrom(raw), ...play };
     case 'minigame-draw': case 'route': {
       // A minigame draw is a party choice that a recorded random draw decides: no timer unless `seconds` is given (then it draws itself).
@@ -298,6 +307,16 @@ export function importDefinition(input: string): Json | null {
     const target = nodes.find(candidate => candidate.key === keyFor((stage['source'] as Json)['nodeKey']));
     const round = target?.stages.find(candidate => candidate['kind'] === 'collect' && ['text', 'media'].includes(text((candidate['input'] as Json | undefined)?.['kind'])));
     stage['source'] = { nodeKey: target?.key ?? text((stage['source'] as Json)['nodeKey'], 'missing'), stageKey: text(round?.['key'], 'main') };
+  }
+  // Show answers names scenes; each source is that scene's first writing, upload, drawing or quiz part.
+  for (const node of nodes) for (const stage of node.stages) {
+    if (stage['kind'] !== 'answers' || !Array.isArray(stage['sources'])) continue;
+    stage['sources'] = (stage['sources'] as Json[]).map(source => {
+      if (text(source['stageKey'])) return source;
+      const target = nodes.find(candidate => candidate.key === keyFor(source['nodeKey']));
+      const round = target?.stages.find(candidate => candidate['kind'] === 'collect' && ['text', 'media', 'drawing', 'choice'].includes(text((candidate['input'] as Json | undefined)?.['kind'])));
+      return { nodeKey: target?.key ?? text(source['nodeKey'], 'missing'), stageKey: text(round?.['key'], 'main') };
+    });
   }
   // A team minigame not played in the game's teams (`"inTeams"`) gets teams of two for that round only, as in the editor;
   // so a minigame draw may include team games. Drive the bus after a Pick teams scene with `"follow": true` follows

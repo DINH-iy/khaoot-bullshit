@@ -3,6 +3,7 @@ import { buildLook, LookContext, useThemeStyle } from '../../presentation/look.j
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { layerOf } from '../look/layer.js';
 import { useTexts } from '../../i18n/texts.js';
+import { Icon } from '../../presentation/icons.js';
 import type { Definition } from '../model.js';
 
 /** The disc's angle right now (0–360), also halfway through a turn. */
@@ -39,18 +40,26 @@ export function WheelTest({ definition, wheel, onClose }: {
     turning.current = animation; setSpinning(true);
     animation.onfinish = () => { if (turning.current === animation) { setSpinning(false); setBoosts(0); setResult(index); } };
   };
+  const status = result !== null ? entries[result] : spinning ? `${boosts > 1 ? t('boostTimes', { count: boosts }) : boosts ? t('boost') : t('turning')}…` : t('testHint');
+  // Board DlgWheelTest: the whole popup in the game's look; the result (or what to do) in the bottom row, next to Boost and Spin.
   return <div className="ed-dialog-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div ref={box} className="ed-dialog wheel-test" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
-      <h2 id={`${id}-title`}>Test spin: {wheel.title}</h2>
-      <p>{t('testIntro')}</p>
-      <LookContext.Provider value={look}>
-        <div ref={stage} className="wheel-test-stage" style={style}>
-          {/* Clicking the wheel itself does what the Spin / Boost button does (that button is the keyboard's way). */}          <div className={`wheel-hit${spinning ? ' turning' : ''}`} title={t(spinning ? 'clickBoost' : 'clickTurn')} onClick={spin}>
-            <WheelDisc entries={entries} index={0} seconds={wheel.spinSeconds} spinKey="test" colors={wheel.colors} still /></div>
-          <p className={`wheel-result${result !== null ? ' shown' : ''}`} role="status">{result !== null ? entries[result] : spinning ? (boosts ? `${boosts > 1 ? t('boostTimes', { count: boosts }) : t('boost')}!` : '…') : ' '}</p>
+    <LookContext.Provider value={look}>
+      <div ref={box} className="ed-dialog wheel-test" style={style} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
+        <div className="wheel-test-head">
+          <div><h2 id={`${id}-title`}>{t('testTitle', { title: wheel.title })}</h2><p>{t('testIntro')}</p></div>
+          <button type="button" className="wheel-test-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button>
         </div>
-      </LookContext.Provider>
-      <div className="actions"><button type="button" onClick={onClose}>{t('close')}</button><button type="button" className="accent" onClick={spin}>{t(spinning ? 'boost' : result !== null ? 'spinAgain' : 'spin')}</button></div>
-    </div>
+        <div ref={stage} className="wheel-test-stage">
+          {/* Clicking the wheel itself does what the Spin button does (that button is the keyboard's way); while it turns, a boost. */}
+          <div className={`wheel-hit${spinning ? ' turning' : ''}`} title={t(spinning ? 'clickBoost' : 'clickTurn')} onClick={spin}>
+            <WheelDisc entries={entries} index={0} seconds={wheel.spinSeconds} spinKey="test" colors={wheel.colors} still /></div>
+        </div>
+        <div className="actions">
+          <p className={`wheel-test-result${result !== null ? ' shown' : ''}`} role="status">{status}</p>
+          {spinning && <button type="button" onClick={spin}>{t('boostTimes', { count: boosts + 2 })}</button>}
+          <button type="button" className="accent" onClick={spin}>{t(result !== null ? 'spinAgain' : 'spin')}</button>
+        </div>
+      </div>
+    </LookContext.Provider>
   </div>;
 }

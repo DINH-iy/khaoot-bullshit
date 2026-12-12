@@ -63,7 +63,7 @@ export function kindOf(stage: StageDefinition): RunningOrderRow['kind'] {
  */
 export function nameOf(stage: StageDefinition): string | null {
   if (stage.kind === 'info') return stage.title;
-  if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams') return stage.prompt || null;
+  if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams' || stage.kind === 'answers') return stage.prompt || null;
   return null;
 }
 

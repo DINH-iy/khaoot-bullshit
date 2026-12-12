@@ -21,6 +21,7 @@ import { Icon, sceneIcon } from '../controls/icons.js';
 import { WheelOfScene } from '../shell/show-settings.js';
 import { PlacesFields } from './fields/places-fields.js';
 import { CriteriaChoice, CriteriaFields } from './fields/criteria-fields.js';
+import { AnswersFields } from './fields/answers-fields.js';
 import { MinigameFields } from './fields/minigame-fields.js';
 import { addStoredGraphs } from '../graph-library/stored-graphs.js';
 import { MinigameConfiguration } from './minigame-configuration.js';
@@ -91,7 +92,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const withPlaces = <T extends Record<string, unknown>>(base: T, places: Places | undefined): T => { const copy: Record<string, unknown> = { ...base }; if (places) copy['places'] = places; else delete copy['places']; return copy as T; };
   const fastest = (legendFor: string) => <PlacesFields legend={t('extraFastest', { what: legendFor })} hint={t('extraFastestHint')} value={scoring?.places} onChange={places => edit(current => ({ ...current, scoring: withPlaces(scoring ?? {}, places) }), 'places')} />;
   const poolStage = stage.kind === 'duel' && (stage['contest'] as { kind?: string; game?: string } | undefined)?.game === 'eight-ball';
-  const timed = !poolStage && !(stage.kind === 'duel' && stage['pick'] === 'teams') && !(stage.kind === 'route' && (stage['decide'] as { method?: string }).method === 'host') && stage.kind !== 'scoreboard' && stage.kind !== 'teams' && !isWheelScene(stage);
+  const timed = !poolStage && !(stage.kind === 'duel' && stage['pick'] === 'teams') && !(stage.kind === 'route' && (stage['decide'] as { method?: string }).method === 'host') && stage.kind !== 'scoreboard' && stage.kind !== 'answers' && stage.kind !== 'teams' && !isWheelScene(stage);
   const graphRound = stage.kind === 'minigame' && stage['game'] === 'draw-the-graph';
   const openRound = stage.kind === 'collect' && (input?.kind === 'text' || input?.kind === 'media' || input?.kind === 'drawing');
   // A Vote scene that votes on this round: it then gives no points of its own.
@@ -230,6 +231,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       {/* The totals, or Points this round (what the last scored round gave each player; players only). */}
       {stage.kind === 'scoreboard' && <Segmented label={t('scorePoints')} value={stage['round'] === true ? 'round' : 'total'} choices={[{ value: 'total', label: t('scoreTotals') }, { value: 'round', label: t('scoreRound') }]}
         onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'round') { next['round'] = true; next['show'] = 'players'; } else delete next['round']; return next; }, 'round')} />}
+      {stage.kind === 'answers' && <AnswersFields definition={definition} stage={stage} edit={edit} />}
       {stage.kind === 'scoreboard' && stage['round'] !== true && <Segmented label={t('show')} value={String(stage['show'] ?? 'players')} choices={scoreboardShows()} onChange={show => edit(current => ({ ...current, show }), 'show')} />}
       {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <section className="panel-group game-rules" aria-label={b('rules')}><h3 className="panel-group-head">{b('rules')}</h3>
         <MinigameFields part="settings" hideGame definition={definition} node={node} index={index} onChange={onChange} /></section>}

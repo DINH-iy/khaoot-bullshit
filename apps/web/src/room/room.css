@@ -185,6 +185,26 @@
 .criteria-panel .criterion { margin: 10px 0; } .criteria-panel h4 { margin: 0; }
 .criteria-panel .small-button[aria-pressed=true] { background: var(--r-accent); color: var(--r-accent-ink); border-color: var(--r-accent); }
 .criteria-winners li { display: flex; justify-content: space-between; gap: 12px; }
+/* Show answers. The host's list: one row per card (number, answer, who and state, actions); the card on screen is marked, skipped ones are dimmed. */
+.answers-host { display: flex; flex-direction: column; gap: 8px; }
+.answers-host-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .answers-host-head h3 { margin: 0; }
+.answers-host-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+.answers-host-list li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px; border: 1px solid var(--r-line); border-radius: 10px; }
+.answers-host-list li[aria-current] { border-color: var(--r-accent); box-shadow: inset 3px 0 0 var(--r-accent); }
+.answers-host-list li[data-skipped] .answers-host-text { opacity: .5; }
+.answers-host-num { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--r-surface); font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.answers-host-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.answers-host-answer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.answers-host-meta { color: var(--r-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.answers-host-actions { flex: none; display: flex; gap: 6px; } .answers-host-actions .small-button { margin: 0; }
+/* The cards: on phones one card under its count, then who wrote it; every card at once is a ballot with the name under each. */
+.answers-phone { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.answers-phone-card { width: 100%; display: grid; place-items: center; overflow: hidden; border-radius: var(--r-radius); background: #fff; color: #18181b; aspect-ratio: 4 / 3; }
+.answers-phone-card.is-text { aspect-ratio: auto; min-height: 120px; box-sizing: border-box; padding: 20px; background: var(--r-surface); color: var(--r-text); font-size: 1.25rem; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.answers-phone-card :is(img, video, canvas, svg) { width: 100%; height: 100%; object-fit: contain; }
+.answers-phone-by { margin: 0; color: var(--r-muted); } .answers-phone-by strong { color: var(--r-text); }
+.shown-answer-by { color: var(--r-muted); font-size: .85em; font-weight: 600; }
+.answers-who { color: var(--r-muted); }
 /* A duel: the two duelists side by side, their bets, and the host's winner buttons. */
 .duel { display: grid; gap: 12px; }
 .duel-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

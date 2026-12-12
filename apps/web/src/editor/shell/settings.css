@@ -225,7 +225,7 @@
 .editor .wheel-remove { border-color: var(--ui-danger); color: light-dark(#b91c1c, #fca5a5); background: none; }
 @media (max-width: 760px) { .wheels-panes { grid-template-columns: 1fr; } .wheels-list { flex-direction: row; flex-wrap: wrap; } .wheel-top { grid-template-columns: 1fr; } .wheel-entries { grid-template-columns: 1fr; } .wheel-bottom { grid-template-columns: 1fr; } }
 .wheel-drawing { overflow: hidden; }
-.wheel-drawing .wheel-label, .wheel-drawing .wheel-hit { display: none; }
+.wheel-drawing .wheel-label, .wheel-drawing .wheel-hit, .wheel-drawing .wheel-hub { display: none; }
 .editor .game-settings-panel .wheel-entry input { min-height: 0; height: 30px; padding: 0; border: 0; outline: 0; box-shadow: none; background: none; }
 .settings-body .segmented { display: flex; flex-wrap: wrap; gap: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--ui-soft); }
 .editor .settings-body .segmented button { flex: 1 1 0; height: 32px; min-height: 0; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); font: 600 .8125rem var(--ui-font); white-space: nowrap; }

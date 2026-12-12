@@ -127,7 +127,7 @@ export function closestPointOnRoute(segments: Point[][], pointer: Point): { inde
 }
 
 // ---------- scene types ----------
-export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
+export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'answers' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.
 export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint: string }[] = [
   { type: 'intro', icon: 'pennant' as const, get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
@@ -145,6 +145,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
   { type: 'end-teams', icon: 'log-out' as const, get name() { return t('tEndTeams'); }, get hint() { return t('hEndTeams'); } },
   { type: 'scoreboard', icon: 'bars' as const, get name() { return t('tScoreboard'); }, get hint() { return t('hScoreboard'); } },
   { type: 'points', icon: 'star' as const, get name() { return t('tPoints'); }, get hint() { return t('hPoints'); } },
+  { type: 'answers', icon: 'gallery-horizontal-end' as const, get name() { return t('tAnswers'); }, get hint() { return t('hAnswers'); } },
   { type: 'minigame', icon: 'game' as const, get name() { return t('tMinigame'); }, get hint() { return t('hMinigame'); } },
   { type: 'draw', icon: 'dice' as const, get name() { return t('tDraw'); }, get hint() { return t('hDraw'); } },
   { type: 'draw-routes', icon: 'dice' as const, get name() { return t('tDrawRoutes'); }, get hint() { return t('hDrawRoutes'); } },
@@ -155,7 +156,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
 export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] = [
   { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote'] },
   { key: 'games', get name() { return t('gGames'); }, types: ['minigame', 'draw', 'draw-routes', 'duel', 'wheel'] },
-  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'points', 'route', 'teams', 'end-teams'] },
+  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'points', 'answers', 'route', 'teams', 'end-teams'] },
 ];
 /** An End teams scene: a show scene after which the scenes that follow the teams are played alone again. */
 export const isEndTeamsScene = (stage: Stage | undefined) => stage?.kind === 'info' && stage['endTeams'] === true;
@@ -296,6 +297,11 @@ function baseStage(type: SceneType, definition: Definition): Stage {
     case 'scoreboard': return { key: 'main', kind: 'scoreboard', prompt: t('nScoreboard'), show: 'players', durationMs: null };
     // Points this round (board RTv_points; owner, 9 Dec 2026): a scoreboard that lists the last scored round's points.
     case 'points': return { key: 'main', kind: 'scoreboard', prompt: t('tPoints'), show: 'players', durationMs: null, round: true };
+    // Show answers (owner, 12 Dec 2026): the last round with answers so far, one at a time, the host shows each name.
+    case 'answers': {
+      const source = definition.nodes.flatMap(node => node.stages.filter(isShowable).map(stage => ({ nodeKey: node.key, stageKey: stage.key }))).at(-1);
+      return { key: 'main', kind: 'answers', prompt: t('nAnswers'), durationMs: null, sources: source ? [source] : [], layout: 'one', names: 'host' };
+    }
     // A new Pick teams scene's later scenes play in its teams (owner, 12 Dec 2026); addScene adds its End teams scene.
     case 'teams': return { key: 'main', kind: 'teams', prompt: t('nTeams'), durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' }, follow: true };
     case 'end-teams': return { key: 'main', kind: 'info', title: t('tEndTeamsTitle'), prompt: t('nEndTeams'), durationMs: null, endTeams: true };
@@ -326,6 +332,8 @@ export function withQuizKind(stage: Stage, kind: QuizKind): Stage {
   const correct = options !== input.options && scoring?.kind === 'correct-choice' ? { scoring: { ...scoring, correctChoiceKey: options![0]!.key } } : {};
   return { ...stage, ...correct, input: { ...input, options, layout: kind === 'list' ? 'list' : 'tiles' } };
 }
+/** A round whose answers a Show answers scene can show again: writing, upload, drawing or quiz. */
+export const isShowable = (stage: Stage) => stage.kind === 'collect' && ['text', 'media', 'drawing', 'choice'].includes((stage['input'] as { kind?: string } | undefined)?.kind ?? '');
 export const isVotable = (stage: Stage) => stage.kind === 'collect' && ['text', 'media', 'drawing'].includes((stage['input'] as { kind?: string } | undefined)?.kind ?? '') && (stage['scoring'] as { kind?: string } | undefined)?.kind === 'none';
 export function uniqueKey(prefix: string, taken: Iterable<string>): string {
   const used = new Set(taken); let index = 1;
@@ -334,7 +342,7 @@ export function uniqueKey(prefix: string, taken: Iterable<string>): string {
 }
 
 // ---------- card text ----------
-const KIND_LABEL: Record<string, TextKeyOf<'editor-model'>> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams' };
+const KIND_LABEL: Record<string, TextKeyOf<'editor-model'>> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams', answers: 'tAnswers' };
 export function stageLabel(stage: Stage): string {
   if (isDrawScene(stage)) return t('tDrawRoutes');
   if (isSharedDraw(stage)) return t('kDraw');
@@ -359,6 +367,7 @@ function stageLine(stage: Stage): string {
     return [count, t(form?.formation === 'players' ? 'playersChoose' : form?.formation === 'host' ? 'hostDecidesLower' : 'atRandom')].join(' · ');
   }
   if (stage.kind === 'scoreboard') return t(stage['round'] === true ? 'tPoints' : 'scoreboard');
+  if (stage.kind === 'answers') { const count = ((stage['sources'] as unknown[] | undefined) ?? []).length; return count === 1 ? t('answersFromOne') : t('answersFrom', { count }); }
   if (stage.kind === 'minigame') {
     // A draw in one scene names its games ("Draw: Tap race, Cut the Line"), each with its own time.
     const draw = Array.isArray(stage['draw']) ? (stage['draw'] as { game?: unknown }[]).map(entry => String(entry.game)).filter(isMinigameKey) : null;
@@ -521,7 +530,9 @@ export function placeUnplaced(definition: Definition, positions: Positions): Pos
   return placed;
 }
 export function deleteScene(definition: Definition, key: string): Definition {
-  const nodes = definition.nodes.filter(node => node.key !== key);
+  // A Show answers scene forgets the deleted scene's round (a vote keeps pointing at it: its problem says so).
+  const nodes = definition.nodes.filter(node => node.key !== key).map(node => node.stages.some(stage => Array.isArray(stage['sources'])) ? { ...node, stages: node.stages.map(stage => Array.isArray(stage['sources'])
+    ? { ...stage, sources: (stage['sources'] as { nodeKey: string }[]).filter(source => source.nodeKey !== key) } : stage) } : node);
   const edges = definition.edges.filter(edge => edge.from !== key && edge.to !== key);
   // If the start scene goes, the first scene nothing leads to becomes the start.
   const start = definition.startNodeKey !== key ? definition.startNodeKey : nodes.find(node => !edges.some(edge => edge.to === node.key))?.key ?? nodes[0]?.key ?? key;
@@ -638,6 +649,14 @@ export function insertOnEdge(definition: Definition, edgeKey: string, type: Scen
   return { definition: next, key: added.key };
 }
 
+/** A stage with the scenes its vote (`source`) or Show answers (`sources`) take answers from renamed. */
+export function withSourceNodes(stage: Stage, rename: (key: string) => string): Stage {
+  const from = stage['source'] as { nodeKey: string; stageKey: string } | undefined;
+  const list = stage['sources'] as { nodeKey: string; stageKey: string }[] | undefined;
+  if (from && rename(from.nodeKey) !== from.nodeKey) return { ...stage, source: { ...from, nodeKey: rename(from.nodeKey) } };
+  if (Array.isArray(list) && list.some(entry => rename(entry.nodeKey) !== entry.nodeKey)) return { ...stage, sources: list.map(entry => ({ ...entry, nodeKey: rename(entry.nodeKey) })) };
+  return stage;
+}
 /**
  * Pastes scenes from `source` (this game or another) into `target`, with the
  * connections between them (not those to outside scenes), under new names and
@@ -647,8 +666,7 @@ export function pasteScenes(target: Definition, targetPositions: Positions, sour
   const chosen = new Set(keys); const taken = new Set(target.nodes.map(node => node.key)); const renamed = new Map<string, string>();
   for (const key of keys) { const next = uniqueKey(key.replace(/-copy(-\d+)?$/, '').slice(0, 50) + '-copy', taken); taken.add(next); renamed.set(key, next); }
   const copies: Node[] = source.nodes.filter(node => chosen.has(node.key)).map(node => ({ key: renamed.get(node.key)!, stages: node.stages.map(stage => {
-    const from = stage['source'] as { nodeKey: string; stageKey: string } | undefined;
-    return structuredClone(from && renamed.has(from.nodeKey) ? { ...stage, source: { ...from, nodeKey: renamed.get(from.nodeKey)! } } : stage);
+    return structuredClone(withSourceNodes(stage, key => renamed.get(key) ?? key));
   }) }));
   const edgeKeys = new Set(target.edges.map(edge => edge.key));
   const edges: Edge[] = source.edges.filter(edge => chosen.has(edge.from) && chosen.has(edge.to)).map(edge => {

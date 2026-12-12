@@ -82,6 +82,7 @@ import { LobbySeats } from './lobby-seats.js';
 import { AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCard, ChallengeClock, TeamBanner, isAuthoredSlide, isQuestionStage, progressKey, progressText, QuestionHead, questionLabel, SavedBar, ScreenHead } from './question-stage.js';
 import { quizReveal } from './reveal-stage.js';
 import { HostRoom, type HostStep } from './host/host-room.js';
+import { AnswersBoard, AnswersHostPanel, nextAnswer } from './show-answers.js';
 import { HostLobbyScreen } from './host/host-lobby-screen.js';
 import { TvLobby } from './tv-lobby.js';
 import type { MenuItem } from './host/round-tools.js';
@@ -344,7 +345,7 @@ export function RoomScreen() {
   const answerBlock = routeBlock ?? (!stage?.teams ? null : stage.teams.forming ? t('wait.forming')
     : !myTeam ? t('wait.sitOut') : captainAnswers(stage.teams) && myTeam.captainId !== state?.selfPlayerId ? t('wait.captain', { captain: state?.players.find(player => player.id === myTeam.captainId)?.displayName ?? '', team: myTeam.name }) : null);
   // Scenes that ask nothing: info, scoreboard, and a Pick teams scene once its teams are confirmed.
-  const showOnly = stage?.kind === 'info' || stage?.kind === 'scoreboard' || (stage?.kind === 'teams' && !stage.teams?.forming);
+  const showOnly = stage?.kind === 'info' || stage?.kind === 'scoreboard' || stage?.kind === 'answers' || (stage?.kind === 'teams' && !stage.teams?.forming);
   const timer = (change: Record<string, unknown>) => { if (stage) command('stage.timer', { stageRunId: stage.id, change }); };
   const role = state?.role ?? (initial.searchParams.get('display') === '1' ? 'display' : 'player');
   const host = role === 'host'; const running = state?.view.status === 'RUNNING';
@@ -383,6 +384,8 @@ export function RoomScreen() {
     : running && stage?.status === 'ACTIVE' && stage.clockWaitMs ? { kind: 'clock', label: h('startClock', { time: formatRemaining(stage.clockWaitMs) }), run: () => timer({ kind: 'set', ms: stage.clockWaitMs }) }
     : running && stage?.status === 'ACTIVE' && !stage.teams?.forming && !showOnly && !(stage.kind === 'duel' && !stage.duel?.duelistIds) ? { kind: stage.route?.method === 'draw' ? 'draw' : 'close', label: poolDuel ? poolText('closeVotes') : stage.route?.method === 'draw' ? playText('drawNow') : t('host.close'), run: () => command('stage.close', { stageRunId: stage.id }) }
     : running && stage?.status === 'CLOSED' && !stage.revealed && !showOnly && !stage.revealAfterVote && stage.kind !== 'duel' && (stage.kind !== 'route' || stage.route?.decision) ? { kind: stage.kind === 'route' ? 'announce' : 'reveal', label: stage.kind === 'route' ? t('host.announce') : stage.minigame?.game === 'heads-or-tails' ? translate('coin', 'flipNow') : t('host.reveal'), run: () => command('stage.reveal', { stageRunId: stage.id }) }
+    // Show answers one at a time: the next card first, then on to the next scene.
+    : !state.tryout && running && stage?.status === 'ACTIVE' && nextAnswer(stage) !== null ? { kind: 'next', label: translate('answers-scene', 'nextAnswer'), run: () => command('answers.show', { stageRunId: stage.id, index: nextAnswer(stage)! }) }
     : !state.tryout && running && stage && (stage.status === 'CLOSED' || (stage.status === 'ACTIVE' && showOnly)) && (stage.kind !== 'route' || stage.route?.decision) && (stage.kind !== 'duel' || stage.duel?.winnerId || (poolDuel && stage.revealed)) ? { kind: 'next', label: t('host.next'), run: () => command('stage.advance', { stageRunId: stage.id }) }
     : null;
   // What is happening now, in a word or two, above the round.
@@ -472,7 +475,9 @@ export function RoomScreen() {
   // Results shown one card at a time (board RTv_cards): drawings, uploads and voted answers, each filling the shared screen.
   const cardKind = stage?.revealed && stage.resultCards && state?.view.status !== 'FINISHED' && showingScene ? stage.reveal?.answer?.kind : undefined;
   const cardScreen = screenLike && Boolean(stage) && !isAuthoredSlide(stage!) && (cardKind === 'drawing' || cardKind === 'media' || cardKind === 'vote')
-    && (stage!.reveal!.answer as { entries: unknown[] }).entries.length > 0;
+    && (stage!.reveal!.answer as { entries: unknown[] }).entries.length > 0
+    // Show answers: its cards fill the shared screen the same way (one at a time, or all of them as a wall).
+    || (screenLike && Boolean(stage) && stage!.kind === 'answers' && showingScene && !isAuthoredSlide(stage!) && !stage!.media && !stage!.youtube && (stage!.answers?.entries.some(card => !card.skipped) ?? false));
   // Any other round on a phone (a vote, a minigame, a slide): the round's own quiet line instead of the tall room bar.
   // A zoom-out picture with nothing to answer (board MPhone_zoom): the round's quiet head and the eyes, the question stays on the screen.
   const zoomPhone = Boolean(role === 'player' && stage?.zoomOut && !stage.revealed && !question && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
@@ -620,6 +625,7 @@ export function RoomScreen() {
       {boardScreen && stage.input && ['text', 'media', 'drawing'].includes(stage.input.kind) && <AnsweredSeats stage={stage} players={state.players} hint={r(stage.input.kind === 'text' ? 'writeHint' : stage.input.kind === 'drawing' ? 'drawHint' : 'uploadHint')} />}
       {question && stage.kind === 'challenge' && <ChallengeCard stage={stage} screen={screenLike} />}
       {question && stage.kind === 'challenge' && stage.hostClock && (screenLike || role === 'player') && <ChallengeClock stage={stage} remaining={remaining} screen={screenLike} />}
+      {stage.kind === 'answers' && <div className="answers-slot-show"><AnswersBoard state={state} stage={stage} board={screenLike} /></div>}
       {stage.kind === 'vote' && !stage.revealed && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
         onVote={value => command('submission.submit', { stageRunId: stage.id, value })} />{boardScreen && <p className="q-seats-hint">{translate('social', 'screenVoteHint')}</p>}</div>}
       {/* Phones see the count in the top bar (x/y); the host and the shared screen keep the line. */}
@@ -741,6 +747,7 @@ export function RoomScreen() {
     {(stage.youtube || (stage.media && stage.media.kind !== 'image')) && running
       && <ClipControls stage={stage} status={clipHere ? localClipStatus : room.mediaStatus} disabled={disabled}
         onControl={action => { if (clipHere) setLocalClip({ stageRunId: stage.id, action, id: Date.now() }); else room.sendMediaControl(stage.id, action); }} />}
+    {stage.kind === 'answers' && running && <AnswersHostPanel state={state} stage={stage} disabled={disabled} send={command} />}
     {stage.kind === 'duel' && running && <DuelHostControls key={stage.id} state={state} stage={stage} disabled={disabled} send={command} />}
     {stage.kind === 'challenge' && stage.status === 'CLOSED' && !stage.revealed && running && <JudgePanel state={state} stage={stage} disabled={disabled} send={command} />}
     {stage.revealed && <AnswerChecks state={state} stage={stage} disabled={disabled} send={command} />}
@@ -770,6 +777,7 @@ export function RoomScreen() {
         }}>{poolText('skip')}</button>}
       {nextAlso && <button disabled={disabled} onClick={() => command('stage.advance', { stageRunId: stage!.id })}>{t('host.next')}</button>}
       {running && stage && state.view.wheel.canSpin && <button disabled={disabled} onClick={() => command('wheel.spin', { stageRunId: stage.id })}>{state.view.wheel.spin ? t('wheel.again') : t('wheel.spin')}</button>}
+      {running && stage && state.view.wheel.spin && !state.view.wheel.spin.closed && <button disabled={disabled} onClick={() => command('wheel.close', { stageRunId: stage.id })}>{hr('closeWheel')}</button>}
       {/* The round's tools in one row of icons (names on hover and for screen readers). */}
       <div className="host-toolbar" role="toolbar" aria-label={h('roundTools')}>
         {running && <button type="button" className="icon-tool" aria-label={t('host.pause')} title={t('host.pause')} disabled={disabled} onClick={() => command('session.pause')}><Icon name="pause" /></button>}

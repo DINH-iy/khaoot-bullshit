@@ -72,6 +72,11 @@ export const StakePointsSchema = z.discriminatedUnion('kind', [
 ]);
 export type StakePoints = z.infer<typeof StakePointsSchema>;
 export const MediaKindSchema = z.enum(['image', 'gif', 'video']);
+// Show answers (see ShownAnswersSchema): how its cards are laid out and whether names show.
+export const SHOWN_ANSWER_LAYOUTS = ['one', 'all'] as const;
+export const SHOWN_ANSWER_NAMES = ['shown', 'hidden', 'host'] as const;
+export const MAX_ANSWER_SOURCES = 8;
+export const MAX_SHOWN_ANSWERS = 800;
 export type MediaKind = z.infer<typeof MediaKindSchema>;
 export const MAX_ANSWER_LABEL_LENGTH = 240;
 /** Lengths that still read well on the shared screen: the editor counts against them and warns past them (owner, 11 Dec 2026). */
@@ -210,6 +215,9 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('stage.autoReveal'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema }).strict(),
+  // Show answers: which card is shown (one at a time), and per card: skip it (or bring it back) or show who wrote it.
+  z.object({ ...hostEnvelope, type: z.literal('answers.show'), stageRunId: GameIdSchema, index: z.number().int().min(0).max(MAX_SHOWN_ANSWERS - 1) }).strict(),
+  z.object({ ...hostEnvelope, type: z.literal('answers.card'), stageRunId: GameIdSchema, submissionId: GameIdSchema, skipped: z.boolean().optional(), named: z.literal(true).optional() }).strict(),
   // The host skips the round card of a scene that starts a new round.
   z.object({ ...hostEnvelope, type: z.literal('stage.skipRoundCard'), stageRunId: GameIdSchema }).strict(),
   // Takes back the host's latest Close answers, Reveal or Next (`stepCommandId`: that step's commandId), within
@@ -269,6 +277,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
     photoId: GameIdSchema.optional() }).strict().refine(command => command.displayName !== undefined || command.photoId !== undefined, 'Choose a name or photo'),
   // The host spins the wheel of fortune set on this scene (again, if they like); the server picks the entry.
   z.object({ ...hostEnvelope, type: z.literal('wheel.spin'), stageRunId: GameIdSchema }).strict(),
+  // The host closes the spun wheel on every screen: its result stays up until then (the result stays in the corner).
+  z.object({ ...hostEnvelope, type: z.literal('wheel.close'), stageRunId: GameIdSchema }).strict(),
   // A duel: the host picks the two duelists (when the scene lets the host pick, or again before anyone bets),
   // and later the winner, which pays the winner, the loser's place and every right bet at once.
   z.object({ ...hostEnvelope, type: z.literal('duel.pick'), stageRunId: GameIdSchema, playerIds: z.tuple([GameIdSchema, GameIdSchema]) }).strict(),
@@ -295,7 +305,7 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.reveal', 'stage.nextResult'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.reveal', 'stage.nextResult', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
 export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
 export const CommandReceiptSchema = z.object({
@@ -340,6 +350,22 @@ export const StageRevealSchema = z.object({
 }).strict();
 // One entry players can vote for. Authors stay hidden until the vote is revealed;
 // `own` only tells a player which entry is theirs.
+/**
+ * Show answers (a show-only scene): answers from earlier rounds again. `layout`: one card at a time (the host moves
+ * on) or all at once; `names`: who wrote each is always shown, never shown, or shown when the host taps it.
+ */
+export const ShownAnswerContentSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), text: z.string().max(2000) }).strict(),
+  z.object({ kind: z.literal('media'), assetId: GameIdSchema, mediaKind: MediaKindSchema }).strict(),
+  z.object({ kind: z.literal('drawing'), assetId: GameIdSchema }).strict(),
+]);
+// One card. `playerId`/`teamId`: who wrote it, when this screen may know. `skipped` and `named` reach the host only.
+export const ShownAnswerSchema = z.object({ submissionId: GameIdSchema, content: ShownAnswerContentSchema,
+  playerId: GameIdSchema.optional(), teamId: GameIdSchema.optional(), skipped: z.literal(true).optional(), named: z.literal(true).optional() }).strict();
+// `index`: the card shown (one at a time), counted in `entries`; others get the cards up to it, the host every card.
+export const ShownAnswersSchema = z.object({ layout: z.enum(SHOWN_ANSWER_LAYOUTS), names: z.enum(SHOWN_ANSWER_NAMES), index: z.number().int().min(0), total: z.number().int().min(0),
+  entries: z.array(ShownAnswerSchema).max(MAX_SHOWN_ANSWERS) }).strict();
+export type ShownAnswers = z.infer<typeof ShownAnswersSchema>;
 export const BallotEntrySchema = z.object({
   submissionId: GameIdSchema, own: z.boolean(),
   content: z.discriminatedUnion('kind', [
@@ -416,7 +442,7 @@ export const PhoneShowsSchema = z.enum(PHONE_SHOWS);
 export type PhoneShows = z.infer<typeof PhoneShowsSchema>;
 export const PublicStageSchema = z.object({
   id: GameIdSchema, nodeKey: GameKeySchema, stageKey: GameKeySchema,
-  kind: z.enum(['collect', 'challenge', 'vote', 'route', 'info', 'scoreboard', 'minigame', 'duel', 'teams']), prompt: z.string().min(1).max(2000),
+  kind: z.enum(['collect', 'challenge', 'vote', 'route', 'info', 'scoreboard', 'minigame', 'duel', 'teams', 'answers']), prompt: z.string().min(1).max(2000),
   translations: SceneTranslationsSchema.optional(),
   textBoxes: SceneTextBoxesSchema.optional(),
   slideImages: SlideImagesSchema.optional(),
@@ -473,6 +499,7 @@ export const PublicStageSchema = z.object({
   info: z.object({ title: z.string().min(1).max(120) }).strict().nullable(),
   scoreboard: z.object({ show: z.enum(['players', 'teams', 'both']), round: z.literal(true).optional() }).strict().nullable(),
   ballot: z.array(BallotEntrySchema).nullable(),
+  answers: ShownAnswersSchema.optional(),
   countdownUntil: z.string().datetime().optional(),
   voteMode: VotingModeSchema.optional(), voteLimit: z.number().int().min(1).max(MAX_BALLOT_SELECTIONS).optional(),
   graphPlayback: GraphPlaybackSchema.optional(),
@@ -500,7 +527,7 @@ export const WheelViewSchema = z.object({
   canSpin: z.boolean(),
   ready: z.object({ title: z.string(), entries: z.array(z.string()), colors: z.array(ColorSchema).max(8).optional() }).strict().nullable().optional(),
   spin: z.object({ title: z.string(), entries: z.array(z.string()), index: z.number().int().min(0), label: z.string(), spunAt: z.string().datetime(), seconds: z.number().int(),
-    colors: z.array(ColorSchema).max(8).optional() }).strict().nullable(),
+    colors: z.array(ColorSchema).max(8).optional(), closed: z.boolean().optional() }).strict().nullable(),
   current: z.object({ title: z.string(), label: z.string() }).strict().nullable(),
 }).strict();
 export const SessionViewSchema = z.object({

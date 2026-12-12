@@ -48,13 +48,16 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   }, [revealAfter, stage?.id, stage?.status, step?.kind, disabled]);
   const timed = Boolean(stage && stage.status === 'ACTIVE' && !stage.teams?.forming);
   // After the answers close a round that had a clock keeps its time box, at 0:00 and greyed (boards HostRoomClosed, …Revealed).
-  const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard'].includes(stage.kind));
+  const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard', 'answers'].includes(stage.kind));
   const pause = () => send(paused ? 'session.resume' : 'session.pause');
   const now = state.runningOrder?.find(row => row.state === 'now');
   const nextRow = state.runningOrder?.find(row => row.state === 'next');
   const scoresShown = Boolean(state.settings.scoresShown);
   // The scores between rounds (decision 14): *Show scores first* next to Next once a round is revealed; while they show, *Back to the round*.
+  // A spun wheel stays on every screen until the host closes it (the result stays in the corner).
+  const wheelOpen = running && stage && state.view.wheel.spin && !state.view.wheel.spin.closed;
   const secondary = skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
+    : wheelOpen ? { label: t('closeWheel'), run: () => send('wheel.close', { stageRunId: stage.id }) }
     : scoresShown && onScores ? { label: t('backToRound'), run: () => onScores(false) }
     : step?.kind === 'next' && stage?.revealed && onScores ? { label: t('showScoresFirst'), run: () => onScores(true) }
     // A challenge waiting for its clock can still be closed without one.
@@ -191,6 +194,7 @@ function headingFor(state: RoomSnapshot, stage: Stage | null | undefined, t: T):
   if (stage.explain) return t('hExplain');
   if (stage.revealed) return t(stage.kind === 'collect' && stage.input?.kind === 'choice' ? 'hRevealed' : 'hResults');
   if (stage.kind === 'scoreboard') return t('hScores');
+  if (stage.kind === 'answers') return t('hAnswers');
   if (stage.kind === 'info' || stage.kind === 'teams') return t('hShowing');
   if (stage.status === 'CLOSED') return t(stage.kind === 'duel' ? 'hDuel' : 'hClosed');
   if (stage.kind === 'vote') return t('hVoting');
@@ -208,7 +212,7 @@ function hintFor(state: RoomSnapshot, stage: Stage | null | undefined, step: Hos
   if (step?.kind === 'close') return state.settings.autoClose ? t('hintAuto', { seconds: state.settings.autoCloseSeconds }) : stage.deadlineAt || stage.pausedRemainingMs != null ? t('hintTimer') : t('hintOpen');
   if (step?.kind === 'reveal') return t('hintClosed');
   if (step?.kind === 'next') return moreQuestions(stage) ? t('hintNextPart', { part: moreQuestions(stage)! })
-    : stage.kind === 'info' || stage.kind === 'scoreboard' ? t('hintShow') : next ? t('hintNext', { name: next }) : t('hintEnd');
+    : stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' ? t('hintShow') : next ? t('hintNext', { name: next }) : t('hintEnd');
   return '';
 }
 

@@ -1,4 +1,4 @@
-import { autoLayout, BEND, GROUP, isBendKey, isGroupKey, uniqueKey, type Definition, type Positions } from '../model.js';
+import { autoLayout, BEND, GROUP, isBendKey, isGroupKey, uniqueKey, withSourceNodes, type Definition, type Positions } from '../model.js';
 import { merge3, same } from './merge.js';
 
 // The editor's state (a game and where its cards sit) as the one document the
@@ -26,10 +26,7 @@ function renameScene(doc: Doc, from: string, to: string): Doc {
   if (positions[from]) { positions[to] = positions[from]; delete positions[from]; }
   if (positions[`${GROUP}${from}`]) { positions[`${GROUP}${to}`] = positions[`${GROUP}${from}`]!; delete positions[`${GROUP}${from}`]; }
   return { ...doc, startNodeKey: doc.startNodeKey === from ? to : doc.startNodeKey,
-    nodes: doc.nodes.map(node => ({ ...node, key: node.key === from ? to : node.key, stages: node.stages.map(stage => {
-      const source = stage['source'] as { nodeKey?: string } | undefined;
-      return source?.nodeKey === from ? { ...stage, source: { ...source, nodeKey: to } } : stage;
-    }) })),
+    nodes: doc.nodes.map(node => ({ ...node, key: node.key === from ? to : node.key, stages: node.stages.map(stage => withSourceNodes(stage, key => key === from ? to : key)) })),
     edges: doc.edges.map(edge => ({ ...edge, from: edge.from === from ? to : edge.from, to: edge.to === from ? to : edge.to })),
     editor: { ...doc.editor, positions } };
 }

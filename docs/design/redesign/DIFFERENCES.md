@@ -349,7 +349,8 @@ Reasons used below:
 | Team scores | Nothing top right | “9 players” | Left from the scoreboard's head. |
 | Celebration | “Their own sound · 6 s” | No such line | It describes the sound instead of adding to the moment. |
 | Celebration | — | Confetti replaces the team's emoji raining down | The design. |
-| Wheel | The board's own wheel drawing | The app's wheel (its pointer, slice colours, label direction) | DESIGN.md §9: reuse the app's real game visuals. |
+| Wheel | The board's own wheel drawing; a long label cut off (“Double poin…”) | The app's wheel (its pointer, slice colours), labels from the hub out as on the board; a long label wraps onto more lines and gets smaller instead of being cut off | DESIGN.md §9: reuse the app's real game visuals. Long labels: tester feedback (4 Dec), they must stay readable. |
+| Wheel | The wheel shown for a moment | It stays until the host taps *Close the wheel* (or moves on) | Tester feedback (4 Dec): the host decides when to continue. |
 | Wheel | “Next round counts twice. It stays in the corner until then.” | “It stays in the corner until the next spin.” | No data: the game does not know what an entry does. |
 | Wheel, phone | — | No wheel on phones any more, only the result | The design (RPhone_wheel). |
 | End, shared screen | — | Only the awards and the podium; the list of final scores is on the phones and in the Scores card | The design (RTv_finale). |

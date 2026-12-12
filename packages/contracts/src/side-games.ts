@@ -110,7 +110,7 @@ export function playerNeeded(view: SessionView, selfId: string | null): boolean 
   if (stage.kind === 'duel' && stage.duel?.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball'
     && stage.status === 'CLOSED' && !stage.revealed) return stage.duel.practicePlayerId === selfId || (stage.duel.duelistIds?.includes(selfId) ?? false);
   if (stage.status !== 'ACTIVE') return false;
-  if (stage.kind === 'info' || stage.kind === 'scoreboard') return false;
+  if (stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers') return false;
   if (stage.teams?.forming) return stage.teams.formation === 'players';
   // A Pick teams scene asks nothing more once the teams are confirmed.
   if (stage.kind === 'teams') return false;

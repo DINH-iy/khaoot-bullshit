@@ -28,6 +28,11 @@ describe('wheel of fortune, awards, breaks and auto-close', () => {
     expect(spun.ready).toBeNull(); // spun: the spin draws the wheel now
     expect(spun.spin).toMatchObject({ title: 'Forfeits', entries: ['Sing', 'Dance'], seconds: 3 });
     expect(spun.current).toEqual({ title: 'Forfeits', label: spun.spin!.label });
+    // The spun wheel stays on the screens until the host closes it; a player cannot, and the result stays in the corner.
+    expect(spun.spin!.closed).toBeUndefined();
+    await expect(service.execute(as(f.players[0]!.id), { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: 2, type: 'wheel.close', stageRunId: first })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await hostCommand(f, 'wheel.close', { stageRunId: first });
+    expect((await readSessionView(prisma, f.host, f.sessionId)).wheel).toMatchObject({ spin: { label: spun.spin!.label, closed: true }, current: { label: spun.spin!.label } });
     await hostCommand(f, 'stage.close', { stageRunId: first });
     const second = (await hostCommand(f, 'stage.advance', { stageRunId: first })).stageRunId!;
     // The result stays on the next scene; spinning there picks the entry that is left.

@@ -30,18 +30,20 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
 
 /**
  * The wheel of fortune. A fresh spin covers the screen: the wheel turns for
- * its set time and stops on the entry the server picked. Afterwards the
- * result stays small in a corner ("Now: …") until the next spin.
+ * its set time and stops on the entry the server picked. The result stays up
+ * until the host closes the wheel (or moves on); then it stays small in a
+ * corner ("Now: …") until the next spin.
  */
 export function WheelOverlay({ wheel, offset, phone = false }: { wheel: View['wheel']; offset: number; phone?: boolean }) {
-  const spin = wheel.spin; const [now, setNow] = useState(() => Date.now() + offset);
-  const spunAt = spin ? Date.parse(spin.spunAt) : 0; const showFor = spin ? spin.seconds * 1000 + 3500 : 0;
+  const spin = wheel.spin?.closed ? null : wheel.spin; const [now, setNow] = useState(() => Date.now() + offset);
+  const spunAt = spin ? Date.parse(spin.spunAt) : 0; const landsAt = spin ? spunAt + spin.seconds * 1000 : 0;
   useEffect(() => {
     if (!spin) return; setNow(Date.now() + offset);
-    const timer = setInterval(() => setNow(Date.now() + offset), 250); return () => clearInterval(timer);
+    // Ticks only until the wheel has landed: after that nothing changes until the host closes it.
+    const timer = setInterval(() => { const at = Date.now() + offset; setNow(at); if (at >= landsAt) clearInterval(timer); }, 250); return () => clearInterval(timer);
   }, [spin?.spunAt, offset]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!spin || now - spunAt > showFor || now < spunAt - 2000) return null;
-  const done = now - spunAt >= spin.seconds * 1000;
+  if (!spin || now < spunAt - 2000) return null;
+  const done = now >= landsAt;
   // The shared screen (board RTv_wheel): the wheel on the left, what it says on the right. A phone (RPhone_wheel) shows the
   // result only: the wheel turns on the big screen.
   return <div className={`wheel-overlay${phone ? ' on-phone' : ''}`} role="status" aria-label={done ? `${spin.title}: ${spin.label}` : spin.title}>
@@ -53,6 +55,16 @@ export function WheelOverlay({ wheel, offset, phone = false }: { wheel: View['wh
       {done && <span className="wheel-says-sub">{translate('room', phone ? 'wheelLanded' : 'wheelStays')}</span>}</div>
   </div>;
 }
+/** Where a wheel label starts and how long it may be, in % of the wheel's width. */
+const LABEL_INNER = 14; const LABEL_LENGTH = 32;
+/**
+ * A label's font size in % of the wheel's width: as big as the board's (4.2) when it fits, smaller for a long label,
+ * so its lines (about 0.55 em a letter, 1.1 em a line) fill the band it has.
+ */
+const labelSize = (label: string, band: number) => {
+  const fits = Math.sqrt((band * LABEL_LENGTH) / (.7 * Math.max(label.length, 1)));
+  return Math.round(Math.max(1.4, Math.min(fits, 4.2, band / 1.15)) * 100) / 100;
+};
 /**
  * The wheel itself: one slice per entry in the wheel's own colours (or the game's answer
  * colours), each label in black or white, whichever reads better on its slice. A new
@@ -67,10 +79,14 @@ export function WheelDisc({ entries, index, seconds, spinKey, colors, still = fa
   const turn = 360 * 6 - (index * slice + slice / 2);
   const fill = (at: number) => palette[at % palette.length]!;
   const ink = (at: number) => contrast('#000000', fill(at)) >= contrast('#ffffff', fill(at)) ? '#1a1a1a' : '#ffffff';
+  // Each label runs from the hub out to the rim (board RTv_wheel), in a band as wide as its slice is near the hub,
+  // so neighbours never touch. A long label wraps onto more lines and gets smaller instead of being cut off.
+  const band = Math.min((2 * Math.PI * LABEL_INNER) / count * .92, 22);
   const gradient = `conic-gradient(${entries.map((_, at) => `${fill(at)} ${at * slice}deg ${(at + 1) * slice}deg`).join(', ')})`;
   return <div className="wheel-frame"><span className="wheel-pointer" aria-hidden="true" />
     <div className="wheel-disc" key={spinKey} style={{ background: gradient, '--turn': `${turn}deg`, '--spin-time': `${seconds}s`, ...(still ? { animation: 'none', transform: 'none' } : {}) } as React.CSSProperties} aria-hidden="true">
-      {entries.map((label, at) => <span key={at} className="wheel-label" style={{ transform: `rotate(${at * slice + slice / 2}deg) translateY(-34%)` }}><i style={{ color: ink(at) }}>{label.length > 18 ? `${label.slice(0, 17)}…` : label}</i></span>)}
+      {entries.map((label, at) => <span key={at} className="wheel-label" style={{ transform: `rotate(${at * slice + slice / 2}deg)`, '--band': `${band}cqw`, '--label-size': `${labelSize(label, band)}cqw` } as React.CSSProperties}><i style={{ color: ink(at) }}>{label}</i></span>)}
+      <span className="wheel-hub" aria-hidden="true" />
     </div></div>;
 }
 /** The last wheel result, small in a corner of the shared screen and as a line on phones. */

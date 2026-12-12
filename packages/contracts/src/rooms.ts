@@ -87,7 +87,7 @@ export const GAME_LOCKED_SETTINGS = ['autoClose', 'autoCloseSeconds'] as const;
  */
 export const RunningOrderRowSchema = z.object({
   key: z.string().min(1).max(128), state: z.enum(['done', 'now', 'next']),
-  kind: z.enum(['quiz', 'text', 'order', 'number', 'media', 'drawing', 'info', 'scoreboard', 'vote', 'minigame', 'challenge', 'duel', 'route', 'teams']),
+  kind: z.enum(['quiz', 'text', 'order', 'number', 'media', 'drawing', 'info', 'scoreboard', 'vote', 'minigame', 'challenge', 'duel', 'route', 'teams', 'answers']),
   parts: z.number().int().min(1), part: z.number().int().min(1).optional(),
   title: z.string().max(2000).optional(), game: z.string().max(64).optional(), options: z.array(z.string().max(200)).max(8).optional(),
 }).strict();

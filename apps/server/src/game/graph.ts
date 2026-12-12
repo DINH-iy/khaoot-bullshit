@@ -13,7 +13,7 @@ export interface Located { nodeKey: string; stage: StageDefinition; index: numbe
 
 const nodeOf = (definition: GameDefinition, key: string): Node | undefined => definition.nodes.find(node => node.key === key);
 export const outgoing = (definition: GameDefinition, nodeKey: string): Edge[] => definition.edges.filter(edge => edge.from === nodeKey);
-const playOf = (definition: GameDefinition, stage: StageDefinition) => stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'duel' || stage.kind === 'teams' ? null : stage.play ?? definition.play ?? { kind: 'solo' as const };
+const playOf = (definition: GameDefinition, stage: StageDefinition) => stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' || stage.kind === 'duel' || stage.kind === 'teams' ? null : stage.play ?? definition.play ?? { kind: 'solo' as const };
 
 /** Every stage of every node, in definition order (not a route). */
 export const allStages = (definition: GameDefinition) => definition.nodes.flatMap(node => node.stages.map((stage, index) => ({ nodeKey: node.key, stage, index })));
@@ -137,17 +137,27 @@ export function graphIssues(definition: GameDefinition): GraphIssue[] {
   const predecessors = (key: string) => definition.edges.filter(edge => edge.to === key && keys.has(edge.from)).map(edge => edge.from);
   const stagesById = new Map(allStages(definition).map(entry => [`${entry.nodeKey}/${entry.stage.key}`, entry.stage]));
   // Forward pass: which stages have certainly run, whether game teams are defined, and whether a lineup was formed.
-  const after = new Map<string, { seen: Set<string>; teams: boolean; formed: boolean }>();
+  const after = new Map<string, { seen: Set<string>; maybe: Set<string>; teams: boolean; formed: boolean }>();
+  // The votes on each round (as `node/stage`): names on its answers before one of them has run would spoil it.
+  const votesOn = new Map<string, string[]>();
+  for (const { nodeKey, stage } of allStages(definition)) if (stage.kind === 'vote') { const id = `${stage.source.nodeKey}/${stage.source.stageKey}`; votesOn.set(id, [...votesOn.get(id) ?? [], `${nodeKey}/${stage.key}`]); }
   for (const key of order) {
     if (!reached.has(key)) continue;
     const before = predecessors(key).map(from => after.get(from)!);
     const seen = key === definition.startNodeKey ? new Set<string>() : new Set([...before[0]!.seen].filter(id => before.every(state => state.seen.has(id))));
+    // What may have run on some path to here (Show answers takes rounds of any branch; one not played adds nothing).
+    const maybe = new Set(before.flatMap(state => [...state.maybe]));
     let teams = key === definition.startNodeKey ? Boolean(definition.teams) : before.every(state => state.teams);
     let formed = key === definition.startNodeKey ? false : before.every(state => state.formed);
     for (const stage of nodeOf(definition, key)!.stages) {
       if (stage.kind === 'vote') {
         const id = `${stage.source.nodeKey}/${stage.source.stageKey}`; const source = stagesById.get(id);
         if (!seen.has(id) || !source || source.kind !== 'collect' || !['text', 'media', 'drawing'].includes(source.input.kind) || source.scoring.kind !== 'none') fail('Invalid vote source', key);
+      }
+      if (stage.kind === 'answers') for (const from of stage.sources) {
+        const id = `${from.nodeKey}/${from.stageKey}`; const source = stagesById.get(id);
+        if (!maybe.has(id) || !source || source.kind !== 'collect' || !['text', 'media', 'drawing', 'choice'].includes(source.input.kind)) fail('Invalid answers source', key);
+        else if (stage.names !== 'hidden' && votesOn.has(id) && !votesOn.get(id)!.some(vote => seen.has(vote))) fail('Show answers names a round before its vote', key);
       }
       const play = playOf(definition, stage);
       // A Pick teams scene makes the game's teams (the host confirms them before moving on).
@@ -159,9 +169,9 @@ export function graphIssues(definition: GameDefinition): GraphIssue[] {
         if (!formed) fail('Captain vote needs teams earlier on every path', key);
       }
       if (stage.kind === 'duel' && stage.pick === 'teams' && !formed) fail('Team pool needs teams earlier on every path', key);
-      seen.add(`${key}/${stage.key}`);
+      seen.add(`${key}/${stage.key}`); maybe.add(`${key}/${stage.key}`);
     }
-    after.set(key, { seen, teams, formed });
+    after.set(key, { seen, maybe, teams, formed });
   }
   // A vote source stays anonymous until its vote, so every path from it must reach that vote.
   const sources = new Set(allStages(definition).flatMap(({ stage }) => stage.kind === 'vote' ? [`${stage.source.nodeKey}/${stage.source.stageKey}`] : []));

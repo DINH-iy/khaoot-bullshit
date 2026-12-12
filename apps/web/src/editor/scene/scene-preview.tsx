@@ -149,7 +149,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         }), 'media-layout')}>{picture}</ImageHandles> : undefined} />;
   const classes = themeClass(theme);
   const style = useThemeStyle(theme);
-  const phoneHint = t(stage.kind === 'info' || stage.kind === 'scoreboard' ? 'pWatch'
+  const phoneHint = t(stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' ? 'pWatch'
     : stage.kind === 'challenge' ? 'pHost' : stage.kind === 'minigame' ? 'pMinigame'
     : stage.kind === 'vote' ? 'pVote' : input?.kind === 'text' ? 'pType' : input?.kind === 'media' ? 'pUpload' : input?.kind === 'drawing' ? 'pDraw' : input?.kind === 'order' ? 'pOrder' : 'pChoose');
   const ordered = input?.kind === 'order';
@@ -337,6 +337,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           <p className="duel-stage-kicker">{t('duelKicker')}</p>
           <div className="duel-stage-pair"><span><i className="one" />{t('playerOne')}</span><b>VS</b><span><i className="two" />{t('playerTwo')}</span></div>
         </div>}
+        {/* Show answers: a sample card, as the shared screen shows one (the real answers come from the room). */}
+        {stage.kind === 'answers' && <div className="tv-answer-sample" aria-hidden="true"><p>{t('answerSample')}</p>
+          <span>{stage['names'] === 'shown' ? t('playerOne') : stage['names'] === 'host' ? translate('answers-scene', 'whoWrote') : ''}</span></div>}
         {stage.kind === 'scoreboard' && <ol className="tv-scores"><li>{t('playerOne')} <b>30</b></li><li>{t('playerTwo')} <b>20</b></li><li>{t('playerThree')} <b>10</b></li></ol>}
       </div></figure>}
     {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}>{phoneRound ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>

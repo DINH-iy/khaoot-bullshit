@@ -10,6 +10,7 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 import { GameError } from '../game/errors.js';
 import { readSessionView } from '../game/views.js';
 import { VotePresentationSchema } from '../game/model.js';
+import { AnswersStateSchema } from '../game/show/answers.js';
 import { createRoomGateway, type Principal } from '../rooms/gateway.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/security.js';
 import { cleanUpMedia } from './cleanup.js';
@@ -210,7 +211,10 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
       // During a vote on that round, the room sees the uploads without names.
       const latest = open || own || principal.role === 'host' || asset.stage?.revealedAt ? null : await client.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { presentation: true } });
       const ballot = latest ? VotePresentationSchema.safeParse(latest.presentation) : null;
-      roomAssert(open || own || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId), 'FORBIDDEN');
+      // During a Show answers scene, the room sees the answers of the rounds it shows (its view decides whose names show).
+      const shown = latest ? AnswersStateSchema.safeParse(latest.presentation) : null;
+      roomAssert(open || own || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
+        || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId), 'FORBIDDEN');
       const path = assetPath(directory, sessionId, assetId);
       const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === asset.byteSize, 'NOT_FOUND');
       return sendStored(request, reply, path, size, asset.contentType, open ? 'private, max-age=86400, immutable' : 'private, no-store');

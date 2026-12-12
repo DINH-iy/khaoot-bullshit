@@ -52,7 +52,7 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
   const contentTarget = timerSelected ? 'timer' : target;
   const timerPosition = timerSelected ? sceneTimerPlacement(stage) : undefined;
   const placement = timerSelected ? timerPosition : selected?.placement ?? primaryPlacement;
-  const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice' ? 'lQuiz' : 'lQuestion');
+  const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' || stage.kind === 'answers' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice' ? 'lQuiz' : 'lQuestion');
   const primaryField = target === 'titleStyle' ? 'title' : 'prompt';
   const textLabel = selected ? t('box', { number: boxes.indexOf(selected) + 1 }) : primaryField === 'title' ? fields('title') : promptLabel;
   const textValue = selected ? (selected.source === 'places' ? pointsText : selected.text) : String(stage[primaryField] ?? '');

@@ -5,7 +5,7 @@ import { useTexts, type Translate, type TextKeyOf } from '../../i18n/texts.js';
 
 type T = Translate<TextKeyOf<'host-room'>>;
 const KIND = { quiz: 'kindQuiz', text: 'kindText', order: 'kindOrder', number: 'kindNumber', media: 'kindMedia', drawing: 'kindDrawing', info: 'kindInfo', scoreboard: 'kindScoreboard', vote: 'kindVote',
-  minigame: 'kindMinigame', challenge: 'kindChallenge', duel: 'kindDuel', route: 'kindRoute', teams: 'kindTeams' } as const;
+  minigame: 'kindMinigame', challenge: 'kindChallenge', duel: 'kindDuel', route: 'kindRoute', teams: 'kindTeams', answers: 'kindAnswers' } as const;
 
 /** A scene's name in the list: its own (when the server gives one), else what it is; a minigame by its game. */
 export function rowName(row: RunningOrderRow, t: T): string {
@@ -16,7 +16,7 @@ function rowLine(row: RunningOrderRow, t: T): string | null {
   if (row.kind === 'route' && row.options?.length) return t('routeOptions', { options: row.options.join(t('or')) });
   if (row.state === 'now') return [row.parts > 1 && row.part ? t('partOf', { part: row.part, count: row.parts }) : null, t('now')].filter(Boolean).join(' · ');
   if (row.parts > 1) return t(row.kind === 'quiz' ? 'parts' : 'partsMore', { count: row.parts });
-  return row.title && !row.game && !['info', 'scoreboard', 'route', 'teams'].includes(row.kind) ? t(KIND[row.kind]) : null;
+  return row.title && !row.game && !['info', 'scoreboard', 'route', 'teams', 'answers'].includes(row.kind) ? t(KIND[row.kind]) : null;
 }
 
 /**

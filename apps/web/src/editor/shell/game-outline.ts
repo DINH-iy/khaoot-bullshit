@@ -30,7 +30,7 @@ function kindOf(stage: Stage): string {
   const input = record(stage['input']);
   if (stage.kind === 'collect') return ({ choice: 'Quiz', order: 'Put in order', text: 'Writing', media: 'Upload', drawing: 'Drawing' } as Record<string, string>)[String(input['kind'])] ?? 'Round';
   if (stage.kind === 'scoreboard' && stage['round'] === true) return 'Points this round';
-  return ({ info: 'Info', scoreboard: 'Scoreboard', challenge: 'Challenge', vote: 'Vote', route: 'Party choice', minigame: 'Minigame', duel: 'Duel', teams: 'Pick teams' } as Record<string, string>)[stage.kind] ?? stage.kind;
+  return ({ info: 'Info', scoreboard: 'Scoreboard', challenge: 'Challenge', vote: 'Vote', route: 'Party choice', minigame: 'Minigame', duel: 'Duel', teams: 'Pick teams', answers: 'Show answers' } as Record<string, string>)[stage.kind] ?? stage.kind;
 }
 const plural = (kind: string) => (kind === 'Quiz' ? 'questions' : 'parts');
 

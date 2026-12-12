@@ -230,6 +230,16 @@ describe('importing a game from text', () => {
     expect((definition.nodes as { stages: { newRound?: unknown }[] }[]).map(node => node.stages[0]!.newRound)).toEqual([{}, { name: 'Geography' }, { name: 'Music' }, undefined]);
   });
 
+  it('takes a Show answers scene naming its rounds by id, with its layout and names', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Jokes', scenes: [
+      { id: 'joke', type: 'writing', question: 'Best joke' }, { id: 'q', type: 'quiz', question: 'Capital?', answers: ['Canberra', 'Sydney'], correct: 'Canberra' },
+      { id: 'again', type: 'show-answers', title: 'Your jokes', from: ['joke', 'q'], layout: 'all', names: 'shown' },
+      { id: 'once', type: 'answers', from: 'joke' }] }));
+    expect(issues).toEqual([]);
+    const stages = (definition.nodes as { stages: object[] }[]).map(node => node.stages[0]);
+    expect(stages[2]).toMatchObject({ kind: 'answers', prompt: 'Your jokes', layout: 'all', names: 'shown', sources: [{ nodeKey: 'joke', stageKey: 'main' }, { nodeKey: 'q', stageKey: 'main' }] });
+    expect(stages[3]).toMatchObject({ kind: 'answers', layout: 'one', names: 'host', sources: [{ nodeKey: 'joke', stageKey: 'main' }] });
+  });
   it('takes judging criteria as an object or a list, instead of places and the maximum', () => {
     const object = check(JSON.stringify({ title: 'Cocktails', scenes: [{ type: 'challenge', question: 'Cocktail ronde', criteria: { Naam: 3, Presentatie: 5, Smaak: 10 }, places: [10, 5] }] }));
     expect(object.issues).toEqual([]);

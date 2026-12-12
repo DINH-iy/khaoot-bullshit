@@ -7,7 +7,8 @@ import { requireGame } from '../errors.js';
 import type { Transaction } from '../model.js';
 
 /** Stored on the stage run where the wheel was spun. */
-export const WheelSpinSchema = z.object({ wheel: z.string(), entryKey: z.string(), index: z.number().int().min(0), spunAt: z.string().datetime() }).strict();
+export const WheelSpinSchema = z.object({ wheel: z.string(), entryKey: z.string(), index: z.number().int().min(0), spunAt: z.string().datetime(), closed: z.boolean().optional() }).strict();
+
 export type WheelSpin = z.infer<typeof WheelSpinSchema>;
 export const readSpin = (presentation: unknown): WheelSpin | null => {
   const parsed = WheelSpinSchema.safeParse((presentation as { wheelSpin?: unknown } | null)?.wheelSpin);
@@ -35,6 +36,13 @@ export async function spinWheel(tx: Transaction, sessionId: string, definition: 
   await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), wheelSpin: spin } } });
 }
 
+/** The host closes the spin on this scene: the wheel leaves every screen (its result stays in the corner). A new spin opens it again. */
+export async function closeWheel(tx: Transaction, stage: Run): Promise<void> {
+  const spin = readSpin(stage.presentation); requireGame(spin, 'INVALID_STATE');
+  if (spin.closed) return;
+  await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), wheelSpin: { ...spin, closed: true } } } });
+}
+
 /**
  * What screens show: whether the host can spin now, the spin of the current
  * scene (with all entries, to draw the wheel), and the last result, which
@@ -57,7 +65,7 @@ export async function wheelView(tx: Transaction, sessionId: string, definition: 
   return {
     canSpin: Boolean(host && here),
     ready: here && !(spin && spin.wheel === here.key) ? { title: here.title, entries: here.entries.map(entry => entry.label), ...(here.colors ? { colors: here.colors } : {}) } : null,
-    spin: here && spin && spin.wheel === here.key ? { title: here.title, entries: here.entries.map(entry => entry.label), index: spin.index, label: here.entries[spin.index]?.label ?? '', spunAt: spin.spunAt, seconds: here.spinSeconds, ...(here.colors ? { colors: here.colors } : {}) } : null,
+    spin: here && spin && spin.wheel === here.key ? { title: here.title, entries: here.entries.map(entry => entry.label), index: spin.index, label: here.entries[spin.index]?.label ?? '', spunAt: spin.spunAt, seconds: here.spinSeconds, ...(here.colors ? { colors: here.colors } : {}), ...(spin.closed ? { closed: true } : {}) } : null,
     current: last,
   };
 }

@@ -1,5 +1,5 @@
 import { StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
-import { JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
+import { MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_ONLY_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
@@ -96,6 +96,13 @@ const stageSchema = z.discriminatedUnion('kind', [
   // follow the teams of a Pick teams scene (see `follow`). Left unconnected, the teams go on to the end.
   z.object({ ...look, titleStyle: SceneTextStyleSchema.optional(), titlePlacement: ScenePrimaryTextPlacementSchema.optional(), key: GameKeySchema, kind: z.literal('info'), title: SceneTitleSchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
     endTeams: z.literal(true).optional() }).strict(),
+  // Show answers: the answers of one or more earlier writing, upload, drawing or quiz rounds again, one card at a time
+  // (the host moves on) or all at once; names always shown, never shown, or shown per card when the host taps it.
+  // The host can skip a card. A source that was not played on this path (another branch) adds nothing.
+  z.object({ ...look, key: GameKeySchema, kind: z.literal('answers'), prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
+    sources: z.array(z.object({ nodeKey: GameKeySchema, stageKey: GameKeySchema }).strict()).min(1).max(MAX_ANSWER_SOURCES)
+      .refine(sources => new Set(sources.map(source => `${source.nodeKey}/${source.stageKey}`)).size === sources.length, 'A round is named twice'),
+    layout: z.enum(SHOWN_ANSWER_LAYOUTS), names: z.enum(SHOWN_ANSWER_NAMES) }).strict(),
   // A scoreboard scene: the standings of players, the game's teams, or both.
   z.object({ ...look, key: GameKeySchema, kind: z.literal('scoreboard'), prompt: ScenePromptSchema, show: z.enum(['players', 'teams', 'both']), durationMs: StageDurationSchema.nullable(),
     // `round`: Points this round (board RTv_points): what the last scored round gave each player, instead of the totals. Optional, so earlier definitions keep their hash.
@@ -301,7 +308,7 @@ export function isVoteSource(definition: GameDefinition, nodeKey: string, stageK
 
 /** The round's play: its own setting, else the game default, else solo. */
 /** Scenes that only show something: no answers, no play settings, the host moves on. */
-export const isShowOnly = (stage: StageDefinition) => stage.kind === 'info' || stage.kind === 'scoreboard';
+export const isShowOnly = (stage: StageDefinition) => stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers';
 /** Stages that can be authored but not played yet, with where they are. */
 export const unplayable = (definition: GameDefinition) => allStages(definition).filter(({ stage }) => stage.kind === 'minigame' && !isMinigameKey(stage.game));
 export type MinigameStage = Extract<StageDefinition, { kind: 'minigame' }>;
@@ -332,7 +339,7 @@ export { MINIGAMES };
  * (the room's state, see followedTeams); a stage without its own *Who plays* plays in them.
  */
 export function effectivePlay(definition: GameDefinition, stage: StageDefinition, followed: { answers: 'everyone' | 'captain'; points: 'team' | 'members' | 'both' } | null = null): Play {
-  if (stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'duel' || stage.kind === 'teams') throw new GameError('INVALID_STATE');
+  if (stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' || stage.kind === 'duel' || stage.kind === 'teams') throw new GameError('INVALID_STATE');
   // Some minigames are always played alone (each player for themselves), also in a team game.
   if (stage.kind === 'minigame' && (SOLO_MINIGAMES as readonly string[]).includes(stage.game)) return { kind: 'solo' };
   return stage.play ?? definition.play ?? (followed ? { kind: 'teams', lineup: { kind: 'game' }, ...followed } : { kind: 'solo' });

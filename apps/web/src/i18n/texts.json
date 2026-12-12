@@ -138,6 +138,78 @@
       "de": "Vertikale Position (%)",
       "ro": "Poziție verticală (%)"
     },
+    "answers-scene.answerN": {
+      "en": "Answer {number}"
+    },
+    "answers-scene.answers": {
+      "en": "Answers"
+    },
+    "answers-scene.bringBack": {
+      "en": "Bring back"
+    },
+    "answers-scene.bringBackN": {
+      "en": "Bring back answer {number}"
+    },
+    "answers-scene.cardOf": {
+      "en": "{current} of {total}"
+    },
+    "answers-scene.countAll": {
+      "en": "{count} answers"
+    },
+    "answers-scene.countOne": {
+      "en": "1 answer"
+    },
+    "answers-scene.drawing": {
+      "en": "Drawing"
+    },
+    "answers-scene.hostTitle": {
+      "en": "Answers on screen"
+    },
+    "answers-scene.named": {
+      "en": "name shown"
+    },
+    "answers-scene.nextAnswer": {
+      "en": "Next answer"
+    },
+    "answers-scene.none": {
+      "en": "No answers to show"
+    },
+    "answers-scene.onScreen": {
+      "en": "on screen"
+    },
+    "answers-scene.picture": {
+      "en": "Picture"
+    },
+    "answers-scene.previous": {
+      "en": "Previous"
+    },
+    "answers-scene.show": {
+      "en": "Show"
+    },
+    "answers-scene.showN": {
+      "en": "Show answer {number}"
+    },
+    "answers-scene.showName": {
+      "en": "Show name"
+    },
+    "answers-scene.showNameN": {
+      "en": "Show the name on answer {number}"
+    },
+    "answers-scene.skip": {
+      "en": "Skip"
+    },
+    "answers-scene.skipN": {
+      "en": "Skip answer {number}"
+    },
+    "answers-scene.skipped": {
+      "en": "skipped"
+    },
+    "answers-scene.video": {
+      "en": "Video"
+    },
+    "answers-scene.whoWrote": {
+      "en": "Who wrote this?"
+    },
     "arcade.allLobbies": {
       "en": "All lobbies",
       "nl": "Alle lobby’s",
@@ -5972,6 +6044,45 @@
       "nl": "Iedereen opgeteld",
       "de": "Alle zusammengezählt",
       "ro": "Toți adunați"
+    },
+    "editor-fields.answerSample": {
+      "en": "“A joke from one of the players”"
+    },
+    "editor-fields.answersAll": {
+      "en": "All at once"
+    },
+    "editor-fields.answersFrom": {
+      "en": "Answers from"
+    },
+    "editor-fields.answersFromHint": {
+      "en": "Pick one or more earlier rounds. On a game with party choices, a round that was not played adds nothing."
+    },
+    "editor-fields.answersLayout": {
+      "en": "Show them"
+    },
+    "editor-fields.answersNames": {
+      "en": "Who wrote each"
+    },
+    "editor-fields.answersNamesHidden": {
+      "en": "Never shown"
+    },
+    "editor-fields.answersNamesHost": {
+      "en": "The host shows each name"
+    },
+    "editor-fields.answersNamesHostHint": {
+      "en": "Hidden at first: “Who wrote this?” until the host taps Show name."
+    },
+    "editor-fields.answersNamesShown": {
+      "en": "Always shown"
+    },
+    "editor-fields.answersNoRounds": {
+      "en": "Add a writing, upload, drawing or quiz round first."
+    },
+    "editor-fields.answersOne": {
+      "en": "One at a time"
+    },
+    "editor-fields.answersPart": {
+      "en": " · part {number}"
     },
     "editor-fields.anyContest": {
       "en": "Any contest",
@@ -13188,6 +13299,12 @@
       "de": "Antwort B",
       "ro": "Răspunsul B"
     },
+    "editor-model.answersFrom": {
+      "en": "Answers from {count} rounds"
+    },
+    "editor-model.answersFromOne": {
+      "en": "Answers from 1 round"
+    },
     "editor-model.atRandom": {
       "en": "at random",
       "nl": "willekeurig",
@@ -13253,6 +13370,9 @@
       "nl": "Rondes",
       "de": "Runden",
       "ro": "Runde"
+    },
+    "editor-model.hAnswers": {
+      "en": "Earlier answers again, one at a time or all at once"
     },
     "editor-model.hChallenge": {
       "en": "The host gives points",
@@ -13503,6 +13623,9 @@
       "de": "Links",
       "ro": "Stânga"
     },
+    "editor-model.nAnswers": {
+      "en": "Your answers"
+    },
     "editor-model.nChallenge": {
       "en": "Describe the challenge. The host judges.",
       "nl": "Beschrijf de uitdaging. De host beoordeelt.",
@@ -13745,6 +13868,9 @@
       "nl": "De host draait het rad",
       "de": "Der Host dreht das Rad",
       "ro": "Gazda învârte roata"
+    },
+    "editor-model.tAnswers": {
+      "en": "Show answers"
     },
     "editor-model.tChallenge": {
       "en": "Host-judged challenge",
@@ -14352,6 +14478,9 @@
       "de": "Host spins",
       "ro": "Host spins"
     },
+    "editor-scene-picker.fHostSteps": {
+      "en": "Host moves on"
+    },
     "editor-scene-picker.fInRoom": {
       "en": "In the room",
       "nl": "In the room",
@@ -14429,6 +14558,9 @@
       "nl": "{count} to choose from",
       "de": "{count} to choose from",
       "ro": "{count} to choose from"
+    },
+    "editor-scene-picker.longAnswers": {
+      "en": "Brings back the answers of earlier writing, upload, drawing or quiz rounds: one card at a time or all at once, with or without names."
     },
     "editor-scene-picker.longChallenge": {
       "en": "Something to do in the room. The host decides who earns points.",
@@ -15531,17 +15663,20 @@
       "de": "In Teams-wählen-Szenen gebildet",
       "ro": "Formate în scenele Alege echipele"
     },
+    "editor-settings.testHint": {
+      "en": "Click the wheel, or Spin"
+    },
     "editor-settings.testIntro": {
-      "en": "The wheel as the shared screen shows it, in this game's look. Click the wheel to turn it; click again while it turns for a boost. Not saved.",
-      "nl": "Het rad zoals het gedeelde scherm het toont, in het uiterlijk van dit spel. Klik op het rad om het te draaien; klik nog eens terwijl het draait voor een boost. Wordt niet opgeslagen.",
-      "de": "Das Rad, wie der gemeinsame Bildschirm es zeigt, im Aussehen dieses Spiels. Klicke auf das Rad, um es zu drehen; klicke noch einmal, während es sich dreht, für einen Schub. Wird nicht gespeichert.",
-      "ro": "Roata așa cum o arată ecranul comun, în aspectul acestui joc. Apasă pe roată ca s-o învârți; apasă din nou cât se învârte pentru un impuls. Nu se salvează."
+      "en": "As the shared screen shows it, in this game's look. Not saved."
     },
     "editor-settings.testSpin": {
       "en": "Test spin…",
       "nl": "Proefdraai…",
       "de": "Probedrehung…",
       "ro": "Învârtire de probă…"
+    },
+    "editor-settings.testTitle": {
+      "en": "Test spin: {title}"
     },
     "editor-settings.theWheel": {
       "en": "The wheel",
@@ -15554,6 +15689,9 @@
       "nl": "dit rad",
       "de": "dieses Rad",
       "ro": "această roată"
+    },
+    "editor-settings.turning": {
+      "en": "Turning"
     },
     "editor-settings.unnamed": {
       "en": "unnamed",
@@ -20043,6 +20181,9 @@
       "de": "Close the room",
       "ro": "Close the room"
     },
+    "host-room.closeWheel": {
+      "en": "Close the wheel"
+    },
     "host-room.closeWithoutClock": {
       "en": "Close answers"
     },
@@ -20099,6 +20240,9 @@
       "nl": "Players are answering",
       "de": "Players are answering",
       "ro": "Players are answering"
+    },
+    "host-room.hAnswers": {
+      "en": "Showing answers"
     },
     "host-room.hBreak": {
       "en": "Break",
@@ -20267,6 +20411,9 @@
       "nl": "Kick out",
       "de": "Kick out",
       "ro": "Kick out"
+    },
+    "host-room.kindAnswers": {
+      "en": "Show answers"
     },
     "host-room.kindChallenge": {
       "en": "Challenge",

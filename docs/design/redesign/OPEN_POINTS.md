@@ -16,7 +16,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 - **Foundation details** (decision 8, board 00): done on 11 Dec: Undo pie, no ✕ on a warning toast with its own action (the app closes it; an error toast keeps its ✕), locked switch in full accent, list rows 52 px with a grey icon square, face colours by position, phone sheet tabs wrap, key chip 26 px, hex captions on `/?components`. Still to compare: the switch rows' spacing, the ••• button and the cover corner icon.
 
 **Feature requests of 4 December 2026 (planned 12 Dec)**, built in this order; each new authoring option also goes into the guide, the AI instructions and the text import. None has a board: new screens follow DESIGN.md.
-- *Phase 4, new mechanics:* (12) collect and reuse, in this order (owner, 12 Dec): a *Show answers* scene, *Who wrote this?*, questions about players.
+- *Phase 4, new mechanics:* (12) collect and reuse, in this order (owner, 12 Dec): *Who wrote this?*, then questions about players.
 - *Phase 5:* (13) a room language for everyone (host's Room settings), the shared screen included.
 - *Postponed (owner, 12 Dec):* translating with an AI provider, and a grandma/grandpa mode (the Simple editor exists; whether authors switch it on themselves or a lighter full editor comes later).
 

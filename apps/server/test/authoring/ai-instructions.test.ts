@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema } from '@party/contracts';
+import { SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema } from '@party/contracts';
 
 // The instructions the app copies for an AI ("Copy instructions for an AI") must know every
 // feature an author can use, or AI-made games silently miss them. When a feature is added,
@@ -72,6 +72,9 @@ describe('the instructions for an AI know every feature', () => {
   });
   it('every placeholder in texts and wheel entries', () => {
     expect([...PLACEHOLDERS.map(name => `{${name}}`), '{number:', '{pick:', '{place:', '{teamPlace:', '{player:', '{everyone:', '{players |'].filter(token => !instructions.includes(`\`${token}`))).toEqual([]);
+  });
+  it('Show answers and each of its settings', () => {
+    expect(missing(['answers', 'from', 'layout', 'names', ...SHOWN_ANSWER_LAYOUTS, ...SHOWN_ANSWER_NAMES])).toEqual([]);
   });
   it('judging criteria', () => {
     expect(missing(['criteria'])).toEqual([]);

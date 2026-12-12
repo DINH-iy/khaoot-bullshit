@@ -18,11 +18,12 @@ import { relayPlan, TURN_GRACE_MS } from '../minigames/relay-drawing/relay.js';
 import { stepDecide, stepMove } from '../minigames/shared/steps/engine.js';
 import { dealUndercover, readUndercover, undercoverMove, undercoverWinners } from '../minigames/undercover/rules.js';
 import type { LiveSignals } from '../minigames/tap-race/live.js';
-import { spinWheel } from './show/wheel.js';
+import { closeWheel, spinWheel } from './show/wheel.js';
 import { firstStage, locateStage, nextStage, type Located, locateRunStage } from './graph.js';
 import { closeRoute, countsFor, decisionFor, leadersOf, pendingReason, openRoute, readRoute, type RouteDecisionEffect } from './routes/routes.js';
 import { GameError, requireGame } from './errors.js';
 import { actorKey, EligibilitySchema, requireHost, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
+import { answersCommand, openAnswers } from './show/answers.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
 import { explainsFirst, readExplain, withReady, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
@@ -58,6 +59,7 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
     const source = await tx.stageRun.findFirst({ where: { sessionId, nodeKey: entry.stage.source.nodeKey, stageKey: entry.stage.source.stageKey }, orderBy: { number: 'desc' }, select: { id: true } });
     requireGame(source, 'INVALID_STATE'); presentation = { sourceStageRunId: source.id };
   }
+  if (entry.stage.kind === 'answers') presentation = await openAnswers(tx, sessionId, entry.stage);
   const ids = players.map(player => player.id);
   let lineupId: string | null = null; let eligible = ids; let timed = true;
   let duelStartsImmediately = false;
@@ -428,6 +430,11 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     await spinWheel(tx, session.id, definition, stage, entry.stage, now);
     return { ...empty, stageRunId: stage.id };
   }
+  if (command.type === 'wheel.close') {
+    // The spun wheel stays on every screen until the host closes it.
+    await closeWheel(tx, stage);
+    return { ...empty, stageRunId: stage.id };
+  }
   if (command.type === 'duel.pick') {
     requireGame(entry.stage.kind === 'duel', 'INVALID_STATE');
     const picked = await pickDuelists(tx, stage, entry.stage, command.playerIds, await present(tx, session.id));
@@ -600,6 +607,12 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // The round's own clock keeps the card's seconds: skipping only takes the card away.
     requireGame(newRoundOf(entry.stage), 'INVALID_STATE');
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as Record<string, unknown> | null), roundCardSkipped: true } as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (command.type === 'answers.show' || command.type === 'answers.card') {
+    requireGame(entry.stage.kind === 'answers' && stage.status === 'ACTIVE', 'INVALID_STATE');
+    const presentation = await answersCommand(tx, definition, stage, entry.stage, command);
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object } });
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.nextResult') {
