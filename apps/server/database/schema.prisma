@@ -685,6 +685,7 @@ enum GameMediaKind {
   VIDEO
   AUDIO
   FONT
+  SHEET
 }
 
 // The media library: pictures, videos, songs and fonts the owner and editors upload for their games
@@ -693,7 +694,7 @@ enum GameMediaKind {
 model GameMedia {
   id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   kind        GameMediaKind
-  contentType String        @db.VarChar(64)
+  contentType String        @db.VarChar(100)
   byteSize    Int
   sha256      String        @db.Char(64)
   // The uploaded file's name, to recognise it in the library.
@@ -702,6 +703,9 @@ model GameMedia {
   credit      String?       @db.VarChar(300)
   // The source of a full YouTube import, independent of the editable credit.
   youtubeVideoId String?    @db.VarChar(11)
+  // A spreadsheet of answers given before the game (SHEET, Who wrote this?): the answers as the browser read them from
+  // the file, each with its id and its person's id. Null for every other file, and for a round's results sheet.
+  answers     Json?
   // Who uploaded it: an editor, or null for the owner.
   personId    String?       @db.Uuid
   createdAt   DateTime      @default(now()) @db.Timestamptz(3)

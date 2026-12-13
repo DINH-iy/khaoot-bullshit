@@ -16,7 +16,6 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 - **Foundation details** (decision 8, board 00): done on 11 Dec: Undo pie, no ✕ on a warning toast with its own action (the app closes it; an error toast keeps its ✕), locked switch in full accent, list rows 52 px with a grey icon square, face colours by position, phone sheet tabs wrap, key chip 26 px, hex captions on `/?components`. Still to compare: the switch rows' spacing, the ••• button and the cover corner icon.
 
 **Feature requests of 4 December 2026 (planned 12 Dec)**, built in this order; each new authoring option also goes into the guide, the AI instructions and the text import. None has a board: new screens follow DESIGN.md.
-- *Phase 4, new mechanics:* (12) collect and reuse, in this order (owner, 12 Dec): *Who wrote this?*, then questions about players.
 - *Phase 5:* (13) a room language for everyone (host's Room settings), the shared screen included.
 - *Postponed (owner, 12 Dec):* translating with an AI provider, and a grandma/grandpa mode (the Simple editor exists; whether authors switch it on themselves or a lighter full editor comes later).
 
@@ -27,6 +26,12 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 - `network.spec.ts` › *the join form keeps the code readable…*: once in a full run (desktop-chrome) the click on the second code box typed into the first; it passed 3 of 3 alone (11 Dec). Flaky, cause not found.
 
 **Steps not started**: 5.1–5.5 minigames · 6.5 mixer and 7.8 mixer in the editor · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.5 tryout bar · 9.x admin, patch notes, feedback, and the owner bar.
+
+**Owner's review of 13 December 2026** (screenshots in the chat)
+- Music tab: *Play now* only while the game playlist plays (during a scene's own song the playlist waits for it); the board's *Mixer…* row comes with 6.5.
+- Phones in a party choice and a minigame (Reactieduel) do not look like their boards (party choice results, the minigame card: step 5 for minigames).
+- Drive the bus looks cluttered on the shared screen and phones (owner, 13 Dec). Boards: MgTv_bus, Mg_bus1–4 (step 5.3), on the minigame frame of 5.1 (MgTv*, MgPhone*), neither started. The TV board shows one row of cards for all teams, but every team is dealt its own four cards. **Owner's decision (13 Dec 2026): a row of cards per team** (the rules stay), in the board's style; built with 5.3.
+- Test bench: phones cut off on the left at a wide window. The phone column now never overflows to the left and counts a thin scroll bar; seen in the browser tests (whose scroll bars take no room), not yet on the owner's screen.
 
 **Test bench (8.4)**
 - Not checked on a real phone yet. On a small laptop (1280 × 720) the host screen covered phone 1 because the stage was measured before the room loaded; fixed 11 Dec and seen in the browser tests, not on a real laptop.
@@ -53,6 +58,8 @@ Not checked at all: a real phone; the team game, minigames, drawing and picture 
 **Failing**
 - `scene-media.spec` › *a song goes on the game's playlist…* (“Advanced mix” order): settle with the mixer (6.5).
 - `host-controls.spec` › *Undo takes back…* and *a step the server…*: the host's *Answers closed* / *Not confirmed yet…* toasts are not found (host screens, not the canvas or the phones).
+- `step-games.spec` › *Bar games…*: on the phone the head line repeats the round's title (“Minigame · Left or right? No talking!”) next to the heading. `minigame-draw.spec`: the practice room's draw cards are not found. `team-colors.spec` › *the author renames teams…*: *Team 1* matches three fields in the editor. (Seen 13 Dec; not from the team screens.)
+- `show.spec` › *a wheel of fortune picks…*: the editor's test spin no longer shows *Boost!* on a second click, and the host's *Spin again* is not found after a spin (failing before the 13 Dec changes; the award part has its own test now).
 - `timer-clock.spec` › *the timer can…*: after time is up the host has *Reveal results*, not *Next*, so the test waits for *Next*.
 - `languages.spec` › *the editor's frame in Dutch*: the Help dialog's tabs and headings are English only since it was rebuilt (the test expects “Sneltoetsen”): with the language pass.
 

@@ -1,0 +1,63 @@
+import { useRef, type CSSProperties, type ReactNode } from 'react';
+import type { RoomSnapshot } from '@party/contracts';
+import { useText } from '../../presentation/look.js';
+import { translate } from '../../i18n/texts.js';
+import { AnswerInput } from '../../room/answer-input.js';
+import { PlayerLobby } from '../../room/lobby-phone.js';
+import { progressText, QuestionHead, questionLabel, SavedBar } from '../../room/question-stage.js';
+import { Scoreboard, StageResults } from '../../room/results.js';
+import { TvLobby } from '../../room/tv-lobby.js';
+import { ScreenFrame } from '../../room/host/screen-frame.js';
+import { PhoneFrame } from '../../ui/phone-devices.js';
+import { sampleRoom } from './sample-room.js';
+
+export type RoomMoment = 'lobby' | 'saved' | 'results' | 'scores';
+
+/**
+ * A moment of the game (lobby, answer saved, results, scoreboard) drawn by the room's own screens from a sample room,
+ * with the look being edited: the shared screen at its own size scaled to fit, or a phone.
+ */
+export function LookMoment({ device, moment, title, prompt, options, className, style }: {
+  device: 'tv' | 'phone'; moment: RoomMoment; title: string; prompt: string; options: string[]; className: string; style: CSSProperties;
+}) {
+  const state = sampleRoom({ title, prompt, options, role: device === 'tv' ? 'display' : 'player', moment });
+  if (device === 'tv') {
+    const classes = moment === 'lobby' ? ' in-lobby' : moment === 'results' ? ' r-screen' : moment === 'scores' ? ' s-screen' : ' q-screen';
+    return <figure className="look-tv look-room"><ScreenFrame className={`room room-display${classes} ${className}`} style={style}>
+      <RoomGrid><TvMoment state={state} moment={moment} /></RoomGrid></ScreenFrame></figure>;
+  }
+  const classes = moment === 'lobby' ? ' in-lobby' : moment === 'results' ? ' r-phone' : moment === 'scores' ? ' s-phone' : ' q-phone';
+  return <PhoneFrame className="look-phone look-room" caption={translate('editor-look', 'phone')} pickerLabel={translate('editor-fields', 'phoneModel')}>
+    <div className={`room room-player${classes} ${className}`} style={style}><RoomGrid><PhoneMoment state={state} moment={moment} /></RoomGrid></div>
+  </PhoneFrame>;
+}
+
+const nothing = () => {};
+/** The room's own frame around what it shows (room-screen.tsx): the screens' layout rules expect it. */
+const RoomGrid = ({ children }: { children: ReactNode }) => <div className="room-grid"><div className="room-main">{children}</div></div>;
+
+function TvMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMoment }): ReactNode {
+  const stage = state.view.stage;
+  if (moment === 'lobby') return <section className="lobby" aria-labelledby="lobby-heading"><TvLobby state={state} /></section>;
+  if (moment === 'scores') return <>{stage && <section className="stage-card kind-scoreboard"><div className="q-screen-head"><p className="q-screen-chip">{state.view.title}</p>
+    <p className="s-count">{translate('room', 'playersN', { count: state.players.length })}</p></div></section>}<div><Scoreboard state={state} disabled send={nothing} /></div></>;
+  return stage && <section className="stage-card kind-collect" aria-labelledby="stage-heading">
+    <div className="q-screen-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p></div>
+    <h2 id="stage-heading">{stage.prompt}</h2>
+    <div className="results-slot"><StageResults state={state} stage={stage} board cardTitle={state.view.title} /></div></section>;
+}
+
+function PhoneMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMoment }): ReactNode {
+  const t = useText(); const timer = useRef<HTMLDivElement>(null);
+  const stage = state.view.stage; const me = state.players[0]!;
+  if (moment === 'lobby') return <section className="lobby lobby-phone" aria-labelledby="lobby-heading"><PlayerLobby state={state} me={me} onChangeLook={nothing} onOpenGames={nothing} /></section>;
+  if (moment === 'scores') return <div><Scoreboard state={state} disabled send={nothing} /></div>;
+  if (!stage?.input) return null;
+  if (moment === 'saved') {
+    const own = state.view.ownSubmission?.value;
+    return <section className="stage-card kind-collect"><QuestionHead stage={stage} title={state.view.title} remaining={15000} timerRef={timer} /><form className="answer-form" onSubmit={event => event.preventDefault()}>
+      <AnswerInput sessionId={state.view.sessionId} input={stage.input} saved locked draft={{ text: own?.kind === 'choice' ? own.choiceKey : '', order: [] }} onChange={nothing} />
+      <SavedBar title={t('answer.saved')} sub={progressText(stage, t)} /></form></section>;
+  }
+  return <section className="stage-card kind-collect"><div className="results-slot"><StageResults state={state} stage={stage} cardTitle={state.view.title} /></div></section>;
+}

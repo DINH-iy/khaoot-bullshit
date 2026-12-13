@@ -366,10 +366,12 @@
 .editor .scene-editor .scene-canvas .canvas-media-drop > [data-fit-text] { min-width: 0; font-size: calc(calc(1.7 * var(--cq, 1cqw)) * var(--fit)); line-height: 1.2; }
 .editor .scene-editor .scene-canvas .canvas-media-drop:hover { border-color: rgb(255 255 255 / .6); color: #fff; background: rgb(255 255 255 / .06); }
 /* The stage stacks its parts; answers sit at the bottom as on the shared screen. The canvas has no own "+ Answer": that is in the panel. */
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen { display: flex; flex-direction: column; aspect-ratio: 16 / 9; }
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .canvas-countdown { align-self: flex-start; }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer-text { border: 0; border-radius: 0; background: none; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen { display: flex; flex-direction: column; aspect-ratio: 16 / 9; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen > .canvas-countdown { align-self: flex-start; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer-text { border: 0; border-radius: 0; background: none; }
 @media (min-width: 1001px) { .scene-editor .scene-canvas .canvas-add-answer { display: none; } }
+/* The Look tab shows the scene as the Scene tab does, without its editing buttons. */
+.look-scene .scene-canvas .canvas-add-answer { display: none; }
 
 /* A quiz question's fields (board SceneDesktop): two fields side by side; answers as rows with grip, mark, text, “Correct?” and ×. */
 .scene-props .field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .scene-props .field-pair:empty { display: none; }
@@ -389,13 +391,12 @@
 /* The same width whether it says “Correct” or “Correct?”, so every answer row's field is as wide as the others. */
 .editor .scene-editor .scene-props .option-row .answer-correct { justify-content: center; min-width: 88px; box-sizing: border-box; }
 /* Layout tools come after the fold with the other placement tools; the panel has no own “Add media” while the stage shows its dashed place. */
-.scene-props .panel-tab-body > .answer-placement-more { order: 55; }
 /* (The panel keeps its own Add media: the stage's dashed place is a pointer shortcut, not reachable by keyboard.) */
 
 /* Tick boxes in the panel are the boards' switch rows: the words left, the switch right. Groups of tick boxes (what may be uploaded) are chips. */
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) { flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; gap: 12px; min-height: 0; padding: 2px 0; font: 500 .875rem/1.4 var(--ui-font); color: var(--ui-text); }
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox] { appearance: none; position: relative; flex: none; width: 36px !important; min-width: 36px; height: 22px !important; min-height: 0; margin: 0; border: 0; border-radius: 999px; background: var(--ui-border-strong); cursor: pointer; transition: background var(--ui-fast, .12s); }
-.editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform var(--ui-fast, .12s); }
+.editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform var(--ui-fast, .12s); margin: 0; border: 0; transform: translateX(0); }
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox]:checked { background: var(--ui-accent); }
 .editor .scene-editor .scene-props label.choice:not(.ed-checks .choice) > input[type=checkbox]:checked::after { transform: translateX(14px); }
 .editor .scene-editor .scene-props label.choice > input[type=checkbox]:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
@@ -439,7 +440,7 @@
    of round over the question, the question in a box of at most four lines, the answers as the room's own cards. Every
    text fits its box (presentation/fit-text.ts), so nothing runs over another part. */
 .scene-canvas .tv-screen { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen[data-question] { position: relative; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen[data-question] { position: relative; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
 .tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); margin: 0; min-height: calc(66 * var(--qu)); }
 .tv-screen[data-question] > .canvas-question-head .progress-line { margin: 0; color: var(--r-text); font-size: calc(19 * var(--qf)); font-weight: 700; white-space: nowrap; }
 .tv-screen[data-question] .q-screen-chip { font-variant-numeric: tabular-nums; }
@@ -450,9 +451,9 @@
 .tv-screen[data-question] > .canvas-countdown > .timer:not(.q-ring), .tv-screen[data-question] > .timer:not(.q-ring) { margin: 0; font-size: calc(26 * var(--qf)); white-space: nowrap; }
 .tv-screen[data-question] .timer.q-ring { display: grid; place-items: center; font-size: inherit; }
 /* The question: centred, at most 1100 wide and 160 high (four lines), shrunk to fit like the room's heading. */
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen[data-question] > .scene-composition { flex: none; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen[data-question] > .scene-composition { flex: none; }
 .tv-screen[data-question] .composition-copy { gap: calc(22 * var(--qu)); justify-items: center; }
-.tv-screen[data-question] .composition-copy > .canvas-box-frame:has(> .canvas-main-text) { width: min(100%, calc(1100 * var(--qu))); }
+.tv-screen[data-question] .composition-copy > :is(.canvas-box-frame:has(> .canvas-main-text), .canvas-main-text) { width: min(100%, calc(1100 * var(--qu))); }
 .scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text:not([data-fixed]) { max-height: calc(160 * var(--qu)); }
 .scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text { --slide-text-weight: 800;
   font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); line-height: 1.15; }
@@ -464,26 +465,29 @@
 /* Answers: the room's own cards (room.css .options-board, with the game's colours, finish and marks), in the board
    layout's sizes. A card the author moved keeps the same look; only its place, size and turn are its own. */
 /* In the middle of the room under the question, as the room's answers slot centres them (board QTv_tiles). */
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board { flex: none; margin-block: auto; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board.order { grid-template-columns: minmax(0, 1fr); }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.canvas-answer { position: relative; display: flex; align-items: center; gap: calc(18 * var(--qu)); height: calc(110 * var(--qu)); box-sizing: border-box; padding: calc(8 * var(--qu)) calc(28 * var(--qu));
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen > .tv-options.options-board { flex: none; margin-block: auto; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen > .tv-options.options-board[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen > .tv-options.options-board.order { grid-template-columns: minmax(0, 1fr); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board > li.canvas-answer { position: relative; display: flex; align-items: center; gap: calc(18 * var(--qu)); height: calc(110 * var(--qu)); box-sizing: border-box; padding: calc(8 * var(--qu)) calc(28 * var(--qu));
   border-radius: min(calc(22 * var(--qu)), var(--r-radius)); font-size: calc(34 * var(--qf)); font-weight: 800; line-height: 1.15; overflow-wrap: normal; }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board[data-columns="3"] > li.canvas-answer { height: calc(120 * var(--qu)); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board[data-columns="3"] > li.canvas-answer { height: calc(120 * var(--qu)); }
+/* A moved card has a place of its own on the slide: never a cell of the layer's grid (as a cell, each card moved after it
+   took a cell before it and pushed it down a row). */
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board > li.canvas-answer.scene-positioned-answer { position: absolute; }
 /* The empty slot a moved card leaves keeps the row's height. */
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.answer-slot-placeholder { height: calc(110 * var(--qu)); min-height: 0; padding: 0; }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board[data-columns="3"] > li.answer-slot-placeholder { height: calc(120 * var(--qu)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.canvas-answer > .answer-mark { font-size: calc(20 * var(--qf)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board > li.canvas-answer .canvas-answer-text { flex: 1 1 0; align-self: stretch; min-width: 0; display: grid; font-size: calc(1em * var(--fit)); --slide-text-weight: 800; color: inherit; border: 0; border-radius: 0; background: none; }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer .canvas-answer-text :is(.canvas-text-anchor, .canvas-text-reading, textarea),
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer .canvas-answer-text::after { align-self: stretch; padding: 0.1em 0.12em; min-height: 0; line-height: 1.15; color: inherit; text-align: start; white-space: pre-wrap; overflow-wrap: normal; }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer .canvas-answer-text > textarea { overflow: hidden; border: 0; background: none; box-shadow: none; }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio] { appearance: none; flex: none; display: grid; place-items: center; width: calc(42 * var(--qu)); height: calc(42 * var(--qu)); min-width: 18px; min-height: 18px; margin: 0; border: 2px solid rgb(255 255 255 / .75); border-radius: 50%; background: none; cursor: pointer; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board > li.answer-slot-placeholder { height: calc(110 * var(--qu)); min-height: 0; padding: 0; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board[data-columns="3"] > li.answer-slot-placeholder { height: calc(120 * var(--qu)); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board > li.canvas-answer > .answer-mark { font-size: calc(20 * var(--qf)); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board > li.canvas-answer .canvas-answer-text { flex: 1 1 0; align-self: stretch; min-width: 0; display: grid; font-size: calc(1em * var(--fit)); --slide-text-weight: 800; color: inherit; border: 0; border-radius: 0; background: none; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer .canvas-answer-text :is(.canvas-text-anchor, .canvas-text-reading, textarea),
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer .canvas-answer-text::after { align-self: stretch; padding: 0.1em 0.12em; min-height: 0; line-height: 1.15; color: inherit; text-align: start; white-space: pre-wrap; overflow-wrap: normal; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer .canvas-answer-text > textarea { overflow: hidden; border: 0; background: none; box-shadow: none; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer input[type=radio] { appearance: none; flex: none; display: grid; place-items: center; width: calc(42 * var(--qu)); height: calc(42 * var(--qu)); min-width: 18px; min-height: 18px; margin: 0; border: 2px solid rgb(255 255 255 / .75); border-radius: 50%; background: none; cursor: pointer; }
 .room.tiles-outline .scene-canvas .canvas-answer input[type=radio], .scene-canvas .room.tiles-outline .canvas-answer input[type=radio] { border-color: color-mix(in srgb, var(--r-text) 60%, transparent); }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:hover:not(:disabled) { border-color: currentColor; background: rgb(255 255 255 / .18); }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:checked { border-color: #fff; background: #fff; }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:checked::after { content: ''; width: 58%; height: 30%; margin-top: -12%; border: solid var(--option-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
-:is(.scene-editor, .simple-stage) .scene-canvas .canvas-answer input[type=radio]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer input[type=radio]:hover:not(:disabled) { border-color: currentColor; background: rgb(255 255 255 / .18); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer input[type=radio]:checked { border-color: #fff; background: #fff; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer input[type=radio]:checked::after { content: ''; width: 58%; height: 30%; margin-top: -12%; border: solid var(--option-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .canvas-answer input[type=radio]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* The same question layout in the other previews (Try this scene, Look & feel): the room's screen at the preview's size. */
 .preview:not(.scene-canvas) .tv-screen[data-question] { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1));
   position: relative; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); overflow: hidden; }
@@ -605,7 +609,7 @@
 .scene-props .field-problem { color: var(--ui-danger, #dc2626); }
 /* The picture's height limits (a share of the screen's height) count against the 1440 × 810 screen drawn here, not the
    editor's window, so a wide picture stays inside the screen as it does on the room's shared screen. */
-:is(.scene-editor, .simple-stage) .tv-screen[data-question] { --dvh: calc(8.1 * var(--qu)); }
+:is(.scene-editor, .simple-stage, .look-scene) .tv-screen[data-question] { --dvh: calc(8.1 * var(--qu)); }
 
 /* The panel of a selected canvas item (boards SceneCanvas, SceneCanvasAnswer, SceneCanvasPicture): a path back with Esc, then its settings. */
 .scene-editor .scene-props[data-item] { padding-top: 0; align-content: start; }
@@ -626,14 +630,14 @@
 .item-number { position: relative; display: flex; align-items: center; height: 38px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-panel); }
 .item-number:focus-within { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 22%, transparent); }
 .item-number-key { display: grid; place-items: center; width: 22px; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); }
-.editor .scene-props .item-number input:not([type=radio]):not([type=checkbox]) { flex: 1; width: auto; min-height: 0; border-radius: 0; min-width: 0; height: 100%; padding: 0 0 0 10px; border: 0; background: none; box-shadow: none; color: var(--ui-text); font: 400 .875rem/1 var(--ui-font); -moz-appearance: textfield; }
+.editor :is(.scene-props, .placement-menu) .item-number input:not([type=radio]):not([type=checkbox]) { flex: 1; width: auto; min-height: 0; border-radius: 0; min-width: 0; height: 100%; padding: 0 0 0 10px; border: 0; background: none; box-shadow: none; color: var(--ui-text); font: 400 .875rem/1 var(--ui-font); -moz-appearance: textfield; }
 .item-number input::-webkit-inner-spin-button, .item-number input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .item-number input:focus { outline: none; }
 .item-number input::placeholder { color: var(--ui-text); opacity: .9; }
 .item-number-unit { color: var(--ui-muted); font-size: .8125rem; }
-.editor .item-panel-body .item-restore { display: inline-flex; align-items: center; justify-self: start; gap: 6px; min-height: 28px; padding: 0 6px; margin-left: -6px; border: 0; border-radius: 6px; background: none; color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); }
-.editor .item-panel-body .item-restore:hover:not(:disabled) { background: var(--ui-hover); color: var(--ui-text); }
-.editor .item-panel-body .item-restore:disabled { opacity: .5; }
+.editor :is(.item-panel-body, .placement-menu) .item-restore { display: inline-flex; align-items: center; justify-self: start; gap: 6px; min-height: 28px; padding: 0 6px; margin-left: -6px; border: 0; border-radius: 6px; background: none; color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); }
+.editor :is(.item-panel-body, .placement-menu) .item-restore:hover:not(:disabled) { background: var(--ui-hover); color: var(--ui-text); }
+.editor :is(.item-panel-body, .placement-menu) .item-restore:disabled { opacity: .5; }
 .item-group { display: grid; gap: 6px; }
 .item-group .field-title { margin: 0; }
 .item-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -670,14 +674,14 @@
 
 /* A list of answers as the room draws it (room/question-stage.css): two columns of rows on the look's surface, the
    mark in the answer's colour, so eight long answers fit the screen in the editor as they do in the room. */
-:is(.scene-editor, .simple-stage) .scene-canvas .tv-screen > .tv-options.options-board[data-list],
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen > .tv-options.options-board[data-list],
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-list] { gap: calc(10 * var(--qu)) calc(16 * var(--qu)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board[data-list] > li:is(.canvas-answer, .answer-slot-placeholder),
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board[data-list] > li:is(.canvas-answer, .answer-slot-placeholder),
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-list] > li { gap: calc(14 * var(--qu)); height: calc(62 * var(--qu)); padding: calc(6 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board[data-list] > li.canvas-answer,
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board[data-list] > li.canvas-answer,
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-list] > li { background: var(--r-surface) !important; background-image: none !important; border: 0; color: var(--r-text); box-shadow: none; font-size: calc(24 * var(--qf)); font-weight: 700; }
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-list] > li { font-size: calc(24 * var(--qf) * var(--fit)); }
-:is(.scene-editor, .simple-stage) .scene-canvas .options-board[data-list] > li.canvas-answer > .answer-mark,
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .options-board[data-list] > li.canvas-answer > .answer-mark,
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-list] > li > .answer-mark { display: grid; place-items: center; width: calc(38 * var(--qu)); min-width: 0; height: calc(38 * var(--qu)); padding: 0; border: 0;
   border-radius: calc(10 * var(--qu)); color: var(--a-text); font-size: calc(18 * var(--qf)); font-weight: 800; order: 0; margin: 0; }
 :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+1) > .answer-mark { background: var(--a1); } :is(.scene-canvas, .preview) .options-board[data-list] > li:nth-child(8n+2) > .answer-mark { background: var(--a2); }
@@ -693,8 +697,8 @@
   background-size: calc(100% / var(--canvas-grid)) calc(100% * 16 / 9 / var(--canvas-grid));
 }
 /* Example: the switch in the canvas tools (pressed: the accent, as a selected segment). */
-.editor .scene-editor .scene-canvas-tools .canvas-example { display: inline-flex; align-items: center; gap: 6px; height: 34px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
-.editor .scene-editor .scene-canvas-tools .canvas-example[aria-pressed="true"] { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.editor .scene-editor .scene-canvas-tools :is(.canvas-example, .canvas-position) { display: inline-flex; align-items: center; gap: 6px; height: 34px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
+.editor .scene-editor .scene-canvas-tools :is(.canvas-example[aria-pressed="true"], .canvas-position[aria-expanded="true"]) { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent-text); }
 /* The line under the tools: hints in muted text; the Example and a warning as small badges. Always there, so the canvas does not jump. */
 .scene-editor .canvas-notes { display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; justify-content: center; gap: 8px; min-height: 24px; margin: -4px 0 0; font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
 .scene-editor .canvas-note { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 24px; padding: 0 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -705,3 +709,9 @@
 .scene-editor .canvas-note { flex: none; } .scene-editor .canvas-note.accent { flex: 0 1 auto; min-width: 0; }
 .scene-editor .canvas-note-hints { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .scene-editor.on-phone .canvas-notes { order: 2; }
+
+/* Position (owner, 13 Dec 2026): the menu in the bar above the canvas, for every scene type. */
+.placement-menu { display: grid; gap: 12px; width: min(320px, calc(100vw - 24px)); padding: 14px; border: 1px solid var(--ui-border); border-radius: 14px;
+  background: var(--ui-panel); box-shadow: 0 16px 40px rgb(0 0 0 / .22); color: var(--ui-text); font: 400 .875rem/1.4 var(--ui-font); }
+.placement-menu-head { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.placement-menu .hint { margin: 0; }

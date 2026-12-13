@@ -26,6 +26,18 @@ export async function openAnswers(tx: Transaction, sessionId: string, stage: Ans
   return { answerSources: runs };
 }
 
+/**
+ * What a card shows of one answer: its text (a quiz answer: the option's label), drawing, or picture or video
+ * (a song is left out). Null: nothing to show.
+ */
+export function cardContent(row: { value: unknown; asset: { id: string; kind: string } | null }, options: { key: string; label: string }[] = []): Card['content'] | null {
+  const value = SubmissionValueSchema.safeParse(row.value); if (!value.success) return null;
+  if (value.data.kind === 'text') return { kind: 'text', text: value.data.text };
+  if (value.data.kind === 'choice') { const key = value.data.choiceKey; const label = options.find(option => option.key === key)?.label; return label ? { kind: 'text', text: label } : null; }
+  if (row.asset?.kind === 'DRAWING') return { kind: 'drawing', assetId: row.asset.id };
+  return row.asset && row.asset.kind !== 'AUDIO' ? { kind: 'media', assetId: row.asset.id, mediaKind: row.asset.kind.toLowerCase() as 'image' | 'gif' | 'video' } : null;
+}
+
 /** Every card in order: the rounds in the scene's order, each round's answers in the order they came in. */
 async function answerCards(tx: Transaction, definition: GameDefinition, runIds: string[]): Promise<Card[]> {
   const cards: Card[] = [];
@@ -35,11 +47,7 @@ async function answerCards(tx: Transaction, definition: GameDefinition, runIds: 
     const options = source?.kind === 'collect' && source.input.kind === 'choice' ? source.input.options : [];
     const rows = await tx.submission.findMany({ where: { stageRunId: runId, slotKey: 'answer' }, select: { id: true, playerId: true, teamId: true, value: true, asset: { select: { id: true, kind: true } } }, orderBy: [{ receivedAt: 'asc' }, { id: 'asc' }] });
     for (const row of rows) {
-      const value = SubmissionValueSchema.safeParse(row.value); if (!value.success) continue;
-      const content: Card['content'] | null = value.data.kind === 'text' ? { kind: 'text', text: value.data.text }
-        : value.data.kind === 'choice' ? (label => label ? { kind: 'text' as const, text: label } : null)(options.find(option => option.key === (value.data as { choiceKey: string }).choiceKey)?.label)
-        : row.asset?.kind === 'DRAWING' ? { kind: 'drawing', assetId: row.asset.id }
-        : row.asset && row.asset.kind !== 'AUDIO' ? { kind: 'media', assetId: row.asset.id, mediaKind: row.asset.kind.toLowerCase() as 'image' | 'gif' | 'video' } : null;
+      const content = cardContent(row, options);
       if (content) cards.push({ submissionId: row.id, content, ...(row.playerId ? { playerId: row.playerId } : {}), ...(row.teamId ? { teamId: row.teamId } : {}) });
     }
   }

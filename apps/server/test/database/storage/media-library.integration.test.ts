@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../../src/app.js';
 import { readConfig } from '../../../src/config.js';
 import { sniffLibrary } from '../../../src/assets/library.js';
+import { writeXlsx } from '../../../src/assets/sheets.js';
+import { SHEET_TYPES } from '@party/contracts';
 import { db } from '../game-fixture.js';
 
 const ownerToken = 'm'.repeat(43);
@@ -84,6 +86,32 @@ describe('the media library', () => {
     const part = await app.inject({ method: 'GET', url: `/api/media/${id}`, headers: { host: '127.0.0.1:4173', range: 'bytes=3-9' } });
     expect(part.statusCode).toBe(206); expect(part.rawPayload.equals(mp3.subarray(3, 10))).toBe(true);
     expect((await app.inject({ method: 'GET', url: `/api/media/${randomUUID()}`, headers: { host: '127.0.0.1:4173' } })).statusCode).toBe(404);
+  });
+
+  it('keeps spreadsheets of answers with their answers, for the owner and editors only', async () => {
+    const csv = Buffer.from('Name,Secret talent\nZoë,Juggling\n');
+    const entries = [{ name: 'Zoë', question: 'Secret talent', text: 'Juggling' }];
+    const added = await json('POST', '/api/host/media/sheet', { file: { name: 'answers.csv', data: csv.toString('base64') }, entries });
+    expect(added.json().data).toMatchObject({ kind: 'sheet', name: 'answers.csv', answers: 1, contentType: 'text/csv', byteSize: csv.length });
+    const id = added.json().data.id as string;
+    const stored = await db.client.gameMedia.findUniqueOrThrow({ where: { id } });
+    expect(stored.answers).toEqual([expect.objectContaining({ ...entries[0], id: expect.any(String), personId: expect.any(String) })]);
+    expect((await json('GET', '/api/host/media')).json().data.items).toContainEqual(expect.objectContaining({ id, kind: 'sheet', answers: 1 }));
+    // Not a scene's media: never served to rooms; downloaded by the owner under its own name.
+    expect((await app.inject({ method: 'GET', url: `/api/media/${id}`, headers: { host: '127.0.0.1:4173' } })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: `/api/host/media/${id}/download`, headers: headers() })).statusCode).toBe(401);
+    const download = await app.inject({ method: 'GET', url: `/api/host/media/${id}/download`, headers: { ...headers(), cookie: await ownerCookie() } });
+    expect(download.statusCode).toBe(200); expect(download.rawPayload.equals(csv)).toBe(true);
+    expect(download.headers['content-disposition']).toContain('attachment; filename="answers.csv"');
+    // Neither a picture nor without answers.
+    expect((await json('POST', '/api/host/media/sheet', { file: { name: 'x.csv', data: png.toString('base64') }, entries })).json().error.code).toBe('UNSUPPORTED_MEDIA');
+    expect((await json('POST', '/api/host/media/sheet', { file: { name: 'x.csv', data: csv.toString('base64') }, entries: [] })).json().error.code).toBe('INVALID_COMMAND');
+    // An Excel file (its content type is the longest the library keeps).
+    const xlsx = writeXlsx('Answers', [['Name', 'Secret talent'], ['Zoë', 'Juggling']]);
+    expect((await json('POST', '/api/host/media/sheet', { file: { name: 'answers.xlsx', data: xlsx.toString('base64') }, entries })).json().data)
+      .toMatchObject({ kind: 'sheet', contentType: SHEET_TYPES.xlsx, byteSize: xlsx.length, answers: 1 });
+    // A plain upload of a CSV is refused: it goes in with its answers.
+    expect((await upload(csv, 'answers.csv')).json().error.code).toBe('UNSUPPORTED_MEDIA');
   });
 
   it('shares uploaded and imported font files with visitors while reserving uploads for editors', async () => {

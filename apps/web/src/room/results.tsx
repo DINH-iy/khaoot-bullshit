@@ -279,14 +279,16 @@ export function leaderLine(state: RoomSnapshot): string {
 }
 
 /** The standings. `compact`: the small floating card (no heading or note, small faces). */
-export function Scoreboard({ state, disabled, send, compact = false, reactions }: { state: RoomSnapshot; disabled: boolean; send: Send; compact?: boolean; reactions?: ReactionStore | undefined }) {
+/** `onScreen`: the host put the scores on the shared screen between rounds; it looks like a scoreboard scene of the players (board RTv_scores).
+ * `correct`: the host may correct scores here (not in the host's preview of the screen: the Scores tab has it). */
+export function Scoreboard({ state, disabled, send, compact = false, onScreen = false, correct = true, reactions }: { state: RoomSnapshot; disabled: boolean; send: Send; compact?: boolean; onScreen?: boolean; correct?: boolean; reactions?: ReactionStore | undefined }) {
   const t = useText(); const g = useTexts('growing-lists');
   const recent = useReactions(reactions);
   const bubbles = new Map(recent.map(reaction => [reaction.playerId, reaction]));
   const [edit, setEdit] = useState(''); const [correcting, setCorrecting] = useState(false);
   const [playerId, setPlayerId] = useState('');
   // A Points this round scene (board RTv_points): the last scored round's points instead of the totals, most first.
-  const roundScene = state.view.stage?.status === 'ACTIVE' && state.view.stage.scoreboard?.round === true;
+  const roundScene = !onScreen && state.view.stage?.status === 'ACTIVE' && state.view.stage.scoreboard?.round === true;
   const totals = new Map((roundScene ? state.view.lastAwards ?? [] : state.view.standings).map(row => [row.playerId, row.amountMilli]));
   const rows = [...new Set([...state.players.map(player => player.id), ...totals.keys()])].map(id => ({ id, name: nameOf(state, id), milli: totals.get(id) ?? '0' }))
     .sort((a, b) => { const difference = BigInt(b.milli) - BigInt(a.milli); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); });
@@ -307,14 +309,14 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
   const finished = state.view.status === 'FINISHED';
   // A scoreboard scene puts the standings centre stage, with its own heading and selection.
   const scene = state.view.stage?.status === 'ACTIVE' ? state.view.stage.scoreboard : null;
-  const players = !scene || scene.show !== 'teams'; const teams = (!scene || scene.show !== 'players') && !roundScene;
+  const players = onScreen || !scene || scene.show !== 'teams'; const teams = !onScreen && (!scene || scene.show !== 'players') && !roundScene;
   // On the shared screen a big room shows two columns and “and N more”; the host and the phones list everyone.
   const layout = scoreboardLayout(rows.length, state.role === 'display' && !compact);
   // On a phone placed below the top nine: the top nine, then your own row under them (board RPhone_scores); the Scores button lists everyone.
   const pinOwn = state.role === 'player' && !compact && ownIndex >= 9; const shown = pinOwn ? 9 : layout.shown;
   if (state.view.status === 'LOBBY' || (!rows.length && !state.view.teamStandings.length)) return null;
-  return <section aria-labelledby="scores-heading" className={scene ? 'scoreboard-scene' : compact ? 'scoreboard-compact' : undefined}><h2 id="scores-heading" className={compact ? 'visually-hidden' : undefined}>{scene ? state.view.stage!.prompt : finished ? t('scores.final') : t('scores.title')}</h2>
-    {scene && teams && !state.view.teamStandings.length && scene.show === 'teams' && <p>{p('noTeams')}</p>}
+  return <section aria-labelledby="scores-heading" className={scene || onScreen ? 'scoreboard-scene' : compact ? 'scoreboard-compact' : undefined}><h2 id="scores-heading" className={compact ? 'visually-hidden' : undefined}>{scene && !onScreen ? state.view.stage!.prompt : finished ? t('scores.final') : t('scores.title')}</h2>
+    {scene && !onScreen && teams && !state.view.teamStandings.length && scene.show === 'teams' && <p>{p('noTeams')}</p>}
     {/* The scoreboard itself (boards RTv_scores, RTv_scores40, RPhone_scores); the small floating card keeps its short rows. */}
     {players && !compact && <ol className={`scoreboard sb${layout.columns === 2 ? ' scoreboard-two' : ''}`} data-rows={Math.min(rows.length, shown)}>{rows.slice(0, shown).map((row, index) => line(row, index))}</ol>}
     {players && pinOwn && <ol className="scoreboard sb sb-you" start={ownIndex + 1}>{line(rows[ownIndex]!, ownIndex)}</ol>}
@@ -324,7 +326,7 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
     )}</ol>}
     {players && layout.more > 0 && <p className="scoreboard-more">{g('andMore', { count: layout.more })} · {g('ownPlace')}</p>}
     {teams && <TeamStandings state={state} bars={state.role === 'display' && scene?.show === 'teams' && !finished} />}
-    {state.role === 'host' && players && rows.length > 0 && !roundScene && <>
+    {state.role === 'host' && correct && players && rows.length > 0 && !roundScene && <>
       <button className="small-button ghost" aria-expanded={correcting} onClick={() => { if (!correcting && selected) setPlayerId(selected.id); setCorrecting(!correcting); }}>{p(correcting ? 'doneCorrecting' : 'correctScores')}</button>
       {correcting && selected && <form className="score-correction" onSubmit={event => {
         event.preventDefault();
@@ -336,6 +338,6 @@ export function Scoreboard({ state, disabled, send, compact = false, reactions }
         <button className="primary" disabled={disabled || !milli || milli === '0'}>{p('correctScore')}</button>
       </form>}
     </>}
-    {!finished && !compact && <p>{t('scores.note')}</p>}
+    {!finished && !compact && !onScreen && <p>{t('scores.note')}</p>}
   </section>;
 }

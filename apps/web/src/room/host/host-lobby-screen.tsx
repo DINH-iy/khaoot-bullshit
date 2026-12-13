@@ -4,7 +4,7 @@ import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
 import { useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
 import { roomApi } from '../api.js';
-import { HostMusicControls } from '../host-music-controls.js';
+import { HostMusicPanel } from '../host-music-controls.js';
 import { HostPhonePicker, PlayerTools } from '../host-player-list.js';
 import { ExpectedPeople } from '../room-people.js';
 import { JoinQr, publicJoinUrl } from '../join-qr.js';
@@ -28,7 +28,7 @@ type T = Translate<TextKeyOf<'host-lobby'>>;
  */
 export function HostLobbyScreen({ connectionMenu, state, disabled, connection, menu, send, onError, start, onSettings, onInvite, requests, benchHref, music, playersRef, className, style, rootRef, children }: {
   state: RoomSnapshot; disabled: boolean; connection: { ok: boolean; slow: boolean }; menu: readonly MenuItem[]; send: Send; onError: (message: string) => void;
-  start: HostStep | null; onSettings: (tab?: 'sound' | 'waiting') => void; onInvite: () => void; requests: ReactNode; benchHref: string | undefined;
+  start: HostStep | null; onSettings: (tab?: 'sound' | 'waiting' | 'host') => void; onInvite: () => void; requests: ReactNode; benchHref: string | undefined;
   connectionMenu?: ReactNode; music: MusicProgress | null | undefined; playersRef?: Ref<HTMLDivElement>; className: string; style?: CSSProperties | undefined; rootRef?: Ref<HTMLElement>; children?: ReactNode;
 }) {
   const t = useTexts('host-lobby'); const hr = useTexts('host-room'); const g = useTexts('growing-lists');
@@ -85,7 +85,7 @@ export function HostLobbyScreen({ connectionMenu, state, disabled, connection, m
         {start && <button type="button" className="hl-start" disabled={disabled || start.blocked} onClick={start.run}>
           <span className="hl-start-main"><Icon name="play" size={18} />{start.label}<kbd aria-hidden="true">{t('space')}</kbd></span>
           <span className="hl-start-sub">{first ? t('startFirst', { players: count, name: rowName(first, hr) }) : count}</span></button>}
-        <LobbyChecks state={state} music={music} onScreen={onInvite} onError={onError} t={t} />
+        <LobbyChecks state={state} music={music} onScreen={onInvite} onError={onError} onBefore={() => onSettings('host')} t={t} />
         <button type="button" className="hl-code-card" onClick={onInvite}>
           <span className="hl-code-qr"><JoinQr origin={location.origin} roomCode={state.roomCode} link={false} copy={false} /></span>
           <span className="hl-code-text"><small>{t('codeShare')}</small><strong>{formatRoomCode(state.roomCode)}</strong></span></button>
@@ -147,7 +147,7 @@ function LobbyRow({ player, fresh, state, disabled, send, onError, t }: { player
 }
 
 /** What is ready before the start (board LobbyHost): the shared screen, the music (with its controls behind *Change*), anyone reconnecting, the side games. */
-function LobbyChecks({ state, music, onScreen, onError, t }: { state: RoomSnapshot; music: MusicProgress | null | undefined; onScreen: () => void; onError: (message: string) => void; t: T }) {
+function LobbyChecks({ state, music, onScreen, onError, onBefore, t }: { state: RoomSnapshot; music: MusicProgress | null | undefined; onScreen: () => void; onError: (message: string) => void; onBefore: () => void; t: T }) {
   const away = state.players.filter(player => !player.connected);
   const { open, setOpen, box } = useAnchored();
   const track = state.view.music?.playlist[0]?.title;
@@ -159,8 +159,11 @@ function LobbyChecks({ state, music, onScreen, onError, t }: { state: RoomSnapsh
     {state.view.music && <Check ok={s.music !== false} title={t(s.music !== false ? 'musicOn' : 'musicOff')}
       sub={s.music !== false ? (track ? t('musicLine', { track, volume: s.musicVolume }) : `${s.musicVolume}%`) : t('musicLineOff')}
       action={<div ref={box} className="hr-anchor"><button type="button" className="hl-act" aria-expanded={open} onClick={() => setOpen(!open)}>{t('change')}</button>
-        {open && <div className="hr-pop hl-music-pop" role="dialog" aria-label={t('musicOn')}><HostMusicControls key={state.view.sessionId} state={state} progress={music} onError={onError} /></div>}</div>} />}
+        {open && <div className="hr-pop hl-music-pop" role="dialog" aria-label={t('musicOn')}><HostMusicPanel key={state.view.sessionId} state={state} progress={music} onError={onError} /></div>}</div>} />}
     {away.length > 0 && <Check ok={false} title={away.length === 1 ? t('away', { name: away[0]!.displayName }) : t('awayMany', { count: away.length })} sub={t('awaySub')} />}
+    {/* Who wrote this? with answers from before the game: whether they are uploaded yet (Room settings → Host). */}
+    {state.beforeAnswers && <Check ok={state.beforeAnswers.count > 0} title={state.beforeAnswers.count ? t('beforeIn', { count: state.beforeAnswers.count, people: state.beforeAnswers.names.length }) : t('beforeNone')}
+      sub={t('beforeSub')} action={<button type="button" className="hl-act" onClick={onBefore}>{state.beforeAnswers.count ? t('change') : t('beforeUpload')}</button>} />}
     <Check ok title={t(!s.sideGames ? 'sideOff' : s.chips ? 'sideChips' : 'sideOn')} sub={t(!s.sideGames ? 'sideOffSub' : s.chips ? 'withChips' : 'noChips')} />
   </ul>;
 }

@@ -169,11 +169,15 @@ test('Suggest a fit lets a question that gets small keep its size, in one step t
   const answer = canvas.locator('li.canvas-answer').nth(3);
   await answer.locator('textarea').fill(LONG_ANSWER);
   await page.getByRole('toolbar', { name: 'Answer 4 tools' }).getByRole('button', { name: 'Place freely' }).click();
-  const side = page.locator('.scene-props');
+  // Its size in the Position menu above the canvas (owner, 13 Dec 2026), which opens on the selected answer.
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
+  const side = page.getByRole('dialog', { name: 'Position' });
+  await expect(side.getByRole('combobox', { name: 'Item' })).toHaveText('Answer 4');
   for (const [name, value] of [['Answer width (%)', '20'], ['Minimum answer height (%)', '9']] as const) {
     const field = side.getByRole('spinbutton', { name, exact: true });
     await field.fill(value); await field.press('Enter');
   }
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
   await expect(canvas.locator('li.canvas-answer[data-small]')).toHaveCount(1);
   await expect(problem).toContainText('The answers get small on the screen');
   await problem.getByRole('button', { name: 'Suggest a fit' }).click();
@@ -228,4 +232,28 @@ test('Reset position and Reset layout put moved items back, and Undo brings them
   await page.keyboard.press('Enter');
   await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(0);
   await expect(canvas.locator('.scene-positioned-answer')).toHaveCount(0);
+});
+
+test('moving one answer leaves an answer moved before it where it was', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { gameId } = await importQuiz(page, baseURL!, 'Which planet has rings?', ['Saturn', 'Mercury', 'Venus', 'Mars']);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const canvas = page.locator('.scene-canvas');
+  const answer = (number: number) => canvas.locator('[data-canvas-answer-key]').filter({ has: page.locator(`textarea[aria-label="Answer option ${number}"]`) });
+  const nudge = async (number: number, key: string) => {
+    await answer(number).locator('textarea').click();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press(key);
+    await expect(answer(number)).toHaveClass(/scene-positioned-answer/);
+  };
+  // Answer D down, then answer B (above it) up: D stays where it was put.
+  await nudge(4, 'Shift+ArrowDown');
+  await page.waitForTimeout(300);
+  const before = (await answer(4).boundingBox())!;
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  await nudge(2, 'Shift+ArrowUp');
+  await page.waitForTimeout(300);
+  const after = (await answer(4).boundingBox())!;
+  expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
 });

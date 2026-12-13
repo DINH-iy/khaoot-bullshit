@@ -5,6 +5,8 @@ import type { IconName } from '../presentation/icons.js';
 import { Button } from '../ui/button.js';
 import { Dialog } from '../ui/dialog.js';
 import { useTexts, type TextKeyOf } from '../i18n/texts.js';
+import { AvatarStack } from '../ui/avatar-stack.js';
+import { editorName, useGameActivity, useShortDate } from './game-activity.js';
 
 /** Who made a game, as the one looking reads it: by you, by Sam, or by the owner (games without an author are the owner's). */
 export function madeBy(game: { author?: { name: string; you: boolean } | null | undefined }, viewerIsOwner: boolean, s: (key: 'byYou' | 'byAuthor' | 'byOwner', values?: { name: string }) => string) {
@@ -64,7 +66,9 @@ export function OpenRooms({ rooms, busy, onReturn, onClose }: { rooms: Room[]; b
 type Card = {
   id: string; title: string; description?: string; features: Feature[]; colors?: Colors | undefined; badge?: string;
   stageCount?: number | undefined; minutes?: number | undefined; timed?: boolean | undefined; branches?: boolean | undefined;
-  by?: string | undefined; open?: (() => void) | undefined; secondary?: { label: string; run: () => void } | undefined; extra?: { label: string; run: () => void } | undefined; note?: string | undefined;
+  by?: string | undefined; open?: (() => void) | undefined;
+  // Your games: when it was last saved (and by whom), and who has it open in the editor now.
+  edited?: { at: string; text: string; by?: string | undefined } | undefined; editors?: string[] | undefined; secondary?: { label: string; run: () => void } | undefined; extra?: { label: string; run: () => void } | undefined; note?: string | undefined;
 };
 
 /**
@@ -84,13 +88,17 @@ export function GameGrid({ builtIn, mine, busy, owner = false, onOpenBuiltIn, on
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, []);
   // Every game of yours, drafts too (as before the redesign): a draft says so on its cover and its panel says how to play it.
-  const mineCards: Card[] = mine.map(game => ({
+  // When each of your games was last saved, and who has it open in the editor now (as on Your games).
+  const activity = useGameActivity(mine.length > 0); const shortDate = useShortDate();
+  const mineCards: Card[] = mine.map(game => { const status = activity.get(game.gameId); const latest = status && status.updatedAt >= game.updatedAt ? status : game; return {
     id: `mine:${game.gameId}`, title: game.title, features: game.card?.features ?? [], colors: game.card?.colors,
     ...(game.published ? {} : { badge: t('notPublished') }),
     stageCount: game.card?.stageCount, minutes: game.card?.minutes, timed: game.card?.timed, branches: game.card?.branches, by: madeBy(game, owner, s),
     open: onOpenMine && game.published ? () => onOpenMine(game.gameId) : undefined,
     secondary: (game.can ?? []).includes('game.edit') ? { label: t('edit'), run: () => location.assign(`/?edit=${game.gameId}`) } : undefined,
-  }));
+    edited: { at: latest.updatedAt, text: shortDate(latest.updatedAt), by: latest.lastEditor ? s('byAuthor', { name: editorName(latest.lastEditor) }) : undefined },
+    editors: (status?.openEditors ?? []).map(editorName),
+  }; });
   const builtInCards: Card[] = builtIn.map(game => ({
     id: `builtin:${game.key}`, title: game.title, description: game.description, features: game.features, colors: game.colors,
     ...(game.custom?.inUse ? { badge: t('versionBadge') } : {}), stageCount: game.stageCount, minutes: game.minutes, timed: game.timed, branches: game.branches,
@@ -138,8 +146,20 @@ function GameCard({ card, selected, onSelect }: { card: Card; selected: boolean;
     <Cover card={card} />
     {/* On a phone the cover sits on the left and the title moves here (board HostPhone); the cover's title still names the button. */}
     <span className="host-card-body"><span className="host-card-title" aria-hidden="true"><strong>{card.title}</strong>{card.badge && <em>{card.badge}</em>}</span>{card.by && <small className="host-card-by"><Icon name="pencil" size={12} />{card.by}</small>}{meta && <small>{meta}</small>}
+      <CardActivity card={card} />
       {tags.length > 0 && <span className="host-card-tags">{tags.map(feature => <span key={feature}>{t(FEATURES[feature].label)}</span>)}{more > 0 && <span className="more">+{more}</span>}</span>}</span>
   </button>;
+}
+
+/** When your game was last saved, and the faces of whoever has it open in the editor now. */
+function CardActivity({ card }: { card: Card }) {
+  const t = useTexts('hosting'); const g = useTexts('host-games-table');
+  if (!card.edited && !card.editors?.length) return null;
+  return <small className="host-card-activity">
+    {card.edited && <time dateTime={card.edited.at} title={card.edited.by}>{t('editedWhen', { date: card.edited.text })}</time>}
+    {card.editors && card.editors.length > 0 && <span className="host-card-editors" title={g('editingLabel', { names: card.editors.join(', ') })}>
+      <AvatarStack people={card.editors.map(name => ({ name }))} size={20} max={3} /><span className="visually-hidden">{g('editingLabel', { names: card.editors.join(', ') })}</span></span>}
+  </small>;
 }
 
 /** The picked game (canvas board HostBar): cover, what it is, rounds · time · timing, what is in it, then Open room and its other actions. */
@@ -151,6 +171,7 @@ function GamePanel({ card, busy, onClose }: { card: Card; busy: boolean; onClose
     <div className="host-panel-cover"><Cover card={card} large /><button type="button" className="host-panel-close" aria-label={t('closePanel')} onClick={onClose}><Icon name="x" size={18} /></button></div>
     <div className="host-panel-body">
       {card.by && <p className="host-panel-by"><Icon name="pencil" size={14} />{card.by}</p>}
+      <CardActivity card={card} />
       {card.description && <p className="host-panel-text">{card.description}</p>}
       {card.stageCount !== undefined && <dl className="host-panel-stats">
         <div><dt>{t('rounds')}</dt><dd>{card.branches ? t('upTo', { count: card.stageCount }) : card.stageCount}</dd></div>

@@ -1,6 +1,7 @@
 import { SettingRow, SettingToggle, Stepper } from './setting-toggle.js';
 import { RoomChat } from './chat.js';
 import { RoomWords } from './room-words.js';
+import { BeforeAnswers } from './before-answers.js';
 import { useState, type ReactNode } from 'react';
 import { GET_READY_MAX, MAX_OPEN_INVITES, REACTIONS, formatRoomCode, musicMixDefaults, type MusicMix, type PublicMusic, type RoomSnapshot } from '@party/contracts';
 import { MixLevels, RoundSoundControls } from './audio-controls.js';
@@ -97,6 +98,7 @@ export function RoomSettings({ state, sessionId, onError, onSaved, part, actions
       {host && <SettingToggle label={chat('enable')} hint={t('chatSub')} checked={shown.chat === true} disabled={off} onChange={value => change('chat', value)}>
         {state.settings.chat && <ChatModeration state={state} />}
       </SettingToggle>}
+      {host && <BeforeAnswers state={state} sessionId={sessionId} />}
       {host && <RoomWords state={state} sessionId={sessionId} />}
     </>;
   } else if (part === 'waiting') {

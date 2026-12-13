@@ -13,8 +13,13 @@ export interface Located { nodeKey: string; stage: StageDefinition; index: numbe
 
 const nodeOf = (definition: GameDefinition, key: string): Node | undefined => definition.nodes.find(node => node.key === key);
 export const outgoing = (definition: GameDefinition, nodeKey: string): Edge[] => definition.edges.filter(edge => edge.from === nodeKey);
-const playOf = (definition: GameDefinition, stage: StageDefinition) => stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' || stage.kind === 'duel' || stage.kind === 'teams' ? null : stage.play ?? definition.play ?? { kind: 'solo' as const };
+const playOf = (definition: GameDefinition, stage: StageDefinition) => stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' || stage.kind === 'duel' || stage.kind === 'teams' ? null : stage.play ?? definition.play ?? { kind: 'solo' as const };
 
+/** The rounds a stage keeps without names until it is done: a vote's source, a Who wrote this?'s rounds. */
+/** The rounds a stage shows later, whose answers stay hidden (and without names) until then. */
+export const heldSources = (stage: StageDefinition) => stage.kind === 'vote' ? [stage.source] : stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' ? stage.sources : [];
+/** Held by a stage that shows the names on its answers (Most likely to… shows the statements only). */
+const naming = (stage: StageDefinition) => stage.kind === 'mostlikely' ? [] : heldSources(stage);
 /** Every stage of every node, in definition order (not a route). */
 export const allStages = (definition: GameDefinition) => definition.nodes.flatMap(node => node.stages.map((stage, index) => ({ nodeKey: node.key, stage, index })));
 export function locateStage(definition: GameDefinition, nodeKey: string, stageKey: string): Located | null {
@@ -138,9 +143,12 @@ export function graphIssues(definition: GameDefinition): GraphIssue[] {
   const stagesById = new Map(allStages(definition).map(entry => [`${entry.nodeKey}/${entry.stage.key}`, entry.stage]));
   // Forward pass: which stages have certainly run, whether game teams are defined, and whether a lineup was formed.
   const after = new Map<string, { seen: Set<string>; maybe: Set<string>; teams: boolean; formed: boolean }>();
-  // The votes on each round (as `node/stage`): names on its answers before one of them has run would spoil it.
-  const votesOn = new Map<string, string[]>();
-  for (const { nodeKey, stage } of allStages(definition)) if (stage.kind === 'vote') { const id = `${stage.source.nodeKey}/${stage.source.stageKey}`; votesOn.set(id, [...votesOn.get(id) ?? [], `${nodeKey}/${stage.key}`]); }
+  // The votes (and Who wrote this? scenes) on each round, as `node/stage`: names on its answers before one of them has run would spoil it.
+  const votesOn = new Map<string, string[]>(); const guessedIn = new Set<string>();
+  for (const { nodeKey, stage } of allStages(definition)) for (const source of naming(stage)) {
+    const id = `${source.nodeKey}/${source.stageKey}`; votesOn.set(id, [...votesOn.get(id) ?? [], `${nodeKey}/${stage.key}`]);
+    if (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') guessedIn.add(id);
+  }
   for (const key of order) {
     if (!reached.has(key)) continue;
     const before = predecessors(key).map(from => after.get(from)!);
@@ -153,6 +161,25 @@ export function graphIssues(definition: GameDefinition): GraphIssue[] {
       if (stage.kind === 'vote') {
         const id = `${stage.source.nodeKey}/${stage.source.stageKey}`; const source = stagesById.get(id);
         if (!seen.has(id) || !source || source.kind !== 'collect' || !['text', 'media', 'drawing'].includes(source.input.kind) || source.scoring.kind !== 'none') fail('Invalid vote source', key);
+      }
+      // Who wrote this?: rounds that have certainly run, with answers players wrote, that the host does not score
+      // (its names wait for the last card, so nothing else may name them: not a vote, not another Who wrote this?).
+      if (stage.kind === 'whowrote') for (const from of stage.sources) {
+        const id = `${from.nodeKey}/${from.stageKey}`; const source = stagesById.get(id);
+        if (!seen.has(id) || !source || source.kind !== 'collect' || !['text', 'media', 'drawing'].includes(source.input.kind) || source.scoring.kind !== 'none') fail('Invalid Who wrote this? source', key);
+        else if (votesOn.get(id)!.length > 1) fail('Who wrote this? uses a round that is also voted on', key);
+      }
+      // Quiz about a player: rounds that have certainly run, where players typed answers about themselves, without points;
+      // nothing else may name them before its last card.
+      if (stage.kind === 'aboutplayer') for (const from of stage.sources) {
+        const id = `${from.nodeKey}/${from.stageKey}`; const source = stagesById.get(id);
+        if (!seen.has(id) || !source || source.kind !== 'collect' || source.input.kind !== 'text' || source.scoring.kind !== 'none') fail('Invalid quiz about a player source', key);
+        else if (votesOn.get(id)!.length > 1) fail('Quiz about a player uses a round that is also voted on', key);
+      }
+      // Most likely to…: statements players typed in rounds that have certainly run, without points.
+      if (stage.kind === 'mostlikely') for (const from of stage.sources) {
+        const id = `${from.nodeKey}/${from.stageKey}`; const source = stagesById.get(id);
+        if (!seen.has(id) || !source || source.kind !== 'collect' || source.input.kind !== 'text' || source.scoring.kind !== 'none') fail('Invalid most likely to source', key);
       }
       if (stage.kind === 'answers') for (const from of stage.sources) {
         const id = `${from.nodeKey}/${from.stageKey}`; const source = stagesById.get(id);
@@ -173,11 +200,10 @@ export function graphIssues(definition: GameDefinition): GraphIssue[] {
     }
     after.set(key, { seen, maybe, teams, formed });
   }
-  // A vote source stays anonymous until its vote, so every path from it must reach that vote.
-  const sources = new Set(allStages(definition).flatMap(({ stage }) => stage.kind === 'vote' ? [`${stage.source.nodeKey}/${stage.source.stageKey}`] : []));
-  for (const id of sources) {
+  // A vote source stays anonymous until its vote (or Who wrote this?), so every path from it must reach one.
+  for (const id of votesOn.keys()) {
     const [sourceNode, sourceStage] = id.split('/') as [string, string];
-    const votesIn = (key: string, fromIndex: number) => nodeOf(definition, key)!.stages.slice(fromIndex).some(stage => stage.kind === 'vote' && `${stage.source.nodeKey}/${stage.source.stageKey}` === id);
+    const votesIn = (key: string, fromIndex: number) => nodeOf(definition, key)!.stages.slice(fromIndex).some(stage => naming(stage).some(source => `${source.nodeKey}/${source.stageKey}` === id));
     const covered = new Map<string, boolean>();
     for (const key of [...order].reverse()) {
       const next = outgoing(definition, key).map(edge => covered.get(edge.to) ?? false);
@@ -185,7 +211,7 @@ export function graphIssues(definition: GameDefinition): GraphIssue[] {
     }
     const index = nodeOf(definition, sourceNode)?.stages.findIndex(stage => stage.key === sourceStage) ?? -1;
     const next = outgoing(definition, sourceNode).map(edge => covered.get(edge.to) ?? false);
-    if (index >= 0 && !(votesIn(sourceNode, index + 1) || (next.length > 0 && next.every(Boolean)))) fail('Vote source may never be revealed', sourceNode);
+    if (index >= 0 && !(votesIn(sourceNode, index + 1) || (next.length > 0 && next.every(Boolean)))) fail(guessedIn.has(id) ? 'Who wrote this? source may never be revealed' : 'Vote source may never be revealed', sourceNode);
   }
   return [...issues.values()];
 }

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { DraftSchema, GameActivitySchema, type DefinitionIssue, type GameActivity, type GameEditor, type HostMenu } from '@party/contracts';
+import { DraftSchema, type DefinitionIssue, type HostMenu } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
-import { useLanguage } from '../i18n/language.js';
 import { translate, useTexts } from '../i18n/texts.js';
 import { HostDialog } from './host-dialog.js';
 import { ImportGame } from './import-game.js';
@@ -11,6 +10,7 @@ import { Icon, type IconName } from '../presentation/icons.js';
 import { AvatarStack } from '../ui/avatar-stack.js';
 import { Dialog } from '../ui/dialog.js';
 import { coverBackground, madeBy } from './host-games.js';
+import { editorName, useGameActivity, useShortDate } from './game-activity.js';
 
 // The page's own words (boards HostGames, HostPhoneGames). English only for now (OPEN_POINTS.md, language pass).
 const failures = { REVISION_CONFLICT: 'changedElsewhere', INVALID_DEFINITION: 'stillProblems', NOT_FOUND: 'publishFirst' } as const;
@@ -18,49 +18,6 @@ const explain = (cause: unknown) => translate('hosting', failures[(cause instanc
 type Game = HostMenu['myGames'][number];
 type BuiltIn = HostMenu['games'][number];
 type Tab = 'mine' | 'shared' | 'builtIn';
-
-function useGameActivity(enabled: boolean) {
-  const [activity, setActivity] = useState<Map<string, GameActivity>>(() => new Map());
-  useEffect(() => {
-    if (!enabled) return;
-    let canceled = false;
-    let pending = false;
-    const refresh = async () => {
-      if (document.hidden || pending) return;
-      pending = true;
-      try {
-        const data = GameActivitySchema.parse(await roomApi('/api/host/games/activity'));
-        if (!canceled) setActivity(new Map(data.map(game => [game.gameId, game])));
-      } catch {
-        if (!canceled) setActivity(current => new Map([...current].map(([id, game]) => [id, { ...game, openEditors: [] }])));
-      } finally { pending = false; }
-    };
-    void refresh();
-    const interval = window.setInterval(refresh, 20_000);
-    document.addEventListener('visibilitychange', refresh);
-    window.addEventListener('focus', refresh);
-    return () => {
-      canceled = true;
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', refresh);
-      window.removeEventListener('focus', refresh);
-    };
-  }, [enabled]);
-  return activity;
-}
-
-/** Short dates as on the board: “Today, 09:12”, “Yesterday”, “24 Nov”, and the year only when it is not this year. */
-function useShortDate() {
-  const language = useLanguage(); const g = useTexts('host-games-table');
-  return (iso: string) => {
-    const date = new Date(iso); const now = new Date();
-    const day = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
-    const days = Math.round((day(now) - day(date)) / 86_400_000);
-    if (days === 0) return g('today', { time: new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date) });
-    if (days === 1) return g('yesterday');
-    return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) }).format(date);
-  };
-}
 
 /** The ••• of a row: a small menu that grows from its button; closes on Escape, a click outside or a pick. */
 function RowMenu({ label, items }: { label: string; items: ({ label: string; icon: IconName; run: () => void; danger?: boolean; disabled?: boolean } | false | null | undefined)[] }) {
@@ -104,7 +61,6 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const t = useTexts('hosting'); const s = useTexts('share'); const g = useTexts('host-games-table');
   const activity = useGameActivity(menu.myGames.length > 0);
   const shortDate = useShortDate();
-  const editorName = (editor: GameEditor) => editor.kind === 'owner' ? t('ownerEditor') : editor.name;
   const [problems, setProblems] = useState<Record<string, DefinitionIssue[] | 'loading'>>({});
   const [removing, setRemoving] = useState<Game | null>(null); const [restoring, setRestoring] = useState<BuiltIn | null>(null);
   // Making a game and importing one open in a dialog, so the list stays the page.

@@ -1,37 +1,36 @@
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
-import { MIN_ANSWER_HEIGHT_PERCENT, MIN_ANSWER_WIDTH_PERCENT, MediaLibrarySchema, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_SIZES, sceneMediaUrl, type AnswerOption, type AnswerPlacement, type LibraryItem, type SceneTextBoxPlacement, type SceneTextStyle } from '@party/contracts';
+import { MediaLibrarySchema, SceneMediaSchema, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_SIZES, sceneMediaUrl, type AnswerOption, type LibraryItem, type SceneTextStyle } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
-import { slidePercent } from '../../presentation/slide-object.js';
 import { placeTextBoxes } from '../../presentation/scene-text-layout.js';
 import { roomApi } from '../../room/api.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { NumberSetting } from '../controls/number-setting.js';
 import { Segmented } from '../controls/segmented.js';
 import type { Stage } from '../model.js';
-import { setAnswerPlacement } from './answer-edits.js';
 import { canvasItemName, useCanvasActions } from './canvas-actions.js';
 import { MediaLibraryDialog } from './fields/media-library.js';
+import { MediaSettings } from './fields/media-field.js';
 import type { CanvasItem } from './layout-reset.js';
 import { sceneSlideImages, setSlideImages, updateSlideImage } from './slide-image-edits.js';
-import { placePrimaryText, placeSlideTextBox, primaryTextPlacement, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxLayout, updateTextFormat } from './text-edits.js';
+import { primaryTextPlacement, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxLayout, updateTextFormat } from './text-edits.js';
 
 type Edit = (change: (stage: Stage) => Stage, field: string) => void;
 type TextItem = 'promptStyle' | 'titleStyle' | `box:${string}`;
-type Field = { key: 'x' | 'y' | 'width' | 'height' | 'rotation'; label?: string; value: number | undefined; min: number; max: number; set: (value: number | undefined) => void };
+export type PlaceField = { key: 'x' | 'y' | 'width' | 'height' | 'rotation'; label?: string; value: number | undefined; min: number; max: number; set: (value: number | undefined) => void };
 
-/** The items the panel has its own page for: a text, an answer or a picture (the timer and the scene's media keep the full panel). */
+/** The items the panel has its own page for: a text, an answer, a picture or the scene's own picture (the timer keeps the full panel). */
 export function hasItemPanel(item: CanvasItem | undefined): item is CanvasItem {
-  return Boolean(item && item !== 'timer' && item !== 'media');
+  return Boolean(item && item !== 'timer');
 }
 
 /**
  * The right panel while something on the canvas is selected (boards SceneCanvas, SceneCanvasAnswer, SceneCanvasPicture):
  * a path back to the scene with Esc, then that item's own settings. The scene's tabs come back when nothing is selected.
  */
-export function SelectionPanel({ stage, item, scene, edit, deselect, measureText, measureAnswer, context }: {
+export function SelectionPanel({ stage, item, scene, edit, deselect, context }: {
   stage: Stage; item: CanvasItem; scene: string; edit: Edit; deselect: () => void;
-  measureText: (key: string) => SceneTextBoxPlacement | undefined; measureAnswer: (key: string) => AnswerPlacement | undefined; context: string;
+  context: string;
 }) {
   const t = useTexts('scene-item-panel');
   const tools = useTexts('scene-canvas-tools');
@@ -49,9 +48,10 @@ export function SelectionPanel({ stage, item, scene, edit, deselect, measureText
       <kbd title={t('escHint')}>Esc</kbd>
     </div>
     <div className="item-panel-body">
-      {item.startsWith('answer:') ? <AnswerPanel stage={stage} answerKey={item.slice(7)} edit={edit} measure={measureAnswer} />
+      {item.startsWith('answer:') ? <AnswerPanel stage={stage} answerKey={item.slice(7)} />
         : item.startsWith('image:') ? <PicturePanel stage={stage} pictureKey={item.slice(6)} edit={edit} context={context} />
-          : <TextPanel stage={stage} target={item as TextItem} edit={edit} measure={measureText} />}
+          : item === 'media' ? <MediaPanel stage={stage} edit={edit} context={context} />
+          : <TextPanel stage={stage} target={item as TextItem} edit={edit} />}
     </div>
   </div>;
 }
@@ -65,7 +65,7 @@ function itemDetail(stage: Stage, item: CanvasItem) {
 }
 
 /** X, Y, W (H) and the turn, each with its letter in front and its unit behind (board: “X 72 %”). */
-function PlaceFields({ fields, auto }: { fields: Field[]; auto: string }) {
+export function PlaceFields({ fields, auto }: { fields: PlaceField[]; auto: string }) {
   const t = useTexts('scene-item-panel');
   return <div className="item-place">{fields.map(field => <label key={field.key} className="item-number">
     <span className="item-number-key" aria-hidden="true">{field.key === 'rotation' ? <Icon name="rotate-cw" size={13} /> : field.key === 'width' ? 'W' : field.key === 'height' ? 'H' : field.key.toUpperCase()}</span>
@@ -96,7 +96,7 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
 
 const THEME_TYPE = { font: undefined, scale: undefined, color: undefined, bold: undefined, italic: undefined, underline: undefined, strike: undefined } satisfies SceneTextStyle;
 
-function TextPanel({ stage, target, edit, measure }: { stage: Stage; target: TextItem; edit: Edit; measure: (key: string) => SceneTextBoxPlacement | undefined }) {
+function TextPanel({ stage, target, edit }: { stage: Stage; target: TextItem; edit: Edit }) {
   const t = useTexts('scene-item-panel');
   const sizes = useTexts('scene-text-boxes');
   const actions = useCanvasActions();
@@ -107,25 +107,10 @@ function TextPanel({ stage, target, edit, measure }: { stage: Stage; target: Tex
   const format: SceneTextStyle = box ?? sceneTextStyle(stage, primary!) ?? {};
   const onFormat = (patch: SceneTextStyle) => edit(current => updateTextFormat(current, target, patch), `format-${target}`);
   const placement = box ? box.placement : primaryTextPlacement(stage, primary!);
-  const rotation = box ? box.layout?.rotation : primaryTextPlacement(stage, primary!)?.rotation;
   const placed = placeTextBoxes(boxes);
   const grid = box ? placed.find(entry => entry.box.key === box.key) : undefined;
   const columns = grid?.width ?? SCENE_TEXT_GRID_COLUMNS;
   const index = box ? boxes.indexOf(box) : -1;
-  const place = (next: SceneTextBoxPlacement | undefined) => {
-    if (box) edit(current => placeSlideTextBox(current, box.key, next), `layout-${box.key}`);
-    else edit(current => placePrimaryText(current, primary!, next && { ...next, ...(rotation === undefined ? {} : { rotation }) }), `${primary}-placement`);
-  };
-  // Where it is now on the canvas (the automatic spot when it has none of its own).
-  const here = () => placement ?? measure(target) ?? {
-    x: slidePercent(100 * ((grid?.column ?? 1) - 1 + columns / 2) / SCENE_TEXT_GRID_COLUMNS),
-    y: box ? slidePercent(45 + ((grid?.row ?? 1) - 1) * 7) : primary === 'titleStyle' ? 15 : 30,
-    width: slidePercent(100 * columns / SCENE_TEXT_GRID_COLUMNS, 2),
-  };
-  const setRotation = (value: number | undefined) => {
-    if (box) edit(current => updateBoxLayout(current, box.key, { rotation: value }), `layout-${box.key}`);
-    else if (placement || value !== undefined) edit(current => placePrimaryText(current, primary!, { ...here(), rotation: value }), `${primary}-placement`);
-  };
   const move = (direction: -1 | 1) => {
     if (!box) return;
     const next = [...boxes]; next.splice(index, 1); next.splice(index + direction, 0, box);
@@ -137,17 +122,8 @@ function TextPanel({ stage, target, edit, measure }: { stage: Stage; target: Tex
     <Segmented label={t('role')} value={format.size ?? defaultSize} onChange={size => onFormat({ size })}
       choices={SCENE_TEXT_SIZES.map(value => ({ value, label: sizes(value) }))} />
     <p className="hint item-theme">{t('fromTheme')}{ownType && <> <button type="button" className="item-inline" onClick={() => onFormat(THEME_TYPE)}>{t('useTheme')}</button></>}</p>
-    <Segmented label={t('placement')} value={placement ? 'free' : 'grid'} onChange={value => place(value === 'free' ? here() : undefined)}
-      choices={[{ value: 'grid', label: t('grid') }, { value: 'free', label: t('free') }]} />
-    {placement ? <>
-      <PlaceFields auto={t('auto')} fields={[
-        { key: 'x', value: placement.x, min: 0, max: 100, set: value => { if (value !== undefined) place({ ...placement, x: value }); } },
-        { key: 'y', value: placement.y, min: 0, max: 100, set: value => { if (value !== undefined) place({ ...placement, y: value }); } },
-        { key: 'width', label: sizes('preciseWidth'), value: placement.width, min: 2, max: 100, set: value => { if (value !== undefined) place({ ...placement, width: value }); } },
-        { key: 'rotation', value: rotation, min: -180, max: 180, set: setRotation },
-      ]} />
-      <button type="button" className="item-restore" onClick={() => place(undefined)}><Icon name="rotate-ccw" size={13} />{t('automatic')}</button>
-    </> : box && grid && <>
+    {placement ? <p className="hint">{t('placedByHand')}</p> : <p className="hint">{t('placeInMenu')}</p>}
+    {!placement && box && grid && <>
       <label className="item-row">{t('widthRow')}<Dropdown value={String(columns)} onChange={value => {
         const width = Number(value); const start = box.layout?.startColumn;
         edit(current => updateBoxLayout(current, box.key, { width, startColumn: start && start + width - 1 <= SCENE_TEXT_GRID_COLUMNS ? start : undefined }), `layout-${box.key}`);
@@ -167,26 +143,14 @@ function TextPanel({ stage, target, edit, measure }: { stage: Stage; target: Tex
   </>;
 }
 
-function AnswerPanel({ stage, answerKey, edit, measure }: { stage: Stage; answerKey: string; edit: Edit; measure: (key: string) => AnswerPlacement | undefined }) {
+function AnswerPanel({ stage, answerKey }: { stage: Stage; answerKey: string }) {
   const t = useTexts('scene-item-panel');
-  const answer = useTexts('answer-placement');
   const option = (stage['input'] as { options?: AnswerOption[] } | undefined)?.options?.find(entry => entry.key === answerKey);
   if (!option) return null;
   const position = option.placement;
-  const change = (placement?: AnswerPlacement) => edit(current => setAnswerPlacement(current, answerKey, placement), `answer-placement-${answerKey}`);
-  const set = (key: Field['key']) => (value: number | undefined) => {
-    if (key === 'rotation' && value === undefined && position?.rotation !== undefined) change({ ...position, rotation: undefined });
-    if (value !== undefined) change({ ...(position ?? measure(answerKey) ?? { x: 50, y: 65, width: 40, height: 12 }), [key]: value });
-  };
   return <>
     <p className="hint">{t('answersLineUp')}</p>
-    <PlaceFields auto={t('auto')} fields={[
-      { key: 'x', value: position?.x, min: 0, max: 100, set: set('x') }, { key: 'y', value: position?.y, min: 0, max: 100, set: set('y') },
-      { key: 'width', label: answer('width'), value: position?.width, min: MIN_ANSWER_WIDTH_PERCENT, max: 100, set: set('width') },
-      { key: 'height', label: answer('height'), value: position?.height, min: MIN_ANSWER_HEIGHT_PERCENT, max: 100, set: set('height') },
-      { key: 'rotation', value: position?.rotation, min: -180, max: 180, set: set('rotation') },
-    ]} />
-    <button type="button" className="item-restore" disabled={!position} onClick={() => change()}><Icon name="rotate-ccw" size={13} />{t('answerAutomatic')}</button>
+    <p className="hint">{t(position ? 'placedByHand' : 'placeInMenu')}</p>
   </>;
 }
 
@@ -220,8 +184,6 @@ function PicturePanel({ stage, pictureKey, edit, context }: { stage: Stage; pict
     const next = [...images]; next.splice(index, 1); next.splice(index + direction, 0, picture);
     edit(current => setSlideImages(current, next), 'slide-image-order');
   };
-  const number = (key: 'x' | 'y' | 'width' | 'rotation', min: number, max: number): Field =>
-    ({ key, ...(key === 'width' ? { label: pictures('width') } : {}), value: picture[key], min, max, set: value => { if (value !== undefined) change({ [key]: value }); } });
   return <>
     <div className="item-file">
       <img src={sceneMediaUrl(picture.id)} alt="" />
@@ -229,7 +191,7 @@ function PicturePanel({ stage, pictureKey, edit, context }: { stage: Stage; pict
         <button type="button" className="small-button" data-item-replace="" aria-haspopup="dialog" onClick={() => setReplacing(true)}>{t('replace')}</button></div>
     </div>
     <label className="item-row">{t('description')}<input data-item-description="" aria-label={pictures('alt')} value={picture.alt ?? ''} maxLength={200} onChange={event => change({ alt: event.target.value || undefined })} /></label>
-    <PlaceFields auto={t('auto')} fields={[number('x', 0, 100), number('y', 0, 100), number('width', 2, 100), number('rotation', -180, 180)]} />
+    <p className="hint">{t('placeInMenu')}</p>
     <Layer forward={index < images.length - 1 ? () => reorder(1) : undefined} backward={index > 0 ? () => reorder(-1) : undefined} />
     <Remove label={t('removePicture')} note={t('fileStays')} onRemove={() => {
       edit(current => setSlideImages(current, sceneSlideImages(current).filter(image => image.key !== picture.key)), 'slide-images');
@@ -239,3 +201,31 @@ function PicturePanel({ stage, pictureKey, edit, context }: { stage: Stage; pict
   </>;
 }
 
+
+/** The scene's own picture (its media), selected on the canvas: the file, where it goes, the words with it. */
+function MediaPanel({ stage, edit, context }: { stage: Stage; edit: Edit; context: string }) {
+  const t = useTexts('scene-item-panel');
+  const actions = useCanvasActions();
+  const media = SceneMediaSchema.safeParse(stage['media']).data;
+  const file = useLibraryItem(media?.id ?? '');
+  const [replacing, setReplacing] = useState(false);
+  if (media?.kind !== 'image') return null;
+  return <>
+    <div className="item-file">
+      <img src={sceneMediaUrl(media.id)} alt="" />
+      <div><strong>{file?.name ?? t('picture')}</strong><small>{file ? t('fromLibrary', { size: fileSize(file.byteSize) }) : t('fromLibraryShort')}</small>
+        <button type="button" className="small-button" data-item-replace="" aria-haspopup="dialog" onClick={() => setReplacing(true)}>{t('replace')}</button></div>
+    </div>
+    <MediaSettings stage={stage} onChange={next => edit(() => next, 'media')} />
+    <p className="hint">{t('placeInMenu')}</p>
+    <Remove label={t('removeFromScene')} note={t('fileStays')} onRemove={() => {
+      edit(current => { const copy = { ...current }; delete copy['media']; return copy; }, 'media');
+      actions?.deselect(); actions?.notify(t('removeFromScene'));
+    }} />
+    {/* Another picture in its place keeps the caption and the zoom; the crop and the description were for the old one. */}
+    {replacing && <MediaLibraryDialog only="image" context={context} onPick={item => {
+      edit(current => ({ ...current, media: { id: item.id, kind: 'image', ...(media.caption ? { caption: media.caption } : {}), ...(media.zoomOut ? { zoomOut: true } : {}) } }), 'media');
+      setReplacing(false);
+    }} onClose={() => setReplacing(false)} />}
+  </>;
+}

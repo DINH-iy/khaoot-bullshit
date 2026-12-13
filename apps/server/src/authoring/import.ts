@@ -1,4 +1,4 @@
-import { BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
+import { AWARD_SECONDS, BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
@@ -50,8 +50,8 @@ const findKey = (list: { key: string; label: string }[], wanted: unknown) => {
 
 const TYPES: Record<string, string> = { cutscene: 'info', info: 'info', text: 'info', quiz: 'quiz', question: 'quiz', choice: 'quiz', poll: 'poll', writing: 'writing', write: 'writing', joke: 'writing', caption: 'writing',
   upload: 'upload', picture: 'upload', photo: 'upload', video: 'upload', order: 'order', ordering: 'order', number: 'number', 'guess-the-number': 'number', guess: 'number', estimate: 'number', challenge: 'challenge', vote: 'vote', voting: 'vote',
-  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', answers: 'answers', 'show-answers': 'answers', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
-  teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'end-teams': 'end-teams', 'stop-teams': 'end-teams', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
+  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', answers: 'answers', 'show-answers': 'answers', 'who-wrote-this': 'whowrote', 'who-wrote': 'whowrote', whowrote: 'whowrote', 'who-wrote-it': 'whowrote', 'quiz-about-players': 'aboutplayer', 'quiz-about-a-player': 'aboutplayer', 'about-players': 'aboutplayer', 'how-well-do-you-know': 'aboutplayer', aboutplayer: 'aboutplayer', 'most-likely-to': 'mostlikely', 'most-likely': 'mostlikely', 'who-is-most-likely': 'mostlikely', mostlikely: 'mostlikely', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
+  teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'end-teams': 'end-teams', 'stop-teams': 'end-teams', round: 'round', 'new-round': 'round', 'round-intro': 'round', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
 
 /**
  * Points by place in the simple format: `places: [10, 6, 3]` (points for 1st, 2nd, 3rd),
@@ -94,11 +94,34 @@ function stageFrom(raw: Json, key: string): Json {
   // `phones`: what phones show of the scene ("everything", "title" or "nothing"); `phoneShows` as exported games carry it.
   const phones = raw['phones'] ?? raw['phoneShows'];
   const phoneShows = phones === 'title' || phones === 'nothing' ? { phoneShows: phones } : {};
-  // `newRound`: this scene starts a new round: `true`, or the round's name ("Music"); exported games carry `{ "name": "…" }`.
+  // `newRound` (games from before the Round scene): this scene starts a new round: `true`, or the round's name ("Music").
+  // An info scene with it becomes a Round scene in its own design; on another scene it is kept here and becomes a Round
+  // scene in front of it (see `roundScenesFirst`). Exported games carry `{ "name": "…" }` and pass through.
   const round = raw['newRound']; const roundName = typeof round === 'string' ? round : isObject(round) ? text(round['name']) : '';
-  const newRound = round === true || roundName.trim() ? { newRound: roundName.trim() ? { name: roundName.trim().slice(0, 40) } : {} } : {};
+  const newRound = type === 'round' || !(round === true || roundName.trim()) ? {}
+    : { newRound: { ...(isObject(round) ? round : {}), ...(roundName.trim() ? { name: roundName.trim().slice(0, 40) } : {}), ...(type === 'info' && !isObject(round) ? { style: 'own' } : {}) } };
   const extras = { ...spun, ...explain, ...phoneShows, ...newRound, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
   return isObject(raw['look'] ?? raw['presentation']) ? { ...stage, ...extras, presentation: raw['look'] ?? raw['presentation'] } : { ...stage, ...extras };
+}
+/**
+ * Games from before the Round scene: a scene with `newRound` (other than an info scene) gets a Round scene in front of
+ * it, and every way into the scene (and the start) goes through that Round scene first. Returns the start scene.
+ */
+function roundScenesFirst(nodes: { key: string; original: Json; stages: Json[] }[], edges: Json[], start: string, taken: Set<string>, edge: (from: string, to: string) => void): string {
+  for (let index = 0; index < nodes.length; index++) {
+    const node = nodes[index]!;
+    const marked = node.stages.filter(stage => stage['kind'] !== 'info' && isObject(stage['newRound']));
+    if (!marked.length) continue;
+    const name = text((marked[0]!['newRound'] as Json)['name']);
+    for (const stage of marked) delete stage['newRound'];
+    const key = unique(slug(`${node.key}-round`, 'round'), taken);
+    nodes.splice(index, 0, { key, original: {}, stages: [{ key: 'main', kind: 'info', title: 'Round', prompt: 'Get ready!', durationMs: 5000, newRound: { ...(name ? { name } : {}), auto: true } }] });
+    for (const entry of edges) if (entry['to'] === node.key) entry['to'] = key;
+    edge(key, node.key);
+    if (start === node.key) start = key;
+    index++;
+  }
+  return start;
 }
 /**
  * The intro before a round. `explain`: true (a minigame's standard “how to play”), the scene's own explanation,
@@ -143,6 +166,15 @@ function judgedFrom(raw: Json): Json {
 function stageOfType(raw: Json, key: string, type: string, prompt: string, durationMs: ReturnType<typeof seconds>, play: Json): Json {
   switch (type) {
     case 'info': return { key, kind: 'info', title: sceneText(raw['title'], prompt).slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], prompt), durationMs };
+    // Round: starts a round and is its intro. `name`: the round's name; `title` (default "Round") and `text` (default
+    // "Get ready!") in the round graphic, or `"style": "own"` for an ordinary info scene ({round}, {roundName});
+    // `"number": false` leaves the big number out, `"final": true` shows it as *The final round*; it moves on by itself after `seconds` (default 5) unless `"auto": false`.
+    case 'round': {
+      const name = text(raw['name'] ?? raw['round'] ?? (typeof raw['newRound'] === 'string' ? raw['newRound'] : '')).trim().slice(0, 40);
+      const auto = raw['auto'] !== false;
+      return { key, kind: 'info', title: sceneText(raw['title'], 'Round').slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], 'Get ready!'), durationMs: durationMs ?? (auto ? 5000 : null),
+        newRound: { ...(name ? { name } : {}), ...(raw['style'] === 'own' ? { style: 'own' } : {}), ...(raw['number'] === false ? { number: false } : {}), ...(raw['final'] === true ? { final: true } : {}), ...(auto ? { auto: true } : {}) } };
+    }
     // End teams: from here on the scenes that follow the teams (`"follow": true` on Pick teams) are played alone again.
     case 'end-teams': return { key, kind: 'info', title: sceneText(raw['title'], 'Back to playing alone').slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], 'From now on everyone plays for themselves.'), durationMs, endTeams: true };
     // Pick teams: `"teams": 3` (equal teams, default 2) or a full `form`; `"how"`: random, host or players (default players).
@@ -255,6 +287,36 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       return { key, kind: 'answers', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Your answers'), durationMs: null, sources,
         layout: layout === 'all' || layout === 'all-at-once' ? 'all' : 'one', names: (SHOWN_ANSWER_NAMES as readonly string[]).includes(names) ? names : 'host' };
     }
+    // Who wrote this?: `"from"`: the writing, upload or drawing scene (or scenes) whose answers are guessed; `"beforeGame": true`:
+    // also answers given before the game (the host uploads them in the room); `"seconds"` per card (20), `"points"` for a
+    // right guess (5), `"foolPoints"` for the writer per player fooled (2).
+    case 'whowrote': {
+      const from = raw['sources'] ?? (Array.isArray(raw['from']) ? raw['from'] : raw['from'] !== undefined ? [raw['from']] : []);
+      const sources = Array.isArray(from) ? from.slice(0, MAX_ANSWER_SOURCES).map(entry => isObject(entry) ? entry : { nodeKey: text(entry), stageKey: '' }) : [];
+      return { key, kind: 'whowrote', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Who wrote this?'), durationMs: durationMs ?? 20_000, sources,
+        ...(raw['beforeGame'] === true ? { beforeGame: true } : {}), awardMilli: milli(raw['points'] ?? 5) ?? '5000', foolMilli: milli(raw['foolPoints'] ?? 2) ?? '2000' };
+    }
+    // Quiz about a player: `"from"`: the writing scene (or scenes) where players answered about themselves; `"beforeGame":
+    // true`: also answers given before the game; `"choices"` per card (4, 2 to 6), `"seconds"` per card (20), `"points"`
+    // for a right pick (5), `"knownPoints"` for the person per player who picked right (2).
+    case 'aboutplayer': {
+      const from = raw['sources'] ?? (Array.isArray(raw['from']) ? raw['from'] : raw['from'] !== undefined ? [raw['from']] : []);
+      const sources = Array.isArray(from) ? from.slice(0, MAX_ANSWER_SOURCES).map(entry => isObject(entry) ? entry : { nodeKey: text(entry), stageKey: '' }) : [];
+      const choices = Math.round(Number(raw['choices'] ?? 4));
+      return { key, kind: 'aboutplayer', prompt: sceneText(raw['title'] ?? raw['prompt'], 'How well do you know each other?'), durationMs: durationMs ?? 20_000, sources,
+        ...(raw['beforeGame'] === true ? { beforeGame: true } : {}), choices: Number.isFinite(choices) ? Math.min(6, Math.max(2, choices)) : 4,
+        awardMilli: milli(raw['points'] ?? 5) ?? '5000', knownMilli: milli(raw['knownPoints'] ?? 2) ?? '2000' };
+    }
+    // Most likely to…: `"statements"` (a list; or one per line), `"from"`: writing scenes where players write statements;
+    // `"shuffle": true`; `"seconds"` per statement (20), `"points"` for each vote with the room (3).
+    case 'mostlikely': {
+      const from = raw['sources'] ?? (Array.isArray(raw['from']) ? raw['from'] : raw['from'] !== undefined ? [raw['from']] : []);
+      const sources = Array.isArray(from) ? from.slice(0, MAX_ANSWER_SOURCES).map(entry => isObject(entry) ? entry : { nodeKey: text(entry), stageKey: '' }) : [];
+      const list = Array.isArray(raw['statements']) ? raw['statements'] : text(raw['statements']).split('\n');
+      const statements = list.map(entry => text(entry).trim().slice(0, 200)).filter(Boolean).slice(0, 50);
+      return { key, kind: 'mostlikely', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Who is most likely to…'), durationMs: durationMs ?? 20_000, statements, sources,
+        ...(raw['shuffle'] === true ? { shuffle: true } : {}), awardMilli: milli(raw['points'] ?? 3) ?? '3000' };
+    }
     case 'vote': return { key, kind: 'vote', prompt, durationMs, source: raw['source'] ?? { nodeKey: text(raw['votesOn'] ?? raw['on']), stageKey: '' }, awardPerVoteMilli: milli(raw['pointsPerVote'] ?? raw['points'] ?? 5) ?? '5000', ...placesFrom(raw), ...play };
     case 'minigame-draw': case 'route': {
       // A minigame draw is a party choice that a recorded random draw decides: no timer unless `seconds` is given (then it draws itself).
@@ -308,13 +370,14 @@ export function importDefinition(input: string): Json | null {
     const round = target?.stages.find(candidate => candidate['kind'] === 'collect' && ['text', 'media'].includes(text((candidate['input'] as Json | undefined)?.['kind'])));
     stage['source'] = { nodeKey: target?.key ?? text((stage['source'] as Json)['nodeKey'], 'missing'), stageKey: text(round?.['key'], 'main') };
   }
-  // Show answers names scenes; each source is that scene's first writing, upload, drawing or quiz part.
+  // Show answers and Who wrote this? name scenes; each source is that scene's first writing, upload, drawing (or, to show, quiz) part.
   for (const node of nodes) for (const stage of node.stages) {
-    if (stage['kind'] !== 'answers' || !Array.isArray(stage['sources'])) continue;
+    if ((stage['kind'] !== 'answers' && stage['kind'] !== 'whowrote' && stage['kind'] !== 'aboutplayer' && stage['kind'] !== 'mostlikely') || !Array.isArray(stage['sources'])) continue;
+    const kinds = stage['kind'] === 'answers' ? ['text', 'media', 'drawing', 'choice'] : stage['kind'] === 'aboutplayer' || stage['kind'] === 'mostlikely' ? ['text'] : ['text', 'media', 'drawing'];
     stage['sources'] = (stage['sources'] as Json[]).map(source => {
       if (text(source['stageKey'])) return source;
       const target = nodes.find(candidate => candidate.key === keyFor(source['nodeKey']));
-      const round = target?.stages.find(candidate => candidate['kind'] === 'collect' && ['text', 'media', 'drawing', 'choice'].includes(text((candidate['input'] as Json | undefined)?.['kind'])));
+      const round = target?.stages.find(candidate => candidate['kind'] === 'collect' && kinds.includes(text((candidate['input'] as Json | undefined)?.['kind'])));
       return { nodeKey: target?.key ?? text(source['nodeKey'], 'missing'), stageKey: text(round?.['key'], 'main') };
     });
   }
@@ -348,11 +411,12 @@ export function importDefinition(input: string): Json | null {
       if (to) edge(node.key, to);
     });
   }
+  const startNodeKey = roundScenesFirst(nodes, edges, keyFor(raw['startNodeKey'] ?? raw['start']) ?? nodes[0]?.key ?? 'start', takenNodes, edge);
   const usesRoutes = nodes.some(node => node.stages.some(stage => stage['kind'] === 'route'));
   const definition: Json = {
     formatVersion: raw['formatVersion'] === 1 && !usesRoutes ? 1 : 2,
     title: text(raw['title'], 'Imported game').slice(0, 160) || 'Imported game',
-    startNodeKey: keyFor(raw['startNodeKey'] ?? raw['start']) ?? nodes[0]?.key ?? 'start',
+    startNodeKey,
     ...(isObject(raw['teams']) ? { teams: raw['teams'] } : {}), ...(isObject(raw['play']) ? { play: raw['play'] } : {}), ...(isObject(raw['look'] ?? raw['presentation']) ? { presentation: raw['look'] ?? raw['presentation'] } : {}),
     // Wheels of fortune: `{ "title": "Forfeits", "entries": ["Sing", "Dance"], "removePicked": true, "spinSeconds": 5 }`; awards: `"awards": ["winner", "mostWrong"]`.
     ...(Array.isArray(raw['wheels']) ? { wheels: raw['wheels'].filter(isObject).slice(0, 10).map((wheel, index) => ({ key: slug(text(wheel['title'] ?? wheel['key']), `wheel-${index + 1}`), title: text(wheel['title'], `Wheel ${index + 1}`).slice(0, 80),
@@ -367,11 +431,12 @@ export function importDefinition(input: string): Json | null {
     // Awards: names (["winner", "mostWrong"]) or, for an own title or a scene, objects such as
     // { "award": "scene", "scene": "karaoke", "title": "Karaoke champion" }; a list with any object becomes the own list.
     // The wooden spoon (`fewest`) is not one of the old stats, so a list with it becomes the own list too.
-    ...(Array.isArray(raw['awards']) ? { finale: raw['awards'].some(entry => isObject(entry) || entry === 'fewest')
+    ...(Array.isArray(raw['awards']) ? { finale: { ...(raw['awards'].some(entry => isObject(entry) || entry === 'fewest')
       ? { awards: raw['awards'].map(entry => isObject(entry)
         ? { rule: text(entry['award'] ?? entry['rule']), ...(entry['title'] ? { title: text(entry['title']).slice(0, 60) } : {}), ...(keyFor(entry['scene']) ? { nodeKey: keyFor(entry['scene']) } : {}) }
         : { rule: text(entry) }) }
-      : { stats: raw['awards'].map(entry => text(entry)) } } : isObject(raw['finale']) ? { finale: raw['finale'] } : {}),
+      : { stats: raw['awards'].map(entry => text(entry)) }), ...awardCycle(raw) } }
+      : isObject(raw['finale']) ? { finale: raw['finale'] } : Object.keys(awardCycle(raw)).length ? { finale: awardCycle(raw) } : {}),
     // Side games on the phones are on unless switched off; chips only with an explicit true.
     ...(raw['sideGames'] === false ? { sideGames: false } : {}), ...(raw['chips'] === true ? { chips: true } : {}),
     ...(raw['autoRevealSeconds'] !== undefined ? { autoRevealSeconds: raw['autoRevealSeconds'] } : {}),
@@ -409,4 +474,11 @@ function roomSettings(raw: Record<string, unknown>) {
   const revealSound = RevealSoundSchema.safeParse(raw['revealSound']);
   const eventCues = EventCueSettingsSchema.safeParse(raw['eventCues']);
   return { ...(eventCues.success ? { eventCues: eventCues.data } : {}), ...(revealSound.success ? { revealSound: revealSound.data } : {}), ...flag('showScores'), ...flag('reactions'), ...number('reactionLimit', 1, 30), ...flag('soundboard'), ...flag('eventSounds'), ...flag('lobbyMusicAutoplay'), ...flag('breakVotes'), ...number('breakPercent', 10, 100), ...flag('autoClose'), ...number('autoCloseSeconds', 1, 30), ...flag('saveOnTap') };
+}
+
+/** How the end awards move on: `"awardsAuto": false` (the host steps through them), `"awardSeconds": 8` (each award's seconds, 3 to 60). */
+function awardCycle(raw: Record<string, unknown>): { auto?: false; seconds?: number } {
+  const seconds = Number(raw['awardSeconds']);
+  return { ...(raw['awardsAuto'] === false ? { auto: false as const } : {}),
+    ...(raw['awardSeconds'] !== undefined && Number.isFinite(seconds) ? { seconds: Math.max(AWARD_SECONDS.min, Math.min(AWARD_SECONDS.max, Math.round(seconds))) } : {}) };
 }

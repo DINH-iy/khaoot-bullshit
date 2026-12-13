@@ -26,9 +26,20 @@ export const RoomMusicTransportSchema = z.object({
   action: z.discriminatedUnion('kind', [
     z.object({ id: GameIdSchema, kind: z.enum(['previous', 'next']) }).strict(),
     z.object({ id: GameIdSchema, kind: z.literal('seek'), seconds: z.number().min(0).max(86400) }).strict(),
+    // Play one song of the game's playlist now (the host's Music tab, *Play now*).
+    z.object({ id: GameIdSchema, kind: z.literal('track'), index: z.number().int().min(0).max(29) }).strict(),
   ]).optional(),
 }).strict();
 export type RoomMusicTransport = z.infer<typeof RoomMusicTransportSchema>;
+/** Seconds each end award stays on the shared screen when the awards move on by themselves (the game's choice, 6 unless it says otherwise). */
+export const AWARD_SECONDS = { min: 3, max: 60, standard: 6 } as const;
+export const AwardSecondsSchema = z.number().int().min(AWARD_SECONDS.min).max(AWARD_SECONDS.max);
+/**
+ * The award the host put on the shared screen, and since when (the server's time, set when it is saved). With the
+ * awards moving on by themselves, the screens count on from it: one award per `awardSeconds`.
+ */
+export const AwardStepSchema = z.object({ at: z.number().int().min(0).max(15), since: z.iso.datetime().optional() }).strict();
+export type AwardStep = z.infer<typeof AwardStepSchema>;
 export const MusicProgressSchema = z.object({ trackId: GameIdSchema, scene: z.boolean(), playlistIndex: z.number().int().min(0).max(29).optional(),
   position: z.number().min(0).max(86400), duration: z.number().positive().max(86400) }).strict();
 export type MusicProgress = z.infer<typeof MusicProgressSchema>;
@@ -87,7 +98,7 @@ export const GAME_LOCKED_SETTINGS = ['autoClose', 'autoCloseSeconds'] as const;
  */
 export const RunningOrderRowSchema = z.object({
   key: z.string().min(1).max(128), state: z.enum(['done', 'now', 'next']),
-  kind: z.enum(['quiz', 'text', 'order', 'number', 'media', 'drawing', 'info', 'scoreboard', 'vote', 'minigame', 'challenge', 'duel', 'route', 'teams', 'answers']),
+  kind: z.enum(['quiz', 'text', 'order', 'number', 'media', 'drawing', 'info', 'scoreboard', 'vote', 'minigame', 'challenge', 'duel', 'route', 'teams', 'answers', 'whowrote', 'aboutplayer', 'mostlikely']),
   parts: z.number().int().min(1), part: z.number().int().min(1).optional(),
   title: z.string().max(2000).optional(), game: z.string().max(64).optional(), options: z.array(z.string().max(200)).max(8).optional(),
 }).strict();
@@ -117,7 +128,9 @@ export const RoomSnapshotSchema = z.object({
     scoresShown: z.literal(true).optional(),
     // Settings the game fixed now that it has started; the host sees them but cannot change them.
     locked: z.array(z.enum(GAME_LOCKED_SETTINGS)).optional(), idleCloseMinutes: IdleCloseMinutesSchema.optional(), keepOpen: z.boolean().optional(),
-    revealSound: RevealSoundSchema.optional(), eventCues: EventCueSettingsSchema.optional(), lobbyMusicAutoplay: z.boolean().optional(), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional() }).strict(),
+    revealSound: RevealSoundSchema.optional(), eventCues: EventCueSettingsSchema.optional(), lobbyMusicAutoplay: z.boolean().optional(), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional(),
+    // The end awards on the shared screen (absent on older servers: they move on by themselves, 6 s each).
+    awardAuto: z.boolean().optional(), awardSeconds: AwardSecondsSchema.optional(), awardStep: AwardStepSchema.optional() }).strict(),
   // A break: the game is paused for everyone until the host continues. `votes`/`needed`: the players' vote for one.
   break: z.object({ active: z.boolean(), startedAt: z.string().datetime().nullable(), votes: z.number().int().min(0), needed: z.number().int().min(1), voted: z.boolean() }).strict(),
   // Host only: new phones waiting to take over a seat. Empty for everyone else.
@@ -127,6 +140,10 @@ export const RoomSnapshotSchema = z.object({
   nameRequests: z.array(z.object({ requestId: GameIdSchema, personId: GameIdSchema, requestedAt: z.string().datetime() }).strict()).optional(),
   // Host only: the host's own words for Galgje and Undercover in this room (absent for everyone else).
   ownWords: z.object({ words: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])) }).strict().optional(),
+  // Host only, when the game plays answers given before the game (Who wrote this?): what the host uploaded, without the answers.
+  // `file`: the spreadsheet they came from; `fromGame`: the one the game's scene comes with (the room has none of its own).
+  beforeAnswers: z.object({ count: z.number().int().min(0), names: z.array(z.string()).max(300), questions: z.array(z.string()).max(300),
+    file: z.string().max(120).optional(), fromGame: z.literal(true).optional() }).strict().optional(),
   // Host only: the scenes played, playing and certainly coming (absent for everyone else and on older servers).
   runningOrder: z.array(RunningOrderRowSchema).max(200).optional(),
   // Host of a practice room only: every question, in order, for the test bench's question navigation. Absent elsewhere.
@@ -183,6 +200,8 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   testBench: z.boolean(),
   autoRevealSeconds: AutoRevealSecondsSchema.nullable(),
   keepOpen: z.boolean(),
+  // The end awards on the shared screen: `awardAuto` moves on by itself every `awardSeconds`; `awardStep` the award the host chose.
+  awardAuto: z.boolean(), awardSeconds: AwardSecondsSchema, awardStep: AwardStepSchema,
   // `scoresShown`: the host shows the scores on the shared screen and phones now, between rounds (Next takes them away).
   scoresShown: z.boolean(),
   reactionLimit: z.number().int().min(1).max(30), reactionChoices: z.array(z.number().int().min(0).max(REACTIONS.length - 1)).min(1).max(REACTIONS.length).refine(list => new Set(list).size === list.length, 'Each reaction once') }).partial().strict()

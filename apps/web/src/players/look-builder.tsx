@@ -49,8 +49,9 @@ export async function sendPhoto(sessionId: string, file: File, playerId?: string
  * Put a character together from built-in parts (each choice shows how it would look), or use a photo or a drawing.
  * With `confirm` (a room setting) nothing is used until "Save my look". Without it every choice is used at once
  * (`onApply`), and a drawing in progress is used when the player is done or `finishSignal` changes (the game starts).
+ * With `playerId` the host changes that player's look: pictures are sent for them and the heading names them.
  */
-export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, confirm = true, onApply, finishSignal = 0 }: { initial: PlayerLook; name: string; busy: boolean; sessionId: string; onSave: (look: PlayerLook) => void; onCancel: () => void; confirm?: boolean; onApply?: (look: PlayerLook) => void; finishSignal?: number }) {
+export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, confirm = true, onApply, finishSignal = 0, playerId }: { initial: PlayerLook; name: string; busy: boolean; sessionId: string; onSave: (look: PlayerLook) => void; onCancel: () => void; confirm?: boolean; onApply?: (look: PlayerLook) => void; finishSignal?: number; playerId?: string }) {
   const t = useTexts('look-builder');
   const [look, setLookState] = useState(initial); const [tab, setTab] = useState<Tab>('body');
   const mode = tab === 'photo' || tab === 'draw' ? tab : 'body';
@@ -89,7 +90,7 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
     clearTimeout(applyTimer.current);
     if (working) return;
     if (tab === 'draw' && drawn && drawing.strokes.length) {
-      const sent = await attempt(async () => (await uploadDrawing(sessionId, 'avatar', drawing)).assetId, 'drawing');
+      const sent = await attempt(async () => (await uploadDrawing(sessionId, 'avatar', drawing, playerId)).assetId, 'drawing');
       if (sent) onSave(sent);
       return;
     }
@@ -102,14 +103,14 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
     firstSignal.current = finishSignal;
     void finish();
   }, [finishSignal, confirm, working]);
-  const pickFile = (file: File | undefined) => { if (file) void attempt(() => sendPhoto(sessionId, file), 'photo'); };
+  const pickFile = (file: File | undefined) => { if (file) void attempt(() => sendPhoto(sessionId, file, playerId), 'photo'); };
   const finishLabel = tab === 'draw' && drawn && drawing.strokes.length ? t('useDrawing') : t(confirm ? 'save' : 'done');
   // Canvas page 08 (boards LookChar, LookColour, LookHat, LookPhoto, LookPhotoSending, LookDraw): a full page with
   // Cancel · Your look · Save on top, the three kinds as a segmented control, and Save my look pinned at the bottom.
   return <section className="look-builder" aria-labelledby="look-builder-heading">
     <header className="look-bar">
       {confirm ? <button type="button" className="look-bar-cancel" disabled={working} onClick={onCancel}>{t('cancel')}</button> : <span />}
-      <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{t('yourLook')}</h2>
+      <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{playerId ? t('lookOf', { name }) : t('yourLook')}</h2>
       {/* Save on top only where the look waits for it; where every choice is used at once, Done at the bottom is enough. */}
       {confirm ? <button type="button" className="look-bar-save" disabled={busy || working} onClick={() => void finish()}>{t('saveShort')}</button> : <span />}
     </header>
@@ -136,8 +137,9 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
           {working && <span className="look-photo-busy" aria-hidden="true"><Icon name="loader-circle" size={44} className="join-spinner" /></span>}</div>
         <p className="look-note">{working ? t('sending') : t('photoCut')}</p>
         <div className="look-photo-buttons">
-          <label className="look-file"><Icon name="camera" size={18} />{t('takeSelfie')}<input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" capture="user" disabled={working}
-            onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; pickFile(file); }} /></label>
+          {/* A selfie is the player's own; the host chooses a photo for them. */}
+          {!playerId && <label className="look-file"><Icon name="camera" size={18} />{t('takeSelfie')}<input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" capture="user" disabled={working}
+            onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; pickFile(file); }} /></label>}
           <label className="look-file"><Icon name="image" size={18} />{t('choosePhoto')}<input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" disabled={working}
             onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; pickFile(file); }} /></label>
         </div>

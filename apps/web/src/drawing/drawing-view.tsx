@@ -47,6 +47,7 @@ export function StoredDrawing({ sessionId, assetIds, label, className }: { sessi
 
 export type DrawingPurpose = 'answer' | 'part' | 'avatar';
 /** Sends a drawing to the server, which checks and stores it; the returned ID goes into the answer, turn or picture. */
-export function uploadDrawing(sessionId: string, purpose: DrawingPurpose, drawing: Drawing): Promise<{ assetId: string }> {
-  return roomApi<{ assetId: string }>(`/api/rooms/${sessionId}/drawings`, { purpose, drawing });
+/** `playerId`: the host draws that player's picture (purpose `avatar` only). */
+export function uploadDrawing(sessionId: string, purpose: DrawingPurpose, drawing: Drawing, playerId?: string): Promise<{ assetId: string }> {
+  return roomApi<{ assetId: string }>(`/api/rooms/${sessionId}/drawings${playerId ? `?playerId=${playerId}` : ''}`, { purpose, drawing });
 }

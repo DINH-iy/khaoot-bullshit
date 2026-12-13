@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -18,6 +18,9 @@ import { parseDefinition } from '../game/definition.js';
 import { readUndoOffer } from '../game/undo.js';
 import { readBenchQuestions } from '../game/bench-jump.js';
 import { readRunningOrder } from '../game/running-order.js';
+import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
+import { addSheet, answerSheets, answersWithIds, keepWhoWroteResults } from '../assets/sheets.js';
+import { defaultMediaDirectory } from '../assets/media.js';
 import { createRoomGateway, lockRoom, recordRoomChange, type Principal } from './gateway.js';
 import { lockedRoomSettings } from '../game/room-settings.js';
 import { createSeatReclaim, isHostPhone, pendingRequests, readRoomState } from './reclaim.js';
@@ -46,7 +49,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     perMessageDeflate: false, allowRequest: (request, callback) => callback(null, !shuttingDown && io.engine.clientsCount < 512 && allowedOrigin(request.headers, config)),
   });
   const live = createLiveSignals();
-  const service = createGameService(client, event => app.log.info({ event: 'game_command', ...event }, 'Game command completed'), undefined, live.signals);
+  const service = createGameService(client, event => app.log.info({ event: 'game_command', ...event }, 'Game command completed'), undefined, live.signals,
+    keepWhoWroteResults(client, config.MEDIA_DIR ?? defaultMediaDirectory, app.log));
   const minigames = registerMinigameEvents(io, client, live, app.log);
   const poolAim = registerPoolAim();
   const mediaControl = registerMediaControl(io);
@@ -124,14 +128,22 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     const undo = order ? await readUndoOffer(client, principal.sessionId) : null;
     // The test bench's question navigation (practice rooms only): every question of the game, in order.
     const benchList = order ? await readBenchQuestions(client, principal.sessionId) : null;
+    // Answers given before the game: the host sees what was uploaded (names and questions, not the answers) when the game plays them.
+    // Without any of the room's own, the spreadsheet the game's scene comes with plays.
+    const playsBefore = principal.role === 'host' && !hostPhone ? await playsBeforeAnswers(client, principal.sessionId) : null;
+    const gameSheet = playsBefore?.file && !state.beforeAnswers.length ? await librarySheet(client, playsBefore.file) : null;
+    const answers = gameSheet?.answers ?? state.beforeAnswers;
+    const before = playsBefore ? { count: answers.length, names: [...new Map(answers.map(answer => [answer.personId, answer.name])).values()],
+      questions: [...new Set(answers.map(answer => answer.question).filter(Boolean))],
+      ...(gameSheet ? { file: gameSheet.name, fromGame: true as const } : state.beforeAnswers.length && state.beforeAnswersFile ? { file: state.beforeAnswersFile } : {}) } : null;
     return RoomSnapshotSchema.parse({ view: shown, roomCode: session.roomCode, role: principal.role, displayConnected: displayConnected(principal.sessionId), screenConnected: screen, ...(selfId && state.hostPhonePlayerId !== selfId && state.birthdayVote && ['RUNNING', 'PAUSED'].includes(view.status)
         ? { birthdayVote: { voted: state.birthdayVoters.includes(selfId), ready: state.birthdayReady } } : {}),
       hostPhone, ...(principal.role === 'host' ? { hostPhonePlayerId: state.hostPhonePlayerId, ...(state.tryout ? { tryout: true as const } : {}) } : {}), selfPlayerId: principal.actor.role === 'player' ? principal.actor.playerId : null,
       // A stored look that no longer fits the parts list falls back to the default.
-      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, saveOnTap: state.saveOnTap, ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
+      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, saveOnTap: state.saveOnTap, ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
         ...(principal.role === 'host' || hostPhone ? { autoRevealSeconds: state.autoRevealSeconds } : {}) },
       break: { active: Boolean(state.breakStartedAt) && view.status === 'PAUSED', startedAt: state.breakStartedAt, votes: state.breakVoters.length, needed: breakVotesNeeded(state.breakPercent, players.length), voted: Boolean(selfId && state.breakVoters.includes(selfId)) },
-      ...(principal.role === 'host' ? { ownWords: state.ownWords } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
+      ...(principal.role === 'host' ? { ownWords: state.ownWords } : {}), ...(before ? { beforeAnswers: before } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
       seatRequests: principal.role === 'host' ? pendingRequests(state).map(request => ({ requestId: request.id, playerId: request.playerId, requestedAt: request.requestedAt })) : [], ...roomPeople, nextRoom: state.nextRoom, roomClosed: state.roomClosed, arcade });
   };
 
@@ -220,6 +232,38 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       reactions.settingsChanged(id); await seats.setSettings(id, principal, Object.fromEntries(Object.entries(body.data).filter(([, value]) => value !== undefined)));
       if (body.data.chat === false) chat.clear(id);
       return { ok: true, data: {} };
+    } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+  });
+  // Answers given before the game, for Who wrote this? (host only; the browser reads the CSV or Excel file and sends the answers).
+  // The file itself is kept in the media library too (`saved`); a library spreadsheet can be picked instead (`sheetId`).
+  app.post('/api/rooms/:sessionId/before-answers', { bodyLimit: 4 * 1024 * 1024 }, async (request, reply) => {
+    try {
+      requireOrigin(request); const id = sessionId(request); const principal = await gateway.authenticate(id, cookie(request));
+      roomAssert(principal.role === 'host' && principal.actor.role === 'host' && !principal.actor.actingPlayerId, 'FORBIDDEN');
+      const body = BeforeAnswersUploadSchema.safeParse(request.body); roomAssert(body.success, 'INVALID_COMMAND');
+      if ('sheetId' in body.data) {
+        const sheet = await librarySheet(client, body.data.sheetId); roomAssert(sheet, 'NOT_FOUND');
+        await seats.setBeforeAnswers(id, principal, sheet.answers, sheet.name);
+        return { ok: true, data: { saved: false } };
+      }
+      const answers = answersWithIds(body.data.entries); const file = body.data.file;
+      await seats.setBeforeAnswers(id, principal, answers, file?.name ?? null);
+      // Keeping the file is extra: a full library or an odd file leaves the room's answers as they are.
+      let saved = false;
+      if (file && answers.length) {
+        roomAssert(limiter.allow(`sheet:${id}`, 20), 'RATE_LIMITED');
+        saved = await addSheet(client, config.MEDIA_DIR ?? defaultMediaDirectory, { name: file.name, bytes: Buffer.from(file.data, 'base64'), answers, personId: null })
+          .then(() => true, (error: unknown) => { app.log.warn({ event: 'sheet_not_kept', code: error instanceof RoomError ? error.code : 'FAILED' }, 'Answers file not kept in the library'); return false; });
+      }
+      return { ok: true, data: { saved } };
+    } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+  });
+  // The library's spreadsheets of answers, for the host to pick one (host only; names and counts, not the answers).
+  app.get('/api/rooms/:sessionId/answer-sheets', async (request, reply) => {
+    try {
+      requireOrigin(request); const id = sessionId(request); const principal = await gateway.authenticate(id, cookie(request));
+      roomAssert(principal.role === 'host' && principal.actor.role === 'host' && !principal.actor.actingPlayerId, 'FORBIDDEN');
+      return { ok: true, data: await answerSheets(client) };
     } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
   });
   // The host's own words for Galgje and Undercover (host only; players never receive them).

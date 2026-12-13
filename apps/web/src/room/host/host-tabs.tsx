@@ -5,7 +5,7 @@ import { Avatar } from '../../players/avatar.js';
 import { useTexts } from '../../i18n/texts.js';
 import { roomApi } from '../api.js';
 import { Scoreboard } from '../results.js';
-import { HostMusicControls } from '../host-music-controls.js';
+import { HostMusicPanel } from '../host-music-controls.js';
 import { PlayerTools } from '../host-player-list.js';
 
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -28,7 +28,7 @@ export function HostTabs({ state, disabled, send, onError, onSaved, music, onAll
         {state.view.standings.length || state.players.length ? <div className="hr-scores"><Scoreboard state={state} disabled={disabled} send={send} compact /></div> : <p className="hr-empty">{t('noScores')}</p>}
       </>}
       {tab === 'players' && <PlayersTab state={state} disabled={disabled} send={send} onError={onError} />}
-      {tab === 'music' && (state.view.music ? <div className="hr-music"><HostMusicControls key={state.view.sessionId} state={state} progress={music} onError={onError} /></div> : <p className="hr-empty">{t('noMusic')}</p>)}
+      {tab === 'music' && (state.view.music ? <div className="hr-music"><HostMusicPanel key={state.view.sessionId} state={state} progress={music} onError={onError} /></div> : <p className="hr-empty">{t('noMusic')}</p>)}
       {tab === 'settings' && <LiveSettings state={state} disabled={disabled} onError={onError} onSaved={onSaved} onAll={onAllSettings} />}
     </div>
   </aside>;

@@ -6,6 +6,63 @@
     "ro": "Română"
   },
   "texts": {
+    "about-player.about": {
+      "en": "About {name}"
+    },
+    "about-player.answerWas": {
+      "en": "The answer:"
+    },
+    "about-player.answered": {
+      "en": "{count} of {total} answered"
+    },
+    "about-player.cardOf": {
+      "en": "{current} of {total}"
+    },
+    "about-player.knewN": {
+      "en": "{count} knew it"
+    },
+    "about-player.knewOne": {
+      "en": "1 knew it"
+    },
+    "about-player.noPick": {
+      "en": "No pick this time"
+    },
+    "about-player.none": {
+      "en": "No answers to ask about"
+    },
+    "about-player.pick": {
+      "en": "Pick their answer"
+    },
+    "about-player.pickFirst": {
+      "en": "Pick an answer"
+    },
+    "about-player.picked": {
+      "en": "{count}×"
+    },
+    "about-player.send": {
+      "en": "Lock in"
+    },
+    "about-player.youKnownN": {
+      "en": "{count} players knew you"
+    },
+    "about-player.youKnownOne": {
+      "en": "1 player knew you"
+    },
+    "about-player.youRight": {
+      "en": "You knew it!"
+    },
+    "about-player.youWrong": {
+      "en": "Not this time"
+    },
+    "about-player.yourAnswer": {
+      "en": "Your answer:"
+    },
+    "about-player.yourPick": {
+      "en": "Your pick:"
+    },
+    "about-player.yours": {
+      "en": "This one is about you: sit back and see who knows you"
+    },
     "animation-relay.draw": {
       "en": "Your team draws {word}",
       "nl": "Jouw team tekent {word}",
@@ -600,6 +657,9 @@
       "de": "Erweiterter Mix",
       "ro": "Mix avansat"
     },
+    "audio-controls.afterSong": {
+      "en": "After this song: game playlist"
+    },
     "audio-controls.apply": {
       "en": "Apply mix",
       "nl": "Mix toepassen",
@@ -660,6 +720,12 @@
       "de": "Genaue Position",
       "ro": "Poziție exactă"
     },
+    "audio-controls.fromScene": {
+      "en": "This scene's song"
+    },
+    "audio-controls.gamePlaylist": {
+      "en": "Game playlist"
+    },
     "audio-controls.live": {
       "en": "Changes apply to this scene in this room.",
       "nl": "Wijzigingen gelden voor deze scène in deze kamer.",
@@ -696,6 +762,12 @@
       "de": "Stumm",
       "ro": "Silențios"
     },
+    "audio-controls.onHere": {
+      "en": "on this screen"
+    },
+    "audio-controls.onScreen": {
+      "en": "on the shared screen"
+    },
     "audio-controls.pause": {
       "en": "Pause music",
       "nl": "Muziek pauzeren",
@@ -713,6 +785,12 @@
       "nl": "Muziek afspelen",
       "de": "Musik abspielen",
       "ro": "Pornește muzica"
+    },
+    "audio-controls.playNow": {
+      "en": "Play now"
+    },
+    "audio-controls.playingNow": {
+      "en": "Playing now"
     },
     "audio-controls.playsHere": {
       "en": "Music plays on this screen.",
@@ -1355,6 +1433,126 @@
       "nl": "Vertalingen",
       "de": "Übersetzungen",
       "ro": "Traduceri"
+    },
+    "before-answers.empty": {
+      "en": "No answers found. Check that the first row names the columns and that there is a name column."
+    },
+    "before-answers.exAnswer1": {
+      "en": "Fell asleep in a job interview"
+    },
+    "before-answers.exAnswer2": {
+      "en": "Juggling"
+    },
+    "before-answers.exAnswer3": {
+      "en": "Waved back at someone waving at someone else"
+    },
+    "before-answers.exAnswer4": {
+      "en": "Whistling with two fingers"
+    },
+    "before-answers.exName": {
+      "en": "Name"
+    },
+    "before-answers.exQuestion1": {
+      "en": "Your most embarrassing moment"
+    },
+    "before-answers.exQuestion2": {
+      "en": "Your secret talent"
+    },
+    "before-answers.example": {
+      "en": "Download example"
+    },
+    "before-answers.exampleLabel": {
+      "en": "Example of the file"
+    },
+    "before-answers.failed": {
+      "en": "That did not work. Try again."
+    },
+    "before-answers.fromFile": {
+      "en": "From “{name}”."
+    },
+    "before-answers.fromGame": {
+      "en": "From “{name}”, the spreadsheet the game comes with. Upload or pick another to play other answers."
+    },
+    "before-answers.fromLibrary": {
+      "en": "From the library"
+    },
+    "before-answers.inRoom": {
+      "en": "{count} answers from {people} people"
+    },
+    "before-answers.intro": {
+      "en": "This game also plays answers people gave before the game (Who wrote this? or a quiz about a player). Upload them as a CSV or Excel (.xlsx) file, laid out like this:"
+    },
+    "before-answers.kept": {
+      "en": "The file is kept in the media library too."
+    },
+    "before-answers.leftOut": {
+      "en": "{count} answers past the first 300 were left out."
+    },
+    "before-answers.loaded": {
+      "en": "Loaded {count} answers from {people} people."
+    },
+    "before-answers.noSheets": {
+      "en": "The media library has no spreadsheets of answers yet."
+    },
+    "before-answers.notHere": {
+      "en": "not in the room (still a card)"
+    },
+    "before-answers.picked": {
+      "en": "Answers from “{name}” are in the room."
+    },
+    "before-answers.playing": {
+      "en": "playing"
+    },
+    "before-answers.playingAs": {
+      "en": "playing as {name}"
+    },
+    "before-answers.questions": {
+      "en": "Questions: {list}"
+    },
+    "before-answers.remove": {
+      "en": "Remove answers"
+    },
+    "before-answers.removed": {
+      "en": "The answers are removed."
+    },
+    "before-answers.replace": {
+      "en": "Replace file"
+    },
+    "before-answers.ruleForms": {
+      "en": "A Google Forms or Microsoft Forms export works as it is (download the responses as CSV or Excel). From Excel or Google Sheets, the first sheet is read."
+    },
+    "before-answers.ruleLibrary": {
+      "en": "Every file you upload is kept in the media library, so another room can pick it again."
+    },
+    "before-answers.ruleMatch": {
+      "en": "Names are matched to the players in the room when the scene starts (case and accents do not matter; a first name is enough when only one player has it). Someone who is not here is still a card, and a name to pick."
+    },
+    "before-answers.ruleName": {
+      "en": "The first row names the columns. One column holds each person's name (a column called Name, else the first column); one row per person."
+    },
+    "before-answers.ruleQuestions": {
+      "en": "Every other column is a question; each filled cell becomes a card. Timestamp and e-mail columns are left out."
+    },
+    "before-answers.sheetMeta": {
+      "en": "{count} answers · added {date}"
+    },
+    "before-answers.shortened": {
+      "en": "{count} long texts were shortened."
+    },
+    "before-answers.title": {
+      "en": "Answers from before the game"
+    },
+    "before-answers.unreadable": {
+      "en": "This file could not be read. Use a CSV file or an Excel workbook (.xlsx)."
+    },
+    "before-answers.upload": {
+      "en": "Upload file"
+    },
+    "before-answers.use": {
+      "en": "Use"
+    },
+    "before-answers.withoutName": {
+      "en": "{count} rows without a name were left out."
     },
     "brick-rally-challenge.checking": {
       "en": "Checking the result…",
@@ -4944,6 +5142,9 @@
       "de": "Look",
       "ro": "Look"
     },
+    "editor-bar.tabMedia": {
+      "en": "Media"
+    },
     "editor-bar.tabMusic": {
       "en": "Music",
       "nl": "Music",
@@ -5045,6 +5246,9 @@
       "nl": "The game, its title and its rules",
       "de": "The game, its title and its rules",
       "ro": "The game, its title and its rules"
+    },
+    "editor-bar.tipMedia": {
+      "en": "The scene's picture, video or song, and pictures on the slide"
     },
     "editor-bar.tipMusic": {
       "en": "Music and sound during this scene",
@@ -5988,6 +6192,18 @@
       "de": "{label} · Vorlagen",
       "ro": "{label} · Prefabricate"
     },
+    "editor-fields.aboutChoices": {
+      "en": "Options per card"
+    },
+    "editor-fields.aboutFrom": {
+      "en": "Answers about the players"
+    },
+    "editor-fields.aboutFromHint": {
+      "en": "Each answer becomes a card about the player who wrote it; its round's question is asked about them. A card needs at least one other answer to the same question to mix in."
+    },
+    "editor-fields.aboutNoRounds": {
+      "en": "Add a writing round without points before this scene (for example “Your favourite food?”), or use answers given before the game."
+    },
     "editor-fields.aboutRainbow": {
       "en": "About the rainbow rule",
       "nl": "Over de regenboogregel",
@@ -6647,6 +6863,21 @@
       "nl": "Laatste GO (sec)",
       "de": "Spätestes GO (Sek.)",
       "ro": "Cel mai târziu GO (sec)"
+    },
+    "editor-fields.likelyFrom": {
+      "en": "Also the statements players write in:"
+    },
+    "editor-fields.likelyHint": {
+      "en": "One per line, each a card, in this order ({count} of at most {max})."
+    },
+    "editor-fields.likelyPlaceholder": {
+      "en": "forget their keys"
+    },
+    "editor-fields.likelyShuffle": {
+      "en": "Shuffle all statements"
+    },
+    "editor-fields.likelyStatements": {
+      "en": "Statements"
     },
     "editor-fields.linear": {
       "en": "Linear",
@@ -7310,6 +7541,48 @@
       "nl": "Wie duelleert",
       "de": "Wer duelliert sich",
       "ro": "Cine se duelează"
+    },
+    "editor-fields.whoWroteBefore": {
+      "en": "Answers given before the game"
+    },
+    "editor-fields.whoWroteBeforeHint": {
+      "en": "Before or during the game the host uploads a form or sheet export (CSV or Excel) in the room: a name column and one column per question. A name that matches no player still makes a card."
+    },
+    "editor-fields.whoWroteFrom": {
+      "en": "Answers to guess"
+    },
+    "editor-fields.whoWroteFromHint": {
+      "en": "Rounds without points that no vote uses. Each answer becomes a card; its writer sits that card out."
+    },
+    "editor-fields.whoWroteNoRounds": {
+      "en": "Add a writing, upload or drawing round without points before this scene, or use answers given before the game."
+    },
+    "editor-fields.whoWroteSheet": {
+      "en": "Spreadsheet of answers"
+    },
+    "editor-fields.whoWroteSheetChange": {
+      "en": "Change"
+    },
+    "editor-fields.whoWroteSheetChoose": {
+      "en": "Choose"
+    },
+    "editor-fields.whoWroteSheetCount": {
+      "en": "{count} answers"
+    },
+    "editor-fields.whoWroteSheetGone": {
+      "en": "No longer in the media library"
+    },
+    "editor-fields.whoWroteSheetHint": {
+      "en": "Rooms start with these answers; the host can still upload or pick other ones. Upload a CSV or Excel file in the media library: a column with the names, one column per question."
+    },
+    "editor-fields.whoWroteSheetNone": {
+      "en": "None: the host uploads the answers in the room"
+    },
+    "editor-fields.whoWroteSheetPick": {
+      "en": "Spreadsheet of answers"
+    },
+    "editor-fields.whoWroteSheetRemove": {
+      "en": "Remove the spreadsheet"
     },
     "editor-fields.winsNeeded": {
       "en": "Wins needed",
@@ -8931,6 +9204,18 @@
       "de": "Glücksrad",
       "ro": "roată"
     },
+    "editor-inspector.aboutKnown": {
+      "en": "Points for the player, per player who knew"
+    },
+    "editor-inspector.aboutPointsHint": {
+      "en": "The player a card is about sits it out, and earns for everyone who picked their answer."
+    },
+    "editor-inspector.aboutRight": {
+      "en": "Points for picking the right answer"
+    },
+    "editor-inspector.aboutSummary": {
+      "en": "{right} for knowing · {known} per player who knew"
+    },
     "editor-inspector.addAnswer": {
       "en": "+ Answer",
       "nl": "+ Antwoord",
@@ -9482,6 +9767,15 @@
       "nl": "“{option}” leidt naar",
       "de": "„{option}“ führt zu",
       "ro": "„{option}” duce la"
+    },
+    "editor-inspector.likelyPointsHint": {
+      "en": "Everyone who voted for the player with the most votes scores; on a tie, every tied player counts."
+    },
+    "editor-inspector.likelyRight": {
+      "en": "Points for voting with the room"
+    },
+    "editor-inspector.likelySummary": {
+      "en": "{right} for voting with the room"
     },
     "editor-inspector.live": {
       "en": "Live",
@@ -10100,6 +10394,18 @@
       "nl": "Wie dit speelt",
       "de": "Wer das spielt",
       "ro": "Cine joacă asta"
+    },
+    "editor-inspector.whoWroteFooled": {
+      "en": "Points for the writer, per player fooled"
+    },
+    "editor-inspector.whoWrotePointsHint": {
+      "en": "Every card closes when its timer ends or the host closes it; then the host reveals who wrote it."
+    },
+    "editor-inspector.whoWroteRight": {
+      "en": "Points for a right guess"
+    },
+    "editor-inspector.whoWroteSummary": {
+      "en": "Right guess {right} · writer {fooled} per player fooled"
     },
     "editor-inspector.withPlaces": {
       "en": "{main} · {label} {list}",
@@ -11631,12 +11937,6 @@
       "de": "Nacheinander, jeweils ",
       "ro": "Unul după altul, fiecare "
     },
-    "editor-look.onlyScene": {
-      "en": "Only this scene",
-      "nl": "Alleen deze scène",
-      "de": "Nur dieser Szene",
-      "ro": "Doar această scenă"
-    },
     "editor-look.orFile": {
       "en": "Or a file (.ase, .gpl, .json, .css, .txt, .svg)",
       "nl": "Of een bestand (.ase, .gpl, .json, .css, .txt, .svg)",
@@ -11990,6 +12290,9 @@
       "nl": "Deze scène heeft een eigen uiterlijk, dus wijzigingen voor het hele spel zie je hier niet.",
       "de": "Diese Szene hat ein eigenes Aussehen, daher sieht man Änderungen für das ganze Spiel hier nicht.",
       "ro": "Scena aceasta are aspect propriu, așa că schimbările pentru tot jocul nu se văd aici."
+    },
+    "editor-look.sceneShown": {
+      "en": "Scene shown"
     },
     "editor-look.shapes": {
       "en": "Shapes and background",
@@ -12627,12 +12930,6 @@
       "de": "Erst warten · {seconds} s",
       "ro": "Așteaptă întâi · {seconds} s"
     },
-    "editor-look.wholeGame": {
-      "en": "The whole game",
-      "nl": "Het hele spel",
-      "de": "Dem ganzen Spiel",
-      "ro": "Tot jocul"
-    },
     "editor-look.yourMarks": {
       "en": "Your marks, with spaces between them",
       "nl": "Je eigen tekens, met spaties ertussen",
@@ -12759,6 +13056,9 @@
       "de": "Details",
       "ro": "Details"
     },
+    "editor-media.download": {
+      "en": "Download"
+    },
     "editor-media.dropHere": {
       "en": "Drop files here, or",
       "nl": "Drop files here, or",
@@ -12770,6 +13070,9 @@
       "nl": "Pictures, GIFs, videos, songs",
       "de": "Pictures, GIFs, videos, songs",
       "ro": "Pictures, GIFs, videos, songs"
+    },
+    "editor-media.dropSheets": {
+      "en": "CSV or Excel (.xlsx): a column with the names, one column per question"
     },
     "editor-media.duringScene": {
       "en": "Music during this scene",
@@ -12981,6 +13284,9 @@
       "de": "Pick a file",
       "ro": "Pick a file"
     },
+    "editor-media.pictureSettings": {
+      "en": "Picture settings"
+    },
     "editor-media.playlistClipScope": {
       "en": "Clip and fade edits apply to this track across the game. The background volume below applies to this scene.",
       "nl": "Het fragment en de fades gelden voor dit nummer in het hele spel. Het achtergrondvolume hieronder geldt voor deze scène.",
@@ -13076,6 +13382,21 @@
       "nl": "Search files",
       "de": "Search files",
       "ro": "Search files"
+    },
+    "editor-media.sheetAnswers": {
+      "en": "{count} answers"
+    },
+    "editor-media.sheetEmpty": {
+      "en": "No answers found in this file. The first row names the columns: one with the names, the others with the questions."
+    },
+    "editor-media.sheetResults": {
+      "en": "Results"
+    },
+    "editor-media.sheetUnreadable": {
+      "en": "This file could not be read. Use a CSV file or an Excel workbook (.xlsx)."
+    },
+    "editor-media.sheets": {
+      "en": "Spreadsheets"
     },
     "editor-media.shuffle": {
       "en": "Shuffle the songs",
@@ -13311,11 +13632,17 @@
       "de": "zufällig",
       "ro": "la întâmplare"
     },
+    "editor-model.beforeGame": {
+      "en": "answers from before the game"
+    },
     "editor-model.captainsVote": {
       "en": "Captains vote",
       "nl": "Aanvoerders stemmen",
       "de": "Kapitäne stimmen ab",
       "ro": "Căpitanii votează"
+    },
+    "editor-model.choicesN": {
+      "en": "{count} options"
     },
     "editor-model.chooseMinigame": {
       "en": "Choose a minigame",
@@ -13347,6 +13674,9 @@
       "de": "Alle stimmen ab",
       "ro": "Votează toată lumea"
     },
+    "editor-model.finalRound": {
+      "en": "Final round"
+    },
     "editor-model.first": {
       "en": "First",
       "nl": "Eerste",
@@ -13370,6 +13700,9 @@
       "nl": "Rondes",
       "de": "Runden",
       "ro": "Runde"
+    },
+    "editor-model.hAboutPlayer": {
+      "en": "Guess a player's own answer"
     },
     "editor-model.hAnswers": {
       "en": "Earlier answers again, one at a time or all at once"
@@ -13425,6 +13758,9 @@
       "de": "Reaktion, Tipprennen, Kreise, Gib den Stift weiter…",
       "ro": "Reacție, cursă de atingeri, cercuri, Dă creionul mai departe…"
     },
+    "editor-model.hMostLikely": {
+      "en": "Everyone votes for a player"
+    },
     "editor-model.hNumber": {
       "en": "Closest guess wins",
       "nl": "Closest guess wins",
@@ -13448,6 +13784,9 @@
       "nl": "Eén goed antwoord; tegels, een lijst of waar/niet waar",
       "de": "Eine richtige Antwort; Kacheln, eine Liste oder wahr/falsch",
       "ro": "Un singur răspuns corect; plăci, o listă sau adevărat/fals"
+    },
+    "editor-model.hRound": {
+      "en": "Starts a new round and introduces it on every screen. The round lasts until the next Round scene."
     },
     "editor-model.hRoute": {
       "en": "Branch into routes",
@@ -13484,6 +13823,9 @@
       "nl": "De host draait; de uitkomst blijft op het scherm",
       "de": "Der Host dreht; das Ergebnis bleibt auf dem Bildschirm",
       "ro": "Gazda învârte; rezultatul rămâne pe ecran"
+    },
+    "editor-model.hWhoWrote": {
+      "en": "Guess whose answer is on screen"
     },
     "editor-model.hWriting": {
       "en": "Jokes, captions, excuses",
@@ -13623,6 +13965,18 @@
       "de": "Links",
       "ro": "Stânga"
     },
+    "editor-model.likely1": {
+      "en": "forget their own birthday"
+    },
+    "editor-model.likely2": {
+      "en": "become famous"
+    },
+    "editor-model.likely3": {
+      "en": "laugh at the wrong moment"
+    },
+    "editor-model.nAboutPlayer": {
+      "en": "How well do you know each other?"
+    },
     "editor-model.nAnswers": {
       "en": "Your answers"
     },
@@ -13665,6 +14019,9 @@
       "de": "Willkommen! Gleich geht’s los.",
       "ro": "Bun venit! Pregătiți-vă de joc."
     },
+    "editor-model.nMostLikely": {
+      "en": "Who is most likely to…"
+    },
     "editor-model.nNumber": {
       "en": "How tall is the Eiffel Tower?",
       "nl": "How tall is the Eiffel Tower?",
@@ -13682,6 +14039,12 @@
       "nl": "Jouw vraag?",
       "de": "Deine Frage?",
       "ro": "Întrebarea ta?"
+    },
+    "editor-model.nRound": {
+      "en": "Get ready!"
+    },
+    "editor-model.nRoundTitle": {
+      "en": "Round"
     },
     "editor-model.nRoute": {
       "en": "Choose your route!",
@@ -13724,6 +14087,9 @@
       "nl": "Draai aan het rad!",
       "de": "Dreh am Rad!",
       "ro": "Învârte roata!"
+    },
+    "editor-model.nWhoWrote": {
+      "en": "Who wrote this?"
     },
     "editor-model.nWriting": {
       "en": "Write your answer.",
@@ -13833,6 +14199,12 @@
       "de": "Rechts",
       "ro": "Dreapta"
     },
+    "editor-model.roundMovesOn": {
+      "en": "Moves on after {seconds} s"
+    },
+    "editor-model.roundWaits": {
+      "en": "Host continues"
+    },
     "editor-model.routeLabel": {
       "en": "{option} route",
       "nl": "Route {option}",
@@ -13868,6 +14240,12 @@
       "nl": "De host draait het rad",
       "de": "Der Host dreht das Rad",
       "ro": "Gazda învârte roata"
+    },
+    "editor-model.statementsN": {
+      "en": "{count} statements"
+    },
+    "editor-model.tAboutPlayer": {
+      "en": "Quiz about a player"
     },
     "editor-model.tAnswers": {
       "en": "Show answers"
@@ -13926,6 +14304,9 @@
       "de": "Minispiel",
       "ro": "Minijoc"
     },
+    "editor-model.tMostLikely": {
+      "en": "Most likely to…"
+    },
     "editor-model.tNumber": {
       "en": "Guess the number",
       "nl": "Guess the number",
@@ -13949,6 +14330,9 @@
       "nl": "Quizvraag",
       "de": "Quizfrage",
       "ro": "Întrebare de quiz"
+    },
+    "editor-model.tRound": {
+      "en": "Round"
     },
     "editor-model.tRoute": {
       "en": "Party choice",
@@ -13985,6 +14369,9 @@
       "nl": "Rad van fortuin",
       "de": "Glücksrad",
       "ro": "Roata norocului"
+    },
+    "editor-model.tWhoWrote": {
+      "en": "Who wrote this?"
     },
     "editor-model.tWriting": {
       "en": "Writing round",
@@ -14559,6 +14946,9 @@
       "de": "{count} to choose from",
       "ro": "{count} to choose from"
     },
+    "editor-scene-picker.longAboutPlayer": {
+      "en": "Answers players gave about themselves come back as quiz questions: “About Ada: your favourite food?”. The others pick Ada's own answer among what other people answered; Ada scores for every player who knew it. Answers people gave before the game can join in."
+    },
     "editor-scene-picker.longAnswers": {
       "en": "Brings back the answers of earlier writing, upload, drawing or quiz rounds: one card at a time or all at once, with or without names."
     },
@@ -14613,6 +15003,9 @@
       "de": "Short phone games with their own rules and scoring. Pick one of {count}.",
       "ro": "Short phone games with their own rules and scoring. Pick one of {count}."
     },
+    "editor-scene-picker.longMostLikely": {
+      "en": "A statement at a time (“…forget their keys”): everyone votes for the player most likely to do it, never themselves. Everyone who voted with the room scores. Write the statements yourself, let players write them in an earlier round, or both."
+    },
     "editor-scene-picker.longNumber": {
       "en": "Everyone slides to a guess on their phone. The closest guess gets the most points; the others less the further off they are.",
       "nl": "Everyone slides to a guess on their phone. The closest guess gets the most points; the others less the further off they are.",
@@ -14636,6 +15029,9 @@
       "nl": "Everyone answers on their phone. Correct answers score, faster answers can score more.",
       "de": "Everyone answers on their phone. Correct answers score, faster answers can score more.",
       "ro": "Everyone answers on their phone. Correct answers score, faster answers can score more."
+    },
+    "editor-scene-picker.longRound": {
+      "en": "Starts a new round: the round's number and name in a big intro on every screen, then the round's scenes. Rounds are counted in the order they are played."
     },
     "editor-scene-picker.longRoute": {
       "en": "Players or the host pick what happens next. Each option leads to its own scenes.",
@@ -14672,6 +15068,9 @@
       "nl": "A spin decides a bonus, a punishment or the next round.",
       "de": "A spin decides a bonus, a punishment or the next round.",
       "ro": "A spin decides a bonus, a punishment or the next round."
+    },
+    "editor-scene-picker.longWhoWrote": {
+      "en": "The answers of an earlier writing, upload or drawing round come back one card at a time. Everyone guesses who wrote each one; the writer scores for every player fooled. Answers people gave before the game can join in."
     },
     "editor-scene-picker.longWriting": {
       "en": "Everyone types an answer. Pair it with a vote so the room picks the best one.",
@@ -14832,6 +15231,9 @@
       "de": "Goes to the end of the list",
       "ro": "Goes to the end of the list"
     },
+    "editor-settings.awardSeconds": {
+      "en": "Seconds per award"
+    },
     "editor-settings.awardTitle": {
       "en": "Title of award {number}",
       "nl": "Titel van prijs {number}",
@@ -14843,6 +15245,12 @@
       "nl": "Prijzen aan het eind",
       "de": "Preise am Spielende",
       "ro": "Premiile de la final"
+    },
+    "editor-settings.awardsAuto": {
+      "en": "Awards move on by themselves"
+    },
+    "editor-settings.awardsAutoHint": {
+      "en": "On the shared screen. The host can step through them and change this in the room."
     },
     "editor-settings.awardsDrag": {
       "en": "Drag to change the order. Click a title to give it your own name; players see it in the game's language.",
@@ -19803,6 +20211,18 @@
       "de": "You can start; they rejoin mid-game",
       "ro": "You can start; they rejoin mid-game"
     },
+    "host-lobby.beforeIn": {
+      "en": "{count} answers from {people} people"
+    },
+    "host-lobby.beforeNone": {
+      "en": "No answers from before the game yet"
+    },
+    "host-lobby.beforeSub": {
+      "en": "For Who wrote this? or a quiz about a player: a form or sheet export (CSV or Excel)"
+    },
+    "host-lobby.beforeUpload": {
+      "en": "Upload"
+    },
     "host-lobby.bench": {
       "en": "Test with virtual phones",
       "nl": "Test with virtual phones",
@@ -20145,6 +20565,24 @@
       "de": "{count} of {total} answered",
       "ro": "{count} of {total} answered"
     },
+    "host-room.awardOf": {
+      "en": "The awards · {current} of {total}"
+    },
+    "host-room.awardSeconds": {
+      "en": "Seconds per award"
+    },
+    "host-room.awardsAuto": {
+      "en": "Move on by itself"
+    },
+    "host-room.awardsControls": {
+      "en": "End awards"
+    },
+    "host-room.awardsLonger": {
+      "en": "Longer per award"
+    },
+    "host-room.awardsShorter": {
+      "en": "Shorter per award"
+    },
     "host-room.backToLobby": {
       "en": "Back to lobby…",
       "nl": "Back to lobby…",
@@ -20358,6 +20796,9 @@
       "de": "Next goes on to {name}.",
       "ro": "Next goes on to {name}."
     },
+    "host-room.hintNextCard": {
+      "en": "Next: card {number} of {total}"
+    },
     "host-room.hintNextPart": {
       "en": "Next goes to question {part}. Scores update on the phones right away.",
       "nl": "Next goes to question {part}. Scores update on the phones right away.",
@@ -20375,6 +20816,9 @@
       "nl": "Everything waits until you resume.",
       "de": "Everything waits until you resume.",
       "ro": "Everything waits until you resume."
+    },
+    "host-room.hintRoundMovesOn": {
+      "en": "The round starts by itself when the time is up. Next starts it now."
     },
     "host-room.hintShow": {
       "en": "This scene waits for you. Next goes on when the room is ready.",
@@ -20411,6 +20855,9 @@
       "nl": "Kick out",
       "de": "Kick out",
       "ro": "Kick out"
+    },
+    "host-room.kindAboutPlayer": {
+      "en": "Quiz about a player"
     },
     "host-room.kindAnswers": {
       "en": "Show answers"
@@ -20450,6 +20897,9 @@
       "nl": "Minigame",
       "de": "Minigame",
       "ro": "Minigame"
+    },
+    "host-room.kindMostLikely": {
+      "en": "Most likely to…"
     },
     "host-room.kindNumber": {
       "en": "Guess the number",
@@ -20499,6 +20949,9 @@
       "de": "Vote",
       "ro": "Vote"
     },
+    "host-room.kindWhoWrote": {
+      "en": "Who wrote this?"
+    },
     "host-room.leave": {
       "en": "Leave the room",
       "nl": "Leave the room",
@@ -20522,6 +20975,9 @@
       "nl": "Back to the lobby?",
       "de": "Back to the lobby?",
       "ro": "Back to the lobby?"
+    },
+    "host-room.lookMenu": {
+      "en": "Change look"
     },
     "host-room.manage": {
       "en": "Manage {name}",
@@ -20552,6 +21008,9 @@
       "nl": "Next",
       "de": "Next",
       "ro": "Next"
+    },
+    "host-room.nextAward": {
+      "en": "Next award"
     },
     "host-room.nextPartSuffix": {
       "en": ": question {part}",
@@ -20684,6 +21143,15 @@
       "nl": "playing",
       "de": "playing",
       "ro": "playing"
+    },
+    "host-room.previousAward": {
+      "en": "Previous award"
+    },
+    "host-room.randomLookAsk": {
+      "en": "Give {name} a new random look? Their character and picture are replaced in this room."
+    },
+    "host-room.randomLookMenu": {
+      "en": "New random look"
     },
     "host-room.removeLimit": {
       "en": "Remove the time limit",
@@ -20858,6 +21326,9 @@
       "nl": "Seconds left",
       "de": "Seconds left",
       "ro": "Seconds left"
+    },
+    "host-room.secondsShort": {
+      "en": "{seconds} s"
     },
     "host-room.set": {
       "en": "Set",
@@ -22053,6 +22524,9 @@
       "de": "Deine Version bearbeiten",
       "ro": "Editează versiunea ta"
     },
+    "hosting.editedWhen": {
+      "en": "Last edited: {date}"
+    },
     "hosting.editorOpen": {
       "en": "Open in editor · {names}",
       "nl": "Open in de editor · {names}",
@@ -23127,6 +23601,9 @@
       "de": "Zu viele Bilder in kurzer Zeit. Warte einen Moment.",
       "ro": "Prea multe imagini într-un timp scurt. Așteaptă puțin."
     },
+    "look-builder.lookOf": {
+      "en": "{name}'s look"
+    },
     "look-builder.marks": {
       "en": "Tattoos",
       "nl": "Tattoos",
@@ -23744,6 +24221,54 @@
       "nl": "Teamstemmen",
       "de": "Teamstimmen",
       "ro": "Voturile echipei"
+    },
+    "most-likely.cardOf": {
+      "en": "{current} of {total}"
+    },
+    "most-likely.noVote": {
+      "en": "No vote this time"
+    },
+    "most-likely.noVotes": {
+      "en": "Nobody voted"
+    },
+    "most-likely.nobody": {
+      "en": "nobody"
+    },
+    "most-likely.none": {
+      "en": "No statements to vote on"
+    },
+    "most-likely.pick": {
+      "en": "Pick a player"
+    },
+    "most-likely.pickFirst": {
+      "en": "Pick a player"
+    },
+    "most-likely.picked": {
+      "en": "The room picked: {names}"
+    },
+    "most-likely.roomPicked": {
+      "en": "The room picked:"
+    },
+    "most-likely.send": {
+      "en": "Vote {name}"
+    },
+    "most-likely.voteN": {
+      "en": "{count} votes"
+    },
+    "most-likely.voteOne": {
+      "en": "1 vote"
+    },
+    "most-likely.voted": {
+      "en": "{count} of {total} voted"
+    },
+    "most-likely.withRoom": {
+      "en": "You voted with the room!"
+    },
+    "most-likely.youVoted": {
+      "en": "You voted {name}"
+    },
+    "most-likely.yourVote": {
+      "en": "Your vote:"
     },
     "music-timeline.addLane": {
       "en": "Add timeline lane",
@@ -28437,6 +28962,12 @@
       "de": "You were the fastest.",
       "ro": "You were the fastest."
     },
+    "room.finalRound": {
+      "en": "The final round"
+    },
+    "room.finalRoundShort": {
+      "en": "Final round"
+    },
     "room.fromQr": {
       "en": "The code came from the QR code. Just pick a name.",
       "nl": "De code kwam uit de QR-code. Kies alleen nog een naam.",
@@ -30036,6 +30567,18 @@
     "scene-canvas-tools.placeFreely": {
       "en": "Place freely"
     },
+    "scene-canvas-tools.position": {
+      "en": "Position"
+    },
+    "scene-canvas-tools.positionAutomatic": {
+      "en": "Back to its automatic place"
+    },
+    "scene-canvas-tools.positionHint": {
+      "en": "Percent of the shared screen, to the item's centre."
+    },
+    "scene-canvas-tools.positionOf": {
+      "en": "Item"
+    },
     "scene-canvas-tools.positionReset": {
       "en": "{item} is back in its place",
       "nl": "{item} is back in its place",
@@ -30204,8 +30747,17 @@
     "scene-item-panel.picture": {
       "en": "Picture"
     },
+    "scene-item-panel.placeInMenu": {
+      "en": "Where it sits: Position, above the canvas."
+    },
+    "scene-item-panel.placedByHand": {
+      "en": "Placed by hand. Change where it sits under Position, above the canvas."
+    },
     "scene-item-panel.placement": {
       "en": "Placement"
+    },
+    "scene-item-panel.removeFromScene": {
+      "en": "Remove from this scene"
     },
     "scene-item-panel.removePicture": {
       "en": "Remove picture"
@@ -30510,6 +31062,9 @@
       "de": "No songs in the library yet: upload one.",
       "ro": "No songs in the library yet: upload one."
     },
+    "scene-panel.oldRoundHint": {
+      "en": "This scene starts a round the old way (a short round card first). Put a Round scene before it instead."
+    },
     "scene-panel.onPhones": {
       "en": "On phones"
     },
@@ -30576,8 +31131,23 @@
       "de": "Remove team {number}",
       "ro": "Remove team {number}"
     },
+    "scene-panel.roundFinal": {
+      "en": "Show as the final round"
+    },
+    "scene-panel.roundFinalHint": {
+      "en": "The graphic says “The final round” instead of the title and number."
+    },
+    "scene-panel.roundGraphic": {
+      "en": "Round graphic"
+    },
+    "scene-panel.roundGraphicHint": {
+      "en": "The title over the round's big number, then its name and the text, in the game's colours."
+    },
     "scene-panel.roundGroup": {
       "en": "Round"
+    },
+    "scene-panel.roundLook": {
+      "en": "Look"
     },
     "scene-panel.roundName": {
       "en": "Round name (optional)"
@@ -30585,8 +31155,17 @@
     "scene-panel.roundNamePlaceholder": {
       "en": "Music"
     },
-    "scene-panel.roundOffHint": {
-      "en": "Group the game into rounds: tick this on the first scene of each round."
+    "scene-panel.roundNumber": {
+      "en": "Show the round number"
+    },
+    "scene-panel.roundOwn": {
+      "en": "Own design"
+    },
+    "scene-panel.roundOwnHint": {
+      "en": "An ordinary slide of your own design: put {round} (the number) and {roundName} in its texts."
+    },
+    "scene-panel.roundSceneHint": {
+      "en": "This round lasts until the next Round scene, or to the end of the game. Rounds are counted in the order they are played."
     },
     "scene-panel.sec": {
       "en": "sec",
@@ -30638,9 +31217,6 @@
     },
     "scene-panel.startsRound": {
       "en": "Starts a new round"
-    },
-    "scene-panel.startsRoundHint": {
-      "en": "A short round card (Round 2 · its name) shows on every screen before this scene; its clock starts after the card. Rounds are numbered in the order they are played, and the shared screen and phones show the round."
     },
     "scene-panel.stopSong": {
       "en": "Stop {name}",
@@ -30894,12 +31470,6 @@
       "de": "Mit den Pfeiltasten das Bild anpassen.",
       "ro": "Folosește tastele săgeată pentru a ajusta imaginea."
     },
-    "scene-presentation.imageWidth": {
-      "en": "Image width (%)",
-      "nl": "Afbeeldingsbreedte (%)",
-      "de": "Bildbreite (%)",
-      "ro": "Lățimea imaginii (%)"
-    },
     "scene-presentation.left": {
       "en": "Left of the text",
       "nl": "Links van de tekst",
@@ -30941,12 +31511,6 @@
       "nl": "Draai afbeelding",
       "de": "Bild drehen",
       "ro": "Rotește imaginea"
-    },
-    "scene-presentation.rotation": {
-      "en": "Rotation (degrees)",
-      "nl": "Rotatie (graden)",
-      "de": "Drehung (Grad)",
-      "ro": "Rotație (grade)"
     },
     "scene-presentation.short-above": {
       "en": "Above",
@@ -31206,12 +31770,6 @@
       "de": "Automatisch",
       "ro": "Automat"
     },
-    "scene-text-boxes.automaticLayout": {
-      "en": "Return to automatic layout",
-      "nl": "Terug naar automatische indeling",
-      "de": "Zurück zum automatischen Layout",
-      "ro": "Revino la aranjarea automată"
-    },
     "scene-text-boxes.blank": {
       "en": "Blank",
       "nl": "Leeg",
@@ -31325,12 +31883,6 @@
       "nl": "Kop",
       "de": "Überschrift",
       "ro": "Titlu"
-    },
-    "scene-text-boxes.horizontalPosition": {
-      "en": "Horizontal position (%)",
-      "nl": "Horizontale positie (%)",
-      "de": "Horizontale Position (%)",
-      "ro": "Poziție orizontală (%)"
     },
     "scene-text-boxes.instructions": {
       "en": "Instructions",
@@ -31589,12 +32141,6 @@
       "nl": "Verticale uitlijning",
       "de": "Vertikale Ausrichtung",
       "ro": "Aliniere verticală"
-    },
-    "scene-text-boxes.verticalPosition": {
-      "en": "Vertical position (%)",
-      "nl": "Verticale positie (%)",
-      "de": "Vertikale Position (%)",
-      "ro": "Poziție verticală (%)"
     },
     "scene-text-boxes.visible": {
       "en": "Visible",
@@ -33027,6 +33573,9 @@
       "de": "The host judges",
       "ro": "The host judges"
     },
+    "social.hostMakes": {
+      "en": "The host is making the teams"
+    },
     "social.inTeam": {
       "en": "{count} of {total} in a team",
       "nl": "{count} of {total} in a team",
@@ -33153,6 +33702,9 @@
       "de": "{count} seconds",
       "ro": "{count} seconds"
     },
+    "social.sitOut": {
+      "en": "You sit out this round"
+    },
     "social.talkOver": {
       "en": "Talk it over with your team",
       "nl": "Talk it over with your team",
@@ -33177,29 +33729,20 @@
       "de": "Teams",
       "ro": "Teams"
     },
-    "social.teamsNote": {
-      "en": "The host checks the teams and starts the round. You can still switch until then.",
-      "nl": "The host checks the teams and starts the round. You can still switch until then.",
-      "de": "The host checks the teams and starts the round. You can still switch until then.",
-      "ro": "The host checks the teams and starts the round. You can still switch until then."
-    },
     "social.teamsRound": {
       "en": "Pick teams",
       "nl": "Pick teams",
       "de": "Pick teams",
       "ro": "Pick teams"
     },
-    "social.teamsSet": {
-      "en": "The teams are set. The round starts soon.",
-      "nl": "The teams are set. The round starts soon.",
-      "de": "The teams are set. The round starts soon.",
-      "ro": "The teams are set. The round starts soon."
-    },
     "social.teamsTitle": {
       "en": "Your teams",
       "nl": "Your teams",
       "de": "Your teams",
       "ro": "Your teams"
+    },
+    "social.theseTeams": {
+      "en": "These are the teams"
     },
     "social.timeLabel": {
       "en": "Time",
@@ -33260,6 +33803,9 @@
       "nl": "You’re in this team",
       "de": "You’re in this team",
       "ro": "You’re in this team"
+    },
+    "social.youreOnTeam": {
+      "en": "You're on team"
     },
     "social.yours": {
       "en": "Yours",
@@ -33842,6 +34388,78 @@
       "nl": "Je geheime woord",
       "de": "Dein geheimes Wort",
       "ro": "Cuvântul tău secret"
+    },
+    "who-wrote.cardN": {
+      "en": "Card {number}"
+    },
+    "who-wrote.cardOf": {
+      "en": "{current} of {total}"
+    },
+    "who-wrote.fooledN": {
+      "en": "{count} fooled"
+    },
+    "who-wrote.fooledOne": {
+      "en": "1 fooled"
+    },
+    "who-wrote.guessAfter": {
+      "en": "Later everyone guesses who wrote each answer."
+    },
+    "who-wrote.guessAfterClosed": {
+      "en": "These answers come back without names: everyone guesses who wrote them."
+    },
+    "who-wrote.guessed": {
+      "en": "{count} of {total} guessed"
+    },
+    "who-wrote.nextCard": {
+      "en": "Next card"
+    },
+    "who-wrote.noGuess": {
+      "en": "No guess this time"
+    },
+    "who-wrote.none": {
+      "en": "No answers to guess"
+    },
+    "who-wrote.pick": {
+      "en": "Who wrote this?"
+    },
+    "who-wrote.pickFirst": {
+      "en": "Pick a name"
+    },
+    "who-wrote.question": {
+      "en": "Who wrote this?"
+    },
+    "who-wrote.rightN": {
+      "en": "{count} guessed right"
+    },
+    "who-wrote.rightNames": {
+      "en": "Guessed right: {names}"
+    },
+    "who-wrote.rightOne": {
+      "en": "1 guessed right"
+    },
+    "who-wrote.send": {
+      "en": "Guess {name}"
+    },
+    "who-wrote.wroteIt": {
+      "en": "Written by"
+    },
+    "who-wrote.youFooledN": {
+      "en": "You fooled {count} players"
+    },
+    "who-wrote.youFooledOne": {
+      "en": "You fooled 1 player"
+    },
+    "who-wrote.youRight": {
+      "en": "You guessed right!"
+    },
+    "who-wrote.youWrong": {
+      "en": "You guessed {name}"
+    },
+    "who-wrote.yourGuess": {
+      "en": "Your guess:"
+    },
+    "who-wrote.yours": {
+      "en": "This one is yours: sit back and see who they think wrote it"
     },
     "youtube-clip.add": {
       "en": "Add YouTube video",

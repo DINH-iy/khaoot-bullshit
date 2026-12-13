@@ -41,7 +41,7 @@ describe('the instructions for an AI know every feature', () => {
     expect(missing(['phoneMenuIcons', ...PHONE_MENU_ACTIONS, ...PHONE_MENU_GLYPHS])).toEqual([]);
   });
   it('the game-wide extras: wheels, awards (every rule), side games, places and teams', () => {
-    expect(missing(quoted(['wheels', 'spin', 'wheelClear', 'awards', 'sideGames', 'chips', 'openInvites', 'quickTime', 'getReady', 'zoomOut', 'idleCloseMinutes', 'autoRevealSeconds', 'birthdayVote', 'voteMode', 'voteLimit', 'resultCards', 'countdownSeconds', 'matchSeconds', 'ballBehavior', 'rollingResistance', 'railBounce', 'stopSpeed', 'start', 'side', 'percent', 'felt', 'shotSeconds', 'explain', 'places', 'inTeams', 'look', 'media', 'music', 'slideImages']))).toEqual([]);
+    expect(missing(quoted(['wheels', 'spin', 'wheelClear', 'awards', 'awardsAuto', 'awardSeconds', 'sideGames', 'chips', 'openInvites', 'quickTime', 'getReady', 'zoomOut', 'idleCloseMinutes', 'autoRevealSeconds', 'birthdayVote', 'voteMode', 'voteLimit', 'resultCards', 'countdownSeconds', 'matchSeconds', 'ballBehavior', 'rollingResistance', 'railBounce', 'stopSpeed', 'start', 'side', 'percent', 'felt', 'shotSeconds', 'explain', 'places', 'inTeams', 'look', 'media', 'music', 'slideImages']))).toEqual([]);
     expect(missing(quoted([...AWARD_RULES]))).toEqual([]);
   });
   it('every look: style presets, every theme setting and its choices, and every animation', () => {
@@ -68,13 +68,22 @@ describe('the instructions for an AI know every feature', () => {
     expect(missing(['naming'])).toEqual([]);
   });
   it('rounds', () => {
-    expect(missing(['newRound'])).toEqual([]);
+    expect(missing(['newRound', 'round', 'final', 'auto', 'style', 'own'])).toEqual([]);
   });
   it('every placeholder in texts and wheel entries', () => {
     expect([...PLACEHOLDERS.map(name => `{${name}}`), '{number:', '{pick:', '{place:', '{teamPlace:', '{player:', '{everyone:', '{players |'].filter(token => !instructions.includes(`\`${token}`))).toEqual([]);
   });
   it('Show answers and each of its settings', () => {
     expect(missing(['answers', 'from', 'layout', 'names', ...SHOWN_ANSWER_LAYOUTS, ...SHOWN_ANSWER_NAMES])).toEqual([]);
+  });
+  it('Most likely to… and each of its settings', () => {
+    expect(missing(['most-likely-to', 'statements', 'shuffle'])).toEqual([]);
+  });
+  it('a quiz about a player and each of its settings', () => {
+    expect(missing(['quiz-about-players', 'choices', 'knownPoints'])).toEqual([]);
+  });
+  it('Who wrote this? and each of its settings', () => {
+    expect(missing(['who-wrote-this', 'from', 'beforeGame', 'foolPoints'])).toEqual([]);
   });
   it('judging criteria', () => {
     expect(missing(['criteria'])).toEqual([]);

@@ -154,7 +154,7 @@ function useBenchFit(stage: React.RefObject<HTMLDivElement | null>, count: numbe
   const caption = 32; const rowGap = 14; const colGap = 16; const gap = 20;
   const phoneH = Math.max(160, Math.min(560, device.height, Math.floor((box.height - rows * caption - (rows - 1) * rowGap) / rows)));
   const phoneW = Math.round(phoneH * ratio);
-  const phones = cols * phoneW + (cols - 1) * colGap + (count > 4 ? 10 : 0);
+  const phones = cols * phoneW + (cols - 1) * colGap + (count > 4 ? 6 + 16 : 0);
   const hostW = Math.max(320, Math.floor(Math.min(box.width - gap - 4 - phones, (box.height - 80) * HOST_W / HOST_H)));
   return { stacked: false, cols, phoneW, hostW };
 }

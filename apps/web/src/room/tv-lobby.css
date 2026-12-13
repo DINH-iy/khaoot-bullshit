@@ -11,11 +11,12 @@
 .tv-join-card { display: flex; align-items: center; gap: calc(22 * var(--tu)); padding: calc(22 * var(--tu)); border-radius: calc(26 * var(--tu)); background: var(--r-surface); }
 .tv-qr { display: block; flex: none; width: calc(190 * var(--tu)); height: calc(190 * var(--tu)); padding: calc(12 * var(--tu)); box-sizing: border-box; border-radius: calc(14 * var(--tu)); background: #fff; }
 .tv-qr .join-qr { margin: 0; } .tv-qr img { display: block; width: 100%; height: 100%; }
-.tv-join-text { display: flex; flex-direction: column; gap: calc(6 * var(--tu)); min-width: 0; font-size: calc(19 * var(--tu)); color: var(--r-muted); }
+.tv-join-text { container-type: inline-size; flex: 1 1 0; display: flex; flex-direction: column; gap: calc(6 * var(--tu)); min-width: 0; font-size: calc(19 * var(--tu)); color: var(--r-muted); }
 .tv-host { font-size: calc(26 * var(--tu)); font-weight: 700; color: var(--r-text); overflow-wrap: anywhere; }
 .tv-enter { margin-top: calc(6 * var(--tu)); }
-.tv-code { font: 800 calc(64 * var(--tu)) ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--r-accent); overflow-wrap: anywhere; }
-.is-narrow .tv-code { font-size: calc(54 * var(--tu)); }
+/* The code on one line, never broken: smaller when the card is narrow (7 characters of about .74em each with the spacing). */
+.tv-code { font: 800 min(calc(64 * var(--tu)), 100cqi / 5.4) ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--r-accent); white-space: nowrap; }
+.is-narrow .tv-code { font-size: min(calc(54 * var(--tu)), 100cqi / 5.4); }
 .tv-grow { flex: 1; }
 .tv-song { display: flex; align-items: center; gap: calc(10 * var(--tu)); margin: 0; font-size: calc(17 * var(--tu)); color: var(--r-muted); }
 .tv-song .app-icon { width: calc(20 * var(--tu)); height: calc(20 * var(--tu)); }

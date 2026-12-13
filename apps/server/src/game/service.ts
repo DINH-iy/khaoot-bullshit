@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, HOST_PHONE_COMMANDS, PLAYER_COMMANDS, SessionChangedSchema, type CommandReceipt, type GameCommand, type GameErrorCode } from '@party/contracts';
+import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, HOST_PHONE_COMMANDS, PLAYER_COMMANDS, SessionChangedSchema, type CommandReceipt, type GameCommand, type GameErrorCode } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
 import { closeSoonWhenAllIn } from './auto-close.js';
@@ -14,8 +14,12 @@ import { freshAwardKeys } from './undo.js';
 
 export interface CommandObservation { type: string; outcome: 'COMMITTED' | 'REPLAYED' | GameErrorCode; durationMs: number }
 
-/** `live`: optional signals from connected phones that help judge minigame results (see minigames/tap-race/live.ts). */
-export function createGameService(client: PrismaClient, observe?: (event: CommandObservation) => void, clock: Clock = () => new Date(), live?: LiveSignals) {
+/**
+ * `live`: optional signals from connected phones that help judge minigame results (see minigames/tap-race/live.ts).
+ * `afterCommit`: work that follows a committed command off the game's path (a Who wrote this? round's results file).
+ */
+export interface AfterCommit { whoWroteDone?: (sessionId: string, runId: string) => void }
+export function createGameService(client: PrismaClient, observe?: (event: CommandObservation) => void, clock: Clock = () => new Date(), live?: LiveSignals, afterCommit?: AfterCommit) {
   return {
     async execute(trustedActor: TrustedActor, input: unknown): Promise<CommandReceipt> {
       const start = performance.now();
@@ -51,7 +55,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             assertExecutable(definition);
             // A new room starts with side games on and chips off unless the game says otherwise; the host can switch both.
             // The game's own room settings (scores, reactions, break votes, closing a round) are its starting values.
-            session = await tx.gameSession.create({ data: { id: command.sessionId, gameVersionId: version.id, hostId: actor.data.creatorId, mode: command.mode, state: { sideGames: definition.sideGames ?? true, chips: definition.chips ?? false, openInvites: definition.openInvites ?? OPEN_INVITES_DEFAULT, quickTimeSeconds: definition.quickTimeSeconds ?? 30, getReadySeconds: definition.getReadySeconds ?? 0, idleCloseMinutes: definition.idleCloseMinutes ?? 0, keepOpen: false, autoRevealSeconds: definition.autoRevealSeconds ?? null, birthdayVote: definition.birthdayVote ?? false, ...startingRoomSettings(definition) } }, include: { gameVersion: true } });
+            session = await tx.gameSession.create({ data: { id: command.sessionId, gameVersionId: version.id, hostId: actor.data.creatorId, mode: command.mode, state: { sideGames: definition.sideGames ?? true, chips: definition.chips ?? false, openInvites: definition.openInvites ?? OPEN_INVITES_DEFAULT, quickTimeSeconds: definition.quickTimeSeconds ?? 30, getReadySeconds: definition.getReadySeconds ?? 0, idleCloseMinutes: definition.idleCloseMinutes ?? 0, keepOpen: false, autoRevealSeconds: definition.autoRevealSeconds ?? null, birthdayVote: definition.birthdayVote ?? false, awardAuto: definition.finale?.auto ?? true, awardSeconds: definition.finale?.seconds ?? AWARD_SECONDS.standard, ...startingRoomSettings(definition) } }, include: { gameVersion: true } });
           }
           await authorize(tx, session, actor.data);
           if (!PLAYER_COMMANDS.includes(command.type)) requireHost(actor.data);
@@ -80,7 +84,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             recipientPlayerId: award.playerId ?? null, recipientTeamId: award.teamId ?? null, lineupId: award.lineupId ?? null,
             stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD', reversesEntryId: award.reversesEntryId ?? null })) });
           // The game just ended: players earn their chips (rooms with chips on), now that the last points are saved.
-          if (command.type === 'stage.advance' && (await tx.gameSession.findUniqueOrThrow({ where: { id: session.id }, select: { status: true } })).status === 'FINISHED') await payGameChips(tx, session.id, definition);
+          if ((command.type === 'stage.advance' || command.type === 'stage.timeout') && (await tx.gameSession.findUniqueOrThrow({ where: { id: session.id }, select: { status: true } })).status === 'FINISHED') await payGameChips(tx, session.id, definition);
           await tx.gameSession.update({ where: { id: session.id }, data: { revision } });
           // Audit stores references, not jokes, answers or correct-choice data.
           await tx.auditEvent.create({ data: { sessionId: session.id, commandId: saved.id, revision, kind: type, details: { stageRunId: effect.stageRunId, submissionId: effect.submissionId, ...(effect.decision ? { routeDecision: { optionKey: effect.decision.voteSnapshot.optionKey, reason: effect.decision.reason } } : {}) } } });
@@ -91,9 +95,12 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             { sessionId: session.id, revision, eventIndex: 2, audience: 'PLAYER', audienceKey: 'players', type: changed.type, payload: changed },
             ...(actor.data.role === 'player' ? [{ sessionId: session.id, revision, eventIndex: 3, audience: 'PLAYER' as const, audienceKey: key, type: 'submission.saved', payload: result }] : []),
           ] });
-          return { receipt: result, replayed: false };
+          return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone };
         }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 });
         outcome = committed.replayed ? 'REPLAYED' : 'COMMITTED';
+        if (!committed.replayed && 'whoWroteDone' in committed && committed.whoWroteDone) {
+          try { afterCommit?.whoWroteDone?.(committed.receipt.sessionId, committed.whoWroteDone); } catch { /* isolated follow-up */ }
+        }
         return committed.receipt;
       } catch (error) {
         const safe = error instanceof GameError ? error : new GameError('GAME_UNAVAILABLE', { cause: error });

@@ -39,7 +39,7 @@ test('teams made again start with the points the host types, and the end show cr
       await forming.getByRole('button', { name: new RegExp(`^${name}`) }).click();
       const put = forming.getByRole('button', { name: `Put ${name} in ${team}` });
       if (await put.count()) await put.click(); else await forming.getByRole('button', { name: new RegExp(`^${name}`) }).click();
-      await expect(forming.locator('.team-column', { hasText: team })).toContainText(name);
+      await expect(forming.locator('.team-column').filter({ has: host.getByRole('textbox', { name: `Name of team ${team}` }) })).toContainText(name);
     };
     let forming = host.getByRole('region', { name: 'Team forming' });
     await place(forming, 'Ada', 'Red'); await place(forming, 'Ben', 'Blue');

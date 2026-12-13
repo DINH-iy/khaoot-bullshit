@@ -3,7 +3,8 @@ import { Loader } from '../../../ui/loader.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useToasts } from '../../../ui/toasts.js';
 import { createPortal } from 'react-dom';
-import { LIBRARY_ACCEPT, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, sceneMediaUrl, type SceneMedia, type YouTubeClip, type LibraryItem, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
+import { LIBRARY_ACCEPT, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, sceneMediaUrl, type SceneMedia, type YouTubeClip, type LibraryItem, type LibraryKind, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
+import { ANSWERS_ACCEPT, isAnswersFile, readAnswersFile, sheetFile } from '../../../room-extras/before-answers-file.js';
 import { RoomApiError, roomApi } from '../../../room/api.js';
 import { AudioPlayerButton } from '../../../presentation/audio-player.js';
 import { uploadLibraryFile } from '../../../presentation/library-upload.js';
@@ -15,9 +16,11 @@ import { SceneMediaEdit } from './scene-media-edit.js';
 import { YouTubeField } from './youtube-field.js';
 
 const t = (key: TextKeyOf<'editor-media'>, values?: Record<string, string | number>) => translate('editor-media', key, values);
-const kindName = (item: Pick<LibraryItem, 'kind' | 'contentType'>) => item.contentType === 'image/gif' ? t('gif') : item.kind === 'audio' ? t('song') : t(item.kind);
+const kindName = (item: Pick<LibraryItem, 'kind' | 'contentType' | 'answers'>) => item.contentType === 'image/gif' ? t('gif') : item.kind === 'audio' ? t('song')
+  : item.kind === 'sheet' ? item.answers ? t('sheetAnswers', { count: item.answers }) : t('sheetResults') : t(item.kind);
 const problems: Record<string, () => string> = {
   UNSUPPORTED_MEDIA: () => t('unsupported'), FILE_TOO_LARGE: () => t('tooLarge', { image: LIBRARY_LIMITS.image / 1048576, audio: LIBRARY_LIMITS.audio / 1048576, video: LIBRARY_LIMITS.video / 1048576 }),
+  SHEET_EMPTY: () => t('sheetEmpty'), SHEET_UNREADABLE: () => t('sheetUnreadable'),
   STORAGE_FULL: () => t('full'), MEDIA_IN_USE: () => t('inUse'), RATE_LIMITED: () => t('tooMany'), UNAUTHORIZED: () => t('signedOut'),
 };
 const explain = (cause: unknown) => problems[cause instanceof Error ? cause.message : '']?.() ?? t('unreachable');
@@ -37,8 +40,8 @@ export function LibraryPreview({ kind, id, name, source }: { kind: SceneMediaKin
 
 /** What a file looks like on its tile and on top of the details: the picture itself, or a coloured tile with the kind's icon. */
 function Thumb({ item, large = false }: { item: LibraryItem; large?: boolean }) {
-  return <span className="media-thumb" aria-hidden={large && item.kind === 'image' ? undefined : true} style={item.kind === 'image' ? undefined : { background: item.kind === 'video' ? '#111827' : tileColour(item.id) }}>
-    {item.kind === 'image' ? <img src={sceneMediaUrl(item.id)} alt={large ? item.name : ''} loading="lazy" /> : <Icon name={item.kind === 'video' ? 'play' : 'music'} size={large ? 34 : 22} />}
+  return <span className="media-thumb" aria-hidden={large && item.kind === 'image' ? undefined : true} style={item.kind === 'image' ? undefined : { background: item.kind === 'video' ? '#111827' : item.kind === 'sheet' ? '#166534' : tileColour(item.id) }}>
+    {item.kind === 'image' ? <img src={sceneMediaUrl(item.id)} alt={large ? item.name : ''} loading="lazy" /> : <Icon name={item.kind === 'video' ? 'play' : item.kind === 'sheet' ? 'grid-3x3' : 'music'} size={large ? 34 : 22} />}
     {!large && item.contentType === 'image/gif' && <span className="media-thumb-badge">{t('gif')}</span>}
   </span>;
 }
@@ -55,7 +58,7 @@ interface ScenePicker {
  * Library · From YouTube · Trim a song in the head. With onPick or a scene, Use this (or uploading) also adds the file.
  */
 export function MediaLibraryDialog({ current, only, title, context, onPick, scene, onSlideImage, editCurrent = false, onClose, readOnly = false }: {
-  current?: string | undefined; only?: SceneMediaKind; title?: string;
+  current?: string | undefined; only?: LibraryKind; title?: string;
   /** What the file is for, next to the title (“For “Music Mayhem” · question 4”). */
   context?: string | undefined;
   onPick?: ((item: LibraryItem) => void) | undefined; scene?: ScenePicker; editCurrent?: boolean; onSlideImage?: ((item: LibraryItem) => void) | undefined; onClose: () => void; readOnly?: boolean;
@@ -81,7 +84,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
         void roomApi(`/api/host/media/${undone.id}/remove`, {}).then(load).catch(cause => setError(explain(cause))).finally(() => setBusy(false)); } } : {}) });
   }, [added]); // eslint-disable-line react-hooks/exhaustive-deps
   const [foot, setFoot] = useState<HTMLDivElement | null>(null);
-  const [filter, setFilter] = useState<SceneMediaKind | 'all'>(only ?? 'all');
+  const [filter, setFilter] = useState<LibraryKind | 'all'>(only ?? 'all');
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<string | undefined>(current);
   const [dropping, setDropping] = useState(false);
@@ -95,7 +98,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   const back = () => { setEdit(undefined); setSceneFile(undefined); setYouTube(false); setError(''); };
   const useItem = (item: LibraryItem) => {
     if (freePicture && item.kind === 'image') onSlideImage?.(item);
-    else if (scene) scene.onMedia(item.id === scene.media?.id ? scene.media : { id: item.id, kind: item.kind });
+    else if (scene) { if (item.kind !== 'sheet') scene.onMedia(item.id === scene.media?.id ? scene.media : { id: item.id, kind: item.kind }); }
     else onPick?.(item);
   };
   const editorOpen = Boolean(edit || sceneFile || youtube);
@@ -124,11 +127,18 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
       else setError(explain(cause));
     }).finally(() => setBusy(false));
   };
+  // A spreadsheet of answers (CSV or Excel) is read here and goes in with its answers; any other file streams up as it is.
+  const uploadSheet = async (file: File) => {
+    const read = await readAnswersFile(file).catch(() => null);
+    if (!read?.entries.length) throw new Error(read ? 'SHEET_EMPTY' : 'SHEET_UNREADABLE');
+    const kept = await sheetFile(file); if (!kept) throw new Error('FILE_TOO_LARGE');
+    return LibraryItemSchema.parse(await roomApi('/api/host/media/sheet', { file: kept, entries: read.entries }, 'POST', 30_000));
+  };
   const upload = (files: FileList | null) => {
     const file = files?.[0];
     if (!file || busy) return;
     setBusy(true); setError(''); setAdded(undefined);
-    void uploadLibraryFile(file).then(item => {
+    void (isAnswersFile(file) ? uploadSheet(file) : uploadLibraryFile(file)).then(item => {
       if ((only && item.kind !== only) || (freePicture && item.kind !== 'image')) {
         setError(t('wrongKind'));
       } else if (onPick || scene) {
@@ -155,23 +165,26 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
     if (!confirm(t('removeAsk', { name: item.name }))) return;
     setBusy(true); setError(''); void roomApi(`/api/host/media/${item.id}/remove`, {}).then(load).catch(cause => setError(explain(cause))).finally(() => setBusy(false));
   };
+  const canUse = !readOnly && Boolean(onPick || scene);
+  // A spreadsheet is never a scene's media: pickers for one show none, and a picker for answers shows only sheets of answers.
+  const fits = (item: ListedLibraryItem) => only === 'sheet' && canUse ? Boolean(item.answers) : !(item.kind === 'sheet' && canUse);
   const inGame = (item: ListedLibraryItem) => gameFilter === 'all' || (gameFilter === 'none' ? !item.gameIds.length : item.gameIds.includes(gameFilter));
   const words = query.trim().toLowerCase();
-  const shown = library?.items.filter(item => (freePicture ? item.kind === 'image' : filter === 'all' || item.kind === filter) && inGame(item)
+  const shown = library?.items.filter(item => (freePicture ? item.kind === 'image' : filter === 'all' || item.kind === filter) && fits(item) && inGame(item)
     && (!words || item.name.toLowerCase().includes(words) || (item.credit ?? '').toLowerCase().includes(words))) ?? [];
   const selected = shown.find(item => item.id === chosen) ?? shown[0];
   const gameTitle = (gameId: string) => { const game = library?.games.find(entry => entry.id === gameId); return game ? game.archived ? t('archivedGame', { title: game.title }) : game.title : ''; };
   const gameOptions = [{ value: 'all', label: t('allGames') }, ...(thisGame ? [{ value: thisGame, label: t('thisGame') }] : []), { value: 'none', label: t('noGame') },
     ...(library?.games ?? []).filter(game => game.id !== thisGame).map(game => ({ value: game.id, label: gameTitle(game.id), group: t('otherGames') }))]
     .map(option => ({ ...option, short: t('gameChoice', { game: option.label }) }));
-  const canUse = !readOnly && Boolean(onPick || scene);
   const meta = (item: LibraryItem) => `${kindName(item)} · ${size(item.byteSize)}`;
   // Songs come from YouTube or are cut from a longer one: only where a song can be used.
   const audioTabs = !readOnly && !freePicture && (!only || only === 'audio');
   const firstSong = selected?.kind === 'audio' ? selected : shown.find(item => item.kind === 'audio') ?? library?.items.find(item => item.kind === 'audio');
   const view = edit?.kind === 'youtube' ? 'youtube' : edit?.kind === 'trim' ? 'trim' : 'library';
   const subTitle = youtube ? yt(scene?.clip ? 'edit' : 'add') : sceneFile ? sceneText(sceneFile.kind === 'image' ? 'crop' : 'cut') : undefined;
-  const accept = only === 'audio' ? 'audio/*,.mp3,.m4a,.ogg,.wav,.flac' : (only === 'image' || freePicture) ? 'image/png,image/jpeg,image/webp,image/gif' : LIBRARY_ACCEPT;
+  const accept = only === 'audio' ? 'audio/*,.mp3,.m4a,.ogg,.wav,.flac' : (only === 'image' || freePicture) ? 'image/png,image/jpeg,image/webp,image/gif' : only === 'sheet' ? ANSWERS_ACCEPT
+    : canUse ? LIBRARY_ACCEPT : `${LIBRARY_ACCEPT},${ANSWERS_ACCEPT}`;
   const usedPart = library ? Math.min(100, library.limitBytes ? library.usedBytes / library.limitBytes * 100 : 0) : 0;
   return createPortal(<div className="ed-dialog-backdrop media-library-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
     <div ref={box} className={`ed-dialog media-library${editorOpen ? ' editing-audio' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} onKeyDown={event => {
@@ -201,8 +214,8 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
       : <>
         <div className="media-filter-row">
           <label className="media-search"><Icon name="search" size={15} /><input type="search" value={query} placeholder={mediaText('search')} aria-label={mediaText('search')} onChange={event => setQuery(event.target.value)} /></label>
-          {!only && !freePicture && <div className="media-kinds" role="tablist" aria-label={t('kindOfFile')}>{(['all', 'image', 'video', 'audio'] as const).map(kind =>
-            <button key={kind} type="button" role="tab" aria-selected={filter === kind} onClick={() => setFilter(kind)}>{kind === 'all' ? t('all') : t(({ image: 'images', video: 'videos', audio: 'songs' } as const)[kind])}</button>)}</div>}
+          {!only && !freePicture && <div className="media-kinds" role="tablist" aria-label={t('kindOfFile')}>{(['all', 'image', 'video', 'audio', ...(canUse ? [] : ['sheet'] as const)] as const).map(kind =>
+            <button key={kind} type="button" role="tab" aria-selected={filter === kind} onClick={() => setFilter(kind)}>{kind === 'all' ? t('all') : t(({ image: 'images', video: 'videos', audio: 'songs', sheet: 'sheets' } as const)[kind])}</button>)}</div>}
           <span className="media-dialog-gap" />
           {library && <Dropdown className="media-game-filter" label={t('gameFilter')} title={t('gameFilter')} value={gameFilter} onChange={setGameFilter} options={gameOptions} />}
         </div>
@@ -217,7 +230,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
               <button type="button" className="media-drop-upload" disabled={busy} onClick={() => pick(false)}><Icon name="upload" size={16} /><span className="media-long">{t(busy ? 'uploading' : 'upload')}</span><span className="media-short">{t(busy ? 'uploading' : 'uploadShort')}</span></button>
               {only !== 'audio' && <button type="button" className="media-drop-camera" disabled={busy} onClick={() => pick(true)}><Icon name="camera" size={16} />{mediaText('camera')}</button>}
               {scene && !freePicture && <button type="button" className="media-drop-more" disabled={busy} onClick={() => setYouTube(true)}>{yt('add')}</button>}
-              <span className="media-drop-kinds">{mediaText('dropKinds')}</span>
+              <span className="media-drop-kinds">{mediaText(only === 'sheet' ? 'dropSheets' : 'dropKinds')}</span>
             </div>}
             {onSlideImage && !readOnly && <label className="media-free"><input type="checkbox" role="switch" checked={freePicture}
               disabled={busy} onChange={event => setFreePicture(event.currentTarget.checked)} /><span>{pictures('free')}</span></label>}
@@ -238,7 +251,8 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             <div className="media-details-name"><strong>{selected.name}</strong><span>{meta(selected)}{selected.id === current ? ` · ${t('inThisScene')}` : ''}</span></div>
             <div className="media-details-used"><strong>{mediaText('usedTitle')}</strong>
               {selected.gameIds.length ? selected.gameIds.map(gameId => gameId === thisGame ? t('thisGame') : gameTitle(gameId)).join(', ') : mediaText('notUsed')}</div>
-            {readOnly ? selected.credit && <div className="media-details-used"><strong>{t('credit')}</strong>{selected.credit}</div>
+            {selected.kind === 'sheet' ? <a className="button media-download" href={`/api/host/media/${selected.id}/download`} download={selected.name}><Icon name="download" size={16} />{t('download')}</a>
+            : readOnly ? selected.credit && <div className="media-details-used"><strong>{t('credit')}</strong>{selected.credit}</div>
               : <label className="media-credit">{t('credit')}<input defaultValue={selected.credit ?? ''} maxLength={300} placeholder={t('creditPlaceholder')} disabled={busy}
                 onBlur={event => { const credit = event.target.value.trim(); if (credit !== (selected.credit ?? '')) void roomApi(`/api/host/media/${selected.id}`, { credit }, 'PUT').then(load).catch(cause => setError(explain(cause))); }} /></label>}
             <span className="media-dialog-gap" />
@@ -246,7 +260,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             {!readOnly && <>
               {(scene && !freePicture || selected.kind === 'audio') && <div className="media-details-tools">
                 {selected.kind === 'audio' && <AudioPlayerButton url={sceneMediaUrl(selected.id)} trackName={selected.name} />}
-                {scene && !freePicture && <button type="button" disabled={busy} onClick={() => setSceneFile(selected.id === current && scene.media ? scene.media : { id: selected.id, kind: selected.kind })}>{sceneText(selected.kind === 'image' ? 'crop' : 'cut')}</button>}
+                {scene && !freePicture && selected.kind !== 'sheet' && <button type="button" disabled={busy} onClick={() => setSceneFile(selected.id === current && scene.media ? scene.media : { id: selected.id, kind: selected.kind as SceneMediaKind })}>{sceneText(selected.kind === 'image' ? 'crop' : 'cut')}</button>}
                 {selected.kind === 'audio' && <button type="button" disabled={busy} onClick={() => openAudio({ kind: 'trim', item: selected })}>{audioText('trim')}</button>}
               </div>}
               {canUse && (selected.id !== current || freePicture) && <button type="button" className="media-use" disabled={busy} onClick={() => useItem(selected)}>{t('useThis')}</button>}

@@ -20,13 +20,13 @@ const list = (fields: string[]) => new Intl.ListFormat(currentLanguage()).format
 type FieldGroup = [label: TextKeyOf<'editor-history-fields'>, keys: string[]];
 const sceneFields: FieldGroup[] = [
   ['type', ['kind']], ['title', ['title']], ['prompt', ['prompt']], ['answers', ['input', 'voteMode', 'voteLimit']],
-  ['points', ['places', 'placementMilli', 'maxAwardMilli', 'awardPerVoteMilli', 'betMilli', 'teamResult', 'tiebreak', 'criteria']],
+  ['points', ['places', 'placementMilli', 'maxAwardMilli', 'awardPerVoteMilli', 'awardMilli', 'foolMilli', 'knownMilli', 'choices', 'betMilli', 'teamResult', 'tiebreak', 'criteria']],
   ['timer', ['countdownSeconds', 'timerPlacement', 'sharedTimerStyle', 'clockStart']],
   ['textLayout', ['textBoxes', 'textBoxPhoneColumns', 'phoneShows', 'promptStyle', 'promptPlacement', 'titleStyle', 'titlePlacement']],
   ['media', ['media', 'mediaLayout', 'youtube']], ['slides', ['slideImages']], ['notes', ['hostNotes']], ['intro', ['explain', 'newRound']],
   ['look', ['presentation']], ['translation', ['translations']], ['participants', ['play', 'teamMode', 'pick']],
   ['minigame', ['game', 'draw', 'contest', 'decide', 'voteSeconds']], ['result', ['resultCards', 'show', 'layout', 'names']],
-  ['wheel', ['spin', 'wheelClear']], ['route', ['route', 'source', 'sources']],
+  ['wheel', ['spin', 'wheelClear']], ['route', ['route', 'source', 'sources', 'beforeGame', 'answersFile', 'statements', 'shuffle']],
 ];
 const gameFields: FieldGroup[] = [
   ['playlist', ['music']], ['room', ['room', 'idleCloseMinutes', 'quickTimeSeconds', 'getReadySeconds', 'autoRevealSeconds']],

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AWARD_RULES as RULES, FINALE_STATS, resolveTheme, TEXT_DEFAULTS, type AwardRule, type FinaleStat, type TextKey } from '@party/contracts';
+import { AWARD_RULES as RULES, AWARD_SECONDS, FINALE_STATS, resolveTheme, TEXT_DEFAULTS, type AwardRule, type FinaleStat, type TextKey } from '@party/contracts';
 import { Segmented } from '../controls/segmented.js';
 import { layerOf } from '../look/layer.js';
 import { WheelTest } from './wheel-test.js';
@@ -11,6 +11,7 @@ import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { unknownGames } from '../scene/placeholder-check.js';
 import { Icon } from '../controls/icons.js';
 import { StepperRow } from '../../ui/stepper-row.js';
+import { SettingRow } from './room-start-settings.js';
 import { STAT_ICON, WheelDisc } from '../../room-extras/show-extras.js';
 
 type Change = (next: Definition, group?: string) => void;
@@ -164,9 +165,16 @@ interface Award { rule: AwardRule; title?: string; nodeKey?: string }
  * by themselves. Older games keep a plain list of rules; it becomes this list when edited.
  */
 export function FinaleSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
-  const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[] } | undefined; const t = useTexts('editor-settings');
+  const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[]; auto?: boolean; seconds?: number } | undefined; const t = useTexts('editor-settings');
   const chosen: Award[] = finale?.awards ?? (finale?.stats ?? [...FINALE_STATS]).map(rule => ({ rule }));
-  const set = (awards: Award[], field = 'finale') => onChange({ ...definition, finale: { awards } }, field);
+  // How the shared screen moves through them (kept only when not the standard: on, 6 s); the host can change both in the room.
+  const cycle = { ...(finale?.auto === false ? { auto: false } : {}), ...(finale?.seconds !== undefined && finale.seconds !== AWARD_SECONDS.standard ? { seconds: finale.seconds } : {}) };
+  const set = (awards: Award[], field = 'finale') => onChange({ ...definition, finale: { awards, ...cycle } }, field);
+  const setCycle = (change: { auto?: boolean; seconds?: number }) => {
+    const next = { ...cycle, ...change };
+    const kept = { ...(next.auto === false ? { auto: false } : {}), ...(next.seconds !== undefined && next.seconds !== AWARD_SECONDS.standard ? { seconds: next.seconds } : {}) };
+    onChange({ ...definition, finale: { ...(finale?.awards ? { awards: finale.awards } : finale?.stats ? { stats: finale.stats } : {}), ...kept } }, 'finale');
+  };
   const standard = (rule: AwardRule) => TEXT_DEFAULTS[`stat.${rule}` as TextKey];
   const shown = (award: Award) => award.title || standard(award.rule);
   const update = (position: number, change: Partial<Award>) => set(chosen.map((award, at) => { if (at !== position) return award; const next = { ...award, ...change }; if (!next.title) delete next.title; return next; }), `finale:${position}`);
@@ -194,6 +202,12 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
       {picking && <AwardPicker choices={available.map(rule => ({ rule, name: standard(rule), line: t(AWARD_RULES[rule]) }))} onClose={() => setPicking(false)}
         onPick={rule => { setPicking(false); const first = definition.nodes[0]?.key; set([...chosen, rule === 'scene' && first ? { rule: 'scene', nodeKey: first } : { rule }]); }} />}</div>}
     <p className="hint">{t('awardsDrag')}</p>
+    {chosen.length > 1 && <div className="room-rows">
+      <SettingRow label={t('awardsAuto')} hint={t('awardsAutoHint')} on={finale?.auto !== false} changed={finale?.auto === false || (finale?.seconds ?? AWARD_SECONDS.standard) !== AWARD_SECONDS.standard}
+        onChange={on => setCycle({ auto: on })}>
+        <StepperRow label={t('awardSeconds')} value={finale?.seconds ?? AWARD_SECONDS.standard} min={AWARD_SECONDS.min} max={AWARD_SECONDS.max} unit="s" onChange={seconds => setCycle({ seconds })} />
+      </SettingRow>
+    </div>}
   </Section>;
 }
 /** Board DlgAwardsAdd: the awards not in the game yet as a list under the button, with a search; Enter adds the first. */

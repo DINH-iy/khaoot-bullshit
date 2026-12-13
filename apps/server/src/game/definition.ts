@@ -1,9 +1,9 @@
-import { StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
-import { MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
+import { AwardSecondsSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
+import { MAX_ABOUT_OPTIONS, MAX_LIKELY_STATEMENTS, MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_ONLY_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
-import { allStages, graphIssues } from './graph.js';
+import { allStages, graphIssues, heldSources } from './graph.js';
 import { GameError } from './errors.js';
 
 // `places` (optional everywhere, so earlier definitions keep their hash): extra points
@@ -73,9 +73,14 @@ export const WheelSchema = z.object({
 // All optional, so earlier definitions keep their hash.
 // `media`: a picture, video or song from the media library shown with the scene's text (optional; earlier definitions keep their hash).
 // `music`: what the scene does with the game's music (keep it, its own song, quieter, silent).
-// `newRound`: this scene starts a new round (numbered along the path played), optionally named; a round card shows first.
+// `newRound`: this scene starts a new round (numbered along the path played), optionally named. A Round scene is an info
+// scene with `newRound`: it is the round's intro, in the standard round graphic (its title over the round's number and
+// name, its text below) or, with `style: 'own'`, as an ordinary info scene of the game's own design ({round},
+// {roundName}); `number: false` leaves the big number out of the graphic; `final`: it shows as *The final round*; `auto`: it moves on by itself once its
+// countdown (`durationMs`) ends. Games made before the Round scene carry `newRound` on other scenes: those show a short
+// round card first (kept for published versions; drafts were moved to Round scenes).
 // `phoneShows`: what phones show of the scene's texts and media: only the title, or nothing (look at the screen); left out, everything.
-const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optional() }).strict().optional(), phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema }).strict().optional(), wheelClear: z.boolean().optional(),
+const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optional(), style: z.literal('own').optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional() }).strict().optional(), phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema }).strict().optional(), wheelClear: z.boolean().optional(),
   // An intro shown before the scene starts, until the host continues. No `text`: a minigame's “how to play”.
   // `points`: also show the points at stake (worked out from the scene's scoring). `picture`: a picture from the
   // media library. `screenOnly`: only the shared screen shows it; phones wait without “Got it”.
@@ -103,6 +108,39 @@ const stageSchema = z.discriminatedUnion('kind', [
     sources: z.array(z.object({ nodeKey: GameKeySchema, stageKey: GameKeySchema }).strict()).min(1).max(MAX_ANSWER_SOURCES)
       .refine(sources => new Set(sources.map(source => `${source.nodeKey}/${source.stageKey}`)).size === sources.length, 'A round is named twice'),
     layout: z.enum(SHOWN_ANSWER_LAYOUTS), names: z.enum(SHOWN_ANSWER_NAMES) }).strict(),
+  // Who wrote this?: the answers of earlier writing, upload or drawing rounds, one card at a time (in a shuffled order).
+  // Everyone but the card's author picks who wrote it, within the timer (per card; the host can close early); then the host
+  // reveals the author. `awardMilli`: for each right guess. `foolMilli`: for the author, per player who guessed wrong.
+  // Always played alone. Its rounds stay without names until the last card (like a vote's). `beforeGame`: also the answers
+  // people gave before the game, which the host uploads in the room (a form or sheet export); then it may have no rounds.
+  // `answersFile`: a library spreadsheet of those answers the scene comes with (with `beforeGame`); the room starts
+  // with it and the host can still upload or pick another.
+  z.object({ ...look, key: GameKeySchema, kind: z.literal('whowrote'), prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
+    beforeGame: z.literal(true).optional(), answersFile: z.uuid().optional(),
+    sources: z.array(z.object({ nodeKey: GameKeySchema, stageKey: GameKeySchema }).strict()).max(MAX_ANSWER_SOURCES)
+      .refine(sources => new Set(sources.map(source => `${source.nodeKey}/${source.stageKey}`)).size === sources.length, 'A round is named twice'),
+    awardMilli: AwardMilliSchema, foolMilli: AwardMilliSchema }).strict(),
+  // Quiz about a player (show/about-player.ts): answers people gave about themselves, from earlier writing rounds
+  // without points and/or (`beforeGame`, `answersFile`) the answers given before the game, as for Who wrote this?.
+  // One card per answer, a card at a time: it asks the question about its person, and everyone else picks that person's
+  // answer from `choices` options (the answer and other people's answers to the same question). `awardMilli`: per right
+  // pick. `knownMilli`: for the person, per player who picked right. Always played alone; its rounds keep their names
+  // until the last card.
+  z.object({ ...look, key: GameKeySchema, kind: z.literal('aboutplayer'), prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
+    beforeGame: z.literal(true).optional(), answersFile: z.uuid().optional(),
+    sources: z.array(z.object({ nodeKey: GameKeySchema, stageKey: GameKeySchema }).strict()).max(MAX_ANSWER_SOURCES)
+      .refine(sources => new Set(sources.map(source => `${source.nodeKey}/${source.stageKey}`)).size === sources.length, 'A round is named twice'),
+    choices: z.number().int().min(2).max(MAX_ABOUT_OPTIONS), awardMilli: AwardMilliSchema, knownMilli: AwardMilliSchema }).strict(),
+  // Most likely to… (show/most-likely.ts): statements (“…forget their keys”) written by the author (`statements`) and/or
+  // typed by players in earlier writing rounds without points (`sources`); one card per statement, the author's first
+  // in their order and then the players' shuffled (`shuffle`: all shuffled). Everyone votes for a player, never
+  // themselves, within the timer per card; the host reveals the votes. `awardMilli`: for each vote on the player (or,
+  // tied, players) with the most votes. Always played alone.
+  z.object({ ...look, key: GameKeySchema, kind: z.literal('mostlikely'), prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
+    statements: z.array(z.string().trim().min(1).max(200)).max(MAX_LIKELY_STATEMENTS),
+    sources: z.array(z.object({ nodeKey: GameKeySchema, stageKey: GameKeySchema }).strict()).max(MAX_ANSWER_SOURCES)
+      .refine(sources => new Set(sources.map(source => `${source.nodeKey}/${source.stageKey}`)).size === sources.length, 'A round is named twice'),
+    shuffle: z.literal(true).optional(), awardMilli: AwardMilliSchema }).strict(),
   // A scoreboard scene: the standings of players, the game's teams, or both.
   z.object({ ...look, key: GameKeySchema, kind: z.literal('scoreboard'), prompt: ScenePromptSchema, show: z.enum(['players', 'teams', 'both']), durationMs: StageDurationSchema.nullable(),
     // `round`: Points this round (board RTv_points): what the last scored round gave each player, instead of the totals. Optional, so earlier definitions keep their hash.
@@ -178,6 +216,8 @@ export const GameDefinitionSchema = z.object({
     stats: z.array(z.enum(FINALE_STATS)).max(FINALE_STATS.length).optional(),
     // The author's own list (used instead of `stats`): each award a rule, an optional own title, and for "scene" the scene it is about.
     awards: z.array(z.object({ rule: z.enum(AWARD_RULES), title: z.string().trim().min(1).max(60).optional(), nodeKey: GameKeySchema.optional() }).strict()).max(16).optional(),
+    // On the shared screen the awards move on by themselves (left out: yes), each for `seconds` (left out: 6). The host can change both in the room.
+    auto: z.boolean().optional(), seconds: AwardSecondsSchema.optional(),
   }).strict().optional(),
   // What a room of this game starts with on the phones: side games (challenges between players; left out: on) and
   // chips (slot machine, blackjack, packs and stakes; left out: off). The host can switch both in the room.
@@ -231,6 +271,8 @@ export const GameDefinitionSchema = z.object({
       if (stage.media?.trim && stage.media.kind === 'image') at('Only video or audio can be cut', stageIndex);
       if (stage.media?.waveform !== undefined && stage.media.kind !== 'audio') at('Only songs can show a waveform', stageIndex);
       if (stage.youtube && !['collect', 'challenge', 'info'].includes(stage.kind)) at('This scene cannot play a YouTube clip', stageIndex);
+      if (stage.newRound && (stage.newRound.style || stage.newRound.number === false || stage.newRound.final || stage.newRound.auto) && stage.kind !== 'info') at('Only a Round scene has intro options', stageIndex);
+      if (stage.kind === 'info' && stage.newRound?.auto && stage.durationMs === null) at('A Round scene that moves on by itself needs its seconds', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'correct-choice') {
         const rule = stage.scoring;
         if (stage.input.kind !== 'choice' || !stage.input.options.some(option => option.key === rule.correctChoiceKey)) at('Invalid correct choice', stageIndex);
@@ -264,6 +306,11 @@ export const GameDefinitionSchema = z.object({
       if (stage.kind === 'minigame' && isMinigameKey(stage.game) && stage.scoring && !minigameScoring(stage.game, stage.scoring)) ctx.addIssue({ code: 'custom', message: MINIGAMES[stage.game].closeness ? 'The distance is too far for this minigame' : 'This minigame gives points by place only', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage), 'scoring'] });
       if (stage.kind === 'minigame' && isMinigameKey(stage.game) && !parseMinigameSettings(stage.game, stage.settings)) ctx.addIssue({ code: 'custom', message: 'Minigame settings are not valid', path: ['nodes', definition.nodes.indexOf(node), 'stages', node.stages.indexOf(stage)] });
       if (stage.kind === 'collect' && stage.scoring.kind === 'judged' && !['text', 'media', 'drawing'].includes(stage.input.kind)) at('Only open rounds are judged', stageIndex);
+      if (stage.kind === 'mostlikely' && !stage.sources.length && !stage.statements.length) at('Write statements, or pick rounds where players write them', stageIndex);
+      if (stage.kind === 'aboutplayer' && !stage.sources.length && !stage.beforeGame) at('Pick the rounds with answers about the players, or answers from before the game', stageIndex);
+      if (stage.kind === 'aboutplayer' && stage.answersFile && !stage.beforeGame) at('A spreadsheet of answers needs answers from before the game', stageIndex);
+      if (stage.kind === 'whowrote' && !stage.sources.length && !stage.beforeGame) at('Pick the rounds whose answers are guessed, or answers from before the game', stageIndex);
+      if (stage.kind === 'whowrote' && stage.answersFile && !stage.beforeGame) at('A spreadsheet of answers needs answers from before the game', stageIndex);
       if (stage.kind === 'collect' && stage.criteria && stage.scoring.kind !== 'judged') at('Only rounds the host scores have judging criteria', stageIndex);
       if ((stage.kind === 'challenge' && stage.criteria && stage.places) || (stage.kind === 'collect' && stage.criteria && stage.scoring.kind === 'judged' && stage.scoring.places)) at('Judging criteria replace the points by place: remove one of them', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'closest-number' && (stage.input.kind !== 'number' || stage.scoring.answer < stage.input.min || stage.scoring.answer > stage.input.max)) at('The right number must be between the lowest and the highest number', stageIndex);
@@ -301,9 +348,9 @@ export function canonicalJson(value: unknown): string {
 }
 export function contentHash(value: unknown): string { return createHash('sha256').update(canonicalJson(value)).digest('hex'); }
 
-/** True when a later vote stage shows this stage's answers, so they must stay anonymous for now. */
+/** True when a later vote (or Who wrote this?) shows this stage's answers, so they must stay anonymous for now. */
 export function isVoteSource(definition: GameDefinition, nodeKey: string, stageKey: string): boolean {
-  return allStages(definition).some(({ stage }) => stage.kind === 'vote' && stage.source.nodeKey === nodeKey && stage.source.stageKey === stageKey);
+  return allStages(definition).some(({ stage }) => heldSources(stage).some(source => source.nodeKey === nodeKey && source.stageKey === stageKey));
 }
 
 /** The round's play: its own setting, else the game default, else solo. */
@@ -340,6 +387,8 @@ export { MINIGAMES };
  */
 export function effectivePlay(definition: GameDefinition, stage: StageDefinition, followed: { answers: 'everyone' | 'captain'; points: 'team' | 'members' | 'both' } | null = null): Play {
   if (stage.kind === 'route' || stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' || stage.kind === 'duel' || stage.kind === 'teams') throw new GameError('INVALID_STATE');
+  // Who wrote this? is about each player's own answer: always played alone.
+  if (stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely') return { kind: 'solo' };
   // Some minigames are always played alone (each player for themselves), also in a team game.
   if (stage.kind === 'minigame' && (SOLO_MINIGAMES as readonly string[]).includes(stage.game)) return { kind: 'solo' };
   return stage.play ?? definition.play ?? (followed ? { kind: 'teams', lineup: { kind: 'game' }, ...followed } : { kind: 'solo' });

@@ -115,6 +115,10 @@ export function playerNeeded(view: SessionView, selfId: string | null): boolean 
   // A Pick teams scene asks nothing more once the teams are confirmed.
   if (stage.kind === 'teams') return false;
   if (stage.kind === 'route') return stage.route?.canVote === true && !view.ownSubmission;
+  // Who wrote this?: everyone guesses, except the author of the card on show.
+  if (stage.kind === 'whowrote') return !stage.whoWrote?.own && !view.ownSubmission;
+  if (stage.kind === 'aboutplayer') return !stage.aboutPlayer?.own && !view.ownSubmission;
+  if (stage.kind === 'mostlikely') return Boolean(stage.mostLikely) && !view.ownSubmission;
   if (stage.kind === 'challenge') return true;
   if (stage.teams && stage.teams.answers === 'captain') {
     const own = stage.teams.ownTeamIndex === null ? null : stage.teams.teams.find(team => team.index === stage.teams!.ownTeamIndex);

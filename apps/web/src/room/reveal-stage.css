@@ -145,6 +145,11 @@
 .room-display .round-results .scoreboard.sb.sb-points li { min-height: 54px; gap: 14px; padding: 0 18px 0 10px; border-radius: min(16px, var(--r-radius)); }
 .room-display .sb-points .sb-place { width: 34px; font-size: calc(18px * var(--r-scale, 1)); } .room-display .sb-points li[data-top] .sb-place { font-size: calc(22px * var(--r-scale, 1)); }
 .room-display .sb-points :is(.score-name, .score-points) { font-size: calc(20px * var(--r-scale, 1)) !important; } .room-display .sb-points .score-name { font-weight: 700 !important; }
+/* The scores come on and go off the shared screen with a fade (the rows rise in after it); reduced motion keeps a short crossfade. */
+.room.s-screen section.scoreboard-scene, .room.s-back .room-main { animation: s-fade var(--ui-dur-reveal, 400ms) var(--ui-ease, ease-out) both; }
+.room.s-back .room-main { animation-duration: 280ms; }
+@media (prefers-reduced-motion: reduce) { .room.s-screen section.scoreboard-scene, .room.s-back .room-main { animation-duration: 120ms; } }
+@keyframes s-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) { .room.s-screen .scoreboard.sb li, .room-display .sb-points li { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; } }
 /* On a phone the places are all quiet (board RPhone_scores), and the scene needs no note under the list. */
 .room.room-player .scoreboard.sb li[data-top] .sb-place { color: var(--r-muted); }
@@ -182,6 +187,38 @@
 .card-board-name strong { font-weight: 800; overflow-wrap: anywhere; }
 .card-board-name .avatar { flex: none; width: calc(56 * var(--qu)) !important; height: calc(56 * var(--qu)) !important; border-radius: 50%; }
 .card-board-meta { margin-top: calc(8 * var(--qu)); color: var(--r-ok); font-size: calc(22 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.card-board.who-wrote > .who-wrote-question { margin: 0; color: var(--r-muted); font-size: calc(24 * var(--qf)); font-weight: 700; text-align: center; }
+.who-wrote-tally { margin: 0; color: var(--r-muted); font-size: calc(20 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.who-wrote-faces { display: flex; align-items: center; gap: calc(6 * var(--qu)); }
+.who-wrote-faces .avatar { width: calc(40 * var(--qu)) !important; height: calc(40 * var(--qu)) !important; border-radius: 50%; }
+.who-wrote-more { color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 800; }
+.card-board.who-wrote .q-screen-head .stage-timer { margin-left: auto; }
+/* Quiz about a player: the person and the question, the options with their letters, the right one marked once revealed. */
+.card-board.about-player .q-screen-head .stage-timer { margin-left: auto; }
+.card-board.about-player > .who-wrote-tally { text-align: center; }
+/* Most likely to…: the statement big, then the room's pick and the others by their votes. */
+.card-board.most-likely .q-screen-head .stage-timer { margin-left: auto; }
+.card-board.most-likely > .who-wrote-tally { text-align: center; }
+.card-board.most-likely > .likely-statement { margin: 0; font-size: calc(48 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.likely-result { display: grid; justify-items: center; gap: calc(16 * var(--qu)); }
+.likely-top { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(24 * var(--qu)); }
+.likely-winner { display: grid; justify-items: center; gap: calc(8 * var(--qu)); font-size: calc(28 * var(--qf)); }
+.likely-winner .avatar { width: calc(72 * var(--qu)) !important; height: calc(72 * var(--qu)) !important; border-radius: 50%; box-shadow: 0 0 0 calc(4 * var(--qu)) var(--r-ok); }
+.likely-rows { display: grid; gap: calc(6 * var(--qu)); min-width: min(100%, calc(420 * var(--qu))); margin: 0; padding: 0; list-style: none; }
+.likely-rows li { display: flex; align-items: center; gap: calc(10 * var(--qu)); padding: calc(6 * var(--qu)) calc(12 * var(--qu)); border-radius: min(calc(12 * var(--qu)), var(--r-radius)); background: var(--r-surface); font-size: calc(20 * var(--qf)); font-weight: 700; }
+.likely-rows li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.likely-rows li b { color: var(--r-muted); font-variant-numeric: tabular-nums; }
+.likely-rows li[data-top] b { color: var(--r-ok); }
+.card-board.about-player .about-subject { display: grid; justify-items: center; gap: calc(8 * var(--qu)); text-align: center; }
+.card-board.about-player .about-name { display: flex; align-items: center; gap: calc(12 * var(--qu)); font-size: calc(22 * var(--qf)); color: var(--r-muted); }
+.card-board.about-player .about-question { margin: 0; font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.about-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(12 * var(--qu)); width: 100%; margin: 0; padding: 0; list-style: none; }
+.about-options li { display: flex; align-items: center; gap: calc(14 * var(--qu)); min-height: calc(72 * var(--qu)); padding: calc(12 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(18 * var(--qu)), var(--r-radius)); background: var(--r-surface); color: var(--r-text); font-size: calc(26 * var(--qf)); font-weight: 700; transition: opacity .3s; }
+.about-options li[data-right] { box-shadow: 0 0 0 calc(4 * var(--qu)) var(--r-ok); }
+.about-options li[data-out] { opacity: .45; }
+.about-options .about-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.about-options .about-count { flex: none; color: var(--r-muted); font-variant-numeric: tabular-nums; }
+.about-letter { flex: none; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: color-mix(in srgb, var(--r-accent) 18%, transparent); color: var(--r-text); font-weight: 800; font-size: .85em; }
 .card-board-dots { flex: none; display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--qu)); }
 .card-board-dots span { width: calc(8 * var(--qu)); height: calc(8 * var(--qu)); border-radius: 999px; background: var(--r-surface); }
 .card-board-dots span[data-state="seen"] { background: color-mix(in srgb, var(--r-text) 45%, transparent); }

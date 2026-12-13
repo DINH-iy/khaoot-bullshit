@@ -21,3 +21,20 @@
 @media (prefers-reduced-motion: reduce) {
   .room .round-card, .room .round-card-burst, .room .round-card-kicker, .room .round-card-number, .room .round-card-name { animation: none; }
 }
+
+/* A Round scene in the standard graphic: the same look, as the scene itself (not over it, no fade-out). */
+.room .round-card.round-intro { position: absolute; z-index: 1; animation: round-card-in .35s ease-out both; border-radius: inherit; }
+.room .round-intro-heading { display: flex; flex-direction: column; align-items: center; margin: 0; font: inherit; }
+.room .round-intro-words { max-width: 88%; font-size: clamp(3rem, 16vmin, 10rem); line-height: 1; overflow-wrap: anywhere; text-wrap: balance; }
+.room .round-intro-text { max-width: 80vw; margin: .6em 0 0; font-size: clamp(1rem, 4vmin, 2.2rem); font-weight: 700; color: var(--r-muted, var(--r-text));
+  white-space: pre-line; animation: round-card-rise .5s ease-out .6s both; }
+.room-host .round-intro-words { font-size: 3.4rem; } .room-host .round-intro-text { font-size: 1rem; }
+@media (prefers-reduced-motion: reduce) { .room .round-card.round-intro, .room .round-intro-text { animation: none; } }
+/* In the editor's preview the graphic is sized to the slide (a container), not the window. */
+.room .round-card.is-preview { container-type: size; animation: none; }
+.room .round-card.is-preview :is(.round-card-kicker, .round-card-number, .round-card-name, .round-intro-text) { animation: none; }
+.room .round-card.is-preview .round-card-kicker { font-size: 5cqmin; }
+.room .round-card.is-preview .round-card-number { font-size: 38cqmin; }
+.room .round-card.is-preview .round-intro-words { font-size: 15cqmin; }
+.room .round-card.is-preview .round-card-name { max-width: 85cqi; font-size: 7cqmin; }
+.room .round-card.is-preview .round-intro-text { max-width: 80cqi; font-size: 4cqmin; }

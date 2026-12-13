@@ -710,7 +710,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
           const incoming = definition.edges.some(edge => edge.to === node.key); const others = peersOn(live.peers, node.key);
           const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following));
           // A scene that starts a new round (its name, when it has one): the number depends on the path played.
-          const round = node.stages.map(stage => stage['newRound'] as { name?: string } | undefined).find(Boolean);
+          const round = node.stages.map(stage => stage.kind === 'info' ? undefined : stage['newRound'] as { name?: string } | undefined).find(Boolean); // older games; a Round scene has its own icon
           // A Pick teams scene's End teams scene that is not connected yet: the teams then last to the end.
           const spare = isEndTeamsScene(node.stages[0]) && !incoming && !definition.edges.some(edge => edge.from === node.key);
           return <div key={node.key} className={`scene-card kind-${text.kind}${problems.length ? ' has-problems' : ''}${others.length ? ' peer-selected' : ''}${pending && pending.from !== node.key ? ' tap-target' : ''}${on ? ' selected' : ''}${isTarget ? (connecting?.blocked ? ' drop-blocked' : ' drop-target') : ''}`}

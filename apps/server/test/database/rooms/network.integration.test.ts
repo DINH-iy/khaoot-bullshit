@@ -128,6 +128,31 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     expect(await sync(phone, f.sessionId)).toMatchObject({ roomClosed: true, view: { status: 'FINISHED' } });
   });
 
+  it('lets only the host change a player\'s look or draw their picture, with pictures of that player only', async () => {
+    const f = await room(); const alex = await player(f); await player(f, 'Sam'); const host = await socketFor(f.sessionId, f.cookie);
+    const phone = await socketFor(f.sessionId, alex.cookie);
+    const seats = (await sync(host, f.sessionId)).players; const alexId = seats.find(seat => seat.displayName === 'Alex')!.id; const samId = seats.find(seat => seat.displayName === 'Sam')!.id;
+    const lookOf = async () => (await sync(phone, f.sessionId)).players.find(seat => seat.id === alexId)!.look;
+    const drawing = { purpose: 'avatar', drawing: { v: 1, strokes: [{ c: 0, w: 8, p: [10, 10, 200, 200] }] } };
+
+    // The host sets a character, then a drawn picture made for this player.
+    const character = { color: 2, body: 'blob', eyes: 'happy', mouth: 'smile', hat: 'none', extra: 'none' };
+    await hostCommand(host, f.sessionId, 'player.moderate', { playerId: alexId, look: character });
+    expect(await lookOf()).toMatchObject(character);
+    const drawn = await api(`/api/rooms/${f.sessionId}/drawings?playerId=${alexId}`, drawing, f.cookie);
+    expect(drawn.statusCode).toBe(200); const assetId = drawn.json().data.assetId as string;
+    await hostCommand(host, f.sessionId, 'player.moderate', { playerId: alexId, look: { ...character, picture: { assetId, kind: 'drawing' } } });
+    expect((await lookOf()).picture).toEqual({ assetId, kind: 'drawing' });
+    // Another player's picture cannot be given to Alex; a player cannot draw for someone else or change their look.
+    await expect(hostCommand(host, f.sessionId, 'player.moderate', { playerId: samId, look: { ...character, picture: { assetId, kind: 'drawing' } } })).rejects.toMatchObject({ code: 'INVALID_COMMAND' });
+    expect((await api(`/api/rooms/${f.sessionId}/drawings?playerId=${samId}`, drawing, alex.cookie)).statusCode).toBe(403);
+    await expect(emit(phone, 'room.command', { formatVersion: 1, sessionId: f.sessionId, commandId: randomUUID(), expectedRevision: (await sync(phone, f.sessionId)).view.revision,
+      type: 'player.moderate', playerId: alexId, randomLook: true })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    // A new random look replaces the character and the picture.
+    await hostCommand(host, f.sessionId, 'player.moderate', { playerId: alexId, randomLook: true });
+    expect((await lookOf()).picture).toBeUndefined();
+  });
+
   it('persists empty room deadlines, resets them on reconnect and honors keep open', async () => {
     const f = await room();
     const start = new Date('2026-11-19T19:00:00Z');

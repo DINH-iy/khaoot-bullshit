@@ -43,8 +43,9 @@
 .bench-count, .bench-nav { flex: none; display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 2px; border-radius: var(--ui-radius-control); box-shadow: inset 0 0 0 1px var(--ui-border); background: var(--ui-panel); }
 .bench-count > span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bench-nav { position: relative; margin-left: 4px; }
-.bench-nav-pick { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
-.bench-nav-pick:hover, .bench-nav-pick[aria-expanded="true"] { background: var(--ui-hover); }
+/* `.bench` first: the room's own button rule (48 px high) must not make it taller than the bar it sits in. */
+.bench .bench-nav-pick { display: inline-flex; align-items: center; gap: 6px; height: 28px; min-height: 0; padding: 0 8px; border: 0; border-radius: 7px; background: none; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+.bench .bench-nav-pick:hover, .bench .bench-nav-pick[aria-expanded="true"] { background: var(--ui-hover); }
 .bench-nav-pick > .app-icon:first-child { color: var(--ui-muted); }
 .bench-nav-pick > .app-icon:last-child { color: var(--ui-muted); transition: rotate var(--ui-dur-pop) var(--ui-ease); }
 .bench-nav-pick[aria-expanded="true"] > .app-icon:last-child { rotate: 180deg; }
@@ -77,8 +78,9 @@
 .bench-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
 .bench-host { width: 1440px; height: 900px; }
 .bench-hint { margin: 0; padding-top: 8px; font-size: 12px; line-height: 1.45; color: var(--ui-muted); }
-.bench-phones { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--bench-cols, 2), max-content); grid-auto-rows: max-content; align-content: start; justify-content: end; gap: 14px 16px; overflow: auto; }
-.bench-phones[data-scroll] { padding-right: 6px; scrollbar-gutter: stable; }
+.bench-phones { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--bench-cols, 2), max-content); grid-auto-rows: max-content; align-content: start; justify-content: safe end; gap: 14px 16px; overflow: auto; }
+/* Past 4 phones they scroll: a thin bar with its room kept, counted in the column's width (benchFit), so no phone is cut off on the left. */
+.bench-phones[data-scroll] { padding-right: 6px; scrollbar-gutter: stable; scrollbar-width: thin; }
 .bench-phone { display: flex; flex-direction: column; gap: 4px; margin: 0; width: var(--bench-phone-w); }
 .bench-phone-landscape { grid-column: 1 / -1; width: auto; }
 .bench-screen { border-radius: 16px; }

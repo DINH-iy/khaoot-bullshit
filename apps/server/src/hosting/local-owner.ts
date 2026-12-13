@@ -19,6 +19,8 @@ import { readRoomState } from '../rooms/reclaim.js';
 import { linkNextRoom, replaceRehearsal } from '../rooms/restart.js';
 import { closeRoom } from '../rooms/close.js';
 import { minigameTryout } from './minigame-tryout.js';
+import { keepWhoWroteResults } from '../assets/sheets.js';
+import { defaultMediaDirectory } from '../assets/media.js';
 import { ownerCreator as sharedOwnerCreator } from './owner-creator.js';
 
 // Local owner hosting: the person running this server opens a private link and
@@ -28,7 +30,8 @@ const HOST_ACCESS_MS = 8 * 60 * 60 * 1000;
 
 export function registerLocalHosting(app: FastifyInstance, client: PrismaClient, config: Config, owner: OwnerAccess, live?: EditorLive) {
   const { fail, claimGuard, claimFailed, isOwner, localToken, requireOwner, requireEditor, requirePermission } = owner;
-  const service = createGameService(client, event => app.log.info({ event: 'game_command', ...event }, 'Game command completed'));
+  const service = createGameService(client, event => app.log.info({ event: 'game_command', ...event }, 'Game command completed'), undefined, undefined,
+    keepWhoWroteResults(client, config.MEDIA_DIR ?? defaultMediaDirectory, app.log));
   const authoring = createAuthoring(client);
   const secure = config.PUBLIC_ORIGIN.startsWith('https:') ? '; Secure' : '';
   const ownerCookie = (token: string) => `${OWNER_COOKIE}=${token}; Path=/api/host; HttpOnly; SameSite=Strict; Max-Age=43200${secure}`;

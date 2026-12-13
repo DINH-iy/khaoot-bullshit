@@ -5,7 +5,7 @@ import { closeRoundsByHand } from './helpers.js';
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
-test('a scene that starts a new round shows the round card on every screen, the host can skip it, and the round leads the label', async ({ page: host, browser, baseURL }) => {
+test('a Round scene introduces its round on every screen and moves on by itself; the final round waits for the host', async ({ page: host, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The shared screen and phone are separate contexts.');
   test.setTimeout(60_000);
   await host.goto(`${baseURL}/?host=1#owner=${token}`);
@@ -13,8 +13,10 @@ test('a scene that starts a new round shows the round card on every screen, the 
   const gameId = randomUUID(); const roomId = randomUUID();
   const games = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
   const text = JSON.stringify({ title: `Rounds ${Date.now()}`, scenes: [
-    { id: 'hi', type: 'cutscene', title: 'Welcome', text: 'Here we go' },
-    { id: 'q1', type: 'quiz', question: 'Who sang Hello?', answers: ['Adele', 'Abba'], correct: 'Adele', seconds: 30, newRound: 'Music' }] });
+    { id: 'r1', type: 'round', name: 'Music', text: 'Sing along', seconds: 3 },
+    { id: 'q1', type: 'quiz', question: 'Who sang Hello?', answers: ['Adele', 'Abba'], correct: 'Adele', seconds: 30 },
+    { id: 'r2', type: 'round', final: true, text: 'Last chance', auto: false },
+    { id: 'q2', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris', seconds: 30 }] });
   expect((await host.request.post(`${games}/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   const draft = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
@@ -34,43 +36,61 @@ test('a scene that starts a new round shows the round card on every screen, the 
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada · connected', { exact: false })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
-    await expect(screen.getByText('Here we go')).toBeVisible();
 
-    // The round's scene: Round 1 · Music on every screen first.
-    await host.getByRole('button', { name: 'Next', exact: true }).click();
-    const card = (page: typeof host) => page.getByRole('status', { name: 'Round 1 · Music' });
-    await expect(card(screen)).toBeVisible(); await expect(card(phone)).toBeVisible();
-    await screen.screenshot({ path: test.info().outputPath('screen-card.png') });
-    await phone.screenshot({ path: test.info().outputPath('phone-card.png') });
-    await host.screenshot({ path: test.info().outputPath('host-card.png') });
-
-    // The host skips it: gone everywhere; the round leads the round's label.
-    await host.getByRole('button', { name: 'Skip the round card' }).click();
-    await expect(card(screen)).toHaveCount(0); await expect(card(phone)).toHaveCount(0);
-    await expect(screen.getByText(/Round 1 ·/).first()).toBeVisible();
-    await expect(phone.getByText(/Round 1 ·/).first()).toBeVisible();
-    await expect(phone.getByRole('radio', { name: 'Adele' })).toBeVisible();
+    // Round 1 · Music: the round graphic is the scene on every screen.
+    for (const page of [screen, phone]) {
+      await expect(page.locator('.round-intro').getByRole('heading', { name: 'Round 1' })).toBeVisible();
+      await expect(page.locator('.round-intro')).toContainText('Music'); await expect(page.locator('.round-intro')).toContainText('Sing along');
+    }
     await screen.screenshot({ path: test.info().outputPath('screen-round.png') });
+    await phone.screenshot({ path: test.info().outputPath('phone-round.png') });
+    await host.screenshot({ path: test.info().outputPath('host-round.png') });
+    // It moves on by itself; the question plays in round 1.
+    await expect(phone.getByRole('radio', { name: 'Adele' })).toBeVisible({ timeout: 10_000 });
+    await expect(screen.getByText(/Round 1 ·/).first()).toBeVisible();
+
+    // The final round: "The final round" instead of a number, and it waits for the host.
+    await host.getByRole('button', { name: 'Close answers' }).click();
+    await host.getByRole('button', { name: 'Reveal results' }).click();
+    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    for (const page of [screen, phone]) await expect(page.locator('.round-intro').getByRole('heading', { name: 'The final round' })).toBeVisible();
+    await screen.screenshot({ path: test.info().outputPath('screen-final.png') });
+    await phone.waitForTimeout(6000);
+    await expect(phone.locator('.round-intro')).toBeVisible();
+    await host.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(phone.getByRole('radio', { name: 'Paris' })).toBeVisible();
+    // Its scenes say so in their label.
+    await expect(screen.getByText('Final round', { exact: true }).first()).toBeVisible();
   } finally {
     await screenContext.close(); await phoneContext.close();
   }
 });
 
-test('the editor marks a scene that starts a new round: its setting and a flag on its flow card', async ({ page, baseURL }) => {
+test('the editor adds a Round scene with its own settings, and shows its round graphic on the canvas and the phone', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'Desktop editor.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${token}`);
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   const gameId = randomUUID(); const headers = { 'x-party-request': '1', origin: baseURL! };
   const text = JSON.stringify({ title: `Rounds editor ${Date.now()}`, scenes: [
-    { id: 'q1', type: 'quiz', question: 'Who sang Hello?', answers: ['Adele', 'Abba'], correct: 'Adele', newRound: 'Music' },
-    { id: 'q2', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris' }] });
+    { id: 'r1', type: 'round', name: 'Music' },
+    { id: 'q1', type: 'quiz', question: 'Who sang Hello?', answers: ['Adele', 'Abba'], correct: 'Adele' }] });
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  await expect(page.getByRole('checkbox', { name: 'Starts a new round' })).toBeChecked();
+  const round = page.getByRole('region', { name: 'Round' }).or(page.locator('section[aria-label="Round"]'));
   await expect(page.getByLabel('Round name (optional)')).toHaveValue('Music');
-  await page.locator('.scene-props').screenshot({ path: test.info().outputPath('editor-round.png') });
+  await expect(page.getByRole('checkbox', { name: 'Show the round number' })).toBeChecked();
+  await expect(page.locator('.tv-screen .round-intro')).toContainText('Music');
+  await page.screenshot({ path: test.info().outputPath('editor-round.png') });
+  await page.getByRole('button', { name: 'Phone', exact: true }).click();
+  await expect(page.locator('.phone-screen .round-intro')).toContainText('Music');
+  await page.locator('.phone-screen').screenshot({ path: test.info().outputPath('editor-round-phone.png') });
+  await page.getByRole('button', { name: 'Shared screen', exact: true }).click();
+  // The final round: the graphic says so.
+  await page.getByRole('checkbox', { name: 'Show as the final round' }).check();
+  await expect(page.locator('.tv-screen .round-intro')).toContainText('The final round');
+  await round.first().screenshot({ path: test.info().outputPath('editor-round-panel.png') });
   await page.getByRole('tab', { name: 'Flow' }).click();
-  await expect(page.locator('.scene-card .card-round')).toHaveCount(1);
+  await expect(page.locator('.scene-card').filter({ hasText: 'Final round' })).toHaveCount(1);
   await page.screenshot({ path: test.info().outputPath('flow-round.png') });
 });

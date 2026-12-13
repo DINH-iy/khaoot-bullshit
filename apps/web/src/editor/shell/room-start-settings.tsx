@@ -19,7 +19,7 @@ export const roomChanges = (definition: Definition) => Object.keys((definition['
  * One setting (board DlgRoom): its name and a quiet line on the left, the switch on the right, *CHANGED* when it is not
  * the standard, and the setting's own fields indented under it while it is on.
  */
-function Row({ label, hint, on, changed, onChange, children }: { label: string; hint?: string | undefined; on: boolean; changed: boolean; onChange: (on: boolean) => void; children?: ReactNode }) {
+export function SettingRow({ label, hint, on, changed, onChange, children }: { label: string; hint?: string | undefined; on: boolean; changed: boolean; onChange: (on: boolean) => void; children?: ReactNode }) {
   const t = useTexts('editor-settings'); const labelId = useId(); const hintId = useId();
   return <div className="room-row">
     <div className="ui-control-row">
@@ -47,7 +47,7 @@ export function RoomStartSettings({ definition, onChange, problems }: { definiti
   };
   const differs = (...keys: Key[]) => keys.some(key => room[key] !== undefined && room[key] !== ROOM_STANDARD[key]);
   const row = (key: Toggle, label: string, hint?: string, children?: ReactNode, more: Key[] = []) =>
-    <Row label={label} hint={hint} on={value(key)} changed={differs(key, ...more)} onChange={next => set(key, next)}>{children}</Row>;
+    <SettingRow label={label} hint={hint} on={value(key)} changed={differs(key, ...more)} onChange={next => set(key, next)}>{children}</SettingRow>;
   const number = (key: 'reactionLimit' | 'breakPercent' | 'autoCloseSeconds', label: string, min: number, max: number, step = 1, unit?: string) =>
     <StepperRow label={label} value={value(key)} min={min} max={max} step={step} {...(unit ? { unit } : {})} onChange={next => set(key, next)} />;
   return <Section title={t('room')} memory="Room settings" problems={problems} summary={t(Object.keys(room).length ? 'roomOwn' : 'roomStandard')}>
@@ -55,7 +55,7 @@ export function RoomStartSettings({ definition, onChange, problems }: { definiti
       {row('showScores', h('sShowScores'))}
       {row('saveOnTap', t('rSaveOnTap'), t('rSaveOnTapHint'))}
       {/* Stored on the game itself (not a room setting the host changes): only when on. */}
-      <Row label={t('rPhoneQuestion')} hint={t('rPhoneQuestionHint')} on={definition['phoneQuestion'] === true} changed={definition['phoneQuestion'] === true}
+      <SettingRow label={t('rPhoneQuestion')} hint={t('rPhoneQuestionHint')} on={definition['phoneQuestion'] === true} changed={definition['phoneQuestion'] === true}
         onChange={on => { const next = { ...definition }; if (on) next['phoneQuestion'] = true; else delete next['phoneQuestion']; onChange(next); }} />
       {row('reactions', t('rReactions'), undefined, number('reactionLimit', t('reactionLimit'), 1, 30), ['reactionLimit'])}
       {row('soundboard', t('rSoundboard'), t('rSoundboardHint'))}

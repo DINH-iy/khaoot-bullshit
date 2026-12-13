@@ -334,3 +334,7 @@ a.games-problem:hover em { text-decoration: none; translate: 2px 0; transition: 
   .host-card-title strong { font: 600 1rem/1.25 var(--ui-font); overflow-wrap: anywhere; }
   .host-card-title em { padding: 3px 6px; border-radius: 5px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font: 700 .625rem/1 var(--ui-font); font-style: normal; letter-spacing: .04em; text-transform: uppercase; }
 }
+/* Your games: when it was last saved, and who has it open in the editor now. */
+.host-card-activity { display: flex; align-items: center; gap: 8px; min-height: 20px; color: var(--ui-muted); font-weight: 500; }
+.host-card-editors { display: inline-flex; margin-left: auto; }
+.host-panel-body > .host-card-activity { margin: 0; }

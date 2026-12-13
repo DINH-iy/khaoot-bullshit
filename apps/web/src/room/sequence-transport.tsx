@@ -3,7 +3,7 @@ import { sceneMediaUrl } from '@party/contracts';
 import { audioClipGain } from './audio-clip.js';
 import { sequenceLayout, type SequenceEntry } from './sequence-layout.js';
 
-export type SequenceControl = { start: () => void; seek: (seconds: number) => void; skip: (by: number) => void };
+export type SequenceControl = { start: () => void; seek: (seconds: number) => void; skip: (by: number) => void; play: (index: number) => void };
 type Source = Pick<SequenceEntry, 'id' | 'gapBefore' | 'clip'>;
 type Props = {
   tracks: readonly Source[]; paused: boolean; level: () => number; repeat?: boolean; from?: number;
@@ -25,6 +25,7 @@ export function SequenceTransport(props: Props) {
     start: () => retry(n => n+1),
     seek: seconds => { const entry = layout.entries[state.current.index]; if (entry) jump.current(entry.at + Math.min(seconds, entry.length)); },
     skip: by => { const i = (state.current.index + by + props.tracks.length) % props.tracks.length; jump.current(layout.entries[i]!.at); },
+    play: index => { const entry = layout.entries[index]; if (entry) jump.current(entry.at); },
   }));
   const ready = props.tracks.every(track => durations[track.id] !== undefined);
   const key = JSON.stringify(props.tracks);

@@ -218,7 +218,10 @@ test('authors can place two or three text boxes in a row and delete a selected b
 
   const selectedBox = page.locator('.canvas-box-frame[data-selected]');
   const moveHandle = selectedBox.getByRole('button', { name: /^Move Text box/ });
-  const textSettings = settings;
+  // Where it sits: the Position menu above the canvas (owner, 13 Dec 2026); it stays open while the box is dragged.
+  const textSettings = page.getByRole('dialog', { name: 'Position' });
+  const openPosition = async () => { if (!await textSettings.count()) await page.getByRole('button', { name: 'Position', exact: true }).click(); };
+  await openPosition();
   const horizontal = textSettings.getByRole('spinbutton', { name: 'Horizontal position (%)' });
   const vertical = textSettings.getByRole('spinbutton', { name: 'Vertical position (%)' });
   const width = textSettings.getByRole('spinbutton', { name: 'Text box width (%)' });
@@ -265,9 +268,10 @@ test('authors can place two or three text boxes in a row and delete a selected b
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.screenshot({ path: testInfo.outputPath('freely-positioned-text.png') });
 
-  await textSettings.getByRole('button', { name: 'Return to automatic layout' }).click();
+  await textSettings.getByRole('button', { name: 'Back to its automatic place' }).click();
   await expect(grid.locator('.scene-text-cell')).toHaveCount(3);
   await expect(settings.getByRole('combobox', { name: 'Start column', exact: true })).toHaveText('7');
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
   await settings.locator('.item-panel-back').click();
   await layoutButton.click();
   await chooseOption(arrange, '3');
@@ -296,8 +300,8 @@ test('authors can place two or three text boxes in a row and delete a selected b
   await firstBox.locator('textarea').click();
   await firstBox.getByRole('button', { name: /^Rotate Text box/ }).press('Shift+ArrowRight');
   await expect(firstBox).toHaveCSS('rotate', '15deg');
-  // Free on the slide takes the box out of the automatic layout, where it is; then exact numbers.
-  await settings.getByRole('button', { name: 'Free on the slide', exact: true }).click();
+  // A number in the Position menu takes the box out of the automatic layout, where it is.
+  await openPosition();
   await set(horizontal, '28.4');
   await set(vertical, '70.3');
   await set(width, '38.5');
@@ -339,12 +343,14 @@ test('the title, question and countdown can move independently while phone contr
   const canvas = page.locator('.scene-canvas');
   // The fields are in the selected text's panel (board SceneCanvas), the timer's in the scene's tabs.
   const settings = page.locator('.scene-props');
+  // Where each sits: the Position menu above the canvas (owner, 13 Dec 2026); picking an item there selects it on the canvas.
+  const position = page.getByRole('dialog', { name: 'Position' });
   const choose = async (target: string) => {
-    if (await settings.locator('.item-panel').count()) await settings.locator('.item-panel-back').click();
-    await chooseOption(settings.getByLabel('Selected text box'), target);
+    if (!await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click();
+    await chooseOption(position.getByRole('combobox', { name: 'Item' }), target);
   };
   const setNumber = async (name: string, value: string) => {
-    const input = settings.getByRole('spinbutton', { name, exact: true });
+    const input = position.getByRole('spinbutton', { name, exact: true });
     await input.fill(value);
     await input.press('Enter');
   };
@@ -371,7 +377,7 @@ test('the title, question and countdown can move independently while phone contr
   await drag('Move Title', -43, 36);
   const title = canvas.locator('.scene-positioned-text-box').filter({ has: page.getByRole('textbox', { name: 'Title', exact: true }) });
   await expect(title.getByRole('textbox')).toHaveValue('Welcome!');
-  await expect(settings.getByRole('spinbutton', { name: 'Horizontal position (%)' })).toHaveValue(/\d/);
+  await expect(position.getByRole('spinbutton', { name: 'Horizontal position (%)' })).toHaveValue(/\d/);
   await place('28.5', '25.2', '45');
   await expect(title).toHaveAttribute('style', /left: 28.5%; top: 25.2%; width: 45%/);
 
@@ -383,15 +389,16 @@ test('the title, question and countdown can move independently while phone contr
   await place('65.4', '59.8', '55');
   await expect(instruction).toHaveAttribute('style', /left: 65.4%; top: 59.8%; width: 55%/);
   await choose('titleStyle');
-  await expect(settings.getByRole('spinbutton', { name: 'Horizontal position (%)' })).toHaveValue('28.5');
+  await expect(position.getByRole('spinbutton', { name: 'Horizontal position (%)' })).toHaveValue('28.5');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('movable-title-and-instruction.png') });
 
   await page.getByRole('navigation', { name: 'Scenes in play order' }).getByRole('button', { name: /What day is it/ }).click();
+  await choose('promptStyle');
   await place('59.2', '9.5', '70.5');
   const question = canvas.locator('.scene-positioned-text-box').getByRole('textbox', { name: 'Question or instruction' });
   await expect(question).toHaveValue('What day is it?');
-  await settings.getByRole('button', { name: 'Return to automatic layout' }).click();
+  await position.getByRole('button', { name: 'Back to its automatic place' }).click();
   await expect(question).toHaveCount(0);
   await place('59.2', '9.5', '70.5');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
@@ -399,8 +406,8 @@ test('the title, question and countdown can move independently while phone contr
   await choose('timer');
   await drag('Move Timer', 63, 14);
   const placedTimer = canvas.locator('.scene-positioned-text-box').filter({ has: page.locator('[data-text-box-key="timer"]') });
-  const xPosition = settings.getByRole('spinbutton', { name: 'Horizontal position (%)' });
-  const yPosition = settings.getByRole('spinbutton', { name: 'Vertical position (%)' });
+  const xPosition = position.getByRole('spinbutton', { name: 'Horizontal position (%)' });
+  const yPosition = position.getByRole('spinbutton', { name: 'Vertical position (%)' });
   await xPosition.fill('78.5');
   await yPosition.fill('74.2');
   await setNumber('Timer width (%)', '18');
@@ -415,6 +422,8 @@ test('the title, question and countdown can move independently while phone contr
   await expect(xPosition).toBeFocused();
   await expect(placedTimer).toHaveAttribute('style', /left: 78.7%; top: 74%; width: 18%/);
   await setNumber('Rotation (degrees)', '0');
+  // The menu floats over the panel: closed before the panel's timer style is used.
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
   const styles = settings.getByRole('combobox', { name: 'Timer style' });
   await expect(styles).toHaveText('Use Look & feel');
   await chooseOption(styles, 'clock');
@@ -509,14 +518,18 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   const canvas = page.locator('.scene-canvas');
-  // An answer picked here (or on the canvas) has its own panel, with these fields (board SceneCanvasAnswer).
+  // An answer picked in the Position menu above the canvas (or on the canvas) gets these fields there (owner, 13 Dec 2026).
   const settings = page.locator('.scene-props');
-  const picker = settings.locator('.answer-placement-settings').getByRole('combobox', { name: 'Answer to position' });
-  const x = settings.getByRole('spinbutton', { name: 'Horizontal position (%)' });
-  const y = settings.getByRole('spinbutton', { name: 'Vertical position (%)' });
-  const width = settings.getByRole('spinbutton', { name: 'Answer width (%)' });
-  const height = settings.getByRole('spinbutton', { name: 'Minimum answer height (%)' });
-  const rotation = settings.getByRole('spinbutton', { name: 'Rotation (degrees)' });
+  const position = page.getByRole('dialog', { name: 'Position' });
+  const pick = async (answer: string) => {
+    if (!await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click();
+    await chooseOption(position.getByRole('combobox', { name: 'Item' }), `answer:${answer}`);
+  };
+  const x = position.getByRole('spinbutton', { name: 'Horizontal position (%)' });
+  const y = position.getByRole('spinbutton', { name: 'Vertical position (%)' });
+  const width = position.getByRole('spinbutton', { name: 'Answer width (%)' });
+  const height = position.getByRole('spinbutton', { name: 'Minimum answer height (%)' });
+  const rotation = position.getByRole('spinbutton', { name: 'Rotation (degrees)' });
   const set = async (field: typeof x, value: string) => { await field.fill(value); await field.press('Enter'); };
   const drag = async (name: string, dx: number, dy: number) => {
     const handle = canvas.getByRole('button', { name, exact: true });
@@ -533,7 +546,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   const first = canvas.locator('[data-canvas-answer-key="saturn"]');
   const neighbor = canvas.locator('[data-canvas-answer-key="mercury"]');
   const before = (await neighbor.boundingBox())!;
-  await chooseOption(picker, 'saturn');
+  await pick('saturn');
   await drag('Move answer 1', 31, 74);
   await expect(first).toHaveClass(/scene-positioned-answer/);
   const after = (await neighbor.boundingBox())!;
@@ -578,7 +591,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await set(height, '16.3');
 
   await settings.locator('.item-panel-back').click();
-  await chooseOption(picker, 'mercury');
+  await pick('mercury');
   await canvas.getByRole('button', { name: 'Rotate answer 2' }).press('ArrowLeft');
   await expect(rotation).toHaveValue('-1');
   await set(rotation, '');
@@ -589,7 +602,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await set(height, '12.6');
   await expect(neighbor).toHaveAttribute('style', /left: 77.4%; top: 47.3%; width: 31.2%; height: 12.6%/);
   await expect(first).toHaveAttribute('style', /left: 48.5%; top: 76.2%; width: 36.4%; height: 16.3%/);
-  await settings.getByRole('button', { name: 'Return answer to automatic layout' }).click();
+  await position.getByRole('button', { name: 'Back to its automatic place' }).click();
   await expect(neighbor).not.toHaveClass(/scene-positioned-answer/);
   await set(x, '77.4');
   await set(y, '49.3');

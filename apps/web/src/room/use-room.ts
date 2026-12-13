@@ -6,6 +6,7 @@ import { createReactionStore } from '../room-extras/reactions.js';
 import { createPoolAimStore } from '../head-to-head/eight-ball/live-aim.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { refusalText } from './refusals.js';
+import { estimateClockOffset, type ClockSample } from './clock-offset.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
@@ -52,6 +53,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); setLate(true); } } } catch { /* Online submission remains available. */ }
     let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined;
+    // The phone's clock against the server's: from heartbeats once there are any (see clock-offset.ts), until then from a snapshot.
+    let clockSamples: ClockSample[] = [];
     let sawPlaying = false; let admissionRetries = 0; let admissionTimer: ReturnType<typeof setTimeout> | undefined;
     // An action the server did not confirm in time is sent again by itself, with the same command id: the server
     // answers a repeat with its first receipt, so it can never happen twice. A confirmation or a refusal ends it.
@@ -142,7 +145,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
         setLogRoom(sessionId, state.role, state.selfPlayerId);
         // The whole log once the game is over, from a device that saw it played (not one opening an old room).
         if (state.view.status !== 'FINISHED') sawPlaying = true; else if (sawPlaying) sendGameOver(sessionId);
-        setClockOffset(Date.parse(state.view.serverTime) - Date.now());
+        if (!clockSamples.length) setClockOffset(Date.parse(state.view.serverTime) - Date.now());
         if (!reconciled) { reconciled = true; await reconcile(state); }
       } catch (error) {
         if (!mounted) return;
@@ -153,8 +156,13 @@ export function useRoom(sessionId: string | undefined, display = false) {
     };
     function requestSync() { if (debounce) clearTimeout(debounce); debounce = setTimeout(() => { void sync(); }, 150); }
     const heartbeat = async () => {
-      if (!socket.connected || document.hidden) return; const nonce = String(Date.now()); const start = performance.now();
-      try { const reply = HeartbeatReplySchema.parse(await emit('room.heartbeat', { nonce })); if (mounted && reply.nonce === nonce) setSamples(previous => [...previous.slice(-59), performance.now() - start]); }
+      if (!socket.connected || document.hidden) return; const nonce = String(Date.now()); const start = performance.now(); const sentAt = Date.now();
+      try {
+        const reply = HeartbeatReplySchema.parse(await emit('room.heartbeat', { nonce })); if (!mounted || reply.nonce !== nonce) return;
+        const roundTripMs = performance.now() - start; setSamples(previous => [...previous.slice(-59), roundTripMs]);
+        clockSamples = [...clockSamples.slice(-7), { sentAt, roundTripMs, serverTime: Date.parse(reply.serverTime) }];
+        const offset = estimateClockOffset(clockSamples); if (offset !== null) setClockOffset(offset);
+      }
       catch (error) {
         if (!mounted) return;
         if (isUnavailablePageError(error)) denyAccess(error);

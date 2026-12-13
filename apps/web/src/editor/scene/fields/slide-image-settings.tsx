@@ -3,16 +3,8 @@ import { type SlideImage } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
-import { NumberSetting } from '../../controls/number-setting.js';
 import { type Stage } from '../../model.js';
 import { sceneSlideImages, setSlideImages, updateSlideImage } from '../slide-image-edits.js';
-
-const fields = [
-  { name: 'x', min: 0, max: 100, step: 0.1 },
-  { name: 'y', min: 0, max: 100, step: 0.1 },
-  { name: 'width', min: 2, max: 100, step: 0.1 },
-  { name: 'rotation', min: -180, max: 180, step: 1 },
-] as const;
 
 export function SlideImageSettings({ stage, selected, select, edit }: {
   stage: Stage; selected: string | undefined; select: (key?: string) => void;
@@ -37,12 +29,6 @@ export function SlideImageSettings({ stage, selected, select, edit }: {
     <label>{t('select')}<Dropdown value={picture?.key ?? ''} placeholder={t('select')} onChange={select}
       options={images.map((image, index) => ({ value: image.key, label: image.alt?.trim() || t('picture', { number: index + 1 }) }))} /></label>
     {picture && <>
-      <div className="slide-position-values">
-        {fields.map(({ name, min, max, step }) => <label key={name}>{t(name)}
-          <NumberSetting live key={picture.key} value={picture[name]} min={min} max={max} step={step} placeholder={String(picture[name])}
-            onChange={value => { if (value !== undefined) change(picture, { [name]: value }); }} />
-        </label>)}
-      </div>
       <label>{t('alt')}<input value={picture.alt ?? ''} maxLength={200}
         onChange={event => change(picture, { alt: event.target.value || undefined })} /></label>
       <div className="canvas-text-tools">

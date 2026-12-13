@@ -5,7 +5,7 @@ import { play, useLook } from '../../presentation/look.js';
 import type { Definition, Stage } from '../model.js';
 import type { Scope } from './layer.js';
 import { answerFit } from '../../room/answer-fit.js';
-import { CorrectRoundAnswer, OwnRoundPoints, RoundResultsCard } from '../../room/results.js';
+import { LookMoment } from './look-moments.js';
 import { translate, type TextKeyOf } from '../../i18n/texts.js';
 const tx = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 import { Mark } from '../../presentation/mark-icons.js';
@@ -30,20 +30,27 @@ function sampleStage(definition: Definition, scope: Scope): { prompt: string; op
   return { prompt: tx('sample'), options: [tx('s1'), tx('s2'), tx('s3'), tx('s4')] };
 }
 
+// The Scene tab's canvas, nothing selectable: the scene looks exactly as it does there (the same layout rules).
+const VIEW_ONLY_CANVAS = { readOnly: true, edit: () => {}, selectText: () => {}, selectedText: undefined, selectedImage: undefined, selectImage: () => {}, selectedAnswer: undefined, selectAnswer: () => {}, editMedia: () => {} };
+
 /** The shared screen and a phone, drawn with the real room styles and the chosen look. */
-export function LookPreview({ definition, scope, style, className, selected, ownLook, scenePicker, sceneLabel }: { definition: Definition; scope: Scope; style: CSSProperties; className: string; selected?: string | undefined; scenePicker?: ReactNode; sceneLabel?: (nodeKey: string, stageIndex: number) => string;
+export function LookPreview({ definition, scope, style, className, shownScene, ownLook, scenePicker, sceneLabel }: { definition: Definition; scope: Scope; style: CSSProperties; className: string; shownScene?: { nodeKey: string; stageIndex: number } | undefined; scenePicker?: ReactNode; sceneLabel?: (nodeKey: string, stageIndex: number) => string;
   ownLook?: { edit: (nodeKey: string, stageIndex: number) => void; follow: (nodeKey: string, stageIndex: number) => void } | undefined }) {
   // “This scene” first: the scene being styled (or the one selected in the editor, or the first), as it really looks.
   const look = useLook(); const t = look.text; const [shown, setShown] = useState<Moment_>('scene'); const [device, setDevice] = useState<'tv' | 'phone'>('tv');
-  const sceneNode = definition.nodes.find(node => node.key === (scope.kind === 'scene' ? scope.nodeKey : selected)) ?? definition.nodes.find(node => node.key === definition.startNodeKey) ?? definition.nodes[0];
-  const sceneIndex = scope.kind === 'scene' && sceneNode?.key === scope.nodeKey ? scope.stageIndex : 0;
+  const sceneNode = definition.nodes.find(node => node.key === shownScene?.nodeKey) ?? definition.nodes.find(node => node.key === definition.startNodeKey) ?? definition.nodes[0];
+  const sceneIndex = shownScene && sceneNode?.key === shownScene.nodeKey ? Math.min(shownScene.stageIndex, sceneNode.stages.length - 1) : 0;
   const tvRef = useRef<HTMLDivElement>(null); const phoneRef = useRef<HTMLDivElement>(null);
   const sample = sampleStage(definition, scope);
+  // The Question moment: the scene shown when it is a question, else the game's first question, as the Scene tab draws it.
+  const isQuestion = (stage: Stage | undefined) => (stage?.['input'] as { kind?: string } | undefined)?.kind === 'choice';
+  const questionScene = sceneNode && isQuestion(sceneNode.stages[sceneIndex]) ? { node: sceneNode, index: sceneIndex }
+    : definition.nodes.flatMap(node => node.stages.map((stage, index) => ({ node, index, stage }))).find(entry => isQuestion(entry.stage));
+  const shownNode = shown === 'question' ? questionScene : sceneNode ? { node: sceneNode, index: sceneIndex } : undefined;
   const replay = (next: Moment_) => {
     setShown(next); const { moment, list } = PLAYS[next];
     requestAnimationFrame(() => { play(tvRef.current, look.animation(moment), { staggerChildren: list }); play(phoneRef.current, look.animation(next === 'question' ? 'answersEnter' : moment), { staggerChildren: list }); });
   };
-  const players = ['Sam', 'Noor', 'Alex', 'Kim'];
   // One device at a time (board LookDesktop): the switch on top, the scene and the moments to look at along the bottom.
   const order: Moment_[] = ['question', 'lobby', 'results', 'scores', 'join', 'saved'];
   return <div className="look-preview" data-device={device}>
@@ -60,39 +67,24 @@ export function LookPreview({ definition, scope, style, className, selected, own
         <button type="button" className="small-button" onClick={() => ownLook.follow(sceneNode.key, sceneIndex)}>{tx('useGameLook')}</button></div>}
     </div>}
     <div className="look-stage">
-    {shown === 'scene' ? <div ref={tvRef} className="look-scene">{sceneNode ? <ScenePreview key={`${sceneNode.key}:${sceneIndex}:${device}`} definition={definition} node={sceneNode} index={sceneIndex} device={device === 'tv' ? 'sharedScreen' : 'phone'} /> : <p className="hint">{tx('sceneFallback')}</p>}</div>
+    {shown === 'scene' || (shown === 'question' && questionScene) ? <div ref={tvRef} className="look-scene">{shownNode ? <ScenePreview key={`${shownNode.node.key}:${shownNode.index}:${device}:${shown}`} definition={definition} node={shownNode.node} index={shownNode.index} device={device === 'tv' ? 'sharedScreen' : 'phone'}
+      canvas={device === 'tv' ? VIEW_ONLY_CANVAS : undefined} /> : <p className="hint">{tx('sceneFallback')}</p>}</div>
+    : shown !== 'join' && shown !== 'question' ? <div ref={device === 'tv' ? tvRef : phoneRef} className="look-devices">
+      <LookMoment device={device} moment={shown} title={definition.title} prompt={sample.prompt} options={sample.options} className={className} style={style} /></div>
+    // Joining (and a question when the game has none yet): the phone's join form and the lobby, drawn here.
     : <div className="look-devices">
       {device === 'tv' && <figure className="look-tv"><figcaption>{tx('sharedScreen')}</figcaption>
         <div className={`room room-display room-preview ${className}`} style={style}><div ref={tvRef} className="preview-body">
-          {shown === 'join' || shown === 'lobby' ? <section className="lobby"><h2>{t('lobby.screenTitle')}</h2><p>{t('lobby.screenGo', { host: 'party.example' })}</p><p className="big-code">ABC-123</p>
-            {shown === 'lobby' && <ul className="players preview-players">{players.map(name => <li key={name}>{name}</li>)}</ul>}</section>
-            : shown === 'scores' ? <section className="stage-card"><h2>{t('scores.title')}</h2><ol className="scoreboard plain-list">{players.map((name, index) => <li key={name}>{name} · {40 - index * 10}</li>)}</ol><p>{t('scores.note')}</p></section>
-            : <section className="stage-card"><h2>{sample.prompt}</h2>
-              {shown === 'question' || shown === 'saved' ? <><TimerReadout style={look.theme.timerStyle} remaining={15000} total={20000} showNumbers={look.theme.timerShowNumbers} clockwise={look.theme.timerTurn !== 'counterclockwise'} text={t} />
-                <ol className="options-board" style={answerFit(sample.options)}>{sample.options.map((option, index) => { const mark = answerMark(look.theme, index, sample.options.length); return <li key={index}>{mark !== null && <span className="answer-mark"><Mark text={mark} /></span>}{option}</li>; })}</ol>
-                <p className="progress-line">{t('progress.answered', { count: shown === 'saved' ? 3 : 2, total: 4 })}</p></>
-                : <RoundResultsCard title={t('results.title')}>
-                  <CorrectRoundAnswer>{t('results.correct', { answer: sample.options[0]! })}</CorrectRoundAnswer>
-                  <h4>{t('results.points')}</h4>
-                  <ul className="plain-list round-awards">{players.slice(0, 2).map(name => <li key={name}><span>{name}</span><strong>10</strong></li>)}</ul>
-                </RoundResultsCard>}
-            </section>}
+          {shown === 'join' ? <section className="lobby"><h2>{t('lobby.screenTitle')}</h2><p>{t('lobby.screenGo', { host: 'party.example' })}</p><p className="big-code">ABC-123</p></section>
+            : <section className="stage-card"><h2>{sample.prompt}</h2><TimerReadout style={look.theme.timerStyle} remaining={15000} total={20000} showNumbers={look.theme.timerShowNumbers} clockwise={look.theme.timerTurn !== 'counterclockwise'} text={t} />
+              <ol className="options-board" style={answerFit(sample.options)}>{sample.options.map((option, index) => { const mark = answerMark(look.theme, index, sample.options.length); return <li key={index}>{mark !== null && <span className="answer-mark"><Mark text={mark} /></span>}{option}</li>; })}</ol></section>}
         </div></div></figure>}
       {device === 'phone' && <PhoneFrame className="look-phone" caption={tx('phone')} pickerLabel={translate('editor-fields', 'phoneModel')}>
         <div className={`room room-player room-preview ${className}`} style={style}><div ref={phoneRef} className="preview-body">
           {shown === 'join' ? <section className="join-card"><p className="brand">party<span>.</span></p><h2>{t('join.title')}</h2><p className="room-game">{definition.title}</p>
             <label>{t('join.code')}<input className="code-input" readOnly value="ABC-123" /></label><label>{t('join.name')}<input readOnly value="Sam" /></label><button className="primary" type="button">{t('join.button')}</button></section>
-            : shown === 'lobby' ? <section className="lobby"><h2>{t('lobby.playerTitle', { name: 'Sam' })}</h2><p>{t('lobby.playerText')}</p></section>
-            : <section className="stage-card"><h2>{sample.prompt}</h2>
-              {shown === 'question' ? <><TimerReadout style={look.theme.timerStyle} remaining={15000} total={20000} showNumbers={look.theme.timerShowNumbers} clockwise={look.theme.timerTurn !== 'counterclockwise'} text={t} /><fieldset className="tiles" style={answerFit(sample.options)}><legend>{t('answer.legend')}</legend>
-                {sample.options.map((option, index) => { const mark = answerMark(look.theme, index, sample.options.length); return <label key={index} className="tile">{mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>}{option}</label>; })}</fieldset>
-                <button className="primary" type="button">{t('answer.submit')}</button></>
-                : shown === 'saved' ? <p className="answer-in">{t('answer.saved')}</p>
-                : shown === 'results' ? <RoundResultsCard title={t('results.title')}>
-                  <OwnRoundPoints points="10" message={t('results.earned', { points: 10 })} />
-                </RoundResultsCard>
-                : <><h3>{t('scores.title')}</h3><p>{t('wait.screen')}</p></>}
-            </section>}
+            : <section className="stage-card"><h2>{sample.prompt}</h2><fieldset className="tiles" style={answerFit(sample.options)}><legend>{t('answer.legend')}</legend>
+              {sample.options.map((option, index) => { const mark = answerMark(look.theme, index, sample.options.length); return <label key={index} className="tile">{mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>}{option}</label>; })}</fieldset></section>}
         </div></div></PhoneFrame>}
     </div>}
     </div>

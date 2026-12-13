@@ -65,7 +65,7 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await picker.getByLabel('Hex code').press('Enter');
     await picker.getByLabel('Hex code').press('Escape');
     await shoot(host, 'teams-2-host');
-    await expect(ben.locator('.tb-card.mine')).toHaveCSS('--team', '#123456');
+    await expect(ben.locator('.tb-tile.mine')).toHaveCSS('--team', '#123456');
 
     // Once the teams are made: each phone wears its team colour along the top, and the chip shows only the colour.
     await host.getByRole('button', { name: 'Start round with these teams' }).click();

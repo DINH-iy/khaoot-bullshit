@@ -330,6 +330,13 @@
 .inspector .ed-unit, .scene-props .ed-unit { flex: 0 0 calc(84px + 6px + 9ch); }
 .inspector .ed-unit input, .scene-props .ed-unit input { flex: 0 0 84px; width: 84px !important; }
 .ed-checks { display: flex; flex-wrap: wrap; gap: 4px 16px; } .ed-checks .choice { min-height: 36px; padding: 0; }
+/* Who wrote this?: the library spreadsheet of answers the scene comes with. */
+.answers-sheet { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; margin-top: 8px; padding: 10px; border: 1px solid var(--ui-border); border-radius: 10px; }
+.answers-sheet-label { grid-column: 1 / -1; font-size: .75rem; font-weight: 600; color: var(--ui-text-muted, var(--ui-text)); }
+.answers-sheet-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 600; }
+.answers-sheet-actions { display: flex; gap: 6px; }
+.answers-sheet-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.answers-sheet .hint { grid-column: 1 / -1; margin: 0; }
 .icon-button { min-height: 36px !important; width: 36px; padding: 0 !important; display: grid; place-items: center; font-size: 1.05rem; color: var(--e-muted) !important; flex: none; }
 .icon-button:hover:not(:disabled) { color: var(--e-text) !important; }
 .option-row input:not([type=radio]) { min-height: 40px; }
@@ -618,7 +625,9 @@
 .action-menu-keys { margin-left: 18px; padding: 1px 6px; border: 1px solid var(--e-border); border-bottom-width: 2px; border-radius: 6px; font: 600 .72rem/1.5 ui-monospace, Menlo, monospace; color: var(--e-muted); white-space: nowrap; }
 /* A line between groups of items (Delete sits below one). */
 .action-menu-separator { margin: 4px 6px; border: 0; border-top: 1px solid var(--e-border); }
-/* A right-click menu: at the pointer, above the map and its panels. */
+/* A right-click menu: at the pointer, above the map and its panels. Its wrapper takes no place of its own: inside a
+   grid (the scene editor's three columns) it would take a column and push the preview and the panels out of theirs. */
+.context-menu-anchor { display: contents; }
 .action-menu-list.context-menu { position: fixed; left: var(--menu-x); top: var(--menu-y); right: auto; bottom: auto; z-index: 70; max-height: calc(100dvh - 16px); overflow: auto; }
 /* R3: a party choice's routes fold in the scene list. */
 .scene-list .route-group-item { margin-top: 4px; }
@@ -1162,7 +1171,6 @@ body:has(.game-settings-panel) .canvas-object-toolbar,
 .scene-canvas .scene-positioned-answer { position: absolute; pointer-events: auto; }
 .scene-canvas .tv-options .answer-slot-placeholder { min-height: 50px; }
 
-.answer-placement-settings { display: grid; gap: 8px; }
 
 .scene-canvas .tv-screen > .canvas-countdown { justify-self: start; }
 .scene-canvas .canvas-countdown > .timer { margin: 0; }

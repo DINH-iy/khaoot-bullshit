@@ -77,6 +77,10 @@ export const SHOWN_ANSWER_LAYOUTS = ['one', 'all'] as const;
 export const SHOWN_ANSWER_NAMES = ['shown', 'hidden', 'host'] as const;
 export const MAX_ANSWER_SOURCES = 8;
 export const MAX_SHOWN_ANSWERS = 800;
+// Who wrote this? (see WhoWroteSchema): at most this many cards, each its own run.
+export const MAX_WHO_WROTE_CARDS = 100;
+// Quiz about a player: options per card (the person's own answer and up to this many minus one others).
+export const MAX_ABOUT_OPTIONS = 6;
 export type MediaKind = z.infer<typeof MediaKindSchema>;
 export const MAX_ANSWER_LABEL_LENGTH = 240;
 /** Lengths that still read well on the shared screen: the editor counts against them and warns past them (owner, 11 Dec 2026). */
@@ -178,6 +182,12 @@ export const SubmissionValueSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('media'), assetId: GameIdSchema }).strict(),
   // A vote names one entry of the ballot shown for this stage.
   z.object({ kind: z.literal('vote'), submissionId: GameIdSchema }).strict(),
+  // Who wrote this?: the player a guesser thinks wrote the card on show (or the person, for an answer given before the game by someone not in the room).
+  z.object({ kind: z.literal('author'), playerId: GameIdSchema }).strict(),
+  // Quiz about a player: the option (by its place in the card's list) a guesser thinks is the person's own answer.
+  z.object({ kind: z.literal('pick'), index: z.number().int().min(0).max(MAX_ABOUT_OPTIONS - 1) }).strict(),
+  // Most likely to…: the player a voter picks for the statement on show (never themselves).
+  z.object({ kind: z.literal('likely'), playerId: GameIdSchema }).strict(),
   z.object({ kind: z.literal('vote-list'), submissionIds: z.array(GameIdSchema).min(1).max(MAX_BALLOT_SELECTIONS).refine(ids => new Set(ids).size === ids.length) }).strict(),
   // A minigame result, measured on the phone and checked by the server.
   MinigameValueSchema,
@@ -273,8 +283,10 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('player.look'), look: PlayerLookSchema }).strict(),
   // The host takes away a player's photo or drawn picture (the character stays).
   z.object({ ...hostEnvelope, type: z.literal('player.removePicture'), playerId: GameIdSchema }).strict(),
+  // The host renames a player, gives them a new photo, sets their look in the character builder, or gives them a new random look.
   z.object({ ...hostEnvelope, type: z.literal('player.moderate'), playerId: GameIdSchema, displayName: z.string().trim().min(1).max(40).optional(),
-    photoId: GameIdSchema.optional() }).strict().refine(command => command.displayName !== undefined || command.photoId !== undefined, 'Choose a name or photo'),
+    photoId: GameIdSchema.optional(), look: PlayerLookSchema.optional(), randomLook: z.literal(true).optional() }).strict()
+    .refine(command => command.displayName !== undefined || command.photoId !== undefined || command.look !== undefined || command.randomLook !== undefined, 'Choose a name, photo or look'),
   // The host spins the wheel of fortune set on this scene (again, if they like); the server picks the entry.
   z.object({ ...hostEnvelope, type: z.literal('wheel.spin'), stageRunId: GameIdSchema }).strict(),
   // The host closes the spun wheel on every screen: its result stays up until then (the result stays in the corner).
@@ -338,6 +350,12 @@ export const StageRevealSchema = z.object({
     z.object({ kind: z.literal('media'), entries: z.array(z.object({ playerId: GameIdSchema, assetId: GameIdSchema, mediaKind: MediaKindSchema }).strict()) }).strict(),
     MinigameRevealSchema,
     z.object({ kind: z.literal('drawing'), entries: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), assetId: GameIdSchema }).strict()) }).strict(),
+    // Who wrote this?: the card's author and each guess (who guessed whom), in the order they came in.
+    z.object({ kind: z.literal('whoWrote'), authorId: GameIdSchema, guesses: z.array(z.object({ playerId: GameIdSchema, guessId: GameIdSchema }).strict()) }).strict(),
+    // Quiz about a player: which option is the person's own answer, and each player's pick, in the order they came in.
+    // Most likely to…: the player(s) with the most votes (`top`, empty without votes) and each vote, in the order they came in.
+    z.object({ kind: z.literal('mostLikely'), top: z.array(GameIdSchema), votes: z.array(z.object({ playerId: GameIdSchema, votedId: GameIdSchema }).strict()) }).strict(),
+    z.object({ kind: z.literal('aboutPlayer'), answerIndex: z.number().int().min(0), picks: z.array(z.object({ playerId: GameIdSchema, index: z.number().int().min(0) }).strict()) }).strict(),
   ]).nullable(),
   awards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()),
   teamAwards: z.array(z.object({ teamId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()),
@@ -366,6 +384,29 @@ export const ShownAnswerSchema = z.object({ submissionId: GameIdSchema, content:
 export const ShownAnswersSchema = z.object({ layout: z.enum(SHOWN_ANSWER_LAYOUTS), names: z.enum(SHOWN_ANSWER_NAMES), index: z.number().int().min(0), total: z.number().int().min(0),
   entries: z.array(ShownAnswerSchema).max(MAX_SHOWN_ANSWERS) }).strict();
 export type ShownAnswers = z.infer<typeof ShownAnswersSchema>;
+/**
+ * Who wrote this?: one card of an earlier round's answers, its number among the scene's cards, and the players
+ * who may have written it (every card's author; a viewer's own name is left out). `authorId` only once revealed,
+ * and to the author themselves, who sits this card out (`own`).
+ */
+export const WhoWroteSchema = z.object({ content: ShownAnswerContentSchema, index: z.number().int().min(0), total: z.number().int().min(0).max(MAX_WHO_WROTE_CARDS),
+  candidates: z.array(GameIdSchema).max(MAX_WHO_WROTE_CARDS), own: z.literal(true).optional(), authorId: GameIdSchema.optional(),
+  // An answer given before the game: the question it answered. `people`: the names to pick that are not players in the room.
+  question: z.string().max(200).optional(), people: z.array(z.object({ id: GameIdSchema, name: z.string().max(60) }).strict()).max(MAX_WHO_WROTE_CARDS).optional() }).strict();
+export type WhoWrote = z.infer<typeof WhoWroteSchema>;
+/**
+ * Quiz about a player: one card asks a question about one person (`subjectId`: a player, or a person from the answers
+ * given before the game, named in `name`); the options are that person's own answer mixed with other people's answers
+ * to the same question. `answerIndex` only once revealed, and to the person themselves, who sits this card out (`own`).
+ */
+export const AboutPlayerSchema = z.object({ index: z.number().int().min(0), total: z.number().int().min(0).max(MAX_WHO_WROTE_CARDS),
+  subjectId: GameIdSchema, name: z.string().max(60).optional(), question: z.string().max(2000),
+  options: z.array(z.string().max(2000)).min(2).max(MAX_ABOUT_OPTIONS), own: z.literal(true).optional(), answerIndex: z.number().int().min(0).optional() }).strict();
+export type AboutPlayer = z.infer<typeof AboutPlayerSchema>;
+/** Most likely to…: the statement on show (“…forget their keys”) and its number among the scene's cards. */
+export const MAX_LIKELY_STATEMENTS = 50;
+export const MostLikelySchema = z.object({ index: z.number().int().min(0), total: z.number().int().min(0).max(MAX_WHO_WROTE_CARDS), statement: z.string().max(2000) }).strict();
+export type MostLikely = z.infer<typeof MostLikelySchema>;
 export const BallotEntrySchema = z.object({
   submissionId: GameIdSchema, own: z.boolean(),
   content: z.discriminatedUnion('kind', [
@@ -442,7 +483,7 @@ export const PhoneShowsSchema = z.enum(PHONE_SHOWS);
 export type PhoneShows = z.infer<typeof PhoneShowsSchema>;
 export const PublicStageSchema = z.object({
   id: GameIdSchema, nodeKey: GameKeySchema, stageKey: GameKeySchema,
-  kind: z.enum(['collect', 'challenge', 'vote', 'route', 'info', 'scoreboard', 'minigame', 'duel', 'teams', 'answers']), prompt: z.string().min(1).max(2000),
+  kind: z.enum(['collect', 'challenge', 'vote', 'route', 'info', 'scoreboard', 'minigame', 'duel', 'teams', 'answers', 'whowrote', 'aboutplayer', 'mostlikely']), prompt: z.string().min(1).max(2000),
   translations: SceneTranslationsSchema.optional(),
   textBoxes: SceneTextBoxesSchema.optional(),
   slideImages: SlideImagesSchema.optional(),
@@ -467,7 +508,10 @@ export const PublicStageSchema = z.object({
   hostClock: z.literal(true).optional(), clockWaitMs: z.number().int().min(1).optional(),
   // The round this scene plays in (numbered along the path played; absent before the first round), and while a scene that
   // starts it opens, until when its round card shows (server clock).
-  round: z.object({ number: z.number().int().min(1), name: z.string().min(1).max(40).optional() }).strict().optional(), roundCardUntil: z.string().datetime().optional(),
+  round: z.object({ number: z.number().int().min(1), name: z.string().min(1).max(40).optional(), final: z.literal(true).optional() }).strict().optional(), roundCardUntil: z.string().datetime().optional(),
+  // A Round scene (the round's intro): shown in the standard round graphic, or `style: 'own'` as an ordinary info scene;
+  // `number: false` leaves the big number out; `final`: shown as the final round; `auto`: it moves on by itself when its countdown ends.
+  roundIntro: z.object({ style: z.literal('own').optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional() }).strict().optional(),
   // Progress is public; what was answered is not.
   submittedCount: z.number().int().min(0), eligibleCount: z.number().int().min(0),
   // Who has answered so far, in the order the answers came in (players only; absent in older views and where a team answers as one).
@@ -500,6 +544,9 @@ export const PublicStageSchema = z.object({
   scoreboard: z.object({ show: z.enum(['players', 'teams', 'both']), round: z.literal(true).optional() }).strict().nullable(),
   ballot: z.array(BallotEntrySchema).nullable(),
   answers: ShownAnswersSchema.optional(),
+  whoWrote: WhoWroteSchema.optional(),
+  aboutPlayer: AboutPlayerSchema.optional(),
+  mostLikely: MostLikelySchema.optional(),
   countdownUntil: z.string().datetime().optional(),
   voteMode: VotingModeSchema.optional(), voteLimit: z.number().int().min(1).max(MAX_BALLOT_SELECTIONS).optional(),
   graphPlayback: GraphPlaybackSchema.optional(),
@@ -508,6 +555,8 @@ export const PublicStageSchema = z.object({
   duel: PublicDuelSchema.nullable(),
   // True when a later vote shows these answers without names; they are revealed by that vote.
   revealAfterVote: z.boolean(),
+  // The answers wait for a Who wrote this? scene (not a vote): phones say so instead.
+  guessAfter: z.literal(true).optional(),
   revealed: z.boolean(), reveal: StageRevealSchema.nullable(),
 }).strict();
 /** Statistics for the end-of-game show; the author picks which ones appear and in which order. */

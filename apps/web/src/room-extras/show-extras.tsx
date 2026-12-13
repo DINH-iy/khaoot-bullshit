@@ -7,6 +7,7 @@ import { translate, type TextKeyOf } from '../i18n/texts.js';
 const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { Icon, type IconName } from '../presentation/icons.js';
 import { ordinal } from '../i18n/ordinal.js';
+import { useAwardIndex } from './award-step.js';
 import './room-extras.css';
 
 type View = RoomSnapshot['view'];
@@ -98,16 +99,21 @@ export function WheelBadge({ wheel }: { wheel: View['wheel'] }) {
 /** The drawing for each award's slide (board RTv_award). */
 export const STAT_ICON: Partial<Record<string, IconName>> = { winner: 'trophy', teamWinner: 'users', mostCorrect: 'check', mostWrong: 'x', fastest: 'zap', slowest: 'clock', mostVotes: 'heart', minigameChamp: 'gamepad-2', luckiest: 'star', mostReactions: 'smile', scene: 'star', fewest: 'smile' };
 
-/** The end-of-game show: one award per slide, moving on by itself; anyone can also step through it. */
-export function FinaleShow({ state }: { state: RoomSnapshot }) {
-  const t = useText(); const slides = state.view.awards ?? []; const [at, setAt] = useState(0);
-  // Swipe or tap through the awards. Playing them by itself is a choice on each screen: on for the shared screen (nobody
-  // touches a TV), off on phones and for the host.
-  const [auto, setAuto] = useState(state.role === 'display');
-  useEffect(() => { if (!auto || slides.length < 2) return; const timer = setInterval(() => setAt(value => (value + 1) % slides.length), 6000); return () => clearInterval(timer); }, [auto, slides.length]);
+/**
+ * The end-of-game show: one award per slide. The shared screen (and the host's copy of it) shows the award the host
+ * chose, moving on by itself unless the host stopped it (room-extras/award-step.ts); a phone steps through on its own.
+ */
+export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; clockOffset?: number }) {
+  const t = useText(); const slides = state.view.awards ?? []; const [own, setOwn] = useState(0);
+  const followsHost = state.role !== 'player';
+  const shared = useAwardIndex(state, clockOffset);
+  const at = followsHost ? shared : own; const setAt = setOwn;
+  // On a phone: swipe or tap through the awards, or let them play by themselves.
+  const [auto, setAuto] = useState(false);
+  useEffect(() => { if (followsHost || !auto || slides.length < 2) return; const timer = setInterval(() => setOwn(value => (value + 1) % slides.length), 6000); return () => clearInterval(timer); }, [followsHost, auto, slides.length]);
   const startX = useRef<number | null>(null);
   if (!slides.length) return null;
-  const go = (step: number) => setAt(value => (value + step + slides.length) % slides.length);
+  const go = (step: number) => { if (!followsHost) setOwn(value => (value + step + slides.length) % slides.length); };
   const slide = slides[Math.min(at, slides.length - 1)]!;
   // The author's own title for this award, or the game's text for its rule.
   const name = (entry: typeof slide) => entry.title ?? t(`stat.${entry.stat}` as TextKey);
@@ -147,12 +153,15 @@ export function FinaleShow({ state }: { state: RoomSnapshot }) {
       <div className="finale-people">{players.length ? players.map(player => <span key={player.id}><Avatar look={player.look} size={slide.team && players.length > 4 ? 56 : 84} /><strong>{player.displayName}</strong></span>) : <strong>—</strong>}</div>
       <p className="finale-value">{slide.value}</p>
     </div>}
-    {slides.length > 1 && <div className="finale-nav">
+    {slides.length > 1 && !followsHost && <div className="finale-nav">
       <button type="button" className="finale-step" aria-label={x('previousAward')} onClick={() => go(-1)}>‹</button>
       <span className="finale-count">{Math.min(at, slides.length - 1) + 1} / {slides.length}</span>
       <button type="button" className="finale-step" aria-label={x('nextAward')} onClick={() => go(1)}>›</button>
       <button type="button" className="finale-auto" aria-pressed={auto} onClick={() => setAuto(value => !value)}>{auto ? '⏸ Stop auto-play' : '▶ Auto-play'}</button>
     </div>}
-    {slides.length > 1 && <div className="finale-dots" role="group" aria-label={x('awards')}>{slides.map((entry, index) => <button key={index} type="button" aria-pressed={index === at} aria-label={name(entry)} onClick={() => setAt(index)}><span aria-hidden="true">{name(entry)}</span></button>)}</div>}
+    {slides.length > 1 && (followsHost
+      // The shared screen: the awards as chips, the one on screen lit (the host moves them on).
+      ? <ol className="finale-dots" aria-label={x('awards')}>{slides.map((entry, index) => <li key={index} aria-current={index === at ? 'true' : undefined}><span>{name(entry)}</span></li>)}</ol>
+      : <div className="finale-dots" role="group" aria-label={x('awards')}>{slides.map((entry, index) => <button key={index} type="button" aria-pressed={index === at} aria-label={name(entry)} onClick={() => setAt(index)}><span aria-hidden="true">{name(entry)}</span></button>)}</div>)}
   </section>;
 }

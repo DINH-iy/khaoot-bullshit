@@ -90,4 +90,57 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await awards.getByRole('button', { name: 'Next award' }).click();
   await expect(awards).toContainText('2 / 2');
   expect((await new AxeBuilder({ page: phone }).analyze()).violations).toEqual([]);
+
+});
+
+test('the host leads the end awards on the shared screen: stop them moving on, step back and on, seconds per award', async ({ page, baseURL, browser }) => {
+  test.skip(test.info().project.name === 'android-chrome', 'The host screen is desktop first; the phone is a separate context below.');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  const name = `Award night ${Date.now()}`;
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
+  const section = page.getByRole('dialog', { name: 'Import a game from text' });
+  // The game's own pace: 8 seconds per award.
+  await section.getByLabel('Game text').fill(JSON.stringify({ title: name, awards: ['winner', 'mostCorrect'], awardSeconds: 8,
+    scenes: [{ id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris', seconds: 60 }] }));
+  await section.getByRole('button', { name: 'Import' }).click();
+  await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
+  await expect(page.getByRole('button', { name: /^Play v\d+$/ })).toBeEnabled(); await page.keyboard.press('Escape');
+  await page.goto(`${baseURL}/?host=1`);
+  await openRoomFor(page, name);
+  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
+  await phone.goto(`${baseURL}/?code=${roomCode}`);
+  await phone.getByLabel('Your name').fill('Wim'); await phone.getByRole('button', { name: 'Join', exact: true }).click();
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
+  await phone.getByRole('button', { name: 'Save answer' }).click();
+  await expect(page.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 8000 });
+  await page.getByRole('button', { name: 'Reveal results' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+  const controls = page.getByRole('region', { name: 'End awards' });
+  const onScreen = page.locator('.hr-screen .finale-dots li[aria-current=true]');
+  const shown = controls.locator('.hr-awards-now strong');
+  const auto = controls.getByRole('switch', { name: 'Move on by itself' });
+  await expect(auto).toHaveAttribute('aria-checked', 'true');
+  await expect(controls).toContainText('8 s');
+  await auto.click();
+  await expect(auto).toHaveAttribute('aria-checked', 'false');
+  await expect(controls.getByRole('button', { name: 'Longer per award' })).toBeDisabled();
+  const first = (await shown.textContent())!;
+  await expect(onScreen).toHaveText(first);
+  await controls.getByRole('button', { name: 'Next award' }).click();
+  await expect(shown).not.toHaveText(first);
+  await expect(onScreen).toHaveText((await shown.textContent())!);
+  await controls.getByRole('button', { name: 'Previous award' }).click();
+  await expect(onScreen).toHaveText(first);
+  // Moving on again, a second longer each; the phone still steps through on its own.
+  await auto.click();
+  await expect(auto).toHaveAttribute('aria-checked', 'true');
+  await controls.getByRole('button', { name: 'Longer per award' }).click();
+  await expect(controls).toContainText('9 s');
+  await expect(phone.getByRole('region', { name: 'The awards' }).getByRole('button', { name: 'Next award' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).include('.hr-awards').analyze()).violations).toEqual([]);
 });

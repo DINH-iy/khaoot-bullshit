@@ -1,5 +1,5 @@
 import { pickPlaceholders } from './placeholders.js';
-import { newRoundOf, ROUND_CARD_MS } from './rounds.js';
+import { ROUND_CARD_MS, roundCardOf, roundMovesOn } from './rounds.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { TeamCelebration } from '@party/contracts';
 import type { PoolBallBehavior, PoolStart } from '@party/contracts';
@@ -24,6 +24,9 @@ import { closeRoute, countsFor, decisionFor, leadersOf, pendingReason, openRoute
 import { GameError, requireGame } from './errors.js';
 import { actorKey, EligibilitySchema, requireHost, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
 import { answersCommand, openAnswers } from './show/answers.js';
+import { checkGuess, lastCard, moreCards, openWhoWrote, readWhoWrote, whoWroteEligible } from './show/who-wrote.js';
+import { aboutPlayerEligible, checkPick, openAboutPlayer } from './show/about-player.js';
+import { checkLikely, openMostLikely } from './show/most-likely.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
 import { explainsFirst, readExplain, withReady, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
@@ -41,11 +44,15 @@ export interface Effect {
   verdict?: { submissionId: string; correct: boolean | null };
   // Close answers, Reveal or Next: what to put back if the host presses Undo (undo.ts).
   undo?: StepUndo | undefined;
+  // Next after a Who wrote this? round's last card: that run, for the round's results spreadsheet (written after commit).
+  whoWroteDone?: string;
 }
 
 // `number` counts runs in this session (1, 2, 3…); on a branching game it is not a position in the definition.
 async function openStage(tx: Transaction, sessionId: string, number: number, entry: Located, definition: GameDefinition, now: Date,
-  poolTryout?: { players: [string] | [string, string] | undefined; seconds: number | undefined; ballBehavior: PoolBallBehavior | undefined; start: PoolStart | undefined }): Promise<StageRun> {
+  poolTryout?: { players: [string] | [string, string] | undefined; seconds: number | undefined; ballBehavior: PoolBallBehavior | undefined; start: PoolStart | undefined },
+  // Who wrote this?: the run of the card before, when the scene goes on with its next card.
+  previous?: StageRun): Promise<StageRun> {
   const players = await tx.sessionPlayer.findMany({ where: { sessionId, leftAt: null }, select: { id: true }, orderBy: { id: 'asc' } });
   let presentation = {};
   // A minigame draw in one scene: one of its games is drawn now, once, and kept with the run; from here on the scene
@@ -62,6 +69,19 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   if (entry.stage.kind === 'answers') presentation = await openAnswers(tx, sessionId, entry.stage);
   const ids = players.map(player => player.id);
   let lineupId: string | null = null; let eligible = ids; let timed = true;
+  // Who wrote this?: everyone but the card's author guesses. Without any card the scene only says so, untimed, until Next.
+  // A quiz about a player plays its cards the same way: everyone but the card's person picks.
+  const whoWrote = entry.stage.kind === 'whowrote' ? await openWhoWrote(tx, sessionId, entry.stage, previous ?? null)
+    : entry.stage.kind === 'aboutplayer' ? await openAboutPlayer(tx, sessionId, definition, entry.stage, previous ?? null)
+    : entry.stage.kind === 'mostlikely' ? await openMostLikely(tx, sessionId, entry.stage, previous ?? null) : null;
+  if (whoWrote) {
+    presentation = { whoWrote };
+    // Most likely to…: everyone votes (on a statement there is no one to sit out).
+    eligible = entry.stage.kind === 'aboutplayer' ? await aboutPlayerEligible(tx, sessionId, definition, entry.stage, whoWrote, ids)
+      : entry.stage.kind === 'mostlikely' ? (whoWrote.cards.length ? ids : []) : await whoWroteEligible(tx, sessionId, whoWrote, ids);
+    if (!whoWrote.cards.length) timed = false;
+  }
+  const continued = (whoWrote?.index ?? 0) > 0;
   let duelStartsImmediately = false;
   let teamDuelUnavailable = false;
   if (entry.stage.kind === 'route') {
@@ -121,9 +141,9 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
     }
   }
   // A scene that explains itself first waits, untimed (and a minigame unstarted), until the host starts it.
-  if (explainsFirst(entry.stage)) { presentation = { ...presentation, explain: { readyIds: [] } }; timed = false; }
-  // A scene that starts a round shows its round card first: the round itself (its countdown, minigame start and clock) starts after it.
-  const card = newRoundOf(entry.stage) && !duelStartsImmediately ? ROUND_CARD_MS : 0;
+  if (explainsFirst(entry.stage) && !continued) { presentation = { ...presentation, explain: { readyIds: [] } }; timed = false; }
+  // An older scene that starts a round shows its round card first: the round itself (its countdown, minigame start and clock) starts after it.
+  const card = roundCardOf(entry.stage) && !duelStartsImmediately && !continued ? ROUND_CARD_MS : 0;
   const startsAt = new Date(now.getTime() + card);
   // A minigame starts (after its countdown) as soon as players can play it.
   if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, startsAt, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
@@ -206,6 +226,14 @@ const notBefore = (closedAt: Date | null, now: Date) => closedAt && closedAt > n
 async function reveal(tx: Transaction, stage: StageRun, now: Date): Promise<string[]> {
   const current = await tx.stageRun.findUniqueOrThrow({ where: { id: stage.id }, select: { closedAt: true } });
   await tx.stageRun.update({ where: { id: stage.id }, data: { revealedAt: notBefore(current.closedAt, now) } });
+  // Who wrote this?'s last card: its rounds get their names.
+  const whoWrote = readWhoWrote(stage.presentation);
+  if (whoWrote) {
+    if (!lastCard(whoWrote)) return [stage.id];
+    const sources = await tx.stageRun.findMany({ where: { id: { in: whoWrote.sources }, sessionId: stage.sessionId, status: 'CLOSED', revealedAt: null }, select: { id: true, closedAt: true } });
+    for (const source of sources) await tx.stageRun.update({ where: { id: source.id }, data: { revealedAt: notBefore(source.closedAt, now) } });
+    return [stage.id, ...sources.map(source => source.id)];
+  }
   const vote = VotePresentationSchema.safeParse(stage.presentation);
   if (!vote.success) return [stage.id];
   const source = await tx.stageRun.findFirst({ where: { id: vote.data.sourceStageRunId, sessionId: stage.sessionId, status: 'CLOSED', revealedAt: null }, select: { id: true, closedAt: true } });
@@ -265,9 +293,14 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(player, 'INELIGIBLE');
     const look = PlayerLookSchema.safeParse(player.look);
     if (command.photoId) requireGame(await tx.asset.count({ where: { id: command.photoId, sessionId: session.id, playerId: player.id, purpose: 'AVATAR', kind: 'IMAGE', removedAt: null } }) === 1, 'INVALID_COMMAND');
+    // A look set by the host: a picture in it must be this player's own, as for the player's own change.
+    const picture = command.look?.picture;
+    if (picture) requireGame(await tx.asset.count({ where: { id: picture.assetId, sessionId: session.id, playerId: player.id, purpose: 'AVATAR', removedAt: null, kind: picture.kind === 'photo' ? 'IMAGE' : 'DRAWING' } }) === 1, 'INVALID_COMMAND');
+    // Only this room's seat changes: the character a signed-in person keeps for their next game stays theirs.
+    const nextLook = command.randomLook ? defaultLook(randomUUID()) : command.look ?? (command.photoId ? { ...(look.success ? look.data : defaultLook(player.id)), picture: { assetId: command.photoId, kind: 'photo' as const } } : undefined);
     await tx.sessionPlayer.update({ where: { id: player.id }, data: {
       ...(command.displayName ? { displayName: command.displayName } : {}),
-      ...(command.photoId ? { look: { ...(look.success ? look.data : defaultLook(player.id)), picture: { assetId: command.photoId, kind: 'photo' } } } : {}),
+      ...(nextLook ? { look: nextLook } : {}),
     } });
     return empty;
   }
@@ -488,16 +521,21 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: stage.id, decision: decisionFor(definition, stage, choice, { optionKey: command.optionKey, reason: tie ? 'TIE_BREAK' : 'HOST' },
       { voterCount, counts, leaders: leadersOf(counts), resolution: 'host', random: null, closedBy: 'decide' }) };
   }
-  if (command.type === 'stage.advance') {
+  // A Round scene that moves on by itself: its countdown ending is Next.
+  const movesOn = command.type === 'stage.timeout' && stage.status === 'ACTIVE' && roundMovesOn(entry.stage);
+  if (movesOn) requireGame(stage.deadlineAt && now.getTime() >= closesAt(stage.deadlineAt, graceFor(entry.stage)), 'INVALID_STATE');
+  if (command.type === 'stage.advance' || movesOn) {
     requireGame(!roomState.tryout, 'INVALID_STATE');
     // A show-only scene ends when the host moves on; other stages are closed first.
     // A Pick teams scene ends once its teams are confirmed.
-    const done = isShowOnly(entry.stage) || (entry.stage.kind === 'teams' && !readForming(stage.presentation));
+    const cards = entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely' ? readWhoWrote(stage.presentation) : null;
+    const done = isShowOnly(entry.stage) || (entry.stage.kind === 'teams' && !readForming(stage.presentation)) || (cards !== null && !cards.cards.length);
     requireGame((stage.status === 'CLOSED' || (stage.status === 'ACTIVE' && done)) && latest?.id === stage.id, 'INVALID_STATE');
     // Moving on makes the finished stage's results public, except answers that a
     // later vote still needs to show without names; the vote's reveal uncovers those.
     // A route goes where its recorded decision says, even after a restart; never a fresh vote.
-    const next = nextStage(definition, { nodeKey: stage.nodeKey, stageKey: stage.stageKey }, decided ? { selectedEdgeKey: decided.selectedEdgeKey, destinationNodeKey: decided.destinationNodeKey } : null);
+    // Who wrote this? goes on with its next card (the scene again) until every card has been played.
+    const next = moreCards(cards) ? entry : nextStage(definition, { nodeKey: stage.nodeKey, stageKey: stage.stageKey }, decided ? { selectedEdgeKey: decided.selectedEdgeKey, destinationNodeKey: decided.destinationNodeKey } : null);
     requireGame(next !== 'DECISION_PENDING', 'DECISION_PENDING');
     if (stage.status === 'ACTIVE') await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, deadlineAt: null, pausedRemainingMs: null } });
     else if (stage.deadlineAt || stage.pausedRemainingMs !== null) await tx.stageRun.update({ where: { id: stage.id }, data: timerColumns(null, false, now) });
@@ -505,15 +543,16 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if ((roomState as { scoresShown?: boolean }).scoresShown) await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...(session.state as object), scoresShown: false } } });
     let awards: Award[] = []; let revealed: string[] = [];
     if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { revealed = await reveal(tx, stage, now); awards = await revealAwards(tx, stage, entry.stage); }
+    const finished = entry.stage.kind === 'whowrote' && cards?.cards.length && !moreCards(cards) ? { whoWroteDone: stage.id } : {};
     if (next === 'END') {
       await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null } });
-      return { ...empty, awards };
+      return { ...empty, awards, ...finished };
     }
-    const opened = await openStage(tx, session.id, stage.number + 1, next, definition, now);
+    const opened = await openStage(tx, session.id, stage.number + 1, next, definition, now, undefined, moreCards(cards) ? stage : undefined);
     // Next can be undone when the scene it opened stands on its own: not one that starts by making teams, a party
     // choice or a duel (those set up more than the scene itself). The end of the game pays chips: never undone.
     const undoable = !readForming(opened.presentation) && !['route', 'duel', 'teams'].includes(next.stage.kind);
-    return { ...empty, awards, stageRunId: opened.id, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: opened.id }) } : {}) };
+    return { ...empty, awards, stageRunId: opened.id, ...finished, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: opened.id }) } : {}) };
   }
   if (command.type === 'stage.close' || command.type === 'stage.timeout') {
     if (command.type === 'stage.timeout' && stage.status === 'CLOSED' && entry.stage.kind === 'duel') {
@@ -605,7 +644,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   }
   if (command.type === 'stage.skipRoundCard') {
     // The round's own clock keeps the card's seconds: skipping only takes the card away.
-    requireGame(newRoundOf(entry.stage), 'INVALID_STATE');
+    requireGame(roundCardOf(entry.stage), 'INVALID_STATE');
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as Record<string, unknown> | null), roundCardSkipped: true } as object } });
     return { ...empty, stageRunId: stage.id };
   }
@@ -803,6 +842,33 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       return { stageRunId: stage.id, submissionId: bet.id };
     }
     requireGame(command.value.kind !== 'bet', 'INVALID_SUBMISSION');
+    if (entry.stage.kind === 'whowrote') {
+      // A guess at the card's author: one of the scene's authors, never yourself; once.
+      requireGame(command.value.kind === 'author' && await checkGuess(tx, stage, actor.playerId, command.value.playerId), 'INVALID_SUBMISSION');
+      const earlier = await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: stage.id, actorKey: by.actorKey, slotKey: 'answer' } } });
+      requireGame(!earlier, 'ALREADY_SUBMITTED');
+      const guess = await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: by.actorKey, playerId: by.playerId, teamId: by.teamId, value: command.value } });
+      return { stageRunId: stage.id, submissionId: guess.id };
+    }
+    requireGame(command.value.kind !== 'author', 'INVALID_SUBMISSION');
+    if (entry.stage.kind === 'aboutplayer') {
+      // A pick: one of the card's options; once.
+      requireGame(command.value.kind === 'pick' && checkPick(stage, command.value.index), 'INVALID_SUBMISSION');
+      const earlier = await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: stage.id, actorKey: by.actorKey, slotKey: 'answer' } } });
+      requireGame(!earlier, 'ALREADY_SUBMITTED');
+      const pick = await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: by.actorKey, playerId: by.playerId, teamId: by.teamId, value: command.value } });
+      return { stageRunId: stage.id, submissionId: pick.id };
+    }
+    requireGame(command.value.kind !== 'pick', 'INVALID_SUBMISSION');
+    if (entry.stage.kind === 'mostlikely') {
+      // A vote for a player in the room, never yourself; once.
+      requireGame(command.value.kind === 'likely' && await checkLikely(tx, stage, actor.playerId, command.value.playerId), 'INVALID_SUBMISSION');
+      const earlier = await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: stage.id, actorKey: by.actorKey, slotKey: 'answer' } } });
+      requireGame(!earlier, 'ALREADY_SUBMITTED');
+      const vote = await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: by.actorKey, playerId: by.playerId, teamId: by.teamId, value: command.value } });
+      return { stageRunId: stage.id, submissionId: vote.id };
+    }
+    requireGame(command.value.kind !== 'likely', 'INVALID_SUBMISSION');
     if (entry.stage.kind === 'vote') {
       const ballot = VotePresentationSchema.safeParse(stage.presentation);
       const ids = voteChoices(command.value);

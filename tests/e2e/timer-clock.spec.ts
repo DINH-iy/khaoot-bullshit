@@ -62,3 +62,38 @@ test('the timer can be a round clock that empties and signals the end, per game 
     await context.close();
   }
 });
+
+test('an answer tapped but not saved still counts when the time runs out', async ({ page: host, browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'The phone uses a separate narrow context.');
+  await host.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID(); const roomId = randomUUID();
+  const api = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
+  const game = { formatVersion: 1, title: 'Last tap', startNodeKey: 'one', nodes: [quiz('one', 'Tap and wait?', { durationMs: 12000 })], edges: [] };
+  const draft = (await (await host.request.post(api, { headers, data: { gameId, title: 'Last tap', startFrom: 'timed-quiz' } })).json()).data;
+  expect((await host.request.put(`${api}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition: game } })).ok()).toBe(true);
+  const saved = (await (await host.request.get(`${api}/${gameId}`, { headers })).json()).data;
+  expect((await host.request.post(`${api}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
+  expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await host.goto(`${baseURL}/?room=${roomId}`);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  await closeRoundsByHand(host);
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    const phone = await context.newPage();
+    await phone.goto(`${baseURL}/?code=${code}`);
+    await phone.getByLabel('Your name').fill('Ada');
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(host.getByText('Ada · connected', { exact: false })).toBeVisible();
+    await host.getByRole('button', { name: 'Start the game' }).click();
+
+    // Ada taps “Yes” and never presses Save answer: when the time runs out, the tap is her answer.
+    await phone.getByRole('radio', { name: /Yes/ }).check({ force: true });
+    await expect(phone.getByRole('button', { name: 'Save answer' })).toBeEnabled();
+    await expect(phone.getByText('Your answer is in!')).toBeVisible({ timeout: 20_000 });
+    await expect(phone.getByText('Time’s up. Answer not sent')).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});

@@ -30,7 +30,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
       await forming.getByRole('button', { name: new RegExp(`^${name}`) }).click();
       const put = forming.getByRole('button', { name: `Put ${name} in ${team}` });
       if (await put.count()) await put.click(); else await forming.getByRole('button', { name: new RegExp(`^${name}`) }).click();
-      await expect(forming.locator('.team-column', { hasText: team })).toContainText(name);
+      await expect(forming.locator('.team-column').filter({ has: host.getByRole('textbox', { name: `Name of team ${team}` }) })).toContainText(name);
     }
     // Captains can be elected instead: the host switches, and teammates vote on their phones.
     await forming.getByRole('button', { name: 'Elected', exact: true }).click();
@@ -117,7 +117,8 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     const oneVsRest = host.getByRole('region', { name: 'Team forming' });
     await expect(oneVsRest).toContainText('Teams for this round');
-    await expect(oneVsRest).toContainText('Soloist · 1 of 1');
+    await expect(oneVsRest.getByRole('textbox', { name: 'Name of team Soloist' })).toBeVisible();
+    await expect(oneVsRest).toContainText('1 of 1');
     await host.getByRole('button', { name: 'Start round with these teams' }).click();
     await host.getByRole('button', { name: 'Close answers' }).click();
     const judging = host.getByRole('group', { name: 'Judge teams' });
@@ -128,12 +129,12 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
 
     // Players pick new teams themselves.
     await host.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(cleo.getByRole('region', { name: 'Team forming' })).toContainText('Pick your team.');
+    await expect(cleo.getByRole('region', { name: 'Team forming' })).toContainText('Join a team');
     await cleo.getByRole('button', { name: 'Join Red' }).click();
     await expect(cleo.getByRole('button', { name: 'You are in Red' })).toBeVisible();
     await ada.getByRole('button', { name: 'Join Blue' }).click();
     await ben.getByRole('button', { name: 'Join Blue' }).click();
-    const blue = host.getByRole('region', { name: 'Team forming' }).locator('.team-column', { hasText: 'Blue' });
+    const blue = host.getByRole('region', { name: 'Team forming' }).locator('.team-column').filter({ has: host.getByRole('textbox', { name: 'Name of team Blue' }) });
     await expect(blue).toContainText('Ada'); await expect(blue).toContainText('Ben');
     await host.getByRole('button', { name: 'Start round with these teams' }).click();
     await expect(cleo.locator('.team-flag')).toContainText('Red');

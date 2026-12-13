@@ -11,6 +11,7 @@ import { GameError } from '../game/errors.js';
 import { readSessionView } from '../game/views.js';
 import { VotePresentationSchema } from '../game/model.js';
 import { AnswersStateSchema } from '../game/show/answers.js';
+import { readWhoWrote } from '../game/show/who-wrote.js';
 import { createRoomGateway, type Principal } from '../rooms/gateway.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/security.js';
 import { cleanUpMedia } from './cleanup.js';
@@ -148,9 +149,14 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
       const { sessionId } = ids(request);
       roomAssert(request.headers['x-party-request'] === '1' && allowedOrigin(request.headers, config), 'ORIGIN_REJECTED');
       const principal = await gateway.authenticate(sessionId, request.headers.cookie);
-      roomAssert(principal.actor.role === 'player', 'FORBIDDEN'); const playerId = principal.actor.playerId;
       roomAssert(limiter.allow(`drawing:${principal.id}`, 40), 'RATE_LIMITED');
       const body = DrawingUploadSchema.safeParse(request.body); roomAssert(body.success, 'INVALID_COMMAND');
+      // A player draws for themselves; the host may draw a player's picture (`?playerId=`, as for a photo), nothing else.
+      const query = z.object({ playerId: GameIdSchema.optional() }).strict().safeParse(request.query); roomAssert(query.success, 'INVALID_COMMAND');
+      const target = query.data.playerId;
+      const playerId = principal.actor.role === 'player' && !target ? principal.actor.playerId : principal.role === 'host' && body.data.purpose === 'avatar' ? target : undefined;
+      roomAssert(playerId, 'FORBIDDEN');
+      if (target) roomAssert(await client.sessionPlayer.count({ where: { id: target, sessionId, leftAt: null } }) === 1, 'NOT_FOUND');
       let stageRunId: string | null = null;
       if (body.data.purpose !== 'avatar') {
         const view = await readSessionView(client, principal.actor, sessionId); const stage = view.stage;
@@ -213,8 +219,11 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
       const ballot = latest ? VotePresentationSchema.safeParse(latest.presentation) : null;
       // During a Show answers scene, the room sees the answers of the rounds it shows (its view decides whose names show).
       const shown = latest ? AnswersStateSchema.safeParse(latest.presentation) : null;
+      // During Who wrote this?, the room sees the card on show (without its name).
+      const card = latest ? readWhoWrote(latest.presentation) : null;
       roomAssert(open || own || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
-        || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId), 'FORBIDDEN');
+        || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId)
+        || (card && asset.submissionId && card.cards[card.index] === asset.submissionId), 'FORBIDDEN');
       const path = assetPath(directory, sessionId, assetId);
       const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === asset.byteSize, 'NOT_FOUND');
       return sendStored(request, reply, path, size, asset.contentType, open ? 'private, max-age=86400, immutable' : 'private, no-store');

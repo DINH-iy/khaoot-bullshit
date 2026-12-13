@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { AutoRevealSecondsSchema, GAME_LOCKED_SETTINGS, IdleCloseMinutesSchema, GameIdSchema, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT, ReclaimSeatSchema, REACTIONS, MUSIC_VOLUME_DEFAULT, RoomMusicMixSchema, RoomMusicTransportSchema, RevealSoundSchema, EventCueSettingsSchema, GET_READY_MAX } from '@party/contracts';
+import { BeforeAnswerSchema, MAX_BEFORE_ANSWERS, type BeforeAnswer } from '@party/contracts';
+import { AWARD_SECONDS, AwardSecondsSchema, AwardStepSchema, AutoRevealSecondsSchema, GAME_LOCKED_SETTINGS, IdleCloseMinutesSchema, GameIdSchema, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT, ReclaimSeatSchema, REACTIONS, MUSIC_VOLUME_DEFAULT, RoomMusicMixSchema, RoomMusicTransportSchema, RevealSoundSchema, EventCueSettingsSchema, GET_READY_MAX } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { authorize, type Transaction, type TrustedActor } from '../game/model.js';
@@ -50,6 +51,8 @@ export const RoomStateSchema = z.object({
   getReadySeconds: z.number().int().min(0).max(GET_READY_MAX).default(0),
   // The game's music on the shared screen: playing or not, and how loud (0 to 100).
   music: z.boolean().default(true), lobbyMusicAutoplay: z.boolean().default(true), musicVolume: z.number().int().min(0).max(100).default(MUSIC_VOLUME_DEFAULT), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional(),
+  // The end awards (from the game; the host can change them): moving on by themselves, how fast, and the one the host chose.
+  awardAuto: z.boolean().default(true), awardSeconds: AwardSecondsSchema.default(AWARD_SECONDS.standard), awardStep: AwardStepSchema.optional(),
   // Set when the host went back to the lobby: the fresh room everyone moves into (see restart.ts).
   nextRoom: GameIdSchema.nullable().default(null),
   roomClosed: z.boolean().default(false),
@@ -68,6 +71,10 @@ export const RoomStateSchema = z.object({
   rehearsalOf: GameIdSchema.nullable().default(null),
   // The host's own words for Galgje and Undercover rounds in this room (RoomWordsSchema); never shown to players.
   ownWords: z.object({ words: z.array(z.string().max(30)).max(200), pairs: z.array(z.tuple([z.string().max(30), z.string().max(30)])).max(100) }).strict().default({ words: [], pairs: [] }),
+  // Answers people gave before the game, uploaded by the host for Who wrote this? (game/show/who-wrote.ts); never shown to players as such.
+  beforeAnswers: z.array(BeforeAnswerSchema).max(MAX_BEFORE_ANSWERS).default([]),
+  // The name of the spreadsheet they came from (null: none, or no answers).
+  beforeAnswersFile: z.string().max(120).nullable().default(null),
   expected: z.array(GameIdSchema).max(100).default([]),
   nameRequests: z.array(z.object({ id: GameIdSchema, personId: GameIdSchema, status: z.enum(['PENDING', 'APPROVED', 'DENIED', 'USED']), requestedAt: z.string().datetime() }).strict()).max(50).default([]),
 }).strict();
@@ -182,7 +189,20 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         await recordRoomChange(tx, sessionId, 'room.settings');
       });
     },
-    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown'>>) {
+    /**
+     * The answers given before the game (an empty list takes them away), with the name of their spreadsheet; a Who
+     * wrote this? scene that opens afterwards plays them.
+     */
+    async setBeforeAnswers(sessionId: string, principal: Principal, answers: BeforeAnswer[], file: string | null) {
+      roomAssert(principal.role === 'host' && principal.actor.role === 'host' && !principal.actor.actingPlayerId, 'FORBIDDEN');
+      await client.$transaction(async tx => {
+        await lockRoom(tx, sessionId);
+        const session = await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId } }); await authorize(tx, session, principal.actor);
+        await save(tx, sessionId, { ...readRoomState(session.state), beforeAnswers: answers, beforeAnswersFile: answers.length ? file : null });
+        await recordRoomChange(tx, sessionId, 'room.settings');
+      });
+    },
+    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>>) {
       const updated = Object.keys(settings);
       const onlyReveal = updated.length === 1 && updated[0] === 'autoRevealSeconds';
       roomAssert(principal.role === 'host' || (principal.role === 'player' && onlyReveal), 'FORBIDDEN');
@@ -209,6 +229,8 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
             roomAssert(count === ids.length, 'INVALID_COMMAND');
           }
         }
+        // The award the host chose counts from now, on the server's clock (every screen counts on from the same moment).
+        if (settings.awardStep) { roomAssert(session.status === 'FINISHED', 'INVALID_STATE'); settings = { ...settings, awardStep: { at: settings.awardStep.at, since: new Date().toISOString() } }; }
         // Turning approval off does not silently grant waiting requests; the host still answers those.
         await save(tx, sessionId, { ...state, ...settings });
         if (settings.keepOpen !== undefined) await tx.gameSession.update({ where: { id: sessionId }, data: { idleCloseAt: null } });

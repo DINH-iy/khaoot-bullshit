@@ -266,3 +266,6 @@
 .timer-preview-face .timer-label-space > span { grid-area: 1 / 1; }
 .timer-preview-face .timer-label-space > [aria-hidden] { visibility: hidden; }
 .timer-preview-face .timer-label-space > [data-label]::before { content: attr(data-label); }
+/* A moment drawn by the room's own screens (look-moments.tsx): the phone's room fills the phone, with room for its notch and bar. */
+.look-phone.look-room > * .room, .look-phone.look-room .room { flex: 1; min-width: 0; min-height: 0; overflow: hidden; border-radius: 0; box-shadow: none;
+  padding-top: var(--phone-top, 0px); padding-bottom: var(--phone-bottom, 0px); }

@@ -123,7 +123,7 @@ export function cleanPicture(bytes: Buffer): Buffer | null {
  * Sends a stored file with byte-range support (videos and songs seek, and Safari needs ranges to play at all).
  * Stored bytes are served as inert media: the verified type, no sniffing, no script or navigation.
  */
-export function sendStored(request: FastifyRequest, reply: FastifyReply, path: string, size: number, contentType: string, cache: string) {
+export function sendStored(request: FastifyRequest, reply: FastifyReply, path: string, size: number, contentType: string, cache: string, disposition = 'inline') {
   let start = 0; let end = size - 1; let partial = false;
   const range = /^bytes=(\d{0,15})-(\d{0,15})$/.exec(request.headers.range ?? '');
   if (range && (range[1] || range[2])) {
@@ -132,7 +132,7 @@ export function sendStored(request: FastifyRequest, reply: FastifyReply, path: s
     else start = Math.max(0, size - Number(range[2]));
     if (start > end) return reply.code(416).header('content-range', `bytes */${size}`).send();
   }
-  reply.code(partial ? 206 : 200).headers({ 'content-type': contentType, 'content-length': end - start + 1, 'accept-ranges': 'bytes', 'content-disposition': 'inline',
+  reply.code(partial ? 206 : 200).headers({ 'content-type': contentType, 'content-length': end - start + 1, 'accept-ranges': 'bytes', 'content-disposition': disposition,
     'content-security-policy': "sandbox; default-src 'none'", 'x-content-type-options': 'nosniff', 'cache-control': cache, ...(partial ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}) });
   return reply.send(createReadStream(path, { start, end }));
 }

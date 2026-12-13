@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { defaultLook, TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
+import { useEffect, useRef, useState } from 'react';
+import { contrast, defaultLook, TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
 import { ColorPicker } from '../ui/color-picker.js';
 import { Avatar } from '../players/avatar.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
@@ -129,64 +129,138 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
 }
 
 type Team = Teams['teams'][number];
-/** Players pick or see their team; the shared screen shows who is where. Captain votes, colours and the celebration stay with your own team. */
+/** Text that reads on a team's colour: near-black on light colours, white on the rest. */
+export const inkOn = (color: string) => contrast('#000000', color) >= contrast('#ffffff', color) ? '#141414' : '#ffffff';
+
+/** A phone while teams are made, for the editor's preview: the room's own title and team tiles, nobody in them yet. */
+export function TeamPickPreview({ teams, formation }: { teams: { name: string; color: string }[]; formation: Teams['formation'] }) {
+  const s = useTexts('social');
+  const chooser = formation === 'players';
+  return <div className="team-forming team-board is-phone" aria-hidden="true" style={{ '--teams': teams.length } as React.CSSProperties}>
+    <p className="tb-title">{s(chooser ? 'joinTeam' : formation === 'host' ? 'hostMakes' : 'teamsTitle')}</p>
+    {chooser ? <div className="tb-tiles">{teams.map((team, index) => <div key={index} className="tb-tile" style={{ '--team': team.color, '--team-ink': inkOn(team.color) } as React.CSSProperties}>
+      <strong className="tb-tile-name">{team.name}</strong><span className="tb-tile-foot"><span>{s('playersN', { count: 0 })}</span></span></div>)}</div>
+      : <p className="tb-note">{p(how[formation])}</p>}
+  </div>;
+}
+
+/**
+ * Players pick or see their team; the shared screen shows who is where (boards SPhone_teams, STv_teams).
+ * A phone that picks shows each team as one big button in its colour, like the answer tiles; captain votes, the
+ * team's name, colour and celebration stay with your own team, under them. Once the host starts the round with
+ * these teams, everyone gets *These are the teams* (TeamReveal) instead.
+ */
 function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, celebrating, onCloseCelebrate, preview = false }: {
   state: RoomSnapshot; stage: Stage; teams: Teams; disabled: boolean; send: Send; chip: (id: string, team?: Team) => React.ReactNode;
   onCelebrate: () => void; celebrating: boolean; onCloseCelebrate: () => void; preview?: boolean;
 }) {
-  const s = useTexts('social'); const c = useTexts('celebration'); const t = useText();
-  const player = state.role === 'player'; const chooser = player && teams.forming && teams.formation === 'players' && stage.status === 'ACTIVE';
+  const s = useTexts('social'); const c = useTexts('celebration'); const look = useText();
+  if (!teams.forming) return <TeamReveal state={state} teams={teams} preview={preview} />;
+  const player = state.role === 'player'; const chooser = player && teams.formation === 'players' && stage.status === 'ACTIVE';
   const captains = teams.answers === 'captain';
-  const voter = captains && teams.forming && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
+  const voter = captains && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
   const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
   const taken = new Set(teams.teams.filter(other => other.index !== mine?.index).map(other => other.color));
   // Teams name themselves (when the scene lets them): the captain when the team has one, else anyone in it.
-  const naming = Boolean(player && mine && teams.forming && teams.namesBy === 'teams' && stage.status === 'ACTIVE');
+  const naming = Boolean(player && mine && teams.namesBy === 'teams' && stage.status === 'ACTIVE');
   const namer = naming && (!captains || !mine!.captainId || mine!.captainId === state.selfPlayerId);
   const count = (team: Team) => team.targetSize !== null ? `${team.memberIds.length} / ${team.targetSize}` : s(team.memberIds.length === 1 ? 'playerOne' : 'playersN', { count: team.memberIds.length });
-  const captainNames = teams.teams.flatMap(team => team.captainId ? [nameOf(state, team.captainId)] : []);
-  const card = (team: Team) => {
+  const title = s(teams.formation === 'players' ? 'joinTeam' : teams.formation === 'host' ? 'hostMakes' : 'teamsTitle');
+  const faces = (team: Team, size: number) => team.memberIds.length > 0 && <span className="tb-faces" aria-hidden="true">{team.memberIds.slice(0, 5).map(id => <Avatar key={id} look={lookOf(state, id)} size={size} />)}</span>;
+  // A phone: each team one big tile in its colour (tap to join when players choose); the shared screen: the board's cards.
+  const tile = (team: Team) => {
     const own = team.index === teams.ownTeamIndex; const full = team.targetSize !== null && team.memberIds.length >= team.targetSize;
-    const body = <>
-      <span className="tb-head"><span className="tb-dot" aria-hidden="true" /><strong className="tb-name">{team.name}</strong><span className="tb-count">{count(team)}</span></span>
-      {player ? <span className="tb-people">{team.memberIds.length > 0 && <span className="tb-faces" aria-hidden="true">{team.memberIds.slice(0, 4).map(id => <Avatar key={id} look={lookOf(state, id)} size={30} />)}</span>}
-          <span className="tb-names">{team.memberIds.length ? list(state, team.memberIds) : p('nobody')}</span></span>
-        : team.memberIds.length ? <ul className="tb-chips">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span>
-            {captains && team.captainId === id && <span className="team-crown"><Icon name="crown" size={16} label="captain" /></span>}</li>)}</ul> : <p className="tb-names">{p('nobody')}</p>}
-      {team.startMilli !== undefined && <span className="team-start">{p('startsWith', { points: formatPoints(team.startMilli) })}</span>}
-      {team.celebration && <span className="team-celebration-summary">{team.celebration.emoji} {team.celebration.text}</span>}
-      {own && player && <span className="tb-mine"><Icon name="check" size={14} />{s('youreInTeam')}</span>}
-    </>;
-    return chooser ? <button key={team.index} type="button" aria-pressed={own} className={`tb-card team-join${own ? ' mine' : ''}`} style={{ '--team': team.color } as React.CSSProperties}
+    const body = <><strong className="tb-tile-name">{team.name}</strong>
+      <span className="tb-tile-foot">{faces(team, 26)}<span>{count(team)}</span>
+        {team.startMilli !== undefined && <span>· {p('startsWith', { points: formatPoints(team.startMilli) })}</span>}</span>
+      {own && <span className="tb-tile-mine"><Icon name="check" size={16} />{s('youreInTeam')}</span>}</>;
+    const style = { '--team': team.color, '--team-ink': inkOn(team.color) } as React.CSSProperties;
+    return chooser ? <button key={team.index} type="button" aria-pressed={own} className={`tb-tile${own ? ' mine' : ''}${mine && !own ? ' other' : ''}`} style={style}
       aria-label={p(own ? 'youAreIn' : full ? 'isFull' : 'join', { team: team.name })} disabled={disabled || (full && !own)}
       onClick={() => { if (!own) send('teams.choose', { stageRunId: stage.id, teamIndex: team.index }); }}>{body}</button>
-      : <div key={team.index} role="listitem" className={`tb-card${own && player ? ' mine' : ''}`} style={{ '--team': team.color } as React.CSSProperties}>{body}</div>;
+      : <div key={team.index} role="listitem" className={`tb-tile${own ? ' mine' : ''}${mine && !own ? ' other' : ''}`} style={style}>{body}</div>;
   };
+  const card = (team: Team) => <div key={team.index} role="listitem" className="tb-card" style={{ '--team': team.color } as React.CSSProperties}>
+    <span className="tb-head"><strong className="tb-name">{team.name}</strong><span className="tb-count">{count(team)}</span></span>
+    {team.memberIds.length ? <ul className="tb-chips">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span>
+      {captains && team.captainId === id && <span className="team-crown"><Icon name="crown" size={16} label="captain" /></span>}</li>)}</ul> : <p className="tb-names">{p('nobody')}</p>}
+    {team.startMilli !== undefined && <span className="team-start">{p('startsWith', { points: formatPoints(team.startMilli) })}</span>}
+  </div>;
   // In the host's preview the stage card already names the board, so the host's own tools keep the region 'Team forming'.
-  return <div {...(preview ? {} : { role: 'region', 'aria-label': p('teamForming') })} className="team-forming team-board">
-    {(teams.forming || (captains && captainNames.length > 0)) && <p className="ballot-hint tb-hint">{captains && captainNames.length && (!player || !teams.forming) ? s('captainsLine', { names: captainNames.join(', ') })
-      : state.arcade && teams.formation === 'random' ? p('leaderShuffle') : p(how[teams.formation])}</p>}
-    <div className="tb-cards" role={chooser ? 'group' : 'list'} aria-label={s('teamsLabel')}>{teams.teams.map(card)}</div>
-    {teams.unassignedIds.length > 0 && !player && <div className="tb-bench"><p>{p('notInTeam')}</p><ul className="tb-chips">{teams.unassignedIds.map(id =>
-      <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span></li>)}</ul></div>}
-    {/* Your own team: vote for its captain, pick its colour, choose its celebration. */}
-    {player && mine && (voter || teams.colorsBy === 'teams' || naming || stage.status === 'ACTIVE') && <div className="tb-own">
-      {namer && <TeamName key={mine.name} name={mine.name} label={p('ourName')} disabled={disabled} className="tb-name-edit" visibleLabel
-        onSave={name => send('teams.name', { stageRunId: stage.id, teamIndex: mine.index, name })} />}
-      {naming && !namer && <p className="team-vote-note">{p('captainNames', { name: nameOf(state, mine.captainId!) })}</p>}
-      {voter && mine.memberIds.length > 1 && <><p className="team-vote-note" role="status">{teams.ownCaptainVote ? p('votedFor', { name: nameOf(state, teams.ownCaptainVote) }) : p('voteCaptain')}</p>
-        <ul className="team-members">{mine.memberIds.map(id => chip(id, mine))}</ul></>}
-      {teams.colorsBy === 'teams' && <div className="team-swatches" role="radiogroup" aria-label={p('ourColour')}>{TEAM_SWATCHES.map(swatch =>
-        <button key={swatch} type="button" role="radio" aria-checked={swatch === mine.color} disabled={disabled || taken.has(swatch)} style={{ background: swatch }}
-          aria-label={taken.has(swatch) ? p('colourTaken', { colour: swatchName(swatch) }) : swatchName(swatch)} title={swatchName(swatch)}
-          onClick={() => { if (swatch !== mine.color) send('teams.color', { stageRunId: stage.id, teamIndex: mine.index, color: swatch }); }} />)}</div>}
-      {stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={onCelebrate}><Icon name="party-popper" size={16} /> {c('ours')}</button>}
-    </div>}
-    {player && <p className="tb-note">{!teams.forming ? s('teamsSet') : chooser ? s('teamsNote') : t('wait.forming')}</p>}
+  return <div {...(preview ? {} : { role: 'region', 'aria-label': p('teamForming') })} className={`team-forming team-board${player ? ' is-phone' : ''}`} style={{ '--teams': teams.teams.length } as React.CSSProperties}>
+    <p className="tb-title" aria-hidden="true">{title}</p>
+    {player ? <>
+      {/* Someone else makes the teams: your own team as one tile, once you are in one. */}
+      <div className="tb-tiles" role={chooser ? 'group' : 'list'} aria-label={s('teamsLabel')}>{(chooser ? teams.teams : mine ? [mine] : []).map(tile)}</div>
+      {/* How the teams are made (drawn at random, by the host…), when you do not pick yourself. */}
+      {!chooser && <p className="tb-note">{state.arcade && teams.formation === 'random' ? p('leaderShuffle') : p(how[teams.formation])} {look('wait.forming')}</p>}
+      {/* Your own team: vote for its captain, pick its colour, name it, choose its celebration. */}
+      {mine && <div className="tb-own">
+        {namer && <TeamName key={mine.name} name={mine.name} label={p('ourName')} disabled={disabled} className="tb-name-edit" visibleLabel
+          onSave={name => send('teams.name', { stageRunId: stage.id, teamIndex: mine.index, name })} />}
+        {naming && !namer && <p className="team-vote-note">{p('captainNames', { name: nameOf(state, mine.captainId!) })}</p>}
+        {voter && mine.memberIds.length > 1 && <><p className="team-vote-note" role="status">{teams.ownCaptainVote ? p('votedFor', { name: nameOf(state, teams.ownCaptainVote) }) : p('voteCaptain')}</p>
+          <ul className="team-members">{mine.memberIds.map(id => chip(id, mine))}</ul></>}
+        {teams.colorsBy === 'teams' && <div className="team-swatches" role="radiogroup" aria-label={p('ourColour')}>{TEAM_SWATCHES.map(swatch =>
+          <button key={swatch} type="button" role="radio" aria-checked={swatch === mine.color} disabled={disabled || taken.has(swatch)} style={{ background: swatch }}
+            aria-label={taken.has(swatch) ? p('colourTaken', { colour: swatchName(swatch) }) : swatchName(swatch)} title={swatchName(swatch)}
+            onClick={() => { if (swatch !== mine.color) send('teams.color', { stageRunId: stage.id, teamIndex: mine.index, color: swatch }); }} />)}</div>}
+        {stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={onCelebrate}><Icon name="party-popper" size={16} /> {c('ours')}</button>}
+      </div>}
+    </> : <>
+      <div className="tb-cards" role="list" aria-label={s('teamsLabel')}>{teams.teams.map(card)}</div>
+      {teams.unassignedIds.length > 0 && <div className="tb-bench"><p>{p('notInTeam')}</p><ul className="tb-chips">{teams.unassignedIds.map(id =>
+        <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span></li>)}</ul></div>}
+    </>}
     {celebrating && teams.ownTeamIndex !== null && <CelebrationPicker state={state} stage={stage} teamIndex={teams.ownTeamIndex} disabled={disabled} send={send}
       current={mine?.celebration} onClose={onCloseCelebrate} />}
   </div>;
 }
+
+/**
+ * *These are the teams*, once the host starts the round with them: on the shared screen every team as a column in
+ * its colour with all its players; on a phone only your own team, big, in its colour. The team scene keeps it until
+ * the next scene; a round that made its teams first shows it for a few seconds over its start (TeamRevealOverlay).
+ */
+export function TeamReveal({ state, teams, preview = false, overlay = false }: { state: RoomSnapshot; teams: Teams; preview?: boolean; overlay?: boolean }) {
+  const s = useTexts('social');
+  const player = state.role === 'player';
+  const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
+  const captains = teams.answers === 'captain';
+  if (player) return <div {...(preview ? {} : { role: 'region', 'aria-label': s('theseTeams') })} className={`team-reveal is-phone${overlay ? ' is-overlay' : ''}`}
+    style={mine ? { '--team': mine.color, '--team-ink': inkOn(mine.color) } as React.CSSProperties : undefined}>
+    {mine ? <>
+      <p className="tr-kicker">{s('youreOnTeam')}</p>
+      <p className="tr-team">{mine.celebration && <span className="tr-emoji" aria-hidden="true">{mine.celebration.emoji}</span>}{mine.name}</p>
+      <span className="tr-faces" aria-hidden="true">{mine.memberIds.slice(0, 8).map(id => <Avatar key={id} look={lookOf(state, id)} size={44} />)}</span>
+      <p className="tr-mates">{list(state, mine.memberIds)}</p>
+    </> : <p className="tr-team tr-out">{s('sitOut')}</p>}
+  </div>;
+  return <div {...(preview ? {} : { role: 'region', 'aria-label': s('theseTeams') })} className={`team-reveal${overlay ? ' is-overlay' : ''}`} style={{ '--teams': teams.teams.length } as React.CSSProperties}>
+    <p className="tr-title">{s('theseTeams')}</p>
+    <ul className="tr-columns">{teams.teams.map((team, at) => <li key={team.index} className="tr-column" style={{ '--team': team.color, '--team-ink': inkOn(team.color), '--at': at } as React.CSSProperties}>
+      <p className="tr-column-head">{team.celebration && <span aria-hidden="true">{team.celebration.emoji}</span>}<strong>{team.name}</strong></p>
+      <ul className="tr-members">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={40} /><span>{nameOf(state, id)}</span>
+        {captains && team.captainId === id && <Icon name="crown" size={18} label="captain" />}</li>)}</ul>
+    </li>)}</ul>
+  </div>;
+}
+
+/** A round that made its own teams first: *These are the teams* for a few seconds as the round starts, on the shared screen and phones. */
+export function TeamRevealOverlay({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
+  const forming = stage.teams?.forming; const seen = useRef<{ id: string; forming: boolean } | null>(null);
+  const [shownFor, setShownFor] = useState<string | null>(null);
+  useEffect(() => {
+    const before = seen.current; seen.current = { id: stage.id, forming: Boolean(forming) };
+    if (stage.kind === 'teams' || !before || before.id !== stage.id || !before.forming || forming) return;
+    setShownFor(stage.id);
+    const timer = setTimeout(() => setShownFor(null), REVEAL_MS);
+    return () => clearTimeout(timer);
+  }, [stage.id, stage.kind, forming]);
+  if (shownFor !== stage.id || !stage.teams || stage.teams.forming) return null;
+  return <div className="team-reveal-layer" onClick={() => setShownFor(null)}><TeamReveal state={state} teams={stage.teams} overlay /></div>;
+}
+const REVEAL_MS = 5000;
 
 /** During a team round: who is in which team. */
 /** “Ben and Cleo”: the names, joined for a sentence. */

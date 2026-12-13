@@ -180,6 +180,25 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
         actions?.deselect(); actions?.notify(t('removePicture'));
       }}><Icon name="trash-2" size={15} /></button>
     </>;
+  } else if (item === 'media') {
+    // The scene's own picture: Replace… is its panel's (as for a picture), then straighten, reset and remove.
+    const rotation = (stage['mediaLayout'] as { imageRotation?: number } | undefined)?.imageRotation ?? 0;
+    const replace = () => { const field = document.querySelector<HTMLElement>('.scene-props .item-panel [data-item-replace]'); field?.click(); };
+    tools = <>
+      <button type="button" className="canvas-tool-wide" aria-haspopup="dialog" onClick={replace}><span>{t('replace')}</span></button>
+      <span className="canvas-tool-divider" aria-hidden="true" />
+      <button type="button" className="canvas-tool-turn" aria-label={t('straighten')} title={t('straighten')} disabled={!rotation}
+        onClick={() => edit(current => {
+          const { imageRotation: _rotation, ...layout } = (current['mediaLayout'] ?? {}) as Record<string, unknown>;
+          return { ...current, mediaLayout: layout };
+        }, 'media-layout')}>{rotation}°</button>
+      {reset}
+      <span className="canvas-tool-divider" aria-hidden="true" />
+      <button type="button" className="canvas-tool-remove" aria-label={t('removePicture')} onClick={() => {
+        edit(current => { const copy = { ...current }; delete copy['media']; return copy; }, 'media');
+        actions?.deselect(); actions?.notify(t('removePicture'));
+      }}><Icon name="trash-2" size={15} /></button>
+    </>;
   } else tools = reset;
 
   return createPortal(<div ref={bar} className="canvas-object-toolbar" role="toolbar" aria-label={t('toolbar', { item: name })} style={place}>

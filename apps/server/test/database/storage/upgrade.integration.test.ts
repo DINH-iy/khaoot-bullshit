@@ -101,3 +101,56 @@ it('moves Studio games of 8–9 December to the boards’ look in their drafts, 
     await admin.query(`DROP DATABASE "${name}"`);
   }
 });
+
+it('gives each scene that started a round in a draft a Round scene in front of it, and the games still open', async () => {
+  const { parseDefinition } = await import('../../../src/game/definition.js');
+  const name = `upgrade_${randomUUID().replaceAll('-', '')}_test`;
+  await admin.query(`CREATE DATABASE "${name}"`);
+  const target = new URL(connection); target.pathname = `/${name}`;
+  const pool = new pg.Pool({ connectionString: target.toString(), max: 1 });
+  try {
+    const directory = new URL('../../../database/migrations/', import.meta.url);
+    const migrations = (await readdir(directory, { withFileTypes: true })).filter(item => item.isDirectory()).map(item => item.name).sort();
+    const rounds = '20261213120000_round_scenes'; expect(migrations).toContain(rounds);
+    for (const migration of migrations.filter(item => item < rounds)) await pool.query(await readFile(new URL(`${migration}/migration.sql`, directory), 'utf8'));
+    const quiz = (key: string, extra: object = {}) => ({ key: 'main', kind: 'collect', prompt: `Question ${key}?`, durationMs: 20000,
+      input: { kind: 'choice', layout: 'tiles', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '10000' }, ...extra });
+    const old = { formatVersion: 2, title: 'Rounds', startNodeKey: 'one', nodes: [
+      { key: 'one', stages: [quiz('one', { newRound: { name: 'Music' } })] },
+      { key: 'two', stages: [quiz('two')] },
+      { key: 'one-round', stages: [quiz('taken')] },
+      { key: 'hello', stages: [{ key: 'main', kind: 'info', title: 'Hi', prompt: 'Round two', durationMs: null, newRound: {} }] },
+      { key: 'three', stages: [quiz('three', { newRound: {} })] }],
+      edges: [{ key: 'a', from: 'one', to: 'two' }, { key: 'b', from: 'two', to: 'one-round' }, { key: 'c', from: 'one-round', to: 'hello' }, { key: 'd', from: 'hello', to: 'three' }] };
+    const plain = { ...old, nodes: old.nodes.slice(1, 3), startNodeKey: 'two', edges: [{ key: 'b', from: 'two', to: 'one-round' }] };
+    expect(() => parseDefinition(old)).not.toThrow(); expect(() => parseDefinition(plain)).not.toThrow();
+    const { rows: creators } = await pool.query('INSERT INTO creators (issuer, subject) VALUES ($1, $2) RETURNING id', ['https://identity.example/', randomUUID()]);
+    const ids: Record<string, string> = {};
+    for (const [key, definition] of Object.entries({ old, plain })) {
+      const { rows } = await pool.query('INSERT INTO games ("creatorId", title) VALUES ($1, $2) RETURNING id', [creators[0].id, key]);
+      ids[key] = rows[0].id; await pool.query('INSERT INTO game_drafts ("gameId", definition, revision) VALUES ($1, $2, 3)', [ids[key], definition]);
+    }
+    for (const migration of migrations.filter(item => item >= rounds)) await pool.query(await readFile(new URL(`${migration}/migration.sql`, directory), 'utf8'));
+    const read = async (key: string) => (await pool.query('SELECT definition, revision FROM game_drafts WHERE "gameId" = $1', [ids[key]])).rows[0] as { definition: typeof old; revision: number };
+
+    const moved = await read('old');
+    expect(moved.revision).toBe(4);
+    const round = (name?: string) => [{ key: 'main', kind: 'info', title: 'Round', prompt: 'Get ready!', durationMs: 5000, newRound: { ...(name ? { name } : {}), auto: true } }];
+    expect(moved.definition.nodes.map(node => [node.key, node.stages])).toEqual([
+      ['one-round-2', round('Music')], ['one', [quiz('one')]], ['two', [quiz('two')]], ['one-round', [quiz('taken')]],
+      // An info scene that started a round is the Round scene itself, in its own design.
+      ['hello', [{ key: 'main', kind: 'info', title: 'Hi', prompt: 'Round two', durationMs: null, newRound: { style: 'own' } }]],
+      ['three-round', round()], ['three', [quiz('three')]]]);
+    // The start and every way in go through the Round scene.
+    expect(moved.definition.startNodeKey).toBe('one-round-2');
+    expect(moved.definition.edges).toEqual([{ key: 'a', from: 'one', to: 'two' }, { key: 'b', from: 'two', to: 'one-round' }, { key: 'c', from: 'one-round', to: 'hello' },
+      { key: 'd', from: 'hello', to: 'three-round' },
+      { key: 'one-round-2-next', from: 'one-round-2', to: 'one' }, { key: 'three-round-next', from: 'three-round', to: 'three' }]);
+    expect(() => parseDefinition(moved.definition)).not.toThrow();
+    // A game without rounds is left alone.
+    expect(await read('plain')).toEqual({ definition: plain, revision: 3 });
+  } finally {
+    await pool.end();
+    await admin.query(`DROP DATABASE "${name}"`);
+  }
+});

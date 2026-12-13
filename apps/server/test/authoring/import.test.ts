@@ -21,7 +21,11 @@ describe('importing a game from text', () => {
     expect(game.nodes.map(node => node.key)).toEqual(['hello', 'q1', 'joke', 'best', 'path', 'tune', 'doodle', 'scores']);
     expect(game.edges.filter(edge => edge.from === 'path').map(edge => edge.to).sort()).toEqual(['doodle', 'tune']);
     // A plain list with the wooden spoon keeps it (it is not one of the old stats).
-    expect(definition).toMatchObject({ finale: { awards: [{ rule: 'winner' }, { rule: 'mostCorrect' }, { rule: 'fewest' }] } });
+    expect(definition).toMatchObject({ finale: { awards: [{ rule: 'winner' }, { rule: 'mostCorrect' }, { rule: 'fewest' }], seconds: 8 } });
+  });
+  it('keeps how the end awards move on: the host stepping through them, or the seconds each, kept within 3 to 60', () => {
+    expect(check(JSON.stringify({ title: 'A', awardsAuto: false, awardSeconds: 500, scenes: [{ type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a' }] })).definition)
+      .toMatchObject({ finale: { auto: false, seconds: 60 } });
   });
   it('imports the example from the AI instructions with every setting right and no problems', () => {
     const { issues, definition } = check(example);
@@ -70,7 +74,8 @@ describe('importing a game from text', () => {
     expect(game.edges.filter(edge => edge.from === 'shared-draw')).toEqual([{ key: 'shared-draw-to-draw', from: 'shared-draw', to: 'draw' }]);
     expect(stage('bricks')).toMatchObject({ game: 'brick-rally', durationMs: 60_000,
       settings: { map: expect.arrayContaining(['...........##+##5##.............', '.........##W######S##...........']) } });
-    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(21);
+    expect(stage('round-one')).toMatchObject({ kind: 'info', title: 'Round', prompt: 'Easy ones first', durationMs: 4000, newRound: { name: 'Warm-up', auto: true } });
+    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(22);
   });
 
   it('gives writing, upload and drawing rounds host points with maxPoints (and places); without them they stay votable', () => {
@@ -222,12 +227,30 @@ describe('importing a game from text', () => {
       { points: true }, { text: 'Read carefully.' }, { picture, screenOnly: true }, undefined]);
   });
 
-  it('takes a scene that starts a new round, with or without its name', () => {
+  it('takes Round scenes with their texts and options', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Rounds', scenes: [
+      { type: 'round', name: 'Music' },
+      { type: 'round', name: 'Geography', title: 'Next up', text: 'Maps out', number: false, seconds: 8 },
+      { type: 'round', title: 'Round {round}', text: '{roundName}', style: 'own', auto: false }] }));
+    expect(issues).toEqual([]);
+    expect((definition.nodes as { stages: unknown[] }[]).map(node => node.stages[0])).toEqual([
+      { key: 'main', kind: 'info', title: 'Round', prompt: 'Get ready!', durationMs: 5000, newRound: { name: 'Music', auto: true } },
+      { key: 'main', kind: 'info', title: 'Next up', prompt: 'Maps out', durationMs: 8000, newRound: { name: 'Geography', number: false, auto: true } },
+      { key: 'main', kind: 'info', title: 'Round {round}', prompt: '{roundName}', durationMs: null, newRound: { style: 'own' } }]);
+  });
+
+  it('turns newRound from before the Round scene into Round scenes', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'Rounds', scenes: [
       { type: 'cutscene', title: 'Hi', text: 'Welcome', newRound: true }, { type: 'quiz', question: 'Capital?', answers: ['Canberra', 'Sydney'], correct: 'Canberra', newRound: 'Geography' },
       { type: 'cutscene', title: 'Exported', text: 'As exported', newRound: { name: 'Music' } }, { type: 'cutscene', title: 'No', text: 'Not a round', newRound: false }] }));
     expect(issues).toEqual([]);
-    expect((definition.nodes as { stages: { newRound?: unknown }[] }[]).map(node => node.stages[0]!.newRound)).toEqual([{}, { name: 'Geography' }, { name: 'Music' }, undefined]);
+    const nodes = definition.nodes as { key: string; stages: { kind: string; newRound?: unknown }[] }[];
+    // The quiz gets a Round scene in front of it; the way in from the first scene goes through it.
+    expect(nodes.map(node => [node.stages[0]!.kind, node.stages[0]!.newRound])).toEqual([['info', { style: 'own' }], ['info', { name: 'Geography', auto: true }], ['collect', undefined],
+      ['info', { name: 'Music' }], ['info', undefined]]);
+    const edges = definition.edges as { from: string; to: string }[];
+    expect(edges.find(edge => edge.from === nodes[0]!.key)?.to).toBe(nodes[1]!.key);
+    expect(edges.find(edge => edge.from === nodes[1]!.key)?.to).toBe(nodes[2]!.key);
   });
 
   it('takes a Show answers scene naming its rounds by id, with its layout and names', () => {
@@ -239,6 +262,38 @@ describe('importing a game from text', () => {
     const stages = (definition.nodes as { stages: object[] }[]).map(node => node.stages[0]);
     expect(stages[2]).toMatchObject({ kind: 'answers', prompt: 'Your jokes', layout: 'all', names: 'shown', sources: [{ nodeKey: 'joke', stageKey: 'main' }, { nodeKey: 'q', stageKey: 'main' }] });
     expect(stages[3]).toMatchObject({ kind: 'answers', layout: 'one', names: 'host', sources: [{ nodeKey: 'joke', stageKey: 'main' }] });
+  });
+  it('takes a Who wrote this? scene with its rounds, answers from before the game, timer and points', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Who', scenes: [
+      { id: 'secret', type: 'writing', question: 'Your secret' },
+      { id: 'guess', type: 'who-wrote-this', from: 'secret', beforeGame: true, seconds: 15, points: 3, foolPoints: 1 },
+      { id: 'only', type: 'who-wrote-this', title: 'Before the party', beforeGame: true }] }));
+    expect(issues).toEqual([]);
+    const stages = (definition.nodes as { stages: object[] }[]).map(node => node.stages[0]);
+    expect(stages[1]).toEqual({ key: 'main', kind: 'whowrote', prompt: 'Who wrote this?', durationMs: 15000, sources: [{ nodeKey: 'secret', stageKey: 'main' }], beforeGame: true, awardMilli: '3000', foolMilli: '1000' });
+    expect(stages[2]).toMatchObject({ kind: 'whowrote', prompt: 'Before the party', durationMs: 20000, sources: [], awardMilli: '5000', foolMilli: '2000' });
+  });
+  it('takes Most likely to… with its statements (a list or lines), a writing round, shuffle and points', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Likely', scenes: [
+      { id: 'dares', type: 'writing', question: 'Who is most likely to…' },
+      { id: 'likely', type: 'most-likely-to', statements: ['forget their keys', ' ', 'win the lottery'], from: 'dares', shuffle: true, seconds: 15, points: 2 },
+      { id: 'lines', type: 'most-likely-to', title: 'Most likely', statements: 'sing in the shower\neat cake' }] }));
+    expect(issues).toEqual([]);
+    const stages = (definition.nodes as { stages: object[] }[]).map(node => node.stages[0]);
+    expect(stages[1]).toEqual({ key: 'main', kind: 'mostlikely', prompt: 'Who is most likely to…', durationMs: 15000, statements: ['forget their keys', 'win the lottery'],
+      sources: [{ nodeKey: 'dares', stageKey: 'main' }], shuffle: true, awardMilli: '2000' });
+    expect(stages[2]).toMatchObject({ kind: 'mostlikely', prompt: 'Most likely', durationMs: 20000, statements: ['sing in the shower', 'eat cake'], sources: [], awardMilli: '3000' });
+  });
+  it('takes a quiz about a player with its writing round, answers from before the game, options, timer and points', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'About', scenes: [
+      { id: 'food', type: 'writing', question: 'Your favourite food?' },
+      { id: 'quiz', type: 'quiz-about-players', from: 'food', beforeGame: true, choices: 3, seconds: 15, points: 3, knownPoints: 1 },
+      { id: 'only', type: 'quiz-about-players', title: 'Before the party', beforeGame: true, choices: 9 }] }));
+    expect(issues).toEqual([]);
+    const stages = (definition.nodes as { stages: object[] }[]).map(node => node.stages[0]);
+    expect(stages[1]).toEqual({ key: 'main', kind: 'aboutplayer', prompt: 'How well do you know each other?', durationMs: 15000, sources: [{ nodeKey: 'food', stageKey: 'main' }],
+      beforeGame: true, choices: 3, awardMilli: '3000', knownMilli: '1000' });
+    expect(stages[2]).toMatchObject({ kind: 'aboutplayer', prompt: 'Before the party', durationMs: 20000, sources: [], choices: 6, awardMilli: '5000', knownMilli: '2000' });
   });
   it('takes judging criteria as an object or a list, instead of places and the maximum', () => {
     const object = check(JSON.stringify({ title: 'Cocktails', scenes: [{ type: 'challenge', question: 'Cocktail ronde', criteria: { Naam: 3, Presentatie: 5, Smaak: 10 }, places: [10, 5] }] }));

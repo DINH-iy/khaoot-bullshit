@@ -50,7 +50,7 @@ export const isAuthoredSlide = (stage: Stage): boolean => Boolean(stage.promptPl
  */
 /** The round's label. Once the game has rounds, the round (Round 2 · Music) takes the game title's place, or leads the label. */
 export function questionLabel(stage: Stage, title: string): string {
-  const round = stage.round ? `${r('roundN', { number: stage.round.number })}${stage.round.name ? ` · ${stage.round.name}` : ''}` : null;
+  const round = stage.round ? `${stage.round.final ? r('finalRoundShort') : r('roundN', { number: stage.round.number })}${stage.round.name ? ` · ${stage.round.name}` : ''}` : null;
   const label = kindLabel(stage, round ?? title);
   return round && !label.includes(round) ? `${round} · ${label}` : label;
 }

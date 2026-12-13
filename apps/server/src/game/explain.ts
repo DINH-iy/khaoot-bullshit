@@ -7,7 +7,7 @@ import type { StageDefinition } from './definition.js';
 // presentation as `explain: { readyIds }`; the text, points and picture stay in the definition.
 
 /** The kinds of scene that can explain themselves first (rounds people play). */
-const EXPLAINING_KINDS: StageDefinition['kind'][] = ['collect', 'challenge', 'vote', 'minigame'];
+const EXPLAINING_KINDS: StageDefinition['kind'][] = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely'];
 export const explainsFirst = (stage: StageDefinition) => Boolean(stage.explain) && EXPLAINING_KINDS.includes(stage.kind);
 
 const ExplainSchema = z.object({ explain: z.object({ readyIds: z.array(GameIdSchema).max(500) }).strict() }).passthrough();

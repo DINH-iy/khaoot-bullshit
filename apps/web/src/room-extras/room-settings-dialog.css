@@ -66,7 +66,7 @@
 .room .room-action:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .room .room-action.is-primary { border-color: transparent; background: var(--ui-text); color: var(--r-bg2); }
 .room .room-action.is-danger { border-color: var(--r-bad); color: var(--r-bad); }
-.rs-body :is(.audio-advanced, .chat-moderation, .room-words) { margin: 4px 0; }
+.rs-body :is(.audio-advanced, .chat-moderation, .room-words, .before-answers) { margin: 4px 0; }
 
 /* Phone (HostRoomPhoneSet_*): a sheet with a grabber, “Room settings” and ✕, the tabs as chips that wrap (the chosen
  * one filled), then the rows; no tab heading and no foot. minmax(0, 1fr) keeps wide rows from widening the sheet. */

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '../../presentation/icons.js';
 import { useTexts } from '../../i18n/texts.js';
+import './screen-frame.css';
 
 /**
  * The size the frame draws the shared screen at before scaling it to fit: this window's width (the shared screen's

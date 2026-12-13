@@ -47,18 +47,28 @@ test('two pictures can be positioned freely and the points box follows the scene
   await intro.uncheck();
   await side.getByRole('tab', { name: /^(Content|Question)$/ }).click();
 
-  // A new picture is selected: its fields are in its panel (board SceneCanvasPicture).
+  // A new picture is selected: its fields are in its panel (board SceneCanvasPicture); where it sits, in the Position
+  // menu above the canvas (owner, 13 Dec 2026).
   const settings = side;
   const layer = canvas.locator('.scene-slide-images');
-  const horizontal = settings.getByRole('spinbutton', { name: 'Horizontal position (%)' });
-  const vertical = settings.getByRole('spinbutton', { name: 'Vertical position (%)' });
-  const width = settings.getByRole('spinbutton', { name: 'Picture width (%)' });
-  const rotation = settings.getByRole('spinbutton', { name: 'Rotation (degrees)' });
+  const position = page.getByRole('dialog', { name: 'Position' });
+  const openPosition = async (item?: string | { label: string }) => {
+    if (!await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click();
+    if (item) await chooseOption(position.getByRole('combobox', { name: 'Item' }), item);
+  };
+  // The menu floats over the panel: closed again before the panel is used.
+  const closePosition = async () => { if (await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click(); };
+  const horizontal = position.getByRole('spinbutton', { name: 'Horizontal position (%)' });
+  const vertical = position.getByRole('spinbutton', { name: 'Vertical position (%)' });
+  const width = position.getByRole('spinbutton', { name: 'Picture width (%)' });
+  const rotation = position.getByRole('spinbutton', { name: 'Rotation (degrees)' });
 
   const set = async (field: typeof horizontal, value: string) => { await field.fill(value); await field.press('Enter'); };
-  const textSettings = side.locator('.canvas-text-controls');
-  await set(textSettings.getByRole('spinbutton', { name: 'Horizontal position (%)' }), '50');
-  await set(textSettings.getByRole('spinbutton', { name: 'Vertical position (%)' }), '36');
+  await openPosition({ label: 'Text box 1' });
+  await set(horizontal, '50');
+  await set(vertical, '36');
+  await closePosition();
+  await back();
   await expect(pointsLine).toHaveValue(awards);
   for (const { name, background, paper } of [
     { name: 'Gold gift', background: '#f1c56b', paper: '#c14e39' },
@@ -82,6 +92,7 @@ test('two pictures can be positioned freely and the points box follows the scene
       return canvas.toDataURL().split(',')[1]!;
     }, { background, paper });
     await back();
+    await page.locator('.scene-props').getByRole('tab', { name: 'Media', exact: true }).click();
     await page.locator('.scene-props').getByRole('button', { name: /^Add (media|a picture)/ }).click();
     const library = page.getByRole('dialog', { name: 'Media library' });
     await library.getByLabel('Place pictures freely on the slide').check();
@@ -89,9 +100,11 @@ test('two pictures can be positioned freely and the points box follows the scene
     await library.locator('input[type=file]').setInputFiles({ name: `${name}.png`, mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
     await expect(library).toHaveCount(0);
     await settings.getByRole('textbox', { name: 'Picture description' }).fill(name);
+    await openPosition();
     await set(horizontal, name === 'Gold gift' ? '23.5' : '70');
     await set(vertical, '72');
     await set(rotation, name === 'Gold gift' ? '-8' : '8');
+    await closePosition();
   }
 
   const pictures = layer.locator('.scene-slide-image');
@@ -107,6 +120,7 @@ test('two pictures can be positioned freely and the points box follows the scene
   await page.mouse.move(x + board.width * .045, y + board.height * .03, { steps: 8 });
   await page.mouse.up();
   // Browser pointer coordinates round to pixels. The fields retain the result to a tenth of a percent.
+  await openPosition();
   expect(Number(await horizontal.inputValue())).toBeCloseTo(74.5, 0);
   expect(Number(await vertical.inputValue())).toBeCloseTo(75, 0);
   await set(horizontal, '76.5');
@@ -115,6 +129,7 @@ test('two pictures can be positioned freely and the points box follows the scene
   await second.getByRole('button', { name: 'Rotate Picture 2' }).press('ArrowRight');
   await expect(rotation).toHaveValue('9');
   await expect(second).toHaveAttribute('style', /left: 76.5%; top: 72.5%; width: 24.2%/);
+  await closePosition();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('free-slide-pictures.png') });
   await settings.getByRole('button', { name: 'Send backward' }).click();

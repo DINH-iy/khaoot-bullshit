@@ -6,6 +6,7 @@ import { PlaceholderCheck } from './placeholder-check.js';
 import { measureAnswerPlacement } from './fields/answer-option-handles.js';
 import { measureTextPlacement } from './fields/text-box-handles.js';
 import { hasItemPanel, SelectionPanel } from './selection-panel.js';
+import { PlacementMenu, placeableItems } from './placement-menu.js';
 import { useSmallTexts } from './small-texts.js';
 import { fitSteps, suggestFit, type FitTarget } from './suggest-fit.js';
 import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type CSSProperties } from 'react';
@@ -18,7 +19,7 @@ import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canv
 import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
 import { useToasts } from '../../ui/toasts.js';
 import type { Command } from '../shell/bar-model.js';
-import { StageFields } from './inspector.js';
+import { StageFields, type PanelChoice } from './inspector.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
 import { ReplaceSceneDialog } from './replace-scene.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
@@ -166,16 +167,26 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const [answerSelection, setAnswerSelection] = useState<{ part: string; key: string }>();
   const selectedAnswer = answerSelection?.part === scenePart ? answerSelection.key : undefined;
   const selectAnswer = (key: string) => {
-    selectImage();
+    selectImage(); setMediaSelection(undefined);
     setAnswerSelection({ part: scenePart, key });
   };
   const selectedImage = pictureSelection?.part === scenePart ? pictureSelection.key : undefined;
+  // The scene's own picture (its media): selected like the other items, with its own panel.
+  const [mediaSelection, setMediaSelection] = useState<string>();
+  const panelTab = useState<PanelChoice>();
+  const selectedMedia = mediaSelection === scenePart;
+  const selectMedia = () => {
+    setTextSelection(current => current && { ...current, on: false });
+    setAnswerSelection(undefined); setPictureSelection(undefined);
+    setMediaSelection(scenePart);
+  };
+  // Without a key: no picture selected (a click anywhere else on the slide); the scene's own picture stays as it is.
   const selectImage = (key?: string) => {
-    if (key) setAnswerSelection(undefined);
+    if (key) { setAnswerSelection(undefined); setMediaSelection(undefined); }
     setPictureSelection(current => key ? { part: scenePart, key } : current?.part === scenePart ? undefined : current);
   };
   const selectText = (target: SceneContentTarget) => {
-    selectImage();
+    selectImage(); setMediaSelection(undefined);
     setAnswerSelection(undefined);
     setTextSelection({ part: scenePart, target, on: true });
   };
@@ -184,6 +195,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     setTextSelection(current => current && { ...current, on: false });
     setAnswerSelection(undefined);
     setPictureSelection(undefined);
+    setMediaSelection(undefined);
   };
   const canvasPointer = (event: ReactPointerEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
@@ -195,8 +207,20 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const toasts = useToasts(); const tools = useTexts('scene-canvas-tools'); const grid = useCanvasGrid();
   // Example: the scene filled in with a made-up room (the canvas is a preview meanwhile).
   const [example, setExample] = useState(false); const roomText = useTexts('room');
-  const canvasItem: CanvasItem | undefined = selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
+  const canvasItem: CanvasItem | undefined = selectedMedia ? 'media' : selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
   const partStage = current.stages[index];
+  // The Position menu: the item selected on the canvas, else the one last picked in the menu, else the first one.
+  const [placing, setPlacing] = useState(false); const placeButton = useRef<HTMLButtonElement>(null);
+  const [menuItem, setMenuItem] = useState<{ part: string; item: CanvasItem }>();
+  const placeables = partStage ? placeableItems(partStage) : [];
+  const placeItem = [canvasItem, menuItem?.part === scenePart ? menuItem.item : undefined, placeables[0]].find(item => item && placeables.includes(item));
+  const pickPlaceItem = (item: CanvasItem) => {
+    setMenuItem({ part: scenePart, item });
+    if (item.startsWith('answer:')) selectAnswer(item.slice(7));
+    else if (item.startsWith('image:')) selectImage(item.slice(6));
+    else if (item === 'media') selectMedia();
+    else selectText(item as SceneContentTarget);
+  };
   // A text, answer or picture picked on the shared screen has the panel to itself (boards SceneCanvas…); the tabs come back after.
   const itemPanel = !readOnly && !phone && canvasDevice === 'sharedScreen' && hasItemPanel(canvasItem);
   // A text the canvas had to shrink a lot is a problem of the scene too (owner, 11 Dec 2026): an amber mark and a line here.
@@ -259,7 +283,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     const item = itemAt(target);
     if (item?.startsWith('answer:')) selectAnswer(item.slice(7));
     else if (item?.startsWith('image:')) selectImage(item.slice(6));
-    else if (item && item !== 'media') selectText(item as SceneContentTarget);
+    else if (item === 'media') selectMedia();
+    else if (item) selectText(item as SceneContentTarget);
     setCanvasMenu({ at: { x: event.clientX, y: event.clientY }, ...(item ? { item } : {}) });
   };
   const canvasKey = (event: ReactKeyboardEvent<HTMLElement>) => {
@@ -447,6 +472,14 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
           {CANVAS_GRIDS.map(size => <button key={size} type="button" aria-pressed={grid === size} onClick={() => setCanvasGrid(size)}>
             {tools(size === 0 ? 'gridOff' : size === 12 ? 'gridCoarse' : size === 24 ? 'gridMedium' : 'gridFine')}</button>)}
         </div>}
+        {/* Position (owner, 13 Dec 2026): where each item sits, for every scene type; it stays open while items are picked on the canvas. */}
+        {!readOnly && !phone && canvasDevice === 'sharedScreen' && !example && partStage && placeableItems(partStage).length > 0 && <button ref={placeButton} type="button" className="canvas-position ui-press"
+          aria-expanded={placing} aria-haspopup="dialog" onClick={() => { if (!placing && placeItem && placeItem !== canvasItem) pickPlaceItem(placeItem); setPlacing(!placing); }}><Icon name="move" size={15} />{tools('position')}</button>}
+        {/* Beside the canvas (over the panel), so nothing on the slide is under it while items are dragged. */}
+        {placing && partStage && placeItem && <FloatingMenu anchor={placeButton.current} keepOpenIn={preview.current} beside={(preview.current?.getBoundingClientRect().right ?? 0) + 8} onClose={() => setPlacing(false)}>
+          <PlacementMenu stage={partStage} item={placeItem} select={pickPlaceItem}
+            edit={(update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)}
+            measureText={key => measureTextPlacement(preview.current, key)} measureAnswer={key => measureAnswerPlacement(preview.current, key)} /></FloatingMenu>}
         {/* Example: what the placeholders turn into, in a made-up room. Only when the scene has any. */}
         {(example || usesPlaceholders(definition, current.stages[index])) && <button type="button" className="canvas-example ui-press" aria-pressed={example} title={tools('exampleHint')}
           onClick={() => setExample(!example)}><Icon name="braces" size={15} />{tools('example')}</button>}
@@ -464,7 +497,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       <PlaceholderExampleContext.Provider value={example}>
       <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
         canvas={canvasDevice === 'sharedScreen' && !phone && !example ? {
-          readOnly, selectedText: canvasText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, editMedia: () => editMedia(true), edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
+          readOnly, selectedText: canvasText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, selectedMedia, selectMedia, editMedia: () => editMedia(true), edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
         } : undefined} /></FitWidth>
       </PlaceholderExampleContext.Provider></PlaceholderFillContext.Provider>
       {problems.some(issue => issue.stageIndex === null || issue.stageIndex === index) && <p className="canvas-problem"><Icon name="triangle-alert" size={15} />{shownProblem!.message}
@@ -476,7 +509,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     <aside className="scene-props" aria-labelledby="scene-props-heading" data-item={itemPanel || undefined}>
       {itemPanel && partStage && canvasItem ? <SelectionPanel key={`${scenePart}:${canvasItem}`} stage={partStage} item={canvasItem} scene={currentText.banner || currentText.label} deselect={deselect}
         edit={(update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)}
-        measureText={key => measureTextPlacement(preview.current, key)} measureAnswer={key => measureAnswerPlacement(preview.current, key)}
         context={`${translate('editor-media', 'forGame', { game: definition.title })}`} /> : <>
       <div className="inspector-head props-head"><h2 id="scene-props-heading" className={`panel-chip thumb-${currentText.kind}${currentText.input ? ` thumb-${currentText.input}` : ''}`}><Icon name={sceneIcon(currentText.kind, currentText.input)} size={13} />{currentText.label}</h2>
         {current.stages.some(stage => playsInTeams(definition, current.key, stage, following)) && <span className="panel-chip panel-team"><Icon name="teams" size={13} />{translate('editor-flow', 'inTeams')}</span>}
@@ -496,8 +528,9 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         <fieldset className="view-lock" disabled={readOnly}><StageFields key={scenePart} onTry={tryScene} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index).length}
           extra={!isWheelScene(current.stages[index]) && (definition['wheels'] as unknown[] | undefined)?.length ? <Section key={'spin-' + current.key} title={t('wheel')} memory="Wheel of fortune" summary={t((current.stages[index]?.['spin'] as { wheel?: string } | undefined)?.wheel ? 'spunHere' : 'notHere')}><SpinFields definition={definition} node={current} index={index} onChange={onChange} /></Section> : null}
           definition={definition} node={current} index={index} onChange={onChange}
-          textTarget={selectedText} selectText={selectText} measureTextPlacement={key => measureTextPlacement(preview.current, key)} selectedImage={selectedImage} selectImage={selectImage} readOnly={readOnly}
-          selectedAnswer={selectedAnswer} selectAnswer={selectAnswer} measureAnswer={key => measureAnswerPlacement(preview.current, key)}
+          textTarget={selectedText} selectText={selectText} selectedImage={selectedImage} selectImage={selectImage} readOnly={readOnly}
+          selectMedia={!readOnly && !phone && canvasDevice === 'sharedScreen' ? selectMedia : undefined} tabMemory={panelTab}
+          selectedAnswer={selectedAnswer}
           addTeams={addTeamSetup} mediaOpen={!readOnly && mediaDialog?.part === scenePart} editCurrentMedia={mediaDialog?.editCurrent ?? false} openMedia={() => editMedia(false)} closeMedia={() => setMediaDialog(undefined)} /></fieldset>
       </div>
       {confirming && <ConfirmDialog title={t('deleteAsk', { title: cardText(definition, current).title })} text={t('deleteText')} confirm={t('deleteConfirm')}
@@ -525,18 +558,18 @@ function FitWidth({ on, children }: { on: boolean; children: ReactNode }) {
 const FIT_WIDTH = 960;
 
 /** A menu floating next to a button, drawn over the page (a fixed layer, so no panel cuts it off). Escape or a click elsewhere closes it. */
-function FloatingMenu({ anchor, onClose, children, above = false }: { anchor: HTMLElement | null; onClose: () => void; children: ReactNode; above?: boolean }) {
+function FloatingMenu({ anchor, onClose, children, above = false, keepOpenIn, beside }: { anchor: HTMLElement | null; onClose: () => void; children: ReactNode; above?: boolean; keepOpenIn?: HTMLElement | null; beside?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const rect = anchor?.getBoundingClientRect();
   useEffect(() => {
-    const outside = (event: PointerEvent) => { const target = event.target as globalThis.Node; if (!box.current?.contains(target) && !anchor?.contains(target)) onClose(); };
+    const outside = (event: PointerEvent) => { const target = event.target as globalThis.Node; if (!box.current?.contains(target) && !anchor?.contains(target) && !keepOpenIn?.contains(target) && !(target as Element).closest?.('[role=listbox]')) onClose(); };
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { onClose(); anchor?.focus(); } };
     document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', key);
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key); };
-  }, [anchor, onClose]);
+  }, [anchor, onClose, keepOpenIn]);
   const top = rect ? Math.min(rect.bottom + 6, window.innerHeight - 200) : 120;
-  const maxLeft = window.innerWidth - Math.min(420, window.innerWidth - 24) - 12;
-  const left = Math.max(8, Math.min(rect?.left ?? 8, maxLeft));
+  const maxLeft = window.innerWidth - Math.min(beside === undefined ? 420 : 320, window.innerWidth - 24) - 12;
+  const left = Math.max(8, Math.min(beside ?? rect?.left ?? 8, maxLeft));
   if (above && rect) return createPortal(<div ref={box} className="floating-menu" style={{ bottom: window.innerHeight - rect.top + 6, left, maxHeight: `${Math.max(200, rect.top - 18)}px` }}>{children}</div>, anchor?.closest('.editor') ?? document.body);
   return createPortal(<div ref={box} className="floating-menu" style={{ top, left, maxHeight: `calc(100dvh - ${top + 12}px)` }}>{children}</div>, anchor?.closest('.editor') ?? document.body);
 }

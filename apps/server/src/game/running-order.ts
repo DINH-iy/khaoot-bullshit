@@ -62,8 +62,9 @@ export function kindOf(stage: StageDefinition): RunningOrderRow['kind'] {
  * name of their own (their question is not one, and must not show before it is asked), so they go by their kind.
  */
 export function nameOf(stage: StageDefinition): string | null {
-  if (stage.kind === 'info') return stage.title;
-  if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams' || stage.kind === 'answers') return stage.prompt || null;
+  // A Round scene goes by its title and the round's name (Round · Music).
+  if (stage.kind === 'info') return stage.newRound?.name ? `${stage.title} · ${stage.newRound.name}` : stage.title;
+  if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams' || stage.kind === 'answers' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely') return stage.prompt || null;
   return null;
 }
 

@@ -6,6 +6,9 @@ import { minigameOutcome } from '../../minigames/shared/outcome.js';
 import { places, readMinigameRun } from '../../minigames/shared/rules.js';
 import { route, teamContext, type Award } from '../teams/teams.js';
 import { VotePresentationSchema, type Transaction } from '../model.js';
+import { whoWroteAwards } from '../show/who-wrote.js';
+import { aboutPlayerAwards } from '../show/about-player.js';
+import { mostLikelyAwards } from '../show/most-likely.js';
 
 /** The points a correct answer earns as it comes in (quiz and ordering rounds). */
 export function earned(stage: StageDefinition, value: SubmissionValue): { amountMilli: bigint; reason: string } | null {
@@ -29,6 +32,9 @@ export async function revealAwards(tx: Transaction, stage: StageRun, definition:
     return minigameOutcome(minigameRules(definition), rows, await teamContext(tx, stage), stage.id, run).awards;
   }
   if (definition.kind === 'collect' && definition.scoring.kind === 'closest-number') return guessAwards(tx, stage, definition);
+  if (definition.kind === 'whowrote') return whoWroteAwards(tx, stage, definition);
+  if (definition.kind === 'aboutplayer') return aboutPlayerAwards(tx, stage, definition);
+  if (definition.kind === 'mostlikely') return mostLikelyAwards(tx, stage, definition);
   const points = stagePlaces(definition);
   if (!points) return [];
   const pointsFor = (place: number | undefined) => place === undefined ? 0n : BigInt(points[place - 1] ?? '0');

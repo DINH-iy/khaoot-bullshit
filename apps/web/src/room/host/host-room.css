@@ -10,8 +10,6 @@
   --r-font: var(--ui-font); --r-heading-font: var(--ui-font); --r-scale: 1; --r-radius: 12px;
   background: var(--ui-bg); color: var(--ui-text); font-family: var(--ui-font);
 }
-/* The shared screen in the frame is drawn as the TV draws it: the device's light or dark, not the host's choice. */
-.hr-screen-scaler > .room { color-scheme: light dark; }
 .room.hr { --hr-pad: 22px; position: fixed; inset: 0; display: grid; grid-template-rows: 56px minmax(0, 1fr); min-height: 0; padding: 0; font-size: 14px; overflow: hidden; }
 /* The room's own button and field styles (min-height 48, padding) are not the boards': every host button sets its own. */
 .room.hr :where(.hr-ghost, .hr-button, .hr-ink, .hr-room-code, .hr-primary, .hr-icon, .hr-switch, .hr-screen-size, .hr-tabs button, .hr-time-chips button, .hr-menu button) { min-height: 0; padding: 0; }
@@ -95,15 +93,17 @@
 .hr .hr-heading { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: 0; line-height: 1.3; }
 .hr-same { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--r-muted); white-space: nowrap; }
 
-.hr-screen { position: relative; flex: none; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--r-bg2); box-shadow: 0 0 0 1px var(--r-line); }
-.hr-screen-scaler { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.hr-screen-scaler > .room { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; overflow: hidden; pointer-events: none; }
-.hr-screen-scaler > .room :is(button, a, input) { pointer-events: none; }
-.hr-screen.is-big { position: fixed; inset: 0; z-index: 60; aspect-ratio: auto; border-radius: 0; background: #000; box-shadow: none; }
-.hr .hr-screen-size { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: rgb(0 0 0 / .45); color: #fff; opacity: 0; transition: opacity 150ms ease-out; }
-.hr-screen:hover .hr-screen-size, .hr-screen .hr-screen-size:focus-visible, .hr-screen.is-big .hr-screen-size { opacity: 1; }
-@media (hover: none) { .hr .hr-screen-size { opacity: .8; width: 28px; height: 28px; } }
-
+/* The end awards (once the game is over): back and on, the award on screen, moving on by itself and its seconds. */
+.hr-awards { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; min-height: 52px; padding: 8px 14px; box-sizing: border-box; border-radius: 14px; background: var(--r-card); border: 1px solid var(--r-line); }
+.hr-awards-step { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hr .hr-awards-arrow { width: 34px; height: 34px; border: 1px solid var(--r-line); background: none; border-radius: 9px; }
+.hr-awards-now { display: flex; flex-direction: column; min-width: 0; }
+.hr-awards-now small { font-size: 11px; color: var(--r-muted); }
+.hr-awards-now strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.hr-awards-auto { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; }
+.hr-awards-seconds { display: inline-flex; align-items: center; gap: 4px; }
+.hr .hr-awards-seconds .hr-icon { border: 1px solid var(--r-line); background: none; }
+.hr-awards-value { min-width: 4ch; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hr-answered { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; box-sizing: border-box; border-radius: 14px; background: var(--r-card); border: 1px solid var(--r-line); }
 .hr-faces { display: flex; padding-right: 10px; } .hr-faces > * { margin-right: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-card); }
 .hr-answered strong { font-size: 14px; font-weight: 650; white-space: nowrap; }
@@ -164,6 +164,8 @@
 .hr-scores ol.scoreboard > li { counter-increment: hr-place; display: grid; grid-template-columns: 22px 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 40px; margin: 0; padding: 0 8px; border: 0; border-radius: 9px; background: none; font-size: 13px; }
 .hr-scores ol.scoreboard > li::before { content: counter(hr-place); font-size: 12px; font-weight: 700; color: var(--r-muted); font-variant-numeric: tabular-nums; }
 .hr-scores ol.scoreboard > li:first-child { background: color-mix(in srgb, var(--r-accent) 12%, transparent); }
+/* A team's row has no face: its name takes the face's column too. */
+.hr-scores ol.scoreboard > li > .score-name:nth-child(1) { grid-column: 2 / 4; }
 .hr-scores ol.scoreboard .score-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hr-scores ol.scoreboard .score-points { color: var(--r-text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hr-scores .scoreboard-compact > button { width: 100%; height: 34px; margin-top: 4px; border: 1px solid var(--r-line); border-radius: 9px; background: none; font-size: 13px; font-weight: 600; }
@@ -179,6 +181,43 @@
 .hr .hr-icon { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 7px; }
 .hr-players .player-tools { display: grid; gap: 8px; margin: 4px 8px 10px; padding: 10px; border: 1px solid var(--r-line); border-radius: 10px; }
 .hr-music { display: flex; flex-direction: column; gap: 12px; }
+/* The Music tab (board HostRoomRevealed): the song now in a card, the volume, then the game playlist with Play now. */
+.hr .host-music-panel { display: flex; flex-direction: column; gap: 14px; }
+.hr .hmp-now { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--r-text) 5%, transparent); }
+.hr .hmp-head, .hr .hmp-list li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hr .hmp-art { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--r-accent); color: var(--r-accent-ink); }
+.hr .hmp-art.is-small { width: 30px; height: 30px; border-radius: 8px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); }
+.hr .hmp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hr .hmp-text > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.hr .hmp-text > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--r-muted); }
+.hr .host-music-panel input[type=range].hmp-bar, .hr .host-music-panel .host-music-volume > input[type=range] { width: 100%; height: 14px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; appearance: none; background: none; cursor: pointer; }
+.hr .hmp-bar::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--r-accent) var(--bar-fill), color-mix(in srgb, var(--r-text) 14%, transparent) var(--bar-fill)); }
+.hr .hmp-bar::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--r-accent) var(--bar-fill), color-mix(in srgb, var(--r-text) 14%, transparent) var(--bar-fill)); }
+.hr .hmp-bar::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: var(--r-accent); opacity: 0; }
+.hr .hmp-bar:hover::-webkit-slider-thumb, .hr .hmp-bar:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.hr .hmp-bar::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--r-accent); }
+.hr .hmp-times { display: flex; justify-content: space-between; margin-top: -6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--r-muted); }
+.hr .hmp-buttons { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.hr .hmp-round { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--r-text) 8%, transparent); }
+.hr .hmp-round:hover:not(:disabled) { background: color-mix(in srgb, var(--r-text) 14%, transparent); }
+.hr .hmp-play { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--r-text); color: var(--r-card, var(--ui-bg)); }
+.hr .host-music-panel .host-music-volume { max-width: none; font-size: 12px; }
+.hr .host-music-panel .host-music-volume > span { color: var(--r-muted); }
+.hr .host-music-panel .host-music-volume { flex: none; display: grid; gap: 6px; }
+.hr .host-music-panel .host-music-volume > input[type=range] { --volume-rail: linear-gradient(to right, var(--r-accent) var(--volume-fill), color-mix(in srgb, var(--r-text) 14%, transparent) var(--volume-fill)); }
+.hr .host-music-panel .host-music-volume > input::-webkit-slider-thumb { background: var(--r-accent); }
+.hr .host-music-panel .host-music-volume > input::-moz-range-thumb { background: var(--r-accent); }
+.hr .hmp-list h3 { margin: 4px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--r-muted); }
+.hr .hmp-list ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.hr .hmp-list li { min-height: 44px; padding: 4px 8px; border-radius: 9px; }
+.hr .hmp-list li.is-now { background: color-mix(in srgb, var(--r-accent) 12%, transparent); }
+.hr .hmp-list li.is-now .hmp-art { color: var(--r-accent); }
+.hr .hmp-play-now { flex: none; height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 600; }
+.hr .host-music-panel .host-music-position { border-top: 1px solid var(--r-line); font-size: 13px; }
+.hr .host-music-panel .host-music-position > summary { color: var(--r-muted); }
+.hr .host-music-panel .host-music-seek input { height: 32px; padding: 0 8px; border: 1px solid var(--r-line); border-radius: 8px; background: transparent; color: inherit; }
+.hr .host-music-panel .host-music-seek .small-button { height: 32px; padding: 0 12px; border: 1px solid var(--r-line); border-radius: 8px; background: none; }
+.hr .hmp-play-now:hover:not(:disabled) { background: color-mix(in srgb, var(--r-text) 8%, transparent); }
 .hr-switch-row { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid color-mix(in srgb, var(--r-line) 60%, transparent); }
 .hr-switch-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 13px; font-weight: 500; }
 .hr-switch-text small { font-size: 11px; font-weight: 400; color: var(--r-muted); }
@@ -241,7 +280,7 @@
   .hr-body { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px 150px; overflow: auto; }
   .hr-main { display: contents; }
   .hr-main-head, .hr-desk-tools { display: none; }
-  .hr-screen { border-radius: 12px; }
+  .hr .hr-screen { border-radius: 12px; }
   .hr-answered { padding: 10px 12px; } .hr-faces > *:nth-child(n+6) { display: none; }
   .hr-chip { display: none; } .hr-waiting-short { display: inline; }
   .hr-side { order: 5; background: none; border: 0; min-height: auto; }
@@ -308,5 +347,3 @@
 .hr-conn-menu .conn-dot { width: 7px; height: 7px; box-shadow: none; }
 .hr-conn-menu .saving-spinner { transform: scale(.7); }
 .hr-conn-menu .popover-panel { top: 24px; left: 0; right: auto; z-index: 30; min-width: 260px; color: var(--r-text); }
-/* The shared screen in the frame has no connection of its own to show. */
-.hr-screen .room-connection { display: none !important; }

@@ -8,6 +8,7 @@ import { MoreMenu, TimeBox, type MenuItem, type TimerChange } from './round-tool
 import { HostTabs } from './host-tabs.js';
 import { ScreenFrame } from './screen-frame.js';
 import { HostBar } from './host-bar.js';
+import { AwardControls } from './award-controls.js';
 import './host-room.css';
 import { openFeedback } from '../../feedback/open-feedback.js';
 
@@ -23,10 +24,12 @@ export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'cl
  * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the app's (light or dark); only the shared screen in the frame wears the game's look.
  */
 export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, skipRoundCard, onReopen, onBreak, onLobby, onScores, screen, screenClass, screenStyle,
-  panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu }: {
+  panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu, clockOffset = 0 }: {
   state: RoomSnapshot; stage: Stage | null | undefined; remaining: number | null; disabled: boolean;
   /** The type of the host's action the server has not confirmed in time (it is kept and sent again), or null. */
   unconfirmed: string | null; onSaved: () => void;
+  /** The server's clock minus this device's (the end awards count on from the server's time). */
+  clockOffset?: number;
   connection: { ok: boolean; slow: boolean }; send: Send; onTimer: (change: TimerChange) => void;
   step: HostStep | null; skip: (() => void) | null;
   /** While a round card shows: takes it away on every screen. */
@@ -140,6 +143,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
         </div>
         <ScreenFrame className={screenClass} style={screenStyle}>{screen}</ScreenFrame>
         {answered}
+        {state.view.status === 'FINISHED' && <AwardControls state={state} clockOffset={clockOffset} onSaved={onSaved} onError={onError} />}
         <div className="hr-desk-tools">{tools}<p className="hr-hint">{hint}</p></div>
         {stage?.hostNotes && <details className="hr-notes" key={stage.id} open><summary>{t('notes')}<Icon name="chevron-down" size={14} /></summary><p tabIndex={0}>{stage.hostNotes}</p></details>}
         {panels}
@@ -211,6 +215,10 @@ function hintFor(state: RoomSnapshot, stage: Stage | null | undefined, step: Hos
   if (!stage) return '';
   if (step?.kind === 'close') return state.settings.autoClose ? t('hintAuto', { seconds: state.settings.autoCloseSeconds }) : stage.deadlineAt || stage.pausedRemainingMs != null ? t('hintTimer') : t('hintOpen');
   if (step?.kind === 'reveal') return t('hintClosed');
+  if (step?.kind === 'next' && stage.kind === 'whowrote' && stage.whoWrote && stage.whoWrote.index + 1 < stage.whoWrote.total) return t('hintNextCard', { number: stage.whoWrote.index + 2, total: stage.whoWrote.total });
+  if (step?.kind === 'next' && stage.kind === 'mostlikely' && stage.mostLikely && stage.mostLikely.index + 1 < stage.mostLikely.total) return t('hintNextCard', { number: stage.mostLikely.index + 2, total: stage.mostLikely.total });
+  if (step?.kind === 'next' && stage.kind === 'aboutplayer' && stage.aboutPlayer && stage.aboutPlayer.index + 1 < stage.aboutPlayer.total) return t('hintNextCard', { number: stage.aboutPlayer.index + 2, total: stage.aboutPlayer.total });
+  if (step?.kind === 'next' && stage.roundIntro?.auto && (stage.deadlineAt || stage.pausedRemainingMs != null)) return t('hintRoundMovesOn');
   if (step?.kind === 'next') return moreQuestions(stage) ? t('hintNextPart', { part: moreQuestions(stage)! })
     : stage.kind === 'info' || stage.kind === 'scoreboard' || stage.kind === 'answers' ? t('hintShow') : next ? t('hintNext', { name: next }) : t('hintEnd');
   return '';

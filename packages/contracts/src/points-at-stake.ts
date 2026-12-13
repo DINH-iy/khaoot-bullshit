@@ -39,6 +39,10 @@ export function pointsAtStake(stage: Record<string, unknown>): StakePoints | nul
     const list = Array.isArray(stage['placementMilli']) && stage['placementMilli'].length ? stage['placementMilli'] : STANDARD_PLACEMENT_MILLI;
     return round(stage['places'] ? firstPlace(stage['places']) : milli(list[0]), true);
   }
+  // Who wrote this?: a right guess (the author earns per player fooled).
+  if (stage['kind'] === 'whowrote') return round(milli(stage['awardMilli']), false) ?? round(milli(stage['foolMilli']), true);
+  if (stage['kind'] === 'mostlikely') return round(milli(stage['awardMilli']), false);
+  if (stage['kind'] === 'aboutplayer') return round(milli(stage['awardMilli']), false) ?? round(milli(stage['knownMilli']), true);
   if (stage['kind'] === 'vote') {
     const perVote = milli(stage['awardPerVoteMilli']); const bonus = firstPlace(stage['places']);
     return perVote > 0n || bonus > 0n ? { kind: 'vote', perVoteMilli: String(perVote), bonusMilli: bonus > 0n ? String(bonus) : null } : null;

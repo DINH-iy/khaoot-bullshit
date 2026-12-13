@@ -127,11 +127,12 @@ export function closestPointOnRoute(segments: Point[][], pointer: Point): { inde
 }
 
 // ---------- scene types ----------
-export type SceneType = 'intro' | 'info' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'answers' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
+export type SceneType = 'intro' | 'info' | 'round' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'answers' | 'whowrote' | 'aboutplayer' | 'mostlikely' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.
 export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint: string }[] = [
   { type: 'intro', icon: 'pennant' as const, get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
   { type: 'info', icon: 'film' as const, get name() { return t('tInfo'); }, get hint() { return t('hInfo'); } },
+  { type: 'round', icon: 'flag' as const, get name() { return t('tRound'); }, get hint() { return t('hRound'); } },
   { type: 'quiz', icon: 'quiz' as const, get name() { return t('tQuiz'); }, get hint() { return t('hQuiz'); } },
   { type: 'writing', icon: 'pen' as const, get name() { return t('tWriting'); }, get hint() { return t('hWriting'); } },
   { type: 'upload', icon: 'photo' as const, get name() { return t('tUpload'); }, get hint() { return t('hUpload'); } },
@@ -145,6 +146,9 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
   { type: 'end-teams', icon: 'log-out' as const, get name() { return t('tEndTeams'); }, get hint() { return t('hEndTeams'); } },
   { type: 'scoreboard', icon: 'bars' as const, get name() { return t('tScoreboard'); }, get hint() { return t('hScoreboard'); } },
   { type: 'points', icon: 'star' as const, get name() { return t('tPoints'); }, get hint() { return t('hPoints'); } },
+  { type: 'whowrote', icon: 'user-search' as const, get name() { return t('tWhoWrote'); }, get hint() { return t('hWhoWrote'); } },
+  { type: 'aboutplayer', icon: 'heart' as const, get name() { return t('tAboutPlayer'); }, get hint() { return t('hAboutPlayer'); } },
+  { type: 'mostlikely', icon: 'crown' as const, get name() { return t('tMostLikely'); }, get hint() { return t('hMostLikely'); } },
   { type: 'answers', icon: 'gallery-horizontal-end' as const, get name() { return t('tAnswers'); }, get hint() { return t('hAnswers'); } },
   { type: 'minigame', icon: 'game' as const, get name() { return t('tMinigame'); }, get hint() { return t('hMinigame'); } },
   { type: 'draw', icon: 'dice' as const, get name() { return t('tDraw'); }, get hint() { return t('hDraw'); } },
@@ -154,10 +158,15 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
 ];
 /** The add menu's tabs: every scene type is in exactly one group. */
 export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] = [
-  { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote'] },
+  { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote', 'whowrote', 'aboutplayer', 'mostlikely'] },
   { key: 'games', get name() { return t('gGames'); }, types: ['minigame', 'draw', 'draw-routes', 'duel', 'wheel'] },
-  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'info', 'scoreboard', 'points', 'answers', 'route', 'teams', 'end-teams'] },
+  { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'round', 'info', 'scoreboard', 'points', 'answers', 'route', 'teams', 'end-teams'] },
 ];
+/**
+ * A Round scene: an info scene that starts a new round (`newRound`) and is its intro. The round lasts until the next
+ * Round scene. Older games carried `newRound` on other scenes; their drafts were moved to Round scenes.
+ */
+export const isRoundScene = (stage: Stage | undefined) => stage?.kind === 'info' && Boolean(stage['newRound']);
 /** An End teams scene: a show scene after which the scenes that follow the teams are played alone again. */
 export const isEndTeamsScene = (stage: Stage | undefined) => stage?.kind === 'info' && stage['endTeams'] === true;
 /** A Pick teams scene whose later scenes play in its teams (until an End teams scene). */
@@ -277,6 +286,8 @@ function baseStage(type: SceneType, definition: Definition): Stage {
   switch (type) {
     case 'intro': return { key: 'main', kind: 'info', title: definition.title.slice(0, 120), prompt: t('nIntro'), durationMs: null };
     case 'info': return { key: 'main', kind: 'info', title: t('nInfoTitle'), prompt: t('nInfo'), durationMs: null };
+    // A Round scene (owner, 13 Dec 2026): the standard round graphic, on for 5 seconds, then the round goes on by itself.
+    case 'round': return { key: 'main', kind: 'info', title: t('nRoundTitle'), prompt: t('nRound'), durationMs: 5000, newRound: { auto: true } };
     case 'quiz': return { key: 'main', kind: 'collect', prompt: t('nQuiz'), durationMs: 20_000,
       input: { kind: 'choice', layout: 'tiles', options: [{ key: 'a', label: t('answerA') }, { key: 'b', label: t('answerB') }] },
       scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '10000' } };
@@ -301,6 +312,30 @@ function baseStage(type: SceneType, definition: Definition): Stage {
     case 'answers': {
       const source = definition.nodes.flatMap(node => node.stages.filter(isShowable).map(stage => ({ nodeKey: node.key, stageKey: stage.key }))).at(-1);
       return { key: 'main', kind: 'answers', prompt: t('nAnswers'), durationMs: null, sources: source ? [source] : [], layout: 'one', names: 'host' };
+    }
+    // Who wrote this? (owner, 13 Dec 2026): the last writing, upload or drawing round no vote uses yet, a card at a time;
+    // without one, answers given before the game.
+    case 'whowrote': {
+      const held = new Set(definition.nodes.flatMap(node => node.stages.flatMap(stage => {
+        const from = stage['source'] as Source | undefined; const list = stage.kind === 'whowrote' || stage.kind === 'aboutplayer' ? stage['sources'] as Source[] | undefined ?? [] : [];
+        return [...(from ? [from] : []), ...list].map(entry => `${entry.nodeKey}/${entry.stageKey}`);
+      })));
+      const source = definition.nodes.flatMap(node => node.stages.filter(isVotable).map(stage => ({ nodeKey: node.key, stageKey: stage.key })))
+        .filter(entry => !held.has(`${entry.nodeKey}/${entry.stageKey}`)).at(-1);
+      return { key: 'main', kind: 'whowrote', prompt: t('nWhoWrote'), durationMs: 20_000, sources: source ? [source] : [], ...(source ? {} : { beforeGame: true }), awardMilli: '5000', foolMilli: '2000' };
+    }
+    // Most likely to… (owner, 13 Dec 2026): three statements to start with, to change or add to.
+    case 'mostlikely': return { key: 'main', kind: 'mostlikely', prompt: t('nMostLikely'), durationMs: 20_000, statements: [t('likely1'), t('likely2'), t('likely3')], sources: [], awardMilli: '3000' };
+    // Quiz about a player (owner, 13 Dec 2026): the last writing round without points that nothing else uses yet, four
+    // options a card; without one, answers given before the game.
+    case 'aboutplayer': {
+      const held = new Set(definition.nodes.flatMap(node => node.stages.flatMap(stage => {
+        const from = stage['source'] as Source | undefined; const list = stage.kind === 'whowrote' || stage.kind === 'aboutplayer' ? stage['sources'] as Source[] | undefined ?? [] : [];
+        return [...(from ? [from] : []), ...list].map(entry => `${entry.nodeKey}/${entry.stageKey}`);
+      })));
+      const source = definition.nodes.flatMap(node => node.stages.filter(isTypedRound).map(stage => ({ nodeKey: node.key, stageKey: stage.key })))
+        .filter(entry => !held.has(`${entry.nodeKey}/${entry.stageKey}`)).at(-1);
+      return { key: 'main', kind: 'aboutplayer', prompt: t('nAboutPlayer'), durationMs: 20_000, sources: source ? [source] : [], ...(source ? {} : { beforeGame: true }), choices: 4, awardMilli: '5000', knownMilli: '2000' };
     }
     // A new Pick teams scene's later scenes play in its teams (owner, 12 Dec 2026); addScene adds its End teams scene.
     case 'teams': return { key: 'main', kind: 'teams', prompt: t('nTeams'), durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' }, follow: true };
@@ -332,8 +367,11 @@ export function withQuizKind(stage: Stage, kind: QuizKind): Stage {
   const correct = options !== input.options && scoring?.kind === 'correct-choice' ? { scoring: { ...scoring, correctChoiceKey: options![0]!.key } } : {};
   return { ...stage, ...correct, input: { ...input, options, layout: kind === 'list' ? 'list' : 'tiles' } };
 }
+type Source = { nodeKey: string; stageKey: string };
 /** A round whose answers a Show answers scene can show again: writing, upload, drawing or quiz. */
 export const isShowable = (stage: Stage) => stage.kind === 'collect' && ['text', 'media', 'drawing', 'choice'].includes((stage['input'] as { kind?: string } | undefined)?.kind ?? '');
+/** A writing round without points: what a quiz about a player asks about. */
+export const isTypedRound = (stage: Stage) => stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'text' && (stage['scoring'] as { kind?: string } | undefined)?.kind === 'none';
 export const isVotable = (stage: Stage) => stage.kind === 'collect' && ['text', 'media', 'drawing'].includes((stage['input'] as { kind?: string } | undefined)?.kind ?? '') && (stage['scoring'] as { kind?: string } | undefined)?.kind === 'none';
 export function uniqueKey(prefix: string, taken: Iterable<string>): string {
   const used = new Set(taken); let index = 1;
@@ -342,7 +380,7 @@ export function uniqueKey(prefix: string, taken: Iterable<string>): string {
 }
 
 // ---------- card text ----------
-const KIND_LABEL: Record<string, TextKeyOf<'editor-model'>> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams', answers: 'tAnswers' };
+const KIND_LABEL: Record<string, TextKeyOf<'editor-model'>> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams', answers: 'tAnswers', whowrote: 'tWhoWrote', aboutplayer: 'tAboutPlayer', mostlikely: 'tMostLikely' };
 export function stageLabel(stage: Stage): string {
   if (isDrawScene(stage)) return t('tDrawRoutes');
   if (isSharedDraw(stage)) return t('kDraw');
@@ -354,6 +392,8 @@ const seconds = (stage: Stage, short = false) => typeof stage.durationMs === 'nu
 function stageLine(stage: Stage): string {
   const timer = seconds(stage);
   if (isWheelScene(stage)) return t('spins');
+  if (isRoundScene(stage)) { const round = stage['newRound'] as { name?: string; final?: boolean; auto?: boolean };
+    return [round.final ? t('finalRound') : null, round.name, round.auto && typeof stage.durationMs === 'number' ? t('roundMovesOn', { seconds: Math.round(stage.durationMs / 1000) }) : t('roundWaits')].filter(Boolean).join(' · '); }
   if (stage.kind === 'info') return [seconds(stage, true), t('continues')].filter(Boolean).join(' · ');
   if (isDrawScene(stage)) return [t('drawLine', { count: ((stage['options'] as unknown[] | undefined) ?? []).length }), timer].filter(Boolean).join(' · ');
   if (stage.kind === 'route') {
@@ -367,6 +407,11 @@ function stageLine(stage: Stage): string {
     return [count, t(form?.formation === 'players' ? 'playersChoose' : form?.formation === 'host' ? 'hostDecidesLower' : 'atRandom')].join(' · ');
   }
   if (stage.kind === 'scoreboard') return t(stage['round'] === true ? 'tPoints' : 'scoreboard');
+  if (stage.kind === 'mostlikely') { const count = ((stage['statements'] as unknown[] | undefined) ?? []).length; const rounds = ((stage['sources'] as unknown[] | undefined) ?? []).length;
+    return [count ? t('statementsN', { count }) : null, rounds ? (rounds === 1 ? t('answersFromOne') : t('answersFrom', { count: rounds })) : null, timer].filter(Boolean).join(' · '); }
+  if (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') { const count = ((stage['sources'] as unknown[] | undefined) ?? []).length;
+    return [count ? (count === 1 ? t('answersFromOne') : t('answersFrom', { count })) : null, stage['beforeGame'] === true ? t('beforeGame') : null,
+      stage.kind === 'aboutplayer' ? t('choicesN', { count: Number(stage['choices'] ?? 4) }) : null, timer].filter(Boolean).join(' · '); }
   if (stage.kind === 'answers') { const count = ((stage['sources'] as unknown[] | undefined) ?? []).length; return count === 1 ? t('answersFromOne') : t('answersFrom', { count }); }
   if (stage.kind === 'minigame') {
     // A draw in one scene names its games ("Draw: Tap race, Cut the Line"), each with its own time.
@@ -384,13 +429,13 @@ export function cardText(definition: Definition, node: Node) {
   const first = node.stages[0]!;
   const incoming = definition.edges.filter(edge => edge.to === node.key);
   const viaOption = incoming.length === 1 && incoming[0]!.option ? optionsOf(definition.nodes.find(other => other.key === incoming[0]!.from)).find(option => option.key === incoming[0]!.option) : undefined;
-  const base = viaOption ? t('routeLabel', { option: viaOption.label }) : isWheelScene(first) ? t('tWheel') : isEndTeamsScene(first) ? t('tEndTeams') : stageLabel(first);
+  const base = viaOption ? t('routeLabel', { option: viaOption.label }) : isWheelScene(first) ? t('tWheel') : isEndTeamsScene(first) ? t('tEndTeams') : isRoundScene(first) ? t('tRound') : stageLabel(first);
   const label = incoming.length > 1 ? t('rejoin', { kind: stageLabel(first) }) : base;
   // An info card shows its title in the strip and its text below, like a slide.
   const title = first.prompt ?? node.key;
   const banner = first.kind === 'info' ? String(first.title ?? '') : null;
   const line = node.stages.length > 1 ? t('partsN', { count: node.stages.length, line: stageLine(first) }) : stageLine(first);
-  return { label, title: String(title), banner, line, kind: isWheelScene(first) ? 'wheel' : isEndTeamsScene(first) ? 'end-teams' : isDrawScene(first) || isSharedDraw(first) ? 'draw' : first.kind, input: (first['input'] as { kind?: string } | undefined)?.kind ?? null };
+  return { label, title: String(title), banner, line, kind: isWheelScene(first) ? 'wheel' : isEndTeamsScene(first) ? 'end-teams' : isRoundScene(first) ? 'round' : isDrawScene(first) || isSharedDraw(first) ? 'draw' : first.kind, input: (first['input'] as { kind?: string } | undefined)?.kind ?? null };
 }
 
 // ---------- layout and snapping ----------

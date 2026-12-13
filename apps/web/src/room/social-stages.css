@@ -107,7 +107,7 @@
 /* Shared screen: three across, a colour band on top, every member as a chip (STv_teams). */
 .room.q-screen .team-board { flex: 1; justify-content: center; gap: calc(20 * var(--qu)); }
 .room.q-screen .team-board .tb-hint { display: none; }
-.room.q-screen .team-board .tb-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(20 * var(--qu)); }
+.room.q-screen .team-board .tb-cards { display: grid; grid-template-columns: repeat(min(var(--teams, 3), 4), minmax(0, 1fr)); gap: calc(20 * var(--qu)); }
 .room.q-screen .team-board .tb-card { gap: calc(14 * var(--qu)); padding: calc(24 * var(--qu)); border-radius: min(calc(26 * var(--qu)), var(--r-radius)); box-shadow: inset 0 calc(6 * var(--qu)) 0 var(--team); }
 .room.q-screen .team-board .tb-head { align-items: baseline; }
 .room.q-screen .team-board .tb-dot { display: none; }
@@ -246,3 +246,59 @@
 .room .challenge-clock-note { color: var(--r-muted); font-size: clamp(1rem, 2.6vh, 1.5rem); font-weight: 600; }
 @keyframes challenge-clock-pulse { 50% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .room .challenge-clock[data-ending] .challenge-clock-time { animation: none; } }
+
+/* The team board's own title (the scene's heading is only for screen readers here): board STv_teams, SPhone_teams. */
+.room .team-board .tb-title { margin: 0; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; color: var(--r-text); }
+.room.q-screen .team-board .tb-title { text-align: center; font-size: calc(56 * var(--qf)); letter-spacing: -.01em; }
+.room.q-screen .team-board { justify-content: flex-start; padding-top: calc(10 * var(--qu)); }
+.room.q-screen .team-board .tb-cards { margin-top: auto; }
+.room.q-screen .team-board .tb-cards + * , .room.q-screen .team-board .tb-cards:last-child { margin-bottom: auto; }
+
+/* A phone picking its team: each team one big tile in its colour, like the answer tiles. */
+.room .team-board.is-phone { flex: 1; min-height: 0; gap: 14px; }
+.room .tb-tiles { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.room .tb-tile { position: relative; flex: 1 1 0; min-height: clamp(110px, 22vh, 190px); max-height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; margin: 0; padding: 18px 20px; box-sizing: border-box;
+  border: 0; border-radius: min(22px, var(--r-radius)); background: var(--team); color: var(--team-ink); text-align: left; font: inherit; box-shadow: inset 0 -5px 0 rgb(0 0 0 / .18); transition: transform .12s ease, opacity .2s ease; }
+.room button.tb-tile { cursor: pointer; }
+.room button.tb-tile:active:not(:disabled) { transform: scale(.98); }
+.room button.tb-tile:focus-visible { outline: 3px solid var(--r-text); outline-offset: 3px; }
+.room .tb-tile.mine { box-shadow: 0 0 0 4px var(--r-bg1, #000), 0 0 0 7px var(--team), inset 0 -5px 0 rgb(0 0 0 / .18); }
+.room .tb-tile.other { opacity: .55; }
+.room button.tb-tile:disabled:not(.mine) { opacity: .4; cursor: default; }
+.room button.tb-tile.mine:disabled { opacity: 1; }
+.room .tb-tile-name { font-size: calc(32px * var(--r-scale, 1)); font-weight: 900; line-height: 1; overflow-wrap: anywhere; }
+.room .tb-tile-foot { display: flex; align-items: center; gap: 10px; font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
+.room .tb-tile .tb-faces { display: flex; padding-right: 8px; }
+.room .tb-tile .tb-faces > .avatar { margin-right: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--team); }
+.room .tb-tile-mine { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px;
+  background: var(--team-ink); color: var(--team); font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; }
+.room .tb-tile-mine .app-icon { stroke-width: 3; }
+
+/* These are the teams: the shared screen's columns, each team in its colour with all its players. */
+.room .team-reveal { display: flex; flex-direction: column; align-items: stretch; gap: calc(36 * var(--qu, 1px)); flex: 1; min-height: 0; }
+.room .team-reveal .tr-title { margin: 0; text-align: center; font-size: calc(60 * var(--qf, 1px)); font-weight: 900; letter-spacing: -.01em; color: var(--r-text); }
+.room .team-reveal .tr-columns { display: grid; grid-template-columns: repeat(min(var(--teams, 2), 4), minmax(0, 1fr)); gap: calc(20 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
+.room .team-reveal .tr-column { display: flex; flex-direction: column; overflow: hidden; border-radius: min(calc(26 * var(--qu, 1px)), var(--r-radius)); background: color-mix(in srgb, var(--team) 16%, var(--r-surface));
+  animation: tr-rise .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--at) * 140ms); }
+.room .team-reveal .tr-column-head { display: flex; align-items: center; gap: calc(10 * var(--qu, 1px)); margin: 0; padding: calc(18 * var(--qu, 1px)) calc(24 * var(--qu, 1px)); background: var(--team); color: var(--team-ink); font-size: calc(36 * var(--qf, 1px)); font-weight: 900; }
+.room .team-reveal .tr-members { display: flex; flex-direction: column; gap: calc(12 * var(--qu, 1px)); margin: 0; padding: calc(20 * var(--qu, 1px)) calc(24 * var(--qu, 1px)) calc(24 * var(--qu, 1px)); list-style: none; }
+.room .team-reveal .tr-members > li { display: flex; align-items: center; gap: calc(12 * var(--qu, 1px)); font-size: calc(22 * var(--qf, 1px)); font-weight: 700; color: var(--r-text); }
+.room .team-reveal .tr-members .avatar { width: calc(40 * var(--qu, 1px)) !important; height: calc(40 * var(--qu, 1px)) !important; border-radius: 50%; }
+@keyframes tr-rise { from { opacity: 0; transform: translateY(calc(30 * var(--qu, 1px))) scale(.97); } }
+
+/* …and on a phone: only your own team, big, in its colour. */
+.room .team-reveal.is-phone { min-height: min(560px, 64vh); justify-content: center; align-items: center; gap: 16px; padding: 28px 22px; border-radius: min(24px, var(--r-radius)); background: var(--team, var(--r-surface)); color: var(--team-ink, var(--r-text)); text-align: center;
+  animation: tr-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+.room .team-reveal .tr-kicker { margin: 0; font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.room .team-reveal .tr-team { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; font-size: calc(54px * var(--r-scale, 1)); font-weight: 900; line-height: 1; overflow-wrap: anywhere; }
+.room .team-reveal .tr-team.tr-out { font-size: calc(28px * var(--r-scale, 1)); }
+.room .team-reveal .tr-emoji { font-size: .8em; }
+.room .team-reveal .tr-faces { display: flex; justify-content: center; padding-right: 10px; }
+.room .team-reveal .tr-faces > .avatar { margin-right: -10px; border-radius: 50%; box-shadow: 0 0 0 3px var(--team); }
+.room .team-reveal .tr-mates { margin: 0; max-width: 28ch; font-size: calc(15px * var(--r-scale, 1)); font-weight: 600; }
+
+/* Over a round that just made its teams: for a few seconds, then the round (a tap takes it away sooner). */
+.room .team-reveal-layer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(56 * var(--qu, 1px)); box-sizing: border-box; background: var(--r-bg1, #000); }
+.room.room-player .team-reveal-layer { padding: calc(var(--phone-top, 0px) + 16px) 16px calc(var(--phone-bottom, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { .room .team-reveal :is(.tr-column), .room .team-reveal.is-phone { animation: none; } }
+.room .team-reveal-layer > .team-reveal.is-phone { flex: 1; min-height: 0; }

@@ -65,6 +65,9 @@ Reasons used below:
 | Canvas › selected answer › toolbar | *Place freely* | *Place freely* while it lines up with the others, *Reset position* once it is placed | App behaviour: one button for the step that comes next. |
 | Canvas › size | 760 wide at 1440 × 900 | As large as the space next to the panels allows, as tall as the window leaves room for (at least 760) | Owner, 11 Dec 2026: the screen was too small on large monitors. |
 | Canvas › a question placed by hand | Free on the slide | Never above the head line (round chip, answered count, clock): it stops just under it, on the canvas and in the room | App behaviour: the board layout now also draws slides laid out by hand, and older placements were made without a head line. |
+| Canvas › selected item panel | X, Y, width and rotation fields in the panel (SceneCanvas, SceneCanvasAnswer, SceneCanvasPicture) | The panel says where to find them; the fields are in the *Position* menu in the bar above the canvas | Owner, 13 Dec 2026: placement controls leave the scene panel for one menu, for every scene type. |
+| Media tab (scene's own picture) | Placement, size and the words under the file | *Picture settings*: they are in the picture's own panel, opened by selecting it on the canvas | Owner, 13 Dec 2026: the panel was too cluttered; the picture works as a text does. A video or song keeps them in the field. |
+| Scene panel tabs | The media field on the *Content* tab | A *Media* tab after the first tab, with the scene's media and the pictures on the slide | Owner, 13 Dec 2026: media is something else than the question; Add media and selecting a picture open the tab. |
 | Canvas › text toolbar | *Reset* with a word | An icon with its name as a tooltip | The toolbar is one row on a narrow stage. |
 | Canvas › text toolbar | Over the canvas | It can cover the canvas tools row while a text near the top is selected | It follows the text; it moves away when nothing is selected. |
 | Text fields | A menu of their own on right-click | The browser's menu | App behaviour: copy, paste and spelling stay as people know them. |
@@ -302,7 +305,8 @@ Reasons used below:
 | Duel, head line | “Duel · Rock paper scissors” | “Duel · <the scene's question>” | The question names the duel. |
 | Challenge, phone | “Joris got 80 points” as the host gives them | Not shown while the round is open | Judgments are shown at the reveal. |
 | How it works, head line | “Minigame · Tap race” | The round's own line (as §17) | Same rule as question rounds. |
-| Pick teams, after the host confirms | — | Phones and the shared screen keep the teams read-only with “The teams are set. The round starts soon.” | The board shows only the forming step. |
+| Pick teams, after the host confirms | — | *These are the teams*: the shared screen shows every team as a column in its colour with all its players; a phone shows only “You're on team” and the team's name, big, on its colour. A round that makes its own teams shows the same for 5 seconds as it starts (a tap closes it). | The owner asked for it (13 Dec 2026): before, the screen hardly changed when the host started, so it felt like nothing happened. The board shows only the forming step. |
+| Pick teams, phone | A card per team with its colour dot, faces, names and *You're in this team* | Each team one big tile in its colour (like the answer tiles): its name, faces and count; your team ringed with *You're in this team*. When someone else makes the teams: only your own tile, and how the teams are made. | The owner asked for it (13 Dec 2026): the cards were too busy; the choice should read like the answer tiles. |
 | Pool duels, duel games being played | — | Keep their own screens | Head-to-head games are not part of page 18. |
 
 ## 19 Media stages

@@ -175,6 +175,39 @@ describe('timed stages', () => {
     await expect(w.host('stage.skipRoundCard', { stageRunId: two.id })).rejects.toBeTruthy();
   });
 
+  it('starts a round with a Round scene: no extra card, the round lasts until the next Round scene, and one that moves on by itself does', async () => {
+    const quizStage = (key: string) => ({ key, stages: [{ key: 'q', kind: 'collect', prompt: `Question ${key}`, durationMs: DURATION,
+      input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '1000' } }] });
+    const roundScene = (key: string, newRound: object, durationMs: number | null) => ({ key, stages: [{ key: 'main', kind: 'info', title: 'Round', prompt: 'Get ready!', durationMs, newRound }] });
+    const rounds = parseDefinition({ formatVersion: 1, title: 'Rounds', startNodeKey: 'r1',
+      nodes: [roundScene('r1', { name: 'Music' }, null), quizStage('one'), roundScene('r2', { final: true, auto: true }, 5000), quizStage('two')],
+      edges: [{ key: 'e1', from: 'r1', to: 'one' }, { key: 'e2', from: 'one', to: 'r2' }, { key: 'e3', from: 'r2', to: 'two' }] });
+    const w = await world(1, rounds);
+    const view = async () => (await readSessionView(prisma, w.player(0), w.f.sessionId)).stage!;
+    const latest = () => prisma.stageRun.findFirstOrThrow({ where: { sessionId: w.f.sessionId }, orderBy: { number: 'desc' } });
+    // The Round scene is the intro itself: round 1, no round card on top, and it waits for the host.
+    expect(await view()).toMatchObject({ kind: 'info', round: { number: 1, name: 'Music' }, roundIntro: {} });
+    expect((await view()).roundCardUntil).toBeUndefined();
+    w.advance(60_000); await w.sweep();
+    expect((await latest()).id).toBe(w.stageRunId);
+    await w.host('stage.advance', { stageRunId: w.stageRunId });
+    // The question after it stays in round 1, with its own clock (no card seconds).
+    const one = await latest();
+    expect(await view()).toMatchObject({ kind: 'collect', round: { number: 1, name: 'Music' } });
+    expect(one.deadlineAt!.getTime()).toBe(w.at() + DURATION);
+    await w.host('stage.close', { stageRunId: one.id }); await w.host('stage.reveal', { stageRunId: one.id }); await w.host('stage.advance', { stageRunId: one.id });
+    // The final round: round 2 (the name does not carry over), and it moves on by itself when its seconds are up.
+    const r2 = await latest();
+    expect(await view()).toMatchObject({ round: { number: 2, final: true }, roundIntro: { final: true, auto: true } });
+    w.advance(4000); await w.sweep();
+    expect((await latest()).id).toBe(r2.id);
+    w.advance(1000 + ACCEPTANCE_GRACE_MS + SETTLE_MS); await w.sweep();
+    expect(await latest()).toMatchObject({ nodeKey: 'two', status: 'ACTIVE' });
+    expect(await prisma.stageRun.findUniqueOrThrow({ where: { id: r2.id } })).toMatchObject({ status: 'CLOSED' });
+    // The scenes of the final round know it is the final one.
+    expect((await view()).round).toEqual({ number: 2, final: true });
+  });
+
   it('lets a challenge clock wait for the host: no clock when it opens, then Start the clock runs it and nothing waits any more', async () => {
     const hostClock = parseDefinition({ formatVersion: 1, title: 'Clock', startNodeKey: 'challenge', edges: [],
       nodes: [{ key: 'challenge', stages: [{ key: 'perform', kind: 'challenge', prompt: 'Sing!', durationMs: 60_000, maxAwardMilli: '5000', clockStart: 'host' }] }] });

@@ -1,8 +1,9 @@
 import { Dropdown } from '../ui/dropdown.js';
-import { useEffect, useState, type Ref } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
+import { createPortal } from 'react-dom';
 import type { RoomSnapshot } from '@party/contracts';
 import { Avatar } from '../players/avatar.js';
-import { sendPhoto } from '../players/look-builder.js';
+import { LookBuilder, sendPhoto } from '../players/look-builder.js';
 import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
 import { roomApi } from './api.js';
@@ -70,7 +71,8 @@ export function HostPhonePicker({ state, disabled, onError }: { state: RoomSnaps
 
 /**
  * One player's tools, opened from the ••• of a row in the host's Players tab (board HostRoomClosed): rename or a new
- * photo, remove their picture, and take them out of the room (or ban, for a signed-in person).
+ * photo, change their look in the character builder or give them a new random one, remove their picture, and take
+ * them out of the room (or ban, for a signed-in person).
  */
 export function PlayerTools({ player, state, disabled, send, onError }: {
   player: Player; state: RoomSnapshot; disabled: boolean; send: (type: string, extra: Record<string, unknown>) => void; onError: (message: string) => void;
@@ -82,17 +84,28 @@ export function PlayerTools({ player, state, disabled, send, onError }: {
     void roomApi(`/api/rooms/${sessionId}/revoke`, { playerId: player.id, ban }).catch(() => onError(h('revokeFailed')));
   };
   const [renaming, setRenaming] = useState(false);
+  // The character builder opens over the whole host screen (inside the room's root, which carries its styles).
+  const anchor = useRef<HTMLDivElement>(null); const [lookRoot, setLookRoot] = useState<HTMLElement | null>(null);
+  const randomLook = () => { if (confirm(hr('randomLookAsk', { name: player.displayName }))) send('player.moderate', { playerId: player.id, randomLook: true }); };
+  const lookSheet = lookRoot && createPortal(<div className="look-sheet" role="dialog" aria-modal="true" aria-labelledby="look-builder-heading"
+    onKeyDown={event => { if (event.key === 'Escape') setLookRoot(null); }}>
+    <LookBuilder initial={player.look} name={player.displayName} busy={disabled} sessionId={sessionId} playerId={player.id}
+      onCancel={() => setLookRoot(null)} onSave={look => { send('player.moderate', { playerId: player.id, look }); setLookRoot(null); }} />
+  </div>, lookRoot);
   // A menu as on board LobbyHostRequest; *Rename or new photo* opens the form in its place.
   if (renaming) return <div className="player-tools">
     <PlayerModeration key={player.id} player={player} disabled={disabled} sessionId={sessionId}
       change={fields => send('player.moderate', { playerId: player.id, ...fields })} onError={onError} />
   </div>;
-  return <div className="player-tools player-tools-menu" role="group" aria-label={hr('manage', { name: player.displayName })}>
+  return <div ref={anchor} className="player-tools player-tools-menu" role="group" aria-label={hr('manage', { name: player.displayName })}>
     <button type="button" onClick={() => setRenaming(true)}><Icon name="pencil" size={15} />{hr('renameMenu')}</button>
+    <button type="button" disabled={disabled} onClick={() => setLookRoot(anchor.current?.closest<HTMLElement>('main.room') ?? null)}><Icon name="palette" size={15} />{hr('lookMenu')}</button>
+    <button type="button" disabled={disabled} onClick={randomLook}><Icon name="dices" size={15} />{hr('randomLookMenu')}</button>
     {player.look.picture && <button type="button" disabled={disabled} onClick={() => send('player.removePicture', { playerId: player.id })}><Icon name="image" size={15} />{h('removePicture')}</button>}
     <span className="player-tools-sep" aria-hidden="true" />
     <button type="button" className="is-danger" disabled={disabled} aria-label={h('kickOut', { name: player.displayName })} onClick={() => kick(false)}><Icon name="log-out" size={15} />{hr('kickMenu')}</button>
     {player.canBan && <button type="button" className="is-danger" disabled={disabled} onClick={() => kick(true)}><Icon name="ban" size={15} />{hr('banMenu')}</button>}
+    {lookSheet}
   </div>;
 }
 
@@ -112,11 +125,12 @@ function PlayerModeration({ player, sessionId, disabled, change, onError, onBan 
     if (!disabled && !uploading && (rename || replace)) change({ ...(rename ? { displayName: name.trim() } : {}), ...(replace ? { photoId: replace } : {}) });
   }}>
     <label>{t('name')}<input value={name} maxLength={40} onChange={event => setName(event.target.value)} /></label>
-    <label>{look('choosePhoto')}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled || uploading} onChange={event => {
-      const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
-      setUploading(true); setPhotoId(undefined);
-      void sendPhoto(sessionId, file, player.id).then(setPhotoId).catch(() => onError(t('photoFailed'))).finally(() => setUploading(false));
-    }} /></label>
+    <label className="look-file moderation-photo">{uploading ? <Icon name="loader-circle" size={16} className="join-spinner" /> : <Icon name="image" size={16} />}{look(uploading ? 'sending' : 'choosePhoto')}
+      <input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled || uploading} onChange={event => {
+        const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+        setUploading(true); setPhotoId(undefined);
+        void sendPhoto(sessionId, file, player.id).then(setPhotoId).catch(() => onError(t('photoFailed'))).finally(() => setUploading(false));
+      }} /></label>
     {replace && <Avatar look={{ ...player.look, picture: { assetId: replace, kind: 'photo' } }} size={44} />}
     <div className="actions">
       <button type="submit" className="primary" disabled={disabled || uploading || (!rename && !replace)}>{t(replace ? 'replacePhoto' : 'saveName')}</button>

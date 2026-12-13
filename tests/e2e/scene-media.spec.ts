@@ -5,17 +5,17 @@ import { chooseOption, closeHostFold, openHostFold, removeForkedStyles, yourGame
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 
-// The host's music controls: *Music controls* behind *Change* on the lobby's music check, and in the Music tab during the game.
+// The host's music controls: inline behind *Change* on the lobby's music check, and in the Music tab during the game (no dialog).
 const lobbyMusic = (page: Page) => page.getByRole('listitem').filter({ hasText: /^Music (plays|is off)/ }).getByRole('button', { name: 'Change' });
 async function openHostMusic(page: Page) {
   if (await lobbyMusic(page).isVisible()) {
     if (await lobbyMusic(page).getAttribute('aria-expanded') !== 'true') await lobbyMusic(page).click();
   } else await page.getByRole('tab', { name: 'Music', exact: true }).click();
-  await page.getByRole('button', { name: 'Music controls', exact: true }).click();
-  return page.getByRole('dialog', { name: 'Music controls' });
+  const panel = page.locator('.host-music-panel');
+  await expect(panel).toBeVisible();
+  return panel;
 }
 async function closeHostMusic(page: Page) {
-  await page.getByRole('dialog', { name: 'Music controls' }).getByRole('button', { name: 'Close', exact: true }).click();
   // Only in the lobby (in a game the Music tab stays as it is); isVisible does not wait for it.
   if (await lobbyMusic(page).isVisible() && await lobbyMusic(page).getAttribute('aria-expanded') === 'true') await lobbyMusic(page).click();
 }
@@ -54,7 +54,7 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await languages.locator('.tr-row').filter({ hasText: 'Which planet has the most known moons?' }).getByRole('textbox').fill('Welke planeet heeft de meeste bekende manen?');
   await languages.locator('.tr-row').filter({ has: page.getByText('Saturn', { exact: true }) }).getByRole('textbox').fill('Saturnus');
   await languages.getByRole('button', { name: 'Close' }).first().click();
-  await page.locator('.scene-props').getByRole('tab', { name: /^(Content|Question)$/ }).click();
+  await page.locator('.scene-props').getByRole('tab', { name: 'Media', exact: true }).click();
   const field = page.getByRole('group', { name: 'Picture, video or song' });
   await field.getByRole('button', { name: /^Add (media|a picture)/ }).click();
   await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Add YouTube video' }).click();
@@ -179,32 +179,38 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await library.getByRole('listitem').filter({ hasText: 'Eiffel tower.png' }).getByRole('button').click();
   await library.getByRole('button', { name: 'Use this', exact: true }).click();
   await expect(canvas.locator('.stage-media.image img')).toBeVisible();
+  // A picture's settings are in its own panel, as for a text (owner, 13 Dec 2026); the media field leads there.
+  await field.getByRole('button', { name: 'Picture settings' }).click();
+  const settings = page.locator('.scene-props .item-panel');
+  await expect(settings.getByRole('heading', { name: 'Picture' })).toBeVisible();
+  await expect(field).toHaveCount(0);
   await page.setViewportSize({ width: 1180, height: 900 });
   const position = () => canvas.locator('.scene-composition-body').evaluate(node => {
     const copy = node.querySelector('.composition-copy')!.getBoundingClientRect();
     const media = node.querySelector('.composition-media')!.getBoundingClientRect();
     return { copyLeft: copy.left, copyRight: copy.right, mediaLeft: media.left, mediaRight: media.right };
   });
-  await field.getByRole('button', { name: 'Right of the text' }).click();
+  await settings.getByRole('button', { name: 'Right of the text' }).click();
   await expect.poll(async () => { const result = await position(); return result.mediaLeft - result.copyRight; }).toBeGreaterThan(0);
-  await field.getByRole('button', { name: 'Left of the text' }).click();
+  await settings.getByRole('button', { name: 'Left of the text' }).click();
   await expect.poll(async () => { const result = await position(); return result.copyLeft - result.mediaRight; }).toBeGreaterThan(0);
   const sizes = [];
   for (const size of ['compact', 'standard', 'wide']) {
-    await chooseOption(field.getByLabel('Media size'), size);
+    await chooseOption(settings.getByLabel('Media size'), size);
     sizes.push((await canvas.locator(`.media-${size} .composition-media`).boundingBox())!.width);
   }
   expect(sizes[0]).toBeLessThan(sizes[1]!);
   expect(sizes[1]).toBeLessThan(sizes[2]!);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await field.getByRole('button', { name: 'Above the text' }).click();
-  await chooseOption(field.getByLabel('Media size'), 'wide');
+  await settings.getByRole('button', { name: 'Above the text' }).click();
+  await chooseOption(settings.getByLabel('Media size'), 'wide');
   await expect(canvas.locator('.media-above.media-wide .composition-media')).toBeVisible();
   expect((await canvas.locator('.stage-media.image img').boundingBox())!.width).toBeGreaterThan(100);
   const devices = page.getByRole('group', { name: 'Preview device' });
   await devices.getByRole('button', { name: 'Phone', exact: true }).click();
   await expect(page.locator('.scene-stage .phone-screen .media-above.media-wide .stage-media img')).toBeVisible();
   await devices.getByRole('button', { name: 'Shared screen', exact: true }).click();
+  await settings.getByRole('button', { name: /^Back to / }).click();
   await expect(field).toContainText('Shows on the shared screen and the phones.');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
   // The library lists it; a file a game uses cannot be removed.
@@ -233,30 +239,38 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   const copy = (await canvas.locator('.composition-copy').boundingBox())!;
   const frame = (await object.boundingBox())!;
   await drag(move, (x, y) => [x, y + copy.y + copy.height - frame.y + frame.height]);
-  await expect(field.getByRole('button', { name: 'Below the text' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(settings.getByRole('button', { name: 'Below the text' })).toHaveAttribute('aria-pressed', 'true');
   await move.press('ArrowUp');
-  await expect(field.getByRole('button', { name: 'Above the text' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(settings.getByRole('button', { name: 'Above the text' })).toHaveAttribute('aria-pressed', 'true');
   await object.click();
   await drag(resize, (x, y) => [x - 105, y - 60]);
-  const width = field.getByRole('spinbutton', { name: 'Image width (%)' });
+  // Its width and turn as numbers: in the Position menu above the canvas.
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
+  const placement = page.getByRole('dialog', { name: 'Position' });
+  await expect(placement.getByRole('combobox', { name: 'Item' })).toContainText('Picture');
+  const width = placement.getByRole('spinbutton', { name: 'Picture width (%)' });
   await expect(width).toHaveValue(/^\d+$/);
   await width.fill('56');
   await width.press('Enter');
   await expect(canvas.locator('.scene-composition')).toHaveCSS('--image-width', '56%');
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
   await object.click();
   const box = (await object.boundingBox())!;
   await drag(rotate, (x, y) => {
     const radius = box.y + box.height / 2 - y;
     return [x + radius * Math.sin(Math.PI / 12), box.y + box.height / 2 - radius * Math.cos(Math.PI / 12)];
   });
-  const rotation = field.getByRole('spinbutton', { name: 'Rotation (degrees)' });
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
+  const rotation = placement.getByRole('spinbutton', { name: 'Rotation (degrees)' });
   await expect(rotation).toHaveValue('15');
+  await page.getByRole('button', { name: 'Position', exact: true }).click();
   await expect(object).toHaveCSS('rotate', '15deg');
   await page.screenshot({ path: testInfo.outputPath('picture-handles.png') });
   // Words with the picture: what it shows (for screen readers) and a caption under it on every screen.
   await page.getByLabel('Describe the picture (for screen readers)').fill('The Eiffel tower at night');
   await page.getByLabel('Caption (shown under it on every screen)').fill('Paris, 1889');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+  await settings.getByRole('button', { name: /^Back to / }).click();
   await field.getByRole('button', { name: /^Add (media|a picture)/ }).click();
   await expect(library.getByText('In this scene', { exact: true })).toBeVisible();
   await expect(library.getByRole('complementary', { name: 'Details' }).getByLabel('Credit', { exact: true })).toBeVisible();
@@ -571,7 +585,7 @@ test('background playlist advances in order, repeats, and follows the scene and 
   await expect(music).toHaveJSProperty('paused', false);
   await closeHostFold(page);
   const controls = await openHostMusic(page);
-  await expect(controls).toContainText('Music plays on this screen.');
+  await expect(controls).toContainText('on this screen');
   await expect(controls.getByRole('slider', { name: 'Track position' })).toBeVisible();
   await controls.getByRole('button', { name: 'Pause music' }).click();
   await expect(music).toHaveJSProperty('paused', true);
@@ -579,6 +593,14 @@ test('background playlist advances in order, repeats, and follows the scene and 
   await expect(music).toHaveAttribute('src', `/api/media/${next.id}`);
   await controls.getByRole('button', { name: 'Previous track' }).click();
   await expect(music).toHaveAttribute('src', `/api/media/${song.id}`);
+  // The game playlist under it: the song playing says so, any other plays with *Play now*.
+  await expect(controls.getByRole('listitem').filter({ hasText: 'Playing now' })).toHaveCount(1);
+  await controls.getByRole('button', { name: 'Play now' }).click();
+  await expect(music).toHaveAttribute('src', `/api/media/${next.id}`);
+  await controls.getByRole('button', { name: 'Previous track' }).click();
+  await expect(music).toHaveAttribute('src', `/api/media/${song.id}`);
+  await controls.getByRole('button', { name: 'Pause music' }).click();
+  await expect(music).toHaveJSProperty('paused', true);
   await controls.getByText('Exact position', { exact: true }).click();
   await controls.getByRole('spinbutton', { name: 'Seconds' }).fill('0.5');
   await controls.getByRole('button', { name: 'Seek to' }).click();
@@ -933,9 +955,8 @@ test('the host mixes scene music on the shared display and the scene song stops 
     await expect.poll(async () => await start.isVisible() || await track(background).evaluate(element => !(element as HTMLAudioElement).paused)).toBe(true);
     if (await start.isVisible()) await start.click();
     let controls = await openHostMusic(page);
-    await expect(controls).toContainText('Music plays on the connected shared screen.');
+    await expect(controls).toContainText('on the shared screen');
     await expect(controls.getByRole('slider', { name: 'Track position' })).toBeVisible();
-    await expect(controls.locator('.audio-waveform path')).toBeVisible();
     await expect.poll(async () => Number(await controls.getByRole('slider', { name: 'Track position' }).inputValue())).toBeGreaterThan(1);
     await controls.screenshot({ path: testInfo.outputPath('host-music-controls.png') });
     const desktop = page.viewportSize()!;
@@ -1004,7 +1025,7 @@ test('the host mixes scene music on the shared display and the scene song stops 
     expect(rejected.ok()).toBe(false);
 
     controls = await openHostMusic(page);
-    await expect(controls.locator('.audio-track-name')).toHaveText('Scene song');
+    await expect(controls.locator('.hmp-title')).toHaveText('Scene song');
     await controls.getByRole('button', { name: 'Pause music' }).click();
     await expect(track(background)).toHaveJSProperty('paused', true);
     await expect(track(sceneSong)).toHaveJSProperty('paused', true);

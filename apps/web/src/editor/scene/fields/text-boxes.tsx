@@ -3,9 +3,8 @@ import { LengthCounter } from '../../controls/length-counter.js';
 import { useScenePlaceAwards } from '../../../presentation/scene-place-awards.js';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { MAX_ANSWER_LABEL_LENGTH, MAX_SCENE_TEXT_BOXES, MAX_SCENE_TEXT_LENGTH, MAX_SCENE_TEXT_LINES, MAX_SCENE_TITLE_LENGTH, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_ALIGNMENTS, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_SIZES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_WRAPS, type SceneCharacterStyle, type SceneTextBoxLayout, type SceneTextBoxPlacement, type SceneTextMark, type SceneTextStyle } from '@party/contracts';
+import { MAX_ANSWER_LABEL_LENGTH, MAX_SCENE_TEXT_BOXES, MAX_SCENE_TEXT_LENGTH, MAX_SCENE_TEXT_LINES, MAX_SCENE_TITLE_LENGTH, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_ALIGNMENTS, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_SIZES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_WRAPS, type SceneCharacterStyle, type SceneTextBoxLayout, type SceneTextMark, type SceneTextStyle } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
-import { slidePercent } from '../../../presentation/slide-object.js';
 import { lastTextBoxRow, placeTextBoxes } from '../../../presentation/scene-text-layout.js';
 import { PlaceholderFieldsContext, SceneTextContent, sceneTextProps } from '../../../presentation/scene-text.js';
 import { placeholderRanges } from '@party/contracts';
@@ -21,19 +20,18 @@ import { useCanvasActions } from '../canvas-actions.js';
 import { resetSceneLayout } from '../layout-reset.js';
 import { Icon } from '../../../presentation/icons.js';
 import { uniqueKey, withRemappedText, type Stage } from '../../model.js';
-import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
+import { hasSlideTimer, sceneTimerStyle, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
 
 const presets = ['blank', 'heading', 'instructions', 'points'] as const;
 type Preset = typeof presets[number];
 export const fontNames = { system: 'fSystem', rounded: 'fRounded', serif: 'fSerif', slab: 'fSlab', mono: 'fMono', condensed: 'fCondensed', playful: 'fPlayful', elegant: 'fElegant' } as const;
 
 const MORE_KEY = 'party.editor.textTools';
-export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measurePlacement, readOnly }: {
+export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readOnly }: {
   stage: Stage;
   readOnly: boolean;
   selectedTarget: SceneContentTarget;
   onSelect: (target: SceneContentTarget) => void;
-  measurePlacement: (key: string) => SceneTextBoxPlacement | undefined;
   edit: (change: (stage: Stage) => Stage, field: string) => void;
 }) {
   const t = useTexts('scene-text-boxes');
@@ -46,13 +44,10 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
   const selected = boxes.find(box => selectedTarget === `box:${box.key}`);
   const primaryTarget = selectedTarget === 'titleStyle' && stage.kind === 'info' ? 'titleStyle' : 'promptStyle';
   const target = selected ? `box:${selected.key}` as const : primaryTarget;
-  const primaryPlacement = selected ? undefined : primaryTextPlacement(stage, primaryTarget);
   const timerAvailable = hasSlideTimer(stage);
   const timerSelected = !readOnly && timerAvailable && selectedTarget === 'timer';
   const contentTarget = timerSelected ? 'timer' : target;
-  const timerPosition = timerSelected ? sceneTimerPlacement(stage) : undefined;
-  const placement = timerSelected ? timerPosition : selected?.placement ?? primaryPlacement;
-  const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' || stage.kind === 'answers' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice' ? 'lQuiz' : 'lQuestion');
+  const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' || stage.kind === 'answers' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice' ? 'lQuiz' : 'lQuestion');
   const primaryField = target === 'titleStyle' ? 'title' : 'prompt';
   const textLabel = selected ? t('box', { number: boxes.indexOf(selected) + 1 }) : primaryField === 'title' ? fields('title') : promptLabel;
   const textValue = selected ? (selected.source === 'places' ? pointsText : selected.text) : String(stage[primaryField] ?? '');
@@ -89,34 +84,6 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
   const setLayout = (patch: SceneTextBoxLayout) => {
     if (!selected) return;
     edit(current => updateBoxLayout(current, selected.key, patch), `layout-${selected.key}`);
-  };
-  const setPlacement = (key: keyof SceneTextBoxPlacement | 'rotation', value: number | undefined) => {
-    if (timerSelected) {
-      const measured = placement ?? measurePlacement('timer') ?? { x: 12, y: 25, width: 15 };
-      if (value === undefined && (key !== 'rotation' || timerPosition?.rotation === undefined)) return;
-      edit(current => placeSceneTimer(current, { ...measured, [key]: value }), 'timer-placement');
-      return;
-    }
-    if (value === undefined) {
-      if (key === 'rotation' && selected) setLayout({ rotation: undefined });
-      else if (key === 'rotation' && primaryPlacement) edit(current => placePrimaryText(current, primaryTarget,
-        { ...primaryPlacement, rotation: undefined }), `${primaryTarget}-placement`);
-      return;
-    }
-    if (key === 'rotation' && selected) { setLayout({ rotation: value }); return; }
-    const measured = placement ?? measurePlacement(target) ?? {
-      x: slidePercent(100 * ((position?.column ?? 1) - 1 + width / 2) / SCENE_TEXT_GRID_COLUMNS),
-      y: selected ? slidePercent(45 + ((position?.row ?? 1) - 1) * 7) : primaryTarget === 'titleStyle' ? 15 : 30,
-      width: slidePercent(100 * width / SCENE_TEXT_GRID_COLUMNS, 2),
-    };
-    const next = { ...measured, [key]: value };
-    if (selected) edit(current => placeSlideTextBox(current, selected.key, next), `layout-${selected.key}`);
-    else edit(current => placePrimaryText(current, primaryTarget, next), `${primaryTarget}-placement`);
-  };
-  const restoreAutomatic = () => {
-    if (timerSelected) edit(current => placeSceneTimer(current), 'timer-placement');
-    else if (selected) edit(current => placeSlideTextBox(current, selected.key, undefined), `layout-${selected.key}`);
-    else edit(current => placePrimaryText(current, primaryTarget), `${primaryTarget}-placement`);
   };
   const arrange = (count: number) => edit(current => {
     let index = 0;
@@ -181,17 +148,7 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, measu
         <Icon name="rotate-ccw" size={14} />{tools('resetLayout')}</button>}
     </div>}
     {!readOnly && (targets.length > 1 || formatting) && <label>{t('edit')}<Dropdown label={t('edit')} value={contentTarget} onChange={value => onSelect(value as SceneContentTarget)} options={targets} /></label>}
-      {!readOnly && <div className="slide-position-values">
-        <label>{t('horizontalPosition')}<NumberSetting live key={contentTarget} value={placement?.x} min={0} max={100} step={0.1}
-          placeholder={t('auto')} onChange={value => setPlacement('x', value)} /></label>
-        <label>{t('verticalPosition')}<NumberSetting live key={contentTarget} value={placement?.y} min={0} max={100} step={0.1}
-          placeholder={t('auto')} onChange={value => setPlacement('y', value)} /></label>
-        <label>{t(timerSelected ? 'timerWidth' : 'preciseWidth')}<NumberSetting live key={contentTarget} value={placement?.width} min={2} max={100} step={0.1}
-          placeholder={t('auto')} onChange={value => setPlacement('width', value)} /></label>
-        <label>{t('rotation')}<NumberSetting live key={contentTarget} value={selected?.layout?.rotation ?? (timerSelected ? timerPosition?.rotation : primaryPlacement?.rotation)} min={-180} max={180} placeholder="0"
-          onChange={value => setPlacement('rotation', value)} /></label>
-      </div>}
-      {!readOnly && placement && <button type="button" className="small-button" onClick={restoreAutomatic}>{t('automaticLayout')}</button>}
+      {/* Where it sits on the slide: the Position menu above the canvas. */}
     {!readOnly && !timerSelected && formatting && <div className="canvas-text-tools canvas-text-format" role="group" aria-label={t('format')}>
       {placed.length > 1 && <Dropdown className="canvas-layout-wide" label={t(placed.length === boxes.length ? 'arrange' : 'arrangeAutomatic')} placeholder={t(placed.length === boxes.length ? 'arrange' : 'arrangeAutomatic')} value="" onChange={value => arrange(Number(value))}
         options={Array.from({ length: MAX_SCENE_TEXT_BOXES }, (_, index) => ({ value: String(index + 1), label: t('columns', { count: index + 1 }) }))} />}

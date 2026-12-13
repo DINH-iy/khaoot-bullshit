@@ -443,9 +443,9 @@
 .room .finale .finale-stat { color: var(--r-muted); font-family: var(--r-font); font-size: clamp(.95rem, calc(2.4 * var(--vw, 1vw)), 1.4rem); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .room .finale .finale-value { color: var(--r-muted); font-weight: 400; }
 .finale-heading-count { font-variant-numeric: tabular-nums; }
-.room .finale-dots { flex-wrap: wrap; justify-content: center; gap: 8px; }
-.room .finale-dots button { width: auto; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: 13px; font-weight: 600; }
-.room .finale-dots button[aria-pressed=true] { background: var(--r-text); color: var(--r-bg2, #111); }
+.room .finale-dots { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.room .finale-dots :is(button, li) { display: inline-flex; align-items: center; width: auto; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: 13px; font-weight: 600; }
+.room .finale-dots :is(button[aria-pressed=true], li[aria-current=true]) { background: var(--r-text); color: var(--r-bg2, #111); }
 /* A phone: your own result first (RPhone_finale). */
 .finale-own { display: grid; justify-items: center; gap: 10px; width: 100%; padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); }
 .finale-own > p { margin: 0; }
@@ -478,7 +478,7 @@
 .room.f-screen .finale .finale-value { font-size: calc(24 * var(--qf)); }
 .room.f-screen .finale-nav { display: none; }
 .room.f-screen .finale-dots { flex: none; gap: calc(10 * var(--qu)); margin-bottom: calc(-6 * var(--qu)); }
-.room.f-screen .finale-dots button { height: calc(30 * var(--qu)); padding: 0 calc(12 * var(--qu)); font-size: calc(13 * var(--qf)); }
+.room.f-screen .finale-dots :is(button, li) { height: calc(30 * var(--qu)); padding: 0 calc(12 * var(--qu)); font-size: calc(13 * var(--qf)); }
 /* The podium. */
 .room.f-screen .finale-podium { justify-content: flex-end; gap: 0; margin-top: 0; }
 .finale-podium-title { flex: none; margin: calc(-10 * var(--qu)) 0 auto; font-family: var(--r-heading-font); font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
@@ -565,3 +565,23 @@
 .room .room-wheel-still { justify-self: center; align-self: center; width: min(calc(40 * var(--dvh, 1dvh)), 46%); margin: 1.5% auto 0; }
 .room .room-wheel-still .wheel-frame { width: 100%; }
 .room .room-wheel-still .wheel-disc { box-shadow: none; }
+/* Answers from before the game (Who wrote this?): the format, the upload, and who is in it. */
+.before-answers { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border-radius: 9px; border: 1px solid var(--r-line); }
+.before-answers h3 { margin: 0; font-size: .95rem; }
+.before-answers .hint { margin: 0; font-size: .85rem; }
+.before-answers-example { width: 100%; border-collapse: collapse; font-size: .8rem; table-layout: fixed; }
+.before-answers-example :is(th, td) { padding: 4px 6px; border: 1px solid var(--r-line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.before-answers-example th { font-weight: 700; background: color-mix(in srgb, var(--r-text) 6%, transparent); }
+.before-answers-rules { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
+.before-answers .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.before-answers-loaded { display: grid; gap: 6px; }
+.before-answers-loaded p { margin: 0; }
+.before-answers-names { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .88rem; }
+.before-answers-names li { display: flex; align-items: center; gap: 8px; }
+.before-answers-names li > span:first-of-type { font-weight: 600; }
+.before-answers-names li[data-matched] .app-icon { color: var(--r-ok); }
+/* The library's spreadsheets of answers, to pick one: name and count, Use on the right. */
+.before-answers-library ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; }
+.before-answers-library li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--r-line); border-radius: 8px; }
+.before-answers-sheet { display: grid; flex: 1; min-width: 0; font-size: .88rem; }
+.before-answers-sheet strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

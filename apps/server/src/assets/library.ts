@@ -5,7 +5,7 @@ import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
+import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, SheetUploadSchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { GameMediaKind, PrismaClient } from '../generated/prisma/client.js';
 import type { OwnerAccess } from '../hosting/owner-access.js';
@@ -13,6 +13,7 @@ import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/secu
 import { downloadGoogleFont, FONT_UPLOAD, googleFontFamily } from './fonts.js';
 import { withMp3, youtubeAudioSource } from './audio-tools.js';
 import { libraryUsage, lockMediaLibrary } from './usage.js';
+import { addSheet, answerSheets, answersWithIds } from './sheets.js';
 import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
 // The media library (contracts/media.ts): the owner and editors upload pictures, videos and songs,
@@ -64,8 +65,8 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
   let audioJobActive = false;
   const idParam = (request: FastifyRequest) => { const id = GameIdSchema.safeParse((request.params as { id?: string }).id); roomAssert(id.success, 'INVALID_COMMAND'); return id.data; };
   const used = async () => (await client.gameMedia.aggregate({ where: { removedAt: null }, _sum: { byteSize: true } }))._sum.byteSize ?? 0;
-  const item = (row: { id: string; kind: GameMediaKind; name: string; credit: string | null; contentType: string; byteSize: number; createdAt: Date }) =>
-    LibraryItemSchema.parse({ id: row.id, kind: row.kind.toLowerCase(), name: row.name, credit: row.credit, contentType: row.contentType, byteSize: row.byteSize, createdAt: row.createdAt.toISOString() });
+  const item = (row: { id: string; kind: GameMediaKind; name: string; credit: string | null; contentType: string; byteSize: number; createdAt: Date }, answers?: number) =>
+    LibraryItemSchema.parse({ id: row.id, kind: row.kind.toLowerCase(), ...(answers ? { answers } : {}), name: row.name, credit: row.credit, contentType: row.contentType, byteSize: row.byteSize, createdAt: row.createdAt.toISOString() });
   const fontResult = ({ id, name, alreadyPresent }: FontUploadResult) => FontUploadResultSchema.parse({ id, name, alreadyPresent });
 
   async function addFile(source: Readable, name: string, personId: string | null, credit: string | null = null, { font = false, audioOnly = false, youtubeVideoId }: {
@@ -113,9 +114,11 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
   app.get('/api/host/media', async (request, reply) => {
     try {
       await owner.requireEditor(request);
-      const [rows, usage] = await Promise.all([
-        client.gameMedia.findMany({ where: { removedAt: null, kind: { not: 'FONT' } }, orderBy: { createdAt: 'desc' }, take: 1000 }), libraryUsage(client)]);
-      return { ok: true, data: MediaLibrarySchema.parse({ items: rows.map(row => ({ ...item(row), gameIds: usage.byMedia.get(row.id) ?? [] })),
+      // A spreadsheet's answers stay on the server: the list only says how many.
+      const [rows, usage, sheets] = await Promise.all([
+        client.gameMedia.findMany({ where: { removedAt: null, kind: { not: 'FONT' } }, omit: { answers: true }, orderBy: { createdAt: 'desc' }, take: 1000 }), libraryUsage(client), answerSheets(client)]);
+      const answers = new Map(sheets.map(sheet => [sheet.id, sheet.answers]));
+      return { ok: true, data: MediaLibrarySchema.parse({ items: rows.map(row => ({ ...item(row, answers.get(row.id)), gameIds: usage.byMedia.get(row.id) ?? [] })),
         games: usage.games, usedBytes: await used(), limitBytes: LIBRARY_LIMITS.total }) };
     } catch (error) { return owner.fail(reply, error); }
   });
@@ -175,6 +178,21 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
     finally { if (counted) active--; }
   });
 
+  // A spreadsheet of answers given before the game (Who wrote this?): the browser reads the file and sends it with its answers.
+  app.post('/api/host/media/sheet', { bodyLimit: 4 * 1024 * 1024 }, async (request, reply) => {
+    let counted = false;
+    try {
+      const editor = await owner.requirePermission(request, 'media.manage', 'edit');
+      const input = SheetUploadSchema.safeParse(request.body); roomAssert(input.success, 'INVALID_COMMAND');
+      roomAssert(active < MAX_ACTIVE_UPLOADS && limiter.allow(`library:${editor.personId ?? 'owner'}`, 30), 'RATE_LIMITED'); active++; counted = true;
+      const answers = answersWithIds(input.data.entries);
+      const row = await addSheet(client, directory, { name: cleanName(input.data.file.name), bytes: Buffer.from(input.data.file.data, 'base64'), answers, personId: editor.personId });
+      app.log.info({ event: 'library_media_added', kind: 'SHEET', byteSize: row.byteSize }, 'Media added to the library');
+      return { ok: true, data: item(row, answers.length) };
+    } catch (error) { return owner.fail(reply, error); }
+    finally { if (counted) active--; }
+  });
+
   app.post('/api/host/media/youtube', async (request, reply) => {
     try {
       const editor = await owner.requirePermission(request, 'media.manage', 'edit');
@@ -222,7 +240,7 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       const changed = await client.gameMedia.updateMany({ where: { id, removedAt: null, kind: { not: 'FONT' } }, data: {
         ...(parsed.data.name !== undefined ? { name: cleanName(parsed.data.name) } : {}), ...(parsed.data.credit !== undefined ? { credit: parsed.data.credit || null } : {}) } });
       roomAssert(changed.count === 1, 'NOT_FOUND');
-      return { ok: true, data: item(await client.gameMedia.findUniqueOrThrow({ where: { id } })) };
+      return { ok: true, data: item(await client.gameMedia.findUniqueOrThrow({ where: { id }, omit: { answers: true } })) };
     } catch (error) { return owner.fail(reply, error); }
   });
   // Keep files used by drafts, current published games or a running room's cues. Fonts in saved looks
@@ -265,7 +283,8 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       roomAssert(allowedOrigin(request.headers, config), 'ORIGIN_REJECTED');
       roomAssert(limiter.allow(`media:${request.ip}`, 600), 'RATE_LIMITED');
       const id = idParam(request);
-      const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: font ? 'FONT' : { not: 'FONT' } }, select: { contentType: true, byteSize: true } }); roomAssert(row, 'NOT_FOUND');
+      // Spreadsheets hold people's names and answers: never served here (see the download below).
+      const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: font ? 'FONT' : { notIn: ['FONT', 'SHEET'] } }, select: { contentType: true, byteSize: true } }); roomAssert(row, 'NOT_FOUND');
       const path = join(directory, LIBRARY_FOLDER, id);
       const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === row.byteSize, 'NOT_FOUND');
       return sendStored(request, reply, path, size, row.contentType, 'private, max-age=604800, immutable');
@@ -273,4 +292,16 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
   };
   app.get('/api/media/:id', (request, reply) => serveAsset(request, reply, false));
   app.get('/api/fonts/:id', (request, reply) => serveAsset(request, reply, true));
+  // A spreadsheet, for the owner and editors only, as a download under its own name.
+  app.get('/api/host/media/:id/download', async (request, reply) => {
+    try {
+      await owner.requireEditor(request);
+      const id = idParam(request);
+      const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: 'SHEET' }, select: { name: true, contentType: true, byteSize: true } }); roomAssert(row, 'NOT_FOUND');
+      const path = join(directory, LIBRARY_FOLDER, id);
+      const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === row.byteSize, 'NOT_FOUND');
+      const ascii = row.name.replace(/[^\x20-\x7e]|["\\]/g, '_');
+      return sendStored(request, reply, path, size, row.contentType, 'private, no-store', `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(row.name)}`);
+    } catch (error) { return owner.fail(reply, error); }
+  });
 }

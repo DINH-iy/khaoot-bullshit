@@ -8,6 +8,9 @@ import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
 import { answersView } from './show/answers.js';
+import { whoWroteReveal, whoWroteView } from './show/who-wrote.js';
+import { aboutPlayerReveal, aboutPlayerView } from './show/about-player.js';
+import { mostLikelyReveal, mostLikelyView } from './show/most-likely.js';
 import { isVoteSource, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
@@ -18,7 +21,7 @@ import { relayPlan } from '../minigames/relay-drawing/relay.js';
 import { wheelView } from './show/wheel.js';
 import { finaleSlides } from './show/finale.js';
 import { minigameOutcome } from '../minigames/shared/outcome.js';
-import { locateRunStage } from './graph.js';
+import { allStages, locateRunStage } from './graph.js';
 import { routeView } from './routes/route-views.js';
 import { GameError, requireGame } from './errors.js';
 import type { Clock } from './timing.js';
@@ -208,17 +211,25 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const voteAnswer = revealed && voteSource?.success ? { kind: 'vote', entries: candidates.map(candidate => ({ submissionId: candidate.id, playerId: candidate.playerId, teamId: candidate.teamId, votes: totalsByAnswer?.get(candidate.id) ?? 0 })).sort((a, b) => b.votes - a.votes || (a.submissionId < b.submissionId ? -1 : 1)) } : null;
       // Show answers: the earlier rounds' answers, as much as this screen may see (the host acting as a player is a player here).
       const shownAnswers = current && entry?.stage.kind === 'answers' ? await answersView(tx, definition, current, entry.stage, actor.data.role === 'host' && !actor.data.actingPlayerId) : null;
+      // Who wrote this?: the card on show, and once revealed its author and the guesses.
+      const whoWrote = current && entry?.stage.kind === 'whowrote' ? await whoWroteView(tx, current, viewer, revealed) : null;
+      const whoWroteAnswer = whoWrote && revealed ? await whoWroteReveal(tx, current!) : null;
+      const aboutPlayer = current && entry?.stage.kind === 'aboutplayer' ? await aboutPlayerView(tx, current, definition, entry.stage, viewer, revealed) : null;
+      const aboutPlayerAnswer = aboutPlayer && revealed && entry?.stage.kind === 'aboutplayer' ? await aboutPlayerReveal(tx, current!, entry.stage) : null;
+      const mostLikely = current && entry?.stage.kind === 'mostlikely' ? mostLikelyView(current) : null;
+      const mostLikelyAnswer = mostLikely && revealed ? await mostLikelyReveal(tx, current!) : null;
       const view = SessionViewSchema.parse({ formatVersion: 1, sessionId: session.id, revision: session.revision, status: session.status, title: definition.title,
         stage: current && entry ? { id: current.id, nodeKey: current.nodeKey, stageKey: current.stageKey, kind: entry.stage.kind, prompt: entry.stage.prompt, translations: entry.stage.translations,
           input: entry.stage.kind === 'collect' ? publicInput(entry.stage.input, `${current.id}:${actorKey(actor.data)}`)
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,
           timerMs: 'durationMs' in entry.stage && typeof entry.stage.durationMs === 'number' ? entry.stage.durationMs : null,
           ...(round ? { round } : {}), ...(cardUntil ? { roundCardUntil: cardUntil } : {}),
+          ...(entry.stage.kind === 'info' && entry.stage.newRound ? { roundIntro: { ...(entry.stage.newRound.style ? { style: entry.stage.newRound.style } : {}), ...(entry.stage.newRound.number === false ? { number: false as const } : {}), ...(entry.stage.newRound.final ? { final: true as const } : {}), ...(entry.stage.newRound.auto ? { auto: true as const } : {}) } } : {}),
           ...(entry.stage.kind === 'challenge' && entry.stage.clockStart === 'host' && entry.stage.durationMs ? { hostClock: true as const,
             ...(current.status === 'ACTIVE' && !current.deadlineAt && current.pausedRemainingMs === null && !readExplain(current.presentation) && !readForming(current.presentation) ? { clockWaitMs: entry.stage.durationMs } : {}) } : {}),
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
           // Who answered (never what): the faces next to “7 of 9 answered”. Left out where teams answer as one.
-          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
+          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel' || entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
           // Which teams answered (never what), where a captain answers for the team: the chips on the shared screen (board QTv_team).
           ...(context?.answers === 'captain' && submissions.some(row => row.teamId) ? { answeredTeamIds: [...new Set(submissions.flatMap(row => row.teamId ? [row.teamId] : []))] } : {}),
           ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),
@@ -246,10 +257,11 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           info: entry.stage.kind === 'info' ? { title: entry.stage.title } : null, scoreboard: entry.stage.kind === 'scoreboard' ? { show: entry.stage.show, ...(entry.stage.round ? { round: true as const } : {}) } : null,
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),
-          ballot, ...(shownAnswers ? { answers: shownAnswers } : {}), ...(entry.stage.kind === 'vote' ? { voteMode: entry.stage.voteMode ?? 'single', voteLimit: entry.stage.voteMode && entry.stage.voteMode !== 'single' ? entry.stage.voteLimit ?? 3 : 1 } : {}),
+          ballot, ...(shownAnswers ? { answers: shownAnswers } : {}), ...(whoWrote ? { whoWrote } : {}), ...(aboutPlayer ? { aboutPlayer } : {}), ...(mostLikely ? { mostLikely } : {}), ...(entry.stage.kind === 'vote' ? { voteMode: entry.stage.voteMode ?? 'single', voteLimit: entry.stage.voteMode && entry.stage.voteMode !== 'single' ? entry.stage.voteLimit ?? 3 : 1 } : {}),
           ...('resultCards' in entry.stage && entry.stage.resultCards !== undefined && current.revealedAt ? { resultCards: { mode: entry.stage.resultCards, revealedAt: current.revealedAt.toISOString(), index: (current.presentation as { resultCardIndex?: number }).resultCardIndex ?? 0 } } : {}), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
+          ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
-          revealed, reveal: revealed ? { answer: voteAnswer ?? minigameAnswer ?? answer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
+          revealed, reveal: revealed ? { answer: voteAnswer ?? minigameAnswer ?? whoWroteAnswer ?? aboutPlayerAnswer ?? mostLikelyAnswer ?? answer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             teamAwards: teamAwards.map(row => ({ teamId: row.recipientTeamId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             ...(checkable(entry.stage) ? { verdicts: await publicVerdicts(tx, session.id, current.id), ...(actor.data.role === 'host' && !actor.data.actingPlayerId ? { answers: await hostAnswers(tx, session.id, current.id, entry.stage) } : {}) } : {}) } : null } : null,
         serverTime: clock().toISOString(),

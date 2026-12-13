@@ -74,10 +74,18 @@ export type PublicSceneMedia = z.infer<typeof PublicSceneMediaSchema>;
 export const sceneMediaUrl = (id: string) => `/api/media/${id}`;
 
 /** Upload limits per kind, and for the whole library (the Pi's disk). Regular uploads are served as uploaded. */
-export const LIBRARY_LIMITS = { image: 10 * 1024 * 1024, video: 80 * 1024 * 1024, audio: 25 * 1024 * 1024, total: 4 * 1024 * 1024 * 1024 } as const;
+export const LIBRARY_LIMITS = { image: 10 * 1024 * 1024, video: 80 * 1024 * 1024, audio: 25 * 1024 * 1024, sheet: 2 * 1024 * 1024, total: 4 * 1024 * 1024 * 1024 } as const;
+/**
+ * What the library holds besides scene media: spreadsheets (`sheet`), the answers given before a game (Who wrote this?)
+ * as the host uploaded them, and each Who wrote this? round's results. A sheet is never a scene's media.
+ */
+export const LibraryKindSchema = z.enum([...SCENE_MEDIA_KINDS, 'sheet']);
+export type LibraryKind = z.infer<typeof LibraryKindSchema>;
+export const SHEET_TYPES = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv' } as const;
 export const LIBRARY_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/flac,.mp3,.m4a,.ogg,.wav,.flac';
 export const LibraryItemSchema = z.object({
-  id: z.uuid(), kind: SceneMediaKindSchema, name: z.string().max(120), credit: z.string().max(300).nullable(), contentType: z.string(), byteSize: z.number().int().min(0), createdAt: z.string(),
+  // `answers`: a sheet of answers given before the game, with how many (a results sheet has none).
+  id: z.uuid(), kind: LibraryKindSchema, answers: z.number().int().min(0).optional(), name: z.string().max(120), credit: z.string().max(300).nullable(), contentType: z.string(), byteSize: z.number().int().min(0), createdAt: z.string(),
 }).strict();
 /** Renaming a library file or setting its credit (composer and licence; empty: none). */
 export const UpdateLibraryItemSchema = z.object({ name: z.string().trim().min(1).max(120).optional(), credit: z.string().trim().max(300).optional() }).strict()

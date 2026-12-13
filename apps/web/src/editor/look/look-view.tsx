@@ -74,6 +74,10 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
     d.change(next as Definition, undefined, 'look:follow-game'); d.setNotice(notice);
   };
   const firstScene = definition.nodes.find(node => node.key === selected[0]) ?? definition.nodes.find(node => node.key === definition.startNodeKey) ?? definition.nodes[0];
+  // The scene the preview shows (the pill under it picks another); with “This scene” it is the scene being styled.
+  const [picked, setPicked] = useState<{ nodeKey: string; stageIndex: number }>();
+  const shownScene = live.kind === 'scene' ? { nodeKey: live.nodeKey, stageIndex: live.stageIndex }
+    : picked && definition.nodes.some(node => node.key === picked.nodeKey) ? picked : firstScene ? { nodeKey: firstScene.key, stageIndex: 0 } : undefined;
   const sceneName = (key: string) => { const node = definition.nodes.find(entry => entry.key === key); return node ? short(cardText(definition, node).title || node.key) : key; };
   const hasOwn = live.kind === 'scene' && Boolean(definition.nodes.find(node => node.key === live.nodeKey)?.stages[live.stageIndex]?.['presentation']);
   return <div className={`look-editor${phone ? (phonePage ? ' phone-part' : ' phone-home') : ''}`}>
@@ -81,7 +85,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       <p className="look-nav-head">{t('lookOf')}</p>
       <div className="look-scope" role="group" aria-label={n('scopeGroup')}>
         <button type="button" aria-pressed={live.kind === 'game'} onClick={() => setScope({ kind: 'game' })}>{n('wholeGame')}</button>
-        <button type="button" aria-pressed={live.kind === 'scene'} disabled={section === 'phoneMenu' || !firstScene} onClick={() => { if (firstScene && live.kind !== 'scene') setScope({ kind: 'scene', nodeKey: firstScene.key, stageIndex: 0 }); }}>{n('thisScene')}</button>
+        <button type="button" aria-pressed={live.kind === 'scene'} disabled={section === 'phoneMenu' || !shownScene} onClick={() => { if (shownScene && live.kind !== 'scene') setScope({ kind: 'scene', ...shownScene }); }}>{n('thisScene')}</button>
       </div>
       <p className="look-nav-hint">{live.kind === 'scene' ? n('onlyHere') : changedScenes.length === 0 ? n('everyScene') : n(changedScenes.length === 1 ? 'everySceneExcept' : 'everySceneExceptMany', { count: changedScenes.length })}</p>
       <div className="look-parts" role="tablist" aria-orientation="vertical" aria-label={t('partOfLook')}>{(Object.keys(SECTIONS) as Section[]).map(key =>
@@ -92,11 +96,13 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
         onConfirm={() => { setAskReset(false); followGame(changedScenes.map(entry => ({ nodeKey: entry.node.key, stageIndex: entry.index })), t('resetDone')); }} onCancel={() => setAskReset(false)} />}
     </nav>
     <section className="look-preview-area" aria-label={t('previewLabel')}>
-      <LookContext.Provider value={look}><LookPreview definition={definition} scope={live} style={style} className={themeClass(look.theme)} selected={selected.length === 1 ? selected[0] : undefined}
+      <LookContext.Provider value={look}><LookPreview definition={definition} scope={live} style={style} className={themeClass(look.theme)} shownScene={shownScene}
         sceneLabel={(nodeKey, index) => { const node = definition.nodes.find(entry => entry.key === nodeKey); return `${sceneName(nodeKey)}${node && node.stages.length > 1 ? ` · ${index + 1}` : ''}`; }}
-        scenePicker={<Dropdown label={t('lookOf')} className="look-scene-pick" disabled={section === 'phoneMenu'} value={scopeValue(live)} onChange={value => { if (value === 'game') setScope({ kind: 'game' }); else { const [nodeKey, index] = value.split('|') as [string, string]; setScope({ kind: 'scene', nodeKey, stageIndex: Number(index) }); } }}
-        options={[{ value: 'game', label: t('wholeGame') }, ...definition.nodes.flatMap(node => node.stages.map((stage, index) => ({ value: `${node.key}|${index}`, group: t('onlyScene'),
-          label: `${sceneName(node.key)}${node.stages.length > 1 ? t('partN', { number: index + 1 }) : ''}`, ...(stage['presentation'] ? { badge: t('ownLookTag') } : {}) })))]} />}
+        scenePicker={<Dropdown label={t('sceneShown')} className="look-scene-pick" value={shownScene ? `${shownScene.nodeKey}|${shownScene.stageIndex}` : ''}
+          onChange={value => { const [nodeKey, index] = value.split('|') as [string, string]; const next = { nodeKey, stageIndex: Number(index) };
+            setPicked(next); if (live.kind === 'scene') setScope({ kind: 'scene', ...next }); }}
+          options={definition.nodes.flatMap(node => node.stages.map((stage, index) => ({ value: `${node.key}|${index}`,
+            label: `${sceneName(node.key)}${node.stages.length > 1 ? t('partN', { number: index + 1 }) : ''}`, ...(stage['presentation'] ? { badge: t('ownLookTag') } : {}) })))} />}
         ownLook={d.readOnly ? undefined : { edit: (nodeKey, stageIndex) => setScope({ kind: 'scene', nodeKey, stageIndex }), follow: (nodeKey, stageIndex) => followGame([{ nodeKey, stageIndex }], t('resetOneDone')) }} /></LookContext.Provider>
       {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
     </section>

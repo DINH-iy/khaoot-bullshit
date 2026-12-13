@@ -4,7 +4,6 @@ import { MediaLibraryDialog, LibraryPreview as Preview } from './media-library.j
 import { DEFAULT_MEDIA_LAYOUT, MEDIA_POSITIONS, MEDIA_SIZES, MediaLibrarySchema, MediaLayoutSchema, SceneMediaSchema, youtubeWatchUrl, type MediaLayout, type SceneMedia, type YouTubeClip, type LibraryItem, type SceneMediaKind } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
 import { Icon } from '../../controls/icons.js';
-import { NumberSetting } from '../../controls/number-setting.js';
 import { ConfirmDialog } from '../../controls/confirm-dialog.js';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import type { Stage } from '../../model.js';
@@ -24,7 +23,9 @@ function addWords(stage: Stage, panel: (key: 'addInfoMedia' | 'addCaption' | 'ad
   return undefined;
 }
 
-export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange, inline, onSlideImage, context, children }: {
+export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange, inline, onSlideImage, onSettings, context, children }: {
+  /** Selects the scene's picture on the canvas, whose own panel has its settings; without it the settings stay here. */
+  onSettings?: (() => void) | undefined;
   /** The game and scene the file is for, shown next to the library's title. */
   context?: string | undefined;
   stage: Stage; open: boolean; editCurrent: boolean; onOpen: () => void; onClose: () => void; onChange: (next: Stage) => void;
@@ -33,11 +34,9 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
   const pictures = useTexts('slide-images');
   const yt = useTexts('youtube-clip');
   const layoutText = useTexts('scene-presentation');
-  const sceneMediaText = useTexts('scene-media-edit');
   const panel = useTexts('scene-panel');
   const media = SceneMediaSchema.safeParse(stage['media']).data;
   const clip = stage['youtube'] as YouTubeClip | undefined;
-  const layout = MediaLayoutSchema.safeParse(stage['mediaLayout']).data ?? DEFAULT_MEDIA_LAYOUT;
   const [pendingRemoval, setPendingRemoval] = useState<string>();
   const sourceKey = media?.id ?? clip?.videoId;
   const [names, setNames] = useState<Record<string, string>>({});
@@ -57,12 +56,6 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
     onChange({ ...copy, ...source });
     onClose();
   };
-  const setLayout = (next: MediaLayout) => {
-    const copy = { ...stage };
-    if (next.position === DEFAULT_MEDIA_LAYOUT.position && next.size === DEFAULT_MEDIA_LAYOUT.size && next.imageWidth === undefined && next.imageRotation === undefined) delete copy['mediaLayout'];
-    else copy['mediaLayout'] = next;
-    onChange(copy);
-  };
   return <fieldset className={`media-field${media || clip ? '' : ' no-media'}`}><legend>{inline ? t('legend') : pictures('images')}</legend>
     {clip && <><a href={youtubeWatchUrl(clip.videoId, clip.startSeconds)} target="_blank" rel="noreferrer">{yt('open')}</a><p className="hint">{yt('where')}</p></>}
     {media && <>
@@ -76,7 +69,33 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
       {sourceKey && <button type="button" className="small-button icon-only danger-icon" aria-label={t('removeFromScene')} title={t('removeFromScene')}
         onClick={() => setPendingRemoval(sourceKey)}><Icon name="trash-2" size={16} /></button>}
     </div>
-    {inline && <div className="scene-media-layout">
+    {inline && (media?.kind === 'image' && onSettings
+      ? <button type="button" className="small-button with-icon" onClick={onSettings}><Icon name="sliders-horizontal" size={16} />{t('pictureSettings')}</button>
+      : (media || clip) && <MediaSettings stage={stage} onChange={onChange} />)}
+    {children}
+    {sourceKey && pendingRemoval === sourceKey && <ConfirmDialog title={t('removeSceneAsk')} text={t(media ? 'staysInLibrary' : 'removeSceneClip')}
+      confirm={t('removeFromScene')} onConfirm={() => { setPendingRemoval(undefined); setSource({}); }} onCancel={() => setPendingRemoval(undefined)} />}
+    {open && (inline ? <MediaLibraryDialog current={media?.id} scene={{
+      media, clip,
+      onMedia: selected => setSource({ media: selected }), onYouTube: selected => setSource({ youtube: selected }),
+    }} onSlideImage={onSlideImage} editCurrent={editCurrent} context={context} onClose={onClose} /> : <MediaLibraryDialog only="image" context={context} onPick={onSlideImage} onClose={onClose} />)}
+  </fieldset>;
+}
+
+/** Where the scene's media goes and the words with it: in the media field, and in the picture's own panel when it is selected on the canvas. */
+export function MediaSettings({ stage, onChange }: { stage: Stage; onChange: (next: Stage) => void }) {
+  const layoutText = useTexts('scene-presentation');
+  const sceneMediaText = useTexts('scene-media-edit');
+  const media = SceneMediaSchema.safeParse(stage['media']).data;
+  const clip = stage['youtube'] as YouTubeClip | undefined;
+  const layout = MediaLayoutSchema.safeParse(stage['mediaLayout']).data ?? DEFAULT_MEDIA_LAYOUT;
+  const setLayout = (next: MediaLayout) => {
+    const copy = { ...stage };
+    if (next.position === DEFAULT_MEDIA_LAYOUT.position && next.size === DEFAULT_MEDIA_LAYOUT.size && next.imageWidth === undefined && next.imageRotation === undefined) delete copy['mediaLayout'];
+    else copy['mediaLayout'] = next;
+    onChange(copy);
+  };
+  return <div className="scene-media-layout">
       <div className="media-placement" role="group" aria-label={layoutText('position')}>
         <span className="field-title">{layoutText('position')}</span>
         <div className="media-placement-options">{MEDIA_POSITIONS.map(position => <button type="button" key={position} aria-label={layoutText(position)} title={layoutText(position)} aria-pressed={layout.position === position}
@@ -86,12 +105,6 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
       </div>
       <label>{layoutText('size')}<Dropdown value={layout.size} onChange={value => setLayout({ ...layout, size: value as MediaLayout['size'], imageWidth: undefined })}
         options={MEDIA_SIZES.map(value => ({ value, label: layoutText(value) }))} /></label>
-      {media?.kind === 'image' && <>
-        <label>{layoutText('imageWidth')}<NumberSetting value={layout.imageWidth} min={10} max={80} placeholder={layoutText('size')}
-          onChange={imageWidth => setLayout({ ...layout, imageWidth })} /></label>
-        <label>{layoutText('rotation')}<NumberSetting value={layout.imageRotation} min={-180} max={180} placeholder="0"
-          onChange={imageRotation => setLayout({ ...layout, imageRotation })} /></label>
-      </>}
       {media?.kind === 'image' && 'durationMs' in stage && <>
         <label className="choice"><input type="checkbox" checked={media.zoomOut === true} disabled={!media.zoomOut && !stage['durationMs']} onChange={event => {
           const { zoomOut: _zoom, ...source } = media;
@@ -109,15 +122,7 @@ export function MediaField({ stage, open, editCurrent, onOpen, onClose, onChange
         <label>{sceneMediaText('caption')}<input value={media.caption ?? ''} maxLength={200} onChange={event => { const { caption: _caption, ...rest } = media; const caption = event.target.value; onChange({ ...stage, media: caption.trim() ? { ...rest, caption } : rest }); }} /></label>
       </>}
       {(clip || (media && media.kind !== 'image')) && <p className="hint">{layoutText('roomPause')}</p>}
-    </div>}
-    {children}
-    {sourceKey && pendingRemoval === sourceKey && <ConfirmDialog title={t('removeSceneAsk')} text={t(media ? 'staysInLibrary' : 'removeSceneClip')}
-      confirm={t('removeFromScene')} onConfirm={() => { setPendingRemoval(undefined); setSource({}); }} onCancel={() => setPendingRemoval(undefined)} />}
-    {open && (inline ? <MediaLibraryDialog current={media?.id} scene={{
-      media, clip,
-      onMedia: selected => setSource({ media: selected }), onYouTube: selected => setSource({ youtube: selected }),
-    }} onSlideImage={onSlideImage} editCurrent={editCurrent} context={context} onClose={onClose} /> : <MediaLibraryDialog only="image" context={context} onPick={onSlideImage} onClose={onClose} />)}
-  </fieldset>;
+  </div>;
 }
 
 export { MediaLibraryDialog } from './media-library.js';

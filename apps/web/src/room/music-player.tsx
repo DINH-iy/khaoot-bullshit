@@ -12,7 +12,7 @@ const CAPTION_MS = 8000;
 const FADE_MS = 2000;
 
 type Stage = RoomSnapshot['view']['stage'];
-type ChannelControl = { start: () => void; seek: (seconds: number) => void; skip: (by: number) => void };
+type ChannelControl = { start: () => void; seek: (seconds: number) => void; skip: (by: number) => void; play: (playlistIndex: number) => void };
 const lobbyPaused = { paused: true } satisfies RoomMusicTransport;
 
 export function effectiveMusicTransport({ settings, view }: RoomSnapshot) {
@@ -71,6 +71,7 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
       if (clipFinished && songStarted && !songEnded && !transport?.paused && action.seconds === 0) setFinishedClip(undefined);
       else (secondary.current ?? primary.current)?.seek(action.seconds);
     }
+    else if (action.kind === 'track') primary.current?.play(action.index);
     else primary.current?.skip(action.kind === 'next' ? 1 : -1);
   }, [action, clipFinished, songStarted, songEnded, transport?.paused]);
   return <>
@@ -226,6 +227,11 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
       if (clip && !paused) syncClip(element);
     },
     skip: by => { if (playlist.length > 1) setIndex(value => value + by); },
+    // One song of the playlist (in shuffle, wherever the shuffled order has it).
+    play: wanted => {
+      const at = music.shuffle && order.length === playlist.length ? order.indexOf(wanted) : wanted;
+      if (at >= 0 && at < playlist.length && at !== position) setIndex(value => value + at - position);
+    },
   }));
 
   useEffect(() => {

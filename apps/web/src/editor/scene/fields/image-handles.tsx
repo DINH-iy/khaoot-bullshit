@@ -6,16 +6,14 @@ import { ALL_GRIPS, CanvasObjectHandle, normalizeRotation, rotationGesture, type
 
 const widthPercent = (value: number) => Math.min(80, Math.max(10, Math.round(value)));
 
-export function ImageHandles({ layout, onChange, children }: {
-  layout: MediaLayout; onChange: (patch: Partial<MediaLayout>) => void; children: ReactNode;
+export function ImageHandles({ layout, onChange, selected, select, children }: {
+  layout: MediaLayout; onChange: (patch: Partial<MediaLayout>) => void; selected: boolean; select: () => void; children: ReactNode;
 }) {
   const t = useTexts('scene-presentation');
   const frame = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState(false);
   const [angle, setAngle] = useState<number>();
   const [preview, setPreview] = useState<{ left: number; top: number; width: number; height: number }>();
   const rotation = layout.imageRotation ?? 0;
-  const select = () => setSelected(true);
   const start = (action: CanvasAction, origin: CanvasPoint) => {
     const image = frame.current;
     const composition = image?.closest('.scene-composition');
@@ -70,7 +68,7 @@ export function ImageHandles({ layout, onChange, children }: {
   const editor = preview && frame.current?.closest('.editor');
   return <div className="canvas-box-frame canvas-image-frame" ref={frame} data-selected={selected || undefined}
     data-dragging={Boolean(preview || angle !== undefined) || undefined} style={{ rotate: (angle ?? rotation) ? `${angle ?? rotation}deg` : undefined }}
-    onPointerDown={select} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSelected(false); }}>
+    onPointerDown={select}>
     {children}
     {(['move', 'resize', 'rotate'] as const).map(action =>
       <CanvasObjectHandle key={action} action={action} label={t(action === 'move' ? 'moveImage' : action === 'resize' ? 'resizeImage' : 'rotateImage')}
