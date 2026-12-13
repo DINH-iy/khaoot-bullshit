@@ -31,7 +31,7 @@ function sampleStage(definition: Definition, scope: Scope): { prompt: string; op
 }
 
 // The Scene tab's canvas, nothing selectable: the scene looks exactly as it does there (the same layout rules).
-const VIEW_ONLY_CANVAS = { readOnly: true, edit: () => {}, selectText: () => {}, selectedText: undefined, selectedImage: undefined, selectImage: () => {}, selectedAnswer: undefined, selectAnswer: () => {}, editMedia: () => {} };
+const VIEW_ONLY_CANVAS = { readOnly: true, edit: () => {}, selectText: () => {}, selectedText: undefined, selectedImage: undefined, selectImage: () => {}, selectedAnswer: undefined, selectAnswer: () => {}, selectedMedia: false, selectMedia: () => {}, editMedia: () => {} };
 
 /** The shared screen and a phone, drawn with the real room styles and the chosen look. */
 export function LookPreview({ definition, scope, style, className, shownScene, ownLook, scenePicker, sceneLabel }: { definition: Definition; scope: Scope; style: CSSProperties; className: string; shownScene?: { nodeKey: string; stageIndex: number } | undefined; scenePicker?: ReactNode; sceneLabel?: (nodeKey: string, stageIndex: number) => string;

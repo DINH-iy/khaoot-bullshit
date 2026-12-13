@@ -96,7 +96,7 @@ export function SimpleEditor({ d, gamesHref }: { d: DraftState; gamesHref: strin
     </nav>}
     {showPart && <section className="simple-stage" aria-label={t('tvShowsLocked')}>
       {current && <><ScenePreview key={current.key} definition={definition} node={current} index={0} device="sharedScreen" phonePicker={false}
-        canvas={phone || !partKind(current).simple ? undefined : { readOnly, selectedText, selectText: setSelectedText, selectedImage: undefined, selectImage: () => {}, selectedAnswer, selectAnswer: setSelectedAnswer, editMedia: () => setMediaOpen(true),
+        canvas={phone || !partKind(current).simple ? undefined : { readOnly, selectedText, selectText: setSelectedText, selectedImage: undefined, selectImage: () => {}, selectedAnswer, selectAnswer: setSelectedAnswer, selectedMedia: false, selectMedia: () => {}, editMedia: () => setMediaOpen(true),
           edit: (update, field) => d.change(updateStage(definition, current.key, 0, update), undefined, `${current.key}:0:${field}`) }} />
         <p className="simple-hint">{t(phone || readOnly || !partKind(current).simple ? 'tvShowsLocked' : 'tvShows')}</p></>}
       {d.notice && <p role="status" className="simple-notice">{d.notice}</p>}
