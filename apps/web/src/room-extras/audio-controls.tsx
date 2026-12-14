@@ -42,11 +42,15 @@ export function MusicTimingFields({ timing, onChange }: { timing: MusicTiming; o
   </>;
 }
 
-export function RoundSoundControls({ value, oldReveal, onChange, disabled }: {
+export function RoundSoundControls({ value, oldReveal, onChange, disabled, variant }: {
   value?: EventCueSettings | undefined; oldReveal?: RevealSound | undefined;
   onChange: (value: EventCueSettings) => void; disabled?: boolean;
+  /** `mixer`: the mixer's Sounds tab (board Mixer_phoneSounds): a drawing and a short name on each row. */
+  variant?: 'mixer';
 }) {
   const t = useTexts('audio-controls');
+  const mx = useTexts('mixer');
+  const cueIcons = { tick: 'timer', end: 'flag', reveal: 'eye', winner: 'trophy' } as const;
   const seq = useTexts('music-timeline');
   const s = useTexts('sounds');
   const id = useId();
@@ -80,7 +84,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled }: {
       const selected = value?.[cue] ?? (cue === 'reveal' && oldReveal && oldReveal !== 'soft' ? oldReveal : 'default');
       const selectId = `${id}-${cue}`;
       return <div className="round-sound-field" key={cue}>
-        <label htmlFor={selectId}>{t(label)}</label>
+        <label htmlFor={selectId}>{variant === 'mixer' ? <><span className="round-sound-icon" aria-hidden="true"><Icon name={cueIcons[cue]} size={14} /></span>{mx(`cue.${cue}`)}</> : t(label)}</label>
         <div className="round-sound-choice">
           <div className="round-sound-picker">
             <select id={selectId} value={typeof selected === 'object' ? selected.id : selected} disabled={disabled || uploading} onChange={event => {

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { fillPlaceholders } from '@party/contracts';
 import type { GameDefinition, StageDefinition } from '../definition.js';
 import { locateRunStage } from '../graph.js';
+import { newRoundOf } from '../rounds.js';
+import { laterCard } from './who-wrote.js';
 import { requireGame } from '../errors.js';
 import type { Transaction } from '../model.js';
 
@@ -33,7 +35,9 @@ export async function spinWheel(tx: Transaction, sessionId: string, definition: 
   if (!candidates.length) candidates = wheel.entries.map((entry, index) => ({ entry, index }));
   const picked = candidates[random(candidates.length)]!;
   const spin: WheelSpin = { wheel: wheel.key, entryKey: picked.entry.key, index: picked.index, spunAt: now.toISOString() };
-  await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), wheelSpin: spin } } });
+  // A new spin brings a new note, also after the host cleared one here.
+  const { wheelNoteCleared: _cleared, ...presentation } = (stage.presentation ?? {}) as Record<string, unknown>;
+  await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, wheelSpin: spin } as object } });
 }
 
 /** The host closes the spin on this scene: the wheel leaves every screen (its result stays in the corner). A new spin opens it again. */
@@ -43,29 +47,42 @@ export async function closeWheel(tx: Transaction, stage: Run): Promise<void> {
   await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), wheelSpin: { ...spin, closed: true } } } });
 }
 
+/** The host clears the last wheel result from every screen, from this scene on. */
+export async function clearWheelNote(tx: Transaction, stage: Run): Promise<void> {
+  await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), wheelNoteCleared: true } } });
+}
+
 /**
  * What screens show: whether the host can spin now, the spin of the current
  * scene (with all entries, to draw the wheel), and the last result, which
- * stays visible on later scenes until another spin or a scene that clears it.
+ * stays visible on later scenes until another spin, the host clears it, a scene clears it, or the note's
+ * own end (`once`: after its scene; `round`: when the next round starts).
  */
 export async function wheelView(tx: Transaction, sessionId: string, definition: GameDefinition, current: Run | null, host: boolean) {
   if (!definition.wheels?.length) return { canSpin: false, spin: null, current: null };
   const runs = await runsOf(tx, sessionId);
-  let last: { title: string; label: string } | null = null;
+  let last: { title: string; label: string; note?: 'once' | 'round'; runId: string } | null = null;
   for (const run of runs) {
     const entry = locateRunStage(definition, run); const spin = readSpin(run.presentation); const wheel = spin ? wheelOf(definition, spin.wheel) : null;
     if (entry?.stage.wheelClear) last = null;
+    // A note kept *until the next round* goes when a round starts.
+    if (last?.note === 'round' && entry && newRoundOf(entry.stage) && !laterCard(run.presentation)) last = null;
     const picked = wheel?.entries.find(candidate => candidate.key === spin?.entryKey);
     // Filled with the values of the scene it was spun on, so it reads the same on the scenes after it.
     const fill = (run.presentation as { fill?: Record<string, string> } | null)?.fill;
-    if (wheel && picked) last = { title: wheel.title, label: fill ? fillPlaceholders(picked.label, fill).text : picked.label };
+    const note = entry?.stage.spin?.wheel === spin?.wheel ? entry?.stage.spin?.note : undefined;
+    if (wheel && picked) last = { title: wheel.title, label: fill ? fillPlaceholders(picked.label, fill).text : picked.label, ...(note ? { note } : {}), runId: run.id };
+    // The host cleared it on this scene: gone from here on (a spin here afterwards brings a new one).
+    if ((run.presentation as { wheelNoteCleared?: unknown } | null)?.wheelNoteCleared === true) last = null;
   }
+  // A note shown *once* stays only on the scene it was spun on.
+  if (last?.note === 'once' && last.runId !== current?.id) last = null;
   const stage = current ? locateRunStage(definition, current)?.stage : null;
   const here = stage?.spin ? wheelOf(definition, stage.spin.wheel) : null; const spin = current ? readSpin(current.presentation) : null;
   return {
     canSpin: Boolean(host && here),
     ready: here && !(spin && spin.wheel === here.key) ? { title: here.title, entries: here.entries.map(entry => entry.label), ...(here.colors ? { colors: here.colors } : {}) } : null,
     spin: here && spin && spin.wheel === here.key ? { title: here.title, entries: here.entries.map(entry => entry.label), index: spin.index, label: here.entries[spin.index]?.label ?? '', spunAt: spin.spunAt, seconds: here.spinSeconds, ...(here.colors ? { colors: here.colors } : {}), ...(spin.closed ? { closed: true } : {}) } : null,
-    current: last,
+    current: last ? { title: last.title, label: last.label } : null,
   };
 }

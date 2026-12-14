@@ -224,7 +224,7 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   const previewTimer = page.locator('.look-tv .timer');
   const interactive = page.getByRole('group', { name: 'Timer preview' });
   const numbers = page.getByRole('checkbox', { name: 'Show countdown numbers' });
-  await page.getByRole('tab', { name: 'Timer & sliders', exact: true }).click();
+  await page.getByRole('tab', { name: 'Timer', exact: true }).click();
   const timer = page.locator('.ed-section-open[data-section="look:timer"]');
   await timer.getByRole('button', { name: 'Shrinking clock' }).click();
   await expect(previewTimer.locator('.timer-clock-slice').first()).toHaveCSS('fill', 'rgb(255, 0, 255)');

@@ -146,6 +146,39 @@ describe('team rounds', () => {
     expect(await totals(f)).toEqual(new Map([['Red', '10000'], ['Blue', '0']]));
   });
 
+  it('a round split into a number of teams plays in the teams already picked, and asks again only after End teams; exact sizes make their own', async () => {
+    const pick = { key: 'pick', stages: [{ key: 'teams', kind: 'teams', prompt: 'Pick your teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players' } }] };
+    const end = { key: 'end', stages: [{ key: 'main', kind: 'info', title: 'Back to playing alone', prompt: 'Everyone for themselves', durationMs: null, endTeams: true }] };
+    const ownTeams = teams('everyone', 'both', { kind: 'round', form: { split: { kind: 'count', teams: 2 }, formation: 'random', names: ['Left', 'Right'] } });
+    const oneVsRest = teams('everyone', 'members', { kind: 'round', form: { split: { kind: 'sizes', sizes: [1, 'rest'] }, formation: 'random', names: ['Soloist', 'Rest'] } });
+    const f = await fixture(4, game([pick, quiz('a', ownTeams), quiz('s', oneVsRest), end, quiz('b', ownTeams)]));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    for (const [index, team] of [[0, 0], [1, 1], [2, 0], [3, 1]] as const) await act(f, index, 'teams.choose', { stageRunId, teamIndex: team });
+    await hostCommand(f, 'teams.confirm', { stageRunId });
+    const picked = (await hostView(f)).stage!.teams!.teams.map(team => [team.name, [...team.memberIds].sort()]);
+    // No second pick: the round starts straight away in Red and Blue as picked, with its clock running.
+    const a = (await hostCommand(f, 'stage.advance', { stageRunId })).stageRunId!;
+    const round = (await hostView(f)).stage!;
+    expect(round.teams!.forming).toBe(false);
+    expect(round.teams!.teams.map(team => [team.name, [...team.memberIds].sort()])).toEqual(picked);
+    expect(round.deadlineAt).not.toBeNull();
+    await answer(f, 0, a);
+    await close(f, a);
+    expect((await totals(f)).get('Red')).toBe('10000');
+    // One against the rest was chosen on purpose: it is made even with teams picked.
+    const split = (await hostCommand(f, 'stage.advance', { stageRunId: a })).stageRunId!;
+    expect((await hostView(f)).stage!.teams).toMatchObject({ forming: true });
+    expect((await hostView(f)).stage!.teams!.teams.map(team => team.name)).toEqual(['Soloist', 'Rest']);
+    await hostCommand(f, 'teams.confirm', { stageRunId: split });
+    await close(f, split);
+    // After End teams there are no picked teams: the round makes its own again.
+    const ended = (await hostCommand(f, 'stage.advance', { stageRunId: split })).stageRunId!;
+    await hostCommand(f, 'stage.advance', { stageRunId: ended });
+    const again = (await hostView(f)).stage!;
+    expect(again.teams!.forming).toBe(true);
+    expect(again.teams!.teams.map(team => team.name)).toEqual(['Left', 'Right']);
+  });
+
   it('a Pick teams scene without follow (games made before it) leaves later scenes without Who plays alone', async () => {
     const pick = { key: 'pick', stages: [{ key: 'teams', kind: 'teams', prompt: 'Pick your teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'random' }, captains: true }] };
     const f = await fixture(2, game([pick, quiz('a')]));

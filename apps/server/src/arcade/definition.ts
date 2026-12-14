@@ -35,7 +35,7 @@ export function arcadeDefinition(game: ArcadeGame, teams: ArcadeTeams | null, ch
     formatVersion: 2, title: `Arcade: ${info.name}`, startNodeKey: 'play', presentation: { texts: LEADER_TEXTS },
     nodes: [{ key: 'play', stages: [{
       // Draw the Graph: a chart of the graph library (its own question); the stock sample has none of its own.
-      key: 'play', kind: 'minigame', prompt: chart?.graph ? chart.question : info.name, game, durationMs: (chosen?.seconds ?? info.defaultSeconds) * 1000, ...(explain ? { explain: {} } : {}),
+      key: 'play', kind: 'minigame', prompt: chart?.graph ? chart.question : info.name, game, durationMs: (chosen?.seconds ?? info.defaultSeconds) * 1000, ...(explain ? { explain: {} } : { ready: false }), // the arcade keeps the leader's start (until 8.3)
       settings: { ...(chosen?.values ?? info.defaults), ...(chart?.graph ? { graph: chart.graph } : {}) },
       ...(game === 'bus' ? { decide: 'vote', voteSeconds: 20 } : {}),
       ...(teams ? { play: { kind: 'teams', lineup: { kind: 'round', form: { split: { kind: 'count', teams: teams.count }, formation: teams.formation } }, answers: 'everyone', points: 'members' } } : {}),

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openRoomFor } from './helpers.js';
+import { closeRoundsByHand, openRoomFor, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -45,18 +45,19 @@ test('Bar games: teams drive the bus by voting on each guess, then everyone pick
   for (const [round, [forAda, forBo]] of guesses.entries()) {
     if (round === 3) {
       // Round 4 offers Rainbow exactly when the three turned cards are three different suits (the cards are dealt at random).
-      const suits = (await ada.locator('.bus-cards.big .bus-card:not(.down)').evaluateAll(cards => cards.map(card => card.getAttribute('aria-label') ?? '')))
+      const suits = (await ada.locator('.bus-cards.big .bus-card:not(.down), .bus-table .bus-card:not(.down)').evaluateAll(cards => cards.map(card => card.getAttribute('aria-label') ?? '')))
         .map(name => name.match(/of (\w+)/)?.[1]);
       await expect(ada.getByRole('button', { name: 'Rainbow' })).toHaveCount(new Set(suits).size === 3 ? 1 : 0);
     }
     await ada.getByRole('button', { name: forAda }).click(); await bo.getByRole('button', { name: forBo }).click();
     // Each guessed card is turned on the phone (and only then).
-    await expect(ada.locator('.bus-cards.big .bus-card:not(.down)')).toHaveCount(round + 1);
+    await expect(ada.locator('.bus-cards.big .bus-card:not(.down), .bus-table .bus-card:not(.down)')).toHaveCount(round + 1);
   }
   for (const phone of phones) await expect(phone.getByRole('status').filter({ hasText: /\d+ sips? in total|\d+ sips?$/ }).first()).toBeVisible();
-  // The shared screen (here: the host) shows every team's cards.
-  await expect(host.locator('.step-sides li')).toHaveCount(2);
-  await expect(host.locator('.step-sides li.done')).toHaveCount(2);
+  // The shared screen (here: the host) shows a row of cards per team (board MgTv_bus, each team its own bus).
+  await expect(host.locator('.bus-screen > li')).toHaveCount(2);
+  await expect(host.locator('.bus-screen > li.is-done')).toHaveCount(2);
+  await expect(host.locator('.bus-screen > li').first().locator('.bus-card:not(.down)')).toHaveCount(4);
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
   await expect(host.getByRole('region', { name: 'Round results' })).toContainText(/sips?/);
@@ -69,12 +70,14 @@ test('Bar games: teams drive the bus by voting on each guess, then everyone pick
 
   // Left or right: alone, in secret. Ada and Bo pick differently: a tie, nobody wins.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
-  for (const phone of phones) await expect(phone.getByText(/Left or right\? No talking/)).toBeVisible({ timeout: 15_000 });
+  await startMinigame(host);
+  for (const phone of phones) await expect(phone.getByText('No talking, no signs')).toBeVisible({ timeout: 15_000 });
   await ada.getByRole('button', { name: /Left/ }).click(); await bo.getByRole('button', { name: /Right/ }).click();
   await expect(ada.getByRole('status').filter({ hasText: 'Your choice is in.' })).toBeVisible();
   // Before the reveal nobody sees what the others chose.
-  await expect(host.locator('.step-sides')).not.toContainText(/Left|Right/);
-  await expect(host.locator('.step-sides .step-chosen.yes')).toHaveCount(2);
+  // The shared screen (board MgTv_majority): both sides with “?” and only who has picked.
+  await expect(host.locator('.majority-screen')).not.toContainText(/Left|Right/);
+  await expect(host.locator('.majority-screen-line')).toContainText('2 of 2 have picked');
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
   await expect(host.getByRole('region', { name: 'Round results' })).toContainText(/Left/);

@@ -1,0 +1,130 @@
+[
+ {
+  "board": "Rm_drawTv",
+  "on": "room",
+  "as": "tv",
+  "players": 4,
+  "display": false,
+  "make": {
+   "text": {
+    "title": "Party night",
+    "scenes": [
+     {
+      "id": "draw",
+      "type": "minigame-draw",
+      "question": "Which game will it be?",
+      "draw": [
+       "tap-race",
+       "lucky-doors",
+       "stop-clock",
+       "match-the-angle",
+       "heads-or-tails"
+      ]
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Draw a game",
+   "wait:1700"
+  ]
+ },
+ {
+  "board": "Rm_drawTvDone",
+  "on": "room",
+  "as": "tv",
+  "players": 4,
+  "display": false,
+  "make": {
+   "text": {
+    "title": "Party night",
+    "scenes": [
+     {
+      "id": "draw",
+      "type": "minigame-draw",
+      "question": "Which game will it be?",
+      "draw": [
+       "tap-race",
+       "lucky-doors",
+       "stop-clock",
+       "match-the-angle",
+       "heads-or-tails"
+      ]
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Choose it myself",
+   "wait:600",
+   "click:Tap race",
+   "wait:4300"
+  ]
+ },
+ {
+  "board": "Rm_drawPhone",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "display": true,
+  "make": {
+   "text": {
+    "title": "Party night",
+    "scenes": [
+     {
+      "id": "draw",
+      "type": "minigame-draw",
+      "question": "Which game will it be?",
+      "draw": [
+       "tap-race",
+       "lucky-doors",
+       "stop-clock",
+       "match-the-angle",
+       "heads-or-tails"
+      ]
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Draw a game",
+   "wait:1700"
+  ]
+ },
+ {
+  "board": "Rm_drawHost",
+  "on": "room",
+  "as": "host",
+  "players": 4,
+  "display": true,
+  "make": {
+   "text": {
+    "title": "Party night",
+    "scenes": [
+     {
+      "id": "draw",
+      "type": "minigame-draw",
+      "question": "Which game will it be?",
+      "draw": [
+       "tap-race",
+       "lucky-doors",
+       "stop-clock",
+       "match-the-angle",
+       "heads-or-tails"
+      ]
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ]
+ }
+]

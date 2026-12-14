@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react';
+import type { RoundPart } from '@party/contracts';
 import type { Stage } from '../model.js';
 import { sceneTextBoxes, type SceneTextTarget } from './text-edits.js';
+import { roundPartOf } from './round-parts.js';
 import { sceneSlideImages } from './slide-image-edits.js';
 import type { CanvasItem } from './layout-reset.js';
 
@@ -22,7 +24,7 @@ export interface CanvasActions {
 export const CanvasActionsContext = createContext<CanvasActions | undefined>(undefined);
 export const useCanvasActions = () => useContext(CanvasActionsContext);
 
-type Translate = (key: 'question' | 'title' | 'timer' | 'media' | 'answer' | 'picture' | 'textBox', values?: Record<string, string | number>) => string;
+type Translate = (key: 'question' | 'title' | 'timer' | 'media' | 'answer' | 'picture' | 'textBox' | `roundPart_${RoundPart}`, values?: Record<string, string | number>) => string;
 
 /** How an item is called in the toolbar, the menus and the Undo toast. */
 export function canvasItemName(stage: Stage, item: CanvasItem, t: Translate): string {
@@ -30,6 +32,7 @@ export function canvasItemName(stage: Stage, item: CanvasItem, t: Translate): st
   if (item === 'titleStyle') return t('title');
   if (item === 'timer') return t('timer');
   if (item === 'media') return t('media');
+  if (item.startsWith('round:')) return t(`roundPart_${roundPartOf(item)!}`);
   if (item.startsWith('answer:')) {
     const options = (stage['input'] as { options?: { key: string }[] } | undefined)?.options ?? [];
     return t('answer', { number: options.findIndex(option => `answer:${option.key}` === item) + 1 });

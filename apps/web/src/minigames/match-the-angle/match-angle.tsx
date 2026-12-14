@@ -23,7 +23,7 @@ export function AngleComparison({ target, guess }: { target: number; guess?: num
 }
 
 export function MatchAngle({ target, disabled, onResult }: { target: number; disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts('controls');
+  const t = useTexts('controls'); const k = useTexts('minigame-kit');
   const [angle, setAngle] = useState(0);
   const drag = useRef<number | null>(null);
 
@@ -35,8 +35,10 @@ export function MatchAngle({ target, disabled, onResult }: { target: number; dis
     setAngle(wrapAngle(Math.round(Math.atan2(y, x) * 1800 / Math.PI)));
   };
 
-  return <div className="mg-match-angle">
-    <AngleTarget target={target} />
+  // Board Mg_angle: the target on top, the dial (0° marked on the right) and *Lock in my angle* at the bottom.
+  return <div className="mg-field mg-match-angle">
+    <div className="mg-field-target"><p className="mg-field-label">{k('aimAt')}</p><p className="mg-field-value">{target}°</p></div>
+    <div className="mg-field-area">
     <div className="mg-angle-dial" role="slider" tabIndex={disabled ? -1 : 0} aria-disabled={disabled}
       aria-label={t('anglePosition')} aria-valuemin={0} aria-valuemax={359.9} aria-valuenow={angle / 10} aria-valuetext={`${tenths(angle)}°`}
       onPointerDown={event => {
@@ -65,7 +67,9 @@ export function MatchAngle({ target, disabled, onResult }: { target: number; dis
       <span className="mg-angle-baseline" aria-hidden="true" />
       <span className="mg-angle-ray" style={{ transform: `rotate(${-angle / 10}deg)` }} aria-hidden="true" />
       <span className="mg-angle-pivot" aria-hidden="true" />
+      <span className="mg-angle-zero" aria-hidden="true">0°</span>
     </div>
-    <button type="button" className="primary" disabled={disabled} onClick={() => onResult({ value: angle })}>{t('lockAngle')}</button>
+    </div>
+    <button type="button" className="mg-field-action" disabled={disabled} onClick={() => onResult({ value: angle })}>{k('lockMyAngle')}</button>
   </div>;
 }

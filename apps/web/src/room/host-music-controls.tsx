@@ -5,6 +5,23 @@ import { newId, roomApi } from './api.js';
 import { AudioDialogButton, AudioTimeline } from '../presentation/audio-player.js';
 import { Icon } from '../presentation/icons.js';
 import { effectiveMusicTransport } from './music-player.js';
+import { RoomMixer } from '../mixer/room-mixer.js';
+import { mixOf, sceneMusicFromPublic } from '../mixer/mixer-model.js';
+
+/** The reported place of the song, moved on with the clock while it plays (never past its end), redrawn each frame. */
+function useGlidingPosition(progress: MusicProgress | null | undefined, playing: boolean) {
+  const [now, setNow] = useState(() => performance.now());
+  const [heard, setHeard] = useState({ progress, at: performance.now() });
+  if (heard.progress !== progress) setHeard({ progress, at: performance.now() });
+  useEffect(() => {
+    if (!playing || !progress) return;
+    let frame = requestAnimationFrame(function tick() { setNow(performance.now()); frame = requestAnimationFrame(tick); });
+    return () => cancelAnimationFrame(frame);
+  }, [playing, progress]);
+  if (!progress) return 0;
+  if (!playing) return progress.position;
+  return Math.min(progress.duration || Infinity, progress.position + Math.max(0, now - heard.at) / 1000);
+}
 
 /** What the host's music controls share: the song now, its place, and saving play, pause, skip, seek and volume to the room. */
 function useHostMusic(state: RoomSnapshot, progress: MusicProgress | null | undefined, onError: (message: string) => void) {
@@ -18,7 +35,10 @@ function useHostMusic(state: RoomSnapshot, progress: MusicProgress | null | unde
   useEffect(() => {
     if (pending && musicTransport?.paused === pending.paused && musicTransport.action?.id === pending.action?.id) setPending(undefined);
   }, [musicTransport, pending]);
-  useEffect(() => { setVolume(undefined); }, [musicVolume]);
+  // The slider keeps its own value while it is dragged and until the room has saved that value: an earlier save
+  // arriving meanwhile never snaps it back (owner, 13 Dec 2026: the slider jumped).
+  const dragging = useRef(false); const lastSent = useRef(0);
+  useEffect(() => { if (!dragging.current) setVolume(current => current === undefined || current === musicVolume ? undefined : current); }, [musicVolume]);
   useEffect(() => { if (!scrubbing.current) setScrub(undefined); }, [progress]);
   const paused = pending?.paused ?? effectiveMusicTransport(state)?.paused ?? false;
   const disabled = busy || !music;
@@ -41,15 +61,25 @@ function useHostMusic(state: RoomSnapshot, progress: MusicProgress | null | unde
   const playing = music && progress && track?.id === progress.trackId ? track : undefined;
   const level = volume ?? musicVolume;
   const playPause = () => { if (!music) void save({ music: true, musicTransport: { paused: false } }); else send(undefined, !paused); };
-  const saveVolume = () => { if (volume !== undefined) void save({ musicVolume: volume }); };
+  // While dragging, the volume is sent a few times a second (the music follows smoothly); letting go sends the last one.
+  const quietSave = (value: number) => void roomApi(`/api/rooms/${state.view.sessionId}/settings`, { musicVolume: value }).catch(() => { setVolume(undefined); onError(host('settingFailed')); });
+  const changeVolume = (value: number) => {
+    dragging.current = true; setVolume(value);
+    if (performance.now() - lastSent.current > 200) { lastSent.current = performance.now(); quietSave(value); }
+  };
+  const saveVolume = () => { dragging.current = false; if (volume !== undefined) quietSave(volume); };
   const seekCommit = (seconds: number) => { scrubbing.current = false; if (!disabled) send({ id: newId(), kind: 'seek', seconds: Math.max(0, seconds - (clip?.start ?? 0)) }); };
   const seekPreview = (seconds: number) => { if (!disabled) { scrubbing.current = true; setScrub(seconds); } };
-  return { busy, disabled, paused, send, playlist, playing, clip, level, setVolume, saveVolume, playPause, seekCommit, seekPreview, position: scrub ?? progress?.position ?? 0, showPlay: !music || paused };
+  // The song's place moves on by itself between the screen's reports (about once a second), so the slider glides
+  // instead of jumping (owner, 13 Dec 2026).
+  const position = useGlidingPosition(progress, Boolean(music && !paused));
+  return { busy, disabled, paused, send, playlist, playing, clip, level, setVolume: changeVolume, saveVolume, playPause, seekCommit, seekPreview, position: scrub ?? position, showPlay: !music || paused };
 }
 
-function VolumeSlider({ level, busy, onChange, onCommit, label }: { level: number; busy: boolean; onChange: (value: number) => void; onCommit: () => void; label: string }) {
+// Never disabled while a save is on its way: a drag goes on smoothly (the saves are sent quietly, useHostMusic).
+function VolumeSlider({ level, onChange, onCommit, label }: { level: number; onChange: (value: number) => void; onCommit: () => void; label: string }) {
   return <label className="host-music-volume"><span>{label} <span aria-hidden="true">{level}%</span></span>
-    <input type="range" min={0} max={100} value={level} aria-valuetext={`${level}%`} disabled={busy}
+    <input type="range" min={0} max={100} value={level} aria-valuetext={`${level}%`}
       style={{ '--volume-fill': `${level}%` } as CSSProperties} onChange={event => onChange(event.currentTarget.valueAsNumber)}
       onPointerUp={onCommit} onKeyUp={onCommit} />
   </label>;
@@ -96,7 +126,8 @@ export function HostMusicPanel({ state, progress, onError }: { state: RoomSnapsh
           onClick={() => m.send({ id: newId(), kind: 'seek', seconds: 0 }, false)}><Icon name="rotate-ccw" size={14} /></button>
       </div>
     </section>
-    <VolumeSlider level={m.level} busy={m.busy} onChange={m.setVolume} onCommit={m.saveVolume} label={t('volume')} />
+    <VolumeSlider level={m.level} onChange={m.setVolume} onCommit={m.saveVolume} label={t('volume')} />
+    {playback && state.view.stage && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED') && <MixerRow state={state} onError={onError} />}
     {songs.length > 0 && <section className="hmp-list" aria-labelledby="hmp-list-heading">
       <h3 id="hmp-list-heading">{t(progress?.scene ? 'afterSong' : 'gamePlaylist')}</h3>
       <ul>{songs.map((song, index) => {
@@ -121,6 +152,21 @@ export function HostMusicPanel({ state, progress, onError }: { state: RoomSnapsh
       </form>
     </details>
   </div>;
+}
+
+/** The *Mixer…* row (board HostRoomRevealed): the scene's levels at a glance; it opens the mixer for this scene in this room. */
+function MixerRow({ state, onError }: { state: RoomSnapshot; onError: (message: string) => void }) {
+  const t = useTexts('mixer');
+  const [open, setOpen] = useState(false);
+  const scene = state.view.music!.scene;
+  const mix = mixOf(sceneMusicFromPublic(scene));
+  const background = mix.backgroundMuted ? 0 : mix.background;
+  const summary = scene.mode === 'play' && scene.track ? t('summary', { background, scene: mix.sceneMuted ? 0 : mix.scene }) : t('summaryPlaylist', { background });
+  return <>
+    <button type="button" className="mixer-open" aria-haspopup="dialog" title={t('openHint')} onClick={() => setOpen(true)}>
+      <Icon name="sliders-vertical" size={16} /><span>{t('open')}</span><small>{summary}{scene.roomMix ? ` · ${t('changedHere')}` : ''}</small></button>
+    {open && <RoomMixer state={state} onClose={() => setOpen(false)} onError={onError} />}
+  </>;
 }
 
 /** The same controls behind one button, in a dialog: the room's own host panel (host phone, tryout). */
@@ -150,7 +196,7 @@ export function HostMusicControls({ state, progress, onError }: { state: RoomSna
         <button type="button" disabled={m.disabled} aria-label={t('restart')} title={t('restart')}
           onClick={() => m.send({ id: newId(), kind: 'seek', seconds: 0 }, false)}><Icon name="undo-2" /></button>
       </div>
-      <VolumeSlider level={m.level} busy={m.busy} onChange={m.setVolume} onCommit={m.saveVolume} label={t('volume')} />
+      <VolumeSlider level={m.level} onChange={m.setVolume} onCommit={m.saveVolume} label={t('volume')} />
     </div>
     <details className="host-music-position">
       <summary><Icon name="chevron-down" /> {t('exactPosition')}</summary>

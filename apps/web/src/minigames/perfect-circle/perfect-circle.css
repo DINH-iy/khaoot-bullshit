@@ -1,1 +1,8 @@
 .mg-circle { width: 56px; flex: none; }
+
+/* Board Mg_circle: the task as a heading, the white pad in the middle, the roundness under it. */
+.room .mg-field.circle-field { width: 100%; }
+.circle-title { font-size: calc(20px * var(--r-scale, 1)); }
+.circle-field .drawing-pad { width: 100%; }
+.circle-round { margin: 0; text-align: center; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
+.circle-round strong { margin-inline-start: 6px; color: var(--r-text, inherit); }

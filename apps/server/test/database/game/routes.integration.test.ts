@@ -224,7 +224,7 @@ describe('route choices', () => {
 
   it('a minigame draw: nobody votes, Draw picks once and shows it to everyone, and the game follows it', async () => {
     const { f, choice } = await atChoice(branching({ method: 'draw' }));
-    expect((await readSessionView(prisma, actor(f, 0), f.sessionId)).stage).toMatchObject({ input: null, route: { method: 'draw', canVote: false, counts: null, decision: null } });
+    expect((await readSessionView(prisma, actor(f, 0), f.sessionId)).stage).toMatchObject({ input: null, route: { method: 'draw', canVote: false, counts: null, decision: null, games: [null, null] } });
     await expect(voteFor(f, 0, choice, 'music')).rejects.toMatchObject({ code: 'INELIGIBLE' });
     await hostCommand(f, 'stage.close', { stageRunId: choice });
     const row = (await decision(choice))!;

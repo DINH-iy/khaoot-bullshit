@@ -241,3 +241,44 @@ test('the Flow menu offers one shared continuation or a separate route per game'
     return member.groupName === 'Arcade rotation' && member.groupColour === '#da405c';
   })).toHaveLength(4);
 });
+
+test('a minigame draw in one scene opens on its cards; the host chooses the game and its Ready moment follows', async ({ page: host, browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'The phone uses a separate narrow touch context.');
+  await host.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID(); const roomId = randomUUID(); const games = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
+  const draft = (await (await host.request.post(games, { headers, data: { gameId, title: 'Lucky draw', startFrom: 'timed-quiz' } })).json()).data;
+  const definition = { formatVersion: 2, title: 'Lucky draw', startNodeKey: 'lucky', edges: [], nodes: [{ key: 'lucky', stages: [{ key: 'main', kind: 'minigame', prompt: 'Which minigame will it be?',
+    game: 'tap-race', durationMs: 20_000, draw: [{ game: 'tap-race' }, { game: 'reaction' }, { game: 'stop-clock' }] }] }] };
+  expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
+  const saved = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
+  expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
+  expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await host.goto(`${baseURL}/?room=${roomId}`);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    const phone = await phoneContext.newPage();
+    await phone.goto(`${baseURL}/?code=${code}`);
+    await phone.getByLabel('Your name').fill('Ada');
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(host.getByText('Ada · connected', { exact: false })).toBeVisible();
+    await host.getByRole('button', { name: 'Start the game' }).click();
+    // The cards, with each game's cover; nothing says which game it will be yet.
+    const cards = phone.getByRole('region', { name: 'The games in the draw' }).locator('.draw-card');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.locator('.game-cover')).toHaveCount(3);
+    await expect(phone.getByText('The host draws soon.')).toBeVisible();
+    await expect(phone.getByRole('button', { name: /ready/i })).toHaveCount(0);
+    await expect(host.getByRole('button', { name: 'Draw a game', exact: true })).toBeVisible();
+    // The host chooses Stop the clock: every screen lands on it, then How to play with Ready.
+    await host.getByRole('button', { name: 'Choose it myself', exact: true }).click();
+    await host.getByRole('dialog', { name: 'Choose it myself' }).getByRole('button', { name: 'Stop the clock' }).click();
+    await expect(phone.getByRole('status').filter({ hasText: 'Next up: Stop the clock' })).toBeVisible();
+    await expect(phone.locator('.draw-card.is-drawn strong')).toHaveText('Stop the clock');
+    await expect(phone.getByRole('button', { name: /I.m ready/ })).toBeVisible({ timeout: 12_000 });
+    await expect(phone.getByRole('region', { name: 'The games in the draw' })).toHaveCount(0);
+  } finally {
+    await phoneContext.close();
+  }
+});

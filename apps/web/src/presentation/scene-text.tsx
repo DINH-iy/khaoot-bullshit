@@ -145,7 +145,7 @@ export function SceneTextBoxes({ boxes, phoneColumns, responsive = false, render
   </div>;
 }
 
-export function PositionedSlideText({ position, text, format, size, rotation = 0, as: Tag = 'p', id }: {
+export function PositionedSlideText({ position, text, format, size, rotation = 0, as: Tag = 'p', id, question = false }: {
   position: SceneTextBoxPlacement;
   text: string;
   format: SceneTextStyle | undefined;
@@ -153,9 +153,11 @@ export function PositionedSlideText({ position, text, format, size, rotation = 0
   rotation?: number;
   as?: 'h2' | 'p';
   id?: string;
+  /** The scene's question: on a question's board layout it keeps clear of the head line (slide-objects.css). */
+  question?: boolean;
 }) {
   const props = sceneTextProps(format, size);
-  return <div className="scene-positioned-text-box" style={slideObjectStyle(position)}>
+  return <div className="scene-positioned-text-box" style={slideObjectStyle(position)} {...(question ? { 'data-question-text': '' } : {})}>
     <Tag {...props} id={id} style={{ ...props.style, rotate: `${rotation}deg` }}>
       <SceneTextContent text={text} format={format} />
     </Tag>

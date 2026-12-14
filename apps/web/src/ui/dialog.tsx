@@ -14,7 +14,9 @@ type Action = { label: string; onClick: () => void; kind?: ButtonKind; busy?: bo
  * phones (`surface="phone"`) a bottom sheet with a grabber and full-width buttons. Esc, ✕ and the scrim close it;
  * focus moves to the title on open and back to what opened it on close; Tab stays inside.
  */
-export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false, icon, footNote }: {
+export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false, icon, footNote, className }: {
+  /** An extra class on the panel, for a dialog with its own layout (the mixer). */
+  className?: string | undefined;
   /** A small drawing before the title (the boards' dialogs: the prefab's box, the course's flag…). */
   icon?: IconName | undefined;
   /** A short line at the start of the footer, before the buttons (board SceneMediaSave: “Uses 2.1 MB of your 1.7 GB left”). */
@@ -69,7 +71,7 @@ export function Dialog({ title, sub, tabs, tab, onTab, children, primary, second
   }, [onClose]);
   const phone = surface === 'phone';
   return createPortal(<div className={`ui-scrim${phone ? ' phone' : ''}`} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div ref={panel} className="ui-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={sub ? subId : undefined}
+    <div ref={panel} className={className ? `ui-dialog ${className}` : 'ui-dialog'} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={sub ? subId : undefined}
       style={{ '--dialog-width': `${width}px`, ...(origin && !phone ? { transformOrigin: origin } : {}), ...(drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : {}) } as CSSProperties}>
       {phone && <span className="ui-grabber" aria-hidden="true" title={t('closeSheet')} {...grab} />}
       <div className="ui-dialog-head" {...(phone ? grab : {})}>

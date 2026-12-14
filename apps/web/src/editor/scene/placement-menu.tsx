@@ -8,6 +8,7 @@ import type { Stage } from '../model.js';
 import { setAnswerPlacement } from './answer-edits.js';
 import { canvasItemName } from './canvas-actions.js';
 import { resetItemLayout, type CanvasItem } from './layout-reset.js';
+import { placeRoundPart, resizedRoundPart, roundPartOf, roundParts, shownRoundParts, usesRoundGraphic } from './round-parts.js';
 import { PlaceFields, type PlaceField } from './selection-panel.js';
 import { sceneSlideImages, updateSlideImage } from './slide-image-edits.js';
 import { hasSlideTimer, placePrimaryText, placeSceneTimer, placeSlideTextBox, primaryTextPlacement, sceneTextBoxes, sceneTimerPlacement, updateBoxLayout } from './text-edits.js';
@@ -22,6 +23,8 @@ const choiceOptions = (stage: Stage) => {
 /** Everything on the shared screen's canvas that has a place of its own: texts, the clock, answers, pictures, the scene's picture. */
 export function placeableItems(stage: Stage): CanvasItem[] {
   const media = stage['media'] as { kind?: string } | undefined;
+  // A round graphic: its parts instead of the title and text (which are parts of it).
+  if (usesRoundGraphic(stage)) return [...shownRoundParts(stage).map(part => `round:${part}` as const), ...sceneTextBoxes(stage).map(box => `box:${box.key}` as const), ...sceneSlideImages(stage).map(image => `image:${image.key}` as const)];
   return [
     ...(stage.kind === 'info' ? ['titleStyle' as const] : []),
     ...(stage.kind !== 'minigame' ? ['promptStyle' as const] : []),
@@ -70,6 +73,14 @@ function placeFields(stage: Stage, item: CanvasItem, edit: Edit, measureText: (k
     const place = (patch: object) => edit(current => placePrimaryText(current, item, { ...here(), ...(placement?.rotation === undefined ? {} : { rotation: placement.rotation }), ...patch }), `${item}-placement`);
     return [number('x', placement?.x, 0, 100, x => place({ x })), number('y', placement?.y, 0, 100, y => place({ y })),
       number('width', placement?.width, 2, 100, width => place({ width }), labels.width), number('rotation', placement?.rotation, -180, 180, rotation => place({ rotation }))];
+  }
+  if (item.startsWith('round:')) {
+    const part = roundPartOf(item)!; const placement = roundParts(stage)[part];
+    const others = () => Object.fromEntries(shownRoundParts(stage).flatMap(entry => { const at = measureText(`round:${entry}`); return at ? [[entry, at]] : []; }));
+    const place = (patch: object) => { const before = placement ?? measureText(item) ?? { x: 50, y: 50, width: 40 }; const around = others();
+      edit(current => placeRoundPart(current, part, { ...before, ...patch }, around), `round-${part}`); };
+    return [number('x', placement?.x, 0, 100, x => place({ x })), number('y', placement?.y, 0, 100, y => place({ y })),
+      number('width', placement?.width, 2, 100, width => place(placement ? resizedRoundPart(placement, { ...placement, width }) : { width }), labels.width), number('rotation', placement?.rotation, -180, 180, rotation => place({ rotation }))];
   }
   if (item === 'timer') {
     const placement = sceneTimerPlacement(stage);

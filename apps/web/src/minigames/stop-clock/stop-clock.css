@@ -1,4 +1,7 @@
-.room .mg-pad.stop { background: var(--r-accent); color: var(--r-accent-ink); min-height: 10rem; }
-.mg-clock { letter-spacing: .02em; }
-
-.room-player .mg-pad.stop { min-height: clamp(48px, 22svh, 10rem); }
+/* Stop the clock (board Mg_clock): the target, the clock in a round face (it fades away), and a red STOP. */
+.mg-stop-clock .mg-field-area { gap: 28px; }
+.clock-face { display: grid; place-content: center; gap: 6px; width: 230px; aspect-ratio: 1; border-radius: 50%; background: var(--r-surface); transition: opacity 400ms ease; }
+.clock-time { margin: 0; font-size: calc(64px * var(--r-scale, 1)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.clock-note { margin: 0; max-width: 170px; color: var(--r-muted); font-size: 13px; }
+.clock-face.is-gone .clock-time { opacity: .35; }
+.room .mg-field-action.stop { min-height: 76px; border-radius: 22px; background: #e11d48; color: #fff; font-size: calc(30px * var(--r-scale, 1)); font-weight: 900; letter-spacing: .02em; text-transform: uppercase; }

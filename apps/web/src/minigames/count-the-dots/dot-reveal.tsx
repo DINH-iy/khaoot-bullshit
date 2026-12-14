@@ -49,7 +49,7 @@ export function DotReveal({ pattern, startedAt, offset, easing, children }: {
   }, [start, offset, total, duration, easing]);
   return <>
     <div className="mg-dot-reveal">
-      <DotBoard pattern={pattern.slice(0, count)} highlight={count < total && count > 0} />
+      <DotBoard pattern={pattern.slice(0, count)} total={total} highlight={count < total && count > 0} />
       {count < total ? <p className="mg-dot-total" aria-hidden="true">{t('dotTotal', { count })}</p>
         : <p className="mg-dot-total" role="status">{t('dotTotal', { count: total })}</p>}
     </div>

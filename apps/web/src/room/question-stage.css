@@ -105,7 +105,19 @@
 /* A text the author styled (a challenge, an info scene) keeps its own weight, as in the editor; the quiz question has the board's. */
 /* Not the quiz question (one line, fit-text `line`); other headings that wrap to fit (`wrap`) keep their own weight too. */
 .room:is(.q-screen, .q-phone) .stage-card h2.scene-slide-text:not([data-fit-text="line"]) { font-weight: var(--slide-text-weight, 700); text-align: var(--slide-text-align, center); }
+/* On the shared screen such a text also keeps its own size and the whole width, exactly as on the editor's canvas (owner, 13 Dec 2026). */
+/* It takes the heading row's width (never its own one-line width: a long text wraps instead of running off the screen). */
+.room.q-screen .stage-card h2.scene-slide-text:not([data-fit-text="line"]) { flex: 1 1 0; min-width: 0; align-self: stretch; max-width: none; max-height: none; margin: 0;
+  font-size: calc(var(--slide-text-size) * var(--box-scale, 1) * var(--fit)); line-height: 1.3; }
 .room.q-screen .stage-heading-row { justify-content: center; }
+/* Such a text takes the room left between the head line and the parts under it, and shrinks to fit there (fit-text
+   `wrap`), so a long challenge never runs under its chips or off the screen (owner's Cocktail ronde, 13 Dec 2026).
+   Each level between the card and the heading passes the card's height on; only without media next to the text. */
+.room.q-screen .stage-card > .scene-composition:has(h2.scene-slide-text:not([data-fit-text="line"])):not(:has(.composition-media)),
+.room.q-screen .stage-card > .scene-composition:has(h2.scene-slide-text:not([data-fit-text="line"])):not(:has(.composition-media)) :is(.scene-composition-body, .composition-copy) {
+  flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.room.q-screen .stage-card > .scene-composition:not(:has(.composition-media)) .stage-heading-row:has(> h2.scene-slide-text:not([data-fit-text="line"])) { flex: 0 1 auto; min-height: 0; }
+.room.q-screen .stage-card > .scene-composition:not(:has(.composition-media)) .stage-heading-row > h2.scene-slide-text:not([data-fit-text="line"]) { max-height: 100%; }
 .room.q-screen .answers-slot { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
 /* Tiles: two across, three across for three answers and for five or more. */
 .room.q-screen .options-board:not(.order, .with-positioned-answers) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(16 * var(--qu)); }
@@ -227,3 +239,10 @@
 /* One screen, nothing scrolls: Save simply follows the tiles (sticky could lift it over them). */
 .room.q-phone:has(.q-tiles) .answer-form > button.primary { position: static; }
 .room.q-phone:has(.q-tiles) .q-tiles .tile { overflow: hidden; }
+/* A challenge (owner, 13 Dec 2026): the author's text, then slim chips at the bottom (the points, The host judges); no big icon. */
+.q-challenge-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: calc(14 * var(--qu, 1px)); margin: auto 0 0; padding: 0; list-style: none; }
+.q-challenge-strip > li.q-criterion { background: color-mix(in srgb, var(--r-accent) 22%, var(--r-surface)); }
+.q-challenge-strip > li { display: flex; align-items: center; gap: calc(8 * var(--qu, 1px)); height: calc(44 * var(--qu, 1px)); padding: 0 calc(18 * var(--qu, 1px)); border-radius: 999px;
+  background: var(--r-surface); color: var(--r-text); font-size: calc(18 * var(--qf, 1px)); font-weight: 700; white-space: nowrap; }
+/* A cutscene's round chip sits over the slide, top left, like every other scene's head chip. */
+.room.q-screen .slide-round-head { position: relative; z-index: 2; pointer-events: none; }

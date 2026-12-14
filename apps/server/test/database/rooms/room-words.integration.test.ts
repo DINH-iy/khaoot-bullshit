@@ -10,7 +10,7 @@ import { db, fixture, hostCommand, prisma } from '../game-fixture.js';
 afterAll(async () => { await db.close(); });
 const config = readConfig({ NODE_ENV: 'test', LOG_LEVEL: 'silent', ROOM_TOKEN_SECRET: 'c'.repeat(64), PUBLIC_ORIGIN: 'http://127.0.0.1:4173' });
 const seats = createSeatReclaim(prisma, config, () => new Set(), () => {});
-const mini = (key: string, game: string, settings: object) => ({ key, stages: [{ key: 'm', kind: 'minigame', prompt: game, game, durationMs: 300_000, settings }] });
+const mini = (key: string, game: string, settings: object) => ({ key, stages: [{ key: 'm', kind: 'minigame', prompt: game, game, durationMs: 300_000, ready: false, settings }] });
 const game = parseDefinition({ formatVersion: 2, title: 'Words', startNodeKey: 'a', edges: [{ key: 'e', from: 'a', to: 'b' }], nodes: [
   mini('a', 'hangman', { lives: 7, words: ['fiets'] }), mini('b', 'undercover', { undercovers: 1, mrWhite: false, turnSeconds: 30, voteSeconds: 45, pairs: [['koffie', 'thee']] })] });
 type World = Awaited<ReturnType<typeof fixture>>;

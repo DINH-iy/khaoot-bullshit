@@ -33,28 +33,31 @@ test('the host gives each judging criterion to its winners, ties included, and t
       await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
     }
     await host.getByRole('button', { name: 'Start the game' }).click();
+    // The categories are on the shared screen (the host's frame draws it) while the challenge runs.
+    await expect(host.getByRole('list', { name: 'Judging categories' }).first()).toContainText('Smaak · 10 points');
     await host.getByRole('button', { name: 'Close answers' }).click();
 
     const panel = host.getByRole('group', { name: 'Judging categories' });
-    await expect(panel.getByRole('heading', { name: 'Smaak · 10 points' })).toBeVisible();
+    await expect(panel.getByRole('list', { name: 'Judging categories' })).toContainText('Smaak · 10 points');
     // Free points are not offered next to the criteria.
     await expect(host.getByRole('group', { name: 'Judge players' })).toHaveCount(0);
-    const winners = (criterion: string) => panel.getByRole('group', { name: `Winners of ${criterion}` });
-    await winners('Naam').getByRole('button', { name: 'Ada' }).click();
-    await expect(winners('Naam').getByRole('button', { name: 'Ada' })).toHaveAttribute('aria-pressed', 'true');
+    // One row per player, a toggle per category on it (board HostRoomClosed's lists).
+    const chip = (player: string, criterion: string) => panel.getByRole('group', { name: `Categories for ${player}` }).getByRole('button', { name: criterion, exact: true });
+    await chip('Ada', 'Naam').click();
+    await expect(chip('Ada', 'Naam')).toHaveAttribute('aria-pressed', 'true');
     // A tie on Smaak; Presentatie first given to Bo, then taken back.
-    await winners('Smaak').getByRole('button', { name: 'Ada' }).click();
-    await expect(winners('Smaak').getByRole('button', { name: 'Ada' })).toHaveAttribute('aria-pressed', 'true');
-    await winners('Smaak').getByRole('button', { name: 'Bo' }).click();
-    await expect(winners('Smaak').getByRole('button', { name: 'Bo' })).toHaveAttribute('aria-pressed', 'true');
-    await winners('Presentatie').getByRole('button', { name: 'Bo' }).click();
-    await expect(winners('Presentatie').getByRole('button', { name: 'Bo' })).toHaveAttribute('aria-pressed', 'true');
-    await winners('Presentatie').getByRole('button', { name: 'Bo' }).click();
-    await expect(winners('Presentatie').getByRole('button', { name: 'Bo' })).toHaveAttribute('aria-pressed', 'false');
+    await chip('Ada', 'Smaak').click();
+    await expect(chip('Ada', 'Smaak')).toHaveAttribute('aria-pressed', 'true');
+    await chip('Bo', 'Smaak').click();
+    await expect(chip('Bo', 'Smaak')).toHaveAttribute('aria-pressed', 'true');
+    await chip('Bo', 'Presentatie').click();
+    await expect(chip('Bo', 'Presentatie')).toHaveAttribute('aria-pressed', 'true');
+    await chip('Bo', 'Presentatie').click();
+    await expect(chip('Bo', 'Presentatie')).toHaveAttribute('aria-pressed', 'false');
     await panel.screenshot({ path: test.info().outputPath('host-criteria.png') });
 
     await host.getByRole('button', { name: 'Reveal results' }).click();
-    const list = host.getByRole('list', { name: 'Judging categories' });
+    const list = host.locator('ul.criteria-winners');
     await expect(list.getByRole('listitem').filter({ hasText: 'Naam · 3 points' })).toContainText('Ada');
     await expect(list.getByRole('listitem').filter({ hasText: 'Smaak · 10 points' })).toContainText('Ada & Bo');
     await expect(list.getByRole('listitem').filter({ hasText: 'Presentatie · 5 points' })).toContainText('Nobody');

@@ -1,4 +1,4 @@
-import { AWARD_SECONDS, BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
+import { ROUND_GRAPHICS, RoundPartsSchema, type RoundGraphic, AWARD_SECONDS, BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
@@ -84,7 +84,9 @@ function stageFrom(raw: Json, key: string): Json {
   const stage = stageOfType(raw, key, type, prompt, durationMs, play);
   // A scene can have its own look (texts, style, animations); the definition check validates it.
   // `spin`: the name of a wheel of fortune the host spins on this scene.
-  const spun = typeof raw['spin'] === 'string' && raw['spin'].trim() ? { spin: { wheel: slug(raw['spin'], 'wheel') } } : isObject(raw['spin']) ? { spin: raw['spin'] } : {};
+  // `wheelNote`: how long the spin's result stays in the corner: "once" (this scene only), "round" (until the next round) or "host" (until the host clears it, the default).
+  const wheelNote = raw['wheelNote'] === 'once' || raw['wheelNote'] === 'round' ? { note: raw['wheelNote'] } : {};
+  const spun = typeof raw['spin'] === 'string' && raw['spin'].trim() ? { spin: { wheel: slug(raw['spin'], 'wheel'), ...wheelNote } } : isObject(raw['spin']) ? { spin: { ...wheelNote, ...raw['spin'] } } : {};
   const explain = introFrom(raw, stage);
   // `media`: a library item ({ id, kind }), including imported tracks and trimmed clips, as exported games carry it.
   // An AI cannot upload one: the author adds it in the editor afterwards. Anything else is left out.
@@ -173,7 +175,7 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       const name = text(raw['name'] ?? raw['round'] ?? (typeof raw['newRound'] === 'string' ? raw['newRound'] : '')).trim().slice(0, 40);
       const auto = raw['auto'] !== false;
       return { key, kind: 'info', title: sceneText(raw['title'], 'Round').slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], 'Get ready!'), durationMs: durationMs ?? (auto ? 5000 : null),
-        newRound: { ...(name ? { name } : {}), ...(raw['style'] === 'own' ? { style: 'own' } : {}), ...(raw['number'] === false ? { number: false } : {}), ...(raw['final'] === true ? { final: true } : {}), ...(auto ? { auto: true } : {}) } };
+        newRound: { ...(name ? { name } : {}), ...(raw['style'] === 'own' ? { style: 'own' } : {}), ...(raw['style'] === 'own' && raw['backdrop'] === true ? { backdrop: true } : {}), ...(ROUND_GRAPHICS.includes(raw['graphic'] as RoundGraphic) ? { graphic: raw['graphic'] } : {}), ...(RoundPartsSchema.safeParse(raw['parts']).success && raw['parts'] !== undefined ? { parts: raw['parts'] } : {}), ...(raw['number'] === false ? { number: false } : {}), ...(raw['final'] === true ? { final: true } : {}), ...(raw['chip'] === false ? { chip: false } : {}), ...(auto ? { auto: true } : {}) } };
     }
     // End teams: from here on the scenes that follow the teams (`"follow": true` on Pick teams) are played alone again.
     case 'end-teams': return { key, kind: 'info', title: sceneText(raw['title'], 'Back to playing alone').slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], 'From now on everyone plays for themselves.'), durationMs, endTeams: true };
@@ -212,6 +214,8 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       const known = isMinigameKey(game);
       const points = Array.isArray(raw['points']) ? raw['points'].map(entry => milli(entry)).filter(entry => entry !== undefined).slice(0, 12) : [];
       const teamResult = ['best', 'average', 'total'].includes(text(raw['teamResult'])) ? { teamResult: text(raw['teamResult']) } : {};
+      // `"ready": false` skips the Ready moment (How to play with “I'm ready” before play).
+      const ready = raw['ready'] === false ? { ready: false } : {};
       // `tiebreak`: "faster" (who locked in first wins a tie) or "shared" (equal results share the place).
       const tiebreak = (MINIGAME_TIEBREAKS as readonly string[]).includes(text(raw['tiebreak'])) ? { tiebreak: text(raw['tiebreak']) } : {};
       // `scoring`: { "kind": "within" or "scale", "distance": in the game's unit, "points": 10 } gives points by closeness instead of by place.
@@ -222,7 +226,8 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       const voteSeconds = raw['voteSeconds'] !== undefined ? { voteSeconds: Math.round(Math.min(120, Math.max(5, Number(raw['voteSeconds']) || 20))) } : {};
       // Drive the bus: `"sips": [1, 2, 3, 4]` for the four rounds.
       const busSips = Array.isArray(raw['sips']) && raw['sips'].length === 4 ? raw['sips'].map(entry => Math.round(Math.min(20, Math.max(0, Number(entry) || 0)))) : null;
-      const sips = game === 'bus' && (busSips || raw['rainbow'] === false) ? { settings: { sips: busSips ?? [1, 2, 3, 4], ...(raw['rainbow'] === false ? { rainbow: false } : {}) } } : {};
+      // `"oneBus": true`: one bus for everyone (the same cards, a card turning once every side has guessed it).
+      const sips = game === 'bus' && (busSips || raw['rainbow'] === false || raw['oneBus'] === true) ? { settings: { sips: busSips ?? [1, 2, 3, 4], ...(raw['rainbow'] === false ? { rainbow: false } : {}), ...(raw['oneBus'] === true ? { oneBus: true } : {}) } } : {};
       // Heads or Tails: `"flip": "host"` waits for the host to flip the coin once the guesses are in.
       const coinFlip = game === 'heads-or-tails' && text(raw['flip']) === 'host' ? { settings: { ...(isObject(raw['settings']) ? raw['settings'] : {}), flip: 'host' } } : {};
       // Galgje: `"words": ["fiets", "molen"]` (one drawn per round), `"lives": 7`, `"wordLanguage": "nl"` for the built-in list.
@@ -240,7 +245,7 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         ...(['en', 'nl', 'de', 'ro'].includes(text(raw['wordLanguage'])) ? { wordLanguage: text(raw['wordLanguage']) } : {}) } } : {};
       const timer = durationMs ?? (known ? MINIGAMES[game].defaultSeconds * 1000 : null);
       return { key, kind: 'minigame', prompt, game: game.slice(0, 64), durationMs: game === 'brick-rally' && typeof timer === 'number' ? Math.min(timer, BRICK_MAX_SECONDS * 1000) : timer,
-        ...(isObject(raw['settings']) ? { settings: raw['settings'] } : {}), ...sips, ...coinFlip, ...brick, ...hangman, ...undercover, ...(raw['places'] !== undefined ? placesFrom(raw) : points.length ? { placementMilli: points } : {}), ...teamResult, ...tiebreak, ...closeness, ...decide, ...voteSeconds, ...play, ...draw };
+        ...(isObject(raw['settings']) ? { settings: raw['settings'] } : {}), ...sips, ...coinFlip, ...brick, ...hangman, ...undercover, ...(raw['places'] !== undefined ? placesFrom(raw) : points.length ? { placementMilli: points } : {}), ...teamResult, ...ready, ...tiebreak, ...closeness, ...decide, ...voteSeconds, ...play, ...draw };
     }
     case 'duel': {
       // `pick`: "random" or "host". `game`: a head-to-head game played on the two phones (by key or name), else the host names the winner.

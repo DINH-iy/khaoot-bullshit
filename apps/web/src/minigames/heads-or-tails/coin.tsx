@@ -14,8 +14,18 @@ export function CoinChoices({ disabled, onPick }: { disabled: boolean; onPick: (
     </button>)}</div>;
 }
 
-export function CoinPhone({ disabled, onResult }: { disabled: boolean; onResult: (result: Result) => void }) {
-  return <CoinChoices disabled={disabled} onPick={side => onResult({ value: COIN_SIDES.indexOf(side) })} />;
+/** Board Mg_coin: the question in the middle, the two coins as big buttons at the bottom (H and T, the sides' first letters). */
+export function CoinPhone({ picked, disabled, onResult }: { picked?: number | undefined; disabled: boolean; onResult: (result: Result) => void }) {
+  const t = useTexts('coin');
+  return <div className="mg-field mg-coin-phone">
+    <div className="mg-field-area"><p className="coin-ask">{t('ask')}</p><p className="mg-field-note coin-sub">{t('oneFlip')}</p></div>
+    <div className="coin-choices">{COIN_SIDES.map(side =>
+      <button key={side} type="button" className={`coin-choice${picked === COIN_SIDES.indexOf(side) ? ' is-picked' : ''}`} aria-pressed={picked === COIN_SIDES.indexOf(side)} disabled={disabled}
+        onClick={() => { if (picked !== COIN_SIDES.indexOf(side)) onResult({ value: COIN_SIDES.indexOf(side) }); }}>
+        <span className={`coin-face ${side}`} aria-hidden="true">{t(side).charAt(0).toLocaleUpperCase()}</span>{t(side)}
+      </button>)}</div>
+    <p className="mg-field-note coin-change" role="status">{picked === undefined ? t('canChange') : t('picked', { side: t(COIN_SIDES[picked] ?? 'heads') })}</p>
+  </div>;
 }
 
 export function CoinReveal({ coin, animate }: { coin: CoinSide; animate: boolean }) {

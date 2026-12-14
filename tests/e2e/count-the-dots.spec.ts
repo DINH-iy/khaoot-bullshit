@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeHostFold, closeRoundsByHand, openHostFold, dashedCode } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -143,6 +143,7 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada', { exact: true }).first()).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
 
     const board = (page: typeof host) => page.getByRole('img', { name: 'Dot pattern' });
     const guess = phone.getByRole('textbox', { name: 'How many dots?' });
@@ -153,13 +154,13 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
     await expect(board(display)).toBeInViewport({ ratio: 1 });
     await expect(guess).toBeEnabled();
     await expect(guess).toHaveAttribute('inputmode', 'numeric');
-    const positions = (page: typeof host) => board(page).locator('span').evaluateAll(dots => dots.map(dot => dot.getAttribute('style')));
+    const positions = (page: typeof host) => board(page).locator('span[aria-hidden="true"]').evaluateAll(dots => dots.map(dot => dot.getAttribute('style')));
     const dots = await positions(host);
     expect(dots).toHaveLength(100);
     expect(await positions(display)).toEqual(dots);
 
     await guess.fill(String(dots.length - 1));
-    await phone.getByRole('button', { name: 'Lock in count' }).tap();
+    await phone.getByRole('button', { name: /^Lock in/ }).tap();
     await expect(phone.getByText(`Guess saved: ${dots.length - 1}`, { exact: true })).toBeVisible();
     await expect(board(display)).toBeVisible();
     await expect(phone.getByText('Actual count', { exact: true })).toHaveCount(0);

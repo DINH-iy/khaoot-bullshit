@@ -32,7 +32,7 @@ describe('importing a game from text', () => {
     expect(issues).toEqual([]);
     const game = definition as { formatVersion: number; nodes: { key: string; stages: Record<string, unknown>[] }[]; edges: { from: string; to: string; option?: string }[] };
     expect(game.formatVersion).toBe(2);
-    expect(game).toMatchObject({ idleCloseMinutes: 30, autoRevealSeconds: 2, getReadySeconds: 3, presentation: { theme: { preset: 'neptune', font: 'rounded', headingFont: 'condensed', sliderStyle: 'dial', timerShowNumbers: false }, translations: { nl: { 'answer.saved': 'Je antwoord is binnen!' } } } });
+    expect(game).toMatchObject({ idleCloseMinutes: 30, autoRevealSeconds: 2, getReadySeconds: 3, presentation: { theme: { preset: 'neptune', font: 'rounded', headingFont: 'condensed', timerShowNumbers: false }, translations: { nl: { 'answer.saved': 'Je antwoord is binnen!' } } } });
     const stage = (key: string) => game.nodes.find(node => node.key === key)!.stages[0]!;
     expect(stage('welcome')).toMatchObject({ youtube: { videoId: 'M7lc1UVf-VE', startSeconds: 5, endSeconds: 15 }, mediaLayout: { position: 'left', size: 'wide' } });
     expect(inspectDefinition(definition).definition?.nodes.find(node => node.key === 'welcome')?.stages[0]).toMatchObject({
@@ -52,7 +52,7 @@ describe('importing a game from text', () => {
     expect(stage('tower')).toMatchObject({ kind: 'collect', durationMs: 20_000, input: { kind: 'number', min: 0, max: 1000, step: 10, unit: 'm' }, scoring: { kind: 'closest-number', answer: 330, awardMilli: '10000', places: { kind: 'list', pointsMilli: ['5000'] } } });
     expect(game.edges.filter(edge => edge.from === 'choose')).toEqual([expect.objectContaining({ to: 'music', option: 'music' }), expect.objectContaining({ to: 'sculpture', option: 'physical' })]);
     expect(game.edges.filter(edge => edge.to === 'finale').map(edge => edge.from).sort()).toEqual(['sculpture', 'sprint']);
-    expect(stage('sprint')).toMatchObject({ kind: 'minigame', game: 'speed-run', durationMs: 45_000, settings: { course: ['S...#..', '.##...#', '....#..', '##.#...', '......F'] } });
+    expect(stage('sprint')).toMatchObject({ kind: 'minigame', game: 'speed-run', durationMs: 45_000, settings: { course: ['S...#..', '.##...#', '....#..', '##.#...', '......F'], scrambled: true } });
     expect(stage('cut')).toMatchObject({ kind: 'minigame', game: 'cut-the-line', durationMs: 20_000, presentation: { theme: { font: 'serif' } }, settings: { target: { mode: 'exact', value: 37 } }, scoring: { kind: 'within', distance: 5, pointsMilli: '10000' } });
     expect(stage('angle')).toMatchObject({ kind: 'minigame', game: 'match-the-angle', durationMs: 20_000, tiebreak: 'shared', placementMilli: ['10000', '6000', '3000'] });
     expect(stage('dots')).toMatchObject({ kind: 'minigame', game: 'count-the-dots', durationMs: 15_000, countdownSeconds: 3, settings: { viewSeconds: 6, count: { mode: 'range', min: 1, max: 500 }, allowOverlap: true, revealEasing: 'ease-in' } });
@@ -161,6 +161,16 @@ describe('importing a game from text', () => {
     expect(stages[3]).toMatchObject({ kind: 'info', title: 'Back to playing alone', endTeams: true });
   });
 
+  it('imports Drive the bus with one bus for every team, its sips and the rainbow call left out', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Bus night', scenes: [
+      { id: 'teams', type: 'pick-teams', follow: true },
+      { id: 'bus', type: 'minigame', question: 'Drive the bus', game: 'bus', sips: [1, 1, 2, 3], rainbow: false, oneBus: true, seconds: 150 },
+    ] }));
+    expect(issues).toEqual([]);
+    const stages = (definition as { nodes: { stages: Record<string, unknown>[] }[] }).nodes.map(node => node.stages[0]!);
+    expect(stages[1]).toMatchObject({ kind: 'minigame', game: 'bus', settings: { sips: [1, 1, 2, 3], rainbow: false, oneBus: true } });
+  });
+
   it('keeps a picture\'s alt text and a caption on scene media', () => {
     const media = { id: '00000000-0000-4000-8000-0000000000aa', kind: 'image', alt: 'A red bicycle against a canal', caption: 'Amsterdam, 1972' };
     const { issues, definition } = check(JSON.stringify({ title: 'Pictures', scenes: [{ id: 'q', type: 'quiz', question: 'Which city?', answers: ['Amsterdam', 'Rome'], correct: 'Amsterdam', media }] }));
@@ -229,14 +239,15 @@ describe('importing a game from text', () => {
 
   it('takes Round scenes with their texts and options', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'Rounds', scenes: [
-      { type: 'round', name: 'Music' },
-      { type: 'round', name: 'Geography', title: 'Next up', text: 'Maps out', number: false, seconds: 8 },
-      { type: 'round', title: 'Round {round}', text: '{roundName}', style: 'own', auto: false }] }));
+      { type: 'round', name: 'Music', graphic: 'neon', parts: { number: { x: 30, y: 35, width: 20, scale: 1.5 }, name: { x: 120, y: 0, width: 5 } } },
+      { type: 'round', name: 'Geography', title: 'Next up', text: 'Maps out', number: false, chip: false, seconds: 8, parts: { number: { x: 30, y: 35, width: 20, scale: 1.5, rotation: -8 } } },
+      { type: 'round', title: 'Round {round}', text: '{roundName}', style: 'own', graphic: 'film', backdrop: true, auto: false }] }));
     expect(issues).toEqual([]);
     expect((definition.nodes as { stages: unknown[] }[]).map(node => node.stages[0])).toEqual([
-      { key: 'main', kind: 'info', title: 'Round', prompt: 'Get ready!', durationMs: 5000, newRound: { name: 'Music', auto: true } },
-      { key: 'main', kind: 'info', title: 'Next up', prompt: 'Maps out', durationMs: 8000, newRound: { name: 'Geography', number: false, auto: true } },
-      { key: 'main', kind: 'info', title: 'Round {round}', prompt: '{roundName}', durationMs: null, newRound: { style: 'own' } }]);
+      { key: 'main', kind: 'info', title: 'Round', prompt: 'Get ready!', durationMs: 5000, newRound: { name: 'Music', graphic: 'neon', auto: true } },
+      // (parts outside the screen are dropped whole, so a broken import never moves half a graphic)
+      { key: 'main', kind: 'info', title: 'Next up', prompt: 'Maps out', durationMs: 8000, newRound: { name: 'Geography', number: false, chip: false, auto: true, parts: { number: { x: 30, y: 35, width: 20, scale: 1.5, rotation: -8 } } } },
+      { key: 'main', kind: 'info', title: 'Round {round}', prompt: '{roundName}', durationMs: null, newRound: { style: 'own', graphic: 'film', backdrop: true } }]);
   });
 
   it('turns newRound from before the Round scene into Round scenes', () => {
@@ -451,6 +462,17 @@ describe('importing a game from text', () => {
   });
 });
 
+describe('wheel note', () => {
+  const stageOf = (scene: Record<string, unknown>) => (importDefinition(JSON.stringify({ title: 'Wheel note', wheels: [{ title: 'Forfeits', entries: ['Sing', 'Dance'] }],
+    scenes: [{ id: 'spin', type: 'info', title: 'Spin', spin: 'Forfeits', ...scene }] })) as { nodes: { stages: { spin?: unknown }[] }[] }).nodes[0]!.stages[0]!;
+  it('reads how long the result stays (once, until the next round) and leaves it to the host otherwise', () => {
+    expect(stageOf({ wheelNote: 'once' }).spin).toEqual({ wheel: 'forfeits', note: 'once' });
+    expect(stageOf({ wheelNote: 'round' }).spin).toEqual({ wheel: 'forfeits', note: 'round' });
+    expect(stageOf({ wheelNote: 'host' }).spin).toEqual({ wheel: 'forfeits' });
+    expect(stageOf({ wheelNote: 'forever' }).spin).toEqual({ wheel: 'forfeits' });
+  });
+});
+
 describe('wheel colours', () => {
   const game = (colors: unknown) => importDefinition(JSON.stringify({ title: 'Wheel colours', wheels: [{ title: 'Forfeits', entries: ['Sing', 'Dance', 'Joke'], colors }],
     scenes: [{ id: 'spin', type: 'info', title: 'Spin', spin: 'Forfeits' }] })) as { wheels: { colors?: string[] }[] };
@@ -510,6 +532,17 @@ describe('music in imported games', () => {
     expect(game.music).toEqual({ tracks: [playlistTrack] });
     expect(game.room).toEqual({ revealSound: 'percussion', lobbyMusicAutoplay: false, eventCues });
     expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([{ mode: 'quiet' }, { mode: 'play', track: song, mix, timing, sequence: [song, { ...playlistTrack, gapBefore: -1.5 }, { ...song, timelineStart: 4.5, lane: 1 }], clip, crossfade: true }, { mode: 'stop' }, undefined]);
+  });
+  it('keeps the mixer\'s mutes, background volume points and sound tracks, and refuses a sound with no second', () => {
+    const music = { mode: 'keep', mix: { background: 80, scene: 100, sceneMuted: true, backgroundEnvelope: [{ time: 0, gain: 1 }, { time: 8, gain: 0.3, curve: 20 }] },
+      sounds: [{ name: 'Drumroll', volume: 80, muted: true, clips: [{ ...song, at: 12, clip: { start: 0, end: 3 } }] }] };
+    const { issues, definition } = check(JSON.stringify({ title: 'Mixer', scenes: [
+      { id: 'one', type: 'quiz', question: 'Q1', answers: ['A', 'B'], correct: 'A', music },
+      { id: 'two', type: 'quiz', question: 'Q2', answers: ['A', 'B'], correct: 'A', music: { mode: 'keep', sounds: [{ name: 'Applause', volume: 50, clips: [song] }] } },
+    ] }));
+    expect(issues).toEqual([]);
+    const game = definition as { nodes: { stages: Record<string, unknown>[] }[] };
+    expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([music, undefined]);
   });
 });
 

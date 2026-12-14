@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -28,7 +28,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
   await expect(practiceDial).toHaveAttribute('aria-valuenow', '359');
   await practiceDial.press('ArrowRight');
   await expect(practiceDial).toHaveAttribute('aria-valuenow', '0');
-  await practice.getByRole('button', { name: 'Lock in angle' }).click();
+  await practice.getByRole('button', { name: 'Lock in my angle' }).click();
   await expect(practice.getByRole('status')).toHaveText(/^0° · \d+° off$/);
 
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
@@ -45,9 +45,10 @@ test('Match the Angle works in editor practice and in a live room with a touch c
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada', { exact: true }).first()).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     const dial = phone.getByRole('slider', { name: 'Ray angle' });
     await dial.scrollIntoViewIfNeeded();
-    const target = Number((await phone.getByText(/^Aim for \d+°$/).textContent())!.match(/\d+/)![0]);
+    const target = Number((await phone.locator('.mg-field-value').textContent())!.match(/\d+/)![0]);
     await expect(host.getByText(`Aim for ${target}°`, { exact: true })).toBeVisible();
 
     const box = (await dial.boundingBox())!;
@@ -66,7 +67,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
 
     const difference = Math.abs(target - 91);
     const result = `91° · ${Math.min(difference, 360 - difference)}° off`;
-    await phone.getByRole('button', { name: 'Lock in angle' }).tap();
+    await phone.getByRole('button', { name: 'Lock in my angle' }).tap();
     // Locked in: the phone shows its own angle; how far off waits for the reveal.
     await expect(phone.getByRole('region', { name: 'Aim your ray' }).getByText('91°', { exact: true })).toBeVisible();
     await expect(phone.getByText(/° off/)).toHaveCount(0);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openRoomFor, goOnAfterClose } from './helpers.js';
+import { closeRoundsByHand, openRoomFor, goOnAfterClose, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -42,8 +42,11 @@ test('a player builds their own look and plays minigames on the phone; the scree
     await host.getByRole('button', { name: 'Start the game' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
 
-    // Reaction duel: wait for GO, then tap.
+    // Reaction duel: How to play until everyone taps I’m ready (that starts it), then wait for GO and tap.
     await expect(host.getByText('Reaction duel', { exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'I’m ready' }).click();
+    await expect(page.getByText(/1 of 2 ready/)).toBeVisible();
+    await early.getByRole('button', { name: 'I’m ready' }).click();
     await expect(page.getByRole('button', { name: /Don’t tap yet/ })).toBeVisible({ timeout: 10_000 });
     await early.getByRole('button', { name: /Don’t tap yet/ }).click({ timeout: 5_000 });
     await expect(early.getByRole('status').filter({ hasText: 'Too soon!' })).toBeVisible();
@@ -56,22 +59,25 @@ test('a player builds their own look and plays minigames on the phone; the scree
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await expect(host.getByRole('region', { name: 'Round results' })).toContainText(/Speedy.*\d+ ms/);
-    await expect(page.getByRole('region', { name: 'Round results' }).getByText('+10 pts', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Round results' }).getByText('+10', { exact: true })).toBeVisible();
     expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);
 
     // Tap race: hammer the button until the time is up; the count is sent by itself.
     await host.getByRole('button', { name: 'Next', exact: true }).click();
-    const tap = page.getByRole('button', { name: 'TAP!' });
+    await startMinigame(host);
+    const tap = page.getByRole('button', { name: 'TAP', exact: true });
     await expect(tap).toBeVisible({ timeout: 10_000 });
     // At a human pace: the server does not believe more taps than a person can make.
     for (let index = 0; index < 15; index++) { await tap.click(); await page.waitForTimeout(110); }
-    await expect(page.getByRole('status').filter({ hasText: /^15 taps/ })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('status').filter({ hasText: /Done! 15 taps/ })).toBeVisible({ timeout: 15_000 });
 
     // Stop the clock is skipped by the host; then lucky doors.
     await host.getByRole('button', { name: 'Close answers' }).click();
     await goOnAfterClose(host);
+    await startMinigame(host);
     await host.getByRole('button', { name: 'Close answers' }).click();
     await goOnAfterClose(host);
+    await startMinigame(host);
     await page.getByRole('button', { name: 'Door 2' }).click({ timeout: 10_000 });
     await expect(page.getByRole('status').filter({ hasText: 'Door 2' })).toBeVisible();
     await host.getByRole('button', { name: 'Close answers' }).click();

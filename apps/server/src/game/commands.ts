@@ -8,9 +8,10 @@ import type { GameSession, StageRun } from '../generated/prisma/client.js';
 import { withRoomWords } from './room-settings.js';
 import { drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { earned, revealAwards } from './scoring/place-awards.js';
+import { keepPick, sendPicks } from './picks.js';
 import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel } from './duel.js';
 import { matchOutcome } from '../head-to-head/match.js';
-import { judgeResult, readMinigameRun, startMinigame } from '../minigames/shared/rules.js';
+import { judgeResult, readMinigameRun, startMinigame, type MinigameRun } from '../minigames/shared/rules.js';
 import { CLOCK_SLACK_MS, NO_FAIRNESS } from '../minigames/shared/fairness.js';
 import { changeGraphPlayback } from '../minigames/draw-the-graph/playback.js';
 import { shiftDotWindow } from '../minigames/count-the-dots/dots.js';
@@ -18,8 +19,9 @@ import { relayPlan, TURN_GRACE_MS } from '../minigames/relay-drawing/relay.js';
 import { stepDecide, stepMove } from '../minigames/shared/steps/engine.js';
 import { dealUndercover, readUndercover, undercoverMove, undercoverWinners } from '../minigames/undercover/rules.js';
 import type { LiveSignals } from '../minigames/tap-race/live.js';
-import { closeWheel, spinWheel } from './show/wheel.js';
+import { clearWheelNote, closeWheel, spinWheel } from './show/wheel.js';
 import { firstStage, locateStage, nextStage, type Located, locateRunStage } from './graph.js';
+import { DRAW_SHOW_MS, DRAW_WAIT_MS, drawnPresentation, drawPending, drawShowing, readMinigameDraw } from './minigame-draw.js';
 import { closeRoute, countsFor, decisionFor, leadersOf, pendingReason, openRoute, readRoute, type RouteDecisionEffect } from './routes/routes.js';
 import { GameError, requireGame } from './errors.js';
 import { actorKey, EligibilitySchema, requireHost, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
@@ -28,11 +30,12 @@ import { checkGuess, lastCard, moreCards, openWhoWrote, readWhoWrote, whoWroteEl
 import { aboutPlayerEligible, checkPick, openAboutPlayer } from './show/about-player.js';
 import { checkLikely, openMostLikely } from './show/most-likely.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
-import { explainsFirst, readExplain, withReady, withoutExplain } from './explain.js';
+import { recordBests, type BestScope } from '../minigames/shared/bests.js';
+import { everyoneReady, explainsFirst, READY_MS, readExplain, readyFirst, withReady, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { replacedPoints, requireBenchRoom } from './bench-jump.js';
-import { followedTeams, formingCommand, gameLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
+import { followedTeams, formingCommand, gameLineupForRound, pickedLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
 
 export interface Effect {
   stageRunId: string | null;
@@ -55,12 +58,13 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   previous?: StageRun): Promise<StageRun> {
   const players = await tx.sessionPlayer.findMany({ where: { sessionId, leftAt: null }, select: { id: true }, orderBy: { id: 'asc' } });
   let presentation = {};
-  // A minigame draw in one scene: one of its games is drawn now, once, and kept with the run; from here on the scene
-  // is that game (with its own settings and time), here and wherever the run is read (locateRunStage).
+  // A minigame draw in one scene: one of its games is picked now, once, and kept with the run; from here on the scene
+  // is that game (with its own settings and time), here and wherever the run is read (locateRunStage). The screens see
+  // only the cards until the host (or the timer) draws (minigame-draw.ts).
   if (entry.stage.kind === 'minigame' && entry.stage.draw) {
     const index = randomInt(entry.stage.draw.length);
     entry = { ...entry, stage: drawnStage(entry.stage, index) };
-    presentation = { minigameDraw: { index } };
+    presentation = { minigameDraw: { index, pending: true } };
   }
   if (entry.stage.kind === 'vote') {
     const source = await tx.stageRun.findFirst({ where: { sessionId, nodeKey: entry.stage.source.nodeKey, stageKey: entry.stage.source.stageKey }, orderBy: { number: 'desc' }, select: { id: true } });
@@ -128,7 +132,10 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   const play = entry.stage.kind === 'route' || entry.stage.kind === 'duel' || entry.stage.kind === 'teams' || isShowOnly(entry.stage) ? { kind: 'solo' as const } : effectivePlay(definition, entry.stage, followed);
   if (play.kind === 'teams') {
     const teamPlay = { answers: play.answers, points: play.points };
-    const existing = play.lineup.kind === 'game' ? await gameLineupForRound(tx, sessionId, ids) : null;
+    // Teams for this round only, split into a number of teams: the game's teams when they were already picked, so the
+    // room is not asked twice. A split by exact sizes (one against the rest, 2v2…) was chosen on purpose and is made anyway.
+    const existing = play.lineup.kind === 'game' ? await gameLineupForRound(tx, sessionId, ids)
+      : play.lineup.kind === 'round' && play.lineup.form.split.kind === 'count' ? await pickedLineupForRound(tx, sessionId, ids, endTeamsStages(definition)) : null;
     if (existing) {
       lineupId = existing.id; eligible = existing.members.map(member => member.playerId).filter(id => ids.includes(id));
       presentation = { ...presentation, teamPlay };
@@ -142,6 +149,13 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   }
   // A scene that explains itself first waits, untimed (and a minigame unstarted), until the host starts it.
   if (explainsFirst(entry.stage) && !continued) { presentation = { ...presentation, explain: { readyIds: [] } }; timed = false; }
+  // A minigame opens with its Ready moment: How to play until everyone is ready, at most READY_MS on the stage's own clock.
+  // A team round whose teams are still being made gets that clock when the host confirms them.
+  let readyMs: number | null = null;
+  if (readyFirst(entry.stage) && !continued) { presentation = { ...presentation, explain: { readyIds: [], auto: true } }; readyMs = timed ? READY_MS : null; timed = false; }
+  // A minigame draw waits on its cards, nothing started, until the host draws; the timer draws after DRAW_WAIT_MS
+  // (once teams are made, when they are being made).
+  if (drawPending(presentation)) { readyMs = 'forming' in presentation ? null : DRAW_WAIT_MS; timed = false; }
   // An older scene that starts a round shows its round card first: the round itself (its countdown, minigame start and clock) starts after it.
   const card = roundCardOf(entry.stage) && !duelStartsImmediately && !continued ? ROUND_CARD_MS : 0;
   const startsAt = new Date(now.getTime() + card);
@@ -149,7 +163,7 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, startsAt, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
   const poolSeconds = duelStartsImmediately && !teamDuelUnavailable && entry.stage.kind === 'duel' ? poolTryout?.seconds ?? entry.stage.matchSeconds : undefined;
   const played = poolSeconds !== undefined ? poolSeconds * 1000 : timed ? await startedDuration(tx, entry.stage, lineupId, presentation, startsAt) : null;
-  const duration = played === null ? null : played + (poolSeconds !== undefined ? 0 : card);
+  const duration = played === null ? (readyMs === null ? null : readyMs + card) : played + (poolSeconds !== undefined ? 0 : card);
   // Placeholders in the scene's texts ({player}, {team}, {dice}…) are picked now, once, for every screen.
   const fill = await pickPlaceholders(tx, sessionId, definition, entry.stage, ids, lineupId);
   if (fill) presentation = { ...presentation, fill };
@@ -165,8 +179,41 @@ const startOf = (stage: Extract<StageDefinition, { kind: 'minigame' }>, now: Dat
   const rules = minigameRules(stage);
   return startMinigame(rules.game, withRoomWords(rules.game, rules.settings, roomState), now, undefined, stage.countdownSeconds === undefined ? MINIGAME_COUNTDOWN_MS : stage.countdownSeconds * 1000);
 };
-/** A run started again (after a pause, or with a new timer) keeps what was drawn for it: Galgje's word. */
-const keepDrawn = (run: { hangmanWord?: string | undefined } | null | undefined) => run?.hangmanWord ? { hangmanWord: run.hangmanWord } : {};
+/** The explanation or Ready moment is over: the round's timer runs from now and a minigame starts its countdown. */
+async function startExplained(tx: Transaction, stage: StageRun, definitionStage: StageDefinition, roomState: unknown, now: Date) {
+  const rest = withoutExplain(stage.presentation);
+  const started = { ...rest, ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) };
+  await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await countdownDuration(tx, definitionStage, stage.lineupId, started, now), false, now) } });
+}
+/**
+ * A minigame draw is drawn (the game picked at open, or `index`: the host's pick). Its show stays on screen for DRAW_SHOW_MS;
+ * then the Ready moment runs (its 15 s on top), or the host starts a scene that explains itself, or the game counts down.
+ */
+async function drawMinigame(tx: Transaction, stage: StageRun, definition: GameDefinition, session: { status: string; state: unknown }, index: number | undefined, now: Date) {
+  const scene = locateStage(definition, stage.nodeKey, stage.stageKey)?.stage;
+  requireGame(scene?.kind === 'minigame' && scene.draw && (index === undefined || index < scene.draw.length), 'INVALID_STATE');
+  const presentation = drawnPresentation(stage.presentation, now, index);
+  const drawn = drawnStage(scene, readMinigameDraw(presentation)!.index);
+  const paused = session.status === 'PAUSED';
+  const explaining = readExplain(presentation);
+  if (explaining) {
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...timerColumns(explaining.auto ? DRAW_SHOW_MS + READY_MS : null, paused, now) } });
+    return;
+  }
+  const playerIds = EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [];
+  const started = { ...presentation, ...countdownPresentation(drawn, new Date(now.getTime() + DRAW_SHOW_MS), playerIds, session.state) };
+  await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await countdownDuration(tx, drawn, stage.lineupId, started, now), paused, now) } });
+}
+/** A minigame's clock when its countdown starts now (no round card in front of it): the 3-2-1 comes on top of the play time. */
+async function countdownDuration(tx: Transaction, stage: StageDefinition, lineupId: string | null, presentation: unknown, now: Date) {
+  const duration = await startedDuration(tx, stage, lineupId, presentation, now);
+  const startsAt = stage.kind === 'minigame' ? readMinigameRun(presentation)?.startsAt : undefined;
+  if (duration === null || stage.kind !== 'minigame' || !startsAt) return duration;
+  return Math.max(duration, Date.parse(startsAt) - now.getTime() + (stage.durationMs ?? MINIGAMES[minigameRules(stage).game].defaultSeconds * 1000));
+}
+/** A run started again (after a pause, or with a new timer) keeps what was drawn for it: Galgje's word, the one bus's cards. */
+const keepDrawn = (run: { hangmanWord?: string | undefined; busCards?: MinigameRun['busCards'] } | null | undefined) => ({
+  ...(run?.hangmanWord ? { hangmanWord: run.hangmanWord } : {}), ...(run?.busCards ? { busCards: run.busCards } : {}) });
 function countdownPresentation(stage: StageDefinition, now: Date, playerIds: string[] = [], roomState?: unknown) {
   if (stage.kind === 'minigame') {
     const minigame = startOf(stage, now, roomState); const rules = minigameRules(stage);
@@ -223,9 +270,11 @@ function drawingStartsAt(presentation: unknown): string | undefined {
 // Never stamped before the close, even if the server clock stepped back since.
 const notBefore = (closedAt: Date | null, now: Date) => closedAt && closedAt > now ? closedAt : now;
 /** Returns the stages it revealed (for an undo). */
-async function reveal(tx: Transaction, stage: StageRun, now: Date): Promise<string[]> {
+async function reveal(tx: Transaction, stage: StageRun, now: Date, scope: BestScope): Promise<string[]> {
   const current = await tx.stageRun.findUniqueOrThrow({ where: { id: stage.id }, select: { closedAt: true } });
   await tx.stageRun.update({ where: { id: stage.id }, data: { revealedAt: notBefore(current.closedAt, now) } });
+  // A minigame's results also count towards each player's best ever (live rooms only).
+  await recordBests(tx, stage, scope, now);
   // Who wrote this?'s last card: its rounds get their names.
   const whoWrote = readWhoWrote(stage.presentation);
   if (whoWrote) {
@@ -360,7 +409,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const ending = previous && !previous.revealedAt ? locateRunStage(definition, previous) : null;
     if (previous && ending && !['route', 'duel', 'teams'].includes(ending.stage.kind) && !readForming(previous.presentation)
       && !(previous.nodeKey === chosen.nodeKey && previous.stageKey === chosen.stage.key) && !isVoteSource(definition, ending.nodeKey, ending.stage.key)) {
-      await reveal(tx, { ...previous, status: 'CLOSED' }, now);
+      await reveal(tx, { ...previous, status: 'CLOSED' }, now, { definition, mode: session.mode });
       paid = await revealAwards(tx, { ...previous, status: 'CLOSED' }, ending.stage);
     }
     // A break ends; a finished game plays on from the chosen question.
@@ -468,6 +517,11 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     await closeWheel(tx, stage);
     return { ...empty, stageRunId: stage.id };
   }
+  if (command.type === 'wheel.clear') {
+    // The last wheel result stays in the corner until the host clears it (or its scene setting ends it).
+    await clearWheelNote(tx, stage);
+    return { ...empty, stageRunId: stage.id };
+  }
   if (command.type === 'duel.pick') {
     requireGame(entry.stage.kind === 'duel', 'INVALID_STATE');
     const picked = await pickDuelists(tx, stage, entry.stage, command.playerIds, await present(tx, session.id));
@@ -483,7 +537,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       entry.stage.contest?.kind === 'game' && entry.stage.contest.game === 'eight-ball' ? pickTimedPoolWinner(duel, command.winnerId) : duel);
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), duel: decided.duel as object },
       ...(stage.status === 'ACTIVE' ? { status: 'CLOSED', closedAt: now, deadlineAt: null, pausedRemainingMs: null } : {}) } });
-    await reveal(tx, { ...stage, status: 'CLOSED' }, now);
+    await reveal(tx, { ...stage, status: 'CLOSED' }, now, { definition, mode: session.mode });
     return { ...empty, stageRunId: stage.id, awards: decided.awards };
   }
   if (command.type === 'duel.move' || command.type === 'duel.resign') {
@@ -499,13 +553,13 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       const drawEndsRound = outcome?.kind === 'draw' && (pool || await tx.arcadeRound.count({ where: { sessionId: session.id, endedAt: null } }) > 0);
       if (outcome && ((pool && played.duel.practicePlayerId) || drawEndsRound)) {
         await tx.stageRun.update({ where: { id: stage.id }, data: timerColumns(null, false, now) });
-        await reveal(tx, stage, now);
+        await reveal(tx, stage, now, { definition, mode: session.mode });
       }
       return { ...empty, stageRunId: stage.id };
     }
     const decided = await decideDuel(tx, stage, entry.stage, played.winnerId, played.duel);
     await tx.stageRun.update({ where: { id: stage.id }, data: { ...timerColumns(null, false, now), presentation: { ...(stage.presentation as object), duel: decided.duel as object } } });
-    await reveal(tx, stage, now);
+    await reveal(tx, stage, now, { definition, mode: session.mode });
     return { ...empty, stageRunId: stage.id, awards: decided.awards };
   }
   if (command.type === 'route.decide') {
@@ -517,7 +571,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const { counts, voterCount } = await countsFor(tx, stage, choice);
     const tie = pendingReason(counts, choice) === 'tie' && leadersOf(counts).includes(command.optionKey);
     // A minigame draw shows its result as it is made, so the host's own pick is announced at once too.
-    if (choice.decide.method === 'draw') await reveal(tx, { ...stage, status: 'CLOSED' }, now);
+    if (choice.decide.method === 'draw') await reveal(tx, { ...stage, status: 'CLOSED' }, now, { definition, mode: session.mode });
     return { ...empty, stageRunId: stage.id, decision: decisionFor(definition, stage, choice, { optionKey: command.optionKey, reason: tie ? 'TIE_BREAK' : 'HOST' },
       { voterCount, counts, leaders: leadersOf(counts), resolution: 'host', random: null, closedBy: 'decide' }) };
   }
@@ -542,7 +596,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // Scores the host put on screen between rounds (decision 14) go away with Next.
     if ((roomState as { scoresShown?: boolean }).scoresShown) await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...(session.state as object), scoresShown: false } } });
     let awards: Award[] = []; let revealed: string[] = [];
-    if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { revealed = await reveal(tx, stage, now); awards = await revealAwards(tx, stage, entry.stage); }
+    if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { revealed = await reveal(tx, stage, now, { definition, mode: session.mode }); awards = await revealAwards(tx, stage, entry.stage); }
     const finished = entry.stage.kind === 'whowrote' && cards?.cards.length && !moreCards(cards) ? { whoWroteDone: stage.id } : {};
     if (next === 'END') {
       await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null } });
@@ -555,6 +609,18 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, awards, stageRunId: opened.id, ...finished, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: opened.id }) } : {}) };
   }
   if (command.type === 'stage.close' || command.type === 'stage.timeout') {
+    if (command.type === 'stage.timeout' && stage.status === 'ACTIVE' && drawPending(stage.presentation) && !readForming(stage.presentation)) {
+      // Nobody drew: the timer draws the game picked when the scene opened.
+      requireGame(stage.deadlineAt && now.getTime() >= stage.deadlineAt.getTime(), 'INVALID_STATE');
+      await drawMinigame(tx, stage, definition, session, undefined, now);
+      return { ...empty, stageRunId: stage.id };
+    }
+    if (command.type === 'stage.timeout' && stage.status === 'ACTIVE' && readExplain(stage.presentation)?.auto && !readForming(stage.presentation)) {
+      // The Ready moment's 15 s are up: play starts for everyone, ready or not.
+      requireGame(stage.deadlineAt && now.getTime() >= stage.deadlineAt.getTime(), 'INVALID_STATE');
+      await startExplained(tx, stage, entry.stage, session.state, now);
+      return { ...empty, stageRunId: stage.id };
+    }
     if (command.type === 'stage.timeout' && stage.status === 'CLOSED' && entry.stage.kind === 'duel') {
       requireGame(!stage.revealedAt && stage.deadlineAt && now >= stage.deadlineAt, 'INVALID_STATE');
       const timed = endTimedPool(stage);
@@ -562,7 +628,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       const outcome = matchOutcome(timed.match);
       const decided = outcome?.kind === 'win' ? await decideDuel(tx, stage, entry.stage, duelists(timed)![outcome.seat], timed) : null;
       await tx.stageRun.update({ where: { id: stage.id }, data: { ...timerColumns(null, false, now), presentation: { ...(stage.presentation as object), duel: (decided?.duel ?? timed) as object } } });
-      if (decided) await reveal(tx, stage, now);
+      if (decided) await reveal(tx, stage, now, { definition, mode: session.mode });
       return { ...empty, stageRunId: stage.id, awards: decided?.awards ?? [] };
     }
     requireGame(stage.status === 'ACTIVE', 'INVALID_STATE');
@@ -580,17 +646,19 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     }
     const poolSeconds = entry.stage.kind === 'duel' && readDuel(stage.presentation)?.match?.game === 'eight-ball' ? entry.stage.matchSeconds : undefined;
     await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(poolSeconds === undefined ? null : poolSeconds * 1000, false, now) } });
+    // A choice picked on a phone but not sent yet still counts (picks.ts).
+    const picked = await sendPicks(tx, stage, entry.stage);
     if (flip) {
-      await reveal(tx, stage, now);
+      await reveal(tx, stage, now, { definition, mode: session.mode });
       return { ...empty, stageRunId: stage.id, awards: await revealAwards(tx, stage, entry.stage) };
     }
     // A route vote tallies once as it closes; a tie or empty vote may wait for the host.
     // A minigame draw is drawn as it closes and shown to everyone at once.
     const decision = choice ? await closeRoute(tx, definition, stage, choice, command.type === 'stage.timeout' ? 'timeout' : 'close') : null;
-    if (choice?.decide.method === 'draw') await reveal(tx, stage, now);
+    if (choice?.decide.method === 'draw') await reveal(tx, stage, now, { definition, mode: session.mode });
     // The host's own Close answers on a question, vote or challenge can be undone (a minigame or duel keeps playing by itself; a party choice is tallied).
     const undoable = command.type === 'stage.close' && !choice && ['collect', 'vote', 'challenge'].includes(entry.stage.kind);
-    return { ...empty, stageRunId: stage.id, decision, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed: [], opened: null }) } : {}) };
+    return { ...empty, stageRunId: stage.id, decision, awards: picked, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed: [], opened: null }) } : {}) };
   }
   const forming = readForming(stage.presentation);
   if (command.type.startsWith('teams.')) {
@@ -600,25 +668,39 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const { forming: _done, ...rest } = stage.presentation as Record<string, unknown>;
     if ('lineupId' in result) {
       // Confirmed: the round starts now, with its timer, for the players in a team (after its explanation, if it has one).
-      const explaining = Boolean(readExplain(rest));
+      const explaining = readExplain(rest);
       const started = explaining ? rest : { ...rest, ...countdownPresentation(entry.stage, now, [], session.state) };
-      await tx.stageRun.update({ where: { id: stage.id }, data: { lineupId: result.lineupId, presentation: started as object, eligibility: { formatVersion: 1, playerIds: result.playerIds }, ...(explaining ? {} : timerColumns(await startedDuration(tx, entry.stage, result.lineupId, started, now), false, now)) } });
+      // The Ready moment's clock starts now that the teams are known.
+      const timer = drawPending(rest) ? timerColumns(DRAW_WAIT_MS, false, now) : explaining?.auto ? timerColumns(READY_MS, false, now) : explaining ? {} : timerColumns(await countdownDuration(tx, entry.stage, result.lineupId, started, now), false, now);
+      await tx.stageRun.update({ where: { id: stage.id }, data: { lineupId: result.lineupId, presentation: started as object, eligibility: { formatVersion: 1, playerIds: result.playerIds }, ...timer } });
     } else await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...rest, forming: result.forming } as object } });
     return { ...empty, stageRunId: stage.id };
   }
   const explaining = readExplain(stage.presentation);
+  if (command.type === 'stage.draw') {
+    // The host draws the game (every screen shuffles to it) or picks it.
+    requireGame(stage.status === 'ACTIVE' && drawPending(stage.presentation) && !forming, 'INVALID_STATE');
+    await drawMinigame(tx, stage, definition, session, command.index, now);
+    return { ...empty, stageRunId: stage.id };
+  }
+  // Nothing is ready, started or timed while the cards wait for the draw.
+  if (command.type === 'stage.understood' || command.type === 'stage.explained' || command.type === 'stage.timer') requireGame(!drawPending(stage.presentation), 'INVALID_STATE');
   if (command.type === 'stage.understood') {
     // A player has read the explanation (once; tapping again changes nothing).
     requireGame(actor.role === 'player' && stage.status === 'ACTIVE' && explaining, 'INVALID_STATE');
-    if (!explaining.readyIds.includes(actor.playerId)) await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withReady(stage.presentation, actor.playerId) } });
+    if (explaining.readyIds.includes(actor.playerId)) return { ...empty, stageRunId: stage.id };
+    const presentation = withReady(stage.presentation, actor.playerId);
+    // The Ready moment: the last player to tap starts the game (not while the room is paused or teams are being made).
+    const playerIds = EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [];
+    if (explaining.auto && !forming && session.status === 'RUNNING' && !drawShowing(stage.presentation, now) && everyoneReady(readExplain(presentation)!.readyIds, playerIds)) {
+      await startExplained(tx, { ...stage, presentation: presentation as StageRun['presentation'] }, entry.stage, session.state, now);
+    } else await tx.stageRun.update({ where: { id: stage.id }, data: { presentation } });
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.explained') {
     // The host starts the round: its timer runs from now and a minigame starts its countdown. Teams come first.
     requireGame(stage.status === 'ACTIVE' && explaining && !forming, 'INVALID_STATE');
-    const rest = withoutExplain(stage.presentation);
-    const started = { ...rest, ...countdownPresentation(entry.stage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], session.state) };
-    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await startedDuration(tx, entry.stage, stage.lineupId, started, now), false, now) } });
+    await startExplained(tx, stage, entry.stage, session.state, now);
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.timer') {
@@ -680,7 +762,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
         requireGame(await tx.stageJudgment.count({ where: { stageRunId: stage.id, playerId: { in: eligible } } }) === eligible.length, 'INVALID_STATE');
       }
     }
-    const revealed = await reveal(tx, stage, now);
+    const revealed = await reveal(tx, stage, now, { definition, mode: session.mode });
     // The host's own Reveal can be undone (not an automatic one, and not a party choice's announcement).
     const undoable = command.type === 'stage.reveal' && ['collect', 'vote', 'challenge', 'minigame'].includes(entry.stage.kind);
     return { ...empty, stageRunId: stage.id, awards: await revealAwards(tx, stage, entry.stage), ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: null }) } : {}) };
@@ -790,7 +872,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(stage.status === 'ACTIVE' && entry.stage.kind === 'minigame' && !forming, 'INVALID_STATE');
     const rules = minigameRules(entry.stage); const run = readMinigameRun(stage.presentation);
     requireGame(isStepMinigame(rules.game) && run && now.getTime() >= Date.parse(run.startsAt) - (rules.game === 'speed-run' ? 0 : CLOCK_SLACK_MS), 'INVALID_STATE');
-    const play = { tx, sessionId: session.id, stage, rules, context, now };
+    const play = { tx, sessionId: session.id, stage, rules, context, now, playerIds: eligible.data.playerIds };
     // minigame.decide is a host command (checked for every host command above): the server's timer sends it as the host.
     if (command.type === 'minigame.decide') return { ...empty, stageRunId: stage.id, awards: (await stepDecide(play, command.side, command.step, command.now === true)).awards };
     requireGame(actor.role === 'player' && eligible.data.playerIds.includes(actor.playerId), 'INELIGIBLE');
@@ -813,6 +895,17 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: `player:${playerId}`, playerId,
         value: { kind: 'minigame', value: UNDERCOVER_ROLES.indexOf(role), ...(winners.has(playerId) ? { won: true } : {}) } } });
     }
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (command.type === 'submission.pick') {
+    // A choice tapped but not sent yet: kept, and counted if the round closes first (picks.ts).
+    requireGame(actor.role === 'player', 'FORBIDDEN');
+    requireGame(stage.status === 'ACTIVE' && !forming && !explaining, 'INVALID_STATE');
+    requireGame(entry.stage.kind === 'collect' && entry.stage.input.kind === 'choice' && entry.stage.input.options.some(option => option.key === command.choiceKey), 'INVALID_SUBMISSION');
+    requireGame(eligible.data.playerIds.includes(actor.playerId), 'INELIGIBLE');
+    const by = answerer(actor, context);
+    const sent = await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: stage.id, actorKey: by.actorKey, slotKey: 'answer' } } });
+    if (!sent) await keepPick(tx, stage, by.actorKey, { choiceKey: command.choiceKey, by: actor.playerId, playerId: by.playerId, teamId: by.teamId }, now);
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'submission.submit') {
@@ -928,6 +1021,11 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
         }
       }
       const prior = await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: stage.id, actorKey: by.actorKey, slotKey: 'answer' } } });
+      // Heads or Tails: a guess may change until the guesses close (the coin flips after); every other game takes one result.
+      if (prior && rules.game === 'heads-or-tails') {
+        const changed = await tx.submission.update({ where: { id: prior.id }, data: { value, ...(rules.tiebreak === 'faster' ? { receivedAt: now } : {}) } });
+        return { stageRunId: stage.id, submissionId: changed.id };
+      }
       requireGame(!prior, 'ALREADY_SUBMITTED');
       // For games with a time tiebreak, save the receipt time from before the room lock.
       const submission = await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: by.actorKey,

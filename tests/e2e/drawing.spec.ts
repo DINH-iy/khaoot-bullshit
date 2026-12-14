@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openHostTool, openRoomFor, goOnAfterClose } from './helpers.js';
+import { closeRoundsByHand, openHostTool, openRoomFor, goOnAfterClose, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -78,12 +78,13 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   await expect(host.getByRole('button', { name: 'Reveal results' })).toBeVisible();
   await openHostTool(host, 'More');
   await host.getByRole('menuitem', { name: 'Skip this question' }).click();
+  await startMinigame(host);
   await expect(ada.getByText('Draw one circle, in one go')).toBeVisible({ timeout: 10_000 });
   // A quick oval can arrive as fewer than 12 pointer samples.
   await draw(ada, oval, 1);
   const roundness = ada.getByRole('status').filter({ hasText: /\d+\.\d% round/ });
   await expect(roundness).toBeVisible();
-  expect(Number.parseFloat((await roundness.textContent())!)).toBeGreaterThan(60);
+  expect(Number.parseFloat((await roundness.textContent())!.match(/(\d+\.\d)% round/)![1]!)).toBeGreaterThan(60);
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
   await expect(host.getByRole('img', { name: 'Circle by Ada' })).toBeVisible();
@@ -91,6 +92,7 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   // Pass the pencil: two teams of one; each draws its turn, then votes for the other team.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
   await host.getByRole('button', { name: 'Start round with these teams' }).click();
+  await startMinigame(host);
   for (const phone of phones) await expect(phone.getByText('Your turn! Add to the drawing')).toBeVisible({ timeout: 10_000 });
   await draw(ada, [[0.1, 0.9], [0.9, 0.9], [0.5, 0.2], [0.1, 0.9]]);
   // Live: the shared screen shows Ada's stroke before her turn is sent.

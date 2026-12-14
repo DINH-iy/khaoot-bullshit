@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
-import type { RoomSnapshot } from '@party/contracts';
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { ROUND_PARTS, type RoomSnapshot, type RoundGraphic, type RoundPart, type RoundPartPlacement } from '@party/contracts';
+import { slideObjectStyle } from '../presentation/slide-object.js';
 import { translate } from '../i18n/texts.js';
 import { SceneTextContent } from '../presentation/scene-text.js';
+import { BirthdayScene, ChristmasScene } from './round-scenes.js';
 import './round-card.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -36,23 +38,70 @@ export function RoundCard({ round }: { round: NonNullable<Stage['round']> }) {
   </div>;
 }
 
+/** The editor's hooks into a round graphic: each part's own content (its text as a field) and its frame (the handles). */
+export interface RoundIntroEditing {
+  content: (part: RoundPart) => ReactNode | undefined;
+  frame: (part: RoundPart, node: ReactNode, placement: RoundPartPlacement | undefined) => ReactNode;
+}
+
 /**
- * A Round scene in the standard round graphic: the round's intro on every screen, for as long as the scene lasts.
- * The scene's title over the round's big number (or the title big when the number is left out, or *The final round*),
- * the round's name, then the scene's text.
+ * A Round scene in a round graphic: the round's intro on every screen, for as long as the scene lasts. The scene's title
+ * over the round's big number (or the title big when the number is left out, or *The final round*), the round's name,
+ * then the scene's text. The parts sit on a 16:9 board (as the editor's slide), in the graphic's layout unless the author
+ * placed them; screen readers get the heading in one piece.
  */
-export function RoundIntro({ round, intro, title, text, preview = false }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean }) {
+export function RoundIntro({ round, intro, title, text, preview = false, editing }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean; editing?: RoundIntroEditing }) {
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
-  return <div className={`round-card round-intro${preview ? ' is-preview' : ''}`} aria-hidden={preview || undefined}>
-    <div className="round-card-burst" aria-hidden="true" />
-    <div className="round-card-inner">
-      <h2 {...(preview ? {} : { id: 'stage-heading' })} className="round-intro-heading">
-        {big !== null && !intro.final && <><span className="round-card-kicker"><SceneTextContent text={title} /></span><span className="visually-hidden"> </span></>}
-        <span className={intro.final ? 'round-card-number round-intro-words' : big === null ? 'round-card-number round-intro-words' : 'round-card-number'}>
-          {big ?? <SceneTextContent text={title} />}</span>
-      </h2>
-      {round.name && <p className="round-card-name">{round.name}</p>}
-      {text.trim() && <p className="round-intro-text"><SceneTextContent text={text} /></p>}
+  const graphic = intro.graphic ?? 'beams'; const parts = intro.parts ?? {};
+  const words = intro.final || big === null;
+  const content: Partial<Record<RoundPart, ReactNode>> = {
+    ...(big !== null && !intro.final ? { title: <span className="round-card-kicker">{editing?.content('title') ?? <SceneTextContent text={title} />}</span> } : {}),
+    number: <span className={words ? 'round-card-number round-intro-words' : 'round-card-number'}>
+      {editing?.content('number') ?? big ?? <SceneTextContent text={title} />}</span>,
+    ...(round.name || editing?.content('name') ? { name: <span className="round-card-name">{editing?.content('name') ?? round.name}</span> } : {}),
+    ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} />}</span> } : {}),
+  };
+  const shown = ROUND_PARTS.filter(part => content[part] !== undefined);
+  const piece = (part: RoundPart) => { const placement = parts[part];
+    const node = <div className="round-part" data-part={part} style={placement?.scale ? { '--part-scale': placement.scale } as CSSProperties : undefined}>{content[part]}</div>;
+    if (editing) return <Fragment key={part}>{editing.frame(part, node, placement)}</Fragment>;
+    return placement ? <div key={part} className="scene-positioned-text-box round-part-place" style={slideObjectStyle(placement)}>
+      <div style={placement.rotation ? { rotate: `${placement.rotation}deg` } : undefined}>{node}</div></div> : <Fragment key={part}>{node}</Fragment>; };
+  const heading = words ? (intro.final ? big! : title) : `${title} ${big}`;
+  return <div className={`round-card round-intro round-g-${graphic}${preview ? ' is-preview' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || undefined}>
+    <RoundBackdrop graphic={graphic} />
+    {!preview && <h2 id="stage-heading" className="visually-hidden">{heading}{round.name ? ` · ${round.name}` : ''}</h2>}
+    {!preview && text.trim() && <p className="visually-hidden">{text}</p>}
+    <div className="round-board" aria-hidden={!editing || undefined}>
+      <div className="round-card-inner">{shown.filter(part => !parts[part]).map(piece)}</div>
+      {shown.filter(part => parts[part]).map(piece)}
     </div>
   </div>;
+}
+
+/** A Round scene of the author's own design over its graphic's background (Make it my own keeps it): the backdrop only. */
+export function RoundBackdropLayer({ graphic, preview = false }: { graphic: RoundGraphic | undefined; preview?: boolean }) {
+  return <div className={`round-card round-backdrop round-g-${graphic ?? 'beams'}${preview ? ' is-preview' : ''}`} aria-hidden="true"><RoundBackdrop graphic={graphic ?? 'beams'} /></div>;
+}
+
+/**
+ * What sits behind a round graphic's texts, in the game's own colours. Beams: the turning rays. Spotlight: two curtains
+ * that part on a spotlight. Slam: speed lines and a shock ring as the number lands. Neon: a dark brick wall with a neon
+ * frame that flickers on. Film: an old film leader, sprocket holes down both sides, grain and a sweeping countdown circle.
+ * New Year's Eve: fireworks over midnight blue with gold glitter. Christmas and Birthday are drawn scenes (round-scenes.tsx).
+ */
+function RoundBackdrop({ graphic }: { graphic: RoundGraphic | 'beams' }) {
+  if (graphic === 'spotlight') return <div className="round-decor" aria-hidden="true">
+    <span className="round-spot-beam" /><span className="round-spot-pool" /><span className="round-curtain is-left" /><span className="round-curtain is-right" /><span className="round-curtain-top" /></div>;
+  if (graphic === 'slam') return <div className="round-decor" aria-hidden="true">
+    <span className="round-slam-stripes" /><span className="round-slam-lines" /><span className="round-slam-ring" /><span className="round-slam-ring is-late" /></div>;
+  if (graphic === 'neon') return <div className="round-decor" aria-hidden="true"><span className="round-neon-wall" /><span className="round-neon-frame" /></div>;
+  if (graphic === 'film') return <div className="round-decor" aria-hidden="true">
+    <span className="round-film-grain" /><span className="round-film-dial"><span className="round-film-sweep" /></span><span className="round-film-cross" />
+    <span className="round-film-holes is-left" /><span className="round-film-holes is-right" /><span className="round-film-scratch" /></div>;
+  if (graphic === 'christmas') return <div className="round-decor" aria-hidden="true"><ChristmasScene /></div>;
+  if (graphic === 'newyear') return <div className="round-decor" aria-hidden="true">
+    <span className="round-firework is-a" /><span className="round-firework is-b" /><span className="round-firework is-c" /><span className="round-firework is-d" /><span className="round-glitter" /></div>;
+  if (graphic === 'birthday') return <div className="round-decor" aria-hidden="true"><BirthdayScene /></div>;
+  return <div className="round-card-burst" aria-hidden="true" />;
 }

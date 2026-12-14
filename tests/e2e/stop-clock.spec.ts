@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeHostFold, closeRoundsByHand, hostTools, openHostFold } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, hostTools, openHostFold, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -40,9 +40,10 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(host.getByText('Ada · connected')).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     const stop = phone.getByRole('button', { name: 'Stop', exact: true });
     await expect(stop).toBeVisible();
-    await expect(phone.locator('.mg-clock')).toHaveText('??.??');
+    await expect(phone.locator('.clock-time')).toHaveText('??.??');
     // The host sees the shared screen in a frame (no clock there); the host's own time box stays usable.
     const hostScreen = host.getByRole('region', { name: 'Shared screen right now' });
     for (const screen of [hostScreen, display, phone]) {
@@ -51,14 +52,14 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
     }
     await expect(hostTools(host).getByRole('button', { name: 'Set…', exact: true })).toBeVisible();
     await stop.click();
-    await expect(phone.locator('.mg-done')).toBeVisible();
+    await expect(phone.locator('.mg-done-moment')).toBeVisible();
     await host.getByRole('button', { name: 'Close answers', exact: true }).click();
     await host.getByRole('button', { name: 'Reveal results', exact: true }).click();
     const result = phone.getByRole('region', { name: 'Round results' });
     await expect(result.locator('dt')).toHaveText(['Target', 'You stopped at']);
     await expect(result.locator('dd').first()).toHaveText('8.00 s');
     await expect(result).toContainText(/\d+\.\d{2} s off/);
-    await expect(result).toContainText('+10 pts');
+    await expect(result).toContainText('+10');
     await expect(result.locator('.mg-podium')).toHaveCount(0);
     await expect(result.getByText('Points this round', { exact: true })).toHaveCount(0);
     for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375]] as const) {
@@ -66,7 +67,7 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
       const fits = await result.evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top);
       expect(fits, `${width} × ${height}`).toBe(true);
     }
-    await expect(display.locator('.mg-podium .first')).toContainText('10 pts');
+    await expect(display.locator('.mg-step-1')).toContainText('Ada');
 
   } finally {
     await display.close();

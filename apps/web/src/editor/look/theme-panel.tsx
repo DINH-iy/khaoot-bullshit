@@ -1,13 +1,12 @@
-import { contrast, resolveTheme, SLIDER_STYLES, TIMER_STYLES, THEME_PRESETS, type FullTheme, type Theme } from '@party/contracts';
+import { contrast, resolveTheme, TIMER_STYLES, THEME_PRESETS, type FullTheme, type Theme } from '@party/contracts';
 import { FontFields, fontLabel } from './font-fields.js';
 import { fontCssFamily } from '../../presentation/theme-fonts.js';
 import { defaultTimerColors, themeStyle } from '../../presentation/look.js';
-import { DialSlider } from '../../ui/dial-slider.js';
 import '../../ui/game-slider.css';
 import { Section } from '../controls/section.js';
 import { Swatches } from '../controls/swatches.js';
 import { ColorPicker } from '../../ui/color-picker.js';
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState } from 'react';
 import { TimerPreview } from './timer-preview.js';
 import { TimerGraphic, timerShowsNumbers } from '../../room/stage-timer.js';
 import { hasText, translate, type TextKeyOf } from '../../i18n/texts.js';
@@ -44,21 +43,6 @@ type ColorName = Exclude<keyof Colors, 'answers'>;
 const COLOR_LABELS = { background: 'cBackground', background2: 'cBackground2', surface: 'cSurface', text: 'cText', muted: 'cMuted', accent: 'cAccent', accentText: 'cAccentText', success: 'cSuccess', danger: 'cDanger', answerText: 'cAnswerText' } as const satisfies Record<ColorName, TextKeyOf<'editor-look'>>;
 const BACKGROUND_KEYS = { glow: 'bGlow', gradient: 'bGradient', solid: 'bSolid', dots: 'bDots', stripes: 'bStripes', grid: 'bGrid' } as const;
 const TILE_KEYS = { filled: 'tFilled', flat: 'tFlat', outline: 'tOutline', glass: 'tGlass' } as const;
-const SLIDER_KEYS = { blade: 'sliderBlade', notch: 'sliderNotch', ring: 'sliderRing', dial: 'sliderDial' } as const;
-const DEMO_YEARS = Array.from({ length: 501 }, (_, index) => String(1500 + index));
-
-function DialPreview({ colors }: { colors: FullTheme['colors'] }) {
-  const id = useId();
-  const [value, setValue] = useState(223);
-  return <div className="dial-preview" style={{
-    '--dial-accent': colors.accent, '--dial-ink': colors.accentText, '--dial-surface': colors.surface,
-    '--dial-track': colors.muted, '--dial-label': colors.text, background: colors.surface, color: colors.text,
-  } as CSSProperties}>
-    <label htmlFor={id} className="visually-hidden">{t('sliderDemo')}</label>
-    <DialSlider id={id} labels={DEMO_YEARS} value={value} onChange={setValue} />
-  </div>;
-}
-
 
 // The marks before each answer: what they are, their shape and place, and what party choices use.
 const markChoices = () => [
@@ -228,17 +212,6 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
         <button key={key} type="button" aria-pressed={full.tiles === key} onClick={() => set({ tiles: key })}><span className={`look-tile-thumb tile-thumb tiles-${key}`} aria-hidden="true"><i /></span>{t(TILE_KEYS[key])}</button>)}</div></>}
       <label className="choice"><input type="checkbox" checked={full.gradients} onChange={event => set({ gradients: event.target.checked })} />{t(noAnswers ? 'gradientButton' : 'gradientAll')}</label>
     </Section>
-
-    {!noAnswers && <Section title={t('sliders')} memory="look:sliders" summary={t(SLIDER_KEYS[full.sliderStyle])}>
-      <div className="preset-grid" role="group" aria-label={t('sliders')} style={themeStyle(full)}>
-        {SLIDER_STYLES.map(style => <button key={style} type="button" className="slider-option"
-          aria-pressed={full.sliderStyle === style} onClick={() => set({ sliderStyle: style })}>
-          <span className={`game-slider slider-${style} slider-sample`} aria-hidden="true" />
-          {t(SLIDER_KEYS[style])}
-        </button>)}
-      </div>
-      {full.sliderStyle === 'dial' && <DialPreview colors={full.colors} />}
-    </Section>}
 
     {!noAnswers && <Section title={t('timerTitle')} memory="look:timer" summary={t(TIMER_STYLE_LABELS[full.timerStyle])}>
       <div className="timer-style-options" role="group" aria-label={t('timerTitle')}>{TIMER_STYLES.map(key =>

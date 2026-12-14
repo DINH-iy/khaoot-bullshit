@@ -4,3 +4,19 @@
 
 .room .clap-pad { display: grid; align-content: center; justify-items: center; gap: 4px; }
 .clap-pad small { font-size: .875rem; font-weight: 600; }
+
+/* Board Mg_clap: beat dots, the count, a big amber pad (hand and CLAP), the microphone bar. */
+.room .mg-field.clap-beat { width: 100%; gap: 12px; }
+.clap-dots { display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.clap-dots li { display: grid; place-items: center; width: 38px; height: 38px; margin: 0; border-radius: 50%; background: rgb(255 255 255 / .06); color: #fff; }
+.clap-dots li.is-hit { background: color-mix(in srgb, var(--r-ok) 45%, transparent); }
+.clap-dots li.is-now { background: #fbbf24; box-shadow: 0 0 18px #fbbf24; }
+.clap-dots li.is-missed { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r-bad) 60%, transparent); }
+.clap-count { text-align: center; font-size: calc(14px * var(--r-scale, 1)); }
+.room .mg-pad.clap-pad { flex: 1 1 auto; width: 100%; min-height: 12rem; margin: 0; border: 0; border-radius: 28px; box-shadow: none; display: grid; grid-template-rows: 1fr auto 1fr; align-items: center; justify-items: center; padding: 24px;
+  background: radial-gradient(circle at 50% 35%, #fbbf24, #d97706); color: #1c1003; }
+.room .mg-pad.clap-pad:not(.go) { filter: saturate(.55) brightness(.8); }
+.clap-pad strong { align-self: end; font-size: calc(54px * var(--r-scale, 1)); font-weight: 900; letter-spacing: .02em; }
+.clap-pad small { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
+.room .clap-mic { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; border: 0; border-radius: 14px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; font-weight: 700; box-shadow: none; }
+.clap-mic-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--r-ok); }

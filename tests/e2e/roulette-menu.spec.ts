@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -140,13 +140,14 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     await expect.poll(async () => Number((await balance.textContent())!.replace(/\D/g, ''))).toBe(before - 75 + payout);
 
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     await expect(sheet).toHaveCount(0);
     // Ada has no points yet, so she may bet up to the minimum stake (100 by default).
     await expect(phone.getByText('Stake 0 of 100')).toBeVisible();
     await phone.getByRole('radio', { name: '10', exact: true }).check();
     await phone.getByRole('group', { name: 'Roulette table' }).getByRole('button', { name: /^Black, / }).tap();
     await phone.getByRole('button', { name: 'Lock in bets' }).tap();
-    await expect(phone.locator('.mg-done')).toContainText('Black 10');
+    await expect(phone.locator('.mg-done-moment')).toContainText('Black 10');
     await expect(display.locator('.roulette-result')).toHaveCount(0);
     await expect(display.locator('.mg-podium')).toHaveCount(0);
     await host.getByRole('button', { name: 'Close answers' }).click();

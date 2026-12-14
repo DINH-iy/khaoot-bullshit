@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema } from '@party/contracts';
+import { SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema, LEGACY_THEME_FIELDS } from '@party/contracts';
 
 // The instructions the app copies for an AI ("Copy instructions for an AI") must know every
 // feature an author can use, or AI-made games silently miss them. When a feature is added,
@@ -41,12 +41,12 @@ describe('the instructions for an AI know every feature', () => {
     expect(missing(['phoneMenuIcons', ...PHONE_MENU_ACTIONS, ...PHONE_MENU_GLYPHS])).toEqual([]);
   });
   it('the game-wide extras: wheels, awards (every rule), side games, places and teams', () => {
-    expect(missing(quoted(['wheels', 'spin', 'wheelClear', 'awards', 'awardsAuto', 'awardSeconds', 'sideGames', 'chips', 'openInvites', 'quickTime', 'getReady', 'zoomOut', 'idleCloseMinutes', 'autoRevealSeconds', 'birthdayVote', 'voteMode', 'voteLimit', 'resultCards', 'countdownSeconds', 'matchSeconds', 'ballBehavior', 'rollingResistance', 'railBounce', 'stopSpeed', 'start', 'side', 'percent', 'felt', 'shotSeconds', 'explain', 'places', 'inTeams', 'look', 'media', 'music', 'slideImages']))).toEqual([]);
+    expect(missing(quoted(['wheels', 'spin', 'wheelNote', 'wheelClear', 'awards', 'awardsAuto', 'awardSeconds', 'sideGames', 'chips', 'openInvites', 'quickTime', 'getReady', 'zoomOut', 'idleCloseMinutes', 'autoRevealSeconds', 'birthdayVote', 'voteMode', 'voteLimit', 'resultCards', 'countdownSeconds', 'matchSeconds', 'ballBehavior', 'rollingResistance', 'railBounce', 'stopSpeed', 'start', 'side', 'percent', 'felt', 'shotSeconds', 'explain', 'places', 'inTeams', 'look', 'media', 'music', 'slideImages']))).toEqual([]);
     expect(missing(quoted([...AWARD_RULES]))).toEqual([]);
   });
   it('every look: style presets, every theme setting and its choices, and every animation', () => {
     expect(missing(quoted(Object.keys(THEME_PRESETS)))).toEqual([]);
-    const fields = Object.keys(ThemeSchema.shape);
+    const fields = Object.keys(ThemeSchema.shape).filter(field => !(LEGACY_THEME_FIELDS as readonly string[]).includes(field));
     expect(missing(quoted(fields))).toEqual([]);
     expect(missing(quoted(fields.flatMap(field => optionsOf(ThemeSchema.shape[field as keyof typeof ThemeSchema.shape]))))).toEqual([]);
     expect(missing(quoted([...Object.keys(ANIMATION_PRESETS), ...Object.keys(MOMENTS)]))).toEqual([]);
@@ -60,6 +60,9 @@ describe('the instructions for an AI know every feature', () => {
   it('the game\'s own reactions and its soundboard with every built-in sound', () => {
     expect(missing(['ownReactions', 'soundboard', ...BUILTIN_SOUNDS])).toEqual([]);
   });
+  it('the mixer: mutes, background volume points and sound tracks', () => {
+    expect(missing(['backgroundMuted', 'sceneMuted', 'backgroundEnvelope', 'sounds', 'at', 'muted', 'gain', 'curve'])).toEqual([]);
+  });
   it('what phones show of a scene', () => {
     expect(missing(['phones', 'everything', ...PHONE_SHOWS])).toEqual([]);
   });
@@ -68,7 +71,7 @@ describe('the instructions for an AI know every feature', () => {
     expect(missing(['naming'])).toEqual([]);
   });
   it('rounds', () => {
-    expect(missing(['newRound', 'round', 'final', 'auto', 'style', 'own'])).toEqual([]);
+    expect(missing(['newRound', 'round', 'final', 'auto', 'style', 'own', 'chip', 'graphic', 'spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday', 'parts', 'backdrop'])).toEqual([]);
   });
   it('every placeholder in texts and wheel entries', () => {
     expect([...PLACEHOLDERS.map(name => `{${name}}`), '{number:', '{pick:', '{place:', '{teamPlace:', '{player:', '{everyone:', '{players |'].filter(token => !instructions.includes(`\`${token}`))).toEqual([]);

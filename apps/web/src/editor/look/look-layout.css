@@ -116,17 +116,11 @@
 .look-panel .look-warnings h3 { margin: 0 0 2px; font: 600 .75rem/1.4 var(--ui-font); } .look-panel .look-warnings ul { margin: 0; padding-left: 16px; }
 .look-panel { display: flex; flex-direction: column; }
 /* Timer & sliders (board LookDesktopTimer): the timer first, its styles as tiles; the phones' slider as one segmented row. */
-.look-panel > [data-section="look:timer"] { order: 1; } .look-panel > [data-section="look:sliders"] { order: 2; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--ui-border); }
-.look-panel > [data-section="look:timer"] + [data-section], .look-panel > [data-section="look:sliders"] + [data-section="look:timer"] { border-top: 0; margin-top: 0; padding-top: 0; }
 .look-panel .timer-style-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .editor .look-panel button.timer-style-option { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 64px; min-height: 0; padding: 8px 4px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .6875rem/1.2 var(--ui-font); text-align: center; }
 .editor .look-panel button.timer-style-option:hover { border-color: var(--ui-border-strong); background: var(--ui-panel); }
 .editor .look-panel button.timer-style-option[aria-pressed=true] { border-color: var(--ui-accent); background: var(--ui-panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); }
 .look-panel .timer-style-option > svg { display: none; } .look-panel .timer-style-thumbnail { color: var(--ui-accent-text); font-weight: 700; }
-.look-panel [data-section="look:sliders"] .preset-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 0; padding: 3px; border-radius: 10px; background: var(--ui-soft) !important; }
-.editor .look-panel [data-section="look:sliders"] button.slider-option { display: block; height: 30px; min-height: 0; padding: 0 4px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--ui-muted); font: 600 .75rem/1 var(--ui-font); }
-.editor .look-panel [data-section="look:sliders"] button.slider-option[aria-pressed=true] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
-.look-panel [data-section="look:sliders"] .slider-sample { display: none; }
 .look-panel > :not([data-section]) { order: 90; }
 .look-panel > :is(.style-saved-note, .look-warnings) { order: -1; }
 /* Clock colours as three chips: the swatch and its name. */

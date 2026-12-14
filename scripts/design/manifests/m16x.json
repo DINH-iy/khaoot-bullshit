@@ -1,0 +1,644 @@
+[
+ {
+  "board": "Mixer_desk",
+  "on": "room",
+  "as": "host",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "music": {
+     "tracks": [
+      {
+       "id": "$Party mix",
+       "kind": "audio"
+      }
+     ]
+    },
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Music Mayhem",
+      "answers": [
+       "ABBA",
+       "Queen",
+       "Blondie",
+       "Toto"
+      ],
+      "correct": "ABBA",
+      "seconds": 60,
+      "music": {
+       "mode": "play",
+       "track": {
+        "id": "$Dancing Queen",
+        "kind": "audio"
+       },
+       "mix": {
+        "background": 35,
+        "scene": 80,
+        "backgroundEnvelope": [
+         {
+          "time": 0,
+          "gain": 0.9
+         },
+         {
+          "time": 30,
+          "gain": 0.9
+         },
+         {
+          "time": 42,
+          "gain": 0.3
+         },
+         {
+          "time": 124,
+          "gain": 0.3
+         },
+         {
+          "time": 140,
+          "gain": 0.9
+         },
+         {
+          "time": 178,
+          "gain": 0.9
+         }
+        ]
+       },
+       "timing": {
+        "start": "question",
+        "end": "next"
+       },
+       "sequence": [
+        {
+         "id": "$Dancing Queen",
+         "kind": "audio",
+         "clip": {
+          "start": 20,
+          "end": 84,
+          "envelope": [
+           {
+            "time": 20,
+            "gain": 0
+           },
+           {
+            "time": 27,
+            "gain": 0.82
+           },
+           {
+            "time": 52,
+            "gain": 0.82
+           },
+           {
+            "time": 64,
+            "gain": 0.6
+           },
+           {
+            "time": 84,
+            "gain": 0
+           }
+          ]
+         }
+        },
+        {
+         "id": "$Dancing Queen",
+         "kind": "audio",
+         "gapBefore": -4,
+         "clip": {
+          "start": 90,
+          "end": 116,
+          "envelope": [
+           {
+            "time": 90,
+            "gain": 0
+           },
+           {
+            "time": 96,
+            "gain": 0.7
+           },
+           {
+            "time": 110,
+            "gain": 0.7
+           },
+           {
+            "time": 116,
+            "gain": 0
+           }
+          ]
+         }
+        }
+       ],
+       "sounds": [
+        {
+         "name": "Drumroll",
+         "volume": 60,
+         "clips": [
+          {
+           "id": "$Drumroll",
+           "kind": "audio",
+           "at": 118,
+           "clip": {
+            "start": 0,
+            "end": 6,
+            "envelope": [
+             {
+              "time": 0,
+              "gain": 0.4
+             },
+             {
+              "time": 6,
+              "gain": 0.8
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "name": "Applause",
+         "volume": 70,
+         "clips": [
+          {
+           "id": "$Applause",
+           "kind": "audio",
+           "at": 124,
+           "clip": {
+            "start": 0,
+            "end": 15,
+            "envelope": [
+             {
+              "time": 0,
+              "gain": 0
+             },
+             {
+              "time": 2,
+              "gain": 0.75
+             },
+             {
+              "time": 11,
+              "gain": 0.75
+             },
+             {
+              "time": 15,
+              "gain": 0
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "media": {
+    "$Party mix": "wav:180",
+    "$Dancing Queen": "wav:120",
+    "$Drumroll": "wav:6",
+    "$Applause": "wav:15"
+   }
+  },
+  "players": 3,
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "do": [
+   "tab:Music",
+   "css:.mixer-open",
+   "wait:1200"
+  ]
+ },
+ {
+  "board": "Mixer_phone",
+  "on": "room",
+  "as": "host",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "music": {
+     "tracks": [
+      {
+       "id": "$Party mix",
+       "kind": "audio"
+      }
+     ]
+    },
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Music Mayhem",
+      "answers": [
+       "ABBA",
+       "Queen",
+       "Blondie",
+       "Toto"
+      ],
+      "correct": "ABBA",
+      "seconds": 60,
+      "music": {
+       "mode": "play",
+       "track": {
+        "id": "$Dancing Queen",
+        "kind": "audio"
+       },
+       "mix": {
+        "background": 35,
+        "scene": 80,
+        "backgroundEnvelope": [
+         {
+          "time": 0,
+          "gain": 0.9
+         },
+         {
+          "time": 30,
+          "gain": 0.9
+         },
+         {
+          "time": 42,
+          "gain": 0.3
+         },
+         {
+          "time": 124,
+          "gain": 0.3
+         },
+         {
+          "time": 140,
+          "gain": 0.9
+         },
+         {
+          "time": 178,
+          "gain": 0.9
+         }
+        ]
+       },
+       "timing": {
+        "start": "question",
+        "end": "next"
+       },
+       "sequence": [
+        {
+         "id": "$Dancing Queen",
+         "kind": "audio",
+         "clip": {
+          "start": 20,
+          "end": 84,
+          "envelope": [
+           {
+            "time": 20,
+            "gain": 0
+           },
+           {
+            "time": 27,
+            "gain": 0.82
+           },
+           {
+            "time": 52,
+            "gain": 0.82
+           },
+           {
+            "time": 64,
+            "gain": 0.6
+           },
+           {
+            "time": 84,
+            "gain": 0
+           }
+          ]
+         }
+        },
+        {
+         "id": "$Dancing Queen",
+         "kind": "audio",
+         "gapBefore": -4,
+         "clip": {
+          "start": 90,
+          "end": 116,
+          "envelope": [
+           {
+            "time": 90,
+            "gain": 0
+           },
+           {
+            "time": 96,
+            "gain": 0.7
+           },
+           {
+            "time": 110,
+            "gain": 0.7
+           },
+           {
+            "time": 116,
+            "gain": 0
+           }
+          ]
+         }
+        }
+       ],
+       "sounds": [
+        {
+         "name": "Drumroll",
+         "volume": 60,
+         "clips": [
+          {
+           "id": "$Drumroll",
+           "kind": "audio",
+           "at": 118,
+           "clip": {
+            "start": 0,
+            "end": 6,
+            "envelope": [
+             {
+              "time": 0,
+              "gain": 0.4
+             },
+             {
+              "time": 6,
+              "gain": 0.8
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "name": "Applause",
+         "volume": 70,
+         "clips": [
+          {
+           "id": "$Applause",
+           "kind": "audio",
+           "at": 124,
+           "clip": {
+            "start": 0,
+            "end": 15,
+            "envelope": [
+             {
+              "time": 0,
+              "gain": 0
+             },
+             {
+              "time": 2,
+              "gain": 0.75
+             },
+             {
+              "time": 11,
+              "gain": 0.75
+             },
+             {
+              "time": 15,
+              "gain": 0
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "media": {
+    "$Party mix": "wav:180",
+    "$Dancing Queen": "wav:120",
+    "$Drumroll": "wav:6",
+    "$Applause": "wav:15"
+   }
+  },
+  "players": 3,
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "do": [
+   "tab:Music",
+   "css:.mixer-open",
+   "wait:1200"
+  ]
+ },
+ {
+  "board": "Mixer_phoneSounds",
+  "on": "room",
+  "as": "host",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "music": {
+     "tracks": [
+      {
+       "id": "$Party mix",
+       "kind": "audio"
+      }
+     ]
+    },
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Music Mayhem",
+      "answers": [
+       "ABBA",
+       "Queen",
+       "Blondie",
+       "Toto"
+      ],
+      "correct": "ABBA",
+      "seconds": 60,
+      "music": {
+       "mode": "play",
+       "track": {
+        "id": "$Dancing Queen",
+        "kind": "audio"
+       },
+       "mix": {
+        "background": 35,
+        "scene": 80,
+        "backgroundEnvelope": [
+         {
+          "time": 0,
+          "gain": 0.9
+         },
+         {
+          "time": 30,
+          "gain": 0.9
+         },
+         {
+          "time": 42,
+          "gain": 0.3
+         },
+         {
+          "time": 124,
+          "gain": 0.3
+         },
+         {
+          "time": 140,
+          "gain": 0.9
+         },
+         {
+          "time": 178,
+          "gain": 0.9
+         }
+        ]
+       },
+       "timing": {
+        "start": "question",
+        "end": "next"
+       },
+       "sequence": [
+        {
+         "id": "$Dancing Queen",
+         "kind": "audio",
+         "clip": {
+          "start": 20,
+          "end": 84,
+          "envelope": [
+           {
+            "time": 20,
+            "gain": 0
+           },
+           {
+            "time": 27,
+            "gain": 0.82
+           },
+           {
+            "time": 52,
+            "gain": 0.82
+           },
+           {
+            "time": 64,
+            "gain": 0.6
+           },
+           {
+            "time": 84,
+            "gain": 0
+           }
+          ]
+         }
+        },
+        {
+         "id": "$Dancing Queen",
+         "kind": "audio",
+         "gapBefore": -4,
+         "clip": {
+          "start": 90,
+          "end": 116,
+          "envelope": [
+           {
+            "time": 90,
+            "gain": 0
+           },
+           {
+            "time": 96,
+            "gain": 0.7
+           },
+           {
+            "time": 110,
+            "gain": 0.7
+           },
+           {
+            "time": 116,
+            "gain": 0
+           }
+          ]
+         }
+        }
+       ],
+       "sounds": [
+        {
+         "name": "Drumroll",
+         "volume": 60,
+         "clips": [
+          {
+           "id": "$Drumroll",
+           "kind": "audio",
+           "at": 118,
+           "clip": {
+            "start": 0,
+            "end": 6,
+            "envelope": [
+             {
+              "time": 0,
+              "gain": 0.4
+             },
+             {
+              "time": 6,
+              "gain": 0.8
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "name": "Applause",
+         "volume": 70,
+         "clips": [
+          {
+           "id": "$Applause",
+           "kind": "audio",
+           "at": 124,
+           "clip": {
+            "start": 0,
+            "end": 15,
+            "envelope": [
+             {
+              "time": 0,
+              "gain": 0
+             },
+             {
+              "time": 2,
+              "gain": 0.75
+             },
+             {
+              "time": 11,
+              "gain": 0.75
+             },
+             {
+              "time": 15,
+              "gain": 0
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "media": {
+    "$Party mix": "wav:180",
+    "$Dancing Queen": "wav:120",
+    "$Drumroll": "wav:6",
+    "$Applause": "wav:15"
+   }
+  },
+  "players": 3,
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "do": [
+   "tab:Music",
+   "css:.mixer-open",
+   "wait:1200",
+   "tab:Sounds",
+   "wait:400"
+  ],
+  "dark": true
+ },
+ {
+  "board": "Mixer_deskMuted",
+  "on": "types",
+  "view": "scene",
+  "scene": 10,
+  "dark": true,
+  "do": [
+   "tab:Music",
+   "css:.mixer-open",
+   "wait:1000"
+  ]
+ }
+]

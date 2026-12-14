@@ -11,6 +11,10 @@ import { MediaLibraryDialog } from './media-field.js';
 import { SongPicker } from './song-picker.js';
 import { TrackSequence } from "../../../presentation/track-sequence.js";
 import { AudioDialog, AudioPlayer, AudioPlayerButton } from '../../../presentation/audio-player.js';
+import { Mixer } from '../../../mixer/mixer.js';
+import { mixOf, sceneEntries, sceneMoments } from '../../../mixer/mixer-model.js';
+import { RoundSoundControls } from '../../../room-extras/audio-controls.js';
+import { Icon as PresentationIcon } from '../../../presentation/icons.js';
 
 // Music (contracts/media.ts): the game's background playlist (Game settings) and what each scene does with it.
 type Track = GameMusic['tracks'][number];
@@ -19,6 +23,9 @@ const modes = () => [
   { value: 'quiet', label: t('quiet'), hint: t('quietHint'), icon: 'volume-2' }, { value: 'stop', label: t('stop'), hint: t('stopHint'), icon: 'volume-x' },
 ] as const;
 type Mode = 'keep' | 'play' | 'quiet' | 'stop';
+/** A scene's part with its own music or sound (a song, quieter or stopped music, its own volumes): marked on its card and list row. */
+export const ownMusicStage = (stages: readonly Stage[]) => stages.find(stage => { const music = stage['music'] as { mode?: Mode; mix?: unknown; sounds?: unknown } | undefined;
+  return Boolean(music && ((music.mode ?? 'keep') !== 'keep' || music.mix || music.sounds)); });
 export const musicSummary = (stage: Stage) => t(({ keep: 'sKeep', play: 'sOwn', quiet: 'sQuiet', stop: 'sStop' } as const)[((stage['music'] as { mode?: Mode } | undefined)?.mode ?? 'keep')]);
 
 /** The library's songs by id, for their names. */
@@ -51,6 +58,8 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
     setNote(standard.length ? t(standard.length === 1 ? 'standardAddedOne' : 'standardAddedMany', { count: standard.length }) : t(DEFAULT_SONGS.some(song => there.has(song.id)) ? 'standardThere' : 'noStandard'));
   }).catch(() => setNote(t('libraryFailed'))); };
   const move = (from: number, to: number) => { const next = [...tracks]; const [moved] = next.splice(from, 1); next.splice(to, 0, moved!); set(next); };
+  const mx = useTexts('mixer');
+  const [mixing, setMixing] = useState(false);
   return <div className="music-fields">
     <p className="hint">{t('playlistHint')}</p>
     <label className="choice"><input type="checkbox" checked={room.lobbyMusicAutoplay ?? true} onChange={event => {
@@ -81,6 +90,11 @@ export function GameMusicFields({ definition, onChange }: { definition: Definiti
       <label className="choice"><input type="checkbox" checked={Boolean(music?.shuffle)} onChange={event => option('shuffle', event.target.checked)} />{t('shuffle')}</label>
       <label className="choice"><input type="checkbox" checked={Boolean(music?.fade)} onChange={event => option('fade', event.target.checked)} />{t('fadeSongs')}</label></div>}
     {note && <p className="hint" role="status">{note}</p>}
+    {tracks.length > 0 && <button type="button" className="mixer-open" aria-haspopup="dialog" onClick={() => setMixing(true)}>
+      <PresentationIcon name="sliders-vertical" size={16} /><span>{mx('open')}</span><small>{mx('gamePlaylist')}</small></button>}
+    {mixing && tracks[0] && <Mixer variant="playlist" sub={mx('subPlaylist')} music={{ mode: 'play', track: { id: tracks[0].id, kind: 'audio' }, sequence: tracks }} playlist={[]}
+      name={name} moments={sceneMoments(0, null)} footNote={mx('playlistNote')} footNoteShort={mx('gamePlaylist')} apply="done"
+      onApply={next => { set(sceneEntries(next) as Track[]); setMixing(false); }} onReset={() => undefined} onClose={() => setMixing(false)} />}
     {arranging && <AudioDialog wide title={seq('timeline')} close={() => setArranging(false)}>
       <TrackSequence tracks={tracks} name={name} save={list => set(list, { ...options, shuffle: false })} />
     </AudioDialog>}
@@ -101,13 +115,21 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
   const playlist = definition['music'] as GameMusic | undefined;
   const tracks = playlist?.tracks ?? [];
   const [open, setOpen] = useState(false);
+  const [mixing, setMixing] = useState(false);
+  const mx = useTexts('mixer');
   const [choosing, setChoosing] = useState<'scene' | 'playlist'>();
   const [sampleIndex, setSampleIndex] = useState(0);
   const index = Math.min(sampleIndex, tracks.length - 1);
   const sample = tracks[index];
-  const name = useSongNames([...(own ? [own.track.id] : []), ...tracks.map(track => track.id), ...(own?.sequence ?? []).map(track => track.id)]);
+  const name = useSongNames([...(own ? [own.track.id] : []), ...tracks.map(track => track.id), ...(own?.sequence ?? []).map(track => track.id), ...(music.sounds ?? []).flatMap(track => track.clips.map(clip => clip.id))]);
   const setTracks = (next: Track[]) => onPlaylistChange({ ...definition, music: { ...playlist, tracks: next } }, 'music');
-  const set = (next: SceneMusic) => { const copy: Stage = { ...stage }; if (next.mode === 'keep' && !next.mix) delete copy['music']; else copy['music'] = next; onChange(copy); };
+  const set = (next: SceneMusic) => { const copy: Stage = { ...stage }; if (next.mode === 'keep' && !next.mix && !next.sounds) delete copy['music']; else copy['music'] = next; onChange(copy); };
+  const room = (definition['room'] as GameRoomSettings | undefined) ?? {};
+  const levels0 = mixOf(music);
+  const mixSummary = mode === 'stop' && !music.sounds ? mx('summaryPlaylist', { background: 0 }) : own
+    ? mx('summary', { background: levels0.backgroundMuted ? 0 : levels0.background, scene: levels0.sceneMuted ? 0 : levels0.scene })
+    : mx('summaryPlaylist', { background: levels0.backgroundMuted ? 0 : levels0.background });
+  const countdown = typeof stage['countdownSeconds'] === 'number' ? stage['countdownSeconds'] : typeof definition['getReadySeconds'] === 'number' ? definition['getReadySeconds'] : 0;
   const selectTrack = <label>{t('playlistTrack')}<select value={index} onChange={event => setSampleIndex(Number(event.currentTarget.value))}>
     {tracks.map((track, i) => <option key={`${track.id}-${i}`} value={i}>{name(track.id)}</option>)}
   </select></label>;
@@ -122,11 +144,18 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
     aria-label={own ? `${controls('advanced')} · ${name(own.track.id)}` : undefined}
     onClick={() => setOpen(true)}>{controls('advanced')}</button>;
   return <div className="music-fields">
+    {mixing && <Mixer sub={mx('subEditor', { scene: stage.prompt || stage.title || mx('title') })} music={music}
+      playlist={tracks.map(track => ({ id: track.id, url: sceneMediaUrl(track.id), title: name(track.id) }))} name={name}
+      moments={sceneMoments(countdown, stage.durationMs === undefined || stage.durationMs === null ? null : stage.durationMs / 1000)}
+      footNote={mx('editorNote')} footNoteShort={mx('editorNoteShort')} apply="done" onApply={next => { set(next); setMixing(false); }} onReset={() => undefined} onClose={() => setMixing(false)}
+      sounds={<RoundSoundControls variant="mixer" value={room.eventCues} oldReveal={room.revealSound} onChange={eventCues => onPlaylistChange({ ...definition, room: { ...room, eventCues } }, 'room')} />} />}
     <Segmented label={t('duringScene')} cards value={mode} choices={modes()} onChange={next => { if (next === 'play') { if (!own) setChoosing('scene'); } else if (next !== mode) set({ mode: next }); }} />
     {own ? <div className="music-own"><span className="music-name">{name(own.track.id)}</span>
       {openMix}
       <button type="button" className="small-button" onClick={() => setChoosing('scene')}>{t('changeSong')}</button></div>
       : mode !== 'stop' && <div className="actions">{openMix}</div>}
+    <button type="button" className="mixer-open" aria-haspopup="dialog" title={mx('openHint')} onClick={() => setMixing(true)}>
+      <PresentationIcon name="sliders-vertical" size={16} /><span>{mx('open')}</span><small>{mixSummary}</small></button>
     {open && !choosing && mode !== 'stop' && <AudioDialog wide title={controls('advanced')} close={() => setOpen(false)}>
       {own && <details open={Boolean(own.sequence)}><summary>{seq('arrangeScene')}</summary>
         <TrackSequence tracks={own.sequence ?? [{ ...own.track, clip: own.clip }, ...(sample ? [sample] : [])]} name={name}

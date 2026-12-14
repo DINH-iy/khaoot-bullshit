@@ -20,13 +20,13 @@ export const roundMovesOn = (stage: StageDefinition) => stage.kind === 'info' &&
 /** The round the stage run numbered `upTo` plays in: its number and name, or null before the first round. */
 export async function roundOf(tx: Transaction, sessionId: string, definition: GameDefinition, upTo: number) {
   const runs = await tx.stageRun.findMany({ where: { sessionId, number: { lte: upTo } }, select: { nodeKey: true, stageKey: true, presentation: true }, orderBy: { number: 'asc' } });
-  let number = 0; let name: string | undefined; let final = false;
+  let number = 0; let name: string | undefined; let final = false; let chip = true;
   for (const run of runs) {
     const round = (stage => stage ? newRoundOf(stage) : null)(locateRunStage(definition, run)?.stage);
-    if (round && !laterCard(run.presentation)) { number += 1; name = round.name; final = round.final === true; }
+    if (round && !laterCard(run.presentation)) { number += 1; name = round.name; final = round.final === true; chip = round.chip !== false; }
   }
-  // A round marked final (on its Round scene) stays the final round for every scene in it.
-  return number ? { number, ...(name ? { name } : {}), ...(final ? { final: true as const } : {}) } : null;
+  // A round marked final (on its Round scene) stays the final round for every scene in it; so does a hidden round chip.
+  return number ? { number, ...(name ? { name } : {}), ...(final ? { final: true as const } : {}), ...(chip ? {} : { chip: false as const }) } : null;
 }
 
 /** Until when the round card shows: from the moment the scene opened, unless the host skipped it. */

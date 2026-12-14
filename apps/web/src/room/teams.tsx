@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { contrast, defaultLook, TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
 import { ColorPicker } from '../ui/color-picker.js';
 import { Avatar } from '../players/avatar.js';
@@ -7,6 +7,7 @@ import { CelebrationPicker } from './celebration.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { formatPoints } from './results.js';
 import { Icon } from '../presentation/icons.js';
+import { TeamChips } from './question-stage.js';
 import { useText } from '../presentation/look.js';
 import './social-stages.css';
 
@@ -132,18 +133,6 @@ type Team = Teams['teams'][number];
 /** Text that reads on a team's colour: near-black on light colours, white on the rest. */
 export const inkOn = (color: string) => contrast('#000000', color) >= contrast('#ffffff', color) ? '#141414' : '#ffffff';
 
-/** A phone while teams are made, for the editor's preview: the room's own title and team tiles, nobody in them yet. */
-export function TeamPickPreview({ teams, formation }: { teams: { name: string; color: string }[]; formation: Teams['formation'] }) {
-  const s = useTexts('social');
-  const chooser = formation === 'players';
-  return <div className="team-forming team-board is-phone" aria-hidden="true" style={{ '--teams': teams.length } as React.CSSProperties}>
-    <p className="tb-title">{s(chooser ? 'joinTeam' : formation === 'host' ? 'hostMakes' : 'teamsTitle')}</p>
-    {chooser ? <div className="tb-tiles">{teams.map((team, index) => <div key={index} className="tb-tile" style={{ '--team': team.color, '--team-ink': inkOn(team.color) } as React.CSSProperties}>
-      <strong className="tb-tile-name">{team.name}</strong><span className="tb-tile-foot"><span>{s('playersN', { count: 0 })}</span></span></div>)}</div>
-      : <p className="tb-note">{p(how[formation])}</p>}
-  </div>;
-}
-
 /**
  * Players pick or see their team; the shared screen shows who is where (boards SPhone_teams, STv_teams).
  * A phone that picks shows each team as one big button in its colour, like the answer tiles; captain votes, the
@@ -155,7 +144,9 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
   onCelebrate: () => void; celebrating: boolean; onCloseCelebrate: () => void; preview?: boolean;
 }) {
   const s = useTexts('social'); const c = useTexts('celebration'); const look = useText();
-  if (!teams.forming) return <TeamReveal state={state} teams={teams} preview={preview} />;
+  // A team scene's own title is the shared screen's heading (owner, 14 Dec 2026), in place of *These are the teams*.
+  const sceneTitle = stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : undefined;
+  if (!teams.forming) return <TeamReveal state={state} teams={teams} preview={preview} title={sceneTitle} />;
   const player = state.role === 'player'; const chooser = player && teams.formation === 'players' && stage.status === 'ACTIVE';
   const captains = teams.answers === 'captain';
   const voter = captains && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
@@ -221,27 +212,33 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
  * *These are the teams*, once the host starts the round with them: on the shared screen every team as a column in
  * its colour with all its players; on a phone only your own team, big, in its colour. The team scene keeps it until
  * the next scene; a round that made its teams first shows it for a few seconds over its start (TeamRevealOverlay).
+ * `title`: the shared screen's heading in place of *These are the teams* (a team scene's own title; in the editor, the field).
  */
-export function TeamReveal({ state, teams, preview = false, overlay = false }: { state: RoomSnapshot; teams: Teams; preview?: boolean; overlay?: boolean }) {
+export function TeamReveal({ state, teams, preview = false, overlay = false, title }: { state: RoomSnapshot; teams: Teams; preview?: boolean; overlay?: boolean; title?: ReactNode }) {
   const s = useTexts('social');
   const player = state.role === 'player';
   const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
   const captains = teams.answers === 'captain';
+  const count = (team: Team) => s(team.memberIds.length === 1 ? 'playerOne' : 'playersN', { count: team.memberIds.length });
+  // Phone: your own team as the board's picked team card (SPhone_teams), big.
   if (player) return <div {...(preview ? {} : { role: 'region', 'aria-label': s('theseTeams') })} className={`team-reveal is-phone${overlay ? ' is-overlay' : ''}`}
-    style={mine ? { '--team': mine.color, '--team-ink': inkOn(mine.color) } as React.CSSProperties : undefined}>
+    style={mine ? { '--team': mine.color } as React.CSSProperties : undefined}>
     {mine ? <>
       <p className="tr-kicker">{s('youreOnTeam')}</p>
-      <p className="tr-team">{mine.celebration && <span className="tr-emoji" aria-hidden="true">{mine.celebration.emoji}</span>}{mine.name}</p>
-      <span className="tr-faces" aria-hidden="true">{mine.memberIds.slice(0, 8).map(id => <Avatar key={id} look={lookOf(state, id)} size={44} />)}</span>
-      <p className="tr-mates">{list(state, mine.memberIds)}</p>
+      <div className="tr-card">
+        <span className="tr-head"><span className="tr-dot" aria-hidden="true" />{mine.celebration && <span className="tr-emoji" aria-hidden="true">{mine.celebration.emoji}</span>}<strong className="tr-team">{mine.name}</strong><span className="tr-count">{count(mine)}</span></span>
+        <span className="tr-faces" aria-hidden="true">{mine.memberIds.slice(0, 8).map(id => <Avatar key={id} look={lookOf(state, id)} size={44} />)}</span>
+        <p className="tr-mates">{list(state, mine.memberIds)}</p>
+      </div>
     </> : <p className="tr-team tr-out">{s('sitOut')}</p>}
   </div>;
+  // Shared screen: every team as the board's team card (STv_teams): a colour band on top, its size, each player as a chip.
   return <div {...(preview ? {} : { role: 'region', 'aria-label': s('theseTeams') })} className={`team-reveal${overlay ? ' is-overlay' : ''}`} style={{ '--teams': teams.teams.length } as React.CSSProperties}>
-    <p className="tr-title">{s('theseTeams')}</p>
-    <ul className="tr-columns">{teams.teams.map((team, at) => <li key={team.index} className="tr-column" style={{ '--team': team.color, '--team-ink': inkOn(team.color), '--at': at } as React.CSSProperties}>
-      <p className="tr-column-head">{team.celebration && <span aria-hidden="true">{team.celebration.emoji}</span>}<strong>{team.name}</strong></p>
-      <ul className="tr-members">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={40} /><span>{nameOf(state, id)}</span>
-        {captains && team.captainId === id && <Icon name="crown" size={18} label="captain" />}</li>)}</ul>
+    {typeof title === 'object' && title !== null ? <div className="tr-title">{title}</div> : <p className="tr-title">{title ?? s('theseTeams')}</p>}
+    <ul className="tr-columns">{teams.teams.map((team, at) => <li key={team.index} className="tr-column" style={{ '--team': team.color, '--at': at } as React.CSSProperties}>
+      <p className="tr-column-head">{team.celebration && <span aria-hidden="true">{team.celebration.emoji}</span>}<strong>{team.name}</strong><span className="tr-count">{count(team)}</span></p>
+      <ul className="tr-members">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span>
+        {captains && team.captainId === id && <Icon name="crown" size={16} label="captain" />}</li>)}</ul>
     </li>)}</ul>
   </div>;
 }
@@ -293,10 +290,8 @@ export function TeamSummary({ state, stage }: { state: RoomSnapshot; stage: Stag
   const mine = ownTeam(teams);
   // A player sees their team as a coloured flag in the round bar (with the team mates under its (i)).
   if (state.role === 'player') return mine ? null : <p className="team-summary">{p('sitOut')}</p>;
-  // Host and shared screen: the same coloured columns as while picking, smaller.
-  return <ul className="team-columns compact" aria-label={p('teams')}>{teams.teams.map(team => <li key={team.index} className="team-column" style={{ '--team': team.color } as React.CSSProperties}>
-    <div className="team-column-head"><strong>{team.name}</strong><span className="team-count"> · {team.memberIds.length}</span></div>
-    <p className="team-names">{list(state, team.memberIds)}{team.captainId && teams.answers === 'captain' ? p('captainSummary', { name: nameOf(state, team.captainId) }) : ''}</p></li>)}</ul>;
+  // Host and shared screen: the teams as a slim row of chips (board QTv_team), not boxes over the scene.
+  return <div className="q-team-chips team-chip-row"><TeamChips teams={teams.teams} /></div>;
 }
 
 export const teamName = (state: RoomSnapshot, teamId: string) => state.view.stage?.teams?.teams.find(team => team.teamId === teamId)?.name ?? state.view.teamStandings.find(team => team.teamId === teamId)?.name ?? 'A team';

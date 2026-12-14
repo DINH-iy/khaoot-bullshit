@@ -1,7 +1,16 @@
-.room .reaction-pad { display: grid; place-items: center; min-height: clamp(8rem, 34svh, 17rem); padding: 20px; }
-.room .reaction-pad.wait { background: var(--r-card-strong); color: var(--r-text); box-shadow: inset 0 0 0 2px var(--r-line); }
-.reaction-cue { display: grid; gap: 8px; text-align: center; line-height: 1.1; }
-.reaction-cue small { font-size: clamp(.95rem, calc(4 * var(--vw, 1vw)), 1.2rem); font-weight: 650; }
+/* Board Mg_reaction: the pad fills the play area, deep red while waiting and green at GO; a two-part legend under it. */
+.room .mg-pad.reaction-pad { flex: 1 1 auto; display: grid; place-items: center; min-height: 12rem; width: 100%; margin: 0; padding: 20px; border: 0; border-radius: 28px; box-shadow: none; }
+.room .mg-pad.reaction-pad.wait { background: color-mix(in srgb, var(--r-bad) 72%, black); color: #fff; }
+.room .mg-pad.reaction-pad.go { background: color-mix(in srgb, var(--r-ok) 70%, black); color: #fff; }
+.reaction-cue { display: grid; gap: 10px; text-align: center; line-height: 1.1; }
+.reaction-cue strong { font-size: calc(52px * var(--r-scale, 1)); font-weight: 900; letter-spacing: -.01em; }
+.reaction-cue small { font-size: calc(17px * var(--r-scale, 1)); font-weight: 600; }
+/* The short cue is for screen readers and the GO state; while waiting the board shows the rule instead. */
+.reaction-pad.wait .reaction-cue small:not(.reaction-rule) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reaction-rule { opacity: .85; }
+.reaction-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.reaction-legend span { display: grid; place-items: center; min-height: 44px; border-radius: 14px; background: var(--r-surface, rgb(255 255 255 / .06)); color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
+.reaction-legend .is-go { background: color-mix(in srgb, var(--r-ok) 62%, black); color: #fff; }
 .mg-done.reaction-early .mg-big { color: var(--r-bad); font-size: clamp(2rem, calc(9 * var(--vw, 1vw)), 4rem); }
 
 .room-player .mg-done.reaction-early .mg-big { font-size: clamp(1.125rem, calc(5 * var(--vw, 1vw)), 1.5rem); }

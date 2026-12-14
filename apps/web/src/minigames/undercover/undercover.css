@@ -27,3 +27,32 @@
 .uc-roles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .uc-roles li { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px; background: var(--r-card-strong); }
 .uc-players li.runoff .uc-player { border-color: var(--r-accent); border-style: dashed; }
+
+/* Board Mg_undercover: the word on a violet card, one row per player with what they are doing, a note at the foot. */
+.uc-word { padding: 18px 16px; border: 0; border-radius: 20px; background: linear-gradient(160deg, #3b2f8f, #251d5c); color: #fff; }
+.uc-word-label { margin: 0; color: rgb(255 255 255 / .75); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.uc-word-text strong { font-size: calc(44px * var(--r-scale, 1)); }
+.room .uc-word .uc-reveal { border-color: rgb(255 255 255 / .35); color: #fff; }
+.uc-players { grid-template-columns: minmax(0, 1fr); }
+.uc-player { border-radius: 14px; }
+.uc-players li.speaking .uc-player { border-color: #f59e0b; background: color-mix(in srgb, #f59e0b 18%, var(--r-card-strong)); }
+.uc-players li.speaking .uc-badge.speaking { display: none; }
+.uc-status, .uc-role { margin-inline-start: auto; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; }
+.uc-status.now { color: #f59e0b; }
+.uc-players li.gone .uc-role { color: var(--r-bad); }
+.uc-foot { margin: auto 0 0; padding-top: 10px; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); text-align: center; }
+/* Board MgTv_undercover: the circle of players, the speaker ringed, the time in the middle, the round's card beside it. */
+.uc-screen { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) calc(380 * var(--qu, 1px)); gap: calc(40 * var(--qu, 1px)); align-items: center; }
+.uc-ring { position: relative; height: 100%; min-height: calc(300 * var(--qu, 1px)); }
+.uc-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--qu, 1px)); }
+.uc-seat-name { font-size: calc(16 * var(--qf, 1px)); font-weight: 700; white-space: nowrap; }
+.uc-seat.is-out { opacity: .4; }
+.uc-seat.is-speaking .avatar, .uc-seat.is-speaking > :first-child { border-radius: 50%; box-shadow: 0 0 0 calc(3 * var(--qu, 1px)) var(--r-bg, #0e0e13), 0 0 0 calc(6 * var(--qu, 1px)) #f59e0b; }
+.uc-ring-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; margin: 0; text-align: center; }
+.uc-ring-now span { font-size: calc(18 * var(--qf, 1px)); color: var(--r-muted); }
+.uc-ring-now strong { font-size: calc(54 * var(--qf, 1px)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.uc-screen-card { display: flex; flex-direction: column; gap: calc(12 * var(--qu, 1px)); padding: calc(26 * var(--qu, 1px)); border-radius: calc(24 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }
+.uc-screen-title { margin: 0; font-size: calc(20 * var(--qf, 1px)); font-weight: 800; }
+.uc-screen-how { margin: 0; font-size: calc(16 * var(--qf, 1px)); line-height: 1.5; color: var(--r-muted); }
+.uc-screen-chips { display: flex; flex-wrap: wrap; gap: calc(8 * var(--qu, 1px)); margin: 0; }
+.uc-screen-chips span { display: flex; align-items: center; height: calc(30 * var(--qu, 1px)); padding: 0 calc(12 * var(--qu, 1px)); border-radius: 999px; background: var(--r-bg, #0e0e13); font-size: calc(14 * var(--qf, 1px)); font-weight: 600; }

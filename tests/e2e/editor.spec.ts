@@ -853,7 +853,7 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   await page.locator('.floating-menu').getByRole('tab', { name: 'Between rounds' }).click();
   await page.locator('.floating-menu').getByRole('menuitem', { name: /^Scoreboard/ }).click();
   await expect(page.getByRole('tab', { name: /Part 3 · Results/ })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.tv-scores')).toBeVisible();
+  await expect(page.locator('.scene-canvas .scoreboard.sb')).toBeVisible();
   // Insert a quiz question right after the party choice's Music route scene.
   await list.getByRole('button', { name: /Music Mayhem/ }).click();
   // Its menu floats over the preview, on top of everything.

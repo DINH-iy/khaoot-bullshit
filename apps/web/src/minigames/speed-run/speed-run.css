@@ -1,46 +1,33 @@
+/* Speed run (boards Mg_speed, Mg_speedScrambled, Mg_speedTeam): flat tiles in a dark tray, the time, and an arrow pad. */
 .speed-run-board {
-  --race-floor: color-mix(in srgb, var(--r-surface, #22252b) 82%, var(--r-text, #fff));
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  width: min(100%, 24rem);
-  box-sizing: border-box;
-  margin-inline: auto;
-  padding: 8px;
-  border-radius: 16px;
-  /* The track sits in a dark tray, so the floor, walls and finish read at a glance. */
-  background: color-mix(in srgb, var(--r-surface, #22252b) 70%, #000);
-  box-shadow: inset 0 2px 8px #0008, 0 0 0 1px color-mix(in srgb, var(--r-line, #fff3) 80%, transparent);
+  display: grid; gap: 4px; width: 100%; max-width: 26rem; box-sizing: border-box; margin-inline: auto; padding: 8px; border-radius: 16px;
+  background: color-mix(in srgb, var(--r-surface, #22252b) 75%, #000);
 }
-.speed-run-board .race-cell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 6px;
-  background: var(--race-floor);
-  box-shadow: inset 0 0 0 1px #ffffff0d;
-}
-/* Walls: raised blocks with a light top edge and a shadow below. */
-.speed-run-board .race-cell.wall {
-  background: linear-gradient(color-mix(in srgb, var(--r-muted, #a9acbc) 70%, #fff), color-mix(in srgb, var(--r-muted, #a9acbc) 45%, #000));
-  box-shadow: inset 0 2px 0 #ffffff40, inset 0 -3px 0 #0005, 0 2px 4px #0006;
-}
-.speed-run-board .race-cell.start { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r-ok, #4ade80) 70%, transparent); }
-.speed-run-board .race-cell.finish {
-  color: #fff;
-  background: repeating-conic-gradient(#f4f4f4 0 25%, #1b1b1f 0 50%) 0 0 / 50% 50%;
-  box-shadow: 0 0 0 2px var(--r-accent, #baa4ff), 0 0 12px color-mix(in srgb, var(--r-accent, #baa4ff) 60%, transparent);
-}
-.speed-run-board .race-cell.finish .text-icon { width: 64%; height: 64%; box-sizing: border-box; padding: 10%; border-radius: 50%; background: #111c; color: var(--r-accent, #baa4ff); }
-.speed-run-board .race-cell.runner { background: var(--race-floor); }
-.speed-run-board .race-ball {
-  width: 70%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--r-accent, #baa4ff) 45%, color-mix(in srgb, var(--r-accent, #baa4ff) 60%, #000));
-  box-shadow: 0 0 10px var(--r-accent, #baa4ff), 0 2px 3px #0008;
-  animation: race-ball-glow 1.4s ease-in-out infinite;
-}
-@keyframes race-ball-glow { 50% { box-shadow: 0 0 18px var(--r-accent, #baa4ff), 0 2px 3px #0008; } }
-@media (prefers-reduced-motion: reduce) { .speed-run-board .race-ball { animation: none; } }
+.speed-run-board .race-cell { display: grid; place-items: center; aspect-ratio: 1; border-radius: 5px; background: color-mix(in srgb, var(--r-surface, #22252b) 85%, var(--r-text, #fff) 4%); }
+.speed-run-board .race-cell.wall { background: color-mix(in srgb, var(--r-text, #fff) 62%, var(--r-surface, #22252b)); }
+.speed-run-board .race-cell.runner { background: color-mix(in srgb, var(--r-accent, #baa4ff) 85%, #fff); box-shadow: 0 0 12px color-mix(in srgb, var(--r-accent, #baa4ff) 55%, transparent); }
+.speed-run-board .race-flag { font-size: clamp(.8rem, 4.5cqi, 1.2rem); line-height: 1; }
+
+.speed-pad-area { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; }
+.speed-status { margin: 0; color: var(--r-muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.speed-scrambled { color: #f5b82e; font-weight: 700; }
+.speed-scrambled .app-icon { vertical-align: -2px; }
+.speed-pad { display: grid; grid-template-columns: repeat(3, 76px); grid-template-rows: repeat(2, 68px); gap: 8px; margin-block: auto 24px; }
+.speed-arrow { display: grid; place-items: center; width: 76px; height: 68px; min-height: 0; padding: 0; border: 0; border-radius: 16px; background: var(--r-surface, #2a2b31); color: var(--r-text); box-shadow: none; }
+.speed-arrow.slot-0 { grid-column: 2; grid-row: 1; }
+.speed-arrow.slot-1 { grid-column: 1; grid-row: 2; }
+.speed-arrow.slot-2 { grid-column: 2; grid-row: 2; }
+.speed-arrow.slot-3 { grid-column: 3; grid-row: 2; }
+.speed-arrow:disabled { opacity: .35; }
+.speed-arrow:not(:disabled):active { transform: scale(.94); }
+.is-scrambled .speed-arrow { background: color-mix(in srgb, #f5b82e 24%, var(--r-surface, #2a2b31)); }
+
 .mg-speed-run .step-sides { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-.mg-speed-run .step-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.step-speed-run { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.step-speed-run .step-question { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+/* In the game kit's frame the round fills the phone down to the dock, so the pad sits low as on the board. */
+.room.kit-phone .stage-card div:has(.speed-pad-area) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+/* A team's shared runner (board Mg_speedTeam). */
+.speed-team { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 16px; border-radius: 14px; background: color-mix(in srgb, #0e7490 35%, transparent); text-align: start; }
+.speed-team span { display: grid; gap: 2px; } .speed-team strong { font-size: calc(15px * var(--r-scale, 1)); } .speed-team small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
+.speed-team { align-self: stretch; }

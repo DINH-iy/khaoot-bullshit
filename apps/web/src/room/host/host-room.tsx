@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { MusicProgress, RoomSnapshot } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
-import { useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
 import { RunningOrder, rowName } from './running-order.js';
 import { MoreMenu, TimeBox, type MenuItem, type TimerChange } from './round-tools.js';
 import { HostTabs } from './host-tabs.js';
+import { captainRound } from '../question-stage.js';
 import { ScreenFrame } from './screen-frame.js';
 import { HostBar } from './host-bar.js';
 import { AwardControls } from './award-controls.js';
@@ -23,7 +24,7 @@ export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'cl
  * screen as it is now, who answered, the round's tools and one big next step; the room's tabs. On a phone: the screen,
  * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the app's (light or dark); only the shared screen in the frame wears the game's look.
  */
-export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, skipRoundCard, onReopen, onBreak, onLobby, onScores, screen, screenClass, screenStyle,
+export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, skipRoundCard, drawPick, onReopen, onBreak, onLobby, onScores, screen, screenClass, screenStyle,
   panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu, clockOffset = 0 }: {
   state: RoomSnapshot; stage: Stage | null | undefined; remaining: number | null; disabled: boolean;
   /** The type of the host's action the server has not confirmed in time (it is kept and sent again), or null. */
@@ -33,7 +34,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   connection: { ok: boolean; slow: boolean }; send: Send; onTimer: (change: TimerChange) => void;
   step: HostStep | null; skip: (() => void) | null;
   /** While a round card shows: takes it away on every screen. */
-  skipRoundCard: (() => void) | null; onReopen: ((ms: number | null) => void) | null; onBreak: () => void; onLobby: (() => void) | null;
+  skipRoundCard: (() => void) | null; drawPick?: (() => void) | null | undefined; onReopen: ((ms: number | null) => void) | null; onBreak: () => void; onLobby: (() => void) | null;
   /** The scores on the shared screen and phones now, between rounds (decision 14); null when there is no round. */
   onScores: ((show: boolean) => void) | null;
   screen: ReactNode; screenClass: string; screenStyle?: CSSProperties | undefined; panels: ReactNode; requests: ReactNode; toasts: ReactNode;
@@ -49,9 +50,11 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     if (revealAfter && stage?.id === revealAfter && stage.status === 'CLOSED' && step?.kind === 'reveal' && !disabled) { setRevealAfter(null); step.run(); }
     if (revealAfter && stage?.id !== revealAfter) setRevealAfter(null);
   }, [revealAfter, stage?.id, stage?.status, step?.kind, disabled]);
-  const timed = Boolean(stage && stage.status === 'ACTIVE' && !stage.teams?.forming);
+  // A minigame draw still on its cards: its clock only draws by itself, the host does not change it.
+  const drawWaits = Boolean(stage?.minigameDraw && !stage.minigameDraw.drawn);
+  const timed = Boolean(stage && stage.status === 'ACTIVE' && !stage.teams?.forming && !drawWaits);
   // After the answers close a round that had a clock keeps its time box, at 0:00 and greyed (boards HostRoomClosed, …Revealed).
-  const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard', 'answers'].includes(stage.kind));
+  const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard', 'answers'].includes(stage.kind) && !drawWaits);
   const pause = () => send(paused ? 'session.resume' : 'session.pause');
   const now = state.runningOrder?.find(row => row.state === 'now');
   const nextRow = state.runningOrder?.find(row => row.state === 'next');
@@ -60,6 +63,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   // A spun wheel stays on every screen until the host closes it (the result stays in the corner).
   const wheelOpen = running && stage && state.view.wheel.spin && !state.view.wheel.spin.closed;
   const secondary = skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
+    // A minigame draw: *Choose it myself* next to *Draw a game* (board Rm_drawHost).
+    : drawPick && step?.kind === 'draw' ? { label: translate('play', 'pickMyself'), run: drawPick }
     : wheelOpen ? { label: t('closeWheel'), run: () => send('wheel.close', { stageRunId: stage.id }) }
     : scoresShown && onScores ? { label: t('backToRound'), run: () => onScores(false) }
     : step?.kind === 'next' && stage?.revealed && onScores ? { label: t('showScoresFirst'), run: () => onScores(true) }
@@ -77,6 +82,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     ...(skip ? [{ key: 'skip', label: t('skip'), icon: 'skip-forward' as const, run: skip, kbd: 'S' }] : []),
     ...(timed && remaining !== null ? [{ key: 'clear', label: t('removeLimit'), icon: 'timer-off' as const, run: () => onTimer({ kind: 'clear' }) }] : []),
     ...(running && stage && state.view.wheel.canSpin && secondary?.label !== t('spin') && secondary?.label !== t('spinAgain') ? [{ key: 'spin', label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), icon: 'ferris-wheel' as const, run: () => send('wheel.spin', { stageRunId: stage.id }) }] : []),
+    // The last wheel result stays in the corner until the host clears it (unless its scene ends it sooner).
+    ...(running && stage && state.view.wheel.current && !wheelOpen ? [{ key: 'wheel-clear', label: t('clearWheelNote'), icon: 'eraser' as const, run: () => send('wheel.clear', { stageRunId: stage.id }) }] : []),
     ...(onScores && !scoresShown ? [{ key: 'scores', label: t('showScoresNow'), icon: 'trophy' as const, run: () => onScores(true) }] : []),
     ...(running ? [{ key: 'break', label: t('callBreak'), icon: 'cigarette' as const, run: onBreak }] : []),
     ...(onLobby ? [{ key: 'lobby', label: t('backToLobby'), icon: 'log-in' as const, run: () => setAskLobby(true), separated: true }] : []),
@@ -124,7 +131,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       <span className="hr-time-chips">{[['+10 s', { kind: 'add', ms: 10_000 }], ['+30 s', { kind: 'add', ms: 30_000 }], ['+1 min', { kind: 'add', ms: 60_000 }], ['0:30', { kind: 'set', ms: 30_000 }]].map(([text, change]) =>
         <button key={text as string} type="button" disabled={disabled} onClick={() => onTimer(change as TimerChange)}>{text as string}</button>)}</span></> : undefined} />
     <span className="hr-grow" />
-    {secondary && <button type="button" className="hr-button hr-secondary" disabled={disabled} onClick={secondary.run}>{secondary.label}</button>}
+    {secondary && <button type="button" className={`hr-button hr-secondary${step?.kind === 'draw' ? ' is-draw-pick' : ''}`} disabled={disabled} onClick={secondary.run}>{secondary.label}</button>}
     {primaryButton}
   </div>;
 
@@ -165,15 +172,20 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
 /** Who answered (board HostRoom): their faces, the count, and the ones still to answer as dashed chips (only when everyone may answer). */
 function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
   const t = useTexts('host-room');
-  if (!['collect', 'vote', 'minigame'].includes(stage.kind) || stage.eligibleCount === 0 || stage.teams?.forming || stage.explain) return null;
-  const ids = new Set(stage.answeredIds ?? []);
+  if (!['collect', 'vote', 'minigame'].includes(stage.kind) || stage.eligibleCount === 0 || stage.teams?.forming || stage.explain || (stage.minigameDraw && !stage.minigameDraw.drawn)) return null;
+  // Only captains answer in a captain round: count teams, and list the captains still to answer.
+  const captainTeams = captainRound(stage) ? stage.teams!.teams.filter(team => team.captainId) : null;
+  const captains = captainTeams && state.players.filter(player => captainTeams.some(team => team.captainId === player.id));
+  const ids = new Set(captainTeams ? captainTeams.filter(team => team.teamId && stage.answeredTeamIds?.includes(team.teamId)).map(team => team.captainId!) : stage.answeredIds ?? []);
   const faces = state.players.filter(player => ids.has(player.id));
-  const everyone = stage.eligibleCount === state.players.length && stage.answeredIds;
-  const waiting = everyone ? state.players.filter(player => !ids.has(player.id)) : [];
+  const everyone = captains !== null || (stage.eligibleCount === state.players.length && stage.answeredIds);
+  const waiting = everyone ? (captains ?? state.players).filter(player => !ids.has(player.id)) : [];
+  const count = captains ? faces.length : stage.submittedCount;
+  const total = captains ? stage.teams!.teams.length : stage.eligibleCount;
   const done = stage.status !== 'ACTIVE' || stage.revealed;
   return <div className="hr-answered">
     {faces.length > 0 && <span className="hr-faces" aria-hidden="true">{faces.slice(0, 7).map(player => <Avatar key={player.id} look={player.look} size={28} />)}</span>}
-    <strong>{t(stage.kind === 'vote' ? 'voted' : 'answered', { count: stage.submittedCount, total: stage.eligibleCount })}</strong>
+    <strong>{t(stage.kind === 'vote' ? 'voted' : 'answered', { count, total })}</strong>
     <span className="hr-grow" />
     {waiting.length > 0 && <span className="hr-waiting" aria-label={t(done ? 'didntAnswer' : 'waiting', { names: waiting.map(player => player.displayName).join(', ') })}>
       {waiting.slice(0, 4).map(player => <span key={player.id} className="hr-chip"><Avatar look={player.look} size={18} />{player.displayName}{!player.connected && <em>{t('offlineTag')}</em>}</span>)}

@@ -2,24 +2,17 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 10px;
+  gap: 14px;
   width: min(100%, 27rem);
   margin-inline: auto;
   text-align: center;
 }
-.mg-result-facts {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin: 0;
-  padding: 12px 0;
-  border-block: 1px solid var(--r-line);
-  font-variant-numeric: tabular-nums;
-}
-.mg-result-facts > div { flex: 1; min-width: 0; padding-inline: 6px; }
-.mg-result-facts > div + div { border-inline-start: 1px solid var(--r-line); }
-.mg-result-facts dt { color: var(--r-muted); font-size: .875rem; line-height: 1.25; }
-.mg-result-facts dd { margin: 3px 0 0; font-size: clamp(1rem, calc(5 * var(--vw, 1vw)), 1.75rem); font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.mg-result-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+/* Board MgPhoneResult: each fact a card, the label small and muted above the reading. */
+.mg-result-facts > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--r-surface); text-align: left; }
+.mg-result-facts > div:only-child { grid-column: 1 / -1; }
+.mg-result-facts dt { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.25; }
+.mg-result-facts dd { margin: 0; font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-personal-note { margin: 0; color: var(--r-muted); font-size: .9375rem; }
 .mg-personal-score {
   display: flex;
@@ -51,7 +44,6 @@
 
 @media (orientation: landscape) and (max-height: 450px) {
   .mg-personal-result { gap: 6px; }
-  .mg-result-facts { padding-block: 7px; }
 }
 
 .mg-clock-result { display: grid; gap: 8px; width: 100%; text-align: center; }

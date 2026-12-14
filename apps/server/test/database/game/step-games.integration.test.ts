@@ -9,7 +9,7 @@ import { db, fixture, prisma } from '../game-fixture.js';
 
 afterAll(async () => { await db.close(); });
 const game = (stage: Record<string, unknown>) => parseDefinition({ formatVersion: 2, title: 'Step games', startNodeKey: 'mini',
-  nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Go!', durationMs: 300_000, ...stage }] }], edges: [] });
+  nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Go!', durationMs: 300_000, ready: false, ...stage }] }], edges: [] });
 // Teams made by the host for this round only: the first `first` players, then the rest.
 const inTeams = (first: number) => ({ play: { kind: 'teams', lineup: { kind: 'round', form: { split: { kind: 'sizes', sizes: [first, 'rest'] }, formation: 'host' } }, answers: 'everyone', points: 'team' } });
 function world() { let now = Date.now(); return { service: createGameService(prisma, undefined, () => new Date(now)), advance: (ms: number) => { now += ms; } }; }
@@ -130,6 +130,42 @@ describe('step games: one engine for games played move by move', () => {
     const best = sipsOf(0) === sipsOf(1) ? [0, 1] : [sipsOf(0) < sipsOf(1) ? 0 : 1];
     expect(paid.map(entry => entry.recipientPlayerId).sort()).toEqual(best.map(index => f.players[index]!.id).sort());
     expect(() => game({ game: 'relay-drawing' })).toThrow('INVALID_DEFINITION');
+  });
+
+  it('Drive the bus with one bus: every team plays the same cards, a card turns once every team guessed it, and nothing shows early', async () => {
+    const w = world(); const f = await fixture(4, game({ game: 'bus', decide: 'vote', voteSeconds: 20, settings: { sips: [1, 2, 3, 4], rainbow: false, oneBus: true }, placementMilli: ['10000'], ...inTeams(2) }));
+    const { stageRunId, teamOf } = await startTeams(w, f, 2); const teamA = await teamOf(0); const teamB = await teamOf(2);
+    const cards = (await runOf(stageRunId)).busCards!; expect(cards).toHaveLength(4);
+    const sideOf = async (viewer: number, team: string) => (await viewOf(f, viewer)).stage!.minigame!.steps!.sides.find(side => side.teamId === team)!;
+    const vote = async (team: 'A' | 'B', step: number, option: string) => { for (const index of team === 'A' ? [0, 1] : [2, 3]) await move(w, f, index, stageRunId, step, option); };
+    // Team A guesses card 1 and waits: no vote time runs, its next card is refused, and nobody sees the card or the verdict yet.
+    await vote('A', 0, 'red');
+    expect((await runOf(stageRunId)).steps![`team:${teamA}`]).toMatchObject({ step: 1, voteEndsAt: null });
+    await expect(move(w, f, 0, stageRunId, 1, 'higher')).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    expect(await sideOf(0, teamA)).toMatchObject({ options: [], view: { cards: [], guesses: ['red'], right: [], sips: 0 } });
+    // Team B's guess turns card 1 for both, and A's vote time for card 2 starts now.
+    await vote('B', 0, 'black');
+    expect((await runOf(stageRunId)).steps![`team:${teamA}`]!.voteEndsAt).not.toBeNull();
+    for (const team of [teamA, teamB]) expect(((await sideOf(2, team)).view as { cards: PlayingCard[] }).cards).toEqual(cards.slice(0, 1));
+    const guesses: Record<string, BusGuess[]> = { [teamA]: ['red', 'higher', 'inside', 'hearts'], [teamB]: ['black', 'lower', 'outside', 'spades'] };
+    for (let step = 1; step < 4; step++) { await vote('A', step, guesses[teamA]![step]!); await vote('B', step, guesses[teamB]![step]!); }
+    // Both done: the same four cards, each team's sips from them.
+    const run = await runOf(stageRunId);
+    for (const team of [teamA, teamB]) expect((run.steps![`team:${team}`]!.state as { cards: PlayingCard[] }).cards).toEqual(cards);
+    const sipsOf = (team: string) => guesses[team]!.reduce((total, guess, round) => total + (busGuessRight(round, guess, cards) ? 0 : round + 1), 0);
+    expect((await sideOf(0, teamB)).result).toBe(sipsOf(teamB));
+  });
+
+  it('Drive the bus with one bus: a team done first keeps its result hidden until every team is done', async () => {
+    const w = world(); const f = await fixture(2, game({ game: 'bus', settings: { sips: [1, 2, 3, 4], rainbow: false, oneBus: true }, placementMilli: ['10000'] }));
+    const stageRunId = (await host(w, f, 'session.start')).stageRunId!; w.advance(3500);
+    const guesses: BusGuess[] = ['red', 'higher', 'inside'];
+    for (const [step, guess] of guesses.entries()) for (const index of [0, 1]) await move(w, f, index, stageRunId, step, guess);
+    await move(w, f, 0, stageRunId, 3, 'hearts');
+    const sides = (await viewOf(f, 1)).stage!.minigame!.steps!.sides;
+    expect(sides.find(side => side.playerId === f.players[0]!.id)).toMatchObject({ options: null, result: null, view: { cards: (await runOf(stageRunId)).busCards!.slice(0, 3) } });
+    await move(w, f, 1, stageRunId, 3, 'spades');
+    expect((await viewOf(f, 1)).stage!.minigame!.steps!.sides.every(side => side.result !== null)).toBe(true);
   });
 
   it('a team vote: each member votes once, it waits for the vote time, only the votes cast count, and other teams never see the split', async () => {

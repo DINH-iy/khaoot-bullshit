@@ -1,0 +1,60 @@
+import type { RoomSnapshot } from '@party/contracts';
+import { translate } from '../../i18n/texts.js';
+import { formatRemaining } from '../stage-timer.js';
+import { nextAnswer } from '../show-answers.js';
+import { moreCards } from '../who-wrote.js';
+import { moreAboutCards } from '../about-player.js';
+import { moreLikelyCards } from '../most-likely.js';
+import type { HostStep } from './host-room.js';
+
+type Text<K extends string> = (key: K, values?: Record<string, string | number>) => string;
+export interface StepTexts {
+  /** The game's own texts (its look's wording): the room's `look.text`. */
+  t: Text<'host.start' | 'host.resume' | 'host.startTeams' | 'explain.start' | 'host.close' | 'host.announce' | 'host.reveal' | 'host.next'>;
+  h: Text<'startClock'>; poolText: Text<'closeVotes'>; playText: Text<'drawNow'>;
+}
+
+/** Scenes that ask nothing: info, scoreboard, the answers shown, and a Pick teams scene once its teams are confirmed. */
+export const showsOnly = (stage: RoomSnapshot['view']['stage'] | undefined) => stage?.kind === 'info' || stage?.kind === 'scoreboard' || stage?.kind === 'answers' || (stage?.kind === 'teams' && !stage.teams?.forming);
+
+/**
+ * Skip (S on the host screen): past the reveal straight to the next scene, once the answers are closed and the host's
+ * button is not already Next. The host screen and the editor's Game preview both offer it. `nextLabel`: the game's “Next”.
+ */
+export function canSkip(state: RoomSnapshot | undefined, step: HostStep | null, nextLabel: string): boolean {
+  const stage = state?.view.stage;
+  const poolDuel = stage?.duel?.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball';
+  return Boolean(state && !state.tryout && state.view.status === 'RUNNING' && stage && stage.status === 'CLOSED' && step?.label !== nextLabel
+    && (!poolDuel || stage.revealed) && (stage.kind !== 'route' || stage.route?.decision));
+}
+
+/**
+ * The one big button the host needs right now (Start, Close answers, Reveal, Next…), or null. The room's host screen
+ * and the editor's Game preview both use it, so the preview steps through a scene exactly as a host would.
+ * `command` sends a game command for this room; it adds the ids and revision.
+ */
+export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepTexts, command: (type: string, extra?: Record<string, unknown>) => void): HostStep | null {
+  if (!state) return null;
+  const { t, h, poolText, playText } = texts;
+  const stage = state.view.stage; const running = state.view.status === 'RUNNING'; const showOnly = showsOnly(stage);
+  const poolDuel = stage?.duel?.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball';
+  const timer = (change: Record<string, unknown>) => { if (stage) command('stage.timer', { stageRunId: stage.id, change }); };
+  return state.view.status === 'LOBBY' ? (state.tryout ? null : { kind: 'start', label: t('host.start'), run: () => command('session.start') })
+    : state.view.status === 'PAUSED' ? { kind: 'resume', label: t('host.resume'), run: () => command('session.resume') }
+    // While teams are picked, confirming them is the host's next step (possible once anyone is in a team).
+    : running && stage?.status === 'ACTIVE' && stage.teams?.forming ? { kind: 'teams', label: t('host.startTeams'), run: () => command('teams.confirm', { stageRunId: stage.id }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
+    // A minigame draw in one scene waits on its cards: the host draws (*Choose it myself* is next to it, host-room.tsx).
+    : running && stage?.status === 'ACTIVE' && stage.minigameDraw && !stage.minigameDraw.drawn ? { kind: 'draw', label: playText('drawNow'), run: () => command('stage.draw', { stageRunId: stage.id }) }
+    // A scene that explains itself first: the host starts it once everyone has read it.
+    : running && stage?.status === 'ACTIVE' && stage.explain ? { kind: 'explain', label: t('explain.start'), run: () => command('stage.explained', { stageRunId: stage.id }) }
+    // A challenge whose clock the host starts: Start the clock first (Close answers stays next to it).
+    : running && stage?.status === 'ACTIVE' && stage.clockWaitMs ? { kind: 'clock', label: h('startClock', { time: formatRemaining(stage.clockWaitMs) }), run: () => timer({ kind: 'set', ms: stage.clockWaitMs }) }
+    : running && stage?.status === 'ACTIVE' && !stage.teams?.forming && !showOnly && !(stage.kind === 'duel' && !stage.duel?.duelistIds) ? { kind: stage.route?.method === 'draw' ? 'draw' : 'close', label: poolDuel ? poolText('closeVotes') : stage.route?.method === 'draw' ? playText('drawNow') : t('host.close'), run: () => command('stage.close', { stageRunId: stage.id }) }
+    : running && stage?.status === 'CLOSED' && !stage.revealed && !showOnly && !stage.revealAfterVote && stage.kind !== 'duel' && (stage.kind !== 'route' || stage.route?.decision) ? { kind: stage.kind === 'route' ? 'announce' : 'reveal', label: stage.kind === 'route' ? t('host.announce') : stage.minigame?.game === 'heads-or-tails' ? translate('coin', 'flipNow') : t('host.reveal'), run: () => command('stage.reveal', { stageRunId: stage.id }) }
+    // Who wrote this?: after a revealed card, the next card (the scene goes on) until the last.
+    : !state.tryout && running && stage?.status === 'CLOSED' && stage.revealed && (moreCards(stage) || moreAboutCards(stage) || moreLikelyCards(stage)) ? { kind: 'next', label: translate('who-wrote', 'nextCard'), run: () => command('stage.advance', { stageRunId: stage.id }) }
+    // Show answers one at a time: the next card first, then on to the next scene.
+    : !state.tryout && running && stage?.status === 'ACTIVE' && nextAnswer(stage) !== null ? { kind: 'next', label: translate('answers-scene', 'nextAnswer'), run: () => command('answers.show', { stageRunId: stage.id, index: nextAnswer(stage)! }) }
+    : !state.tryout && running && stage && (stage.status === 'CLOSED' || (stage.status === 'ACTIVE' && showOnly)) && (stage.kind !== 'route' || stage.route?.decision) && (stage.kind !== 'duel' || stage.duel?.winnerId || (poolDuel && stage.revealed)) ? { kind: 'next', label: t('host.next'), run: () => command('stage.advance', { stageRunId: stage.id }) }
+    : null;
+}

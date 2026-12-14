@@ -21,7 +21,7 @@ export const countPoints = (drawing: Drawing) => drawing.strokes.reduce((sum, st
  * a single stroke (Perfect circle). The eraser paints in the paper's white, so it also
  * rubs out what is `under` (every drawing is shown on white).
  */
-export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, namedSizes = false }: {
+export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, namedSizes = false, tiles = false }: {
   value: Drawing; onChange: (drawing: Drawing) => void; under?: readonly Drawing[]; blind?: boolean; maxStrokes?: number; tools?: boolean; oneStroke?: boolean; disabled?: boolean; label: string;
   onStrokeEnd?: (stroke: Stroke, drawing: Drawing) => void;
   /** The stroke being drawn, as it grows (number `strokeId` in the drawing): for showing it live elsewhere. */
@@ -30,6 +30,8 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   bringIntoView?: boolean;
   /** The sizes show their name next to the dot (Fine, Medium…), as in the look builder. Off everywhere else. */
   namedSizes?: boolean;
+  /** Pass the pencil (board Mg_relay): the sizes, eraser, undo and start over as one row of named tiles above the colours. */
+  tiles?: boolean;
 }) {
   const t = useText(); const d = useTexts('drawing'); const surface = useRef<SVGSVGElement>(null); const hintId = useId();
   const pad = useRef<HTMLDivElement>(null); const toolbox = useRef<HTMLDivElement>(null);
@@ -88,7 +90,7 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   const cannotEdit = disabled || !value.strokes.length;
   const undo = () => onChange({ ...value, strokes: value.strokes.slice(0, -1) });
   const clear = () => onChange({ ...value, strokes: [] });
-  return <div ref={pad} className={`drawing-pad${blind ? ' blind' : ''}${disabled ? ' disabled' : ''}${erasing ? ' erasing' : ''}`}>
+  return <div ref={pad} className={`drawing-pad${tiles ? ' tile-tools' : ''}${blind ? ' blind' : ''}${disabled ? ' disabled' : ''}${erasing ? ' erasing' : ''}`}>
     {/* Impossible to miss: in a blind round your own lines stay hidden until you send the drawing. */}
     {blind && <p className="blind-banner"><span aria-hidden="true"><Icon name="eye-off" size={22} /></span><strong>{t('drawing.blindTitle')}</strong><small>{t('drawing.blindHint')}</small></p>}
     <svg ref={surface} className="drawing-surface" style={fitted ? { width: fitted } : undefined} viewBox={`0 0 ${DRAWING_SIZE} ${DRAWING_SIZE}`} role="application" aria-roledescription={d('area')} aria-label={label}
@@ -109,7 +111,7 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
           as icons (names stay as tooltips and for screen readers), so the drawing keeps its room. */}
       <div className="drawing-row">
         <div className="drawing-widths" role="radiogroup" aria-label={t('drawing.size')}>{DRAWING_WIDTHS.map((size, index) => <button key={size} type="button" role="radio" aria-checked={width === index} aria-label={d(WIDTH_NAMES[index]!)} onClick={() => setWidth(index)}>
-          <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), background: DRAWING_COLORS[ink] }} />{namedSizes && <b className="size-name">{d(WIDTH_NAMES[index]!)}</b>}</button>)}
+          <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), ...(tiles ? {} : { background: DRAWING_COLORS[ink] }) }} />{(namedSizes || tiles) && <b className="size-name">{d(WIDTH_NAMES[index]!)}</b>}</button>)}
           <button type="button" className="drawing-eraser" aria-pressed={erasing} disabled={disabled} title={d('eraser')} onClick={() => setErasing(!erasing)}><Icon name="eraser" size={18} /><span className="tool-label">{d('eraser')}</span></button></div>
         <div className="drawing-actions"><button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.undo')} onClick={undo}><Icon name="undo-2" size={18} /><span className="tool-label">{t('drawing.undo')}</span></button>
           <button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.clear')} onClick={clear}><Icon name="rotate-ccw" size={18} /><span className="tool-label">{t('drawing.clear')}</span></button></div>
@@ -131,15 +133,29 @@ function useFitToScreen(pad: React.RefObject<HTMLDivElement | null>, surface: Re
     const box = pad.current; if (!box?.closest('.room-player')) return;
     const measure = () => {
       const square = surface.current; if (!square) return;
-      const dock = document.querySelector('.phone-dock-bar')?.getBoundingClientRect();
+      // A phone drawn smaller (the editor's phone preview, the test bench) is scaled: screen distances are divided back
+      // by that scale, and the phone's own dock and bottom count, not the window's, so the square is the same as in a room.
+      const scale = box.getBoundingClientRect().width / (box.offsetWidth || 1) || 1;
+      const frame = box.closest('.phone-screen');
+      const dock = (frame ?? document).querySelector('.phone-dock-bar')?.getBoundingClientRect();
       // A send button pinned under the pad (the question phone) keeps its own room too.
-      const send = box.closest('.drawing-answer.pinned')?.querySelector('.drawing-send')?.getBoundingClientRect();
-      const bottom = (dock && dock.height ? dock.top : innerHeight) - PHONE_MARGIN - (send?.height ? send.height + 12 : 0);
+      const sendButton = box.closest('.drawing-answer.pinned')?.querySelector<HTMLElement>('.drawing-send'); const send = sendButton?.getBoundingClientRect();
+      const bottom = dock && dock.height ? dock.top : frame ? frame.getBoundingClientRect().bottom : innerHeight;
       const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
-      const below = (toolbox.current?.getBoundingClientRect().height ?? 0) + (toolbox.current ? gap : 0);
-      // Measured from the top of the page, so a scrolled page does not change the size.
-      const top = square.getBoundingClientRect().top + scrollY;
-      const room = Math.floor(bottom + scrollY - top - below);
+      const below = (toolbox.current?.getBoundingClientRect().height ?? 0) / scale + (toolbox.current ? gap : 0);
+      // Both ends in the window's coordinates, so a scrolled page does not change the size.
+      const top = square.getBoundingClientRect().top;
+      let room = Math.floor((bottom - top) / scale - PHONE_MARGIN - (send?.height ? send.height / scale + 12 : 0) - below);
+      // A pinned send button rests at its sticky distance from the bottom of what scrolls: the square and tools stay above it.
+      if (sendButton && send?.height && getComputedStyle(sendButton).position === 'sticky') {
+        let scroller = sendButton.parentElement;
+        while (scroller && !/(auto|scroll|hidden)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+        // Sticky measures from the inside of the scrolling box's padding.
+        const port = scroller && scroller !== document.documentElement && scroller !== document.body
+          ? scroller.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(scroller).paddingBottom) || 0) * scale : innerHeight;
+        const rest = port - (parseFloat(getComputedStyle(sendButton).bottom) || 0) * scale - send.height;
+        room = Math.min(room, Math.floor((rest - top) / scale - 12 - below));
+      }
       const next = Math.max(128, Math.min(box.clientWidth, room));
       setSize(current => current === next ? current : next);
     };

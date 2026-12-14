@@ -181,9 +181,30 @@
 .person-badge { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--r-card-strong); }
 /* Challenge by place: one button per place for each player or team. */
 .place-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .place-buttons .small-button { margin: 0; }
-/* Judging criteria: one row of names per criterion; a pressed name won it (ties: several pressed). */
-.criteria-panel .criterion { margin: 10px 0; } .criteria-panel h4 { margin: 0; }
-.criteria-panel .small-button[aria-pressed=true] { background: var(--r-accent); color: var(--r-accent-ink); border-color: var(--r-accent); }
+/* Judging (the host): one compact row per player or team, as the host's Players and Scores lists (board
+   HostRoomClosed); the controls on the right, so a room of 30 stays a short list. */
+.judge-panel { display: grid; gap: 8px; }
+.judge-head { display: flex; margin-bottom: 4px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.judge-head h3 { margin: 0; font-size: 1rem; }
+.judge-count { opacity: .7; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.judge-legend { display: flex; margin: 0; padding: 0; flex-wrap: wrap; gap: 6px; width: 100%; }
+.judge-legend li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, currentColor 7%, transparent); font-size: .8125rem; font-weight: 600; }
+.judge-legend li[data-given] { color: var(--r-accent); }
+.judge-rows { display: grid; gap: 2px; margin: 0; padding: 0; max-height: min(56vh, 520px); overflow: auto; }
+.judge-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; padding: 6px 8px; border-radius: 10px; }
+.judge-row:hover { background: color-mix(in srgb, currentColor 4%, transparent); }
+.judge-row[data-judged] { opacity: .65; }
+.judge-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.judge-team-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-weight: 700; font-size: .875rem; }
+.judge-toggles, .judge-places { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+.judge-panel .judge-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; height: auto; margin: 0; padding: 4px 12px; box-shadow: none; border: 1px solid var(--r-line, rgba(127, 127, 127, .3)); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.judge-panel .judge-chip:not(:disabled):hover { border-color: var(--r-accent); }
+.judge-panel .judge-chip[aria-pressed=true], .judge-panel .judge-give:not(:disabled) { background: var(--r-accent); color: var(--r-accent-ink); border-color: var(--r-accent); }
+.judge-panel .judge-chip:disabled { opacity: .5; cursor: default; }
+.judge-form { display: flex; align-items: center; gap: 6px; margin: 0; }
+.judge-panel .judge-form input { width: 4.5rem; min-height: 32px; padding: 4px 8px; }
+.judge-done { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 600; }
+.judge-hint { margin: 0; opacity: .7; font-size: .8125rem; }
 .criteria-winners li { display: flex; justify-content: space-between; gap: 12px; }
 /* Show answers. The host's list: one row per card (number, answer, who and state, actions); the card on screen is marked, skipped ones are dimmed. */
 .answers-host { display: flex; flex-direction: column; gap: 8px; }

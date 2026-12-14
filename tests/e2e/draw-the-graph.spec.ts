@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { GRAPH_SAMPLES } from '@party/contracts';
-import { closeHostFold, closeRoundsByHand, openHostFold, dashedCode } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -101,7 +101,7 @@ test('players finish the same graph in their own colors and the host reveals all
   await host.getByRole('button', { name: 'Try this scene' }).click();
   const practice = host.getByRole('dialog', { name: 'Preview' });
   await host.setViewportSize({ width: 320, height: 568 });
-  const submit = practice.getByRole('button', { name: 'Lock in line' });
+  const submit = practice.getByRole('button', { name: 'Lock in my line' });
   const restart = practice.getByRole('button', { name: 'Restart' });
   const graphController = practice.locator('.graph-controller');
   for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375]] as const) {
@@ -150,6 +150,7 @@ test('players finish the same graph in their own colors and the host reveals all
       await expect(phone.getByRole('heading', { name: /^You’re in/ })).toBeVisible();
     }));
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     const drawing = (phone: typeof touchPhone) => phone.getByRole('group', { name: 'Partial line graph' });
     await expect(drawing(touchPhone)).toBeVisible();
     await expect(drawing(keyboardPhone)).toBeVisible();
@@ -168,8 +169,8 @@ test('players finish the same graph in their own colors and the host reveals all
       const size = (await phone.locator('.graph-chart').boundingBox())!;
       expect(size.width).toBeGreaterThan(phone.viewportSize()!.width * .94);
       expect(size.height).toBeGreaterThan(size.width * .75);
-      const clear = (await phone.getByRole('button', { name: 'Clear line' }).boundingBox())!;
-      const submit = (await phone.getByRole('button', { name: 'Lock in line' }).boundingBox())!;
+      const clear = (await phone.getByRole('button', { name: 'Redraw' }).boundingBox())!;
+      const submit = (await phone.getByRole('button', { name: 'Lock in my line' }).boundingBox())!;
       expect(submit.y).toBe(clear.y);
       expect(submit.x + submit.width).toBeLessThanOrEqual(phone.viewportSize()!.width);
     }
@@ -177,7 +178,7 @@ test('players finish the same graph in their own colors and the host reveals all
     await expect(host.getByText('Example views dataset', { exact: true })).toHaveCount(0);
     await expect(drawing(touchPhone).getByRole('button', { name: /colou?r/i })).toHaveCount(0);
 
-    const lockTouch = touchPhone.getByRole('button', { name: 'Lock in line' });
+    const lockTouch = touchPhone.getByRole('button', { name: 'Lock in my line' });
     await expect(lockTouch).toBeDisabled();
     const area = (await touchPhone.locator('.graph-draw-area').boundingBox())!;
     const cd = await touchContext.newCDPSession(touchPhone);
@@ -199,7 +200,7 @@ test('players finish the same graph in their own colors and the host reveals all
     const keys = drawing(keyboardPhone);
     for (let i = 0; i < 4; i++) await keys.press('ArrowUp');
     for (let i = 0; i < 24; i++) await keys.press('ArrowRight');
-    await keyboardPhone.getByRole('button', { name: 'Lock in line' }).click();
+    await keyboardPhone.getByRole('button', { name: 'Lock in my line' }).click();
     await expect(keyboardPhone.getByText('Line saved')).toBeVisible();
     const adaColor = await touchPhone.locator('[data-graph-trace]').getAttribute('stroke');
     const samColor = await keyboardPhone.locator('[data-graph-trace]').getAttribute('stroke');

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
-import { MediaLibrarySchema, SceneMediaSchema, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_SIZES, sceneMediaUrl, type AnswerOption, type LibraryItem, type SceneTextStyle } from '@party/contracts';
+import { MediaLibrarySchema, SceneMediaSchema, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_SIZES, sceneMediaUrl, type AnswerOption, type LibraryItem, type RoundPart, type SceneTextStyle } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import { placeTextBoxes } from '../../presentation/scene-text-layout.js';
@@ -12,6 +12,8 @@ import { canvasItemName, useCanvasActions } from './canvas-actions.js';
 import { MediaLibraryDialog } from './fields/media-library.js';
 import { MediaSettings } from './fields/media-field.js';
 import type { CanvasItem } from './layout-reset.js';
+import { placeRoundPart, resizedRoundPart, roundPartOf, roundParts, shownRoundParts } from './round-parts.js';
+import { measureTextPlacement } from './fields/text-box-handles.js';
 import { sceneSlideImages, setSlideImages, updateSlideImage } from './slide-image-edits.js';
 import { primaryTextPlacement, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxLayout, updateTextFormat } from './text-edits.js';
 
@@ -48,7 +50,8 @@ export function SelectionPanel({ stage, item, scene, edit, deselect, context }: 
       <kbd title={t('escHint')}>Esc</kbd>
     </div>
     <div className="item-panel-body">
-      {item.startsWith('answer:') ? <AnswerPanel stage={stage} answerKey={item.slice(7)} />
+      {item.startsWith('round:') ? <RoundPartPanel stage={stage} part={roundPartOf(item)!} edit={edit} />
+        : item.startsWith('answer:') ? <AnswerPanel stage={stage} answerKey={item.slice(7)} />
         : item.startsWith('image:') ? <PicturePanel stage={stage} pictureKey={item.slice(6)} edit={edit} context={context} />
           : item === 'media' ? <MediaPanel stage={stage} edit={edit} context={context} />
           : <TextPanel stage={stage} target={item as TextItem} edit={edit} />}
@@ -168,6 +171,29 @@ function useLibraryItem(id: string) {
 }
 
 const fileSize = (bytes: number) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+/**
+ * A round graphic's part (round-parts.ts): its text is written on the graphic itself; here its size, in steps, and the
+ * way back to the graphic's own place.
+ */
+function RoundPartPanel({ stage, part, edit }: { stage: Stage; part: RoundPart; edit: Edit }) {
+  const t = useTexts('scene-item-panel'); const tools = useTexts('scene-canvas-tools');
+  const placement = roundParts(stage)[part]; const scale = placement?.scale ?? 1;
+  const here = () => placement ?? measureTextPlacement(document.querySelector<HTMLElement>('.scene-canvas'), `round:${part}`);
+  const others = () => Object.fromEntries(shownRoundParts(stage).flatMap(entry => { const at = measureTextPlacement(document.querySelector<HTMLElement>('.scene-canvas'), `round:${entry}`); return at ? [[entry, at]] : []; }));
+  const size = (factor: number) => { const at = here(); if (!at) return; const around = others();
+    edit(current => placeRoundPart(current, part, resizedRoundPart({ ...at, ...(placement?.scale ? { scale: placement.scale } : {}) }, { ...at, width: Math.min(100, Math.round(at.width * factor * 10) / 10) }), around), `round-${part}`); };
+  return <>
+    <div className="item-row"><span>{tools('roundPartSize')}</span>
+      <div className="canvas-scale" role="group" aria-label={tools('roundPartSize')}>
+        <button type="button" className="small-button icon-only" aria-label={tools('smaller')} disabled={scale <= .25} onClick={() => size(.85)}><Icon name="minus" size={14} /></button>
+        <output aria-live="polite">{Math.round(scale * 100)}%</output>
+        <button type="button" className="small-button icon-only" aria-label={tools('larger')} disabled={scale >= 4.5} onClick={() => size(1 / .85)}><Icon name="plus" size={14} /></button></div></div>
+    <button type="button" className="item-restore" disabled={!placement} onClick={() => edit(current => placeRoundPart(current, part, undefined), `reset-round-${part}`)}>
+      <Icon name="rotate-ccw" size={13} />{tools('roundPartBack')}</button>
+    <p className="hint">{t('roundPartHint')}</p>
+  </>;
+}
 
 function PicturePanel({ stage, pictureKey, edit, context }: { stage: Stage; pictureKey: string; edit: Edit; context: string }) {
   const t = useTexts('scene-item-panel');

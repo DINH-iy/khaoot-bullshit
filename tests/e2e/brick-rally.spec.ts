@@ -19,7 +19,7 @@ test('Brick Rally solo plays and remembers a custom map on a narrow phone', asyn
   await solo.getByRole('combobox', { name: 'Timer' }).selectOption('5');
   await solo.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(solo.getByLabel(/Brick Rally board/)).toBeInViewport();
-  await expect(solo.getByText('Lives left: 3')).toBeVisible();
+  await expect(solo.getByRole('img', { name: 'Lives left: 3' })).toBeVisible();
   await expect(solo.getByText('5 s left')).toBeVisible();
   await expect(solo.getByRole('status')).toHaveText('Cleared in 0.93 s');
   await solo.getByRole('button', { name: 'Map', exact: true }).click();
@@ -73,7 +73,7 @@ test('Arcade players get the same custom Brick Rally map and verified times', as
     await page.getByRole('button', { name: 'Play Brick Rally', exact: true }).click();
     await Promise.all([page, friend].map(phone => phone.getByRole('button', { name: 'Got it!' }).click()));
     await page.getByRole('button', { name: 'Start (2 of 2 ready)' }).click();
-    await Promise.all([page, friend].map(phone => expect(phone.locator('.mg-done')).toContainText('0.58 s')));
+    await Promise.all([page, friend].map(phone => expect(phone.locator('.mg-done-moment')).toContainText('0.58 s')));
     await page.getByRole('button', { name: 'Show the results' }).click();
     for (const name of ['Paddle one', 'Paddle two']) {
       await expect(friend.getByRole('region', { name: 'Round results' }).getByRole('listitem').filter({ hasText: name })).toContainText('0.58 s');
@@ -264,8 +264,8 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
 
     await send(false);
     await expect(outgoing.getByRole('button', { name: 'Give up', exact: true })).toBeInViewport({ ratio: 1 });
-    await expect(outgoing.getByText(/Bricks left: [4-6][0-9][0-9]/)).toBeVisible();
-    await expect(outgoing.getByText(/Lives left: [1-3]/)).toBeVisible();
+    await expect(outgoing.getByText(/[4-6][0-9][0-9] bricks left/)).toBeVisible();
+    await expect(outgoing.getByRole('img', { name: /Lives left: [1-3]/ })).toBeVisible();
     await screenshot(ada, 'brick-rally-race.png');
     await ada.setViewportSize({ width: 360, height: 640 });
     await expect(board(ada)).toBeInViewport({ ratio: 1 });

@@ -188,7 +188,6 @@
 .tv-options.order { grid-template-columns: 1fr; }
 .tv-options:not(.options-board) li { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: rgb(255 255 255 / .1); font-weight: 600; }
 .tv-options:not(.options-board) li > .answer-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #b8a2ff; color: #1d1730; font-weight: 800; flex: none; }
-.tv-scores { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 1.1rem; } .tv-scores b { float: right; }
 /* Show answers in the preview: one sample card and who wrote it, as the shared screen shows a card. */
 .tv-answer-sample { display: flex; align-items: center; gap: calc(3 * var(--cq, 1cqw)); }
 .tv-answer-sample p { flex: 1; margin: 0; padding: calc(3 * var(--cq, 1cqw)); border-radius: calc(1.5 * var(--cq, 1cqw)); background: var(--r-surface, #fff2); font-size: calc(3.2 * var(--cq, 1cqw)); font-weight: 800; text-align: center; }
@@ -259,7 +258,7 @@
 .tv { container-type: inline-size; }
 .tv-screen { align-content: start; }
 .tv-banner { font-size: calc(6.5 * var(--cq, 1cqw)); } .tv-prompt { font-size: calc(3.6 * var(--cq, 1cqw)); } .tv-options:not(.options-board) li { font-size: calc(2.6 * var(--cq, 1cqw)); padding: calc(1.2 * var(--cq, 1cqw)) calc(2 * var(--cq, 1cqw)); }
-.tv-options:not(.options-board) li > .answer-mark { width: calc(4 * var(--cq, 1cqw)); height: calc(4 * var(--cq, 1cqw)); font-size: calc(2.2 * var(--cq, 1cqw)); } .tv-scores { font-size: calc(3 * var(--cq, 1cqw)); } .tv-screen > * { min-height: 0; }
+.tv-options:not(.options-board) li > .answer-mark { width: calc(4 * var(--cq, 1cqw)); height: calc(4 * var(--cq, 1cqw)); font-size: calc(2.2 * var(--cq, 1cqw)); } .tv-screen > * { min-height: 0; }
 
 .minimap { position: absolute; right: 16px; bottom: 16px; border-radius: 10px; border: 1px solid var(--e-border); background: color-mix(in srgb, var(--e-panel) 92%, transparent); cursor: pointer; touch-action: none; }
 .mini-card { fill: var(--e-line); opacity: .55; } .mini-card.on { fill: var(--e-accent); opacity: 1; }
@@ -808,11 +807,11 @@
 }
 .scene-canvas .canvas-answer-text > textarea { width: 100%; border: 0; background: transparent; }
 .scene-canvas .canvas-answer-text > .canvas-text-reading { min-width: 0; }
-.scene-canvas :is(.scene-composition, .scene-slide-text-layer) :is(.canvas-title, .canvas-prompt, .canvas-extra-text) {
+.scene-canvas :is(.scene-composition, .scene-slide-text-layer, .tr-title) :is(.canvas-title, .canvas-prompt, .canvas-extra-text) {
   min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: 3px; background: transparent;
   outline: 1px solid var(--r-line); outline-offset: 2px;
 }
-.scene-canvas :is(.scene-composition, .scene-slide-text-layer) :is(.canvas-title, textarea):focus-visible { outline: 2px solid var(--r-text); }
+.scene-canvas :is(.scene-composition, .scene-slide-text-layer, .tr-title) :is(.canvas-title, textarea):focus-visible { outline: 2px solid var(--r-text); }
 /* Inside a selected item the item's own outline shows where you type: no second ring inside it. */
 .scene-canvas .canvas-box-frame[data-selected] textarea:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 .canvas-text-box { position: relative; display: grid; min-width: 0; }
@@ -1186,8 +1185,10 @@ body:has(.game-settings-panel) .canvas-object-toolbar,
    quiet head under the status bar, the answers filling the screen down to the pinned action and the dock. */
 /* The phone model's insets are a share of its width, so they work as padding only: the dock stands in the flow under the
    round (where the room's fixed dock sits, 20px off the bottom) and the round keeps the room's 96px clear above it. */
-.preview .phone-screen.q-phone { position: relative; display: flex; flex-direction: column; gap: 0; padding: var(--phone-top, 0px) 0 calc(var(--phone-bottom, 0px) + 20px); overflow: hidden; }
-.preview .phone-screen.q-phone .room-grid { min-height: 0; overflow: hidden; padding-bottom: 25px; }
+.preview .phone-screen:is(.q-phone, .s-phone) { position: relative; display: flex; flex-direction: column; gap: 0; padding: var(--phone-top, 0px) 0 calc(var(--phone-bottom, 0px) + 20px); overflow: hidden; }
+.preview .phone-screen:is(.q-phone, .s-phone) .room-grid { min-height: 0; overflow: hidden; padding-bottom: 25px; }
+/* The frame is a column: the scoreboard's grid takes its whole width, as on a phone (it keeps the room's own sides). */
+.preview .phone-screen.s-phone .room-grid { width: 100%; box-sizing: border-box; }
 /* The grid's bottom padding already keeps Save off the dock: a sticky button keeps that much room from the scrolling
    grid's content edge, so any extra offset lifted it over the last answer tiles. */
 .preview .phone-screen.q-phone .answer-form > button.primary { bottom: 0; }

@@ -10,7 +10,7 @@ import './reaction.css';
  * server announces it, and the phone times the tap from the first frame that shows it.
  */
 export function ReactionPad({ startsAt, goAt, offset, disabled, onResult }: ControllerProps<MinigameSettings<'reaction'>>) {
-  const t = useText(); const c = useTexts('controls'); const go = goAt !== null;
+  const t = useText(); const c = useTexts('controls'); const k = useTexts('minigame-kit'); const go = goAt !== null;
   const phase = t(go ? 'minigame.go' : 'minigame.wait');
   const cue = c(go ? 'reactionTap' : 'reactionWait');
   const shownAt = useRef<number | null>(null); const done = useRef(false);
@@ -23,13 +23,17 @@ export function ReactionPad({ startsAt, goAt, offset, disabled, onResult }: Cont
     if (reacted === null || reacted < 80) onResult({ value: 0, early: true });
     else onResult({ value: reacted });
   };
+  // Board Mg_reaction: the pad fills the play area (deep red, then green at GO), the rule in one line under the cue, a legend below.
   return <Countdown startsAt={startsAt} offset={offset}>
+    <div className="mg-field reaction-field">
     <button type="button" className={`mg-pad reaction-pad ${go ? 'go' : 'wait'}`} aria-label={`${phase} ${cue}`} disabled={disabled}
       onPointerDown={event => { if (event.isPrimary && event.button === 0) tap(); }}
       onClick={event => { if (event.detail === 0) tap(); }}
       onKeyDown={event => { if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); tap(); } }}>
-      <span className="reaction-cue"><strong>{phase}</strong><small>{cue}</small></span>
+      <span className="reaction-cue"><strong>{phase}</strong><small>{cue}</small>{!go && <small className="reaction-rule">{k('reactionRule')}</small>}</span>
     </button>
+    <p className="reaction-legend" aria-hidden="true"><span className="is-go">{k('reactionGo')}</span><span>{k('reactionSoon')}</span></p>
+    </div>
     <span className="visually-hidden" role="status">{phase} {cue}</span>
   </Countdown>;
 }

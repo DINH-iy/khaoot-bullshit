@@ -9,6 +9,7 @@ import { howToPlay } from '../minigames/shared/how-to-play.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 import { nameList } from './teams.js';
+import { roundText } from './question-stage.js';
 /** How a connection state looks to the person (the code compares the English values). */
 const CONNECTION_KEYS: Record<string, TextKeyOf<'room'>> = { Connecting: 'sConnecting', Connected: 'sConnected', 'Disconnected — reconnecting': 'sDisconnected', 'Connection unavailable': 'sUnavailable' };
 
@@ -66,10 +67,13 @@ export function RoundBar({ state, stage, phase, remaining, timerRef, positionedT
   const forming = Boolean(stage.teams?.forming); const teams = stage.teams;
   const mine = state.role === 'player' && teams && !forming ? teams.teams.find(team => team.memberIds.includes(state.selfPlayerId ?? '')) : undefined;
   const t = useText(); const details = roundDetails(stage, t);
+  const round = state.role !== 'player' ? roundText(stage) : null;
   if (mine) { const mates = mine.memberIds.filter(id => id !== state.selfPlayerId); const captain = teams?.answers === 'captain' && mine.captainId ? r('captainIs', { name: mine.captainId === state.selfPlayerId ? r('you') : state.players.find(player => player.id === mine.captainId)?.displayName ?? r('someone') }) : '';
     details.unshift(['flag', `${mates.length ? r('youAreInWith', { team: mine.name, mates: nameList(state, mates) }) : r('youAreIn', { team: mine.name })}${captain}`]); }
-  if (!phase && !mine && !details.length && !tools && (forming || stage.status !== 'ACTIVE')) return null;
+  if (!phase && !mine && !round && !details.length && !tools && (forming || stage.status !== 'ACTIVE')) return null;
   return <div className="round-info" role="group" aria-label={r('thisRound')}>
+    {/* The shared screen: the round this scene is in, first (Round 2 · Trivia). */}
+    {round && <p className="chip round-chip">{round}</p>}
     {phase && <p className={`chip phase-pill${forming ? ' teams' : ''}`} role="status">{KIND_ICON[stage.kind] && <Icon name={KIND_ICON[stage.kind]!} />}{phase}</p>}
     {/* Phones: how many have answered (voted), next to the phase, compact, so the round keeps the room. The host and the shared screen show it as a line. */}
     {state.role === 'player' && counted(stage) && (() => {

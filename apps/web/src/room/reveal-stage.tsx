@@ -9,10 +9,12 @@ import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 import { ownTeam } from './teams.js';
 import { placeChange } from './place-change.js';
+import { MediaView } from './media-upload.js';
 import './reveal-stage.css';
 
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
+type MediaAnswer = Extract<NonNullable<NonNullable<Stage['reveal']>['answer']>, { kind: 'media' }>;
 type ChoiceAnswer = Extract<NonNullable<NonNullable<Stage['reveal']>['answer']>, { kind: 'choice' }>;
 
 /** Exact fixed-point display (as results.tsx): 1,000 milli-points are one point. */
@@ -46,8 +48,6 @@ export function PhoneVerdict({ state, stage, answer }: { state: RoomSnapshot; st
   const sub = right ? `${r('itWasRight', { answer: label(answer.correctChoiceKey) })}${speed >= 0 && (answer.correctIds?.length ?? 0) > 1 ? ` ${r(speed === 0 ? 'fastestYou' : 'nthFastest', { place: ordinal(speed + 1) })}` : ''}`
     : own ? `${r('itWas', { answer: label(answer.correctChoiceKey) })} ${r(others === 0 ? 'youPicked' : others === 1 ? 'youPickedOne' : 'youPickedMany', { answer: label(own), count: others })}`
     : `${r('itWas', { answer: label(answer.correctChoiceKey) })} ${r('noAnswer')}`;
-  const standing = state.view.standings.length ? placeChange(state.view.standings, stage.reveal?.awards ?? [], state.players.map(player => player.id), self) : null;
-  const aheadName = standing?.ahead ? state.players.find(player => player.id === standing.ahead!.playerId)?.displayName : undefined;
   return <div className={`r-verdict ${right ? 'is-right' : 'is-wrong'}`}>
     <div className="r-verdict-main">
       <span className="r-verdict-icon" aria-hidden="true"><Icon name={right ? 'check' : 'x'} size={58} /></span>
@@ -57,12 +57,47 @@ export function PhoneVerdict({ state, stage, answer }: { state: RoomSnapshot; st
       <p role="status" className="visually-hidden">{earned !== 0n ? t('results.earned', { points: points(earned) }) : t('results.nothing')}</p>
       <p className="r-verdict-sub">{sub}</p>
     </div>
-    {standing && <div className="r-place">
+    <PhonePlace state={state} stage={stage} />
+  </div>;
+}
+
+/** Your place after this round, with how it moved and who is just ahead (board RPhone_right, bottom). */
+function PhonePlace({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
+  const self = state.selfPlayerId ?? '';
+  const standing = state.view.standings.length ? placeChange(state.view.standings, stage.reveal?.awards ?? [], state.players.map(player => player.id), self) : null;
+  if (!standing) return null;
+  const aheadName = standing.ahead ? state.players.find(player => player.id === standing.ahead!.playerId)?.displayName : undefined;
+  return <div className="r-place">
       <span className="r-place-rank">{ordinal(standing.place)}</span>
       <span className="r-place-text"><strong>{r('pointsTotal', { points: points(standing.total) })}</strong>
         <small>{standing.ahead && aheadName ? r('behind', { points: points(standing.ahead.by), name: aheadName }) : r('inTheLead')}</small></span>
       {standing.moved !== 0 && <span className={`r-place-move ${standing.moved > 0 ? 'up' : 'down'}`}><Icon name={standing.moved > 0 ? 'arrow-up' : 'arrow-down'} size={14} /><span className="visually-hidden">{r(standing.moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(standing.moved)}</span>}
-    </div>}
+    </div>;
+}
+
+/**
+ * Phone, after the reveal of a picture or video round: your own upload first, big, with the points it got and your
+ * place (as RPhone_right does for a question); without an upload, a plain note. Everyone's uploads fold under it.
+ */
+export function PhoneUpload({ state, stage, answer }: { state: RoomSnapshot; stage: Stage; answer: MediaAnswer }) {
+  const t = useText(); const self = state.selfPlayerId ?? '';
+  const own = answer.entries.find(entry => entry.playerId === self);
+  const earned = BigInt(stage.reveal?.awards.find(award => award.playerId === self)?.amountMilli ?? '0');
+  // Points only mean something in a round that gives them (the host judges, or someone got points).
+  const scored = Boolean(stage.challenge) || Boolean(stage.reveal?.awards.length);
+  const others = answer.entries.filter(entry => entry.playerId !== self).length;
+  const sub = !own ? (answer.entries.length ? r(state.screenConnected ? 'uploadOthersScreen' : 'uploadOthersBelow') : r('uploadNobody'))
+    : scored ? (earned !== 0n ? t('results.earned', { points: points(earned) }) : r('uploadNoPoints'))
+    : others ? r(state.screenConnected ? 'uploadAllScreen' : 'uploadAllBelow') : r('uploadOnlyYou');
+  return <div className={`r-verdict r-upload${own ? ' has-upload' : ' is-empty'}`}>
+    <div className="r-verdict-main">
+      {own ? <div className="r-upload-own"><MediaView sessionId={state.view.sessionId} media={own} label={r(own.mediaKind === 'video' ? 'uploadYourVideo' : 'uploadYourPicture')} /></div>
+        : <span className="r-verdict-icon" aria-hidden="true"><Icon name="camera" size={52} /></span>}
+      <p className="r-verdict-title">{own ? r(own.mediaKind === 'video' ? 'uploadYourVideo' : 'uploadYourPicture') : r(answer.entries.length ? 'uploadNone' : 'uploadNobodyTitle')}</p>
+      {own && scored && <p className={`r-verdict-points${earned === 0n ? ' none' : ''}`} aria-hidden="true">{earned < 0n ? points(earned) : `+${points(earned)}`}</p>}
+      <p className="r-verdict-sub" role="status">{sub}</p>
+    </div>
+    {scored && <PhonePlace state={state} stage={stage} />}
   </div>;
 }
 

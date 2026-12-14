@@ -220,10 +220,19 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
     rehearseFailure(nodeKey), `bench-${gameId}`,
     sessionId => `/?bench=${sessionId}&fromEditor=${gameId}&start=1&at=${encodeURIComponent(nodeKey)}&atStage=${encodeURIComponent(stageKey)}`, flush,
     { body: () => ({ expectedRevision: revision.current, startNodeKey: nodeKey, only: true, sessionId: newId(), commandId: newId() }), page: sessionId => `/?bench=${sessionId}&fromEditor=${gameId}&start=1` });
+  /**
+   * The editor's Game preview: a practice room of the whole draft (or of this scene alone when the draft cannot be
+   * played as a whole), made without opening a tab, for the canvas to show its real shared screen and a phone.
+   * Changes not saved yet are saved first. Resolves the room's id, or rejects with the message to show.
+   */
+  const previewRoom = (nodeKey: string) => Promise.resolve(flush()).then(() => roomApi<{ sessionId: string }>(`/api/host/games/${gameId}/rehearse`, { expectedRevision: revision.current, startNodeKey: null, sessionId: newId(), commandId: newId() })
+    .catch(cause => { if (!(cause instanceof Error) || cause.message !== 'INVALID_DEFINITION') throw cause;
+      return roomApi<{ sessionId: string }>(`/api/host/games/${gameId}/rehearse`, { expectedRevision: revision.current, startNodeKey: nodeKey, only: true, sessionId: newId(), commandId: newId() }); }))
+    .then(result => result.sessionId, cause => { throw new Error(rehearseFailure(nodeKey)(cause instanceof Error ? cause.message : '')); });
   const rehearseFailure = (startNodeKey: string | null) => (code: string) => code === 'INVALID_DEFINITION' ? (startNodeKey ? 'This scene cannot be played on its own: it needs something earlier in the game, such as the teams it plays in. Use Rehearse from here on an earlier scene.' : 'Fix the problems listed before rehearsing.')
     : code === 'REVISION_CONFLICT' ? 'Someone just changed the game. Try again in a moment.' : 'Rehearsing did not work. Check the server is running and try again.';
 
-  return { draft, loadError, definition, positions, setPositions, issues: displayIssues, save, saveNow: flush, notice, setNotice, busy, load, change, publish, play, startRoom, rehearse, tryOnBench, adopt, refresh, readOnly, setReadOnly, can, mayEdit,
+  return { draft, loadError, definition, positions, setPositions, issues: displayIssues, save, saveNow: flush, notice, setNotice, busy, load, change, publish, play, startRoom, rehearse, tryOnBench, previewRoom, adopt, refresh, readOnly, setReadOnly, can, mayEdit,
     undo: () => restore('undo'), redo: () => restore('redo'), restore,
     // Your steps in words, for the history list: done (oldest first) and undone (the next redo last).
     steps: { undo: history.undo.map(step => ({ label: step.label, at: step.at })), redo: history.redo.map(step => ({ label: step.label, at: step.at })) }, canUndo: !readOnly && history.undo.length > 0, canRedo: !readOnly && history.redo.length > 0 };

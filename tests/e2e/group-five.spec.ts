@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -51,6 +51,7 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await expect(chat).toHaveCount(0);
 
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     const board = phone.getByRole('img', { name: /Obstacle course/ });
     await expect(board).toHaveAccessibleName('Obstacle course. Row 1, column 1');
     await expect(phone.getByRole('button', { name: 'Left', exact: true })).toHaveCount(0);

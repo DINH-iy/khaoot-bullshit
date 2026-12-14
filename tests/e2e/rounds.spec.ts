@@ -78,8 +78,13 @@ test('the editor adds a Round scene with its own settings, and shows its round g
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   const round = page.getByRole('region', { name: 'Round' }).or(page.locator('section[aria-label="Round"]'));
-  await expect(page.getByLabel('Round name (optional)')).toHaveValue('Music');
-  await expect(page.getByRole('checkbox', { name: 'Show the round number' })).toBeChecked();
+  // The panel's field and the one on the graphic itself (edited in place) show the same name.
+  await expect(page.getByLabel('Round name (optional)')).toHaveCount(2);
+  for (const field of await page.getByLabel('Round name (optional)').all()) await expect(field).toHaveValue('Music');
+  // Its own tabs: Round, Design, Moving on (owner, 13 Dec 2026).
+  await expect(page.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab')).toHaveText(['Round', 'Design', 'Moving on', 'Music', 'Notes']);
+  const shows = page.getByRole('group', { name: 'The graphic shows' });
+  await expect(shows.getByRole('button', { name: 'Round number' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.tv-screen .round-intro')).toContainText('Music');
   await page.screenshot({ path: test.info().outputPath('editor-round.png') });
   await page.getByRole('button', { name: 'Phone', exact: true }).click();
@@ -87,8 +92,24 @@ test('the editor adds a Round scene with its own settings, and shows its round g
   await page.locator('.phone-screen').screenshot({ path: test.info().outputPath('editor-round-phone.png') });
   await page.getByRole('button', { name: 'Shared screen', exact: true }).click();
   // The final round: the graphic says so.
-  await page.getByRole('checkbox', { name: 'Show as the final round' }).check();
+  await shows.getByRole('button', { name: 'The final round' }).click();
   await expect(page.locator('.tv-screen .round-intro')).toContainText('The final round');
+  // Back to the number: the choice never greys out or unticks anything else.
+  await shows.getByRole('button', { name: 'Round number' }).click();
+  await expect(page.locator('.tv-screen .round-intro')).not.toContainText('The final round');
+  await shows.getByRole('button', { name: 'The final round' }).click();
+  // The round chip on the round's scenes: on unless the author switches it off (owner, 14 Dec 2026).
+  const chip = page.getByRole('switch', { name: 'Show the round chip' });
+  await expect(chip).toHaveAttribute('aria-checked', 'true');
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByText('The scenes of this round show their own label without the round.')).toBeVisible();
+  const sceneTabs = page.getByRole('tablist', { name: 'Settings for this scene' });
+  await sceneTabs.getByRole('tab', { name: 'Design' }).click();
+  await expect(page.getByRole('group', { name: 'Look' }).getByRole('button', { name: 'Round graphic' })).toHaveAttribute('aria-pressed', 'true');
+  await sceneTabs.getByRole('tab', { name: 'Moving on' }).click();
+  await expect(page.getByRole('group', { name: 'Moves on' })).toBeVisible();
+  await sceneTabs.getByRole('tab', { name: 'Round' }).click();
   await round.first().screenshot({ path: test.info().outputPath('editor-round-panel.png') });
   await page.getByRole('tab', { name: 'Flow' }).click();
   await expect(page.locator('.scene-card').filter({ hasText: 'Final round' })).toHaveCount(1);

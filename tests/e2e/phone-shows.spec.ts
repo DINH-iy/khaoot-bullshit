@@ -58,6 +58,7 @@ test('On phones keeps a scene’s text on the shared screen: only the title, or 
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   const props = host.locator('.scene-props');
   await expect(props.getByRole('group', { name: 'Phones show' }).getByRole('button', { name: 'Only the title' })).toHaveAttribute('aria-pressed', 'true');
+  await host.getByRole('button', { name: 'Snap to grid' }).click();
   await host.getByRole('group', { name: 'Snap to grid' }).getByRole('button', { name: 'Medium' }).click();
   await expect(host.locator('.scene-stage[data-grid="24"]')).toHaveCount(1);
   await host.screenshot({ path: test.info().outputPath('editor-grid.png') });

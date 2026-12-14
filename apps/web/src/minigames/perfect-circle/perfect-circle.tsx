@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { emptyDrawing, type MinigameSettings } from '@party/contracts';
+import { circleScore, emptyDrawing, type MinigameSettings } from '@party/contracts';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { Countdown, type ControllerProps } from '../shared/countdown.js';
 import { useText } from '../../presentation/look.js';
@@ -14,11 +14,20 @@ const thin = (points: readonly number[], max: number) => {
 };
 /** Draw one circle in one go; the server measures how round it is. */
 export function PerfectCircle({ settings, startsAt, offset, disabled, onResult }: ControllerProps<MinigameSettings<'perfect-circle'>>) {
-  const t = useText(); const c = useTexts('controls'); const [drawing, setDrawing] = useState(emptyDrawing()); const sent = useRef(false);
+  const t = useText(); const c = useTexts('controls'); const k = useTexts('minigame-kit'); const [drawing, setDrawing] = useState(emptyDrawing()); const sent = useRef(false);
+  // How round the stroke is so far (the same measure the server scores), shown under the pad.
+  const [round, setRound] = useState<number | null>(null);
   const now = useServerNow(offset, true); const end = Date.parse(startsAt) + settings.seconds * 1000; const over = now >= end;
+  // Board Mg_circle: the task as a heading, the pad in the middle, the roundness so far under it (the frame's head shows the time).
   return <Countdown startsAt={startsAt} offset={offset}>
-    <p className="mg-sub">{t('minigame.drawCircle')} · {t('timer.left', { time: `${Math.max(0, (end - now) / 1000).toFixed(1)} s` })}</p>
-    <DrawingPad value={drawing} onChange={setDrawing} tools={false} oneStroke disabled={disabled || over} label={c('circle')} bringIntoView
-      onStrokeEnd={stroke => { if (sent.current) return; sent.current = true; onResult({ value: 0, stroke: thin(stroke.p, 400) }); }} />
+    <div className="mg-field circle-field">
+      <p className="mg-field-title circle-title">{t('minigame.drawCircle')}</p>
+      <div className="mg-field-area">
+        <DrawingPad value={drawing} onChange={setDrawing} tools={false} oneStroke disabled={disabled || over} label={c('circle')} bringIntoView
+          onStrokeProgress={stroke => setRound(circleScore(stroke.p))}
+          onStrokeEnd={stroke => { setRound(circleScore(stroke.p)); if (sent.current) return; sent.current = true; onResult({ value: 0, stroke: thin(stroke.p, 400) }); }} />
+      </div>
+      <p className="circle-round" aria-live="off">{k('roundness')} <strong>{round === null ? '–' : `${Math.round(round / 10)}%`}</strong></p>
+    </div>
   </Countdown>;
 }

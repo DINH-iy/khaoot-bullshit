@@ -1,2 +1,18 @@
 .side-choice { display: inline-flex; align-items: center; gap: 10px; } .side-choice .mark-icon { width: 1em; height: 1em; }
 .step-chosen { color: var(--r-muted); } .step-chosen.yes { color: var(--r-ok); font-weight: 800; }
+
+/* Picking a side (board Mg_majority): a hush, the count, and blue Left and red Right tiles at the bottom. */
+.majority-hush { font-size: 56px; line-height: 1; }
+.majority-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.room .majority-pick { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 150px; margin: 0; border: 0; border-radius: 24px; color: #fff; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; box-shadow: none; }
+.room .majority-pick.is-left { background: #2563eb; } .room .majority-pick.is-right { background: #e11d48; }
+.room .majority-pick:disabled { opacity: .5; }
+/* Board MgTv_majority: two big coloured sides, then who has picked (never which side). */
+.majority-screen { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: calc(20 * var(--qu, 1px)); }
+.majority-cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: calc(24 * var(--qu, 1px)); }
+.majority-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14 * var(--qu, 1px)); border-radius: calc(28 * var(--qu, 1px)); color: #fff; }
+.majority-col.is-left { background: #2563eb; } .majority-col.is-right { background: #e11d48; }
+.majority-col-count { font-size: calc(72 * var(--qf, 1px)); font-weight: 800; line-height: 1; opacity: .7; }
+.majority-screen-line { display: flex; align-items: center; justify-content: center; gap: calc(16 * var(--qu, 1px)); margin: 0; font-size: calc(20 * var(--qf, 1px)); font-weight: 700; color: var(--r-muted); }
+.majority-faces { display: flex; padding-left: calc(8 * var(--qu, 1px)); } .majority-faces > * { margin-left: -8px; box-shadow: 0 0 0 calc(3 * var(--qu, 1px)) rgb(0 0 0 / .25); border-radius: 50%; }
+.majority-faces:empty { display: none; }

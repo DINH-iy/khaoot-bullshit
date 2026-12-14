@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { closeRoundsByHand, openRoomFor } from './helpers.js';
+import { closeRoundsByHand, openRoomFor, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -99,6 +99,7 @@ test('every drawing has the full toolbox with an eraser, and the host can give p
     // Pass the pencil: the same full toolbox (no more dropdowns), and it fits on both phones.
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await startMinigame(host);
     for (const phone of [ada, bo]) await expect(phone.getByText('Your turn! Add to the drawing')).toBeVisible({ timeout: 10_000 });
     for (const phone of [ada, bo]) {
       await expect(phone.getByRole('radiogroup', { name: 'Colour' }).getByRole('radio')).toHaveCount(16);

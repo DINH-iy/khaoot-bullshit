@@ -46,7 +46,13 @@ function freshSide(stageRunId: string, rules: StepRules, run: MinigameRun, side:
     voteEndsAt: voting(rules, side) ? new Date(now.getTime() + rules.voteSeconds * 1000).toISOString() : null };
 }
 
-interface Play { tx: Transaction; sessionId: string; stage: StageRun; rules: StepRules; context: TeamContext | null; now: Date; random?: Random }
+interface Play { tx: Transaction; sessionId: string; stage: StageRun; rules: StepRules; context: TeamContext | null; now: Date; random?: Random; playerIds: string[] }
+
+/** In a game played together (one bus for everyone): the steps every side has made, the slowest side's step (0 before it plays); else no limit. */
+export function openSteps(game: StepGame<unknown>, rules: StepRules, run: MinigameRun | null, sides: Side[]): number {
+  if (!game.together?.(rules.settings)) return Infinity;
+  return Math.min(...sides.map(side => run?.steps?.[side.key]?.step ?? 0));
+}
 
 /** Saves the sides' records with the round. */
 async function save(play: Play, run: MinigameRun, key: string, record: StepSide) {
@@ -65,7 +71,17 @@ async function applyOption(play: Play, run: MinigameRun, side: Side, record: Ste
   const next: StepSide = { ...record, state, step: record.step + 1, stepAt: play.now.toISOString(), voteEndsAt: voting(play.rules, side) ? new Date(play.now.getTime() + play.rules.voteSeconds * 1000).toISOString() : null };
   const done = game.options(state, play.rules.settings, run) === null;
   if (done) next.voteEndsAt = null;
+  // Played together: a side ahead waits (no vote time yet); the slowest side's move opens the next step for the sides waiting on it.
+  const sides = sidesOf(play.context, play.playerIds); const before = openSteps(game, play.rules, run, sides);
+  let saved: MinigameRun = { ...run, steps: { ...(run.steps ?? {}), [side.key]: next } }; const open = openSteps(game, play.rules, saved, sides);
+  if (next.step > open) next.voteEndsAt = null;
   await save(play, run, side.key, next);
+  if (open > before) for (const other of sides) {
+    const waiting = saved.steps?.[other.key];
+    if (other.key === side.key || !waiting || waiting.voteEndsAt || waiting.step > open || !voting(play.rules, other) || game.options(waiting.state, play.rules.settings, saved) === null) continue;
+    const opened = { ...waiting, stepAt: play.now.toISOString(), voteEndsAt: new Date(play.now.getTime() + play.rules.voteSeconds * 1000).toISOString() };
+    await save(play, saved, other.key, opened); saved = { ...saved, steps: { ...(saved.steps ?? {}), [other.key]: opened } };
+  }
   if (!done) return { awards: [], submissionId: move.id };
   const value = game.result(state, play.rules.settings, run, play.now);
   const result = await play.tx.submission.create({ data: { id: randomUUID(), sessionId: play.sessionId, stageRunId: play.stage.id, actorKey: side.key, playerId: side.playerId, teamId: side.teamId,
@@ -98,6 +114,8 @@ export async function stepMove(play: Play, playerId: string, step: number, optio
   const record = run!.steps?.[side.key] ?? freshSide(play.stage.id, play.rules, run!, side, play.context, play.now, play.random ?? randomInt);
   const options = gameOf(play.rules).options(record.state, play.rules.settings, run!);
   requireGame(options, 'ALREADY_SUBMITTED');
+  // Played together: the next card waits for every side to have guessed this one.
+  requireGame(record.step <= openSteps(gameOf(play.rules), play.rules, run, sidesOf(play.context, play.playerIds)), 'INVALID_STATE');
   requireGame(step === record.step, step < record.step ? 'ALREADY_SUBMITTED' : 'INVALID_SUBMISSION');
   requireGame(options!.includes(option) || Boolean(gameOf(play.rules).accepts?.(record.state, option, play.rules.settings, run!)), 'INVALID_SUBMISSION');
   if (side.teamId && play.rules.decide === 'captain') requireGame(record.captainId === playerId, 'INELIGIBLE');
@@ -121,6 +139,7 @@ export async function stepDecide(play: Play, sideKey: string, step: number, forc
   const teamId = sideKey.startsWith('team:') ? sideKey.slice(5) : null; requireGame(teamId && play.context, 'INVALID_STATE');
   const side = teamSide(teamId!, play.context!);
   const options = gameOf(play.rules).options(record!.state, play.rules.settings, run!); requireGame(options, 'INVALID_STATE');
+  requireGame(record!.step <= openSteps(gameOf(play.rules), play.rules, run!, sidesOf(play.context, play.playerIds)), 'INVALID_STATE');
   return applyOption(play, run!, side, record!, voteWinner(options!, await votesFor(play, side, step), record!.captainId, play.random ?? randomInt));
 }
 
@@ -133,6 +152,9 @@ export async function stepView(tx: Transaction, stage: StageRun, rules: StepRule
   const emptyRun = { startsAt: stage.openedAt.toISOString(), goAt: null, doorsMilli: null };
   // A side that has not played yet shows the game's start (its secrets are never part of a view).
   const states = sides.map(side => run?.steps?.[side.key]?.state ?? game.start(rules.settings, run ?? emptyRun, () => 0));
+  // Played together: what every side has turned so far, and the results only once every side is done.
+  const open = openSteps(game, rules, run, sides);
+  const allDone = !run || states.every(state => game.options(state, rules.settings, run) === null);
   const extras = game.extras?.(states.map(state => ({ state, done: run ? game.options(state, rules.settings, run) === null : false })), rules.settings) ?? sides.map(() => 0);
   return { decides: rules.decide, sides: sides.map((side, at) => {
     const record = run?.steps?.[side.key] ?? null; const state = states[at]; const extra = extras[at] ?? 0;
@@ -146,10 +168,10 @@ export async function stepView(tx: Transaction, stage: StageRun, rules: StepRule
     const shownOptions = options && game.ownView && !member ? [] : options;
     const counts = new Map<string, number>(); for (const vote of votes) { const option = (vote.value as { choiceKey: string }).choiceKey; counts.set(option, (counts.get(option) ?? 0) + 1); }
     return { teamId: side.teamId, playerId: side.playerId, name: side.teamId ? teamNames.get(side.teamId) ?? 'Team' : playerNames.get(side.playerId!) ?? 'Player', step,
-      options: answer ? null : shownOptions ? [...shownOptions] : null, result: answer && !game.secret ? ((answer.value as { value: number; early?: boolean }).early ? null : (answer.value as { value: number }).value + extra) : null,
+      options: answer ? null : shownOptions ? (step > open ? [] : [...shownOptions]) : null, result: answer && !game.secret && (open === Infinity || allDone) ? ((answer.value as { value: number; early?: boolean }).early ? null : (answer.value as { value: number }).value + extra) : null,
       captainId: record?.captainId ?? captainFor(stage.id, side, rules, context), voteEndsAt: options && record?.voteEndsAt ? record.voteEndsAt : null,
       votes: seesCounts ? [...counts.entries()].map(([option, count]) => ({ option, count })) : [], voters: votes.map(vote => vote.playerId!),
-      view: run ? game.view(state, rules.settings, run, extra) : null, ...own };
+      view: run ? game.view(state, rules.settings, run, extra, open) : null, ...own };
   }) };
 }
 

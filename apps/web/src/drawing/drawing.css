@@ -70,3 +70,21 @@
 .room.q-phone .drawing-answer.pinned .drawing-row .drawing-actions button { width: 52px; min-height: 52px; padding: 0; justify-content: center; border: 0; border-radius: 14px; background: var(--r-surface, var(--r-card)); color: var(--r-text); }
 .room.q-phone .drawing-send { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 100%; min-height: 56px; margin-top: auto; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
 .room.q-phone .drawing-send:disabled { opacity: 1; background: color-mix(in srgb, var(--r-accent) 45%, var(--r-bg2, #000)); color: color-mix(in srgb, var(--r-accent-ink) 70%, transparent); }
+
+/* Pass the pencil (board Mg_relay): one row of named tool tiles (sizes, eraser, undo, start over) above two rows of colours. */
+.drawing-pad.tile-tools .drawing-tools { display: flex; flex-direction: column-reverse; gap: 8px; }
+.drawing-pad.tile-tools .drawing-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+/* The sizes and eraser (5 tiles) and undo and start over (2) share the row's 7 columns, each group keeping its own box. */
+.drawing-pad.tile-tools .drawing-widths, .drawing-pad.tile-tools .drawing-actions { display: grid; grid-template-columns: subgrid; gap: 6px; }
+.drawing-pad.tile-tools .drawing-widths { grid-column: span 5; } .drawing-pad.tile-tools .drawing-actions { grid-column: span 2; }
+.room .drawing-pad.tile-tools .drawing-row button { display: grid; place-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 46px; height: auto; margin: 0; padding: 4px 0;
+  border: 0; border-radius: 12px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; box-shadow: none; flex: none; }
+.room .drawing-pad.tile-tools .drawing-row button[aria-checked=true], .room .drawing-pad.tile-tools .drawing-row .drawing-eraser[aria-pressed=true] { outline: 0; background: color-mix(in srgb, var(--r-accent, #6d3fd6) 30%, var(--r-surface, #222)); }
+.drawing-pad.tile-tools .drawing-row .tool-label, .drawing-pad.tile-tools .size-name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.drawing-pad.tile-tools .drawing-colors { gap: 8px; }
+.mg-turn-title { display: flex; align-items: center; gap: 10px; margin: 0; }
+.mg-turn-title strong { flex: 1; font-size: calc(19px * var(--r-scale, 1)); }
+.mg-turn-title .turn-seconds { padding: 0; background: none; color: #f59e0b; font-weight: 800; font-variant-numeric: tabular-nums; }
+.room .mg-turn-title .drawing-submit { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; background: var(--r-accent); color: var(--r-accent-ink); font-weight: 800; box-shadow: none; }
+.mg-turn-sub { margin: 4px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); text-align: start; }
+.drawing-pad.tile-tools .drawing-widths button[role=radio] span { max-width: 22px; max-height: 22px; background: currentColor; box-shadow: none; }

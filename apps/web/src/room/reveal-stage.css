@@ -109,7 +109,7 @@
 .room.s-phone .room-main { gap: 10px; }
 .room.s-phone .stage-card { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0 !important; border: 0 !important; }
 .room.s-phone .room-main > div > section[aria-labelledby="scores-heading"], .room.s-phone .room-main section.scoreboard-scene { background: none !important; border: 0 !important; padding: 0 !important; }
-.room.s-phone #scores-heading { margin: 0 0 10px; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
+.room.s-phone :is(#scores-heading, .scores-heading) { margin: 0 0 10px; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
 
 /* Shared screen at a scoreboard scene: the board's 1440 × 810 layout. */
 .room.s-screen { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); min-height: 0; padding: 0; overflow: hidden; }
@@ -124,21 +124,21 @@
 .s-count { margin: 0; color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .room.s-screen .room-main > div:has(> section.scoreboard-scene) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .room.s-screen section.scoreboard-scene { flex: 1; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); min-height: 0; background: none !important; border: 0 !important; padding: 0 !important; }
-.room.s-screen #scores-heading { margin: 0; font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
+:is(.room.s-screen, .room[data-scores]) :is(#scores-heading, .scores-heading) { margin: 0; font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
 .room.s-screen section.scoreboard-scene > p:not(.scoreboard-more) { display: none; }
-.room.s-screen .scoreboard.sb { flex: 0 1 auto; width: calc(888 * var(--qu)); align-self: center; grid-auto-rows: minmax(0, calc(54 * var(--qu))); gap: calc(8 * var(--qu)); min-height: 0; }
-.room.s-screen .scoreboard.sb.scoreboard-two { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(8, calc(50 * var(--qu))); grid-auto-flow: column; column-gap: calc(28 * var(--qu)); }
-.room.s-screen .scoreboard.sb li { gap: calc(14 * var(--qu)); min-height: 0; padding: 0 calc(18 * var(--qu)) 0 calc(10 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius)); }
-.room.s-screen .sb-place { width: calc(34 * var(--qu)); font-size: calc(18 * var(--qf)); }
-.room.s-screen .scoreboard.sb li[data-top] .sb-place { font-size: calc(22 * var(--qf)); }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb { flex: 0 1 auto; width: calc(888 * var(--qu)); align-self: center; grid-auto-rows: minmax(0, calc(54 * var(--qu))); gap: calc(8 * var(--qu)); min-height: 0; }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb.scoreboard-two { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(8, calc(50 * var(--qu))); grid-auto-flow: column; column-gap: calc(28 * var(--qu)); }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb li { gap: calc(14 * var(--qu)); min-height: 0; padding: 0 calc(18 * var(--qu)) 0 calc(10 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius)); }
+:is(.room.s-screen, .room[data-scores]) .sb-place { width: calc(34 * var(--qu)); font-size: calc(18 * var(--qf)); }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb li[data-top] .sb-place { font-size: calc(22 * var(--qf)); }
 .room .scoreboard.sb li[data-top="1"] .sb-place { color: #fbbf24; } .room .scoreboard.sb li[data-top="2"] .sb-place { color: #e5e7eb; } .room .scoreboard.sb li[data-top="3"] .sb-place { color: #f59e0b; }
-.room.s-screen .scoreboard.sb .avatar { width: calc(36 * var(--qu)) !important; height: calc(36 * var(--qu)) !important; }
-.room.s-screen .scoreboard.sb.scoreboard-two .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; }
-.room.s-screen .scoreboard.sb .score-name { font-size: calc(20 * var(--qf)); font-weight: 700; }
-.room.s-screen .scoreboard.sb .score-points { min-width: calc(80 * var(--qu)); font-size: calc(20 * var(--qf)); }
-.room.s-screen .scoreboard.sb.scoreboard-two :is(.score-name, .score-points) { font-size: calc(17 * var(--qf)); }
-.room.s-screen .sb-move { font-size: calc(15 * var(--qf)); }
-.room.s-screen .sb-gain { min-width: calc(70 * var(--qu)); font-size: calc(18 * var(--qf)); }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb .avatar { width: calc(36 * var(--qu)) !important; height: calc(36 * var(--qu)) !important; }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb.scoreboard-two .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb .score-name { font-size: calc(20 * var(--qf)); font-weight: 700; }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb .score-points { min-width: calc(80 * var(--qu)); font-size: calc(20 * var(--qf)); }
+:is(.room.s-screen, .room[data-scores]) .scoreboard.sb.scoreboard-two :is(.score-name, .score-points) { font-size: calc(17 * var(--qf)); }
+:is(.room.s-screen, .room[data-scores]) .sb-move { font-size: calc(15 * var(--qf)); }
+:is(.room.s-screen, .room[data-scores]) .sb-gain { min-width: calc(70 * var(--qu)); font-size: calc(18 * var(--qf)); }
 .room.s-screen .scoreboard-more { align-self: center; display: flex; align-items: center; height: calc(38 * var(--qu)); margin: auto 0 0; padding: 0 calc(18 * var(--qu)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; }
 /* The points of a round on the shared screen (board RTv_points), under whatever the round shows. */
 .room-display .round-results .scoreboard.sb.sb-points { width: min(100%, 888px); justify-self: center; gap: 8px; }
@@ -224,3 +224,17 @@
 .card-board-dots span[data-state="seen"] { background: color-mix(in srgb, var(--r-text) 45%, transparent); }
 .card-board-dots span[data-state="now"] { width: calc(28 * var(--qu)); background: var(--r-text); }
 @media (prefers-reduced-motion: no-preference) { .card-board-main { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; } }
+
+/* A picture or video round on a phone: your own upload first, big, framed like the sent upload (QPhone_uploadSaved). */
+.r-upload .r-verdict-main { gap: 12px; }
+.r-upload-own { width: min(100%, 320px); overflow: hidden; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); box-shadow: 0 18px 40px rgb(0 0 0 / .28); }
+.r-upload-own :is(img, video) { display: block; width: 100%; height: auto; max-height: 42dvh; object-fit: contain; border-radius: 0; }
+.r-upload.is-empty .r-verdict-icon { background: var(--r-surface); color: var(--r-muted); }
+.r-upload .r-verdict-title { font-size: calc(28px * var(--r-scale, 1)); }
+.r-upload .r-verdict-points { font-size: calc(44px * var(--r-scale, 1)); }
+/* Everyone's uploads, folded under your own: two columns with the name (and the points) under each. */
+.room.r-phone .results-more.r-more .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 12px 0; }
+.room.r-phone .results-more.r-more .gallery li > span { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.room.r-phone .results-more.r-more .gallery :is(img, video) { width: 100%; height: 110px; max-height: none; object-fit: cover; border-radius: min(12px, var(--r-radius)); }
+.gallery-points { color: var(--r-ok); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .r-upload-own { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) both; } }

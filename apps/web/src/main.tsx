@@ -10,12 +10,15 @@ import { onNavigate, replaceWithHome } from './navigation.js';
 import { installDeviceLog } from './diagnostics/capture.js';
 import { setLogLobby } from './diagnostics/recorder.js';
 import { installTextFitting } from './presentation/fit-text.js';
+import { installPreviewSound } from './presentation/preview-sound.js';
 import { NotFoundPage } from './ui/not-found.js';
 import { AppToasts } from './ui/toasts.js';
 import { languageReady, setLanguageLoader } from './i18n/language.js';
 import { loadLanguage } from './i18n/load-language.js';
 import './style.css';
 
+// In the editor's Game preview the room's screen and phone start silent, with a Sound button (does nothing elsewhere).
+installPreviewSound();
 // What happens on this device, kept in memory and sent only when something goes wrong or a game ends.
 installDeviceLog();
 // Every text marked to fit its box (the question, answer cards…) is kept fitted, in the room and in the editor alike.

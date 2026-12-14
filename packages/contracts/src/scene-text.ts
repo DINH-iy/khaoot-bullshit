@@ -5,6 +5,8 @@ import { FONTS, type FontName } from './presentation.js';
 export const MAX_SCENE_TEXT_BOXES = 8;
 export const SCENE_TEXT_GRID_COLUMNS = 12;
 export const MAX_SCENE_TEXT_LINES = 32;
+/** A text's size as a share of its standard size, in percent (500: big enough for a round's number made into a text box). */
+export const MIN_SCENE_TEXT_SCALE = 50; export const MAX_SCENE_TEXT_SCALE = 500;
 export const MAX_SCENE_TEXT_LENGTH = 2000;
 export const SCENE_TEXT_SIZES = ['heading', 'body', 'small'] as const;
 export const SCENE_TEXT_ALIGNMENTS = ['left', 'center', 'right'] as const;
@@ -17,7 +19,7 @@ export const SCENE_TEXT_WRAPS = ['break-word', 'word', 'none'] as const;
 export const SCENE_TEXT_FONTS = Object.keys(FONTS) as FontName[];
 const characterStyle = {
   font: z.enum(SCENE_TEXT_FONTS).optional(),
-  scale: z.number().int().min(50).max(200).optional(),
+  scale: z.number().int().min(MIN_SCENE_TEXT_SCALE).max(MAX_SCENE_TEXT_SCALE).optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
@@ -72,3 +74,15 @@ export const SceneTextBoxesSchema = z.array(z.object({
 }).strict()).max(MAX_SCENE_TEXT_BOXES)
   .refine(boxes => new Set(boxes.map(box => box.key)).size === boxes.length, 'Text box keys must be unique.');
 export type SceneTextBox = z.infer<typeof SceneTextBoxesSchema>[number];
+
+/**
+ * A round graphic's parts, each placeable on the slide like a text box: `title` (the small line over the number), `number`
+ * (the big number, *The final round*, or the title big when the number is left out), `name` (the round's name) and `text`.
+ * `scale` sizes the part (1: its standard size). Absent: the part keeps its place in the graphic's own layout.
+ */
+export const ROUND_PARTS = ['title', 'number', 'name', 'text'] as const;
+export type RoundPart = typeof ROUND_PARTS[number];
+export const RoundPartPlacementSchema = ScenePrimaryTextPlacementSchema.extend({ scale: z.number().min(.2).max(5).optional() }).strict();
+export type RoundPartPlacement = z.infer<typeof RoundPartPlacementSchema>;
+export const RoundPartsSchema = z.object({ title: RoundPartPlacementSchema.optional(), number: RoundPartPlacementSchema.optional(), name: RoundPartPlacementSchema.optional(), text: RoundPartPlacementSchema.optional() }).strict();
+export type RoundParts = z.infer<typeof RoundPartsSchema>;

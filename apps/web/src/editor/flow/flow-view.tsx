@@ -27,6 +27,7 @@ import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import { marked } from '../../i18n/rich.js';
 import { PeerCursors, peerOutline, peersOn, PeerTags } from '../live/presence.js';
 import { CardThumb } from './card-thumb.js';
+import { musicSummary, ownMusicStage } from '../scene/fields/music-fields.js';
 import { FlowList } from './flow-list.js';
 import { PHONE, useMatches } from '../shell/bar-model.js';
 
@@ -708,19 +709,20 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
           const position = positions[node.key]; if (!position || hidden.has(node.key)) return null;
           const text = cardText(definition, node); const problems = problemsBy.get(node.key) ?? []; const isTarget = connecting?.target === node.key; const on = selected.includes(node.key);
           const incoming = definition.edges.some(edge => edge.to === node.key); const others = peersOn(live.peers, node.key);
-          const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following));
+          const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following)); const music = ownMusicStage(node.stages);
           // A scene that starts a new round (its name, when it has one): the number depends on the path played.
           const round = node.stages.map(stage => stage.kind === 'info' ? undefined : stage['newRound'] as { name?: string } | undefined).find(Boolean); // older games; a Round scene has its own icon
           // A Pick teams scene's End teams scene that is not connected yet: the teams then last to the end.
           const spare = isEndTeamsScene(node.stages[0]) && !incoming && !definition.edges.some(edge => edge.from === node.key);
           return <div key={node.key} className={`scene-card kind-${text.kind}${problems.length ? ' has-problems' : ''}${others.length ? ' peer-selected' : ''}${pending && pending.from !== node.key ? ' tap-target' : ''}${on ? ' selected' : ''}${isTarget ? (connecting?.blocked ? ' drop-blocked' : ' drop-target') : ''}`}
             style={{ ...peerOutline(others), left: position.x, top: position.y, width: CARD_WIDTH, height: cardHeight(node) }} tabIndex={0} role="group" aria-roledescription="scene card"
-            aria-label={`${text.label}: ${text.banner ? `${text.banner}. ` : ''}${text.title}. ${text.line}.${definition.startNodeKey === node.key ? t('startScene') : ''}${inTeams ? t('inTeamsLabel') : ''}${spare ? t('notConnectedLabel') : ''}${on ? t('selected') : ''}${others.length ? t('workingHere', { names: others.map(peer => peer.name).join(', ') }) : ''}${problems.length ? t('problemsN', { count: problems.length }) : ''}`}
+            aria-label={`${text.label}: ${text.banner ? `${text.banner}. ` : ''}${text.title}. ${text.line}.${definition.startNodeKey === node.key ? t('startScene') : ''}${inTeams ? t('inTeamsLabel') : ''}${music ? ` ${musicSummary(music)}.` : ''}${spare ? t('notConnectedLabel') : ''}${on ? t('selected') : ''}${others.length ? t('workingHere', { names: others.map(peer => peer.name).join(', ') }) : ''}${problems.length ? t('problemsN', { count: problems.length }) : ''}`}
             data-scene={node.key} onPointerDown={event => startCardDrag(event, node.key)} onKeyDown={event => cardKey(event, node.key)} onDoubleClick={() => onOpenScene(node.key)}>
             <PeerTags peers={others} />
             {definition.startNodeKey === node.key ? <span className="card-flag start-flag">{t('startFlag')}</span> : spare ? <span className="card-flag spare-flag" aria-hidden="true">{t('notConnected')}</span> : incoming && !definition.edges.some(edge => edge.from === node.key) && <span className="card-flag" aria-hidden="true">{t('end')}</span>}
             <p className="card-label"><Icon name={sceneIcon(text.kind, text.input)} size={12} /><span>{text.label}</span>
               {round && <span className="card-round" title={round.name ? t('roundNamed', { name: round.name }) : t('newRound')}><Icon name="flag" size={11} /><span aria-hidden="true">{round.name ?? t('roundShort')}</span><span className="visually-hidden">{round.name ? t('roundNamed', { name: round.name }) : t('newRound')}</span></span>}
+              {music && <span className={`card-team card-music${round ? ' after-round' : ''}`} title={musicSummary(music)} aria-hidden="true"><Icon name="music" size={11} /></span>}
               {inTeams && <span className={`card-team${round ? ' after-round' : ''}`} title={t('inTeams')} aria-hidden="true"><Icon name="teams" size={12} /></span>}</p>
             <CardThumb node={node} text={text} />
             <p className="card-title">{text.title}</p><p className="card-line">{text.line}</p>

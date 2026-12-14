@@ -149,9 +149,12 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
     if (bounds && !disabled) target.current = (clientX - bounds.left) / bounds.width * BRICK_WIDTH;
   };
   return <div className="brick-rally">
-    <div className="brick-hud"><span>{t('remaining', { count: remaining })}</span>
-      {livesLeft !== undefined && <span>{t('livesLeft', { count: livesLeft })}</span>}
-      <span>{t('timeLeft', { seconds: Math.ceil(Math.max(0, maxTicks - elapsedTicks) / BRICK_HZ) })}</span></div>
+    {/* Board Mg_brick: lives as hearts on the left, the bricks left on the right; in a room the frame's head shows the time. */}
+    <div className="brick-hud">
+      {livesLeft !== undefined && lives !== undefined ? <span className="brick-hearts" role="img" aria-label={t('livesLeft', { count: livesLeft })}>
+        {Array.from({ length: lives }, (_, index) => <span key={index} aria-hidden="true">{index < livesLeft ? '❤️' : '🤍'}</span>)}</span> : <span />}
+      <span className="brick-left">{t('remaining', { count: remaining })}</span>
+      {raceStart === undefined && <span>{t('timeLeft', { seconds: Math.ceil(Math.max(0, maxTicks - elapsedTicks) / BRICK_HZ) })}</span>}</div>
     <canvas className="brick-board" ref={canvas} width={BRICK_WIDTH} height={BRICK_HEIGHT} tabIndex={0} aria-label={t('board')}
       onPointerDown={event => {
         if (disabled || event.button !== 0 || pointer.current !== null) return;

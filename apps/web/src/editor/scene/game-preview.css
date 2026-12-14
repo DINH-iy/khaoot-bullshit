@@ -1,0 +1,40 @@
+/* The editor's Game preview (game-preview.tsx): the real shared screen or phone, as frames, in place of the canvas. */
+.game-preview { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+.game-preview-bar { display: flex; align-items: center; gap: 8px; min-height: 34px; color: var(--ui-text-muted); font: 500 .8125rem/1.3 var(--ui-font); }
+.game-preview-note { flex: 1; min-width: 0; }
+.game-preview-live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-success, #22c55e); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-success, #22c55e) 25%, transparent); }
+.game-preview-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
+.game-preview-btn[data-accent] { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.game-preview-stage { position: relative; flex: 1; min-height: 360px; display: grid; place-items: center; }
+.game-preview-wait { display: inline-flex; align-items: center; gap: 10px; margin: 0; color: var(--ui-text-muted); font: 500 .875rem/1.4 var(--ui-font); text-align: center; max-width: 46ch; }
+.game-preview-frame { position: relative; overflow: hidden; border-radius: 14px; background: #000; box-shadow: 0 0 0 1px var(--ui-border); }
+.game-preview[data-device="phone"] .game-preview-frame { border-radius: 28px; box-shadow: 0 0 0 6px #111, 0 0 0 7px var(--ui-border); }
+.game-preview-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #000; }
+.game-preview-frame iframe[hidden] { display: block; visibility: hidden; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .game-preview { animation: game-preview-in .28s cubic-bezier(.2, .8, .2, 1); }
+  .game-preview-wait .game-preview-live { animation: game-preview-pulse 1.2s ease-in-out infinite; }
+  .game-preview-wait { animation: game-preview-in .24s ease both; }
+  /* Screen ↔ phone: the frame changes shape smoothly and the two screens cross-fade. */
+  .game-preview-frame { animation: game-preview-rise .36s cubic-bezier(.2, .8, .2, 1); transition: width .32s cubic-bezier(.2, .8, .2, 1), height .32s cubic-bezier(.2, .8, .2, 1), border-radius .32s ease, box-shadow .32s ease; }
+  .game-preview-frame iframe { transition: opacity .22s ease .08s, visibility 0s linear 0s; }
+  .game-preview-frame iframe[hidden] { transition: opacity .16s ease, visibility 0s linear .16s; }
+  .game-preview-btn { transition: background-color .16s ease, border-color .16s ease, color .16s ease; }
+}
+@keyframes game-preview-pulse { 50% { opacity: .35; } }
+@keyframes game-preview-in { from { opacity: 0; } }
+@keyframes game-preview-rise { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+.game-preview-host { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 40px; color: var(--ui-text-muted); font: 500 .8125rem/1.3 var(--ui-font); }
+.game-preview-host-label { margin-right: 4px; font-weight: 600; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
+.game-preview-host-note { max-width: 40ch; color: var(--ui-text); }
+/* The host's next step: the one accent button, as on the host's own screen (app colours). */
+.game-preview-btn.game-preview-step { height: 38px; padding: 0 16px; border-color: var(--ui-accent); background: var(--ui-accent); color: var(--ui-on-accent, #fff); font-weight: 600; }
+.game-preview-btn:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: no-preference) { .game-preview-step { animation: game-preview-in .2s ease; } }
+/* Sound: an icon button in the bar, accented while the preview plays sound. */
+.game-preview-btn.game-preview-sound { width: 34px; padding: 0; justify-content: center; }
+.game-preview-btn.game-preview-sound[aria-pressed="true"] { border-color: var(--ui-accent); color: var(--ui-accent-text); background: var(--ui-accent-soft); }
+/* Points: the player and the points, one under the other. */
+.game-preview-points { display: grid; gap: 14px; }
+.game-preview-points label { display: grid; gap: 6px; font: 500 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
+.game-preview-points input { height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 400 .875rem/1 var(--ui-font); }

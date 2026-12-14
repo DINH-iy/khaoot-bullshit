@@ -1,9 +1,10 @@
 import { Icon } from '../../controls/icons.js';
 import { GameSymbol } from '../../../presentation/game-symbol.js';
 import { StepperRow } from '../../../ui/stepper-row.js';
+import { SwitchRow } from '../../../ui/switch-row.js';
 import { BrickMapFields } from '../../../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../../../minigames/brick-rally/rule-fields.js';
-import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAME_KEYS, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
+import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_RANDOM_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAME_KEYS, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
 import { NumberChoiceFields } from './number-choice-fields.js';
 import { storedGraphs } from '../../graph-library/stored-graphs.js';
 import { SavedGraphSelect } from './saved-graph-select.js';
@@ -126,7 +127,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
     {game === 'count-the-dots' && settings && (() => {
       const dots = settings as MinigameSettings<'count-the-dots'>;
       return <>
-        <NumberChoiceFields label={numberText('count')} value={dots.count} min={1} max={DOT_COUNT_MAX} initial={20} range={[DOT_RANDOM_MIN, DOT_COUNT_MAX]}
+        <NumberChoiceFields label={numberText('count')} value={dots.count} min={1} max={DOT_COUNT_MAX} initial={20} range={[DOT_RANDOM_MIN, DOT_RANDOM_MAX]}
           onChange={count => setSettings({ ...dots, count }, 'dot-count')} />
         <label className="choice"><input type="checkbox" checked={dots.allowOverlap ?? false}
           onChange={event => setSettings({ ...dots, allowOverlap: event.currentTarget.checked }, 'dot-overlap')} />{numberText('overlap')}</label>
@@ -152,8 +153,13 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
         onChange={lives => setSettings({ ...settings, lives } as MinigameSettings<'brick-rally'>, 'brick-lives')} />
       <BrickMapFields card settings={settings as MinigameSettings<'brick-rally'>} onChange={value => setSettings(value, 'brick-map')} />
     </>}
-    {game === 'speed-run' && settings && <SpeedRunCourseFields key={`${node.key}:${index}`} course={(settings as MinigameSettings<'speed-run'>).course}
-      onChange={course => setSettings(course ? { course } : {}, 'course')} />}
+    {game === 'speed-run' && settings && (() => { const value = settings as MinigameSettings<'speed-run'>;
+      // Only what is set is kept: the built-in course and straight arrows are the defaults.
+      const next = (course: string[] | undefined, scrambled: boolean) => ({ ...(course ? { course } : {}), ...(scrambled ? { scrambled: true } : {}) });
+      return <>
+        <SpeedRunCourseFields key={`${node.key}:${index}`} course={value.course} onChange={course => setSettings(next(course, value.scrambled === true), 'course')} />
+        <SwitchRow label={panel('scrambledArrows')} hint={panel('scrambledArrowsHint')} on={value.scrambled === true} onChange={on => setSettings(next(value.course, on), 'scrambled')} />
+      </>; })()}
     {game === 'stop-clock' && settings && (() => { const value = settings as MinigameSettings<'stop-clock'>; return <>
       <StepperRow label={panel('clockTarget')} unit={panel('sec')} min={2} max={60} step={0.5} value={value.targetMs / 1000} onChange={next => setSettings({ ...value, targetMs: ms(String(next), 2, 60) }, 'target')} />
       <StepperRow label={panel('clockGone')} unit={panel('sec')} min={0} max={60} step={0.5} value={value.visibleMs / 1000} onChange={next => setSettings({ ...value, visibleMs: ms(String(next), 0, 60) }, 'visible')} />
@@ -180,9 +186,14 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
       <label className="check"><input type="checkbox" checked={value.animation === true} onChange={event => setSettings({ ...value, animation: event.target.checked }, 'animation')} />{a('settings')}</label>
       <p className="hint">{value.animation ? a('settingsHint') : t('relayHint')}</p></>; })()}
     {game === 'bus' && settings && (() => { const sips = (settings as MinigameSettings<'bus'>).sips; return <div className="door-list">
+      {/* Each team its own four cards, or one bus: the same cards for everyone, a card turning once every team has guessed it. */}
+      <Segmented label={t('busCards')} value={(settings as MinigameSettings<'bus'>).oneBus ? 'one' : 'each'}
+        onChange={cards => { const copy = { ...(settings as MinigameSettings<'bus'>) }; if (cards === 'one') copy.oneBus = true; else delete copy.oneBus; setSettings(copy, 'one-bus'); }}
+        choices={[{ value: 'each', label: t('busEach') }, { value: 'one', label: t('busOne') }]} />
+      <p className="hint">{(settings as MinigameSettings<'bus'>).oneBus ? t('busOneHint') : t('busEachHint')}</p>
       <p className="field-title">{t('sips')}</p>
       <div className="field-pair">{[t('redBlack'), t('higherLower'), t('insideOutside'), t('whichSuit')].map((round, position) => <label key={position}>{round}<input type="number" min={0} max={20} value={sips[position]}
-        onChange={event => setSettings({ sips: sips.map((entry, at) => at === position ? Math.round(Math.min(20, Math.max(0, Number(event.target.value) || 0))) : entry) }, `sips-${position}`)} /></label>)}</div>
+        onChange={event => setSettings({ ...(settings as MinigameSettings<'bus'>), sips: sips.map((entry, at) => at === position ? Math.round(Math.min(20, Math.max(0, Number(event.target.value) || 0))) : entry) }, `sips-${position}`)} /></label>)}</div>
       <div className="check-row"><label className="choice"><input type="checkbox" aria-describedby="bus-rainbow-hint" checked={(settings as MinigameSettings<'bus'>).rainbow !== false} onChange={event => setSettings({ ...(settings as MinigameSettings<'bus'>), rainbow: event.target.checked }, 'rainbow')} />
         {t('rainbowRule')}</label><span id="bus-rainbow-hint" hidden>{rainbow()}</span><InfoTip label={t('aboutRainbow')}>{rainbow()}</InfoTip></div>
       <p className="hint">{t('busHint')}</p>

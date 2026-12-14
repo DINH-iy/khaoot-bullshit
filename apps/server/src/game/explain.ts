@@ -10,23 +10,31 @@ import type { StageDefinition } from './definition.js';
 const EXPLAINING_KINDS: StageDefinition['kind'][] = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely'];
 export const explainsFirst = (stage: StageDefinition) => Boolean(stage.explain) && EXPLAINING_KINDS.includes(stage.kind);
 
-const ExplainSchema = z.object({ explain: z.object({ readyIds: z.array(GameIdSchema).max(500) }).strict() }).passthrough();
-/** Who has read the explanation so far, or null when the scene is not (or no longer) explaining. */
-export function readExplain(presentation: unknown): { readyIds: string[] } | null {
+// The Ready moment (game kit, step 5.1): a minigame without its own explanation opens with How to play;
+// players tap "I'm ready" and play starts by itself once all of them are, or READY_MS after the scene
+// opened (the stage's deadline counts it down, so a pause freezes it). Stored as `explain: { readyIds, auto: true }`.
+export const READY_MS = 15_000;
+export const readyFirst = (stage: StageDefinition) => stage.kind === 'minigame' && stage.ready !== false && !explainsFirst(stage);
+
+const ExplainSchema = z.object({ explain: z.object({ readyIds: z.array(GameIdSchema).max(500), auto: z.literal(true).optional() }).strict() }).passthrough();
+/** Who has read the explanation so far, or null when the scene is not (or no longer) explaining. `auto`: the Ready moment. */
+export function readExplain(presentation: unknown): { readyIds: string[]; auto?: true | undefined } | null {
   const parsed = ExplainSchema.safeParse(presentation); return parsed.success ? parsed.data.explain : null;
 }
 /** The presentation with one more player ready (once). */
 export function withReady(presentation: unknown, playerId: string): object {
   const current = readExplain(presentation); if (!current) return presentation as object;
-  return { ...(presentation as object), explain: { readyIds: current.readyIds.includes(playerId) ? current.readyIds : [...current.readyIds, playerId] } };
+  return { ...(presentation as object), explain: { ...current, readyIds: current.readyIds.includes(playerId) ? current.readyIds : [...current.readyIds, playerId] } };
 }
+/** The Ready moment is over once every player who plays has tapped "I'm ready". */
+export const everyoneReady = (readyIds: string[], playerIds: string[]) => playerIds.length > 0 && playerIds.every(id => readyIds.includes(id));
 /** The presentation without the explanation (the round starts). */
 export function withoutExplain(presentation: unknown): Record<string, unknown> {
   const { explain: _done, ...rest } = presentation as Record<string, unknown>; return rest;
 }
 /** The intro as the screens see it: its text, who is ready, and when asked the points at stake, a picture, screen only. */
-export function introView(stage: StageDefinition, readyIds: string[]): NonNullable<z.infer<typeof PublicStageSchema>['explain']> {
+export function introView(stage: StageDefinition, readyIds: string[], auto = false): NonNullable<z.infer<typeof PublicStageSchema>['explain']> {
   const intro = stage.explain; const points = intro?.points ? pointsAtStake(stage) : null;
-  return { text: intro?.text ?? null, readyIds, ...(points ? { points } : {}),
+  return { text: intro?.text ?? null, readyIds, ...(auto ? { auto: true as const } : {}), ...(points ? { points } : {}),
     ...(intro?.picture ? { picture: { ...intro.picture, url: sceneMediaUrl(intro.picture.id) } } : {}), ...(intro?.screenOnly ? { screenOnly: true } : {}) };
 }

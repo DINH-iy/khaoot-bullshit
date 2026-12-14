@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
 
 /** The phone keeps everything else behind one Menu button: opens it (if it is not open yet) and returns its tiles. */
 export async function openPhoneMenu(page: Page): Promise<Locator> {
@@ -67,6 +67,10 @@ export async function goOnAfterClose(host: Page) {
   await host.getByRole('menuitem', { name: 'Skip this question' }).click();
 }
 /** The connection lives behind a dot in the top bar: opens its menu and returns the status line. */
+/** A minigame opens with its Ready moment (How to play, “I'm ready”): the host starts it for everyone. */
+export async function startMinigame(host: Page | FrameLocator) {
+  await host.getByRole('button', { name: 'Start the round', exact: true }).click({ timeout: 10_000 });
+}
 export async function connectionStatus(page: Page): Promise<Locator> {
   const dot = page.getByRole('region', { name: 'Connection', exact: true }).getByRole('button', { name: /^Connection:/ });
   if (await dot.getAttribute('aria-expanded') !== 'true') await dot.click();

@@ -31,17 +31,18 @@ export function playChime(strength: number, effect: SoundEffect = 'chime') {
  * without confetti; the sound follows the phone's sound setting in the dock.
  */
 export function PointsCelebration({ roundId, points, label, customizable }: { roundId: string | null; points: number | null; label: string; customizable: boolean }) {
-  const [shown, setShown] = useState<{ round: string; points: number } | null>(null); const done = useRef(new Set<string>());
+  const [shown, setShown] = useState<{ round: string; points: number; label: string } | null>(null); const done = useRef(new Set<string>());
   const effect = customizable ? screenEffect() : 'confetti';
   useEffect(() => {
     if (!roundId || !points || points <= 0 || done.current.has(roundId)) return;
-    done.current.add(roundId); setShown({ round: roundId, points }); playChime(points >= 10 ? 2 : 1, customizable ? soundEffect() : 'chime');
+    done.current.add(roundId); setShown({ round: roundId, points, label }); playChime(points >= 10 ? 2 : 1, customizable ? soundEffect() : 'chime');
     rumble([30, 40, 60]);
     const timer = setTimeout(() => setShown(null), 2600); return () => clearTimeout(timer);
-  }, [roundId, points, customizable]);
+  }, [roundId, points, customizable]); // eslint-disable-line react-hooks/exhaustive-deps -- the label belongs to these points
   if (!shown) return null;
   return <div className={`celebration celebration-${effect}`} aria-hidden="true">
     {effect === 'confetti' && <div className="confetti">{Array.from({ length: 28 }, (_, index) => <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index % 7) * 60}ms`, '--hue': `${(index * 47) % 360}` } as React.CSSProperties} />)}</div>}
-    <p className="celebration-points">+{label}</p>
+    {/* The number it started with: the round may move on (or the game end) while it shows. */}
+    <p className="celebration-points">+{shown.label}</p>
   </div>;
 }

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { AboutPlayer, RoomSnapshot } from '@party/contracts';
 import { defaultLook } from '@party/contracts';
+import { withRound } from './question-stage.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
@@ -34,12 +35,12 @@ function Subject({ state, card, size }: { state: RoomSnapshot; card: AboutPlayer
 export function AboutPlayerBoard({ state, stage, timer }: { state: RoomSnapshot; stage: Stage; timer: ReactNode }) {
   const card = stage.aboutPlayer;
   if (!card) return <div className="card-board about-player" role="region" aria-label={stage.prompt}>
-    <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p></div>
+    <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p></div>
     <p className="wait-note">{q('none')}</p></div>;
   const shown = stage.revealed ? result(stage) : null;
   const right = shown ? shown.picks.filter(pick => pick.index === shown.answerIndex).length : 0;
   return <div className="card-board about-player" role="region" aria-label={stage.prompt}>
-    <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p>
+    <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p>
       <p className="s-count" role="status">{q('cardOf', { current: card.index + 1, total: card.total })}</p>{!stage.revealed && timer}</div>
     <Subject state={state} card={card} size={56} />
     <ol className="about-options" key={`${card.index}-${shown ? 'shown' : 'open'}`}>

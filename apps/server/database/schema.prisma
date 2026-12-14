@@ -674,6 +674,7 @@ model Person {
   items         CollectedItem[]
   arcadeMembers ArcadeMember[]
   arcadeResults ArcadeResult[]
+  minigameBests MinigameBest[]
   groups        PersonGroupMember[]
   media         GameMedia[]
 
@@ -1103,4 +1104,20 @@ model AdminAction {
 
   @@index([createdAt])
   @@map("admin_actions")
+}
+
+// A person's best result in each minigame, over every live room they played it in (step 5.1: “Your best ever” on the
+// phone's result). Updated when a minigame is revealed; rehearsals, test benches and tryouts never count. `bestKey`
+// compares results (lower is better, as rankValue gives it); `value` is the result as played (taps, ms…).
+model MinigameBest {
+  personId   String   @db.Uuid
+  game       String   @db.VarChar(32)
+  bestKey    Int
+  value      Int
+  achievedAt DateTime @db.Timestamptz(3)
+
+  person Person @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@id([personId, game])
+  @@map("minigame_bests")
 }

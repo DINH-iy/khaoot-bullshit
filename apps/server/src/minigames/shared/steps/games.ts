@@ -22,8 +22,16 @@ export interface StepGame<State> {
   accepts?(state: State, option: string, settings: MinigameSettings, run: MinigameRun): boolean;
   /** The side's result once done (ranked as the catalog says, see MINIGAMES[game].better). */
   result(state: State, settings: MinigameSettings, run: MinigameRun, now: Date): number | null;
-  /** What screens may see of the side while the game runs: never the secrets. `extra`: added to its result by other sides (see `extras`). */
-  view(state: State, settings: MinigameSettings, run: MinigameRun, extra: number): unknown;
+  /**
+   * What screens may see of the side while the game runs: never the secrets. `extra`: added to its result by other sides (see `extras`).
+   * `open`: in a game played `together`, the steps every side has made (only those may show what they turned up); else Infinity.
+   */
+  view(state: State, settings: MinigameSettings, run: MinigameRun, extra: number, open?: number): unknown;
+  /**
+   * Every side plays the same steps together (Drive the bus with one bus): a side's next step opens once every side has made
+   * the one before, and its result stays hidden until every side is done.
+   */
+  together?(settings: MinigameSettings): boolean;
   /** What only the side's own members see besides `view` (Galgje: its letters), never the host or the shared screen. With it, others do not see the side's options either. */
   ownView?(state: State, settings: MinigameSettings, run: MinigameRun): unknown;
   /** Points paid at once when the side is done (instead of by place), if any. */

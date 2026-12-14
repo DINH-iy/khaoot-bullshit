@@ -33,7 +33,7 @@ const SECTIONS: Record<Section, { name: TextKeyOf<'editor-look-nav'>; icon: Icon
 };
 // How many things this layer changes in a part (board LookDesktop: “Colours 1”, “Texts 1”).
 const PART_FIELDS: Partial<Record<Section, string[]>> = { fonts: ['font', 'headingFont', 'textScale', 'uppercaseHeadings'], shapes: ['radius', 'background', 'backgroundMotion', 'tiles', 'gradients'],
-  marks: ['markers', 'customMarks', 'markerShape', 'markerPlace', 'routeMarkers'], timer: ['sliderStyle', 'timerStyle', 'timerTurn', 'timerColors', 'timerShowNumbers'] };
+  marks: ['markers', 'customMarks', 'markerShape', 'markerPlace', 'routeMarkers'], timer: ['timerStyle', 'timerTurn', 'timerColors', 'timerShowNumbers'] };
 function changesIn(section: Section, layer: Presentation): number {
   const theme = (layer.theme ?? {}) as Record<string, unknown>;
   if (section === 'colours') return Object.keys((theme['colors'] ?? {}) as object).length;

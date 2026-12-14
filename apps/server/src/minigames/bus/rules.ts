@@ -9,16 +9,21 @@ interface BusState { cards: PlayingCard[]; guesses: BusGuess[] }
 const sips = (state: BusState, settings: MinigameSettings<'bus'>) =>
   state.guesses.reduce((total, guess, round) => total + (busGuessRight(round, guess, state.cards) ? 0 : settings.sips[round] ?? 0), 0);
 export const bus: StepGame<BusState> = {
-  start: (_settings, _run, random) => ({ cards: dealBus(random), guesses: [] }),
+  // One bus: every side the run's four cards; else each side its own.
+  start: (settings, run, random) => ({ cards: (settings as MinigameSettings<'bus'>).oneBus && run.busCards ? run.busCards : dealBus(random), guesses: [] }),
   options: (state, settings) => {
     const round = state.guesses.length; if (round >= 4) return null;
     return round === 3 && busRainbowOpen(state.cards, settings as MinigameSettings<'bus'>) ? [...BUS_GUESSES[3], BUS_RAINBOW] : BUS_GUESSES[round]!;
   },
   apply: (state, option) => ({ ...state, guesses: [...state.guesses, option as BusGuess] }),
   result: (state, settings) => sips(state, settings as MinigameSettings<'bus'>),
-  view: (state, settings, _run, extra) => ({ cards: state.cards.slice(0, state.guesses.length), guesses: state.guesses,
-    right: state.guesses.map((guess, round) => busGuessRight(round, guess, state.cards)), sips: sips(state, settings as MinigameSettings<'bus'>) + extra, extra,
-    rainbow: rainbowOf(state, settings as MinigameSettings<'bus'>) }),
+  // With one bus, only the cards every side has guessed are turned (and only their verdicts and sips count yet).
+  view: (state, settings, _run, extra, open = Infinity) => { const rules = settings as MinigameSettings<'bus'>; const shown = Math.min(state.guesses.length, open); const all = open === Infinity || shown >= 4;
+    const turned = { cards: state.cards, guesses: state.guesses.slice(0, shown) };
+    return { cards: state.cards.slice(0, shown), guesses: state.guesses,
+      right: turned.guesses.map((guess, round) => busGuessRight(round, guess, state.cards)), sips: sips(turned, rules) + (all ? extra : 0), extra: all ? extra : 0,
+      rainbow: shown >= 4 && rainbowOf(state, rules) }; },
+  together: settings => (settings as MinigameSettings<'bus'>).oneBus === true,
   resultFlags: (state, settings) => rainbowOf(state, settings as MinigameSettings<'bus'>) ? { rainbow: true } : {},
   // A called rainbow that came true makes every other team drink the last round's sips.
   extras: (states, settings) => {

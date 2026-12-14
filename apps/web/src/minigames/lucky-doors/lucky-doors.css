@@ -7,3 +7,19 @@
 .room-player .mg-doors { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); gap: 8px; }
 .room-player .mg-door { min-height: clamp(48px, 13svh, 5.5rem); padding: 6px; font-size: 1rem; }
 .room .mg-doors.revealed .mg-door { min-height: clamp(48px, 11svh, 5rem); }
+
+/* Picking a door (board Mg_doors): tall coloured doors with two panels, a number badge and a knob. */
+.door-picks { display: grid; gap: 12px; width: 100%; }
+.room .door-pick { --door: #a33a17; position: relative; display: grid; grid-template-rows: 3fr 4fr; gap: 10px; aspect-ratio: 104 / 168; max-height: 30svh; min-height: 0; margin: 0 auto; width: 100%;
+  padding: 16px 14px; border: 0; border-radius: 16px 16px 4px 4px; background: var(--door); box-shadow: none; color: #241a00; }
+.door-pick.door-1 { --door: #1f43b8; } .door-pick.door-2 { --door: #1b6b3a; } .door-pick.door-3 { --door: #8a3fb0; }
+.door-pick.door-4 { --door: #b8761a; } .door-pick.door-5 { --door: #1a7f86; } .door-pick.door-6 { --door: #b0326a; } .door-pick.door-7 { --door: #5a5f6e; }
+.door-panel { display: grid; place-items: center; border: 2px solid rgb(255 255 255 / .22); border-radius: 6px; }
+.door-number { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fde68a; font-size: 18px; font-weight: 800; }
+.door-knob { position: absolute; right: 12px; top: 52%; width: 10px; height: 10px; border-radius: 50%; background: #fde68a; }
+.room .door-pick:disabled { opacity: .5; }
+.room .door-pick:not(:disabled):active { transform: translateY(2px); }
+.door-slot { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.room .door-pick.is-leading { outline: 4px solid #fff; outline-offset: 2px; opacity: 1; }
+.door-votes { min-height: 1.3em; font-size: calc(15px * var(--r-scale, 1)); }
+.room .door-picks.is-voted .door-pick:disabled { opacity: 1; }

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { RoomSnapshot, WhoWrote } from '@party/contracts';
 import { defaultLook } from '@party/contracts';
+import { withRound } from './question-stage.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
@@ -41,11 +42,11 @@ function tally(stage: Stage) {
 export function WhoWroteBoard({ state, stage, timer }: { state: RoomSnapshot; stage: Stage; timer: ReactNode }) {
   const card = stage.whoWrote;
   if (!card) return <div className="card-board who-wrote" role="region" aria-label={stage.prompt}>
-    <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p></div>
+    <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p></div>
     <p className="wait-note">{w('none')}</p></div>;
   const result = stage.revealed ? tally(stage) : null;
   return <div className="card-board who-wrote" role="region" aria-label={stage.prompt}>
-    <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p>
+    <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p>
       <p className="s-count" role="status">{w('cardOf', { current: card.index + 1, total: card.total })}</p>{!stage.revealed && timer}</div>
     {card.question && <p className="who-wrote-question">{card.question}</p>}
     <div className="card-board-main" key={`${card.index}-${result ? 'shown' : 'open'}`}>

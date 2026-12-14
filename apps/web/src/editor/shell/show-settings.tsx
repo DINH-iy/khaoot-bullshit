@@ -150,6 +150,10 @@ export function SpinFields({ definition, node, index, onChange }: { definition: 
   return <fieldset><legend>{t('wheelOfFortune')}</legend>
     <label>{t('onThisScene')}<Dropdown value={spin} onChange={wheel => edit(current => { const copy = { ...current }; if (wheel) copy['spin'] = { wheel }; else delete copy['spin']; return copy; })}
       options={[{ value: '', label: t('noWheel') }, ...wheels.map(wheel => ({ value: wheel.key, label: t('hostSpins', { wheel: wheel.title }) }))]} /></label>
+    {spin && <label>{t('wheelNote')}<Dropdown value={(stage['spin'] as { note?: string }).note ?? 'host'} onChange={note => edit(current => {
+      const { note: _old, ...rest } = current['spin'] as { wheel: string; note?: string };
+      return { ...current, spin: note === 'host' ? rest : { ...rest, note } };
+    })} options={[{ value: 'host', label: t('wheelNoteHost') }, { value: 'round', label: t('wheelNoteRound') }, { value: 'once', label: t('wheelNoteOnce') }]} /></label>}
     <label className="choice"><input type="checkbox" checked={Boolean(stage['wheelClear'])} onChange={event => edit(current => { const copy = { ...current }; if (event.target.checked) copy['wheelClear'] = true; else delete copy['wheelClear']; return copy; })} />
       {t('wheelClear')}</label>
   </fieldset>;

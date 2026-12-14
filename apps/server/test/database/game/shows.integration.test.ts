@@ -47,6 +47,41 @@ describe('wheel of fortune, awards, breaks and auto-close', () => {
     expect(() => parseDefinition({ ...game, nodes: [quiz('a', { spin: { wheel: 'missing' } })], edges: [] })).toThrow();
   });
 
+  it('keeps the wheel note as the scene says: only on its scene, until the next round, or until the host clears it', async () => {
+    const game = parseDefinition({ formatVersion: 2, title: 'Wheel note', startNodeKey: 'a',
+      wheels: [{ key: 'forfeits', title: 'Forfeits', removePicked: false, spinSeconds: 3, entries: [{ key: 'sing', label: 'Sing' }, { key: 'sing-again', label: 'Sing' }] }],
+      nodes: [quiz('a', { spin: { wheel: 'forfeits', note: 'once' } }), quiz('b', { spin: { wheel: 'forfeits', note: 'round' } }), quiz('c'),
+        quiz('d', { newRound: {}, spin: { wheel: 'forfeits' } }), quiz('e')],
+      edges: [{ key: 'ab', from: 'a', to: 'b' }, { key: 'bc', from: 'b', to: 'c' }, { key: 'cd', from: 'c', to: 'd' }, { key: 'de', from: 'd', to: 'e' }] });
+    const f = await fixture(1, game);
+    const note = async () => (await readSessionView(prisma, as(f.players[0]!.id), f.sessionId)).wheel.current;
+    const next = async (run: string) => { await hostCommand(f, 'stage.close', { stageRunId: run }); return (await hostCommand(f, 'stage.advance', { stageRunId: run })).stageRunId!; };
+    const a = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'wheel.spin', { stageRunId: a });
+    expect(await note()).toEqual({ title: 'Forfeits', label: 'Sing' });
+    // *Only on this scene*: gone on the next one.
+    const b = await next(a);
+    expect(await note()).toBeNull();
+    // *Until the next round*: stays on the scenes after it, and goes when a round starts.
+    await hostCommand(f, 'wheel.spin', { stageRunId: b });
+    const c = await next(b);
+    expect(await note()).toEqual({ title: 'Forfeits', label: 'Sing' });
+    const d = await next(c);
+    expect(await note()).toBeNull();
+    // Left to the host: it stays until the host clears it; a player cannot, and a new spin brings a new note.
+    await hostCommand(f, 'wheel.spin', { stageRunId: d });
+    await hostCommand(f, 'wheel.close', { stageRunId: d });
+    await expect(service.execute(as(f.players[0]!.id), { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: 1, type: 'wheel.clear', stageRunId: d })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await hostCommand(f, 'wheel.clear', { stageRunId: d });
+    expect(await note()).toBeNull();
+    await hostCommand(f, 'wheel.spin', { stageRunId: d });
+    expect(await note()).toEqual({ title: 'Forfeits', label: 'Sing' });
+    const e = await next(d);
+    expect(await note()).toEqual({ title: 'Forfeits', label: 'Sing' });
+    await hostCommand(f, 'wheel.clear', { stageRunId: e });
+    expect(await note()).toBeNull();
+  });
+
   it('ends with awards worked out from the saved answers, in the author’s order', async () => {
     const game = parseDefinition({ formatVersion: 2, title: 'Awards', startNodeKey: 'a', finale: { stats: ['mostWrong', 'winner', 'mostCorrect', 'mostVotes'] }, nodes: [quiz('a')], edges: [] });
     const f = await fixture(2, game); const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;

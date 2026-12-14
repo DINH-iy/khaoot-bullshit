@@ -150,3 +150,54 @@ test('Points this round lists what the last round gave each player, most first, 
     await expect(host.getByRole('button', { name: 'Correct scores' })).toHaveCount(0);
   } finally { await Promise.all(contexts.map(context => context.close())); }
 });
+
+test('a question placed by hand gives way to the results board, and a tap not saved counts when the host closes early', async ({ browser, page: host, baseURL }) => {
+  test.setTimeout(90_000);
+  const headers = { 'x-party-request': '1', origin: baseURL! }; const games = `${baseURL}/api/host/games`;
+  await host.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID();
+  const created = (await (await host.request.post(games, { headers, data: { gameId, title: 'Placed night', startFrom: null } })).json()).data;
+  const placed = { ...choice('one', ['1988', '1991', '1994', '1999'], 2), prompt: 'In which year did the song come out?', promptStyle: { lines: 5 }, promptPlacement: { x: 50, y: 16.8, width: 66.7 } };
+  const definition = { ...created.definition, room: { ...created.definition.room, saveOnTap: false }, startNodeKey: 'quiz', edges: [], nodes: [{ key: 'quiz', stages: [placed] }] };
+  const draft = await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: created.revision, definition } });
+  expect(draft.ok(), await draft.text()).toBe(true);
+  expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: (await draft.json()).data.revision } })).ok()).toBe(true);
+  const roomId = randomUUID();
+  expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await host.goto(`${baseURL}/?room=${roomId}`);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  await closeRoundsByHand(host);
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } }); const phone = await context.newPage();
+  phone.setDefaultTimeout(10_000); host.setDefaultTimeout(10_000);
+  try {
+    await phone.goto(`${baseURL}/?code=${code}`);
+    await phone.getByLabel('Your name').fill('Ada');
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(phone.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
+    await host.getByRole('button', { name: 'Start the game' }).click();
+    // While answering, the slide keeps the author's arrangement: the question where it was placed.
+    const frame = host.locator('.hr-screen .room-display');
+    await expect(frame.getByRole('heading', { name: 'In which year did the song come out?' })).toBeVisible();
+    // It has the board's question size, as on the editor's canvas: 44 of the slide's 1440 units.
+    const size = await frame.getByRole('heading', { name: 'In which year did the song come out?' }).evaluate(heading =>
+      parseFloat(getComputedStyle(heading).fontSize) / (heading.closest('.room-display') as HTMLElement).offsetWidth * 1440);
+    expect(Math.abs(size - 44)).toBeLessThan(1);
+
+    // Tapped, not saved: the Save answer button is still there; the host closes the round first.
+    await phone.getByRole('radio', { name: '1994', exact: true }).check();
+    await expect(phone.getByRole('button', { name: 'Save answer' })).toBeEnabled();
+    await host.getByRole('button', { name: 'Close answers' }).click();
+    await host.getByRole('button', { name: 'Reveal results' }).click();
+    await expect(phone.getByText('You earned 10 points this round.')).toBeVisible();
+
+    // The results board: no room bar with a phase chip, the question once, above the answer tiles (not over them).
+    await expect(frame).toHaveClass(/r-screen/);
+    await expect(frame.getByText('In which year did the song come out?')).toHaveCount(1);
+    const question = frame.getByRole('heading', { name: 'In which year did the song come out?' });
+    const tile = frame.locator('.r-tile').first();
+    await expect(tile).toBeVisible();
+    expect((await question.boundingBox())!.y + (await question.boundingBox())!.height).toBeLessThanOrEqual((await tile.boundingBox())!.y);
+  } finally { await context.close(); }
+});

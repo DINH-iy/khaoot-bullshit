@@ -1783,10 +1783,7 @@
       "ro": "Start"
     },
     "brick-rally.remaining": {
-      "en": "Bricks left: {count}",
-      "nl": "Stenen over: {count}",
-      "de": "Übrige Steine: {count}",
-      "ro": "Cărămizi rămase: {count}"
+      "en": "{count} bricks left"
     },
     "brick-rally.restart": {
       "en": "Restart",
@@ -1872,11 +1869,26 @@
       "de": "Ass",
       "ro": "As"
     },
+    "bus-controls.askHigherLower": {
+      "en": "Higher or lower than {card}?"
+    },
+    "bus-controls.askInsideOutside": {
+      "en": "Inside or outside {first} and {second}?"
+    },
+    "bus-controls.askRedBlack": {
+      "en": "Red or black?"
+    },
+    "bus-controls.askSuit": {
+      "en": "Which suit is the 4th card?"
+    },
     "bus-controls.black": {
       "en": "Black",
       "nl": "Zwart",
       "de": "Schwarz",
       "ro": "Negru"
+    },
+    "bus-controls.busDone": {
+      "en": "The bus has arrived"
     },
     "bus-controls.callRainbow": {
       "en": "Rainbow",
@@ -1890,6 +1902,15 @@
       "de": "{suit} {rank}",
       "ro": "{rank} de {suit}"
     },
+    "bus-controls.cardAsk": {
+      "en": "Card {number}: {question}"
+    },
+    "bus-controls.cardOf": {
+      "en": "Card {number} of 4"
+    },
+    "bus-controls.chose": {
+      "en": "chose {choice}"
+    },
     "bus-controls.clubs": {
       "en": "Clubs",
       "nl": "Klaveren",
@@ -1901,6 +1922,9 @@
       "nl": "Goed",
       "de": "Richtig",
       "ro": "Corect"
+    },
+    "bus-controls.deciding": {
+      "en": "deciding…"
     },
     "bus-controls.diamonds": {
       "en": "Diamonds",
@@ -1926,6 +1950,9 @@
       "de": "+{sips} durch einen Regenbogen",
       "ro": "+{sips} de la un curcubeu"
     },
+    "bus-controls.fromTo": {
+      "en": "{from} to {to}"
+    },
     "bus-controls.hearts": {
       "en": "Hearts",
       "nl": "Harten",
@@ -1937,6 +1964,9 @@
       "nl": "Hoger",
       "de": "Höher",
       "ro": "Mai mare"
+    },
+    "bus-controls.higherThan": {
+      "en": "higher than {rank}"
     },
     "bus-controls.inside": {
       "en": "Inside",
@@ -1962,11 +1992,17 @@
       "de": "Niedriger",
       "ro": "Mai mică"
     },
+    "bus-controls.lowerThan": {
+      "en": "lower than {rank}"
+    },
     "bus-controls.missedRainbow": {
       "en": "No rainbow! Drink!",
       "nl": "Geen regenboog! Drinken!",
       "de": "Kein Regenbogen! Trinken!",
       "ro": "Niciun curcubeu! Beți!"
+    },
+    "bus-controls.noneFits": {
+      "en": "no card fits"
     },
     "bus-controls.others": {
       "en": "others",
@@ -1991,6 +2027,9 @@
       "nl": "Regenboog! De rest drinkt",
       "de": "Regenbogen! Die anderen trinken",
       "ro": "Curcubeu! Ceilalți beau"
+    },
+    "bus-controls.rainbowIf": {
+      "en": "It's {suit} and the others drink"
     },
     "bus-controls.red": {
       "en": "Red",
@@ -2064,11 +2103,23 @@
       "de": "Regenbogen richtig: Die anderen Teams trinken {sips}. Falsch: Ihr trinkt {sips}.",
       "ro": "Curcubeu corect: celelalte echipe beau {sips}. Greșit: echipa ta bea {sips}."
     },
+    "bus-controls.waitPlayers": {
+      "en": "Waiting for the others to guess this card…"
+    },
+    "bus-controls.waitTeams": {
+      "en": "Waiting for the other teams to guess this card…"
+    },
     "bus-controls.wrong": {
       "en": "Wrong",
       "nl": "Fout",
       "de": "Falsch",
       "ro": "Greșit"
+    },
+    "bus-controls.wrongCosts": {
+      "en": "wrong = {sips}"
+    },
+    "bus-controls.wrongCostsTeam": {
+      "en": "wrong = {sips} for {team}"
     },
     "bus-controls.you": {
       "en": "you",
@@ -2640,11 +2691,17 @@
       "de": "Jetzt klatschen oder tippen!",
       "ro": "Bate din palme sau atinge acum!"
     },
+    "clap-beat.micOn": {
+      "en": "Microphone on · tapping works too"
+    },
     "clap-beat.privacy": {
       "en": "Audio stays on this device.",
       "nl": "Audio blijft op dit apparaat.",
       "de": "Der Ton bleibt auf diesem Gerät.",
       "ro": "Sunetul rămâne pe acest dispozitiv."
+    },
+    "clap-beat.progress": {
+      "en": "{hits} of {total} beats hit"
     },
     "clap-beat.ready": {
       "en": "Wait for the beat",
@@ -2670,6 +2727,15 @@
       "de": "Im Takt tippen",
       "ro": "Atinge în ritm"
     },
+    "clap-beat.word": {
+      "en": "CLAP"
+    },
+    "coin.ask": {
+      "en": "Heads or tails?"
+    },
+    "coin.canChange": {
+      "en": "You can change it until the flip"
+    },
     "coin.evenMoney": {
       "en": "Win the same number of chips you stake and get your stake back.",
       "nl": "Win evenveel fiches als je inzet en krijg je inzet terug.",
@@ -2681,6 +2747,9 @@
       "nl": "De munt opgooien",
       "de": "Die Münze werfen",
       "ro": "Aruncă moneda"
+    },
+    "coin.guessed": {
+      "en": "{count} of {total} guessed"
     },
     "coin.heads": {
       "en": "Heads",
@@ -2699,6 +2768,12 @@
       "nl": "Gratis",
       "de": "Gratis",
       "ro": "Gratis"
+    },
+    "coin.oneFlip": {
+      "en": "One flip on the big screen for everyone"
+    },
+    "coin.picked": {
+      "en": "You picked {side}. You can change it until the flip."
     },
     "coin.picks": {
       "en": "Secret guesses",
@@ -2892,6 +2967,9 @@
       "de": "{name} entscheidet für das Team",
       "ro": "Căpitanul {name} decide"
     },
+    "controls.captainTaps": {
+      "en": "Decide together. {name} (captain) taps for the team."
+    },
     "controls.chooseDoor": {
       "en": "Choose a door.",
       "nl": "Kies een deur.",
@@ -3066,6 +3144,9 @@
       "de": "Fehlstart",
       "ro": "Start fals"
     },
+    "controls.isDrawing": {
+      "en": "{name} is drawing"
+    },
     "controls.left": {
       "en": "Left",
       "nl": "Links",
@@ -3084,17 +3165,14 @@
       "de": "Winkel bestätigen",
       "ro": "Confirmă unghiul"
     },
-    "controls.lockCut": {
-      "en": "Lock in cut",
-      "nl": "Zet knip vast",
-      "de": "Position bestätigen",
-      "ro": "Confirmă tăietura"
-    },
     "controls.majority": {
       "en": "Left or right? No talking: the majority wins.",
       "nl": "Links of rechts? Niet overleggen: de meerderheid wint.",
       "de": "Links oder rechts? Ohne Absprache gewinnt die Mehrheit.",
       "ro": "Stânga sau dreapta? Fără discuții: majoritatea câștigă."
+    },
+    "controls.mostVotesWins": {
+      "en": "Most votes wins."
     },
     "controls.nextTurn": {
       "en": "Your turn in {seconds} s",
@@ -3114,6 +3192,9 @@
       "de": "{off} s daneben",
       "ro": "diferență de {off} s"
     },
+    "controls.oneVote": {
+      "en": "1 vote"
+    },
     "controls.progress": {
       "en": "Everyone’s progress",
       "nl": "Voortgang van iedereen",
@@ -3131,6 +3212,12 @@
       "nl": "Tik nog niet",
       "de": "Noch nicht tippen",
       "ro": "Nu atinge încă"
+    },
+    "controls.relayLast": {
+      "en": "{team} are drawing. You draw the last turn."
+    },
+    "controls.relayNext": {
+      "en": "{team} are drawing. Next: {name}"
     },
     "controls.right": {
       "en": "Right",
@@ -3216,6 +3303,9 @@
       "de": "Teamabstimmung",
       "ro": "Vot de echipă"
     },
+    "controls.teamVotes": {
+      "en": "{team} vote"
+    },
     "controls.turnCount": {
       "en": "Turn {turn} of {total} · {seconds} s",
       "nl": "Beurt {turn} van {total} · {seconds} s",
@@ -3240,6 +3330,12 @@
       "de": "Abgestimmt · {count}/{total}",
       "ro": "Ai votat · {count}/{total}"
     },
+    "controls.votedOf": {
+      "en": "{count} of {total}"
+    },
+    "controls.votes": {
+      "en": "{count} votes"
+    },
     "controls.voting": {
       "en": "Voting · {count} voted · {seconds} s",
       "nl": "Stemming · {count} gestemd · {seconds} s",
@@ -3257,6 +3353,9 @@
       "nl": "(jij)",
       "de": "(du)",
       "ro": "(tu)"
+    },
+    "controls.youTapForTeam": {
+      "en": "Decide together. You tap for the team."
     },
     "creature-duel.crush": {
       "en": "Crush · 8 damage",
@@ -3414,12 +3513,6 @@
       "de": "Datenquelle auswählen",
       "ro": "Alege o sursă de date"
     },
-    "draw-the-graph.clear": {
-      "en": "Clear line",
-      "nl": "Lijn wissen",
-      "de": "Linie löschen",
-      "ro": "Șterge linia"
-    },
     "draw-the-graph.columnNumber": {
       "en": "Column {number}",
       "nl": "Kolom {number}",
@@ -3570,6 +3663,9 @@
       "de": "Diagramm wird geladen…",
       "ro": "Se încarcă graficul…"
     },
+    "draw-the-graph.lockMine": {
+      "en": "Lock in my line"
+    },
     "draw-the-graph.noSeries": {
       "en": "This chart has no year-by-year line for the selected countries. Pick a line chart or countries with data, or upload a CSV instead.",
       "nl": "Deze grafiek heeft geen lijn per jaar voor de gekozen landen. Kies een lijngrafiek of landen met data, of upload een CSV.",
@@ -3630,6 +3726,9 @@
       "de": "Diagramm aus URL ansehen",
       "ro": "Previzualizează graficul de la adresă"
     },
+    "draw-the-graph.redraw": {
+      "en": "Redraw"
+    },
     "draw-the-graph.replay": {
       "en": "Replay lines",
       "nl": "Lijnen opnieuw tekenen",
@@ -3683,12 +3782,6 @@
       "nl": "Aslabel midden",
       "de": "Mittlere Achsenbeschriftung",
       "ro": "Etichetă centru"
-    },
-    "draw-the-graph.submit": {
-      "en": "Lock in line",
-      "nl": "Lijn vastleggen",
-      "de": "Linie bestätigen",
-      "ro": "Confirmă linia"
     },
     "draw-the-graph.trendQuestion": {
       "en": "How did the trend continue after the last known point?",
@@ -5124,6 +5217,9 @@
       "de": "Deciding",
       "ro": "Deciding"
     },
+    "editor-bar.tabDesign": {
+      "en": "Design"
+    },
     "editor-bar.tabFlow": {
       "en": "Flow",
       "nl": "Flow",
@@ -5174,6 +5270,9 @@
       "nl": "Question",
       "de": "Question",
       "ro": "Question"
+    },
+    "editor-bar.tabRound": {
+      "en": "Round"
     },
     "editor-bar.tabScene": {
       "en": "Scene",
@@ -5250,6 +5349,9 @@
     "editor-bar.tipMedia": {
       "en": "The scene's picture, video or song, and pictures on the slide"
     },
+    "editor-bar.tipMoving": {
+      "en": "When the game moves on from this scene"
+    },
     "editor-bar.tipMusic": {
       "en": "Music and sound during this scene",
       "nl": "Music and sound during this scene",
@@ -5273,6 +5375,12 @@
       "nl": "How points are given",
       "de": "How points are given",
       "ro": "How points are given"
+    },
+    "editor-bar.tipRound": {
+      "en": "The round’s name and what its graphic shows"
+    },
+    "editor-bar.tipRoundLook": {
+      "en": "The round graphic, or a slide of your own design"
     },
     "editor-bar.tipTeams": {
       "en": "How teams are made",
@@ -6360,11 +6468,26 @@
       "de": "Spieler setzen ihre eigenen Punkte. Wer weniger Punkte hat, darf trotzdem bis zu so viele setzen; ein Verlust kann den Punktestand unter 0 bringen.",
       "ro": "Jucătorii pariază propriile puncte. Cine are mai puține puncte poate paria totuși până la atât; o pierdere poate duce scorul sub 0."
     },
+    "editor-fields.busCards": {
+      "en": "Cards"
+    },
+    "editor-fields.busEach": {
+      "en": "Each team its own"
+    },
+    "editor-fields.busEachHint": {
+      "en": "Every team drives its own bus with its own four cards, at its own pace."
+    },
     "editor-fields.busHint": {
       "en": "Played in teams: the fewest sips wins. The final bus is not played.",
       "nl": "Gespeeld in teams: de minste slokken wint. De laatste bus wordt niet gespeeld.",
       "de": "In Teams gespielt: Die wenigsten Schlucke gewinnen. Der letzte Bus wird nicht gespielt.",
       "ro": "Se joacă pe echipe: câștigă cele mai puține înghițituri. Autobuzul final nu se joacă."
+    },
+    "editor-fields.busOne": {
+      "en": "One bus for all"
+    },
+    "editor-fields.busOneHint": {
+      "en": "Everyone plays the same four cards together: a card turns once every team has guessed it."
     },
     "editor-fields.byPlace": {
       "en": "Points by place",
@@ -7523,6 +7646,15 @@
       "nl": "Deze krabbel gebruiken",
       "de": "Dieses Gekritzel verwenden",
       "ro": "Folosește această mâzgăleală"
+    },
+    "editor-fields.voteSampleOne": {
+      "en": "A pizza with everything on it"
+    },
+    "editor-fields.voteSampleThree": {
+      "en": "A dog that answers the phone"
+    },
+    "editor-fields.voteSampleTwo": {
+      "en": "Breakfast in bed, every day"
     },
     "editor-fields.wheel": {
       "en": "Wheel of fortune",
@@ -10576,10 +10708,9 @@
       "ro": "This scene"
     },
     "editor-look-nav.timer": {
-      "en": "Timer & sliders",
-      "nl": "Timer & sliders",
-      "de": "Timer & sliders",
-      "ro": "Timer & sliders"
+      "en": "Timer",
+      "nl": "Timer",
+      "de": "Timer"
     },
     "editor-look-nav.wholeGame": {
       "en": "Whole game",
@@ -12317,42 +12448,6 @@
       "nl": "Show and play: {moment}",
       "de": "Show and play: {moment}",
       "ro": "Show and play: {moment}"
-    },
-    "editor-look.sliderBlade": {
-      "en": "Blade",
-      "nl": "Mes",
-      "de": "Klinge",
-      "ro": "Lamă"
-    },
-    "editor-look.sliderDemo": {
-      "en": "Try the dial",
-      "nl": "Probeer de schuifregelaar",
-      "de": "Skala ausprobieren",
-      "ro": "Încearcă selectorul"
-    },
-    "editor-look.sliderDial": {
-      "en": "Dial",
-      "nl": "Draaischijf",
-      "de": "Skala",
-      "ro": "Cadran"
-    },
-    "editor-look.sliderNotch": {
-      "en": "Notch",
-      "nl": "Inkeping",
-      "de": "Kerbe",
-      "ro": "Crestătură"
-    },
-    "editor-look.sliderRing": {
-      "en": "Ring",
-      "nl": "Ring",
-      "de": "Ring",
-      "ro": "Inel"
-    },
-    "editor-look.sliders": {
-      "en": "Sliders",
-      "nl": "Schuifregelaars",
-      "de": "Schieberegler",
-      "ro": "Cursoare"
     },
     "editor-look.slowsDown": {
       "en": "slows down",
@@ -15601,10 +15696,7 @@
       "ro": "Roata {number}"
     },
     "editor-settings.noAwards": {
-      "en": "No awards: the game ends with the final scores only.",
-      "nl": "Geen prijzen: het spel eindigt alleen met de eindscores.",
-      "de": "Keine Preise: Das Spiel endet nur mit dem Endstand.",
-      "ro": "Fără premii: jocul se încheie doar cu scorurile finale."
+      "en": "No awards: the game ends with the podium (the first three by points)."
     },
     "editor-settings.noKey": {
       "en": "No key to share for {name}: make a new key under Admin → People.",
@@ -16142,6 +16234,18 @@
       "nl": "Het rad van deze scène ontbreekt. Voeg er een toe onder Spelinstellingen → Rad van fortuin.",
       "de": "Das Rad dieser Szene fehlt. Füge eines unter Spieleinstellungen → Glücksräder hinzu.",
       "ro": "Roata acestei scene lipsește. Adaugă una la Setările jocului → Roți ale norocului."
+    },
+    "editor-settings.wheelNote": {
+      "en": "The result stays"
+    },
+    "editor-settings.wheelNoteHost": {
+      "en": "Until the host clears it"
+    },
+    "editor-settings.wheelNoteOnce": {
+      "en": "Only on this scene"
+    },
+    "editor-settings.wheelNoteRound": {
+      "en": "Until the next round"
     },
     "editor-settings.wheelOfFortune": {
       "en": "Wheel of fortune",
@@ -19035,6 +19139,9 @@
       "de": "Die meisten falschen Antworten",
       "ro": "Cele mai multe răspunsuri greșite"
     },
+    "game-texts.stat.podium": {
+      "en": "The podium"
+    },
     "game-texts.stat.scene": {
       "en": "Best in one scene",
       "nl": "Beste in één scène",
@@ -19605,11 +19712,8 @@
       "de": "Raten",
       "ro": "Ghicește"
     },
-    "hangman.guessWord": {
-      "en": "Guess the word",
-      "nl": "Raad het woord",
-      "de": "Wort raten",
-      "ro": "Ghicește cuvântul"
+    "hangman.guessWholeWord": {
+      "en": "Guess the whole word"
     },
     "hangman.hanged": {
       "en": "Hanged",
@@ -19622,6 +19726,12 @@
       "nl": "Letter {letter}",
       "de": "Buchstabe {letter}",
       "ro": "Litera {letter}"
+    },
+    "hangman.outShort": {
+      "en": "Out"
+    },
+    "hangman.sameWord": {
+      "en": "Everyone has the same word · {length} letters"
     },
     "hangman.solved": {
       "en": "Found it!",
@@ -19671,17 +19781,20 @@
       "de": "✓ {count} falsch",
       "ro": "✓ {count} greșite"
     },
-    "hangman.wrongLeft": {
-      "en": "{wrong} wrong · {left} left",
-      "nl": "{wrong} fout · nog {left}",
-      "de": "{wrong} falsch · noch {left}",
-      "ro": "{wrong} greșite · mai ai {left}"
-    },
     "hangman.wrongLetters": {
       "en": "Wrong letters",
       "nl": "Foute letters",
       "de": "Falsche Buchstaben",
       "ro": "Litere greșite"
+    },
+    "hangman.wrongOf": {
+      "en": "{wrong} of {lives} wrong"
+    },
+    "hangman.wrongShort": {
+      "en": "{count} wrong"
+    },
+    "hangman.wrongSoFar": {
+      "en": "Wrong so far: {letters}"
     },
     "hangman.wrongWords": {
       "en": "Wrong words",
@@ -20612,6 +20725,9 @@
       "nl": "Check again",
       "de": "Check again",
       "ro": "Check again"
+    },
+    "host-room.clearWheelNote": {
+      "en": "Clear the wheel note"
     },
     "host-room.closeRoom": {
       "en": "Close the room",
@@ -23712,6 +23828,21 @@
       "de": "Dein Aussehen",
       "ro": "Aspectul tău"
     },
+    "lucky-doors.behind": {
+      "en": "Behind them: {values} points"
+    },
+    "lucky-doors.pick": {
+      "en": "Pick a door"
+    },
+    "majority.noTalking": {
+      "en": "No talking, no signs"
+    },
+    "majority.picked": {
+      "en": "{picked} of {total} have picked"
+    },
+    "majority.rule": {
+      "en": "Pick what most people pick. A tie: nobody wins."
+    },
     "media-control.controls": {
       "en": "On the shared screen",
       "nl": "Op het gedeelde scherm",
@@ -23964,6 +24095,15 @@
       "de": "Abbrechen",
       "ro": "Anulează"
     },
+    "minigame-configuration.ready": {
+      "en": "Wait until players are ready"
+    },
+    "minigame-configuration.readyExplained": {
+      "en": "This scene has its own explanation: the host starts it."
+    },
+    "minigame-configuration.readyHint": {
+      "en": "Phones show How to play with I’m ready. It starts when everyone is ready, or after 15 s."
+    },
     "minigame-configuration.settings": {
       "en": "Settings",
       "nl": "Instellingen",
@@ -24041,6 +24181,252 @@
       "nl": "{game} in de loting",
       "de": "{game} in der Auslosung",
       "ro": "{game} în tragere"
+    },
+    "minigame-kit.aimAt": {
+      "en": "Aim at"
+    },
+    "minigame-kit.andMore": {
+      "en": "and {count} more"
+    },
+    "minigame-kit.andMoreTapping": {
+      "en": "and {count} more tapping · everyone sees their own place on their phone"
+    },
+    "minigame-kit.behind": {
+      "en": "Behind {name}"
+    },
+    "minigame-kit.bestEver": {
+      "en": "Your best ever"
+    },
+    "minigame-kit.clockFades": {
+      "en": "the clock disappears…"
+    },
+    "minigame-kit.clockGone": {
+      "en": "the clock is gone: trust your timing"
+    },
+    "minigame-kit.countDots": {
+      "en": "Count the dots!"
+    },
+    "minigame-kit.cutAt": {
+      "en": "Cut the bar at"
+    },
+    "minigame-kit.cutNote": {
+      "en": "No marks on the bar. Drag the scissors, then lock it in."
+    },
+    "minigame-kit.done": {
+      "en": "Done! {result}"
+    },
+    "minigame-kit.doneCount": {
+      "en": "{count} of {total} done"
+    },
+    "minigame-kit.doneNoResult": {
+      "en": "Done!"
+    },
+    "minigame-kit.dotsHowMany": {
+      "en": "How many did you see?"
+    },
+    "minigame-kit.dotsShown": {
+      "en": "The dots were on the screen for {seconds} s"
+    },
+    "minigame-kit.getReady": {
+      "en": "Get ready…"
+    },
+    "minigame-kit.howToPlay": {
+      "en": "How to play"
+    },
+    "minigame-kit.left": {
+      "en": "{time} left"
+    },
+    "minigame-kit.lockInValue": {
+      "en": "Lock in {value}"
+    },
+    "minigame-kit.lockMyAngle": {
+      "en": "Lock in my angle"
+    },
+    "minigame-kit.lockMyCut": {
+      "en": "Lock in my cut"
+    },
+    "minigame-kit.lookAtScreen": {
+      "en": "Look at the screen for everyone’s places"
+    },
+    "minigame-kit.minigame": {
+      "en": "Minigame · {name}"
+    },
+    "minigame-kit.onYourPhone": {
+      "en": "On your phone"
+    },
+    "minigame-kit.oneLess": {
+      "en": "One less"
+    },
+    "minigame-kit.oneMore": {
+      "en": "One more"
+    },
+    "minigame-kit.paused": {
+      "en": "Paused"
+    },
+    "minigame-kit.pausedPhone": {
+      "en": "Waiting for the host to continue… What you did so far is kept."
+    },
+    "minigame-kit.pausedScreen": {
+      "en": "The game freezes for everyone. Time left: {time}"
+    },
+    "minigame-kit.pausedScreenNoTime": {
+      "en": "The game freezes for everyone."
+    },
+    "minigame-kit.phone.aim": {
+      "en": "Drag to aim, then lock it in."
+    },
+    "minigame-kit.phone.board": {
+      "en": "Tap the board on your phone."
+    },
+    "minigame-kit.phone.choices": {
+      "en": "A few big buttons. Pick one."
+    },
+    "minigame-kit.phone.draw": {
+      "en": "Draw with your finger on your phone."
+    },
+    "minigame-kit.phone.number": {
+      "en": "Pick a number with − and +, then lock it in."
+    },
+    "minigame-kit.phone.pad": {
+      "en": "One big button. Tap it at the right moment."
+    },
+    "minigame-kit.phone.stop": {
+      "en": "Something runs. One big button stops it."
+    },
+    "minigame-kit.phone.tap-race": {
+      "en": "One big button. Tap it as fast as you can for {seconds} seconds."
+    },
+    "minigame-kit.phone.turns": {
+      "en": "Wait for your turn; the others watch."
+    },
+    "minigame-kit.place": {
+      "en": "Place {place}"
+    },
+    "minigame-kit.places": {
+      "en": "{place} {points}"
+    },
+    "minigame-kit.players": {
+      "en": "{count} players"
+    },
+    "minigame-kit.reactionGo": {
+      "en": "GO! = tap"
+    },
+    "minigame-kit.reactionRule": {
+      "en": "Tap when it turns green. Too soon and you’re out."
+    },
+    "minigame-kit.reactionSoon": {
+      "en": "Too soon = out"
+    },
+    "minigame-kit.ready": {
+      "en": "I’m ready"
+    },
+    "minigame-kit.readyCount": {
+      "en": "{count} of {total}"
+    },
+    "minigame-kit.readyDone": {
+      "en": "✓ Ready! Waiting for the others"
+    },
+    "minigame-kit.readyHint": {
+      "en": "Starts when everyone taps Ready, or in {seconds} s"
+    },
+    "minigame-kit.readyLine": {
+      "en": "{count} of {total} ready · starts by itself in {seconds} s"
+    },
+    "minigame-kit.readyLinePaused": {
+      "en": "{count} of {total} ready"
+    },
+    "minigame-kit.readyTitle": {
+      "en": "Ready"
+    },
+    "minigame-kit.results": {
+      "en": "Results"
+    },
+    "minigame-kit.roundOf": {
+      "en": "Round {number}"
+    },
+    "minigame-kit.roundness": {
+      "en": "Roundness so far"
+    },
+    "minigame-kit.sameMoment": {
+      "en": "{name} · same moment on every phone"
+    },
+    "minigame-kit.seconds": {
+      "en": "{count} seconds"
+    },
+    "minigame-kit.stopAt": {
+      "en": "Stop at exactly"
+    },
+    "minigame-kit.tapAhead": {
+      "en": "{gap} ahead of {name}"
+    },
+    "minigame-kit.tapAnywhere": {
+      "en": "anywhere in this area"
+    },
+    "minigame-kit.tapBehind": {
+      "en": "{gap} behind {name}"
+    },
+    "minigame-kit.tapLead": {
+      "en": "in the lead"
+    },
+    "minigame-kit.tapRivals": {
+      "en": "Closest rivals"
+    },
+    "minigame-kit.tapWord": {
+      "en": "TAP"
+    },
+    "minigame-kit.tapsN": {
+      "en": "{count} taps"
+    },
+    "minigame-kit.tapsOnly": {
+      "en": "taps"
+    },
+    "minigame-kit.thumb": {
+      "en": "Keep your thumb near the button"
+    },
+    "minigame-kit.timeLeft": {
+      "en": "Time left"
+    },
+    "minigame-kit.timeUp": {
+      "en": "Time’s up"
+    },
+    "minigame-kit.waitingOthers": {
+      "en": "Waiting for the others… {count} of {total} done"
+    },
+    "minigame-kit.win.brick-rally": {
+      "en": "Fastest clear wins"
+    },
+    "minigame-kit.win.bus": {
+      "en": "Fewest sips win"
+    },
+    "minigame-kit.win.clap-beat": {
+      "en": "Most beats on time wins"
+    },
+    "minigame-kit.win.closest": {
+      "en": "Closest wins"
+    },
+    "minigame-kit.win.hangman": {
+      "en": "Fewest wrong letters wins"
+    },
+    "minigame-kit.win.perfect-circle": {
+      "en": "Roundest wins"
+    },
+    "minigame-kit.win.reaction": {
+      "en": "Fastest wins"
+    },
+    "minigame-kit.win.relay-drawing": {
+      "en": "Most votes wins"
+    },
+    "minigame-kit.win.speed-run": {
+      "en": "Fastest wins"
+    },
+    "minigame-kit.win.stop-clock": {
+      "en": "Closest to the target wins"
+    },
+    "minigame-kit.win.tap-race": {
+      "en": "Most taps wins"
+    },
+    "minigame-kit.you": {
+      "en": "You"
     },
     "minigame-number-settings.count": {
       "en": "Dot count",
@@ -24221,6 +24607,216 @@
       "nl": "Teamstemmen",
       "de": "Teamstimmen",
       "ro": "Voturile echipei"
+    },
+    "mixer.addPoint": {
+      "en": "Add a point at the playhead"
+    },
+    "mixer.addShort": {
+      "en": "Add"
+    },
+    "mixer.addTrack": {
+      "en": "Add a track"
+    },
+    "mixer.apply": {
+      "en": "Apply mix"
+    },
+    "mixer.changedHere": {
+      "en": "changed here"
+    },
+    "mixer.clipLabel": {
+      "en": "{name}, {start} to {end}"
+    },
+    "mixer.cue.end": {
+      "en": "Round end"
+    },
+    "mixer.cue.reveal": {
+      "en": "Reveal"
+    },
+    "mixer.cue.tick": {
+      "en": "Countdown"
+    },
+    "mixer.cue.winner": {
+      "en": "Winner"
+    },
+    "mixer.done": {
+      "en": "Done"
+    },
+    "mixer.earlier": {
+      "en": "Move earlier"
+    },
+    "mixer.editorNote": {
+      "en": "Saved with the game; hosts can still change it live."
+    },
+    "mixer.editorNoteShort": {
+      "en": "Saved with the game"
+    },
+    "mixer.endsAt": {
+      "en": "Ends at"
+    },
+    "mixer.gamePlaylist": {
+      "en": "Game playlist"
+    },
+    "mixer.gapBefore": {
+      "en": "Gap before"
+    },
+    "mixer.join": {
+      "en": "Join"
+    },
+    "mixer.joinHint": {
+      "en": "Joins the selected clip with the next one when they are pieces of the same song"
+    },
+    "mixer.later": {
+      "en": "Move later"
+    },
+    "mixer.length": {
+      "en": "Length"
+    },
+    "mixer.loadFailed": {
+      "en": "A sound could not be loaded."
+    },
+    "mixer.moment.closed": {
+      "en": "Answers close"
+    },
+    "mixer.moment.next": {
+      "en": "Next scene"
+    },
+    "mixer.moment.question": {
+      "en": "Question starts"
+    },
+    "mixer.moment.reveal": {
+      "en": "Reveal"
+    },
+    "mixer.moment.scene": {
+      "en": "Scene opens"
+    },
+    "mixer.mute": {
+      "en": "M"
+    },
+    "mixer.muteTrack": {
+      "en": "Mute {track}"
+    },
+    "mixer.open": {
+      "en": "Mixer…"
+    },
+    "mixer.openHint": {
+      "en": "Volumes, mutes, volume points and sound tracks for this scene"
+    },
+    "mixer.pause": {
+      "en": "Pause"
+    },
+    "mixer.play": {
+      "en": "Listen from the playhead"
+    },
+    "mixer.playhead": {
+      "en": "Playhead"
+    },
+    "mixer.playlist": {
+      "en": "Playlist"
+    },
+    "mixer.playlistNote": {
+      "en": "The playlist under every scene unless a scene says otherwise."
+    },
+    "mixer.playlistSong": {
+      "en": "{name} (1 song)"
+    },
+    "mixer.playlistSongs": {
+      "en": "{name} ({count} songs)"
+    },
+    "mixer.point": {
+      "en": "Volume point {number}"
+    },
+    "mixer.removeClip": {
+      "en": "Remove clip"
+    },
+    "mixer.removePoint": {
+      "en": "Remove the selected point"
+    },
+    "mixer.renameTrack": {
+      "en": "Rename {track}"
+    },
+    "mixer.reset": {
+      "en": "Reset"
+    },
+    "mixer.roomMix": {
+      "en": "The host changed this scene’s mix in this room"
+    },
+    "mixer.roomNote": {
+      "en": "Changes apply to this scene in this room."
+    },
+    "mixer.roomNoteShort": {
+      "en": "This scene · this room"
+    },
+    "mixer.saveFailed": {
+      "en": "The mix could not be saved. Try again."
+    },
+    "mixer.sceneSong": {
+      "en": "Scene song"
+    },
+    "mixer.seconds": {
+      "en": "s"
+    },
+    "mixer.selectedClip": {
+      "en": "Selected clip"
+    },
+    "mixer.solo": {
+      "en": "S"
+    },
+    "mixer.soloTrack": {
+      "en": "Solo {track} (only for listening)"
+    },
+    "mixer.sounds": {
+      "en": "Sounds"
+    },
+    "mixer.soundsNote": {
+      "en": "An uploaded sound opens in this same mixer to trim it and set its fades."
+    },
+    "mixer.split": {
+      "en": "Split"
+    },
+    "mixer.startsAt": {
+      "en": "Starts at"
+    },
+    "mixer.subEditor": {
+      "en": "{scene} · the scene’s default mix"
+    },
+    "mixer.subPlaylist": {
+      "en": "Game playlist · plays between scenes"
+    },
+    "mixer.subRoom": {
+      "en": "{scene} · this scene in this room"
+    },
+    "mixer.summary": {
+      "en": "Playlist {background}% · song {scene}%"
+    },
+    "mixer.summaryPlaylist": {
+      "en": "Playlist {background}%"
+    },
+    "mixer.timeline": {
+      "en": "Timeline"
+    },
+    "mixer.title": {
+      "en": "Mixer"
+    },
+    "mixer.tooManyTracks": {
+      "en": "Up to 6 sound tracks"
+    },
+    "mixer.tracks": {
+      "en": "Tracks"
+    },
+    "mixer.trimStart": {
+      "en": "Trim start"
+    },
+    "mixer.volumeOf": {
+      "en": "Volume of {track}"
+    },
+    "mixer.volumePoints": {
+      "en": "Volume points · {count}"
+    },
+    "mixer.zoomIn": {
+      "en": "Zoom in"
+    },
+    "mixer.zoomOut": {
+      "en": "Zoom out"
     },
     "most-likely.cardOf": {
       "en": "{current} of {total}"
@@ -25758,8 +26354,11 @@
     "play.criteria": {
       "en": "Judging categories"
     },
+    "play.criteriaFor": {
+      "en": "Categories for {name}"
+    },
     "play.criteriaHint": {
-      "en": "Tap a name to give the points, tap it again to take them back. Tap more names for a tie: each gets the full points."
+      "en": "Tap a category on someone’s row to give its points, tap it again to take them back. Several winners tie: each gets the full points."
     },
     "play.criteriaPlayers": {
       "en": "Give each category to its winner"
@@ -25772,9 +26371,6 @@
     },
     "play.criterionPoints": {
       "en": "{name} · {points} points"
-    },
-    "play.criterionWinners": {
-      "en": "Winners of {name}"
     },
     "play.different": {
       "en": "Pick two different players.",
@@ -25841,6 +26437,9 @@
       "nl": "Nu: {game}",
       "de": "Jetzt: {game}",
       "ro": "Urmează: {game}"
+    },
+    "play.drawnNext": {
+      "en": "Get ready: how to play comes next."
     },
     "play.duel": {
       "en": "Duel",
@@ -25949,6 +26548,9 @@
       "nl": "{name} · beoordeeld",
       "de": "{name} · bewertet",
       "ro": "{name} · jurizat"
+    },
+    "play.judgedCount": {
+      "en": "{done} of {total} judged"
     },
     "play.judgmentFinal": {
       "en": "A judgment is final once given. Use “Correct score” on the scoreboard to fix a mistake.",
@@ -26144,6 +26746,9 @@
       "nl": "De groep gaat: {route} ({why}).",
       "de": "Die Gruppe geht: {route} ({why}).",
       "ro": "Grupul merge: {route} ({why})."
+    },
+    "play.pickGame": {
+      "en": "Tap the game you want to play."
     },
     "play.pickMyself": {
       "en": "Choose it myself",
@@ -29592,11 +30197,47 @@
       "de": "Der Server ist nicht erreichbar. Neue Versuche laufen.",
       "ro": "Serverul nu poate fi accesat. Se reîncearcă."
     },
+    "room.uploadAllBelow": {
+      "en": "Everyone’s are below."
+    },
+    "room.uploadAllScreen": {
+      "en": "Everyone’s are on the shared screen now."
+    },
+    "room.uploadEveryone": {
+      "en": "What everyone sent"
+    },
     "room.uploadHint": {
       "en": "Send a picture from your phone. It shows here at the reveal.",
       "nl": "Send a picture from your phone. It shows here at the reveal.",
       "de": "Send a picture from your phone. It shows here at the reveal.",
       "ro": "Send a picture from your phone. It shows here at the reveal."
+    },
+    "room.uploadNoPoints": {
+      "en": "No points for this one."
+    },
+    "room.uploadNobody": {
+      "en": "Nobody sent a picture or video."
+    },
+    "room.uploadNobodyTitle": {
+      "en": "Nothing this round"
+    },
+    "room.uploadNone": {
+      "en": "You didn’t send anything"
+    },
+    "room.uploadOnlyYou": {
+      "en": "Yours was the only one."
+    },
+    "room.uploadOthersBelow": {
+      "en": "See what the others sent below."
+    },
+    "room.uploadOthersScreen": {
+      "en": "See what the others sent on the shared screen."
+    },
+    "room.uploadYourPicture": {
+      "en": "Your picture"
+    },
+    "room.uploadYourVideo": {
+      "en": "Your video"
     },
     "room.verifying": {
       "en": "verifying access",
@@ -30501,6 +31142,63 @@
     "scene-canvas-tools.fitWider": {
       "en": "a wider box"
     },
+    "scene-canvas-tools.gamePreview": {
+      "en": "Game preview"
+    },
+    "scene-canvas-tools.gamePreviewAgain": {
+      "en": "Play this scene again"
+    },
+    "scene-canvas-tools.gamePreviewBench": {
+      "en": "Open on test bench"
+    },
+    "scene-canvas-tools.gamePreviewChanged": {
+      "en": "You changed the game since: Refresh to see it."
+    },
+    "scene-canvas-tools.gamePreviewFailed": {
+      "en": "The game preview did not start. Check the server is running and try again."
+    },
+    "scene-canvas-tools.gamePreviewHint": {
+      "en": "Show the real game here: a practice room of this draft, at this scene, with one phone in it"
+    },
+    "scene-canvas-tools.gamePreviewHost": {
+      "en": "Host"
+    },
+    "scene-canvas-tools.gamePreviewNoLimit": {
+      "en": "No limit"
+    },
+    "scene-canvas-tools.gamePreviewNote": {
+      "en": "The real game, at this scene. Pick another scene to go there."
+    },
+    "scene-canvas-tools.gamePreviewOver": {
+      "en": "The game is over."
+    },
+    "scene-canvas-tools.gamePreviewPhone": {
+      "en": "Phone of the game preview"
+    },
+    "scene-canvas-tools.gamePreviewPoints": {
+      "en": "Points"
+    },
+    "scene-canvas-tools.gamePreviewRefresh": {
+      "en": "Refresh"
+    },
+    "scene-canvas-tools.gamePreviewScreen": {
+      "en": "Shared screen of the game preview"
+    },
+    "scene-canvas-tools.gamePreviewSkip": {
+      "en": "Skip"
+    },
+    "scene-canvas-tools.gamePreviewSound": {
+      "en": "Sound"
+    },
+    "scene-canvas-tools.gamePreviewSoundOff": {
+      "en": "Turn the preview’s sound off"
+    },
+    "scene-canvas-tools.gamePreviewSoundOn": {
+      "en": "Turn the preview’s sound on"
+    },
+    "scene-canvas-tools.gamePreviewStarting": {
+      "en": "Getting the game ready…"
+    },
     "scene-canvas-tools.getsSmall": {
       "en": "{item} gets small on the screen: shorten it, or give it more room."
     },
@@ -30629,6 +31327,24 @@
       "nl": "Back to its own place, size and turn; text and formatting stay",
       "de": "Back to its own place, size and turn; text and formatting stay",
       "ro": "Back to its own place, size and turn; text and formatting stay"
+    },
+    "scene-canvas-tools.roundPartBack": {
+      "en": "Back to the graphic’s place"
+    },
+    "scene-canvas-tools.roundPartSize": {
+      "en": "Size"
+    },
+    "scene-canvas-tools.roundPart_name": {
+      "en": "Round name"
+    },
+    "scene-canvas-tools.roundPart_number": {
+      "en": "Round number"
+    },
+    "scene-canvas-tools.roundPart_text": {
+      "en": "Round text"
+    },
+    "scene-canvas-tools.roundPart_title": {
+      "en": "Round title"
     },
     "scene-canvas-tools.sendBackward": {
       "en": "Send backward",
@@ -30773,6 +31489,9 @@
     },
     "scene-item-panel.rotation": {
       "en": "Rotation (degrees)"
+    },
+    "scene-item-panel.roundPartHint": {
+      "en": "Write its text on the graphic. Drag it to move it, drag a corner to size it, the top knob turns it. The first part moved keeps the others where they stood."
     },
     "scene-item-panel.startColumn": {
       "en": "Start column"
@@ -31131,8 +31850,26 @@
       "de": "Remove team {number}",
       "ro": "Remove team {number}"
     },
-    "scene-panel.roundFinal": {
-      "en": "Show as the final round"
+    "scene-panel.roundBackdrop": {
+      "en": "Keep the graphic’s background"
+    },
+    "scene-panel.roundBackdropHint": {
+      "en": "Your slide shows over the round graphic’s background on the shared screen."
+    },
+    "scene-panel.roundBackdropOffHint": {
+      "en": "Your slide shows on the game’s own background."
+    },
+    "scene-panel.roundChip": {
+      "en": "Show the round chip"
+    },
+    "scene-panel.roundChipHint": {
+      "en": "Every scene of this round shows which round it is, top left on the shared screen."
+    },
+    "scene-panel.roundChipOffHint": {
+      "en": "The scenes of this round show their own label without the round."
+    },
+    "scene-panel.roundEditHint": {
+      "en": "Click a text on the graphic to write it there; drag, size and turn its parts like text boxes."
     },
     "scene-panel.roundFinalHint": {
       "en": "The graphic says “The final round” instead of the title and number."
@@ -31143,20 +31880,74 @@
     "scene-panel.roundGraphicHint": {
       "en": "The title over the round's big number, then its name and the text, in the game's colours."
     },
+    "scene-panel.roundGraphicPick": {
+      "en": "Graphic"
+    },
+    "scene-panel.roundGraphic_beams": {
+      "en": "Beams"
+    },
+    "scene-panel.roundGraphic_beamsHint": {
+      "en": "Turning beams behind the round’s big number."
+    },
+    "scene-panel.roundGraphic_birthday": {
+      "en": "Birthday"
+    },
+    "scene-panel.roundGraphic_birthdayHint": {
+      "en": "Bunting, balloons drifting up and confetti."
+    },
+    "scene-panel.roundGraphic_christmas": {
+      "en": "Christmas"
+    },
+    "scene-panel.roundGraphic_christmasHint": {
+      "en": "Falling snow and a string of twinkling lights, in red and green."
+    },
+    "scene-panel.roundGraphic_film": {
+      "en": "Film countdown"
+    },
+    "scene-panel.roundGraphic_filmHint": {
+      "en": "An old film leader counts down, then the number shows."
+    },
+    "scene-panel.roundGraphic_neon": {
+      "en": "Neon sign"
+    },
+    "scene-panel.roundGraphic_neonHint": {
+      "en": "Glowing tubes flicker on against a dark brick wall."
+    },
+    "scene-panel.roundGraphic_newyear": {
+      "en": "New Year’s Eve"
+    },
+    "scene-panel.roundGraphic_newyearHint": {
+      "en": "Fireworks over midnight blue, the number in gold."
+    },
+    "scene-panel.roundGraphic_slam": {
+      "en": "Number slam"
+    },
+    "scene-panel.roundGraphic_slamHint": {
+      "en": "The number crashes in with a shock ring and speed lines."
+    },
+    "scene-panel.roundGraphic_spotlight": {
+      "en": "Spotlight & curtain"
+    },
+    "scene-panel.roundGraphic_spotlightHint": {
+      "en": "Curtains part and a spotlight falls on the number."
+    },
     "scene-panel.roundGroup": {
       "en": "Round"
     },
     "scene-panel.roundLook": {
       "en": "Look"
     },
+    "scene-panel.roundMakeOwn": {
+      "en": "Make it my own"
+    },
+    "scene-panel.roundMakeOwnHint": {
+      "en": "Turns the graphic into ordinary text boxes in the same places, on a slide of your own design over the graphic’s background. The number and name stay {round} and {roundName}."
+    },
     "scene-panel.roundName": {
       "en": "Round name (optional)"
     },
     "scene-panel.roundNamePlaceholder": {
       "en": "Music"
-    },
-    "scene-panel.roundNumber": {
-      "en": "Show the round number"
     },
     "scene-panel.roundOwn": {
       "en": "Own design"
@@ -31166,6 +31957,30 @@
     },
     "scene-panel.roundSceneHint": {
       "en": "This round lasts until the next Round scene, or to the end of the game. Rounds are counted in the order they are played."
+    },
+    "scene-panel.roundShows": {
+      "en": "The graphic shows"
+    },
+    "scene-panel.roundShowsFinal": {
+      "en": "The final round"
+    },
+    "scene-panel.roundShowsName": {
+      "en": "Name only"
+    },
+    "scene-panel.roundShowsNameHint": {
+      "en": "No number: the round’s name and the text only."
+    },
+    "scene-panel.roundShowsNumber": {
+      "en": "Round number"
+    },
+    "scene-panel.roundShowsNumberHint": {
+      "en": "The title over the round’s big number."
+    },
+    "scene-panel.scrambledArrows": {
+      "en": "Scrambled arrows"
+    },
+    "scene-panel.scrambledArrowsHint": {
+      "en": "Each player's arrow buttons sit in their own shuffled order."
     },
     "scene-panel.sec": {
       "en": "sec",
@@ -33987,6 +34802,9 @@
       "de": "Wall",
       "ro": "Wall"
     },
+    "speed-run.anyoneMoves": {
+      "en": "Anyone in your team can move it"
+    },
     "speed-run.course": {
       "en": "Obstacle course",
       "nl": "Hindernisbaan",
@@ -34011,17 +34829,29 @@
       "de": "Fahre zum Ziel",
       "ro": "Mergi spre sosire"
     },
+    "speed-run.pad": {
+      "en": "Arrows"
+    },
     "speed-run.position": {
       "en": "Row {row}, column {column}",
       "nl": "Rij {row}, kolom {column}",
       "de": "Zeile {row}, Spalte {column}",
       "ro": "Rândul {row}, coloana {column}"
     },
+    "speed-run.reachFlag": {
+      "en": "{time} · reach the flag"
+    },
     "speed-run.right": {
       "en": "Right",
       "nl": "Rechts",
       "de": "Rechts",
       "ro": "Dreapta"
+    },
+    "speed-run.scrambled": {
+      "en": "arrows scrambled"
+    },
+    "speed-run.shareRunner": {
+      "en": "{team} share one runner"
     },
     "speed-run.up": {
       "en": "Up",
@@ -34155,17 +34985,29 @@
       "de": "Wird ausgeführt…",
       "ro": "Se lucrează…"
     },
+    "undercover.afterClues": {
+      "en": "After the clues, everyone votes someone out."
+    },
     "undercover.civilian": {
       "en": "Civilian",
       "nl": "Burger",
       "de": "Bürger",
       "ro": "Civil"
     },
+    "undercover.clueRound": {
+      "en": "Clue round {round} · say one word out loud"
+    },
+    "undercover.clueRoundOf": {
+      "en": "Round {round} of clues"
+    },
     "undercover.clued": {
       "en": "I gave my clue",
       "nl": "Ik heb mijn hint gegeven",
       "de": "Ich habe meinen Hinweis gegeben",
       "ro": "Mi-am spus indiciul"
+    },
+    "undercover.cluesOf": {
+      "en": "{name}’s clue"
     },
     "undercover.cluesTitle": {
       "en": "Clues, out loud",
@@ -34245,11 +35087,20 @@
       "de": "Nächster Spieler",
       "ro": "Următorul jucător"
     },
+    "undercover.nextTag": {
+      "en": "next"
+    },
     "undercover.out": {
       "en": "{name} is out: {role}",
       "nl": "{name} ligt eruit: {role}",
       "de": "{name} ist raus: {role}",
       "ro": "{name} e eliminat: {role}"
+    },
+    "undercover.outCount": {
+      "en": "{count} out"
+    },
+    "undercover.outTag": {
+      "en": "out"
     },
     "undercover.round": {
       "en": "Round {round}",
@@ -34269,6 +35120,12 @@
       "de": "Stichwahl",
       "ro": "Vot din nou"
     },
+    "undercover.screenHow": {
+      "en": "Everyone has a secret word. Some of you have a different one. Listen closely."
+    },
+    "undercover.screenHowWhite": {
+      "en": "Everyone has a secret word. Some of you have a different one, and Mr. White has none. Listen closely."
+    },
     "undercover.send": {
       "en": "Guess",
       "nl": "Raden",
@@ -34286,6 +35143,9 @@
       "nl": "{name} geeft een hint…",
       "de": "{name} gibt einen Hinweis…",
       "ro": "{name} dă un indiciu…"
+    },
+    "undercover.speakingNow": {
+      "en": "speaking now…"
     },
     "undercover.tie": {
       "en": "A tie: nobody is out this round.",
@@ -34310,6 +35170,9 @@
       "nl": "Undercover",
       "de": "Undercover",
       "ro": "Undercover"
+    },
+    "undercover.undercoverCount": {
+      "en": "{count} undercover"
     },
     "undercover.voteHint": {
       "en": "Who has another word?",

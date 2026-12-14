@@ -6,7 +6,7 @@ import { GameIdSchema, GameErrorCodeSchema, GameKeySchema, SessionViewSchema, UN
 import { PlayerLookSchema } from './players.js';
 import { ArcadeLinkSchema } from './arcade.js';
 import { TranslatedTextsSchema } from './presentation.js';
-import { MusicMixSchema } from './media.js';
+import { MusicMixSchema, SceneMusicSchema } from './media.js';
 /** The longest "Get ready" countdown before a round, in seconds. */
 export const GET_READY_MAX = 10;
 
@@ -21,6 +21,13 @@ export const EventCueSettingsSchema = z.object({
 }).strict();
 export type EventCueSettings = z.infer<typeof EventCueSettingsSchema>;
 export const RoomMusicMixSchema = z.object({ stageRunId: GameIdSchema, mix: MusicMixSchema.nullable() }).strict();
+/**
+ * The mixer (step 6.5): the host's mix for the scene on screen, kept with the room for that scene (a later run of the same
+ * scene uses it too); the saved game is not changed. `music: null` goes back to the game's own mix.
+ */
+export const RoomSceneMixSchema = z.object({ stageRunId: GameIdSchema, music: SceneMusicSchema.nullable() }).strict();
+export type RoomSceneMix = z.infer<typeof RoomSceneMixSchema>;
+export const ROOM_SCENE_MIXES_MAX = 200;
 export const RoomMusicTransportSchema = z.object({
   paused: z.boolean(),
   action: z.discriminatedUnion('kind', [
@@ -193,7 +200,7 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   getReadySeconds: z.number().int().min(0).max(GET_READY_MAX),
   // `music`: the game's music plays (on the shared screen); `musicVolume`: how loud, 0 to 100.
   music: z.boolean(), musicVolume: z.number().int().min(0).max(100), lobbyMusicAutoplay: z.boolean(),
-  musicMix: RoomMusicMixSchema, musicTransport: RoomMusicTransportSchema, revealSound: RevealSoundSchema, eventCues: EventCueSettingsSchema,
+  musicMix: RoomMusicMixSchema, sceneMix: RoomSceneMixSchema, musicTransport: RoomMusicTransportSchema, revealSound: RevealSoundSchema, eventCues: EventCueSettingsSchema,
   // `signup`: a guest may make their own account while joining (and sees their personal key once).
   signup: z.boolean(),
   // `testBench`: phones on the test bench (several players in one browser) may join this room.

@@ -1,5 +1,5 @@
 import { setAnswerLabel } from './answer-edits.js';
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { type JudgingCriterion, MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type LibraryItem } from '@party/contracts';
 import { LanguageRows } from './translations-dialog.js';
 import { ExplainFields } from './fields/explain-fields.js';
@@ -15,8 +15,10 @@ import { buildLook } from '../../presentation/look.js';
 import { Mark } from '../../presentation/mark-icons.js';
 import { useLanguage } from '../../i18n/language.js';
 import { layerOf } from '../look/layer.js';
-import { answerMark, mergePresentationTexts } from '@party/contracts';
-import { Icon, sceneIcon } from '../controls/icons.js';
+import { answerMark, mergePresentationTexts, ROUND_PARTS, type RoundGraphic } from '@party/contracts';
+import { makeRoundOwn } from './round-parts.js';
+import { measureTextPlacement } from './fields/text-box-handles.js';
+import { Icon, sceneIcon, type IconName } from '../controls/icons.js';
 import { WheelOfScene } from '../shell/show-settings.js';
 import { PlacesFields } from './fields/places-fields.js';
 import { CriteriaChoice, CriteriaFields } from './fields/criteria-fields.js';
@@ -40,7 +42,7 @@ import { gameName } from '../../presentation/game-names.js';
 import { isRoundScene, drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, isEndTeamsScene, followingScenes, playsInTeams, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
-type PanelTab = 'content' | 'media' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
+type PanelTab = 'content' | 'look' | 'moving' | 'media' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
 export type PanelChoice = { part: string; tab: PanelTab };
 // In the current language; the editor redraws its panels when the language changes.
 const t = (key: TextKeyOf<'editor-inspector'>, values?: Record<string, string | number>) => translate('editor-inspector', key, values);
@@ -82,7 +84,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const stage = node.stages[index]!; const group = `${node.key}:${index}`;
   const edit = (change: (current: Stage) => Stage, field = '') => onChange(updateStage(definition, node.key, index, change), `${group}:${field}`);
   // A Round scene in the standard graphic shows no media: only its own design does.
-  const roundGraphic = isRoundScene(stage) && (stage['newRound'] as { style?: string }).style !== 'own';
+  const roundScene = isRoundScene(stage);
+  const roundGraphic = roundScene && (stage['newRound'] as { style?: string }).style !== 'own';
   const inlineMedia = ['collect', 'challenge', 'info'].includes(stage.kind) && !roundGraphic;
   const images = sceneSlideImages(stage);
   const addSlidePicture = (item: LibraryItem) => {
@@ -132,14 +135,37 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       {stage['clockStart'] === 'host' && <p className="hint">{t('clockHostHint')}</p>}</>}</>;
   const whoPlays = hasPlay && !graphRound && !(stage.kind === 'minigame' && isSharedPrediction(String(stage['game'])));
   const hasMedia = (inlineMedia || !readOnly) && !roundGraphic;
-  const tabs = ([
+  // A Round scene (owner, 13 Dec 2026): Round (its name, what it shows, its texts), Design (round graphic or own design; not “Look”, the editor's Look view) and Moving on.
+  const tabs = (roundScene ? [
+    ['content', b('tabRound'), b('tipRound')], ['look', b('tabDesign'), b('tipRoundLook')], ['moving', panel('movingOn'), b('tipMoving')],
+    ...(hasMedia ? [['media', b('tabMedia'), b('tipMedia')]] : []),
+    ['music', b('tabMusic'), b('tipMusic')], ['notes', b('tabNotes'), b('tipNotes')],
+  ] : [
     ['content', b(quiz ? 'tabQuestion' : stage.kind === 'minigame' ? 'tabGame' : stage.kind === 'teams' ? 'tabTeams' : 'tabContent'), b(stage.kind === 'teams' ? 'tipTeams' : stage.kind === 'minigame' ? 'tipGame' : 'tipContent')],
     ...(hasMedia ? [['media', b('tabMedia'), b('tipMedia')]] : []),
     ...(routeVotes ? [['deciding', b('tabDeciding'), b('tipDeciding')]] : []),
     ...(hasPoints ? [['points', b('tabPoints'), b('tipPoints')]] : []),
     ...(hasPlay || (timerApart && timed && !routeVotes) ? [['play', b('tabPlay'), b('tipPlay')]] : []),
     ['music', b('tabMusic'), b('tipMusic')], ['notes', b('tabNotes'), b('tipNotes')],
-  ] as [PanelTab, string, string][]);
+  ]) as [PanelTab, string, string][];
+  const movingOn = <section className="panel-group" aria-label={panel('movingOn')}>{!roundScene && <h3 className="panel-group-head">{panel('movingOn')}</h3>}
+        <Segmented label={panel('movesOn')} value={stage.durationMs ? 'timer' : 'host'} choices={[{ value: 'host', label: panel('hostContinues') }, { value: 'timer', label: panel('afterTimer') }]}
+          onChange={value => edit(current => {
+            // A Round scene moves on by itself after its seconds; other info scenes only show the countdown.
+            const next: Stage = { ...current }; const round = current['newRound'] as Record<string, unknown> | undefined;
+            if (value === 'timer') { next.durationMs = current.durationMs || (round ? 5000 : 30_000); if (round) next['newRound'] = { ...round, auto: true }; }
+            else { next.durationMs = null; if (round) { const { auto: _auto, ...rest } = round; next['newRound'] = rest; } }
+            return next; }, 'timer')} />
+        {Boolean(stage.durationMs) && <label className="ed-inline">{panel('shownFor')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
+          value={toSeconds(stage.durationMs)} onChange={event => { const ms = toMs(event.target.value); if (ms) edit(current => ({ ...current, durationMs: ms }), 'timer'); }} />{panel('sec')}</span></label>}
+      </section>;
+  // On phones: a scene with a lot of text can keep it on the shared screen. Answers, votes and games stay on the phones.
+  const phonesShow = <section className="panel-group" aria-label={panel('onPhones')}><h3 className="panel-group-head">{panel('onPhones')}</h3>
+    <Segmented label={panel('phonesShow')} value={stage['phoneShows'] === 'title' || stage['phoneShows'] === 'nothing' ? stage['phoneShows'] : 'everything'}
+      choices={[{ value: 'everything', label: panel('phonesEverything') }, { value: 'title', label: panel('phonesTitle') }, { value: 'nothing', label: panel('phonesNothing') }]}
+      onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'everything') delete next['phoneShows']; else next['phoneShows'] = value; return next; }, 'phone-shows')} />
+    <p className="hint">{panel(stage['phoneShows'] === 'nothing' ? 'phonesNothingHint' : stage['phoneShows'] === 'title' ? 'phonesTitleHint' : 'phonesEverythingHint')}</p>
+  </section>;
   const ownChoice = useState<PanelChoice>();
   const [chosen, setChosen] = tabMemory ?? ownChoice;
   const tab = chosen?.part === group && tabs.some(entry => entry[0] === chosen.tab) ? chosen.tab : 'content';
@@ -158,27 +184,23 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       <button key={key} type="button" role="tab" id={`${group}-tab-${key}`} data-tab={key} aria-selected={tab === key} aria-controls={`${group}-panel`} tabIndex={tab === key ? 0 : -1} title={tip} onClick={() => setTab(key)}>
         {label}{key === 'content' && problems > 0 && <span className="panel-tab-dot" role="img" aria-label={b('hasProblem')} />}</button>)}</div>
     <div className={`panel-tab-body tab-${tab}`} role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${tab}`}>
+    {tab === 'look' && roundScene && <><RoundFields part="look" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />{!roundGraphic && phonesShow}</>}
+    {tab === 'moving' && roundScene && movingOn}
     {tab === 'content' && <>
       {stage.kind === 'duel' && !poolStage && <DuelFields part="card" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
       {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameFields part="card" onTry={onTry} definition={definition} node={node} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3>
         <MinigameTitle stage={stage} readOnly={readOnly} onChange={prompt => edit(current => ({ ...current, prompt }), 'prompt')} /></>}
       {stage.kind === 'info' && textTarget !== 'titleStyle' && <label className="info-title">{t('title')}<input value={String(stage.title ?? '')} maxLength={120} disabled={readOnly}
         onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
+      {/* A Round scene (owner, 13 Dec 2026): it starts the round and is its intro; the round lasts until the next one. */}
+      {roundScene && <RoundFields part="round" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />}
       <SceneTextSettings key={group} stage={stage} selectedTarget={textTarget} onSelect={selectText} edit={edit} readOnly={readOnly} />
       {stage.kind === 'collect' && input?.kind === 'text' && textTarget === 'promptStyle' && <div className="writing-starters" role="group" aria-label={t('writingStarters')}>
         <p className="field-title">{t('writingStarters')}</p>
         <div>{WRITING_STARTERS.map(starter => <button key={starter.key} type="button" className="starter-chip" title={starter.prompt}
           onClick={() => edit(current => ({ ...current, prompt: starter.prompt }), 'writing-starter')}>{starter.name}</button>)}</div>
       </div>}
-      {/* On phones: a scene with a lot of text can keep it on the shared screen. Answers, votes and games stay on the phones. */}
-      {['info', 'collect', 'challenge', 'vote'].includes(stage.kind) && !(isRoundScene(stage) && (stage['newRound'] as { style?: string }).style !== 'own') && <section className="panel-group" aria-label={panel('onPhones')}><h3 className="panel-group-head">{panel('onPhones')}</h3>
-        <Segmented label={panel('phonesShow')} value={stage['phoneShows'] === 'title' || stage['phoneShows'] === 'nothing' ? stage['phoneShows'] : 'everything'}
-          choices={[{ value: 'everything', label: panel('phonesEverything') }, { value: 'title', label: panel('phonesTitle') }, { value: 'nothing', label: panel('phonesNothing') }]}
-          onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'everything') delete next['phoneShows']; else next['phoneShows'] = value; return next; }, 'phone-shows')} />
-        <p className="hint">{panel(stage['phoneShows'] === 'nothing' ? 'phonesNothingHint' : stage['phoneShows'] === 'title' ? 'phonesTitleHint' : 'phonesEverythingHint')}</p>
-      </section>}
-      {/* A Round scene (owner, 13 Dec 2026): it starts the round and is its intro; the round lasts until the next one. */}
-      {isRoundScene(stage) && <RoundFields stage={stage} edit={edit} readOnly={Boolean(readOnly)} />}
+      {['info', 'collect', 'challenge', 'vote'].includes(stage.kind) && !roundScene && phonesShow}
       {/* A scene from before the Round scene that starts a round itself: it can only be switched off here. */}
       {stage.kind !== 'info' && Boolean(stage['newRound']) && <section className="panel-group" aria-label={panel('roundGroup')}><h3 className="panel-group-head">{panel('roundGroup')}</h3>
         <label className="choice"><input type="checkbox" checked disabled={readOnly}
@@ -187,17 +209,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       </section>}
       {!timerApart && !quiz && stage.kind !== 'info' && timerField}
       {isEndTeamsScene(stage) && <p className="hint">{t('endTeamsHint')}</p>}
-      {stage.kind === 'info' && !isWheelScene(stage) && <section className="panel-group" aria-label={panel('movingOn')}><h3 className="panel-group-head">{panel('movingOn')}</h3>
-        <Segmented label={panel('movesOn')} value={stage.durationMs ? 'timer' : 'host'} choices={[{ value: 'host', label: panel('hostContinues') }, { value: 'timer', label: panel('afterTimer') }]}
-          onChange={value => edit(current => {
-            // A Round scene moves on by itself after its seconds; other info scenes only show the countdown.
-            const next: Stage = { ...current }; const round = current['newRound'] as Record<string, unknown> | undefined;
-            if (value === 'timer') { next.durationMs = current.durationMs || (round ? 5000 : 30_000); if (round) next['newRound'] = { ...round, auto: true }; }
-            else { next.durationMs = null; if (round) { const { auto: _auto, ...rest } = round; next['newRound'] = rest; } }
-            return next; }, 'timer')} />
-        {Boolean(stage.durationMs) && <label className="ed-inline">{panel('shownFor')}<span className="ed-unit"><input type="number" inputMode="numeric" min={1} max={3600}
-          value={toSeconds(stage.durationMs)} onChange={event => { const ms = toMs(event.target.value); if (ms) edit(current => ({ ...current, durationMs: ms }), 'timer'); }} />{panel('sec')}</span></label>}
-      </section>}
+      {stage.kind === 'info' && !isWheelScene(stage) && !roundScene && movingOn}
 
       {stage.kind === 'collect' && input?.kind === 'choice' && <QuizAnswerFields definition={definition} node={node} index={index} input={input} scoring={scoring} timerField={!timerApart && timed ? toSeconds(stage.durationMs) : null}
         readOnly={Boolean(readOnly)} edit={edit} />}
@@ -782,31 +794,55 @@ function RouteNames({ definition, node, onChange }: { definition: Definition; no
   </fieldset>;
 }
 
+/** The round graphics to pick from, in the Design tab (the beams are the standard one, stored as no `graphic`). */
+const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
 /**
- * A Round scene's own settings: the round's name, the standard round graphic or a slide of the author's own design,
- * the big number and *The final round*. Its texts are edited on the canvas; moving on is under *Moves on*.
+ * A Round scene's own settings, on two tabs. `round`: the round's name and what the round graphic shows (its number,
+ * *The final round*, or the name only: one choice, so nothing greys out or jumps). `look` (the Design tab): the standard round graphic
+ * or a slide of the author's own design. Its texts are edited on the canvas; moving on has its own tab.
  */
-function RoundFields({ stage, edit, readOnly }: { stage: Stage; edit: (change: (current: Stage) => Stage, field?: string) => void; readOnly: boolean }) {
-  const panel = useTexts('scene-panel');
-  const round = (stage['newRound'] ?? {}) as { name?: string; style?: 'own'; number?: false; final?: true; auto?: true };
+function RoundFields({ part, stage, edit, readOnly }: { part: 'round' | 'look'; stage: Stage; edit: (change: (current: Stage) => Stage, field?: string) => void; readOnly: boolean }) {
+  const backdropId = useId(); const panel = useTexts('scene-panel'); const chipId = useId();
+  const round = (stage['newRound'] ?? {}) as { name?: string; style?: 'own'; graphic?: RoundGraphic; number?: false; final?: true; auto?: true; chip?: false; backdrop?: true };
   const set = (change: Partial<Record<keyof typeof round, unknown>>, field: string) => edit(current => {
     const next = { ...(current['newRound'] as object), ...change } as Record<string, unknown>;
     for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
     return { ...current, newRound: next };
   }, field);
-  return <section className="panel-group" aria-label={panel('roundGroup')}><h3 className="panel-group-head">{panel('roundGroup')}</h3>
-    <label>{panel('roundName')}<input value={round.name ?? ''} maxLength={40} placeholder={panel('roundNamePlaceholder')} disabled={readOnly}
-      onChange={event => set({ name: event.target.value.trim() ? event.target.value : undefined }, 'round-name')} /></label>
+  if (part === 'look') return <section className="panel-group" aria-label={panel('roundLook')}>
     <Segmented label={panel('roundLook')} value={round.style === 'own' ? 'own' : 'graphic'} choices={[{ value: 'graphic', label: panel('roundGraphic') }, { value: 'own', label: panel('roundOwn') }]}
       onChange={value => set({ style: value === 'own' ? 'own' : undefined }, 'round-style')} />
     <p className="hint">{panel(round.style === 'own' ? 'roundOwnHint' : 'roundGraphicHint')}</p>
+    {round.style === 'own' && <><div className="item-switch"><span id={backdropId}>{panel('roundBackdrop')}</span>
+      <button type="button" role="switch" className="ui-switch ui-press" aria-checked={round.backdrop === true} aria-labelledby={backdropId} disabled={readOnly}
+        onClick={() => set({ backdrop: round.backdrop ? undefined : true }, 'round-backdrop')} /></div>
+      <p className="hint">{panel(round.backdrop ? 'roundBackdropHint' : 'roundBackdropOffHint')}</p></>}
+    {(round.style !== 'own' || round.backdrop) && <Segmented cards label={panel('roundGraphicPick')} value={round.graphic ?? 'beams'}
+      choices={ROUND_GRAPHIC_CHOICES.map(([value, icon]) => ({ value, icon, label: panel(`roundGraphic_${value}`), hint: panel(`roundGraphic_${value}Hint`) }))}
+      onChange={value => set({ graphic: value === 'beams' ? undefined : value }, 'round-graphic')} />}
+    {round.style !== 'own' && !readOnly && <>
+      <button type="button" className="small-button with-icon" onClick={() => {
+        // Where each part stands on the canvas now, so the text boxes start exactly there.
+        const canvas = document.querySelector<HTMLElement>('.scene-canvas');
+        const measured = Object.fromEntries(ROUND_PARTS.flatMap(part => { const at = measureTextPlacement(canvas, `round:${part}`); return at ? [[part, at]] : []; }));
+        edit(current => makeRoundOwn(current, measured), 'round-own');
+      }}><Icon name="pencil" size={14} />{panel('roundMakeOwn')}</button>
+      <p className="hint">{panel('roundMakeOwnHint')}</p></>}
+  </section>;
+  const shows = round.final ? 'final' : round.number === false ? 'name' : 'number';
+  return <section className="panel-group" aria-label={panel('roundGroup')}>
+    <label>{panel('roundName')}<input value={round.name ?? ''} maxLength={40} placeholder={panel('roundNamePlaceholder')} disabled={readOnly}
+      onChange={event => set({ name: event.target.value.trim() ? event.target.value : undefined }, 'round-name')} /></label>
     {round.style !== 'own' && <>
-      <label className="choice"><input type="checkbox" checked={round.number !== false && !round.final} disabled={readOnly || Boolean(round.final)}
-        onChange={event => set({ number: event.target.checked ? undefined : false }, 'round-number')} />{panel('roundNumber')}</label>
-      <label className="choice"><input type="checkbox" checked={Boolean(round.final)} disabled={readOnly}
-        onChange={event => set({ final: event.target.checked ? true : undefined }, 'round-final')} />{panel('roundFinal')}</label>
-      {round.final && <p className="hint">{panel('roundFinalHint')}</p>}
+      <Segmented label={panel('roundShows')} value={shows} choices={[{ value: 'number', label: panel('roundShowsNumber') }, { value: 'final', label: panel('roundShowsFinal') }, { value: 'name', label: panel('roundShowsName') }]}
+        onChange={value => set({ number: value === 'name' ? false : undefined, final: value === 'final' ? true : undefined }, 'round-shows')} />
+      <p className="hint">{panel(shows === 'final' ? 'roundFinalHint' : shows === 'name' ? 'roundShowsNameHint' : 'roundShowsNumberHint')}</p>
     </>}
+    <div className="item-switch"><span id={chipId}>{panel('roundChip')}</span>
+      <button type="button" role="switch" className="ui-switch ui-press" aria-checked={round.chip !== false} aria-labelledby={chipId} aria-describedby={`${chipId}-hint`} disabled={readOnly}
+        onClick={() => set({ chip: round.chip === false ? undefined : false }, 'round-chip')} /></div>
+    <p className="hint" id={`${chipId}-hint`}>{panel(round.chip === false ? 'roundChipOffHint' : 'roundChipHint')}</p>
+    {round.style !== 'own' && <p className="hint">{panel('roundEditHint')}</p>}
     <p className="hint">{panel('roundSceneHint')}</p>
   </section>;
 }

@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
-import { CoinSideSchema, createDotPattern, isSharedPrediction, ROULETTE_POCKETS, RoulettePocketSchema, RouletteTableBetsSchema, rouletteStake } from '@party/contracts';
+import { CoinSideSchema, createDotPattern, PlayingCardSchema, isSharedPrediction, ROULETTE_POCKETS, RoulettePocketSchema, RouletteTableBetsSchema, rouletteStake } from '@party/contracts';
 import { ANGLE_TARGETS, AngleSchema, ANIMATION_WORDS, chooseCutTarget, CutTargetSchema, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, parseMinigameSettings, type MinigameKey, type MinigameSettings } from '@party/contracts';
 import { GameError, requireGame } from '../../game/errors.js';
 import { DotRunSchema } from '../count-the-dots/dots.js';
@@ -16,6 +16,7 @@ import { stopClock } from '../stop-clock/judge.js';
 import { brickRally } from '../brick-rally/judge.js';
 import { perfectCircle } from '../perfect-circle/judge.js';
 import { drawHangmanWord } from '../hangman/rules.js';
+import { dealBus } from '../bus/rules.js';
 import { CLOCK_SLACK_MS, NO_FAIRNESS, type Fairness } from './fairness.js';
 import type { ClaimedResult, JudgedResult, ResultJudge } from './judging.js';
 
@@ -35,6 +36,8 @@ export const MinigameRunSchema = z.object({ startsAt: z.string().datetime(), goA
   roulette: RoulettePocketSchema.optional(),
   // Galgje: the round's secret word (only in the reveal's view once revealed).
   hangmanWord: z.string().max(30).optional(),
+  // Drive the bus with one bus for everyone: the four cards all sides play (secret; screens see only the cards turned).
+  busCards: z.array(PlayingCardSchema).length(4).optional(),
   steps: z.record(z.string(), StepSideSchema).optional(), raceElapsedMs: z.number().int().min(0).optional(), relayPausedAt: z.string().datetime().optional(), relayPrompts: z.array(z.number().int().min(0).max(ANIMATION_WORDS.length - 1)).length(ANIMATION_WORDS.length).optional() }).strict();
 export type MinigameRun = z.infer<typeof MinigameRunSchema>;
 export const readMinigameRun = (presentation: unknown): MinigameRun | null => {
@@ -61,6 +64,7 @@ export function startMinigame(game: MinigameKey, settings: MinigameSettings, now
   if (game === 'draw-the-graph') run.graph = startGraph(settings as MinigameSettings<'draw-the-graph'>, random);
   if (game === 'heads-or-tails') run.coin = flipCoin(random);
   if (game === 'red-or-black-roulette') run.roulette = random(ROULETTE_POCKETS);
+  if (game === 'bus' && (settings as MinigameSettings<'bus'>).oneBus) run.busCards = dealBus(random);
   if (game === 'hangman') run.hangmanWord = drawHangmanWord(settings as MinigameSettings<'hangman'>, random);
   if (game === 'count-the-dots') {
     const dots = settings as MinigameSettings<'count-the-dots'>;

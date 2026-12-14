@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { readConfig } from '../../../src/config.js';
 import { parseDefinition } from '../../../src/game/definition.js';
@@ -91,6 +92,29 @@ describe('Save on tap', () => {
     expect(secretScores(afterReveal).lastAwards).toBeUndefined();
     // The reveal names who had it right (by the answer that counts), fastest first; a wrong answer is not in it.
     expect((await readSessionView(prisma, player(f, 1), f.sessionId)).stage?.reveal?.answer).toMatchObject({ kind: 'choice', correctChoiceKey: 'canberra', correctIds: [ada] });
+  });
+
+  it('without it, a choice picked but not sent counts when the host closes the round first; a sent answer is not counted twice', async () => {
+    const f = await fixture(3, game({ autoClose: false }));
+    const stageRunId = await start(f); const [ada, ben, cy] = f.players.map(seat => seat.id) as [string, string, string];
+    const pick = (choiceKey: string) => ({ formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.pick', stageRunId, choiceKey });
+    // Ada changes her mind before the close; Ben picks and sends; Cy picks nothing.
+    await service.execute(player(f, 0), pick('sydney'));
+    await service.execute(player(f, 0), pick('canberra'));
+    await service.execute(player(f, 1), pick('sydney'));
+    await service.execute(player(f, 1), answer(f.sessionId, stageRunId, 'sydney'));
+    // A pick is never shown: the room still waits for Ada's answer.
+    expect((await readSessionView(prisma, f.host, f.sessionId)).stage).toMatchObject({ submittedCount: 1 });
+    await expect(service.execute(player(f, 0), pick('nowhere'))).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
+    await hostCommand(f, 'stage.close', { stageRunId });
+    const answers = await prisma.submission.findMany({ where: { stageRunId }, select: { playerId: true, value: true } });
+    expect(answers).toHaveLength(2);
+    expect(answers.find(row => row.playerId === ada)?.value).toEqual({ kind: 'choice', choiceKey: 'canberra' });
+    expect(answers.some(row => row.playerId === cy)).toBe(false);
+    expect(await total(f, ada)).toBe(10_000n);
+    expect(await total(f, ben)).toBe(0n);
+    // Closed: picking does nothing any more.
+    await expect(service.execute(player(f, 2), pick('canberra'))).rejects.toMatchObject({ code: 'INVALID_STATE' });
   });
 
   it('is the host\'s to change in the room, and a round of a scene with several parts says which part it is', async () => {

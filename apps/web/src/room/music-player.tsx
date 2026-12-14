@@ -2,7 +2,8 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'reac
 import { musicMixDefaults, type MusicMix, type MusicProgress, type PublicMusic, type RoomMusicTransport, type RoomSnapshot, type SceneSongClip } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
-import { audioClipGain, audioClipRange, backgroundMixLevel, updateAudioClip } from './audio-clip.js';
+import { audioClipGain, audioClipRange, backgroundMixLevel, envelopeGain, updateAudioClip } from './audio-clip.js';
+import { SceneSounds, useSceneClock } from './scene-sounds.js';
 
 import { SequenceTransport } from './sequence-transport.js';
 
@@ -10,6 +11,10 @@ const UNDER_MEDIA = 0.15;
 const CAPTION_MS = 8000;
 /** How long a song takes to fade in or out when the game fades its music. */
 const FADE_MS = 2000;
+/** Music switched off or paused fades out this fast, and comes back in as fast. */
+const PAUSE_FADE_MS = 600;
+/** A new volume from the host's slider glides there instead of jumping. */
+const VOLUME_GLIDE_MS = 250;
 
 type Stage = RoomSnapshot['view']['stage'];
 type ChannelControl = { start: () => void; seek: (seconds: number) => void; skip: (by: number) => void; play: (playlistIndex: number) => void };
@@ -52,15 +57,21 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   const clipFinished = clipKey !== undefined && finishedClip === clipKey;
   const sceneSong = own && songStarted && !songEnded && !clipFinished ? own : null;
   const mix = override ?? music.scene.mix;
-  const levels = mix ?? musicMixDefaults(music.scene.mode);
+  const chosen = mix ?? musicMixDefaults(music.scene.mode);
+  // The mixer's Mute is kept with the scene: a muted track is silent in the room (Solo is only for listening).
+  const levels = { ...chosen, background: chosen.backgroundMuted ? 0 : chosen.background, scene: chosen.sceneMuted ? 0 : chosen.scene };
+  const clock = useSceneClock(stage?.id, transport?.paused ?? false);
+  const envelope = chosen.backgroundMuted ? undefined : chosen.backgroundEnvelope;
   const crossfade = Boolean(!sequence?.length && sceneSong && music.scene.crossfade && clip && music.playlist.length);
   const mixed = Boolean(!sequence?.length && sceneSong && (mix || crossfade) && music.playlist.length);
-  const background = own && !sceneSong ? 100 : levels.background;
+  const background = chosen.backgroundMuted ? 0 : own && !sceneSong ? 100 : levels.background;
+  // The background's volume points run over the scene's seconds and shape its level.
+  const shape = () => envelope ? envelopeGain(envelope, clock.current()) : 1;
   const currentBackgroundLevel = crossfade ? () => {
     const read = sceneGain.current;
     const gain = read && read.key === clipKey ? read.value : clip?.fadeIn ? 0 : 1;
-    return volume * backgroundMixLevel(background / 100, gain);
-  } : undefined;
+    return volume * backgroundMixLevel(background / 100, gain) * shape();
+  } : envelope ? () => volume * background / 100 * shape() : undefined;
   const primaryScene: PublicMusic['scene'] = sceneSong && !mixed ? { mode: 'play', track: sceneSong }
     : { mode: music.scene.mode === 'stop' || (background === 0 && !crossfade) ? 'stop' : 'keep', track: null };
   const action = transport?.action;
@@ -79,17 +90,35 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
       <MusicChannel key={sceneSong && sequence?.length ? stage?.id + JSON.stringify(sequence) : 'primary'} ref={primary}
         sequence={Boolean(sceneSong && sequence?.length)}
         music={sceneSong && sequence?.length ? { ...music, shuffle: false, playlist: sequence, scene: { mode: 'keep', track: null } } : { ...music, scene: primaryScene }} level={volume * (primaryScene.track ? levels.scene : background) / 100}
-        dynamicLevel={currentBackgroundLevel}
+        dynamicLevel={primaryScene.track ? undefined : currentBackgroundLevel}
         stageId={stage?.id} onBlocked={setPrimaryBlocked} paused={transport?.paused ?? false}
         sceneClip={primaryScene.track ? clip : undefined} onClipEnd={() => setFinishedClip(clipKey)} report={!mixed ? onProgress : undefined} />
       {mixed && sceneSong && <MusicChannel ref={secondary} music={{ ...music, playlist: [], scene: { mode: 'play', track: sceneSong } }}
         level={volume * levels.scene / 100} stageId={stage?.id} onBlocked={setSecondaryBlocked} paused={transport?.paused ?? false}
         sceneClip={clip} onClipEnd={() => setFinishedClip(clipKey)} report={onProgress}
         reportGain={crossfade ? value => { sceneGain.current = { key: clipKey, value }; } : undefined} />}
+      {music.scene.sounds?.length ? <SceneSounds tracks={music.scene.sounds} volume={volume} clock={clock}
+        paused={transport?.paused ?? false} stageId={stage?.id} /> : null}
     </div>
+    {(primaryBlocked || (mixed && secondaryBlocked)) && <StartOnFirstTouch start={() => { primary.current?.start(); secondary.current?.start(); }} />}
     {(primaryBlocked || (mixed && secondaryBlocked)) && <button type="button" className="primary music-start"
       onClick={() => { primary.current?.start(); secondary.current?.start(); }}><Icon name="play" /> {t('startMusic')}</button>}
   </>;
+}
+
+/**
+ * A browser plays sound only after someone touched the page. The lobby's music (and any music) starts by itself on the
+ * first tap, click or key anywhere on this screen, so nobody has to find the Start music button (owner, 13 Dec 2026).
+ */
+function StartOnFirstTouch({ start }: { start: () => void }) {
+  const run = useRef(start); run.current = start;
+  useEffect(() => {
+    const go = () => run.current();
+    const events = ['pointerdown', 'keydown', 'touchend'] as const;
+    for (const event of events) document.addEventListener(event, go, { once: true, capture: true });
+    return () => { for (const event of events) document.removeEventListener(event, go, { capture: true }); };
+  }, []);
+  return null;
 }
 
 type MusicChannelProps = Parameters<typeof SerialMusicChannel>[0];
@@ -283,27 +312,32 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
         gapTimer.current = undefined;
         remainingGap.current = Math.max(0, remainingGap.current - (performance.now() - gapSince.current));
       }
-      playbackAttempt.current++;
-      element.pause();
+      // Music switched off or paused: it fades out first (owner, 13 Dec 2026), then stops.
+      const attempt = ++playbackAttempt.current;
+      fadeTo(0, PAUSE_FADE_MS, () => { if (playbackAttempt.current === attempt) element.pause(); });
       setPlaying(false);
       onBlocked(false);
-    } else start(element);
+    } else {
+      // …and comes back in from silence.
+      if (!clip && !dynamic) { element.volume = 0; start(element); fadeTo(channelLevel(), PAUSE_FADE_MS); } else start(element);
+    }
   }, [paused]); // source changes are handled by the playback effect
 
   // Fades: a new song comes in from silence, the end of a song goes out, and quieter or louder glides.
   const fader = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
-  const fadeTo = (target: number, ms: number) => {
+  const fadeTo = (target: number, ms: number, done?: () => void) => {
     const element = audio.current; if (!element) return;
     clearInterval(fader.current);
-    const from = element.volume; const steps = Math.max(1, Math.round(ms / 50)); let step = 0;
-    fader.current = setInterval(() => { step++; element.volume = Math.max(0, Math.min(1, from + (target - from) * step / steps)); if (step >= steps) clearInterval(fader.current); }, 50);
+    const from = element.volume; const steps = Math.max(1, Math.round(ms / 25)); let step = 0;
+    fader.current = setInterval(() => { step++; element.volume = Math.max(0, Math.min(1, from + (target - from) * step / steps)); if (step >= steps) { clearInterval(fader.current); done?.(); } }, 25);
   };
   useEffect(() => () => clearInterval(fader.current), []);
   const dynamic = Boolean(dynamicLevel);
   useEffect(() => {
     if (dynamic) clearInterval(fader.current);
     if (!audio.current || clip) return;
-    if (music.fade && !dynamic) fadeTo(level, 700); else audio.current.volume = level;
+    // A new volume glides there (the host's slider moves it smoothly); the game's own fades take longer.
+    if (!dynamic && !paused) fadeTo(level, music.fade ? 700 : VOLUME_GLIDE_MS); else audio.current.volume = level;
   }, [level, key, dynamic]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (music.fade && !clip && !dynamic && key && audio.current) { audio.current.volume = 0; fadeTo(level, FADE_MS); } return () => clearInterval(fader.current); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const getLevel = useRef(channelLevel);

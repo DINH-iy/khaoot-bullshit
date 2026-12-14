@@ -1,0 +1,40 @@
+import type { ReactNode } from 'react';
+import type { RoomSnapshot } from '@party/contracts';
+import { TeamReveal } from '../../room/teams.js';
+import { Avatar } from '../../players/avatar.js';
+import { translate } from '../../i18n/texts.js';
+import { sampleRoom } from '../look/sample-room.js';
+
+type Teams = NonNullable<NonNullable<RoomSnapshot['view']['stage']>['teams']>;
+
+/** The Look tab's four sample players shared out over the scene's teams in turn, as the room shows them once the teams are set. */
+function sampleTeams(teams: { name: string; color: string }[], role: 'display' | 'player') {
+  const state = sampleRoom({ title: '', prompt: '', options: [], role, moment: 'question' });
+  const ids = state.players.map(player => player.id);
+  const shown = teams.map((team, index) => ({ index, name: team.name, color: team.color, memberIds: ids.filter((_, at) => at % teams.length === index), captainId: null }));
+  return { state, teams: { forming: false, answers: 'everyone', teams: shown, unassignedIds: [], ownTeamIndex: role === 'player' ? 0 : null } as unknown as Teams };
+}
+
+/**
+ * Pick teams on the shared screen (board STv_teams), drawn by the room's own *These are the teams*: the head line (Pick
+ * teams, everyone in a team), the scene's title as the heading (the editable field), a card per team with its players.
+ */
+export function TeamsScreen({ teams, title }: { teams: { name: string; color: string }[]; title: ReactNode }) {
+  const { state, teams: shown } = sampleTeams(teams, 'display');
+  return <>
+    <div className="canvas-question-head q-screen-head q-team-head" aria-hidden="true"><p className="q-screen-chip">{translate('social', 'teamsRound')}</p>
+      <div className="q-screen-answered"><span className="q-screen-faces">{state.players.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
+        <p className="progress-line">{translate('social', 'inTeam', { count: state.players.length, total: state.players.length })}</p></div></div>
+    <TeamReveal state={state} teams={shown} preview title={title} />
+  </>;
+}
+
+/** Pick teams on a phone, as the room shows it once the teams are set (board SPhone_teams): your own team, big, in its colour. */
+export function PhoneTeams({ teams }: { teams: { name: string; color: string }[] }) {
+  const { state, teams: shown } = sampleTeams(teams, 'player');
+  return <>
+    <div className="q-head"><div className="q-head-line"><p className="q-head-label">{translate('social', 'teamsRound')}</p>
+      <p className="q-head-time">{translate('social', 'playersN', { count: state.players.length })}</p></div></div>
+    <div className="room-grid"><div className="room-main"><div aria-hidden="true"><TeamReveal state={state} teams={shown} preview /></div></div></div>
+  </>;
+}

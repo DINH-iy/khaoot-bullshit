@@ -1,19 +1,20 @@
 .mg-dot-board {
-  position: relative; width: min(100%, 52rem, max(5rem, calc((100svh - var(--dot-surround, 11rem)) * 1.6))); margin-inline: auto;
+  position: relative; aspect-ratio: 800 / 500; width: min(100%, 52rem, max(5rem, calc((100svh - var(--dot-surround, 11rem)) * 1.6))); margin-inline: auto;
   border: 1px solid var(--r-line); border-radius: var(--r-radius); background: var(--r-card-strong);
 }
 .mg-dot-board > span {
-  position: absolute; aspect-ratio: 1; border-radius: 50%;
+  position: absolute; width: calc(var(--dot-w) * var(--dot-s, 1)); aspect-ratio: 1; border-radius: 50%;
   transform: translate(-50%, -50%); background: var(--r-text);
 }
-.mg-dot-form { display: grid; gap: .65rem; width: min(100%, 19rem); margin-inline: auto; text-align: center; }
-.mg-dot-form label { display: grid; gap: .45rem; color: var(--r-muted); font-weight: 650; }
-.room .mg-dot-form input {
-  min-height: 70px; padding: .25rem .5rem; text-align: center; font-size: 2rem;
-  font-weight: 800; font-variant-numeric: tabular-nums; border-radius: calc(var(--r-radius) * .7);
-}
+.mg-dot-form { width: 100%; text-align: center; }
+/* Board Mg_dots: the guess big between − and +, steps under it. */
+.dot-stepper { display: grid; grid-template-columns: 64px minmax(0, 150px) 64px; align-items: center; justify-content: center; gap: 22px; }
+.room .mg-dot-form .dot-stepper input[type=text], .room .mg-dot-form .dot-stepper input[type=text]:focus { width: 100%; min-height: 72px; padding: 0; border: 0; background: transparent; box-shadow: none; text-align: center; color: inherit;
+  font-size: calc(68px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .mg-dot-form input::placeholder { color: var(--r-muted); opacity: .65; }
-.mg-dot-form button { width: 100%; }
+.room .mg-dot-form .dot-step-big { width: 64px; height: 64px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 18px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; font-size: 28px; box-shadow: none; }
+.dot-steps { display: flex; justify-content: center; gap: 8px; }
+.room .mg-dot-form .dot-steps button { min-width: 46px; min-height: 40px; margin: 0; padding: 0 10px; border: 0; border-radius: 10px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; font-size: 15px; font-weight: 800; box-shadow: none; }
 .mg-dot-reveal { display: grid; gap: 8px; }
 /* A phone without a screen: the board and the guess below it share the height. */
 .mg-dot-phone { --dot-surround: 24rem; width: 100%; margin-block-end: 12px; }
@@ -39,3 +40,19 @@
 .dot-result p strong { color: var(--r-accent); }
 
 .mg-dot-board > span { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r-card-strong) 46%, transparent); }
+/* Board MgTv_dots: the title over the field, the seconds left in a round badge, the dots in four colours. */
+.dot-screen { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: calc(16 * var(--qu, 1px)); }
+.mg-tv-title { margin: 0; text-align: center; font-size: calc(40px * var(--r-scale, 1)); font-weight: 800; line-height: 1.1; }
+.dot-screen-board { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; --dot-surround: 14rem; }
+.dot-screen-board .mg-dot-board { border: 0; border-radius: calc(26 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }
+.dot-screen-left { position: absolute; right: calc(20 * var(--qu, 1px)); top: calc(18 * var(--qu, 1px)); display: grid; place-items: center; width: calc(60 * var(--qu, 1px)); height: calc(60 * var(--qu, 1px)); border-radius: 50%; background: var(--r-bg, #0e0e13); font-size: calc(26 * var(--qf, 1px)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mg-dot-board > span:nth-child(4n+1) { background: #a78bfa; } .mg-dot-board > span:nth-child(4n+2) { background: #f472b6; }
+.mg-dot-board > span:nth-child(4n+3) { background: #60a5fa; } .mg-dot-board > span:nth-child(4n) { background: #fbbf24; }
+.room .mg-dot-board > .dot-screen-left { width: calc(60 * var(--qu, 1px)); height: calc(60 * var(--qu, 1px)); aspect-ratio: auto; transform: none; border-radius: 50%; background: var(--r-bg, #0e0e13); }
+/* Board MgTv_dots: the field fills the space under the title, full width; the dots spread with it and take their size
+   from its height (cqh), so they stay round. A band of the same surface keeps edge dots inside the rounded card. */
+.room.kit-screen .dot-screen-board { display: block; container-type: size; }
+.room.kit-screen .dot-screen-board .mg-dot-board { position: absolute; inset: calc(24 * var(--qu, 1px)); width: auto; height: auto; aspect-ratio: auto; margin: 0; border-radius: calc(4 * var(--qu, 1px));
+  box-shadow: 0 0 0 calc(24 * var(--qu, 1px)) var(--r-surface, rgb(255 255 255 / .06)); }
+.room.kit-screen .dot-screen-board .mg-dot-board > span:not(.dot-screen-left) { width: calc(var(--dot-h) * var(--dot-s, 1) * (100cqh - 48 * var(--qu, 1px))); }
+.room.kit-screen .dot-screen-board .mg-dot-board > .dot-screen-left { right: calc(-4 * var(--qu, 1px)); top: calc(-6 * var(--qu, 1px)); }

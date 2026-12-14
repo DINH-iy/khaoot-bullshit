@@ -106,8 +106,7 @@
   .room-player .kind-minigame .mg-match-angle .mg-angle-dial { width: min(100%, 13rem, 37svh); }
   .room-player .kind-minigame .mg-perfect-circle .drawing-pad { width: min(100%, max(9rem, calc(100svh - 21rem))); }
   .room-player .kind-minigame .speed-run-board { width: min(100%, 54svh); }
-  .room-player .kind-minigame .mg-pad,
-  .room-player .kind-minigame .reaction-pad { min-height: clamp(48px, 23svh, 8rem); }
+  .room-player .kind-minigame .mg-pad:not(.reaction-pad) { min-height: clamp(48px, 23svh, 8rem); }
 }
 
 /* The team badge and the timer can share a row on the narrowest phones. */
@@ -121,3 +120,7 @@
     clip-path: inset(50%);
   }
 }
+/* A side's face on the shared screen: a team's badge fills a circle; a blank one shows the first letter. */
+.side-face { flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; }
+.side-face .q-team-badge { width: 100%; height: 100%; border-radius: 50%; }
+.side-face-blank { background: var(--r-surface, rgb(255 255 255 / .1)); font-weight: 800; }

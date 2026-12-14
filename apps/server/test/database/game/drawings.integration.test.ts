@@ -41,7 +41,7 @@ describe('drawings', () => {
 
   it('lets only the right team member add a turn to Pass the pencil, in time, then votes for another team', async () => {
     const definition: GameDefinition = parseDefinition({ formatVersion: 2, title: 'Relay', startNodeKey: 'relay', edges: [],
-      nodes: [{ key: 'relay', stages: [{ key: 'play', kind: 'minigame', prompt: 'Draw a castle', game: 'relay-drawing', settings: { secondsPerTurn: 10, voteSeconds: 30 }, durationMs: null, placementMilli: ['10000'],
+      nodes: [{ key: 'relay', stages: [{ key: 'play', kind: 'minigame', prompt: 'Draw a castle', ready: false, game: 'relay-drawing', settings: { secondsPerTurn: 10, voteSeconds: 30 }, durationMs: null, placementMilli: ['10000'],
         play: { kind: 'teams', lineup: { kind: 'round', form: { split: { kind: 'count', teams: 2 }, formation: 'host' } }, answers: 'everyone', points: 'members' } }] }] });
     const w = world(); const f = await fixture(4, definition);
     const stageRunId = (await host(w, f, 'session.start')).stageRunId!;
@@ -91,7 +91,7 @@ describe('drawings', () => {
 it('assigns animation prompts privately, checks guesses, and publishes the words only at reveal', async () => {
   const w = world();
   const definition = parseDefinition({ formatVersion: 2, title: 'Animation', startNodeKey: 'relay', edges: [],
-    nodes: [{ key: 'relay', stages: [{ key: 'play', kind: 'minigame', prompt: 'Animate your secret prompt!', game: 'relay-drawing',
+    nodes: [{ key: 'relay', stages: [{ key: 'play', kind: 'minigame', prompt: 'Animate your secret prompt!', ready: false, game: 'relay-drawing',
       settings: { secondsPerTurn: 5, voteSeconds: 30, animation: true }, durationMs: null, placementMilli: ['10000'],
       play: { kind: 'teams', lineup: { kind: 'round', form: { split: { kind: 'count', teams: 2 }, formation: 'host' } }, answers: 'everyone', points: 'members' } }] }] });
   const f = await fixture(2, definition);

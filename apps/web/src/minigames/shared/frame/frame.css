@@ -1,0 +1,225 @@
+/* The game kit's frame (canvas page 22). Colours come from the game's look (--r-*), sizes from the boards: the phone
+   at its own size, the shared screen in board units (--qu: one board pixel of 1440 × 810, scaled to the screen). */
+
+/* In a room: the frame fills the phone (the room bar goes, as in a question round) and the shared screen; the scene's
+   own heading stays for screen readers only, the frame's head names the game. */
+.room:is(.kit-phone, .kit-screen):not(.mg-asks) #stage-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; }
+.room.kit-phone .stage-card { gap: 0; }
+/* A scene whose question says more than the game's name keeps it in view while playing, under the frame's head. */
+.room.q-phone.mg-asks .stage-card #stage-heading { order: -1; margin: 14px 0 10px; max-height: none; font-size: calc(20px * var(--r-scale, 1)); line-height: 1.25; text-align: center; }
+.room.q-screen.mg-asks .stage-card #stage-heading { max-width: none; max-height: none; margin: calc(8 * var(--qu)) 0 calc(16 * var(--qu)); font-size: calc(36 * var(--qf)); line-height: 1.15; text-align: center; }
+
+.room-player.kit-phone .room-grid:has(.kind-minigame):not(:has(.round-graph)) { padding: 0 16px calc(96px + env(safe-area-inset-bottom, 0px)); gap: 0; }
+.room-player.kit-phone .kind-minigame:not(.round-graph) { padding: 0 !important; }
+.room:is(.kit-phone, .kit-screen) .answers-slot:empty { display: none; }
+.room.kit-phone .mg-intro-body { padding: 0 8px; }
+/* The room's heading names the game for screen readers; the frame's big names are text, sized here over the rounds' text rules. */
+.room.q-phone .stage-card p.mg-intro-name { max-height: none; font-size: calc(34px * var(--r-scale, 1)); line-height: 1.1; }
+.room.q-screen .stage-card p.mg-screen-intro-name { align-self: auto; max-width: none; max-height: none; margin: 0; font-size: calc(72 * var(--qf)); line-height: 1; text-align: left; }
+.room .mg-facts li { background: var(--r-surface); }
+.room.kit-phone .mg-action { padding: 0 0 12px; }
+.room.kit-screen .stage-card { text-align: left; }
+
+/* ── Phone ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+.mg-head { display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 0; }
+.mg-head-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; }
+.mg-head-name { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.mg-head-name > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game-cover.mg-head-cover { flex: none; width: 32px; height: 20px; border-radius: 6px; }
+.mg-head-right { flex: none; margin: 0 0 0 auto; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mg-head-right.is-ending { color: var(--r-clock-ending, var(--r-bad)); }
+.mg-timebar { display: block; height: 6px; border-radius: 999px; background: var(--r-surface); overflow: hidden; }
+.mg-timebar > span { display: block; height: 100%; border-radius: inherit; background: var(--r-accent); transition: width 300ms linear; }
+.mg-timebar.is-ending > span { background: var(--r-clock-ending, var(--r-bad)); }
+
+.mg-intro { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.mg-intro-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 0 24px; }
+.game-cover.mg-intro-cover { width: 160px; height: 100px; border-radius: 18px; box-shadow: 0 14px 36px rgb(0 0 0 / .35); animation: mg-pop 420ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.mg-intro-name { margin: 0; font-size: calc(34px * var(--r-scale, 1)); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.mg-intro-how { margin: 0; color: var(--r-muted); font-size: calc(16px * var(--r-scale, 1)); line-height: 1.5; }
+.mg-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mg-facts li { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--r-surface); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.mg-action { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 0 16px 30px; }
+.room .mg-ready { height: 58px; margin: 0; border: 0; border-radius: 18px; background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(18px * var(--r-scale, 1)); font-weight: 800;
+  transition: transform 90ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)), background-color 150ms ease-out; }
+.room .mg-ready:active:not(:disabled) { transform: scale(.95); }
+.room .mg-ready.is-ready, .room .mg-ready.is-ready:disabled { background: color-mix(in srgb, var(--r-ok) 24%, var(--r-surface)); color: var(--r-ok); opacity: 1; }
+.mg-action-note { margin: 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); text-align: center; font-variant-numeric: tabular-nums; }
+
+.mg-count { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-bottom: 60px; }
+.mg-count-label { color: var(--r-muted); font-size: calc(18px * var(--r-scale, 1)); font-weight: 700; }
+.mg-count-number { font-size: 180px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; animation: mg-count 1s var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
+.mg-count-note { color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); }
+
+.mg-done-moment { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 28px 60px; text-align: center; }
+.mg-done-mark { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: color-mix(in srgb, var(--r-ok) 22%, var(--r-surface)); color: var(--r-ok);
+  animation: mg-pop 420ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.mg-done-mark .app-icon { width: 46px; height: 46px; stroke-width: 3; }
+.mg-done-mark.is-late { background: var(--r-surface); color: var(--r-muted); }
+.mg-done-title { margin: 0; font-size: calc(28px * var(--r-scale, 1)); font-weight: 800; }
+.mg-done-note { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); }
+.mg-done-faces { display: flex; padding-left: 8px; margin-top: 4px; }
+.mg-done-faces > :is(.avatar, .mg-done-open) { width: 30px !important; height: 30px !important; margin-left: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-bg1); }
+.mg-done-open { display: grid; place-items: center; box-sizing: border-box; border: 2px dashed color-mix(in srgb, var(--r-muted) 60%, transparent); font-size: 11px; font-weight: 700; }
+
+.mg-pause { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 28px 60px; text-align: center; }
+.mg-pause-mark { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--r-surface); }
+.mg-pause-mark svg { width: 32px; height: 32px; animation: mg-pulse 1.6s ease-in-out infinite; }
+.mg-pause-title { margin: 0; font-size: calc(26px * var(--r-scale, 1)); font-weight: 800; }
+.mg-pause-note { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.45; }
+
+/* The phone's result (board MgPhoneResult): medal, place and points, then the facts as cards, then where to look. */
+.mg-kit-result { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.mg-kit-medal { font-size: clamp(32px, 8svh, 64px); line-height: 1; animation: mg-pop 420ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.mg-kit-place { margin: 0; font-size: calc(clamp(20px, 4.5svh, 32px) * var(--r-scale, 1)); font-weight: 800; }
+.mg-kit-points { margin: 0; color: var(--r-ok); font-size: calc(clamp(28px, 7svh, 52px) * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mg-kit-points.is-zero { color: var(--r-muted); }
+.mg-kit-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 8px 0 0; padding: 0; }
+.mg-kit-facts > div { display: flex; flex-direction: column; gap: 3px; padding: 14px; border-radius: 16px; background: var(--r-surface); text-align: left; }
+.mg-kit-facts dt { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
+.mg-kit-facts dd { margin: 0; font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mg-kit-look { margin: 0; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--r-text) 6%, transparent); color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.45; text-align: center; }
+
+/* ── Shared screen ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.room.kit-screen { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); }
+.mg-screen-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); min-height: calc(40 * var(--qu)); }
+.mg-screen-chip { display: flex; align-items: center; gap: calc(8 * var(--qu)); height: calc(34 * var(--qu)); margin: 0; padding: 0 calc(14 * var(--qu)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted);
+  font-size: calc(16 * var(--qf)); font-weight: 600; white-space: nowrap; }
+.game-cover.mg-screen-chip-cover { width: calc(38 * var(--qu)); height: calc(24 * var(--qu)); margin-left: calc(-8 * var(--qu)); border-radius: 999px; }
+.mg-screen-status { margin: 0; color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.mg-screen-intro { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: calc(56 * var(--qu)); align-items: center; }
+.mg-screen-intro-game { display: flex; flex-direction: column; align-items: flex-start; gap: calc(22 * var(--qu)); }
+.game-cover.mg-screen-intro-cover { width: calc(224 * var(--qu)); height: calc(140 * var(--qu)); border-radius: calc(24 * var(--qu)); box-shadow: 0 calc(20 * var(--qu)) calc(50 * var(--qu)) rgb(0 0 0 / .35); animation: mg-pop 420ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.mg-screen-intro-name { margin: 0; font-size: calc(72 * var(--qf)); font-weight: 800; letter-spacing: -.02em; line-height: 1; animation: mg-rise 360ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
+.mg-screen-intro-how { max-width: calc(560 * var(--qu)); margin: 0; color: var(--r-muted); font-size: calc(24 * var(--qf)); line-height: 1.45; animation: mg-rise 360ms 120ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
+.mg-screen-intro .mg-facts { gap: calc(10 * var(--qu)); animation: mg-rise 360ms 220ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
+.mg-screen-intro .mg-facts li { gap: calc(8 * var(--qu)); height: calc(40 * var(--qu)); padding: 0 calc(16 * var(--qu)); font-size: calc(17 * var(--qf)); }
+.mg-screen-phone { display: flex; flex-direction: column; gap: calc(18 * var(--qu)); padding: calc(30 * var(--qu)); border-radius: calc(28 * var(--qu)); background: var(--r-surface); }
+.mg-screen-phone-title { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 600; }
+.mg-screen-phone-row { display: flex; align-items: center; gap: calc(22 * var(--qu)); }
+.mg-screen-phone-device { flex: none; display: grid; place-items: center; width: calc(110 * var(--qu)); height: calc(190 * var(--qu)); box-sizing: border-box; border-radius: calc(22 * var(--qu));
+  border: calc(3 * var(--qu)) solid color-mix(in srgb, var(--r-text) 30%, transparent); font-size: calc(40 * var(--qu)); }
+.mg-screen-phone-line { margin: 0; font-size: calc(22 * var(--qf)); line-height: 1.45; }
+.mg-screen-ready { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); margin-top: calc(6 * var(--qu)); }
+.mg-screen-ready-line { display: flex; justify-content: space-between; margin: 0; font-size: calc(18 * var(--qf)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mg-screen-ready-track { display: block; height: calc(10 * var(--qu)); border-radius: 999px; background: color-mix(in srgb, var(--r-text) 10%, transparent); overflow: hidden; }
+.mg-screen-ready-track > span { display: block; height: 100%; border-radius: inherit; background: var(--r-ok); transition: width 300ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)); }
+.mg-screen-ready-hint { margin: 0; color: var(--r-muted); font-size: calc(15 * var(--qf)); }
+
+.mg-count-screen { gap: calc(10 * var(--qu)); margin-top: calc(-60 * var(--qu)); padding: 0; }
+.mg-count-screen .mg-count-label { font-size: calc(26 * var(--qf)); }
+.mg-count-screen .mg-count-number { font-size: calc(280 * var(--qu)); }
+.mg-count-screen .mg-count-note { font-size: calc(20 * var(--qf)); }
+
+.mg-race-board { flex: 1; align-self: stretch; width: 100%; display: flex; flex-direction: column; gap: calc(10 * var(--qu)); min-height: 0; }
+.mg-lanes { flex: 0 1 auto; display: flex; flex-direction: column; gap: calc(10 * var(--qu)); min-height: 0; margin: 0; padding: 0; list-style: none; }
+.mg-lane { display: flex; align-items: center; gap: calc(14 * var(--qu)); flex: 0 1 calc(50 * var(--qu)); height: calc(50 * var(--qu)); min-height: calc(26 * var(--qu)); }
+/* A question over the race: the lanes give up height so all of them stay on the screen. */
+.mg-asks .mg-lane { height: auto; }
+.mg-race-board.is-many .mg-lane { flex-basis: calc(44 * var(--qu)); height: calc(44 * var(--qu)); }
+.mg-lane-place { width: calc(34 * var(--qu)); text-align: right; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mg-lane > .avatar { width: calc(36 * var(--qu)) !important; height: calc(36 * var(--qu)) !important; flex: none; border-radius: 50%; }
+.mg-lane-name { width: calc(120 * var(--qu)); text-align: left; font-size: calc(18 * var(--qf)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-lane-track { position: relative; flex: 1; height: 100%; border-radius: calc(12 * var(--qu)); background: color-mix(in srgb, var(--r-text) 7%, transparent); overflow: hidden; }
+.mg-lane-bar { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lane); transition: width 300ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)); }
+.mg-lane-value { position: absolute; right: calc(14 * var(--qu)); top: 50%; transform: translateY(-50%); font-size: calc(18 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mg-more { align-self: center; display: flex; align-items: center; height: calc(36 * var(--qu)); margin: 0; padding: 0 calc(16 * var(--qu)); border-radius: 999px; background: var(--r-surface);
+  color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 600; }
+
+.mg-podium-board { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr; gap: calc(48 * var(--qu)); align-items: center; min-height: 0; }
+.mg-podium-steps { display: flex; align-items: flex-end; justify-content: center; gap: calc(16 * var(--qu)); height: 100%; }
+.mg-step { width: calc(180 * var(--qu)); display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--qu)); --medal: #D97706; --step: calc(90 * var(--qu)); }
+.mg-step-1 { --medal: #FBBF24; --step: calc(170 * var(--qu)); } .mg-step-2 { --medal: #E5E7EB; --step: calc(120 * var(--qu)); }
+.mg-step-face { border-radius: 50%; box-shadow: 0 0 0 calc(4 * var(--qu)) var(--r-bg1), 0 0 0 calc(7 * var(--qu)) var(--medal); animation: mg-pop 420ms var(--delay, 0ms) var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.mg-step-1 .mg-step-face { width: calc(92 * var(--qu)) !important; height: calc(92 * var(--qu)) !important; }
+.mg-step:not(.mg-step-1) .mg-step-face { width: calc(76 * var(--qu)) !important; height: calc(76 * var(--qu)) !important; }
+.mg-step-name { margin: 0; font-size: calc(22 * var(--qf)); font-weight: 800; }
+.mg-step-value { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mg-step-block { display: grid; place-items: start center; width: 100%; height: var(--step); box-sizing: border-box; padding-top: calc(14 * var(--qu)); border-radius: calc(16 * var(--qu)) calc(16 * var(--qu)) 0 0;
+  background: var(--r-surface); color: var(--medal); font-size: calc(44 * var(--qf)); font-weight: 800; }
+.mg-rest { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); margin: 0; padding: 0; list-style: none; }
+.mg-rest li { display: flex; align-items: center; gap: calc(12 * var(--qu)); height: calc(48 * var(--qu)); padding: 0 calc(16 * var(--qu)) 0 calc(8 * var(--qu)); border-radius: calc(14 * var(--qu)); background: var(--r-surface);
+  animation: mg-rise 360ms var(--delay, 0ms) var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
+.mg-rest li > .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; border-radius: 50%; }
+.mg-rest-place { width: calc(30 * var(--qu)); text-align: center; color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 800; }
+.mg-rest-name { flex: 1; font-size: calc(18 * var(--qf)); font-weight: 700; }
+.mg-rest-value { color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mg-rest-points { min-width: calc(64 * var(--qu)); text-align: right; color: var(--r-ok); font-size: calc(17 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mg .mg-rest li.mg-rest-more, .mg-rest li.mg-rest-more { height: auto; padding: calc(6 * var(--qu)) calc(4 * var(--qu)) 0; background: none; color: var(--r-muted); font-size: calc(15 * var(--qf)); }
+
+.mg-pause-screen { gap: calc(16 * var(--qu)); margin-top: calc(-40 * var(--qu)); padding: 0; }
+.mg-pause-screen .mg-pause-mark { width: calc(120 * var(--qu)); height: calc(120 * var(--qu)); }
+.mg-pause-screen .mg-pause-mark svg { width: calc(46 * var(--qu)); height: calc(46 * var(--qu)); }
+.mg-pause-screen .mg-pause-title { font-size: calc(48 * var(--qf)); }
+.mg-pause-screen .mg-pause-note { font-size: calc(20 * var(--qf)); }
+
+@keyframes mg-count { 0% { opacity: 0; transform: scale(1.5); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(.94); } }
+@keyframes mg-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes mg-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes mg-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.mg-count-number, .mg-intro-cover, .mg-done-mark, .mg-pause-mark svg, .mg-kit-medal, .mg-screen-intro-cover, .mg-screen-intro-name, .mg-screen-intro-how, .mg-screen-intro .mg-facts, .mg-step-face, .mg-rest li) { animation: none; }
+  :is(.mg-timebar > span, .mg-lane-bar, .mg-screen-ready-track > span) { transition: none; }
+  .room .mg-ready:active:not(:disabled) { transform: none; }
+}
+
+/* Done and the result sit in the middle of the phone (boards MgPhoneWait, MgPhoneResult); the note about the screen at the foot. */
+.room.kit-phone :is(.answers-slot, .stage-card) div:has(.mg-done-moment, .mg-personal-result) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.room.kit-phone .mg-done-moment { margin-block: auto; }
+.room.kit-phone .mg-personal-result { flex: 1 1 auto; display: flex; flex-direction: column; }
+.room.kit-phone .mg-personal-result > .mg-kit-result, .room.kit-phone .mg-personal-result > .mg-kit-look { margin-top: auto; }
+/* The podium stands on the foot of the shared screen (board MgTvResult). */
+.room.kit-screen .results-card.mg-results-board { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.room.kit-screen .stage-card:has(.mg-results-board) { padding-bottom: 0; }
+.room.kit-screen .answers-slot:has(.mg-results-board) { align-items: stretch; }
+.room.kit-screen .results-slot:has(> .mg-results-board) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.room.kit-screen .answers-slot:has(.mg-race-board) { flex-direction: column; justify-content: flex-start; align-items: stretch; min-height: 0; }
+.room.kit-screen .answers-slot div:has(.mg-race-board) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.mg-done-detail { margin: 0; font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* A result with its own picture (the dial, the graph, the circle…): medal, place and points share one row. */
+.mg-personal-result:has(.mg-angle-comparison, .mg-personal-graph, .mg-personal-circle, .mg-personal-drawing, .hangman-reveal, .cut-result, .dot-result) .mg-kit-result { flex-direction: row; justify-content: center; gap: 10px; }
+.mg-personal-result:has(.mg-angle-comparison, .mg-personal-graph, .mg-personal-circle, .mg-personal-drawing, .hangman-reveal, .cut-result, .dot-result) :is(.mg-kit-medal, .mg-kit-place, .mg-kit-points) { font-size: calc(24px * var(--r-scale, 1)); }
+@media (max-height: 700px) {
+  .mg-kit-facts { gap: 6px; margin-top: 4px; }
+  .mg-kit-facts > div { padding: 8px 10px; border-radius: 12px; }
+  .mg-kit-facts dd { font-size: calc(16px * var(--r-scale, 1)); }
+  .mg-kit-look { padding: 8px 12px; }
+}
+/* A phone on its side (about 375 px high): medal, place and points share one row and the cards get thinner. */
+@media (max-height: 480px) {
+  .room.kit-phone .mg-kit-result { flex-direction: row; justify-content: center; gap: 10px; }
+  .room.kit-phone :is(.mg-kit-medal, .mg-kit-place, .mg-kit-points) { font-size: calc(22px * var(--r-scale, 1)); }
+  .room.kit-phone .mg-kit-facts { margin-top: 2px; }
+  .room.kit-phone .mg-kit-facts > div { padding: 5px 10px; }
+  .room.kit-phone .mg-kit-facts dd { font-size: calc(15px * var(--r-scale, 1)); }
+  .room.kit-phone .mg-kit-look { padding: 6px 10px; font-size: calc(12px * var(--r-scale, 1)); }
+}
+
+/* ── A game's Play moment on a phone (canvas page 23) ─────────────────────────────────────────────────────────────
+   What to aim for on top, the game in the middle, a note, and one big action pinned at the bottom. The round fills the
+   phone down to the dock, so the action sits low as on the boards. */
+.room.kit-phone .stage-card div:has(.mg-field) { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+.room .mg-field { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; padding-bottom: 8px; text-align: center; }
+.mg-field-target { display: grid; gap: 2px; margin: 0; }
+.mg-field-label { margin: 0; color: var(--r-muted); font-size: calc(16px * var(--r-scale, 1)); }
+.mg-field-value { margin: 0; font-size: calc(58px * var(--r-scale, 1)); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mg-field-value.is-small { font-size: calc(40px * var(--r-scale, 1)); }
+.room .mg-field-area { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 0; }
+.mg-field-note { margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
+.room .mg-field-action { width: 100%; min-height: 58px; margin: 0; border: 0; border-radius: 18px; background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; box-shadow: none; }
+.room .mg-field-action:disabled { opacity: .5; }
+/* A play screen's heading (boards Mg_doors, Mg_majority): a big title and a muted line under it. */
+.mg-field-title { margin: 0; font-size: calc(28px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; }
+.mg-field-sub { margin: 4px 0 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); }
+/* A team vote after this phone voted (board Mg_doorsTeam): the count and time, how a vote is decided. */
+.step-vote-panel { display: grid; gap: 4px; margin-top: 10px; padding: 12px 16px; border-radius: 16px; background: var(--r-card, rgb(255 255 255 / .06)); text-align: start; }
+.step-vote-panel p { display: flex; justify-content: space-between; gap: 10px; margin: 0; }
+.step-vote-panel strong { display: inline-flex; align-items: center; gap: 6px; }
+.step-vote-panel-note { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.step-vote-panel .step-decide { justify-self: start; margin-top: 6px; }
+/* A game's own shared-screen layout fills the space under the head (boards MgTv_hangman, MgTv_bus, MgTv_majority, MgTv_dots, MgTv_coin). */
+.room.kit-screen .answers-slot:has(.mg-tv-fill) { flex-direction: column; justify-content: flex-start; align-items: stretch; min-height: 0; }
+.room.kit-screen .answers-slot div:has(.mg-tv-fill) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.mg-tv-fill { text-align: start; }

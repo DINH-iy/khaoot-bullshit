@@ -1,11 +1,12 @@
-import { TimerStyleSchema, SCENE_TEXT_GRID_COLUMNS, ScenePrimaryTextPlacementSchema, type ScenePrimaryTextPlacement, SceneTextBoxesSchema, SceneTextStyleSchema, type SceneTextBox, type SceneTextBoxLayout, type SceneTextBoxPlacement, type SceneTextStyle } from '@party/contracts';
+import { TimerStyleSchema, SCENE_TEXT_GRID_COLUMNS, ScenePrimaryTextPlacementSchema, type ScenePrimaryTextPlacement, SceneTextBoxesSchema, SceneTextStyleSchema, type SceneTextBox, type SceneTextBoxLayout, type SceneTextBoxPlacement, type SceneTextStyle, type RoundPart } from '@party/contracts';
 import type { Stage } from '../model.js';
 import { placeTextBoxes, type PlacedTextBox, type TextBoxPosition } from '../../presentation/scene-text-layout.js';
 import { moveTextMarks } from './text-marks.js';
 
 export type PrimaryTextTarget = 'promptStyle' | 'titleStyle';
 export type SceneTextTarget = PrimaryTextTarget | `box:${string}`;
-export type SceneContentTarget = SceneTextTarget | 'timer';
+/** A round graphic's part (round-parts.ts): the title line, the number, the round's name, the text. */
+export type SceneContentTarget = SceneTextTarget | 'timer' | `round:${RoundPart}`;
 
 export const hasSlideTimer = (stage: Stage) => typeof stage.durationMs === 'number' && stage.durationMs > 0
   && !(stage.kind === 'minigame' && stage['game'] === 'stop-clock');

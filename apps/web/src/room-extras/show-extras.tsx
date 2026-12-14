@@ -103,8 +103,17 @@ export const STAT_ICON: Partial<Record<string, IconName>> = { winner: 'trophy', 
  * The end-of-game show: one award per slide. The shared screen (and the host's copy of it) shows the award the host
  * chose, moving on by itself unless the host stopped it (room-extras/award-step.ts); a phone steps through on its own.
  */
+/**
+ * Whether the game ends with the finale: its awards, or without any (none set, or nobody won one) the podium alone
+ * (owner, 14 Dec 2026), as long as there are players to rank.
+ */
+export const finaleShown = (state: RoomSnapshot) => state.view.status === 'FINISHED' && Boolean(state.view.awards?.length || state.players.length);
+
 export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; clockOffset?: number }) {
-  const t = useText(); const slides = state.view.awards ?? []; const [own, setOwn] = useState(0);
+  const t = useText(); const [own, setOwn] = useState(0);
+  // Without awards the finale is the podium alone: the winner's slide, drawn from the scores.
+  const podiumOnly = !state.view.awards?.length && finaleShown(state);
+  const slides: NonNullable<RoomSnapshot['view']['awards']> = podiumOnly ? [{ stat: 'winner', playerIds: [], value: '' }] : state.view.awards ?? [];
   const followsHost = state.role !== 'player';
   const shared = useAwardIndex(state, clockOffset);
   const at = followsHost ? shared : own; const setAt = setOwn;
@@ -118,32 +127,34 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
   // The author's own title for this award, or the game's text for its rule.
   const name = (entry: typeof slide) => entry.title ?? t(`stat.${entry.stat}` as TextKey);
   const players = slide.playerIds.map(id => state.players.find(player => player.id === id)).filter(player => player !== undefined);
-  // The winner's slide on the shared screen is the podium (board RTv_finale): the first three by points.
+  // The winner's slide on the shared screen (and the host's picture of it) is the podium (board RTv_finale): the first three by points.
   const totals = new Map(state.view.standings.map(row => [row.playerId, Number(row.amountMilli) / 1000]));
   const ranked = [...state.players].sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0) || a.displayName.localeCompare(b.displayName));
-  const podium = slide.stat === 'winner' && state.role === 'display' && ranked.length >= 2 && state.view.standings.length ? [ranked[1]!, ranked[0]!, ...(ranked[2] ? [ranked[2]] : [])] : null;
+  const podium = slide.stat === 'winner' && followsHost && ranked.length ? [ranked[1], ranked[0]!, ranked[2]].filter(player => player !== undefined) : null;
+  // A place counts ties: everyone with as many points shares it (nobody scored: all first).
+  const placeOf = (id: string) => 1 + ranked.filter(player => (totals.get(player.id) ?? 0) > (totals.get(id) ?? 0)).length;
   // A phone starts with your own result (board RPhone_finale): your place, what you won, your numbers.
   const self = state.role === 'player' ? state.players.find(player => player.id === state.selfPlayerId) : undefined;
   // Your place counts ties in your favour: everyone with as many points shares it.
-  const ownPlace = self && state.view.standings.length ? 1 + ranked.filter(player => (totals.get(player.id) ?? 0) > (totals.get(self.id) ?? 0)).length : 0;
+  const ownPlace = self ? placeOf(self.id) : 0;
   const won = self ? slides.filter(entry => entry.stat !== 'winner' && entry.playerIds.includes(self.id)) : [];
   return <section className={`finale${podium ? ' with-podium' : ''}`} aria-labelledby="finale-heading"
     onPointerDown={event => { startX.current = event.clientX; }}
     onPointerUp={event => { const from = startX.current; startX.current = null; if (from === null) return; const dx = event.clientX - from; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
-    <h2 id="finale-heading">{t('stat.title')}{slides.length > 1 && <span className="finale-heading-count"> · {x('awardOf', { current: Math.min(at, slides.length - 1) + 1, total: slides.length })}</span>}</h2>
+    <h2 id="finale-heading">{t(podiumOnly ? 'stat.podium' : 'stat.title')}{slides.length > 1 && <span className="finale-heading-count"> · {x('awardOf', { current: Math.min(at, slides.length - 1) + 1, total: slides.length })}</span>}</h2>
     {self && ownPlace > 0 && <div className="finale-own">
-      <span className="finale-own-icon" aria-hidden="true"><Icon name="trophy" size={72} /></span>
+      <span className="finale-own-icon" aria-hidden="true"><Icon name={ownPlace === 1 ? 'trophy' : 'medal'} size={72} /></span>
       <p className="finale-own-title">{translate('room', 'youCame', { place: ordinal(ownPlace) })}</p>
       <p className="finale-own-sub">{won.length === 1 ? `${translate('room', 'youWon', { award: name(won[0]!) })} ` : won.length > 1 ? `${translate('room', 'youWonMany', { count: won.length })} ` : ''}{translate('room', 'niceGame', { name: self.displayName })}</p>
       <dl className="finale-own-stats"><div><dd>{(totals.get(self.id) ?? 0).toLocaleString('en')}</dd><dt>{translate('room', 'statPoints')}</dt></div>
         <div><dd>{ordinal(ownPlace)}</dd><dt>{translate('room', 'statPlace', { count: ranked.length })}</dt></div>
         <div><dd>{won.length}</dd><dt>{translate('room', 'statAwards')}</dt></div></dl>
     </div>}
-    {podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
+    {podiumOnly && !podium ? null : podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
       <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>
         <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>
       <p className="finale-podium-title">{translate('room', 'winnersOf', { title: state.view.title })}</p>
-      <ol>{podium.map(player => { const place = ranked.indexOf(player) + 1;
+      <ol>{podium.map(player => { const place = placeOf(player.id);
         return <li key={player.id} data-place={place}><Avatar look={player.look} size={place === 1 ? 104 : 84} /><strong>{player.displayName}</strong>
           <span className="finale-podium-points">{translate('room', 'pointsN', { points: (totals.get(player.id) ?? 0).toLocaleString('en') })}</span><span className="finale-podium-step">{place}</span></li>; })}</ol>
     </div> : <div className="finale-slide" key={at} aria-live="polite">

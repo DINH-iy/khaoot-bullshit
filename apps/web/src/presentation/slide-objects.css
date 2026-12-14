@@ -52,9 +52,14 @@
 [data-spacer] { visibility: hidden; pointer-events: none; user-select: none; max-width: 100%; overflow: hidden; }
 
 /* On a question's board layout the head line (round chip, answered count, clock) stays readable: a question placed by
-   hand never starts above it (40 margin + 66 head + 22 gap = 128 of the board's 810 units). Same rule in the room and on
-   the editor's canvas, also while dragging. */
+   hand never starts above it (40 margin + 66 head + 22 gap = 128 of the board's 810 units). Same rule in the room, on
+   the editor's canvas (also while dragging) and in its read-only previews (Look & feel). */
 .room.q-screen .scene-positioned-text-box:has(> h2#stage-heading),
-.tv-screen[data-question] .scene-positioned-text-box:has([data-text-box-key="promptStyle"]) {
+.tv-screen[data-question] .scene-positioned-text-box:is(:has([data-text-box-key="promptStyle"]), [data-question-text]) {
   translate: -50% max(-50%, calc((128 - var(--slide-y, 50) * 8.1) * var(--qu)));
+}
+/* …and has the board's question size, as on the editor's canvas (scene.css, .canvas-main-text): 44 units, 800, 1.15. */
+.room.q-screen .scene-positioned-text-box > h2#stage-heading.scene-slide-text,
+.tv-screen[data-question] .scene-positioned-text-box[data-question-text] > .scene-slide-text {
+  --slide-text-weight: 800; font-weight: var(--slide-text-weight); font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); line-height: 1.15;
 }

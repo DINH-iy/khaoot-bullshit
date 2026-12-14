@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PlaceholderButton } from '../../controls/placeholder-menu.js';
 import { createPortal } from 'react-dom';
-import { MAX_SCENE_TEXT_LINES, MAX_SLIDE_IMAGES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_SIZES, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_WRAPS, type AnswerOption, type SceneTextStyle } from '@party/contracts';
+import { MAX_SCENE_TEXT_LINES, MAX_SCENE_TEXT_SCALE, MIN_SCENE_TEXT_SCALE, MAX_SLIDE_IMAGES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_SIZES, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_WRAPS, type AnswerOption, type SceneTextStyle } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { Icon } from '../../../presentation/icons.js';
 import { ColorPicker } from '../../../ui/color-picker.js';
@@ -87,9 +87,9 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
         onChange={value => onFormat({ font: (value || undefined) as SceneTextStyle['font'] })}
         options={[{ value: '', label: boxes('followTheme') }, ...SCENE_TEXT_FONTS.map(value => ({ value, label: fonts(fontNames[value]) }))]} />
       <span className="canvas-tool-group" role="group" aria-label={t('size')}>
-        <button type="button" aria-label={t('smaller')} disabled={scale <= 50} onClick={() => onFormat({ scale: Math.max(50, scale - SCALE_STEP) })}><Icon name="minus" size={14} /></button>
+        <button type="button" aria-label={t('smaller')} disabled={scale <= MIN_SCENE_TEXT_SCALE} onClick={() => onFormat({ scale: Math.max(MIN_SCENE_TEXT_SCALE, scale - SCALE_STEP) })}><Icon name="minus" size={14} /></button>
         <output aria-live="polite">{scale}%</output>
-        <button type="button" aria-label={t('larger')} disabled={scale >= 200} onClick={() => onFormat({ scale: Math.min(200, scale + SCALE_STEP) })}><Icon name="plus" size={14} /></button>
+        <button type="button" aria-label={t('larger')} disabled={scale >= MAX_SCENE_TEXT_SCALE} onClick={() => onFormat({ scale: Math.min(MAX_SCENE_TEXT_SCALE, scale + SCALE_STEP) })}><Icon name="plus" size={14} /></button>
       </span>
       <span className="canvas-tool-group"><CharacterFlags compact format={format} onFormat={onFormat} /></span>
       <ColorPicker className="canvas-selection-color" opaque label={boxes('color')} value={format.color ?? '#ffffff'} onChange={color => onFormat({ color })}>

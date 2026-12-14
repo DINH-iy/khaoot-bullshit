@@ -4,14 +4,14 @@ import { PhoneMenuIconsSchema } from './phone-menu.js';
 import { z } from 'zod';
 import { HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHeadViewSchema } from './head-to-head.js';
 import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
-import { MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema } from './minigames/shared/catalog.js';
+import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, type MinigameKey } from './minigames/shared/catalog.js';
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
 import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
 import { SlideImagesSchema } from './slide-images.js';
 import { GameKeySchema } from './game-key.js';
-import { ScenePrimaryTextPlacementSchema, SceneTextBoxPlacementSchema, SceneTextMarksSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema } from './scene-text.js';
+import { RoundPartsSchema, ScenePrimaryTextPlacementSchema, SceneTextBoxPlacementSchema, SceneTextMarksSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema } from './scene-text.js';
 import { MediaLayoutSchema, PublicMusicSchema, PublicSceneMediaSchema, YouTubeClipSchema } from './media.js';
 
 /** How team captains are picked: assigned (by the host, else at random) or elected by their teammates. */
@@ -86,6 +86,14 @@ export const MAX_ANSWER_LABEL_LENGTH = 240;
 /** Lengths that still read well on the shared screen: the editor counts against them and warns past them (owner, 11 Dec 2026). */
 export const SOFT_QUESTION_LENGTH = 120;
 export const SOFT_ANSWER_LENGTH = 75;
+/**
+ * A Round scene's graphic besides the standard turning beams (absent): curtains opening on a spotlight, the number slammed
+ * in, a neon sign, an old film countdown; and three for the occasion, in their own colours: Christmas (snow and lights),
+ * New Year's Eve (fireworks at midnight) and a birthday (bunting, balloons and confetti).
+ */
+export const ROUND_GRAPHICS = ['spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday'] as const;
+export const RoundGraphicSchema = z.enum(ROUND_GRAPHICS);
+export type RoundGraphic = z.infer<typeof RoundGraphicSchema>;
 export const ChoiceOptionSchema = z.object({ key: GameKeySchema, label: z.string().trim().min(1).max(MAX_ANSWER_LABEL_LENGTH) }).strict();
 export const MIN_ANSWER_WIDTH_PERCENT = 8;
 export const MIN_ANSWER_HEIGHT_PERCENT = 5;
@@ -230,6 +238,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('answers.card'), stageRunId: GameIdSchema, submissionId: GameIdSchema, skipped: z.boolean().optional(), named: z.literal(true).optional() }).strict(),
   // The host skips the round card of a scene that starts a new round.
   z.object({ ...hostEnvelope, type: z.literal('stage.skipRoundCard'), stageRunId: GameIdSchema }).strict(),
+  // A minigame draw in one scene: the host draws a game (`index` absent: at random) or picks one (`index`: its place in the draw).
+  z.object({ ...hostEnvelope, type: z.literal('stage.draw'), stageRunId: GameIdSchema, index: z.number().int().min(0).max(7).optional() }).strict(),
   // Takes back the host's latest Close answers, Reveal or Next (`stepCommandId`: that step's commandId), within
   // UNDO_SECONDS and only while nothing else happened since. Points it gave are taken back with new score entries.
   z.object({ ...hostEnvelope, type: z.literal('stage.undo'), stepCommandId: GameIdSchema }).strict(),
@@ -279,6 +289,9 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // Concurrent players do not depend on a global session revision. The stage ID
   // binds the answer to its original stage, including after a reconnect.
   z.object({ ...envelope, type: z.literal('submission.submit'), stageRunId: GameIdSchema, value: SubmissionValueSchema }).strict(),
+  // A choice tapped but not sent yet (a room without Save on tap): the server keeps it, and counts it as the answer
+  // if the round closes before it is sent. Only the player's own latest pick is kept; it is never shown to anyone.
+  z.object({ ...envelope, type: z.literal('submission.pick'), stageRunId: GameIdSchema, choiceKey: GameKeySchema }).strict(),
   // A player changes their own look (character parts only), at any time.
   z.object({ ...envelope, type: z.literal('player.look'), look: PlayerLookSchema }).strict(),
   // The host takes away a player's photo or drawn picture (the character stays).
@@ -291,6 +304,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('wheel.spin'), stageRunId: GameIdSchema }).strict(),
   // The host closes the spun wheel on every screen: its result stays up until then (the result stays in the corner).
   z.object({ ...hostEnvelope, type: z.literal('wheel.close'), stageRunId: GameIdSchema }).strict(),
+  // The host clears the last wheel result (the note in the corner) from every screen; the next spin brings a new one.
+  z.object({ ...hostEnvelope, type: z.literal('wheel.clear'), stageRunId: GameIdSchema }).strict(),
   // A duel: the host picks the two duelists (when the scene lets the host pick, or again before anyone bets),
   // and later the winner, which pays the winner, the loser's place and every right bet at once.
   z.object({ ...hostEnvelope, type: z.literal('duel.pick'), stageRunId: GameIdSchema, playerIds: z.tuple([GameIdSchema, GameIdSchema]) }).strict(),
@@ -319,7 +334,7 @@ export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
 export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.reveal', 'stage.nextResult', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),
@@ -445,9 +460,12 @@ export const StageTeamsSchema = z.object({
 // A route choice as a screen sees it. Never contains where routes lead, later
 // scenes or the tie rules. Players see counts only as the game allows, and the
 // decision only once the host announces it; the host sees everything at once.
+const DrawGameSchema = z.enum(MINIGAME_KEYS as [MinigameKey, ...MinigameKey[]]);
 export const PublicRouteSchema = z.object({
   // `draw`: a minigame draw; nobody votes and the server draws one route at random. `random`: a party choice left to chance, the same without the draw's show.
   method: z.enum(['players', 'captains', 'host', 'draw', 'random']), options: z.array(ChoiceOptionSchema).min(2).max(8), canVote: z.boolean(),
+  // A minigame draw: the minigame each option leads to (null: not a minigame), so the cards show the game's cover.
+  games: z.array(DrawGameSchema.nullable()).max(8).optional(),
   counts: z.array(z.object({ optionKey: GameKeySchema, count: z.number().int().min(0) }).strict()).nullable(),
   pending: z.enum(['tie', 'no-votes', 'host']).nullable(), leaders: z.array(GameKeySchema).nullable(),
   // `at`: when a draw was made (draws only), so all screens play its animation together.
@@ -508,10 +526,11 @@ export const PublicStageSchema = z.object({
   hostClock: z.literal(true).optional(), clockWaitMs: z.number().int().min(1).optional(),
   // The round this scene plays in (numbered along the path played; absent before the first round), and while a scene that
   // starts it opens, until when its round card shows (server clock).
-  round: z.object({ number: z.number().int().min(1), name: z.string().min(1).max(40).optional(), final: z.literal(true).optional() }).strict().optional(), roundCardUntil: z.string().datetime().optional(),
-  // A Round scene (the round's intro): shown in the standard round graphic, or `style: 'own'` as an ordinary info scene;
+  round: z.object({ number: z.number().int().min(1), name: z.string().min(1).max(40).optional(), final: z.literal(true).optional(), chip: z.literal(false).optional() }).strict().optional(), roundCardUntil: z.string().datetime().optional(),
+  // A Round scene (the round's intro): shown in a round graphic (`graphic`, the turning beams when absent), or `style: 'own'` as an ordinary info scene
+  // (`backdrop`: over the graphic's background);
   // `number: false` leaves the big number out; `final`: shown as the final round; `auto`: it moves on by itself when its countdown ends.
-  roundIntro: z.object({ style: z.literal('own').optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional() }).strict().optional(),
+  roundIntro: z.object({ style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional() }).strict().optional(),
   // Progress is public; what was answered is not.
   submittedCount: z.number().int().min(0), eligibleCount: z.number().int().min(0),
   // Who has answered so far, in the order the answers came in (players only; absent in older views and where a team answers as one).
@@ -529,7 +548,9 @@ export const PublicStageSchema = z.object({
   // “how to play” from the game's texts) and who has tapped “Got it”.
   // The intro may also show the points at stake and a picture; `screenOnly`: only the shared screen shows it,
   // phones wait without “Got it” (all optional: absent in older views).
-  explain: z.object({ text: z.string().max(1000).nullable(), readyIds: z.array(GameIdSchema),
+  // `auto`: the Ready moment of a minigame (game kit): play starts by itself when everyone is ready or at the stage's
+  // deadline (15 s, paused with the room), and the host may start it sooner.
+  explain: z.object({ text: z.string().max(1000).nullable(), readyIds: z.array(GameIdSchema), auto: z.literal(true).optional(),
     points: StakePointsSchema.optional(), picture: PublicSceneMediaSchema.optional(), screenOnly: z.boolean().optional() }).strict().nullable(),
   route: PublicRouteSchema.nullable(),
   // The scene's picture, video or song from the media library (absent in older views).
@@ -552,6 +573,11 @@ export const PublicStageSchema = z.object({
   graphPlayback: GraphPlaybackSchema.optional(),
   resultCards: z.object({ mode: ResultCardsSchema, revealedAt: z.string().datetime(), index: z.number().int().min(0) }).strict().optional(),
   minigame: PublicMinigameSchema.nullable(),
+  // A minigame draw in one scene: the games in it, and once drawn which one, when (server clock, so every screen runs the
+  // same shuffle), until when the draw stays on screen before the game's Ready moment, and whether the host picked it.
+  // While nothing is drawn yet `minigame` is null (the game is not known) and `deadlineAt` is when the timer draws.
+  minigameDraw: z.object({ games: z.array(DrawGameSchema).min(2).max(8),
+    drawn: z.object({ index: z.number().int().min(0).max(7), at: z.string().datetime().nullable(), until: z.string().datetime().nullable(), chosen: z.literal(true).optional() }).strict().nullable() }).strict().optional(),
   duel: PublicDuelSchema.nullable(),
   // True when a later vote shows these answers without names; they are revealed by that vote.
   revealAfterVote: z.boolean(),
@@ -572,6 +598,8 @@ export const FinaleSlideSchema = z.object({ stat: z.enum(AWARD_RULES), title: z.
 // The wheel of fortune as screens see it: a spin on the current scene (with every entry, to draw the wheel),
 // and the last result, which stays in a corner until the next spin or until a scene clears it. `ready`: the wheel this
 // scene spins, before its spin, for the shared screen to show standing still (as the editor shows it).
+/** How long a wheel result stays in the corner after its scene: `once` (only that scene) or `round` (until the next round); else until the host clears it. */
+export const WHEEL_NOTES = ['once', 'round'] as const;
 export const WheelViewSchema = z.object({
   canSpin: z.boolean(),
   ready: z.object({ title: z.string(), entries: z.array(z.string()), colors: z.array(ColorSchema).max(8).optional() }).strict().nullable().optional(),
@@ -586,6 +614,8 @@ export const SessionViewSchema = z.object({
   // Lets a device show a countdown against the server clock, not its own.
   serverTime: z.string().datetime(),
   ownSubmission: z.object({ id: GameIdSchema, value: SubmissionValueSchema }).strict().nullable(),
+  // A revealed minigame: this player's best ever result in it (live rooms, people with an account; absent otherwise).
+  ownBest: z.number().int().optional(),
   // Only revealed-stage scores and host corrections are visible; awards on an open or unrevealed stage are private.
   standings: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()),
   // What the last revealed round that gave points gave each player: the “+850” and the ↑1 on a scoreboard

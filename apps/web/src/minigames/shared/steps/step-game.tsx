@@ -22,8 +22,30 @@ export interface StepRenderer {
   board?(side: StepSideView, settings: MinigameSettings, mine: boolean): ReactNode;
   /** What is at stake under a step's question (icons, with words for screen readers), from the side's view when there is one. */
   stake?(step: number, settings: MinigameSettings, view?: unknown): ReactNode;
+  /**
+   * Its own controls instead of the question and option buttons (Speed run's arrow pad): `options` are the moves open
+   * now, `seed` is the same for this player all round, `startsAt` the server time play began (`offset`: server minus device),
+   * `own` what only this side sees, `sides` every side (who has chosen), `step` the side's step, `team` its team name and
+   * `note` who taps for the team (shown under the controls); with a captain the others see the controls greyed.
+   */
+  controls?(props: StepControlProps): ReactNode;
+  /** The controls draw the side's own board while it plays (Lucky doors: the doors are the buttons). */
+  controlsShowBoard?: boolean;
   /** A move besides the option buttons (Galgje: guessing the whole word), under them. */
   extra?(props: { view: unknown; settings: MinigameSettings; disabled: boolean; onChoose: (option: string) => void }): ReactNode;
+  /** The shared screen's own layout while the sides play (Galgje: a card per player), instead of the list of sides. */
+  screen?(props: StepScreenProps): ReactNode;
+}
+
+/** What a game's shared-screen layout gets: every side, the round's settings, and the room for names and faces. */
+export interface StepScreenProps { state: RoomSnapshot; sides: readonly StepSideView[]; settings: MinigameSettings; now: number }
+
+export interface StepControlProps {
+  options: readonly string[]; view: unknown; own: unknown; sides: readonly StepSideView[]; step: number; team: string | null; note: string | null;
+  /** In a team vote, after this phone voted: the votes per option so far (the controls show them, greyed). */
+  votes: readonly { option: string; count: number }[] | null;
+  settings: MinigameSettings; disabled: boolean;
+  onChoose: (option: string) => void; seed: string; startsAt: number; offset: number;
 }
 
 export function StepChoices({ renderer, options, view, settings, disabled, onChoose }: {
@@ -35,6 +57,7 @@ export function StepChoices({ renderer, options, view, settings, disabled, onCho
       onClick={() => onChoose(option)}>{renderer.label(option, view, settings)}</button>)}</div>;
 }
 
+const formatLeft = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 const nameOf = (state: RoomSnapshot, playerId: string | null) => state.players.find(player => player.id === playerId)?.displayName ?? translate('controls', 'someone');
 
 /** Who may tap the move for this side now: anyone, the captain, or (in a vote) everyone who has not voted yet. */
@@ -70,17 +93,31 @@ export function StepPhone({ state, stage, offset, canPlay, disabled, onMove }: {
   const who = canMove(state, stage, side, steps.decides);
   const left = side.voteEndsAt ? Math.max(0, Math.ceil((Date.parse(side.voteEndsAt) - now) / 1000)) : null;
   const team = stage.teams?.teams.find(entry => entry.teamId === side.teamId);
+  const captainId = side.teamId === null ? null : steps.decides === 'captain' ? side.captainId : stage.teams?.answers === 'captain' ? team?.captainId ?? null : null;
+  const teamNote = captainId === null ? null : captainId === me ? c('youTapForTeam') : c('captainTaps', { name: nameOf(state, captainId) });
   const total = team?.memberIds.length ?? 1; const counted = side.votes.reduce((sum, vote) => sum + vote.count, 0);
-  return <div className={`step-phone step-${game}`}>{head}
+  const controls = renderer.controls && (who !== 'voted' || renderer.controlsShowBoard) ? renderer.controls({ options: side.options, view: side.view, own: side.own, sides: steps.sides, step: side.step,
+    team: side.teamId ? side.name : null, note: teamNote, votes: who === 'voted' ? side.votes : null, settings, disabled: disabled || who === 'captain' || who === 'voted', offset,
+    onChoose: option => onMove(side.step, option), seed: `${stage.id}:${me ?? ''}`, startsAt: starts ?? now }) : null;
+  // Board Mg_doorsTeam: after voting, the doors stay with the votes under them and a panel at the bottom.
+  if (controls && who === 'voted') return <div className={`step-phone step-${game}`}>
+    <div className="step-question">{controls}
+      <div className="step-vote-panel" role="status">
+        <p><strong><Icon name="vote" size={16} /> {c('teamVotes', { team: side.name })}</strong><strong>{c('votedOf', { count: counted, total })}{left !== null && <> · {formatLeft(left)}</>}</strong></p>
+        <p className="step-vote-panel-note">{c('mostVotesWins')}</p>
+        <button type="button" className="step-decide" disabled={disabled} onClick={() => onMove(side.step, side.options![0]!, true)}>{c('decide')}</button>
+      </div>
+    </div>{others}</div>;
+  return <div className={`step-phone step-${game}`}>{renderer.controlsShowBoard ? null : head}
     <div className="step-question">
-      <p className="step-ask">{renderer.question(side.view, side.step, settings)}</p>
-      {renderer.stake && <div className="step-stake">{renderer.stake(side.step, settings, side.view)}</div>}
-      {who === 'captain' ? <p className="wait-note step-icon-line"><Icon name="crown" size={16} /> {c('captain', { name: nameOf(state, steps.decides === 'captain' ? side.captainId : team?.captainId ?? null) })}</p>
+      {!renderer.controls && <p className="step-ask">{renderer.question(side.view, side.step, settings)}</p>}
+      {!renderer.controls && renderer.stake && <div className="step-stake">{renderer.stake(side.step, settings, side.view)}</div>}
+      {who === 'captain' && !renderer.controls ? <p className="wait-note step-icon-line"><Icon name="crown" size={16} /> {c('captain', { name: nameOf(state, steps.decides === 'captain' ? side.captainId : team?.captainId ?? null) })}</p>
         : <>
           {who === 'vote' && <p className="step-vote-note step-icon-line"><Icon name="vote" size={16} /> {c('teamVote')}{left !== null && <> · <Icon name="timer" size={16} /> {c('leftSeconds', { seconds: left })}</>}</p>}
-          {who !== 'voted' && <StepChoices renderer={renderer} options={side.options} view={side.view} settings={settings} disabled={disabled}
-            onChoose={option => onMove(side.step, option)} />}
-          {who !== 'voted' && renderer.extra?.({ view: side.own ?? side.view, settings, disabled, onChoose: option => onMove(side.step, option) })}
+          {who !== 'voted' && (controls ?? <StepChoices renderer={renderer} options={side.options} view={side.view} settings={settings} disabled={disabled}
+            onChoose={option => onMove(side.step, option)} />)}
+          {who !== 'voted' && who !== 'captain' && renderer.extra?.({ view: side.own ?? side.view, settings, disabled, onChoose: option => onMove(side.step, option) })}
           {who === 'voted' && <div className="step-votes" role="status">
             <p className="step-icon-line"><span aria-hidden="true">✓</span> {c('voted', { count: counted, total })}{left !== null && <> · <Icon name="timer" size={16} /> {c('leftSeconds', { seconds: left })}</>}</p>
             <ul className="step-split">{[...side.options, ...side.votes.map(vote => vote.option).filter(option => !side.options!.includes(option))].map(option => { const count = side.votes.find(vote => vote.option === option)?.count ?? 0;
@@ -118,6 +155,7 @@ export function StepScreen({ state, stage, offset }: { state: RoomSnapshot; stag
     {!repeatingTitle && <p className="mg-name">{title}</p>}
     {state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p>
       : game === 'speed-run' && now < start ? <p className="mg-big" role="timer" aria-label={c('starts')}>{Math.ceil((start - now) / 1000)}</p>
-      : steps && <StepSides state={state} game={game} settings={settings} sides={steps.sides} now={now} />}
+      : steps && (STEP_RENDERERS[game]?.screen?.({ state, sides: steps.sides, settings, now })
+        ?? <StepSides state={state} game={game} settings={settings} sides={steps.sides} now={now} />)}
   </div>;
 }

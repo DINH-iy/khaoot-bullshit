@@ -442,7 +442,7 @@
 .finale-icon .app-icon { width: clamp(56px, calc(12 * var(--vw, 1vw)), 110px); height: clamp(56px, calc(12 * var(--vw, 1vw)), 110px); }
 .room .finale .finale-stat { color: var(--r-muted); font-family: var(--r-font); font-size: clamp(.95rem, calc(2.4 * var(--vw, 1vw)), 1.4rem); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .room .finale .finale-value { color: var(--r-muted); font-weight: 400; }
-.finale-heading-count { font-variant-numeric: tabular-nums; }
+.finale-heading-count { font-variant-numeric: tabular-nums; white-space: pre; }
 .room .finale-dots { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .room .finale-dots :is(button, li) { display: inline-flex; align-items: center; width: auto; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: 13px; font-weight: 600; }
 .room .finale-dots :is(button[aria-pressed=true], li[aria-current=true]) { background: var(--r-text); color: var(--r-bg2, #111); }

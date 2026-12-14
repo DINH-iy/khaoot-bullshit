@@ -50,3 +50,9 @@
 
 .graph-replay-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
 .room .graph-replay-controls button { min-height: 40px; padding: .35rem .7rem; font-size: .85em; }
+/* Board Mg_graph: the chart fills the middle, the reading under it, Redraw and Lock in my line pinned at the bottom. */
+.room .mg-field.graph-phone { display: flex; gap: 10px; }
+.graph-phone .mg-field-area > .graph-controller { width: 100%; }
+.room .graph-phone .graph-reading { min-block-size: 2.4em; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.room .graph-phone .actions { grid-template-columns: 2fr 5fr; gap: 10px; }
+.room .graph-phone .graph-redraw { min-height: 58px; margin: 0; border: 0; border-radius: 18px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; font-size: calc(17px * var(--r-scale, 1)); font-weight: 800; box-shadow: none; }

@@ -30,3 +30,34 @@
 .hangman-word-guess button { min-height: 44px; }
 .hangman-word-guess small { grid-column: 1 / -1; color: var(--r-muted); }
 .hangman-missed.words { letter-spacing: .04em; }
+
+/* Playing on the phone (board Mg_hangman): the gallows beside the count, the word big and centred, the keyboard at the bottom. */
+.hangman-board.mine { display: grid; gap: 28px; justify-items: stretch; margin-bottom: 0; }
+.hangman-head { display: flex; align-items: center; gap: 28px; text-align: start; }
+.hangman-board.mine .hangman-count { color: var(--r-text, inherit); font-size: calc(16px * var(--r-scale, 1)); }
+.hangman-board.mine .hangman-missed { text-decoration: none; letter-spacing: 0; font-weight: 500; font-size: calc(14px * var(--r-scale, 1)); }
+.hangman-board.mine .hangman-word { justify-content: center; gap: 8px; }
+.hangman-board.mine .hangman-tile { flex: 0 1 46px; height: 52px; font-size: calc(36px * var(--r-scale, 1)); border-bottom-width: 3px; }
+.hangman-board.mine .hangman-gallows:not(.small) circle:not(.todo), .hangman-board.mine .hangman-gallows:not(.small) path:nth-child(n+7):not(.todo) { color: #f87171; stroke: #f87171; }
+.hangman-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.room .hangman-key { min-height: 48px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--r-surface-2, rgb(255 255 255 / .08)); color: inherit; font-size: 17px; font-weight: 800; box-shadow: none; }
+.room .hangman-key:disabled { opacity: 1; color: var(--r-muted); }
+.room .hangman-key.is-found { background: color-mix(in srgb, #22c55e 22%, transparent); }
+.room .hangman-key.is-wrong { background: color-mix(in srgb, #ef4444 22%, transparent); }
+.room .step-hangman .hangman-word-open { width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: 14px; background: var(--r-surface-2, rgb(255 255 255 / .08)); font-weight: 700; }
+/* Board MgTv_hangman: the word's length, then a card per side in three columns. */
+.hangman-screen { display: flex; flex-direction: column; gap: calc(20 * var(--qu, 1px)); width: 100%; flex: 1; min-height: 0; }
+.hangman-screen-note { margin: 0; text-align: center; font-size: calc(22 * var(--qf, 1px)); color: var(--r-muted); }
+.hangman-cards { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(calc(64 * var(--qu, 1px)), calc(112 * var(--qu, 1px))); align-content: center; gap: calc(12 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
+.hangman-cards[data-count="1"] { grid-template-columns: minmax(0, calc(420 * var(--qu, 1px))); justify-content: center; }
+.hangman-cards[data-count="2"], .hangman-cards[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hangman-card { display: flex; align-items: center; gap: calc(14 * var(--qu, 1px)); min-width: 0; padding: 0 calc(18 * var(--qu, 1px)); border-radius: calc(18 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }
+.hangman-card.is-out { opacity: .45; }
+.hangman-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(6 * var(--qu, 1px)); }
+.hangman-card-name { overflow: hidden; font-size: calc(18 * var(--qf, 1px)); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.hangman-lives { display: flex; gap: calc(3 * var(--qu, 1px)); }
+.hangman-lives > span { flex: 1; height: calc(6 * var(--qu, 1px)); border-radius: calc(3 * var(--qu, 1px)); background: color-mix(in srgb, var(--r-text) 14%, transparent); }
+.hangman-lives > .is-wrong { background: var(--r-bad, #e8505b); }
+.hangman-card-state { flex: none; font-size: calc(15 * var(--qf, 1px)); font-weight: 800; color: var(--r-muted); }
+.hangman-card-state.is-solved { color: var(--r-ok); }
+.hangman-card-state.is-out { color: var(--r-bad, #e8505b); }

@@ -142,3 +142,7 @@
 .brick-map-card-head > span { display: grid; flex: 1; min-width: 0; }
 .brick-map-card-head small { color: var(--ui-muted, #71717a); }
 .brick-map-card .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Board Mg_brick: hearts and the bricks left above the field, the hint under it. */
+.brick-hearts { display: inline-flex; gap: 2px; font-size: 16px; }
+.brick-left { margin-inline-start: auto; color: var(--r-muted); font-weight: 700; }
+.room .brick-help { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }

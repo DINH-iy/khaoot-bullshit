@@ -133,15 +133,19 @@ export const TrimAudioSchema = z.object({
  */
 const AudioRefSchema = z.object({ id: z.uuid(), kind: z.literal('audio') }).strict();
 export const SCENE_MUSIC_MODES = ['keep', 'play', 'quiet', 'stop'] as const;
-export const MusicMixSchema = z.object({ background: z.number().int().min(0).max(100), scene: z.number().int().min(0).max(100) }).strict();
+// The mixer (step 6.5): a muted track stays silent in the room; the background's volume points run over the scene's seconds
+// (from the scene opening) and multiply its level.
+const volumeEnvelopeOf = () => z.array(z.object({
+  time: z.number().min(0).max(86400), gain: z.number().min(0).max(1), curve: z.number().min(-100).max(100).optional(),
+}).strict()).min(1).max(128).refine(points => points.every((point, i) => !i || point.time > points[i-1]!.time), 'Volume points must be in time order');
+export const MusicMixSchema = z.object({ background: z.number().int().min(0).max(100), scene: z.number().int().min(0).max(100),
+  backgroundMuted: z.literal(true).optional(), sceneMuted: z.literal(true).optional(), backgroundEnvelope: volumeEnvelopeOf().optional() }).strict();
 export type MusicMix = z.infer<typeof MusicMixSchema>;
 export const MusicStartSchema = z.enum(['scene', 'question', 'reveal']);
 export const MusicEndSchema = z.enum(['closed', 'reveal', 'next']);
 export const MusicTimingSchema = z.object({ start: MusicStartSchema, end: MusicEndSchema }).strict()
   .refine(({ start, end }) => start !== 'reveal' || end === 'next', 'A song that starts at the reveal must end on the next scene');
-const volumeEnvelope = z.array(z.object({
-  time: z.number().min(0).max(86400), gain: z.number().min(0).max(1), curve: z.number().min(-100).max(100).optional(),
-}).strict()).min(1).max(128).refine(points => points.every((point, i) => !i || point.time > points[i-1]!.time), 'Volume points must be in time order');
+const volumeEnvelope = volumeEnvelopeOf();
 export const SceneSongClipSchema = z.object({
   start: z.number().min(0).max(86400), end: z.number().positive().max(86400).optional(),
   fadeIn: z.number().min(0).max(120).optional(), fadeOut: z.number().min(0).max(120).optional(), loop: z.boolean().optional(),
@@ -156,14 +160,25 @@ const SequenceTrackSchema = AudioRefSchema.extend({ ...placement, gapBefore, cli
 export const GameMusicSchema = z.object({ tracks: z.array(SequenceTrackSchema).min(1).max(30),
   shuffle: z.boolean().optional(), fade: z.boolean().optional() }).strict();
 export type GameMusic = z.infer<typeof GameMusicSchema>;
+/**
+ * Sound tracks (the mixer, step 6.5): sounds from the library an author places on the scene's timeline, each track with
+ * its own volume. A clip plays `at` seconds after the scene opens, over the music, once.
+ */
+export const SOUND_TRACKS_MAX = 6;
+export const SOUND_CLIPS_MAX = 12;
+const SoundClipSchema = AudioRefSchema.extend({ at: z.number().min(0).max(3600), clip: SceneSongClipSchema.optional() }).strict();
+export const SoundTrackSchema = z.object({ name: z.string().trim().min(1).max(40), volume: z.number().int().min(0).max(100), muted: z.literal(true).optional(),
+  clips: z.array(SoundClipSchema).min(1).max(SOUND_CLIPS_MAX) }).strict();
+export type SoundTrack = z.infer<typeof SoundTrackSchema>;
+const sounds = { sounds: z.array(SoundTrackSchema).min(1).max(SOUND_TRACKS_MAX).optional() };
 export function musicMixDefaults(mode: typeof SCENE_MUSIC_MODES[number]): MusicMix {
   return { background: mode === 'keep' ? 100 : mode === 'quiet' ? 30 : 0, scene: 100 };
 }
 export const SceneMusicSchema = z.discriminatedUnion('mode', [
-  z.object({ mode: z.literal('keep'), mix: MusicMixSchema.optional() }).strict(),
-  z.object({ mode: z.literal('play'), track: AudioRefSchema, mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), sequence: z.array(SequenceTrackSchema).min(1).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional() }).strict(),
-  z.object({ mode: z.literal('quiet'), mix: MusicMixSchema.optional() }).strict(),
-  z.object({ mode: z.literal('stop') }).strict(),
+  z.object({ mode: z.literal('keep'), mix: MusicMixSchema.optional(), ...sounds }).strict(),
+  z.object({ mode: z.literal('play'), track: AudioRefSchema, mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), sequence: z.array(SequenceTrackSchema).min(1).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional(), ...sounds }).strict(),
+  z.object({ mode: z.literal('quiet'), mix: MusicMixSchema.optional(), ...sounds }).strict(),
+  z.object({ mode: z.literal('stop'), ...sounds }).strict(),
 ]);
 export type SceneMusic = z.infer<typeof SceneMusicSchema>;
 // `title` and `credit` show on the shared screen when the song starts (a CC BY song must be credited).
@@ -171,7 +186,10 @@ const PublicAudioSchema = z.object({ id: z.uuid(), url: z.string().regex(/^\/api
 /** What the room's music player needs: the playlist, and what the current scene does with it. */
 export const PublicMusicSchema = z.object({
   playlist: z.array(PublicAudioSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional() })),
-  scene: z.object({ mode: z.enum(SCENE_MUSIC_MODES), track: PublicAudioSchema.nullable(), mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), sequence: z.array(PublicAudioSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional() })).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional() }).strict(),
+  scene: z.object({ mode: z.enum(SCENE_MUSIC_MODES), track: PublicAudioSchema.nullable(), mix: MusicMixSchema.optional(),
+    sounds: z.array(SoundTrackSchema.extend({ clips: z.array(PublicAudioSchema.extend({ at: z.number().min(0).max(3600), clip: SceneSongClipSchema.optional() })).min(1).max(SOUND_CLIPS_MAX) })).max(SOUND_TRACKS_MAX).optional(),
+    // The host changed this scene's mix in this room (the mixer): what plays is the room's, not the game's.
+    roomMix: z.literal(true).optional(), timing: MusicTimingSchema.optional(), sequence: z.array(PublicAudioSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional() })).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional() }).strict(),
   // The scene has its own video or song: the music plays quieter under it.
   duck: z.boolean(),
   shuffle: z.boolean().optional(), fade: z.boolean().optional(),

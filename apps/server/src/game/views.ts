@@ -3,7 +3,7 @@ import { introView, readExplain } from './explain.js';
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { MINIGAMES, pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -22,11 +22,14 @@ import { wheelView } from './show/wheel.js';
 import { finaleSlides } from './show/finale.js';
 import { minigameOutcome } from '../minigames/shared/outcome.js';
 import { allStages, locateRunStage } from './graph.js';
+import { minigameDrawView, routeGames } from './minigame-draw.js';
 import { routeView } from './routes/route-views.js';
 import { GameError, requireGame } from './errors.js';
 import type { Clock } from './timing.js';
 import { checkable, hostAnswers, publicVerdicts } from './scoring/verdicts.js';
 import { rankedGuesses } from './scoring/place-awards.js';
+import { bestFor } from '../minigames/shared/bests.js';
+import { roomSceneMix, sceneMusicMedia } from './scene-mixes.js';
 import { answerKeyFor, stageTeams, teamContext, teamStandings } from './teams/team-views.js';
 import { actorKey, authorize, EligibilitySchema, TrustedActorSchema, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
 
@@ -104,6 +107,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
       const judged = current && stageEntry && judging(stageEntry) ? await tx.stageJudgment.findMany({ where: { stageRunId: current.id }, select: { playerId: true }, orderBy: { playerId: 'asc' } }) : [];
       const revealed = Boolean(current?.revealedAt);
+      // A revealed minigame: the viewer's best ever in it (the phone's result shows it).
+      const ownBest = revealed && viewer && entry?.stage.kind === 'minigame' && session.mode === 'LIVE'
+        ? await bestFor(tx, (await tx.sessionPlayer.findFirst({ where: { id: viewer, sessionId: session.id }, select: { personId: true } }))?.personId ?? null, entry.stage.game) : null;
       // Judging criteria and who won each: the host sees them as given, everyone else once the round's results are shown.
       const criteria = current && stageEntry ? stageCriteria(stageEntry) : null;
       const criterionWins = criteria && (revealed || actor.data.role === 'host') ? await tx.scoreEntry.findMany({ where: { stageRunId: current!.id, kind: 'AWARD',
@@ -146,7 +152,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       }).filter(entry => entry !== null).sort((a, b) => order(a.submissionId) < order(b.submissionId) ? -1 : 1) : null;
       const totalsByAnswer = stageEntry?.kind === 'vote' && revealed ? ballotTally(stageEntry, submissions) : null;
       // A minigame shows its settings and start times while it runs; places (and what was behind each door) only once revealed.
-      const rules = stageEntry?.kind === 'minigame' ? minigameRules(stageEntry) : null;
+      // A minigame draw still waiting on its cards: which game it is stays on the server.
+      const draw = current && entry ? minigameDrawView(definition, current) : null;
+      const rules = stageEntry?.kind === 'minigame' && !(draw && !draw.drawn) ? minigameRules(stageEntry) : null;
       const run = rules && current ? readMinigameRun(current.presentation) : null;
       const dotRun = run?.dots;
       const graph = run?.graph;
@@ -176,6 +184,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         : rules.settings, relay, steps, ...(undercoverTable ? { undercover: { view: undercoverView(undercoverTable), ...(viewer && undercoverOwn(undercoverTable, viewer) ? { own: undercoverOwn(undercoverTable, viewer)! } : {}) } } : {}), startsAt: current?.status === 'ACTIVE' ? run?.startsAt ?? null : null, // GO is never sent ahead of time, so a phone cannot tap at a known moment.
         ...(run?.cutTarget === undefined ? {} : { cutTarget: run.cutTarget }),
         ...(rules.tiebreak === 'faster' ? { tiebreak: 'faster' as const } : {}),
+        ...(!rules.scoring && MINIGAMES[rules.game].better !== 'none' && rules.game !== 'relay-drawing' ? { placesMilli: (stageEntry ? stagePlaces(stageEntry) : null) ?? rules.placementMilli } : {}),
         ...(rules.scoring ? { scoring: rules.scoring } : {}),
         ...(run?.angleTarget === undefined ? {} : { angleTarget: run.angleTarget }),
         ...(graphChart ? { graph: { chart: graphChart, ...(ownGraphHue === undefined ? {} : { hue: ownGraphHue }) } } : {}),
@@ -224,20 +233,21 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,
           timerMs: 'durationMs' in entry.stage && typeof entry.stage.durationMs === 'number' ? entry.stage.durationMs : null,
           ...(round ? { round } : {}), ...(cardUntil ? { roundCardUntil: cardUntil } : {}),
-          ...(entry.stage.kind === 'info' && entry.stage.newRound ? { roundIntro: { ...(entry.stage.newRound.style ? { style: entry.stage.newRound.style } : {}), ...(entry.stage.newRound.number === false ? { number: false as const } : {}), ...(entry.stage.newRound.final ? { final: true as const } : {}), ...(entry.stage.newRound.auto ? { auto: true as const } : {}) } } : {}),
+          ...(entry.stage.kind === 'info' && entry.stage.newRound ? { roundIntro: { ...(entry.stage.newRound.style ? { style: entry.stage.newRound.style } : {}), ...(entry.stage.newRound.graphic ? { graphic: entry.stage.newRound.graphic } : {}), ...(entry.stage.newRound.parts && entry.stage.newRound.style !== 'own' ? { parts: entry.stage.newRound.parts } : {}), ...(entry.stage.newRound.backdrop && entry.stage.newRound.style === 'own' ? { backdrop: true as const } : {}), ...(entry.stage.newRound.number === false ? { number: false as const } : {}), ...(entry.stage.newRound.final ? { final: true as const } : {}), ...(entry.stage.newRound.auto ? { auto: true as const } : {}) } } : {}),
           ...(entry.stage.kind === 'challenge' && entry.stage.clockStart === 'host' && entry.stage.durationMs ? { hostClock: true as const,
             ...(current.status === 'ACTIVE' && !current.deadlineAt && current.pausedRemainingMs === null && !readExplain(current.presentation) && !readForming(current.presentation) ? { clockWaitMs: entry.stage.durationMs } : {}) } : {}),
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
           // Who answered (never what): the faces next to “7 of 9 answered”. Left out where teams answer as one.
-          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel' || entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
+          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel' || entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely' || entry.stage.kind === 'minigame') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
           // Which teams answered (never what), where a captain answers for the team: the chips on the shared screen (board QTv_team).
           ...(context?.answers === 'captain' && submissions.some(row => row.teamId) ? { answeredTeamIds: [...new Set(submissions.flatMap(row => row.teamId ? [row.teamId] : []))] } : {}),
           ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),
           submittedCount: submissions.length, eligibleCount: choice ? choice.voterCount : eligible?.success ? eligible.data.playerIds.length : 0,
           // The host's judging: a challenge, or a writing, upload or drawing round with host points.
           challenge: judging(entry.stage) ? { maxAwardMilli: judging(entry.stage)!.maxAwardMilli, placesMilli: stagePlaces(entry.stage), judgedPlayerIds: judged.map(row => row.playerId), judgedTeamIds: [...new Set(judged.map(row => context?.teamOf.get(row.playerId)).filter(id => id !== undefined))], ...(criteriaView ? { criteria: criteriaView } : {}) } : null,
-          teams, route: choice?.view ?? null,
-          explain: current.status === 'ACTIVE' && readExplain(current.presentation) ? introView(entry.stage, readExplain(current.presentation)!.readyIds) : null,
+          teams, route: choice ? { ...choice.view, ...(choice.view.method === 'draw' ? { games: routeGames(definition, current.nodeKey, choice.view.options) } : {}) } : null,
+          ...(draw ? { minigameDraw: draw } : {}),
+          explain: current.status === 'ACTIVE' && readExplain(current.presentation) && !(draw && !draw.drawn) ? introView(entry.stage, readExplain(current.presentation)!.readyIds, readExplain(current.presentation)!.auto) : null,
           youtube: entry.stage.youtube,
           mediaLayout: entry.stage.mediaLayout,
           textBoxes: entry.stage.textBoxes,
@@ -266,6 +276,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             ...(checkable(entry.stage) ? { verdicts: await publicVerdicts(tx, session.id, current.id), ...(actor.data.role === 'host' && !actor.data.actingPlayerId ? { answers: await hostAnswers(tx, session.id, current.id, entry.stage) } : {}) } : {}) } : null } : null,
         serverTime: clock().toISOString(),
         ownSubmission: own && ownValue ? { id: own.id, value: ownValue } : null,
+        ...(ownBest !== null ? { ownBest } : {}),
         standings: totals.filter(row => row.recipientPlayerId !== null).map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
         ...(lastAwards.length ? { lastAwards: lastAwards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })) } : {}),
         teamStandings: await teamStandings(tx, session.id, playerTotals),
@@ -274,7 +285,13 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(definition.phoneEffects ? { phoneEffects: true } : {}),
         ...(definition.phoneQuestion ? { phoneQuestion: true } : {}),
         party: { reactions: definition.ownReactions ?? [], sounds: definition.soundboard ?? DEFAULT_SOUNDBOARD },
-        music: musicView(definition, current && entry ? entry.stage : null, await songInfo(tx, definition, current && entry ? entry.stage : null)),
+        music: await (async () => {
+          // The host's mix for this scene in this room (the mixer) plays instead of the game's own.
+          const roomMix = current ? roomSceneMix(session.state, current) : undefined;
+          const scene = current && entry ? (roomMix ? { ...entry.stage, music: roomMix } : entry.stage) : null;
+          const music = musicView(definition, scene, await songInfo(tx, definition, scene));
+          return music && roomMix ? { ...music, scene: { ...music.scene, roomMix: true as const } } : music;
+        })(),
         awards: session.status === 'FINISHED' ? await finaleSlides(tx, session.id, definition) : null,
       });
       // Placeholders ({player}, {team}, {me}…) filled in, as picked when the scene opened.
@@ -287,7 +304,7 @@ type SongInfo = Map<string, { title: string; credit: string | null }>;
 /** Titles and credits of the songs the room may play now, from the library (removed songs are left out). */
 async function songInfo(tx: { gameMedia: { findMany: (args: { where: { id: { in: string[] }; removedAt: null }; select: { id: true; name: true; credit: true } }) => Promise<{ id: string; name: string; credit: string | null }[]> } },
   definition: { music?: { tracks: { id: string }[] } | undefined }, stage: { music?: SceneMusic | undefined } | null): Promise<SongInfo> {
-  const ids = [...(definition.music?.tracks ?? []).map(track => track.id), ...(stage?.music?.mode === 'play' ? [stage.music.track.id, ...(stage.music.sequence ?? []).map(entry => entry.id)] : [])];
+  const ids = [...(definition.music?.tracks ?? []).map(track => track.id), ...(stage?.music ? sceneMusicMedia(stage.music) : [])];
   if (!ids.length) return new Map();
   const rows = await tx.gameMedia.findMany({ where: { id: { in: [...new Set(ids)] }, removedAt: null }, select: { id: true, name: true, credit: true } });
   return new Map(rows.map(row => [row.id, { title: row.name.replace(/\.(mp3|m4a|ogg|wav|flac)$/i, ''), credit: row.credit }]));
@@ -304,7 +321,12 @@ export function musicView(definition: { music?: GameMusic | undefined }, stage: 
   });
   const music = stage?.music ?? { mode: 'keep' as const };
   const own = music.mode === 'play' ? song(music.track.id) : null;
-  if (!playlist.length && !own) return null;
+  // Sound tracks: each clip whose sound is still in the library.
+  const sounds = (music.sounds ?? []).flatMap(track => {
+    const clips = track.clips.flatMap(clip => { const source = song(clip.id); return source ? [{ ...source, at: clip.at, ...(clip.clip ? { clip: clip.clip } : {}) }] : []; });
+    return clips.length ? [{ ...track, clips }] : [];
+  });
+  if (!playlist.length && !own && !sounds.length) return null;
   return { playlist, scene: { mode: music.mode === 'play' && !own ? 'keep' : music.mode, track: own,
     ...('mix' in music && music.mix ? { mix: music.mix } : {}), ...(music.mode === 'play' && own && music.timing ? { timing: music.timing } : {}),
     ...(music.mode === 'play' && own && music.sequence ? { sequence: music.sequence.flatMap(entry => {
@@ -312,7 +334,7 @@ export function musicView(definition: { music?: GameMusic | undefined }, stage: 
       return source ? [{ ...source, timelineStart: entry.timelineStart, lane: entry.lane, gapBefore: entry.gapBefore, clip: entry.clip }] : [];
     }) } : {}),
     ...(music.mode === 'play' && own && music.clip ? { clip: music.clip } : {}),
-    ...(music.mode === 'play' && own && music.crossfade ? { crossfade: true } : {}) },
+    ...(music.mode === 'play' && own && music.crossfade ? { crossfade: true } : {}), ...(sounds.length ? { sounds } : {}) },
     duck: Boolean(stage?.youtube) || stage?.media?.kind === 'video' || stage?.media?.kind === 'audio',
     ...(definition.music?.shuffle ? { shuffle: true } : {}), ...(definition.music?.fade ? { fade: true } : {}) };
 }

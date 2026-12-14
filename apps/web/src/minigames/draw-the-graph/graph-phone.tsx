@@ -51,10 +51,9 @@ export function GraphPhone({ graph, disabled, onResult }: { graph: GraphRoundVie
     }
     setLine([...current.points]);
   };
-  return <div className="graph-phone">
-    <p className="graph-reading" aria-live={showCursor ? 'polite' : undefined}>
-      {activePoint ? <><strong>{period}</strong><span>{reading}</span></> : t('draw')}
-    </p>
+  // Board Mg_graph: the chart in the middle, what the line reads (or how to draw) under it, *Redraw* and *Lock in my line* at the bottom.
+  return <div className="mg-field graph-phone">
+    <div className="mg-field-area">
     <span id={helpId} className="visually-hidden">{t('draw')} {t('keyboard')}</span>
     <div className="graph-controller" role="group" aria-label={t('chart')} aria-describedby={helpId} tabIndex={disabled ? -1 : 0}
       onBlur={() => setShowCursor(false)} onKeyDown={event => {
@@ -87,9 +86,13 @@ export function GraphPhone({ graph, disabled, onResult }: { graph: GraphRoundVie
           onLostPointerCapture={() => { pointer.current = null; }} />
       </GraphChart>
     </div>
+    </div>
+    <p className="graph-reading" aria-live={showCursor ? 'polite' : undefined}>
+      {activePoint ? <><strong>{period}</strong><span>{reading}</span></> : t('draw')}
+    </p>
     <div className="actions">
-      <button type="button" className="ghost" disabled={disabled || !line.length} onClick={clear}>{t('clear')}</button>
-      <button type="button" className="primary" disabled={disabled || line.length !== GRAPH_SAMPLES} onClick={() => onResult({ value: 0, graphLine: line })}>{t('submit')}</button>
+      <button type="button" className="graph-redraw" disabled={disabled || !line.length} onClick={clear}>{t('redraw')}</button>
+      <button type="button" className="mg-field-action" disabled={disabled || line.length !== GRAPH_SAMPLES} onClick={() => onResult({ value: 0, graphLine: line })}>{t('lockMine')}</button>
     </div>
   </div>;
 }

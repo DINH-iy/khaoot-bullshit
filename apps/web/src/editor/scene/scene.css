@@ -28,6 +28,7 @@
 /* Played in teams: a small badge at the row's end (not in the folded rail). */
 .scene-editor .row-team { flex: none; display: grid; place-items: center; width: 22px; height: 18px; border-radius: 5px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
 .scene-editor.rail .row-team { display: none; }
+.scene-editor .row-music + .row-team { margin-left: -4px; }
 .scene-editor .row-problems { min-width: 18px; padding: 0 5px; box-sizing: border-box; background: #fde68a; color: #78350f; font: 700 .6875rem/18px var(--ui-font); text-align: center; }
 .editor .scene-editor .route-group { min-height: 32px; border: 0; background: none; color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); letter-spacing: 0; text-transform: none; }
 .scene-editor .route-group small { font: 400 .75rem/1 var(--ui-font); color: var(--ui-muted); }
@@ -440,12 +441,32 @@
    of round over the question, the question in a box of at most four lines, the answers as the room's own cards. Every
    text fits its box (presentation/fit-text.ts), so nothing runs over another part. */
 .scene-canvas .tv-screen { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1)); }
-:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen[data-question] { position: relative; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
-.tv-screen[data-question] > .canvas-question-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); margin: 0; min-height: calc(66 * var(--qu)); }
-.tv-screen[data-question] > .canvas-question-head .progress-line { margin: 0; color: var(--r-text); font-size: calc(19 * var(--qf)); font-weight: 700; white-space: nowrap; }
-.tv-screen[data-question] .q-screen-chip { font-variant-numeric: tabular-nums; }
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen:is([data-question], [data-slide], [data-teams]) { position: relative; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); }
+.tv-screen:is([data-question], [data-slide], [data-teams]) > .canvas-question-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); margin: 0; min-height: calc(66 * var(--qu)); }
+.tv-screen:is([data-question], [data-teams]) > .canvas-question-head .progress-line { margin: 0; color: var(--r-text); font-size: calc(19 * var(--qf)); font-weight: 700; white-space: nowrap; }
+.tv-screen:is([data-question], [data-slide]) .q-screen-chip { font-variant-numeric: tabular-nums; }
+/* A scoreboard as the room's shared screen shows it (room/reveal-stage.css, board RTv_scores): the head line, the title
+   centred, the rows under it; the rows themselves are the room's (.scoreboard.sb). */
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen[data-scores] { position: relative; display: flex; flex-direction: column; gap: calc(12 * var(--qu)); padding: calc(36 * var(--qu)) calc(56 * var(--qu)) calc(32 * var(--qu)); }
+.tv-screen[data-scores] > .canvas-question-head { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--qu)); margin: 0; min-height: calc(40 * var(--qu)); }
+.tv-screen[data-scores] > .scene-composition { flex: none; }
+.tv-screen[data-scores] .composition-copy { justify-items: center; }
+.scene-canvas .tv-screen[data-scores] .canvas-text-box.canvas-main-text { --slide-text-weight: 800; font-size: calc(40 * var(--qf) * var(--box-scale, 1)); line-height: 1.15; text-align: center; }
+.scene-canvas .tv-screen[data-scores] .canvas-main-text > :is(textarea, .canvas-text-reading, .canvas-text-anchor) { font-size: inherit; line-height: inherit; font-weight: inherit; }
+/* A minigame at its Ready moment as the room's shared screen shows it (minigames/shared/frame/frame.css, board MgTvIntro):
+   the head with the game's chip, then how to play and On your phone side by side, filling the room. */
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen[data-minigame] { display: flex; flex-direction: column; padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); text-align: left; }
+.tv-screen[data-minigame] > .canvas-minigame-ready { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+/* Pick teams as the room's shared screen shows it (room/social-stages.css .team-reveal, board STv_teams): the team cards
+   sit under the head (as in the room), the scene's title is their heading. */
+:is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen[data-teams] { display: flex; flex-direction: column; }
+.tv-screen[data-teams] > .team-reveal { flex: none; justify-content: flex-start; }
+.scene-canvas .tv-screen[data-teams] .tr-title { display: flex; justify-content: center; }
+.scene-canvas .tv-screen[data-teams] .tr-title .canvas-text-box.canvas-main-text { --slide-text-weight: 900; font-size: calc(60 * var(--qf) * var(--box-scale, 1)); line-height: 1.15; text-align: center; }
+.scene-canvas .tv-screen[data-teams] .tr-title .canvas-main-text > :is(textarea, .canvas-text-reading, .canvas-text-anchor) { font-size: inherit; line-height: inherit; font-weight: inherit; text-align: inherit; }
+.tv-screen[data-scores] > .scoreboard.sb { margin: calc(10 * var(--qu)) 0 0; padding: 0; }
 /* The seats sit in the middle of the room under the question, as on the room's screen. */
-.tv-screen[data-question] > .canvas-seats { flex: none; margin-block: auto; }
+.tv-screen[data-question] > :is(.canvas-seats, .canvas-ballot) { flex: none; margin-block: auto; }
 /* The clock in the head's right corner, ring or words, as on the room's screen (.q-screen-timer). */
 .tv-screen[data-question] > :is(.timer, .canvas-countdown) { position: absolute; z-index: 2; top: calc(40 * var(--qu)); right: calc(56 * var(--qu)); display: grid; place-items: center; min-width: calc(66 * var(--qu)); min-height: calc(66 * var(--qu)); margin: 0; }
 .tv-screen[data-question] > .canvas-countdown > .timer:not(.q-ring), .tv-screen[data-question] > .timer:not(.q-ring) { margin: 0; font-size: calc(26 * var(--qf)); white-space: nowrap; }
@@ -593,11 +614,6 @@
 .scene-stage .canvas-wheel .wheel-pointer { border-left-width: calc(1.2 * var(--cq, 1cqw)); border-right-width: calc(1.2 * var(--cq, 1cqw)); border-top-width: calc(2.2 * var(--cq, 1cqw)); top: -.6cqw; }
 .scene-stage .canvas-wheel .wheel-label { display: none; }
 .scene-stage .canvas-wheel .wheel-frame::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #fff; }
-.scene-stage .canvas-teams { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(1.2 * var(--cq, 1cqw)); margin: 1.5cqh auto 0; max-width: calc(80 * var(--cq, 1cqw)); }
-.scene-stage .canvas-team { display: grid; justify-items: center; align-content: center; gap: calc(1.2 * var(--cq, 1cqw)); width: calc(19 * var(--cq, 1cqw)); min-height: calc(11.5 * var(--cq, 1cqw)); border-radius: calc(1 * var(--cq, 1cqw)); color: #fff; }
-.scene-stage .canvas-team b { font-size: calc(1.4 * var(--cq, 1cqw)); font-weight: 700; }
-.scene-stage .canvas-team-dots { display: flex; gap: calc(.8 * var(--cq, 1cqw)); }
-.scene-stage .canvas-team-dots i { width: calc(2.2 * var(--cq, 1cqw)); aspect-ratio: 1; border-radius: 50%; background: #fff; }
 /* Board MinigameRule: the shared − value unit + control keeps its own compact size inside the panel's form styles. */
 .editor .scene-props .ui-stepper input[type="text"] { width: 44px; min-height: 0; height: 34px; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .editor .scene-props .ui-stepper button { width: 32px; height: 34px; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
@@ -691,7 +707,16 @@
 
 /* Snap to grid: the grid over the slide while it is on (square cells, --canvas-grid columns across). */
 .scene-editor .scene-canvas-tools .canvas-grid { align-items: center; }
-.scene-editor .scene-canvas-tools .canvas-grid > .app-icon { margin: 0 6px 0 7px; color: var(--ui-muted); }
+.scene-editor .scene-canvas-tools .canvas-grid .canvas-grid-toggle { display: inline-grid; place-items: center; padding: 0 8px; color: var(--ui-muted); }
+.scene-editor .scene-canvas-tools .canvas-grid .canvas-grid-toggle:disabled { opacity: 1; cursor: default; }
+.scene-editor .scene-canvas-tools .canvas-grid .canvas-grid-toggle:not(:disabled):hover { color: var(--ui-text); }
+/* The sizes slide open from the icon: the column grows from nothing to its own width, the buttons fade in. */
+.scene-editor .scene-canvas-tools .canvas-grid-options { display: grid; grid-template-columns: 0fr; align-self: stretch; transition: grid-template-columns .24s cubic-bezier(.2, .8, .2, 1); }
+.scene-editor .scene-canvas-tools .canvas-grid-options > div { display: flex; align-items: center; gap: inherit; min-width: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .24s; }
+.scene-editor .scene-canvas-tools .canvas-grid[data-open] .canvas-grid-options { grid-template-columns: 1fr; }
+.scene-editor .scene-canvas-tools .canvas-grid[data-open] .canvas-grid-options > div { opacity: 1; visibility: visible; transition: opacity .16s ease .06s, visibility 0s linear 0s; }
+.scene-editor .scene-canvas-tools .canvas-grid-options button { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .scene-editor .scene-canvas-tools .canvas-grid-options, .scene-editor .scene-canvas-tools .canvas-grid-options > div { transition: none; } }
 .scene-editor .scene-stage[data-grid] .tv-screen .scene-slide-text-layer {
   background-image: linear-gradient(to right, rgb(236 72 153 / .22) 1px, transparent 1px), linear-gradient(to bottom, rgb(236 72 153 / .22) 1px, transparent 1px);
   background-size: calc(100% / var(--canvas-grid)) calc(100% * 16 / 9 / var(--canvas-grid));
@@ -715,3 +740,15 @@
   background: var(--ui-panel); box-shadow: 0 16px 40px rgb(0 0 0 / .22); color: var(--ui-text); font: 400 .875rem/1.4 var(--ui-font); }
 .placement-menu-head { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
 .placement-menu .hint { margin: 0; }
+
+/* A round graphic edited in place (fields/round-part-text.tsx): the field takes the part's own lettering and grows with
+   its text; the graphic's frames show their handles over it. */
+.scene-canvas .round-part-field { field-sizing: content; width: auto; min-width: 2ch; max-width: 100%; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; resize: none; overflow: hidden; display: block;
+  background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-shadow: inherit; text-align: center; line-height: inherit;
+  -webkit-text-fill-color: inherit; caret-color: currentColor; }
+.scene-canvas .round-part-field::placeholder { color: inherit; opacity: .45; }
+.scene-canvas .round-card.is-editing { pointer-events: auto; }
+.scene-canvas .round-card.is-editing .canvas-box-frame { pointer-events: auto; }
+.scene-canvas .round-board > .scene-positioned-text-box .round-part-field { width: 100%; }
+.scene-canvas :is(.round-card-kicker, .round-card-number:not(.round-intro-words)) .round-part-field { white-space: pre; }
+.scene-canvas .round-g-newyear .round-part-field { -webkit-text-fill-color: #f7d27a; }

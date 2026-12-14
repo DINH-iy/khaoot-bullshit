@@ -18,7 +18,7 @@ type Player = RoomSnapshot['players'][number];
  * Phones get one quiet line with a time bar instead of the room bar; the shared screen a chip, who answered and the clock.
  */
 export const isQuestionStage = (stage: Stage | null | undefined, showingScene: boolean): stage is Stage =>
-  Boolean(stage && (((stage.kind === 'collect' || stage.kind === 'route') && stage.input) || (stage.kind === 'vote' && stage.ballot?.length) || bettingDuel(stage) || (stage.kind === 'challenge' && stage.status === 'ACTIVE')) && showingScene && !stage.revealed && stage.status !== 'VOID');
+  Boolean(stage && (((stage.kind === 'collect' || stage.kind === 'route') && stage.input) || (stage.kind === 'vote' && stage.ballot?.length) || bettingDuel(stage) || (stage.kind === 'challenge' && (stage.status === 'ACTIVE' || stage.status === 'CLOSED'))) && showingScene && !stage.revealed && stage.status !== 'VOID');
 
 /** A team round where each team's captain answers for the team (boards QPhone_captain, QPhone_member*, QTv_team). */
 export const captainRound = (stage: Stage) => Boolean(stage.teams && !stage.teams.forming && stage.teams.answers === 'captain');
@@ -50,8 +50,18 @@ export const isAuthoredSlide = (stage: Stage): boolean => Boolean(stage.promptPl
  */
 /** The round's label. Once the game has rounds, the round (Round 2 · Music) takes the game title's place, or leads the label. */
 export function questionLabel(stage: Stage, title: string): string {
-  const round = stage.round ? `${stage.round.final ? r('finalRoundShort') : r('roundN', { number: stage.round.number })}${stage.round.name ? ` · ${stage.round.name}` : ''}` : null;
+  const round = roundText(stage);
   const label = kindLabel(stage, round ?? title);
+  return round && !label.includes(round) ? `${round} · ${label}` : label;
+}
+/** The round this scene is in (Round 2 · Music), or null when the game has no rounds or the Round scene hides its chip. */
+export function roundText(stage: Pick<Stage, 'round'> | null | undefined): string | null {
+  const round = stage?.round;
+  return round && round.chip !== false ? `${round.final ? r('finalRoundShort') : r('roundN', { number: round.number })}${round.name ? ` · ${round.name}` : ''}` : null;
+}
+/** A chip's text led by the round it is in, so every scene shows where the game is (Round 2 · Music · Scores). */
+export function withRound(stage: Pick<Stage, 'round'> | null | undefined, label: string): string {
+  const round = roundText(stage);
   return round && !label.includes(round) ? `${round} · ${label}` : label;
 }
 function kindLabel(stage: Stage, title: string): string {
@@ -135,11 +145,15 @@ export function ScreenHead({ stage, title, players, remaining, timerRef, placedT
   const line = `${progressText(stage, t)}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
   return <div className="q-screen-head">
     <p className="q-screen-chip">{questionLabel(stage, title)}</p>
-    {stage.kind === 'challenge' ? <span /> : captainRound(stage) ? <div className="q-screen-answered q-team-chips"><ul aria-label={translate('social', 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
+    {captainRound(stage) && stage.kind !== 'challenge' ? <div className="q-screen-answered q-team-chips"><ul aria-label={translate('social', 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
         {stage.teams!.teams.map(team => { const done = Boolean(team.teamId && stage.answeredTeamIds?.includes(team.teamId));
           return <li key={team.index} data-done={done || undefined} style={{ '--team': team.color } as React.CSSProperties}><TeamBadge team={team} /><span>{team.name}</span>
             {done ? <Icon name="check" size={14} /> : <span aria-hidden="true">…</span>}<span className="visually-hidden">{done ? ` · ${r('answeredOne')}` : ''}</span></li>; })}</ul>
       <p className="progress-line" aria-hidden="true">{line}</p></div>
+    // Any other team round: the teams as chips in the head line (board QTv_team), never as boxes over the scene.
+    : stage.teams && !stage.teams.forming ? <div className="q-screen-answered q-team-chips"><TeamChips teams={stage.teams.teams} />
+      {stage.kind !== 'challenge' && <p className="progress-line">{line}</p>}</div>
+    : stage.kind === 'challenge' ? <span />
     : <div className="q-screen-answered">{faces.length > 0 && <span className="q-screen-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
       <p className="progress-line">{line}</p></div>}
     {/* A challenge clock the host starts is the big clock under the challenge, not this one. */}
@@ -153,11 +167,15 @@ const FACES = 9;
  * Shared screen, rounds without answers to show (writing, drawing, uploads): a seat per player that fills when their
  * answer is in (boards QTv_text, QTv_drawing, QTv_drawing40: 18 seats, past that 17 and “+N more”).
  */
-export function AnsweredSeats({ stage, players, hint }: { stage: Stage; players: readonly Player[]; hint: string }) {
-  if (!stage.answeredIds) return <p className="q-seats-hint">{hint}</p>;
-  const done = new Set(stage.answeredIds); const { shown, more } = answeredSeats(players.length);
+export function AnsweredSeats({ stage, players: everyone, hint }: { stage: Stage; players: readonly Player[]; hint: string }) {
+  // Only captains answer in a captain round: a seat per captain, filled when their team's answer is in.
+  const teams = captainRound(stage) ? stage.teams!.teams.filter(team => team.captainId) : null;
+  if (!stage.answeredIds && !teams) return <p className="q-seats-hint">{hint}</p>;
+  const players = teams ? everyone.filter(player => teams.some(team => team.captainId === player.id)) : everyone;
+  const answeredIds = teams ? teams.filter(team => team.teamId && stage.answeredTeamIds?.includes(team.teamId)).map(team => team.captainId!) : stage.answeredIds!;
+  const done = new Set(answeredIds); const { shown, more } = answeredSeats(players.length);
   // Those who answered first, in the order their answers came in; then who is still busy.
-  const order = [...stage.answeredIds.flatMap(id => players.filter(player => player.id === id)), ...players.filter(player => !done.has(player.id))];
+  const order = [...answeredIds.flatMap(id => players.filter(player => player.id === id)), ...players.filter(player => !done.has(player.id))];
   return <><ul className="q-seats" data-many={players.length > 9 || undefined} aria-label={r('whoAnswered')} style={{ '--q-cols': Math.max(1, Math.min(9, shown + (more > 0 ? 1 : 0))) } as React.CSSProperties}>
     {order.slice(0, shown).map(player => <li key={player.id} data-done={done.has(player.id) || undefined}>
       <span className="q-seat">{done.has(player.id) ? <><Avatar look={player.look} size={84} /><span className="q-seat-tick" aria-hidden="true"><Icon name="check" size={16} /></span></> : <span aria-hidden="true">…</span>}</span>
@@ -166,12 +184,27 @@ export function AnsweredSeats({ stage, players, hint }: { stage: Stage; players:
   </ul><p className="q-seats-hint">{hint}</p></>;
 }
 
+/**
+ * The shared screen's challenge, under the author's text (owner, 13 Dec 2026: no big icon): slim chips with the points
+ * and that the host judges. The editor's canvas draws the same strip.
+ */
+// The categories shown on screen; more than this (a game may have up to 50) end in “+N more”.
+const SHOWN_CRITERIA = 6;
+export function ChallengeStrip({ points, criteria }: { points: string | null; criteria?: readonly { key: string; name: string; awardMilli: string }[] | undefined }) {
+  const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
+  // Judging categories (owner, 13 Dec 2026): each with its points instead of “Up to … points”, so the room knows what counts.
+  return <ul className="q-challenge-strip" aria-label={criteria?.length ? translate('play', 'criteria') : undefined}>
+    {criteria?.length ? <>{criteria.slice(0, SHOWN_CRITERIA).map(criterion => <li key={criterion.key} className="q-criterion">{translate('play', 'criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}</li>)}
+      {criteria.length > SHOWN_CRITERIA && <li className="q-criterion">+{translate('room', 'moreSeats', { count: criteria.length - SHOWN_CRITERIA })}</li>}</>
+      : points && <li>{s('upToPoints', { points })}</li>}
+    <li>{s('hostJudges')}</li></ul>;
+}
+
 /** A challenge done in the room (boards SPhone_challenge, STv_challenge): nothing to tap; the host judges. */
 export function ChallengeCard({ stage, screen }: { stage: Stage; screen: boolean }) {
   const points = stage.challenge && stage.challenge.maxAwardMilli !== '0' ? formatPoints(stage.challenge.maxAwardMilli) : null;
   const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
-  return screen ? <div className="q-challenge q-challenge-screen"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span>
-    <span className="q-challenge-chips">{points && <span>{s('upToPoints', { points })}</span>}<span>{s('hostJudges')}</span></span></div>
+  return screen ? <ChallengeStrip points={points} criteria={stage.revealed ? undefined : stage.challenge?.criteria} />
     : <div className="q-challenge"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span><strong>{s('doItInRoom')}</strong>
       <span>{points ? s('challengeText', { points }) : s('challengeTextPlain')}</span></div>;
 }
@@ -194,6 +227,12 @@ export function ChallengeClock({ stage, remaining, screen }: { stage: Stage; rem
 
 type TeamView = NonNullable<Stage['teams']>['teams'][number];
 /** A team's badge: its colour with its celebration emoji, else its first letter. */
+/** The teams as coloured chips (board QTv_team's head line), each with its players' names for screen readers. */
+export function TeamChips({ teams }: { teams: readonly TeamView[] }) {
+  return <ul aria-label={translate('play', 'teams')}>{teams.map(team => <li key={team.index} data-done style={{ '--team': team.color } as React.CSSProperties}>
+    <TeamBadge team={team} /><span>{team.name}</span><span className="q-team-count">{team.memberIds.length}</span></li>)}</ul>;
+}
+
 export function TeamBadge({ team }: { team: TeamView }) {
   return <span className="q-team-badge" aria-hidden="true" style={{ background: team.color }}>{team.celebration?.emoji ?? team.name.slice(0, 1).toUpperCase()}</span>;
 }

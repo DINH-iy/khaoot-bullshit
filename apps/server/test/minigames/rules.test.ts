@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANGLE_TARGETS, DOT_RADIUS, DotPatternSchema, DotSettingsSchema, MINIGAMES, minigameScoring, minigameTiebreak, ROULETTE_OUTSIDE, ROULETTE_POCKETS, ROULETTE_ORDER, rouletteBetLimit, rouletteColor, rouletteMatches, rouletteNet, rouletteReturn } from '@party/contracts';
+import { ANGLE_TARGETS, DOT_RADIUS, dotRadius, DotPatternSchema, DotSettingsSchema, MINIGAMES, minigameScoring, minigameTiebreak, ROULETTE_OUTSIDE, ROULETTE_POCKETS, ROULETTE_ORDER, rouletteBetLimit, rouletteColor, rouletteMatches, rouletteNet, rouletteReturn } from '@party/contracts';
 import { judgeResult, places, rankValue, startMinigame, teamValue } from '../../src/minigames/shared/rules.js';
 import { FASTEST_REACTION_MS } from '../../src/minigames/reaction/judge.js';
 import { TAP_TAIL } from '../../src/minigames/tap-race/judge.js';
@@ -254,7 +254,7 @@ describe('authored precision targets', () => {
     const pattern = first.dots!.pattern;
     expect(pattern).toHaveLength(14);
     const distances = pattern.flatMap(([x, y], index) => pattern.slice(index + 1).map(([otherX, otherY]) => Math.hypot(x - otherX, y - otherY)));
-    expect(Math.min(...distances)).toBe(20);
+    expect(Math.min(...distances)).toBe(2 * dotRadius(14) - 2);
     const last = startMinigame('count-the-dots', { viewSeconds: 5, count: { mode: 'range', min: 14, max: 18 } }, now, max => max - 1);
     expect(last.dots!.pattern).toHaveLength(18);
   });
@@ -269,7 +269,7 @@ describe('authored precision targets', () => {
         for (const [index, [x, y]] of pattern.entries()) {
           for (const [otherX, otherY] of pattern.slice(index + 1)) closest = Math.min(closest, Math.hypot(x - otherX, y - otherY));
         }
-        if (allowOverlap) expect(closest).toBe(2 * DOT_RADIUS - 2);
+        if (allowOverlap) expect(closest).toBe(2 * dotRadius(count) - 2);
         else expect(closest).toBeGreaterThanOrEqual(2 * DOT_RADIUS);
       }
     }
@@ -277,8 +277,10 @@ describe('authored precision targets', () => {
     expect(startMinigame('count-the-dots', customRange, now, () => 0).dots!.pattern).toHaveLength(1);
     expect(DotSettingsSchema.safeParse({ viewSeconds: 5, count: { mode: 'exact', value: 0 } }).success).toBe(false);
     expect(DotSettingsSchema.safeParse({ viewSeconds: 5, count: { mode: 'exact', value: 501 } }).success).toBe(false);
-    expect(startMinigame('count-the-dots', { viewSeconds: 5 }, now, () => 0).dots!.pattern).toHaveLength(50);
-    expect(startMinigame('count-the-dots', { viewSeconds: 5 }, now, max => max - 1).dots!.pattern).toHaveLength(500);
+    expect(startMinigame('count-the-dots', { viewSeconds: 5 }, now, () => 0).dots!.pattern).toHaveLength(20);
+    expect(startMinigame('count-the-dots', { viewSeconds: 5 }, now, max => max - 1).dots!.pattern).toHaveLength(120);
+    // The largest dot: full size while the dots have room, down to DOT_RADIUS at the 500 cap.
+    expect([20, 120, 200, 300, 500].map(dotRadius)).toEqual([15, 15, 15, 15, DOT_RADIUS]);
   });
 });
 

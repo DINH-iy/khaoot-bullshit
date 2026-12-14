@@ -10,3 +10,29 @@
 .mg-phone-race .mg-race { gap: 6px; }
 .mg-phone-race .mg-race li { grid-template-columns: auto minmax(3rem, 6rem) 1fr 2.5rem; gap: 8px; }
 .mg-phone-race .mg-race-track { height: 14px; }
+
+/* Board Mg_tap: the count big at the top left, the place and gap at the right, three rival bars, then the pad fills the rest. */
+.tap-board { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; min-height: 0; padding: 0 0 8px; box-sizing: border-box; }
+.tap-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.tap-total, .tap-place { display: grid; margin: 0; }
+.tap-total { text-align: start; } .tap-place { text-align: end; }
+.tap-count { font-size: calc(68px * var(--r-scale, 1)); font-weight: 800; line-height: .95; font-variant-numeric: tabular-nums; }
+.tap-unit, .tap-place span { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.tap-place strong { font-size: calc(17px * var(--r-scale, 1)); }
+.tap-rivals { flex: none; list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 8px; }
+.tap-rivals li { margin: 0; min-height: 0; }
+.tap-rivals li { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; gap: 10px; }
+.tap-rival-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); font-weight: 700; text-align: start; }
+.tap-rivals .is-me .tap-rival-name { color: inherit; }
+.tap-rival-track { height: 8px; border-radius: 999px; background: rgb(255 255 255 / .08); overflow: hidden; }
+.tap-rival-track span { display: block; height: 100%; border-radius: inherit; background: #3b82f6; transition: width .25s ease-out; }
+.tap-rivals .is-me .tap-rival-track span { background: var(--r-accent); } .tap-rivals .is-behind .tap-rival-track span { background: #f59e0b; }
+@media (prefers-reduced-motion: reduce) { .tap-rival-track span { transition: none; } }
+.tap-anywhere { position: absolute; bottom: 22px; left: 0; right: 0; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; opacity: .7; }
+.room .mg-pad.tap-pad, .room .mg-pad.tap-pad.go { position: relative; display: grid; place-items: center; width: 100%; flex: 1; min-height: 0; border-radius: 32px; overflow: hidden;
+  background: var(--r-accent); color: var(--r-accent-ink); }
+.tap-ring { position: absolute; left: 50%; top: 50%; width: 180px; height: 180px; margin: -90px 0 0 -90px; box-sizing: border-box; border-radius: 50%; border: 3px solid color-mix(in srgb, currentColor 25%, transparent); }
+.tap-ring-outer { width: 280px; height: 280px; margin: -140px 0 0 -140px; border-width: 2px; border-color: color-mix(in srgb, currentColor 12%, transparent); }
+.tap-word { position: relative; font-size: 44px; font-weight: 900; letter-spacing: .02em; }
+/* The board fills the phone's play area, so the pad can grow into it. */
+.room.kit-phone .answers-slot > div:has(> .mg-play .tap-board), .room.kit-phone .mg-play:has(> .tap-board) { flex: 1; display: flex; flex-direction: column; min-height: 0; }

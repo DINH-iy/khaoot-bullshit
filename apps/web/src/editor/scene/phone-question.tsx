@@ -26,9 +26,13 @@ export function roomInput(stage: Record<string, unknown>) {
  * The phone in a question round, built from the room's own parts (board QPhone_*): the round's quiet head with its time
  * bar, the question, the answers and the one pinned action. The look classes come from the preview around it.
  */
-export function PhoneQuestion({ stage, input, prompt, promptStyle, gameTitle, part, saveOnTap, showQuestion = true, media, layout, menuIcons, reactions = true, breakVotes = true }: {
+export function PhoneQuestion({ stage, input, prompt, promptStyle, gameTitle, part, saveOnTap, showQuestion = true, media, layout, menuIcons, reactions = true, breakVotes = true, phoneShows, boxes }: {
   stage: Record<string, unknown>; input: NonNullable<ReturnType<typeof roomInput>>; prompt: string; promptStyle: SceneTextStyle | undefined; gameTitle: string;
   part: { index: number; count: number } | undefined; saveOnTap: boolean; showQuestion?: boolean; media?: ReactNode; layout?: MediaLayout | undefined; menuIcons?: PhoneMenuIcons | undefined; reactions?: boolean; breakVotes?: boolean;
+  /** The scene's On phones, as the room follows it: `nothing` hides the question and says to look at the screen. */
+  phoneShows?: 'title' | 'nothing' | undefined;
+  /** The scene's text boxes, which the room shows on phones unless On phones limits them. */
+  boxes?: ReactNode;
 }) {
   const { text: t } = useLook(); const timerRef = useRef<HTMLDivElement>(null);
   const durationMs = typeof stage['durationMs'] === 'number' ? stage['durationMs'] : null;
@@ -42,7 +46,9 @@ export function PhoneQuestion({ stage, input, prompt, promptStyle, gameTitle, pa
       {/* The question and the scene's picture laid out as the room lays them out. */}
       <SceneComposition layout={layout} media={media || null}>
         {/* A quiz or poll question stays on the shared screen unless the game shows it on phones too (as in the room). */}
-        <div className="stage-heading-row"><h2 {...(showQuestion || input.kind !== 'choice' ? sceneTextProps(promptStyle) : { className: 'visually-hidden' })} data-fit-text="line"><SceneTextContent text={prompt} format={promptStyle} /></h2></div>
+        <div className="stage-heading-row"><h2 {...((showQuestion || input.kind !== 'choice') && phoneShows !== 'nothing' ? sceneTextProps(promptStyle) : { className: 'visually-hidden' })} data-fit-text="line"><SceneTextContent text={prompt} format={promptStyle} /></h2></div>
+        {!phoneShows && boxes}
+        {phoneShows === 'nothing' && <p className="wait-note look-at-screen"><Icon name="tv" /> {translate('room', 'lookAtScreen')}</p>}
       </SceneComposition>
       {/* A picture of the round: nothing in it can be pressed, drawn on or sent from the editor. */}
       <div className="answers-slot" inert>{input.kind === 'drawing'

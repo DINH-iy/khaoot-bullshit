@@ -28,7 +28,9 @@ export const MinigameSettingsSchemas = {
   'speed-run': z.object({ course: z.array(z.string().length(COURSE_WIDTH)).length(COURSE_HEIGHT).refine(course =>
     /^S[.#]{6}$/.test(course[0] ?? '') && /^[.#]{6}F$/.test(course[COURSE_HEIGHT - 1] ?? '')
     && course.slice(1, -1).every(row => /^[.#]{7}$/.test(row)) && raceCourseHasRoute(course),
-  'Keep an open route from the start to the flag').optional() }).strict(),
+  'Keep an open route from the start to the flag').optional(),
+    // `scrambled`: each player's arrow buttons sit in their own shuffled order (the same all round).
+    scrambled: z.boolean().optional() }).strict(),
   'brick-rally': BrickSettingsSchema,
   // Stop a clock at exactly the target; it disappears after a while.
   'stop-clock': z.object({ targetMs: z.number().int().min(2000).max(60_000), visibleMs: z.number().int().min(0).max(60_000) }).strict()
@@ -52,7 +54,8 @@ export const MinigameSettingsSchemas = {
   // together; a wrong guess costs every member that round's sips. Fewest sips wins.
   // `rainbow`: when the first three cards are three different suits, round 4 also offers *Rainbow*: a team that calls it
   // and is right (the fourth card is the missing suit) makes the other teams drink the last round's sips; wrong, it drinks them.
-  bus: z.object({ sips: z.array(z.number().int().min(0).max(20)).length(4), rainbow: z.boolean().optional() }).strict(),
+  // `oneBus`: every side plays the same four cards together (a card turns once every side has guessed it), else each side its own cards.
+  bus: z.object({ sips: z.array(z.number().int().min(0).max(20)).length(4), rainbow: z.boolean().optional(), oneBus: z.boolean().optional() }).strict(),
   // Left or right: everyone picks left or right in secret (no talking); the majority wins. A tie: nobody wins.
   majority: z.object({}).strict(),
   // Galgje (Hangman): guess the secret word letter by letter before the gallows is drawn (see hangman.ts).
@@ -294,6 +297,8 @@ export const PublicMinigameSchema = z.object({
   tiebreak: z.literal('faster').optional(),
   // Points by closeness instead of by place (said under "how to play").
   scoring: MinigameScoringSchema.optional(),
+  // Points by place (1st, 2nd, 3rd…, in thousandths) for the intro's chip (game kit); absent for games scored otherwise.
+  placesMilli: z.array(z.string().regex(/^\d{1,15}$/)).max(12).optional(),
   angleTarget: AngleSchema.optional(),
   graph: GraphRoundViewSchema.optional(),
   dots: z.object({ guessAt: z.string().datetime(), pattern: DotPatternSchema.optional() }).strict().optional(),

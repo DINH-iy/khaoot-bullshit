@@ -70,6 +70,7 @@ Reasons used below:
 | Scene panel tabs | The media field on the *Content* tab | A *Media* tab after the first tab, with the scene's media and the pictures on the slide | Owner, 13 Dec 2026: media is something else than the question; Add media and selecting a picture open the tab. |
 | Canvas › text toolbar | *Reset* with a word | An icon with its name as a tooltip | The toolbar is one row on a narrow stage. |
 | Canvas › text toolbar | Over the canvas | It can cover the canvas tools row while a text near the top is selected | It follows the text; it moves away when nothing is selected. |
+| Canvas › vote, scoreboard, Pick teams, minigame | The boards' own sample answers and players | Made-up answers and players (Sam, Noor, Alex, Kim; Player one, two, three), drawn by the room's own parts; the phone's dock shows *Menu* only, and the team phone leaves out the team flag and (i) line under its head | App behaviour (owner, 13 Dec 2026: the editor is the game): the room's own drawing with sample data; React, Break and the team line need a live room. |
 | Text fields | A menu of their own on right-click | The browser's menu | App behaviour: copy, paste and spelling stay as people know them. |
 | Try this scene | “Try question 4” | *Try this question* / *Try this scene* | No data: the panel does not know the scene's number in the play order of a game with routes. |
 | Content tab › info scene | *Moves on* under *Players & time* | On the Content tab | An info scene has no *Players & time* tab. |
@@ -106,6 +107,7 @@ Reasons used below:
 | End awards › Add an award | *Make your own award…* | Only the built-in kinds | No data: a game file has no awards of your own. |
 | Versions | A *PUBLISHED* chip; “7 of 20” | No chip; the limit is 60 | No data: a version does not know it was published; 60 is the server's limit. |
 | Copy or export | The short text form in the box; *Download .txt* | The game's exact JSON in the box, *Download .json*; the readable outline as *Download .txt* | The JSON is what Import takes back; the outline is for reading only. |
+| Timer & sliders (LookDesktopTimer) | A *Sliders* part (Blade, Notch, Ring, Dial) | No sliders part; the tab is *Timer* | The owner's decision (14 Dec 2026): Cut the Line draws the board's scissors bar, the only game that used the slider style, so the setting went. |
 
 ## 06 Join · 12–14 Host menu
 
@@ -305,7 +307,7 @@ Reasons used below:
 | Duel, head line | “Duel · Rock paper scissors” | “Duel · <the scene's question>” | The question names the duel. |
 | Challenge, phone | “Joris got 80 points” as the host gives them | Not shown while the round is open | Judgments are shown at the reveal. |
 | How it works, head line | “Minigame · Tap race” | The round's own line (as §17) | Same rule as question rounds. |
-| Pick teams, after the host confirms | — | *These are the teams*: the shared screen shows every team as a column in its colour with all its players; a phone shows only “You're on team” and the team's name, big, on its colour. A round that makes its own teams shows the same for 5 seconds as it starts (a tap closes it). | The owner asked for it (13 Dec 2026): before, the screen hardly changed when the host started, so it felt like nothing happened. The board shows only the forming step. |
+| Pick teams, after the host confirms | — | *These are the teams* (the scene's own title, when it has one: owner, 14 Dec 2026): the shared screen shows every team as a column in its colour with all its players; a phone shows only “You're on team” and the team's name, big, on its colour. A round that makes its own teams shows the same for 5 seconds as it starts (a tap closes it). | The owner asked for it (13 Dec 2026): before, the screen hardly changed when the host started, so it felt like nothing happened. The board shows only the forming step. |
 | Pick teams, phone | A card per team with its colour dot, faces, names and *You're in this team* | Each team one big tile in its colour (like the answer tiles): its name, faces and count; your team ringed with *You're in this team*. When someone else makes the teams: only your own tile, and how the teams are made. | The owner asked for it (13 Dec 2026): the cards were too busy; the choice should read like the answer tiles. |
 | Pool duels, duel games being played | — | Keep their own screens | Head-to-head games are not part of page 18. |
 
@@ -357,12 +359,65 @@ Reasons used below:
 | Wheel | The wheel shown for a moment | It stays until the host taps *Close the wheel* (or moves on) | Tester feedback (4 Dec): the host decides when to continue. |
 | Wheel | “Next round counts twice. It stays in the corner until then.” | “It stays in the corner until the next spin.” | No data: the game does not know what an entry does. |
 | Wheel, phone | — | No wheel on phones any more, only the result | The design (RPhone_wheel). |
-| End, shared screen | — | Only the awards and the podium; the list of final scores is on the phones and in the Scores card | The design (RTv_finale). |
+| End, shared screen | — | Only the awards and the podium; the list of final scores is in the phones' Scores card | The design (RTv_finale). |
 | End, award slide | One winner | Several winners side by side, smaller | Ties and team awards exist. |
 | End, award slide | The board's own drawings per award | A line icon per rule | The app's icon set. |
 | End, phone | Only your own result | The awards follow under it | App behaviour: phones can step through the awards. |
 | End, phone | Right answers “11/16”, average time “2.4 s” | Points, place, awards won | No data: the game does not keep those per player. |
 | End, phone | *Play again* | *Leave room* | The room has no such step. |
+| Upload round, phone results | No board | Your own upload big with its points and place (as RPhone_right), the others folded under *What everyone sent* | The owner asked for a nicer card (13 Dec); built on the question result's board. |
+
+## 22 Game kit
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| How to play, phone and shared screen | “1st 1,000 · 2nd 800 · 3rd 600”, “Round 6 of 12” | The scene's real points by place; the round number only in a numbered round | Content: the board's numbers are samples. |
+| Paused, phone | “Your 98 taps so far are kept” | “What you did so far is kept” | No data: the frame is shared by every minigame and does not say each game's progress in words. |
+| Your result, phone | A *Fastest stretch* card (15.2 / s) | Not shown | No data: a tap race keeps the count, not when each tap came. |
+| Your result, phone | *Your best ever* always | Only for a player with an account, in a real room (not a tryout or practice) | No data: a best is kept per person. |
+| Play and results, phone and shared screen | Only the game's name | A scene whose question says more than the game's name (Draw the graph's question, “Left or right? No talking!”) shows it under the head; centred on the shared screen, the lanes of the race shrink to make room | App behaviour: the question is part of those games. |
+| Live race, shared screen | Plain coloured lanes | Each lane in the player's own colour, with their character | FEATURES.md: profile pictures everywhere. |
+| Arcade | The Ready moment | The leader's *Start* stays until the arcade is redone (8.3) | App behaviour: the arcade has its own start. |
+| Minigame draw, host phone (Rm_drawHost) | The phone's cards with *Choose it myself* and *Draw a game* under them | The host room: the shared screen's draw in its preview, *Choose it myself* next to *More* and *Draw a game* as the big button; *Choose it myself* opens the covers to pick from | App behaviour: the host keeps one host room on every round (6.3), in the app's colours. |
+| Minigame draw, shared screen | “Round 6 of 12” top right | The round only in a numbered round | Content: the board's round is a sample. |
+| Minigame draw, before the draw | — (the boards show the shuffle and the result) | The cards with “A draw decides which game you play.” on the screen, “The host draws soon.” on phones | No board: the waiting moment is not drawn. |
+
+## 23 The minigames
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Every play screen, phone | The game's controls reach the bottom of the screen | The phone dock (Menu, React, Break) stays under them | App behaviour: the dock is on every phone screen of a room. |
+| Speed run (Mg_speed, Mg_speedScrambled) | A 9 × 9 course; all four arrows lit | The scene's course (5 rows of 7 by default); an arrow into a wall is greyed | Content: the course is the author's. A greyed arrow says the move is not open (the server refuses it anyway). |
+| Speed run in teams (Mg_speedTeam) | “Joris just moved →” | “Anyone in your team can move it” only | No data: the view does not say who made the last move. |
+| Heads or Tails (Mg_coin) | “Right guess: +500” | No points line | The points are on the results (the scene's points by place). |
+| Lucky doors, team vote (Mg_doorsTeam) | “Mila and Joris picked 2, Sam picked 3”; no button | “Most votes wins.” with *Decide now* | No data: a vote is counted per door, not per name. *Decide now* is the existing way to settle a vote early. |
+| Lucky doors (Mg_doors) | “Up to 8 doors: then 2 rows of 4” | Not shown | A note to the builder, not a text on the phone (the app lays out 5–8 doors in two rows). |
+| Left or right (Mg_majority) | “8 of 12 have picked” | Sides that picked, of all sides | Same thing: in teams a side is a team. |
+| Drive the bus (Mg_bus1–4) | “Decide together. Mila (captain) taps for the team.” always | Only when the team has a captain who taps; with *anyone* or a vote there is no line (a vote shows *Team vote* and its time) | App behaviour: how a team decides is a scene setting. |
+| Drive the bus, after a guess | Nothing | “✓ Safe!” or “🍺 Drink!” under the cards | Kept from the old screen: in a drinking game the phone says at once who drinks. |
+| Reaction (Mg_reaction) | “Round 1 of 3” | No round line | No data: Reaction is one tap per scene; rounds are separate scenes. |
+| Clap the beat (Mg_clap) | 8 beat dots | 6 | Content: the game has six lit beats. |
+| Brick rally (Mg_brick) | The field's shape and bricks | The scene's map | Content: the map is the author's. |
+| Perfect circle (Mg_circle) | A tall drawing area | A square pad | A tall pad would stretch the circle and its score. |
+| Draw the graph (Mg_graph, MgTv_graph) | Chart on the dark surface | The light chart | The chart (graph-chart) is shared with the editor's Graph Library and the result; restyling it is its own piece. The TV board shows the results moment, which is the existing result screen. |
+| Pass the pencil (Mg_relay) | A prompt word line; “Send” only at the end | Title *Add to the drawing*, the Send button in the head, 4 sizes and *Start over* | No data for a prompt in a plain relay; Send and the sizes are the existing controls. |
+| Undercover (Mg_undercover) | The word shown, “Hold to hide” | Hidden until tapped | Kept for now so a neighbour cannot read along (asked the owner, 14 Dec). |
+| Undercover (Mg_undercover, MgTv_undercover) | Clues under the players (“cheese”) | No clue lines | No data: clues are said out loud; the app does not record them. |
+| Heads or Tails (MgTv_coin) | “Flipping…” with 5 Heads, 4 Tails | During play the coin with “? ”, and “3 of 9 guessed” | The board shows the flip; while phones can still change their guess, the counts per side stay secret so nobody follows the crowd. |
+| Left or right (MgTv_majority) | The result (“The majority went…”) | During play both sides with “?” and who has picked | The board is the result moment; during play which side anyone took is secret. |
+| Pass the pencil (MgTv_relay) | “Draw: a haunted house” as the title | The turn and seconds left over the columns | No data: a plain relay has no prompt word (the animation version has its own screen). |
+| Drive the bus (MgTv_bus) | One bus for all teams | **Each team its own** (default): a row of cards per team; **One bus for all**: the board | Owner, 14 Dec 2026: both, as a scene setting (*Cards*). With one bus a card turns once every team has guessed it, so no team sees it early. |
+
+## 16 Mixer
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Scene song, selected clip | *Starts at* 0:31.0 as a number | *Starts at* and *Ends at* as moments (Scene opens, Question starts, Reveal / Answers close, Reveal, Next scene) | Owner, 14 Dec 2026: the scene song snaps to a moment so it follows the real moment in the room; other clips keep fixed seconds. |
+| Selected clip | No remove | A red bin removes the clip (the toolbar's − does too) | App behaviour: remove buttons are red; a clip must be removable where it is edited. |
+| Playlist track | “Playlist · Party mix”, “Party mix (24 songs)” | “Playlist”, “Game playlist (N songs)”, the first song's waveform | No data: a game playlist has no name. |
+| Moments | Fixed places (0:31, 1:34, 2:04) | From the scene's timer (get-ready countdown, timer, reveal 6 s later); labels close together go up a row | Content: the board's times are samples. |
+| Sounds tab | *Upload audio…* in the header | Upload is in each sound's list (*Upload…*), as in Room settings | App behaviour: an upload belongs to one sound. |
+| Game playlist mixer | The scene's tracks | The playlist's songs as one track, no moments or sound tracks | App behaviour: the playlist plays between and under scenes, it has no moments of its own. |
 
 ## 29 Test bench
 

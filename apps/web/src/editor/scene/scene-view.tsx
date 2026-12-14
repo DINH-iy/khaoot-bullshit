@@ -34,6 +34,8 @@ import { SavePrefab } from '../flow/save-prefab.js';
 import { grouped, ungrouped } from '../flow/groups.js';
 import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { ScenePreview, ScenePreviewDialog } from './scene-preview.js';
+import { GamePreview } from './game-preview.js';
+import { musicSummary, ownMusicStage } from './fields/music-fields.js';
 import { PhoneDevicePicker } from '../../ui/phone-devices.js';
 import { CANVAS_GRIDS, setCanvasGrid, useCanvasGrid } from './fields/canvas-snap.js';
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
@@ -95,7 +97,9 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const [rowMenu, setRowMenu] = useState<{ node: Node; at: { x: number; y: number }; button: HTMLButtonElement }>();
   const closeRowMenu = useCallback(() => setRowMenu(undefined), []);
   const [prefabRequest, setPrefabRequest] = useState(0);
-  useEffect(() => { setPart(0); setConfirming(false); setPrefabRequest(0); }, [current.key]);
+  // The Game preview's room moved to another scene's part: the editor opens that part (game-preview.tsx follow).
+  const followPart = useRef<number | undefined>(undefined);
+  useEffect(() => { setPart(followPart.current ?? 0); followPart.current = undefined; setConfirming(false); setPrefabRequest(0); }, [current.key]);
   const openRowMenu = (node: Node, button: HTMLButtonElement, clientX = 0, clientY = 0) => {
     const box = button.getBoundingClientRect();
     setAdding(null); setHoveredScene(undefined); setFocusedScene(undefined); setSelected([node.key]);
@@ -207,6 +211,11 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const toasts = useToasts(); const tools = useTexts('scene-canvas-tools'); const grid = useCanvasGrid();
   // Example: the scene filled in with a made-up room (the canvas is a preview meanwhile).
   const [example, setExample] = useState(false); const roomText = useTexts('room');
+  // Game preview: the real game (a practice room of the draft) in place of the canvas's drawing (game-preview.tsx).
+  const [live, setLive] = useState(false);
+  // Snap to grid folds to its icon while it is off; a grid that is on always shows its sizes.
+  const [gridFolded, setGridFolded] = useState(true); const gridOpen = grid !== 0 || !gridFolded;
+  const setGridOpen = (open: boolean) => setGridFolded(!open);
   const canvasItem: CanvasItem | undefined = selectedMedia ? 'media' : selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
   const partStage = current.stages[index];
   // The Position menu: the item selected on the canvas, else the one last picked in the menu, else the first one.
@@ -386,6 +395,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const row = (node: Node, depth: number, unconnected = false) => {
     const text = cardText(definition, node); const count = problemsFor(node.key);
     const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following));
+    const music = ownMusicStage(node.stages);
     const selected = node.key === current.key;
     return <li key={node.key} className={unconnected ? 'scene-unconnected' : undefined}><button type="button" ref={selected ? selectedMarker : null}
       className={`scene-row${selected ? ' current' : ''}${count ? ' has-problems' : ''}`} style={{ paddingLeft: 12 + depth * 18 }} aria-current={selected ? 'true' : undefined}
@@ -400,6 +410,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       <span className="row-number" aria-hidden="true">{numbers.get(node.key) ?? ''}</span>
       <span className={`row-icon thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`}><Icon name={sceneIcon(text.kind, text.input)} size={15} /></span>
       <span className="row-text"><small>{definition.startNodeKey === node.key ? t('start') : ''}{text.label}</small><span>{text.banner || text.title}</span></span>
+      {music && <span className="row-team row-music" title={musicSummary(music)}><Icon name="music" size={12} /><span className="visually-hidden">{musicSummary(music)}</span></span>}
       {inTeams && <span className="row-team" title={translate('editor-flow', 'inTeams')}><Icon name="teams" size={13} /><span className="visually-hidden">{translate('editor-flow', 'inTeamsLabel')}</span></span>}
       <PeerTags peers={peersOn(peers, node.key)} className="row-peers" />
       {count > 0 && <span className="row-problems" aria-label={`${count} problems`}>{count}</span>}
@@ -467,13 +478,16 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         {/* Which phone the preview shows, next to the toggle: only while the phone is shown. */}
         {canvasDevice === 'phone' && <PhoneDevicePicker className="canvas-device-picker" label={t('phoneModel')} />}
         {/* Snap to grid: off, or a coarse, medium or fine grid (remembered in this browser). */}
-        {!readOnly && !phone && canvasDevice === 'sharedScreen' && <div className="segmented canvas-grid" role="group" aria-label={tools('snapToGrid')} title={tools('snapToGridHint')}>
-          <Icon name="grid-3x3" size={15} />
-          {CANVAS_GRIDS.map(size => <button key={size} type="button" aria-pressed={grid === size} onClick={() => setCanvasGrid(size)}>
-            {tools(size === 0 ? 'gridOff' : size === 12 ? 'gridCoarse' : size === 24 ? 'gridMedium' : 'gridFine')}</button>)}
+        {/* While off it folds to its icon (owner, 13 Dec 2026); the icon opens the sizes, and picking Off folds it again. */}
+        {!readOnly && !phone && canvasDevice === 'sharedScreen' && !live && <div className="segmented canvas-grid" role="group" aria-label={tools('snapToGrid')} title={tools('snapToGridHint')} data-open={gridOpen || undefined}>
+          <button type="button" className="canvas-grid-toggle" aria-label={tools('snapToGrid')} aria-expanded={gridOpen} disabled={grid !== 0} onClick={() => setGridOpen(!gridOpen)}><Icon name="grid-3x3" size={15} /></button>
+          <div className="canvas-grid-options" inert={!gridOpen}><div>
+            {CANVAS_GRIDS.map(size => <button key={size} type="button" aria-pressed={grid === size} onClick={() => { setCanvasGrid(size); if (size === 0) setGridFolded(true); }}>
+              {tools(size === 0 ? 'gridOff' : size === 12 ? 'gridCoarse' : size === 24 ? 'gridMedium' : 'gridFine')}</button>)}
+          </div></div>
         </div>}
         {/* Position (owner, 13 Dec 2026): where each item sits, for every scene type; it stays open while items are picked on the canvas. */}
-        {!readOnly && !phone && canvasDevice === 'sharedScreen' && !example && partStage && placeableItems(partStage).length > 0 && <button ref={placeButton} type="button" className="canvas-position ui-press"
+        {!readOnly && !phone && canvasDevice === 'sharedScreen' && !example && !live && partStage && placeableItems(partStage).length > 0 && <button ref={placeButton} type="button" className="canvas-position ui-press"
           aria-expanded={placing} aria-haspopup="dialog" onClick={() => { if (!placing && placeItem && placeItem !== canvasItem) pickPlaceItem(placeItem); setPlacing(!placing); }}><Icon name="move" size={15} />{tools('position')}</button>}
         {/* Beside the canvas (over the panel), so nothing on the slide is under it while items are dragged. */}
         {placing && partStage && placeItem && <FloatingMenu anchor={placeButton.current} keepOpenIn={preview.current} beside={(preview.current?.getBoundingClientRect().right ?? 0) + 8} onClose={() => setPlacing(false)}>
@@ -481,24 +495,31 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
             edit={(update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)}
             measureText={key => measureTextPlacement(preview.current, key)} measureAnswer={key => measureAnswerPlacement(preview.current, key)} /></FloatingMenu>}
         {/* Example: what the placeholders turn into, in a made-up room. Only when the scene has any. */}
-        {(example || usesPlaceholders(definition, current.stages[index])) && <button type="button" className="canvas-example ui-press" aria-pressed={example} title={tools('exampleHint')}
+        {!live && (example || usesPlaceholders(definition, current.stages[index])) && <button type="button" className="canvas-example ui-press" aria-pressed={example} title={tools('exampleHint')}
           onClick={() => setExample(!example)}><Icon name="braces" size={15} />{tools('example')}</button>}
+        {d.can('game.rehearse') && !phone && <button type="button" className="canvas-example canvas-live ui-press" aria-pressed={live} title={tools('gamePreviewHint')}
+          onClick={() => { setLive(!live); if (!live) { setExample(false); setPlacing(false); } }}><Icon name="tv" size={15} />{tools('gamePreview')}</button>}
         <button type="button" className="try-scene ui-press" aria-haspopup={practiceOnly(tryStage) || !d.can('game.rehearse') ? 'dialog' : undefined} disabled={d.busy} aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{phone ? b('tryIt') : tryName}<kbd aria-hidden="true" data-key="T" /></button>
       </div>
       {/* One quiet line under the tools: how to move what is selected, the Example's room, a won:/lost: name that matches no scene. */}
       <div className="canvas-notes">
         {example ? <span className="canvas-note accent" role="status"><Icon name="braces" size={13} /><strong>{tools('exampleTitle')}</strong>{tools('exampleRoom')}{canvasDevice === 'phone' && ` · ${tools('examplePhone')}`}</span>
-          : !readOnly && !phone && canvasDevice === 'sharedScreen' && canvasItem && <span className="canvas-note-hints" aria-hidden="true">{tools('hints')}</span>}
+          : !live && !readOnly && !phone && canvasDevice === 'sharedScreen' && canvasItem && <span className="canvas-note-hints" aria-hidden="true">{tools('hints')}</span>}
         {current.stages[index] && <PlaceholderCheck definition={definition} stage={current.stages[index]!} />}
       </div>
       <PlaceholderFillContext.Provider value={example && current.stages[index] ? exampleFill(exampleTexts(definition, current.stages[index]!), fieldsOf(definition),
         canvasDevice === 'phone' ? { me: 'Bo', myTeam: 'Red' } : { me: roomText('placeholderEveryone'), myTeam: roomText('placeholderEveryTeam') },
         unknownGames(definition, exampleTexts(definition, current.stages[index]!))) : null}>
       <PlaceholderExampleContext.Provider value={example}>
-      <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
+      {live && current.stages[index] ? <GamePreview nodeKey={current.key} stageKey={current.stages[index]!.key} device={canvasDevice} definition={definition}
+        start={d.previewRoom} openBench={() => { if (!d.busy) d.tryOnBench(current.key, current.stages[index]!.key); }}
+        follow={(nodeKey, stageKey) => { const node = definition.nodes.find(entry => entry.key === nodeKey); if (!node) return;
+          const at = Math.max(0, node.stages.findIndex(stage => stage.key === stageKey));
+          if (nodeKey === current.key) setPart(at); else { followPart.current = at; setSelected([nodeKey]); } }} />
+      : <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}`} definition={definition} node={current} index={index} device={canvasDevice} phonePicker={false}
         canvas={canvasDevice === 'sharedScreen' && !phone && !example ? {
           readOnly, selectedText: canvasText, selectText, selectedImage, selectImage, selectedAnswer, selectAnswer, selectedMedia, selectMedia, editMedia: () => editMedia(true), edit: (update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
-        } : undefined} /></FitWidth>
+        } : undefined} /></FitWidth>}
       </PlaceholderExampleContext.Provider></PlaceholderFillContext.Provider>
       {problems.some(issue => issue.stageIndex === null || issue.stageIndex === index) && <p className="canvas-problem"><Icon name="triangle-alert" size={15} />{shownProblem!.message}
         {!readOnly && shownSmall && <button type="button" className="canvas-problem-fit" onClick={() => void fitText(shownSmall as FitTarget)}>

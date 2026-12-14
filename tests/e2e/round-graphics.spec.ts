@@ -1,0 +1,64 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+
+const token = process.env['LOCAL_OWNER_TOKEN'];
+if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
+
+// The round graphics (owner, 13 and 14 Dec 2026): besides the turning beams, Spotlight & curtain, Number slam, Neon sign,
+// Film countdown, Christmas, New Year's Eve and Birthday. Each is picked in the Round scene's Design tab and plays on the shared screen. GRAPHIC_SHOTS=<folder> saves
+// a picture of each, mid-way and at rest.
+const graphics = ['beams', 'spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday'] as const;
+const names = { beams: 'Beams', spotlight: 'Spotlight & curtain', slam: 'Number slam', neon: 'Neon sign', film: 'Film countdown', christmas: 'Christmas', newyear: 'New Year’s Eve', birthday: 'Birthday' } as const;
+
+test('each round graphic plays on the shared screen and is picked in the editor', async ({ page: host, browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'The host and the shared screen are separate contexts.');
+  test.setTimeout(150_000);
+  await host.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID(); const roomId = randomUUID();
+  const games = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
+  const scenes = graphics.map((graphic, index) => ({ id: `r${index}`, type: 'round', name: names[graphic], auto: false, ...(graphic === 'beams' ? {} : { graphic }) }));
+  expect((await host.request.post(`${games}/import`, { headers, data: { gameId, text: JSON.stringify({ title: `Round graphics ${Date.now()}`, scenes }) } })).ok()).toBe(true);
+
+  // The editor: the Design tab lists the graphics as cards; picking one redraws the canvas.
+  await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const sceneTabs = host.getByRole('tablist', { name: 'Settings for this scene' });
+  await sceneTabs.getByRole('tab', { name: 'Design' }).click();
+  const pick = host.getByRole('group', { name: 'Graphic' });
+  await expect(pick.getByRole('button')).toHaveCount(8);
+  await expect(pick.getByRole('button', { name: /^Beams/ })).toHaveAttribute('aria-pressed', 'true');
+  await pick.getByRole('button', { name: /^Film countdown/ }).click();
+  await expect(host.locator('.tv-screen .round-intro.round-g-film')).toBeVisible();
+  const shots = process.env['GRAPHIC_SHOTS'];
+  if (shots) await host.screenshot({ path: `${shots}/editor-film.png` });
+  await pick.getByRole('button', { name: /^Beams/ }).click();
+  await expect(host.locator('.tv-screen .round-intro.round-g-beams')).toBeVisible();
+
+  const draft = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
+  expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
+  expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await host.goto(`${baseURL}/?room=${roomId}`);
+  const screenContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
+  try {
+    const screen = await screenContext.newPage();
+    const pass = (await (await host.request.post(`${baseURL}/api/rooms/${roomId}/display`, { headers, data: {} })).json()).data.token;
+    await screen.goto(`${baseURL}/?room=${roomId}&display=1#access=${pass}`);
+    await host.getByRole('button', { name: 'Start the game' }).click();
+    const step = host.locator('.hr-primary:visible').first();
+    for (const [index, graphic] of graphics.entries()) {
+      if (index) await step.click();
+      const intro = screen.locator(`.round-intro.round-g-${graphic}`);
+      await intro.waitFor({ state: 'attached' });
+      await expect(intro).toContainText(names[graphic]);
+      await expect(intro).toBeVisible();
+      await expect(intro.locator('.round-card-number')).toHaveText(String(index + 1));
+      if (shots) for (const at of [0, 1, 2]) { await screen.screenshot({ path: `${shots}/${graphic}-mid${at}.png` }); await screen.waitForTimeout(250); }
+      await screen.waitForTimeout(3600);
+      if (shots) await screen.screenshot({ path: `${shots}/${graphic}-rest.png` });
+      // At rest the number is fully there (the film's waits for its countdown).
+      await expect.poll(() => intro.locator('.round-card-number').evaluate(element => Number(getComputedStyle(element).opacity))).toBe(1);
+    }
+  } finally {
+    await screenContext.close();
+  }
+});

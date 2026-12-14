@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -59,9 +59,14 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
     await expect(count).toContainText(String(before + (won ? 25 : -25)));
 
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     await expect(sheet).toHaveCount(0);
+    // The guess can change until the guesses close: the coins stay, the pick marked.
+    await phone.getByRole('button', { name: 'Heads', exact: true }).tap();
+    await expect(phone.getByRole('button', { name: 'Heads', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await phone.getByRole('button', { name: 'Tails', exact: true }).tap();
-    await expect(phone.locator('.mg-done')).toContainText('Tails');
+    await expect(phone.getByRole('button', { name: 'Tails', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(phone.getByRole('status').filter({ hasText: 'You picked Tails.' })).toBeVisible();
     await expect(display.locator('.coin-reveal')).toHaveCount(0);
     await expect(display.locator('.mg-podium')).toHaveCount(0);
     await display.emulateMedia({ reducedMotion: 'no-preference' });
@@ -118,6 +123,7 @@ test('Heads or Tails can wait for the host to flip the coin after the guesses cl
     await phone.getByLabel('Your name').fill('Bo');
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     await phone.getByRole('button', { name: 'Heads', exact: true }).tap();
     await host.getByRole('button', { name: 'Close answers' }).click();
     // Closed, but the coin is still in the air: nothing has landed, and the phone says the host flips it.

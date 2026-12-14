@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
 import { defaultLook } from '@party/contracts';
+import { withRound } from './question-stage.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
@@ -30,12 +31,12 @@ const counted = (votes: { votedId: string }[]) => {
 export function MostLikelyBoard({ state, stage, timer }: { state: RoomSnapshot; stage: Stage; timer: ReactNode }) {
   const card = stage.mostLikely;
   if (!card) return <div className="card-board most-likely" role="region" aria-label={stage.prompt}>
-    <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p></div>
+    <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p></div>
     <p className="wait-note">{m('none')}</p></div>;
   const shown = stage.revealed ? result(stage) : null;
   const rows = shown ? counted(shown.votes) : [];
   return <div className="card-board most-likely" role="region" aria-label={stage.prompt}>
-    <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p>
+    <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p>
       <p className="s-count" role="status">{m('cardOf', { current: card.index + 1, total: card.total })}</p>{!stage.revealed && timer}</div>
     <p className="likely-statement">{card.statement}</p>
     {shown ? <div className="likely-result" key={`${card.index}-shown`}>

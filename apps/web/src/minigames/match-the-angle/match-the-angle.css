@@ -32,3 +32,11 @@
   background: none;
 }
 .mg-angle-comparison .target-ray::after { content: none; }
+
+/* The phone's dial (board Mg_angle): an open circle, a thick ray with a big knob, a white pivot, 0° on the right. */
+.mg-field .mg-angle-dial { width: min(100%, 272px); border-color: color-mix(in srgb, var(--r-text) 22%, transparent); background: none; }
+.mg-field .mg-angle-baseline { border-top-width: 2px; }
+.mg-field .mg-angle-ray { width: 46%; height: 8px; margin-top: -4px; border-radius: 4px; }
+.mg-field .mg-angle-ray::after { right: -16px; width: 32px; height: 32px; }
+.mg-field .mg-angle-pivot { width: 18px; height: 18px; }
+.mg-angle-zero { position: absolute; top: calc(50% + 6px); right: -10px; color: var(--r-muted); font-size: 13px; pointer-events: none; }

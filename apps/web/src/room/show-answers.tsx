@@ -1,5 +1,6 @@
 import type { RoomSnapshot, ShownAnswers } from '@party/contracts';
 import { defaultLook } from '@party/contracts';
+import { withRound } from './question-stage.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
@@ -45,7 +46,7 @@ export function AnswersBoard({ state, stage, board }: { state: RoomSnapshot; sta
         <BallotContent sessionId={sessionId} entry={{ submissionId: card.submissionId, own: false, content: card.content }} label={label} />
         {name && <span className="shown-answer-by">{name}</span>}</li>; });
     return <section className="answers-show" aria-label={a('answers')}>
-      {board && <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p><p className="s-count" role="status">{answers.total === 1 ? a('countOne') : a('countAll', { count: answers.total })}</p></div>}
+      {board && <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p><p className="s-count" role="status">{answers.total === 1 ? a('countOne') : a('countAll', { count: answers.total })}</p></div>}
       <PagedResultList key={stage.id} rows={rows} className={`ballot ballot-${tiles ? 'tiles' : 'rows'}`} pageSize={board ? 8 : rows.length} /></section>;
   }
   const card = answers.entries[answers.index]!; const name = nameOf(state, card);
@@ -59,7 +60,7 @@ export function AnswersBoard({ state, stage, board }: { state: RoomSnapshot; sta
     <p className="answers-phone-by">{name ? <><span>{r(byKey(card))}</span> <strong>{name}</strong></> : answers.names === 'host' ? a('whoWrote') : null}</p>
   </section>;
   return <div className="card-board answers-show" role="region" aria-label={a('answers')}>
-    <div className="q-screen-head"><p className="q-screen-chip">{stage.prompt}</p><p className="s-count" role="status">{count}</p></div>
+    <div className="q-screen-head"><p className="q-screen-chip">{withRound(stage, stage.prompt)}</p><p className="s-count" role="status">{count}</p></div>
     <div className="card-board-main" key={card.submissionId}>
       <div className={`card-board-picture${card.content.kind === 'text' ? ' is-text' : ''}`}>
         {card.content.kind === 'text' ? card.content.text : <BallotContent sessionId={sessionId} entry={{ submissionId: card.submissionId, own: false, content: card.content }} label={label} />}</div>

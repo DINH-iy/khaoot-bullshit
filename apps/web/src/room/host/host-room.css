@@ -298,6 +298,8 @@
   .hr-dock .hr-time .hr-ghost:last-child { display: none; }
   .hr-dock .hr-tools .hr-button { width: 100%; font-size: 14px; }
   .hr-dock .hr-grow, .hr-dock .hr-secondary { display: none; }
+  /* A minigame draw: *Choose it myself* stays next to More on the phone (board Rm_drawHost). */
+  .hr-dock .hr-secondary.is-draw-pick { display: inline-flex; grid-column: span 2; justify-content: center; height: 44px; }
   .hr-dock .hr-primary { grid-column: 1 / -1; justify-content: center; width: 100%; height: 56px; border-radius: 16px; font-size: 17px; box-shadow: none; }
   .hr-dock .hr-primary kbd { display: none; }
   /* More opens as a sheet from the bottom. */

@@ -8,7 +8,7 @@ import { db, fixture, prisma } from '../game-fixture.js';
 
 afterAll(async () => { await db.close(); });
 const game = (settings: Record<string, unknown>) => parseDefinition({ formatVersion: 2, title: 'Undercover', startNodeKey: 'mini',
-  nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Who is it?', game: 'undercover', durationMs: 900_000, settings, placementMilli: ['10000'] }] }], edges: [] });
+  nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Who is it?', ready: false, game: 'undercover', durationMs: 900_000, settings, placementMilli: ['10000'] }] }], edges: [] });
 
 describe('Undercover / Mr. White in a room', () => {
   it('deals every phone only its own word, shows the screens no word, and pays the winning side once the game is decided', async () => {

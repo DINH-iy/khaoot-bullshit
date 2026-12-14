@@ -1,32 +1,61 @@
-/* Minigame draw: the games as cards; a highlight runs around them, slows down, lands, flashes, and the drawn game pops forward. */
-.minigame-draw { display: grid; justify-items: center; gap: 14px; container-type: inline-size; }
-.draw-cards { list-style: none; margin: 0; padding: 6px; width: 100%; box-sizing: border-box; display: grid; gap: 12px; justify-content: center;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 180px)); }
-.draw-card { position: relative; display: grid; place-content: center; justify-items: center; gap: 10px; aspect-ratio: 3 / 4; max-height: calc(30 * var(--vh, 1vh)); padding: 12px; box-sizing: border-box;
-  border-radius: calc(var(--r-radius) * .75); border: 2px solid var(--r-line); background: var(--r-card-strong); color: var(--r-text); text-align: center;
-  transition: transform 300ms ease, opacity 300ms ease, background-color 300ms ease; }
-.draw-card strong { font-size: clamp(1rem, .85rem + 1cqi, 1.35rem); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
-.draw-badge { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: color-mix(in srgb, var(--r-accent) 22%, transparent); color: var(--r-accent); }
+/* Minigame draw (boards Rm_drawTv, Rm_drawTvDone, Rm_drawPhone): the games as cover cards; a highlight runs over them,
+   slows down, lands, flashes, and the drawn game grows while the others step back. The shared screen counts in board
+   units (--qu, one pixel of the 1440 × 810 board); the phone and the editor's previews in pixels. */
+.minigame-draw { --du: 1px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; min-height: 0; text-align: center; container-type: inline-size; }
+.draw-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.draw-chip { margin: 0; color: var(--r-muted); font-size: 13px; font-weight: 600; }
+.draw-round { margin: 0; color: var(--r-muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.draw-title { display: grid; gap: 6px; }
+.draw-heading { margin: 0; font-family: var(--r-heading-font); font-size: clamp(1.4rem, 1.1rem + 2cqi, 2.75rem); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+.draw-sub { margin: 0; min-height: 1.4em; color: var(--r-muted); font-size: 1rem; }
+
+.draw-cards { list-style: none; margin: 0; padding: 6px; display: grid; gap: 10px; justify-content: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 200px)); }
+.draw-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 6px 6px 12px; box-sizing: border-box; border-radius: 16px; background: var(--r-surface, var(--r-card-strong));
+  color: var(--r-text); text-align: left; outline: 3px solid transparent; outline-offset: 0;
+  transition: transform 300ms ease, opacity 300ms ease, flex-basis 420ms cubic-bezier(.3, 1.3, .5, 1), outline-color 200ms ease; }
+.draw-card strong { padding: 0 6px; font-size: 13px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.draw-cover { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 12px; }
+.draw-plain { display: grid; place-items: center; background: color-mix(in srgb, var(--r-accent) 22%, var(--r-surface, var(--r-card-strong))); color: var(--r-accent); }
+.draw-plain svg { width: 32%; height: auto; }
 /* The highlight: switched on and off instantly, so fast steps read as a running light. */
-.draw-card.is-lit { transition: none; transform: scale(1.07); background: color-mix(in srgb, var(--r-accent) 26%, var(--r-card-strong)); border-color: var(--r-accent);
-  box-shadow: 0 0 0 4px var(--r-accent), 0 0 28px color-mix(in srgb, var(--r-accent) 60%, transparent); }
-.draw-card.is-lit .draw-badge { background: var(--r-accent); color: var(--r-accent-ink); }
+.draw-card.is-lit { z-index: 1; transition: none; transform: scale(1.1); outline-color: color-mix(in srgb, var(--r-accent) 75%, #fff); box-shadow: 0 16px 36px rgb(0 0 0 / .35); }
 /* Landed: the highlight flashes on the drawn game. */
 .draw-landed .draw-card.is-lit { animation: draw-flash 300ms steps(1, end) 3; }
-@keyframes draw-flash { 50% { box-shadow: 0 0 0 4px transparent; background: var(--r-card-strong); } }
-/* The drawn game pops forward; the others step back. */
-.draw-card.is-drawn { z-index: 1; border-color: var(--r-accent); box-shadow: 0 0 0 5px var(--r-accent), 0 16px 36px rgb(0 0 0 / .4); animation: draw-pop 420ms cubic-bezier(.3, 1.6, .5, 1) forwards; }
-.draw-card.is-drawn .draw-badge { background: var(--r-accent); color: var(--r-accent-ink); }
-@keyframes draw-pop { from { transform: scale(1.07); } to { transform: scale(1.14); } }
-.draw-card.is-out { opacity: .35; transform: scale(.94); }
-.draw-now { margin: 0; font-family: var(--r-heading-font); font-size: clamp(1.4rem, 1rem + 2.4cqi, 2.4rem); font-weight: 900; line-height: 1.1; color: var(--r-accent); text-align: center; }
-.draw-status { margin: 0; min-height: 1.5em; font-size: 1.05rem; text-align: center; }
-.draw-done .draw-status strong { font-size: clamp(1.15rem, 1rem + 1.2cqi, 1.6rem); color: var(--r-accent); }
-.draw-pick { display: grid; gap: 8px; }
-.draw-pick button { min-height: 44px; }
-.room-player .draw-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 140px)); gap: 8px; }
-.room-player .draw-badge { width: 40px; height: 40px; }
+@keyframes draw-flash { 50% { outline-color: transparent; } }
+.draw-card.is-drawn { z-index: 1; outline-color: color-mix(in srgb, var(--r-accent) 75%, #fff); box-shadow: 0 18px 40px rgb(0 0 0 / .4); }
+.draw-card.is-out { opacity: .35; }
+
+/* The shared screen: one row in the middle, the drawn card twice as big on its place (board Rm_drawTvDone). */
+.draw-screen { --du: var(--qu, 1px); flex: 1 1 auto; gap: 0; }
+.draw-screen .draw-chip { height: calc(32 * var(--du)); padding: 0 calc(14 * var(--du)); display: grid; place-items: center; border-radius: 999px; background: var(--r-surface); font-size: calc(16 * var(--du)); }
+.draw-screen .draw-round { font-size: calc(16 * var(--du)); }
+.draw-screen .draw-title { gap: calc(10 * var(--du)); margin-top: calc(40 * var(--du)); }
+.draw-screen .draw-heading { font-size: calc(46 * var(--du)); }
+.draw-screen .draw-sub { font-size: calc(20 * var(--du)); }
+.draw-screen .draw-cards { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: calc(22 * var(--du)); padding: calc(20 * var(--du)) 0 calc(24 * var(--du)); }
+.draw-screen .draw-card { flex: 0 1 calc(226 * var(--du)); gap: calc(12 * var(--du)); padding: calc(8 * var(--du)) calc(8 * var(--du)) calc(14 * var(--du)); border-radius: calc(18 * var(--du)); outline-width: calc(3 * var(--du)); outline-offset: calc(2 * var(--du)); }
+.draw-screen .draw-card strong { font-size: calc(16 * var(--du)); }
+.draw-screen .draw-cover { border-radius: calc(12 * var(--du)); }
+.draw-screen .draw-card.is-drawn { flex-basis: calc(364 * var(--du)); }
+.draw-screen .draw-card.is-drawn strong { font-size: calc(22 * var(--du)); }
+.draw-screen .draw-card.is-out { flex-basis: calc(206 * var(--du)); }
+
+/* The phone: two columns under the title (board Rm_drawPhone). */
+.draw-phone { gap: 12px; text-align: left; }
+.draw-phone .draw-title { gap: 10px; }
+.draw-phone .draw-heading { font-size: calc(28px * var(--r-scale, 1)); }
+.draw-phone .draw-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; padding: 4px 0; }
+.draw-phone .draw-card.is-lit { transform: none; }
+
+/* The host chooses the game: the covers as buttons (app colours, as every host dialog). */
+.draw-pick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.draw-pick button { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; min-height: 44px; padding: 6px 6px 10px; border-radius: 14px; text-align: left; }
+.draw-pick button strong { padding: 0 4px; }
+.draw-pick-cover { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 10px; }
+
 @media (prefers-reduced-motion: reduce) {
   .draw-card { transition: none; }
-  .draw-card.is-drawn, .draw-landed .draw-card.is-lit { animation: none; transform: scale(1.1); }
+  .draw-landed .draw-card.is-lit { animation: none; }
 }
+/* In the room the draw fills the round's card below the bar. */
+.room:is(.kit-screen, .kit-phone) .draw-slot { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }

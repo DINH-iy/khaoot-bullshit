@@ -22,6 +22,7 @@ import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
 import { minigameResult, tenths } from './result-label.js';
 import { MinigameResults } from './shared-result.js';
 import './phone-result.css';
+import './frame/frame.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Reveal = NonNullable<Stage['reveal']>;
@@ -29,7 +30,7 @@ type Answer = Extract<Reveal['answer'], { kind: 'minigame' }>;
 export function MinigamePhoneResult({ stage, state, answer, reveal, label, offset }: {
   stage: Stage; state: RoomSnapshot; answer: Answer; reveal: Reveal; label: string; offset: number;
 }) {
-  const t = useTexts('minigame-phone-results');
+  const t = useTexts('minigame-phone-results'); const kit = useTexts('minigame-kit');
   const c = useTexts('controls');
   const roulette = useTexts('roulette');
   const text = useText();
@@ -142,17 +143,28 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
 
   // While the coin or the wheel turns, the outcome below waits for it to land.
   const waits = screenless ? game === 'heads-or-tails' && answer.coin ? 'coin-result-list-animated' : game === 'red-or-black-roulette' && answer.roulette !== undefined ? 'roulette-results-animated' : undefined : undefined;
+  // The game kit (board MgPhoneResult): a medal for the first three, your place and your points, big.
+  const placed = place != null && game !== 'heads-or-tails' && game !== 'red-or-black-roulette' && game !== 'majority';
+  const head = <div className="mg-kit-result">
+    {placed && place <= 3 && <span className="mg-kit-medal" aria-hidden="true">{['🥇', '🥈', '🥉'][place - 1]}</span>}
+    {placed && <p className="mg-kit-place">{teamEntry ? t('teamPlace', { place }) : kit('place', { place })}</p>}
+    <p className={`mg-kit-points${total > 0 ? '' : ' is-zero'}`}>{signed}</p>
+  </div>;
+  // Who is just ahead of you (and by how much in a tap race), and your best ever in this game (people with an account).
+  const ahead = own && !teamEntry && own.place && own.place > 1 ? answer.entries.find(row => row.playerId && row.place === own.place! - 1) : undefined;
+  const aheadName = ahead && state.players.find(player => player.id === ahead.playerId)?.displayName;
+  const extra: ResultFact[] = [
+    ...(aheadName && ahead?.value != null && own?.value != null ? [[kit('behind', { name: aheadName }), game === 'tap-race' ? kit('tapsN', { count: Math.abs(ahead.value - own.value) }) : minigameResult(game, ahead.value, settings)] satisfies ResultFact] : []),
+    ...(state.view.ownBest !== undefined ? [[kit('bestEver'), game === 'tap-race' ? String(state.view.ownBest) : minigameResult(game, state.view.ownBest, settings)] satisfies ResultFact] : []),
+  ];
+  const allFacts = [...facts, ...extra];
   const outcome = <>
-    {facts.length > 0 && <ResultFacts facts={facts} />}
+    {allFacts.length > 0 && <ResultFacts facts={allFacts} />}
     {note ? <p className="mg-personal-note">{note}</p> : !entry && <p className="mg-personal-note">{t('noPlay')}</p>}
-    <div className="mg-personal-score">
-      {place != null && game !== 'heads-or-tails' && game !== 'red-or-black-roulette' && game !== 'majority' && <span>{t(teamEntry ? 'teamPlace' : 'place', { place })}</span>}
-      <strong className={total > 0 ? 'earned' : undefined}>{t('points', { points: signed })}</strong>
-    </div>
     {everyone}
   </>;
   return <div className="mg-personal-result" role="region" aria-label={label} data-game={game}>
-    {visual}
-    {waits ? <div className={`mg-personal-outcome ${waits}`}>{outcome}</div> : outcome}
+    {waits ? <>{visual}<div className={`mg-personal-outcome ${waits}`}>{head}{outcome}</div></> : <>{head}{visual}{outcome}</>}
+    {state.screenConnected && <p className="mg-kit-look">{kit('lookAtScreen')}</p>}
   </div>;
 }

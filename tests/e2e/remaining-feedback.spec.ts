@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseOption, closeRoundsByHand } from './helpers.js';
+import { chooseOption, closeRoundsByHand, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -24,7 +24,7 @@ test('Clap the beat scores synthetic microphone input and taps, then releases th
   await host.addInitScript(() => {
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
-      if (Array.isArray(frames) && frames.some(frame => (frame as Keyframe).filter === 'blur(16px)') && this.querySelector('.mg-screen')) {
+      if (Array.isArray(frames) && frames.some(frame => (frame as Keyframe).filter === 'blur(16px)') && this.querySelector('[class*="mg-screen"]')) {
         document.documentElement.dataset['testMinigameAnimation'] = 'blur';
       }
       return animate.call(this, frames, options);
@@ -72,6 +72,7 @@ test('Clap the beat scores synthetic microphone input and taps, then releases th
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(phone.getByRole('button', { name: 'Change my look' })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
+    await startMinigame(host);
     await expect(host.locator('html')).toHaveAttribute('data-test-minigame-animation', 'blur');
     await phone.getByRole('button', { name: 'Use microphone', exact: true }).click();
     await expect(phone.locator('html')).toHaveAttribute('data-test-mic', 'live');

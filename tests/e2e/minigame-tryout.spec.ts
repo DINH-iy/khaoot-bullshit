@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { MINIGAME_KEYS, SAMPLE_GRAPH_QUESTION, TRYOUT_GAME_KEYS } from '@party/contracts';
-import { openHostFold, dashedCode, openRoomFor, openTryout } from './helpers.js';
+import { openHostFold, dashedCode, openRoomFor, openTryout, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -36,10 +36,13 @@ test('Tryout switches and replays minigames without rejoining the phones or repl
 
   await picker.selectOption('heads-or-tails');
   await play.click();
+  await startMinigame(host);
+  // The guess can change until the flip, so the phone keeps the coins, Heads marked.
   await phone.getByRole('button', { name: 'Heads', exact: true }).click();
-  await expect(phone.locator('.mg-done')).toBeVisible();
+  await expect(phone.getByRole('button', { name: 'Heads', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await replay.click();
-  await expect(phone.locator('.mg-done')).toHaveCount(0);
+  await expect(phone.getByRole('button', { name: 'Heads', exact: true })).toHaveCount(0);
+  await startMinigame(host);
   await expect(phone.getByRole('button', { name: 'Heads', exact: true })).toBeEnabled();
 
   await picker.selectOption('relay-drawing');
@@ -85,11 +88,11 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
   await page.addStyleTag({ content: 'iframe[title="Phone of Player 1"] { width: 320px; height: 568px; }' });
   await expect.poll(() => phone.locator('body').evaluate(() => [innerWidth, innerHeight])).toEqual([320, 568]);
   const playSurface: Record<typeof MINIGAME_KEYS[number], string> = {
-    reaction: '.reaction-pad', 'clap-beat': '.clap-pad', 'tap-race': '.mg-tap-race .mg-pad', 'speed-run': '.step-options',
-    'stop-clock': '.mg-pad.stop', 'lucky-doors': '.step-options', 'perfect-circle': '.drawing-pad', 'cut-the-line': '.mg-cut-line',
+    reaction: '.reaction-pad', 'clap-beat': '.clap-pad', 'tap-race': '.mg-tap-race .mg-pad', 'speed-run': '.speed-pad',
+    'stop-clock': '.mg-stop-clock', 'lucky-doors': '.door-picks', 'perfect-circle': '.drawing-pad', 'cut-the-line': '.mg-cut-line',
     'match-the-angle': '.mg-match-angle', 'count-the-dots': '.mg-dot-form', 'draw-the-graph': '.graph-phone',
     'heads-or-tails': '.coin-choices', 'red-or-black-roulette': '.roulette-table',
-    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.step-options', majority: '.step-options', hangman: '.step-options',
+    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.majority-picks', hangman: '.hangman-keys',
     // Two bench phones are too few for Undercover: it says so (the three-phone game is tested below).
     undercover: '.uc-few',
   };
@@ -123,6 +126,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     if (game === 'relay-drawing' || game === 'bus') {
       await host.getByRole('button', { name: /start.*teams/i }).click();
     }
+    await startMinigame(host);
     const active = phone.locator(playSurface[game]).first();
     await expect(active).toBeVisible();
     expect(await active.evaluate(overflow), `${game} play controls`).toEqual({ horizontal: 0, underMenu: 0 });
@@ -234,19 +238,21 @@ test('Galgje: the phone guesses letters of a hidden word; the host screen sees o
   await panel.getByRole('button', { name: 'Play selected' }).click();
   const phone = page.frameLocator('iframe[title="Phone of Player 1"]');
   const host = page.frameLocator('iframe[title="Host screen"]');
-  await expect(phone.getByText('Pick a letter.')).toBeVisible({ timeout: 15_000 });
+  await startMinigame(host);
+  await expect(phone.getByRole('group', { name: 'Pick a letter.' })).toBeVisible({ timeout: 15_000 });
   for (const letter of ['E', 'A', 'Q']) await phone.getByRole('button', { name: `Letter ${letter}`, exact: true }).click();
-  // A guessed letter is no longer offered; the phone shows its word tiles and the gallows.
-  await expect(phone.getByRole('button', { name: 'Letter E', exact: true })).toHaveCount(0);
+  // A guessed letter is greyed on the keyboard; the phone shows its word tiles and the gallows.
+  await expect(phone.getByRole('button', { name: 'Letter E', exact: true })).toBeDisabled();
   await expect(phone.getByRole('img', { name: /^Gallows: \d of 7 wrong$/ })).toBeVisible();
   await expect(phone.locator('.hangman-word')).toBeVisible();
-  await expect(host.getByText(/of \d+ letters found/).first()).toBeVisible();
+  // The host screen (board MgTv_hangman): a card per player with its lives and wrong count, never the letters.
+  await expect(host.locator('.hangman-card-state').first()).toHaveText(/^\d+ wrong$/);
   await expect(host.locator('.hangman-word')).toHaveCount(0);
-  await expect(host.getByText(/^[1-9]\d* of \d+ letters found$/).or(host.getByText(/^0 of \d+ letters found$/)).first()).toBeVisible();
+  await expect(host.getByText(/^Everyone has the same word · \d+ letters$/)).toBeVisible();
   if (process.env['TEAM_SHOTS']) { await page.waitForTimeout(800); await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/hangman-bench.png` }); }
   // Guessing the whole word: a wrong word costs a life and is listed with the wrong letters.
   const before = Number((await phone.getByRole('img', { name: /^Gallows:/ }).getAttribute('aria-label'))!.match(/(\d+) of/)![1]);
-  await phone.getByRole('button', { name: 'Guess the word' }).click();
+  await phone.getByRole('button', { name: 'Guess the whole word' }).click();
   await phone.getByLabel('The whole word').fill('Zzzzz');
   await phone.getByRole('button', { name: 'Guess', exact: true }).click();
   await expect(phone.getByLabel('Wrong words: ZZZZZ')).toBeVisible();
@@ -268,6 +274,7 @@ test('Undercover: three phones each see their own word, give clues in turn and v
   await panel.getByRole('button', { name: 'Play selected' }).click();
   const phones = [1, 2, 3].map(number => page.frameLocator(`iframe[title="Phone of Player ${number}"]`));
   const host = page.frameLocator('iframe[title="Host screen"]');
+  await startMinigame(host);
   // Each phone hides its word until tapped; the host screen never has one.
   for (const phone of phones) {
     await phone.getByRole('button', { name: 'Show my word' }).click({ timeout: 15_000 });

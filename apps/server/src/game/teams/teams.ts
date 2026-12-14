@@ -169,6 +169,22 @@ export async function followedTeams(tx: Transaction, sessionId: string, endTeams
   return follow;
 }
 
+/**
+ * The teams already picked for the game, for a scene that would make its own teams for one round (owner, 13 Dec 2026:
+ * a team scene after Pick teams plays in those teams and asks only when there are none). Null when no game teams exist
+ * or an End teams scene (`endTeams`, as `node/stage`) has run since they were made. Late joiners go to the smallest team.
+ */
+export async function pickedLineupForRound(tx: Transaction, sessionId: string, presentIds: string[], endTeams: ReadonlySet<string>) {
+  const lineup = await currentGameLineup(tx, sessionId); if (!lineup) return null;
+  const { formedAt } = LineupInfoSchema.parse(lineup.carryover);
+  if (endTeams.size) {
+    const since = await tx.stageRun.findMany({ where: { sessionId, ...(formedAt === undefined ? {} : { number: { gt: formedAt } }) }, select: { nodeKey: true, stageKey: true } });
+    // Teams made before formedAt was kept: any End teams run at all may have ended them, so they are not reused.
+    if (since.some(run => endTeams.has(`${run.nodeKey}/${run.stageKey}`))) return null;
+  }
+  return gameLineupForRound(tx, sessionId, presentIds);
+}
+
 /** Applies a team-forming command to the proposal; returns the updated proposal, or the confirmed lineup. */
 export async function formingCommand(tx: Transaction, sessionId: string, forming: Forming, command: { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string }, actorPlayerId: string | null, presentIds: string[], stageNumber?: number) {
   const present = new Set(presentIds);
@@ -294,8 +310,10 @@ export async function formingCommand(tx: Transaction, sessionId: string, forming
   // "Share out" and "host sets" fix each team's start now, from the proposal the host confirms.
   const starts = await proposedStarts(tx, sessionId, forming, presentIds);
   const start = starts ? { start: Object.fromEntries(forming.teams.flatMap((team, index) => groups.some(group => group.name === team.name) ? [[team.name, starts[index]!.toString()]] : [])) } : {};
-  const follows = forming.scope === 'game' && forming.follow && stageNumber !== undefined ? { follow: forming.follow, formedAt: stageNumber } : {};
-  const lineup = await createLineup(tx, sessionId, { formatVersion: 1, scope: forming.scope, carryover: forming.carryover, ...start, ...follows }, groups);
+  // Game teams note the stage run that made them, so an End teams scene run after it ends them (pickedLineupForRound).
+  const formed = forming.scope === 'game' && stageNumber !== undefined ? { formedAt: stageNumber } : {};
+  const follows = forming.scope === 'game' && forming.follow && stageNumber !== undefined ? { follow: forming.follow } : {};
+  const lineup = await createLineup(tx, sessionId, { formatVersion: 1, scope: forming.scope, carryover: forming.carryover, ...start, ...formed, ...follows }, groups);
   return { lineupId: lineup.id, playerIds: groups.flatMap(group => group.members) };
 }
 

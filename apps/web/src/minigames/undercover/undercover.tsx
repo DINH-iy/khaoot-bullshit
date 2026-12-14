@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { defaultLook, type RoomSnapshot, type UndercoverRole, type UndercoverView } from '@party/contracts';
+import { defaultLook, type MinigameSettings, type RoomSnapshot, type UndercoverRole, type UndercoverView } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { Icon } from '../../presentation/icons.js';
@@ -39,12 +39,16 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
   const role = (value: UndercoverRole) => u(value === 'civilian' ? 'civilian' : value === 'undercover' ? 'undercover' : 'white');
   const timer = left !== null && view.phase !== 'done' ? <span className="uc-time" role="timer"><Icon name="timer" /> {u('timeLeft', { seconds: left })}</span> : null;
 
+  // Who speaks after the current speaker: the next player in order who is still in.
+  const inGame = view.order.filter(id => !outOf(id)); const speakerAt = view.speakerId ? inGame.indexOf(view.speakerId) : -1;
+  const nextSpeaker = speakerAt >= 0 && inGame.length > 1 ? inGame[(speakerAt + 1) % inGame.length] : undefined;
+  if (state.role === 'display' && view.phase === 'clues') return <CluesScreen state={state} view={view} settings={stage.minigame?.settings as MinigameSettings<'undercover'> | undefined} left={left} />;
   return <div className={`uc-table phase-${view.phase}`}>
     {me && data?.own !== undefined && <OwnWord word={data.own.word} />}
     {view.runoff && view.phase === 'vote' ? <p className="uc-last" role="status">{u('runoff', { names: view.runoff.map(id => nameOf(state, id)).join(' · ') })}</p>
       : view.last && <p className="uc-last" role="status">{view.last.outId ? u('out', { name: nameOf(state, view.last.outId), role: role(outOf(view.last.outId)?.role ?? 'civilian') }) : u('tie')}</p>}
     {imOut && view.phase !== 'done' && <p className="wait-note">{u('youAreOut')}</p>}
-    <div className="uc-head"><strong>{u('round', { round: view.round })}</strong>{timer}</div>
+    <div className="uc-head"><strong>{view.phase === 'clues' ? u('clueRound', { round: view.round }) : u('round', { round: view.round })}</strong>{timer}</div>
 
     {view.phase === 'clues' && <>
       <p className="uc-ask">{view.speakerId === me ? <strong>{u('yourTurn')}</strong> : u('speaking', { name: nameOf(state, view.speakerId) })}</p>
@@ -64,18 +68,42 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
     {view.phase === 'done' && <p className="uc-winner" role="status">{u(view.winner === 'civilians' ? 'winCivilians' : view.winner === 'white' ? 'winWhite' : 'winImpostors')}</p>}
 
     {/* The table: everyone in speaking order. In a vote, players still in tap someone else; out players show their role. */}
+    {/* Board Mg_undercover: one row per player, saying who speaks now, who is next and who is out. */}
     <ol className="uc-players" aria-label={u('inGame')}>{view.order.map(id => {
       const gone = outOf(id); const canVote = view.phase === 'vote' && live && me !== null && !imOut && !gone && id !== me && (!view.runoff || view.runoff.includes(id));
       const picked = data?.own?.vote === id; const voted = view.voters.includes(id);
       const content = <><Avatar look={lookOf(state, id)} size={36} /><span className="uc-name">{nameOf(state, id)}{id === me ? ' ✦' : ''}</span>
         {view.speakerId === id && <span className="uc-badge speaking" aria-hidden="true">🗣</span>}
         {view.phase === 'vote' && voted && <span className="uc-badge" title={u('voted', { count: 1, total: 1 })} aria-hidden="true">✓</span>}
-        {gone && <span className="uc-role">{role(gone.role)}</span>}</>;
+        {gone ? <span className="uc-role">{u('outTag')} · {role(gone.role)}</span>
+          : view.phase === 'clues' && view.speakerId === id ? <span className="uc-status now">{u('speakingNow')}</span>
+          : view.phase === 'clues' && nextSpeaker === id ? <span className="uc-status">{u('nextTag')}</span> : null}</>;
       return <li key={id} className={`${gone ? 'gone' : ''}${view.speakerId === id ? ' speaking' : ''}${view.phase === 'vote' && view.runoff?.includes(id) ? ' runoff' : ''}`}>
         {canVote ? <button type="button" className="uc-player" aria-pressed={picked} disabled={disabled} onClick={() => act('vote', view.round, { playerId: id })}>{content}</button>
           : <span className="uc-player">{content}</span>}</li>;
     })}</ol>
     {view.phase === 'vote' && me && !imOut && <p className="hint">{u('voteHint')}</p>}
+    {view.phase === 'clues' && <p className="uc-foot">{u('afterClues')}</p>}
+  </div>;
+}
+
+/** Board MgTv_undercover, a clue round on the shared screen: everyone in a circle in speaking order, the speaker ringed with the time in
+    the middle, and beside it the round, what the game is about and who is in it. */
+function CluesScreen({ state, view, settings, left }: { state: RoomSnapshot; view: UndercoverView; settings: MinigameSettings<'undercover'> | undefined; left: number | null }) {
+  const u = useTexts('undercover'); const count = view.order.length;
+  const white = settings?.mrWhite !== false && count >= 5; const out = view.out.length;
+  return <div className="uc-screen mg-tv-fill">
+    <div className="uc-ring">
+      {view.order.map((id, index) => { const angle = (index / count) * 2 * Math.PI - Math.PI / 2; const gone = view.out.some(entry => entry.playerId === id);
+        return <div key={id} className={`uc-seat${gone ? ' is-out' : ''}${view.speakerId === id ? ' is-speaking' : ''}`} style={{ left: `${50 + 40 * Math.cos(angle)}%`, top: `${50 + 40 * Math.sin(angle)}%` }}>
+          <Avatar look={lookOf(state, id)} size={view.speakerId === id ? 64 : 48} /><span className="uc-seat-name">{nameOf(state, id)}{gone ? ` · ${u('outTag')}` : ''}</span></div>; })}
+      <p className="uc-ring-now" role="timer"><span>{u('cluesOf', { name: nameOf(state, view.speakerId) })}</span>{left !== null && <strong>{`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}</strong>}</p>
+    </div>
+    <div className="uc-screen-card">
+      <p className="uc-screen-title">{u('clueRoundOf', { round: view.round })}</p>
+      <p className="uc-screen-how">{u(white ? 'screenHowWhite' : 'screenHow')}</p>
+      <p className="uc-screen-chips"><span>🕵️ {u('undercoverCount', { count: settings?.undercovers ?? 1 })}</span>{white && <span>👻 {u('white')}</span>}{out > 0 && <span>❌ {u('outCount', { count: out })}</span>}</p>
+    </div>
   </div>;
 }
 
@@ -83,7 +111,7 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
 function OwnWord({ word }: { word: string | null }) {
   const u = useTexts('undercover'); const [shown, setShown] = useState(false);
   return <div className="uc-word" role="group" aria-label={u('yourWord')}>
-    {shown ? <><p className="uc-word-text">{word === null ? <><strong>{u('mrWhite')}</strong><small>{u('mrWhiteHint')}</small></> : <strong>{word}</strong>}</p>
+    {shown ? <><p className="uc-word-label">{u('yourWord')}</p><p className="uc-word-text">{word === null ? <><strong>{u('mrWhite')}</strong><small>{u('mrWhiteHint')}</small></> : <strong>{word}</strong>}</p>
       <button type="button" className="ghost" onClick={() => setShown(false)}><Icon name="lock" /> {u('hideWord')}</button></>
       : <button type="button" className="uc-reveal" onClick={() => setShown(true)}>{u('showWord')}</button>}
   </div>;

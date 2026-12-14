@@ -172,7 +172,9 @@ for (const entry of manifest) {
     for (const action of entry.do ?? []) await act(page, action);
     // `steps`: in order, "host|<act>", "me|<act>" or "others|tap:<n>" (every other phone taps answer n and saves); "o0|<act>" acts on the first other phone, "rest|tap:<n>" on the others but that one.
     for (const step of entry.steps ?? []) { const [who, ...rest] = step.split('|'); const action = rest.join('|');
-      if (who === 'others' || who === 'rest') { for (const phone of who === 'rest' ? others.slice(1) : others) { await phone.locator('.q-tiles .tile, .q-list .q-row').nth(Number(action.split(':')[1])).click({ timeout: 3000 }).catch(() => {}); await phone.locator('form button.primary').first().click({ timeout: 1000 }).catch(() => {}); } }
+      // "others|mash:<n>": the other phones tap a tap race's pad at once, n taps for the first and fewer for each next one.
+      if (who === 'others' && action.startsWith('mash:')) { const most = Number(action.split(':')[1]); await Promise.all(others.map(async (phone, index) => { const pad = phone.locator('.tap-pad').first(); for (let tap = 0; tap < Math.max(1, most - index * 3); tap++) await pad.click({ timeout: 2000 }).catch(() => {}); })); }
+      else if (who === 'others' || who === 'rest') { for (const phone of who === 'rest' ? others.slice(1) : others) { await phone.locator('.q-tiles .tile, .q-list .q-row').nth(Number(action.split(':')[1])).click({ timeout: 3000 }).catch(() => {}); await phone.locator('form button.primary').first().click({ timeout: 1000 }).catch(() => {}); } }
       else await act(who === 'host' ? lastHost : who === 'o0' ? others[0] : page, action); }
     for (const step of entry.after ?? []) await act(lastHost, step);
     // `vote`: after the host's steps the other phones vote for the first answer they may choose, then the host goes on with `finish`.

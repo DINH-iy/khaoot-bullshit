@@ -4,7 +4,7 @@ import { scoreboardLayout } from '../ui/growing-lists.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { useText } from '../presentation/look.js';
 import { cloneElement, isValidElement, useEffect, useState, type ReactNode } from 'react';
-import type { GraphPlaybackAction, RoomSnapshot } from '@party/contracts';
+import type { GraphPlaybackAction, MinigameSettings, RoomSnapshot } from '@party/contracts';
 import { MediaView } from './media-upload.js';
 import { BallotContent, SavedVoteBadge, savedVote } from './vote.js';
 import { TeamStandings, teamName } from './teams.js';
@@ -12,14 +12,19 @@ import { OwnVerdict } from './answer-checks.js';
 import { GraphReplayControls } from '../minigames/draw-the-graph/replay-controls.js';
 import { MinigamePhoneResult } from '../minigames/shared/phone-result.js';
 import { MinigameResults } from '../minigames/shared/shared-result.js';
+import { MinigamePodium } from '../minigames/shared/frame/screen-frame.js';
+import { minigameResult } from '../minigames/shared/result-label.js';
+// Minigames whose result is one number (taps, ms, a time): the shared screen shows the kit's podium.
+const PODIUM_GAMES = new Set<string>(['tap-race', 'reaction', 'clap-beat', 'speed-run', 'brick-rally', 'stop-clock']);
+// Perfect circle keeps its own board: the circles themselves are the result.
 import { StoredDrawing } from '../drawing/drawing-view.js';
 import { Icon } from '../presentation/icons.js';
 import { Avatar } from '../players/avatar.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
-import { defaultLook, voteChoices } from '@party/contracts';
-import { PhoneVerdict, RevealTiles } from './reveal-stage.js';
+import { defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
+import { PhoneUpload, PhoneVerdict, RevealTiles } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -142,6 +147,12 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
   if (answer?.kind === 'minigame') {
     const label = p('roundResults');
     if (state.role === 'player') return <MinigamePhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
+    // The game kit's result on the shared screen (board MgTvResult): a podium and places 4–9, for games whose result is one number.
+    if (board && PODIUM_GAMES.has(answer.game) && !stage.teams && answer.entries.some(entry => entry.playerId && entry.place !== null)) {
+      const settings = (stage.minigame?.settings ?? MINIGAMES[answer.game].defaults) as MinigameSettings;
+      return <section className="results-card mg-results-board" aria-label={label}><MinigamePodium state={state} stage={stage} answer={answer}
+        format={value => value === null ? '—' : answer.game === 'tap-race' ? translate('minigame-kit', 'tapsN', { count: value }) : minigameResult(answer.game, value, settings)} /></section>;
+    }
     return <RoundResultsCard title={t('results.title')} label={label} hideHeading>
       {state.role === 'host' && stage.graphPlayback && onGraphPlayback && <GraphReplayControls
         playback={stage.graphPlayback} offset={offset} onAction={onGraphPlayback} disabled={disabled || state.view.status !== 'RUNNING'} />}
@@ -165,9 +176,14 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
   }
   // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong); the rest folds under it.
   const verdict = state.role === 'player' && answer?.kind === 'choice' && answer.correctChoiceKey !== null ? answer : null;
-  const everyone = (children: ReactNode) => verdict ? <details className="results-more r-more" open={!state.screenConnected}><summary>{t('results.points')}<Icon name="chevron-down" size={18} /></summary>{children}</details> : children;
-  return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading={Boolean(verdict)}>
+  // A picture or video round on a phone: your own upload first, the others folded under it (as a question's verdict).
+  const upload = state.role === 'player' && answer?.kind === 'media' ? answer : null;
+  const foldLabel = upload ? translate('room', 'uploadEveryone') : t('results.points');
+  const everyone = (children: ReactNode) => verdict || (upload && upload.entries.some(entry => entry.playerId !== state.selfPlayerId)) ? <details className="results-more r-more" open={!state.screenConnected}><summary>{foldLabel}<Icon name="chevron-down" size={18} /></summary>{children}</details>
+    : upload ? null : children;
+  return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading={Boolean(verdict || upload)}>
     {verdict && <PhoneVerdict state={state} stage={stage} answer={verdict} />}
+    {upload && <PhoneUpload state={state} stage={stage} answer={upload} />}
     {/* On a phone your own result comes first, big: that is what you look for. */}
     {!verdict && state.role === 'player' && stage.input?.kind !== 'media' && <OwnRoundPoints points={own ? formatPoints(own.amountMilli) : undefined}
       message={own ? t('results.earned', { points: formatPoints(own.amountMilli) }) : t('results.nothing')} />}
@@ -189,10 +205,12 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
       const selected = saved.includes(row.submissionId);
       return <li key={row.submissionId} className={`ballot-entry${selected ? ' saved-vote' : ''}`}><strong>{author} · {stage.voteMode === 'ranked' ? formatPoints(String(row.votes * 1000)) + ' pts' : p(row.votes === 1 ? 'voteOne' : 'voteMany', { count: row.votes })}</strong>{entry && <BallotContent sessionId={state.view.sessionId} entry={entry} label={p('entryFrom', { name: author })} />}{selected && <SavedVoteBadge />}</li>;
     }))}</ol> : <p>{p('nothingToVote')}</p>)}
-    {answer?.kind === 'media' && (answer.entries.length ? <ul className="gallery">{cards(answer.entries.map(entry => <li key={entry.assetId}><MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /><span>{nameOf(state, entry.playerId)}</span></li>))}</ul> : <p>{p('nobodyUploaded')}</p>)}
+    {answer?.kind === 'media' && (answer.entries.length ? <ul className="gallery">{cards(answer.entries.map(entry => { const got = reveal.awards.find(award => award.playerId === entry.playerId)?.amountMilli;
+      return <li key={entry.assetId}><MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} />
+        <span>{nameOf(state, entry.playerId)}{got && got !== '0' ? <b className="gallery-points">{got.startsWith('-') ? '' : '+'}{formatPoints(got)}</b> : null}</span></li>; }))}</ul> : upload ? null : <p>{p('nobodyUploaded')}</p>)}
     {/* Everyone's points: folded on phones so the round fits on one screen; open on the host and shared screens,
         and on phones when no screen is watching (an arcade round), since nobody else shows them. */}
-    <PointsFold folded={!verdict && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
+    {!(upload && !reveal.teamAwards.length) && <PointsFold folded={!verdict && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
       {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><ul className="plain-list">{reveal.teamAwards.map(award => <li key={award.teamId}>{teamName(state, award.teamId)} · {formatPoints(award.amountMilli)}</li>)}</ul></>}
       {stage.input?.kind !== 'media' && <h4>{t('results.points')}</h4>}
       {/* Shared screen (board RTv_points): every player in a row, the round's points on the right, most first. */}
@@ -206,7 +224,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
           const difference = BigInt(b.amountMilli) - BigInt(a.amountMilli);
           return difference > 0n ? 1 : difference < 0n ? -1 : 0;
         }).map(award => <li key={award.playerId}><span>{nameOf(state, award.playerId)}</span><strong>{formatPoints(award.amountMilli)}</strong></li>)} /> : <p>{t('results.nobody')}</p>}
-    </PointsFold>
+    </PointsFold>}
     </>)}
   </RoundResultsCard>;
 }
@@ -224,21 +242,45 @@ function CriteriaWinners({ state, criteria }: { state: RoomSnapshot; criteria: C
   })}</ul>;
 }
 
-/** The host gives each criterion to its winner(s): a tap gives it, a second tap takes it back, two names tie. */
-function CriteriaPanel({ state, stage, criteria, disabled, send }: { state: RoomSnapshot; stage: Stage; criteria: Criteria; disabled: boolean; send: Send }) {
+/** Who the host judges: the teams of a team round, otherwise the players, each with its face (or team colour) for the row. */
+function judgedEntries(state: RoomSnapshot, stage: Stage) {
   const teams = stage.teams && !stage.teams.forming ? stage.teams.teams.filter(team => team.teamId) : null;
-  const options = teams ? teams.map(team => ({ id: team.teamId!, name: team.name })) : state.players.map(player => ({ id: player.id, name: player.displayName }));
-  return <div role="group" aria-label={p('criteria')} className="criteria-panel"><h3>{p(teams ? 'criteriaTeams' : 'criteriaPlayers')}</h3>
-    {criteria.map(criterion => { const winners = teams ? criterion.teamIds : criterion.playerIds;
-      const toggle = (id: string) => { const next = winners.includes(id) ? winners.filter(other => other !== id) : [...winners, id];
-        send('stage.criterion', { stageRunId: stage.id, criterionKey: criterion.key, playerIds: teams ? [] : next, teamIds: teams ? next : [] }); };
-      return <section key={criterion.key} className="criterion" aria-label={criterion.name}><h4>{p('criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}</h4>
-        <div className="place-buttons" role="group" aria-label={p('criterionWinners', { name: criterion.name })}>{options.map(option =>
-          <button key={option.id} type="button" className="small-button" aria-pressed={winners.includes(option.id)} disabled={disabled} onClick={() => toggle(option.id)}>{option.name}</button>)}</div></section>; })}
-    <p>{p('criteriaHint')}</p>
+  return { teams: Boolean(teams), entries: teams ? teams.map(team => ({ id: team.teamId!, name: team.name, color: team.color, look: null }))
+    : state.players.map(player => ({ id: player.id, name: player.displayName, color: null, look: player.look })) };
+}
+/** A judging row's face: the player's avatar, or the team's colour with its first letter (as the host's lists show them). */
+function JudgeFace({ entry }: { entry: ReturnType<typeof judgedEntries>['entries'][number] }) {
+  return entry.look ? <Avatar look={entry.look} size={32} /> : <span className="judge-team-dot" aria-hidden="true" style={{ background: entry.color ?? undefined }}>{entry.name.slice(0, 1).toUpperCase()}</span>;
+}
+
+/**
+ * Judging categories (the host): one compact row per player or team, as the host's Players and Scores lists (board
+ * HostRoomClosed), with a toggle per category on the right. A tap gives that category, a second tap takes it back;
+ * several winners tie. The categories and their points are listed once above the rows, so long rooms stay short.
+ */
+function CriteriaPanel({ state, stage, criteria, disabled, send }: { state: RoomSnapshot; stage: Stage; criteria: Criteria; disabled: boolean; send: Send }) {
+  const { teams, entries } = judgedEntries(state, stage);
+  const toggle = (criterion: Criteria[number], id: string) => { const winners = teams ? criterion.teamIds : criterion.playerIds;
+    const next = winners.includes(id) ? winners.filter(other => other !== id) : [...winners, id];
+    send('stage.criterion', { stageRunId: stage.id, criterionKey: criterion.key, playerIds: teams ? [] : next, teamIds: teams ? next : [] }); };
+  return <div role="group" aria-label={p('criteria')} className="judge-panel criteria-panel">
+    <div className="judge-head"><h3>{p(teams ? 'criteriaTeams' : 'criteriaPlayers')}</h3>
+      <ul className="plain-list judge-legend" aria-label={p('criteria')}>{criteria.map(criterion => { const count = (teams ? criterion.teamIds : criterion.playerIds).length;
+        return <li key={criterion.key} data-given={count > 0 || undefined}>{p('criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}{count > 0 && <Icon name="check" size={12} />}</li>; })}</ul></div>
+    <ul className="plain-list judge-rows">{entries.map(entry =>
+      <li key={entry.id} className="judge-row"><JudgeFace entry={entry} /><strong className="judge-who">{entry.name}</strong>
+        <div className="judge-toggles" role="group" aria-label={p('criteriaFor', { name: entry.name })}>{criteria.map(criterion => { const won = (teams ? criterion.teamIds : criterion.playerIds).includes(entry.id);
+          return <button key={criterion.key} type="button" className="judge-chip" aria-pressed={won} disabled={disabled} title={p('criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}
+            onClick={() => toggle(criterion, entry.id)}>{won && <Icon name="check" size={12} />}{criterion.name}</button>; })}</div></li>)}</ul>
+    <p className="judge-hint">{p('criteriaHint')}</p>
   </div>;
 }
 
+/**
+ * The host's free points for a challenge: one compact row per player or team (board HostRoomClosed's lists), the
+ * places as small chips (when the challenge gives points by place) and the points to type, on the right. A judged row
+ * shows what it got. A judgment is final.
+ */
 export function JudgePanel({ state, stage, disabled, send }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send }) {
   const [points, setPoints] = useState<Record<string, string>>({});
   const challenge = stage.challenge; if (!challenge) return null;
@@ -247,28 +289,24 @@ export function JudgePanel({ state, stage, disabled, send }: { state: RoomSnapsh
   const placesMilli = challenge.placesMilli;
   const limit = placesMilli?.[0] && BigInt(placesMilli[0]) > BigInt(challenge.maxAwardMilli) ? placesMilli[0] : challenge.maxAwardMilli;
   const max = formatPoints(limit);
-  const placeButtons = (name: string, give: (amountMilli: string) => void) => placesMilli && <div className="place-buttons" role="group" aria-label={p('placeFor', { name })}>
-    {placesMilli.map((amount, index) => <button key={index} type="button" className="small-button" disabled={disabled} onClick={() => give(amount)}>{ordinal(index + 1)} · {formatPoints(amount)}</button>)}</div>;
-  const teams = stage.teams && !stage.teams.forming ? stage.teams.teams.filter(team => team.teamId) : null;
-  if (teams) return <div role="group" aria-label={p('judgeTeams')}><h3>{p('judgeEachTeam', { max })}</h3>
-    <ul className="plain-list">{teams.map(team => {
-      const judged = challenge.judgedTeamIds.includes(team.teamId!); const text = points[team.teamId!] ?? '0';
-      const milli = pointsToMilli(text, false); const valid = milli !== null && BigInt(milli) <= BigInt(limit);
-      return <li key={team.teamId}>{judged ? p('judged', { name: team.name }) : <>{placeButtons(team.name, amountMilli => send('stage.judgeTeam', { stageRunId: stage.id, teamId: team.teamId, amountMilli }))}<form className="inline-form" onSubmit={event => { event.preventDefault(); if (valid) send('stage.judgeTeam', { stageRunId: stage.id, teamId: team.teamId, amountMilli: milli }); }}>
-        <label>{p('pointsFor', { name: team.name })}<input type="number" inputMode="numeric" min={0} max={Number(max)} step={1} value={text} onChange={event => setPoints({ ...points, [team.teamId!]: event.target.value })} /></label>
-        <button disabled={disabled || !valid}>{p('award')}</button></form></>}</li>;
+  const { teams, entries } = judgedEntries(state, stage);
+  const given = (id: string) => (teams ? challenge.judgedTeamIds : challenge.judgedPlayerIds).includes(id);
+  const done = entries.filter(entry => given(entry.id)).length;
+  return <div role="group" aria-label={p(teams ? 'judgeTeams' : 'judgePlayers')} className="judge-panel">
+    <div className="judge-head"><h3>{p(teams ? 'judgeEachTeam' : 'judgeEachPlayer', { max })}</h3><span className="judge-count">{p('judgedCount', { done, total: entries.length })}</span></div>
+    <ul className="plain-list judge-rows">{entries.map(entry => {
+      const give = (amountMilli: string) => send(teams ? 'stage.judgeTeam' : 'stage.judge', { stageRunId: stage.id, [teams ? 'teamId' : 'playerId']: entry.id, amountMilli });
+      const text = points[entry.id] ?? ''; const milli = pointsToMilli(text || '0', false); const valid = text !== '' && milli !== null && BigInt(milli) <= BigInt(limit);
+      return <li key={entry.id} className="judge-row" data-judged={given(entry.id) || undefined}><JudgeFace entry={entry} /><strong className="judge-who">{entry.name}</strong>
+        {given(entry.id) ? <span className="judge-done"><Icon name="check" size={14} />{p('judged', { name: entry.name })}</span> : <div className="judge-toggles">
+          {placesMilli && <div className="judge-places" role="group" aria-label={p('placeFor', { name: entry.name })}>
+            {placesMilli.map((amount, index) => <button key={index} type="button" className="judge-chip" disabled={disabled} onClick={() => give(amount)}>{ordinal(index + 1)} · {formatPoints(amount)}</button>)}</div>}
+          <form className="judge-form" onSubmit={event => { event.preventDefault(); if (valid && milli) give(milli); }}>
+            <input type="number" inputMode="numeric" min={0} max={Number(max)} step={1} value={text} placeholder="0"
+              aria-label={p('pointsFor', { name: entry.name })} onChange={event => setPoints({ ...points, [entry.id]: event.target.value })} />
+            <button className="judge-chip judge-give" disabled={disabled || !valid}>{p('award')}</button></form></div>}</li>;
     })}</ul>
-    <p>{p('judgmentFinal')}</p>
-  </div>;
-  return <div role="group" aria-label={p('judgePlayers')}><h3>{p('judgeEachPlayer', { max })}</h3>
-    <ul className="plain-list">{state.players.map(player => {
-      const judged = challenge.judgedPlayerIds.includes(player.id); const text = points[player.id] ?? '0';
-      const milli = pointsToMilli(text, false); const valid = milli !== null && BigInt(milli) <= BigInt(limit);
-      return <li key={player.id}>{judged ? p('judged', { name: player.displayName }) : <>{placeButtons(player.displayName, amountMilli => send('stage.judge', { stageRunId: stage.id, playerId: player.id, amountMilli }))}<form className="inline-form" onSubmit={event => { event.preventDefault(); if (valid) send('stage.judge', { stageRunId: stage.id, playerId: player.id, amountMilli: milli }); }}>
-        <label>{p('pointsFor', { name: player.displayName })}<input type="number" inputMode="numeric" min={0} max={Number(max)} step={1} value={text} onChange={event => setPoints({ ...points, [player.id]: event.target.value })} /></label>
-        <button disabled={disabled || !valid}>{p('award')}</button></form></>}</li>;
-    })}</ul>
-    <p>{p('judgmentFinal')}</p>
+    <p className="judge-hint">{p('judgmentFinal')}</p>
   </div>;
 }
 

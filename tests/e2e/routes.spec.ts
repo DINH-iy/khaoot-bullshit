@@ -85,7 +85,9 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
     await expect(ben.getByRole('region', { name: 'Results: both routes finish here' })).toContainText('Ben (you)');
     expect((await new AxeBuilder({ page: ben }).analyze()).violations).toEqual([]);
     await host.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(ben.getByRole('region', { name: 'Final scores' })).toBeVisible();
+    // The end: the phone shows its own result (with the awards, or the podium alone); the final scores are behind Scores in the dock.
+    await expect(ben.getByRole('region', { name: /^The (awards|podium)/ })).toContainText(/You came \d/);
+    await expect(ben.getByRole('region', { name: 'Final scores' })).toHaveCount(0);
     expect(await ada.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { for (const context of contexts) await context.close().catch(() => undefined); }
 });

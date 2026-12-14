@@ -620,7 +620,8 @@ test('background playlist advances in order, repeats, and follows the scene and 
   expect((await page.request.post(`${baseURL}/api/rooms/${sessionId}/settings`, { headers, data: { musicVolume: 100 } })).ok()).toBe(true);
   await expect.poll(volume).toBe(30);
   expect((await page.request.post(`${baseURL}/api/rooms/${sessionId}/settings`, { headers, data: { music: false } })).ok()).toBe(true);
-  await expect(music).toHaveCount(0);
+  // Switched off, the music fades out and pauses (owner, 13 Dec 2026) instead of stopping dead.
+  await expect(music).toHaveJSProperty('paused', true);
 });
 
 test('in the editor, a song goes on the game’s playlist and a scene chooses its music', async ({ page, baseURL }, testInfo) => {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { BeforeAnswerSchema, MAX_BEFORE_ANSWERS, type BeforeAnswer } from '@party/contracts';
+import { BeforeAnswerSchema, MAX_BEFORE_ANSWERS, ROOM_SCENE_MIXES_MAX, type BeforeAnswer, type RoomSceneMix } from '@party/contracts';
+import { SceneMixesSchema, sceneMixKey, sceneMusicMedia } from '../game/scene-mixes.js';
 import { AWARD_SECONDS, AwardSecondsSchema, AwardStepSchema, AutoRevealSecondsSchema, GAME_LOCKED_SETTINGS, IdleCloseMinutesSchema, GameIdSchema, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT, ReclaimSeatSchema, REACTIONS, MUSIC_VOLUME_DEFAULT, RoomMusicMixSchema, RoomMusicTransportSchema, RevealSoundSchema, EventCueSettingsSchema, GET_READY_MAX } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
@@ -51,6 +52,8 @@ export const RoomStateSchema = z.object({
   getReadySeconds: z.number().int().min(0).max(GET_READY_MAX).default(0),
   // The game's music on the shared screen: playing or not, and how loud (0 to 100).
   music: z.boolean().default(true), lobbyMusicAutoplay: z.boolean().default(true), musicVolume: z.number().int().min(0).max(100).default(MUSIC_VOLUME_DEFAULT), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional(),
+  // The host's mixes for scenes in this room (the mixer): see game/scene-mixes.ts.
+  sceneMixes: SceneMixesSchema.optional(),
   // The end awards (from the game; the host can change them): moving on by themselves, how fast, and the one the host chose.
   awardAuto: z.boolean().default(true), awardSeconds: AwardSecondsSchema.default(AWARD_SECONDS.standard), awardStep: AwardStepSchema.optional(),
   // Set when the host went back to the lobby: the fresh room everyone moves into (see restart.ts).
@@ -202,7 +205,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         await recordRoomChange(tx, sessionId, 'room.settings');
       });
     },
-    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>>) {
+    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>> & { sceneMix?: RoomSceneMix }) {
       const updated = Object.keys(settings);
       const onlyReveal = updated.length === 1 && updated[0] === 'autoRevealSeconds';
       roomAssert(principal.role === 'host' || (principal.role === 'player' && onlyReveal), 'FORBIDDEN');
@@ -221,6 +224,23 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
           const current = await tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { id: true } });
           roomAssert(current?.id === settings.musicMix.stageRunId, 'INVALID_STATE');
         }
+        // The mixer: the host's mix for the scene on screen, kept with the room for that scene (null: the game's own again).
+        let sceneMixes = state.sceneMixes;
+        if (settings.sceneMix) {
+          roomAssert(session.status === 'RUNNING' || session.status === 'PAUSED', 'INVALID_STATE');
+          const current = await tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { id: true, nodeKey: true, stageKey: true } });
+          roomAssert(current?.id === settings.sceneMix.stageRunId, 'INVALID_STATE');
+          const { music } = settings.sceneMix; const key = sceneMixKey(current);
+          if (music) {
+            const ids = sceneMusicMedia(music);
+            if (ids.length) {
+              await lockMediaLibrary(tx);
+              roomAssert(await tx.gameMedia.count({ where: { id: { in: ids }, kind: 'AUDIO', removedAt: null } }) === ids.length, 'INVALID_COMMAND');
+            }
+            roomAssert(Object.keys(sceneMixes ?? {}).length < ROOM_SCENE_MIXES_MAX || sceneMixes?.[key] !== undefined, 'INVALID_COMMAND');
+            sceneMixes = { ...sceneMixes, [key]: music };
+          } else if (sceneMixes?.[key]) { const { [key]: _gone, ...rest } = sceneMixes; sceneMixes = rest; }
+        }
         if (settings.eventCues) {
           const ids = [...new Set(Object.values(settings.eventCues).flatMap(cue => typeof cue === 'object' ? [cue.id] : []))];
           if (ids.length) {
@@ -232,7 +252,10 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         // The award the host chose counts from now, on the server's clock (every screen counts on from the same moment).
         if (settings.awardStep) { roomAssert(session.status === 'FINISHED', 'INVALID_STATE'); settings = { ...settings, awardStep: { at: settings.awardStep.at, since: new Date().toISOString() } }; }
         // Turning approval off does not silently grant waiting requests; the host still answers those.
-        await save(tx, sessionId, { ...state, ...settings });
+        const { sceneMix, ...rest } = settings;
+        // A mix from the mixer replaces the two-slider live mix of this run.
+        const liveMix = sceneMix && state.musicMix?.stageRunId === sceneMix.stageRunId ? { musicMix: undefined } : {};
+        await save(tx, sessionId, { ...state, ...rest, ...liveMix, ...(sceneMixes ? { sceneMixes } : {}) });
         if (settings.keepOpen !== undefined) await tx.gameSession.update({ where: { id: sessionId }, data: { idleCloseAt: null } });
         await recordRoomChange(tx, sessionId, 'room.settings');
       });

@@ -10,6 +10,7 @@ import { storedGraphs } from '../graph-library/stored-graphs.js';
 import { SavedGraphSelect } from './fields/saved-graph-select.js';
 import { MinigameFields } from './fields/minigame-fields.js';
 import { ScenePreview } from './scene-preview.js';
+import { SwitchRow } from '../../ui/switch-row.js';
 import './minigame-configuration.css';
 
 type EntryPanel = 'import' | 'settings';
@@ -129,6 +130,11 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
             }} />
         </label>
       </div>
+      {/* The Ready moment (game kit): on unless the scene says `ready: false`; a scene with its own explanation waits for the host. */}
+      <SwitchRow label={t('ready')} hint={draft['explain'] ? t('readyExplained') : t('readyHint')} disabled={Boolean(draft['explain'])}
+        on={!draft['explain'] && draft['ready'] !== false} onChange={on => setDraft(previous => {
+          const { ready: _ready, ...rest } = previous; return (on ? rest : { ...rest, ready: false }) as typeof previous;
+        })} />
     </div>
   </div>;
   const previewPanel = <div key="preview" className="configuration-preview" ref={preview} role="region" aria-label={fields('preview')}>

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openPhoneMenu, openRoomFor, yourGames, goOnAfterClose } from './helpers.js';
+import { openHostTool, openPhoneMenu, openRoomFor, yourGames, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -38,7 +38,7 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await spinTest.locator('.wheel-hit').click();
   await expect(spinTest.getByRole('button', { name: 'Boost' })).toBeVisible();
   await spinTest.locator('.wheel-hit').click();
-  await expect(spinTest.getByRole('status')).toHaveText('Boost!');
+  await expect(spinTest.getByRole('status')).toHaveText('Boost…');
   await expect(spinTest.getByRole('status')).toHaveText(/^(Sing a song|Tell a joke|Do a dance)$/, { timeout: 15000 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect((await new AxeBuilder({ page }).include('.wheel-test').analyze()).violations).toEqual([]);
@@ -49,6 +49,8 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   await expect(page.getByLabel('On this scene')).toHaveText('The host spins “Forfeits”');
+  // How long the result stays in the corner: until the host clears it, unless the scene says otherwise.
+  await expect(page.getByLabel('The result stays')).toHaveText('Until the host clears it');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
   await expect(page.getByRole('button', { name: /^Play v\d+$/ })).toBeEnabled(); await page.keyboard.press('Escape');
@@ -65,7 +67,9 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await page.getByRole('button', { name: 'Spin the wheel' }).click();
   await expect(phone.getByRole('status', { name: /^Forfeits: (Sing a song|Tell a joke|Do a dance)$/ })).toBeVisible({ timeout: 8000 });
   await expect(phone.locator('.wheel-badge')).toContainText(/Now: (Sing a song|Tell a joke|Do a dance)/);
-  await expect(page.getByRole('button', { name: 'Spin again' })).toBeVisible();
+  // The wheel stays on every screen until the host closes it; the result stays as the note.
+  await page.getByRole('button', { name: 'Close the wheel' }).click();
+  await expect(phone.locator('.wheel-badge')).toContainText(/Now: /);
 
   // The only player votes for a break: the game pauses with a break screen until the host continues.
   await (await openPhoneMenu(phone)).getByRole('button', { name: /^Break 0\/1/ }).click();
@@ -76,6 +80,11 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
 
   await page.getByRole('button', { name: 'Close answers' }).click();
   await goOnAfterClose(page);
+  // The note stays on the next scene until the host clears it.
+  await expect(phone.locator('.wheel-badge')).toContainText(/Now: /);
+  await openHostTool(page, 'More');
+  await page.getByRole('menuitem', { name: 'Clear the wheel note' }).click();
+  await expect(phone.locator('.wheel-badge')).toHaveCount(0);
   await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
   // An imported game keeps the Save answer button unless it says "saveOnTap": true.
   await phone.getByRole('button', { name: 'Save answer' }).click();
@@ -118,7 +127,11 @@ test('the host leads the end awards on the shared screen: stop them moving on, s
   await phone.getByRole('button', { name: 'Save answer' }).click();
   await expect(page.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 8000 });
   await page.getByRole('button', { name: 'Reveal results' }).click();
+  await expect(phone.locator('.celebration-points')).toHaveText('+10');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
+  // The points pop keeps its number when the game ends while it shows.
+  await expect(page.getByRole('region', { name: 'End awards' })).toBeVisible();
+  expect(await phone.locator('.celebration-points').allTextContents()).not.toContain('+');
 
   const controls = page.getByRole('region', { name: 'End awards' });
   const onScreen = page.locator('.hr-screen .finale-dots li[aria-current=true]');
@@ -131,6 +144,12 @@ test('the host leads the end awards on the shared screen: stop them moving on, s
   await expect(controls.getByRole('button', { name: 'Longer per award' })).toBeDisabled();
   const first = (await shown.textContent())!;
   await expect(onScreen).toHaveText(first);
+  // The winner's slide is the podium, also in the host's picture of the shared screen (board RTv_finale).
+  expect(first).toBe('Winner');
+  await expect(page.locator('.hr-screen .finale-podium')).toContainText('Wim');
+  // The phone: its own result and the awards, no list of final scores.
+  await expect(phone.getByRole('region', { name: /^The awards/ })).toContainText('You came 1st!');
+  await expect(phone.getByRole('region', { name: 'Final scores' })).toHaveCount(0);
   await controls.getByRole('button', { name: 'Next award' }).click();
   await expect(shown).not.toHaveText(first);
   await expect(onScreen).toHaveText((await shown.textContent())!);
@@ -143,4 +162,47 @@ test('the host leads the end awards on the shared screen: stop them moving on, s
   await expect(controls).toContainText('9 s');
   await expect(phone.getByRole('region', { name: 'The awards' }).getByRole('button', { name: 'Next award' })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.hr-awards').analyze()).violations).toEqual([]);
+});
+
+test('a game without awards ends with the podium alone', async ({ page, baseURL, browser }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'Host, shared screen and phone are separate contexts.');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  const name = `Podium night ${Date.now()}`;
+  await (await yourGames(page)).getByRole('button', { name: 'Import from text' }).click();
+  const section = page.getByRole('dialog', { name: 'Import a game from text' });
+  await section.getByLabel('Game text').fill(JSON.stringify({ title: name, awards: [],
+    scenes: [{ id: 'q1', type: 'quiz', question: 'Capital of France?', answers: ['Paris', 'Lyon'], correct: 'Paris', seconds: 60 }] }));
+  await section.getByRole('button', { name: 'Import' }).click();
+  await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
+  await expect(page.getByRole('button', { name: /^Play v\d+$/ })).toBeEnabled(); await page.keyboard.press('Escape');
+  await page.goto(`${baseURL}/?host=1`);
+  await openRoomFor(page, name);
+  const roomCode = (await page.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  const phones = [];
+  for (const player of ['Wim', 'Ada']) {
+    const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
+    await phone.goto(`${baseURL}/?code=${roomCode}`);
+    await phone.getByLabel('Your name').fill(player); await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    phones.push(phone);
+  }
+  const [wim, ada] = phones as [typeof page, typeof page];
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await wim.getByRole('radio', { name: 'Paris', exact: true }).check();
+  await wim.getByRole('button', { name: 'Save answer' }).click();
+  await page.getByRole('button', { name: 'Close answers' }).click();
+  await page.getByRole('button', { name: 'Reveal results' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  // The shared screen (here the host's picture of it): the podium, first in the middle; no award controls, no score list.
+  const podium = page.locator('.hr-screen .finale-podium');
+  await expect(podium.locator('li[data-place="1"]')).toContainText('Wim');
+  await expect(podium.locator('li[data-place="2"]')).toContainText('Ada');
+  await expect(page.getByRole('region', { name: 'End awards' })).toHaveCount(0);
+  await expect(page.locator('.hr-screen .finale-dots')).toHaveCount(0);
+  // Each phone: its own place, no award slides, the scores behind Scores in the dock.
+  await expect(wim.getByRole('region', { name: 'The podium' })).toContainText('You came 1st!');
+  await expect(ada.getByRole('region', { name: 'The podium' })).toContainText('You came 2nd!');
+  await expect(ada.locator('.finale-slide')).toHaveCount(0);
+  await expect(ada.getByRole('region', { name: 'Final scores' })).toHaveCount(0);
+  expect((await new AxeBuilder({ page: ada }).analyze()).violations).toEqual([]);
 });

@@ -41,7 +41,7 @@ export const TEXT_DEFAULTS = {
   'duel.vs': '{a} vs {b}', 'duel.bet': 'Who wins? Bet on one', 'duel.youBet': 'You bet on {name}', 'duel.youDuel': 'You are in the duel against {name}!', 'duel.picking': 'The host picks two players…', 'duel.won': '{name} wins the duel!', 'duel.betRight': 'You bet right: +{points}', 'duel.betWrong': 'No luck with your bet this time.',
   'break.title': 'Smoke break!', 'break.icon': '🚬', 'break.text': 'The game is paused. Back in a moment.', 'break.vote': 'Break', 'break.voted': 'You voted for a break', 'break.host': 'Continue the game',
   'wheel.spin': 'Spin the wheel', 'wheel.again': 'Spin again', 'wheel.current': 'Now: {result}',
-  'stat.title': 'The awards', 'stat.winner': 'Winner', 'stat.teamWinner': 'Winning team', 'stat.mostCorrect': 'Most correct answers', 'stat.mostWrong': 'Most wrong answers', 'stat.fastest': 'Fastest fingers', 'stat.slowest': 'Took their time',
+  'stat.title': 'The awards', 'stat.podium': 'The podium', 'stat.winner': 'Winner', 'stat.teamWinner': 'Winning team', 'stat.mostCorrect': 'Most correct answers', 'stat.mostWrong': 'Most wrong answers', 'stat.fastest': 'Fastest fingers', 'stat.slowest': 'Took their time',
   'stat.mostVotes': 'Crowd favourite', 'stat.minigameChamp': 'Minigame champion', 'stat.luckiest': 'Luckiest', 'stat.mostReactions': 'Most reactions', 'stat.scene': 'Best in one scene', 'stat.fewest': 'Wooden spoon',
   'scores.open': 'Show the scoreboard', 'scores.close': 'Close', 'react.open': 'Send a reaction', 'react.title': 'React on the big screen',
   'minigame.getReady': 'Get ready…', 'minigame.wait': 'Wait for it…', 'minigame.go': 'GO!', 'minigame.tooSoon': 'Too soon!', 'minigame.tap': 'TAP!',
@@ -98,6 +98,7 @@ export const ThemeSchema = z.object({
   colors: ColorsSchema.optional(),
   font: ThemeFontSchema.optional(), headingFont: ThemeFontSchema.optional(),
   radius: z.number().int().min(0).max(40).optional(), textScale: z.number().min(.8).max(1.6).optional(),
+  // `sliderStyle`: legacy, still read in older games and imports but used by nothing since Cut the Line got its scissors bar (owner, 14 Dec 2026).
   sliderStyle: z.enum(SLIDER_STYLES).optional(), timerStyle: TimerStyleSchema.optional(), timerTurn: z.enum(TIMER_TURNS).optional(),
   timerColors: TimerColorsSchema.optional(), timerShowNumbers: z.boolean().optional(),
   background: z.enum(['gradient', 'solid', 'dots', 'stripes', 'glow', 'grid']).optional(), tiles: z.enum(['filled', 'outline', 'glass', 'flat']).optional(),
@@ -113,9 +114,11 @@ export const ThemeSchema = z.object({
   uppercaseHeadings: z.boolean().optional(),
 }).strict();
 export type Theme = z.infer<typeof ThemeSchema>;
-export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors' | 'timerShowNumbers'>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> } & Pick<Theme, 'timerShowNumbers'>;
+/** Theme settings kept only so older games still load: not offered in the editor, not in the AI instructions. */
+export const LEGACY_THEME_FIELDS = ['sliderStyle'] as const;
+export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors' | 'timerShowNumbers' | typeof LEGACY_THEME_FIELDS[number]>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> } & Pick<Theme, 'timerShowNumbers'>;
 // Defaults shared by the built-in styles. The timer is the ring, in the style's own accent (owner, 11 Dec 2026).
-const PRESET_DEFAULTS = { markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, sliderStyle: 'blade' as const, timerStyle: 'ring' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
+const PRESET_DEFAULTS = { markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, timerStyle: 'ring' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
 const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'condensed', radius: 14, textScale: 1, background: 'glow', backgroundMotion: 'starlight', tiles: 'glass', uppercaseHeadings: true, gradients: false,
     colors: { background: '#0a1024', background2: '#21113e', surface: '#18213c', text: '#f5f4ff', muted: '#bec9e8', accent: '#a3e6ff', accentText: '#081827', success: '#97f0ba', danger: '#ffa8bd',
       answers: ['#8c275c', '#23508e', '#795324', '#206754', '#584097', '#8c422e'], answerText: '#ffffff' } };

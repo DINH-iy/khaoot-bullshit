@@ -68,7 +68,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
       if (now) { setLate(true); return; }
       lateTimer.current = setTimeout(() => { if (mounted && pendingRef.current?.commandId === command.commandId) setLate(true); }, LATE_MS);
     };
-    const socket = io({ autoConnect: false, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: 20, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000 }); socketRef.current = socket;
+    // Its own connection (forceNew): sharing the page's earlier one (the editor's live editing, opened before this room's
+    // cookie existed) would sign in with that connection's cookies, which may not hold this room's (Game preview).
+    const socket = io({ autoConnect: false, forceNew: true, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: 20, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000 }); socketRef.current = socket;
     const denyAccess = (cause: unknown) => {
       // A seat taken over on another phone says so (board StDenied); any other refusal leaves the room quietly.
       const code = cause instanceof Error ? cause.message : cause;

@@ -12,7 +12,7 @@ import { db, fixture, prisma } from '../game-fixture.js';
 afterAll(async () => { await db.close(); });
 const game = (stage: Record<string, unknown>, extra: Partial<GameDefinition> = {}) => parseDefinition({
   formatVersion: 2, title: 'Minigames', startNodeKey: 'mini', ...extra,
-  nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Go!', durationMs: 30_000, ...stage }] }], edges: [],
+  nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Go!', durationMs: 30_000, ready: false, ...stage }] }], edges: [],
 });
 /** A game service on a clock the test moves, so a 10-second race takes no time. */
 function world(live?: ReturnType<typeof createLiveSignals>) {
@@ -68,6 +68,8 @@ describe('minigames', () => {
     await expect(w.service.execute(player, command)).rejects.toMatchObject({ code: 'FORBIDDEN' });
     const first = await w.service.execute(f.host, command);
     expect(await w.service.execute(f.host, command)).toEqual(first);
+    // A tryout has the Ready moment too: both phones tap "I'm ready", then the countdown runs.
+    for (const index of [0, 1]) await w.service.execute({ role: 'player', playerId: f.players[index]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'stage.understood', stageRunId: first.stageRunId! });
     w.advance(3000);
     await play(w, f, 0, first.stageRunId!, 0);
 
@@ -103,8 +105,12 @@ describe('minigames', () => {
     w.advance(3000);
     await expect(play(w, f, 0, stageRunId, 2)).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
     await play(w, f, 0, stageRunId, correct);
-    await expect(play(w, f, 0, stageRunId, 1 - correct)).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
+    // A guess may change until the guesses close (owner, 14 Dec 2026): the last one counts, still one per player.
+    await play(w, f, 0, stageRunId, 1 - correct);
+    expect((await view(player(0))).ownSubmission?.value).toEqual({ kind: 'minigame', value: 1 - correct });
+    await play(w, f, 0, stageRunId, correct);
     expect((await view(player(0))).ownSubmission?.value).toEqual({ kind: 'minigame', value: correct });
+    expect(await prisma.submission.count({ where: { stageRunId, playerId: f.players[0]!.id } })).toBe(1);
     for (const actor of [f.host, display, player(1)]) {
       const privateView = await view(actor);
       expect(privateView.stage!.minigame).not.toHaveProperty('coin');
@@ -395,7 +401,7 @@ describe('minigames', () => {
     ]));
   });
 
-  it('draws one game in a single scene, keeps it through pause and reveal, and follows the shared connection', async () => {
+  it('opens a single-scene draw on its cards, lets the host pick one, keeps it through pause and reveal, and follows the shared connection', async () => {
     const w = world();
     const draw = game({ game: 'cut-the-line', draw: [{ game: 'cut-the-line', durationMs: 20_000 }, { game: 'match-the-angle', durationMs: 40_000 }] });
     const f = await fixture(2, parseDefinition({ ...draw,
@@ -405,24 +411,56 @@ describe('minigames', () => {
     const stageRunId = (await host(w, f, 'session.start')).stageRunId!;
     const display = { role: 'display' as const, sessionId: f.sessionId };
     const view = () => readSessionView(prisma, display, f.sessionId);
+    // The cards wait for the host; which game the server picked is not sent, and nobody can play or start it yet.
+    const waiting = (await view()).stage!;
+    expect(waiting.minigame).toBeNull();
+    expect(waiting.minigameDraw).toEqual({ games: ['cut-the-line', 'match-the-angle'], drawn: null });
+    expect(waiting.deadlineAt).toBe(new Date(w.now() + 20_000).toISOString());
+    expect(JSON.stringify(await readSessionView(prisma, { role: 'player', playerId: f.players[0]!.id }, f.sessionId))).not.toMatch(/cutTarget|angleTarget/);
+    await expect(play(w, f, 0, stageRunId, 0)).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
+    await expect(host(w, f, 'stage.draw', { stageRunId, index: 2 })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    // The host picks Match the Angle: its own time; the countdown starts after the draw's show.
+    await host(w, f, 'stage.draw', { stageRunId, index: 1 });
     const started = (await view()).stage!;
-    const drawn = started.minigame!.game;
-    expect(['cut-the-line', 'match-the-angle']).toContain(drawn);
-    // The drawn game's own time (plus the countdown), and its own target.
-    expect(started.deadlineAt).toBe(new Date(w.now() + (drawn === 'cut-the-line' ? 20_000 : 40_000) + 3000).toISOString());
-    const exact = drawn === 'cut-the-line' ? started.minigame!.cutTarget! * 10 : started.minigame!.angleTarget! * 10;
-    expect(Number.isInteger(exact)).toBe(true);
-    w.advance(3500);
+    expect(started.minigameDraw!.drawn).toEqual({ index: 1, chosen: true, at: new Date(w.now()).toISOString(), until: new Date(w.now() + 8000).toISOString() });
+    expect(started.minigame!.game).toBe('match-the-angle');
+    expect(started.deadlineAt).toBe(new Date(w.now() + 8000 + 3000 + 40_000).toISOString());
+    await expect(host(w, f, 'stage.draw', { stageRunId })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    const exact = started.minigame!.angleTarget! * 10;
+    w.advance(11_500);
     await play(w, f, 0, stageRunId, exact);
     await play(w, f, 1, stageRunId, exact + 50);
     await host(w, f, 'session.pause'); await host(w, f, 'session.resume');
-    expect((await view()).stage!.minigame!.game).toBe(drawn);
+    expect((await view()).stage!.minigame!.game).toBe('match-the-angle');
     await host(w, f, 'stage.close', { stageRunId });
     await host(w, f, 'stage.reveal', { stageRunId });
-    expect((await view()).stage!.reveal!.answer).toMatchObject({ game: drawn, entries: expect.arrayContaining([
+    expect((await view()).stage!.reveal!.answer).toMatchObject({ game: 'match-the-angle', entries: expect.arrayContaining([
       expect.objectContaining({ playerId: f.players[0]!.id, value: 0, place: 1 }), expect.objectContaining({ playerId: f.players[1]!.id, value: 50, place: 2 })]) });
     await host(w, f, 'stage.advance', { stageRunId });
     expect((await view()).stage).toMatchObject({ kind: 'info', prompt: 'Thanks for playing!' });
+  });
+
+  it('draws by itself when the host has not, then runs the drawn game’s Ready moment after the show', async () => {
+    const w = world();
+    const f = await fixture(2, game({ game: 'cut-the-line', ready: true, draw: [{ game: 'cut-the-line', durationMs: 20_000 }, { game: 'match-the-angle', durationMs: 40_000 }] }));
+    const stageRunId = (await host(w, f, 'session.start')).stageRunId!;
+    const view = () => readSessionView(prisma, { role: 'display' as const, sessionId: f.sessionId }, f.sessionId);
+    const timeout = () => w.service.execute(f.host, { formatVersion: 1, type: 'stage.timeout', commandId: randomUUID(), sessionId: f.sessionId, stageRunId });
+    expect((await view()).stage!.explain).toBeNull();
+    await expect(timeout()).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    w.advance(20_000);
+    await timeout();
+    const drawn = (await view()).stage!;
+    expect(drawn.minigameDraw!.drawn).toMatchObject({ at: new Date(w.now()).toISOString() });
+    expect(drawn.minigameDraw!.drawn!.chosen).toBeUndefined();
+    expect(drawn.minigame!.game).toBe(drawn.minigameDraw!.games[drawn.minigameDraw!.drawn!.index]);
+    // The Ready moment: its 15 s after the 8 s show, then play starts.
+    expect(drawn.explain).toMatchObject({ auto: true, readyIds: [] });
+    expect(drawn.deadlineAt).toBe(new Date(w.now() + 8000 + 15_000).toISOString());
+    expect(drawn.minigame!.startsAt).toBeNull();
+    w.advance(23_000);
+    await timeout();
+    expect((await view()).stage!.minigame!.startsAt).not.toBeNull();
   });
 
   it('uses one Cut the Line target, keeps it on recovery and awards places by absolute error', async () => {

@@ -1,7 +1,10 @@
-import { BUS_RAINBOW, BusViewSchema, busRainbowOpen, type BusGuess, type MinigameSettings, type PlayingCard } from '@party/contracts';
+import type { ReactNode } from 'react';
+import { BUS_RAINBOW, BusViewSchema, busRainbowOpen, SUITS, type BusGuess, type MinigameSettings, type PlayingCard } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf, hasText } from '../../i18n/texts.js';
 import './bus.css';
-import type { StepRenderer } from '../shared/steps/step-game.js';
+import { currentLanguage } from '../../i18n/language.js';
+import type { StepControlProps, StepRenderer, StepScreenProps } from '../shared/steps/step-game.js';
+import { SideFace } from '../shared/steps/side-face.js';
 
 // Suits as playing-card symbols (text presentation, never emoji), red or black.
 const SUIT = { hearts: '♥︎', diamonds: '♦︎', clubs: '♣︎', spades: '♠︎' } as const;
@@ -25,6 +28,89 @@ function Card({ card, right }: { card: PlayingCard | undefined; right: boolean |
     <span className="bus-rank" aria-hidden="true">{RANK[card.rank] ?? card.rank}</span><span className="bus-suit" aria-hidden="true">{SUIT[card.suit]}</span>
     {right !== undefined && <span className={`bus-mark ${right ? 'right' : 'wrong'}`} aria-hidden="true">{right ? '✓' : '✗'}</span>}
   </span>;
+}
+
+const short = (card: PlayingCard) => `${RANK[card.rank] ?? card.rank}${SUIT[card.suit]}`;
+const rankText = (rank: number) => RANK[rank] ?? String(rank);
+const or = (values: string[]) => new Intl.ListFormat(currentLanguage(), { type: 'disjunction' }).format(values);
+const isRed = (suit: PlayingCard['suit']) => suit === 'hearts' || suit === 'diamonds';
+
+/** The question with the cards it is about (board Mg_bus: "Higher or lower than 7♥?"). */
+function ask(step: number, cards: PlayingCard[]) {
+  if (step === 0 || !cards[0]) return b('askRedBlack');
+  if (step === 1) return b('askHigherLower', { card: short(cards[0]) });
+  if (step === 2 && cards[1]) return b('askInsideOutside', { first: short(cards[0]), second: short(cards[1]) });
+  return b('askSuit');
+}
+
+/** Under Inside and Outside: which ranks they mean ("8, 9 or 10"; "lower than 7 or higher than J"). */
+function between(cards: PlayingCard[]) {
+  const low = Math.min(cards[0]!.rank, cards[1]!.rank); const high = Math.max(cards[0]!.rank, cards[1]!.rank);
+  const inside = Array.from({ length: Math.max(0, high - low - 1) }, (_, index) => rankText(low + 1 + index));
+  const insideText = inside.length === 0 ? b('noneFits') : inside.length <= 4 ? or(inside) : b('fromTo', { from: inside[0]!, to: inside.at(-1)! });
+  const outside = [low > 2 ? b('lowerThan', { rank: rankText(low) }) : null, high < 14 ? b('higherThan', { rank: rankText(high) }) : null].filter((part): part is string => part !== null);
+  return { inside: insideText, outside: outside.length ? or(outside) : b('noneFits') };
+}
+
+/** One round of Drive the bus on the phone (boards Mg_bus1, Mg_bus, Mg_bus3, Mg_bus4). */
+function BusPlay({ options, view, settings, step, team, note, disabled, onChoose }: StepControlProps) {
+  const rules = settings as MinigameSettings<'bus'>; const { cards, right, guesses } = busView(view);
+  const rainbow = options.includes(BUS_RAINBOW); const sips = sipText(rules.sips[step] ?? 0);
+  const last = right.length - 1;
+  const button = (option: string, className: string, content: ReactNode, label?: string) => <button key={option} type="button" className={`bus-pick ${className}`}
+    disabled={disabled || !options.includes(option)} aria-label={label} onClick={() => onChoose(option)}>{content}</button>;
+  const ranges = step === 2 && cards.length >= 2 ? between(cards) : null;
+  const missing = rainbow ? SUITS.find(suit => !cards.slice(0, 3).some(card => card.suit === suit)) : undefined;
+  // One bus for everyone: this side guessed the card and waits until every side has (the card turns then).
+  const waiting = options.length === 0 && (settings as MinigameSettings<'bus'>).oneBus === true;
+  return <div className="mg-field bus-field">
+    <div className="bus-progress" aria-hidden="true">{[0, 1, 2, 3].map(at => <span key={at} className={at < right.length ? right[at] ? 'is-right' : 'is-wrong' : at === step ? 'is-now' : ''} />)}</div>
+    <div className="bus-ask">
+      <p className="mg-field-note">{b('cardOf', { number: step + 1 })} · {team ? b('wrongCostsTeam', { sips, team }) : b('wrongCosts', { sips })}</p>
+      <p className="bus-question">{waiting ? b(team ? 'waitTeams' : 'waitPlayers') : ask(step, cards)}</p>
+    </div>
+    <div className="mg-field-area">
+      <span className="bus-table">{Array.from({ length: step + 1 }, (_, at) => <Card key={at} card={cards[at]} right={undefined} />)}</span>
+      {last >= 0 && last === step - 1 && <p className={`bus-verdict ${right[last] ? 'bus-safe' : 'bus-drink'}`} role="status"><span aria-hidden="true">{right[last] ? '✓' : '🍺'}</span> {right[last] ? b('safe') : b(guesses[last] === BUS_RAINBOW ? 'missedRainbow' : 'drink')}</p>}
+    </div>
+    <div className={`bus-picks round-${step}`}>
+      {step === 0 && <>{button('red', 'is-red', b('red'))}{button('black', 'is-black', b('black'))}</>}
+      {step === 1 && <>{button('higher', 'is-higher', <>▲ {b('higher')}</>)}{button('lower', 'is-lower', <>▼ {b('lower')}</>)}</>}
+      {step === 2 && <>{button('inside', 'is-inside', <><strong>{b('inside')}</strong>{ranges && <small>{ranges.inside}</small>}</>)}
+        {button('outside', 'is-outside', <><strong>{b('outside')}</strong>{ranges && <small>{ranges.outside}</small>}</>)}</>}
+      {step === 3 && <>{SUITS.map(suit => button(suit, `is-suit${isRed(suit) ? ' red' : ''}`, <span aria-hidden="true">{SUIT[suit]}</span>, b(suit)))}
+        {rainbow && button(BUS_RAINBOW, 'is-rainbow', <><strong>{b('callRainbow')}</strong>{missing && <small>{b('rainbowIf', { suit: SUIT[missing] })}</small>}</>)}</>}
+    </div>
+    {note && <p className="mg-field-note">{note}</p>}
+  </div>;
+}
+
+/** Board MgTv_bus with one bus for everyone: the shared cards big, what each card asks under it, and a chip per side with its pick for this card. */
+function OneBus({ state, sides }: StepScreenProps) {
+  const views = sides.map(side => busView(side.view)); const turned = views.reduce((most, view) => view.cards.length > most.length ? view.cards : most, [] as PlayingCard[]);
+  const now = Math.min(turned.length, 3); const done = sides.every(side => !side.options);
+  const asks = [b('roundOne'), b('roundTwo'), b('roundThree'), b('roundFour')];
+  return <div className="bus-one mg-tv-fill">
+    <p className="mg-tv-title">{done ? b('busDone') : b('cardAsk', { number: now + 1, question: ask(now, turned) })}</p>
+    <div className="bus-one-cards">{asks.map((question, at) => <div key={at} className={`bus-one-slot${at === now && !done ? ' is-now' : ''}`}>
+      {at <= now || done ? <Card card={turned[at]} right={undefined} /> : <span className="bus-card empty" aria-hidden="true" />}<span className="bus-one-ask">{question}</span></div>)}</div>
+    <ul className="bus-one-sides">{sides.map((side, index) => { const view = views[index]!; const guess = view.guesses[now];
+      return <li key={side.teamId ?? side.playerId}><SideFace state={state} side={side} size={34} /><span className="bus-one-name">{side.name}</span>
+        {done || guess === undefined ? (done ? <span className="bus-one-sips">{sipText(view.sips)}</span> : <span className="bus-one-wait">{b('deciding')}</span>)
+          : <span className="bus-one-chose">✓ {b('chose', { choice: guess === BUS_RAINBOW ? b('callRainbow') : b(guess as TextKeyOf<'bus-controls'>) })}</span>}
+        {!done && view.sips > 0 && <span className="bus-one-sips">{sipText(view.sips)}</span>}</li>; })}</ul>
+  </div>;
+}
+
+/** Board MgTv_bus, a row of cards per side (owner's decision, 14 Dec): its face and name, its four cards, its sips and where it is. */
+function Screen({ state, sides }: StepScreenProps) {
+  return <ol className="bus-screen mg-tv-fill" data-count={Math.min(sides.length, 8)}>{sides.map(side => { const view = busView(side.view);
+    return <li key={side.teamId ?? side.playerId} className={side.options ? undefined : 'is-done'}>
+      <span className="bus-screen-side"><SideFace state={state} side={side} size={40} /><span className="bus-screen-name">{side.name}</span></span>
+      <span className="bus-cards">{[0, 1, 2, 3].map(at => <Card key={at} card={view.cards[at]} right={view.right[at]} />)}</span>
+      <span className="bus-screen-state">{view.rainbow ? <><span aria-hidden="true">🌈</span> {b('rainbow')}</> : side.options ? b('cardOf', { number: side.step + 1 }) : null}</span>
+      <span className="bus-sips" role="img" aria-label={sipText(view.sips)}><span aria-hidden="true">🍺 {view.sips}</span></span>
+    </li>; })}</ol>;
 }
 
 export const bus: StepRenderer = {
@@ -62,5 +148,8 @@ export const bus: StepRenderer = {
       {mine && (view.extra ?? 0) > 0 && <p className="bus-drink"><span aria-hidden="true">🍺</span> {b('extra', { sips: view.extra ?? 0 })}</p>}
     </div>;
   },
+  controls: props => <BusPlay {...props} />,
+  controlsShowBoard: true,
+  screen: props => (props.settings as MinigameSettings<'bus'>).oneBus ? <OneBus {...props} /> : <Screen {...props} />,
 };
 
