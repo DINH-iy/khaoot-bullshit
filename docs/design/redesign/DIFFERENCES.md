@@ -405,6 +405,9 @@ Reasons used below:
 | Undercover (Mg_undercover, MgTv_undercover) | Clues under the players (“cheese”) | No clue lines | No data: clues are said out loud; the app does not record them. |
 | Heads or Tails (MgTv_coin) | “Flipping…” with 5 Heads, 4 Tails | During play the coin with “? ”, and “3 of 9 guessed” | The board shows the flip; while phones can still change their guess, the counts per side stay secret so nobody follows the crowd. |
 | Left or right (MgTv_majority) | The result (“The majority went…”) | During play both sides with “?” and who has picked | The board is the result moment; during play which side anyone took is secret. |
+| Roulette (Mg_roulette, Mg_rouletteCustom) | Lock in at the very bottom | Lock in above the phone dock | The dock is on every phone screen of a room (as for every game). |
+| Roulette (MgTv_roulette) | “2nd 12” on the table | “13–24” | The table's own name for the dozen, the same word as on the phone's square. |
+| Roulette (MgTv_roulette) | Only the spin | After the ball lands: the number in the panel, the winning picks marked, and the results list under *On the table* | The round's outcome has to show somewhere; the board draws only the spin. The first spin of a game has no last numbers. |
 | Pass the pencil (MgTv_relay) | “Draw: a haunted house” as the title | The turn and seconds left over the columns | No data: a plain relay has no prompt word (the animation version has its own screen). |
 | Drive the bus (MgTv_bus) | One bus for all teams | **Each team its own** (default): a row of cards per team; **One bus for all**: the board | Owner, 14 Dec 2026: both, as a scene setting (*Cards*). With one bus a card turns once every team has guessed it, so no team sees it early. |
 

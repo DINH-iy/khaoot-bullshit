@@ -199,6 +199,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         } } : {}),
         ...(run?.coin ? { coin: run.coin } : {}),
         ...(run?.roulette === undefined ? {} : { roulette: run.roulette }),
+        // Roulette's last numbers (board MgTv_roulette): the pockets of this game's earlier spins, newest first.
+        ...(run?.roulette === undefined ? {} : { recentPockets: (await tx.stageRun.findMany({ where: { sessionId: session.id, number: { lt: current!.number }, revealedAt: { not: null } },
+          orderBy: { number: 'desc' }, take: 40, select: { presentation: true } })).flatMap(row => { const pocket = readMinigameRun(row.presentation)?.roulette; return pocket === undefined ? [] : [pocket]; }).slice(0, 7) }),
         ...(run?.hangmanWord ? { word: run.hangmanWord } : {}),
         ...(undercoverTable ? { undercover: { words: undercoverTable.words, roles: Object.entries(undercoverTable.roles).map(([playerId, role]) => ({ playerId, role })), winner: undercoverTable.winner, ...(undercoverTable.guess ? { guess: undercoverTable.guess } : {}) } } : {}),
         entries: minigameOutcome(rules, await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true, receivedAt: true }, orderBy: { receivedAt: 'asc' } }), context, current!.id, run).entries.map(result => {

@@ -316,5 +316,7 @@ export const MinigameRevealSchema = z.object({
   entries: z.array(z.object({ playerId: z.string().uuid().nullable(), teamId: z.string().uuid().nullable(), value: z.number().int().nullable(), place: z.number().int().min(1).nullable(),
     stroke: z.array(z.number().int()).optional(), cut: CutGuessSchema.optional(), angle: AngleGuessSchema.optional(), dotGuess: DotGuessSchema.optional(), graphLine: GraphLineSchema.optional(), graphHue: GraphHueSchema.optional(), bets: RouletteTableBetsSchema.optional() }).strict()),
   doorsMilli: z.array(Milli).nullable(), graph: GraphDataSchema.optional(), word: z.string().max(30).optional(), undercover: UndercoverRevealSchema.optional(), dotCount: z.number().int().positive().optional(), coin: CoinSideSchema.optional(), roulette: RoulettePocketSchema.optional(),
+  // Roulette: this game's earlier spins, newest first (the shared screen's last numbers).
+  recentPockets: z.array(RoulettePocketSchema).max(7).optional(),
   dotReveal: z.strictObject({ pattern: DotPatternSchema, startedAt: z.string().datetime() }).optional(),
 }).strict();

@@ -84,8 +84,9 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   const dotCountOptions = configuration.getByRole('group', { name: 'Dot count' });
   await dotCountOptions.getByRole('button', { name: 'Random range' }).click();
   const minimum = configuration.getByRole('spinbutton', { name: 'Minimum' });
-  await expect(minimum).toHaveValue('50');
-  await expect(configuration.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue('500');
+  // The standard random range (owner, 14 Dec 2026: 20–120 so the dots stay loose).
+  await expect(minimum).toHaveValue('20');
+  await expect(configuration.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue('120');
   await minimum.fill('1');
   await expect(minimum).toHaveValue('1');
   await dotCountOptions.getByRole('button', { name: 'Exact' }).click();

@@ -43,7 +43,7 @@ export function SoloRoulette({ sessionId, balance, onBalance, forChips }: {
       <p className="side-outcome roulette-results-animated" role="status">{hit ? result.payout ? st('youWin', { amount: chips(result.payout) }) : coin('right') : coin('wrong')}</p>
     </>}
     {/* A fresh table after every spin. */}
-    <RouletteBoard key={result?.roundId ?? 'first'} stakes={forChips} limit={balance} disabled={busy || Boolean(retry)}
+    <RouletteBoard key={result?.roundId ?? 'first'} stakes={forChips} unit="chips" limit={balance} disabled={busy || Boolean(retry)}
       action={st('spin')} onSubmit={bets => void spin({ roundId: newId(), bets })} />
     {retry && <button type="button" className="primary" disabled={busy} onClick={() => void spin(retry)}>{wheel('retry')}</button>}
     {error && <p role="alert" className="error">{error}</p>}

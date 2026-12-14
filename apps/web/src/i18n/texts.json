@@ -30635,6 +30635,9 @@
       "de": "Gelandet auf {number} · {color}",
       "ro": "A căzut pe {number} · {color}"
     },
+    "roulette.lastNumbers": {
+      "en": "Last numbers"
+    },
     "roulette.lockIn": {
       "en": "Lock in bets",
       "nl": "Inzet vastleggen",
@@ -30653,11 +30656,32 @@
       "de": "1–18",
       "ro": "1–18"
     },
+    "roulette.noMoreBets": {
+      "en": "No more bets"
+    },
     "roulette.odd": {
       "en": "Odd",
       "nl": "Oneven",
       "de": "Ungerade",
       "ro": "Impar"
+    },
+    "roulette.onTable": {
+      "en": "On the table"
+    },
+    "roulette.ownChip": {
+      "en": "Your own chip"
+    },
+    "roulette.ownChipAmount": {
+      "en": "Your own chip: {amount}"
+    },
+    "roulette.ownHintChips": {
+      "en": "Any amount up to your {amount} chips."
+    },
+    "roulette.ownHintPoints": {
+      "en": "Any amount up to your {amount} points."
+    },
+    "roulette.payLine": {
+      "en": "Number 35:1 · dozen 2:1 · rest 1:1"
     },
     "roulette.place": {
       "en": "Pick a chip, then tap where to bet.",
@@ -30689,17 +30713,41 @@
       "de": "Einsatz {amount} von {limit}",
       "ro": "Miză {amount} din {limit}"
     },
+    "roulette.tableFree": {
+      "en": "{count} free picks"
+    },
+    "roulette.tableOne": {
+      "en": "{amount} pts · {name}"
+    },
+    "roulette.tablePlayers": {
+      "en": "{amount} pts · {count} players"
+    },
+    "roulette.tablePoints": {
+      "en": "{amount} pts"
+    },
     "roulette.undo": {
       "en": "Undo last chip",
       "nl": "Laatste fiche terug",
       "de": "Letzten Chip zurück",
       "ro": "Anulează ultimul jeton"
     },
+    "roulette.useChip": {
+      "en": "Use"
+    },
     "roulette.yourBets": {
       "en": "Your bets",
       "nl": "Jouw inzet",
       "de": "Deine Einsätze",
       "ro": "Pariurile tale"
+    },
+    "roulette.yourChip": {
+      "en": "Your chip"
+    },
+    "roulette.yourChips": {
+      "en": "Your chips"
+    },
+    "roulette.yourPoints": {
+      "en": "Your points"
     },
     "round-about.about": {
       "en": "About this round",

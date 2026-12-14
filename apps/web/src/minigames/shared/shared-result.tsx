@@ -13,7 +13,7 @@ import { DotReveal } from '../count-the-dots/dot-reveal.js';
 import { AngleTarget } from '../match-the-angle/match-angle.js';
 import { chartInk, GraphChart } from '../draw-the-graph/graph-chart.js';
 import { CoinReveal } from '../heads-or-tails/coin.js';
-import { RouletteReveal } from '../red-or-black-roulette/roulette.js';
+import { RouletteReveal, RouletteTable } from '../red-or-black-roulette/roulette.js';
 import { WordTiles } from '../hangman/board.js';
 import { UndercoverReveal } from '../undercover/undercover.js';
 import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
@@ -114,7 +114,8 @@ export function MinigameResults({ state, stage, reveal, answer, offset, standing
   return <div key={playback ? `${playback.playingSince}:${playback.positionMs}` : stage.id}
     className={playback ? 'mg-results graph-results' : 'mg-results'} style={graphTiming}>
     {coin && <CoinReveal coin={coin} animate />}
-    {answer.roulette !== undefined && <RouletteReveal pocket={answer.roulette} animate={animateRoulette} />}
+    {answer.roulette !== undefined && <RouletteReveal pocket={answer.roulette} animate={animateRoulette} side={<RouletteTable pocket={answer.roulette} recent={answer.recentPockets ?? []}
+      players={answer.entries.map(entry => ({ name: entry.playerId ? nameOf(entry.playerId) : entry.teamId ? teamName(state, entry.teamId) : playText('formerPlayer'), bets: entry.bets ?? [] }))}>{standings}</RouletteTable>} />}
     {answer.undercover && <UndercoverReveal state={state} reveal={answer.undercover} />}
     {answer.word && <div className="hangman-reveal"><p>{translate('hangman', 'theWord')}</p><WordTiles pattern={answer.word} label={`${translate('hangman', 'theWord')}: ${answer.word.toUpperCase()}`} /></div>}
     {minigame?.cutTarget !== undefined && <CutResult target={minigame.cutTarget} cut={cut} shared />}
@@ -137,7 +138,7 @@ export function MinigameResults({ state, stage, reveal, answer, offset, standing
       {standings}
     </DotReveal> : <>
       {answer.dotCount !== undefined && <p className="mg-dot-total">{c('dotTotal', { count: answer.dotCount })}</p>}
-      {standings}
+      {answer.roulette === undefined && standings}
     </>}
     {pointsOnly}
   </div>;
