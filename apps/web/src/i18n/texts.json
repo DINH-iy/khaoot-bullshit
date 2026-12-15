@@ -720,6 +720,9 @@
       "de": "Genaue Position",
       "ro": "Poziție exactă"
     },
+    "audio-controls.finaleSound": {
+      "en": "Before the end screen"
+    },
     "audio-controls.folderChoice": {
       "en": "Folder: {folder}"
     },
@@ -24778,6 +24781,9 @@
     },
     "mixer.cue.end": {
       "en": "Round end"
+    },
+    "mixer.cue.finale": {
+      "en": "End screen"
     },
     "mixer.cue.open": {
       "en": "Scene starts"

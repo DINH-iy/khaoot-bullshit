@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { COUNTDOWN_SOUND_SECONDS, countdownTicks, type EventCueSettings, type RoomSnapshot } from '@party/contracts';
 import { playEventCue } from './sounds.js';
 import { unlockSound } from './celebrate.js';
-import { scoreboardKey, scoresCue } from './score-hold.js';
+import { finaleCue, holdSeconds, scoreboardKey, scoresCue } from './score-hold.js';
 
 /**
  * The shared screen's short cues (on the host's screen without one), when the room allows them: a tick for each
@@ -18,6 +18,9 @@ export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: nu
   const own = state.view.music?.scene.cues; const folders = state.view.music?.folders;
   const pick = (moment: keyof EventCueSettings) => { const mine = own?.[moment]; return mine !== undefined && mine !== 'default' ? mine : state.settings.eventCues?.[moment]; };
   const cues: EventCueSettings = { open: pick('open'), tick: pick('tick'), end: pick('end'), winner: pick('winner') };
+  const finale = finaleCue(state);
+  const winnerLater = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(winnerLater.current), []);
   const ownReveal = own?.reveal !== undefined && own.reveal !== 'default' ? own.reveal : undefined;
   const reveal = ownReveal ?? state.settings.eventCues?.reveal ?? (revealSound === 'soft' ? 'default' : revealSound);
   const folderList = useRef(folders); folderList.current = folders;
@@ -39,9 +42,14 @@ export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: nu
         playEventCue(stage.reveal?.answer?.kind === 'choice' && stage.reveal.answer.correctChoiceKey ? 'correct' : 'reveal', reveal, list);
       } else if (before.status === 'ACTIVE' && stage?.status === 'CLOSED') playEventCue('end', cues.end, list);
     } else if (on && before.game !== undefined && stage?.id && status === 'RUNNING') playEventCue('open', cues.open, list);
-    if (on && before.game !== undefined && before.game !== 'FINISHED' && status === 'FINISHED') playEventCue('winner', cues.winner, list);
+    // The game ends: the sound before the end screen (which waits for it, score-hold.ts), then the winner's as it shows.
+    if (on && before.game !== undefined && before.game !== 'FINISHED' && status === 'FINISHED') {
+      const wait = holdSeconds(finale); const winner = cues.winner;
+      if (wait > 0) { playEventCue('finale', finale, list); winnerLater.current = setTimeout(() => playEventCue('winner', winner, folderList.current), wait * 1000); }
+      else playEventCue('winner', winner, list);
+    }
     seen.current = { ...before, stage: stage?.id, status: stage?.status, revealed: stage?.revealed ?? false, game: status };
-  }, [on, reveal, cues.open, cues.end, cues.winner, stage?.id, stage?.status, stage?.revealed, state.view.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [on, reveal, cues.open, cues.end, cues.winner, finale, stage?.id, stage?.status, stage?.revealed, state.view.status]); // eslint-disable-line react-hooks/exhaustive-deps
   // A scoreboard coming up (a Scoreboard scene, the Scoreboard step): its sound, while the scoreboard waits for it.
   const board = scoreboardKey(stage); const scores = scoresCue(state);
   const lastBoard = useRef<string | null | undefined>(undefined);
