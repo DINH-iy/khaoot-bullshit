@@ -148,6 +148,13 @@ export const FolderSoundSchema = z.object({ kind: z.literal('folder'), folder: z
 export const EventCueChoiceSchema = z.union([z.enum(['default', 'off', 'percussion', ...BUILTIN_SOUNDS]),
   LibrarySoundSchema.extend({ start: z.number().min(0).max(86400).optional(), length: z.number().min(0.1).max(EVENT_CUE_MAX_SECONDS).optional() }), FolderSoundSchema]);
 export type EventCueChoice = z.infer<typeof EventCueChoiceSchema>;
+/**
+ * The countdown at the end of a timed round (owner, 15 Dec 2026): the standard tick and percussion tick on each of the
+ * last five seconds; any other sound (a built-in, a library sound, a folder) plays once over the last
+ * COUNTDOWN_SOUND_SECONDS, cut off when the time is up.
+ */
+export const COUNTDOWN_SOUND_SECONDS = 3;
+export const countdownTicks = (choice: EventCueChoice | undefined) => choice === undefined || choice === 'default' || choice === 'percussion';
 /** The moments: `open` the scene starts, `tick` each of a round's last five seconds, `end` the answers close, `reveal`, `winner` the game ends. */
 export const EVENT_CUE_MOMENTS = ['open', 'tick', 'end', 'reveal', 'winner'] as const;
 export const EventCueSettingsSchema = z.object({

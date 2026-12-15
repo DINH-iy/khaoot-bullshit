@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
-import type { EventCueSettings, RoomSnapshot } from '@party/contracts';
+import { COUNTDOWN_SOUND_SECONDS, countdownTicks, type EventCueSettings, type RoomSnapshot } from '@party/contracts';
 import { playEventCue } from './sounds.js';
 
 /**
  * The shared screen's short cues (on the host's screen without one), when the room allows them: a tick for each
- * of a round's last five seconds, a gong when it closes, a chime at the reveal (brighter when there is a right
+ * of a round's last five seconds (a sound of the author's own plays once over the last three, countdownTicks), a gong when it closes, a chime at the reveal (brighter when there is a right
  * answer), and a fanfare when the game ends; a scene's start plays a sound only when one is chosen. A scene's own
  * choice (its Music tab) replaces the game's for that moment; a folder plays one of its sounds at random.
  * Each plays once; nothing plays while the room is paused.
@@ -31,16 +31,18 @@ export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: nu
     if (on && before.game !== undefined && before.game !== 'FINISHED' && status === 'FINISHED') playEventCue('winner', cues.winner, list);
     seen.current = { ...before, stage: stage?.id, status: stage?.status, revealed: stage?.revealed ?? false, game: status };
   }, [on, reveal, cues.open, cues.end, cues.winner, stage?.id, stage?.status, stage?.revealed, state.view.status]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The last five seconds of a running round.
+  // The last five seconds of a running round: a tick each second, or the chosen sound once from three seconds before the end.
+  const ticks = countdownTicks(cues.tick);
   useEffect(() => {
     if (!on || !stage?.deadlineAt || stage.status !== 'ACTIVE' || state.view.status !== 'RUNNING') return;
     const deadline = Date.parse(stage.deadlineAt);
     const timer = setInterval(() => {
       const left = Math.ceil((deadline - (Date.now() + offset)) / 1000);
-      const key = `${stage.id}:${left}`;
-      if (left >= 1 && left <= 5 && !seen.current.ticked.has(key)) { seen.current.ticked.add(key); playEventCue('tick', cues.tick, folderList.current); }
+      const key = ticks ? `${stage.id}:${left}` : `${stage.id}:once`;
+      const due = ticks ? left >= 1 && left <= 5 : left >= 1 && left <= COUNTDOWN_SOUND_SECONDS;
+      if (due && !seen.current.ticked.has(key)) { seen.current.ticked.add(key); playEventCue('tick', cues.tick, folderList.current); }
     }, 200);
     return () => clearInterval(timer);
-  }, [on, cues.tick, stage?.id, stage?.deadlineAt, stage?.status, state.view.status, offset]);
+  }, [on, cues.tick, ticks, stage?.id, stage?.deadlineAt, stage?.status, state.view.status, offset]);
   return null;
 }

@@ -1,4 +1,4 @@
-import { BUILTIN_SOUNDS, EVENT_CUE_MAX_SECONDS, type EventCueSettings, type MusicMix, type MusicTimingSchema, type RevealSoundSchema } from '@party/contracts';
+import { BUILTIN_SOUNDS, COUNTDOWN_SOUND_SECONDS, EVENT_CUE_MAX_SECONDS, type EventCueSettings, type MusicMix, type MusicTimingSchema, type RevealSoundSchema } from '@party/contracts';
 import { useSoundSets } from '../mixer/library-folders.js';
 import { useId, useRef, useState } from 'react';
 import { useTexts } from '../i18n/texts.js';
@@ -91,7 +91,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
       const selected = value?.[cue] ?? (!inherit && cue === 'reveal' && oldReveal && oldReveal !== 'soft' ? oldReveal : 'default');
       const selectId = `${id}-${cue}`;
       const shown = typeof selected === 'object' ? selected.kind === 'folder' ? `folder:${selected.folder}` : selected.id : selected;
-      const limit = cue === 'tick' ? 1 : EVENT_CUE_MAX_SECONDS;
+      const limit = cue === 'tick' ? COUNTDOWN_SOUND_SECONDS : EVENT_CUE_MAX_SECONDS;
       return <div className="round-sound-field" key={cue}>
         <label htmlFor={selectId}>{variant === 'mixer' ? <><span className="round-sound-icon" aria-hidden="true"><Icon name={cueIcons[cue]} size={14} /></span>{mx(`cue.${cue}`)}</> : t(label)}</label>
         <div className="round-sound-choice">

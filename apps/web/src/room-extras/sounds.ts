@@ -1,4 +1,4 @@
-import { EVENT_CUE_MAX_SECONDS, SOUND_MAX_SECONDS, type BuiltinSound, type EventCueSettings, type Sound } from '@party/contracts';
+import { COUNTDOWN_SOUND_SECONDS, EVENT_CUE_MAX_SECONDS, SOUND_MAX_SECONDS, type BuiltinSound, type EventCueSettings, type Sound } from '@party/contracts';
 import { activeSoundContext, unlockSound } from './celebrate.js';
 
 // The soundboard's sounds on the screen that plays them. Built-in sounds are made here with the Web Audio
@@ -86,10 +86,11 @@ export function playCue(cue: EventCue) {
 export type CueFolders = Record<string, { id: string; url: string }[]> | undefined;
 /**
  * One moment's cue (`open` when a scene starts plays nothing by default). An upload plays at most
- * EVENT_CUE_MAX_SECONDS (a tick at most one second); a folder plays one of its sounds at random.
+ * EVENT_CUE_MAX_SECONDS (the countdown's own sound at most its last COUNTDOWN_SOUND_SECONDS); a folder plays one of its
+ * sounds at random.
  */
 export function playEventCue(cue: EventCue | 'open', choice: EventCueSettings[keyof EventCueSettings], folders?: CueFolders) {
-  const most = cue === 'tick' ? 1 : EVENT_CUE_MAX_SECONDS;
+  const most = cue === 'tick' ? COUNTDOWN_SOUND_SECONDS : EVENT_CUE_MAX_SECONDS;
   if (typeof choice === 'object') {
     if (choice.kind === 'folder') {
       const list = folders?.[choice.folder] ?? []; const pick = list[Math.floor(Math.random() * list.length)];

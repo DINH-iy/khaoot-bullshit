@@ -1,4 +1,4 @@
-import { musicMixDefaults, type EventCueChoice, type EventCueSettings, type MusicMix, type PublicMusic, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
+import { COUNTDOWN_SOUND_SECONDS, countdownTicks, musicMixDefaults, type EventCueChoice, type EventCueSettings, type MusicMix, type PublicMusic, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
 
 /**
  * The mixer's model (step 6.5): what a scene's music looks like as tracks on one timeline, and how an edit is written
@@ -43,7 +43,12 @@ export function momentCues(own: EventCueSettings | undefined, game: EventCueSett
     cues.push({ cue, at, length, times, choice, own: isOwn });
   };
   add('open', moments.scene, 2, [moments.scene]);
-  if (moments.timed) add('tick', moments.closed - 5, 5, [5, 4, 3, 2, 1].map(left => moments.closed - left));
+  if (moments.timed) {
+    // A tick on each of the last five seconds, or the chosen sound once over the last three (countdownTicks).
+    const mine = own?.tick; const choice = mine !== undefined && mine !== 'default' ? mine : game?.tick;
+    if (countdownTicks(choice)) add('tick', moments.closed - 5, 5, [5, 4, 3, 2, 1].map(left => moments.closed - left));
+    else add('tick', moments.closed - COUNTDOWN_SOUND_SECONDS, COUNTDOWN_SOUND_SECONDS, [moments.closed - COUNTDOWN_SOUND_SECONDS]);
+  }
   add('end', moments.closed, 2, [moments.closed]);
   add('reveal', moments.reveal, 2, [moments.reveal]);
   return cues;

@@ -88,6 +88,9 @@ describe('the mixer model', () => {
     const cues = momentCues({ open: 'drumroll', end: 'default', reveal: 'off' }, { end: 'ding', tick: 'percussion' }, timed);
     expect(cues.map(cue => [cue.cue, cue.at, cue.choice, cue.own])).toEqual([['open', 0, 'drumroll', true], ['tick', 18, 'percussion', false], ['end', 23, 'ding', false]]);
     expect(cues[1]!.times).toEqual([18, 19, 20, 21, 22]);
+    // A sound of its own for the countdown (owner, 15 Dec 2026): once, over the last three seconds.
+    const own = momentCues({ tick: 'sad-trombone' }, { tick: 'percussion' }, timed).find(cue => cue.cue === 'tick')!;
+    expect([own.at, own.length, own.times, own.own]).toEqual([20, 3, [20], true]);
     // No timer: no countdown; the start is silent unless chosen, the others play the standard sound.
     expect(momentCues(undefined, undefined, sceneMoments(0, null)).map(cue => cue.cue)).toEqual(['end', 'reveal']);
     // The older reveal setting counts where the game sets no reveal sound.
