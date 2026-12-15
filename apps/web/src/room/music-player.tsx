@@ -109,14 +109,28 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
 /**
  * A browser plays sound only after someone touched the page. The lobby's music (and any music) starts by itself on the
  * first tap, click or key anywhere on this screen, so nobody has to find the Start music button (owner, 13 Dec 2026).
+ * In a frame (the test bench's host screen) a touch anywhere on the page around it counts as well: the browser lets a
+ * frame play once the page around it was touched, so a click on the bench's bar or on one of its phones starts the
+ * music too, and it tries again now and then while it is held (owner, 15 Dec 2026: the bench's lobby stayed silent).
  */
 function StartOnFirstTouch({ start }: { start: () => void }) {
   const run = useRef(start); run.current = start;
   useEffect(() => {
     const go = () => run.current();
     const events = ['pointerdown', 'keydown', 'touchend'] as const;
-    for (const event of events) document.addEventListener(event, go, { once: true, capture: true });
-    return () => { for (const event of events) document.removeEventListener(event, go, { capture: true }); };
+    const documents = new Set<Document>([document]);
+    const framed = window.top !== window.self;
+    if (framed) {
+      const add = (frame: Window) => { try { documents.add(frame.document); } catch { /* another site's frame: not ours to watch */ } };
+      for (let frame: Window = window; frame !== frame.parent; frame = frame.parent) add(frame.parent);
+      if (window.top) for (let index = 0; index < window.top.frames.length; index++) add(window.top.frames[index]!);
+    }
+    for (const target of documents) for (const event of events) target.addEventListener(event, go, { once: true, capture: true });
+    const retry = framed ? window.setInterval(go, 2000) : undefined;
+    return () => {
+      window.clearInterval(retry);
+      for (const target of documents) for (const event of events) target.removeEventListener(event, go, { capture: true });
+    };
   }, []);
   return null;
 }
