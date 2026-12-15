@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, styleLookOf } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -21,7 +21,7 @@ test('an uploaded font reaches every room screen and a scene can override the ga
     nodes: [{ key: 'intro', stages: [{ key: 'main', kind: 'info', title: 'A new typeface', prompt: 'Welcome to font night.', durationMs: null }] }] };
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=look`);
-  await chooseOption(host.getByLabel('Change the look of'), { label: 'The whole game' });
+  await styleLookOf(host, 'game');
   await host.getByRole('tab', { name: 'Fonts', exact: true }).click();
   await host.getByLabel('Google Fonts link').fill('https://example.com/fonts/Inter');
   await host.getByRole('button', { name: 'Import font' }).click();
@@ -39,7 +39,7 @@ test('an uploaded font reaches every room screen and a scene can override the ga
   await chooseOption(titleFont, { label: 'Tiny5' });
   const family = `party-font-${asset.id}`;
 
-  await chooseOption(host.getByLabel('Change the look of'), 'intro|0');
+  await styleLookOf(host, 'intro|0');
   await expect(textFont).toContainText('Inherited · Tiny5');
   await expect(titleFont).toContainText('Inherited · Tiny5');
   await chooseOption(textFont, 'serif');
@@ -71,12 +71,13 @@ test('an uploaded font reaches every room screen and a scene can override the ga
     await phone.getByLabel('Your name').fill('Ada');
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(phone.getByRole('button', { name: /^(Menu|More)/ })).toBeVisible();
-    for (const screen of [host, display, phone]) {
+    // The game's look (and font) is on the shared screen and the phones; the host's own page uses the app's (owner, 10 Dec 2026).
+    for (const screen of [display, phone]) {
       await expect.poll(() => loaded(screen)).toBe(true);
       await expect(screen.locator('main.room')).toHaveCSS('--r-font', new RegExp(family));
     }
     await host.getByRole('button', { name: 'Start the game' }).click();
-    for (const screen of [host, display, phone]) {
+    for (const screen of [display, phone]) {
       await expect(screen.locator('main.room')).toHaveCSS('--r-font', /Georgia/);
       await expect(screen.locator('main.room')).toHaveCSS('--r-heading-font', new RegExp(family));
     }
@@ -97,7 +98,7 @@ test('a shared font can be removed once no look uses it', async ({ page: host, b
   const games = `${baseURL}/api/host/games`;
   expect((await host.request.post(games, { headers, data: { gameId, title: "Spare fonts", startFrom: null } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=look`);
-  await chooseOption(host.getByLabel('Change the look of'), { label: 'The whole game' });
+  await styleLookOf(host, 'game');
   await host.getByRole('tab', { name: 'Fonts', exact: true }).click();
   const textFont = host.getByRole('combobox', { name: 'Font', exact: true });
   await chooseOption(textFont, { label: 'Spare font' });

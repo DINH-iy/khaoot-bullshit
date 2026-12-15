@@ -8,6 +8,7 @@ import { ANSWERS_ACCEPT, isAnswersFile, readAnswersFile, sheetFile } from '../..
 import { RoomApiError, roomApi } from '../../../room/api.js';
 import { AudioPlayerButton } from '../../../presentation/audio-player.js';
 import { uploadLibraryFile } from '../../../presentation/library-upload.js';
+import { songClock, useSongLengths } from '../../../presentation/song-length.js';
 import { Icon } from '../../controls/icons.js';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { AudioEditForm, type AudioEdit } from './audio-edit.js';
@@ -35,29 +36,59 @@ export function LibraryPreview({ kind, id, name, source }: { kind: SceneMediaKin
     clip={source?.trim ? { start: source.trim.startSeconds, end: source.trim.endSeconds } : undefined} />;
 }
 
-/** What a file looks like on its tile and on top of the details: the picture itself, or a coloured tile with the kind's icon. */
-function Thumb({ item, large = false }: { item: LibraryItem; large?: boolean }) {
-  // A song: the host room's Music tab art (owner, 14 Dec 2026), the accent square with a note on a soft accent tile.
-  if (item.kind === 'audio') return <span className="media-thumb is-song" aria-hidden="true"><span className="media-song-art"><Icon name="music" size={large ? 28 : 20} /></span></span>;
-  return <span className="media-thumb" aria-hidden={large && item.kind === 'image' ? undefined : true} style={item.kind === 'image' ? undefined : { background: item.kind === 'sheet' ? '#166534' : '#111827' }}>
-    {item.kind === 'image' ? <img src={sceneMediaUrl(item.id)} alt={large ? item.name : ''} loading="lazy" /> : <Icon name={item.kind === 'video' ? 'play' : item.kind === 'sheet' ? 'grid-3x3' : 'music'} size={large ? 34 : 22} />}
-    {!large && item.contentType === 'image/gif' && <span className="media-thumb-badge">{t('gif')}</span>}
+/**
+ * The art for a file (board MU_library, the art square of MU_parts): the picture itself, or a coloured square with the
+ * kind's icon: songs on the accent, videos on slate, spreadsheets on green. `quiet`: a song in a phone list that is not
+ * playing or chosen, on grey (MU_parts: "30 grey: in a list").
+ */
+function Thumb({ item, size: iconSize = 28, quiet = false }: { item: LibraryItem; size?: number; quiet?: boolean }) {
+  const kind = item.kind === 'audio' ? `is-song${quiet ? ' is-quiet' : ''}` : item.kind === 'video' ? 'is-video' : item.kind === 'sheet' ? 'is-sheet' : 'is-picture';
+  return <span className={`media-thumb ${kind}`} aria-hidden="true">
+    {item.kind === 'image' ? <img src={sceneMediaUrl(item.id)} alt="" loading="lazy" />
+      : <Icon name={item.kind === 'video' ? 'clapperboard' : item.kind === 'sheet' ? 'file-text' : 'music'} size={iconSize} />}
+    {item.contentType === 'image/gif' && <span className="media-thumb-badge">{t('gif')}</span>}
   </span>;
 }
 
-/** One song at a time plays straight from its tile; the same button stops it. */
+const clock = (seconds: number) => songClock(seconds);
+
+/** One song at a time plays straight from its tile, its phone row or the details card; the same button stops it. */
 function useTilePlayer() {
   const [playing, setPlaying] = useState<string>();
+  const [time, setTime] = useState(0);
   const element = useRef<HTMLAudioElement>(undefined);
   useEffect(() => () => element.current?.pause(), []);
   const toggle = (id: string) => {
     element.current?.pause();
     if (playing === id) { setPlaying(undefined); return; }
-    const audio = new Audio(sceneMediaUrl(id)); element.current = audio;
+    const audio = new Audio(sceneMediaUrl(id)); element.current = audio; setTime(0);
+    audio.addEventListener('timeupdate', () => setTime(audio.currentTime));
     audio.addEventListener('ended', () => setPlaying(now => now === id ? undefined : now));
     void audio.play().then(() => setPlaying(id)).catch(() => setPlaying(undefined));
   };
-  return { playing, toggle };
+  return { playing, time, toggle };
+}
+
+/** The tags of the chosen file as chips: a chip shows everything with that tag, its × takes it off, + Add adds more. */
+function TagChips({ tags, readOnly, disabled, onShow, onChange }: { tags: string[]; readOnly: boolean; disabled: boolean; onShow: (tag: string) => void; onChange: (tags: string[]) => void }) {
+  const mediaText = useTexts('editor-media');
+  const [adding, setAdding] = useState(false);
+  const add = (text: string) => { setAdding(false); const next = tagsOf([...tags, ...tagsOf(text)].join(',')); if (next.join(',') !== tags.join(',')) onChange(next); };
+  return <div className="media-tags">
+    {tags.map(tag => <span key={tag} className="media-tag">
+      <button type="button" aria-label={mediaText('showTag', { tag })} title={mediaText('showTag', { tag })} onClick={() => onShow(tag)}>{tag}</button>
+      {!readOnly && <button type="button" className="media-tag-remove" disabled={disabled} aria-label={mediaText('removeTag', { tag })} title={mediaText('removeTag', { tag })}
+        onClick={() => onChange(tags.filter(other => other !== tag))}><Icon name="x" size={11} /></button>}
+    </span>)}
+    {!readOnly && tags.length < LIBRARY_TAGS_MAX && (adding
+      ? <input className="media-tag-input" autoFocus placeholder={mediaText('tagsPlaceholder')} aria-label={mediaText('addTag')} disabled={disabled}
+        onBlur={event => add(event.currentTarget.value)} onKeyDown={event => {
+          if (event.key === 'Enter') { event.preventDefault(); add(event.currentTarget.value); }
+          if (event.key === 'Escape') { event.stopPropagation(); setAdding(false); }
+        }} />
+      : <button type="button" className="media-tag is-add" disabled={disabled} onClick={() => setAdding(true)}>{mediaText('addTagShort')}</button>)}
+    {readOnly && !tags.length && <span className="media-none">{mediaText('noTags')}</span>}
+  </div>;
 }
 type Sort = 'newest' | 'oldest' | 'name' | 'size';
 const SORTS: Record<Sort, (a: ListedLibraryItem, b: ListedLibraryItem) => number> = {
@@ -77,8 +108,10 @@ interface ScenePicker {
  * The shared media library (board SceneMedia): the files as tiles, the chosen one in a details pane on the right, and
  * Library · From YouTube · Trim a song in the head. With onPick or a scene, Use this (or uploading) also adds the file.
  */
-export function MediaLibraryDialog({ current, only, title, context, onPick, scene, onSlideImage, editCurrent = false, onClose, readOnly = false }: {
+export function MediaLibraryDialog({ current, only, title, context, onPick, scene, onSlideImage, editCurrent = false, onClose, readOnly = false, onTop = false }: {
   current?: string | undefined; only?: LibraryKind; title?: string;
+  /** Over another app dialog (a library picker's Open the media library, from inside the mixer). */
+  onTop?: boolean;
   /** What the file is for, next to the title (“For “Music Mayhem” · question 4”). */
   context?: string | undefined;
   onPick?: ((item: LibraryItem) => void) | undefined; scene?: ScenePicker; editCurrent?: boolean; onSlideImage?: ((item: LibraryItem) => void) | undefined; onClose: () => void; readOnly?: boolean;
@@ -219,7 +252,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   const gameTitle = (gameId: string) => { const game = library?.games.find(entry => entry.id === gameId); return game ? game.archived ? t('archivedGame', { title: game.title }) : game.title : ''; };
   const gameOptions = [{ value: 'all', label: t('allGames') }, ...(thisGame ? [{ value: thisGame, label: t('thisGame') }] : []), { value: 'none', label: t('noGame') },
     ...(library?.games ?? []).filter(game => game.id !== thisGame).map(game => ({ value: game.id, label: gameTitle(game.id), group: t('otherGames') }))]
-    .map(option => ({ ...option, short: t('gameChoice', { game: option.label }) }));
+    .map(option => option.value === 'all' ? { ...option, short: mediaText('everyGame') } : option);
   const meta = (item: LibraryItem) => `${kindName(item)} · ${size(item.byteSize)}`;
   // Songs come from YouTube or are cut from a longer one: only where a song can be used.
   const audioTabs = !readOnly && !freePicture && (!only || only === 'audio');
@@ -229,21 +262,37 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   const accept = only === 'audio' ? 'audio/*,.mp3,.m4a,.ogg,.wav,.flac' : (only === 'image' || freePicture) ? 'image/png,image/jpeg,image/webp,image/gif' : only === 'sheet' ? ANSWERS_ACCEPT
     : canUse ? LIBRARY_ACCEPT : `${LIBRARY_ACCEPT},${ANSWERS_ACCEPT}`;
   const usedPart = library ? Math.min(100, library.limitBytes ? library.usedBytes / library.limitBytes * 100 : 0) : 0;
-  return createPortal(<div className="ed-dialog-backdrop media-library-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
-    <div ref={box} className={`ed-dialog media-library${editorOpen ? ' editing-audio' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} onKeyDown={event => {
-      if (event.key === 'Escape') { event.stopPropagation(); if (editorOpen && !busy) back(); else close(); }
+  const songCount = library?.items.filter(item => item.kind === 'audio').length ?? 0;
+  const filesLine = library ? [library.items.length === 1 ? mediaText('oneFile') : mediaText('fileCount', { count: library.items.length }),
+    ...(songCount && (!only || only === 'audio') ? [songCount === 1 ? mediaText('oneSong') : mediaText('songCount', { count: songCount })] : [])].join(' · ') : '';
+  // Song lengths (MU_library): the chosen song's card, and each song's row on a phone.
+  const lengths = useSongLengths(shown.filter(item => item.kind === 'audio').map(item => item.id));
+  const lengthOf = (item: LibraryItem) => { const seconds = item.kind === 'audio' ? lengths.get(item.id) : undefined; return seconds !== undefined && Number.isFinite(seconds) ? seconds : undefined; };
+  const selectedLength = selected ? lengthOf(selected) : undefined;
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const usedBy = selected?.gameIds.map(gameId => gameId === thisGame ? t('thisGame') : gameTitle(gameId)) ?? [];
+  const dropWords = mediaText(only === 'audio' ? 'dropSongs' : only === 'image' || freePicture ? 'dropPictures' : only === 'video' ? 'dropVideos' : only === 'sheet' ? 'dropSheet' : canUse ? 'dropPick' : 'dropAll');
+  const subtitle = context ?? (title ? undefined : mediaText(canUse ? 'pickSub' : 'librarySubtitle'));
+  const listen = (item: LibraryItem) => item.kind === 'audio' && <button type="button" className="media-tile-play" aria-pressed={tile.playing === item.id}
+    aria-label={mediaText(tile.playing === item.id ? 'stopNamed' : 'playNamed', { name: item.name })} title={mediaText(tile.playing === item.id ? 'stopNamed' : 'playNamed', { name: item.name })}
+    onClick={() => tile.toggle(item.id)}><Icon name={tile.playing === item.id ? 'pause' : 'play'} size={13} /></button>;
+  return createPortal(<div className={`ed-dialog-backdrop media-library-backdrop${onTop ? ' is-on-top' : ''}`} onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
+    <div ref={box} className={`ed-dialog media-library${editorOpen ? ' editing-audio' : ''}${detailsOpen ? ' details-open' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} onKeyDown={event => {
+      if (event.key === 'Escape') { event.stopPropagation(); if (editorOpen && !busy) back(); else if (detailsOpen) setDetailsOpen(false); else close(); }
     }}>
       <div className="media-dialog-head">
-        <h2 id={`${id}-title`}>{subTitle ?? title ?? <><span className={canUse ? 'media-long' : undefined}>{mediaText('library')}</span>{canUse && <span className="media-short">{mediaText('pickFile')}</span>}</>}</h2>
-        {context && !subTitle && <span className="media-dialog-for">{context}</span>}
-        <span className="media-dialog-gap" />
+        <span className="media-head-icon" aria-hidden="true"><Icon name="music" size={16} /></span>
+        <span className="media-head-words">
+          <h2 id={`${id}-title`}>{subTitle ?? title ?? <><span className={canUse ? 'media-long' : undefined}>{mediaText('library')}</span>{canUse && <span className="media-short">{mediaText('pickFile')}</span>}</>}</h2>
+          {subtitle && !subTitle && <span className="media-dialog-for">{subtitle}</span>}
+        </span>
         {audioTabs && !subTitle && <div className="media-views" role="tablist" aria-label={mediaText('addFrom')}>
-          <button type="button" role="tab" aria-selected={view === 'library'} disabled={busy} onClick={back}><Icon name="folder" size={14} />{mediaText('tabLibrary')}</button>
-          <button type="button" role="tab" aria-selected={view === 'youtube'} disabled={busy} onClick={() => openAudio({ kind: 'youtube' })}><Icon name="video-box" size={14} />{mediaText('tabYouTube')}</button>
+          <button type="button" role="tab" aria-selected={view === 'library'} disabled={busy} onClick={back}>{mediaText('tabLibrary')}</button>
+          <button type="button" role="tab" aria-selected={view === 'youtube'} disabled={busy} onClick={() => openAudio({ kind: 'youtube' })}>{mediaText('tabYouTube')}</button>
           <button type="button" role="tab" aria-selected={view === 'trim'} disabled={busy || !firstSong} title={firstSong ? undefined : mediaText('noSongYet')}
-            onClick={() => { if (firstSong) openAudio({ kind: 'trim', item: firstSong }); }}><Icon name="scissors" size={14} />{mediaText('tabTrim')}</button>
+            onClick={() => { if (firstSong) openAudio({ kind: 'trim', item: firstSong }); }}>{mediaText('tabTrim')}</button>
         </div>}
-        <button type="button" className="media-dialog-close" aria-label={mediaText('close')} title={mediaText('close')} disabled={busy} onClick={close}><Icon name="x" size={17} /></button>
+        <button type="button" className="media-dialog-close" aria-label={mediaText('close')} title={mediaText('close')} disabled={busy} onClick={close}><Icon name="x" size={16} /></button>
       </div>
       {youtube && scene ? <div className="media-editor"><div className="media-editor-column">{error && <p role="alert" className="error">{error}</p>}<YouTubeField clip={scene.clip} save={scene.onYouTube} cancel={back} /></div></div>
       : sceneFile && scene ? <div className="media-editor"><div className="media-editor-column wide">{error && <p role="alert" className="error">{error}</p>}
@@ -254,91 +303,109 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
         {edit.kind === 'trim' ? <AudioTrim key={edit.item.id} item={edit.item} busy={busy} foot={foot} spaceLeft={library ? size(Math.max(0, library.limitBytes - library.usedBytes)) : undefined} useLabel={canUse ? context ?? title ?? '' : undefined}
           save={(request, use) => saveAudio(`/api/host/media/${edit.item.id}/trim`, request, use ? item => { setEdit(undefined); useItem(item); } : undefined)} />
           : <AudioEditForm key="youtube" edit={edit} busy={busy} save={saveAudio} back={back} />}</div></div>
-      : <>
-        <div className="media-filter-row">
-          <label className="media-search"><Icon name="search" size={15} /><input type="search" value={query} placeholder={mediaText('search')} aria-label={mediaText('search')} onChange={event => setQuery(event.target.value)} /></label>
-          {!only && !freePicture && <div className="media-kinds" role="tablist" aria-label={t('kindOfFile')}>{(['all', 'image', 'video', 'audio', ...(canUse ? [] : ['sheet'] as const)] as const).map(kind =>
-            <button key={kind} type="button" role="tab" aria-selected={filter === kind} onClick={() => setFilter(kind)}>{kind === 'all' ? t('all') : t(({ image: 'images', video: 'videos', audio: 'songs', sheet: 'sheets' } as const)[kind])}</button>)}</div>}
-          <span className="media-dialog-gap" />
-          {library && <Dropdown className="media-folder-filter" label={mediaText('folderFilter')} title={mediaText('folderFilter')} value={folderFilter} onChange={setFolderFilter}
-            options={[{ value: 'all', label: mediaText('allFolders') }, { value: 'none', label: mediaText('noFolder') }, ...folders.map(folder => ({ value: folder, label: folder }))]
-              .map(option => ({ ...option, short: mediaText('folderChoice', { folder: option.label }) }))} />}
-          {library && <Dropdown className="media-sort" label={mediaText('sortBy')} title={mediaText('sortBy')} value={sort} onChange={value => setSort(value as Sort)}
-            options={(['newest', 'oldest', 'name', 'size'] as const).map(value => ({ value, label: mediaText(`sort.${value}`), short: mediaText('sortChoice', { sort: mediaText(`sort.${value}`) }) }))} />}
-          {library && <Dropdown className="media-game-filter" label={t('gameFilter')} title={t('gameFilter')} value={gameFilter} onChange={setGameFilter} options={gameOptions} />}
-        </div>
-        <div className="media-body">
-          <div className="media-files">
-            {error && <p role="alert" className="error">{error}</p>}
-            {!readOnly && <div className={`media-drop${dropping ? ' over' : ''}`}
-              onDragOver={event => { event.preventDefault(); setDropping(true); }} onDragLeave={() => setDropping(false)}
-              onDrop={event => { event.preventDefault(); setDropping(false); upload(event.dataTransfer.files); }}>
-              <input ref={input} type="file" accept={accept} multiple={!canUse} hidden onChange={event => upload(event.target.files)} />
-              <Icon name="upload" size={18} /><span className="media-drop-words">{mediaText('dropHere')}</span>
-              <button type="button" className="media-drop-upload" disabled={busy} onClick={() => pick(false)}><Icon name="upload" size={16} /><span className="media-long">{progress ? mediaText('uploadingCount', { done: progress.done + 1, total: progress.total }) : t(busy ? 'uploading' : 'upload')}</span><span className="media-short">{t(busy ? 'uploading' : 'uploadShort')}</span></button>
-              {only !== 'audio' && <button type="button" className="media-drop-camera" disabled={busy} onClick={() => pick(true)}><Icon name="camera" size={16} />{mediaText('camera')}</button>}
-              {scene && !freePicture && <button type="button" className="media-drop-more" disabled={busy} onClick={() => setYouTube(true)}>{yt('add')}</button>}
-              <span className="media-drop-kinds">{mediaText(only === 'sheet' ? 'dropSheets' : 'dropKinds')}</span>
-            </div>}
-            {onSlideImage && !readOnly && <label className="media-free"><input type="checkbox" role="switch" checked={freePicture}
-              disabled={busy} onChange={event => setFreePicture(event.currentTarget.checked)} /><span>{pictures('free')}</span></label>}
-            {!library && !error && <Loader label={t('loading')} />}
-            {library && !shown.length && <div className="media-empty">{mediaText(only === 'audio' ? 'noSongs' : 'noFiles')}</div>}
-            {shown.length > 0 && <><p className="media-in-library">{mediaText('inLibrary')}</p>
-              <ul className="media-tiles">{shown.map(item => <li key={item.id} className={[item.id === current ? 'current' : '', tile.playing === item.id ? 'playing' : ''].filter(Boolean).join(' ') || undefined}>
-                <button type="button" className="media-tile" aria-pressed={item.id === selected?.id} onClick={() => setChosen(item.id)}
-                  onDoubleClick={() => { if (canUse && !busy) useItem(item); }}>
-                  <Thumb item={item} />
-                  <span className="media-tile-name" title={item.name}>{item.name}</span>
-                  <span className="media-tile-meta">{meta(item)}{item.id === current && <span className="media-current"><Icon name="check" size={12} />{t('inThisScene')}</span>}</span>
-                  {item.folder && <span className="media-tile-folder"><Icon name="folder" size={11} />{item.folder}</span>}
-                </button>
-                {item.kind === 'audio' && <button type="button" className="media-tile-play" aria-pressed={tile.playing === item.id}
-                  aria-label={mediaText(tile.playing === item.id ? 'stopNamed' : 'playNamed', { name: item.name })} title={mediaText(tile.playing === item.id ? 'stopNamed' : 'playNamed', { name: item.name })}
-                  onClick={() => tile.toggle(item.id)}><Icon name={tile.playing === item.id ? 'pause' : 'play'} size={16} /></button>}
-              </li>)}</ul></>}
+      : <div className="media-body">
+        <div className="media-files">
+          <div className="media-filter-row">
+            <label className="media-search"><Icon name="search" size={15} /><input type="search" value={query} placeholder={mediaText('search')} aria-label={mediaText('search')} onChange={event => setQuery(event.target.value)} /></label>
+            {library && <Dropdown className="media-folder-filter" label={mediaText('folderFilter')} title={mediaText('folderFilter')} value={folderFilter} onChange={setFolderFilter}
+              options={[{ value: 'all', label: mediaText('allFolders') }, { value: 'none', label: mediaText('noFolder') }, ...folders.map(folder => ({ value: folder, label: folder }))]} />}
+            {library && <Dropdown className="media-game-filter" label={t('gameFilter')} title={t('gameFilter')} value={gameFilter} onChange={setGameFilter} options={gameOptions} />}
+            {library && <Dropdown className="media-sort" label={mediaText('sortBy')} title={mediaText('sortBy')} value={sort} onChange={value => setSort(value as Sort)}
+              options={(['newest', 'oldest', 'name', 'size'] as const).map(value => ({ value, label: mediaText(`sort.${value}`), short: mediaText(`sortShort.${value}`) }))} />}
           </div>
-          {selected && <aside className="media-details" aria-label={mediaText('detailsPane')} key={selected.id}>
-            <div className="media-details-preview">{selected.kind === 'video' ? <LibraryPreview kind="video" id={selected.id} name={selected.name} /> : <Thumb item={selected} large />}</div>
-            <div className="media-details-name"><strong>{selected.name}</strong><span>{meta(selected)}{selected.id === current ? ` · ${t('inThisScene')}` : ''}</span></div>
-            <div className="media-details-used"><strong>{mediaText('usedTitle')}</strong>
-              {selected.gameIds.length ? selected.gameIds.map(gameId => gameId === thisGame ? t('thisGame') : gameTitle(gameId)).join(', ') : mediaText('notUsed')}</div>
-            {selected.kind === 'sheet' ? <a className="button media-download" href={`/api/host/media/${selected.id}/download`} download={selected.name}><Icon name="download" size={16} />{t('download')}</a>
-            : readOnly ? selected.credit && <div className="media-details-used"><strong>{t('credit')}</strong>{selected.credit}</div>
-              : <label className="media-credit">{t('credit')}<input defaultValue={selected.credit ?? ''} maxLength={300} placeholder={t('creditPlaceholder')} disabled={busy}
-                onBlur={event => { const credit = event.target.value.trim(); if (credit !== (selected.credit ?? '')) void roomApi(`/api/host/media/${selected.id}`, { credit }, 'PUT').then(load).catch(cause => setError(explain(cause))); }} /></label>}
-            {readOnly ? (selected.folder || selected.tags?.length) && <div className="media-details-used"><strong>{mediaText('folder')}</strong>{[selected.folder, ...(selected.tags ?? []).map(tag => `#${tag}`)].filter(Boolean).join(' · ')}</div>
-              : <>
-                <label className="media-credit">{mediaText('folder')}<input list={`${id}-folders`} defaultValue={selected.folder ?? ''} maxLength={LIBRARY_FOLDER_MAX} placeholder={mediaText('folderPlaceholder')} disabled={busy}
-                  onBlur={event => { const folder = event.target.value.trim(); if (folder !== (selected.folder ?? '')) update(selected, { folder }); }} />
-                  <datalist id={`${id}-folders`}>{folders.map(folder => <option key={folder} value={folder} />)}</datalist></label>
-                <label className="media-credit">{mediaText('tags')}<input defaultValue={(selected.tags ?? []).join(', ')} placeholder={mediaText('tagsPlaceholder')} disabled={busy}
-                  onBlur={event => { const tags = tagsOf(event.target.value); if (tags.join(',') !== (selected.tags ?? []).join(',')) update(selected, { tags }); }} /></label>
-              </>}
-            {(selected.tags?.length ?? 0) > 0 && <div className="media-tags">{selected.tags!.map(tag => <button type="button" key={tag} className="media-tag"
-              aria-label={mediaText('showTag', { tag })} onClick={() => setQuery(`#${tag}`)}>#{tag}</button>)}</div>}
-            <span className="media-dialog-gap" />
-            {readOnly && selected.kind === 'audio' && <div className="media-details-tools"><AudioPlayerButton url={sceneMediaUrl(selected.id)} trackName={selected.name} /></div>}
-            {!readOnly && <>
-              {(scene && !freePicture || selected.kind === 'audio') && <div className="media-details-tools">
-                {selected.kind === 'audio' && <AudioPlayerButton url={sceneMediaUrl(selected.id)} trackName={selected.name} />}
-                {scene && !freePicture && selected.kind !== 'sheet' && <button type="button" disabled={busy} onClick={() => setSceneFile(selected.id === current && scene.media ? scene.media : { id: selected.id, kind: selected.kind as SceneMediaKind })}>{sceneText(selected.kind === 'image' ? 'crop' : 'cut')}</button>}
-                {selected.kind === 'audio' && <button type="button" disabled={busy} onClick={() => openAudio({ kind: 'trim', item: selected })}>{audioText('trim')}</button>}
-              </div>}
-              {canUse && (selected.id !== current || freePicture) && <button type="button" className="media-use" disabled={busy} onClick={() => useItem(selected)}>{t('useThis')}</button>}
-              <button type="button" className="media-remove" disabled={busy} aria-label={`${t('removeTitle')}: ${selected.name}`} onClick={() => remove(selected)}>{t('removeTitle')}</button>
-              <span className="media-remove-note">{mediaText('onlyUnused')}</span>
-            </>}
-          </aside>}
+          {!only && !freePicture && <div className="media-kinds" role="tablist" aria-label={t('kindOfFile')}>{(['all', 'image', 'video', 'audio', ...(canUse ? [] : ['sheet'] as const)] as const).map(kind =>
+            <button key={kind} type="button" role="tab" className={kind === 'video' || kind === 'sheet' ? 'media-kind-wide' : undefined} aria-selected={filter === kind} onClick={() => setFilter(kind)}>
+              {kind === 'all' ? t('all') : t(({ image: 'images', video: 'videos', audio: 'songs', sheet: 'sheets' } as const)[kind])}</button>)}</div>}
+          {!readOnly && <div className={`media-drop${dropping ? ' over' : ''}`}
+            onDragOver={event => { event.preventDefault(); setDropping(true); }} onDragLeave={() => setDropping(false)}
+            onDrop={event => { event.preventDefault(); setDropping(false); upload(event.dataTransfer.files); }}>
+            <input ref={input} type="file" accept={accept} multiple={!canUse} hidden onChange={event => upload(event.target.files)} />
+            <Icon name="upload" size={16} /><span className="media-drop-words">{progress ? mediaText('uploadingCount', { done: progress.done + 1, total: progress.total }) : busy ? t('uploading') : dropWords}</span>
+            <button type="button" className="media-drop-upload" disabled={busy} onClick={() => pick(false)}>{mediaText('chooseFiles')}</button>
+            {scene && !freePicture && <button type="button" className="media-drop-more" disabled={busy} onClick={() => setYouTube(true)}><Icon name="youtube" size={14} />{yt('add')}</button>}
+          </div>}
+          {only === 'sheet' && !readOnly && <p className="media-drop-kinds">{mediaText('dropSheets')}</p>}
+          {onSlideImage && !readOnly && <label className="media-free"><input type="checkbox" role="switch" checked={freePicture}
+            disabled={busy} onChange={event => setFreePicture(event.currentTarget.checked)} /><span>{pictures('free')}</span></label>}
+          {error && <p role="alert" className="error">{error}</p>}
+          {!library && !error && <Loader label={t('loading')} />}
+          {library && !library.items.length && <div className="media-empty"><strong>{mediaText('emptyTitle')}</strong><span>{mediaText('emptySub')}</span></div>}
+          {library && library.items.length > 0 && !shown.length && <div className="media-empty"><span>{mediaText(only === 'audio' ? 'noSongs' : 'noFiles')}</span></div>}
+          {shown.length > 0 && <ul className="media-tiles" aria-label={mediaText('library')}>{shown.map(item => <li key={item.id}
+            className={[item.id === current ? 'current' : '', tile.playing === item.id ? 'playing' : '', item.id === chosen ? 'chosen' : ''].filter(Boolean).join(' ') || undefined}>
+            <button type="button" className="media-tile" aria-pressed={item.id === selected?.id} onClick={() => setChosen(item.id)}
+              onDoubleClick={() => { if (canUse && !busy) useItem(item); }}>
+              <Thumb item={item} quiet={tile.playing !== item.id && item.id !== chosen} />
+              <span className="media-tile-words"><span className="media-tile-name" title={item.name}>{item.name}</span>
+                <span className="media-tile-meta">{lengthOf(item) !== undefined ? `${kindName(item)} · ${songClock(lengthOf(item))}` : meta(item)}</span></span>
+              {item.id === current && <span className="media-current" title={t('inThisScene')}><Icon name="check" size={11} /><span className="media-sr">{t('inThisScene')}</span></span>}
+            </button>
+            {listen(item)}
+            <button type="button" className="media-tile-more" aria-label={mediaText('moreFor', { name: item.name })} title={mediaText('moreFor', { name: item.name })}
+              onClick={() => { setChosen(item.id); setDetailsOpen(true); }}><Icon name="ellipsis" size={16} /></button>
+          </li>)}</ul>}
+          {library && <div className="media-storage-row">
+            <span className="media-files-line">{filesLine}</span>
+            <span className="media-storage-bar" aria-hidden="true"><span style={{ width: `${usedPart}%` }} /></span>
+            <span className="media-storage">{mediaText('storageOf', { used: size(library.usedBytes), limit: size(library.limitBytes) })}</span>
+          </div>}
         </div>
-      </>}
-      <div className="media-foot" ref={setFoot}>
-        {library && <><span className="media-storage-bar" aria-hidden="true"><span style={{ width: `${usedPart}%` }} /></span>
-          <span className="media-storage">{t('used', { used: size(library.usedBytes), limit: size(library.limitBytes) })}</span></>}
-        <span className="media-dialog-gap" />
-        {/* On a phone the pane is under the files: the action stays in reach here. */}
-        {!editorOpen && audioTabs && <button type="button" className="media-foot-youtube" disabled={busy} onClick={() => openAudio({ kind: 'youtube' })}>{mediaText('tabYouTube')}</button>}
-        {!editorOpen && canUse && selected && (selected.id !== current || freePicture) && <button type="button" className="media-foot-use" disabled={busy} onClick={() => useItem(selected)}>{mediaText('useNamed', { name: selected.name })}</button>}
+        <aside className="media-details" aria-label={mediaText('detailsPane')}>
+          {selected && <div className="media-details-inner" key={selected.id}>
+            <div className="media-details-back"><button type="button" onClick={() => setDetailsOpen(false)} aria-label={mediaText('backToLibrary')}><Icon name="chevron-left" size={18} /></button><strong>{mediaText('details')}</strong></div>
+            <div className="media-now">
+              {selected.kind === 'image' && <div className="media-details-preview"><img src={sceneMediaUrl(selected.id)} alt={selected.name} /></div>}
+              {selected.kind === 'video' && <div className="media-details-preview"><LibraryPreview kind="video" id={selected.id} name={selected.name} /></div>}
+              <div className="media-now-head">
+                {(selected.kind === 'audio' || selected.kind === 'sheet') && <Thumb item={selected} size={20} />}
+                <span className="media-now-words"><strong title={selected.name}>{selected.name}</strong>
+                  <span>{selected.kind === 'audio' && selectedLength !== undefined ? `${clock(selectedLength)} · ${size(selected.byteSize)}` : meta(selected)}{selected.id === current ? ` · ${t('inThisScene')}` : ''}</span></span>
+              </div>
+              {selected.kind === 'audio' && <div className="media-now-play">
+                <button type="button" className="media-now-button" aria-pressed={tile.playing === selected.id}
+                  aria-label={mediaText(tile.playing === selected.id ? 'stopNamed' : 'playNamed', { name: selected.name })} onClick={() => tile.toggle(selected.id)}>
+                  <Icon name={tile.playing === selected.id ? 'pause' : 'play'} size={14} /></button>
+                <span className="media-now-bar" aria-hidden="true"><span style={{ width: `${tile.playing === selected.id && selectedLength ? Math.min(100, tile.time / selectedLength * 100) : 0}%` }} /></span>
+                <span className="media-now-time">{tile.playing === selected.id ? clock(tile.time) : selectedLength !== undefined ? clock(selectedLength) : ''}</span>
+              </div>}
+            </div>
+            <div className="media-section"><span className="media-section-title">{mediaText('usedInCount', { count: usedBy.length })}</span>
+              {usedBy.length ? <ul className="media-used">{usedBy.map((game, index) => <li key={index}><Icon name="gamepad-2" size={14} /><span>{game}</span></li>)}</ul>
+                : <span className="media-none">{mediaText('notUsed')}</span>}</div>
+            {selected.kind !== 'sheet' && (readOnly ? selected.credit && <div className="media-section"><span className="media-section-title">{t('credit')}</span><span>{selected.credit}</span></div>
+              : <label className="media-section"><span className="media-section-title">{t('credit')}</span><input className="media-field" defaultValue={selected.credit ?? ''} maxLength={300} placeholder={t('creditPlaceholder')} disabled={busy}
+                onBlur={event => { const credit = event.target.value.trim(); if (credit !== (selected.credit ?? '')) void roomApi(`/api/host/media/${selected.id}`, { credit }, 'PUT').then(load).catch(cause => setError(explain(cause))); }} /></label>)}
+            {readOnly ? selected.folder && <div className="media-section"><span className="media-section-title">{mediaText('folder')}</span><span>{selected.folder}</span></div>
+              : <label className="media-section"><span className="media-section-title">{mediaText('folder')}</span>
+                <span className="media-folder-field"><input className="media-field" list={`${id}-folders`} defaultValue={selected.folder ?? ''} maxLength={LIBRARY_FOLDER_MAX} placeholder={mediaText('noFolder')} disabled={busy}
+                  onBlur={event => { const folder = event.target.value.trim(); if (folder !== (selected.folder ?? '')) update(selected, { folder }); }} /><Icon name="chevron-down" size={12} /></span>
+                <datalist id={`${id}-folders`}>{folders.map(folder => <option key={folder} value={folder} />)}</datalist>
+                <span className="media-hint">{mediaText('folderHint')}</span></label>}
+            {(!readOnly || (selected.tags?.length ?? 0) > 0) && <div className="media-section"><span className="media-section-title">{mediaText('tags')}</span>
+              <TagChips tags={selected.tags ?? []} readOnly={readOnly} disabled={busy} onShow={tag => { setQuery(`#${tag}`); setDetailsOpen(false); }} onChange={tags => update(selected, { tags })} /></div>}
+            <span className="media-dialog-gap" />
+            {canUse && (selected.id !== current || freePicture) && <button type="button" className="media-use" disabled={busy} onClick={() => useItem(selected)}>{t('useThis')}</button>}
+            {(!readOnly || selected.kind === 'sheet') && <div className="media-details-tools">
+              {selected.kind === 'sheet' && <a className="media-tool" href={`/api/host/media/${selected.id}/download`} download={selected.name}><Icon name="download" size={14} />{t('download')}</a>}
+              {!readOnly && selected.kind === 'audio' && <button type="button" className="media-tool" disabled={busy} onClick={() => openAudio({ kind: 'trim', item: selected })}>{mediaText('trimThisSong')}</button>}
+              {!readOnly && scene && !freePicture && selected.kind !== 'sheet' && <button type="button" className="media-tool" disabled={busy}
+                onClick={() => setSceneFile(selected.id === current && scene.media ? scene.media : { id: selected.id, kind: selected.kind as SceneMediaKind })}>{sceneText(selected.kind === 'image' ? 'crop' : 'cut')}</button>}
+              <span className="media-dialog-gap" />
+              {!readOnly && <button type="button" className="media-remove" disabled={busy} aria-label={mediaText('deleteNamed', { name: selected.name })} title={mediaText('onlyUnused')}
+                onClick={() => remove(selected)}><Icon name="trash-2" size={14} />{mediaText('delete')}</button>}
+            </div>}
+          </div>}
+        </aside>
+      </div>}
+      <div className={`media-foot${editorOpen ? '' : ' is-library'}`} ref={setFoot}>
+        {!editorOpen && <>
+          <span className="media-files-line">{filesLine}</span>
+          {!readOnly && only !== 'audio' && only !== 'sheet' && <button type="button" className="media-foot-icon" disabled={busy} aria-label={mediaText('camera')} title={mediaText('camera')} onClick={() => pick(true)}><Icon name="camera" size={18} /></button>}
+          {audioTabs && <button type="button" className="media-foot-icon" disabled={busy} aria-label={mediaText('tabYouTube')} title={mediaText('tabYouTube')} onClick={() => openAudio({ kind: 'youtube' })}><Icon name="youtube" size={18} /></button>}
+          {!readOnly && <button type="button" className={`media-foot-upload${canUse && selected ? ' is-second' : ''}`} disabled={busy} onClick={() => pick(false)}>
+            {progress ? mediaText('uploadingCount', { done: progress.done + 1, total: progress.total }) : t(busy ? 'uploading' : 'uploadShort')}</button>}
+          {canUse && selected && (selected.id !== current || freePicture) && <button type="button" className="media-foot-use" disabled={busy} onClick={() => useItem(selected)}>{t('useThis')}</button>}
+        </>}
       </div>
     </div>
   </div>, document.querySelector('.editor') ?? document.body);

@@ -1,0 +1,87 @@
+[
+ {
+  "board": "MU_library",
+  "name": "MU_library-many",
+  "frame": [
+   0,
+   36,
+   1440,
+   900
+  ],
+  "on": "main",
+  "view": "flow",
+  "do": [
+   "click:Game menu",
+   "item:Media library",
+   "css:.media-tile >> text=Intro riff.wav"
+  ]
+ },
+ {
+  "board": "MU_library",
+  "name": "MU_library-dark",
+  "frame": [
+   2960,
+   36,
+   1440,
+   900
+  ],
+  "dark": true,
+  "on": "main",
+  "view": "flow",
+  "do": [
+   "click:Game menu",
+   "item:Media library",
+   "css:.media-tile >> text=Intro riff.wav"
+  ]
+ },
+ {
+  "board": "MU_library",
+  "name": "MU_library-phone",
+  "frame": [
+   4440,
+   36,
+   390,
+   844
+  ],
+  "on": "main",
+  "view": "flow",
+  "do": [
+   "click:Game menu",
+   "text:Media library"
+  ]
+ },
+ {
+  "board": "MU_library",
+  "name": "MU_library-phone-details",
+  "frame": [
+   4440,
+   36,
+   390,
+   844
+  ],
+  "on": "main",
+  "view": "flow",
+  "do": [
+   "click:Game menu",
+   "text:Media library",
+   "css:.media-tile-more >> nth=2",
+   "wait:400"
+  ]
+ },
+ {
+  "board": "MU_library",
+  "name": "MU_library-scene-pick",
+  "frame": [
+   0,
+   36,
+   1440,
+   900
+  ],
+  "on": "types",
+  "view": "scene",
+  "scene": 1,
+  "do": [
+   "text:Add media"
+  ]
+ }
+]

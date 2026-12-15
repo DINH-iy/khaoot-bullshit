@@ -42,7 +42,7 @@ describe('people with editor rights', () => {
     const menu = await call('GET', '/api/host', undefined, editor.cookie);
     expect(menu.statusCode).toBe(200); expect(menu.json().data).toMatchObject({ role: 'editor', rooms: [] });
     expect((await call('GET', '/api/host', undefined, owner)).json().data.role).toBe('owner');
-    expect((await call('GET', '/api/host/access', undefined, editor.cookie)).json()).toEqual({ ok: true, data: { role: 'editor', localSignIn: false, permissions: ['games.make', 'media.manage', 'rooms.rehearse'] } });
+    expect((await call('GET', '/api/host/access', undefined, editor.cookie)).json()).toEqual({ ok: true, data: { role: 'editor', localSignIn: false, permissions: ['games.make', 'media.manage', 'rooms.rehearse'], name: expect.any(String) } });
     expect((await call('GET', '/api/host/access', undefined, owner)).json()).toMatchObject({ ok: true, data: { role: 'owner', localSignIn: false } });
     const game = await newGame(editor.cookie);
     expect((await call('GET', `/api/host/games/${game.gameId}`, undefined, editor.cookie)).statusCode).toBe(200);

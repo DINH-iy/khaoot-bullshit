@@ -137,14 +137,20 @@ function ScreenClock({ stage, remaining, timerRef }: { stage: Stage; remaining: 
 }
 
 /** Shared screen: the chip that says what this is, the faces of who answered with the count, and the clock (boards QTv_*). */
-export function ScreenHead({ stage, title, players, remaining, timerRef, placedTimer }: {
+export function ScreenHead({ stage, title, players, remaining, timerRef, placedTimer, counter }: {
   stage: Stage; title: string; players: readonly Player[]; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; placedTimer: boolean;
+  /** “Question 4 of 12”, when the game shows it (owner, 15 Dec 2026): next to the chip, with a short bar of how far the game is. */
+  counter?: { number: number; count?: number | undefined } | undefined;
 }) {
   const t = useText();
   const faces = (stage.answeredIds ?? []).flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; }).slice(-FACES);
   const line = `${progressText(stage, t)}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
   return <div className="q-screen-head">
-    <p className="q-screen-chip">{questionLabel(stage, title)}</p>
+    {counter ? <div className="q-screen-chips"><p className="q-screen-chip">{questionLabel(stage, title)}</p>
+      <p className="q-screen-chip q-count"><span className="visually-hidden">{counter.count ? r('questionCountOf', { number: counter.number, count: counter.count }) : r('questionN', { number: counter.number })}</span>
+        <span aria-hidden="true">{counter.count ? `${counter.number} / ${counter.count}` : counter.number}</span>
+        {counter.count && <span className="q-count-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, counter.number / counter.count * 100)}%` }} /></span>}</p></div>
+      : <p className="q-screen-chip">{questionLabel(stage, title)}</p>}
     {captainRound(stage) && stage.kind !== 'challenge' ? <div className="q-screen-answered q-team-chips"><ul aria-label={translate('social', 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
         {stage.teams!.teams.map(team => { const done = Boolean(team.teamId && stage.answeredTeamIds?.includes(team.teamId));
           return <li key={team.index} data-done={done || undefined} style={{ '--team': team.color } as React.CSSProperties}><TeamBadge team={team} /><span>{team.name}</span>

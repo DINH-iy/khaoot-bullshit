@@ -1009,6 +1009,9 @@
 .answer-check-text { display: grid; gap: 1px; min-width: 0; } .answer-check-text span { overflow-wrap: anywhere; }
 .answer-check small { font-weight: 700; } .answer-check.right small { color: var(--r-good, #1f8a4c); } .answer-check.wrong small { color: var(--r-bad, #c2334d); }
 .answer-check button { flex: none; }
+/* On the host's own screens (app colours) the small verdicts need more contrast than the game's green and red on grey (WCAG AA 4.5:1). */
+.room.hr-app .answer-check.right small { color: light-dark(#166534, #4ade80); }
+.room.hr-app .answer-check.wrong small { color: light-dark(#a3122a, #fb7185); }
 .own-verdict { margin: 6px 0 0; font-weight: 700; }
 
 .answer-label { --slide-text-weight: 700; min-width: 0; overflow-wrap: anywhere; }
@@ -1072,3 +1075,6 @@
 .room .score-hold-drum svg { width: 55%; height: 55%; }
 @keyframes score-hold-beat { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.06) rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .room .score-hold-drum { animation: none; } }
+/* The room code in a corner of the shared screen during the game (room setting codeOnScreen). */
+.room-display .code-corner { position: fixed; left: 16px; bottom: 16px; z-index: 20; display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: clamp(14px, 1.4vw, 22px); font-weight: 600; pointer-events: none; }
+.room-display .code-corner strong { color: var(--r-text); font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums; }

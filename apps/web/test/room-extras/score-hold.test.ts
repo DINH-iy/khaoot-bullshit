@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EventCueSettingsSchema, type RoomSnapshot } from '@party/contracts';
-import { holdKey, holdSeconds, MAX_HOLD_SECONDS, scoreboardKey, scoresCue, UNKNOWN_HOLD_SECONDS, winnerCue } from '../../src/room-extras/score-hold.js';
+import { holdKey, holdSeconds, MAX_HOLD_SECONDS, scoreboardKey, scoresCue, UNKNOWN_HOLD_SECONDS, finaleCue } from '../../src/room-extras/score-hold.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 const stage = (fields: Partial<Stage>) => ({ id: 'run-1', kind: 'collect', status: 'ACTIVE', ...fields }) as Stage;
@@ -40,18 +40,19 @@ describe('a sound before the scoreboard', () => {
   });
 });
 
-// The owner (15 Dec 2026): the end screen waits for the Winner sound the author chose, as a scoreboard for its drumroll.
+// The owner (15 Dec 2026): a sound of the author's own before the end screen, which waits for it (the Winner sound plays as it shows).
 describe('a sound before the end screen', () => {
   const ended = (game: object | undefined, scene?: object) => ({ ...room(game, scene), view: { ...room(game, scene).view, status: 'FINISHED', stage: null } }) as unknown as RoomSnapshot;
   it('holds the end screen once the game has finished, and nothing else at that point', () => {
     expect(holdKey(ended({ winner: 'drumroll' }))).toBe('finale');
     expect(holdKey({ ...room(undefined, undefined), view: { status: 'RUNNING', stage: stage({ kind: 'scoreboard' }) } } as unknown as RoomSnapshot)).toBe('scene:run-1');
   });
-  it("waits only for a sound the author chose (the standard fanfare shows the podium at once), the last scene's own first", () => {
-    expect(holdSeconds(winnerCue(ended(undefined)))).toBe(0);
-    expect(holdSeconds(winnerCue(ended({ winner: 'default' })))).toBe(0);
-    expect(winnerCue(ended({ winner: 'drumroll' }))).toBe('drumroll');
-    expect(winnerCue(ended({ winner: 'drumroll' }, { winner: 'fanfare' }))).toBe('fanfare');
-    expect(winnerCue(ended({ winner: 'drumroll' }, { winner: 'default' }))).toBe('drumroll');
+  it("waits only when one is chosen (a Winner sound alone shows the podium at once), the last scene's own first", () => {
+    expect(holdSeconds(finaleCue(ended(undefined)))).toBe(0);
+    expect(holdSeconds(finaleCue(ended({ winner: 'fanfare' })))).toBe(0);
+    const roll = { kind: 'media', id: '5a1f0c1e-0000-4000-8000-000000000001', label: 'Roll', length: 2.5 } as const;
+    expect(holdSeconds(finaleCue(ended({ finale: roll })))).toBe(2.5);
+    expect(finaleCue(ended({ finale: roll }, { finale: 'drumroll' }))).toBe('drumroll');
+    expect(finaleCue(ended({ finale: roll }, { finale: 'default' }))).toEqual(roll);
   });
 });

@@ -1,0 +1,97 @@
+import { useState } from 'react';
+import { useTexts, type TextKeyOf } from '../../../i18n/texts.js';
+import { Icon } from '../../controls/icons.js';
+import { cardText, type Definition, type Node, type Stage } from '../../model.js';
+import { ExplainFields } from '../fields/explain-fields.js';
+import { PLAYED_KINDS, rightOf, stepIcon, stepValue, titleOf, withSettings, withStep, type StepKey } from './step-model.js';
+import { stepName } from './step-strip.js';
+
+type T = (key: TextKeyOf<'scene-steps'>, values?: Record<string, string | number>) => string;
+
+/** A step's line in the panel (board ST_editor). */
+const about = (t: T, step: StepKey) => t(step.name === 'title' ? 'aboutTitle' : step.name === 'explain' ? 'aboutExplain' : step.name === 'scores' ? (step.side === 'before' ? 'aboutFirst' : 'aboutScores')
+  : step.name === 'right' ? 'aboutRight' : step.name === 'points' ? 'aboutPoints' : 'aboutLeader');
+
+/** What the title card says by default: the scene's kind (Quiz, Challenge…), as the room shows it. */
+export const titleDefault = (definition: Definition, stage: Stage) => cardText(definition, { key: '\u0000step', stages: [stage] }).label;
+
+/**
+ * The right panel while a step is chosen in the strip (board ST_editor): what the step is, its own settings, the look it
+ * uses (the intro's before the question, the Results look after the reveal) and, at the bottom, Use in other scenes… and
+ * the red Remove step.
+ */
+export function StepPanel({ definition, node, stage, step, edit, remove, useElsewhere, openLook, readOnly, phone = false }: {
+  definition: Definition; node: Node; stage: Stage; step: StepKey; edit: (next: Stage, field: string) => void; remove: () => void;
+  useElsewhere: () => void; openLook: () => void; readOnly: boolean;
+  /** On a phone (board ST_editor, Phone · step selected): the step's name with a red trash button, then its settings only. */ phone?: boolean;
+}) {
+  const t = useTexts('scene-steps') as T;
+  const title = titleOf(stage); const right = rightOf(stage);
+  const explain = stage['explain'] as { wait?: true } | undefined;
+  const switchRow = (label: string, hint: string, on: boolean, change: (on: boolean) => void, field: string) =>
+    <div key={field} className="step-switch"><span className="step-switch-words" id={`step-switch-${field}`}><span>{label}</span>{hint && <small>{hint}</small>}</span>
+      <button type="button" role="switch" className="ui-switch ui-press" aria-checked={on} aria-labelledby={`step-switch-${field}`} disabled={readOnly} onClick={() => change(!on)} /></div>;
+  const shownHint = (hint: string) => phone ? '' : hint;
+  const others = definition.nodes.filter(other => other.key !== node.key && other.stages.some(part => PLAYED_KINDS.includes(part.kind))).length;
+  return <div className={`step-panel${phone ? ' is-phone' : ''}`}>
+    {phone ? <div className="step-phone-head"><div className="step-phone-words"><h2 id="scene-props-heading">{stepName(t, step)}</h2><p>{t(step.side === 'before' ? 'chipBefore' : 'chipAfter')}</p></div>
+      {!readOnly && <button type="button" className="step-phone-remove ui-press" aria-label={t('removeStep')} title={t('removeStep')} onClick={remove}><Icon name="trash-2" size={16} /></button>}</div>
+    : <><div className="inspector-head props-head"><h2 id="scene-props-heading" className={`panel-chip step-chip is-${step.side}`}>
+      <Icon name={stepIcon(step)} size={13} />{t(step.side === 'before' ? 'chipBefore' : 'chipAfter')}</h2></div>
+    <div className="props-names"><p className="props-name">{stepName(t, step)}</p><p className="props-where">{about(t, step)}</p></div></>}
+    <div className="step-panel-fields">
+      {step.name === 'title' && <>
+        <label>{t('bigText')}<span className="step-input-hint"><input type="text" maxLength={40} disabled={readOnly} value={title.text ?? ''} placeholder={titleDefault(definition, stage)} aria-describedby="step-big-hint"
+          onChange={event => edit(withSettings(stage, step, { text: event.target.value.trim() ? event.target.value : undefined }), 'step-title-text')} />
+          {!title.text && <small id="step-big-hint">{t('bigTextHint')}</small>}</span></label>
+        <label>{t('lineUnder')}<input type="text" maxLength={120} disabled={readOnly} value={title.line ?? ''} placeholder={t('lineUnderPlaceholder')}
+          onChange={event => edit(withSettings(stage, step, { line: event.target.value.trim() ? event.target.value : undefined }), 'step-title-line')} /></label>
+      </>}
+      {step.name === 'right' && <>
+        <div className="step-field"><span className="step-field-label" id="step-order">{t('order')}</span>
+          <div className="segmented step-order" role="group" aria-labelledby="step-order">
+            {(['fastest', 'points'] as const).map(order => <button key={order} type="button" disabled={readOnly} aria-pressed={(right.order ?? 'fastest') === order}
+              onClick={() => edit(withSettings(stage, step, { order: order === 'fastest' ? undefined : order }), 'step-right-order')}>{t(order === 'fastest' ? 'fastestFirst' : 'mostPoints')}</button>)}</div></div>
+        {switchRow(t('showAnswer'), shownHint(t('showAnswerHint')), right.answer !== false, on => edit(withSettings(stage, step, { answer: on ? undefined : false }), 'step-right-answer'), 'answer')}
+        {switchRow(t('showTimes'), shownHint(t('showTimesHint')), right.times !== false, on => edit(withSettings(stage, step, { times: on ? undefined : false }), 'step-right-times'), 'times')}
+      </>}
+      {step.name === 'explain' && <>
+        {switchRow(t('wait'), shownHint(t('waitHint')), Boolean(explain?.wait), on => { const value = { ...(stepValue(stage, step) as object | undefined) } as Record<string, unknown>;
+          if (on) value['wait'] = true; else delete value['wait']; edit(withStep(stage, step, value), 'step-explain-wait'); }, 'wait')}
+        <ExplainFields definition={definition} stage={stage} onChange={edit} noToggle />
+      </>}
+      {!phone && <div className="step-look"><span className="step-look-swatch" aria-hidden="true" />
+        <span className="step-look-words"><span>{t(step.side === 'before' ? 'introLookRow' : 'resultsLookRow')}</span><small>{t(step.side === 'before' ? 'introLookHint' : 'resultsLookHint')}</small></span>
+        <button type="button" className="small-button" onClick={openLook}>{t('change')}</button></div>}
+    </div>
+    {!readOnly && !phone && <div className="step-panel-foot">
+      {others > 0 && <button type="button" className="small-button with-icon" onClick={useElsewhere}><Icon name="copy" size={14} />{t('useElsewhere')}</button>}
+      <button type="button" className="small-button with-icon danger-outline" onClick={remove}><Icon name="trash-2" size={14} />{t('removeStep')}</button>
+    </div>}
+  </div>;
+}
+
+/** Use in other scenes…: the step, with its settings, added to the scenes chosen (the scenes people play). */
+export function UseElsewhereDialog({ definition, node, step, apply, onClose }: {
+  definition: Definition; node: Node; step: StepKey; apply: (keys: string[]) => void; onClose: () => void;
+}) {
+  const t = useTexts('scene-steps') as T;
+  const scenes = definition.nodes.filter(other => other.key !== node.key && other.stages.some(part => PLAYED_KINDS.includes(part.kind)));
+  const [chosen, setChosen] = useState<string[]>([]);
+  return <div className="ed-dialog-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="ed-dialog step-elsewhere" role="dialog" aria-modal="true" aria-labelledby="step-elsewhere-title" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
+      <h2 id="step-elsewhere-title">{t('useElsewhereTitle', { step: stepName(t, step) })}</h2>
+      <p className="hint">{t('useElsewhereHint')}</p>
+      <div className="step-elsewhere-list">{scenes.map(other => { const text = cardText(definition, other);
+        return <label key={other.key} className="choice"><input type="checkbox" checked={chosen.includes(other.key)}
+          onChange={event => setChosen(event.target.checked ? [...chosen, other.key] : chosen.filter(key => key !== other.key))} />
+          <span className="choice-words">{text.banner || text.title}<small>{text.label}</small></span></label>; })}</div>
+      <div className="actions">
+        <button type="button" className="small-button" onClick={() => setChosen(chosen.length === scenes.length ? [] : scenes.map(other => other.key))}>{t(chosen.length === scenes.length ? 'chooseNone' : 'chooseAll')}</button>
+        <span className="spacer" />
+        <button type="button" className="small-button" onClick={onClose}>{t('cancel')}</button>
+        <button type="button" className="small-button primary" disabled={!chosen.length} onClick={() => apply(chosen)}>{t('useElsewhereApply', { count: chosen.length })}</button>
+      </div>
+    </div>
+  </div>;
+}

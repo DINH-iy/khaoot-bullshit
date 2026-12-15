@@ -1,5 +1,6 @@
 import { Icon } from '../controls/icons.js';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { LibraryItem } from '@party/contracts';
 import { FlowView } from '../flow/flow-view.js';
 import { SceneView, sceneOrder } from '../scene/scene-view.js';
 import { useLive } from '../live/use-live.js';
@@ -21,6 +22,7 @@ import { chooseTheme, currentTheme } from '../../theme.js';
 import { HistoryPanel } from './history-panel.js';
 import { SavePointsPanel } from './save-points-panel.js';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
+import { MediaLibraryOpener } from '../../room-extras/cue-library.js';
 import { GraphLibraryDialog } from '../graph-library/graph-library.js';
 import { MusicPage } from '../music/music-page.js';
 import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
@@ -83,6 +85,9 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const [zoomShortcuts, setZoomShortcuts] = useState(readZoomShortcuts);
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
   const [libraryOpen, setLibraryOpen] = useState(false);
+  // A library picker (a mixer track, a moment sound) can open the whole media library over it to find or upload a song.
+  const [audioPick, setAudioPick] = useState<{ pick: (item: LibraryItem) => void }>();
+  const openAudioLibrary = useCallback((pick: (item: LibraryItem) => void) => setAudioPick({ pick }), []);
   const [graphsOpen, setGraphsOpen] = useState(false);
   const [musicOpen, setMusicOpen] = useState(false);
   const [settingsStart, setSettingsStart] = useState<'awards'>();
@@ -258,11 +263,13 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const bar: BarProps = { view, setView, panel, setPanel, title: definition.title, rename: title => d.change({ ...definition, title }, undefined, 'title'), readOnly: d.readOnly, mayEdit: d.mayEdit, setReadOnly: d.setReadOnly,
     save: d.save, minutes: t('minutes', { minutes: estimateMinutes(definition) }), overview, badge, builtIn: draft.builtIn?.title ?? null, problems, problemCount, game, places, theme: themeRow, help: helpRow,
     rehearse, publish, undo, redo, live, gamesHref };
-  return <PlaceholderFieldsContext.Provider value={fieldNames}><div className={`editor${d.readOnly ? ' viewing' : ''}${phone ? ' phone-editor' : ''}`}>
+  return <PlaceholderFieldsContext.Provider value={fieldNames}><MediaLibraryOpener.Provider value={openAudioLibrary}><div className={`editor${d.readOnly ? ' viewing' : ''}${phone ? ' phone-editor' : ''}`}>
     {phone ? <PhoneBar {...bar} /> : <TopBar {...bar} />}
     {panel === 'command' && <CommandMenu commands={commands} onClose={() => setPanel(null)} />}
     {helping && <HelpPanel zoomShortcuts={zoomShortcuts} onZoomShortcuts={changeZoomShortcuts} onClose={() => setHelping(false)} />}
     {libraryOpen && <MediaLibraryDialog readOnly={d.readOnly || !allowed.media} onClose={() => setLibraryOpen(false)} />}
+    {audioPick && <MediaLibraryDialog onTop only="audio" current={undefined} readOnly={d.readOnly || !allowed.media}
+      onPick={item => { setAudioPick(undefined); audioPick.pick(item); }} onClose={() => setAudioPick(undefined)} />}
     {graphsOpen && <GraphLibraryDialog d={d} onClose={() => setGraphsOpen(false)} />}
     {musicOpen && <MusicPage definition={definition} readOnly={d.readOnly} onChange={(next, group) => d.change(next, undefined, group)}
       onLibrary={() => { setMusicOpen(false); setLibraryOpen(true); }} onClose={() => setMusicOpen(false)} />}
@@ -278,7 +285,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
       {phone ? <PhoneDock {...bar} /> : <div className="editor-corner"><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} />
         <HistoryPanel steps={d.steps} disabled={d.readOnly} keys={`${undo.kbd} / ${redo.kbd}`} onRestore={d.restore} /></div></div>}
     </main>
-  </div></PlaceholderFieldsContext.Provider>;
+  </div></MediaLibraryOpener.Provider></PlaceholderFieldsContext.Provider>;
 }
 
 /** The whole game as text: to keep a copy, or to give to an AI with a request and import its answer. */

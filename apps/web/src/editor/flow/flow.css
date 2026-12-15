@@ -329,7 +329,8 @@ html:has(.add-menu-anchor .scene-picker), html:has(.add-menu-anchor .scene-picke
 .card-label > .card-music:not(:last-child) { margin-right: 0; }
 .card-label > .card-round > span[aria-hidden] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The end screen (owner, 14 Dec 2026): fixed after the last scenes, never moved or removed; dashed arrows lead to it. */
-.end-screen-card { position: absolute; cursor: default; border-style: dashed; }
+.end-screen-card { position: absolute; cursor: grab; border-style: dashed; touch-action: none; }
+.end-screen-card.selected { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 22%, transparent), 0 4px 14px rgb(0 0 0 / .06); }
 .end-screen-card .card-flag.end-flag { background: var(--ui-accent); color: var(--ui-accent-ink, #fff); }
 .end-screen-card .end-screen-edit { position: absolute; right: 10px; bottom: 10px; height: 28px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-panel); color: var(--ui-text); font: 600 .75rem/1 var(--ui-font); cursor: pointer; }
 .end-screen-card .end-screen-edit:hover { background: var(--ui-hover); }

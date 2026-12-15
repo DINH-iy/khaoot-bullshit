@@ -1,0 +1,66 @@
+/* A scene's Music tab (board MU_scene, page 36; music-fields.tsx SceneMusicFields). */
+.music-fields.scene-music { display: grid; gap: 12px; }
+.scene-music :where(button) { min-width: 0; min-height: 0; font-family: inherit; }
+.scene-music .sm-label { grid-column: 1 / -1; margin: 0 0 2px; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+
+/* The four modes: cards, two by two. */
+.scene-music .sm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.editor .scene-music .sm-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 0; height: 84px; box-sizing: border-box; padding: 12px 10px; border: 1px solid var(--ui-border); border-radius: 10px;
+  background: var(--ui-panel); color: var(--ui-text); text-align: left; cursor: pointer; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
+.editor .scene-music .sm-mode:hover { border-color: color-mix(in srgb, var(--ui-accent) 40%, var(--ui-border)); }
+.editor .scene-music .sm-mode[aria-pressed="true"] { border-color: var(--ui-accent); background: var(--ui-accent-soft); box-shadow: inset 0 0 0 1px var(--ui-accent); }
+.scene-music .sm-mode > svg { flex: none; color: var(--ui-muted); }
+.scene-music .sm-mode[aria-pressed="true"] > svg { color: var(--ui-accent-text); }
+.scene-music .sm-mode > strong { margin-top: 10px; font-size: 13px; font-weight: 650; line-height: 1.3; }
+.scene-music .sm-mode > small { max-width: 100%; overflow: hidden; color: var(--ui-muted); font-size: 12px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+
+/* What the mode does (playlist, quieter, silence). */
+.scene-music .sm-info { display: grid; gap: 4px; padding: 14px 12px; border-radius: 12px; background: var(--ui-soft); }
+.scene-music .sm-info > strong { font-size: 13px; font-weight: 650; }
+.scene-music .sm-info > span { color: var(--ui-muted); font-size: 12px; line-height: 1.45; }
+
+/* Its own song. */
+.scene-music .music-own { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-panel); }
+.scene-music .music-own-row { gap: 12px; }
+.scene-music .music-own-art { width: 44px; height: 44px; border-radius: 10px; background: var(--ui-accent); color: var(--ui-on-accent); }
+.scene-music .music-own-art.is-set { background: var(--ui-soft); color: var(--ui-muted); }
+.scene-music .music-own-text .music-name { font-size: 15px; font-weight: 650; }
+.editor .scene-music .music-own-play, .editor .scene-music .music-own-play[aria-pressed=true] { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--ui-accent); color: var(--ui-on-accent); }
+.scene-music .sm-plays { display: flex; align-items: center; gap: 12px; }
+.scene-music .sm-plays > span:first-child { flex: none; color: var(--ui-muted); font-size: 12px; }
+.scene-music .sm-segmented { flex: 1; display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--ui-soft); }
+.editor .scene-music .sm-segmented > button { flex: 1; height: 28px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent; color: var(--ui-muted); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.editor .scene-music .sm-segmented > button[aria-pressed="true"] { background: var(--ui-panel); color: var(--ui-text); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.editor .scene-music .sm-segmented > button:disabled { opacity: .45; cursor: default; }
+.scene-music .music-own-actions { display: flex; }
+.editor .scene-music .sm-change { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-panel); color: var(--ui-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.editor .scene-music .sm-change:hover { background: var(--ui-hover); }
+.scene-music .sm-folders { display: grid; gap: 2px; }
+.editor .scene-music .sm-folders > button { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ui-text); font-size: 13px; text-align: left; cursor: pointer; }
+.editor .scene-music .sm-folders > button:hover { background: var(--ui-hover); }
+.editor .scene-music .sm-folders > button[aria-pressed="true"] { background: var(--ui-accent-soft); color: var(--ui-accent-text); font-weight: 600; }
+.scene-music .sm-folders > button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-music .sm-folders > button > small { color: var(--ui-muted); font-size: 12px; }
+
+/* Crossfade: a switch with its hint. */
+.scene-music .sm-switch { display: flex; align-items: center; gap: 12px; padding: 4px 4px 0; }
+.scene-music .sm-switch-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.scene-music .sm-switch-text > strong { font-size: 13px; font-weight: 600; }
+.scene-music .sm-switch-text > small { color: var(--ui-muted); font-size: 12px; }
+
+/* The mixer and the moment sounds: two rows in one card. */
+.scene-music .sm-rows { display: grid; border: 1px solid var(--ui-border); border-radius: 12px; overflow: hidden; }
+.scene-music .sm-rows > .mixer-open { display: grid; grid-template-columns: 26px minmax(0, 1fr) 16px; grid-template-areas: "icon title chevron" "icon sub chevron"; align-items: center; column-gap: 12px; row-gap: 1px;
+  height: 52px; padding: 0 12px; border: 0; border-radius: 0; background: var(--ui-panel); }
+.scene-music .sm-rows > .mixer-open + .mixer-open { border-top: 1px solid var(--ui-border); }
+.scene-music .sm-rows > .mixer-open:hover { background: var(--ui-hover); }
+.scene-music .sm-row-icon { grid-area: icon; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.scene-music .sm-rows > .mixer-open > span:not(.sm-row-icon) { grid-area: title; align-self: end; font-size: 13px; font-weight: 600; }
+.scene-music .sm-rows > .mixer-open > small { grid-area: sub; align-self: start; }
+.scene-music .sm-chevron { grid-area: chevron; color: var(--ui-muted); }
+.editor .scene-music .sm-mode { width: 100%; }
+.editor .scene-music .sm-segmented > button { min-width: 0; overflow: hidden; font-size: 12px; text-overflow: ellipsis; }
+.scene-music .sm-rows > .mixer-open > :is(span, small) { justify-self: start; max-width: 100%; text-align: left; }
+.scene-music .sm-plays { gap: 8px; }
+.editor .scene-music .sm-segmented > button { padding: 0 4px; }
+.editor .scene-music .sm-folders > button { width: 100%; }

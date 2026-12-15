@@ -37,14 +37,18 @@ test('two pictures can be positioned freely and the points box follows the scene
   await side.locator('.place-boxes input').first().fill('8');
   const awards = '1st: 8 points · 2nd: 2 points · 3rd: 1 point';
   await expect(pointsLine).toHaveValue(awards);
-  await side.getByRole('tab', { name: 'Before & after' }).click();
-  const intro = side.getByRole('checkbox', { name: /^How it works/ });
-  await intro.check();
+  // How it works is a step before the scene, added from the strip under the canvas (board ST_editor).
+  const strip = page.getByRole('group', { name: 'Steps before and after the scene' });
+  await strip.getByRole('button', { name: 'Add a step before the question' }).click();
+  await page.getByRole('menu', { name: 'Add before the question' }).getByRole('menuitem', { name: /How it works/ }).click();
   const introPoints = side.getByRole('checkbox', { name: 'Show points in the intro', exact: true });
   await expect(introPoints).toBeChecked();
   await introPoints.uncheck();
+  await strip.getByRole('button', { name: /Gift wrap/ }).click();
   await expect(pointsLine).toHaveValue(awards);
-  await intro.uncheck();
+  await strip.getByRole('button', { name: 'How it works', exact: true }).click();
+  await side.getByRole('button', { name: 'Remove step' }).click();
+  await expect(strip.getByRole('button', { name: 'How it works', exact: true })).toHaveCount(0);
   await side.getByRole('tab', { name: /^(Content|Question)$/ }).click();
 
   // A new picture is selected: its fields are in its panel (board SceneCanvasPicture); where it sits, in the Position

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDefinition } from '../../src/game/definition.js';
-import { runningOrder } from '../../src/game/running-order.js';
+import { questionNumber, runningOrder } from '../../src/game/running-order.js';
 
 const quiz = (key: string, parts = 1) => ({ key, stages: Array.from({ length: parts }, (_, index) => ({ key: `q${index}`, kind: 'collect', prompt: `Secret question ${key}${index}`, durationMs: null,
   input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '1000' } })) });
@@ -36,5 +36,23 @@ describe('the host running order', () => {
   it('at the end lists only what was played', () => {
     const rows = runningOrder(game, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('choose', 'r', 3), run('left', 'q0', 4), run('end', 'i', 5)], new Map([['choose', 'choose-left']]), true);
     expect(rows.every(row => row.state === 'done')).toBe(true); expect(rows.map(row => row.key)).toEqual(['welcome', 'warm', 'choose', 'left', 'end']);
+  });
+});
+
+// The owner (15 Dec 2026): “Question 4 of 12” on the shared screen, a game setting that is off unless set.
+describe('the question counter', () => {
+  const counting = { ...game, questionCounter: true };
+  it('counts each question of a quiz scene, and skips intros and party choices', () => {
+    const rows = runningOrder(counting, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('warm', 'q1', 3)], new Map(), false);
+    // The way on stops at the party choice: the number, without a total yet.
+    expect(questionNumber(counting, rows)).toEqual({ number: 2 });
+  });
+  it('gives the total once the way to the end is certain', () => {
+    const rows = runningOrder(counting, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('choose', 'r', 3), run('right', 'q0', 4)], new Map([['choose', 'choose-right']]), false);
+    expect(questionNumber(counting, rows)).toEqual({ number: 4, count: 4 });
+  });
+  it('shows nothing on a scene that is not a question, or in a game that does not ask for it', () => {
+    expect(questionNumber(counting, runningOrder(counting, [run('welcome', 'i', 1)], new Map(), false))).toBeNull();
+    expect(questionNumber(game, runningOrder(game, [run('welcome', 'i', 1), run('warm', 'q0', 2)], new Map(), false))).toBeNull();
   });
 });

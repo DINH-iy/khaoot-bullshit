@@ -8,7 +8,7 @@ import { Minimap, type FlowBox } from './minimap.js';
 import { anyGrouped, collapsedConnections, grouped, groupAppearance, groupsIn, groupView, type FlowGroup, isOneGroup, updateGroupAppearance, ungrouped, withWholeGroups } from './groups.js';
 import {
   addConnectedScene, addDrawGames, addScene, autoLayout, duplicateScenes, pasteScenes, CARD_HEIGHT, CARD_WIDTH, cardHeight, cardText, connect, connectProblem, deleteScene, disconnect, freeSpot, GRID, inputPort,
-  SCENE_TYPES, followingScenes, isEndTeamsScene, playsInTeams, bendsOf, closestPointOnRoute, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, pointOnRoute, PORT_Y, routeSegments, routedPath, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
+  SCENE_TYPES, END_SCREEN, followingScenes, isEndTeamsScene, playsInTeams, bendsOf, closestPointOnRoute, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, pointOnRoute, PORT_Y, routeSegments, routedPath, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
 } from '../model.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
 import { copyScenesToClipboard, readSceneClipboard } from './scene-clipboard.js';
@@ -97,7 +97,9 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     window.addEventListener('blur', cancelBend);
     return () => window.removeEventListener('blur', cancelBend);
   }, [cancelBend]);
-  const select = (keys: string[]) => { setSelected(keys); setSelectedEdge(null); };
+  const select = (keys: string[]) => { setSelected(keys); setSelectedEdge(null); setEndSelected(false); };
+  // The end screen's card is selected on its own: what scenes can do (delete, copy, group…) never reaches it.
+  const [endSelected, setEndSelected] = useState(false);
   const [size, setSize] = useState({ width: 800, height: 600 });
   useEffect(() => {
     const element = canvas.current; if (!element) return;
@@ -129,7 +131,8 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
   }, []);
 
   // Cards and group frames share the same movement and undo transaction.
-  const dragScenes = (event: ReactPointerEvent<HTMLElement>, anchor: string, keys: string[], onEnd: (moved: boolean) => void) => {
+  const dragScenes = (event: ReactPointerEvent<HTMLElement>, anchor: string, keys: string[], onEnd: (moved: boolean) => void, base: Positions = positions) => {
+    const positions = base;
     const element = event.currentTarget; const pointerId = event.pointerId;
     element.setPointerCapture(pointerId);
     const origin = toCanvas(event.clientX, event.clientY);
@@ -184,6 +187,16 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
       else if (additive) select(clicked.every(member => selected.includes(member)) ? selected.filter(member => !clicked.includes(member)) : [...new Set([...selected, ...clicked])]);
       else select(clicked);
     });
+  };
+
+  // The end screen's card: a click selects it, a drag moves it (and keeps it there); it is never removed.
+  const startEndDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0 || (event.target as HTMLElement).closest('.port, .end-screen-edit') || !endSpot) return;
+    event.stopPropagation(); setAdding(null);
+    const base = positions[END_SCREEN] ? positions : { ...positions, [END_SCREEN]: { x: endSpot.x, y: endSpot.y } };
+    select([]); setEndSelected(true);
+    if (readOnly) return;
+    dragScenes(event, END_SCREEN, [END_SCREEN], () => setEndSelected(true), base);
   };
 
   const startGroupDrag = (event: ReactPointerEvent<HTMLDivElement>, members: string[]) => {
@@ -554,13 +567,15 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
   const addFirst = (type: 'intro' | 'quiz') => { const result = addScene(definition, type); const at = { x: snap((-view.x + size.width / 2) / view.zoom - CARD_WIDTH / 2), y: snap((-view.y + size.height / 2) / view.zoom - 96) }; change({ ...result.definition, startNodeKey: result.key }, { ...positions, [result.key]: at }); select([result.key]); };
   const problemsBy = useMemo(() => { const map = new Map<string, DefinitionIssue[]>(); for (const issue of d.issues) if (issue.nodeKey) map.set(issue.nodeKey, [...(map.get(issue.nodeKey) ?? []), issue]); return map; }, [d.issues]);
   const nodes = definition.nodes; const single = selected.length === 1 ? nodes.find(node => node.key === selected[0]) : undefined;
-  // The end screen (owner, 14 Dec 2026): every game ends on it, so it is a fixed card right of the map that cannot be
-  // moved or removed; the scenes that end the game point to it. It opens Game settings → End screen.
+  // The end screen (owner, 14 Dec 2026): every game ends on it; the scenes that end the game point to it. It opens
+  // Game settings → End screen. It cannot be removed; it starts right of the map and can be selected and moved like a
+  // scene (owner, 15 Dec 2026), where it then stays (END_SCREEN in the card positions).
   const lastScenes = nodes.filter(node => positions[node.key] && !hidden.has(node.key) && !definition.edges.some(edge => edge.from === node.key)
     && (definition.startNodeKey === node.key || definition.edges.some(edge => edge.to === node.key)));
   const placed = nodes.flatMap(node => positions[node.key] && !hidden.has(node.key) ? [positions[node.key]!] : []);
-  const endCard = placed.length ? { x: Math.max(...placed.map(at => at.x)) + CARD_WIDTH + GRID * 5,
-    y: Math.round((lastScenes.length ? lastScenes.reduce((sum, node) => sum + positions[node.key]!.y, 0) / lastScenes.length : placed[0]!.y) / GRID) * GRID,
+  const endSpot = positions[END_SCREEN] ?? (placed.length ? { x: Math.max(...placed.map(at => at.x)) + CARD_WIDTH + GRID * 5,
+    y: Math.round((lastScenes.length ? lastScenes.reduce((sum, node) => sum + positions[node.key]!.y, 0) / lastScenes.length : placed[0]!.y) / GRID) * GRID } : null);
+  const endCard = placed.length && endSpot ? { x: endSpot.x, y: endSpot.y,
     from: lastScenes.filter(node => !isEndTeamsScene(node.stages[0])).map(node => node.key) } : null;
   const endTitle = (definition['finale'] as { title?: string } | undefined)?.title ?? t('endScreenTitle', { title: definition.title });
   const sceneTitle = (key: string) => { const node = definition.nodes.find(entry => entry.key === key); if (!node) return key; const text = cardText(definition, node); return text.banner || text.title; };
@@ -749,8 +764,10 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
                 {!definition.edges.some(edge => edge.from === node.key) && <button className="port-plus" style={{ top: outputPort(node, position).y - position.y }} onPointerDown={event => event.stopPropagation()} onClick={() => setAdding({ from: node.key, option: undefined, at: { x: position.x + CARD_WIDTH + GRID * 4, y: outputPort(node, position).y } })}>+<span className="visually-hidden"> Add a scene after {text.title}</span></button>}</>}
           </div>;
         })}
-        {endCard && <div className="end-screen-card kind-scoreboard" style={{ left: endCard.x, top: endCard.y, width: CARD_WIDTH, height: CARD_HEIGHT }}
-          role="group" aria-roledescription="scene card" aria-label={t('endScreenLabel', { title: endTitle })} onDoubleClick={onEndScreen}>
+        {endCard && <div className={`end-screen-card kind-scoreboard${endSelected ? ' selected' : ''}`} style={{ left: endCard.x, top: endCard.y, width: CARD_WIDTH, height: CARD_HEIGHT }}
+          role="group" aria-roledescription="scene card" aria-label={t('endScreenLabel', { title: endTitle })} aria-current={endSelected || undefined} tabIndex={0}
+          onPointerDown={startEndDrag} onDoubleClick={onEndScreen}
+          onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter') { event.preventDefault(); onEndScreen?.(); } else if (event.key === ' ') { event.preventDefault(); select([]); setEndSelected(true); } }}>
           <span className="card-flag end-flag" aria-hidden="true">{t('endScreenFlag')}</span>
           <p className="card-label"><Icon name="trophy" size={12} /><span>{t('endScreen')}</span></p>
           <div className="card-thumb thumb-podium" aria-hidden="true"><span /><span /><span /></div>

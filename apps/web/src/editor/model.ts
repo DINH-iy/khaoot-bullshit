@@ -53,6 +53,8 @@ export const GROUP = 'group--';
 export const isGroupKey = (key: string) => key.startsWith(GROUP);
 /** A position that is a scene card (not an arrow's bend point or a scene's group). */
 export const isCardKey = (key: string) => !isBendKey(key) && !isGroupKey(key);
+/** Where the end screen's card sits once moved (owner, 15 Dec 2026: it moves like a scene but cannot be removed). */
+export const END_SCREEN = 'end--screen';
 export function bendsOf(positions: Positions, edge: string): Point[] {
   const points: Point[] = []; for (let index = 0; positions[bendKey(edge, index)]; index++) points.push(positions[bendKey(edge, index)]!);
   return points;

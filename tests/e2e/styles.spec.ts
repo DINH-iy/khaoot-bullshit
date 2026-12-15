@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseOption, removeForkedStyles } from './helpers.js';
+import { chooseOption, removeForkedStyles, styleLookOf } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -12,7 +12,7 @@ async function openLook(page: Page, baseURL: string) {
   const gameId = randomUUID();
   expect((await page.request.post(`${baseURL}/api/host/games`, { headers: headers(baseURL), data: { gameId, title: 'Styled', startFrom: null } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=look`);
-  await chooseOption(page.getByLabel('Change the look of'), { label: 'The whole game' });
+  await styleLookOf(page, 'game');
   const theme = async () => (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers: headers(baseURL) })).json()).data.definition.presentation?.theme;
   return { theme };
 }

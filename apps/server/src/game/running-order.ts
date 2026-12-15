@@ -88,3 +88,33 @@ export async function readRunningOrder(client: PrismaClient, sessionId: string):
   const decisions = new Map(runs.flatMap(run => run.decision ? [[run.nodeKey, run.decision.selectedEdgeKey] as const] : []));
   return runningOrder(parseDefinition(session.gameVersion.definition), runs, decisions, session.status === 'FINISHED');
 }
+
+/** The scenes that count as questions for the shared screen's counter: rounds players answer (owner, 15 Dec 2026). */
+export const QUESTION_KINDS: ReadonlySet<StageDefinition['kind']> = new Set(['collect', 'vote', 'mostlikely', 'aboutplayer', 'whowrote']);
+const questionsIn = (node: Node, upTo = node.stages.length) => node.stages.slice(0, upTo).filter(stage => QUESTION_KINDS.has(stage.kind)).length;
+
+/**
+ * “Question 4 of 12” on the shared screen, when the game asks for it (`questionCounter`): the question playing now among
+ * the game's questions (a quiz scene of 8 questions counts 8), and how many there are when the way to the end is certain.
+ * Null when the game does not show it or what plays now is not a question.
+ */
+export function questionNumber(definition: GameDefinition, rows: RunningOrderRow[]): { number: number; count?: number } | null {
+  if (!definition.questionCounter) return null;
+  const nodes = new Map(definition.nodes.map(node => [node.key, node]));
+  const at = rows.findIndex(row => row.state === 'now'); if (at < 0) return null;
+  const now = rows[at]!; const node = nodes.get(now.key); const part = now.part ?? 1;
+  const stage = node?.stages[part - 1]; if (!node || !stage || !QUESTION_KINDS.has(stage.kind)) return null;
+  const before = rows.slice(0, at).reduce((sum, row) => sum + (nodes.get(row.key) ? questionsIn(nodes.get(row.key)!) : 0), 0);
+  const number = before + questionsIn(node, part);
+  const last = rows.at(-1)!; const ends = outgoing(definition, last.key).length === 0;
+  const count = rows.reduce((sum, row) => sum + (nodes.get(row.key) ? questionsIn(nodes.get(row.key)!) : 0), 0);
+  return { number, ...(ends ? { count } : {}) };
+}
+
+/** The counter for a room, read for its shared screen (see questionNumber). */
+export async function readQuestionNumber(client: PrismaClient, sessionId: string): Promise<{ number: number; count?: number } | null> {
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
+  const definition = parseDefinition(session.gameVersion.definition);
+  if (!definition.questionCounter) return null;
+  return questionNumber(definition, await readRunningOrder(client, sessionId));
+}

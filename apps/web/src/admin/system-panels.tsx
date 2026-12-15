@@ -59,7 +59,7 @@ export function StoragePanel() {
         <div><dt>Media library</dt><dd>{bytes(library)} · {data.library.map(row => `${row.files} ${row.kind}`).join(', ') || 'empty'}</dd></div>
         <div><dt>Players' uploads</dt><dd>{bytes(data.uploads.bytes)} · {data.uploads.files} files ({data.uploads.cleared} already cleared)</dd></div>
         <div><dt>Feedback attachments</dt><dd>{bytes(data.feedback.bytes)} · {data.feedback.files} files</dd></div>
-        <div><dt>Device logs</dt><dd>{data.deviceLogs} (kept 7 days)</dd></div>
+        <div><dt>Device logs</dt><dd>{data.deviceLogs} (kept 30 days)</dd></div>
         <div><dt>Database</dt><dd>{bytes(data.databaseBytes)}</dd></div>
       </dl>
       <div className="actions"><button type="button" disabled={busy} onClick={clean}><Icon name="refresh-cw" /> {busy ? 'Cleaning up…' : 'Clean up now'}</button></div>

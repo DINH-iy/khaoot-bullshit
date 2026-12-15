@@ -1,4 +1,4 @@
-import { chooseOption, openRoomFor, yourGames } from './helpers.js';
+import { chooseHostLanguage, chooseOption, openRoomFor, yourGames } from './helpers.js';
 import { expect, test } from '@playwright/test';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
@@ -28,7 +28,7 @@ test('the host chooses Dutch: the host menu and the host’s room controls switc
   test.skip(test.info().project.name === 'android-chrome', 'Hosting is checked on the desktop.');
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await expect(page.getByRole('heading', { name: 'Host a game' })).toBeVisible();
-  await chooseOption(page.getByRole('combobox', { name: 'Language' }), 'nl');
+  await chooseHostLanguage(page, 'Nederlands');
   await expect(page.getByRole('heading', { name: 'Een spel hosten' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ingebouwde spellen' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('nl');
@@ -47,7 +47,7 @@ test('the host chooses Dutch: the host menu and the host’s room controls switc
 
   // Back to English for the other tests in this browser profile (each test has its own, but tidy anyway).
   await page.goto(`${baseURL}/?host=1`);
-  await chooseOption(page.getByRole('combobox', { name: 'Taal' }), 'en');
+  await chooseHostLanguage(page, 'English');
   await expect(page.getByRole('heading', { name: 'Host a game' })).toBeVisible();
 });
 
@@ -61,7 +61,7 @@ test('the editor’s frame in Dutch: tabs, menus, help and game settings', async
   await mine.getByRole('button', { name: 'Create and open' }).click();
   await page.waitForURL(/[?&]edit=/);
   await page.goto(`${baseURL}/?host=1`); await yourGames(page);
-  await chooseOption(page.getByRole('combobox', { name: 'Language' }), 'nl');
+  await chooseHostLanguage(page, 'Nederlands');
   await page.getByRole('link', { name: /bewerken$/ }).first().click();
   await expect(page.getByRole('tab', { name: 'Scène-editor' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Flow-editor' })).toBeVisible();

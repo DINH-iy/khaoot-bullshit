@@ -45,6 +45,8 @@ export const RoomStateSchema = z.object({
   confirmLooks: z.boolean().default(false),
   // The shared screen's "only captains answer" line in a captains' round; the host can turn it off.
   captainsHint: z.boolean().default(true),
+  // The room code in a corner of the shared screen during the game (owner, 15 Dec 2026); the host turns it on.
+  codeOnScreen: z.boolean().default(false),
   // A tap on an answer saves it at once and it can be changed until the round closes (from the game; rooms and games
   // from before this setting keep the Save answer button).
   saveOnTap: z.boolean().default(false),
@@ -207,7 +209,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         await recordRoomChange(tx, sessionId, 'room.settings');
       });
     },
-    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'captainsHint' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>> & { sceneMix?: RoomSceneMix }) {
+    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>> & { sceneMix?: RoomSceneMix }) {
       const updated = Object.keys(settings);
       const onlyReveal = updated.length === 1 && updated[0] === 'autoRevealSeconds';
       roomAssert(principal.role === 'host' || (principal.role === 'player' && onlyReveal), 'FORBIDDEN');

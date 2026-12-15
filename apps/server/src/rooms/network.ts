@@ -17,7 +17,7 @@ import { closeExpiredStages } from '../game/timing.js';
 import { parseDefinition } from '../game/definition.js';
 import { readUndoOffer } from '../game/undo.js';
 import { readBenchQuestions } from '../game/bench-jump.js';
-import { readRunningOrder, readSceneNumber } from '../game/running-order.js';
+import { QUESTION_KINDS, readQuestionNumber, readRunningOrder, readSceneNumber } from '../game/running-order.js';
 import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
 import { addSheet, answerSheets, answersWithIds, keepWhoWroteResults } from '../assets/sheets.js';
 import { defaultMediaDirectory } from '../assets/media.js';
@@ -45,7 +45,7 @@ import { recordProblem } from '../diagnostics/problems.js';
 export function registerRoomNetworking(app: FastifyInstance, client: PrismaClient, config: Config, verifier?: TokenVerifier) {
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter();
   let shuttingDown = false; let publishing = false;
-  const io = new Server(app.server, { serveClient: false, connectTimeout: 5000, maxHttpBufferSize: 16 * 1024, pingInterval: 10000, pingTimeout: 10000,
+  const io = new Server(app.server, { serveClient: false, connectTimeout: 5000, maxHttpBufferSize: 16 * 1024, pingInterval: 20000, pingTimeout: 20000,
     perMessageDeflate: false, allowRequest: (request, callback) => callback(null, !shuttingDown && io.engine.clientsCount < 512 && allowedOrigin(request.headers, config)),
   });
   const live = createLiveSignals();
@@ -76,6 +76,23 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       if (peer?.sessionId === id && peer.actor.role === 'player') connected.add(peer.actor.playerId);
     }
     return connected;
+  };
+  // What the room shows: a phone that just lost its connection still counts as there for PRESENCE_GRACE_MS, so a short
+  // blip that comes back by itself does not flash the player offline for everyone (owner, 15 Dec 2026). Taking a seat
+  // over and "left … ago" keep using connectedPlayers, the exact state.
+  const PRESENCE_GRACE_MS = 5000;
+  const lostAt = new Map<string, number>();
+  const shownPlayers = (id: string) => {
+    const shown = connectedPlayers(id); const now = Date.now();
+    for (const [key, at] of lostAt) if (now - at < PRESENCE_GRACE_MS && key.startsWith(`${id}:`)) shown.add(key.slice(id.length + 1));
+    return shown;
+  };
+  const playerLost = (id: string, playerId: string) => {
+    const key = `${id}:${playerId}`; lostAt.set(key, Date.now());
+    setTimeout(() => {
+      if (Date.now() - (lostAt.get(key) ?? 0) >= PRESENCE_GRACE_MS) lostAt.delete(key);
+      if (!connectedPlayers(id).has(playerId)) io.to(`session:${id}`).emit('presence.changed');
+    }, PRESENCE_GRACE_MS + 50).unref();
   };
   // Whether a shared screen of this room is connected to this process: it plays the videos and songs.
   const displayConnected = (id: string) => [...io.sockets.sockets.values()].some(socket => { const peer = socket.data['principal'] as Principal | undefined; return peer?.sessionId === id && peer.role === 'display'; });
@@ -112,17 +129,22 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       client.gameSession.findUniqueOrThrow({ where: { id: principal.sessionId }, select: { roomCode: true, state: true, status: true } }),
       arcadeLink(client, principal.sessionId, selfId),
     ]);
-    const connected = connectedPlayers(principal.sessionId); const state = readRoomState(session.state);
+    const connected = shownPlayers(principal.sessionId); const state = readRoomState(session.state);
     const hostPhone = isHostPhone(state, principal.actor);
     // Secret scores: phones and the shared screen get no standings during the game, only at a scoreboard scene and at the end. The host always sees them.
     // The scoreboard and leader steps of a scene (before or after it) show the standings too.
     const scoresOpen = state.showScores || principal.role === 'host' || view.status === 'FINISHED' || (view.stage?.kind === 'scoreboard' && view.stage.status === 'ACTIVE')
-      || view.stage?.step?.name === 'scores' || view.stage?.step?.name === 'leader';
+      || view.stage?.step?.name === 'scores' || view.stage?.step?.name === 'leader'
+      // The host's Show scores between rounds: the shared screen and the phones get the totals too (they showed 0 before).
+      || (state.scoresShown === true && (view.status === 'RUNNING' || view.status === 'PAUSED'));
     // "Most reactions" comes from the room's own count; without one, the slide is left out.
     const reacted = view.awards?.some(slide => slide.stat === 'mostReactions') ? reactions.most(principal.sessionId) : null;
     const awards = view.awards?.flatMap(slide => slide.stat !== 'mostReactions' ? [slide] : reacted ? [{ ...slide, playerIds: reacted.playerIds, value: `${reacted.count} ${reacted.count === 1 ? 'reaction' : 'reactions'}` }] : []) ?? null;
     // A step's title card says where the scene is in the game (“Scene 4 of 12”).
     const scene = view.stage?.step ? await readSceneNumber(client, principal.sessionId) : null;
+    // The question counter is for the shared screen (and the host's picture of it); phones stay as they are.
+    const questionNumber = principal.role !== 'player' && view.stage && (QUESTION_KINDS as ReadonlySet<string>).has(view.stage.kind) && (view.status === 'RUNNING' || view.status === 'PAUSED')
+      ? await readQuestionNumber(client, principal.sessionId) : null;
     const open = scene && view.stage?.step ? { ...view, stage: { ...view.stage, step: { ...view.stage.step, scene } } } : view;
     const shown = { ...(scoresOpen ? open : secretScores(open)), awards };
     // The host also sees the people added to the room and the phones asking to sign in as one of them.
@@ -143,9 +165,10 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       ...(gameSheet ? { file: gameSheet.name, fromGame: true as const } : state.beforeAnswers.length && state.beforeAnswersFile ? { file: state.beforeAnswersFile } : {}) } : null;
     return RoomSnapshotSchema.parse({ view: shown, roomCode: session.roomCode, role: principal.role, displayConnected: displayConnected(principal.sessionId), screenConnected: screen, ...(selfId && state.hostPhonePlayerId !== selfId && state.birthdayVote && ['RUNNING', 'PAUSED'].includes(view.status)
         ? { birthdayVote: { voted: state.birthdayVoters.includes(selfId), ready: state.birthdayReady } } : {}),
+      ...(questionNumber ? { questionNumber } : {}),
       hostPhone, ...(principal.role === 'host' ? { hostPhonePlayerId: state.hostPhonePlayerId, ...(state.tryout ? { tryout: true as const } : {}) } : {}), selfPlayerId: principal.actor.role === 'player' ? principal.actor.playerId : null,
       // A stored look that no longer fits the parts list falls back to the default.
-      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, captainsHint: state.captainsHint, saveOnTap: state.saveOnTap, ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
+      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, captainsHint: state.captainsHint, codeOnScreen: state.codeOnScreen, saveOnTap: state.saveOnTap, ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
         ...(principal.role === 'host' || hostPhone ? { autoRevealSeconds: state.autoRevealSeconds } : {}) },
       break: { active: Boolean(state.breakStartedAt) && view.status === 'PAUSED', startedAt: state.breakStartedAt, votes: state.breakVoters.length, needed: breakVotesNeeded(state.breakPercent, players.length), voted: Boolean(selfId && state.breakVoters.includes(selfId)) },
       ...(principal.role === 'host' ? { ownWords: state.ownWords } : {}), ...(before ? { beforeAnswers: before } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
@@ -572,7 +595,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
         .then(data => ack({ ok: true, data })).catch(error => { ack(failure(error, socketPlace('room.heartbeat'))); if (error instanceof RoomError && ['UNAUTHORIZED', 'CREDENTIAL_EXPIRED'].includes(error.code)) socket.disconnect(true); }).finally(() => { heartbeating = false; });
     });
     io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_connected', role: original.role }, 'Room connected');
-    socket.on('disconnect', reason => { clearTimeout(expiry); stopMinigames(); if (original.actor.role === 'player') markAway(id, original.actor.playerId); io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_disconnected', reason }, 'Room disconnected'); });
+    socket.on('disconnect', reason => { clearTimeout(expiry); stopMinigames(); if (original.actor.role === 'player') { markAway(id, original.actor.playerId); if (!connectedPlayers(id).has(original.actor.playerId)) playerLost(id, original.actor.playerId); } else io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_disconnected', reason }, 'Room disconnected'); });
   });
 
   const connectedRoomIds = () => [...new Set([...io.sockets.sockets.values()].map(socket => (socket.data['principal'] as Principal).sessionId))];

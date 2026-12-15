@@ -452,6 +452,7 @@ export function importDefinition(input: string): Json | null {
     // The break screen's own picture (a library image the user supplied).
     ...(BreakPictureSchema.safeParse(raw['breakPicture']).success ? { breakPicture: raw['breakPicture'] } : {}),
     ...(raw['birthdayVote'] === true ? { birthdayVote: true } : {}),
+    ...(raw['questionCounter'] === true ? { questionCounter: true } : {}),
     // The host's quick time button in seconds (default 30).
     ...(IdleCloseMinutesSchema.safeParse(raw['idleCloseMinutes']).success ? { idleCloseMinutes: raw['idleCloseMinutes'] } : {}),
     ...(Number.isFinite(Number(raw['quickTime'])) && raw['quickTime'] !== undefined ? { quickTimeSeconds: Math.max(5, Math.min(600, Math.round(Number(raw['quickTime'])))) } : {}),

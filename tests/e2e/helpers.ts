@@ -140,3 +140,21 @@ export async function yourGames(page: Page): Promise<Locator> {
 
 /** The host's own screen is a laptop, also when the players' project is a phone (the host on a phone has its own test). */
 export const HOST_SCREEN = { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false } as const;
+
+/**
+ * Look & feel (the redesign's page): style the whole game, or one scene. A scene is picked in the preview's Scene shown
+ * picker (by its `key|index` value, or by its label), then This scene styles it.
+ */
+export async function styleLookOf(page: Page, target: 'game' | string | { label: string }) {
+  const scope = page.getByRole('group', { name: 'Whole game or one scene' });
+  if (target === 'game') { await scope.getByRole('button', { name: 'Whole game', exact: true }).click(); return; }
+  await chooseOption(page.getByRole('combobox', { name: 'Scene shown' }), target);
+  const thisScene = scope.getByRole('button', { name: 'This scene', exact: true });
+  if (await thisScene.getAttribute('aria-pressed') !== 'true') await thisScene.click();
+}
+
+/** The host's language: the language button in the host's top bar (EN, NL…) opens a menu with every language by name. */
+export async function chooseHostLanguage(page: Page, name: string) {
+  await page.locator('.owner-lang').first().click();
+  await page.getByRole('menuitemradio', { name, exact: true }).click();
+}

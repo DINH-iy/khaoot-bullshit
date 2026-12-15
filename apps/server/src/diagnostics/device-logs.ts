@@ -6,7 +6,8 @@ import type { OwnerAccess } from '../hosting/owner-access.js';
 import { allowedOrigin, RateLimiter, roomAssert } from '../rooms/security.js';
 
 const DAY = 24 * 60 * 60 * 1000;
-export const LOG_RETENTION_DAYS = 7;
+/** How long device logs are kept (owner, 15 Dec 2026: 30 days; only the admin sees them). */
+export const LOG_RETENTION_DAYS = 30;
 /** Past this many logs in an hour new device logs are refused, so a flood cannot fill the Pi's disk. */
 const HOURLY_MAX = 3000;
 /** The oldest go first past this many, whatever their age. */

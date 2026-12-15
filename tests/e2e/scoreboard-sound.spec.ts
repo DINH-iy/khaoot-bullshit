@@ -6,14 +6,14 @@ if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E
 
 // The owner (15 Dec 2026): a drumroll before a scoreboard, only where the author wants it (here the final one): the
 // scoreboard waits until the drumroll has built up, then its rows come in. A scoreboard without it shows at once.
-test('a drumroll before the final scoreboard holds it, a scoreboard without one shows at once, the end screen waits for its Winner sound', async ({ page, browser, baseURL }) => {
+test('a drumroll before the final scoreboard holds it, a scoreboard without one shows at once, the end screen waits for the sound before it', async ({ page, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The host, the shared screen and a phone side by side.');
   test.setTimeout(120_000);
   await page.goto(`${baseURL}/?host=1#owner=${token}`);
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   const headers = { 'x-party-request': '1', origin: baseURL! };
   const gameId = randomUUID(); const sessionId = randomUUID();
-  const text = JSON.stringify({ title: `Drumroll ${Date.now()}`, room: { eventCues: { winner: 'drumroll' } }, scenes: [
+  const text = JSON.stringify({ title: `Drumroll ${Date.now()}`, room: { eventCues: { finale: 'drumroll', winner: 'tada' } }, scenes: [
     { id: 'q1', type: 'quiz', question: 'Capital of Australia?', answers: ['Canberra', 'Sydney'], correct: 'Canberra', after: { scores: true }, next: 'final' },
     { id: 'final', type: 'scoreboard', title: 'Final scores', music: { mode: 'keep', cues: { scores: 'drumroll' } } }] });
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
@@ -48,7 +48,7 @@ test('a drumroll before the final scoreboard holds it, a scoreboard without one 
     await expect(screen.locator('.score-name')).toHaveCount(0);
     await expect(hold).toHaveCount(0, { timeout: 4000 });
     await expect(screen.locator('.score-name').first()).toBeVisible();
-    // The game ends: the end screen waits for the Winner sound the game chose, then the podium comes.
+    // The game ends: the end screen waits for the sound before it, then the podium comes (with the Winner sound).
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(hold).toContainText('And the winner is…');
     await expect(screen.locator('section.finale')).toHaveCount(0);

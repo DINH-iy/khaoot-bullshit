@@ -116,7 +116,7 @@ Every game and every style that exists now must keep working and look the way it
 | 7.6 | Editor dialogs: p. menu, game settings tabs, end awards, copy/export, help and keyboard, songs, reactions and sounds, share and invite, side games, teams, versions, wheels and test spin; phone versions. | 05 | editor/shell/* |
 | 7.7 | ★ **Simple editor**: parts in a list, 9 pre-filled templates, essentials up front, More options, Start a room; per person. | 34 | new editor mode, uses 7.1–7.3 parts |
 | 7.8 | The mixer (6.5) in the scene’s Music tab and for the game playlist; the whole music family on page 36: Music & sounds page, scene Music tab (4 modes), library picker, media library, “Plays: one at random from a folder”, moment sounds track. Read the functional-change note on page 36. | 03, 16, 36 | music-fields.tsx |
-| 7.9 | ★ Steps before and after a scene (page 37): title card, scoreboard first, who got it right, points this round, leader in the game’s look; editor strip with + Before / + After, step settings, Remove step; host Next / Start the round. | 03, 18, 20, 37 | Room part built 15 Dec (room/scene-step.tsx, room/host/step-list.tsx; check m37.json); the editor strip is still to do (OPEN_POINTS). |
+| 7.9 | ★ Steps before and after a scene (page 37): title card, scoreboard first, who got it right, points this round, leader in the game’s look; editor strip with + Before / + After, step settings, Remove step; host Next / Start the round. | 03, 18, 20, 37 | Built 15 Dec: the room (room/scene-step.tsx, room/host/step-list.tsx) and the editor strip (editor/scene/steps/); check m37.json, differences in DIFFERENCES.md §37. |
 
 ## 8. Arcade, test bench, tryout
 

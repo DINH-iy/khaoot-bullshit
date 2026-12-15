@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
-// Steps before a scene and after its reveal (owner, 15 Dec 2026): switched on in Before & after, each a screen of its own
+// Steps before a scene and after its reveal (owner, 15 Dec 2026): added in the strip under the Scene editor's canvas, each a screen of its own
 // that the host moves on from with Next.
 test('a scene’s steps before the question and after the reveal play one by one in the game', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'A desktop editor.');
@@ -19,12 +19,10 @@ test('a scene’s steps before the question and after the reveal play one by one
       before: { title: true, scores: true }, after: { right: true, points: true, scores: true, leader: true }, screens: { results: { graphic: 'birthday' } } }] });
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  // The editor's Before & after tab: the switches the import set.
-  const props = page.locator('.scene-props');
-  await props.getByRole('tab', { name: 'Before & after' }).click();
-  await expect(props.getByRole('checkbox', { name: /^Title card/ })).toBeChecked();
-  await expect(props.getByRole('checkbox', { name: /^Leader/ })).toBeChecked();
-  await expect(props.getByRole('checkbox', { name: /^How it works/ })).toBeChecked();
+  // The Scene editor's strip (board ST_editor): the steps the import set, in the order they play.
+  const strip = page.getByRole('group', { name: 'Steps before and after the scene' });
+  await expect(strip.locator('.step-tile')).toHaveCount(7);
+  expect(await strip.locator('.step-tile').evaluateAll(tiles => tiles.map(tile => tile.getAttribute('aria-label')))).toEqual(['Title card', 'Scoreboard first', 'How it works', 'Who got it right', 'Points this round', 'Scoreboard', 'Leader']);
 
   await page.getByRole('button', { name: 'Game preview' }).click();
   const screen = page.frameLocator('iframe[title="Shared screen of the game preview"]');

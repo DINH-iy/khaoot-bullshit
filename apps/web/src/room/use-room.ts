@@ -15,8 +15,20 @@ import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaSta
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
 
+/** How long a lost connection waits before the screens say so (it usually comes back within this). */
+export const CONNECTION_GRACE_MS = 3000;
+const LOST = new Set(['Disconnected — reconnecting', 'Connection unavailable']);
+
 export function useRoom(sessionId: string | undefined, display = false) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot>(); const [connection, setConnection] = useState('Connecting');
+  // What the screens show: a lost connection only after CONNECTION_GRACE_MS, so a short blip that comes back by itself
+  // does not flash "Disconnected" (owner, 15 Dec 2026). `connection` stays exact: nothing can be sent while it is lost.
+  const [shownConnection, setShownConnection] = useState(connection);
+  useEffect(() => {
+    if (!LOST.has(connection)) { setShownConnection(connection); return; }
+    const timer = setTimeout(() => setShownConnection(connection), CONNECTION_GRACE_MS);
+    return () => clearTimeout(timer);
+  }, [connection]);
   const [deniedSession, setDeniedSession] = useState<string>();
   const [seatTaken, setSeatTaken] = useState(false);
   const [message, setMessage] = useState(''); const [samples, setSamples] = useState<number[]>([]); const [reconnects, setReconnects] = useState(0); const [attempt, setAttempt] = useState(0);
@@ -70,12 +82,14 @@ export function useRoom(sessionId: string | undefined, display = false) {
     };
     // Its own connection (forceNew): sharing the page's earlier one (the editor's live editing, opened before this room's
     // cookie existed) would sign in with that connection's cookies, which may not hold this room's (Game preview).
-    const socket = io({ autoConnect: false, forceNew: true, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: 20, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000 }); socketRef.current = socket;
+    const socket = io({ autoConnect: false, forceNew: true, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: Infinity, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000 }); socketRef.current = socket;
+    // A phone this room refused stays out: nothing below connects it again.
+    let refused = false;
     const denyAccess = (cause: unknown) => {
       // A seat taken over on another phone says so (board StDenied); any other refusal leaves the room quietly.
       const code = cause instanceof Error ? cause.message : cause;
       if (code === 'SEAT_TAKEN') setSeatTaken(true);
-      setSnapshot(undefined); setDeniedSession(sessionId);
+      refused = true; setSnapshot(undefined); setDeniedSession(sessionId);
     };
     // Commands go in the device log with their answer and time; syncs only when they fail or are slow,
     // heartbeats only as round-trip figures (they come every 10 seconds).
@@ -228,12 +242,14 @@ export function useRoom(sessionId: string | undefined, display = false) {
       else setMessage(refusalText(new Error(String(error?.code)), 'notConfirmed'));
     });
     socket.on('side.challenge', () => { if (mounted) setChallengeTick(value => value + 1); });
-    const interval = setInterval(() => { void heartbeat(); requestSync(); }, 10000);
-    const foreground = () => { if (!document.hidden) { if (!socket.connected) socket.connect(); reconciled = false; requestSync(); void heartbeat(); } };
+    // Every 10 seconds: a phone that is still not connected tries again (it never gives up while the room is open, so a
+    // phone left on weak Wi-Fi comes back by itself; owner, 15 Dec 2026).
+    const interval = setInterval(() => { if (!refused && !socket.connected && !socket.active && !document.hidden) socket.connect(); void heartbeat(); requestSync(); }, 10000);
+    const foreground = () => { if (!document.hidden) { if (!refused && !socket.connected) socket.connect(); reconciled = false; requestSync(); void heartbeat(); } };
     document.addEventListener('visibilitychange', foreground); window.addEventListener('online', foreground); socket.connect();
     return () => { mounted = false; clearTimeout(retryTimer); clearTimeout(lateTimer.current); setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
-  return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, message, samples, reconnects, pending, saving, clockOffset,
+  return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, shownConnection, message, samples, reconnects, pending, saving, clockOffset,
     /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
     late: Boolean(pending) && late, confirmMs, go, progress, challengeTick,
     /** A tap race's running count; fire-and-forget, the final result is the saved one. */

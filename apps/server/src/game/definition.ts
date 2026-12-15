@@ -236,6 +236,8 @@ export const GameDefinitionSchema = z.object({
   openInvites: z.number().int().min(1).max(MAX_OPEN_INVITES).optional(),
   // The host's quick time button (+30 s by default): how many seconds it adds to a round.
   birthdayVote: z.boolean().optional(),
+  // “Question 4 of 12” on the shared screen during questions (owner, 15 Dec 2026); off unless set.
+  questionCounter: z.boolean().optional(),
   phoneEffects: z.boolean().optional(),
   // The quiz or poll question on the players' phones as well (left out: only the answers, the question is on the shared screen).
   phoneQuestion: z.boolean().optional(),

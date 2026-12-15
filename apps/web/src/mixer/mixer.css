@@ -1,6 +1,6 @@
-/* The one mixer (step 6.5, boards Mixer_desk, Mixer_deskMuted, Mixer_phone, Mixer_phoneTiming, Mixer_phoneSounds). */
-.ui-dialog.mixer-dialog { --mx-head: 220px; --mx-lane: 84px; --mx-tool: 32px; --mx-px: 20px; position: relative; height: min(720px, calc(100dvh - 40px)); max-height: none; overflow: hidden; border-radius: 16px; }
-.ui-scrim.phone .ui-dialog.mixer-dialog { --mx-head: 116px; --mx-lane: 74px; --mx-tool: 40px; --mx-px: 12px; height: min(790px, 94dvh); border-radius: 20px 20px 0 0; }
+/* The one mixer (step 6.5; restyled to board MU_mixer, page 36). */
+.ui-dialog.mixer-dialog { --mx-head: 220px; --mx-lane: 80px; --mx-row: 64px; --mx-tool: 30px; --mx-px: 18px; position: relative; height: min(800px, calc(100dvh - 40px)); max-height: none; overflow: hidden; border-radius: 16px; }
+.ui-scrim.phone .ui-dialog.mixer-dialog { --mx-head: 92px; --mx-lane: 74px; --mx-row: 58px; --mx-tool: 40px; --mx-px: 12px; height: min(790px, 94dvh); border-radius: 20px 20px 0 0; }
 .mixer-dialog .ui-dialog-head { align-items: center; gap: 10px; padding: 14px var(--mx-px); border-bottom: 1px solid var(--ui-border); }
 .ui-scrim.phone .mixer-dialog .ui-dialog-head { padding: 10px var(--mx-px); }
 .mixer-dialog .ui-dialog-icon { align-self: center; width: 32px; height: 32px; border-radius: 9px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
@@ -22,30 +22,32 @@
 
 .mixer { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--ui-text); font-size: 13px; }
 .mixer-toolbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px var(--mx-px); border-bottom: 1px solid var(--ui-border); }
-.mixer-tools { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: var(--ui-soft); }
+.mixer-tools { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9px; background: var(--ui-soft); }
+.mixer-transport { display: flex; align-items: center; gap: 4px; }
+.mixer-tool.is-danger:not(:disabled) { color: var(--ui-danger); }
 .mixer-zoom { margin-left: auto; }
 .mixer-tool, .mixer-play { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--mx-tool); min-width: var(--mx-tool); min-height: 0; box-sizing: border-box; padding: 0 9px; border: 0; border-radius: 8px;
   background: transparent; color: var(--ui-text); font: 600 13px/1 var(--ui-font); white-space: nowrap; cursor: pointer; transition: transform 100ms var(--ui-ease-out), background-color 150ms ease-out; }
 .mixer-tool:hover:not(:disabled) { background: var(--ui-hover); }
 .mixer-tool:active:not(:disabled), .mixer-play:active { transform: scale(.96); }
 .mixer-tool:disabled { opacity: .4; cursor: default; }
-.mixer-play { background: var(--ui-accent); color: var(--ui-on-accent); }
-.mixer-time, .mixer-zoom-level { display: inline-flex; align-items: center; height: var(--mx-tool); padding: 0 9px; color: var(--ui-muted); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mixer-play { width: calc(var(--mx-tool) + 4px); height: calc(var(--mx-tool) + 4px); padding: 0; border-radius: 50%; background: var(--ui-accent); color: var(--ui-on-accent); }
+.mixer-play:hover { background: var(--ui-accent-hover); }
+.mixer-time, .mixer-zoom-level { display: inline-flex; align-items: center; height: var(--mx-tool); padding: 0 6px; font-size: 12px; color: var(--ui-muted); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mixer-time > span { margin-left: .3em; }
 .mixer-tools.is-small .mixer-tool { --mx-tool: 28px; }
 
 .mixer-desk { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--mx-head) 1fr; }
 .mixer-heads { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--ui-border); background: var(--ui-chrome); overflow: hidden; }
 .mixer-ruler-gap { flex: none; height: 30px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border); }
-.mixer-head { flex: none; height: calc(var(--mx-lane) * var(--rows, 1)); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 10px 0 12px;
+.mixer-head { flex: none; height: calc(var(--mx-lane) + (var(--rows, 1) - 1) * var(--mx-row) - (var(--rows, 1) - 1) * 12px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 10px 0 12px;
   border-bottom: 1px solid var(--ui-border); box-shadow: inset 3px 0 0 var(--mx-c); }
-.mixer-head[data-selected], .mixer-lane[data-selected] { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }
 .mixer-head-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .mixer-head-name { flex: 1; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .mixer-head-buttons { display: flex; gap: 6px; }
 .mixer-ms { width: 22px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: var(--ui-soft); color: var(--ui-text); font: 800 11px/1 var(--ui-font); cursor: pointer; }
-.mixer-ms[aria-pressed="true"] { background: var(--ui-text); color: var(--ui-panel); }
-.mixer-ms:last-child[aria-pressed="true"] { background: #F59E0B; color: #18181B; }
+.mixer-ms[aria-pressed="true"] { background: #F59E0B; color: #18181B; }
+.mixer-ms:last-child[aria-pressed="true"] { background: #22C55E; color: #052E16; }
 .mixer-volume { display: flex; align-items: center; gap: 8px; color: var(--ui-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .mixer-volume > span:last-child { width: 34px; text-align: right; }
 .mixer .mixer-volume input { flex: 1; width: auto; min-width: 0; height: 16px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
@@ -70,21 +72,25 @@
 .mixer-ruler { position: relative; flex: none; height: 30px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border); background: var(--ui-chrome); cursor: pointer; touch-action: none; }
 .mixer-ruler > span { position: absolute; top: 0; height: 30px; padding-left: 4px; border-left: 1px solid var(--ui-border); color: var(--ui-muted); font-size: 11px; line-height: 30px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .mixer-ruler:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: -3px; }
-.mixer-lane { position: relative; flex: none; height: calc(var(--mx-lane) * var(--rows, 1)); box-sizing: border-box; border-bottom: 1px solid var(--ui-border); }
+.mixer-lane { position: relative; flex: none; height: calc(var(--mx-lane) + (var(--rows, 1) - 1) * var(--mx-row) - (var(--rows, 1) - 1) * 12px); box-sizing: border-box; border-bottom: 1px solid var(--ui-border); }
 .mixer-lane[data-muted] .mixer-clip { opacity: .4; }
+/* A track that is not heard (muted, or another is solo): its head fades too, its buttons stay clear. */
+.mixer-head[data-muted] :is(.mixer-head-name, .mixer-volume) { opacity: .45; }
+.mixer-point-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; height: 18px; padding: 0 6px; border-radius: 5px; background: #18181B; color: #fff; font: 700 10px/18px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .mixer-moment-row { flex: 1; }
-.mixer-moment { position: absolute; top: 30px; bottom: 0; z-index: 2; border-left: 1.5px dashed color-mix(in srgb, var(--ui-accent) 45%, transparent); pointer-events: none; }
-.mixer-moment-label { position: absolute; left: 4px; bottom: 6px; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 11px; font-weight: 650; line-height: 20px; white-space: nowrap; }
+.mixer-moment { position: absolute; top: 30px; bottom: 0; z-index: 2; border-left: 1px dashed color-mix(in srgb, var(--ui-accent) 55%, transparent); pointer-events: none; }
+.mixer-moment-label { position: absolute; left: 3px; top: 4px; height: 16px; padding: 0 6px; border-radius: 4px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 10px; font-weight: 650; line-height: 16px; white-space: nowrap; }
 .mixer-playhead { position: absolute; top: 0; bottom: 0; z-index: 4; width: 2px; margin-left: -1px; background: #EF4444; pointer-events: none; }
 .mixer-playhead::before { content: ""; position: absolute; top: 0; left: -6px; width: 14px; height: 12px; border-radius: 0 0 4px 4px; background: #EF4444; }
 
-.mixer-clip { position: absolute; top: calc(var(--row, 0) * var(--mx-lane) + 8px); height: calc(var(--mx-lane) - 16px); border-radius: 8px; color: var(--mx-c); background: color-mix(in srgb, var(--mx-c) 22%, var(--ui-panel));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
-.mixer-clip[data-selected] { box-shadow: 0 0 0 2px currentColor; z-index: 1; }
+.mixer-clip { position: absolute; top: calc(var(--row, 0) * (var(--mx-row) - 12px) + 8px); height: calc(var(--mx-row) - var(--row-cut, 0px)); border-radius: 8px; color: var(--mx-c); background: color-mix(in srgb, var(--mx-c) 16%, var(--ui-panel));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
+.mixer-lane[data-rows] .mixer-clip { --row-cut: 10px; }
+.mixer-clip[data-selected] { box-shadow: inset 0 0 0 2px currentColor; z-index: 1; }
 .mixer-clip-body { position: absolute; inset: 0; display: block; width: 100%; min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: inherit; background: transparent; color: inherit; cursor: grab; touch-action: none; }
 .mixer-lane[data-tone="blue"] .mixer-clip-body { cursor: pointer; }
 .mixer-clip-body:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
-.mixer-clip-body .audio-waveform { position: absolute; inset: 6% 0; width: 100%; height: 88%; opacity: .55; pointer-events: none; }
+.mixer-clip-body .audio-waveform { position: absolute; inset: 8% 0; width: 100%; height: 84%; opacity: .5; pointer-events: none; }
 .mixer-clip-body .audio-waveform :is(.wave-played, .wave-unplayed) { stop-color: currentColor; stop-opacity: 1; }
 .mixer-clip-body .audio-waveform :is(.wave-baseline, .wave-playhead) { display: none; }
 .mixer-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -101,43 +107,57 @@
 .mixer[data-phone] .mixer-point[data-selected] { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
 .mixer-point:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 2px; }
 
-.mixer-selected { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px var(--mx-px); border-top: 1px solid var(--ui-border); background: var(--ui-chrome); }
-.mixer-selected-name { display: flex; flex-direction: column; gap: 2px; min-width: 150px; }
-.mixer-selected-name small { color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.mixer-selected-name strong { font-size: 13px; font-weight: 650; }
+.mixer-selected { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 12px var(--mx-px); border-top: 1px solid var(--ui-border); background: var(--ui-chrome); }
+.mixer-selected-name { align-self: center; display: flex; flex-direction: column; gap: 2px; width: 172px; min-width: 0; }
+.mixer-selected-name small { color: var(--ui-muted); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.mixer-selected-name strong { overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .mixer-field { display: flex; flex-direction: column; gap: 4px; }
 .mixer-field > span:first-child { color: var(--ui-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.mixer-time-input, .mixer-field select { display: flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ui-panel);
+.mixer-time-input, .mixer-field select { display: flex; align-items: center; gap: 6px; height: 30px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ui-panel);
   box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font: 400 13px/1 var(--ui-font); font-variant-numeric: tabular-nums; }
-.mixer-time-input { width: 100px; }
+.mixer-time-input { width: 92px; }
+.mixer-field.is-short .mixer-time-input { width: 76px; }
 .mixer .mixer-time-input input { flex: 1; width: auto; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; outline: 0; }
 .mixer-time-input > span { color: var(--ui-muted); font-size: 12px; }
 .mixer-time-input:focus-within { box-shadow: inset 0 0 0 2px var(--ui-accent); }
-.mixer-remove { align-self: flex-end; display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; margin-left: auto; padding: 0; border: 0; border-radius: 8px;
-  background: color-mix(in srgb, var(--ui-danger) 12%, transparent); color: var(--ui-danger); cursor: pointer; }
-.mixer-remove:hover { background: color-mix(in srgb, var(--ui-danger) 20%, transparent); }
+.mixer-remove { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 30px; height: 30px; min-height: 0; margin-left: auto; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--ui-danger) 45%, transparent); border-radius: 8px;
+  background: var(--ui-panel); color: var(--ui-danger); font: 600 13px/1 var(--ui-font); cursor: pointer; }
+.mixer-remove:hover { background: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-panel)); }
+.mixer[data-phone] .mixer-remove { padding: 0; }
 .mixer-error { margin: 0; padding: 8px var(--mx-px); color: var(--ui-danger); font-size: 12px; }
-.mixer[data-phone] .mixer-selected { display: grid; grid-template-columns: 1fr auto auto; align-items: end; column-gap: 8px; row-gap: 10px; }
-.mixer[data-phone] .mixer-time-input { width: 84px; }
+.mixer[data-phone] .mixer-selected { gap: 8px; }
+.mixer[data-phone] .mixer-selected-name { display: none; }
+.mixer[data-phone] .mixer-time-input { width: 88px; height: 40px; }
+.mixer[data-phone] .mixer-field select { height: 40px; }
 .mixer[data-phone] .mixer-field select { max-width: 120px; }
 .mixer[data-phone] .mixer-tools.is-small { padding: 2px; }
 
-.mixer-sounds { flex: 1; min-height: 0; overflow: auto; padding: 16px var(--mx-px); }
+.mixer-sounds { flex: 1; min-height: 0; overflow: auto; padding: 18px 24px; }
+.mixer-sounds > * { max-width: 760px; }
+.ui-scrim.phone .mixer-sounds { padding: 14px var(--mx-px); }
 .mixer-sounds-note { margin: 8px 0 0; color: var(--ui-muted); font-size: 12px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .mixer-tool, .mixer-play { transition: none; } .mixer-tool:active, .mixer-play:active { transform: none; } }
-.mixer-moment[data-raised] .mixer-moment-label { bottom: 30px; }
+.mixer-moment[data-raised] .mixer-moment-label { top: 22px; }
 
 /* The Sounds tab (board Mixer_phoneSounds): the round sounds as flat rows with a small drawing each. */
 .mixer-sounds .round-sound-fields { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .mixer-sounds .round-sound-fields > h3 { margin: 0 0 6px; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.mixer-sounds .round-sound-field { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--ui-border); }
+.mixer-sounds .round-sound-field { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--ui-border); }
 .mixer-sounds .round-sound-field > label { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
-.mixer-sounds .round-sound-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.mixer-sounds .round-sound-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--ui-soft); color: var(--ui-muted); }
 .mixer-sounds .round-sound-field { border-top: 0; }
 .mixer-sounds .round-sound-choice { flex: none; display: flex; gap: 10px; border: 0; background: none; }
 .mixer-sounds .round-sound-picker { width: 170px; }
-.mixer-sounds .round-sound-fields .round-sound-picker > select { min-height: 0; height: 40px; padding: 0 30px 0 10px; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; }
-.mixer-sounds .round-sound-fields .round-sound-preview { width: 40px; min-width: 40px; height: 40px; min-height: 0; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); }
+.mixer-sounds .round-sound-fields .round-sound-picker > select { min-height: 0; height: 30px; padding: 0 28px 0 10px; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; }
+.mixer-sounds .round-sound-fields .round-sound-preview { width: 30px; min-width: 30px; height: 30px; min-height: 0; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); }
+/* One line per moment (board MU_mixer, owner 15 Dec 2026): what plays, Change (opens the list) and ▶. */
+.mixer-sounds .round-sound-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+.mixer-sounds .round-sound-head > h3 { margin: 0; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.mixer-sounds .round-sound-head > span { color: var(--ui-muted); font-size: 12px; }
+.mixer-sounds .round-sound-fields.is-compact .round-sound-choice { align-items: center; gap: 8px; }
+.mixer-sounds .round-sound-same { overflow: hidden; max-width: 280px; padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.mixer-sounds .round-sound-fields .round-sound-change { height: 30px; min-height: 0; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; font-weight: 600; }
+.mixer-sounds .round-sound-fields .round-sound-change:hover { background: var(--ui-hover); }
 
 /* The Mixer… row (board HostRoomRevealed; the editor's Music tab and playlist too): opens the mixer. */
 .mixer-open { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; min-height: 0; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--r-line, var(--ui-border)); border-radius: 9px;
@@ -155,13 +175,36 @@
 :is(.mixer-head, .mixer-lane)[data-tone="slate"] { --mx-c: #64748B; }
 .mixer-cue-head { gap: 4px; }
 .mixer-cue-change { align-self: flex-start; height: 24px; min-height: 0; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-panel); color: var(--ui-text); font: 600 12px/1 var(--ui-font); cursor: pointer; }
-.mixer-cue { position: absolute; top: 10px; bottom: 10px; z-index: 2; min-width: 24px; box-sizing: border-box; display: flex; align-items: center; gap: 5px; overflow: hidden; padding: 0 7px;
-  border: 1.5px solid var(--mx-c); border-radius: 7px; background: color-mix(in srgb, var(--mx-c) 16%, var(--ui-panel)); color: var(--ui-text); font: 700 11px/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
-.mixer-cue:not([data-own]) { border-style: dashed; }
+.mixer-cue { position: absolute; top: 14px; height: 28px; z-index: 2; min-width: 24px; box-sizing: border-box; display: flex; align-items: center; gap: 5px; overflow: hidden; padding: 0 5px;
+  border: 1.5px solid var(--mx-c); border-radius: 6px; background: var(--mx-c); color: var(--ui-text); font: 700 11px/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
+.mixer-cue > span { height: 18px; padding: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--ui-panel) 92%, transparent); line-height: 18px; }
+/* The game's sound (none of the scene's own): an outline, dashed. */
+.mixer-cue:not([data-own]) { border-style: dashed; border-color: color-mix(in srgb, var(--mx-c) 60%, transparent); background: var(--ui-panel); }
+.mixer-cue:not([data-own]) > span { background: none; padding: 0 4px; }
+.mixer[data-phone] .mixer-cue { background: color-mix(in srgb, var(--mx-c) 16%, var(--ui-panel)); }
+.mixer-cue-lane, .mixer-cue-head { height: 56px; }
 .mixer-cue > svg { flex: none; color: var(--mx-c); }
 .mixer-cue > span { overflow: hidden; text-overflow: ellipsis; }
 /* A moment's sound is a chip as wide as its name (the countdown spans its five seconds). */
 .mixer-cue:not([data-cue="tick"]) { max-width: 150px; }
-.mixer-cue[data-cue="tick"] { background-image: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1.5px), color-mix(in srgb, var(--mx-c) 55%, transparent) calc(20% - 1.5px) 20%); }
+.mixer-cue[data-cue="tick"] { background: color-mix(in srgb, var(--mx-c) 14%, var(--ui-panel)) repeating-linear-gradient(90deg, transparent 0 5px, color-mix(in srgb, var(--mx-c) 35%, transparent) 5px 7px); }
+.mixer-cue[data-cue="tick"] > span { background: none; }
 .mixer-cue:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .mixer-lane[data-muted] .mixer-cue { opacity: .4; }
+/* Phone: the sounds' fields stay finger-sized. */
+.ui-scrim.phone .mixer-sounds .round-sound-fields .round-sound-picker > select { height: 40px; }
+.ui-scrim.phone .mixer-sounds .round-sound-fields .round-sound-preview { width: 40px; min-width: 40px; height: 40px; }
+
+/* Phone (board MU_mixer): a narrow head column, the name over Mute and Solo; the strip shows Starts at and Length, the rest behind More…. */
+.mixer[data-phone] .mixer-head { gap: 4px; padding: 0 6px 0 10px; }
+.mixer[data-phone] .mixer-head-top { flex-direction: column; align-items: flex-start; gap: 4px; }
+.mixer[data-phone] .mixer-head-name { width: 100%; font-size: 12px; }
+.mixer[data-phone] .mixer-ms { width: 24px; height: 22px; }
+.mixer[data-phone] .mixer-cue-change { display: none; }
+.mixer[data-phone] .mixer-ruler, .mixer[data-phone] .mixer-ruler-gap { height: 26px; }
+.mixer[data-phone] .mixer-ruler > span { height: 26px; line-height: 26px; }
+.mixer[data-phone] .mixer-moment { top: 26px; }
+.mixer-more { align-self: flex-end; height: 40px; min-height: 0; margin-left: auto; padding: 0 14px; border: 0; border-radius: 9px; background: var(--ui-soft); color: var(--ui-text); font: 600 14px/1 var(--ui-font); cursor: pointer; }
+.mixer-more[aria-expanded="true"] { margin-left: 0; }
+.ui-scrim.phone .mixer-sounds .round-sound-fields .round-sound-change { height: 40px; }
+.ui-scrim.phone .mixer-sounds .round-sound-same { max-width: 150px; }

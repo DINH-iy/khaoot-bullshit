@@ -72,7 +72,7 @@ test('the Flow menu offers one shared continuation or a separate route per game'
   await expect(draw.locator('.port-row')).toHaveCount(0);
   await expect(draw.locator('.card-problems')).toHaveCount(0);
   await expect(page.locator('.scene-card')).toHaveCount(3);
-  await expect(page.locator('.edge-line')).toHaveCount(2);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(2);
   const load = async () => (await (await page.request.get(`${games}/${gameId}`, { headers })).json()).data;
   const sharedKey = await draw.getAttribute('data-scene');
   const edges = async () => (await load()).definition.edges as { from: string; to: string; option?: string }[];
@@ -110,6 +110,8 @@ test('the Flow menu offers one shared continuation or a separate route per game'
   await expect(frame).toHaveClass(/selected/);
   await expect(page.locator('.scene-card.selected')).toHaveCount(4);
   const inspector = page.getByRole('complementary', { name: '4 scenes selected' });
+  // The bar pops in: measured once its entrance has finished (both buttons at the same moment).
+  await inspector.evaluate(bar => Promise.all(bar.getAnimations({ subtree: true }).map(animation => animation.finished)));
   const ungroup = await inspector.getByRole('button', { name: 'Ungroup' }).boundingBox();
   const duplicate = await inspector.getByRole('button', { name: 'Duplicate 4 scenes' }).boundingBox();
   expect(ungroup!.y).toBeCloseTo(duplicate!.y, 0);
@@ -228,7 +230,7 @@ test('the Flow menu offers one shared continuation or a separate route per game'
   await expect(frame).toHaveAttribute('data-group-colour', '#da405c');
   await expect.poll(positions).toEqual(after);
   await expect(page.locator('.collapsed-edge')).toHaveCount(0);
-  await expect(page.locator('.edge-line')).toHaveCount(7);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(7);
 
   await page.getByRole('button', { name: 'Game menu' }).click();
   await page.getByRole('menuitem', { name: 'Copy or export' }).click();

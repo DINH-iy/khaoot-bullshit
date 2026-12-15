@@ -153,7 +153,7 @@ export function SceneTextBoxes({ boxes, phoneColumns, responsive = false, render
   </div>;
 }
 
-export function PositionedSlideText({ position, text, format, size, rotation = 0, as: Tag = 'p', id, question = false }: {
+export function PositionedSlideText({ position, text, format, size, rotation = 0, as: Tag = 'p', id, question = false, after }: {
   position: SceneTextBoxPlacement;
   text: string;
   format: SceneTextStyle | undefined;
@@ -163,12 +163,15 @@ export function PositionedSlideText({ position, text, format, size, rotation = 0
   id?: string;
   /** The scene's question: on a question's board layout it keeps clear of the head line (slide-objects.css). */
   question?: boolean;
+  /** A line that belongs right under the text (the shared screen's captains line), so it moves with a placed question. */
+  after?: ReactNode;
 }) {
   const props = sceneTextProps(format, size);
   return <div className="scene-positioned-text-box" style={slideObjectStyle(position)} {...(question ? { 'data-question-text': '' } : {})}>
     <Tag {...props} id={id} style={{ ...props.style, rotate: `${rotation}deg` }}>
       <SceneTextContent text={text} format={format} />
     </Tag>
+    {after}
   </div>;
 }
 

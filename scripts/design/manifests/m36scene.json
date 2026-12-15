@@ -1,0 +1,8 @@
+[
+ {"board": "MU_scene", "name": "MU_scene-keep", "frame": [0, 36, 360, 900], "viewport": [1440, 956], "clip": [1076, 56], "on": "main", "view": "scene", "scene": 1, "do": ["tab:Music", "css:.sm-mode >> nth=0", "wait:600"]},
+ {"board": "MU_scene", "name": "MU_scene-own", "frame": [400, 36, 360, 900], "viewport": [1440, 956], "clip": [1076, 56], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "wait:600", "label:Play Dancing Queen.wav", "wait:400"]},
+ {"board": "MU_scene", "name": "MU_scene-quiet", "frame": [1200, 36, 360, 900], "viewport": [1440, 956], "clip": [1076, 56], "on": "main", "view": "scene", "scene": 1, "do": ["tab:Music", "css:.sm-mode >> nth=2", "wait:600"]},
+ {"board": "MU_scene", "name": "MU_scene-silence", "frame": [1600, 36, 360, 900], "viewport": [1440, 956], "clip": [1076, 56], "on": "main", "view": "scene", "scene": 1, "do": ["tab:Music", "css:.sm-mode >> nth=3", "wait:600"]},
+ {"board": "MU_scene", "name": "MU_scene-dark", "frame": [2000, 36, 360, 900], "dark": true, "viewport": [1440, 956], "clip": [1076, 56], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "wait:600"]},
+ {"board": "MU_scene", "name": "MU_scene-phone", "frame": [2400, 36, 390, 844], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "wait:600"]}
+]

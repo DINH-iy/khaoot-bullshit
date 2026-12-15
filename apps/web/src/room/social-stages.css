@@ -234,6 +234,8 @@
 .room.q-screen .q-captains-hint { align-self: center; display: flex; align-items: center; gap: calc(8 * var(--qu)); margin: calc(-12 * var(--qu)) 0 0; padding: calc(6 * var(--qu)) calc(16 * var(--qu)); border-radius: 999px;
   background: var(--r-surface); color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; }
 .q-captains-hint { margin: 0; }
+/* Under a question placed by hand: in the question's own box, centred under its text. */
+.room.q-screen .scene-positioned-text-box > .q-captains-hint { width: fit-content; margin: calc(12 * var(--qu)) auto 0; }
 
 /* A team's name to type: the host in the column head, the team (or its captain) on its phones. */
 .room .team-column .team-column-head .team-name-edit input { width: 100%; min-width: 0; min-height: 36px; padding: 4px 8px; border: 1px solid rgb(255 255 255 / .35); border-radius: 8px; background: rgb(0 0 0 / .12); color: #fff; font: inherit; font-size: 1.15rem; font-weight: 700; text-shadow: inherit; box-shadow: none; }

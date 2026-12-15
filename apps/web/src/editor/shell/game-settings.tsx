@@ -140,6 +140,10 @@ export function GameSettingsPanel({ definition, onChange, onLook, onMusic, onClo
         onChange={event => onChange({ ...definition, phoneEffects: event.target.checked })} />{phone('enable')}</label>
       <label className="choice"><input type="checkbox" checked={definition['birthdayVote'] === true}
         onChange={event => onChange({ ...definition, birthdayVote: event.target.checked })} />{rounds('birthday')}</label>
+      <label className="choice"><input type="checkbox" checked={definition['questionCounter'] === true} onChange={event => {
+        const next = { ...definition }; if (event.target.checked) next['questionCounter'] = true; else delete next['questionCounter']; onChange(next);
+      }} />{t('questionCounter')}</label>
+      <p className="hint">{t('questionCounterHint')}</p>
     </Section>
     <WheelSettings definition={definition} onChange={onChange} problems={problemsIn('wheels')} />
     <FieldSettings definition={definition} onChange={onChange} problems={problemsIn('fields')} />

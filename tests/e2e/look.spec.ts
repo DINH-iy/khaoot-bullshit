@@ -1,4 +1,4 @@
-import { chooseOption, removeForkedStyles, openRoomFor, yourGames } from './helpers.js';
+import { chooseOption, removeForkedStyles, openRoomFor, yourGames, styleLookOf } from './helpers.js';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -36,11 +36,13 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   // A style, a colour and a readability warning.
   await page.getByRole('button', { name: 'Neon night', exact: true }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
-  await expect(page.locator('.room-preview').first()).toHaveCSS('font-family', /Arial Narrow/);
+  await expect(page.locator('.look-scene .tv-screen').first()).toHaveCSS('font-family', /Arial Narrow/);
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Results', exact: true }).click();
-  await expect(page.locator('.look-tv .round-results .result-answer')).toHaveText('Correct answer: Paris');
+  // The redesign's results: the right answer is its own tile.
+  await expect(page.locator('.look-tv .r-tile.right .r-tile-label')).toHaveText('Paris');
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();
-  await expect(page.locator('.look-phone .round-results .results-points-large')).toHaveText('+10');
+  // The phone's verdict card with this round's points (the preview's sample room).
+  await expect(page.locator('.look-phone .r-verdict-points')).toHaveText(/^\+\d+/);
   // The style page is in small groups; only Style starts open.
   await expect(page.getByRole('button', { name: /^Text on main buttons #/ })).toBeHidden();
   await page.getByRole('tab', { name: 'Colours', exact: true }).click();
@@ -86,7 +88,7 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
 
   // Only this scene: a different heading font for the quiz question.
   await page.getByRole('tab', { name: 'Style', exact: true }).click();
-  await page.getByLabel('Change the look of').click(); await page.getByRole('option', { name: 'Capital of France?' }).click();
+  await styleLookOf(page, { label: 'Capital of France?' });
   await page.getByRole('tab', { name: 'Fonts', exact: true }).click();
   await page.getByLabel('Font for titles').click(); await page.getByRole('option', { name: 'Elegant' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
@@ -179,7 +181,8 @@ test('answer marks can be numbers, square and after the answer, and answers neve
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByRole('button', { name: 'Question', exact: true }).click();
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();
-  const phoneTiles = page.locator('.look-phone .tile');
+  // The Question moment draws the game's real question scene (the Scene editor's preview).
+  const phoneTiles = page.locator('.look-scene .phone-screen .tile');
   await expect(phoneTiles.first().locator('.answer-mark')).toHaveText('A');
   await page.getByRole('tab', { name: 'Answer marks', exact: true }).click();
   // Shapes are drawn as icons.
@@ -190,10 +193,10 @@ test('answer marks can be numbers, square and after the answer, and answers neve
   await page.getByRole('group', { name: 'Mark place' }).getByRole('button', { name: 'After', exact: true }).click();
   await expect(phoneTiles.first().locator('.answer-mark')).toHaveText('1');
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Shared screen', exact: true }).click();
-  await expect(page.locator('.look-tv .options-board li').nth(1).locator('.answer-mark')).toHaveText('2');
+  await expect(page.locator('.look-scene .tv-screen .options-board li').nth(1).locator('.answer-mark')).toHaveText('2');
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();
-  await expect(page.locator('.look-phone .room')).toHaveClass(/marks-square/);
-  await expect(page.locator('.look-phone .room')).toHaveClass(/marks-end/);
+  await expect(page.locator('.look-scene .phone-screen')).toHaveClass(/marks-square/);
+  await expect(page.locator('.look-scene .phone-screen')).toHaveClass(/marks-end/);
   await expect(phoneTiles.first().locator('.answer-mark')).toHaveCSS('border-radius', '0px');
   // Answers fit their tiles: side by side only when every word fits, never sticking out.
   expect(await phoneTiles.evaluateAll(tiles => tiles.filter(tile => tile.scrollWidth > tile.clientWidth + 1).length)).toBe(0);
@@ -221,7 +224,7 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   await page.getByRole('tab', { name: 'Look & feel' }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Shared screen', exact: true }).click();
-  const previewTimer = page.locator('.look-tv .timer');
+  const previewTimer = page.locator('.look-scene .tv-screen .timer');
   const interactive = page.getByRole('group', { name: 'Timer preview' });
   const numbers = page.getByRole('checkbox', { name: 'Show countdown numbers' });
   await page.getByRole('tab', { name: 'Timer', exact: true }).click();
@@ -259,8 +262,10 @@ test("compact timer controls apply colours to the shared-screen preview", async 
   expect(expiredBounds.x).toBeCloseTo(clockBounds.x, 0);
   expect(expiredBounds.y).toBeCloseTo(clockBounds.y, 0);
   await timer.getByRole('button', { name: 'Progress ring' }).click();
-  await expect(previewTimer.locator('.timer-ring-face')).toHaveCount(1);
-  await expect(previewTimer.locator('.timer-ring-fill').first()).toHaveCSS('stroke', 'rgb(0, 255, 0)');
+  // On the shared screen's question the ring is the board's ring with the seconds inside (q-ring), in the time colour.
+  const screenRing = page.locator('.look-scene .tv-screen .q-ring');
+  await expect(screenRing).toHaveCount(1);
+  await expect(screenRing).toHaveCSS('background-image', /rgb\(0, 255, 0\)/);
   await interactive.getByRole('button', { name: 'Replay preview' }).click();
   await expect(interactive.locator('.timer-ring-fill')).toHaveCSS('stroke', 'rgb(0, 255, 0)');
   await timer.getByRole('button', { name: 'Arcade segments' }).click();
@@ -333,7 +338,8 @@ test('scenes with their own look are tagged, explained in the preview, and can f
   await expect(banner).toHaveCount(0);
   await expect(controls.getByText('except 1 with its own look', { exact: false })).toBeVisible();
   // The list tags the scene that still has its own look.
-  await controls.getByRole('combobox', { name: /Change the look of/ }).or(controls.getByLabel('Change the look of')).first().click();
+  // The preview's Scene shown picker tags the scene that still has its own look.
+  await controls.getByRole('combobox', { name: 'Scene shown' }).click();
   await expect(page.getByRole('option', { name: /Capital of France\? Own look/ })).toBeVisible();
   await expect(page.getByRole('option', { name: /Own look/ })).toHaveCount(1);
   await page.keyboard.press('Escape');

@@ -416,9 +416,10 @@ export function RoomScreen() {
   const changeAutoReveal = (seconds: number | null) => {
     void roomApi(`/api/rooms/${sessionId}/settings`, { autoRevealSeconds: seconds }).catch(() => setError(h('settingFailed')));
   };
-  const connected = room.connection === 'Connected';
+  // Shown with a few seconds' grace (use-room.ts); `disabled` above uses the exact state.
+  const connected = room.shownConnection === 'Connected' || (room.connection === 'Connected');
   // Lost after being connected (not the first connect): the phone's banner (board StOffline).
-  const lostConnection = room.connection === 'Disconnected — reconnecting' || room.connection === 'Connection unavailable';
+  const lostConnection = room.shownConnection === 'Disconnected — reconnecting' || room.shownConnection === 'Connection unavailable';
   const me = state?.players.find(player => player.id === state.selfPlayerId);
   const poolAim = { store: room.poolAims, send: room.sendPoolAim };
   const minigameLive = { go: room.go, progress: room.progress, sendTaps: room.sendTaps, strokes: room.liveStrokes, sendStroke: room.sendStroke };
@@ -508,6 +509,9 @@ export function RoomScreen() {
   const ownNumber = state?.view.ownSubmission?.value.kind === 'number' ? state.view.ownSubmission.value.value : null;
   const captainPick = memberOfCaptain && stage?.input?.kind === 'choice' ? stage.input.options.find(option => option.key === ownChoice)?.label : undefined;
   const memberSaved = memberOfCaptain && myTeam ? translate('social', captainPick ? 'captainAnswered' : 'captainAnsweredPlain', { name: teamCaptain?.displayName ?? '…', answer: captainPick ?? '', team: myTeam.name }) : null; const boardScreen = screenLike && question ? question : null;
+  // The shared screen's line in a captains' round (the host can turn it off in the room settings).
+  const captainsLine = boardScreen && stage && captainRound(stage) && state?.settings.captainsHint !== false
+    ? <p className="q-captains-hint"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p> : null;
   // Save on tap (a room setting): a tapped choice is saved at once and can be changed while the round is open.
   const choiceRound = stage?.kind === 'collect' && stage.input?.kind === 'choice';
   // A quiz or poll question is on the shared screen; a phone shows only the answers unless the game asks for the
@@ -539,7 +543,7 @@ export function RoomScreen() {
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
     && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
   const screenClasses = screenLike && stepCard ? ' t-screen' : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}`;
-  const connectionMenu = <ConnectionMenu status={room.connection} ok={connected} slow={slowConnection(room.samples) || (hostOwn && room.late)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
+  const connectionMenu = <ConnectionMenu status={room.shownConnection} ok={connected} slow={slowConnection(room.samples) || (hostOwn && room.late)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
           <dl className="metrics"><div><dt>{r('latest')}</dt><dd>{room.samples.length ? `${Math.round(room.samples.at(-1)!)} ms` : r('measuring')}</dd></div>
             <div><dt>{r('p95', { count: room.samples.length })}</dt><dd>{p95 === undefined ? r('measuring') : `${Math.round(p95)} ms`}</dd></div><div><dt>{r('reconnects')}</dt><dd>{room.reconnects}</dd></div><div><dt>{r('lastSaved')}</dt><dd>{room.confirmMs === null ? '—' : `${room.confirmMs} ms`}</dd></div></dl>
           <p>{r('roundTripNote')}</p></details>} />;
@@ -627,7 +631,7 @@ export function RoomScreen() {
       {teamScreen && stage.teams && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{withRound(stage, translate('social', 'teamsRound'))}</p>
         <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => !stage.teams!.unassignedIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
           <p className="progress-line">{translate('social', 'inTeam', { count: state.players.length - stage.teams.unassignedIds.length, total: state.players.length })}</p></div></div>}
-      {boardScreen && <ScreenHead stage={stage} title={state.view.title} players={state.players} remaining={remaining} timerRef={timerRef} placedTimer={Boolean(timerPlacement)} />}
+      {boardScreen && <ScreenHead stage={stage} title={state.view.title} players={state.players} remaining={remaining} timerRef={timerRef} placedTimer={Boolean(timerPlacement)} counter={state.questionNumber} />}
       {scoreScreen && <div className="q-screen-head"><p className="q-screen-chip">{roundText(stage) ?? state.view.title}</p><p className="s-count">{r(state.players.length === 1 ? 'playersOne' : 'playersN', { count: state.players.length })}</p></div>}
       {revealScreen && <div className="q-screen-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p></div>}
       {slideScreen && roundText(stage) && <div className="q-screen-head slide-round-head"><p className="q-screen-chip">{roundText(stage)}</p></div>}
@@ -644,7 +648,7 @@ export function RoomScreen() {
           size="heading" rotation={titlePlacement.rotation ?? 0} as="h2" id="stage-heading" />}
         {promptPlacement && !roundIntro && <PositionedSlideText position={promptPlacement} text={stage.info ? stage.prompt : stageHeading ?? ''}
           format={stage.info ? stage.promptStyle : headingStyle} rotation={promptPlacement.rotation ?? 0}
-          {...(stage.info ? {} : { as: 'h2' as const, id: 'stage-heading' })} />}
+          {...(stage.info ? {} : { as: 'h2' as const, id: 'stage-heading' })} after={captainsLine} />}
       </SlideTextLayer>}
       {timerPlacement && <SlideTimer placement={timerPlacement} timerRef={timerRef}><StageTimer stage={stage} remaining={remaining} /></SlideTimer>}
       {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
@@ -693,7 +697,8 @@ export function RoomScreen() {
       {/* How it works as a scene's last step before the question keeps the side chip and step dots (page 37, note 7). */}
       {explainScreen && stage.sceneSteps && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
       {explaining && <div ref={explanationRef}><ExplainPanel state={state} stage={stage} disabled={disabled} send={command} board={explainPhone || explainScreen} /></div>}
-      {boardScreen && captainRound(stage) && state.settings.captainsHint !== false && <p className="q-captains-hint"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p>}
+      {/* A question placed by hand carries the line in its own box (it floats over the board, and would cover it here). */}
+      {!(promptPlacement && !roundIntro) && captainsLine}
       {!forming && !explaining && <><div ref={answersRef} className="answers-slot">{quietHead && captainRound(stage) && <TeamBanner stage={stage} players={state.players} selfId={state.selfPlayerId} />}{role !== 'player' && stage.input?.kind === 'number' && !stage.revealed && <NumberScreen input={stage.input} />}{role !== 'player' && stage.input && stage.input.kind !== 'text' && stage.input.kind !== 'media' && stage.input.kind !== 'number' && !stage.revealed && <OptionsBoard input={stage.input} route={stage.kind === 'route'} counts={stage.route?.counts ?? null} fit={Boolean(question)} />}
       {boardScreen && stage.input?.kind === 'order' && <p className="q-seats-hint">{r('orderHint')}</p>}
       {boardScreen && stage.input?.kind === 'number' && <p className="q-seats-hint">{translate('question', 'screenNumberHint')}</p>}
@@ -790,6 +795,9 @@ export function RoomScreen() {
       {showingScene && role === 'player' && <SlideImages images={stage.slideImages} responsive />}
     </section>}
     {role !== 'display' && <WheelBadge wheel={state.view.wheel} />}
+    {/* The room code in a corner of the shared screen during the game, when the host turns it on (the lobby shows it big). */}
+    {role === 'display' && state.settings.codeOnScreen && state.view.status !== 'LOBBY' && <p className="code-corner"><span className="visually-hidden">{translate('room', 'codeCornerLabel', { code: formatRoomCode(state.roomCode) })}</span>
+      <span aria-hidden="true">{location.host}</span><strong aria-hidden="true">{formatRoomCode(state.roomCode)}</strong></p>}
     {state.view.status === 'FINISHED' && !scoresHeld && <div ref={finaleRef}><FinaleShow state={state} clockOffset={room.clockOffset} /></div>}
     {/* Phones keep the scores one tap away (the dock). The shared screen shows them with the results of a round, at scoreboard scenes and at the end: nothing it does not need. */}
     {/* At the end a phone shows its own result and the awards (board RPhone_finale); the final scores are behind Scores in the dock. */}

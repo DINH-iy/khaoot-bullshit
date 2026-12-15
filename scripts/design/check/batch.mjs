@@ -30,6 +30,9 @@ async function act(page, action) {
   else if (kind === 'hover') await page.locator(arg).first().hover({ timeout: 6000 });
   else if (kind === 'type') await page.keyboard.type(arg, { delay: 25 });
   else if (kind === 'eval') await page.evaluate(arg);
+  // `drag:<selector>|dx|dy`: presses on the element and moves by dx, dy without letting go (a board caught mid-drag).
+  else if (kind === 'drag') { const [selector, dx, dy] = arg.split('|'); const box = await page.locator(selector).first().boundingBox({ timeout: 6000 });
+    const x = box.x + box.width / 2, y = box.y + box.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + Number(dx), y + Number(dy), { steps: 6 }); }
   // Check-copy only (nothing in the app): drop this page's connection, make files fail or hang, close the room as the host.
   else if (kind === 'offline') await page.context().setOffline(arg !== 'off');
   else if (kind === 'block') await page.context().route(arg, route => route.abort());
@@ -140,15 +143,18 @@ async function makeGame(host, headers, make, randomUUID) {
 for (const entry of manifest) {
   const board = canvas[entry.board + '.dc.html']; if (!board) { console.log(entry.board, 'NO BOARD'); continue; }
   const [fx, fy] = entry.frame ?? [0, 0]; const { w, h } = entry.frame ? { w: entry.frame[2], h: entry.frame[3] } : board; const label = entry.name ?? entry.board;
-  const context = await browser.newContext({ viewport: { width: w, height: h }, storageState: entry.anonymous || (entry.on === 'room' && entry.as !== 'host') ? undefined : statePath, colorScheme: entry.dark ? 'dark' : 'light', hasTouch: w < 700 });
+  // `viewport: [w, h]` + `clip: [x, y]`: the app runs at another size and only the board frame's size at x, y is compared (a side panel).
+  const context = await browser.newContext({ viewport: { width: entry.viewport?.[0] ?? w, height: entry.viewport?.[1] ?? h }, storageState: entry.anonymous || (entry.on === 'room' && entry.as !== 'host') ? undefined : statePath, colorScheme: entry.dark ? 'dark' : 'light', hasTouch: (entry.viewport?.[0] ?? w) < 700 });
   const page = await context.newPage(); let note = '';
   try {
     holding = false; if (entry.hold) await holdable(page);
     if (entry.on === 'room') { await room(entry, page, context, w); } else {
-    const url = entry.on === 'page' ? base + entry.path : entry.on === 'simple' ? `${base}/?edit=${games[entry.game ?? 'types']}&simple=1` : `${base}/?edit=${games[entry.on]}&view=${entry.view ?? 'flow'}`;
+    // `on: "made"`: the game in `make` (as for rooms) opened in the editor, on the `view` (standard: the Scene editor).
+    const madeId = entry.on === 'made' ? await makeGame(page, { origin: base, 'x-party-request': '1' }, entry.make, (await import('node:crypto')).randomUUID) : null;
+    const url = madeId ? `${base}/?edit=${madeId}&view=${entry.view ?? 'scene'}` : entry.on === 'page' ? base + entry.path : entry.on === 'simple' ? `${base}/?edit=${games[entry.game ?? 'types']}&simple=1` : `${base}/?edit=${games[entry.on]}&view=${entry.view ?? 'flow'}`;
     for (const step of entry.pre ?? []) await act(page, step);
     await page.goto(url); await page.waitForTimeout(1300);
-    if (entry.scene !== undefined) { if (w < 700) { for (let i = 0; i < entry.scene; i++) await page.getByRole('button', { name: 'Next scene' }).click(); } else await page.locator('.scene-row').nth(entry.scene).click(); await page.waitForTimeout(400); }
+    if (entry.scene !== undefined) { if ((entry.viewport?.[0] ?? w) < 700) { for (let i = 0; i < entry.scene; i++) await page.getByRole('button', { name: 'Next scene' }).click(); } else await page.locator('.scene-row').nth(entry.scene).click(); await page.waitForTimeout(400); }
     }
     // `answer`: how many of the other phones answer first (their first answer, or a short text).
     const TEXTS = ['…pretends to be very interested in the printer', '…asks if I’ve seen the new spreadsheet', '…and I yell “Bingo!” for no reason', '…walks out again. Coward.', '…with a cake. It’s not my birthday.', '…brings a dog to the meeting', '…sings the fire alarm test', '…orders pizza for one'];
@@ -190,7 +196,7 @@ for (const entry of manifest) {
     if (entry.after) await page.waitForTimeout(1200);
   } catch (error) { note = String(error.message).split('\n')[0].slice(0, 140); }
   if (process.env.PROBE) console.log(JSON.stringify(await page.evaluate(sel => [...document.querySelectorAll(sel)].map(el => { const b = el.getBoundingClientRect(); const c = getComputedStyle(el); return `${el.tagName}.${String(el.className).slice(0, 40)} ${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}x${Math.round(b.height)} ${c.display} ${c.fontSize} g${c.flexGrow} mt${c.marginTop}`; }), process.env.PROBE), null, 1));
-  const raw = await page.screenshot({ clip: { x: 0, y: 0, width: w, height: h } }); const shot = raw.toString('base64'); if (process.env.FULL) writeFileSync(`${here}view/${label}.app.png`, raw); await context.close();
+  const raw = await page.screenshot({ clip: { x: entry.clip?.[0] ?? 0, y: entry.clip?.[1] ?? 0, width: w, height: h } }); const shot = raw.toString('base64'); if (process.env.FULL) writeFileSync(`${here}view/${label}.app.png`, raw); await context.close();
   const folder = readdirSync(join(root, 'boards')).find(dir => existsSync(join(root, 'boards', dir, entry.board + '.jpg')));
   let image = readFileSync(join(root, 'boards', folder, entry.board + '.jpg')).toString('base64');
   if (entry.frame) { await sheetPage.setViewportSize({ width: w, height: h });

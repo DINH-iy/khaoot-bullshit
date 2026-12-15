@@ -36,15 +36,12 @@ test('a minigame draw: the author picks the games, the host draws, every screen 
   await expect(list.getByRole('combobox', { name: /^Game \d/ })).toHaveCount(3);
   await expect(list.getByRole('button', { name: 'Remove game 1' })).toHaveClass(/danger-icon/);
   await shoot(host, '1-editor');
-  // Trying the scene plays the same draw in the editor.
+  // Trying the scene opens the test bench in a new tab at this scene (only a single minigame is tried alone in the editor).
+  const benchTab = host.context().waitForEvent('page');
   await host.getByRole('button', { name: 'Try this scene' }).click();
-  const practice = host.getByRole('dialog', { name: 'Preview' });
-  // The shared screen and the phone stand side by side: the phone is the one that draws.
-  await expect(practice.locator('.phone-screen .draw-card')).toHaveCount(3);
-  await practice.getByRole('button', { name: 'Draw a game' }).click();
-  await expect(practice.locator('.phone-screen .draw-card.is-drawn')).toHaveCount(1);
-  await shoot(host, '1b-editor-try');
-  await practice.getByRole('button', { name: 'Back to editing', exact: true }).click();
+  const bench = await benchTab;
+  await expect(bench).toHaveURL(/[?&]bench=/);
+  await bench.close();
 
   const saved = (await (await host.request.get(`${api}/${gameId}`, { headers })).json()).data;
   expect((await host.request.post(`${api}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);

@@ -1,7 +1,9 @@
+import { GameCuesContext } from '../room-extras/audio-controls.js';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sceneMediaUrl, SOUND_CLIPS_MAX, SOUND_TRACKS_MAX, type EventCueChoice, type EventCueSettings, type MusicMix, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { Dialog } from '../ui/dialog.js';
+import { usePhone } from '../ui/use-phone.js';
 import { Icon } from '../presentation/icons.js';
 import { AudioWaveform } from '../room/audio-waveform.js';
 import { audioClipGain, audioClipRange, envelopeGain } from '../room/audio-clip.js';
@@ -43,17 +45,9 @@ function parseTime(text: string) {
 const laneId = (lane: LaneKey | 'moments') => String(lane);
 const CUE_ICONS = { open: 'party-popper', tick: 'timer', end: 'flag', reveal: 'eye' } as const;
 const TONES = ['blue', 'purple', 'amber', 'green', 'pink', 'teal', 'red', 'lime'] as const;
+/** A file's name without its extension, as a clip shows it. */
+const bare = (text: string) => text.replace(/\.[a-z0-9]{2,4}$/i, '');
 const toneOf = (lane: LaneKey) => lane === 'background' ? TONES[0] : lane === 'scene' ? TONES[1] : TONES[2 + (lane % 6)]!;
-const usePhone = () => {
-  const query = '(max-width: 640px)';
-  const [phone, setPhone] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
-  useEffect(() => {
-    if (typeof matchMedia !== 'function') return;
-    const list = matchMedia(query); const change = () => setPhone(list.matches);
-    list.addEventListener('change', change); return () => list.removeEventListener('change', change);
-  }, []);
-  return phone;
-};
 
 /**
  * The one mixer (step 6.5, board page 16): the scene's tracks under each other — the game playlist, the scene song and
@@ -89,6 +83,9 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const [loadFailed, setLoadFailed] = useState(false);
   const [drag, setDrag] = useState<{ lane: LaneKey; clip: number; shift: number; row: number } | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
+  /** Phone: the selected clip's other fields, behind More… (board MU_mixer). */
+  const [more, setMore] = useState(false);
+  const full = !phone || more;
   const [pointDrag, setPointDrag] = useState<{ index: number; time: number; gain: number } | null>(null);
   const sets = useSoundSets();
   const folders = Object.keys(sets).sort((a, b) => a.localeCompare(b));
@@ -114,14 +111,14 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const sceneRows = Math.max(0, ...rowOf) + 1;
   const sceneViews: ClipView[] = entries.map((entry, index) => {
     const layout = sceneLayout.entries[index]!;
-    return { lane: 'scene', row: rowOf[index]!, index, name: name(entry.id), url: sceneMediaUrl(entry.id), duration: durations[entry.id] ?? 0,
+    return { lane: 'scene', row: rowOf[index]!, index, name: bare(name(entry.id)), url: sceneMediaUrl(entry.id), duration: durations[entry.id] ?? 0,
       at: songStart + layout.at, length: layout.length, start: layout.range.start, end: layout.range.end,
       points: entry.clip?.envelope, from: layout.range.start, to: layout.range.end, folder: entry.folder };
   });
   const soundViews: ClipView[][] = soundTracks.map((track, lane) => track.clips.map((clip, index) => {
     const duration = durations[clip.id] ?? 0;
     const range = audioClipRange(clip.clip ?? { start: 0 }, duration || 2);
-    return { lane, row: 0, index, name: name(clip.id), url: sceneMediaUrl(clip.id), duration, at: clip.at, length: Math.max(.1, range.end - range.start),
+    return { lane, row: 0, index, name: bare(name(clip.id)), url: sceneMediaUrl(clip.id), duration, at: clip.at, length: Math.max(.1, range.end - range.start),
       start: range.start, end: range.end, points: clip.clip?.envelope, from: range.start, to: range.end, folder: clip.folder };
   }));
   const lastEnd = Math.max(0, ...sceneViews.map(view => view.at + view.length), ...soundViews.flat().map(view => view.at + view.length));
@@ -133,7 +130,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const draggingRows = drag?.lane === 'scene' ? drag.row + 1 : 0;
   const lanes: { key: LaneKey; label: string; volume: number; muted: boolean; clips: ClipView[]; rows?: number }[] = [
     ...(backgroundView ? [{ key: 'background' as const, label: phone ? t('playlist') : playlistName ? `${t('playlist')} · ${playlistName}` : t('playlist'), volume: mix.background, muted: Boolean(mix.backgroundMuted), clips: [backgroundView] }] : []),
-    ...(music.mode === 'play' ? [{ key: 'scene' as const, label: variant === 'playlist' ? t('playlist') : t('sceneSong'), volume: mix.scene, muted: Boolean(mix.sceneMuted), clips: sceneViews, rows: Math.max(sceneRows, draggingRows) }] : []),
+    ...(music.mode === 'play' ? [{ key: 'scene' as const, label: variant === 'playlist' ? t('playlist') : t(phone ? 'sceneSongShort' : 'sceneSong'), volume: mix.scene, muted: Boolean(mix.sceneMuted), clips: sceneViews, rows: Math.max(sceneRows, draggingRows) }] : []),
     ...soundTracks.map((track, lane) => ({ key: lane, label: track.name, volume: track.volume, muted: Boolean(track.muted), clips: soundViews[lane]! })),
   ];
   const current = selected ? lanes.find(lane => lane.key === selected.lane)?.clips[selected.clip] ?? null : null;
@@ -339,11 +336,11 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
       <span className="mixer-tools">
         <button type="button" className="mixer-tool" aria-label={t('addTrack')} title={soundTracks.length >= SOUND_TRACKS_MAX ? t('tooManyTracks') : t('addTrack')} disabled={variant === 'playlist' || soundTracks.length >= SOUND_TRACKS_MAX}
           onClick={() => { setPlaying(false); setAdding(true); }}><Icon name="plus" size={16} /></button>
-        <button type="button" className="mixer-tool" aria-label={t('removeClip')} title={t('removeClip')} disabled={!current || current.lane === 'background'} onClick={() => { if (current) removeClip(current); }}><Icon name="minus" size={16} /></button>
+        <button type="button" className="mixer-tool is-danger" aria-label={t('removeClip')} title={t('removeClip')} disabled={!current || current.lane === 'background'} onClick={() => { if (current) removeClip(current); }}><Icon name="minus" size={16} /></button>
       </span>
-      <span className="mixer-tools mixer-transport">
+      <span className="mixer-transport">
         <button type="button" className="mixer-play" aria-label={t(playing ? 'pause' : 'play')} title={t(playing ? 'pause' : 'play')} aria-pressed={playing}
-          onClick={() => { if (!playing && cursor >= total) setCursor(0); setPlaying(!playing); }}><Icon name={playing ? 'pause' : 'play'} size={18} /></button>
+          onClick={() => { if (!playing && cursor >= total) setCursor(0); setPlaying(!playing); }}><Icon name={playing ? 'pause' : 'play'} size={16} /></button>
         <span className="mixer-time" aria-live="off">{phone ? shortStamp(cursor) : <>{stamp(cursor)} <span>/ {shortStamp(total)}</span></>}</span>
       </span>
       {!phone && <span className="mixer-tools">
@@ -361,7 +358,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
     <div className="mixer-desk">
       <div className="mixer-heads">
         <div className="mixer-ruler-gap" aria-hidden="true" />
-        {lanes.map(lane => <div key={laneId(lane.key)} className="mixer-head" data-tone={toneOf(lane.key)} data-selected={selected?.lane === lane.key || undefined} role="group" aria-label={lane.label}
+        {lanes.map(lane => <div key={laneId(lane.key)} className="mixer-head" data-tone={toneOf(lane.key)} data-muted={!audible(lane.key, lane.muted) || undefined} role="group" aria-label={lane.label}
           style={{ '--rows': lane.rows ?? 1 } as CSSProperties}>
           <div className="mixer-head-top">{typeof lane.key === 'number' ? renaming === lane.key
             ? <input className="mixer-head-rename" aria-label={t('renameTrack', { track: lane.label })} defaultValue={lane.label} maxLength={40} autoFocus
@@ -370,7 +367,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
             : <button type="button" className="mixer-head-name is-renamable" title={t('renameTrack', { track: lane.label })} aria-label={t('renameTrack', { track: lane.label })}
               onClick={() => setRenaming(lane.key as number)}>{lane.label}</button>
             : <strong className="mixer-head-name">{lane.label}</strong>}
-            {!phone && !(variant === 'playlist' && lane.key === 'scene') && <span className="mixer-head-buttons">
+            {!(variant === 'playlist' && lane.key === 'scene') && <span className="mixer-head-buttons">
               <button type="button" className="mixer-ms" aria-pressed={lane.muted} aria-label={t('muteTrack', { track: lane.label })} title={t('muteTrack', { track: lane.label })}
                 onClick={() => setTrack(lane.key, { muted: !lane.muted })}>{t('mute')}</button>
               <button type="button" className="mixer-ms" aria-pressed={solo.has(laneId(lane.key))} aria-label={t('soloTrack', { track: lane.label })} title={t('soloTrack', { track: lane.label })}
@@ -381,9 +378,9 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
               onChange={event => setTrack(lane.key, { volume: event.currentTarget.valueAsNumber })} />
             {!phone && <span aria-hidden="true">{lane.volume}%</span>}</label>}
         </div>)}
-        {cueClips.length > 0 && <div className="mixer-head mixer-cue-head" data-tone="slate" role="group" aria-label={t('momentTrack')}>
-          <div className="mixer-head-top"><strong className="mixer-head-name">{t('momentTrack')}</strong>
-            {!phone && <span className="mixer-head-buttons">
+        {cueClips.length > 0 && <div className="mixer-head mixer-cue-head" data-tone="pink" data-muted={!audible('moments', false) || undefined} role="group" aria-label={t('momentTrack')}>
+          <div className="mixer-head-top"><strong className="mixer-head-name">{t(phone ? 'momentTrackShort' : 'momentTrack')}</strong>
+            {<span className="mixer-head-buttons">
               <button type="button" className="mixer-ms" aria-pressed={solo.has('moments')} aria-label={t('soloTrack', { track: t('momentTrack') })} title={t('soloTrack', { track: t('momentTrack') })}
                 onClick={() => setSolo(value => { const next = new Set(value); if (next.has('moments')) next.delete('moments'); else next.add('moments'); return next; })}>{t('solo')}</button>
             </span>}</div>
@@ -400,8 +397,8 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
             onKeyDown={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); stopAndSeek(cursor + (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 10 : 1)); } }}>
             {ticks.map(tick => <span key={tick} style={{ left: pct(tick) }}>{shortStamp(tick)}</span>)}
           </div>
-          {lanes.map(lane => <div key={laneId(lane.key)} className="mixer-lane" data-tone={toneOf(lane.key)} data-selected={selected?.lane === lane.key || undefined} data-muted={!audible(lane.key, lane.muted) || undefined}
-            style={{ '--rows': lane.rows ?? 1 } as CSSProperties}>
+          {lanes.map(lane => <div key={laneId(lane.key)} className="mixer-lane" data-tone={toneOf(lane.key)} data-muted={!audible(lane.key, lane.muted) || undefined}
+            data-rows={(lane.rows ?? 1) > 1 || undefined} style={{ '--rows': lane.rows ?? 1 } as CSSProperties}>
             {lane.clips.map(view => {
               const isSelected = selected?.lane === view.lane && selected.clip === view.index;
               const dragged = drag && drag.lane === view.lane && drag.clip === view.index ? drag : null;
@@ -436,7 +433,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
                     if (view.lane !== 'background' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); moveClip(view, (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 1 : .1)); }
                     else if ((event.key === 'Delete' || event.key === 'Backspace') && view.lane !== 'background') { event.preventDefault(); removeClip(view); }
                   }}>
-                  {view.url && <AudioWaveform url={view.url} duration={view.duration} currentTime={0} start={view.start} end={view.lane === 'background' ? Math.min(view.end, view.duration || view.end) : view.end} />}
+                  {view.url && <AudioWaveform url={view.url} duration={view.duration} currentTime={0} bars start={view.start} end={view.lane === 'background' ? Math.min(view.end, view.duration || view.end) : view.end} />}
                   <svg className="mixer-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={line} /></svg>
                   <span className="mixer-clip-name">{view.folder && <Icon name="shuffle" size={12} />}{label}</span>
                 </button>
@@ -462,15 +459,15 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
                       : event.key === 'ArrowLeft' ? [p.time - span * fine / 2, p.gain] : event.key === 'ArrowRight' ? [p.time + span * fine / 2, p.gain] : null;
                     if (moved) { event.preventDefault(); event.stopPropagation(); setPoints(view, movePoint(view.points, index, moved[0]!, moved[1]!, view.from, view.to)); }
                     else if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); event.stopPropagation(); setPoints(view, removePoint(view.points, index)); setPoint(null); }
-                  }} />)}
+                  }}>{isSelected && pointDrag?.index === index && <span className="mixer-point-tip" aria-hidden="true">{Math.round(p.gain * 100)}% · {stamp(view.lane === 'background' ? p.time : view.at + p.time - view.start)}</span>}</span>)}
               </div>;
             })}
           </div>)}
-          {cueClips.length > 0 && <div className="mixer-lane mixer-cue-lane" data-tone="slate" data-muted={!audible('moments', false) || undefined}>
+          {cueClips.length > 0 && <div className="mixer-lane mixer-cue-lane" data-tone="pink" data-muted={!audible('moments', false) || undefined}>
             {cueClips.map(clip => <button type="button" key={clip.cue} className="mixer-cue" data-cue={clip.cue} data-own={clip.own || undefined}
               style={clip.cue === 'tick' ? { left: pct(clip.at), width: pct(clip.length) } : { left: pct(clip.at) }} title={clip.own ? cueName(clip.choice) : t('momentGame', { sound: cueName(clip.choice) })}
               aria-label={t('momentClip', { moment: t(`cue.${clip.cue}`), sound: clip.own ? cueName(clip.choice) : t('momentGame', { sound: cueName(clip.choice) }) })} onClick={toSounds}>
-              <Icon name={CUE_ICONS[clip.cue]} size={12} />{!phone && <span>{cueName(clip.choice)}</span>}</button>)}
+              {phone ? <Icon name={CUE_ICONS[clip.cue]} size={12} /> : <span>{cueName(clip.choice)}</span>}</button>)}
           </div>}
           <div className="mixer-moment-row" aria-hidden="true" />
           {(variant === 'playlist' ? [] : MOMENT_KEYS).map(key => <span key={key} className="mixer-moment" data-raised={raised.has(key) || undefined} style={{ left: pct(moments[key]) }}>
@@ -492,50 +489,51 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
             {(timing?.start === 'reveal' ? ['next'] as const : ['closed', 'reveal', 'next'] as const).map(key => <option key={key} value={key}>{key === 'next' ? t('moment.next') : momentLabels[key]}</option>)}
           </select></label>}
       </>}
-      {current.lane !== 'background' && (folders.length > 0 || current.folder) && <label className="mixer-field mixer-set"><span>{t('plays')}</span>
+      {full && current.lane !== 'background' && (folders.length > 0 || current.folder) && <label className="mixer-field mixer-set"><span>{t('plays')}</span>
         <select value={current.folder ?? ''} onChange={event => setFolder(current, event.currentTarget.value)}>
           <option value="">{t('thisClip', { name: current.name })}</option>
           {[...new Set([...folders, ...(current.folder ? [current.folder] : [])])].map(folder => <option key={folder} value={folder}>{t('randomFrom', { folder })}</option>)}
         </select></label>}
-      {current.lane !== 'background' && <TimeField label={t('length')} value={current.length} onChange={value => {
+      {current.lane !== 'background' && <TimeField short label={t('length')} value={current.length} onChange={value => {
         const end = Math.max(current.start + .1, Math.min(current.duration || Infinity, current.start + value));
         setClip(current, { ...(clipOf(current) ?? { start: current.start }), start: current.start, end: round(end, 100) });
       }} />}
       {variant === 'playlist' && current.lane === 'scene' && current.index === 0 && <TimeField label={t('startsAt')} value={current.at} onChange={value => moveClip(current, Math.max(0, value) - current.at)} />}
-      {!phone && current.lane === 'scene' && current.index > 0 && <TimeField label={t('gapBefore')} value={entries[current.index]?.gapBefore ?? 0} onChange={value => {
+      {!phone && current.lane === 'scene' && current.index > 0 && <TimeField short label={t('gapBefore')} value={entries[current.index]?.gapBefore ?? 0} onChange={value => {
         setEntries(entries.map((entry, i) => i === current.index ? { ...entry, timelineStart: undefined, gapBefore: Math.max(-120, Math.min(3600, round(value))) } : entry));
       }} />}
       {!phone && current.lane !== 'background' && <TimeField label={t('trimStart')} value={current.start} onChange={value => {
         const start = Math.max(0, Math.min((current.duration || Infinity) - .1, value));
         setClip(current, { ...(clipOf(current) ?? { start }), start: round(start, 100), end: round(Math.min(current.duration || Infinity, start + current.length), 100) });
       }} />}
-      <div className="mixer-field"><span>{t('volumePoints', { count: current.points?.length ?? 0 })}</span>
+      {full && <div className="mixer-field"><span>{t('volumePoints', { count: current.points?.length ?? 0 })}</span>
         <span className="mixer-tools is-small">
           <button type="button" className="mixer-tool" aria-label={t('addPoint')} title={t('addPoint')} onClick={addPointHere}><Icon name="plus" size={16} /></button>
           <button type="button" className="mixer-tool" aria-label={t('removePoint')} title={t('removePoint')} disabled={!current.points?.length} onClick={removePointHere}><Icon name="minus" size={16} /></button>
-        </span></div>
-      {current.lane !== 'background' && <button type="button" className="mixer-remove" aria-label={t('removeClip')} title={t('removeClip')} onClick={() => removeClip(current)}><Icon name="trash-2" size={16} /></button>}
+        </span></div>}
+      {phone && <button type="button" className="mixer-more" aria-expanded={more} onClick={() => setMore(!more)}>{t(more ? 'less' : 'more')}</button>}
+      {full && current.lane !== 'background' && <button type="button" className="mixer-remove" aria-label={t('removeClip')} title={t('removeClip')} onClick={() => removeClip(current)}><Icon name="trash-2" size={15} />{!phone && <span>{t('removeClip')}</span>}</button>}
     </div>}
     {(loadFailed || error) && <p className="mixer-error" role="alert">{error ?? t('loadFailed')}</p>}
     {adding && <CueLibrary close={() => setAdding(false)} onPick={addTrack} />}
   </div>;
 
-  return <Dialog className="mixer-dialog" icon="sliders-vertical" title={title ?? t('title')} sub={phone ? '' : sub} surface={phone ? 'phone' : 'desktop'} width={1360} onClose={() => { setPlaying(false); onClose(); }}
+  return <Dialog className="mixer-dialog" {...(phone ? {} : { icon: 'music' as const })} title={title ?? t('title')} sub={phone ? '' : sub} surface={phone ? 'phone' : 'desktop'} width={1320} onClose={() => { setPlaying(false); onClose(); }}
     {...(sounds ? { tabs: [{ value: 'tracks', label: t('tracks') }, { value: 'sounds', label: t('sounds') }], tab, onTab: (value: string) => { setPlaying(false); setTab(value as 'tracks' | 'sounds'); } } : {})}
     footNote={phone && footNoteShort ? footNoteShort : footNote}
     secondary={{ label: t('reset'), kind: 'ghost', onClick: () => { setPlaying(false); setMusic(initial); setSolo(new Set()); onReset(); } }}
     primary={{ label: t(apply), onClick: () => { setPlaying(false); onApply(music); }, ...(busy !== undefined ? { busy } : {}) }}>
-    {tab === 'sounds' && sounds ? <div className="mixer-sounds">{typeof sounds === 'function' ? sounds(music.cues, cues => setMusic(value => withCues(value, cues))) : sounds}<p className="mixer-sounds-note">{t('soundsNote')}</p></div> : tracksTab}
+    {tab === 'sounds' && sounds ? <div className="mixer-sounds"><GameCuesContext.Provider value={gameCues}>{typeof sounds === 'function' ? sounds(music.cues, cues => setMusic(value => withCues(value, cues))) : sounds}</GameCuesContext.Provider><p className="mixer-sounds-note">{t('soundsNote')}</p></div> : tracksTab}
   </Dialog>;
 }
 
 /** A time in seconds, typed as 0:31.0 or 31 (the unit after it). */
-function TimeField({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+function TimeField({ label, value, onChange, short }: { label: string; value: number; onChange: (value: number) => void; short?: boolean }) {
   const t = useTexts('mixer');
   const shown = value < 0 ? `−${Math.abs(value).toFixed(1)}` : value >= 60 ? stamp(value) : value.toFixed(1);
   const [text, setText] = useState<string>();
   const commit = () => { if (text === undefined) return; const parsed = parseTime(text.replace('−', '-')); setText(undefined); if (parsed !== null) onChange(parsed); };
-  return <label className="mixer-field"><span>{label}</span>
+  return <label className={short ? 'mixer-field is-short' : 'mixer-field'}><span>{label}</span>
     <span className="mixer-time-input"><input type="text" inputMode="decimal" value={text ?? shown} onChange={event => setText(event.currentTarget.value)}
       onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commit(); } else if (event.key === 'Escape' && text !== undefined) { event.stopPropagation(); setText(undefined); } }} />
       <span aria-hidden="true">{t('seconds')}</span></span></label>;

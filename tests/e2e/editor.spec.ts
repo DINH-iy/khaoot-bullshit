@@ -69,7 +69,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
 
   await props.getByRole('button', { name: 'Scene actions' }).click();
   await props.getByRole('menuitem', { name: 'Change where it leads (Flow editor)' }).click();
-  await expect(page.locator('.edge-line')).toHaveCount(2);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(2);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.keyboard.press('Shift+Digit3');
   const boxes = await page.locator('.scene-card').evaluateAll(cards => cards.map(card => card.getBoundingClientRect().toJSON() as DOMRect));
@@ -87,9 +87,10 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await page.getByRole('menuitem', { name: /^Minigame(?! draw)/ }).click();
   await page.getByRole('menuitem', { name: /^Stop the clock/ }).click();
   const previewArea = page.getByRole('region', { name: 'Preview' });
-  await expect(previewArea.locator('.minigame-preview')).toContainText('A clock starts counting');
+  await expect(previewArea.getByRole('figure', { name: 'Shared screen' })).toContainText('A clock starts counting');
   await previewArea.getByRole('button', { name: 'Phone', exact: true }).click();
-  await expect(previewArea.locator('.phone-screen .minigame-preview-target')).toContainText('10 sec');
+  // The phone's How to play, with I'm ready (the minigame's own intro).
+  await expect(previewArea.getByRole('figure', { name: 'Phone' })).toContainText('I’m ready');
   await page.getByRole('button', { name: 'Try this scene' }).click();
   const popup = page.getByRole('dialog', { name: 'Preview' });
   // Try this scene starts the game at once (no Start practice).
@@ -98,8 +99,8 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await popup.getByRole('button', { name: 'Back to editing', exact: true }).click();
 
   await page.getByRole('tab', { name: 'Look & feel' }).click();
-  await page.getByLabel('Change the look of').click();
-  await page.getByRole('option', { name: 'The whole game' }).click();
+  // Whole game or one scene: a switch at the top of the page (the redesign's Look & feel).
+  await page.getByRole('group', { name: 'Whole game or one scene' }).getByRole('button', { name: 'Whole game', exact: true }).click();
   await page.getByRole('button', { name: 'Neptune', exact: true }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
   const planetPreview = page.locator('.room-preview.motion-starlight').first();
@@ -129,7 +130,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await expect(card(page, /Choose your challenge/)).toContainText('Party choice');
   await expect(card(page, /Music Mayhem/)).toContainText('Music route');
   await expect(card(page, /Shared finale/)).toContainText('Rejoin');
-  await expect(page.locator('.edge-line')).toHaveCount(5);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(5);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   // Moving a card: it lands on the 24-unit grid (or level with the port feeding it), never on another card.
@@ -147,7 +148,8 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   const tabs = page.getByRole('tablist', { name: 'Sorts of scenes' });
   await expect(tabs.getByRole('tab')).toHaveText(['Rounds', 'Games', 'Between rounds', 'Your prefabs']);
   await tabs.getByRole('tab', { name: 'Rounds', exact: true }).click();
-  await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem')).toHaveCount(8);
+  // Every round type (SCENE_GROUPS' rounds: quiz to most likely to, page 35's new ones included).
+  await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem')).toHaveCount(11);
   await page.keyboard.press('ArrowRight');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toBeFocused();
@@ -168,7 +170,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   const results = card(page, /Shared finale/);
   const boardBox = (await board.boundingBox())!;
   await drag(page, await center(results.locator('.port-out')), { x: boardBox.x + 30, y: boardBox.y + 20 });
-  await expect(page.locator('.edge-line')).toHaveCount(6);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(6);
   await saved(page);
   await expect(board.locator('.card-problems')).toHaveCount(0);
 
@@ -183,7 +185,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   // The menu opens on the tab used last (Between rounds, for the scoreboard).
   await expect(page.getByRole('tab', { name: 'Between rounds' })).toHaveAttribute('aria-selected', 'true');
   await menu.getByRole('menuitem', { name: /^Cutscene or info/ }).click();
-  await expect(page.locator('.edge-line')).toHaveCount(7);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(7);
   const inspector = page.getByRole('complementary');
   // Its text is content: written in the Scene editor (opened from the panel), then back to the map.
   await inspector.getByRole('button', { name: 'Edit this scene →' }).click();
@@ -202,12 +204,12 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await expect(page.getByText('Now tap the scene to connect to.')).toBeVisible();
   await card(page, /Choose your challenge/).locator('.card-title').click();
   await expect(page.getByText('That would make the game go round in a circle.')).toBeVisible();
-  await expect(page.locator('.edge-line')).toHaveCount(7);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(7);
 
   // Removing a connection, then putting it back with the keyboard-friendly "Next scene" list.
   await page.locator('.edge-hit').last().dispatchEvent('pointerdown');
   await page.getByRole('button', { name: 'Remove this connection' }).click();
-  await expect(page.locator('.edge-line')).toHaveCount(6);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(6);
   await card(page, /^Standings$/).focus(); await page.keyboard.press('Enter');
   // The editor's own dropdown works with the keyboard: open it, type to find, Enter chooses.
   const next = inspector.getByRole('combobox', { name: 'Next scene' });
@@ -219,7 +221,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await page.keyboard.press('Enter');
   await expect(page.getByRole('listbox')).toHaveCount(0);
   await expect(next).toHaveText('Thanks for playing!');
-  await expect(page.locator('.edge-line')).toHaveCount(7);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(7);
   await saved(page);
 
   // Double-clicking a card opens it in the Scene editor, where its settings are; the host deciding hides the vote settings.
@@ -274,7 +276,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   // A reload restores the saved layout and connections.
   const before = await finale.evaluate(element => (element as HTMLElement).style.cssText);
   await page.reload();
-  await expect(page.locator('.edge-line')).toHaveCount(7);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(7);
   expect(await card(page, /Shared finale/).evaluate(element => (element as HTMLElement).style.cssText)).toBe(before);
 });
 
@@ -382,10 +384,10 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   };
   const open = async () => { await inspector.getByRole('button', { name: 'Edit this scene →' }).click(); await expect(page.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true'); };
   const back = () => page.getByRole('tab', { name: 'Flow editor' }).click();
-  // A quiz: Question, Media, Points, Players & time, Before & after, Music and Notes; Points holds the points, Players & time who plays.
+  // A quiz: Question, Media, Points, Players & time, Music and Notes (its steps are in the strip under the canvas); Points holds the points, Players & time who plays.
   const tabs = inspector.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab');
   await add('Rounds', /^Quiz question/); await open();
-  await expect(tabs).toHaveText(['Question', 'Media', 'Points', 'Players & time', 'Before & after', 'Music', 'Notes']);
+  await expect(tabs).toHaveText(['Question', 'Media', 'Points', 'Players & time', 'Music', 'Notes']);
   await expect(inspector.getByRole('tab', { name: 'Question' })).toHaveAttribute('aria-selected', 'true');
   await inspector.getByRole('tab', { name: 'Points' }).click();
   await expect(inspector.getByLabel('Points for the correct answer')).toBeVisible();
@@ -398,7 +400,7 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   await expect(inspector.getByRole('tab', { name: 'Content' })).toHaveAttribute('aria-selected', 'true');
   // A minigame: its first tab is the game.
   await back(); await add('Games', /^Minigame(?! draw)/, /^Tap race/); await open();
-  await expect(tabs).toHaveText(['Game', 'Media', 'Points', 'Players & time', 'Before & after', 'Music', 'Notes']);
+  await expect(tabs).toHaveText(['Game', 'Media', 'Points', 'Players & time', 'Music', 'Notes']);
 });
 
 test('View mode: look through a game without changing it by accident; Edit changes it again', async ({ page, baseURL }) => {
@@ -431,7 +433,7 @@ test('View mode: look through a game without changing it by accident; Edit chang
   await expect(inspector.getByRole('combobox', { name: 'Next scene' })).toBeDisabled();
   // Opening the scene still works; its fields are locked.
   await inspector.getByRole('button', { name: 'Open this scene →' }).click();
-  await expect(page.locator('.scene-props').getByRole('textbox', { name: 'Question', exact: true })).toBeDisabled();
+  await expect(page.locator('.scene-props').getByRole('textbox', { name: /^Question/ })).toBeDisabled();
   await expect(page.locator('.scene-canvas').getByLabel('Question or instruction')).toHaveJSProperty('readOnly', true);
   await expect(page.getByLabel('Game name')).toHaveAttribute('readonly', '');
   // Remembered on this browser after a reload.
@@ -579,7 +581,7 @@ test('an arrow gets bend points to lead it around something, while the scenes st
   const edge = page.locator('.edge').first(); const key = (await edge.getAttribute('data-edge'))!;
   const arrow = page.locator(`.edge[data-edge="${key}"]`);
   const cards = async () => page.locator('.scene-card').evaluateAll(all => all.map(card => (card as HTMLElement).style.cssText).join('|'));
-  const before = await cards(); const line = await arrow.locator('.edge-line').getAttribute('d');
+  const before = await cards(); const line = await arrow.locator('.edge-line:not(.end-screen-line)').getAttribute('d');
   const linePoint = await arrow.locator('.edge-hit').evaluate(element => {
     const path = element as SVGPathElement;
     const point = path.getPointAtLength(path.getTotalLength() / 3).matrixTransform(path.getScreenCTM()!);
@@ -592,20 +594,20 @@ test('an arrow gets bend points to lead it around something, while the scenes st
   await page.mouse.move(linePoint.x, linePoint.y);
   await page.mouse.down();
   await page.mouse.move(linePoint.x, linePoint.y + 100, { steps: 10 });
-  await expect(arrow.locator('.edge-line')).not.toHaveAttribute('d', line!);
+  await expect(arrow.locator('.edge-line:not(.end-screen-line)')).not.toHaveAttribute('d', line!);
   await page.keyboard.press('Escape');
   await page.mouse.up();
-  await expect(arrow.locator('.edge-line')).toHaveAttribute('d', line!);
+  await expect(arrow.locator('.edge-line:not(.end-screen-line)')).toHaveAttribute('d', line!);
 
   // Grab the line directly, even before it is selected.
   await drag(page, linePoint, { x: linePoint.x, y: linePoint.y + 100 });
   await expect(arrow.locator('.edge-bend')).toHaveCount(1);
-  const bent = await arrow.locator('.edge-line').getAttribute('d');
+  const bent = await arrow.locator('.edge-line:not(.end-screen-line)').getAttribute('d');
   expect(bent).not.toBe(line);
   const handle = await center(arrow.locator('.edge-bend'));
   await drag(page, handle, { x: handle.x, y: handle.y + 55 });
   await expect(arrow.locator('.edge-bend')).toHaveCount(1);
-  await expect(arrow.locator('.edge-line')).not.toHaveAttribute('d', bent!);
+  await expect(arrow.locator('.edge-line:not(.end-screen-line)')).not.toHaveAttribute('d', bent!);
   expect(await cards()).toBe(before);
   await saved(page);
   // Kept after a reload.
@@ -628,7 +630,7 @@ test('an arrow can be picked up by its end and moved to another scene; several s
   const target = (await sculpture.boundingBox())!;
   await drag(page, await center(handle), { x: target.x + 30, y: target.y + 20 });
   await saved(page);
-  await expect(page.locator('.edge-line')).toHaveCount(5);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(5);
   await expect(page.locator('[data-edge="music-to-finale"]')).toHaveCount(0);
   // Music → Sculpture now exists; the finale is still reached from Sculpture only.
   await expect(finale).not.toContainText('Rejoin');
@@ -638,13 +640,13 @@ test('an arrow can be picked up by its end and moved to another scene; several s
   const area = (await page.locator('.flow-canvas').boundingBox())!;
   await drag(page, { x: sculptureIn.x - 2, y: sculptureIn.y }, { x: area.x + 40, y: area.y + area.height - 40 });
   await expect(page.getByText('Connection removed. Undo brings it back.')).toBeVisible();
-  expect(await page.locator('.edge-line').count()).toBe(4);
+  expect(await page.locator('.edge-line:not(.end-screen-line)').count()).toBe(4);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.locator('.edge-line')).toHaveCount(5);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(5);
   await page.getByRole('button', { name: 'Redo' }).click();
-  await expect(page.locator('.edge-line')).toHaveCount(4);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(4);
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
-  await expect(page.locator('.edge-line')).toHaveCount(5);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(5);
 
   // Shift-click two scenes, drag one: both move by the same amount. Undo puts both back.
   const before = await Promise.all([music, sculpture].map(item => item.evaluate(element => [parseFloat((element as HTMLElement).style.left), parseFloat((element as HTMLElement).style.top)])));
@@ -976,10 +978,13 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   expect(shrunk).toBeLessThan(grown - 120);
   expect((await prompt.locator('..').boundingBox())!.height).toBeLessThan(shrunk + 2);
   await prompt.fill('A live scene draft');
+  // The selected question has its own panel (board SceneCanvas); back to the scene's fields, which show the same text.
+  if (await page.locator('.scene-props .item-panel-back').count()) await page.locator('.scene-props .item-panel-back').click();
   await expect(page.locator('.scene-props textarea').first()).toHaveValue('A live scene draft');
   const answer = canvas.getByLabel('Answer option 1', { exact: true });
   const originalAnswer = await answer.inputValue();
   await answer.fill('A live answer edit');
+  if (await page.locator('.scene-props .item-panel-back').count()) await page.locator('.scene-props .item-panel-back').click();
   await expect(page.locator('.scene-props').getByLabel('Answer option 1', { exact: true })).toHaveValue('A live answer edit');
   const pages = context.pages().length;
   await scene.getByRole('button', { name: 'Phone', exact: true }).click();
@@ -989,8 +994,7 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   await scene.getByRole('button', { name: 'Shared screen', exact: true }).click();
   const preview = page.getByRole('dialog', { name: 'Preview' });
   const tryScene = page.getByRole('button', { name: /^Try this (scene|question)$/ });
-  const sceneActions = page.getByRole('button', { name: 'Scene actions' });
-  expect((await tryScene.boundingBox())!.height).toBe((await sceneActions.boundingBox())!.height);
+  // Try sits in the canvas tools (the redesign's boards), no longer beside Scene actions in the panel.
   // A question is tried on the test bench, in a new tab, at this scene (a minigame alone opens the practice preview).
   const benchTab = context.waitForEvent('page');
   await tryScene.click();
@@ -1156,7 +1160,7 @@ test('right-clicking a scene or an arrow opens its own menu instead of the brows
   await page.keyboard.press('Escape');
 
   // An arrow: add a scene on it, or remove it.
-  const edges = await page.locator('.edge-line').count();
+  const edges = await page.locator('.edge-line:not(.end-screen-line)').count();
   const hit = page.locator('.edge-hit').first(); const box = (await hit.boundingBox())!;
   const point = await hit.evaluate(path => { const geometry = path as SVGPathElement; const at = geometry.getPointAtLength(geometry.getTotalLength() / 2); const matrix = geometry.getScreenCTM()!; return { x: at.x * matrix.a + matrix.e, y: at.y * matrix.d + matrix.f }; });
   expect(box.width + box.height).toBeGreaterThan(0);
@@ -1164,5 +1168,5 @@ test('right-clicking a scene or an arrow opens its own menu instead of the brows
   const arrow = page.getByRole('menu', { name: 'Arrow actions' });
   await expect(arrow.getByRole('menuitem').first()).toHaveText(/Add a scene on this arrow/);
   await arrow.getByRole('menuitem', { name: /Remove this connection/ }).click();
-  await expect(page.locator('.edge-line')).toHaveCount(edges - 1);
+  await expect(page.locator('.edge-line:not(.end-screen-line)')).toHaveCount(edges - 1);
 });

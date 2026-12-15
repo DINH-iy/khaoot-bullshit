@@ -58,6 +58,9 @@ export function Dialog({ title, sub, tabs, tab, onTab, children, primary, second
   };
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
+      // Only the dialog on top answers Esc and keeps Tab inside (a library picker opened over the mixer).
+      const scrims = document.querySelectorAll('.ui-scrim');
+      if (panel.current && scrims.length > 1 && scrims[scrims.length - 1] !== panel.current.parentElement) return;
       if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); onClose(); return; }
       if (event.key !== 'Tab' || !panel.current) return;
       const focusable = [...panel.current.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])')];

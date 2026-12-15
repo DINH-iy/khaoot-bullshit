@@ -14,7 +14,7 @@ const copy = async (text: string) => { try { await navigator.clipboard.writeText
 
 /**
  * Admin → Device logs: what devices sent by themselves when something went wrong or a game ended, and the
- * server's own unexpected errors. Kept 7 days.
+ * server's own unexpected errors. Kept 30 days.
  */
 export function LogsPanel() {
   const [items, setItems] = useState<LogSummary[]>(); const [error, setError] = useState('');
@@ -27,7 +27,7 @@ export function LogsPanel() {
   const count = (key: Filter) => (items ?? []).filter(item => key === 'problems' ? isProblem(item) : key === 'game_over' ? item.reason === 'game_over' : true).length;
 
   return <>
-    <p className="admin-intro">Phones and screens send what happened on them when something goes wrong, and once when a game ends. The server adds its own errors. Players see none of this. Logs are kept for 7 days.</p>
+    <p className="admin-intro">Phones and screens send what happened on them when something goes wrong, and once when a game ends. The server adds its own errors. Players see none of this. Logs are kept for 30 days.</p>
     {error && <p role="alert" className="error">{error}</p>}
     {!items && !error && <p role="status">Loading logs…</p>}
     {items && <>

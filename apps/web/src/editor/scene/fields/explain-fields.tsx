@@ -17,7 +17,8 @@ type Intro = { text?: string; points?: boolean; picture?: SceneMedia; screenOnly
  * A minigame may leave the text empty: then it shows the game's standard “how to play”
  * (Look & feel → Texts → Minigames). Switching it on shows the points of a round that earns them.
  */
-export function ExplainFields({ definition, stage, onChange }: { definition: Definition; stage: Stage; onChange: (next: Stage, field: string) => void }) {
+export function ExplainFields({ definition, stage, onChange, noToggle = false }: { definition: Definition; stage: Stage; onChange: (next: Stage, field: string) => void;
+  /** In the step panel (the editor strip adds and removes How it works): no switch of its own. */ noToggle?: boolean }) {
   const intro = stage['explain'] as Intro | undefined;
   const [choosing, setChoosing] = useState(false);
   const game = stage.kind === 'minigame' && typeof stage['game'] === 'string' && isMinigameKey(stage['game']) ? stage['game'] : null;
@@ -32,8 +33,8 @@ export function ExplainFields({ definition, stage, onChange }: { definition: Def
   };
   const empty = intro && !game && !intro.text?.trim() && !intro.picture && !(intro.points && stake);
   return <>
-    <label className="choice"><input type="checkbox" checked={Boolean(intro)} onChange={event => onChange(event.target.checked ? { ...stage, explain: stake ? { points: true } : {} } : without(), 'explain')} />
-      <span className="choice-words">{t('explainFirst')}<small>{t('explainFirstHint')}</small></span></label>
+    {!noToggle && <label className="choice"><input type="checkbox" checked={Boolean(intro)} onChange={event => onChange(event.target.checked ? { ...stage, explain: stake ? { points: true } : {} } : without(), 'explain')} />
+      <span className="choice-words">{t('explainFirst')}<small>{t('explainFirstHint')}</small></span></label>}
     {intro && <>
       <label className="choice"><input type="checkbox" checked={Boolean(intro.points)} disabled={!stake && !intro.points} onChange={event => set({ points: event.target.checked }, 'explain-points')} />
         {t('showPoints')}</label>

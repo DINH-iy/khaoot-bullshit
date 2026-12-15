@@ -1,0 +1,71 @@
+/*
+ * The library picker (board MU_picker, parts on MU_parts) on the app's --ui-* colours: a 600 × 720 dialog (head with
+ * the accent square, search, folders with their song rows, the hint at the foot); on a phone a sheet with a tab per
+ * folder and Open library pinned at the bottom. The sequence editor's side list keeps room-extras.css.
+ */
+.ui-dialog.lib-picker { height: min(720px, calc(100dvh - 40px)); max-height: none; overflow: hidden; border-radius: 16px; }
+.ui-scrim.phone:has(> .lib-picker) { align-content: end; }
+.ui-scrim.phone .ui-dialog.lib-picker { height: calc(100dvh - min(70px, 12dvh)); border-radius: 20px 20px 0 0; }
+.lib-picker .ui-dialog-head { align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--ui-border); }
+.lib-picker .ui-dialog-icon { display: grid; place-items: center; align-self: center; width: 32px; height: 32px; border-radius: 9px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.lib-picker .ui-dialog-icon svg { width: 16px; height: 16px; }
+.lib-picker .ui-dialog-titles { gap: 1px; }
+.lib-picker .ui-dialog-titles h2 { font-size: 16px; font-weight: 650; line-height: 1.3; }
+.lib-picker .ui-dialog-titles p { font-size: 12px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-picker .ui-dialog-close { margin: 0; border-radius: 50%; background: var(--ui-soft); color: var(--ui-muted); }
+.lib-picker .ui-dialog-close svg { width: 16px; height: 16px; }
+.ui-scrim .lib-picker .ui-dialog-body { padding: 14px 18px; overflow: hidden; }
+
+.lib-picker .cue-library { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.lib-picker .cue-library-search { flex: none; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 0; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-muted); }
+.lib-picker .cue-library-search:focus-within { box-shadow: inset 0 0 0 1px var(--ui-accent), 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); border-color: transparent; }
+.lib-picker .cue-library-search input { color: var(--ui-text); font-size: 13px; }
+.lib-picker .cue-library-search input::placeholder { color: var(--ui-muted); }
+.lib-picker .cue-library-groups { flex: 1; min-height: 0; max-height: none; display: flex; flex-direction: column; gap: 0; margin: 0 -4px; padding: 0 4px; overflow-y: auto; }
+.lib-picker .cue-library-groups h3 { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); }
+.lib-picker .cue-library-list { gap: 2px; margin: 0; }
+.lib-picker .cue-library-list li { position: relative; display: flex; align-items: center; gap: 0; min-height: 0; height: 44px; margin: 0; padding: 0; border-radius: 9px; background: none; transition: background-color 150ms ease-out; }
+.lib-picker .cue-library-list li:hover { background: var(--ui-hover); }
+.lib-picker .cue-library-list li.is-now { background: var(--ui-accent-soft); }
+.lib-picker .cue-library .cue-library-pick { flex: 1; min-width: 0; height: 44px; min-height: 0; gap: 10px; padding: 0 44px 0 8px; border-radius: 9px; color: var(--ui-text); }
+.lib-picker .cue-library .cue-library-pick:focus-visible { outline: 3px solid color-mix(in srgb, var(--ui-accent) 35%, transparent); outline-offset: -1px; }
+.lib-picker .cue-library-art { width: 30px; height: 30px; border-radius: 7px; background: var(--ui-soft); color: var(--ui-muted); }
+.lib-picker .cue-library-list li.is-now .cue-library-art { background: var(--ui-accent); color: #fff; }
+.lib-picker .cue-library-name { font-size: 13px; font-weight: 600; }
+.lib-picker .cue-library-length { flex: none; font-size: 12px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.lib-picker .cue-library .cue-library-play { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border-radius: 8px; background: none; color: var(--ui-text); transition: transform 100ms cubic-bezier(.2, .8, .2, 1), background-color 150ms ease-out; }
+.lib-picker .cue-library .cue-library-play:hover { background: var(--ui-hover); }
+.lib-picker .cue-library .cue-library-play:active { transform: scale(.96); }
+.lib-picker .cue-library .cue-library-play[aria-pressed=true] { background: none; color: var(--ui-accent-text); }
+.lib-picker .cue-library-hint { flex: none; margin: 0; font-size: 12px; color: var(--ui-muted); }
+/* Loading, failed, nothing found, nothing yet: one centred message (MU_picker's three states). */
+.lib-picker .cue-library-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; font-size: 12px; color: var(--ui-muted); }
+.lib-picker .cue-library-state strong { font-size: 14px; font-weight: 650; color: var(--ui-text); }
+.lib-picker .cue-library-state-art { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--ui-soft); color: var(--ui-muted); }
+.lib-picker .cue-library-state-art.is-danger { background: color-mix(in srgb, var(--ui-danger) 12%, transparent); color: var(--ui-danger); }
+.lib-picker .cue-library-state-button { height: 32px; min-height: 0; padding: 0 12px; border: 0; border-radius: 9px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font: 600 13px/1 var(--ui-font); cursor: pointer; }
+.lib-picker .cue-library-state-button:hover { background: var(--ui-hover); }
+
+/* A phone: the sheet, a tab per folder, 52 px rows with the length under the name. */
+.ui-scrim.phone .lib-picker .ui-dialog-head { padding: 10px 16px; border-bottom: 0; }
+.ui-scrim.phone .lib-picker .ui-dialog-icon { display: none; }
+.ui-scrim.phone .lib-picker .ui-dialog-titles h2 { font-size: 18px; }
+.ui-scrim.phone .lib-picker .ui-dialog-close { width: 34px; height: 34px; }
+.lib-picker .ui-dialog-tabs, .ui-scrim.phone .lib-picker .ui-dialog-tabs { flex-wrap: nowrap; gap: 2px; margin: 0 16px 8px; padding: 2px; overflow-x: auto; border: 0; border-radius: 9px; background: var(--ui-soft); scrollbar-width: none; }
+.lib-picker .ui-dialog-tabs button, .ui-scrim.phone .lib-picker .ui-dialog-tabs button { flex: 1 0 auto; height: 30px; padding: 0 12px; border-radius: 7px; background: none; box-shadow: none; color: var(--ui-muted); font-size: 13px; font-weight: 600; }
+.lib-picker .ui-dialog-tabs button[aria-selected="true"] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.ui-scrim.phone .lib-picker .ui-dialog-body { padding: 4px 12px; }
+.ui-scrim.phone .lib-picker .cue-library-search { margin: 0 4px; height: 38px; }
+.ui-scrim.phone .lib-picker .cue-library-search input { font-size: 16px; }
+.ui-scrim.phone .lib-picker .cue-library-list li { height: 52px; }
+.ui-scrim.phone .lib-picker .cue-library .cue-library-pick { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 1px; align-content: center; height: 52px; padding-right: 52px; text-align: left; }
+.ui-scrim.phone .lib-picker .cue-library-art { grid-row: 1 / 3; width: 34px; height: 34px; }
+.ui-scrim.phone .lib-picker .cue-library-name { font-size: 14px; }
+.ui-scrim.phone .lib-picker .cue-library-length { grid-column: 2; }
+.ui-scrim.phone .lib-picker .cue-library .cue-library-play { right: 8px; top: 8px; width: 36px; height: 36px; }
+.ui-scrim.phone .lib-picker .cue-library .cue-library-play[aria-pressed=true] { background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-panel)); }
+.ui-scrim.phone .lib-picker .ui-dialog-foot { flex-direction: row; align-items: center; gap: 10px; padding: 10px 16px max(30px, env(safe-area-inset-bottom)); border-top: 1px solid var(--ui-border); }
+.ui-scrim.phone .lib-picker .ui-dialog-foot-note { flex: 1; min-width: 0; text-align: left; font-size: 12px; }
+.ui-scrim.phone .lib-picker .ui-dialog-foot > button { flex: none; width: auto; height: 44px; padding: 0 18px; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .lib-picker .cue-library-list li, .lib-picker .cue-library .cue-library-play { transition: none; } }
+.lib-picker .cue-library-search input::-webkit-search-cancel-button { display: none; }

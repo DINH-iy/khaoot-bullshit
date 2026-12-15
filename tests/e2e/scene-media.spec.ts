@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, closeHostFold, openHostFold, removeForkedStyles, yourGames } from './helpers.js';
+import { chooseOption, closeHostFold, openHostFold, removeForkedStyles, yourGames, styleLookOf } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 
@@ -68,15 +68,15 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await clip.getByRole('button', { name: 'Use this clip' }).click();
   await expect(field.getByRole('link', { name: 'Open on YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=M7lc1UVf-VE&t=5');
   await page.getByRole('tab', { name: 'Look & feel' }).click();
-  await page.getByLabel('Change the look of').click();
-  await page.getByRole('option', { name: 'The whole game' }).click();
+  await styleLookOf(page, 'game');
   await page.getByRole('button', { name: 'ASCII Terminal' }).click();
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Question', exact: true }).click();
   await page.getByRole('tab', { name: 'Shapes & background', exact: true }).click();
   await page.getByRole('button', { name: 'Starlight' }).click();
   await expect(page.getByRole('status').filter({ hasText: /made a new style: My ASCII Terminal/ })).toBeVisible();
   await removeForkedStyles(page, test.info().project.use.baseURL!, 'ASCII Terminal');
-  await expect(page.locator('.room-preview.motion-starlight')).toHaveCount(1); // one device at a time in the preview
+  // The Question moment is the game's question scene, one device at a time (the Scene editor's preview).
+  await expect(page.locator('.look-scene .room.motion-starlight')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Texts', exact: true }).click();
   await chooseOption(page.getByLabel('Text language'), 'nl');
   await page.getByRole('searchbox', { name: 'Find a text' }).fill('Join');
@@ -160,7 +160,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await canvas.getByRole('button', { name: /^Add (media|an image, GIF or video)$/ }).click();
   const library = page.getByRole('dialog', { name: 'Media library' });
   await expect(library.getByRole('tab', { name: 'All', exact: true })).toBeVisible();
-  const uploadAction = await library.getByRole('button', { name: 'Upload a file' }).boundingBox();
+  const uploadAction = await library.getByRole('button', { name: 'Choose files' }).boundingBox();
   const youtubeAction = await library.getByRole('button', { name: 'Add YouTube video' }).boundingBox();
   expect(Math.abs(uploadAction!.y - youtubeAction!.y)).toBeLessThan(3);
   await library.locator('input[type=file]').setInputFiles({ name: 'Eiffel tower.png', mimeType: 'image/png', buffer: PNG });
@@ -276,7 +276,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await expect(library.getByRole('complementary', { name: 'Details' }).getByLabel('Credit', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.media-library').analyze()).violations).toEqual([]);
   page.once('dialog', dialog => void dialog.accept());
-  await library.getByRole('button', { name: 'Remove from the library: Eiffel tower.png' }).click();
+  await library.getByRole('button', { name: 'Delete Eiffel tower.png' }).click();
   await expect(library.getByRole('alert')).toContainText('A game still uses this file');
   await library.getByRole('button', { name: 'Close' }).click();
   await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
@@ -366,8 +366,8 @@ test('the Game menu opens the shared media library from the Flow editor', async 
   await page.getByRole('button', { name: /^Game menu/ }).click();
   await page.getByRole('menuitem', { name: 'Media library' }).click();
   await expect(library.getByRole('img', { name: 'Library photo.png' })).toBeVisible();
-  await expect(library.getByRole('button', { name: 'Upload a file' })).toHaveCount(0);
-  await expect(library.getByRole('button', { name: /^Remove / })).toHaveCount(0);
+  await expect(library.getByRole('button', { name: 'Choose files' })).toHaveCount(0);
+  await expect(library.getByRole('button', { name: /^Delete / })).toHaveCount(0);
 });
 
 test('a song plays in one place only: the host screen when no shared screen is connected, and the phones are told to listen', async ({ browser, page, baseURL }) => {
@@ -507,7 +507,7 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await page.getByRole('menuitem', { name: /^Music & sounds/ }).click();
   const settings = page.locator('.music-page');
   // Add songs from the library opens a list of the library's songs; Upload a song… opens the full library.
-  await settings.getByRole('button', { name: 'Add songs from the library' }).click();
+  await settings.getByRole('button', { name: 'Add songs from the library' }).first().click();
   await page.getByRole('dialog', { name: 'Add songs' }).getByRole('button', { name: 'Upload a song…' }).click();
   const library = page.locator('.media-library');
   await library.getByRole('tab', { name: 'From YouTube' }).click();
@@ -531,7 +531,7 @@ test('authors can import audio, trim it, and add the clip to the playlist from t
   await library.getByRole('button', { name: 'Back to library' }).click();
   await expect(library.getByRole('listitem').filter({ hasText: 'Sound source' })).toHaveCount(1);
   await library.getByRole('listitem').filter({ hasText: 'Sound source' }).locator('.media-tile').click();
-  await library.getByRole('button', { name: 'Trim', exact: true }).click();
+  await library.getByRole('button', { name: 'Trim this song', exact: true }).click();
   await expect(library.getByLabel('End (seconds)')).toHaveValue('3');
   await library.getByLabel('Start (seconds)').fill('0.5');
   await library.getByLabel('End (seconds)').fill('2');
@@ -638,7 +638,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   const gameId = new URL(page.url()).searchParams.get('edit')!;
 
   const openSceneMusic = async () => {
-    const music = page.getByRole('group', { name: 'Music during this scene' }).first();
+    const music = page.getByRole('group', { name: 'This scene plays' }).first();
     if (!(await music.isVisible())) await page.locator('.scene-props').getByRole('tab', { name: 'Music' }).click();
     return music;
   };
@@ -653,11 +653,11 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await page.locator('.game-settings-panel').getByRole('tab', { name: 'Music' }).click();
   await page.locator('.game-settings-panel').getByRole('button', { name: 'Open Music & sounds' }).click();
   const musicPage = page.locator('.music-page');
-  const autoplay = musicPage.getByLabel('Autoplay lobby music');
+  const autoplay = musicPage.getByLabel('Autoplay in lobby');
   await expect(autoplay).toBeChecked();
   await autoplay.uncheck();
   // Add songs from the library opens a list of the library's songs; Upload a song… opens the full library.
-  await musicPage.getByRole('button', { name: 'Add songs from the library' }).click();
+  await musicPage.getByRole('button', { name: 'Add songs from the library' }).first().click();
   await page.getByRole('dialog', { name: 'Add songs' }).getByRole('button', { name: 'Upload a song…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add a song' });
   await dialog.locator('input[type=file]').setInputFiles({ name: 'Quiz loop.wav', mimeType: 'audio/wav', buffer: audibleWav(20) });
@@ -681,7 +681,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await expect(authorCue.locator('option:checked')).toHaveText('Round bell');
   const winnerCue = settings.getByRole('combobox', { name: 'Winner sound' });
   await winnerCue.selectOption('library');
-  await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Quiz loop.wav', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Choose a sound' }).getByRole('button', { name: 'Quiz loop.wav', exact: true }).click();
   const cueRow = settings.locator('.round-sound-field').filter({ hasText: 'Winner sound' });
   await cueRow.locator('summary').click();
   await cueRow.getByLabel('Start (s)').fill('2');
@@ -706,9 +706,12 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await expect(mixer).toHaveCount(0);
   // Its own moment sound: the mixer opens on Sounds; each moment follows the game until it is changed.
   await page.locator('.scene-props').getByRole('button', { name: /^Moment sounds/ }).click();
-  await expect(mixer.getByRole('combobox', { name: 'Round end' })).toHaveValue('default');
-  await expect(mixer.getByRole('combobox', { name: 'Round end' }).locator('option:checked')).toHaveText('Same as the game');
+  // Each moment is one line (board MU_mixer): what plays, Change (the list) and ▶.
+  const moment = (name: string) => mixer.locator('.round-sound-field').filter({ hasText: name });
+  await expect(moment('Round end').locator('.round-sound-same')).toHaveText('Same as the game · Round bell');
+  await moment('Scene starts').getByRole('button', { name: /^Change/ }).click();
   await mixer.getByRole('combobox', { name: 'Scene starts' }).selectOption('ding');
+  await expect(moment('Scene starts').locator('.round-sound-same')).toHaveText('Ding');
   await mixer.screenshot({ path: testInfo.outputPath('scene-moment-sounds.png') });
   // The moment sounds are a track on the timeline too: the scene's own at the start, the game's at the round end.
   await mixer.getByRole('tab', { name: 'Tracks' }).click();
@@ -718,7 +721,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await expect(cueTrack.getByRole('button', { name: /^Round end: Round bell \(the game’s\)/ })).toBeVisible();
   await mixer.screenshot({ path: testInfo.outputPath('scene-moment-track.png') });
   await cueTrack.getByRole('button', { name: /^Scene starts/ }).click();
-  await expect(mixer.getByRole('combobox', { name: 'Scene starts' })).toHaveValue('ding');
+  await expect(moment('Scene starts').locator('.round-sound-same')).toHaveText('Ding');
   await mixer.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.locator('.scene-props').getByRole('button', { name: /^Moment sounds/ })).toContainText('1 own sound');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });

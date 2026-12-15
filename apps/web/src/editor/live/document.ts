@@ -1,4 +1,4 @@
-import { autoLayout, BEND, GROUP, isBendKey, isGroupKey, uniqueKey, withSourceNodes, type Definition, type Positions } from '../model.js';
+import { autoLayout, BEND, END_SCREEN, GROUP, isBendKey, isGroupKey, uniqueKey, withSourceNodes, type Definition, type Positions } from '../model.js';
 import { merge3, same } from './merge.js';
 
 // The editor's state (a game and where its cards sit) as the one document the
@@ -10,9 +10,9 @@ export type Doc = Definition & { editor?: { positions?: Positions } };
 
 export function toDoc(snapshot: Snapshot): Doc {
   const keys = new Set(snapshot.definition.nodes.map(node => node.key));
-  // Cards of existing scenes, bend points of existing arrows, and the groups of existing scenes.
+  // Cards of existing scenes, the end screen's card once moved, bend points of existing arrows, and the groups of existing scenes.
   const edges = new Set(snapshot.definition.edges.map(edge => edge.key));
-  const kept = (key: string) => keys.has(key) || (isBendKey(key) && edges.has(key.slice(BEND.length, key.lastIndexOf('--')))) || (isGroupKey(key) && keys.has(key.slice(GROUP.length)));
+  const kept = (key: string) => keys.has(key) || key === END_SCREEN || (isBendKey(key) && edges.has(key.slice(BEND.length, key.lastIndexOf('--')))) || (isGroupKey(key) && keys.has(key.slice(GROUP.length)));
   return { ...snapshot.definition, editor: { positions: Object.fromEntries(Object.entries(snapshot.positions).filter(([key]) => kept(key))) } };
 }
 export function fromDoc(doc: Doc): Snapshot {

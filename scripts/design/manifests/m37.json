@@ -1657,5 +1657,418 @@
    "host|click:Next",
    "host|wait:1500"
   ]
+ },
+ {
+  "board": "ST_editor",
+  "name": "ST_editor-empty",
+  "frame": [
+   0,
+   36,
+   1440,
+   900
+  ],
+  "on": "made",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "mm",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     },
+     {
+      "id": "ls",
+      "type": "quiz",
+      "question": "Living Sculpture",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": "Yes"
+     },
+     {
+      "id": "finale",
+      "type": "scoreboard",
+      "title": "Shared finale"
+     }
+    ]
+   }
+  },
+  "scene": 1,
+  "do": []
+ },
+ {
+  "board": "ST_editor",
+  "name": "ST_editor-menu",
+  "frame": [
+   1480,
+   36,
+   1440,
+   900
+  ],
+  "on": "made",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "mm",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "before": {
+       "title": true
+      },
+      "after": {
+       "right": true
+      },
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     },
+     {
+      "id": "ls",
+      "type": "quiz",
+      "question": "Living Sculpture",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": "Yes"
+     },
+     {
+      "id": "finale",
+      "type": "scoreboard",
+      "title": "Shared finale"
+     }
+    ]
+   }
+  },
+  "scene": 1,
+  "do": [
+   "label:Add a step after the reveal",
+   "hover:.step-menu .step-menu-item:nth-of-type(4)"
+  ]
+ },
+ {
+  "board": "ST_editor",
+  "name": "ST_editor-right",
+  "frame": [
+   2960,
+   36,
+   1440,
+   900
+  ],
+  "on": "made",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "mm",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "before": {
+       "title": true
+      },
+      "after": {
+       "right": true,
+       "leader": true
+      },
+      "explain": "Pick the right year before the time runs out.",
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     },
+     {
+      "id": "ls",
+      "type": "quiz",
+      "question": "Living Sculpture",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": "Yes"
+     },
+     {
+      "id": "finale",
+      "type": "scoreboard",
+      "title": "Shared finale"
+     }
+    ]
+   }
+  },
+  "scene": 1,
+  "do": [
+   "click:Who got it right"
+  ]
+ },
+ {
+  "board": "ST_editor",
+  "name": "ST_editor-title",
+  "frame": [
+   4440,
+   36,
+   1440,
+   900
+  ],
+  "on": "made",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "mm",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "before": {
+       "title": true
+      },
+      "after": {
+       "right": true,
+       "leader": true
+      },
+      "explain": "Pick the right year before the time runs out.",
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     },
+     {
+      "id": "ls",
+      "type": "quiz",
+      "question": "Living Sculpture",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": "Yes"
+     },
+     {
+      "id": "finale",
+      "type": "scoreboard",
+      "title": "Shared finale"
+     }
+    ]
+   }
+  },
+  "scene": 1,
+  "do": [
+   "click:Title card"
+  ]
+ },
+ {
+  "board": "ST_editor",
+  "name": "ST_editor-pright",
+  "frame": [
+   5920,
+   36,
+   390,
+   844
+  ],
+  "on": "made",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "mm",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "before": {
+       "title": true
+      },
+      "after": {
+       "right": true,
+       "leader": true
+      },
+      "explain": "Pick the right year before the time runs out.",
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     },
+     {
+      "id": "ls",
+      "type": "quiz",
+      "question": "Living Sculpture",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": "Yes"
+     },
+     {
+      "id": "finale",
+      "type": "scoreboard",
+      "title": "Shared finale"
+     }
+    ]
+   }
+  },
+  "scene": 1,
+  "do": [
+   "click:Who got it right"
+  ]
+ },
+ {
+  "board": "ST_editor",
+  "name": "ST_editor-psheet",
+  "frame": [
+   6360,
+   36,
+   390,
+   844
+  ],
+  "on": "made",
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "mm",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "after": {
+       "right": true,
+       "leader": true
+      },
+      "explain": "Pick the right year before the time runs out.",
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     },
+     {
+      "id": "ls",
+      "type": "quiz",
+      "question": "Living Sculpture",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": "Yes"
+     },
+     {
+      "id": "finale",
+      "type": "scoreboard",
+      "title": "Shared finale"
+     }
+    ]
+   }
+  },
+  "scene": 1,
+  "do": [
+   "click:How it works",
+   "label:Add a step before the question"
+  ]
  }
 ]

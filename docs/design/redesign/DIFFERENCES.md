@@ -42,12 +42,25 @@ Reasons used below:
 |---|---|---|---|
 | Stage | Only the dashed *Add an image, GIF or video* | The panel keeps its own *Add media* too | The panel's button is the keyboard's way to it. |
 | Stage, kind of round | The kicker right over the question | Top centre of the stage | The question can be moved by hand; the kicker has a fixed place. |
-| Media library | Durations on song and video tiles (“0:45”), “from YouTube”, “standard” | The kind and the size; a *GIF* badge | No data: the library does not keep a file's length or where it came from. |
-| Media library | A drawing on every tile | The picture itself; videos on a coloured tile with an icon; songs on a soft accent tile with the accent note square of the host's Music tab | App behaviour: you see the file. Songs follow the host's Music tab (owner, 14 Dec 2026). |
-| Media library › drop row | *Upload a file* only | Also *Add YouTube video* (a scene) and the switch *Place pictures freely on the slide* | App behaviour: a scene can show a YouTube clip, and a picture can go on the slide by hand. |
-| Media library › details | *Use this*, *Remove from the library* | Also *Audio player*, *Crop* / *Cut clip* and *Trim* for the chosen file | App behaviour: these were on every row before. |
-| Media library › *Used in* | “Music Mayhem · question 4” | The games that use the file | No data: the library knows the games, not the scenes. |
-| Media library on a phone | *Cancel* as words; no search | ✕; a search field under the chips | No underlined or word-only buttons (owner's rule); search is how a long library is used on a phone. |
+| Scene Music tab (MU_scene) › top | Only the tab: the scene's name and “Question · tab Music” | The scene's header, tabs and the mode as a line (*Its own song*) above the tab | The inspector's own header (another screen's board); the panel is compared from *This scene plays* down. |
+| Scene Music tab › playlist, quieter, silence | The line, then *Moment sounds · same as the game* | The line, then the *Mixer…* and *Moment sounds* rows (as with its own song) | App behaviour: these scenes can have sound tracks and their own mix too; the mixer must stay reachable. |
+| Scene Music tab › own song | “ABBA · 3:50 · starts at 1:02” | The length and where the clip starts | No data: library files have no artist. |
+| Scene Music tab › phone | A sheet with *Saved with the scene* and *Done* | The tab inside the phone editor's scene page | The phone editor's layout (not this tab). |
+| Music & sounds (MU_page) › songs | “ABBA · 3:50” | The length only | No data: library files have no artist. |
+| Music & sounds › moment sounds | A list per moment (five moments) | The mixer's compact line: the sound's name, *Change* (opens the list), ▶; seven moments (also *Before the scoreboard*, *End screen*), a library sound's *Trim cue* under its row | Owner, 15 Dec 2026: the same line as the mixer's Sounds tab; the extra moments and the trim are the Room settings control's. |
+| Music & sounds › phone *Moments* | Each moment's choice as a line under its name, with ⋯ | The same compact line as the desktop (name, *Change*, ▶) | Owner, 15 Dec 2026 (see the row above). |
+| Music & sounds › phone *Music* | *Shuffle Off ›*, *Fade between songs On ›* | Switches (also *Autoplay in lobby*); *Mixer* says *Game playlist* | App behaviour: one tap to change; the playlist's mixer has no volume of its own. |
+| Music & sounds › sound sets | “24 songs”, “9 sounds” | “N sounds” | No data: the library does not know a song from a sound. |
+| Music & sounds › empty playlist | The empty box | The same, and *Shuffle* and *Fade between songs* are greyed | App behaviour: they need two songs. |
+| Media library (MU_library) | *choose files* as accent words in the drop row | *Choose files* as a small accent button | No underlined or word-only buttons (owner's rule). |
+| Media library › drop row | The sentence only | Also *Add YouTube video* (a scene) and the switch *Place pictures freely on the slide* | App behaviour: a scene can show a YouTube clip, and a picture can go on the slide by hand. |
+| Media library › tiles | Name only | Also a *GIF* badge, and a ✓ on the file already in this scene | App behaviour: a GIF plays where a picture is still; a picker says what the scene has now. |
+| Media library › details | A song's card; *Trim this song*, *Delete* | Pictures and videos show the file on top of the card; *Use this* when picking; *Crop* / *Cut clip* for a scene; *Download* for a spreadsheet; a × on each tag | App behaviour: these were there before; a tag can be taken off. |
+| Media library › *Used in* | “Pub Quiz Night · Scene 3” | The games that use the file | No data: the library knows the games, not the scenes. |
+| Media library on a phone | No search; ▶ on every row; “+ 40 more files · 1.9 GB of 4 GB”; *Upload* alone in the foot | A search field under All · Pictures · Songs; ▶ only on songs; every file, then the space used; *Camera* and *From YouTube* as icons next to *Upload* (and *Use this* when picking) | Search is how a long library is used on a phone; a picture has nothing to play; taking a photo and importing from YouTube worked on a phone before. |
+| Library picker (MU_picker) on a phone | No search; ⋯ on every row; *Open library* in the foot | A search field under the folder tabs (a search shows every folder); no ⋯; *Open library* only in the editor (the host room has no media library: the foot says *Tap a sound to use it*) | Search is how a long library is used on a phone; a picker row has nothing more to do than pick or listen. |
+| Library picker › title | *Add a track* | *Add a track* from the mixer; *Choose a sound* for a moment sound | App behaviour: the same picker chooses a moment sound. |
+| Library picker › no folders | Every row under a folder title | Songs without a folder under *Not in a folder* (no title when no song has a folder) | No data: a song need not be in a folder. |
 | Try this scene | *Restart* and “3 sample players answer too” in the foot; ‹ Question 4 of 8 › steps through the game | *Restart* under the answer on the phone; no sample players; the arrows step through the scene's parts | No data: practice has no sample players; a scene with one part has nothing to step through. |
 | Try this scene › minigame | Both devices | One device at a time (it starts at once) | App behaviour: a minigame's shared screen is a live view of its own. |
 | Languages › Add a language | French, Spanish, Italian… | The app's four languages | No data: phones, texts and translations exist for English, Dutch, German and Romanian only. |
@@ -413,6 +426,8 @@ Reasons used below:
 
 ## 16 Mixer
 
+Restyled to MU_mixer (page 36, `scripts/design/manifests/m36mix.json`: clip selected, point dragged, solo, Sounds tab, dark, phone). The rows below hold for both boards.
+
 | Where | The board | The app | Why |
 |---|---|---|---|
 | Scene song, selected clip | *Starts at* 0:31.0 as a number | *Starts at* and *Ends at* as moments (Scene opens, Question starts, Reveal / Answers close, Reveal, Next scene) | Owner, 14 Dec 2026: the scene song snaps to a moment so it follows the real moment in the room; other clips keep fixed seconds. |
@@ -420,6 +435,12 @@ Reasons used below:
 | Playlist track | “Playlist · Party mix”, “Party mix (24 songs)” | “Playlist”, “Game playlist (N songs)”, the first song's waveform | No data: a game playlist has no name. |
 | Moments | Fixed places (0:31, 1:34, 2:04) | From the scene's timer (get-ready countdown, timer, reveal 6 s later); labels close together go up a row | Content: the board's times are samples. |
 | Sounds tab | *Upload audio…* in the header | Upload is in each sound's list (*Upload…*), as in Room settings | App behaviour: an upload belongs to one sound. |
+| Moment sounds track (MU_mixer) | **M**, **S** and a volume (90%) | **S** and *Change…* (phone: **S** only) | App behaviour: the moment sounds have no volume or mute of their own; *Change…* opens the Sounds tab where they are chosen. |
+| Moment sounds chips (MU_mixer) | Opens, Countdown, Round end, Reveal (a game's sound in a plain outline) | The chosen sound's name; a game's sound in a dashed outline | App behaviour: the chip names what plays; dashed matches the Sounds tab's *Same as the game*. |
+| Sounds tab (MU_mixer) | Five moments | Seven (also *Scoreboard*, *End screen*), each the board's line (*Same as the game · …* or the scene's own sound, *Change*, ▶); a library sound keeps its *Trim cue* next to it | New moments (Before the scoreboard and Before the end screen, owner 15 Dec); trimming needs a place. |
+| Selected scene song (MU_mixer) | *Starts at* / *Ends at* as seconds | Moments (see the first row) | Owner, 14 Dec 2026. |
+| Phone (MU_mixer) | Full screen, no Reset or foot line; *Done* in the clip strip | A sheet with the dialog's own foot (*Reset*, *Done*); the strip has *Starts at*, *Length* and *More…*; each head keeps its volume slider and the zoom buttons stay | App behaviour: the shared phone dialog; the volume and zoom must stay reachable on a phone. |
+| Clip names (MU_mixer) | “Dancing Queen · chorus” | The file's name without its extension | No data: clips have no names of their own. |
 | Game playlist mixer | The scene's tracks | The playlist's songs as one track, no moments or sound tracks | App behaviour: the playlist plays between and under scenes, it has no moments of its own. |
 
 ## 29 Test bench
@@ -445,3 +466,8 @@ Reasons used below:
 | Kickers and counts | “Round 2 · Music”, “Scene 4 of 12”, “Quiz · Q4” | The game's real round, scene number and count (the count only when the way to the end is certain) | No data: the room shows where the game really is. |
 | How it works and Scoreboard after the reveal | The step dots on the phone | Only the shared screen gets the side's step dots over them | They are the existing screens (STv_explain, RTv_scores); the phone keeps its own head. |
 | Players and points in the check | 6 players, 3,400 pts, answer times 1.8–4.8 s | The check room's 9 players, flat 10-point answers | No data: the check plays a real round. |
+| Editor strip (ST_editor), sample players | Letter circles (S, M, J…) and 6 players, Tom with +8 | The room's own avatars; a sample player with 0 points is not among *Who got it right* | App behaviour: the canvas draws the step as the room does; nobody scored 0 and got it right. |
+| Editor strip, Results look | “Results look · Birthday” with its swatch | “Results look” and a neutral swatch; *Change* opens the scene's Results screen | No data: the check game has no Results look of its own; the name of a look is not stored with the scene. |
+| Editor strip, canvas while a step is chosen | Only *Shared screen / Phone* and *Try from this step* | The same tools; *Screen / Intro / Results*, *Position*, grid, *Example* and *Game preview* hide while a step shows. *Try* keeps its name (*Try this question*) | App behaviour: those tools edit the scene, not the step; trying starts the scene, so it is named after it. |
+| Editor strip on a phone | Preview, strip, panel | The canvas tools (*Screen / Phone*, *Try it*) stay between the strip and the panel | App behaviour: the phone keeps its way to switch device and try the scene. |
+| Editor strip, How it works | “QUIZ · Q4” over a centred *How it works* with the step dots | The scene's Intro screen as the canvas already draws it (its chip line and “1 of 2 ready”) | Reuse: How it works is the existing STv_explain screen. |

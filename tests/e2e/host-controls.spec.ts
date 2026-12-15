@@ -54,7 +54,8 @@ async function answerFirst(host: Page, phone: Page) {
   await expect(phone.getByText('Your answer is in!')).toBeVisible();
   await expect(host.locator('.hr-answered strong', { hasText: '1 of 1 answered' })).toBeVisible();
 }
-const toast = (host: Page) => host.locator('.hr-toasts');
+// The host's toasts are the app's toast stack (ui/toasts.tsx), bottom right on a desktop.
+const toast = (host: Page) => host.locator('.ui-toast-stack');
 const heading = (host: Page) => host.locator('.hr-heading');
 const nowRow = (host: Page) => host.locator('.hr-order-row.is-now .hr-order-num');
 
