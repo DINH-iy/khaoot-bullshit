@@ -40,13 +40,25 @@ export function scoresCue(state: RoomSnapshot): EventCueChoice | undefined {
   return mine !== undefined && mine !== 'default' ? mine : state.settings.eventCues?.scores;
 }
 
+/** The Winner moment's sound (the game ending, the end screen coming up): the last scene's own choice, else the game's. */
+export function winnerCue(state: RoomSnapshot): EventCueChoice | undefined {
+  const mine = state.view.music?.scene.cues?.winner;
+  return mine !== undefined && mine !== 'default' ? mine : state.settings.eventCues?.winner;
+}
+
+/** What waits for a sound now: the scoreboard on screen, or the end screen once the game has finished (`finale`). */
+export function holdKey(state: RoomSnapshot): string | null {
+  return state.view.status === 'FINISHED' ? 'finale' : scoreboardKey(state.view.stage);
+}
+
 /**
- * Whether the scoreboard that just came up still waits for its sound. Only a scoreboard that comes up while this screen
+ * Whether the scoreboard that just came up (or the end screen, owner 15 Dec 2026: it waits for the Winner sound the
+ * author chose; the standard fanfare does not hold it) still waits for its sound. Only a scoreboard that comes up while this screen
  * watches waits (one already showing when the page opens shows at once, as no sound plays for it either).
  */
 export function useScoreHold(state: RoomSnapshot | null | undefined): boolean {
-  const key = state ? scoreboardKey(state.view.stage) : null;
-  const seconds = state && state.settings.eventSounds !== false && state.view.status === 'RUNNING' ? holdSeconds(scoresCue(state)) : 0;
+  const key = state ? holdKey(state) : null;
+  const seconds = !state || state.settings.eventSounds === false ? 0 : state.view.status === 'RUNNING' ? holdSeconds(scoresCue(state)) : state.view.status === 'FINISHED' ? holdSeconds(winnerCue(state)) : 0;
   const seen = useRef<string | null | undefined>(undefined);
   const [held, setHeld] = useState<string | null>(null);
   useEffect(() => {

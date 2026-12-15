@@ -14,7 +14,7 @@ import './room-extras.css';
 /** The six tabs of the room settings (boards HostRoomSettings*). */
 export type RoomSettingsPart = 'game' | 'sound' | 'host' | 'waiting' | 'joining' | 'room';
 type Settings = RoomSnapshot['settings'];
-type Changeable = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks' | 'saveOnTap' | 'chat' | 'reactionLimit'
+type Changeable = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks' | 'captainsHint' | 'saveOnTap' | 'chat' | 'reactionLimit'
   | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'eventCues' | 'keepOpen'
   | 'autoRevealSeconds' | 'sideGames' | 'chips' | 'openInvites' | 'signup' | 'reclaimApproval' | 'testBench';
 
@@ -67,6 +67,7 @@ export function RoomSettings({ state, sessionId, onError, onSaved, part, actions
         {!closeLocked && <SettingRow sub label={t('autoCloseWait')}><Stepper small label={t('autoCloseWait')} value={shown.autoCloseSeconds} unit="s" min={1} max={30} disabled={off} onChange={value => change('autoCloseSeconds', value)} /></SettingRow>}
       </SettingToggle>
       <SettingToggle label={t('looks')} hint={t('looksSub')} checked={shown.confirmLooks} disabled={off} onChange={value => change('confirmLooks', value)} />
+      <SettingToggle label={t('captainsHint')} hint={t('captainsHintSub')} checked={shown.captainsHint !== false} disabled={off} onChange={value => change('captainsHint', value)} />
     </>;
   } else if (part === 'sound') {
     rows = <>

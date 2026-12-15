@@ -125,7 +125,7 @@ export const RoomSnapshotSchema = z.object({
   birthdayVote: z.object({ voted: z.boolean(), ready: z.boolean() }).strict().optional(),
   hostPhone: z.boolean().optional(), hostPhonePlayerId: GameIdSchema.nullable().optional(),
   players: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40), connected: z.boolean(), look: PlayerLookSchema, canBan: z.boolean().optional() }).strict()),
-  settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), getReadySeconds: z.number().int().optional(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
+  settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), captainsHint: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), getReadySeconds: z.number().int().optional(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
     // A tap on an answer saves it (absent on older servers: off).
     saveOnTap: z.boolean().optional(),
     // The host shows the scores now, between rounds: the shared screen and phones show the scoreboard until Next.
@@ -189,6 +189,8 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   openInvites: z.number().int().min(1).max(MAX_OPEN_INVITES),
   // `confirmLooks`: players confirm a new look before it is used (off: used as soon as it is chosen).
   confirmLooks: z.boolean(),
+  // `captainsHint`: in a captains' round the shared screen says only captains answer (off: the host tells the room).
+  captainsHint: z.boolean(),
   // `saveOnTap`: a tap on an answer saves it at once; the player can change it until the round closes (off: Save answer button).
   saveOnTap: z.boolean(),
   // `quickTimeSeconds`: what the host's quick time button adds to a round.

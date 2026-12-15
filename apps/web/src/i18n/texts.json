@@ -28838,6 +28838,9 @@
       "de": "Wer bereit ist",
       "ro": "Cine e gata"
     },
+    "room-extras.winnerHold": {
+      "en": "And the winner is…"
+    },
     "room-extras.you": {
       "en": " (you)",
       "nl": " (jij)",
@@ -29035,6 +29038,12 @@
       "nl": "A break starts when enough players agree.",
       "de": "A break starts when enough players agree.",
       "ro": "A break starts when enough players agree."
+    },
+    "room-settings.captainsHint": {
+      "en": "Captains line on the screen"
+    },
+    "room-settings.captainsHintSub": {
+      "en": "In a captains’ round, the shared screen says only captains answer"
     },
     "room-settings.chatSub": {
       "en": "Players write to the room, their team or one person.",

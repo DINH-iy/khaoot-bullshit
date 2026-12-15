@@ -693,7 +693,7 @@ export function RoomScreen() {
       {/* How it works as a scene's last step before the question keeps the side chip and step dots (page 37, note 7). */}
       {explainScreen && stage.sceneSteps && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
       {explaining && <div ref={explanationRef}><ExplainPanel state={state} stage={stage} disabled={disabled} send={command} board={explainPhone || explainScreen} /></div>}
-      {boardScreen && captainRound(stage) && <p className="q-captains-hint"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p>}
+      {boardScreen && captainRound(stage) && state.settings.captainsHint !== false && <p className="q-captains-hint"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p>}
       {!forming && !explaining && <><div ref={answersRef} className="answers-slot">{quietHead && captainRound(stage) && <TeamBanner stage={stage} players={state.players} selfId={state.selfPlayerId} />}{role !== 'player' && stage.input?.kind === 'number' && !stage.revealed && <NumberScreen input={stage.input} />}{role !== 'player' && stage.input && stage.input.kind !== 'text' && stage.input.kind !== 'media' && stage.input.kind !== 'number' && !stage.revealed && <OptionsBoard input={stage.input} route={stage.kind === 'route'} counts={stage.route?.counts ?? null} fit={Boolean(question)} />}
       {boardScreen && stage.input?.kind === 'order' && <p className="q-seats-hint">{r('orderHint')}</p>}
       {boardScreen && stage.input?.kind === 'number' && <p className="q-seats-hint">{translate('question', 'screenNumberHint')}</p>}
@@ -790,12 +790,12 @@ export function RoomScreen() {
       {showingScene && role === 'player' && <SlideImages images={stage.slideImages} responsive />}
     </section>}
     {role !== 'display' && <WheelBadge wheel={state.view.wheel} />}
-    {state.view.status === 'FINISHED' && <div ref={finaleRef}><FinaleShow state={state} clockOffset={room.clockOffset} /></div>}
+    {state.view.status === 'FINISHED' && !scoresHeld && <div ref={finaleRef}><FinaleShow state={state} clockOffset={room.clockOffset} /></div>}
     {/* Phones keep the scores one tap away (the dock). The shared screen shows them with the results of a round, at scoreboard scenes and at the end: nothing it does not need. */}
     {/* At the end a phone shows its own result and the awards (board RPhone_finale); the final scores are behind Scores in the dock. */}
     {screenLike && stage && scoreboardStep(sceneStep) && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
-    {scoreMoment && canSeeScores && scoresHeld && <div className="score-hold" role="status"><span className="score-hold-drum" aria-hidden="true"><Icon name="drum" /></span>
-      <p>{translate('room-extras', 'scoreHold')}</p></div>}
+    {scoresHeld && (state.view.status === 'FINISHED' || (scoreMoment && canSeeScores)) && <div className="score-hold" role="status"><span className="score-hold-drum" aria-hidden="true"><Icon name="drum" /></span>
+      <p>{translate('room-extras', state.view.status === 'FINISHED' ? 'winnerHold' : 'scoreHold')}</p></div>}
     {scoreMoment && canSeeScores && !scoresHeld && !(role === 'player' && finaleShown(state) && !state.arcade) && <div ref={scoresRef}><Scoreboard state={state} disabled={disabled} send={command}
       onScreen={screenLike && scoresNow} correct={!hostLayout}
       reactions={scoreBubbles && role !== 'player' && state.settings.reactions ? room.reactions : undefined} /></div>}
