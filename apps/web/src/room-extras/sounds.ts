@@ -1,5 +1,5 @@
 import { COUNTDOWN_SOUND_SECONDS, EVENT_CUE_MAX_SECONDS, SOUND_MAX_SECONDS, type BuiltinSound, type EventCueSettings, type Sound } from '@party/contracts';
-import { activeSoundContext, unlockSound } from './celebrate.js';
+import { whenSoundReady } from './celebrate.js';
 
 // The soundboard's sounds on the screen that plays them. Built-in sounds are made here with the Web Audio
 // API (no files); a game's own sounds are songs from its media library, cut off after SOUND_MAX_SECONDS.
@@ -40,7 +40,7 @@ const SYNTH: Record<BuiltinSound, (audio: AudioContext, start: number) => void> 
 let playing: HTMLAudioElement | null = null;
 /** A sound file at an address: a team's own sound, uploaded in the room. */
 export type UrlSound = { kind: 'url'; url: string };
-/** Plays a sound here. Returns false when this browser does not allow sound yet (no tap on the page so far). */
+/** Plays a sound here (a built-in one as soon as this browser allows sound). */
 export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS, start = 0): boolean {
   if (sound.kind === 'media' || sound.kind === 'url') {
     playing?.pause();
@@ -54,9 +54,8 @@ export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS, 
     void element.play().catch(clear);
     return true;
   }
-  unlockSound();
-  const audio = activeSoundContext(); if (!audio) return false;
-  SYNTH[sound.name](audio, audio.currentTime + 0.02);
+  const synth = SYNTH[sound.name];
+  whenSoundReady(audio => synth(audio, audio.currentTime + 0.02));
   return true;
 }
 
@@ -77,9 +76,7 @@ const CUES: Record<EventCue, (audio: AudioContext, start: number) => void> = {
   winner: (audio, start) => SYNTH.fanfare(audio, start),
 };
 export function playCue(cue: EventCue) {
-  unlockSound();
-  const audio = activeSoundContext(); if (!audio) return;
-  CUES[cue](audio, audio.currentTime + 0.02);
+  whenSoundReady(audio => CUES[cue](audio, audio.currentTime + 0.02));
 }
 
 /** Sound lists the room sends with its music: a folder cue plays one of its songs at random. */

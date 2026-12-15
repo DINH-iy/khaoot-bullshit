@@ -10,6 +10,16 @@ let audio: AudioContext | null = null;
 /** Phones only allow sound after a tap: the first tap anywhere prepares it. */
 export function unlockSound() { try { audio ??= new AudioContext(); if (audio.state === 'suspended') void audio.resume().catch(() => {}); } catch { audio = null; } }
 export const activeSoundContext = () => audio?.state === 'running' && soundOn() ? audio : null;
+/**
+ * Plays on the sound context once it runs. A new context can still be starting (Firefox starts it a moment after a
+ * resume, where Chrome starts it at once): the sound waits for that instead of being dropped.
+ */
+export function whenSoundReady(play: (context: AudioContext) => void) {
+  unlockSound(); const context = audio;
+  if (!context || !soundOn()) return;
+  if (context.state === 'running') { play(context); return; }
+  void context.resume().then(() => { if (context.state === 'running') play(context); }, () => {});
+}
 /** A short rising chime, made on the phone (no sound files): bigger wins ring a little longer. */
 export function playChime(strength: number, effect: SoundEffect = 'chime') {
   if (!soundOn() || !audio || audio.state !== 'running') return;

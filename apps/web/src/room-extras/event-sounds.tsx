@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { COUNTDOWN_SOUND_SECONDS, countdownTicks, type EventCueSettings, type RoomSnapshot } from '@party/contracts';
 import { playEventCue } from './sounds.js';
+import { unlockSound } from './celebrate.js';
 import { scoreboardKey, scoresCue } from './score-hold.js';
 
 /**
@@ -21,6 +22,14 @@ export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: nu
   const reveal = ownReveal ?? state.settings.eventCues?.reveal ?? (revealSound === 'soft' ? 'default' : revealSound);
   const folderList = useRef(folders); folderList.current = folders;
   const seen = useRef<{ stage?: string | undefined; status?: string | undefined; revealed?: boolean; game?: string | undefined; ticked: Set<string> }>({ ticked: new Set() });
+  // The first click or key here (or on the test bench around this screen) prepares the sound, so the first cue is ready.
+  useEffect(() => {
+    const pages: Document[] = [document];
+    try { if (window.parent !== window && window.parent.document) pages.push(window.parent.document); } catch { /* another site */ }
+    const prepare = () => unlockSound();
+    for (const page of pages) for (const type of ['pointerdown', 'keydown'] as const) page.addEventListener(type, prepare, { capture: true });
+    return () => { for (const page of pages) for (const type of ['pointerdown', 'keydown'] as const) page.removeEventListener(type, prepare, { capture: true }); };
+  }, []);
   // Round end, reveal and winner: when the state changes, not when a screen first loads it.
   useEffect(() => {
     const before = seen.current; const status = state.view.status;
