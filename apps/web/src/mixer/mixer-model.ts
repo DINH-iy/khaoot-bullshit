@@ -1,11 +1,11 @@
-import { musicMixDefaults, type MusicMix, type PublicMusic, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
+import { musicMixDefaults, type EventCueChoice, type EventCueSettings, type MusicMix, type PublicMusic, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
 
 /**
  * The mixer's model (step 6.5): what a scene's music looks like as tracks on one timeline, and how an edit is written
  * back. The timeline counts seconds from the scene opening.
  */
 export type MomentKey = 'scene' | 'question' | 'closed' | 'reveal';
-export type Moments = Record<MomentKey, number> & { end: number };
+export type Moments = Record<MomentKey, number> & { end: number; /** The scene has a timer (its last five seconds tick). */ timed?: boolean };
 export const MOMENT_KEYS = ['scene', 'question', 'closed', 'reveal'] as const;
 /** In the mixer the reveal comes this long after the answers close (in the room it is the host's moment). */
 export const REVEAL_AFTER = 6;
@@ -19,7 +19,34 @@ export function sceneMoments(countdownSeconds: number, timerSeconds: number | nu
   const question = Math.max(0, countdownSeconds);
   const closed = question + (timerSeconds ?? 30);
   const reveal = closed + REVEAL_AFTER;
-  return { scene: 0, question, closed, reveal, end: reveal + 20 };
+  return { scene: 0, question, closed, reveal, end: reveal + 20, ...(timerSeconds ? { timed: true } : {}) };
+}
+
+/** The game's (or room's) moment sounds as they play: the older reveal setting still counts where the reveal has none. */
+export function gameMomentCues(cues: EventCueSettings | undefined, revealSound: string | undefined): EventCueSettings {
+  const reveal = cues?.reveal ?? (revealSound === 'percussion' || revealSound === 'off' ? revealSound : undefined);
+  return { ...cues, ...(reveal ? { reveal } : {}) };
+}
+/** A moment sound on the mixer's timeline: where it falls, what plays, and whether it is the scene's own or the game's. */
+export type MomentCue = { cue: 'open' | 'tick' | 'end' | 'reveal'; at: number; length: number; times: number[]; choice: EventCueChoice; own: boolean };
+/**
+ * The moment sounds as a track (owner, 14 Dec 2026): the scene's own choice, else the game's, at its moment — the scene
+ * start, each of a timed round's last five seconds, the answers closing and the reveal. A silent moment has no clip; the
+ * winner's sound plays at the game's end, not in a scene.
+ */
+export function momentCues(own: EventCueSettings | undefined, game: EventCueSettings | undefined, moments: Moments): MomentCue[] {
+  const cues: MomentCue[] = [];
+  const add = (cue: MomentCue['cue'], at: number, length: number, times: number[]) => {
+    const mine = own?.[cue]; const isOwn = mine !== undefined && mine !== 'default';
+    const choice = isOwn ? mine : game?.[cue] ?? 'default';
+    if (choice === 'off' || (cue === 'open' && choice === 'default')) return;
+    cues.push({ cue, at, length, times, choice, own: isOwn });
+  };
+  add('open', moments.scene, 2, [moments.scene]);
+  if (moments.timed) add('tick', moments.closed - 5, 5, [5, 4, 3, 2, 1].map(left => moments.closed - left));
+  add('end', moments.closed, 2, [moments.closed]);
+  add('reveal', moments.reveal, 2, [moments.reveal]);
+  return cues;
 }
 
 type Timing = { start: 'scene' | 'question' | 'reveal'; end: 'closed' | 'reveal' | 'next' };
@@ -33,22 +60,23 @@ export function timingFrom(start: Timing['start'], end: Timing['end'] | undefine
   return { start, end: start === 'reveal' ? 'next' : end ?? 'next' };
 }
 
-export type SceneEntry = { id: string; kind: 'audio'; clip?: SceneSongClip | undefined; gapBefore?: number | undefined; timelineStart?: number | undefined; lane?: number | undefined };
+export type SceneEntry = { id: string; kind: 'audio'; clip?: SceneSongClip | undefined; gapBefore?: number | undefined; timelineStart?: number | undefined; lane?: number | undefined; folder?: string | undefined };
 type PlayMusic = Extract<SceneMusic, { mode: 'play' }>;
 
 /** The scene song as clips: its sequence, or the one song with its excerpt. */
 export function sceneEntries(music: SceneMusic): SceneEntry[] {
   if (music.mode !== 'play') return [];
-  return music.sequence?.length ? music.sequence : [{ id: music.track.id, kind: 'audio', ...(music.clip ? { clip: music.clip } : {}) }];
+  return music.sequence?.length ? music.sequence : [{ id: music.track.id, kind: 'audio', ...(music.clip ? { clip: music.clip } : {}), ...(music.folder ? { folder: music.folder } : {}) }];
 }
 const clean = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 /** Writes the scene song's clips back: one clip is the song with its excerpt, more are a sequence; none leaves the playlist on. */
 export function withSceneEntries(music: PlayMusic, entries: readonly SceneEntry[]): SceneMusic {
-  const { sequence: _sequence, clip: _clip, track: _track, timing: _timing, crossfade: _crossfade, ...rest } = music;
+  const { sequence: _sequence, clip: _clip, track: _track, timing: _timing, crossfade: _crossfade, folder: _folder, ...rest } = music;
   const [first] = entries;
   if (!first) return clean({ mode: 'keep', mix: music.mix, sounds: music.sounds });
   const base = { ...rest, track: { id: first.id, kind: 'audio' as const }, timing: music.timing, crossfade: music.crossfade };
-  if (entries.length === 1) return clean({ ...base, clip: first.clip });
+  // One clip: the song with its excerpt (and its set); more: a sequence, each clip with its own set.
+  if (entries.length === 1) return clean({ ...base, clip: first.clip, folder: first.folder });
   return clean({ ...base, sequence: entries.map(entry => clean({ ...entry })) as PlayMusic['sequence'] });
 }
 
@@ -59,10 +87,16 @@ export function mixOf(music: SceneMusic): MusicMix {
 /** A new mix; silence that gets a mix becomes a quieter playlist (still muted until the host unmutes it). */
 export function withMix(music: SceneMusic, mix: MusicMix): SceneMusic {
   const next = clean({ ...mix });
-  if (music.mode === 'stop') return clean({ mode: 'quiet' as const, mix: next, sounds: music.sounds });
+  if (music.mode === 'stop') return clean({ mode: 'quiet' as const, mix: next, sounds: music.sounds, cues: music.cues });
   return { ...music, mix: next };
 }
 export const soundsOf = (music: SceneMusic): SoundTrack[] => music.sounds ?? [];
+/** The scene's own moment sounds (a moment left out follows the game's). */
+export function withCues(music: SceneMusic, cues: EventCueSettings | undefined): SceneMusic {
+  const { cues: _cues, ...rest } = music;
+  const kept = Object.fromEntries(Object.entries(cues ?? {}).filter(([, choice]) => choice !== undefined && choice !== 'default'));
+  return (Object.keys(kept).length ? { ...rest, cues: kept } : rest) as SceneMusic;
+}
 export function withSounds(music: SceneMusic, sounds: readonly SoundTrack[]): SceneMusic {
   const { sounds: _sounds, ...rest } = music;
   return (sounds.length ? { ...rest, sounds: [...sounds] } : rest) as SceneMusic;
@@ -72,12 +106,12 @@ const ref = (item: { id: string }) => ({ id: item.id, kind: 'audio' as const });
 /** The scene's music as the room plays it (the host's mixer starts from it): the same shape as the game saves. */
 export function sceneMusicFromPublic(scene: PublicMusic['scene']): SceneMusic {
   const sounds = scene.sounds?.length ? scene.sounds.map(track => clean({ name: track.name, volume: track.volume, muted: track.muted,
-    clips: track.clips.map(clip => clean({ ...ref(clip), at: clip.at, clip: clip.clip })) })) : undefined;
+    clips: track.clips.map(clip => clean({ ...ref(clip), at: clip.at, clip: clip.clip, folder: clip.folder })) })) : undefined;
   if (scene.mode === 'play' && scene.track) return clean({ mode: 'play' as const, track: ref(scene.track), mix: scene.mix, timing: scene.timing,
-    sequence: scene.sequence?.length ? scene.sequence.map(entry => clean({ ...ref(entry), timelineStart: entry.timelineStart, lane: entry.lane, gapBefore: entry.gapBefore, clip: entry.clip })) : undefined,
-    clip: scene.clip, crossfade: scene.crossfade, sounds }) as SceneMusic;
-  if (scene.mode === 'stop') return clean({ mode: 'stop' as const, sounds });
-  return clean({ mode: scene.mode === 'play' ? 'keep' as const : scene.mode, mix: scene.mix, sounds });
+    sequence: scene.sequence?.length ? scene.sequence.map(entry => clean({ ...ref(entry), timelineStart: entry.timelineStart, lane: entry.lane, gapBefore: entry.gapBefore, clip: entry.clip, folder: entry.folder })) : undefined,
+    clip: scene.clip, crossfade: scene.crossfade, folder: scene.folder, sounds, cues: scene.cues }) as SceneMusic;
+  if (scene.mode === 'stop') return clean({ mode: 'stop' as const, sounds, cues: scene.cues });
+  return clean({ mode: scene.mode === 'play' ? 'keep' as const : scene.mode, mix: scene.mix, sounds, cues: scene.cues });
 }
 
 type Point = NonNullable<SceneSongClip['envelope']>[number];

@@ -37,8 +37,8 @@ test('two pictures can be positioned freely and the points box follows the scene
   await side.locator('.place-boxes input').first().fill('8');
   const awards = '1st: 8 points · 2nd: 2 points · 3rd: 1 point';
   await expect(pointsLine).toHaveValue(awards);
-  await side.getByRole('tab', { name: 'Players & time' }).click();
-  const intro = side.getByRole('checkbox', { name: 'Show an intro before the round' });
+  await side.getByRole('tab', { name: 'Before & after' }).click();
+  const intro = side.getByRole('checkbox', { name: /^How it works/ });
   await intro.check();
   const introPoints = side.getByRole('checkbox', { name: 'Show points in the intro', exact: true });
   await expect(introPoints).toBeChecked();

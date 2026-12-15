@@ -1,0 +1,1661 @@
+[
+ {
+  "board": "ST_before",
+  "name": "ST_before-title",
+  "frame": [
+   0,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_before",
+  "name": "ST_before-first",
+  "frame": [
+   5920,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_before",
+  "name": "ST_before-firstB",
+  "frame": [
+   7400,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      },
+      "screens": {
+       "intro": {
+        "graphic": "birthday"
+       },
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_before",
+  "name": "ST_before-ptitle",
+  "frame": [
+   0,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|wait:1500"
+  ],
+  "mine": [
+   1
+  ]
+ },
+ {
+  "board": "ST_before",
+  "name": "ST_before-pfirst",
+  "frame": [
+   860,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:1500"
+  ],
+  "mine": [
+   1
+  ]
+ },
+ {
+  "board": "ST_before",
+  "name": "ST_before-host",
+  "frame": [
+   1720,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_before",
+  "name": "ST_before-hostExplain",
+  "frame": [
+   2150,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_right",
+  "name": "ST_right-6",
+  "frame": [
+   2960,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "others|taps:0,0,0,0,0,0,1,2",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_right",
+  "name": "ST_right-6B",
+  "frame": [
+   4440,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      },
+      "screens": {
+       "intro": {
+        "graphic": "birthday"
+       },
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "others|taps:0,0,0,0,0,0,1,2",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_right",
+  "name": "ST_right-phone",
+  "frame": [
+   0,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "me|css:.q-tiles .tile >> nth=0",
+   "others|taps:0,0,0,0,0,1,2,3",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ],
+  "mine": [
+   1
+  ]
+ },
+ {
+  "board": "ST_right",
+  "name": "ST_right-host",
+  "frame": [
+   1720,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "others|taps:0,0,0,0,0,0,1,2",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_points",
+  "name": "ST_points-plain",
+  "frame": [
+   1480,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "others|tap:0",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_points",
+  "name": "ST_points-phone",
+  "frame": [
+   0,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "me|css:.q-tiles .tile >> nth=0",
+   "others|tap:0",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ],
+  "mine": [
+   1
+  ]
+ },
+ {
+  "board": "ST_leader",
+  "name": "ST_leader-plain",
+  "frame": [
+   0,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "others|tap:0",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_leader",
+  "name": "ST_leader-B",
+  "frame": [
+   1480,
+   36,
+   1440,
+   810
+  ],
+  "on": "room",
+  "as": "tv",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      },
+      "screens": {
+       "intro": {
+        "graphic": "birthday"
+       },
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "others|tap:0",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ },
+ {
+  "board": "ST_leader",
+  "name": "ST_leader-phone",
+  "frame": [
+   0,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "me|css:.q-tiles .tile >> nth=2",
+   "others|tap:0",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ],
+  "mine": [
+   1
+  ]
+ },
+ {
+  "board": "ST_leader",
+  "name": "ST_leader-host",
+  "frame": [
+   1290,
+   962,
+   390,
+   844
+  ],
+  "on": "room",
+  "as": "host",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "r",
+      "type": "round",
+      "name": "Music",
+      "next": "q0"
+     },
+     {
+      "id": "q0",
+      "type": "quiz",
+      "question": "Which year did “Thriller” come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 60,
+      "next": "q1"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Capital of Australia?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Melbourne",
+       "Perth"
+      ],
+      "correct": "Canberra",
+      "seconds": 20,
+      "explain": "Pick the right city before the time runs out. The faster you answer, the more points you get.",
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next",
+   "wait:1200"
+  ],
+  "rounds": [
+   [
+    1,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "steps": [
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Start the round",
+   "host|wait:1500",
+   "others|tap:0",
+   "host|click:Close answers",
+   "host|wait:700",
+   "host|click:Reveal results",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:900",
+   "host|click:Next",
+   "host|wait:1500"
+  ]
+ }
+]

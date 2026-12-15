@@ -1,3 +1,4 @@
+import { isRoundScene, type Definition } from '../model.js';
 import { placeholderChain, placeholderForm, placeholderTokens, runPlaceholderChain, type ChainItem, type PlaceholderField } from '@party/contracts';
 
 /**
@@ -18,6 +19,24 @@ const PLAIN: Record<string, string> = {
   '{leader}': 'Anna', '{last}': 'Cleo', '{leaderTeam}': 'Red', '{lastTeam}': 'Blue', '{winner}': 'Anna', '{loser}': 'Cleo',
   '{round}': '2', '{roundName}': 'Music', '{players}': String(PLAYERS.length), '{dice}': '4',
 };
+
+/**
+ * The room's placeholders a box may hold alone, as the canvas shows such a box (see LonePlaceholderContext): this round's
+ * own number and name. Rounds count along the flow from the start (the first way on at each fork), as a game plays them.
+ */
+export function loneExamples(definition: Definition, nodeKey: string): Record<string, string> {
+  let number = 0; let at: string | undefined = definition.startNodeKey; const seen = new Set<string>();
+  while (at && !seen.has(at)) {
+    seen.add(at);
+    const node = definition.nodes.find(entry => entry.key === at);
+    for (const stage of node?.stages ?? []) if (isRoundScene(stage)) number++;
+    if (at === nodeKey) break;
+    at = definition.edges.find(edge => edge.from === at)?.to;
+  }
+  const node = definition.nodes.find(entry => entry.key === nodeKey);
+  const name = (node?.stages.find(isRoundScene)?.['newRound'] as { name?: string } | undefined)?.name?.trim();
+  return { '{round}': at === nodeKey && number > 0 ? String(number) : PLAIN['{round}']!, '{roundName}': name || PLAIN['{roundName}']! };
+}
 
 /**
  * The example's value of each placeholder in these texts. `me` and `myTeam` are what the screen shown says (the shared

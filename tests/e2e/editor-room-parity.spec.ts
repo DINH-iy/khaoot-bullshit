@@ -11,6 +11,7 @@ if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E
 // PARITY_SHOTS=<folder> also saves editor | room pictures of each scene to look at.
 const scenes = [
   { id: 'story', type: 'cutscene', title: 'The map', text: 'Long ago, three friends found a map under the floor of an old bakery.' },
+  { id: 'spin', type: 'cutscene', title: 'Spin for a forfeit', text: 'The wheel decides.', spin: 'Forfeits' },
   { id: 'wrap', type: 'challenge', question: 'Wrap a present with one hand!\n\nSixty seconds, one hand each.', places: [3, 2, 1] },
   { id: 'draw', type: 'drawing', question: 'Draw the character.', phones: 'nothing' },
   { id: 'quiz', type: 'quiz', question: 'Capital of Australia?', answers: ['Canberra', 'Sydney', 'Perth'], correct: 'Canberra' },
@@ -62,7 +63,7 @@ test('the editor draws each scene as the room does, on the shared screen and on 
   await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   const gameId = randomUUID(); const roomId = randomUUID();
   const games = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
-  const text = JSON.stringify({ title: `Parity ${Date.now()}`, scenes });
+  const text = JSON.stringify({ title: `Parity ${Date.now()}`, wheels: [{ title: 'Forfeits', entries: ['Sing a song', 'Tell a joke', 'Do a dance', 'Swap seats'], spinSeconds: 2 }], scenes });
   expect((await host.request.post(`${games}/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   const draft = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
@@ -113,6 +114,24 @@ test('the editor draws each scene as the room does, on the shared screen and on 
       if (!inEditor || !inRoom) problems.push(`${scene.id}: the text is missing on the ${inEditor ? 'room' : 'editor'}'s shared screen`);
       else if (!near(inEditor.fontSize, inRoom.fontSize, 0.004) || !near(inEditor.y, inRoom.y, 0.04) || !near(inEditor.x, inRoom.x, 0.04))
         problems.push(`${scene.id}: shared screen text differs: editor ${JSON.stringify(inEditor)} room ${JSON.stringify(inRoom)}`);
+      // A quiz's answers (owner, 14 Dec 2026: they were bigger and wider in the room): the same size and place.
+      if (scene.type === 'quiz') for (const answer of scene.answers) {
+        const [tileEditor, tileRoom] = [await placed(canvas, answer), await placed(screen.locator('body'), answer)];
+        if (!tileEditor || !tileRoom) problems.push(`${scene.id}: answer “${answer}” is missing on the ${tileEditor ? 'room' : 'editor'}'s shared screen`);
+        else if (!near(tileEditor.fontSize, tileRoom.fontSize, 0.003) || !near(tileEditor.y, tileRoom.y, 0.03) || !near(tileEditor.x, tileRoom.x, 0.03))
+          problems.push(`${scene.id}: answer “${answer}” differs: editor ${JSON.stringify(tileEditor)} room ${JSON.stringify(tileRoom)}`);
+      }
+      // A scene that spins a wheel: before the spin, the wheel stands still under the title, the same size and place.
+      if ('spin' in scene) {
+        const wheelOf = (root: Locator) => root.evaluate(frame => {
+          const box = frame.getBoundingClientRect(); const disc = frame.querySelector('.wheel-disc')?.getBoundingClientRect();
+          return disc ? { x: (disc.left - box.left) / box.width, y: (disc.top - box.top) / box.width, size: disc.width / box.width } : null;
+        });
+        const [wheelEditor, wheelRoom] = [await wheelOf(canvas), await wheelOf(screen.locator('body'))];
+        if (!wheelEditor || !wheelRoom) problems.push(`${scene.id}: the wheel is missing on the ${wheelEditor ? 'room' : 'editor'}'s shared screen`);
+        else if (!near(wheelEditor.size, wheelRoom.size, 0.02) || !near(wheelEditor.x, wheelRoom.x, 0.03) || !near(wheelEditor.y, wheelRoom.y, 0.03))
+          problems.push(`${scene.id}: the wheel differs: editor ${JSON.stringify(wheelEditor)} room ${JSON.stringify(wheelRoom)}`);
+      }
       void roomScreen;
 
       await editor.getByRole('button', { name: 'Phone', exact: true }).first().click();

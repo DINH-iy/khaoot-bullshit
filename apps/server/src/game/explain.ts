@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GameIdSchema, pointsAtStake, sceneMediaUrl, type PublicStageSchema } from '@party/contracts';
+import { afterSteps, beforeSteps, GameIdSchema, pointsAtStake, sceneMediaUrl, type PublicStageSchema } from '@party/contracts';
 import type { StageDefinition } from './definition.js';
 
 // A scene can explain itself first: it opens untimed and closed to answers (a minigame does not
@@ -16,9 +16,9 @@ export const explainsFirst = (stage: StageDefinition) => Boolean(stage.explain) 
 export const READY_MS = 15_000;
 export const readyFirst = (stage: StageDefinition) => stage.kind === 'minigame' && stage.ready !== false && !explainsFirst(stage);
 
-const ExplainSchema = z.object({ explain: z.object({ readyIds: z.array(GameIdSchema).max(500), auto: z.literal(true).optional() }).strict() }).passthrough();
+const ExplainSchema = z.object({ explain: z.object({ readyIds: z.array(GameIdSchema).max(500), auto: z.literal(true).optional(), bare: z.literal(true).optional() }).strict() }).passthrough();
 /** Who has read the explanation so far, or null when the scene is not (or no longer) explaining. `auto`: the Ready moment. */
-export function readExplain(presentation: unknown): { readyIds: string[]; auto?: true | undefined } | null {
+export function readExplain(presentation: unknown): { readyIds: string[]; auto?: true | undefined; bare?: true | undefined } | null {
   const parsed = ExplainSchema.safeParse(presentation); return parsed.success ? parsed.data.explain : null;
 }
 /** The presentation with one more player ready (once). */
@@ -36,5 +36,26 @@ export function withoutExplain(presentation: unknown): Record<string, unknown> {
 export function introView(stage: StageDefinition, readyIds: string[], auto = false): NonNullable<z.infer<typeof PublicStageSchema>['explain']> {
   const intro = stage.explain; const points = intro?.points ? pointsAtStake(stage) : null;
   return { text: intro?.text ?? null, readyIds, ...(auto ? { auto: true as const } : {}), ...(points ? { points } : {}),
-    ...(intro?.picture ? { picture: { ...intro.picture, url: sceneMediaUrl(intro.picture.id) } } : {}), ...(intro?.screenOnly ? { screenOnly: true } : {}) };
+    ...(intro?.picture ? { picture: { ...intro.picture, url: sceneMediaUrl(intro.picture.id) } } : {}), ...(intro?.screenOnly ? { screenOnly: true } : {}), ...(intro?.wait && !auto ? { wait: true as const } : {}) };
+}
+
+// Steps before and after a scene (owner, 15 Dec 2026): screens of their own (a title card, the scoreboard, who got it
+// right…) that the host moves on from. Stored in the stage run's presentation as `step: { side, index }`. A scene with
+// steps before it opens like one that explains itself (untimed, closed to answers); `explain.bare` marks one without an
+// explanation of its own, which starts as soon as its last step is over.
+const StepSchema = z.object({ step: z.object({ side: z.enum(['before', 'after']), index: z.number().int().min(0).max(8) }).strict() }).passthrough();
+export type SceneStep = { side: 'before' | 'after'; index: number };
+export function readStep(presentation: unknown): SceneStep | null {
+  const parsed = StepSchema.safeParse(presentation); return parsed.success ? parsed.data.step : null;
+}
+/** The steps a scene has on one side, in the order they play. */
+export const stepsOf = (stage: StageDefinition, side: SceneStep['side']): string[] => side === 'before' ? beforeSteps(stage.before) : afterSteps(stage.after);
+/** The step after `step` on its side, or null after its last one. */
+export function nextStep(stage: StageDefinition, step: SceneStep | null, side: SceneStep['side']): SceneStep | null {
+  const index = step?.side === side ? step.index + 1 : 0;
+  return index < stepsOf(stage, side).length ? { side, index } : null;
+}
+/** The presentation with `step` shown, or without a step. */
+export function withStep(presentation: unknown, step: SceneStep | null): Record<string, unknown> {
+  const { step: _old, ...rest } = (presentation ?? {}) as Record<string, unknown>; return step ? { ...rest, step } : rest;
 }

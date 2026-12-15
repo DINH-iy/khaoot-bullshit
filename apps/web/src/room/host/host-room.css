@@ -300,6 +300,8 @@
   .hr-dock .hr-grow, .hr-dock .hr-secondary { display: none; }
   /* A minigame draw: *Choose it myself* stays next to More on the phone (board Rm_drawHost). */
   .hr-dock .hr-secondary.is-draw-pick { display: inline-flex; grid-column: span 2; justify-content: center; height: 44px; }
+  /* A scene's steps: Skip steps stays next to More on the phone (board ST_parts, host). */
+  .hr-dock .hr-secondary.is-step-skip { display: inline-flex; grid-column: span 2; justify-content: center; gap: 8px; height: 44px; }
   .hr-dock .hr-primary { grid-column: 1 / -1; justify-content: center; width: 100%; height: 56px; border-radius: 16px; font-size: 17px; box-shadow: none; }
   .hr-dock .hr-primary kbd { display: none; }
   /* More opens as a sheet from the bottom. */
@@ -349,3 +351,16 @@
 .hr-conn-menu .conn-dot { width: 7px; height: 7px; box-shadow: none; }
 .hr-conn-menu .saving-spinner { transform: scale(.7); }
 .hr-conn-menu .popover-panel { top: 24px; left: 0; right: auto; z-index: 30; min-width: 260px; color: var(--r-text); }
+
+/* A scene's steps (board ST_parts, host; page 37): the whole list, what is done, on screen and still to come. */
+.hr-steps { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--r-card); border: 1px solid var(--r-line); }
+.hr-steps li { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--r-text); font-size: 15px; font-weight: 500; }
+.hr-steps li.is-done { color: var(--r-muted); }
+.hr-steps li.is-now { background: color-mix(in srgb, var(--r-accent) 16%, transparent); font-weight: 750; }
+.hr-step-dot { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--r-card-strong); color: var(--r-bg2); }
+.hr-steps li.is-done .hr-step-dot { background: var(--r-muted); }
+.hr-steps li.is-now .hr-step-dot { background: var(--r-accent); }
+.hr-step-dot svg { stroke-width: 3; }
+.hr-step-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hr-step-tag { color: var(--r-muted); font-size: 12px; font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) { .hr-steps li { transition: background-color 180ms ease-out, color 180ms ease-out; } }

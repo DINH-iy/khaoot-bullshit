@@ -14,6 +14,7 @@ import { BigCode, CopyIcon, JoinLink, JoinQr, publicJoinUrl } from './join-qr.js
 import { HostInviteCard, HostLobbyChecks } from './host-lobby.js';
 import { StageTimer, useRemaining } from './stage-timer.js';
 import { RoundBackdropLayer, RoundCard, RoundIntro, useRoundCard } from './round-card.js';
+import { SceneStepCard, scoreboardStep, StepChips } from './scene-step.js';
 import { ConnectionMenu, FloatingScores, HostDialog, Popover, RoundBar } from './room-chrome.js';
 import { Icon } from '../presentation/icons.js';
 import { AnswerInput, draftValue, emptyDraft } from './answer-input.js';
@@ -74,6 +75,7 @@ import { effectiveMusicTransport, MusicPlayer } from './music-player.js';
 import { HostMusicControls } from './host-music-controls.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { useLanguage } from '../i18n/language.js';
+import { withPhoneLook, phoneTextStyle } from '../presentation/phone-look.js';
 import { localizeStage } from '../presentation/scene-translations.js';
 import { GetReady, useGetReady } from './get-ready.js';
 // The room's own words in this device's language (the game's texts are `t`, the host's controls `h`).
@@ -87,6 +89,7 @@ import { AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCar
 import { quizReveal } from './reveal-stage.js';
 import { HostRoom } from './host/host-room.js';
 import { canSkip, hostPrimaryStep, showsOnly } from './host/primary-step.js';
+import { onSceneStep } from './host/step-list.js';
 import { AnswersBoard, AnswersHostPanel } from './show-answers.js';
 import { WhoWroteBoard, WhoWrotePhone } from './who-wrote.js';
 import { AboutPlayerBoard, AboutPlayerPhone } from './about-player.js';
@@ -118,7 +121,8 @@ export function RoomScreen() {
   const hostHref = hostMenuHref(hostAccess?.role);
   const state = useMemo(() => {
     if (!snapshot?.view.stage) return snapshot;
-    const stage = localizeStage(snapshot.view.stage, language);
+    // A player's phone shows the scene's own phone title, size and colour (phone-look.ts).
+    const localized = localizeStage(snapshot.view.stage, language); const stage = snapshot.role === 'player' ? withPhoneLook(localized) : localized;
     return stage === snapshot.view.stage ? snapshot : { ...snapshot, view: { ...snapshot.view, stage } };
   }, [snapshot, language]);
   const account = useMe();
@@ -225,13 +229,16 @@ export function RoomScreen() {
   const poolText = useTexts('hosted-pool'); const playText = useTexts('play');
   const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
   const stage = state?.view.stage; const disabled = room.saving || Boolean(room.pending) || room.connection !== 'Connected';
+  // A step before the scene or after its reveal (scene-step.tsx): the scoreboard steps are the Scoreboard, the others a card of their own.
+  const sceneStep = state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED') ? stage?.step : undefined;
+  const stepCard = sceneStep && !scoreboardStep(sceneStep) ? sceneStep : undefined;
   const roundCard = useRoundCard(stage, room.clockOffset);
   const roundIntro = Boolean(stage?.roundIntro && !stage.roundIntro.style && stage.round);
   const remaining = useRemaining(stage, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
   // A minigame in the game kit's frame (canvas page 22): its moment (How to play, 3-2-1, Play, Done, Result, Paused).
   const kitMoment = useMinigameMoment(state, stage, room.clockOffset);
   // A party choice that draws a minigame shows the same draw as a one-scene draw (step 5.2): the kit's frame, its Draw moment.
-  const mgMoment = stage?.kind === 'route' && stage.route?.method === 'draw' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED') ? 'draw' as const : kitMoment;
+  const mgMoment = stage?.kind === 'route' && stage.route?.method === 'draw' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED') ? 'draw' as const : sceneStep ? null : kitMoment;
   // Time is up with an answer chosen or typed but not sent (a choice, text, an order, an upload, a route vote): send it
   // anyway; the server still takes it during its short grace period. Drawings do the same in DrawingAnswer.
   useEffect(() => {
@@ -276,10 +283,15 @@ export function RoomScreen() {
   // The arcade wears the site's look too: an arcade round's own look (its texts) goes on top of it.
   const siteLook = useSiteThemeState();
   const siteTheme = siteLook?.theme; const presentation = state?.view.presentation; const inArcade = Boolean(state?.arcade);
+  // The scene's intro and results can have their own look (owner, 14 Dec 2026): its background goes over the scene's.
+  const screenLook = stage ? (stage.explain && !stage.teams?.forming ? stage.screens?.intro : stage.revealed ? stage.screens?.results : undefined) : undefined;
+  const screenTheme = useMemo(() => screenLook && (screenLook.background || screenLook.backgroundMotion || screenLook.colors)
+    ? { ...(screenLook.background ? { background: screenLook.background } : {}), ...(screenLook.backgroundMotion ? { backgroundMotion: screenLook.backgroundMotion } : {}), ...(screenLook.colors ? { colors: screenLook.colors } : {}) } : undefined, [screenLook]);
   const lookInput = useMemo<LookInput | undefined>(() => {
+    if (presentation && screenTheme) return { ...presentation, themes: [...(inArcade && siteTheme ? [siteTheme] : []), ...(presentation.themes ?? []), screenTheme] };
     if (presentation) return inArcade && siteTheme ? { ...presentation, themes: [siteTheme, ...(presentation.themes ?? [])] } : presentation;
     return joinLook?.presentation ?? (siteTheme ? { themes: [siteTheme] } : undefined);
-  }, [presentation, inArcade, siteTheme, joinLook]);
+  }, [presentation, inArcade, siteTheme, joinLook, screenTheme]);
   const look = useBuiltLook(lookInput); const t = look.text;
   // The host's own controls follow the language chosen in this browser; players' words stay the game's texts (t).
   const fromEditor = previewEditorId(initial.search);
@@ -303,7 +315,7 @@ export function RoomScreen() {
   const duelRef = useRef<HTMLDivElement>(null);
   const finaleRef = useRef<HTMLDivElement>(null);
   const choosingTeams = Boolean(stage?.teams?.forming);
-  const explainingScene = !choosingTeams && Boolean(stage?.explain);
+  const explainingScene = !choosingTeams && Boolean(stage?.explain) && !sceneStep;
   const placeText = useScenePlaceAwards(stage?.boxPlaceAwards);
   const showingScene = !choosingTeams && !explainingScene;
   useMoment(mediaRef, 'mediaEnter', showingScene && (stage?.media || stage?.youtube) ? stage.id : null, {}, look);
@@ -349,7 +361,7 @@ export function RoomScreen() {
   const waitingForRoomLook = firstCode.current === roomCode && roomLook?.code !== roomCode;
   // Hooks before the early returns below.
   // The host put the scores on screen between rounds (decision 14): the scoreboard instead of the round, until Next.
-  const scoresNow = Boolean(state?.settings.scoresShown && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED'));
+  const scoresNow = Boolean(state?.settings.scoresShown && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')) || scoreboardStep(sceneStep);
   // …and when they come off again, the round fades back in (the scoreboard fades in by itself).
   const [scoresBack, setScoresBack] = useState(false); const hadScores = useRef(scoresNow);
   useEffect(() => {
@@ -427,13 +439,14 @@ export function RoomScreen() {
   // The results are never laid out by hand: a slide laid out by hand also gets the results board, and its placed
   // question, pictures and text boxes step aside meanwhile (they would sit over the results).
   const revealScreen = screenLike && (Boolean(revealed) || numberShown) && Boolean(stage);
-  const sharedSlide = showingScene && role !== 'player' && !revealScreen;
+  // A results screen with its own look shows its own pictures and text boxes instead of the scene's.
+  const sharedSlide = showingScene && role !== 'player' && !revealScreen && !screenLook;
   const timerPlacement = sharedSlide && !stage?.revealed && (stage?.deadlineAt || stage?.pausedRemainingMs != null) ? stage?.timerPlacement : undefined;
   const titlePlacement = sharedSlide && stage?.info ? stage.titlePlacement : undefined;
   const promptPlacement = sharedSlide ? stage?.promptPlacement : undefined;
   const positionedHeading = Boolean(titlePlacement || (!stage?.info && promptPlacement));
   // Teams are made first; then the explanation; then the round itself.
-  const explaining = !forming && Boolean(stage?.explain) && !mgMoment;
+  const explaining = !forming && Boolean(stage?.explain) && !mgMoment && !sceneStep;
   const phase = !stage || showOnly ? null : state?.view.status === 'PAUSED' ? t('phase.paused') : forming ? t('phase.teams') : explaining ? t('explain.title')
     : stage.route?.method === 'draw' ? playText('drawPhase') : stage.revealed ? t('phase.results') : stage.kind === 'duel' ? (stage.status === 'CLOSED' ? t('phase.duelOn') : t('phase.duel')) : stage.status === 'CLOSED' ? t('phase.locked')
     : stage.kind === 'challenge' ? t('phase.challenge') : stage.kind === 'minigame' ? t('phase.minigame') : stage.kind === 'route' ? t('phase.route') : stage.kind === 'vote' ? t('phase.vote')
@@ -464,12 +477,14 @@ export function RoomScreen() {
   const teamBoard = Boolean(stage?.teams && (stage.teams.forming || stage.kind === 'teams') && state?.view.status !== 'FINISHED');
   const teamPhone = role === 'player' && teamBoard; const teamScreen = screenLike && teamBoard;
   // The intro before a round (boards SPhone_explain, STv_explain): quiet head on phones, the board layout on the shared screen.
-  const explainBoard = Boolean(!teamBoard && !mgMoment && stage?.explain && state?.view.status !== 'FINISHED' && !(stage.explain.screenOnly && role === 'player'));
+  const explainBoard = Boolean(!teamBoard && !mgMoment && !sceneStep && stage?.explain && state?.view.status !== 'FINISHED' && !(stage.explain.screenOnly && role === 'player'));
   // The minigame frame: its own head on phones and the shared screen (boards MgPhone*, MgTv*).
   const mgPhone = role === 'player' && Boolean(mgMoment); const mgScreen = screenLike && Boolean(mgMoment);
   // The scene's own question stays in view while playing when it says more than the game's name (Draw the graph's question…).
   const mgAsks = Boolean(mgMoment && ['play', 'done', 'result'].includes(mgMoment) && stage?.minigame && stage.prompt.trim().toLocaleLowerCase() !== gameName(stage.minigame.game).toLocaleLowerCase());
   const explainPhone = role === 'player' && explainBoard; const explainScreen = screenLike && explainBoard;
+  // A step before or after the scene on a phone (board ST_parts): the round's quiet head, the step's own layout.
+  const stepPhone = role === 'player' && Boolean(stepCard);
   // A cutscene on the shared screen is the author's slide on the whole screen, as the editor's canvas draws it (board
   // SceneTypeInfo; owner, 13 Dec 2026): no room bar, card or time chip around it.
   const slideScreen = Boolean(screenLike && stage?.kind === 'info' && showingScene && !roundIntro && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
@@ -477,7 +492,7 @@ export function RoomScreen() {
   const readyTotal = Math.max((state?.settings.getReadySeconds ?? 0) * 1000, Math.ceil(readyLeft / 1000) * 1000);
   // A zoom-out picture (boards MTv_zoom, MPhone_zoom) follows the round's own clock, so a pause holds it too.
   const zoomLeft = stage?.timerMs ? (stage.status === 'ACTIVE' ? Math.min(1, (remaining ?? stage.timerMs) / stage.timerMs) : 0) : null;
-  const quietHead = role === 'player' && question;
+  const quietHead = role === 'player' && question && !stepPhone;
   // A teammate in a captain's team round (boards QPhone_member, QPhone_memberIn): sees the tiles and the captain's pick, cannot tap.
   const teamCaptain = stage && myTeam ? state?.players.find(player => player.id === myTeam.captainId) : undefined;
   const memberOfCaptain = Boolean(quietHead && stage && captainRound(stage) && myTeam && myTeam.captainId !== state?.selfPlayerId);
@@ -494,7 +509,8 @@ export function RoomScreen() {
   const choiceRound = stage?.kind === 'collect' && stage.input?.kind === 'choice';
   // A quiz or poll question is on the shared screen; a phone shows only the answers unless the game asks for the
   // question there too (Game settings, owner 11 Dec 2026). Screen readers still read it.
-  const questionOffPhone = role === 'player' && choiceRound && !stage.revealed && state?.view.phoneQuestion !== true;
+  // A scene can show its question on the phones or not (its Phone settings), or give them a title of their own, which they always show.
+  const questionOffPhone = role === 'player' && choiceRound && !stage.revealed && !stage.phone?.title && (stage.phone?.question ?? state?.view.phoneQuestion) !== true;
   // The scene's On phones: only its title, or nothing but “Look at the screen”. Answers, votes and games stay; screen readers still read the title.
   const phoneShows = role === 'player' && showingScene ? stage?.phoneShows : undefined;
   const tapSaves = Boolean(choiceRound && state?.settings.saveOnTap);
@@ -518,8 +534,8 @@ export function RoomScreen() {
   // A zoom-out picture with nothing to answer (board MPhone_zoom): the round's quiet head and the eyes, the question stays on the screen.
   const zoomPhone = Boolean(role === 'player' && stage?.zoomOut && !stage.revealed && !question && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
-    && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
-  const screenClasses = `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}`;
+    && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
+  const screenClasses = screenLike && stepCard ? ' t-screen' : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}`;
   const connectionMenu = <ConnectionMenu status={room.connection} ok={connected} slow={slowConnection(room.samples) || (hostOwn && room.late)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
           <dl className="metrics"><div><dt>{r('latest')}</dt><dd>{room.samples.length ? `${Math.round(room.samples.at(-1)!)} ms` : r('measuring')}</dd></div>
             <div><dt>{r('p95', { count: room.samples.length })}</dt><dd>{p95 === undefined ? r('measuring') : `${Math.round(p95)} ms`}</dd></div><div><dt>{r('reconnects')}</dt><dd>{room.reconnects}</dd></div><div><dt>{r('lastSaved')}</dt><dd>{room.confirmMs === null ? '—' : `${room.confirmMs} ms`}</dd></div></dl>
@@ -596,9 +612,12 @@ export function RoomScreen() {
             <LobbySeats players={state.players} listRef={playersRef} label={r('playersJoined')} />
           </div></>}
     </section>}
-    {stage && !scoresNow && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
+    {stage && stepCard && <SceneStepCard state={state} stage={stage} step={stepCard} screen={screenLike}
+      backdrop={screenLook?.graphic && (screenLike || role === 'player') ? <RoundBackdropLayer graphic={screenLook.graphic === 'beams' ? undefined : screenLook.graphic} /> : null} />}
+    {stage && !scoresNow && !stepCard && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
       {roundCard && stage.round && <RoundCard round={stage.round} />}
       {sharedSlide && stage.roundIntro?.style === 'own' && stage.roundIntro.backdrop && <RoundBackdropLayer graphic={stage.roundIntro.graphic} />}
+      {screenLike && screenLook?.graphic && <RoundBackdropLayer graphic={screenLook.graphic === 'beams' ? undefined : screenLook.graphic} />}
       {explainScreen && stage.explain && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p>
         {!stage.explain.screenOnly && <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => stage.explain!.readyIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
           <p className="progress-line">{t('explain.ready', { count: state.players.filter(player => stage.explain!.readyIds.includes(player.id)).length, total: state.players.length })}</p></div>}</div>}
@@ -614,6 +633,9 @@ export function RoomScreen() {
       {mgMoment && <MinigameMoment state={state} stage={stage} moment={mgMoment} offset={room.clockOffset} remaining={remaining} screen={mgScreen} disabled={disabled}
         onReady={() => command('stage.understood', { stageRunId: stage.id })} />}
       {sharedSlide && <SlideImages images={stage.slideImages} />}
+      {/* The intro's or the results' own pictures and text boxes, over that screen. */}
+      {screenLike && screenLook && <SlideImages images={screenLook.slideImages} />}
+      {screenLike && screenLook && <SlideTextLayer boxes={screenLook.textBoxes} placeText={placeText} />}
       {sharedSlide && <SlideTextLayer boxes={stage.textBoxes} placeText={placeText}>
         {titlePlacement && stage.info && !roundIntro && <PositionedSlideText position={titlePlacement} text={stage.info.title} format={stage.titleStyle}
           size="heading" rotation={titlePlacement.rotation ?? 0} as="h2" id="stage-heading" />}
@@ -651,6 +673,7 @@ export function RoomScreen() {
         {positionedHeading && boardScreen && !stage.info && <p {...sceneTextProps({ ...(headingStyle?.size ? { size: headingStyle.size } : {}), ...(headingStyle?.scale ? { scale: headingStyle.scale } : {}) })}
           aria-hidden="true" data-spacer="" data-fit-text="line">{stageHeading}</p>}
         <div ref={setActionSlot} className="stage-action-slot" /></div>
+        {role === 'player' && showingScene && stage.phone?.text && phoneShows !== 'nothing' && <p {...sceneTextProps(phoneTextStyle(undefined, stage.phone, true))} data-phone-text="">{stage.phone.text}</p>}
         {stage.info && !promptPlacement && !phoneShows && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
         {showingScene && !phoneShows && !revealScreen && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
         {phoneShows === 'nothing' && <p className="wait-note look-at-screen"><Icon name="tv" /> {r('lookAtScreen')}</p>}
@@ -664,6 +687,8 @@ export function RoomScreen() {
         {(role !== 'host' || hostLayout) && <TeamRevealOverlay state={state} stage={stage} />}
         {!boardScreen && !teamScreen && !teamPhone && <TeamSummary state={state} stage={stage} />}
       </div>}
+      {/* How it works as a scene's last step before the question keeps the side chip and step dots (page 37, note 7). */}
+      {explainScreen && stage.sceneSteps && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
       {explaining && <div ref={explanationRef}><ExplainPanel state={state} stage={stage} disabled={disabled} send={command} board={explainPhone || explainScreen} /></div>}
       {boardScreen && captainRound(stage) && <p className="q-captains-hint"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p>}
       {!forming && !explaining && <><div ref={answersRef} className="answers-slot">{quietHead && captainRound(stage) && <TeamBanner stage={stage} players={state.players} selfId={state.selfPlayerId} />}{role !== 'player' && stage.input?.kind === 'number' && !stage.revealed && <NumberScreen input={stage.input} />}{role !== 'player' && stage.input && stage.input.kind !== 'text' && stage.input.kind !== 'media' && stage.input.kind !== 'number' && !stage.revealed && <OptionsBoard input={stage.input} route={stage.kind === 'route'} counts={stage.route?.counts ?? null} fit={Boolean(question)} />}
@@ -765,6 +790,7 @@ export function RoomScreen() {
     {state.view.status === 'FINISHED' && <div ref={finaleRef}><FinaleShow state={state} clockOffset={room.clockOffset} /></div>}
     {/* Phones keep the scores one tap away (the dock). The shared screen shows them with the results of a round, at scoreboard scenes and at the end: nothing it does not need. */}
     {/* At the end a phone shows its own result and the awards (board RPhone_finale); the final scores are behind Scores in the dock. */}
+    {screenLike && stage && scoreboardStep(sceneStep) && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
     {scoreMoment && canSeeScores && !(role === 'player' && finaleShown(state) && !state.arcade) && <div ref={scoresRef}><Scoreboard state={state} disabled={disabled} send={command}
       onScreen={screenLike && scoresNow} correct={!hostLayout}
       reactions={scoreBubbles && role !== 'player' && state.settings.reactions ? room.reactions : undefined} /></div>}
@@ -900,7 +926,7 @@ export function RoomScreen() {
         onBreak={vote => { void roomApi(`/api/rooms/${sessionId}/break`, { vote }).catch(() => setError(r('voteFailed'))); }}
         scores={<Scoreboard state={state} disabled={disabled} send={command} />} />}
       {state && role === 'player' && <PointsCelebration customizable={state.view.phoneEffects === true} roundId={stage?.revealed ? stage.id : null} points={ownPoints ? Number(ownPoints) / 1000 : null} label={ownPoints ? formatPoints(ownPoints) : ''} />}
-      {state && screenLike && !hostLayout && canSeeScores && !scoreMoment && state.view.status !== 'LOBBY' && stage?.revealed && <FloatingScores leader={leaderLine(state)}><Scoreboard state={state} disabled={disabled} send={command} compact /></FloatingScores>}
+      {state && screenLike && !hostLayout && canSeeScores && !scoreMoment && !stepCard && state.view.status !== 'LOBBY' && stage?.revealed && <FloatingScores leader={leaderLine(state)}><Scoreboard state={state} disabled={disabled} send={command} compact /></FloatingScores>}
       {state && role !== 'player' && !hostLayout && state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
       {/* The soundboard plays where the room's sound plays: the shared screen, or the host's screen without one. */}
       {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <SoundPlayer state={state} event={room.soundEvent} />}
@@ -912,7 +938,7 @@ export function RoomScreen() {
   const screenOverlays = state && <>
     <WheelOverlay wheel={state.view.wheel} offset={room.clockOffset} phone={false} />
     <WheelBadge wheel={state.view.wheel} />
-    {canSeeScores && !scoreMoment && stage?.revealed && <FloatingScores leader={leaderLine(state)}><Scoreboard state={state} disabled={disabled} send={command} compact /></FloatingScores>}
+    {canSeeScores && !scoreMoment && !stepCard && stage?.revealed && <FloatingScores leader={leaderLine(state)}><Scoreboard state={state} disabled={disabled} send={command} compact /></FloatingScores>}
     {state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
     <TeamCelebrationShow state={state} playsSound={!state.displayConnected} />
   </>;
@@ -947,11 +973,12 @@ export function RoomScreen() {
   const pickDialog = draw && picking === stage?.id && <DrawPickDialog options={draw.options} games={draw.games} onClose={() => setPicking(null)}
     onPick={index => { const [type, extra] = draw.pick(index); command(type, extra); }} />;
   if (hostLayout && state) return providers(<>{hostScreen(<>{roomBar}{roundHead}<div className="room-grid"><div className="room-main">{mainContent}</div></div>{screenOverlays}</>)}{overlays}{settingsDialog}{inviteDialog}{playersDialog}{pickDialog}</>);
-  return providers(<main ref={roomRoot} className={`room room-${role}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone ? ' q-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
+  return providers(<main ref={roomRoot} className={`room room-${role}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone ? ' q-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
     {roomBar}
     {state?.hostPhone && role === 'player' && state.view.status !== 'FINISHED' && <div className="host-phone-controls">
       <Popover label={rounds('controls')} text={rounds('controls')} closeOnAction>
         {primary && !forming && <button type="button" className="primary" disabled={disabled} onClick={primary.run}>{primary.label}</button>}
+        {stage && onSceneStep(stage) && running && <button type="button" disabled={disabled} onClick={() => command('stage.skipSteps', { stageRunId: stage.id })}>{translate('scene-step', 'skipSteps')}</button>}
         {running && <button type="button" disabled={disabled} onClick={() => command('session.pause')}>{t('host.pause')}</button>}
         <label className="choice"><input type="checkbox" checked={state.settings.autoRevealSeconds != null} disabled={disabled}
           onChange={event => changeAutoReveal(event.target.checked ? 0 : null)} />{rounds('autoReveal')}</label>

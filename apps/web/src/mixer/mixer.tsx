@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { sceneMediaUrl, SOUND_CLIPS_MAX, SOUND_TRACKS_MAX, type MusicMix, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
+import { sceneMediaUrl, SOUND_CLIPS_MAX, SOUND_TRACKS_MAX, type EventCueChoice, type EventCueSettings, type MusicMix, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { Dialog } from '../ui/dialog.js';
 import { Icon } from '../presentation/icons.js';
@@ -8,8 +8,10 @@ import { audioClipGain, audioClipRange, envelopeGain } from '../room/audio-clip.
 import { sequenceLayout } from '../room/sequence-layout.js';
 import { CueLibrary } from '../room-extras/cue-library.js';
 import { addPoint, endOf, mixOf, MOMENT_KEYS, movePoint, nearestStart, removePoint, sceneEntries, soundsOf, splitClip, startOf, timingFrom, withMix, withSceneEntries, withSounds,
-  type Moments, type SceneEntry } from './mixer-model.js';
+  withCues, momentCues, type Moments, type SceneEntry } from './mixer-model.js';
+import { playEventCue } from '../room-extras/sounds.js';
 import { useMixerPreview, type PreviewItem } from './mixer-preview.js';
+import { useSoundSets } from './library-folders.js';
 import './mixer.css';
 
 type Point = NonNullable<SceneSongClip['envelope']>[number];
@@ -23,6 +25,8 @@ type ClipView = {
   at: number; length: number; start: number; end: number;
   /** The volume line: its points and the span they are measured in (file seconds; the playlist: scene seconds). */
   points: Point[] | undefined; from: number; to: number;
+  /** A sound set: the room plays one of this folder's at random (the clip's own song is the one shown and mixed). */
+  folder?: string | undefined;
 };
 type Song = { id: string; url: string; title: string };
 
@@ -36,7 +40,8 @@ function parseTime(text: string) {
   const seconds = Number(match[2] ?? 0) * 60 + Number(match[3]!.replace(',', '.'));
   return match[1] ? -seconds : seconds;
 }
-const laneId = (lane: LaneKey) => String(lane);
+const laneId = (lane: LaneKey | 'moments') => String(lane);
+const CUE_ICONS = { open: 'party-popper', tick: 'timer', end: 'flag', reveal: 'eye' } as const;
 const TONES = ['blue', 'purple', 'amber', 'green', 'pink', 'teal', 'red', 'lime'] as const;
 const toneOf = (lane: LaneKey) => lane === 'background' ? TONES[0] : lane === 'scene' ? TONES[1] : TONES[2 + (lane % 6)]!;
 const usePhone = () => {
@@ -56,19 +61,23 @@ const usePhone = () => {
  * split, join and move; the scene's moments as markers; the round sounds in their own tab. It edits a copy of the
  * scene's music and hands it back on Apply (the room) or Done (the editor).
  */
-export function Mixer({ title, sub, music: initial, playlist, playlistName, name, moments, footNote, footNoteShort, apply, onApply, onReset, onClose, sounds, busy, error, variant = 'scene' }: {
+export function Mixer({ title, sub, music: initial, playlist, playlistName, name, moments, footNote, footNoteShort, apply, onApply, onReset, onClose, sounds, gameCues, startTab = 'tracks', busy, error, variant = 'scene' }: {
   /** `playlist`: the game playlist itself (Game settings → Music): its songs are the one track, without scene moments or sound tracks. */
   variant?: 'scene' | 'playlist';
   title?: string; sub: string; music: SceneMusic; playlist: readonly Song[]; playlistName?: string;
   name: (id: string) => string; moments: Moments; footNote: string; footNoteShort?: string; apply: 'apply' | 'done';
   onApply: (music: SceneMusic) => void; onReset: () => void; onClose: () => void;
-  /** The Sounds tab: the round sounds (absent: no tab). */
-  sounds?: ReactNode; busy?: boolean; error?: string | undefined;
+  /** The Sounds tab: the moment sounds (absent: no tab). A function edits the scene's own, in the mixer's copy. */
+  /** The game's (or the room's) moment sounds, which play where the scene has none of its own. */
+  gameCues?: EventCueSettings | undefined;
+  /** The tab it opens on. */
+  startTab?: 'tracks' | 'sounds';
+  sounds?: ReactNode | ((cues: EventCueSettings | undefined, change: (cues: EventCueSettings) => void) => ReactNode); busy?: boolean; error?: string | undefined;
 }) {
   const t = useTexts('mixer');
   const phone = usePhone();
   const [music, setMusic] = useState(initial);
-  const [tab, setTab] = useState<'tracks' | 'sounds'>('tracks');
+  const [tab, setTab] = useState<'tracks' | 'sounds'>(sounds ? startTab : 'tracks');
   const [selected, setSelected] = useState<Selection | null>(initial.mode === 'play' ? { lane: 'scene', clip: 0 } : playlist.length ? { lane: 'background', clip: 0 } : null);
   const [point, setPoint] = useState<number | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -81,6 +90,9 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const [drag, setDrag] = useState<{ lane: LaneKey; clip: number; shift: number; row: number } | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
   const [pointDrag, setPointDrag] = useState<{ index: number; time: number; gain: number } | null>(null);
+  const sets = useSoundSets();
+  const folders = Object.keys(sets).sort((a, b) => a.localeCompare(b));
+  const soundName = useTexts('sounds'); const cueText = useTexts('audio-controls');
 
   const mix = mixOf(music);
   const entries = sceneEntries(music);
@@ -104,13 +116,13 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
     const layout = sceneLayout.entries[index]!;
     return { lane: 'scene', row: rowOf[index]!, index, name: name(entry.id), url: sceneMediaUrl(entry.id), duration: durations[entry.id] ?? 0,
       at: songStart + layout.at, length: layout.length, start: layout.range.start, end: layout.range.end,
-      points: entry.clip?.envelope, from: layout.range.start, to: layout.range.end };
+      points: entry.clip?.envelope, from: layout.range.start, to: layout.range.end, folder: entry.folder };
   });
   const soundViews: ClipView[][] = soundTracks.map((track, lane) => track.clips.map((clip, index) => {
     const duration = durations[clip.id] ?? 0;
     const range = audioClipRange(clip.clip ?? { start: 0 }, duration || 2);
     return { lane, row: 0, index, name: name(clip.id), url: sceneMediaUrl(clip.id), duration, at: clip.at, length: Math.max(.1, range.end - range.start),
-      start: range.start, end: range.end, points: clip.clip?.envelope, from: range.start, to: range.end };
+      start: range.start, end: range.end, points: clip.clip?.envelope, from: range.start, to: range.end, folder: clip.folder };
   }));
   const lastEnd = Math.max(0, ...sceneViews.map(view => view.at + view.length), ...soundViews.flat().map(view => view.at + view.length));
   const total = Math.max(moments.end, lastEnd + 5);
@@ -146,6 +158,13 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
     if (view.lane === 'scene') setEntries(entries.map((entry, i) => i === view.index ? { ...entry, clip } : entry));
     else if (typeof view.lane === 'number') setSoundTracks(soundTracks.map((track, i) => i !== view.lane ? track
       : { ...track, clips: track.clips.map((item, j) => j === view.index ? { ...item, clip } : item) }));
+  };
+  /** A clip's sound set (empty: its own song). */
+  const setFolder = (view: ClipView, folder: string) => {
+    const withFolder = <T extends { folder?: string | undefined }>(item: T): T => { const { folder: _folder, ...rest } = item; return (folder ? { ...rest, folder } : rest) as T; };
+    if (view.lane === 'scene') setEntries(entries.map((entry, i) => i === view.index ? withFolder(entry) : entry));
+    else if (typeof view.lane === 'number') setSoundTracks(soundTracks.map((track, i) => i !== view.lane ? track
+      : { ...track, clips: track.clips.map((item, j) => j === view.index ? withFolder(item) : item) }));
   };
   const setPoints = (view: ClipView, points: Point[] | undefined) => {
     if (view.lane === 'background') { setMix({ backgroundEnvelope: points } as Partial<MusicMix>); return; }
@@ -266,7 +285,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   };
 
   // ── Listening ────────────────────────────────────────────────────────────────────────────────────────────────────
-  const audible = (lane: LaneKey, muted: boolean) => !muted && (solo.size === 0 || solo.has(laneId(lane)));
+  const audible = (lane: LaneKey | 'moments', muted: boolean) => !muted && (solo.size === 0 || solo.has(laneId(lane)));
   const items: PreviewItem[] = [];
   if (backgroundView && audible('background', Boolean(mix.backgroundMuted))) items.push({ key: 'background', url: backgroundView.url!, at: 0, start: 0,
     end: durations[playlist[0]!.id] ?? Infinity, loop: true, gain: time => mix.background / 100 * (mix.backgroundEnvelope?.length ? envelopeGain(mix.backgroundEnvelope, time) : 1) });
@@ -281,6 +300,18 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
       gain: (_, source) => track.volume / 100 * audioClipGain(clip, view.duration || view.end, source) });
   }
   useMixerPreview({ items, playing, from: cursor, total, onTime: setCursor, onEnd: () => { setPlaying(false); setCursor(0); } });
+  // The moment sounds: their own track (owner, 14 Dec 2026); each plays as the playhead passes its moment.
+  const cueClips = variant === 'scene' && sounds ? momentCues(music.cues, gameCues, moments) : [];
+  const cueName = (choice: EventCueChoice) => typeof choice === 'object' ? choice.kind === 'folder' ? cueText('folderChoice', { folder: choice.folder }) : choice.label
+    : choice === 'default' ? cueText('standard') : choice === 'off' ? cueText('off') : choice === 'percussion' ? cueText('percussion') : soundName(choice);
+  const cueClock = useRef<number | null>(null);
+  useEffect(() => {
+    if (!playing) { cueClock.current = null; return; }
+    const last = cueClock.current ?? cursor - .05; cueClock.current = cursor;
+    if (!audible('moments', false)) return;
+    for (const clip of cueClips) for (const time of clip.times) if (time > last && time <= cursor) playEventCue(clip.cue, clip.choice, sets);
+  }, [playing, cursor]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toSounds = () => { setPlaying(false); setTab('sounds'); };
   const stopAndSeek = (time: number) => { setPlaying(false); setCursor(Math.max(0, Math.min(total, time))); };
 
   // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -350,6 +381,14 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
               onChange={event => setTrack(lane.key, { volume: event.currentTarget.valueAsNumber })} />
             {!phone && <span aria-hidden="true">{lane.volume}%</span>}</label>}
         </div>)}
+        {cueClips.length > 0 && <div className="mixer-head mixer-cue-head" data-tone="slate" role="group" aria-label={t('momentTrack')}>
+          <div className="mixer-head-top"><strong className="mixer-head-name">{t('momentTrack')}</strong>
+            {!phone && <span className="mixer-head-buttons">
+              <button type="button" className="mixer-ms" aria-pressed={solo.has('moments')} aria-label={t('soloTrack', { track: t('momentTrack') })} title={t('soloTrack', { track: t('momentTrack') })}
+                onClick={() => setSolo(value => { const next = new Set(value); if (next.has('moments')) next.delete('moments'); else next.add('moments'); return next; })}>{t('solo')}</button>
+            </span>}</div>
+          <button type="button" className="mixer-cue-change" onClick={toSounds}>{t('changeSounds')}</button>
+        </div>}
         {variant === 'scene' && <button type="button" className="mixer-add" disabled={soundTracks.length >= SOUND_TRACKS_MAX} title={soundTracks.length >= SOUND_TRACKS_MAX ? t('tooManyTracks') : undefined}
           onClick={() => { setPlaying(false); setAdding(true); }}><Icon name="plus" size={16} /> {phone ? t('addShort') : t('addTrack')}</button>}
       </div>
@@ -371,7 +410,8 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
               const span = Math.max(.001, view.to - view.from);
               const points = isSelected && pointDrag && view.points ? movePoint(view.points, pointDrag.index, pointDrag.time, pointDrag.gain, view.from, view.to) : view.points;
               const line = (points?.length ? points : [{ time: view.from, gain: 1 }, { time: view.to, gain: 1 }]).map(p => `${(p.time - view.from) / span * 100},${(1 - p.gain) * 100}`).join(' ');
-              const label = view.lane === 'background' ? (playlist.length === 1 ? t('playlistSong', { name: view.name }) : t('playlistSongs', { name: view.name, count: playlist.length })) : view.name;
+              const label = view.lane === 'background' ? (playlist.length === 1 ? t('playlistSong', { name: view.name }) : t('playlistSongs', { name: view.name, count: playlist.length }))
+                : view.folder ? t('randomFrom', { folder: view.folder }) : view.name;
               return <div key={view.index} className="mixer-clip" data-selected={isSelected || undefined} style={{ left: pct(view.at + shift), width: pct(view.length), '--row': row } as CSSProperties}>
                 <button type="button" className="mixer-clip-body" aria-pressed={isSelected} aria-label={t('clipLabel', { name: label, start: stamp(view.at), end: stamp(view.at + view.length) })}
                   onPointerDown={event => {
@@ -398,7 +438,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
                   }}>
                   {view.url && <AudioWaveform url={view.url} duration={view.duration} currentTime={0} start={view.start} end={view.lane === 'background' ? Math.min(view.end, view.duration || view.end) : view.end} />}
                   <svg className="mixer-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={line} /></svg>
-                  <span className="mixer-clip-name">{label}</span>
+                  <span className="mixer-clip-name">{view.folder && <Icon name="shuffle" size={12} />}{label}</span>
                 </button>
                 {(points ?? []).map((p, index) => <span key={index} role="slider" tabIndex={isSelected ? 0 : -1} className="mixer-point" data-selected={isSelected && point === index || undefined}
                   aria-label={t('point', { number: index + 1 })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.gain * 100)} aria-valuetext={`${Math.round(p.gain * 100)}% · ${stamp(p.time)}`}
@@ -426,6 +466,12 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
               </div>;
             })}
           </div>)}
+          {cueClips.length > 0 && <div className="mixer-lane mixer-cue-lane" data-tone="slate" data-muted={!audible('moments', false) || undefined}>
+            {cueClips.map(clip => <button type="button" key={clip.cue} className="mixer-cue" data-cue={clip.cue} data-own={clip.own || undefined}
+              style={clip.cue === 'tick' ? { left: pct(clip.at), width: pct(clip.length) } : { left: pct(clip.at) }} title={clip.own ? cueName(clip.choice) : t('momentGame', { sound: cueName(clip.choice) })}
+              aria-label={t('momentClip', { moment: t(`cue.${clip.cue}`), sound: clip.own ? cueName(clip.choice) : t('momentGame', { sound: cueName(clip.choice) }) })} onClick={toSounds}>
+              <Icon name={CUE_ICONS[clip.cue]} size={12} />{!phone && <span>{cueName(clip.choice)}</span>}</button>)}
+          </div>}
           <div className="mixer-moment-row" aria-hidden="true" />
           {(variant === 'playlist' ? [] : MOMENT_KEYS).map(key => <span key={key} className="mixer-moment" data-raised={raised.has(key) || undefined} style={{ left: pct(moments[key]) }}>
             {shownMoments.includes(key) && <span className="mixer-moment-label">{phone ? momentLabels[key].split(' ')[0] : momentLabels[key]}</span>}</span>)}
@@ -446,6 +492,11 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
             {(timing?.start === 'reveal' ? ['next'] as const : ['closed', 'reveal', 'next'] as const).map(key => <option key={key} value={key}>{key === 'next' ? t('moment.next') : momentLabels[key]}</option>)}
           </select></label>}
       </>}
+      {current.lane !== 'background' && (folders.length > 0 || current.folder) && <label className="mixer-field mixer-set"><span>{t('plays')}</span>
+        <select value={current.folder ?? ''} onChange={event => setFolder(current, event.currentTarget.value)}>
+          <option value="">{t('thisClip', { name: current.name })}</option>
+          {[...new Set([...folders, ...(current.folder ? [current.folder] : [])])].map(folder => <option key={folder} value={folder}>{t('randomFrom', { folder })}</option>)}
+        </select></label>}
       {current.lane !== 'background' && <TimeField label={t('length')} value={current.length} onChange={value => {
         const end = Math.max(current.start + .1, Math.min(current.duration || Infinity, current.start + value));
         setClip(current, { ...(clipOf(current) ?? { start: current.start }), start: current.start, end: round(end, 100) });
@@ -474,7 +525,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
     footNote={phone && footNoteShort ? footNoteShort : footNote}
     secondary={{ label: t('reset'), kind: 'ghost', onClick: () => { setPlaying(false); setMusic(initial); setSolo(new Set()); onReset(); } }}
     primary={{ label: t(apply), onClick: () => { setPlaying(false); onApply(music); }, ...(busy !== undefined ? { busy } : {}) }}>
-    {tab === 'sounds' && sounds ? <div className="mixer-sounds">{sounds}<p className="mixer-sounds-note">{t('soundsNote')}</p></div> : tracksTab}
+    {tab === 'sounds' && sounds ? <div className="mixer-sounds">{typeof sounds === 'function' ? sounds(music.cues, cues => setMusic(value => withCues(value, cues))) : sounds}<p className="mixer-sounds-note">{t('soundsNote')}</p></div> : tracksTab}
   </Dialog>;
 }
 

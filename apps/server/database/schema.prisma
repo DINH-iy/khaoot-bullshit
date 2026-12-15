@@ -702,6 +702,10 @@ model GameMedia {
   name        String        @db.VarChar(120)
   // Who made it and under which licence, shown when it plays ("Hotrock" Kevin MacLeod (incompetech.com), CC BY 4.0). Null: nothing to credit.
   credit      String?       @db.VarChar(300)
+  // The library folder it sits in (Music & sounds; a folder is also a sound set that plays one at random). Null: none.
+  folder      String?       @db.VarChar(60)
+  // Free tags to find it again, lower case, at most 12.
+  tags        String[]      @default([]) @db.VarChar(30)
   // The source of a full YouTube import, independent of the editable credit.
   youtubeVideoId String?    @db.VarChar(11)
   // A spreadsheet of answers given before the game (SHEET, Who wrote this?): the answers as the browser read them from

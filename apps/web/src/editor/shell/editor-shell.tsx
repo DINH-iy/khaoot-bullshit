@@ -22,6 +22,7 @@ import { HistoryPanel } from './history-panel.js';
 import { SavePointsPanel } from './save-points-panel.js';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { GraphLibraryDialog } from '../graph-library/graph-library.js';
+import { MusicPage } from '../music/music-page.js';
 import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { KEYS, PHONE, barKeys, useMatches, type BarPanel, type BarRow, type Command, type ProblemRow, type PublishModel } from './bar-model.js';
 import { TopBar, VIEWS, type BarProps } from './top-bar.js';
@@ -83,6 +84,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [graphsOpen, setGraphsOpen] = useState(false);
+  const [musicOpen, setMusicOpen] = useState(false);
+  const [settingsStart, setSettingsStart] = useState<'awards'>();
   const phone = useMatches(PHONE);
   // The bottom-left bar: the map puts its zoom, Tidy up and Tips in this slot, before History.
   const [cornerSlot, setCornerSlot] = useState<HTMLElement | null>(null);
@@ -185,6 +188,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
 
   const game: BarRow[] = [
     { key: 'settings', head: b('thisGame'), icon: 'sliders', label: t('gameSettings'), sub: b('settingsSub'), kbd: KEYS.settings, problems: gameIssues.length, run: () => openPanel('settings') },
+    { key: 'music', icon: 'music', label: b('musicPage'), sub: b('musicPageSub'), run: () => setMusicOpen(true) },
     { key: 'share', icon: 'invite', label: b('shareInvite'), sub: b('shareSub'), run: () => openPanel('invite') },
     ...(d.can('game.savePoints') ? [{ key: 'versions', icon: 'clock' as const, label: b('versions'), sub: b('versionsSub'), kbd: KEYS.save, run: () => openPanel('savePoints') }] : []),
     ...(role ? [{ key: 'media', icon: 'image' as const, label: mediaText('library'), sub: b('mediaSub'), run: () => setLibraryOpen(true) },
@@ -260,13 +264,15 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     {helping && <HelpPanel zoomShortcuts={zoomShortcuts} onZoomShortcuts={changeZoomShortcuts} onClose={() => setHelping(false)} />}
     {libraryOpen && <MediaLibraryDialog readOnly={d.readOnly || !allowed.media} onClose={() => setLibraryOpen(false)} />}
     {graphsOpen && <GraphLibraryDialog d={d} onClose={() => setGraphsOpen(false)} />}
+    {musicOpen && <MusicPage definition={definition} readOnly={d.readOnly} onChange={(next, group) => d.change(next, undefined, group)}
+      onLibrary={() => { setMusicOpen(false); setLibraryOpen(true); }} onClose={() => setMusicOpen(false)} />}
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
-    {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onClose={() => setSettings(false)} />}
+    {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={() => { setSettings(false); setMusicOpen(true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); }} />}
     {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
-      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} />
+      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} onEndScreen={() => { setSettingsStart('awards'); openPanel('settings'); }} />
         : view === 'scene' ? <SceneView commands={sceneCommands} d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
       {/* Bottom left on a laptop: the map's tools and your edits (History). On a phone the dock floats there instead. */}
       {phone ? <PhoneDock {...bar} /> : <div className="editor-corner"><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} />

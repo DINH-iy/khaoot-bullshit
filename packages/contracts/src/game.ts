@@ -94,6 +94,65 @@ export const SOFT_ANSWER_LENGTH = 75;
 export const ROUND_GRAPHICS = ['spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday'] as const;
 export const RoundGraphicSchema = z.enum(ROUND_GRAPHICS);
 export type RoundGraphic = z.infer<typeof RoundGraphicSchema>;
+/**
+ * A scene's three screens (owner, 14 Dec 2026): the intro (its explanation), play and the results. Play is the scene
+ * itself; the intro and the results can each have their own look, and are the same as before when left out. Each one
+ * has its own background (style and colours), a round graphic behind it (`beams` or one of ROUND_GRAPHICS), its own
+ * pictures and its own text boxes, which show over that screen on the shared screen.
+ */
+export const SCENE_SCREENS = ['intro', 'results'] as const;
+export type SceneScreen = typeof SCENE_SCREENS[number];
+export const SceneScreenLookSchema = z.object({
+  background: ThemeSchema.shape.background, backgroundMotion: ThemeSchema.shape.backgroundMotion,
+  colors: z.object({ background: ColorSchema.optional(), background2: ColorSchema.optional() }).strict().optional(),
+  graphic: z.enum(['beams', ...ROUND_GRAPHICS]).optional(),
+  textBoxes: SceneTextBoxesSchema.optional(),
+  slideImages: SlideImagesSchema.optional(),
+}).strict();
+export type SceneScreenLook = z.infer<typeof SceneScreenLookSchema>;
+/**
+ * What a scene's phones show of it (owner, 14 Dec 2026): their own title in place of the question or the slide's title,
+ * a line of text under it, whether a quiz or poll question shows on the phones (left out: the game's choice), and the
+ * size (percent) and colour of that title and text. The scene's own button texts are its look's texts (`presentation.texts`).
+ */
+export const ScenePhoneSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  text: z.string().trim().min(1).max(500).optional(),
+  question: z.boolean().optional(),
+  scale: SceneTextStyleSchema.shape.scale, color: SceneTextStyleSchema.shape.color,
+}).strict();
+export type ScenePhone = z.infer<typeof ScenePhoneSchema>;
+export const SceneScreensSchema = z.object({ intro: SceneScreenLookSchema.optional(), results: SceneScreenLookSchema.optional() }).strict();
+export type SceneScreens = z.infer<typeof SceneScreensSchema>;
+/**
+ * What a playable scene shows before its question and after its reveal (owner, 15 Dec 2026), each step a screen of its
+ * own that the host moves on from; all off by default. Before: a title card with the kind of scene, then the scoreboard
+ * (the explanation, `explain`, comes after them). After, in this order: who got it right, the points this scene gave,
+ * the scoreboard, and the leader alone. They show in the intro's and the results' own look (`screens`).
+ */
+export const BEFORE_STEPS = ['title', 'scores'] as const;
+export const AFTER_STEPS = ['right', 'points', 'scores', 'leader'] as const;
+export type BeforeStep = typeof BEFORE_STEPS[number];
+export type AfterStep = typeof AFTER_STEPS[number];
+/**
+ * Steps with settings (board ST_editor, 16 Dec 2026) are an object instead of `true`; `true` (games saved before) keeps the
+ * standard. Title card: `text` in place of the kind of scene, `line` under it in place of the standard line.
+ * Who got it right: `order` (left out: fastest first on a timed scene, else most points), `answer: false` (nobody got it:
+ * no right answer shown again), `times: false` (no answer times under the faces).
+ */
+export const TitleStepSchema = z.object({ text: z.string().trim().min(1).max(40).optional(), line: z.string().trim().min(1).max(120).optional() }).strict();
+export const RightStepSchema = z.object({ order: z.enum(['fastest', 'points']).optional(), answer: z.literal(false).optional(), times: z.literal(false).optional() }).strict();
+export type TitleStep = z.infer<typeof TitleStepSchema>;
+export type RightStep = z.infer<typeof RightStepSchema>;
+export const SceneBeforeSchema = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: z.literal(true).optional() }).strict();
+export const SceneAfterSchema = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: z.literal(true).optional(), scores: z.literal(true).optional(), leader: z.literal(true).optional() }).strict();
+/** A step's settings: its object, or none for `true`. */
+export const stepSettings = <T extends object>(value: true | T | undefined): Partial<T> => (value && value !== true ? value : {});
+export type SceneBefore = z.infer<typeof SceneBeforeSchema>;
+export type SceneAfter = z.infer<typeof SceneAfterSchema>;
+/** The steps switched on, in the order they play. */
+export const beforeSteps = (before: SceneBefore | undefined): BeforeStep[] => BEFORE_STEPS.filter(step => before?.[step]);
+export const afterSteps = (after: SceneAfter | undefined): AfterStep[] => AFTER_STEPS.filter(step => after?.[step]);
 export const ChoiceOptionSchema = z.object({ key: GameKeySchema, label: z.string().trim().min(1).max(MAX_ANSWER_LABEL_LENGTH) }).strict();
 export const MIN_ANSWER_WIDTH_PERCENT = 8;
 export const MIN_ANSWER_HEIGHT_PERCENT = 5;
@@ -264,6 +323,9 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('teams.confirm'), stageRunId: GameIdSchema }).strict(),
   // A scene that explains itself first: the host starts it once everyone has read it (players tap “Got it”).
   z.object({ ...hostEnvelope, type: z.literal('stage.explained'), stageRunId: GameIdSchema }).strict(),
+  // Skip steps (board ST_parts, host): before the question, past the steps (and How it works) straight to the round; after the
+  // reveal, past the steps that are left to the next scene.
+  z.object({ ...hostEnvelope, type: z.literal('stage.skipSteps'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...envelope, type: z.literal('stage.understood'), stageRunId: GameIdSchema }).strict(),
   // The host adds a team (up to 12) or removes one; a removed team's players become unassigned.
   z.object({ ...hostEnvelope, type: z.literal('teams.add'), stageRunId: GameIdSchema }).strict(),
@@ -332,7 +394,7 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.reveal', 'stage.nextResult', 'answers.show', 'answers.card'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.reveal', 'stage.nextResult', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
 export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
 export const CommandReceiptSchema = z.object({
@@ -491,6 +553,8 @@ export const SceneTranslationsSchema = z.partialRecord(z.enum(GAME_LANGUAGES), z
   title: SceneTitleSchema.optional(),
   explanation: z.string().trim().min(1).max(1000).optional(),
   labels: z.record(GameKeySchema, z.string().trim().min(1).max(240)).refine(labels => Object.keys(labels).length <= 12).optional(),
+  // The intro's and the results' own text boxes (SceneScreensSchema), by box key.
+  screens: z.object({ intro: z.record(GameKeySchema, ScenePromptSchema), results: z.record(GameKeySchema, ScenePromptSchema) }).partial().strict().optional(),
 }).strict());
 export type SceneTranslations = z.infer<typeof SceneTranslationsSchema>;
 export const MAX_HOST_NOTES_LENGTH = 4000;
@@ -505,6 +569,10 @@ export const PublicStageSchema = z.object({
   translations: SceneTranslationsSchema.optional(),
   textBoxes: SceneTextBoxesSchema.optional(),
   slideImages: SlideImagesSchema.optional(),
+  // The intro's and the results' own look (SceneScreensSchema); the results only once they are shown.
+  screens: SceneScreensSchema.optional(),
+  // What phones show of the scene (ScenePhoneSchema).
+  phone: ScenePhoneSchema.optional(),
   boxPlaceAwards: z.object({ amounts: z.array(AwardMilliSchema).max(12), bonus: z.boolean() }).strict().optional(),
   textBoxPhoneColumns: z.boolean().optional(),
   // Phones only: what they show of the scene's texts and media (the scene's On phones).
@@ -550,8 +618,22 @@ export const PublicStageSchema = z.object({
   // phones wait without “Got it” (all optional: absent in older views).
   // `auto`: the Ready moment of a minigame (game kit): play starts by itself when everyone is ready or at the stage's
   // deadline (15 s, paused with the room), and the host may start it sooner.
-  explain: z.object({ text: z.string().max(1000).nullable(), readyIds: z.array(GameIdSchema), auto: z.literal(true).optional(),
+  // `wait`: the round starts by itself once everyone has tapped Got it! (the scene's *Wait for everyone's Got it!*).
+  explain: z.object({ text: z.string().max(1000).nullable(), readyIds: z.array(GameIdSchema), auto: z.literal(true).optional(), wait: z.literal(true).optional(),
     points: StakePointsSchema.optional(), picture: PublicSceneMediaSchema.optional(), screenOnly: z.boolean().optional() }).strict().nullable(),
+  // A step before the scene or after its reveal is on screen (owner, 15 Dec 2026; SceneBeforeSchema, SceneAfterSchema): it
+  // shows instead of the scene. `awards`: after the reveal, what this scene gave each player (most first).
+  // `scene`: where the scene is in the game (`count` only when the way to the end is certain).
+  // `awards`: per player, `ms`: how long their answer took (a scene with answers). `teamAwards`: a team round's points per team.
+  // `timed`: the scene had a clock. `title`, `right`: the step's settings (TitleStepSchema, RightStepSchema).
+  step: z.object({ side: z.enum(['before', 'after']), name: z.enum([...BEFORE_STEPS, ...AFTER_STEPS]),
+    awards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema, ms: z.number().int().min(0).optional() }).strict()).max(500).optional(),
+    teamAwards: z.array(z.object({ teamId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()).max(100).optional(),
+    scene: z.object({ number: z.number().int().min(1), count: z.number().int().min(1).optional() }).strict().optional(),
+    timed: z.literal(true).optional(), title: TitleStepSchema.optional(), right: RightStepSchema.optional() }).strict().optional(),
+  // A scene with steps: every step on each side, in order ('explain' is How it works, before the question), for the step dots
+  // and the host's list (absent for a scene without steps).
+  sceneSteps: z.object({ before: z.array(z.enum([...BEFORE_STEPS, 'explain'])).max(4), after: z.array(z.enum(AFTER_STEPS)).max(4) }).strict().optional(),
   route: PublicRouteSchema.nullable(),
   // The scene's picture, video or song from the media library (absent in older views).
   youtube: YouTubeClipSchema.optional(),
@@ -593,6 +675,16 @@ export const AWARD_RULES = [...FINALE_STATS, 'scene', 'fewest'] as const;
 export type AwardRule = typeof AWARD_RULES[number];
 // One award as the screens show it: its rule, the author's own title when given, the winners and their score.
 // `team`: the winning team (Team winner), shown above its members.
+/**
+ * The end screen's own look (owner, 14 Dec 2026: every game ends on it, it cannot be removed, its text and graphic
+ * can be changed): `title` over the podium (left out: “Winners of <game>”), `confetti: false` without the confetti,
+ * and `picture`, a library picture shown above the title.
+ */
+/** The break screen's own picture or GIF from the media library, in place of the drawn mug (owner, 14 Dec 2026). */
+export const BreakPictureSchema = z.object({ id: z.uuid(), kind: z.literal('image') }).strict();
+export const FinaleLookSchema = z.object({ title: z.string().trim().min(1).max(80).optional(), confetti: z.literal(false).optional(),
+  picture: z.object({ id: z.uuid(), kind: z.literal('image') }).strict().optional() }).strict();
+export type FinaleLook = z.infer<typeof FinaleLookSchema>;
 export const FinaleSlideSchema = z.object({ stat: z.enum(AWARD_RULES), title: z.string().max(60).optional(), playerIds: z.array(GameIdSchema), value: z.string().max(60),
   team: z.object({ name: z.string().min(1).max(60), color: TeamColorSchema }).strict().optional() }).strict();
 // The wheel of fortune as screens see it: a spin on the current scene (with every entry, to draw the wheel),
@@ -633,6 +725,9 @@ export const SessionViewSchema = z.object({
   phoneQuestion: z.boolean().optional(),
   // Once the game is finished: the slides of the end-of-game show (empty when the author switched it off).
   awards: z.array(FinaleSlideSchema).nullable(),
+  // Once the game is finished: the end screen's own title, confetti and picture (left out: the standard).
+  finaleLook: FinaleLookSchema.optional(),
+  breakPicture: BreakPictureSchema.optional(),
   // Totals of the game's current teams, following that lineup's carryover rule.
   teamStandings: z.array(z.object({ teamId: GameIdSchema, name: z.string().min(1).max(60), color: TeamColorSchema, memberIds: z.array(GameIdSchema), amountMilli: SignedMilliSchema, celebration: TeamCelebrationSchema.nullable().optional() }).strict()),
 }).strict();

@@ -15,6 +15,11 @@
 .audio-dialog-header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px;
   padding: 12px clamp(14px, calc(4 * var(--vw, 1vw)), 24px); background: linear-gradient(var(--audio-panel), var(--audio-panel)), Canvas; border-bottom: 1px solid var(--audio-border); }
 .audio-dialog-header h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+/* The round ✕ of the host room's Music tab and Music & sounds. */
+.audio-dialog .audio-dialog-close { flex: none; display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--audio-ink) 8%, transparent); color: inherit; cursor: pointer; }
+.audio-dialog .audio-dialog-close:hover { background: color-mix(in srgb, var(--audio-ink) 14%, transparent); }
+.audio-dialog .audio-dialog-close:focus-visible { outline: 2px solid var(--audio-highlight); outline-offset: 2px; }
 .audio-dialog-body { padding: 16px clamp(14px, calc(4 * var(--vw, 1vw)), 24px) 24px; }
 .audio-player, .audio-mix-options { display: grid; gap: 14px; min-width: 0; }
 .audio-player > audio { display: none; }

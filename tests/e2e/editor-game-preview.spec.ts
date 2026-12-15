@@ -99,8 +99,17 @@ test('the editor shows the real game at the picked scene, on the shared screen a
   await expect(points).toContainText('· 5');
   await points.getByRole('button', { name: 'Cancel' }).click();
 
+  // Try this scene, the test bench or Rehearse replace the game's one practice room (owner, 14 Dec 2026: the preview then
+  // showed the join page): the preview follows into the new room.
+  const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;
+  expect((await page.request.post(`${baseURL}/api/host/games/${gameId}/rehearse`, { headers, data: { expectedRevision: draft.revision, startNodeKey: null, sessionId: randomUUID(), commandId: randomUUID() } })).ok()).toBe(true);
+  await page.locator('.scene-list').getByText('Capital of Australia?').first().click();
+  await expect(screen.getByText('Capital of Australia?').first()).toBeVisible({ timeout: 20_000 });
+  await expect(hostBar.getByRole('button', { name: 'Close answers' })).toBeVisible();
+  await expect(hostBar.getByRole('alert')).toHaveCount(0);
+
   // Off again: the editable canvas is back.
   await page.getByRole('button', { name: 'Game preview' }).click();
   await expect(page.locator('iframe[title="Shared screen of the game preview"]')).toHaveCount(0);
-  await expect(page.locator('.tv-screen').first()).toContainText('Largest ocean on Earth?');
+  await expect(page.locator('.tv-screen').first()).toContainText('Capital of Australia?');
 });

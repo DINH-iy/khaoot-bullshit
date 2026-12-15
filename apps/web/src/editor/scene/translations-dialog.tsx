@@ -15,6 +15,7 @@ export function useWhere() {
   const t = useTexts('editor-translations');
   return (row: TextRow) => {
     const name = row.field === 'title' ? t('fieldTitle') : row.field === 'prompt' ? t('fieldPrompt') : row.field === 'explanation' ? t('fieldExplanation')
+      : row.field.startsWith('screen:') ? t(row.field.startsWith('screen:intro:') ? 'fieldIntroBox' : 'fieldResultsBox', { number: row.number })
       : t(row.labelKind === 'option' ? 'fieldOption' : row.labelKind === 'item' ? 'fieldItem' : 'fieldAnswer', { number: row.number });
     return row.part ? `${name} · ${t('part', { number: row.part })}` : name;
   };
@@ -76,7 +77,7 @@ export function TranslationsDialog({ definition, onChange, onClose, start, readO
               return <div key={row.id} className="tr-row">
                 <span className="tr-where"><span className={`tr-dot thumb-${row.kind}`} aria-hidden="true" />{where(row)}</span>
                 <p className="tr-original">{row.original}</p>
-                <input className={value.trim() ? undefined : 'missing'} lang={language} value={value} maxLength={row.field === 'prompt' ? 2000 : row.field === 'explanation' ? 1000 : row.field === 'title' ? 120 : 240} placeholder={t('empty')}
+                <input className={value.trim() ? undefined : 'missing'} lang={language} value={value} maxLength={row.field === 'prompt' || row.field.startsWith('screen:') ? 2000 : row.field === 'explanation' ? 1000 : row.field === 'title' ? 120 : 240} placeholder={t('empty')}
                   aria-label={t('translationOf', { language: GAME_LANGUAGE_NAMES[language], where: where(row), scene })} disabled={readOnly} onChange={event => onChange(setTranslation(definition, row, language, event.target.value), `translation:${language}:${row.id}`)} />
                 <button type="button" className="tr-copy ui-press" disabled={readOnly || value === row.original} aria-label={t('copy', { where: `${scene}: ${where(row)}` })} title={t('copy', { where: where(row) })}
                   onClick={() => onChange(setTranslation(definition, row, language, row.original), `translation:${language}:${row.id}`)}><Icon name="copy" size={15} /></button>
@@ -152,7 +153,7 @@ function PhoneTranslate({ definition, rows, language, readOnly, onChange, onClos
     <div className="tr-phone-original"><span>{t('original')}</span><p>{row.original}</p></div>
     <label className="tr-phone-field"><span lang={language}>{GAME_LANGUAGE_NAMES[language]}</span>
       <textarea key={row.id} data-placeholders="" lang={language} rows={3} value={value} placeholder={t('empty')} disabled={readOnly} className={value.trim() ? undefined : 'missing'}
-        maxLength={row.field === 'prompt' ? 2000 : row.field === 'explanation' ? 1000 : row.field === 'title' ? 120 : 240} onChange={event => set(event.target.value)} /></label>
+        maxLength={row.field === 'prompt' || row.field.startsWith('screen:') ? 2000 : row.field === 'explanation' ? 1000 : row.field === 'title' ? 120 : 240} onChange={event => set(event.target.value)} /></label>
     <button type="button" className="tr-phone-copy ui-press" disabled={readOnly || value === row.original} onClick={() => set(row.original)}>{t('copyOriginal')}</button>
     <div className="tr-phone-foot">
       <button type="button" className="tr-phone-back ui-press" disabled={index === 0} onClick={() => setIndex(index - 1)}>{t('back')}</button>

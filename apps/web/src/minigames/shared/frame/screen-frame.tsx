@@ -1,3 +1,4 @@
+import { podiumOrder, podiumSteps } from '../../../presentation/podium.js';
 import type { CSSProperties, ReactNode } from 'react';
 import { LOOK_COLORS, defaultLook, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
@@ -79,20 +80,25 @@ export function MinigamePodium({ state, stage, answer, format }: { state: RoomSn
   const ranked = answer.entries.filter(entry => entry.playerId && entry.place !== null).sort((a, b) => a.place! - b.place!);
   const player = (id: string | null) => state.players.find(entry => entry.id === id);
   const points = (id: string | null) => { const award = stage.reveal?.awards.find(entry => entry.playerId === id); return award ? Number(award.amountMilli) : 0; };
-  const podium = [ranked[1], ranked[0], ranked[2]].map((entry, index) => entry && { entry, order: [2, 1, 3][index]! });
-  const rest = ranked.slice(3, 9);
+  // Players who tie share a step (presentation/podium.ts).
+  const groups = podiumSteps(ranked, entry => entry.place!);
+  const podium = podiumOrder(groups.map(group => ({ entries: group.items, entry: group.items[0]!, order: group.place })));
+  const places = groups.map(group => group.place);
+  const rest = ranked.filter(entry => !places.includes(entry.place!)).slice(0, 6);
+  const onPodium = groups.reduce((sum, group) => sum + group.items.length, 0);
   return <div className="mg-podium-board">
-    <div className="mg-podium-steps">{podium.map(item => item && <div key={item.entry.playerId} className={`mg-step mg-step-${item.order}`} style={{ '--delay': `${[300, 600, 0][item.order - 1]}ms` } as CSSProperties}>
-      <Avatar look={player(item.entry.playerId)?.look ?? defaultLook(item.entry.playerId ?? 'former')} size={item.order === 1 ? 92 : 76} className="mg-step-face" />
-      <p className="mg-step-name">{player(item.entry.playerId)?.displayName ?? '—'}</p>
+    <div className="mg-podium-steps">{podium.map(item => item && <div key={item.entry.playerId} className={`mg-step mg-step-${item.order}`} data-shared={item.entries.length > 1 ? item.entries.length : undefined}
+      style={{ '--delay': `${[300, 600, 0][item.order - 1]}ms`, '--on-step': Math.min(item.entries.length, 4) } as CSSProperties}>
+      <span className="mg-step-faces">{item.entries.slice(0, 4).map(entry => <Avatar key={entry.playerId} look={player(entry.playerId)?.look ?? defaultLook(entry.playerId ?? 'former')} size={item.order === 1 ? 92 : 76} className="mg-step-face" />)}</span>
+      <p className="mg-step-name">{item.entries.map(entry => player(entry.playerId)?.displayName ?? '—').slice(0, 4).join(' · ')}{item.entries.length > 4 ? ` +${item.entries.length - 4}` : ''}</p>
       <p className="mg-step-value">{format(item.entry.value)}</p>
       <span className="mg-step-block">{item.entry.place}</span>
     </div>)}</div>
-    {rest.length > 0 && <ol className="mg-rest">{rest.map((entry, index) => <li key={entry.playerId} style={{ '--delay': `${200 + index * 60}ms` } as CSSProperties}>
+    {(rest.length > 0 || ranked.length > onPodium) && <ol className="mg-rest">{rest.map((entry, index) => <li key={entry.playerId} style={{ '--delay': `${200 + index * 60}ms` } as CSSProperties}>
       <span className="mg-rest-place">{entry.place}</span><Avatar look={player(entry.playerId)?.look ?? defaultLook(entry.playerId ?? 'former')} size={30} />
       <span className="mg-rest-name">{player(entry.playerId)?.displayName ?? '—'}</span><span className="mg-rest-value">{format(entry.value)}</span>
       <span className="mg-rest-points">{points(entry.playerId) > 0 ? `+${formatPoints(String(points(entry.playerId)))}` : '0'}</span>
     </li>)}
-      {ranked.length > 9 && <li className="mg-rest-more">{k('andMore', { count: ranked.length - 9 })}</li>}</ol>}
+      {ranked.length > onPodium + rest.length && <li className="mg-rest-more">{k('andMore', { count: ranked.length - onPodium - rest.length })}</li>}</ol>}
   </div>;
 }

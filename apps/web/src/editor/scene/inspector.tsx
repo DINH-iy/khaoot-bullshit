@@ -2,7 +2,7 @@ import { setAnswerLabel } from './answer-edits.js';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { type JudgingCriterion, MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type LibraryItem } from '@party/contracts';
 import { LanguageRows } from './translations-dialog.js';
-import { ExplainFields } from './fields/explain-fields.js';
+import { PLAYED_KINDS, StepsFields } from './fields/steps-fields.js';
 import { ActionMenu, type MenuAction } from '../controls/action-menu.js';
 import { CardThumb } from '../flow/card-thumb.js';
 import { ReplaceSceneDialog } from './replace-scene.js';
@@ -42,7 +42,7 @@ import { gameName } from '../../presentation/game-names.js';
 import { isRoundScene, drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, isEndTeamsScene, followingScenes, playsInTeams, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
-type PanelTab = 'content' | 'look' | 'moving' | 'media' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
+type PanelTab = 'content' | 'look' | 'moving' | 'media' | 'deciding' | 'points' | 'play' | 'steps' | 'music' | 'notes';
 export type PanelChoice = { part: string; tab: PanelTab };
 // In the current language; the editor redraws its panels when the language changes.
 const t = (key: TextKeyOf<'editor-inspector'>, values?: Record<string, string | number>) => translate('editor-inspector', key, values);
@@ -145,7 +145,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     ...(hasMedia ? [['media', b('tabMedia'), b('tipMedia')]] : []),
     ...(routeVotes ? [['deciding', b('tabDeciding'), b('tipDeciding')]] : []),
     ...(hasPoints ? [['points', b('tabPoints'), b('tipPoints')]] : []),
-    ...(hasPlay || (timerApart && timed && !routeVotes) ? [['play', b('tabPlay'), b('tipPlay')]] : []),
+    ...(whoPlays || (timerApart && timed && !routeVotes) ? [['play', b('tabPlay'), b('tipPlay')]] : []),
+    ...(PLAYED_KINDS.includes(stage.kind) ? [['steps', b('tabSteps'), b('tipSteps')]] : []),
     ['music', b('tabMusic'), b('tipMusic')], ['notes', b('tabNotes'), b('tipNotes')],
   ]) as [PanelTab, string, string][];
   const movingOn = <section className="panel-group" aria-label={panel('movingOn')}>{!roundScene && <h3 className="panel-group-head">{panel('movingOn')}</h3>}
@@ -345,8 +346,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     {tab === 'play' && <>
       {timed && timerField}
       {whoPlays && <section className="panel-group" aria-label={t('whoPlays')}><PlayFields definition={definition} node={node} index={index} onChange={onChange} /></section>}
-      {hasPlay && <section className="panel-group" aria-label={t('explanation')}><ExplainFields definition={definition} stage={stage} onChange={(next, field) => edit(() => next, field)} /></section>}
     </>}
+    {tab === 'steps' && <StepsFields definition={definition} stage={stage} onChange={(next, field) => edit(() => next, field)} />}
     {tab === 'music' && <><p className="panel-summary">{musicSummary(stage)}</p><SceneMusicFields stage={stage} definition={definition}
       onChange={next => edit(() => next, 'music')} onPlaylistChange={onChange} /></>}
     </div>
@@ -795,7 +796,7 @@ function RouteNames({ definition, node, onChange }: { definition: Definition; no
 }
 
 /** The round graphics to pick from, in the Design tab (the beams are the standard one, stored as no `graphic`). */
-const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
+export const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
 /**
  * A Round scene's own settings, on two tabs. `round`: the round's name and what the round graphic shows (its number,
  * *The final round*, or the name only: one choice, so nothing greys out or jumps). `look` (the Design tab): the standard round graphic

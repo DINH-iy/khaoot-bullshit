@@ -50,6 +50,13 @@ test('the lobby music starts on the first touch, fades out when switched off and
     await expect(audio).toHaveCount(1);
     // Blocked until someone touches the screen: then it starts by itself, wherever the tap was (not only on Start music).
     await expect(screen.getByRole('button', { name: 'Start the music' })).toBeVisible();
+    // While the browser holds the song, the host's clock stays at the start and says why (owner, 14 Dec 2026: it ran
+    // 0 → 1 and jumped back to 0, again and again).
+    await page.getByRole('listitem').filter({ hasText: /^Music (plays|is off)/ }).getByRole('button', { name: 'Change' }).click();
+    await expect(page.locator('.host-music-panel').getByRole('status')).toHaveText('The browser holds the sound until someone clicks on the shared screen.');
+    const heldBar = page.locator('.host-music-panel').getByRole('slider', { name: 'Track position' });
+    for (let sample = 0; sample < 8; sample++) { expect(Number(await heldBar.inputValue())).toBeLessThan(0.2); await page.waitForTimeout(200); }
+    await page.keyboard.press('Escape');
     await screen.mouse.click(40, 360);
     await expect.poll(async () => (await state()).paused).toBe(false);
     await expect(screen.getByRole('button', { name: 'Start the music' })).toHaveCount(0);

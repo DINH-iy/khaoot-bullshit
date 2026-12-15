@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema, LEGACY_THEME_FIELDS } from '@party/contracts';
+import { AFTER_STEPS, BEFORE_STEPS, TitleStepSchema, RightStepSchema, ROUND_GRAPHICS, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, EVENT_CUE_MOMENTS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema, LEGACY_THEME_FIELDS } from '@party/contracts';
 
 // The instructions the app copies for an AI ("Copy instructions for an AI") must know every
 // feature an author can use, or AI-made games silently miss them. When a feature is added,
@@ -55,7 +55,27 @@ describe('the instructions for an AI know every feature', () => {
     expect(instructions).toMatch(/Points on `"writing"`, `"upload"` and `"drawing"`: add `"maxPoints"/);
   });
   it('the intro before a round: its points, picture and shared-screen-only setting', () => {
-    expect(missing(['explain', 'showPoints', 'screenOnly', 'picture'])).toEqual([]);
+    expect(missing(['explain', 'showPoints', 'screenOnly', 'picture', 'wait'])).toEqual([]);
+  });
+  it('the steps before a scene and after its reveal', () => {
+    expect(missing(['before', 'after', ...BEFORE_STEPS, ...AFTER_STEPS])).toEqual([]);
+    // Each step's own settings (board ST_editor): a new one fails here until the instructions name it.
+    expect(missing([...Object.keys(TitleStepSchema.shape), ...Object.keys(RightStepSchema.shape)])).toEqual([]);
+  });
+  it('a scene\'s own intro and results screens', () => {
+    expect(missing(['screens', 'intro', 'results', 'graphic', 'background2', 'beams', ...ROUND_GRAPHICS])).toEqual([]);
+  });
+  it('what a scene\'s phones show and its own button texts', () => {
+    expect(missing(['phone', 'question', 'scale', 'color', 'answer.submit', 'vote.submit', 'drawing.submit', 'wait.challenge', 'explain.ok'])).toEqual([]);
+  });
+  it('the break screen\'s own picture', () => {
+    expect(missing(['breakPicture'])).toEqual([]);
+  });
+  it('the end screen and its own look', () => {
+    expect(missing(['endScreen', 'title', 'confetti', 'picture'])).toEqual([]);
+  });
+  it('moment sounds: every moment, a scene\'s own and a random one from a folder', () => {
+    expect(missing([...EVENT_CUE_MOMENTS, 'eventCues', 'cues', 'folder'])).toEqual([]);
   });
   it('the game\'s own reactions and its soundboard with every built-in sound', () => {
     expect(missing(['ownReactions', 'soundboard', ...BUILTIN_SOUNDS])).toEqual([]);

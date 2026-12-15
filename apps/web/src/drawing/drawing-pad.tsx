@@ -156,6 +156,18 @@ function useFitToScreen(pad: React.RefObject<HTMLDivElement | null>, surface: Re
         const rest = port - (parseFloat(getComputedStyle(sendButton).bottom) || 0) * scale - send.height;
         room = Math.min(room, Math.floor((rest - top) / scale - 12 - below));
       }
+      // Better still, from what is drawn now: the room left under the last part (the send button or the tools), and any
+      // gap a pinned send button leaves above itself, goes to the square (owner, 14 Dec 2026: empty space under it).
+      const drawn = square.getBoundingClientRect();
+      if (drawn.height > 0) {
+        const toolsBottom = toolbox.current?.getBoundingClientRect().bottom ?? drawn.bottom;
+        const pinned = Boolean(sendButton && send?.height && getComputedStyle(sendButton).position === 'sticky');
+        // A pinned send button stays where it is while the square grows: the tools end 12 px above it. Otherwise the
+        // send button (or the tools) moves down with the square, to the bottom.
+        const spare = pinned ? (send!.top - toolsBottom) / scale - 12
+          : (bottom - Math.max(send?.bottom ?? 0, toolsBottom)) / scale - PHONE_MARGIN;
+        room = Math.min(room, Math.floor(drawn.height / scale + spare));
+      }
       const next = Math.max(128, Math.min(box.clientWidth, room));
       setSize(current => current === next ? current : next);
     };
@@ -163,7 +175,11 @@ function useFitToScreen(pad: React.RefObject<HTMLDivElement | null>, surface: Re
     const observer = new ResizeObserver(measure);
     observer.observe(box); if (toolbox.current) observer.observe(toolbox.current); observer.observe(document.body);
     addEventListener('resize', measure);
-    return () => { observer.disconnect(); removeEventListener('resize', measure); };
+    // Measured during an entrance animation (a slide or zoom moves the square, the size of nothing changes), it would
+    // stay too small (owner, 14 Dec 2026): it is measured again once an animation or transition ends.
+    const settle = () => measure();
+    document.addEventListener('animationend', settle, true); document.addEventListener('transitionend', settle, true);
+    return () => { observer.disconnect(); removeEventListener('resize', measure); document.removeEventListener('animationend', settle, true); document.removeEventListener('transitionend', settle, true); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return size;

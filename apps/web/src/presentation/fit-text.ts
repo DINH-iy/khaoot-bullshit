@@ -20,7 +20,10 @@ export interface FitOptions { oneLine?: boolean; min?: number; floor?: number }
 // A part inside the box that clips its own text (the editor's text field and its mirror) hides its overflow from the
 // box, so the box's direct parts are measured too. Widths are strict: a word a fraction too wide is cut off.
 const spills = (element: Element) => element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth;
-const overflows = (box: HTMLElement) => spills(box) || [...box.children].some(part => part.clientWidth > 0 && spills(part));
+// An answer's mark (A, B…) keeps its own size: a plain letter with a tall font pokes a pixel out of its own line, which
+// is no reason to shrink the answer (owner, 14 Dec 2026: the phone's answers went down to the smallest size).
+const keepsOwnSize = (part: Element) => part.classList.contains('answer-mark') || part.hasAttribute('data-fit-skip');
+const overflows = (box: HTMLElement) => spills(box) || [...box.children].some(part => part.clientWidth > 0 && !keepsOwnSize(part) && spills(part));
 
 /** Fits one box now. Returns the scale it ended at (1 is the box's own size). */
 export function fitText(box: HTMLElement, { oneLine = true, min = 0.7, floor = 0.4 }: FitOptions = {}): number {

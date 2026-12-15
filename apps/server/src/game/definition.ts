@@ -1,4 +1,4 @@
-import { WHEEL_NOTES, RoundGraphicSchema, RoundPartsSchema, AwardSecondsSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
+import { WHEEL_NOTES, RoundGraphicSchema, SceneScreensSchema, SceneBeforeSchema, SceneAfterSchema, ScenePhoneSchema, BreakPictureSchema, RoundPartsSchema, AwardSecondsSchema, FinaleLookSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
 import { MAX_ABOUT_OPTIONS, MAX_LIKELY_STATEMENTS, MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -82,11 +82,14 @@ export const WheelSchema = z.object({
 // countdown (`durationMs`) ends. Games made before the Round scene carry `newRound` on other scenes: those show a short
 // round card first (kept for published versions; drafts were moved to Round scenes).
 // `phoneShows`: what phones show of the scene's texts and media: only the title, or nothing (look at the screen); left out, everything.
-const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optional(), style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), chip: z.literal(false).optional() }).strict().optional(), phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema, note: z.enum(WHEEL_NOTES).optional() }).strict().optional(), wheelClear: z.boolean().optional(),
+// The scenes people play (owner, 15 Dec 2026): only these show steps before their question and after their reveal (`before`, `after`).
+export const PLAYED_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'duel'] as const satisfies readonly string[];
+const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optional(), style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), chip: z.literal(false).optional() }).strict().optional(), phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), screens: SceneScreensSchema.optional(), before: SceneBeforeSchema.optional(), after: SceneAfterSchema.optional(), phone: ScenePhoneSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema, note: z.enum(WHEEL_NOTES).optional() }).strict().optional(), wheelClear: z.boolean().optional(),
   // An intro shown before the scene starts, until the host continues. No `text`: a minigame's “how to play”.
   // `points`: also show the points at stake (worked out from the scene's scoring). `picture`: a picture from the
-  // media library. `screenOnly`: only the shared screen shows it; phones wait without “Got it”.
-  explain: z.object({ text: z.string().trim().min(1).max(1000).optional(), points: z.boolean().optional(), picture: SceneMediaSchema.optional(), screenOnly: z.boolean().optional() }).strict().optional() };
+  // media library. `screenOnly`: only the shared screen shows it; phones wait without “Got it”. `wait`: the round starts by
+  // itself once everyone has tapped Got it! (the host can still start it sooner).
+  explain: z.object({ text: z.string().trim().min(1).max(1000).optional(), points: z.boolean().optional(), picture: SceneMediaSchema.optional(), screenOnly: z.boolean().optional(), wait: z.literal(true).optional() }).strict().optional() };
 const common = { key: GameKeySchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(), play: PlaySchema.optional(), resultCards: ResultCardsSchema.optional(), countdownSeconds: z.number().int().min(0).max(15).optional(), ...look };
 const stageSchema = z.discriminatedUnion('kind', [
   // `criteria`: judging criteria of an open round the host scores (`scoring.kind: 'judged'`), instead of places.
@@ -223,6 +226,8 @@ export const GameDefinitionSchema = z.object({
     awards: z.array(z.object({ rule: z.enum(AWARD_RULES), title: z.string().trim().min(1).max(60).optional(), nodeKey: GameKeySchema.optional() }).strict()).max(16).optional(),
     // On the shared screen the awards move on by themselves (left out: yes), each for `seconds` (left out: 6). The host can change both in the room.
     auto: z.boolean().optional(), seconds: AwardSecondsSchema.optional(),
+    // The end screen's own title, confetti and picture (contracts FinaleLookSchema).
+    ...FinaleLookSchema.shape,
   }).strict().optional(),
   // What a room of this game starts with on the phones: side games (challenges between players; left out: on) and
   // chips (slot machine, blackjack, packs and stakes; left out: off). The host can switch both in the room.
@@ -234,6 +239,8 @@ export const GameDefinitionSchema = z.object({
   phoneEffects: z.boolean().optional(),
   // The quiz or poll question on the players' phones as well (left out: only the answers, the question is on the shared screen).
   phoneQuestion: z.boolean().optional(),
+  // The break screen's own picture or GIF (left out: the drawn mug).
+  breakPicture: BreakPictureSchema.optional(),
   autoRevealSeconds: AutoRevealSecondsSchema.optional(),
   idleCloseMinutes: IdleCloseMinutesSchema.optional(),
   quickTimeSeconds: z.number().int().min(5).max(600).optional(),
@@ -277,6 +284,7 @@ export const GameDefinitionSchema = z.object({
       if (stage.media?.waveform !== undefined && stage.media.kind !== 'audio') at('Only songs can show a waveform', stageIndex);
       if (stage.youtube && !['collect', 'challenge', 'info'].includes(stage.kind)) at('This scene cannot play a YouTube clip', stageIndex);
       if (stage.newRound && (stage.newRound.style || stage.newRound.graphic || stage.newRound.parts || stage.newRound.backdrop || stage.newRound.number === false || stage.newRound.final || stage.newRound.auto || stage.newRound.chip === false) && stage.kind !== 'info') at('Only a Round scene has intro options', stageIndex);
+      if ((stage.before || stage.after) && !(PLAYED_KINDS as readonly string[]).includes(stage.kind)) at('Only a scene people play has steps before and after it', stageIndex);
       if (stage.kind === 'info' && stage.newRound?.auto && stage.durationMs === null) at('A Round scene that moves on by itself needs its seconds', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'correct-choice') {
         const rule = stage.scoring;

@@ -23,5 +23,10 @@ export function localizeStage(stage: Stage, language: Language): Stage {
     input: input?.kind === 'choice' ? { ...input, options: input.options.map(option => withAnswerTranslation(option, label(option))) }
       : input?.kind === 'order' ? { ...input, items: input.items.map(item => ({ ...item, label: label(item) })) } : input,
     route: stage.route && { ...stage.route, options: stage.route.options.map(option => ({ ...option, label: label(option) })) },
+    // The intro's and the results' own text boxes; a translated text drops the original's marks (they mark its letters).
+    ...(stage.screens && translation.screens ? { screens: Object.fromEntries(Object.entries(stage.screens).map(([screen, look]) => {
+      const own = translation.screens?.[screen as keyof typeof translation.screens];
+      return [screen, look && own ? { ...look, textBoxes: look.textBoxes?.map(box => own[box.key] && own[box.key] !== box.text ? { ...withoutMarks(box)!, text: own[box.key]! } : box) } : look];
+    })) as Stage['screens'] } : {}),
   };
 }

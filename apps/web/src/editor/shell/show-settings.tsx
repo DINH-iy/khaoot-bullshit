@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AWARD_RULES as RULES, AWARD_SECONDS, FINALE_STATS, resolveTheme, TEXT_DEFAULTS, type AwardRule, type FinaleStat, type TextKey } from '@party/contracts';
+import { AWARD_RULES as RULES, AWARD_SECONDS, FINALE_STATS, resolveTheme, sceneMediaUrl, TEXT_DEFAULTS, type AwardRule, type FinaleLook, type FinaleStat, type TextKey } from '@party/contracts';
+import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { Segmented } from '../controls/segmented.js';
 import { layerOf } from '../look/layer.js';
 import { WheelTest } from './wheel-test.js';
@@ -169,15 +170,23 @@ interface Award { rule: AwardRule; title?: string; nodeKey?: string }
  * by themselves. Older games keep a plain list of rules; it becomes this list when edited.
  */
 export function FinaleSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
-  const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[]; auto?: boolean; seconds?: number } | undefined; const t = useTexts('editor-settings');
+  const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[]; auto?: boolean; seconds?: number } & FinaleLook | undefined; const t = useTexts('editor-settings');
+  const e = useTexts('end-screen'); const [choosingPicture, setChoosingPicture] = useState(false);
+  // The end screen's own title, confetti and picture, kept whatever happens to the awards.
+  const look: FinaleLook = { ...(finale?.title ? { title: finale.title } : {}), ...(finale?.confetti === false ? { confetti: false } : {}), ...(finale?.picture ? { picture: finale.picture } : {}) };
+  const setLook = (change: Partial<Record<keyof FinaleLook, unknown>>) => {
+    const next: Record<string, unknown> = { ...finale, ...change };
+    for (const key of ['title', 'confetti', 'picture'] as const) if (next[key] === undefined || next[key] === '' || (key === 'confetti' && next[key] === true)) delete next[key];
+    const copy = { ...definition }; if (Object.keys(next).length) copy['finale'] = next; else delete copy['finale']; onChange(copy, 'finale-look');
+  };
   const chosen: Award[] = finale?.awards ?? (finale?.stats ?? [...FINALE_STATS]).map(rule => ({ rule }));
   // How the shared screen moves through them (kept only when not the standard: on, 6 s); the host can change both in the room.
   const cycle = { ...(finale?.auto === false ? { auto: false } : {}), ...(finale?.seconds !== undefined && finale.seconds !== AWARD_SECONDS.standard ? { seconds: finale.seconds } : {}) };
-  const set = (awards: Award[], field = 'finale') => onChange({ ...definition, finale: { awards, ...cycle } }, field);
+  const set = (awards: Award[], field = 'finale') => onChange({ ...definition, finale: { awards, ...cycle, ...look } }, field);
   const setCycle = (change: { auto?: boolean; seconds?: number }) => {
     const next = { ...cycle, ...change };
     const kept = { ...(next.auto === false ? { auto: false } : {}), ...(next.seconds !== undefined && next.seconds !== AWARD_SECONDS.standard ? { seconds: next.seconds } : {}) };
-    onChange({ ...definition, finale: { ...(finale?.awards ? { awards: finale.awards } : finale?.stats ? { stats: finale.stats } : {}), ...kept } }, 'finale');
+    onChange({ ...definition, finale: { ...(finale?.awards ? { awards: finale.awards } : finale?.stats ? { stats: finale.stats } : {}), ...kept, ...look } }, 'finale');
   };
   const standard = (rule: AwardRule) => TEXT_DEFAULTS[`stat.${rule}` as TextKey];
   const shown = (award: Award) => award.title || standard(award.rule);
@@ -186,6 +195,21 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
   const available = RULES.filter(rule => rule === 'scene' || !chosen.some(award => award.rule === rule)); const [picking, setPicking] = useState(false);
   const scenes = definition.nodes.map(node => ({ value: node.key, label: sceneLabel(definition, node.key) }));
   return <Section title={t('awards')} memory="End-of-game awards" problems={problems} summary={chosen.length ? t('awardCount', { count: chosen.length }) : t('none')}>
+    {/* Every game ends on the end screen (owner, 14 Dec 2026): it cannot be removed, its title, confetti and picture can change. */}
+    <div className="end-screen-fields" role="group" aria-label={e('heading')}>
+      <p className="hint">{e('hint')}</p>
+      <label>{e('title')}<input value={finale?.title ?? ''} maxLength={80} placeholder={e('titlePlaceholder', { title: definition.title })}
+        onChange={event => setLook({ title: event.target.value.trimStart() || undefined })} /></label>
+      <label className="choice"><input type="checkbox" checked={finale?.confetti !== false} onChange={event => setLook({ confetti: event.target.checked ? undefined : false })} />{e('confetti')}</label>
+      <div className="end-screen-picture">
+        {finale?.picture ? <img src={sceneMediaUrl(finale.picture.id)} alt={e('picture')} /> : <span className="end-screen-picture-none"><Icon name="image" size={18} /></span>}
+        <span>{e('picture')}<small>{e('pictureHint')}</small></span>
+        <button type="button" className="small-button" onClick={() => setChoosingPicture(true)}>{e(finale?.picture ? 'changePicture' : 'choosePicture')}</button>
+        {finale?.picture && <button type="button" className="icon-button danger-icon" aria-label={e('removePicture')} title={e('removePicture')} onClick={() => setLook({ picture: undefined })}><Icon name="trash-2" size={14} /></button>}
+      </div>
+      {choosingPicture && <MediaLibraryDialog only="image" current={finale?.picture?.id} title={e('choosePicture')}
+        onPick={item => { setLook({ picture: { id: item.id, kind: 'image' } }); setChoosingPicture(false); }} onClose={() => setChoosingPicture(false)} />}
+    </div>
     <p className="hint">{t('awardsHint')}</p>
     {/* Board DlgAwards: a list to drag into order (↑ for the keyboard), each award with its drawing, its title to rename in place, what it is for. */}
     <ol className="award-list">{chosen.map((award, position) => <li key={position} draggable onDragStart={event => { event.dataTransfer.setData('text/award', String(position)); event.dataTransfer.effectAllowed = 'move'; }}

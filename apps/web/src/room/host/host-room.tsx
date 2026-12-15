@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MusicProgress, RoomSnapshot } from '@party/contracts';
+import { HostStepList, onSceneStep, stepHint } from './step-list.js';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
 import { translate, useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
@@ -62,7 +63,10 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   // The scores between rounds (decision 14): *Show scores first* next to Next once a round is revealed; while they show, *Back to the round*.
   // A spun wheel stays on every screen until the host closes it (the result stays in the corner).
   const wheelOpen = running && stage && state.view.wheel.spin && !state.view.wheel.spin.closed;
-  const secondary = skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
+  // A scene's steps (page 37): Skip steps next to Next / Start the round, to the question or after the reveal to the next scene.
+  const stepping = onSceneStep(stage);
+  const secondary = stepping && stage && running ? { label: translate('scene-step', 'skipSteps'), icon: 'skip-forward' as const, run: () => send('stage.skipSteps', { stageRunId: stage.id }) }
+    : skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
     // A minigame draw: *Choose it myself* next to *Draw a game* (board Rm_drawHost).
     : drawPick && step?.kind === 'draw' ? { label: translate('play', 'pickMyself'), run: drawPick }
     : wheelOpen ? { label: t('closeWheel'), run: () => send('wheel.close', { stageRunId: stage.id }) }
@@ -115,7 +119,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
 
   const heading = headingFor(state, stage, t);
   const kicker = stage ? [now ? rowName(now, t) : state.view.title, stage.part ? t('partOf', { part: stage.part.index, count: stage.part.count }).toLowerCase() : null].filter(Boolean).join(' · ') : state.view.title;
-  const hint = hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
+  const hint = (stage && state.view.status !== 'PAUSED' ? stepHint(stage, (key, values) => translate('scene-step', key, values)) : null) ?? hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
   // “Connected · playing”, “Paused” (board HostRoomLobby), “Slow connection · retrying” (board HostRoomRetry).
   const connText = !connection.ok ? t('offline') : connection.slow || unconfirmed ? t('slow') : paused ? t('paused') : `${t('connected')} · ${t(status === 'FINISHED' ? 'finished' : 'playing')}`;
   const connTone = !connection.ok || connection.slow || unconfirmed ? 'warn' : 'ok';
@@ -131,7 +135,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       <span className="hr-time-chips">{[['+10 s', { kind: 'add', ms: 10_000 }], ['+30 s', { kind: 'add', ms: 30_000 }], ['+1 min', { kind: 'add', ms: 60_000 }], ['0:30', { kind: 'set', ms: 30_000 }]].map(([text, change]) =>
         <button key={text as string} type="button" disabled={disabled} onClick={() => onTimer(change as TimerChange)}>{text as string}</button>)}</span></> : undefined} />
     <span className="hr-grow" />
-    {secondary && <button type="button" className={`hr-button hr-secondary${step?.kind === 'draw' ? ' is-draw-pick' : ''}`} disabled={disabled} onClick={secondary.run}>{secondary.label}</button>}
+    {secondary && <button type="button" className={`hr-button hr-secondary${step?.kind === 'draw' ? ' is-draw-pick' : ''}${stepping ? ' is-step-skip' : ''}`} disabled={disabled} onClick={secondary.run}>{'icon' in secondary && <Icon name={secondary.icon} size={16} />}{secondary.label}</button>}
     {primaryButton}
   </div>;
 
@@ -149,7 +153,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
           <span className="hr-same"><Icon name="monitor" size={14} />{t('sameScreen')}</span>
         </div>
         <ScreenFrame className={screenClass} style={screenStyle}>{screen}</ScreenFrame>
-        {answered}
+        {stepping && stage ? <HostStepList stage={stage} /> : answered}
         {state.view.status === 'FINISHED' && <AwardControls state={state} clockOffset={clockOffset} onSaved={onSaved} onError={onError} />}
         <div className="hr-desk-tools">{tools}<p className="hr-hint">{hint}</p></div>
         {stage?.hostNotes && <details className="hr-notes" key={stage.id} open><summary>{t('notes')}<Icon name="chevron-down" size={14} /></summary><p tabIndex={0}>{stage.hostNotes}</p></details>}

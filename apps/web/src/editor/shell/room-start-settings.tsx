@@ -1,4 +1,7 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
+import { sceneMediaUrl } from '@party/contracts';
+import { MediaLibraryDialog } from '../scene/fields/media-field.js';
+import { Icon } from '../controls/icons.js';
 import type { GameRoomSettings } from '@party/contracts';
 import { Section } from '../controls/section.js';
 import type { Definition } from '../model.js';
@@ -13,7 +16,7 @@ type Toggle = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'break
 
 /** How many of the room's settings this game sets to something else than the standard. */
 export const roomChanges = (definition: Definition) => Object.keys((definition['room'] ?? {}) as object).filter(key => key in ROOM_STANDARD || key === 'eventCues').length
-  + (definition['phoneQuestion'] === true ? 1 : 0);
+  + (definition['phoneQuestion'] === true ? 1 : 0) + (definition['breakPicture'] ? 1 : 0);
 
 /**
  * One setting (board DlgRoom): its name and a quiet line on the left, the switch on the right, *CHANGED* when it is not
@@ -62,8 +65,29 @@ export function RoomStartSettings({ definition, onChange, problems }: { definiti
       {row('eventSounds', t('rEventSounds'), t('rEventSoundsHint'), <RoundSoundControls value={room.eventCues} oldReveal={room.revealSound}
         onChange={eventCues => onChange({ ...definition, room: { ...room, eventCues } })} />)}
       {row('breakVotes', h('sBreakVotes'), undefined, number('breakPercent', h('mustAgree'), 10, 100, 10, '%'), ['breakPercent'])}
+      <BreakPictureRow definition={definition} onChange={onChange} />
       {row('autoClose', h('sAutoClose'), undefined, number('autoCloseSeconds', h('waitSeconds'), 1, 30, 1, 's'), ['autoCloseSeconds'])}
     </div>
     <p className="hint">{t('roomHint')}</p>
   </Section>;
+}
+
+/** The break screen's graphic (owner, 14 Dec 2026): the drawn mug, or the game's own picture or GIF from the media library. */
+function BreakPictureRow({ definition, onChange }: { definition: Definition; onChange: (next: Definition) => void }) {
+  const t = useTexts('editor-settings'); const [choosing, setChoosing] = useState(false);
+  const picture = definition['breakPicture'] as { id: string; kind: 'image' } | undefined;
+  const set = (next: { id: string; kind: 'image' } | undefined) => { const copy = { ...definition }; if (next) copy['breakPicture'] = next; else delete copy['breakPicture']; onChange(copy); };
+  return <div className="room-row break-picture-row">
+    <div className="ui-control-row">
+      {picture ? <img className="break-picture-thumb" src={sceneMediaUrl(picture.id)} alt="" /> : <span className="break-picture-thumb is-drawn" aria-hidden="true"><Icon name="coffee" size={18} /></span>}
+      <span className="ui-control-text">
+        <span className="ui-control-label">{t('rBreakPicture')}{picture && <span className="room-changed">{t('changed')}</span>}</span>
+        <span className="ui-hint">{t(picture ? 'rBreakPictureOwn' : 'rBreakPictureHint')}</span>
+      </span>
+      <button type="button" className="small-button" onClick={() => setChoosing(true)}>{t(picture ? 'rBreakPictureChange' : 'rBreakPictureChoose')}</button>
+      {picture && <button type="button" className="icon-button danger-icon" aria-label={t('rBreakPictureRemove')} title={t('rBreakPictureRemove')} onClick={() => set(undefined)}><Icon name="trash-2" size={14} /></button>}
+    </div>
+    {choosing && <MediaLibraryDialog only="image" current={picture?.id} title={t('rBreakPictureChoose')}
+      onPick={item => { set({ id: item.id, kind: 'image' }); setChoosing(false); }} onClose={() => setChoosing(false)} />}
+  </div>;
 }

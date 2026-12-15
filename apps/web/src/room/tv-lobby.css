@@ -12,7 +12,8 @@
 .tv-qr { display: block; flex: none; width: calc(190 * var(--tu)); height: calc(190 * var(--tu)); padding: calc(12 * var(--tu)); box-sizing: border-box; border-radius: calc(14 * var(--tu)); background: #fff; }
 .tv-qr .join-qr { margin: 0; } .tv-qr img { display: block; width: 100%; height: 100%; }
 .tv-join-text { container-type: inline-size; flex: 1 1 0; display: flex; flex-direction: column; gap: calc(6 * var(--tu)); min-width: 0; font-size: calc(19 * var(--tu)); color: var(--r-muted); }
-.tv-host { font-size: calc(26 * var(--tu)); font-weight: 700; color: var(--r-text); overflow-wrap: anywhere; }
+/* The address stays on one line (owner, 14 Dec 2026: “party.dinnyvanhuizen.co / m”): a long one gets smaller to fit. */
+.tv-host { font-size: min(calc(26 * var(--tu)), calc(100cqi / (var(--chars, 20) * .62))); font-weight: 700; color: var(--r-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tv-enter { margin-top: calc(6 * var(--tu)); }
 /* The code on one line, never broken: smaller when the card is narrow (7 characters of about .74em each with the spacing). */
 .tv-code { font: 800 min(calc(64 * var(--tu)), 100cqi / 5.4) ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--r-accent); white-space: nowrap; }

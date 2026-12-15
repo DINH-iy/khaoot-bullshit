@@ -17,7 +17,7 @@ import { closeExpiredStages } from '../game/timing.js';
 import { parseDefinition } from '../game/definition.js';
 import { readUndoOffer } from '../game/undo.js';
 import { readBenchQuestions } from '../game/bench-jump.js';
-import { readRunningOrder } from '../game/running-order.js';
+import { readRunningOrder, readSceneNumber } from '../game/running-order.js';
 import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
 import { addSheet, answerSheets, answersWithIds, keepWhoWroteResults } from '../assets/sheets.js';
 import { defaultMediaDirectory } from '../assets/media.js';
@@ -115,11 +115,16 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     const connected = connectedPlayers(principal.sessionId); const state = readRoomState(session.state);
     const hostPhone = isHostPhone(state, principal.actor);
     // Secret scores: phones and the shared screen get no standings during the game, only at a scoreboard scene and at the end. The host always sees them.
-    const scoresOpen = state.showScores || principal.role === 'host' || view.status === 'FINISHED' || (view.stage?.kind === 'scoreboard' && view.stage.status === 'ACTIVE');
+    // The scoreboard and leader steps of a scene (before or after it) show the standings too.
+    const scoresOpen = state.showScores || principal.role === 'host' || view.status === 'FINISHED' || (view.stage?.kind === 'scoreboard' && view.stage.status === 'ACTIVE')
+      || view.stage?.step?.name === 'scores' || view.stage?.step?.name === 'leader';
     // "Most reactions" comes from the room's own count; without one, the slide is left out.
     const reacted = view.awards?.some(slide => slide.stat === 'mostReactions') ? reactions.most(principal.sessionId) : null;
     const awards = view.awards?.flatMap(slide => slide.stat !== 'mostReactions' ? [slide] : reacted ? [{ ...slide, playerIds: reacted.playerIds, value: `${reacted.count} ${reacted.count === 1 ? 'reaction' : 'reactions'}` }] : []) ?? null;
-    const shown = { ...(scoresOpen ? view : secretScores(view)), awards };
+    // A step's title card says where the scene is in the game (“Scene 4 of 12”).
+    const scene = view.stage?.step ? await readSceneNumber(client, principal.sessionId) : null;
+    const open = scene && view.stage?.step ? { ...view, stage: { ...view.stage, step: { ...view.stage.step, scene } } } : view;
+    const shown = { ...(scoresOpen ? open : secretScores(open)), awards };
     // The host also sees the people added to the room and the phones asking to sign in as one of them.
     const roomPeople = principal.role === 'host' ? await people.hostView(principal.sessionId, state) : { expected: [], nameRequests: [] };
     // The host's running order (board HostRoom); a tryout has no game to run through.

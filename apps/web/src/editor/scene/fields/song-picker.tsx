@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { DEFAULT_SONGS, MediaLibrarySchema, sceneMediaUrl, type MediaLibrary } from '@party/contracts';
+import { MediaLibrarySchema, sceneMediaUrl, type MediaLibrary } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
 import { useTexts } from '../../../i18n/texts.js';
 import { Icon } from '../../controls/icons.js';
@@ -8,7 +8,7 @@ type Song = MediaLibrary['items'][number];
 
 /**
  * Add songs from the library to the game's playlist (board DlgMusicAdd): a small list under the button with a search,
- * the author's own songs and the standard songs apart, a ▶ to listen, songs already on the playlist greyed out, and
+ * the songs grouped by their library folder, a ▶ to listen, songs already on the playlist greyed out, and
  * one button that adds every chosen song to the end. Upload a song… opens the full media library for a new file.
  */
 export function SongPicker({ taken, room, onAdd, onUpload, onClose }: {
@@ -34,12 +34,12 @@ export function SongPicker({ taken, room, onAdd, onUpload, onClose }: {
     player.addEventListener('ended', () => setPlaying(current => current === song.id ? undefined : current));
     void player.play().catch(() => setPlaying(undefined));
   };
-  const standardIds = new Set(DEFAULT_SONGS.map(song => song.id));
-  const shown = (songs ?? []).filter(song => song.name.toLowerCase().includes(query.trim().toLowerCase()));
-  const groups = [
-    { key: 'own', label: t('yourLibrary'), songs: shown.filter(song => !standardIds.has(song.id)) },
-    { key: 'standard', label: t('standardSongs'), songs: shown.filter(song => standardIds.has(song.id)) },
-  ].filter(group => group.songs.length);
+  const words = query.trim().toLowerCase();
+  const shown = (songs ?? []).filter(song => [song.name, song.folder ?? '', ...(song.tags ?? [])].some(text => text.toLowerCase().includes(words)));
+  // The library's folders (the owner's own order), then the songs in none.
+  const folders = [...new Set(shown.flatMap(song => song.folder ? [song.folder] : []))].sort((a, b) => a.localeCompare(b));
+  const groups = [...folders.map(folder => ({ key: `folder:${folder}`, label: folder, songs: shown.filter(song => song.folder === folder) })),
+    { key: 'own', label: folders.length ? t('noFolder') : t('yourLibrary'), songs: shown.filter(song => !song.folder) }].filter(group => group.songs.length);
   const toggle = (id: string) => setChosen(current => current.includes(id) ? current.filter(entry => entry !== id) : current.length < room ? [...current, id] : current);
   return <div ref={box} className="song-picker" role="dialog" aria-labelledby={title}>
     <div className="song-picker-head"><strong id={title}>{t('addSongs')}</strong>{chosen.length > 0 && <span>{t('songsChosen', { count: chosen.length })}</span>}</div>

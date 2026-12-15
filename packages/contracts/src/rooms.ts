@@ -1,4 +1,4 @@
-import { BUILTIN_SOUNDS, LibrarySoundSchema, MAX_OWN_REACTIONS } from './party-extras.js';
+import { MAX_OWN_REACTIONS } from './party-extras.js';
 import { HangmanWordSchema } from './minigames/hangman/hangman.js';
 import { UndercoverPairSchema } from './minigames/undercover/undercover.js';
 import { z } from 'zod';
@@ -6,7 +6,7 @@ import { GameIdSchema, GameErrorCodeSchema, GameKeySchema, SessionViewSchema, UN
 import { PlayerLookSchema } from './players.js';
 import { ArcadeLinkSchema } from './arcade.js';
 import { TranslatedTextsSchema } from './presentation.js';
-import { MusicMixSchema, SceneMusicSchema } from './media.js';
+import { EventCueSettingsSchema, MusicMixSchema, SceneMusicSchema } from './media.js';
 /** The longest "Get ready" countdown before a round, in seconds. */
 export const GET_READY_MAX = 10;
 
@@ -14,12 +14,6 @@ export const AutoRevealSecondsSchema = z.number().int().min(0).max(120);
 export const MAX_IDLE_CLOSE_MINUTES = 1440;
 export const IdleCloseMinutesSchema = z.number().int().min(0).max(MAX_IDLE_CLOSE_MINUTES);
 export const RevealSoundSchema = z.enum(['soft', 'percussion', 'off']);
-const EventCueChoiceSchema = z.union([z.enum(['default', 'off', 'percussion', ...BUILTIN_SOUNDS]), LibrarySoundSchema.extend({ start: z.number().min(0).max(86400).optional(), length: z.number().min(0.1).max(6).optional() })]);
-export const EventCueSettingsSchema = z.object({
-  tick: EventCueChoiceSchema.optional(), end: EventCueChoiceSchema.optional(),
-  reveal: EventCueChoiceSchema.optional(), winner: EventCueChoiceSchema.optional(),
-}).strict();
-export type EventCueSettings = z.infer<typeof EventCueSettingsSchema>;
 export const RoomMusicMixSchema = z.object({ stageRunId: GameIdSchema, mix: MusicMixSchema.nullable() }).strict();
 /**
  * The mixer (step 6.5): the host's mix for the scene on screen, kept with the room for that scene (a later run of the same
@@ -48,7 +42,10 @@ export const AwardSecondsSchema = z.number().int().min(AWARD_SECONDS.min).max(AW
 export const AwardStepSchema = z.object({ at: z.number().int().min(0).max(15), since: z.iso.datetime().optional() }).strict();
 export type AwardStep = z.infer<typeof AwardStepSchema>;
 export const MusicProgressSchema = z.object({ trackId: GameIdSchema, scene: z.boolean(), playlistIndex: z.number().int().min(0).max(29).optional(),
-  position: z.number().min(0).max(86400), duration: z.number().positive().max(86400) }).strict();
+  position: z.number().min(0).max(86400), duration: z.number().positive().max(86400),
+  // false: the song is loaded but not sounding (the browser waits for a first click on that screen); absent in older screens.
+  // held: the browser refused to start it until someone clicks on that screen.
+  playing: z.boolean().optional(), held: z.literal(true).optional() }).strict();
 export type MusicProgress = z.infer<typeof MusicProgressSchema>;
 
 export const ROOM_CODE_LENGTH = 6;

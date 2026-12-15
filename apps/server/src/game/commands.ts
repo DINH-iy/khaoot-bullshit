@@ -31,7 +31,7 @@ import { aboutPlayerEligible, checkPick, openAboutPlayer } from './show/about-pl
 import { checkLikely, openMostLikely } from './show/most-likely.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
 import { recordBests, type BestScope } from '../minigames/shared/bests.js';
-import { everyoneReady, explainsFirst, READY_MS, readExplain, readyFirst, withReady, withoutExplain } from './explain.js';
+import { everyoneReady, explainsFirst, nextStep, READY_MS, readExplain, readStep, readyFirst, withReady, withStep, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { replacedPoints, requireBenchRoom } from './bench-jump.js';
@@ -156,6 +156,10 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   // A minigame draw waits on its cards, nothing started, until the host draws; the timer draws after DRAW_WAIT_MS
   // (once teams are made, when they are being made).
   if (drawPending(presentation)) { readyMs = 'forming' in presentation ? null : DRAW_WAIT_MS; timed = false; }
+  // Steps before the scene (a title card, the scoreboard; owner, 15 Dec 2026) come first: the scene waits for the host,
+  // untimed, and its explanation or Ready moment follows them (the Ready moment's clock starts after the last step).
+  const firstStep = continued ? null : nextStep(entry.stage, null, 'before');
+  if (firstStep) { presentation = { ...withStep(presentation, firstStep), explain: readExplain(presentation) ?? { readyIds: [], bare: true } }; readyMs = null; timed = false; }
   // An older scene that starts a round shows its round card first: the round itself (its countdown, minigame start and clock) starts after it.
   const card = roundCardOf(entry.stage) && !duelStartsImmediately && !continued ? ROUND_CARD_MS : 0;
   const startsAt = new Date(now.getTime() + card);
@@ -182,7 +186,8 @@ const startOf = (stage: Extract<StageDefinition, { kind: 'minigame' }>, now: Dat
 /** The explanation or Ready moment is over: the round's timer runs from now and a minigame starts its countdown. */
 async function startExplained(tx: Transaction, stage: StageRun, definitionStage: StageDefinition, roomState: unknown, now: Date) {
   const rest = withoutExplain(stage.presentation);
-  const started = { ...rest, ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) };
+  // `roundStartedAt`: when the round itself started, after its steps and explanation (answer times on Who got it right).
+  const started = { ...rest, roundStartedAt: now.toISOString(), ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) };
   await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await countdownDuration(tx, definitionStage, stage.lineupId, started, now), false, now) } });
 }
 /**
@@ -578,7 +583,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   // A Round scene that moves on by itself: its countdown ending is Next.
   const movesOn = command.type === 'stage.timeout' && stage.status === 'ACTIVE' && roundMovesOn(entry.stage);
   if (movesOn) requireGame(stage.deadlineAt && now.getTime() >= closesAt(stage.deadlineAt, graceFor(entry.stage)), 'INVALID_STATE');
-  if (command.type === 'stage.advance' || movesOn) {
+  // Skip steps after the reveal: Next, past the steps that are left (before the question it is handled with the explanation).
+  const skipAfter = command.type === 'stage.skipSteps' && readStep(stage.presentation)?.side === 'after';
+  if (command.type === 'stage.advance' || movesOn || skipAfter) {
     requireGame(!roomState.tryout, 'INVALID_STATE');
     // A show-only scene ends when the host moves on; other stages are closed first.
     // A Pick teams scene ends once its teams are confirmed.
@@ -597,6 +604,13 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if ((roomState as { scoresShown?: boolean }).scoresShown) await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...(session.state as object), scoresShown: false } } });
     let awards: Award[] = []; let revealed: string[] = [];
     if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { revealed = await reveal(tx, stage, now, { definition, mode: session.mode }); awards = await revealAwards(tx, stage, entry.stage); }
+    // Steps after the scene (who got it right, the points, the scoreboard, the leader; owner, 15 Dec 2026): Next shows
+    // each of them before the game moves on (after the last card of a scene that plays several).
+    const afterStep = moreCards(cards) || skipAfter ? null : nextStep(entry.stage, readStep(stage.presentation), 'after');
+    if (afterStep) {
+      await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, afterStep) as object } });
+      return { ...empty, awards, stageRunId: stage.id };
+    }
     const finished = entry.stage.kind === 'whowrote' && cards?.cards.length && !moreCards(cards) ? { whoWroteDone: stage.id } : {};
     if (next === 'END') {
       await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null } });
@@ -684,22 +698,41 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: stage.id };
   }
   // Nothing is ready, started or timed while the cards wait for the draw.
-  if (command.type === 'stage.understood' || command.type === 'stage.explained' || command.type === 'stage.timer') requireGame(!drawPending(stage.presentation), 'INVALID_STATE');
+  if (command.type === 'stage.understood' || command.type === 'stage.explained' || command.type === 'stage.skipSteps' || command.type === 'stage.timer') requireGame(!drawPending(stage.presentation), 'INVALID_STATE');
   if (command.type === 'stage.understood') {
     // A player has read the explanation (once; tapping again changes nothing).
-    requireGame(actor.role === 'player' && stage.status === 'ACTIVE' && explaining, 'INVALID_STATE');
+    requireGame(actor.role === 'player' && stage.status === 'ACTIVE' && explaining && readStep(stage.presentation)?.side !== 'before', 'INVALID_STATE');
     if (explaining.readyIds.includes(actor.playerId)) return { ...empty, stageRunId: stage.id };
     const presentation = withReady(stage.presentation, actor.playerId);
     // The Ready moment: the last player to tap starts the game (not while the room is paused or teams are being made).
     const playerIds = EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [];
-    if (explaining.auto && !forming && session.status === 'RUNNING' && !drawShowing(stage.presentation, now) && everyoneReady(readExplain(presentation)!.readyIds, playerIds)) {
+    // A scene that waits for everyone's Got it! (`explain.wait`) starts the same way once the last of them has tapped it.
+    if ((explaining.auto || (entry.stage.explain?.wait && !explaining.bare)) && !forming && session.status === 'RUNNING' && !drawShowing(stage.presentation, now) && everyoneReady(readExplain(presentation)!.readyIds, playerIds)) {
       await startExplained(tx, { ...stage, presentation: presentation as StageRun['presentation'] }, entry.stage, session.state, now);
     } else await tx.stageRun.update({ where: { id: stage.id }, data: { presentation } });
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (command.type === 'stage.skipSteps') {
+    // Skip steps before the question: past the steps and How it works to the round (a minigame to its Ready moment).
+    requireGame(stage.status === 'ACTIVE' && explaining && !forming && (readStep(stage.presentation)?.side === 'before' || (!explaining.auto && explainsFirst(entry.stage))), 'INVALID_STATE');
+    const presentation = withStep(stage.presentation, null);
+    if (explaining.auto) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...timerColumns(READY_MS, session.status === 'PAUSED', now) } }); return { ...empty, stageRunId: stage.id }; }
+    await startExplained(tx, { ...stage, presentation: presentation as StageRun['presentation'] }, entry.stage, session.state, now);
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.explained') {
     // The host starts the round: its timer runs from now and a minigame starts its countdown. Teams come first.
     requireGame(stage.status === 'ACTIVE' && explaining && !forming, 'INVALID_STATE');
+    // A step before the scene: on to the next one, then to the explanation (or the Ready moment), or the round starts.
+    const step = readStep(stage.presentation);
+    if (step?.side === 'before') {
+      const following = nextStep(entry.stage, step, 'before');
+      const presentation = withStep(stage.presentation, following);
+      if (following || (!explaining.bare && !explaining.auto)) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object } }); return { ...empty, stageRunId: stage.id }; }
+      if (explaining.auto) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...timerColumns(READY_MS, session.status === 'PAUSED', now) } }); return { ...empty, stageRunId: stage.id }; }
+      await startExplained(tx, { ...stage, presentation: presentation as StageRun['presentation'] }, entry.stage, session.state, now);
+      return { ...empty, stageRunId: stage.id };
+    }
     await startExplained(tx, stage, entry.stage, session.state, now);
     return { ...empty, stageRunId: stage.id };
   }

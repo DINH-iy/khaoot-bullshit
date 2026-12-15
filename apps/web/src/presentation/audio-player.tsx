@@ -31,7 +31,7 @@ export function AudioDialog({ title, close, children, wide = false }: { wide?: b
     onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); dismiss(); }}>
     <header className="audio-dialog-header"><h2 id={headingId}>{title}</h2>
-      <button type="button" className="small-button" onClick={dismiss}>{t('close')}</button>
+      <button type="button" className="audio-dialog-close" aria-label={t('close')} title={t('close')} onClick={dismiss}><Icon name="x" size={18} /></button>
     </header>
     <div className="audio-dialog-body">{children}</div>
   </dialog>;

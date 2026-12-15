@@ -42,7 +42,7 @@ const FLOAT_TOP = 44; const FLOAT_BOTTOM = 36;
 const BLOCKED = { self: 'bSelf', circle: 'bCircle', 'same-scene': 'bSame' } as const;
 const blockedText = (reason: string) => reason in BLOCKED ? t(BLOCKED[reason as keyof typeof BLOCKED]) : '';
 
-export function FlowView({ d, selected, setSelected, focus = null, live, onOpenScene, onHelp, zoomShortcuts, toolsSlot, summary }: { zoomShortcuts: ZoomShortcuts; toolsSlot: HTMLElement | null; summary: string; d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; focus?: { key: string; at: number } | null; live: LiveState; onOpenScene: (key: string) => void; onHelp: () => void }) {
+export function FlowView({ d, selected, setSelected, focus = null, live, onOpenScene, onHelp, onEndScreen, zoomShortcuts, toolsSlot, summary }: { zoomShortcuts: ZoomShortcuts; toolsSlot: HTMLElement | null; summary: string; d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; focus?: { key: string; at: number } | null; live: LiveState; onOpenScene: (key: string) => void; onHelp: () => void; onEndScreen?: () => void }) {
   const readOnly = d.readOnly;
   const definition = d.definition!; const { positions, setPositions, change, setNotice } = d;
   const gameId = d.draft?.gameId;
@@ -247,7 +247,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
   const startCanvas = (event: ReactPointerEvent<HTMLDivElement>) => {
     const target = event.target as Element;
     // Cards, arrows and controls handle their own gestures.
-    if (target.closest('.scene-card, .edge, .add-menu, button')) return;
+    if (target.closest('.scene-card, .end-screen-card, .edge, .add-menu, button')) return;
     // The right button opens the add menu (onContextMenu below) instead of panning.
     if (event.button === 2) return;
     setAdding(null); if (pending) { setPending(null); setNotice(''); }
@@ -554,6 +554,15 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
   const addFirst = (type: 'intro' | 'quiz') => { const result = addScene(definition, type); const at = { x: snap((-view.x + size.width / 2) / view.zoom - CARD_WIDTH / 2), y: snap((-view.y + size.height / 2) / view.zoom - 96) }; change({ ...result.definition, startNodeKey: result.key }, { ...positions, [result.key]: at }); select([result.key]); };
   const problemsBy = useMemo(() => { const map = new Map<string, DefinitionIssue[]>(); for (const issue of d.issues) if (issue.nodeKey) map.set(issue.nodeKey, [...(map.get(issue.nodeKey) ?? []), issue]); return map; }, [d.issues]);
   const nodes = definition.nodes; const single = selected.length === 1 ? nodes.find(node => node.key === selected[0]) : undefined;
+  // The end screen (owner, 14 Dec 2026): every game ends on it, so it is a fixed card right of the map that cannot be
+  // moved or removed; the scenes that end the game point to it. It opens Game settings → End screen.
+  const lastScenes = nodes.filter(node => positions[node.key] && !hidden.has(node.key) && !definition.edges.some(edge => edge.from === node.key)
+    && (definition.startNodeKey === node.key || definition.edges.some(edge => edge.to === node.key)));
+  const placed = nodes.flatMap(node => positions[node.key] && !hidden.has(node.key) ? [positions[node.key]!] : []);
+  const endCard = placed.length ? { x: Math.max(...placed.map(at => at.x)) + CARD_WIDTH + GRID * 5,
+    y: Math.round((lastScenes.length ? lastScenes.reduce((sum, node) => sum + positions[node.key]!.y, 0) / lastScenes.length : placed[0]!.y) / GRID) * GRID,
+    from: lastScenes.filter(node => !isEndTeamsScene(node.stages[0])).map(node => node.key) } : null;
+  const endTitle = (definition['finale'] as { title?: string } | undefined)?.title ?? t('endScreenTitle', { title: definition.title });
   const sceneTitle = (key: string) => { const node = definition.nodes.find(entry => entry.key === key); if (!node) return key; const text = cardText(definition, node); return text.banner || text.title; };
   const deleteSelected = () => { let next = definition; for (const key of selected) next = deleteScene(next, key); const kept = ungrouped(positions, selected); for (const key of selected) delete kept[key]; change(next, kept); select([]); };
   return <div className={`editor-body${selected.length ? ' with-inspector' : ''}${readOnly ? ' viewing' : ''}${phone ? ' on-phone' : ''}${listing ? ' listing' : ''}`}>
@@ -699,6 +708,9 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
               </>}
             </g>;
           })}
+          {endCard && endCard.from.map(key => { const from = positions[key]; const node = nodes.find(entry => entry.key === key);
+            if (!from || !node) return null; const start = outputPort(node, from); const end = { x: endCard.x, y: endCard.y + PORT_Y };
+            return <path key={`end-${key}`} d={routedPath(routeSegments(start, end, [], from.y + cardHeight(node)))} className="edge-line end-screen-line" markerEnd="url(#arrow)" />; })}
           {connecting && (() => {
             const fromNode = nodes.find(node => node.key === connecting.from)!; const start = outputPort(fromNode, positions[connecting.from]!, connecting.option);
             const end = connecting.target && !connecting.blocked ? inputPort(positions[connecting.target]!) : connecting.pointer;
@@ -714,7 +726,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
           const round = node.stages.map(stage => stage.kind === 'info' ? undefined : stage['newRound'] as { name?: string } | undefined).find(Boolean); // older games; a Round scene has its own icon
           // A Pick teams scene's End teams scene that is not connected yet: the teams then last to the end.
           const spare = isEndTeamsScene(node.stages[0]) && !incoming && !definition.edges.some(edge => edge.from === node.key);
-          return <div key={node.key} className={`scene-card kind-${text.kind}${problems.length ? ' has-problems' : ''}${others.length ? ' peer-selected' : ''}${pending && pending.from !== node.key ? ' tap-target' : ''}${on ? ' selected' : ''}${isTarget ? (connecting?.blocked ? ' drop-blocked' : ' drop-target') : ''}`}
+          return <div key={node.key} className={`scene-card kind-${text.kind}${isRoute(node) ? ' has-routes' : ''}${problems.length ? ' has-problems' : ''}${others.length ? ' peer-selected' : ''}${pending && pending.from !== node.key ? ' tap-target' : ''}${on ? ' selected' : ''}${isTarget ? (connecting?.blocked ? ' drop-blocked' : ' drop-target') : ''}`}
             style={{ ...peerOutline(others), left: position.x, top: position.y, width: CARD_WIDTH, height: cardHeight(node) }} tabIndex={0} role="group" aria-roledescription="scene card"
             aria-label={`${text.label}: ${text.banner ? `${text.banner}. ` : ''}${text.title}. ${text.line}.${definition.startNodeKey === node.key ? t('startScene') : ''}${inTeams ? t('inTeamsLabel') : ''}${music ? ` ${musicSummary(music)}.` : ''}${spare ? t('notConnectedLabel') : ''}${on ? t('selected') : ''}${others.length ? t('workingHere', { names: others.map(peer => peer.name).join(', ') }) : ''}${problems.length ? t('problemsN', { count: problems.length }) : ''}`}
             data-scene={node.key} onPointerDown={event => startCardDrag(event, node.key)} onKeyDown={event => cardKey(event, node.key)} onDoubleClick={() => onOpenScene(node.key)}>
@@ -737,6 +749,15 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
                 {!definition.edges.some(edge => edge.from === node.key) && <button className="port-plus" style={{ top: outputPort(node, position).y - position.y }} onPointerDown={event => event.stopPropagation()} onClick={() => setAdding({ from: node.key, option: undefined, at: { x: position.x + CARD_WIDTH + GRID * 4, y: outputPort(node, position).y } })}>+<span className="visually-hidden"> Add a scene after {text.title}</span></button>}</>}
           </div>;
         })}
+        {endCard && <div className="end-screen-card kind-scoreboard" style={{ left: endCard.x, top: endCard.y, width: CARD_WIDTH, height: CARD_HEIGHT }}
+          role="group" aria-roledescription="scene card" aria-label={t('endScreenLabel', { title: endTitle })} onDoubleClick={onEndScreen}>
+          <span className="card-flag end-flag" aria-hidden="true">{t('endScreenFlag')}</span>
+          <p className="card-label"><Icon name="trophy" size={12} /><span>{t('endScreen')}</span></p>
+          <div className="card-thumb thumb-podium" aria-hidden="true"><span /><span /><span /></div>
+          <p className="card-title">{endTitle}</p><p className="card-line">{t('endScreenLine')}</p>
+          {onEndScreen && <button type="button" className="end-screen-edit" onPointerDown={event => event.stopPropagation()} onClick={onEndScreen}>{t('endScreenEdit')}</button>}
+          <span className="port port-in" style={{ top: PORT_Y }} aria-hidden="true" />
+        </div>}
         <PeerCursors live={live} zoom={view.zoom} />
       </div>
       {adding && <div className="add-menu-anchor" ref={menuRef} style={menuSpot(adding.at)}><ScenePicker quickKeys={!adding.from && !adding.onEdge} where={adding.from ? t('goesAfter', { name: sceneTitle(adding.from) }) : undefined} label={t(adding.onEdge ? 'addOnArrow' : adding.from ? 'addConnected' : 'addScene')} onPick={addFromMenu} onPrefab={adding.onEdge ? undefined : addPrefab} onCancel={() => setAdding(null)} /></div>}

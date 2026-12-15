@@ -135,6 +135,10 @@
 .mg-step-1 .mg-step-face { width: calc(92 * var(--qu)) !important; height: calc(92 * var(--qu)) !important; }
 .mg-step:not(.mg-step-1) .mg-step-face { width: calc(76 * var(--qu)) !important; height: calc(76 * var(--qu)) !important; }
 .mg-step-name { margin: 0; font-size: calc(22 * var(--qf)); font-weight: 800; }
+/* A tie shares its step (owner, 14 Dec 2026): the faces side by side, the step as wide as they need. */
+.mg-step-faces { display: flex; justify-content: center; gap: calc(10 * var(--qu)); }
+.mg-step[data-shared] { width: max(calc(180 * var(--qu)), calc(var(--on-step) * 100 * var(--qu))); }
+.mg-step[data-shared] .mg-step-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(18 * var(--qf)); }
 .mg-step-value { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .mg-step-block { display: grid; place-items: start center; width: 100%; height: var(--step); box-sizing: border-box; padding-top: calc(14 * var(--qu)); border-radius: calc(16 * var(--qu)) calc(16 * var(--qu)) 0 0;
   background: var(--r-surface); color: var(--medal); font-size: calc(44 * var(--qf)); font-weight: 800; }

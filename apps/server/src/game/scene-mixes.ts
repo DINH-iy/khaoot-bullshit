@@ -18,10 +18,11 @@ export function roomSceneMix(roomState: unknown, run: { nodeKey: string; stageKe
   return mixes.success ? mixes.data.sceneMixes?.[sceneMixKey(run)] : undefined;
 }
 
-/** The library sounds and songs a scene's music plays. */
+/** The library sounds and songs a scene's music plays (its moment sounds included). */
 export function sceneMusicMedia(music: SceneMusic): string[] {
   return [...new Set([
     ...(music.mode === 'play' ? [music.track.id, ...(music.sequence ?? []).map(entry => entry.id)] : []),
     ...(music.sounds ?? []).flatMap(track => track.clips.map(clip => clip.id)),
+    ...Object.values(music.cues ?? {}).flatMap(choice => typeof choice === 'object' && choice.kind === 'media' ? [choice.id] : []),
   ])];
 }

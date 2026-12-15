@@ -1,12 +1,13 @@
 import { ballotTally } from './scoring/ballot.js';
-import { introView, readExplain } from './explain.js';
+import { explainsFirst, introView, readExplain, readStep, stepsOf } from './explain.js';
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { MINIGAMES, pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { afterSteps, beforeSteps, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
+import { z } from 'zod';
 import { answersView } from './show/answers.js';
 import { whoWroteReveal, whoWroteView } from './show/who-wrote.js';
 import { aboutPlayerReveal, aboutPlayerView } from './show/about-player.js';
@@ -251,11 +252,15 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           teams, route: choice ? { ...choice.view, ...(choice.view.method === 'draw' ? { games: routeGames(definition, current.nodeKey, choice.view.options) } : {}) } : null,
           ...(draw ? { minigameDraw: draw } : {}),
           explain: current.status === 'ACTIVE' && readExplain(current.presentation) && !(draw && !draw.drawn) ? introView(entry.stage, readExplain(current.presentation)!.readyIds, readExplain(current.presentation)!.auto) : null,
+          ...(await sceneStepView(tx, current, entry.stage)),
           youtube: entry.stage.youtube,
           mediaLayout: entry.stage.mediaLayout,
           textBoxes: entry.stage.textBoxes,
           ...(entry.stage.textBoxes?.some(box => box.source === 'places') && stageEntry ? { boxPlaceAwards: scenePlaceAwards(stageEntry) } : {}),
           slideImages: entry.stage.slideImages,
+          ...(entry.stage.phone ? { phone: entry.stage.phone } : {}),
+          // The intro's own look always; the results' only once they are shown (its texts may name the answer).
+          ...(entry.stage.screens?.intro || (revealed && entry.stage.screens?.results) ? { screens: { ...(entry.stage.screens.intro ? { intro: entry.stage.screens.intro } : {}), ...(revealed && entry.stage.screens.results ? { results: entry.stage.screens.results } : {}) } } : {}),
           textBoxPhoneColumns: entry.stage.textBoxPhoneColumns,
           ...(viewer && 'phoneShows' in entry.stage && entry.stage.phoneShows ? { phoneShows: entry.stage.phoneShows } : {}),
           ...(actor.data.role === 'host' && entry.stage.hostNotes?.trim() ? { hostNotes: entry.stage.hostNotes } : {}),
@@ -287,15 +292,20 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         wheel: await wheelView(tx, session.id, definition, current, actor.data.role === 'host'),
         ...(definition.phoneEffects ? { phoneEffects: true } : {}),
         ...(definition.phoneQuestion ? { phoneQuestion: true } : {}),
+        ...(definition.breakPicture ? { breakPicture: definition.breakPicture } : {}),
         party: { reactions: definition.ownReactions ?? [], sounds: definition.soundboard ?? DEFAULT_SOUNDBOARD },
         music: await (async () => {
           // The host's mix for this scene in this room (the mixer) plays instead of the game's own.
           const roomMix = current ? roomSceneMix(session.state, current) : undefined;
           const scene = current && entry ? (roomMix ? { ...entry.stage, music: roomMix } : entry.stage) : null;
-          const music = musicView(definition, scene, await songInfo(tx, definition, scene));
+          const folders = await cueFolders(tx, session.state, scene, definition);
+          const music = musicView(definition, scene, await songInfo(tx, definition, scene), folders, current?.id, session.id);
           return music && roomMix ? { ...music, scene: { ...music.scene, roomMix: true as const } } : music;
         })(),
         awards: session.status === 'FINISHED' ? await finaleSlides(tx, session.id, definition) : null,
+        ...(session.status === 'FINISHED' && definition.finale && (definition.finale.title || definition.finale.confetti === false || definition.finale.picture)
+          ? { finaleLook: { ...(definition.finale.title ? { title: definition.finale.title } : {}), ...(definition.finale.confetti === false ? { confetti: false as const } : {}),
+            ...(definition.finale.picture ? { picture: definition.finale.picture } : {}) } } : {}),
       });
       // Placeholders ({player}, {team}, {me}…) filled in, as picked when the scene opened.
       return current ? filledView(view, await viewFill(tx, current, view, viewer)) : view;
@@ -312,32 +322,105 @@ async function songInfo(tx: { gameMedia: { findMany: (args: { where: { id: { in:
   const rows = await tx.gameMedia.findMany({ where: { id: { in: [...new Set(ids)] }, removedAt: null }, select: { id: true, name: true, credit: true } });
   return new Map(rows.map(row => [row.id, { title: row.name.replace(/\.(mp3|m4a|ogg|wav|flac)$/i, ''), credit: row.credit }]));
 }
+type FolderSongs = Record<string, { id: string; url: string; title: string; credit: string | null }[]>;
+/**
+ * The songs of each library folder the room picks from at random (a sound set): the moment sounds, the scene's song and
+ * its clips, its sound clips and the game playlist's entries.
+ */
+async function cueFolders(tx: Transaction, roomState: unknown, stage: { music?: SceneMusic | undefined } | null, definition: { music?: GameMusic | undefined } = {}): Promise<FolderSongs> {
+  const room = z.object({ eventCues: EventCueSettingsSchema }).partial().safeParse(roomState);
+  const choices = [...Object.values(room.success ? room.data.eventCues ?? {} : {}), ...Object.values(stage?.music?.cues ?? {})];
+  const music = stage?.music;
+  const names = [...new Set([...choices.flatMap(choice => typeof choice === 'object' && choice.kind === 'folder' ? [choice.folder] : []),
+    ...(music?.mode === 'play' && music.folder ? [music.folder] : []),
+    ...(music?.mode === 'play' ? music.sequence ?? [] : []).flatMap(entry => entry.folder ? [entry.folder] : []),
+    ...(music?.sounds ?? []).flatMap(track => track.clips.flatMap(clip => clip.folder ? [clip.folder] : [])),
+    ...(definition.music?.tracks ?? []).flatMap(track => track.folder ? [track.folder] : [])])];
+  if (!names.length) return {};
+  const rows = await tx.gameMedia.findMany({ where: { folder: { in: names }, kind: 'AUDIO', removedAt: null },
+    select: { id: true, name: true, credit: true, folder: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 600 });
+  const folders: FolderSongs = {};
+  for (const row of rows) {
+    const list = folders[row.folder!] ??= [];
+    if (list.length < 200) list.push({ id: row.id, url: sceneMediaUrl(row.id), title: row.name.replace(/\.(mp3|m4a|ogg|wav|flac)$/i, ''), credit: row.credit });
+  }
+  return folders;
+}
+/** The same pick on every screen and after a refresh: one of `count`, from the scene run's id. */
+export function runPick(runId: string, count: number) {
+  let hash = 0; for (const char of runId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash % count;
+}
 /**
  * The room's music: the game's playlist and what the scene on screen does with it (contracts/media.ts).
  * Null when nothing would ever play: no playlist and no song of the scene's own.
  */
-export function musicView(definition: { music?: GameMusic | undefined }, stage: { music?: SceneMusic | undefined; media?: SceneMedia | undefined; youtube?: YouTubeClip | undefined } | null, songs: SongInfo): PublicMusic | null {
+export function musicView(definition: { music?: GameMusic | undefined }, stage: { music?: SceneMusic | undefined; media?: SceneMedia | undefined; youtube?: YouTubeClip | undefined } | null, songs: SongInfo,
+  folders: FolderSongs = {}, runId?: string, roomId?: string): PublicMusic | null {
   const song = (id: string) => { const info = songs.get(id); return info ? { id, url: sceneMediaUrl(id), title: info.title, credit: info.credit } : null; };
-  const playlist = (definition.music?.tracks ?? []).flatMap(track => {
-    const entry = song(track.id);
+  // A clip from a sound set plays one of its folder's songs (seeded, so every screen plays the same); an empty or unknown
+  // folder plays the clip's own song. The folder stays on the clip, so the host's mixer keeps the set.
+  const source = (item: { id: string; folder?: string | undefined }, seed: string) => {
+    const set = item.folder ? folders[item.folder] ?? [] : [];
+    const picked = set.length ? set[runPick(seed, set.length)]! : song(item.id);
+    return picked && item.folder ? { ...picked, folder: item.folder } : picked;
+  };
+  // The playlist runs across scenes: its picks are made once for the room.
+  const playlist = (definition.music?.tracks ?? []).flatMap((track, index) => {
+    const entry = source(track, `${roomId ?? ''}:playlist:${index}`);
     return entry ? [{ ...entry, timelineStart: track.timelineStart, lane: track.lane, ...(track.gapBefore ? { gapBefore: track.gapBefore } : {}), ...(track.clip ? { clip: track.clip } : {}) }] : [];
   });
   const music = stage?.music ?? { mode: 'keep' as const };
-  const own = music.mode === 'play' ? song(music.track.id) : null;
+  // A scene song from a folder: one of its songs, the same for the whole scene run.
+  const set = music.mode === 'play' && music.folder ? folders[music.folder] ?? [] : [];
+  const own = set.length ? set[runPick(runId ?? '', set.length)]! : music.mode === 'play' ? song(music.track.id) : null;
   // Sound tracks: each clip whose sound is still in the library.
   const sounds = (music.sounds ?? []).flatMap(track => {
-    const clips = track.clips.flatMap(clip => { const source = song(clip.id); return source ? [{ ...source, at: clip.at, ...(clip.clip ? { clip: clip.clip } : {}) }] : []; });
+    const clips = track.clips.flatMap((clip, index) => { const sound = source(clip, `${runId ?? ''}:sound:${track.name}:${index}`); return sound ? [{ ...sound, at: clip.at, ...(clip.clip ? { clip: clip.clip } : {}) }] : []; });
     return clips.length ? [{ ...track, clips }] : [];
   });
-  if (!playlist.length && !own && !sounds.length) return null;
+  const cues = music.cues && Object.keys(music.cues).length ? music.cues : undefined;
+  const hasFolders = Object.keys(folders).length > 0;
+  if (!playlist.length && !own && !sounds.length && !cues && !hasFolders) return null;
   return { playlist, scene: { mode: music.mode === 'play' && !own ? 'keep' : music.mode, track: own,
     ...('mix' in music && music.mix ? { mix: music.mix } : {}), ...(music.mode === 'play' && own && music.timing ? { timing: music.timing } : {}),
-    ...(music.mode === 'play' && own && music.sequence ? { sequence: music.sequence.flatMap(entry => {
-      const source = song(entry.id);
-      return source ? [{ ...source, timelineStart: entry.timelineStart, lane: entry.lane, gapBefore: entry.gapBefore, clip: entry.clip }] : [];
+    ...(music.mode === 'play' && own && music.sequence ? { sequence: music.sequence.flatMap((entry, index) => {
+      const picked = source(entry, `${runId ?? ''}:sequence:${index}`);
+      return picked ? [{ ...picked, timelineStart: entry.timelineStart, lane: entry.lane, gapBefore: entry.gapBefore, clip: entry.clip }] : [];
     }) } : {}),
+    ...(music.mode === 'play' && own && music.folder ? { folder: music.folder } : {}),
     ...(music.mode === 'play' && own && music.clip ? { clip: music.clip } : {}),
-    ...(music.mode === 'play' && own && music.crossfade ? { crossfade: true } : {}), ...(sounds.length ? { sounds } : {}) },
+    ...(music.mode === 'play' && own && music.crossfade ? { crossfade: true } : {}), ...(sounds.length ? { sounds } : {}), ...(cues ? { cues } : {}) },
     duck: Boolean(stage?.youtube) || stage?.media?.kind === 'video' || stage?.media?.kind === 'audio',
+    ...(hasFolders ? { folders } : {}),
     ...(definition.music?.shuffle ? { shuffle: true } : {}), ...(definition.music?.fade ? { fade: true } : {}) };
+}
+
+/**
+ * The step before the scene or after its reveal that is on screen: the scene's steps on both sides, its settings, and after
+ * the reveal what the scene gave each player (with how long their answer took) and each team.
+ */
+async function sceneStepView(tx: Transaction, run: { id: string; presentation: unknown; revealedAt: Date | null; openedAt: Date }, stage: StageDefinition) {
+  const before = beforeSteps(stage.before); const after = afterSteps(stage.after);
+  const sceneSteps = before.length || after.length ? { sceneSteps: { before: [...before, ...(explainsFirst(stage) ? ['explain' as const] : [])], after } } : {};
+  const step = readStep(run.presentation); const name = step ? stepsOf(stage, step.side)[step.index] : undefined;
+  if (!step || !name || (step.side === 'after' && !run.revealedAt)) return sceneSteps;
+  const title = stepSettings(stage.before?.title); const right = stepSettings(stage.after?.right);
+  const settings = { ...(name === 'title' && Object.keys(title).length ? { title } : {}), ...(name === 'right' && Object.keys(right).length ? { right } : {}), ...(stage.durationMs ? { timed: true as const } : {}) };
+  if (step.side === 'before') return { ...sceneSteps, step: { side: step.side, name: name as never, ...settings } };
+  const sum = (row: { _sum: { amountMilli: bigint | null } }) => row._sum.amountMilli ?? 0n;
+  const most = <T extends { amountMilli: bigint }>(a: T, b: T) => (b.amountMilli > a.amountMilli ? 1 : b.amountMilli < a.amountMilli ? -1 : 0);
+  const [players, teams, answers] = await Promise.all([
+    tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: run.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }),
+    tx.scoreEntry.groupBy({ by: ['recipientTeamId'], where: { stageRunId: run.id, recipientTeamId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientTeamId: 'asc' } }),
+    tx.submission.findMany({ where: { stageRunId: run.id, slotKey: 'answer', playerId: { not: null } }, select: { playerId: true, receivedAt: true } }),
+  ]);
+  // An answer's time counts from when the round started (after its steps, explanation and Get ready), never below 0.
+  const shown = run.presentation as { roundStartedAt?: unknown; drawingStartsAt?: unknown } | null;
+  const from = Math.max(run.openedAt.getTime(), ...[shown?.roundStartedAt, shown?.drawingStartsAt].flatMap(at => typeof at === 'string' && Number.isFinite(Date.parse(at)) ? [Date.parse(at)] : []));
+  const took = new Map(answers.map(row => [row.playerId!, Math.max(0, row.receivedAt.getTime() - from)]));
+  const given = players.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: sum(row) })).filter(row => row.amountMilli !== 0n).sort(most)
+    .map(row => ({ playerId: row.playerId, amountMilli: row.amountMilli.toString(), ...(took.has(row.playerId) ? { ms: took.get(row.playerId)! } : {}) }));
+  const teamAwards = teams.map(row => ({ teamId: row.recipientTeamId!, amountMilli: sum(row) })).sort(most).map(row => ({ teamId: row.teamId, amountMilli: row.amountMilli.toString() }));
+  return { ...sceneSteps, step: { side: step.side, name: name as never, ...settings, awards: given, ...(teamAwards.length ? { teamAwards } : {}) } };
 }

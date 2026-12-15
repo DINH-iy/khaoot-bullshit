@@ -47,23 +47,32 @@ export function GamePreview({ nodeKey, stageKey, device, definition, start, open
   const [round, setRound] = useState(0);
   // The scene a room starts at (the one picked when it was made); later picks jump there instead of making a new room.
   const [target, setTarget] = useState(() => ({ at: nodeKey, stage: stageKey }));
+  /** Opens the room in the frames: bench phones may join it, and the shared screen gets its own pass. */
+  const enter = async (id: string, made: object) => {
+    const snapshot = RoomSnapshotSchema.parse(await roomApi(`/api/rooms/${id}`));
+    // Bench phones may join it (as on the test bench).
+    if (!snapshot.settings.testBench) await roomApi(`/api/rooms/${id}/settings`, { testBench: true });
+    // The shared screen's own pass (its own cookie, next to the host's), as the room's “Open shared screen” link gives.
+    const { token } = await roomApi<{ token: string }>(`/api/rooms/${id}/display`, {});
+    return { id, code: snapshot.roomCode, display: token, definition: made, sound: soundRef.current };
+  };
+  const [moved, setMoved] = useState<string>();
   useEffect(() => {
     let current = true; setRoom(undefined); setError(''); const made = definition;
-    void start(nodeKey).then(async id => {
-      const snapshot = RoomSnapshotSchema.parse(await roomApi(`/api/rooms/${id}`));
-      // Bench phones may join it (as on the test bench).
-      if (!snapshot.settings.testBench) await roomApi(`/api/rooms/${id}/settings`, { testBench: true });
-      // The shared screen's own pass (its own cookie, next to the host's), as the room's “Open shared screen” link gives.
-      const { token } = await roomApi<{ token: string }>(`/api/rooms/${id}/display`, {});
-      if (current) setRoom({ id, code: snapshot.roomCode, display: token, definition: made, sound: soundRef.current });
-    }).catch(cause => { if (current) setError(cause instanceof Error && cause.message ? cause.message : t('gamePreviewFailed')); });
+    // A new room (Refresh), or the one that replaced it (`moved`): a game has one practice room, so Try this scene, the
+    // test bench or Rehearse replace this one (owner, 14 Dec 2026: the preview fell back to the join page). The preview
+    // follows into it rather than making yet another, which would replace theirs in turn.
+    void (moved ? Promise.resolve(moved) : start(nodeKey)).then(id => enter(id, made)).then(next => { if (current) setRoom(next); })
+      .catch(cause => { if (current) setError(cause instanceof Error && cause.message ? cause.message : t('gamePreviewFailed')); });
     return () => { current = false; };
-  // A new room only when asked (Refresh); a scene picked meanwhile is jumped to.
+  // A new room only when asked (Refresh) or replaced; a scene picked meanwhile is jumped to.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round]);
+  }, [round, moved]);
   const ready = useBenchStart(room?.id, room?.code, 1, room ? target : null);
   const host = useRoom(room && ready ? room.id : undefined);
   const view = host.snapshot?.view;
+  const replacedBy = host.snapshot?.nextRoom;
+  useEffect(() => { if (replacedBy && room && replacedBy !== room.id) { asked.current = ''; setMoved(replacedBy); } }, [replacedBy, room]);
 
   // Another scene picked: the room goes there, as the bench's question list does.
   const shown = view?.stage ? `${view.stage.nodeKey}/${view.stage.stageKey}` : '';
@@ -115,7 +124,7 @@ export function GamePreview({ nodeKey, stageKey, device, definition, start, open
     <div className="game-preview-bar" role="status">
       <span className="game-preview-live" aria-hidden="true" />
       <span className="game-preview-note">{changed ? t('gamePreviewChanged') : t('gamePreviewNote')}</span>
-      <button type="button" className="game-preview-btn ui-press" disabled={!room && !error} data-accent={changed || undefined} onClick={() => { asked.current = ''; setTarget({ at: nodeKey, stage: stageKey }); setRound(value => value + 1); }}>
+      <button type="button" className="game-preview-btn ui-press" disabled={!room && !error} data-accent={changed || undefined} onClick={() => { asked.current = ''; setMoved(undefined); setTarget({ at: nodeKey, stage: stageKey }); setRound(value => value + 1); }}>
         <Icon name="rotate-cw" size={13} />{t('gamePreviewRefresh')}</button>
       <button type="button" className="game-preview-btn game-preview-sound ui-press" aria-pressed={sound} aria-label={t('gamePreviewSound')}
         title={t(sound ? 'gamePreviewSoundOff' : 'gamePreviewSoundOn')} onClick={switchSound}><Icon name={sound ? 'volume-2' : 'volume-x'} size={14} /></button>

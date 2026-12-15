@@ -319,15 +319,16 @@ export function leaderLine(state: RoomSnapshot): string {
 /** The standings. `compact`: the small floating card (no heading or note, small faces). */
 /** `onScreen`: the host put the scores on the shared screen between rounds; it looks like a scoreboard scene of the players (board RTv_scores).
  * `correct`: the host may correct scores here (not in the host's preview of the screen: the Scores tab has it). */
-export function Scoreboard({ state, disabled, send, compact = false, onScreen = false, correct = true, reactions }: { state: RoomSnapshot; disabled: boolean; send: Send; compact?: boolean; onScreen?: boolean; correct?: boolean; reactions?: ReactionStore | undefined }) {
+export function Scoreboard({ state, disabled, send, compact = false, onScreen = false, correct = true, reactions, round }: { state: RoomSnapshot; disabled: boolean; send: Send; compact?: boolean; onScreen?: boolean; correct?: boolean; reactions?: ReactionStore | undefined; round?: { playerId: string; amountMilli: string }[] }) {
   const t = useText(); const g = useTexts('growing-lists');
   const recent = useReactions(reactions);
   const bubbles = new Map(recent.map(reaction => [reaction.playerId, reaction]));
   const [edit, setEdit] = useState(''); const [correcting, setCorrecting] = useState(false);
   const [playerId, setPlayerId] = useState('');
   // A Points this round scene (board RTv_points): the last scored round's points instead of the totals, most first.
-  const roundScene = !onScreen && state.view.stage?.status === 'ACTIVE' && state.view.stage.scoreboard?.round === true;
-  const totals = new Map((roundScene ? state.view.lastAwards ?? [] : state.view.standings).map(row => [row.playerId, row.amountMilli]));
+  // …or the Points this round step after a scene (scene-step.tsx): what that scene gave (`round`).
+  const roundScene = Boolean(round) || (!onScreen && state.view.stage?.status === 'ACTIVE' && state.view.stage.scoreboard?.round === true);
+  const totals = new Map((round ?? (roundScene ? state.view.lastAwards ?? [] : state.view.standings)).map(row => [row.playerId, row.amountMilli]));
   const rows = [...new Set([...state.players.map(player => player.id), ...totals.keys()])].map(id => ({ id, name: nameOf(state, id), milli: totals.get(id) ?? '0' }))
     .sort((a, b) => { const difference = BigInt(b.milli) - BigInt(a.milli); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); });
   // The last scored round's points per player, and where everyone stood before them: the “+850” and “↑1” on a row.
@@ -353,7 +354,7 @@ export function Scoreboard({ state, disabled, send, compact = false, onScreen = 
   // On a phone placed below the top nine: the top nine, then your own row under them (board RPhone_scores); the Scores button lists everyone.
   const pinOwn = state.role === 'player' && !compact && ownIndex >= 9; const shown = pinOwn ? 9 : layout.shown;
   if (state.view.status === 'LOBBY' || (!rows.length && !state.view.teamStandings.length)) return null;
-  return <section aria-labelledby="scores-heading" className={scene || onScreen ? 'scoreboard-scene' : compact ? 'scoreboard-compact' : undefined}><h2 id="scores-heading" className={compact ? 'visually-hidden' : undefined}>{scene && !onScreen ? state.view.stage!.prompt : finished ? t('scores.final') : t('scores.title')}</h2>
+  return <section aria-labelledby="scores-heading" className={scene || onScreen ? 'scoreboard-scene' : compact ? 'scoreboard-compact' : undefined}><h2 id="scores-heading" className={compact ? 'visually-hidden' : undefined}>{scene && !onScreen ? state.view.stage!.prompt : round ? translate('scene-steps', 'points') : finished ? t('scores.final') : t('scores.title')}</h2>
     {scene && !onScreen && teams && !state.view.teamStandings.length && scene.show === 'teams' && <p>{p('noTeams')}</p>}
     {/* The scoreboard itself (boards RTv_scores, RTv_scores40, RPhone_scores); the small floating card keeps its short rows. */}
     {players && !compact && <ol className={`scoreboard sb${layout.columns === 2 ? ' scoreboard-two' : ''}`} data-rows={Math.min(rows.length, shown)}>{rows.slice(0, shown).map((row, index) => line(row, index))}</ol>}

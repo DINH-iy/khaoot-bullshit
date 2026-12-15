@@ -1,11 +1,12 @@
-import type { SceneTranslations } from '@party/contracts';
+import type { SceneScreen, SceneTranslations } from '@party/contracts';
+import { screensOf } from './scene-screens.js';
 import { GAME_LANGUAGE_NAMES, type GameLanguage } from '../../i18n/game-language.js';
 import { cardText, updateStage, type Definition, type Stage } from '../model.js';
 
 // Every text of a game that can be translated, and reading and writing one translation. A stage keeps its own
-// translations ({ nl: { prompt, title, explanation, labels } }); nothing here changes that shape.
+// translations ({ nl: { prompt, title, explanation, labels, screens: { intro: { <box key>: text } } } }); nothing here changes that shape.
 
-export type TextField = 'prompt' | 'title' | 'explanation' | `label:${string}`;
+export type TextField = 'prompt' | 'title' | 'explanation' | `label:${string}` | `screen:${SceneScreen}:${string}`;
 export interface TextRow { id: string; nodeKey: string; stageIndex: number; scene: string; kind: string; part: number | null; field: TextField; labelKind: 'option' | 'answer' | 'item' | null; number: number; original: string }
 
 const labelsOf = (stage: Stage): { kind: 'option' | 'answer' | 'item'; list: { key: string; label: string }[] } | null => {
@@ -30,6 +31,10 @@ export function textRows(definition: Definition, order: string[]): TextRow[] {
       add('explanation', (stage['explain'] as { text?: string } | undefined)?.text);
       const labels = labelsOf(stage);
       labels?.list.forEach((entry, position) => add(`label:${entry.key}`, entry.label, { labelKind: labels.kind, number: position + 1 }));
+      // The intro's and the results' own text boxes (scene-screens.ts); a box of places fills itself.
+      for (const screen of ['intro', 'results'] as const) screensOf(stage)[screen]?.textBoxes?.forEach((box, position) => {
+        if (box.source !== 'places') add(`screen:${screen}:${box.key}`, box.text, { number: position + 1 });
+      });
     });
   }
   return rows;
@@ -39,6 +44,8 @@ export function translationOf(definition: Definition, row: TextRow, language: Ga
   const entry = ((definition.nodes.find(node => node.key === row.nodeKey)?.stages[row.stageIndex]?.['translations'] ?? {}) as SceneTranslations)[language];
   if (!entry) return '';
   if (row.field.startsWith('label:')) return entry.labels?.[row.field.slice(6)] ?? '';
+  const box = screenField(row.field);
+  if (box) return entry.screens?.[box.screen]?.[box.key] ?? '';
   return (entry as Record<string, unknown>)[row.field] as string | undefined ?? '';
 }
 
@@ -46,7 +53,14 @@ export function translationOf(definition: Definition, row: TextRow, language: Ga
 export function withTranslation(stage: Stage, language: GameLanguage, field: TextField, value: string): Stage {
   const translations = { ...((stage['translations'] ?? {}) as SceneTranslations) };
   const entry: Record<string, unknown> = { ...(translations[language] ?? {}) };
-  if (field.startsWith('label:')) {
+  const box = screenField(field);
+  if (box) {
+    const screens = { ...(entry['screens'] as Record<string, Record<string, string>> | undefined) };
+    const boxes = { ...screens[box.screen] };
+    if (value.trim()) boxes[box.key] = value; else delete boxes[box.key];
+    if (Object.keys(boxes).length) screens[box.screen] = boxes; else delete screens[box.screen];
+    if (Object.keys(screens).length) entry['screens'] = screens; else delete entry['screens'];
+  } else if (field.startsWith('label:')) {
     const labels = { ...(entry['labels'] as Record<string, string> | undefined) };
     if (value.trim()) labels[field.slice(6)] = value; else delete labels[field.slice(6)];
     if (Object.keys(labels).length) entry['labels'] = labels; else delete entry['labels'];
@@ -55,6 +69,12 @@ export function withTranslation(stage: Stage, language: GameLanguage, field: Tex
   const next = { ...stage };
   if (Object.keys(translations).length) next['translations'] = translations; else delete next['translations'];
   return next;
+}
+
+/** A screen's text box field ("screen:intro:hello"): which screen, which box. */
+export function screenField(field: TextField): { screen: SceneScreen; key: string } | null {
+  const match = /^screen:(intro|results):(.+)$/.exec(field);
+  return match ? { screen: match[1] as SceneScreen, key: match[2]! } : null;
 }
 
 export const setTranslation = (definition: Definition, row: TextRow, language: GameLanguage, value: string): Definition =>

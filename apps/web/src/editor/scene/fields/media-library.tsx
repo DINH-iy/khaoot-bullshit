@@ -3,7 +3,7 @@ import { Loader } from '../../../ui/loader.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useToasts } from '../../../ui/toasts.js';
 import { createPortal } from 'react-dom';
-import { LIBRARY_ACCEPT, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, sceneMediaUrl, type SceneMedia, type YouTubeClip, type LibraryItem, type LibraryKind, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
+import { LIBRARY_ACCEPT, LIBRARY_FOLDER_MAX, LIBRARY_LIMITS, LIBRARY_TAG_MAX, LIBRARY_TAGS_MAX, LibraryItemSchema, MediaLibrarySchema, sceneMediaUrl, type SceneMedia, type YouTubeClip, type LibraryItem, type LibraryKind, type ListedLibraryItem, type MediaLibrary, type SceneMediaKind } from '@party/contracts';
 import { ANSWERS_ACCEPT, isAnswersFile, readAnswersFile, sheetFile } from '../../../room-extras/before-answers-file.js';
 import { RoomApiError, roomApi } from '../../../room/api.js';
 import { AudioPlayerButton } from '../../../presentation/audio-player.js';
@@ -25,9 +25,6 @@ const problems: Record<string, () => string> = {
 };
 const explain = (cause: unknown) => problems[cause instanceof Error ? cause.message : '']?.() ?? t('unreachable');
 const size = (bytes: number) => bytes >= 1073741824 ? `${(bytes / 1073741824).toFixed(bytes % 1073741824 ? 1 : 0)} GB` : bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-// A song or video has no picture: its tile takes one of the board's colours, always the same one for the same file.
-const TILE_COLOURS = ['#5B21B6', '#0F766E', '#1F2937', '#9D174D', '#1E3A8A', '#78350F'];
-const tileColour = (id: string) => TILE_COLOURS[[...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % TILE_COLOURS.length]!;
 
 /** A preview of a library file: the picture, the video with its controls, or a player for a song. */
 export function LibraryPreview({ kind, id, name, source }: { kind: SceneMediaKind; id: string; name: string; source?: SceneMedia }) {
@@ -40,11 +37,34 @@ export function LibraryPreview({ kind, id, name, source }: { kind: SceneMediaKin
 
 /** What a file looks like on its tile and on top of the details: the picture itself, or a coloured tile with the kind's icon. */
 function Thumb({ item, large = false }: { item: LibraryItem; large?: boolean }) {
-  return <span className="media-thumb" aria-hidden={large && item.kind === 'image' ? undefined : true} style={item.kind === 'image' ? undefined : { background: item.kind === 'video' ? '#111827' : item.kind === 'sheet' ? '#166534' : tileColour(item.id) }}>
+  // A song: the host room's Music tab art (owner, 14 Dec 2026), the accent square with a note on a soft accent tile.
+  if (item.kind === 'audio') return <span className="media-thumb is-song" aria-hidden="true"><span className="media-song-art"><Icon name="music" size={large ? 28 : 20} /></span></span>;
+  return <span className="media-thumb" aria-hidden={large && item.kind === 'image' ? undefined : true} style={item.kind === 'image' ? undefined : { background: item.kind === 'sheet' ? '#166534' : '#111827' }}>
     {item.kind === 'image' ? <img src={sceneMediaUrl(item.id)} alt={large ? item.name : ''} loading="lazy" /> : <Icon name={item.kind === 'video' ? 'play' : item.kind === 'sheet' ? 'grid-3x3' : 'music'} size={large ? 34 : 22} />}
     {!large && item.contentType === 'image/gif' && <span className="media-thumb-badge">{t('gif')}</span>}
   </span>;
 }
+
+/** One song at a time plays straight from its tile; the same button stops it. */
+function useTilePlayer() {
+  const [playing, setPlaying] = useState<string>();
+  const element = useRef<HTMLAudioElement>(undefined);
+  useEffect(() => () => element.current?.pause(), []);
+  const toggle = (id: string) => {
+    element.current?.pause();
+    if (playing === id) { setPlaying(undefined); return; }
+    const audio = new Audio(sceneMediaUrl(id)); element.current = audio;
+    audio.addEventListener('ended', () => setPlaying(now => now === id ? undefined : now));
+    void audio.play().then(() => setPlaying(id)).catch(() => setPlaying(undefined));
+  };
+  return { playing, toggle };
+}
+type Sort = 'newest' | 'oldest' | 'name' | 'size';
+const SORTS: Record<Sort, (a: ListedLibraryItem, b: ListedLibraryItem) => number> = {
+  newest: (a, b) => b.createdAt.localeCompare(a.createdAt), oldest: (a, b) => a.createdAt.localeCompare(b.createdAt),
+  name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }), size: (a, b) => b.byteSize - a.byteSize,
+};
+const tagsOf = (text: string) => [...new Set(text.split(',').map(tag => tag.trim().toLocaleLowerCase().replace(/\s+/g, ' ').slice(0, LIBRARY_TAG_MAX)).filter(Boolean))].slice(0, LIBRARY_TAGS_MAX);
 
 interface ScenePicker {
   media: SceneMedia | undefined;
@@ -90,6 +110,13 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   const [dropping, setDropping] = useState(false);
   // Grouping by game: all files, those a game uses (its draft or latest published version), or those no game uses.
   const [gameFilter, setGameFilter] = useState<string>('all');
+  // The library's own order (owner, 14 Dec 2026): folders (each also a sound set), tags, and a sort.
+  const [folderFilter, setFolderFilter] = useState<string>('all');
+  const [sort, setSort] = useState<Sort>('newest');
+  const [progress, setProgress] = useState<{ done: number; total: number }>();
+  const tile = useTilePlayer();
+  const folders = [...new Set((library?.items ?? []).flatMap(item => item.folder ? [item.folder] : []))].sort((a, b) => a.localeCompare(b));
+  const update = (item: LibraryItem, change: { folder?: string; tags?: string[] }) => void roomApi(`/api/host/media/${item.id}`, change, 'PUT').then(load).catch(cause => setError(explain(cause)));
   const thisGame = new URLSearchParams(location.search).get('edit') ?? undefined;
   const id = useId(); const box = useRef<HTMLDivElement>(null); const input = useRef<HTMLInputElement>(null);
   const load = () => roomApi('/api/host/media').then(data => setLibrary(MediaLibrarySchema.parse(data))).catch(cause => setError(explain(cause)));
@@ -134,23 +161,35 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
     const kept = await sheetFile(file); if (!kept) throw new Error('FILE_TOO_LARGE');
     return LibraryItemSchema.parse(await roomApi('/api/host/media/sheet', { file: kept, entries: read.entries }, 'POST', 30_000));
   };
+  // Several files at once go up one after the other; each lands in the folder on show. Picking for a scene takes the first.
   const upload = (files: FileList | null) => {
-    const file = files?.[0];
-    if (!file || busy) return;
+    const list = [...files ?? []].slice(0, canUse ? 1 : 50);
+    if (!list.length || busy) return;
     setBusy(true); setError(''); setAdded(undefined);
-    void (isAnswersFile(file) ? uploadSheet(file) : uploadLibraryFile(file)).then(item => {
-      if ((only && item.kind !== only) || (freePicture && item.kind !== 'image')) {
-        setError(t('wrongKind'));
-      } else if (onPick || scene) {
-        useItem(item);
-        return;
-      } else {
-        setAdded(item);
-        setChosen(item.id);
-        setFilter(currentFilter => currentFilter === 'all' ? currentFilter : item.kind);
+    const folder = folderFilter !== 'all' && folderFilter !== 'none' ? folderFilter : undefined;
+    void (async () => {
+      let last: LibraryItem | undefined; const failed: string[] = [];
+      for (const [index, file] of list.entries()) {
+        setProgress(list.length > 1 ? { done: index, total: list.length } : undefined);
+        try {
+          let item = await (isAnswersFile(file) ? uploadSheet(file) : uploadLibraryFile(file));
+          if (folder && !canUse) item = LibraryItemSchema.parse(await roomApi(`/api/host/media/${item.id}`, { folder }, 'PUT'));
+          last = item;
+        } catch (cause) { failed.push(list.length > 1 ? `${file.name}: ${explain(cause)}` : explain(cause)); }
       }
-      return load();
-    }).catch(cause => setError(explain(cause))).finally(() => {
+      setProgress(undefined);
+      if (failed.length) setError(failed.join(' · '));
+      if (!last) return;
+      if ((only && last.kind !== only) || (freePicture && last.kind !== 'image')) setError(t('wrongKind'));
+      else if (onPick || scene) { useItem(last); return; }
+      else {
+        if (list.length === 1) setAdded(last);
+        else toasts.show({ id: 'media-added', tone: 'ok', text: mediaText('addedMany', { count: list.length - failed.length }) });
+        setChosen(last.id);
+        setFilter(currentFilter => currentFilter === 'all' ? currentFilter : last.kind);
+      }
+      await load();
+    })().finally(() => {
       setBusy(false);
       if (input.current) input.current.value = '';
     });
@@ -170,8 +209,12 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   const fits = (item: ListedLibraryItem) => only === 'sheet' && canUse ? Boolean(item.answers) : !(item.kind === 'sheet' && canUse);
   const inGame = (item: ListedLibraryItem) => gameFilter === 'all' || (gameFilter === 'none' ? !item.gameIds.length : item.gameIds.includes(gameFilter));
   const words = query.trim().toLowerCase();
-  const shown = library?.items.filter(item => (freePicture ? item.kind === 'image' : filter === 'all' || item.kind === filter) && fits(item) && inGame(item)
-    && (!words || item.name.toLowerCase().includes(words) || (item.credit ?? '').toLowerCase().includes(words))) ?? [];
+  const inFolder = (item: ListedLibraryItem) => folderFilter === 'all' || (folderFilter === 'none' ? !item.folder : item.folder === folderFilter);
+  // Search finds a name, a credit, a folder or a tag (“#drums” only tags).
+  const matches = (item: ListedLibraryItem) => !words || (words.startsWith('#') ? (item.tags ?? []).some(tag => tag.startsWith(words.slice(1)))
+    : [item.name, item.credit ?? '', item.folder ?? '', ...(item.tags ?? [])].some(text => text.toLowerCase().includes(words)));
+  const shown = (library?.items.filter(item => (freePicture ? item.kind === 'image' : filter === 'all' || item.kind === filter) && fits(item) && inGame(item) && inFolder(item) && matches(item)) ?? [])
+    .sort(SORTS[sort]);
   const selected = shown.find(item => item.id === chosen) ?? shown[0];
   const gameTitle = (gameId: string) => { const game = library?.games.find(entry => entry.id === gameId); return game ? game.archived ? t('archivedGame', { title: game.title }) : game.title : ''; };
   const gameOptions = [{ value: 'all', label: t('allGames') }, ...(thisGame ? [{ value: thisGame, label: t('thisGame') }] : []), { value: 'none', label: t('noGame') },
@@ -217,6 +260,11 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
           {!only && !freePicture && <div className="media-kinds" role="tablist" aria-label={t('kindOfFile')}>{(['all', 'image', 'video', 'audio', ...(canUse ? [] : ['sheet'] as const)] as const).map(kind =>
             <button key={kind} type="button" role="tab" aria-selected={filter === kind} onClick={() => setFilter(kind)}>{kind === 'all' ? t('all') : t(({ image: 'images', video: 'videos', audio: 'songs', sheet: 'sheets' } as const)[kind])}</button>)}</div>}
           <span className="media-dialog-gap" />
+          {library && <Dropdown className="media-folder-filter" label={mediaText('folderFilter')} title={mediaText('folderFilter')} value={folderFilter} onChange={setFolderFilter}
+            options={[{ value: 'all', label: mediaText('allFolders') }, { value: 'none', label: mediaText('noFolder') }, ...folders.map(folder => ({ value: folder, label: folder }))]
+              .map(option => ({ ...option, short: mediaText('folderChoice', { folder: option.label }) }))} />}
+          {library && <Dropdown className="media-sort" label={mediaText('sortBy')} title={mediaText('sortBy')} value={sort} onChange={value => setSort(value as Sort)}
+            options={(['newest', 'oldest', 'name', 'size'] as const).map(value => ({ value, label: mediaText(`sort.${value}`), short: mediaText('sortChoice', { sort: mediaText(`sort.${value}`) }) }))} />}
           {library && <Dropdown className="media-game-filter" label={t('gameFilter')} title={t('gameFilter')} value={gameFilter} onChange={setGameFilter} options={gameOptions} />}
         </div>
         <div className="media-body">
@@ -225,9 +273,9 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             {!readOnly && <div className={`media-drop${dropping ? ' over' : ''}`}
               onDragOver={event => { event.preventDefault(); setDropping(true); }} onDragLeave={() => setDropping(false)}
               onDrop={event => { event.preventDefault(); setDropping(false); upload(event.dataTransfer.files); }}>
-              <input ref={input} type="file" accept={accept} hidden onChange={event => upload(event.target.files)} />
+              <input ref={input} type="file" accept={accept} multiple={!canUse} hidden onChange={event => upload(event.target.files)} />
               <Icon name="upload" size={18} /><span className="media-drop-words">{mediaText('dropHere')}</span>
-              <button type="button" className="media-drop-upload" disabled={busy} onClick={() => pick(false)}><Icon name="upload" size={16} /><span className="media-long">{t(busy ? 'uploading' : 'upload')}</span><span className="media-short">{t(busy ? 'uploading' : 'uploadShort')}</span></button>
+              <button type="button" className="media-drop-upload" disabled={busy} onClick={() => pick(false)}><Icon name="upload" size={16} /><span className="media-long">{progress ? mediaText('uploadingCount', { done: progress.done + 1, total: progress.total }) : t(busy ? 'uploading' : 'upload')}</span><span className="media-short">{t(busy ? 'uploading' : 'uploadShort')}</span></button>
               {only !== 'audio' && <button type="button" className="media-drop-camera" disabled={busy} onClick={() => pick(true)}><Icon name="camera" size={16} />{mediaText('camera')}</button>}
               {scene && !freePicture && <button type="button" className="media-drop-more" disabled={busy} onClick={() => setYouTube(true)}>{yt('add')}</button>}
               <span className="media-drop-kinds">{mediaText(only === 'sheet' ? 'dropSheets' : 'dropKinds')}</span>
@@ -237,13 +285,17 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             {!library && !error && <Loader label={t('loading')} />}
             {library && !shown.length && <div className="media-empty">{mediaText(only === 'audio' ? 'noSongs' : 'noFiles')}</div>}
             {shown.length > 0 && <><p className="media-in-library">{mediaText('inLibrary')}</p>
-              <ul className="media-tiles">{shown.map(item => <li key={item.id} className={item.id === current ? 'current' : undefined}>
+              <ul className="media-tiles">{shown.map(item => <li key={item.id} className={[item.id === current ? 'current' : '', tile.playing === item.id ? 'playing' : ''].filter(Boolean).join(' ') || undefined}>
                 <button type="button" className="media-tile" aria-pressed={item.id === selected?.id} onClick={() => setChosen(item.id)}
                   onDoubleClick={() => { if (canUse && !busy) useItem(item); }}>
                   <Thumb item={item} />
                   <span className="media-tile-name" title={item.name}>{item.name}</span>
                   <span className="media-tile-meta">{meta(item)}{item.id === current && <span className="media-current"><Icon name="check" size={12} />{t('inThisScene')}</span>}</span>
+                  {item.folder && <span className="media-tile-folder"><Icon name="folder" size={11} />{item.folder}</span>}
                 </button>
+                {item.kind === 'audio' && <button type="button" className="media-tile-play" aria-pressed={tile.playing === item.id}
+                  aria-label={mediaText(tile.playing === item.id ? 'stopNamed' : 'playNamed', { name: item.name })} title={mediaText(tile.playing === item.id ? 'stopNamed' : 'playNamed', { name: item.name })}
+                  onClick={() => tile.toggle(item.id)}><Icon name={tile.playing === item.id ? 'pause' : 'play'} size={16} /></button>}
               </li>)}</ul></>}
           </div>
           {selected && <aside className="media-details" aria-label={mediaText('detailsPane')} key={selected.id}>
@@ -255,6 +307,16 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             : readOnly ? selected.credit && <div className="media-details-used"><strong>{t('credit')}</strong>{selected.credit}</div>
               : <label className="media-credit">{t('credit')}<input defaultValue={selected.credit ?? ''} maxLength={300} placeholder={t('creditPlaceholder')} disabled={busy}
                 onBlur={event => { const credit = event.target.value.trim(); if (credit !== (selected.credit ?? '')) void roomApi(`/api/host/media/${selected.id}`, { credit }, 'PUT').then(load).catch(cause => setError(explain(cause))); }} /></label>}
+            {readOnly ? (selected.folder || selected.tags?.length) && <div className="media-details-used"><strong>{mediaText('folder')}</strong>{[selected.folder, ...(selected.tags ?? []).map(tag => `#${tag}`)].filter(Boolean).join(' · ')}</div>
+              : <>
+                <label className="media-credit">{mediaText('folder')}<input list={`${id}-folders`} defaultValue={selected.folder ?? ''} maxLength={LIBRARY_FOLDER_MAX} placeholder={mediaText('folderPlaceholder')} disabled={busy}
+                  onBlur={event => { const folder = event.target.value.trim(); if (folder !== (selected.folder ?? '')) update(selected, { folder }); }} />
+                  <datalist id={`${id}-folders`}>{folders.map(folder => <option key={folder} value={folder} />)}</datalist></label>
+                <label className="media-credit">{mediaText('tags')}<input defaultValue={(selected.tags ?? []).join(', ')} placeholder={mediaText('tagsPlaceholder')} disabled={busy}
+                  onBlur={event => { const tags = tagsOf(event.target.value); if (tags.join(',') !== (selected.tags ?? []).join(',')) update(selected, { tags }); }} /></label>
+              </>}
+            {(selected.tags?.length ?? 0) > 0 && <div className="media-tags">{selected.tags!.map(tag => <button type="button" key={tag} className="media-tag"
+              aria-label={mediaText('showTag', { tag })} onClick={() => setQuery(`#${tag}`)}>#{tag}</button>)}</div>}
             <span className="media-dialog-gap" />
             {readOnly && selected.kind === 'audio' && <div className="media-details-tools"><AudioPlayerButton url={sceneMediaUrl(selected.id)} trackName={selected.name} /></div>}
             {!readOnly && <>

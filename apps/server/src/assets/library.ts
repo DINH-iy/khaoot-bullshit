@@ -5,7 +5,7 @@ import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, SheetUploadSchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
+import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, cleanFolder, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, SheetUploadSchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { GameMediaKind, PrismaClient } from '../generated/prisma/client.js';
 import type { OwnerAccess } from '../hosting/owner-access.js';
@@ -65,8 +65,9 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
   let audioJobActive = false;
   const idParam = (request: FastifyRequest) => { const id = GameIdSchema.safeParse((request.params as { id?: string }).id); roomAssert(id.success, 'INVALID_COMMAND'); return id.data; };
   const used = async () => (await client.gameMedia.aggregate({ where: { removedAt: null }, _sum: { byteSize: true } }))._sum.byteSize ?? 0;
-  const item = (row: { id: string; kind: GameMediaKind; name: string; credit: string | null; contentType: string; byteSize: number; createdAt: Date }, answers?: number) =>
-    LibraryItemSchema.parse({ id: row.id, kind: row.kind.toLowerCase(), ...(answers ? { answers } : {}), name: row.name, credit: row.credit, contentType: row.contentType, byteSize: row.byteSize, createdAt: row.createdAt.toISOString() });
+  const item = (row: { id: string; kind: GameMediaKind; name: string; credit: string | null; contentType: string; byteSize: number; createdAt: Date; folder?: string | null; tags?: string[] }, answers?: number) =>
+    LibraryItemSchema.parse({ id: row.id, kind: row.kind.toLowerCase(), ...(answers ? { answers } : {}), name: row.name, credit: row.credit, contentType: row.contentType, byteSize: row.byteSize, createdAt: row.createdAt.toISOString(),
+      ...(row.folder ? { folder: row.folder } : {}), ...(row.tags?.length ? { tags: row.tags } : {}) });
   const fontResult = ({ id, name, alreadyPresent }: FontUploadResult) => FontUploadResultSchema.parse({ id, name, alreadyPresent });
 
   async function addFile(source: Readable, name: string, personId: string | null, credit: string | null = null, { font = false, audioOnly = false, youtubeVideoId }: {
@@ -232,13 +233,15 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
     } catch (error) { return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error); }
   });
 
-  // A new name, or the credit shown when it plays (composer and licence; empty removes it).
+  // A new name, the credit shown when it plays (composer and licence; empty removes it), its folder (empty: none) or its tags.
   app.put('/api/host/media/:id', async (request, reply) => {
     try {
       await owner.requirePermission(request, 'media.manage', 'edit'); const id = idParam(request);
       const parsed = UpdateLibraryItemSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
       const changed = await client.gameMedia.updateMany({ where: { id, removedAt: null, kind: { not: 'FONT' } }, data: {
-        ...(parsed.data.name !== undefined ? { name: cleanName(parsed.data.name) } : {}), ...(parsed.data.credit !== undefined ? { credit: parsed.data.credit || null } : {}) } });
+        ...(parsed.data.name !== undefined ? { name: cleanName(parsed.data.name) } : {}), ...(parsed.data.credit !== undefined ? { credit: parsed.data.credit || null } : {}),
+        ...(parsed.data.folder !== undefined ? { folder: cleanFolder(parsed.data.folder) || null } : {}),
+        ...(parsed.data.tags !== undefined ? { tags: [...new Set(parsed.data.tags.map(tag => tag.toLocaleLowerCase().replace(/\s+/g, ' ')))] } : {}) } });
       roomAssert(changed.count === 1, 'NOT_FOUND');
       return { ok: true, data: item(await client.gameMedia.findUniqueOrThrow({ where: { id }, omit: { answers: true } })) };
     } catch (error) { return owner.fail(reply, error); }

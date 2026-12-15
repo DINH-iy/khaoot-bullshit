@@ -346,7 +346,7 @@ test('choices that need a description open a popup with cards: a duel’s game a
   // An award is added from cards that say how it is decided.
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
   const settings = page.locator('.game-settings-panel');
-  await settings.getByRole('tab', { name: 'End awards' }).click();
+  await settings.getByRole('tab', { name: 'End screen' }).click();
   await settings.getByRole('button', { name: 'Remove Luckiest' }).click();
   await settings.getByRole('button', { name: 'Add an award…' }).click();
   const awards = page.getByRole('dialog', { name: 'Add an award' });
@@ -382,10 +382,10 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   };
   const open = async () => { await inspector.getByRole('button', { name: 'Edit this scene →' }).click(); await expect(page.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true'); };
   const back = () => page.getByRole('tab', { name: 'Flow editor' }).click();
-  // A quiz: Question, Points, Players & time, Music and Notes; Points holds the points, Players & time who plays.
+  // A quiz: Question, Media, Points, Players & time, Before & after, Music and Notes; Points holds the points, Players & time who plays.
   const tabs = inspector.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab');
   await add('Rounds', /^Quiz question/); await open();
-  await expect(tabs).toHaveText(['Question', 'Points', 'Players & time', 'Music', 'Notes']);
+  await expect(tabs).toHaveText(['Question', 'Media', 'Points', 'Players & time', 'Before & after', 'Music', 'Notes']);
   await expect(inspector.getByRole('tab', { name: 'Question' })).toHaveAttribute('aria-selected', 'true');
   await inspector.getByRole('tab', { name: 'Points' }).click();
   await expect(inspector.getByLabel('Points for the correct answer')).toBeVisible();
@@ -394,11 +394,11 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   await expect(inspector.getByRole('region', { name: 'Who plays' })).toBeVisible();
   // A cutscene has no points and nobody plays: Content (with how it moves on), Music and Notes. Each scene opens on its first tab.
   await back(); await add('Between rounds', /^Cutscene or info/); await open();
-  await expect(tabs).toHaveText(['Content', 'Music', 'Notes']);
+  await expect(tabs).toHaveText(['Content', 'Media', 'Music', 'Notes']);
   await expect(inspector.getByRole('tab', { name: 'Content' })).toHaveAttribute('aria-selected', 'true');
   // A minigame: its first tab is the game.
   await back(); await add('Games', /^Minigame(?! draw)/, /^Tap race/); await open();
-  await expect(tabs).toHaveText(['Game', 'Points', 'Players & time', 'Music', 'Notes']);
+  await expect(tabs).toHaveText(['Game', 'Media', 'Points', 'Players & time', 'Before & after', 'Music', 'Notes']);
 });
 
 test('View mode: look through a game without changing it by accident; Edit changes it again', async ({ page, baseURL }) => {
@@ -781,12 +781,12 @@ test('editor menus close outside and Game settings warnings can fold away', asyn
   await page.getByRole('menuitem', { name: /^Game settings/ }).click();
   // Game settings opens on the part that has the problem; the part list shows how many it has.
   const settings = page.getByRole('dialog', { name: 'Game settings' });
-  const awardsTab = settings.getByRole('tab', { name: 'End awards' });
+  const awardsTab = settings.getByRole('tab', { name: 'End screen' });
   await expect(awardsTab).toHaveAttribute('aria-selected', 'true');
   await expect(awardsTab.locator('.settings-nav-count.wrong')).toHaveText('1');
   await expect(settings.getByRole('alert')).toBeVisible();
   await awardsTab.press('ArrowUp');
-  await expect(settings.getByRole('tab', { name: 'Wheels' })).toBeFocused();
+  await expect(settings.getByRole('tab', { name: 'Fields' })).toBeFocused();
   await expect(settings.getByRole('alert')).toHaveCount(0);
   await page.mouse.click(60, 500);
   await expect(settings).toHaveCount(0);

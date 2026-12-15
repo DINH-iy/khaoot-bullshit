@@ -152,8 +152,22 @@
 /* Break: a calm full-screen pause for everyone. */
 .break-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
   background: color-mix(in srgb, var(--r-bg2) 94%, transparent); backdrop-filter: blur(8px); color: var(--r-text); }
-.break-overlay .break-icon { margin: 0 0 8px; display: grid; place-items: center; width: clamp(110px, calc(14 * var(--vw, 1vw)), 180px); aspect-ratio: 1; border-radius: min(28px, var(--r-radius, 28px));
-  background: color-mix(in srgb, var(--r-accent) 22%, transparent); font-size: clamp(3.2rem, calc(7 * var(--vw, 1vw)), 6rem); line-height: 1; }
+.break-overlay .break-icon { margin: 0 0 8px; display: grid; place-items: center; font-size: clamp(4rem, calc(10 * var(--vw, 1vw)), 8rem); line-height: 1; }
+/* The drawn mug (break-art.tsx), in the game's colours; or the game's own picture or GIF. */
+.break-overlay .break-art { width: clamp(170px, calc(22 * var(--vw, 1vw)), 300px); height: auto; overflow: visible; }
+.break-art-glow { fill: color-mix(in srgb, var(--r-accent) 14%, transparent); filter: blur(14px); }
+.break-art-dot { fill: color-mix(in srgb, var(--r-accent) 55%, var(--r-text)); opacity: .55; animation: break-dot 6s ease-in-out infinite; }
+.break-art-steam path { fill: none; stroke: color-mix(in srgb, var(--r-text) 70%, transparent); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 40 120; animation: break-steam 2.6s linear infinite; }
+.break-art-mug { transform-box: fill-box; transform-origin: 50% 100%; animation: break-rock 5s ease-in-out infinite; }
+.break-art-saucer { fill: color-mix(in srgb, var(--r-text) 22%, var(--r-bg2)); }
+.break-art-cup { fill: var(--r-accent); }
+.break-art-handle { fill: none; stroke: var(--r-accent); stroke-width: 12; stroke-linecap: round; }
+.break-art-coffee { fill: color-mix(in srgb, var(--r-accent) 45%, #2a160b); }
+.break-art-shine { stroke: #fff; stroke-opacity: .35; stroke-width: 8; stroke-linecap: round; }
+.break-overlay .break-picture { display: block; width: auto; height: auto; max-width: min(80vw, 520px); max-height: 38vh; margin-bottom: 8px; border-radius: min(20px, var(--r-radius, 20px)); object-fit: contain; }
+@keyframes break-steam { from { stroke-dashoffset: 160; opacity: 0; } 20% { opacity: 1; } 80% { opacity: .8; } to { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes break-rock { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+@keyframes break-dot { 0%, 100% { translate: 0 0; } 50% { translate: 6px -12px; } }
 .break-overlay .break-icon span { display: block; animation: break-sway 4s ease-in-out infinite; }
 .break-overlay h2 { margin: 0; font-size: clamp(2.1rem, calc(6 * var(--vw, 1vw)), 4.5rem); font-weight: 800; } .break-overlay p { margin: 0; color: var(--r-muted); font-size: clamp(calc(15px * var(--r-scale, 1)), calc(2 * var(--vw, 1vw)), 1.6rem); }
 .break-overlay .break-time { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); font-size: calc(16px * var(--r-scale, 1)); font-weight: 700; }
@@ -171,8 +185,8 @@
 /* Labels read from the hub out to the rim (board RTv_wheel); sizes in % of the wheel (the disc is their container). */
 .wheel-disc { container-type: size; }
 .wheel-label { position: absolute; inset: 0; pointer-events: none; }
-.wheel-label i { position: absolute; left: 50%; top: 4%; height: 32%; width: var(--band); translate: -50% 0; rotate: 180deg; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl;
-  font-style: normal; font-weight: 800; font-size: var(--label-size); line-height: 1.1; text-align: center; text-wrap: balance; overflow-wrap: anywhere; color: var(--a-text); overflow: clip; overflow-clip-margin: .25em; }
+.wheel-label i { position: absolute; left: 59%; top: 50%; width: 36%; translate: 0 -50%; display: block; font-style: normal; font-weight: 800; font-size: var(--label-size);
+  line-height: 1.15; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--a-text); text-shadow: 0 1px 2px rgb(0 0 0 / .18); }
 .wheel-hub { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 max(4px, 2.4cqw) #1a1a1a, 0 2px 8px rgb(0 0 0 / .3); }
 .wheel-result { margin: 0; min-height: 1.4em; padding: 8px 26px; border-radius: 999px; font-family: var(--r-heading-font); font-size: clamp(1.6rem, calc(5 * var(--vw, 1vw)), 3rem); font-weight: 900; }
 .wheel-result.shown { background: var(--r-accent); color: var(--r-accent-ink); animation: points-pop 3.4s ease-out both; animation-name: wheel-pop; }
@@ -196,7 +210,7 @@
 /* The shared screen stays minimal: the round, nothing else. Connection tools appear only when something is wrong. */
 .room-display .room-connection .ghost, .room-display .conn-details, .room-display .conn.conn-ok { display: none; }
 .room-display .room-bar { padding-block: 10px; }
-@media (prefers-reduced-motion: reduce) { .break-icon, .break-icon span, .wheel-disc, .finale-slide, .wheel-result.shown { animation: none; } .wheel-disc { transform: rotate(var(--turn)); } }
+@media (prefers-reduced-motion: reduce) { .break-icon, .break-icon span, .break-art *, .wheel-disc, .finale-slide, .wheel-result.shown { animation: none; } .wheel-disc { transform: rotate(var(--turn)); } }
 .room .phone-dock :is(button, a)[aria-disabled=true] { opacity: .5; }
 
 /* Host: the chips & side games switch, always visible in the host panel. */
@@ -293,8 +307,28 @@
 .cue-window input { opacity:0; cursor:ew-resize }
 .cue-window:focus-within { outline:2px solid var(--cue-focus) }
 .cue-window span { position:absolute; inset-block:0; border-inline:2px solid var(--cue-focus); background:color-mix(in srgb,var(--cue-focus) 25%,transparent); pointer-events:none }
-.cue-library-list { list-style:none; padding:0; display:grid; gap:.35rem; max-height:calc(50 * var(--dvh, 1dvh)); overflow-y:auto }
-.cue-library-list button { width:100%; text-align:start; padding:.6rem .8rem }
+/* The library picker (cue-library.tsx): rows after the host room's Music tab (host-room.css .hmp-list), in the dialog's colours. */
+.cue-library { display:grid; gap:12px; min-width:0 }
+.cue-library-sub { margin:0; font-size:13px; color:var(--audio-dim) }
+.cue-library-search { display:flex; align-items:center; gap:8px; height:40px; box-sizing:border-box; padding:0 12px; border:1px solid var(--audio-border); border-radius:10px; color:var(--audio-dim) }
+.cue-library-search:focus-within { border-color:var(--audio-highlight); box-shadow:0 0 0 3px color-mix(in srgb, var(--audio-highlight) 20%, transparent) }
+.cue-library-search input { flex:1; min-width:0; min-height:0; height:100%; padding:0; border:0 !important; background:none !important; box-shadow:none !important; color:var(--audio-ink); font:inherit; font-size:14px; outline:none }
+.cue-library-groups { display:grid; gap:12px; max-height:calc(56 * var(--dvh, 1dvh)); overflow-y:auto; overscroll-behavior:contain }
+.cue-library .cue-library-groups > section { margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none }
+.cue-library-groups h3 { display:flex; align-items:center; gap:6px; margin:0 0 6px 8px; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--audio-dim) }
+.cue-library-list { list-style:none; margin:0; padding:0; display:grid; gap:4px }
+.cue-library-list li { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 6px 0 0; border-radius:9px; background:color-mix(in srgb, var(--audio-ink) 4%, transparent) }
+.cue-library-list li.is-now { background:color-mix(in srgb, var(--audio-highlight) 12%, transparent) }
+.cue-library-list li:hover { background:color-mix(in srgb, var(--audio-ink) 8%, transparent) }
+.cue-library .cue-library-pick { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:44px; padding:4px 8px; border:0; border-radius:9px; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer }
+.cue-library .cue-library-pick:focus-visible { outline:2px solid var(--audio-highlight); outline-offset:-2px }
+.cue-library-art { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:8px; background:color-mix(in srgb, var(--audio-ink) 8%, transparent); color:var(--audio-dim) }
+.cue-library-list li.is-now .cue-library-art { color:var(--audio-highlight) }
+.cue-library-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; font-weight:600 }
+.cue-library-pick small { flex:none; max-width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--audio-dim) }
+.cue-library .cue-library-play { flex:none; display:grid; place-items:center; width:30px; height:30px; min-height:0; padding:0; border:0; border-radius:50%; background:color-mix(in srgb, var(--audio-ink) 8%, transparent); color:inherit; cursor:pointer }
+.cue-library .cue-library-play[aria-pressed=true] { background:var(--audio-highlight); color:#fff }
+.cue-library-empty { margin:0; padding:14px; border:1px dashed var(--audio-border); border-radius:10px; font-size:13px; text-align:center; color:var(--audio-dim) }
 
 /* The dock's sheets (canvas page 21: DockMenu, DockSettings, DockLanguage, DockMic): back arrow, “you” card, tiles four a row,
    This phone as switch rows. Colours from the game's style; sizes times its text size. */
@@ -481,9 +515,18 @@
 .room.f-screen .finale-dots :is(button, li) { height: calc(30 * var(--qu)); padding: 0 calc(12 * var(--qu)); font-size: calc(13 * var(--qf)); }
 /* The podium. */
 .room.f-screen .finale-podium { justify-content: flex-end; gap: 0; margin-top: 0; }
+/* The author's picture over the end screen's title (Game settings → End screen). */
+.finale-picture { flex: none; max-width: calc(420 * var(--qu)); max-height: calc(180 * var(--qu)); margin: 0 auto calc(14 * var(--qu)); object-fit: contain; }
 .finale-podium-title { flex: none; margin: calc(-10 * var(--qu)) 0 auto; font-family: var(--r-heading-font); font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
 .finale-podium ol { list-style: none; display: flex; align-items: flex-end; justify-content: center; gap: calc(18 * var(--qu)); margin: 0; padding: 0; }
 .finale-podium li { display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--qu)); width: calc(260 * var(--qu)); margin: 0; --medal: #e5e7eb; }
+/* Players who tie share a step (owner, 14 Dec 2026): side by side on it, the step as wide as they need. */
+.finale-podium li[data-shared] { width: max(calc(260 * var(--qu)), calc(var(--on-step) * 150 * var(--qu))); }
+.finale-podium-people { display: flex; justify-content: center; gap: calc(14 * var(--qu)); max-width: 100%; }
+.finale-podium-people > span { display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--qu)); min-width: 0; }
+.finale-podium-people strong { max-width: calc(150 * var(--qu)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finale-podium li[data-shared] .finale-podium-people strong { font-size: calc(20 * var(--qf)); }
+.finale-podium-more { align-self: center; font-size: calc(24 * var(--qf)); font-weight: 800; color: var(--r-muted); }
 .finale-podium li[data-place="1"] { --medal: #fbbf24; } .finale-podium li[data-place="3"] { --medal: #d97706; }
 .finale-podium .avatar { width: calc(84 * var(--qu)) !important; height: calc(84 * var(--qu)) !important; border-radius: 50%; background: var(--r-surface); box-shadow: 0 0 0 calc(5 * var(--qu)) var(--r-bg2, var(--r-bg1)), 0 0 0 calc(8 * var(--qu)) var(--medal); }
 .finale-podium li[data-place="1"] .avatar { width: calc(104 * var(--qu)) !important; height: calc(104 * var(--qu)) !important; }

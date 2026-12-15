@@ -720,11 +720,20 @@
       "de": "Genaue Position",
       "ro": "Poziție exactă"
     },
+    "audio-controls.folderChoice": {
+      "en": "Folder: {folder}"
+    },
     "audio-controls.fromScene": {
       "en": "This scene's song"
     },
     "audio-controls.gamePlaylist": {
       "en": "Game playlist"
+    },
+    "audio-controls.heldHere": {
+      "en": "The browser holds the sound until someone clicks on this screen."
+    },
+    "audio-controls.heldThere": {
+      "en": "The browser holds the sound until someone clicks on the shared screen."
     },
     "audio-controls.live": {
       "en": "Changes apply to this scene in this room.",
@@ -767,6 +776,9 @@
     },
     "audio-controls.onScreen": {
       "en": "on the shared screen"
+    },
+    "audio-controls.openSound": {
+      "en": "Scene starts"
     },
     "audio-controls.pause": {
       "en": "Pause music",
@@ -822,6 +834,9 @@
       "de": "Beim Start der Frage",
       "ro": "La începutul întrebării"
     },
+    "audio-controls.randomFromFolder": {
+      "en": "One at random from a folder"
+    },
     "audio-controls.reset": {
       "en": "Reset mix",
       "nl": "Mix herstellen",
@@ -851,6 +866,9 @@
       "nl": "Rondegeluiden",
       "de": "Rundentöne",
       "ro": "Sunetele rundelor"
+    },
+    "audio-controls.sameAsGame": {
+      "en": "Same as the game"
     },
     "audio-controls.scene": {
       "en": "When the scene opens",
@@ -4623,6 +4641,15 @@
       "de": "Move answer {number}: drag, or use the arrow keys",
       "ro": "Move answer {number}: drag, or use the arrow keys"
     },
+    "editor-bar.musicPage": {
+      "en": "Music & sounds"
+    },
+    "editor-bar.musicPageSub": {
+      "en": "Playlist, moment sounds and sound sets"
+    },
+    "editor-bar.musicSummary": {
+      "en": "{songs} songs on the playlist · {sounds} moment sounds chosen"
+    },
     "editor-bar.neverPublishedTitle": {
       "en": "This game has not been published yet.",
       "nl": "This game has not been published yet.",
@@ -4694,6 +4721,9 @@
       "nl": "Open",
       "de": "Open",
       "ro": "Open"
+    },
+    "editor-bar.openMusicPage": {
+      "en": "Open Music & sounds"
     },
     "editor-bar.optionsHead": {
       "en": "Options",
@@ -4984,10 +5014,7 @@
       "ro": "Search scenes, add a scene, or run a command…"
     },
     "editor-bar.setAwards": {
-      "en": "End awards",
-      "nl": "End awards",
-      "de": "End awards",
-      "ro": "End awards"
+      "en": "End screen"
     },
     "editor-bar.setExtras": {
       "en": "Extras",
@@ -5280,6 +5307,9 @@
       "de": "Scene",
       "ro": "Scene"
     },
+    "editor-bar.tabSteps": {
+      "en": "Before & after"
+    },
     "editor-bar.tabTeams": {
       "en": "Teams",
       "nl": "Teams",
@@ -5365,10 +5395,7 @@
       "ro": "Host notes and languages"
     },
     "editor-bar.tipPlay": {
-      "en": "Who plays, timer and the intro",
-      "nl": "Who plays, timer and the intro",
-      "de": "Who plays, timer and the intro",
-      "ro": "Who plays, timer and the intro"
+      "en": "Who plays and the timer"
     },
     "editor-bar.tipPoints": {
       "en": "How points are given",
@@ -5381,6 +5408,9 @@
     },
     "editor-bar.tipRoundLook": {
       "en": "The round graphic, or a slide of your own design"
+    },
+    "editor-bar.tipSteps": {
+      "en": "What shows before the question and after the reveal"
     },
     "editor-bar.tipTeams": {
       "en": "How teams are made",
@@ -6787,16 +6817,10 @@
       "ro": "De exemplu 3, 2, 1"
     },
     "editor-fields.explainFirst": {
-      "en": "Show an intro before the round",
-      "nl": "Een intro voor de ronde tonen",
-      "de": "Vor der Runde ein Intro zeigen",
-      "ro": "Arată o introducere înainte de rundă"
+      "en": "How it works"
     },
     "editor-fields.explainFirstHint": {
-      "en": "A short “how it works” slide.",
-      "nl": "A short “how it works” slide.",
-      "de": "A short “how it works” slide.",
-      "ro": "A short “how it works” slide."
+      "en": "A short explanation; players tap Got it! and you start the round."
     },
     "editor-fields.explainGame": {
       "en": " Left empty: the standard explanation of this minigame, shown in grey (change it for the whole game in Look & feel → Texts → Minigames).",
@@ -7985,6 +8009,24 @@
       "nl": "End",
       "de": "End",
       "ro": "End"
+    },
+    "editor-flow.endScreen": {
+      "en": "End screen"
+    },
+    "editor-flow.endScreenEdit": {
+      "en": "Edit"
+    },
+    "editor-flow.endScreenFlag": {
+      "en": "Always last"
+    },
+    "editor-flow.endScreenLabel": {
+      "en": "End screen: {title}. Every game ends here; it can't be removed."
+    },
+    "editor-flow.endScreenLine": {
+      "en": "Podium and awards"
+    },
+    "editor-flow.endScreenTitle": {
+      "en": "Winners of {title}"
     },
     "editor-flow.expandGroup": {
       "en": "Expand group",
@@ -13073,11 +13115,17 @@
       "de": "Ein Lied hinzufügen",
       "ro": "Adaugă o melodie"
     },
+    "editor-media.addedMany": {
+      "en": "{count} files added to the library."
+    },
     "editor-media.all": {
       "en": "All",
       "nl": "Alles",
       "de": "Alle",
       "ro": "Toate"
+    },
+    "editor-media.allFolders": {
+      "en": "All folders"
     },
     "editor-media.allGames": {
       "en": "All games",
@@ -13175,17 +13223,26 @@
       "de": "Musik während dieser Szene",
       "ro": "Muzică în timpul acestei scene"
     },
-    "editor-media.emptyMix": {
-      "en": "The game playlist is empty. Add a background song or choose one for this scene.",
-      "nl": "De afspeellijst is leeg. Voeg achtergrondmuziek toe of kies een nummer voor deze scène.",
-      "de": "Die Playlist ist leer. Füge Hintergrundmusik hinzu oder wähle einen Titel für diese Szene.",
-      "ro": "Lista de redare este goală. Adaugă muzică de fundal sau alege o melodie pentru această scenă."
-    },
     "editor-media.fadeSongs": {
       "en": "Fade between songs",
       "nl": "Nummers in elkaar laten overvloeien",
       "de": "Zwischen Liedern überblenden",
       "ro": "Trecere lină între melodii"
+    },
+    "editor-media.findSound": {
+      "en": "Find a song or sound"
+    },
+    "editor-media.folder": {
+      "en": "Folder"
+    },
+    "editor-media.folderChoice": {
+      "en": "Folder: {folder}"
+    },
+    "editor-media.folderFilter": {
+      "en": "Folder"
+    },
+    "editor-media.folderPlaceholder": {
+      "en": "No folder (type a name to make one)"
     },
     "editor-media.forGame": {
       "en": "For “{game}”",
@@ -13295,11 +13352,17 @@
       "de": "Die Bibliothek konnte nicht geladen werden.",
       "ro": "Biblioteca nu a putut fi încărcată."
     },
+    "editor-media.librarySub": {
+      "en": "Pick a song or sound. ▶ listens first."
+    },
     "editor-media.listen": {
       "en": "Listen to {name}",
       "nl": "Luister naar {name}",
       "de": "{name} anhören",
       "ro": "Ascultă {name}"
+    },
+    "editor-media.listenTo": {
+      "en": "Play {name}"
     },
     "editor-media.loading": {
       "en": "Loading the library…",
@@ -13319,6 +13382,12 @@
       "de": "Keine Dateien zum Anzeigen.",
       "ro": "Niciun fișier de afișat."
     },
+    "editor-media.noFolder": {
+      "en": "No folder"
+    },
+    "editor-media.noFolderGroup": {
+      "en": "Not in a folder"
+    },
     "editor-media.noGame": {
       "en": "Not in any game",
       "nl": "In geen enkel spel",
@@ -13336,12 +13405,6 @@
       "nl": "Nog geen nummers. Upload er een (MP3, M4A, Ogg, WAV of FLAC).",
       "de": "Noch keine Lieder. Lade eines hoch (MP3, M4A, Ogg, WAV oder FLAC).",
       "ro": "Încă nicio melodie. Încarcă una (MP3, M4A, Ogg, WAV sau FLAC)."
-    },
-    "editor-media.noStandard": {
-      "en": "This server has no standard songs yet: run “npm run music:defaults” on it once.",
-      "nl": "Deze server heeft nog geen standaardnummers: voer er één keer “npm run music:defaults” op uit.",
-      "de": "Dieser Server hat noch keine Standardlieder: führe einmal „npm run music:defaults“ darauf aus.",
-      "ro": "Acest server nu are încă melodii standard: rulează o dată „npm run music:defaults” pe el."
     },
     "editor-media.notUsed": {
       "en": "Not used yet",
@@ -13373,6 +13436,12 @@
       "de": "Ein eigenes Lied, wiederholt, solange diese Szene läuft.",
       "ro": "O melodie proprie, repetată, cât durează această scenă."
     },
+    "editor-media.ownSetSub": {
+      "en": "A different one each time the scene runs"
+    },
+    "editor-media.ownSongSub": {
+      "en": "Plays during this scene"
+    },
     "editor-media.pickFile": {
       "en": "Pick a file",
       "nl": "Pick a file",
@@ -13381,6 +13450,9 @@
     },
     "editor-media.pictureSettings": {
       "en": "Picture settings"
+    },
+    "editor-media.playNamed": {
+      "en": "Play {name}"
     },
     "editor-media.playlistClipScope": {
       "en": "Clip and fade edits apply to this track across the game. The background volume below applies to this scene.",
@@ -13394,11 +13466,8 @@
       "de": "Läuft auf dem gemeinsamen Bildschirm ab der Lobby, ein Lied nach dem anderen und dann von vorn. Jede Szene kann sie weiterlaufen lassen, ein eigenes Lied spielen, sie leiser machen oder still sein (die Gruppe Musik der Szene). Der Host kann sie im Raum ausschalten oder leiser stellen.",
       "ro": "Cântă pe ecranul comun din lobby încolo, o melodie după alta și apoi de la capăt. Fiecare scenă o poate lăsa să continue, poate cânta o melodie proprie, o poate da mai încet sau poate fi liniștită (grupul Muzică al scenei). Gazda o poate opri sau da mai încet în cameră."
     },
-    "editor-media.playlistTrack": {
-      "en": "Playlist track",
-      "nl": "Nummer uit afspeellijst",
-      "de": "Titel aus der Playlist",
-      "ro": "Piesa din lista de redare"
+    "editor-media.playsFrom": {
+      "en": "What {name} plays"
     },
     "editor-media.quiet": {
       "en": "Quieter",
@@ -13411,6 +13480,9 @@
       "nl": "De achtergrondmuziek speelt zacht.",
       "de": "Die Hintergrundmusik läuft leise.",
       "ro": "Muzica de fundal cântă încet."
+    },
+    "editor-media.randomSong": {
+      "en": "One at random from “{folder}”"
     },
     "editor-media.removeAsk": {
       "en": "Remove “{name}” from the media library? Only possible when no game uses it.",
@@ -13493,6 +13565,9 @@
     "editor-media.sheets": {
       "en": "Spreadsheets"
     },
+    "editor-media.showTag": {
+      "en": "Show everything tagged {tag}"
+    },
     "editor-media.shuffle": {
       "en": "Shuffle the songs",
       "nl": "Nummers door elkaar",
@@ -13517,29 +13592,32 @@
       "de": "Lied für diese Szene",
       "ro": "Melodie pentru această scenă"
     },
+    "editor-media.songFrom": {
+      "en": "Song"
+    },
     "editor-media.songs": {
       "en": "Songs",
       "nl": "Songs",
       "de": "Songs",
       "ro": "Songs"
     },
-    "editor-media.standardAddedMany": {
-      "en": "{count} standard songs added.",
-      "nl": "{count} standaardnummers toegevoegd.",
-      "de": "{count} Standardlieder hinzugefügt.",
-      "ro": "{count} melodii standard adăugate."
+    "editor-media.sort.name": {
+      "en": "Name A–Z"
     },
-    "editor-media.standardAddedOne": {
-      "en": "{count} standard song added.",
-      "nl": "{count} standaardnummer toegevoegd.",
-      "de": "{count} Standardlied hinzugefügt.",
-      "ro": "{count} melodie standard adăugată."
+    "editor-media.sort.newest": {
+      "en": "Newest first"
     },
-    "editor-media.standardThere": {
-      "en": "The standard songs are on the playlist already.",
-      "nl": "De standaardnummers staan al op de afspeellijst.",
-      "de": "Die Standardlieder sind schon auf der Wiedergabeliste.",
-      "ro": "Melodiile standard sunt deja pe listă."
+    "editor-media.sort.oldest": {
+      "en": "Oldest first"
+    },
+    "editor-media.sort.size": {
+      "en": "Largest first"
+    },
+    "editor-media.sortBy": {
+      "en": "Sort"
+    },
+    "editor-media.sortChoice": {
+      "en": "{sort}"
     },
     "editor-media.staysInLibrary": {
       "en": "The file will stay in your media library.",
@@ -13559,6 +13637,12 @@
       "de": "Keine Musik während dieser Szene.",
       "ro": "Fără muzică în timpul acestei scene."
     },
+    "editor-media.stopListening": {
+      "en": "Stop {name}"
+    },
+    "editor-media.stopNamed": {
+      "en": "Stop {name}"
+    },
     "editor-media.tabLibrary": {
       "en": "Library",
       "nl": "Library",
@@ -13577,6 +13661,12 @@
       "de": "From YouTube",
       "ro": "From YouTube"
     },
+    "editor-media.tags": {
+      "en": "Tags"
+    },
+    "editor-media.tagsPlaceholder": {
+      "en": "drums, intro, funny"
+    },
     "editor-media.takeOff": {
       "en": "Take {name} off the playlist",
       "nl": "{name} van de afspeellijst halen",
@@ -13588,6 +13678,9 @@
       "nl": "Dit spel",
       "de": "Dieses Spiel",
       "ro": "Acest joc"
+    },
+    "editor-media.thisSong": {
+      "en": "This song: {name}"
     },
     "editor-media.tooLarge": {
       "en": "Too large: pictures up to {image} MB, songs up to {audio} MB, videos up to {video} MB.",
@@ -13631,17 +13724,14 @@
       "de": "Wird hochgeladen…",
       "ro": "Se încarcă…"
     },
+    "editor-media.uploadingCount": {
+      "en": "Uploading {done} of {total}…"
+    },
     "editor-media.useNamed": {
       "en": "Use {name}",
       "nl": "Use {name}",
       "de": "Use {name}",
       "ro": "Use {name}"
-    },
-    "editor-media.useStandard": {
-      "en": "Use the standard songs",
-      "nl": "De standaardnummers gebruiken",
-      "de": "Die Standardlieder verwenden",
-      "ro": "Folosește melodiile standard"
     },
     "editor-media.useThis": {
       "en": "Use this",
@@ -15336,7 +15426,7 @@
       "ro": "Titlul premiului {number}"
     },
     "editor-settings.awards": {
-      "en": "End-of-game awards",
+      "en": "End screen & awards",
       "nl": "Prijzen aan het eind",
       "de": "Preise am Spielende",
       "ro": "Premiile de la final"
@@ -15817,6 +15907,24 @@
       "nl": "Seconden die de snelle-tijdknop van de host toevoegt",
       "de": "Sekunden, die die Schnellzeit-Taste des Hosts hinzufügt",
       "ro": "Secundele adăugate de butonul de timp rapid al gazdei"
+    },
+    "editor-settings.rBreakPicture": {
+      "en": "Break screen"
+    },
+    "editor-settings.rBreakPictureChange": {
+      "en": "Change"
+    },
+    "editor-settings.rBreakPictureChoose": {
+      "en": "Choose a picture"
+    },
+    "editor-settings.rBreakPictureHint": {
+      "en": "A drawn mug, steaming, in the game's colours. Or choose your own picture or GIF."
+    },
+    "editor-settings.rBreakPictureOwn": {
+      "en": "Your own picture or GIF shows during a break."
+    },
+    "editor-settings.rBreakPictureRemove": {
+      "en": "Remove the picture: the drawn mug again"
     },
     "editor-settings.rEventSounds": {
       "en": "The shared screen plays short sounds",
@@ -17681,6 +17789,9 @@
       "de": "Intro text",
       "ro": "Intro text"
     },
+    "editor-translations.fieldIntroBox": {
+      "en": "Intro text box {number}"
+    },
     "editor-translations.fieldItem": {
       "en": "Item {number}",
       "nl": "Item {number}",
@@ -17698,6 +17809,9 @@
       "nl": "Text",
       "de": "Text",
       "ro": "Text"
+    },
+    "editor-translations.fieldResultsBox": {
+      "en": "Results text box {number}"
     },
     "editor-translations.fieldTitle": {
       "en": "Title",
@@ -18016,6 +18130,36 @@
       "nl": "8-bal in de verkeerde pocket",
       "de": "Acht in der falschen Tasche",
       "ro": "Bila 8 a intrat în buzunarul greșit"
+    },
+    "end-screen.changePicture": {
+      "en": "Change"
+    },
+    "end-screen.choosePicture": {
+      "en": "Choose a picture"
+    },
+    "end-screen.confetti": {
+      "en": "Confetti"
+    },
+    "end-screen.heading": {
+      "en": "End screen"
+    },
+    "end-screen.hint": {
+      "en": "Every game ends here: the podium, then the awards below. It can't be removed; change its title, confetti and picture."
+    },
+    "end-screen.picture": {
+      "en": "Picture"
+    },
+    "end-screen.pictureHint": {
+      "en": "Shown above the title, for example a trophy or your logo."
+    },
+    "end-screen.removePicture": {
+      "en": "Remove the picture"
+    },
+    "end-screen.title": {
+      "en": "Title over the podium"
+    },
+    "end-screen.titlePlaceholder": {
+      "en": "Winners of {title}"
     },
     "flow-group-colours.amber": {
       "en": "Amber",
@@ -24620,6 +24764,9 @@
     "mixer.apply": {
       "en": "Apply mix"
     },
+    "mixer.changeSounds": {
+      "en": "Change…"
+    },
     "mixer.changedHere": {
       "en": "changed here"
     },
@@ -24628,6 +24775,9 @@
     },
     "mixer.cue.end": {
       "en": "Round end"
+    },
+    "mixer.cue.open": {
+      "en": "Scene starts"
     },
     "mixer.cue.reveal": {
       "en": "Reveal"
@@ -24689,6 +24839,27 @@
     "mixer.moment.scene": {
       "en": "Scene opens"
     },
+    "mixer.momentClip": {
+      "en": "{moment}: {sound}. Change it in Sounds"
+    },
+    "mixer.momentGame": {
+      "en": "{sound} (the game’s)"
+    },
+    "mixer.momentSounds": {
+      "en": "Moment sounds"
+    },
+    "mixer.momentSoundsGame": {
+      "en": "Same as the game"
+    },
+    "mixer.momentSoundsMany": {
+      "en": "{count} own sounds"
+    },
+    "mixer.momentSoundsOne": {
+      "en": "1 own sound"
+    },
+    "mixer.momentTrack": {
+      "en": "Moment sounds"
+    },
     "mixer.mute": {
       "en": "M"
     },
@@ -24722,8 +24893,14 @@
     "mixer.playlistSongs": {
       "en": "{name} ({count} songs)"
     },
+    "mixer.plays": {
+      "en": "Plays"
+    },
     "mixer.point": {
       "en": "Volume point {number}"
+    },
+    "mixer.randomFrom": {
+      "en": "One at random from “{folder}”"
     },
     "mixer.removeClip": {
       "en": "Remove clip"
@@ -24790,6 +24967,9 @@
     },
     "mixer.summaryPlaylist": {
       "en": "Playlist {background}%"
+    },
+    "mixer.thisClip": {
+      "en": "This sound: {name}"
     },
     "mixer.timeline": {
       "en": "Timeline"
@@ -24865,6 +25045,54 @@
     },
     "most-likely.yourVote": {
       "en": "Your vote:"
+    },
+    "music-page.close": {
+      "en": "Close"
+    },
+    "music-page.loading": {
+      "en": "Loading the library…"
+    },
+    "music-page.moments": {
+      "en": "Moment sounds"
+    },
+    "music-page.momentsHint": {
+      "en": "Short sounds at moments of every scene. A scene can choose its own in Scene → Music → Moment sounds."
+    },
+    "music-page.momentsOff": {
+      "en": "Moment sounds are off in Game settings → Room settings."
+    },
+    "music-page.noSets": {
+      "en": "No folders yet. In the media library, give songs or sounds a folder to make a set."
+    },
+    "music-page.openLibrary": {
+      "en": "Open the media library"
+    },
+    "music-page.play": {
+      "en": "Play {name}"
+    },
+    "music-page.playlist": {
+      "en": "Background music"
+    },
+    "music-page.sets": {
+      "en": "Sound sets"
+    },
+    "music-page.setsHint": {
+      "en": "Each folder in the media library is a set: choose “One at random from a folder” for a moment sound and one of its sounds plays each time."
+    },
+    "music-page.soundsMany": {
+      "en": "{count} sounds"
+    },
+    "music-page.soundsOne": {
+      "en": "1 sound"
+    },
+    "music-page.stop": {
+      "en": "Stop {name}"
+    },
+    "music-page.sub": {
+      "en": "For the whole game. A scene can change its own in its Music tab."
+    },
+    "music-page.title": {
+      "en": "Music & sounds"
     },
     "music-timeline.addLane": {
       "en": "Add timeline lane",
@@ -31206,7 +31434,7 @@
       "en": "The game preview did not start. Check the server is running and try again."
     },
     "scene-canvas-tools.gamePreviewHint": {
-      "en": "Show the real game here: a practice room of this draft, at this scene, with one phone in it"
+      "en": "Show the real game here, on the canvas: a practice room of this draft at this scene, with one phone in it. Try this scene opens the same room on the test bench, with the host and more phones."
     },
     "scene-canvas-tools.gamePreviewHost": {
       "en": "Host"
@@ -31447,6 +31675,9 @@
       "nl": "{item} tools",
       "de": "{item} tools",
       "ro": "{item} tools"
+    },
+    "scene-canvas-tools.tryHint": {
+      "en": "Opens the test bench in a new tab: this scene with the host's screen and several phones side by side. Game preview shows the same practice room here, on the canvas."
     },
     "scene-item-panel.answerAutomatic": {
       "en": "Return answer to automatic layout"
@@ -31817,6 +32048,9 @@
       "de": "Moving on",
       "ro": "Moving on"
     },
+    "scene-panel.noFolder": {
+      "en": "No folder"
+    },
     "scene-panel.noSongMatch": {
       "en": "No song has that name.",
       "nl": "No song has that name.",
@@ -32072,12 +32306,6 @@
       "de": "Loading songs…",
       "ro": "Loading songs…"
     },
-    "scene-panel.standardSongs": {
-      "en": "Standard songs",
-      "nl": "Standard songs",
-      "de": "Standard songs",
-      "ro": "Standard songs"
-    },
     "scene-panel.startsRound": {
       "en": "Starts a new round"
     },
@@ -32128,6 +32356,81 @@
       "nl": "Your library",
       "de": "Your library",
       "ro": "Your library"
+    },
+    "scene-phone.buttons": {
+      "en": "Button and note texts"
+    },
+    "scene-phone.color": {
+      "en": "Colour of the title and text"
+    },
+    "scene-phone.colorLook": {
+      "en": "Colour: the look's"
+    },
+    "scene-phone.colorReset": {
+      "en": "Back to the look's colour"
+    },
+    "scene-phone.hint": {
+      "en": "What the players' phones show of this scene. Left empty, they show the scene's own texts."
+    },
+    "scene-phone.key_answer_saved": {
+      "en": "After sending"
+    },
+    "scene-phone.key_answer_submit": {
+      "en": "Send button"
+    },
+    "scene-phone.key_drawing_submit": {
+      "en": "Send button"
+    },
+    "scene-phone.key_explain_ok": {
+      "en": "Intro button"
+    },
+    "scene-phone.key_vote_saved": {
+      "en": "After voting"
+    },
+    "scene-phone.key_vote_submit": {
+      "en": "Vote button"
+    },
+    "scene-phone.key_wait_challenge": {
+      "en": "While the challenge runs"
+    },
+    "scene-phone.question": {
+      "en": "The question on the phones"
+    },
+    "scene-phone.questionGameHidden": {
+      "en": "As the game: only on the screen"
+    },
+    "scene-phone.questionGameShown": {
+      "en": "As the game: shown"
+    },
+    "scene-phone.questionHide": {
+      "en": "Only on the screen"
+    },
+    "scene-phone.questionShow": {
+      "en": "Shown on the phones too"
+    },
+    "scene-phone.questionTitleHint": {
+      "en": "The phones show their own title above, whatever is chosen here."
+    },
+    "scene-phone.section": {
+      "en": "Phone"
+    },
+    "scene-phone.size": {
+      "en": "Size of the title and text"
+    },
+    "scene-phone.summaryNone": {
+      "en": "As the scene"
+    },
+    "scene-phone.summaryOwn": {
+      "en": "Own texts on the phones"
+    },
+    "scene-phone.text": {
+      "en": "Text under it"
+    },
+    "scene-phone.textPlaceholder": {
+      "en": "For example: Look at the screen and pick fast!"
+    },
+    "scene-phone.title": {
+      "en": "Title on the phones"
     },
     "scene-place-awards.place": {
       "en": "{position}{ordinal}",
@@ -32417,6 +32720,81 @@
       "de": "Breit",
       "ro": "Lată"
     },
+    "scene-screens.canvasIntro": {
+      "en": "Intro screen"
+    },
+    "scene-screens.canvasNoteIntro": {
+      "en": "The intro’s own text boxes and pictures: in the room they show over the explanation, not over the question."
+    },
+    "scene-screens.canvasNoteResults": {
+      "en": "The results’ own text boxes and pictures: in the room they show over the results."
+    },
+    "scene-screens.canvasResults": {
+      "en": "Results screen"
+    },
+    "scene-screens.colour1": {
+      "en": "Background colour"
+    },
+    "scene-screens.colour2": {
+      "en": "Second colour"
+    },
+    "scene-screens.colourReset": {
+      "en": "{name}: same as the scene"
+    },
+    "scene-screens.graphic": {
+      "en": "Graphic behind it"
+    },
+    "scene-screens.intro": {
+      "en": "Intro"
+    },
+    "scene-screens.noGraphic": {
+      "en": "None"
+    },
+    "scene-screens.noGraphicHint": {
+      "en": "Only the background."
+    },
+    "scene-screens.ownHint": {
+      "en": "Its own look. Text boxes and pictures added on the canvas while this screen is shown go on this screen only, over what it shows."
+    },
+    "scene-screens.ownIntro": {
+      "en": "Own look for the intro"
+    },
+    "scene-screens.ownResults": {
+      "en": "Own look for the results"
+    },
+    "scene-screens.play": {
+      "en": "Play"
+    },
+    "scene-screens.playHint": {
+      "en": "The scene as it plays. The intro (its explanation) and the results can each have their own look; pick one to see and change it."
+    },
+    "scene-screens.results": {
+      "en": "Results"
+    },
+    "scene-screens.sameAsScene": {
+      "en": "Same as the scene"
+    },
+    "scene-screens.sameHint": {
+      "en": "Looks the same as the scene. Switch on its own look to give it another background, a graphic, and text boxes and pictures of its own."
+    },
+    "scene-screens.screen": {
+      "en": "Screen"
+    },
+    "scene-screens.screens": {
+      "en": "Intro & results screens"
+    },
+    "scene-screens.summaryBoth": {
+      "en": "Intro and results have their own look"
+    },
+    "scene-screens.summaryIntro": {
+      "en": "Intro has its own look"
+    },
+    "scene-screens.summaryNone": {
+      "en": "Same everywhere"
+    },
+    "scene-screens.summaryResults": {
+      "en": "Results have their own look"
+    },
     "scene-song-clip.backdropTime": {
       "en": "Playlist position at 0:00 (seconds)",
       "nl": "Positie in afspeellijstnummer op 0:00 (seconden)",
@@ -32602,6 +32980,267 @@
       "nl": "Voorbeeldvolume",
       "de": "Vorschaulautstärke",
       "ro": "Volum pentru previzualizare"
+    },
+    "scene-step.afterRound": {
+      "en": "After round {number}"
+    },
+    "scene-step.afterSide": {
+      "en": "After the reveal"
+    },
+    "scene-step.aheadOf": {
+      "en": "{round} · {points} ahead of {name}"
+    },
+    "scene-step.answerWas": {
+      "en": "The answer was {answer}"
+    },
+    "scene-step.beforeSide": {
+      "en": "Before the question"
+    },
+    "scene-step.behindLead": {
+      "en": "{points} pts · {gap} behind the lead"
+    },
+    "scene-step.behindName": {
+      "en": "{points} pts · {gap} behind {name}"
+    },
+    "scene-step.fastestYou": {
+      "en": "Fastest · {time}"
+    },
+    "scene-step.gotRight": {
+      "en": "{count} got it right"
+    },
+    "scene-step.hintExplain": {
+      "en": "{ready} of {count} tapped Got it! · Start the round starts the timer"
+    },
+    "scene-step.hintNext": {
+      "en": "Next shows {step} on every screen"
+    },
+    "scene-step.inLead": {
+      "en": "You’re in the lead!"
+    },
+    "scene-step.kindQ": {
+      "en": "{kind} · Q{number}"
+    },
+    "scene-step.leader": {
+      "en": "In the lead"
+    },
+    "scene-step.lineChallenge": {
+      "en": "Do it for real · the host judges"
+    },
+    "scene-step.lineDrawing": {
+      "en": "You’ll draw your answer"
+    },
+    "scene-step.lineQuiz": {
+      "en": "Get your phones ready"
+    },
+    "scene-step.lineSeconds": {
+      "en": "{seconds} seconds"
+    },
+    "scene-step.lineVote": {
+      "en": "Vote on your phone"
+    },
+    "scene-step.lineWriting": {
+      "en": "You’ll write your own answer"
+    },
+    "scene-step.lookUp": {
+      "en": "Look at the shared screen"
+    },
+    "scene-step.minigameScene": {
+      "en": "Minigame · scene {number}"
+    },
+    "scene-step.minigameSceneOf": {
+      "en": "Minigame · scene {number} of {count}"
+    },
+    "scene-step.more": {
+      "en": "and {count} more"
+    },
+    "scene-step.morePoints": {
+      "en": "and {count} more · everyone sees their own on their phone"
+    },
+    "scene-step.moreRight": {
+      "en": "and {count} more got it right"
+    },
+    "scene-step.nextScene": {
+      "en": "the next scene"
+    },
+    "scene-step.nobody": {
+      "en": "Nobody got it this time"
+    },
+    "scene-step.nobodyShort": {
+      "en": "Nobody got it"
+    },
+    "scene-step.notThisTime": {
+      "en": "Not this time"
+    },
+    "scene-step.nthFastest": {
+      "en": "{place} fastest · {time}"
+    },
+    "scene-step.nthThisRound": {
+      "en": "{place} of {count} this round"
+    },
+    "scene-step.onScreen": {
+      "en": "On screen"
+    },
+    "scene-step.orderFastest": {
+      "en": "fastest first"
+    },
+    "scene-step.orderPoints": {
+      "en": "most points"
+    },
+    "scene-step.points": {
+      "en": "{points} points"
+    },
+    "scene-step.pointsTitle": {
+      "en": "Points this round"
+    },
+    "scene-step.pts": {
+      "en": "{points} pts"
+    },
+    "scene-step.ptsAhead": {
+      "en": "{points} pts · {gap} ahead"
+    },
+    "scene-step.ptsOnly": {
+      "en": "{points} pts"
+    },
+    "scene-step.right": {
+      "en": "Who got it right"
+    },
+    "scene-step.rightKickMany": {
+      "en": "{count} players · {order}"
+    },
+    "scene-step.rightKickOne": {
+      "en": "1 player · {order}"
+    },
+    "scene-step.rightOf": {
+      "en": "One of {count} who got it right"
+    },
+    "scene-step.rightOne": {
+      "en": "Only one got it right"
+    },
+    "scene-step.scene": {
+      "en": "Scene {number}"
+    },
+    "scene-step.sceneOf": {
+      "en": "Scene {number} of {count}"
+    },
+    "scene-step.scoreboard": {
+      "en": "Scoreboard"
+    },
+    "scene-step.skipSteps": {
+      "en": "Skip steps"
+    },
+    "scene-step.stepExplain": {
+      "en": "How it works"
+    },
+    "scene-step.stepFirst": {
+      "en": "Scoreboard first"
+    },
+    "scene-step.stepLeader": {
+      "en": "Leader"
+    },
+    "scene-step.stepOf": {
+      "en": "Step {number} of {count}"
+    },
+    "scene-step.stepPoints": {
+      "en": "Points this round"
+    },
+    "scene-step.stepQuestion": {
+      "en": "Question"
+    },
+    "scene-step.stepReveal": {
+      "en": "Reveal"
+    },
+    "scene-step.stepRight": {
+      "en": "Who got it right"
+    },
+    "scene-step.stepScores": {
+      "en": "Scoreboard"
+    },
+    "scene-step.stepTitle": {
+      "en": "Title card"
+    },
+    "scene-step.stepsLabel": {
+      "en": "Steps of this scene"
+    },
+    "scene-step.tagAfter": {
+      "en": "After"
+    },
+    "scene-step.tagBefore": {
+      "en": "Before"
+    },
+    "scene-step.teamGame": {
+      "en": "Team game · points go to the teams"
+    },
+    "scene-step.teamPlus": {
+      "en": "{team} {points}"
+    },
+    "scene-step.thisRound": {
+      "en": "{points} this round"
+    },
+    "scene-step.thisRoundLabel": {
+      "en": "This round"
+    },
+    "scene-step.tied": {
+      "en": "Tied for first"
+    },
+    "scene-step.tiedSub": {
+      "en": "Tied · {round}"
+    },
+    "scene-step.topOf": {
+      "en": "Top {shown} of {count}"
+    },
+    "scene-step.youGotIt": {
+      "en": "You got it!"
+    },
+    "scene-step.yourTeam": {
+      "en": "Your team this round"
+    },
+    "scene-step.youreNth": {
+      "en": "You’re {place}"
+    },
+    "scene-steps.after": {
+      "en": "After the reveal"
+    },
+    "scene-steps.before": {
+      "en": "Before the question"
+    },
+    "scene-steps.leader": {
+      "en": "Leader"
+    },
+    "scene-steps.leaderHint": {
+      "en": "Only the player in first place, big, with their total."
+    },
+    "scene-steps.lookHint": {
+      "en": "Each one is a screen of its own; you move on with Next. They show in the Results screen’s look (Intro & results screens), with its graphic."
+    },
+    "scene-steps.points": {
+      "en": "Points this round"
+    },
+    "scene-steps.pointsHint": {
+      "en": "Every player with the points this scene gave them, most first."
+    },
+    "scene-steps.right": {
+      "en": "Who got it right"
+    },
+    "scene-steps.rightHint": {
+      "en": "The players who scored, the fastest first."
+    },
+    "scene-steps.scores": {
+      "en": "Scoreboard"
+    },
+    "scene-steps.scoresFirst": {
+      "en": "Scoreboard first"
+    },
+    "scene-steps.scoresFirstHint": {
+      "en": "The standings before the question starts."
+    },
+    "scene-steps.scoresHint": {
+      "en": "The totals, moving from the last time they were shown."
+    },
+    "scene-steps.title": {
+      "en": "Title card"
+    },
+    "scene-steps.titleHint": {
+      "en": "The kind of scene (Quiz, Challenge…), big on every screen."
     },
     "scene-text-boxes.add": {
       "en": "Add text box",

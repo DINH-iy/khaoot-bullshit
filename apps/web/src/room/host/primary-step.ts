@@ -45,8 +45,9 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
     : running && stage?.status === 'ACTIVE' && stage.teams?.forming ? { kind: 'teams', label: t('host.startTeams'), run: () => command('teams.confirm', { stageRunId: stage.id }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
     // A minigame draw in one scene waits on its cards: the host draws (*Choose it myself* is next to it, host-room.tsx).
     : running && stage?.status === 'ACTIVE' && stage.minigameDraw && !stage.minigameDraw.drawn ? { kind: 'draw', label: playText('drawNow'), run: () => command('stage.draw', { stageRunId: stage.id }) }
-    // A scene that explains itself first: the host starts it once everyone has read it.
-    : running && stage?.status === 'ACTIVE' && stage.explain ? { kind: 'explain', label: t('explain.start'), run: () => command('stage.explained', { stageRunId: stage.id }) }
+    // A scene that explains itself first: the host starts it once everyone has read it. A step before it (a title card,
+    // the scoreboard) moves on with Next.
+    : running && stage?.status === 'ACTIVE' && stage.explain ? { kind: 'explain', label: stage.step?.side === 'before' ? t('host.next') : t('explain.start'), run: () => command('stage.explained', { stageRunId: stage.id }) }
     // A challenge whose clock the host starts: Start the clock first (Close answers stays next to it).
     : running && stage?.status === 'ACTIVE' && stage.clockWaitMs ? { kind: 'clock', label: h('startClock', { time: formatRemaining(stage.clockWaitMs) }), run: () => timer({ kind: 'set', ms: stage.clockWaitMs }) }
     : running && stage?.status === 'ACTIVE' && !stage.teams?.forming && !showOnly && !(stage.kind === 'duel' && !stage.duel?.duelistIds) ? { kind: stage.route?.method === 'draw' ? 'draw' : 'close', label: poolDuel ? poolText('closeVotes') : stage.route?.method === 'draw' ? playText('drawNow') : t('host.close'), run: () => command('stage.close', { stageRunId: stage.id }) }

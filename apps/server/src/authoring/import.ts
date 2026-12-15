@@ -1,4 +1,4 @@
-import { ROUND_GRAPHICS, RoundPartsSchema, type RoundGraphic, AWARD_SECONDS, BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
+import { ROUND_GRAPHICS, RoundPartsSchema, type RoundGraphic, AWARD_SECONDS, FinaleLookSchema, BreakPictureSchema, BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
@@ -102,7 +102,7 @@ function stageFrom(raw: Json, key: string): Json {
   const round = raw['newRound']; const roundName = typeof round === 'string' ? round : isObject(round) ? text(round['name']) : '';
   const newRound = type === 'round' || !(round === true || roundName.trim()) ? {}
     : { newRound: { ...(isObject(round) ? round : {}), ...(roundName.trim() ? { name: roundName.trim().slice(0, 40) } : {}), ...(type === 'info' && !isObject(round) ? { style: 'own' } : {}) } };
-  const extras = { ...spun, ...explain, ...phoneShows, ...newRound, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
+  const extras = { ...spun, ...explain, ...phoneShows, ...newRound, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'screens', 'before', 'after', 'phone', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
   return isObject(raw['look'] ?? raw['presentation']) ? { ...stage, ...extras, presentation: raw['look'] ?? raw['presentation'] } : { ...stage, ...extras };
 }
 /**
@@ -127,7 +127,7 @@ function roundScenesFirst(nodes: { key: string; original: Json; stages: Json[] }
 }
 /**
  * The intro before a round. `explain`: true (a minigame's standard “how to play”), the scene's own explanation,
- * or { text, points, picture, screenOnly }. `"showPoints": true` alone makes an intro that shows the points.
+ * or { text, points, picture, screenOnly, wait }. `"showPoints": true` alone makes an intro that shows the points.
  * A round that earns points shows them in its intro unless `points` (or `showPoints`) is false.
  */
 function introFrom(raw: Json, stage: Json): Json {
@@ -141,6 +141,7 @@ function introFrom(raw: Json, stage: Json): Json {
   if (written['points'] !== false && shown !== false && stake) intro['points'] = true;
   const picture = SceneMediaSchema.safeParse(written['picture']); if (picture.success && picture.data.kind === 'image') intro['picture'] = picture.data;
   if (written['screenOnly'] === true) intro['screenOnly'] = true;
+  if (written['wait'] === true) intro['wait'] = true;
   return { explain: intro };
 }
 /**
@@ -436,7 +437,7 @@ export function importDefinition(input: string): Json | null {
     // Awards: names (["winner", "mostWrong"]) or, for an own title or a scene, objects such as
     // { "award": "scene", "scene": "karaoke", "title": "Karaoke champion" }; a list with any object becomes the own list.
     // The wooden spoon (`fewest`) is not one of the old stats, so a list with it becomes the own list too.
-    ...(Array.isArray(raw['awards']) ? { finale: { ...(raw['awards'].some(entry => isObject(entry) || entry === 'fewest')
+    ...withEndScreen(raw['endScreen'], Array.isArray(raw['awards']) ? { finale: { ...(raw['awards'].some(entry => isObject(entry) || entry === 'fewest')
       ? { awards: raw['awards'].map(entry => isObject(entry)
         ? { rule: text(entry['award'] ?? entry['rule']), ...(entry['title'] ? { title: text(entry['title']).slice(0, 60) } : {}), ...(keyFor(entry['scene']) ? { nodeKey: keyFor(entry['scene']) } : {}) }
         : { rule: text(entry) }) }
@@ -448,6 +449,8 @@ export function importDefinition(input: string): Json | null {
     ...(raw['phoneEffects'] === true ? { phoneEffects: true } : {}),
     // The question on the phones as well; left out, phones show only the answers (owner, 11 Dec 2026).
     ...(raw['phoneQuestion'] === true ? { phoneQuestion: true } : {}),
+    // The break screen's own picture (a library image the user supplied).
+    ...(BreakPictureSchema.safeParse(raw['breakPicture']).success ? { breakPicture: raw['breakPicture'] } : {}),
     ...(raw['birthdayVote'] === true ? { birthdayVote: true } : {}),
     // The host's quick time button in seconds (default 30).
     ...(IdleCloseMinutesSchema.safeParse(raw['idleCloseMinutes']).success ? { idleCloseMinutes: raw['idleCloseMinutes'] } : {}),
@@ -482,6 +485,11 @@ function roomSettings(raw: Record<string, unknown>) {
 }
 
 /** How the end awards move on: `"awardsAuto": false` (the host steps through them), `"awardSeconds": 8` (each award's seconds, 3 to 60). */
+/** The end screen's own title, confetti and picture (`"endScreen"`), merged into the game's finale. */
+function withEndScreen(raw: unknown, base: { finale?: object }): { finale?: object } {
+  const look = FinaleLookSchema.safeParse(raw);
+  return look.success && Object.keys(look.data).length ? { finale: { ...(base.finale as object | undefined), ...look.data } } : base;
+}
 function awardCycle(raw: Record<string, unknown>): { auto?: false; seconds?: number } {
   const seconds = Number(raw['awardSeconds']);
   return { ...(raw['awardsAuto'] === false ? { auto: false as const } : {}),

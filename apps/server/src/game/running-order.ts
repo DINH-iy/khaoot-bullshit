@@ -69,6 +69,19 @@ export function nameOf(stage: StageDefinition): string | null {
 }
 
 /** The running order of a room, read for its host. */
+/**
+ * Where the scene playing now is in the game, for a title card (“Scene 4 of 12”): its number in the running order, and
+ * how many scenes there are when the way to the end is certain (no party choice still to be made on it).
+ */
+export async function readSceneNumber(client: PrismaClient, sessionId: string): Promise<{ number: number; count?: number } | null> {
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
+  const definition = parseDefinition(session.gameVersion.definition);
+  const rows = await readRunningOrder(client, sessionId);
+  const at = rows.findIndex(row => row.state === 'now'); if (at < 0) return null;
+  const last = rows.at(-1)!; const ends = outgoing(definition, last.key).length === 0;
+  return { number: at + 1, ...(ends ? { count: rows.length } : {}) };
+}
+
 export async function readRunningOrder(client: PrismaClient, sessionId: string): Promise<RunningOrderRow[]> {
   const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true, gameVersion: { select: { definition: true } } } });
   const runs = await client.stageRun.findMany({ where: { sessionId }, select: { nodeKey: true, stageKey: true, number: true, decision: { select: { selectedEdgeKey: true } } }, orderBy: { number: 'asc' } });

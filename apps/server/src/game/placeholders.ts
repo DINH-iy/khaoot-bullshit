@@ -15,8 +15,8 @@ const revealedOnly = { OR: [{ stageRunId: null }, { stage: { revealedAt: { not: 
 const shuffled = <T,>(items: readonly T[]) => { const copy = [...items]; for (let i = copy.length - 1; i > 0; i--) { const j = randomInt(i + 1); [copy[i], copy[j]] = [copy[j]!, copy[i]!]; } return copy; };
 
 /**
- * Every text of a scene that may hold placeholders: its title and text, text boxes, answers, route options, intro, host
- * notes, translations and the wheel it spins.
+ * Every text of a scene that may hold placeholders: its title and text, text boxes (its screens' too), the phone's own
+ * title and text, answers, route options, intro, host notes, translations and the wheel it spins.
  */
 export function stageTexts(definition: GameDefinition, stage: StageDefinition): string[] {
   const texts = [stage.prompt];
@@ -24,9 +24,15 @@ export function stageTexts(definition: GameDefinition, stage: StageDefinition): 
   if (stage.kind === 'route') for (const option of stage.options) texts.push(option.label);
   if (stage.hostNotes) texts.push(stage.hostNotes);
   for (const translation of Object.values(stage.translations ?? {})) {
-    texts.push(...[translation?.prompt, translation?.title, translation?.explanation].filter((value): value is string => Boolean(value)), ...Object.values(translation?.labels ?? {}));
+    texts.push(...[translation?.prompt, translation?.title, translation?.explanation].filter((value): value is string => Boolean(value)), ...Object.values(translation?.labels ?? {}),
+      ...Object.values(translation?.screens ?? {}).flatMap(boxes => Object.values(boxes ?? {})));
   }
   if ('textBoxes' in stage) for (const box of stage.textBoxes ?? []) texts.push(box.text);
+  // The intro's and the results' own text boxes, and the phone's own title and text (the scene's screens, 14 Dec 2026).
+  for (const look of Object.values(('screens' in stage ? stage.screens : undefined) ?? {})) for (const box of look?.textBoxes ?? []) texts.push(box.text);
+  const phone = 'phone' in stage ? stage.phone : undefined;
+  if (phone?.title) texts.push(phone.title);
+  if (phone?.text) texts.push(phone.text);
   if (stage.kind === 'collect' && stage.input) {
     const input = stage.input as { options?: { label: string }[]; items?: { label: string }[] };
     for (const entry of [...(input.options ?? []), ...(input.items ?? [])]) texts.push(entry.label);
@@ -204,13 +210,17 @@ export function filledView(view: SessionView, fill: Fill): SessionView {
   const translations = stage.translations ? Object.fromEntries(Object.entries(stage.translations).map(([language, translation]) => [language, translation && {
     ...translation, ...(translation.prompt ? { prompt: text(translation.prompt) } : {}), ...(translation.title ? { title: text(translation.title) } : {}),
     ...(translation.explanation ? { explanation: text(translation.explanation) } : {}),
-    ...(translation.labels ? { labels: Object.fromEntries(Object.entries(translation.labels).map(([key, label]) => [key, text(label)])) } : {}) }])) as typeof stage.translations : undefined;
+    ...(translation.labels ? { labels: Object.fromEntries(Object.entries(translation.labels).map(([key, label]) => [key, text(label)])) } : {}),
+    ...(translation.screens ? { screens: Object.fromEntries(Object.entries(translation.screens).map(([screen, boxes]) => [screen, boxes && Object.fromEntries(Object.entries(boxes).map(([key, value]) => [key, text(value)]))])) } : {}) }])) as typeof stage.translations : undefined;
   return {
     ...view,
     stage: { ...stage, prompt, ...(promptStyle ? { promptStyle } : {}), ...(stage.info && title !== undefined ? { info: { ...stage.info, title } } : {}), ...(titleStyle ? { titleStyle } : {}),
       input: input as typeof stage.input,
       ...(stage.textBoxes ? { textBoxes: stage.textBoxes.map(box => { const [boxText, style] = styled(box.text, box); return { ...style!, text: boxText }; }) } : {}),
       ...(stage.explain?.text ? { explain: { ...stage.explain, text: text(stage.explain.text) } } : {}),
+      ...(stage.phone ? { phone: { ...stage.phone, ...(stage.phone.title ? { title: text(stage.phone.title) } : {}), ...(stage.phone.text ? { text: text(stage.phone.text) } : {}) } } : {}),
+      ...(stage.screens ? { screens: Object.fromEntries(Object.entries(stage.screens).map(([screen, look]) => [screen, look && { ...look,
+        ...(look.textBoxes ? { textBoxes: look.textBoxes.map(box => { const [boxText, style] = styled(box.text, box); return { ...style!, text: boxText }; }) } : {}) }])) as typeof stage.screens } : {}),
       ...(translations ? { translations } : {}), ...(stage.hostNotes ? { hostNotes: text(stage.hostNotes) } : {}),
       ...(stage.route ? { route: { ...stage.route, options: stage.route.options.map(option => ({ ...option, label: text(option.label) })) } } : {}) },
     wheel: { ...wheel,

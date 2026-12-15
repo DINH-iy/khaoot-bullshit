@@ -51,12 +51,13 @@ export function BirthdayScene() {
     <g className="round-scene-fall">{confetti.map((piece, index) => <g key={index} className="round-scene-faller" style={fall(piece.y, piece.seconds, piece.at)}>
       <g transform={`translate(${piece.x} ${piece.y}) rotate(${piece.turn})`}><g className="round-scene-spin" style={{ animationDuration: `${2 + (index % 5) * .6}s` }}>
         {piece.round ? <circle r={piece.w / 2} fill={piece.color} /> : <rect x={-piece.w / 2} y={-piece.h / 2} width={piece.w} height={piece.h} rx="2" fill={piece.color} />}</g></g></g>)}</g>
-    {strings.map(([a, c, b], side) => <g key={side} className="round-scene-sway" style={{ animationDelay: `${-side * 1.3}s` }}>
+    {strings.map(([a, c, b], side) => <g key={side} className="round-scene-sway round-scene-bunting" style={{ animationDelay: `${-side * 1.3}s` }}>
       <path d={curve(a, c, b)} fill="none" stroke="#f3e6ff" strokeOpacity=".7" strokeWidth="3" />
       {Array.from({ length: 8 }, (_, index) => { const at = along(a, c, b, (index + .6) / 8.4); const color = PARTY[(index + side * 2) % PARTY.length]!;
         return <g key={index} transform={`translate(${at.x} ${at.y}) rotate(${side ? at.angle + 180 : at.angle})`}>
+          <g className="round-scene-flutter" style={{ animationDelay: `${-index * .35 - side * .8}s` }}>
           <path d="M-27 0L27 0L0 62Z" fill={color} stroke={color} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M-27 0L27 0L0 62Z" fill="url(#bd-flag)" /><path d="M-20 9L20 9" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" /></g>; })}
+          <path d="M-27 0L27 0L0 62Z" fill="url(#bd-flag)" /><path d="M-20 9L20 9" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" /></g></g>; })}
     </g>)}
     {balloons.map((balloon, index) => <g key={index} transform={`translate(${balloon.x} ${balloon.y}) scale(${balloon.s})`}>
       <g className="round-scene-bob" style={{ animationDelay: `${-index * .9}s`, animationDuration: `${4 + (index % 3) * .8}s` }}>

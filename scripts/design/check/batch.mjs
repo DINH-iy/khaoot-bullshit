@@ -1,6 +1,8 @@
 import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
 // Board vs app for many boards at once: npm run design:compare -- <manifest.json> [only…] (a manifest from scripts/design/manifests or .local/design-check).
 // Manifest entries: { board, on: 'main'|'types'|'simple'|'page', path?, view?, scene?, dark?, do?: [actions] }
+// `frame: [x, y, w, h]` and `name`: one frame of a board sheet (page 37's boards hold many screens); the app is shot at the
+// frame's size and the results are written under `name`.
 // Writes board | app | difference to .local/design-check/compare/<Board>.png, a small board | app pair to .local/design-check/view/<Board>.jpg, and results.json.
 import { chromium } from '@playwright/test';
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
@@ -9,7 +11,7 @@ import { redesign, work, base, here, statePath, manifestPath, gameId as gameFile
 const root = redesign; const out = join(work, 'compare');
 const canvas = JSON.parse(readFileSync(join(root, 'canvas-src/canvas.json'), 'utf8')).boards;
 const games = { main: gameFile('main'), types: gameFile('types'), ed: gameFile('ed') };
-const [file, ...only] = process.argv.slice(2); const manifest = JSON.parse(readFileSync(manifestPath(file), 'utf8')).filter(entry => !only.length || only.includes(entry.board));
+const [file, ...only] = process.argv.slice(2); const manifest = JSON.parse(readFileSync(manifestPath(file), 'utf8')).filter(entry => !only.length || only.includes(entry.board) || only.includes(entry.name));
 mkdirSync(out, { recursive: true }); const results = existsSync(here + 'results.json') ? JSON.parse(readFileSync(here + 'results.json', 'utf8')) : {};
 const browser = await chromium.launch(process.env.AUTOPLAY ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
 const sheetPage = await browser.newPage();
@@ -137,7 +139,8 @@ async function makeGame(host, headers, make, randomUUID) {
 }
 for (const entry of manifest) {
   const board = canvas[entry.board + '.dc.html']; if (!board) { console.log(entry.board, 'NO BOARD'); continue; }
-  const { w, h } = board; const context = await browser.newContext({ viewport: { width: w, height: h }, storageState: entry.anonymous || (entry.on === 'room' && entry.as !== 'host') ? undefined : statePath, colorScheme: entry.dark ? 'dark' : 'light', hasTouch: w < 700 });
+  const [fx, fy] = entry.frame ?? [0, 0]; const { w, h } = entry.frame ? { w: entry.frame[2], h: entry.frame[3] } : board; const label = entry.name ?? entry.board;
+  const context = await browser.newContext({ viewport: { width: w, height: h }, storageState: entry.anonymous || (entry.on === 'room' && entry.as !== 'host') ? undefined : statePath, colorScheme: entry.dark ? 'dark' : 'light', hasTouch: w < 700 });
   const page = await context.newPage(); let note = '';
   try {
     holding = false; if (entry.hold) await holdable(page);
@@ -174,6 +177,9 @@ for (const entry of manifest) {
     for (const step of entry.steps ?? []) { const [who, ...rest] = step.split('|'); const action = rest.join('|');
       // "others|mash:<n>": the other phones tap a tap race's pad at once, n taps for the first and fewer for each next one.
       if (who === 'others' && action.startsWith('mash:')) { const most = Number(action.split(':')[1]); await Promise.all(others.map(async (phone, index) => { const pad = phone.locator('.tap-pad').first(); for (let tap = 0; tap < Math.max(1, most - index * 3); tap++) await pad.click({ timeout: 2000 }).catch(() => {}); })); }
+      // "others|taps:0,0,1": each other phone in turn taps its own answer (-1 leaves it unanswered), the first being the fastest.
+      else if (who === 'others' && action.startsWith('taps:')) { for (const [index, pick] of action.slice(5).split(',').map(Number).entries()) { const phone = others[index]; if (!phone || pick < 0) continue;
+        await phone.locator('.q-tiles .tile, .q-list .q-row').nth(pick).click({ timeout: 3000 }).catch(() => {}); await phone.locator('form button.primary').first().click({ timeout: 1000 }).catch(() => {}); await phone.waitForTimeout(250); } }
       else if (who === 'others' || who === 'rest') { for (const phone of who === 'rest' ? others.slice(1) : others) { await phone.locator('.q-tiles .tile, .q-list .q-row').nth(Number(action.split(':')[1])).click({ timeout: 3000 }).catch(() => {}); await phone.locator('form button.primary').first().click({ timeout: 1000 }).catch(() => {}); } }
       else await act(who === 'host' ? lastHost : who === 'o0' ? others[0] : page, action); }
     for (const step of entry.after ?? []) await act(lastHost, step);
@@ -184,9 +190,12 @@ for (const entry of manifest) {
     if (entry.after) await page.waitForTimeout(1200);
   } catch (error) { note = String(error.message).split('\n')[0].slice(0, 140); }
   if (process.env.PROBE) console.log(JSON.stringify(await page.evaluate(sel => [...document.querySelectorAll(sel)].map(el => { const b = el.getBoundingClientRect(); const c = getComputedStyle(el); return `${el.tagName}.${String(el.className).slice(0, 40)} ${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}x${Math.round(b.height)} ${c.display} ${c.fontSize} g${c.flexGrow} mt${c.marginTop}`; }), process.env.PROBE), null, 1));
-  const raw = await page.screenshot({ clip: { x: 0, y: 0, width: w, height: h } }); const shot = raw.toString('base64'); if (process.env.FULL) writeFileSync(`${here}view/${entry.board}.app.png`, raw); await context.close();
+  const raw = await page.screenshot({ clip: { x: 0, y: 0, width: w, height: h } }); const shot = raw.toString('base64'); if (process.env.FULL) writeFileSync(`${here}view/${label}.app.png`, raw); await context.close();
   const folder = readdirSync(join(root, 'boards')).find(dir => existsSync(join(root, 'boards', dir, entry.board + '.jpg')));
-  const image = readFileSync(join(root, 'boards', folder, entry.board + '.jpg')).toString('base64');
+  let image = readFileSync(join(root, 'boards', folder, entry.board + '.jpg')).toString('base64');
+  if (entry.frame) { await sheetPage.setViewportSize({ width: w, height: h });
+    image = await sheetPage.evaluate(async ({ image, fx, fy, w, h }) => { const img = new Image(); await new Promise(done => { img.onload = done; img.src = 'data:image/jpeg;base64,' + image; });
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, fx, fy, w, h, 0, 0, w, h); return c.toDataURL('image/jpeg', .95).split(',')[1]; }, { image, fx, fy, w, h }); }
   await sheetPage.setViewportSize({ width: w * 3 + 80, height: h + 60 });
   await sheetPage.setContent(`<body style="margin:0;background:#2a2a30;font:600 14px system-ui;color:#fff"><div style="display:flex;gap:20px;padding:20px">${['Board', 'App', 'Difference'].map((label, i) => `<figure style="margin:0"><figcaption style="height:20px">${label}</figcaption><canvas id="c${i}" width="${w}" height="${h}"></canvas></figure>`).join('')}</div></body>`);
   const share = await sheetPage.evaluate(async ({ image, shot, w, h }) => {
@@ -198,12 +207,12 @@ for (const entry of manifest) {
       if (delta > 40) { differ++; o.data.set([255, 0, 170, 255], p); } else o.data.set([grey, grey, grey, 255], p); }
     ctx(2).putImageData(o, 0, 0); return differ / (w * h);
   }, { image, shot, w, h });
-  await sheetPage.screenshot({ path: join(out, entry.board + '.png'), fullPage: true });
+  await sheetPage.screenshot({ path: join(out, label + '.png'), fullPage: true });
   // A small pair to look at: board | app.
   const scale = w > 700 ? 780 / w : 1; const pw = Math.round(w * scale), ph = Math.round(h * scale);
   await sheetPage.setViewportSize({ width: pw * 2 + 12, height: ph });
   await sheetPage.setContent(`<body style="margin:0;background:#000;display:flex;gap:12px"><img src="data:image/jpeg;base64,${image}" width="${pw}" height="${ph}"><img src="data:image/png;base64,${shot}" width="${pw}" height="${ph}"></body>`);
-  await sheetPage.waitForTimeout(150); await sheetPage.screenshot({ path: `${here}view/${entry.board}.jpg`, type: 'jpeg', quality: 72 });
-  results[entry.board] = { differ: Math.round(share * 1000) / 10, note }; console.log(entry.board, `${(share * 100).toFixed(1)}%`, note);
+  await sheetPage.waitForTimeout(150); await sheetPage.screenshot({ path: `${here}view/${label}.jpg`, type: 'jpeg', quality: 72 });
+  results[label] = { differ: Math.round(share * 1000) / 10, note }; console.log(label, `${(share * 100).toFixed(1)}%`, note);
 }
 writeFileSync(here + 'results.json', JSON.stringify(results, null, 1)); await browser.close();

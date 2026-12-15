@@ -40,6 +40,12 @@ function decoration({ underline, strike }: SceneCharacterStyle = {}) {
 export const PlaceholderFillContext = createContext<Readonly<Record<string, string>> | null>(null);
 /** The editor's Example: placeholders are filled in with a made-up room, and what they became is tinted. */
 export const PlaceholderExampleContext = createContext(false);
+/**
+ * The editor: a text that is nothing but one of these placeholders (the round's number box of a Round graphic made
+ * one's own) shows this example, tinted, so the slide looks as in the room (owner, 14 Dec 2026: a huge “{round}” ran off
+ * the slide). The author's own text is unchanged; typing in it shows the placeholder.
+ */
+export const LonePlaceholderContext = createContext<Readonly<Record<string, string>>>({});
 /** The game's own field names (the editor), so `{fruits}` is shown as a placeholder too. */
 export const PlaceholderFieldsContext = createContext<readonly string[]>([]);
 
@@ -49,6 +55,8 @@ export function SceneTextContent({ text: written, format: style, selection }: {
   selection?: { start: number; end: number } | undefined;
 }) {
   const fill = useContext(PlaceholderFillContext); const fields = useContext(PlaceholderFieldsContext); const example = useContext(PlaceholderExampleContext);
+  const lone = useContext(LonePlaceholderContext)[written.trim()];
+  if (lone !== undefined && !fill && !selection) return <span className="placeholder-token">{lone}</span>;
   const filled = fill && !selection && written.includes('{') ? fillPlaceholders(written, fill, style?.marks) : null;
   const text = filled?.text ?? written;
   const format = filled && style?.marks ? { ...style, marks: filled.marks } : style;

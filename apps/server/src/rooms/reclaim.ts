@@ -242,7 +242,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
           } else if (sceneMixes?.[key]) { const { [key]: _gone, ...rest } = sceneMixes; sceneMixes = rest; }
         }
         if (settings.eventCues) {
-          const ids = [...new Set(Object.values(settings.eventCues).flatMap(cue => typeof cue === 'object' ? [cue.id] : []))];
+          const ids = [...new Set(Object.values(settings.eventCues).flatMap(cue => typeof cue === 'object' && cue.kind === 'media' ? [cue.id] : []))];
           if (ids.length) {
             await lockMediaLibrary(tx);
             const count = await tx.gameMedia.count({ where: { id: { in: ids }, kind: 'AUDIO', removedAt: null } });

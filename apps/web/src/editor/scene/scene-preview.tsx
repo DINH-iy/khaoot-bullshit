@@ -1,4 +1,5 @@
-import { DEFAULT_TEAM_NAMES, defaultTeamColor, type RoundGraphic, type RoundPart } from '@party/contracts';
+import { DEFAULT_TEAM_NAMES, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
+import { phoneTextStyle } from '../../presentation/phone-look.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { Icon } from '../controls/icons.js';
 import { SlideAnswers, answerAccent } from '../../presentation/slide-answers.js';
@@ -25,6 +26,7 @@ import { RoundBackdropLayer, RoundIntro, type RoundIntroEditing } from '../../ro
 import { placeRoundPart, resizedRoundPart, roundParts, shownRoundParts } from './round-parts.js';
 import { RoundPartText } from './fields/round-part-text.js';
 import { ChallengeStrip, progressText, questionLabel } from '../../room/question-stage.js';
+import { hasResultsPreview, IntroScreenPreview, ResultsScreenPreview } from './moment-preview.js';
 import { formatPoints } from '../../room/results.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
@@ -76,7 +78,9 @@ interface CanvasControls {
   editMedia: () => void;
 }
 
-export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false }: PreviewProps & {
+export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, screen }: PreviewProps & {
+  /** The intro or the results is shown (scene-screens.ts): its graphic sits behind the canvas. */
+  screen?: { name: 'intro' | 'results'; graphic?: RoundGraphic | 'beams' | undefined } | undefined;
   /** Practice starts at once (the Try dialog with both devices), without a Start practice button first. */
   autoStart?: boolean;
   device: Device; canvas?: CanvasControls | undefined; interactive?: boolean; compactIntro?: boolean;
@@ -92,7 +96,10 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const slideRef = useRef<HTMLDivElement>(null);
   useScreenUnits(slideRef);
   const language = useLanguage();
-  const stage = node.stages[index]!;
+  // The phone shows the scene's own phone title, size and colour, as in the room (presentation/phone-look.ts).
+  const phone = node.stages[index]!['phone'] as ScenePhone | undefined;
+  const stage = device === 'phone' ? editorPhoneStage(node.stages[index]!, phone) : node.stages[index]!;
+  const phoneText = phone?.text && stage['phoneShows'] !== 'nothing' ? <p {...sceneTextProps(phoneTextStyle(undefined, phone, true))} data-phone-text="">{phone.text}</p> : null;
   const boxes = sceneTextBoxes(stage);
   const awards = scenePlaceAwards(stage);
   const editorPlaceText = useScenePlaceAwards(awards, Boolean(canvas && !canvas.readOnly));
@@ -207,6 +214,11 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
       : minigame ? <MinigamePractice autoStart={autoStart} stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
         (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice autoStart={autoStart} definition={definition} stage={stage} options={draw ? drawOptions : options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
   </LookContext.Provider> : null;
+  // The intro and the results screens (scene-screens.ts) as the room shows them: its intro board, or its revealed answers.
+  const part = node.stages.length > 1 ? { index: index + 1, count: node.stages.length } : undefined;
+  const introMoment = device === 'sharedScreen' && !interactive && screen?.name === 'intro' && Boolean(stage['explain']) && !minigame;
+  const resultsMoment = device === 'sharedScreen' && !interactive && screen?.name === 'results' && hasResultsPreview(stage);
+  const moment = introMoment || resultsMoment;
   const minigameCard = minigame && !interactive ? <>
     {minigameIntro}
   </> : null;
@@ -323,9 +335,10 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {/* A Round scene in the standard graphic: the room's round intro (room/round-card.tsx). */}
         {roundGraphic}
         {roundIntro?.style === 'own' && roundIntro.backdrop && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={roundIntro.graphic} />}
+        {screen?.graphic && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={screen.graphic === 'beams' ? undefined : screen.graphic} />}
         {/* The room's head line (room/question-stage.tsx ScreenHead): the round and game in a chip, the count of answers in the
             middle (three sample players, as the scoreboard's), the clock in the corner. */}
-        {(questionStage || challengeStage) && (headStage => <div className="canvas-question-head q-screen-head" aria-hidden="true">
+        {(questionStage || challengeStage) && !moment && (headStage => <div className="canvas-question-head q-screen-head" aria-hidden="true">
           <p className="q-screen-chip">{questionLabel(headStage, String(definition.title ?? ''))}</p>
           {challengeStage ? <span /> : <div className="q-screen-answered"><p className="progress-line">{progressText(headStage, look.text)}</p></div>}
           <span className="q-screen-timer" /></div>)({ kind: stage.kind, input: stage['input'], prompt, media: stage['media'] ?? null, submittedCount: 0, eligibleCount: 3,
@@ -341,6 +354,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {promptPlacement && !usesGraphic && (renderBox ? primaryCanvasText('promptStyle') : positionedPrompt(prompt))}
           {!interactive && timerPlacement && (editableTimer || <SlideTimer placement={timerPlacement}>{timer}</SlideTimer>)}
         </SlideTextLayer>
+        {introMoment ? <LookContext.Provider value={look}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
+          : resultsMoment ? <LookContext.Provider value={look}><ResultsScreenPreview stage={stage} prompt={prompt} options={options as AnswerOption[]} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider> : <>
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}
@@ -406,12 +421,13 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {/* Quiz about a player: a sample card, the person and the question, as the shared screen shows each card. */}
         {stage.kind === 'aboutplayer' && <div className="tv-answer-sample" aria-hidden="true"><span>{translate('about-player', 'about', { name: t('playerOne') })}</span><p>{t('answerSample')}</p></div>}
         {stage.kind === 'scoreboard' && <SampleScoreRows />}
+        </>}
       </div></figure>}
     {device !== 'sharedScreen' && <PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={phonePicker}>{phoneRound ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         <PhoneQuestion stage={stage} input={phoneRound} prompt={phoneLabel} promptStyle={phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} gameTitle={String(definition.title ?? '')}
           part={node.stages.length > 1 ? { index: index + 1, count: node.stages.length } : undefined} saveOnTap={(definition['room'] as { saveOnTap?: boolean } | undefined)?.saveOnTap === true}
-          showQuestion={definition['phoneQuestion'] === true && phoneShows !== 'nothing'} media={phoneShows ? undefined : contentMedia('player')} layout={layout}
-          phoneShows={phoneShows} boxes={<SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />} />
+          showQuestion={(Boolean(phone?.title) || (phone?.question ?? definition['phoneQuestion'] === true)) && phoneShows !== 'nothing'} media={phoneShows ? undefined : contentMedia('player')} layout={layout}
+          phoneShows={phoneShows} boxes={<>{phoneText}<SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} /></>} />
         {!phoneShows && <SlideImages images={images} responsive />}
       </div> : stage.kind === 'scoreboard' && !interactive ? <div className={`phone-screen room room-player s-phone ${classes}`} style={style}>
         <PhoneScores prompt={phoneLabel} gameTitle={String(definition.title ?? '')} />
@@ -428,6 +444,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {stage.kind === 'info' && phoneShows !== 'nothing' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}
           {!(stage.kind === 'info' ? phoneShows : phoneShows === 'nothing') && ((promptStyle || usesSlideTypography(stage.kind)) ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={stage.kind === 'info' ? prompt : phoneLabel}
             format={stage.kind === 'info' || phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} /></p> : <p className="phone-prompt">{phoneLabel}</p>)}
+          {phoneText}
           {!phoneShows && <SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />}
           {lookAtScreen}
         </SceneComposition>
@@ -538,3 +555,9 @@ export function ScenePreviewDialog({ onClose, initialDevice, compactIntro = fals
   </dialog>;
 }
 
+/** The scene as the editor's phone shows it: the phone's own title in place of the question or the slide's title. */
+function editorPhoneStage(stage: Node['stages'][number], phone: ScenePhone | undefined): Node['stages'][number] {
+  if (!phone || (!phone.title && phone.scale === undefined && !phone.color)) return stage;
+  const field = stage.kind === 'info' ? 'title' : 'prompt'; const styleField = field === 'title' ? 'titleStyle' : 'promptStyle';
+  return { ...stage, ...(phone.title ? { [field]: phone.title } : {}), [styleField]: phoneTextStyle(stage[styleField] as SceneTextStyle | undefined, phone, Boolean(phone.title)) };
+}

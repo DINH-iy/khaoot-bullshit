@@ -1,5 +1,5 @@
 import { LOOK_COLORS, type PlayerLook } from '@party/contracts';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { assetUrl } from '../room/media-upload.js';
 import { loadDrawing, StoredDrawing } from '../drawing/drawing-view.js';
 import './players.css';
@@ -129,7 +129,7 @@ export function Avatar({ look, size = 40, label, className }: { look: PlayerLook
   // A photo or drawn picture, when the player has one; the character is the fallback.
   if (look.picture && sessionId && !broken) {
     const accessible = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
-    return <span className={`avatar avatar-picture${className ? ` ${className}` : ''}`} style={{ width: size, height: size }} {...accessible}>
+    return <span className={`avatar avatar-picture${className ? ` ${className}` : ''}`} style={{ '--avatar-size': `${size}px` } as CSSProperties} {...accessible}>
       {look.picture.kind === 'photo' ? <img src={assetUrl(sessionId, look.picture.assetId)} alt="" onError={() => setBroken(true)} />
         : <StoredDrawing sessionId={sessionId} assetIds={[look.picture.assetId]} label="" />}</span>;
   }

@@ -1,6 +1,8 @@
+import { podiumOrder, podiumSteps } from '../presentation/podium.js';
 import { useEffect, useRef, useState } from 'react';
 import type { RoomSnapshot, TextKey } from '@party/contracts';
-import { contrast } from '@party/contracts';
+import { contrast, sceneMediaUrl, TEXT_DEFAULTS } from '@party/contracts';
+import { BreakArt } from './break-art.js';
 import { useLook, useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
@@ -19,8 +21,10 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
   if (!state.break.active) return null;
   const minutes = state.break.startedAt ? Math.max(0, Math.floor((now - Date.parse(state.break.startedAt)) / 60_000)) : 0;
   return <div className="break-overlay" role="dialog" aria-modal="true" aria-labelledby="break-title">
-    {/* Canvas page 21 (Rm_breakPhone, Rm_breakHost, Rm_breakTv): the game's break mark in a tile, how long it has been, and only the host's Continue. */}
-    <p className="break-icon" aria-hidden="true"><span>{t('break.icon')}</span></p>
+    {/* Canvas page 21 (Rm_breakPhone, Rm_breakHost, Rm_breakTv): the break's graphic, how long it has been, and only the host's Continue.
+        The graphic (owner, 14 Dec 2026): the game's own picture or GIF, else its own break mark, else the drawn mug. */}
+    {state.view.breakPicture ? <img className="break-picture" src={sceneMediaUrl(state.view.breakPicture.id)} alt="" />
+      : t('break.icon') !== TEXT_DEFAULTS['break.icon'] ? <p className="break-icon" aria-hidden="true"><span>{t('break.icon')}</span></p> : <BreakArt />}
     <h2 id="break-title">{t('break.title')}</h2>
     <p>{t('break.text')}</p>
     {minutes > 0 && <p className="break-time"><Icon name="clock" size={16} />{minutes} min</p>}
@@ -56,15 +60,17 @@ export function WheelOverlay({ wheel, offset, phone = false }: { wheel: View['wh
       {done && <span className="wheel-says-sub">{translate('room', phone ? 'wheelLanded' : 'wheelStays')}</span>}</div>
   </div>;
 }
-/** Where a wheel label starts and how long it may be, in % of the wheel's width. */
-const LABEL_INNER = 14; const LABEL_LENGTH = 32;
+/** Where a wheel label starts (past the hub) and ends (before the rim), in % of the wheel's width from its centre. */
+const LABEL_FROM = 9; const LABEL_TO = 45;
 /**
- * A label's font size in % of the wheel's width: as big as the board's (4.2) when it fits, smaller for a long label,
- * so its lines (about 0.55 em a letter, 1.1 em a line) fill the band it has.
+ * A label's font size in % of the wheel's width (owner, 14 Dec 2026: set like other spin wheels): one line from the hub
+ * out to the rim, as big as its slice allows near the hub and its length allows along the radius; a very long label
+ * ends in “…”.
  */
-const labelSize = (label: string, band: number) => {
-  const fits = Math.sqrt((band * LABEL_LENGTH) / (.7 * Math.max(label.length, 1)));
-  return Math.round(Math.max(1.4, Math.min(fits, 4.2, band / 1.15)) * 100) / 100;
+const labelSize = (label: string, count: number) => {
+  const along = (LABEL_TO - LABEL_FROM) / (.58 * Math.max(label.length, 1));
+  const across = (2 * Math.PI * (LABEL_FROM + 12)) / count * .62;
+  return Math.round(Math.max(1.6, Math.min(along, across, 6)) * 100) / 100;
 };
 /**
  * The wheel itself: one slice per entry in the wheel's own colours (or the game's answer
@@ -80,13 +86,11 @@ export function WheelDisc({ entries, index, seconds, spinKey, colors, still = fa
   const turn = 360 * 6 - (index * slice + slice / 2);
   const fill = (at: number) => palette[at % palette.length]!;
   const ink = (at: number) => contrast('#000000', fill(at)) >= contrast('#ffffff', fill(at)) ? '#1a1a1a' : '#ffffff';
-  // Each label runs from the hub out to the rim (board RTv_wheel), in a band as wide as its slice is near the hub,
-  // so neighbours never touch. A long label wraps onto more lines and gets smaller instead of being cut off.
-  const band = Math.min((2 * Math.PI * LABEL_INNER) / count * .92, 22);
   const gradient = `conic-gradient(${entries.map((_, at) => `${fill(at)} ${at * slice}deg ${(at + 1) * slice}deg`).join(', ')})`;
   return <div className="wheel-frame"><span className="wheel-pointer" aria-hidden="true" />
     <div className="wheel-disc" key={spinKey} style={{ background: gradient, '--turn': `${turn}deg`, '--spin-time': `${seconds}s`, ...(still ? { animation: 'none', transform: 'none' } : {}) } as React.CSSProperties} aria-hidden="true">
-      {entries.map((label, at) => <span key={at} className="wheel-label" style={{ transform: `rotate(${at * slice + slice / 2}deg)`, '--band': `${band}cqw`, '--label-size': `${labelSize(label, band)}cqw` } as React.CSSProperties}><i style={{ color: ink(at) }}>{label}</i></span>)}
+      {/* Each label lies on the middle line of its slice and reads from the hub out to the rim. */}
+      {entries.map((label, at) => <span key={at} className="wheel-label" style={{ transform: `rotate(${at * slice + slice / 2 - 90}deg)`, '--label-size': `${labelSize(label, count)}cqw` } as React.CSSProperties}><i style={{ color: ink(at) }}>{label}</i></span>)}
       <span className="wheel-hub" aria-hidden="true" />
     </div></div>;
 }
@@ -113,6 +117,8 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
   const t = useText(); const [own, setOwn] = useState(0);
   // Without awards the finale is the podium alone: the winner's slide, drawn from the scores.
   const podiumOnly = !state.view.awards?.length && finaleShown(state);
+  // The author's end screen: its own title, confetti and picture (Game settings → End screen).
+  const look = state.view.finaleLook;
   const slides: NonNullable<RoomSnapshot['view']['awards']> = podiumOnly ? [{ stat: 'winner', playerIds: [], value: '' }] : state.view.awards ?? [];
   const followsHost = state.role !== 'player';
   const shared = useAwardIndex(state, clockOffset);
@@ -130,9 +136,11 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
   // The winner's slide on the shared screen (and the host's picture of it) is the podium (board RTv_finale): the first three by points.
   const totals = new Map(state.view.standings.map(row => [row.playerId, Number(row.amountMilli) / 1000]));
   const ranked = [...state.players].sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0) || a.displayName.localeCompare(b.displayName));
-  const podium = slide.stat === 'winner' && followsHost && ranked.length ? [ranked[1], ranked[0]!, ranked[2]].filter(player => player !== undefined) : null;
   // A place counts ties: everyone with as many points shares it (nobody scored: all first).
   const placeOf = (id: string) => 1 + ranked.filter(player => (totals.get(player.id) ?? 0) > (totals.get(id) ?? 0)).length;
+  // The podium's steps: players who tie share one step (presentation/podium.ts).
+  const steps = podiumSteps(ranked, player => placeOf(player.id)).map(step => ({ place: step.place, players: step.items }));
+  const podium = slide.stat === 'winner' && followsHost && steps.length ? podiumOrder(steps) : null;
   // A phone starts with your own result (board RPhone_finale): your place, what you won, your numbers.
   const self = state.role === 'player' ? state.players.find(player => player.id === state.selfPlayerId) : undefined;
   // Your place counts ties in your favour: everyone with as many points shares it.
@@ -151,12 +159,15 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
         <div><dd>{won.length}</dd><dt>{translate('room', 'statAwards')}</dt></div></dl>
     </div>}
     {podiumOnly && !podium ? null : podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
-      <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>
-        <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>
-      <p className="finale-podium-title">{translate('room', 'winnersOf', { title: state.view.title })}</p>
-      <ol>{podium.map(player => { const place = placeOf(player.id);
-        return <li key={player.id} data-place={place}><Avatar look={player.look} size={place === 1 ? 104 : 84} /><strong>{player.displayName}</strong>
-          <span className="finale-podium-points">{translate('room', 'pointsN', { points: (totals.get(player.id) ?? 0).toLocaleString('en') })}</span><span className="finale-podium-step">{place}</span></li>; })}</ol>
+      {look?.confetti !== false && <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>
+        <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>}
+      {look?.picture && <img className="finale-picture" src={sceneMediaUrl(look.picture.id)} alt="" />}
+      <p className="finale-podium-title">{look?.title ?? translate('room', 'winnersOf', { title: state.view.title })}</p>
+      <ol>{podium.map(({ place, players: on }) => { const shown = on.slice(0, 6);
+        return <li key={place} data-place={place} data-shared={on.length > 1 ? on.length : undefined} style={{ '--on-step': Math.min(on.length, 6) } as React.CSSProperties}>
+          <span className="finale-podium-people">{shown.map(player => <span key={player.id}><Avatar look={player.look} size={place === 1 ? 104 : 84} /><strong>{player.displayName}</strong></span>)}
+            {on.length > shown.length && <span className="finale-podium-more">+{on.length - shown.length}</span>}</span>
+          <span className="finale-podium-points">{translate('room', 'pointsN', { points: (totals.get(on[0]!.id) ?? 0).toLocaleString('en') })}</span><span className="finale-podium-step">{place}</span></li>; })}</ol>
     </div> : <div className="finale-slide" key={at} aria-live="polite">
       <span className="finale-icon" aria-hidden="true"><Icon name={STAT_ICON[slide.stat] ?? 'star'} size={110} /></span>
       <p className="finale-stat">{name(slide)}</p>

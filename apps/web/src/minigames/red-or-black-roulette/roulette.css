@@ -79,8 +79,8 @@
 
 /* The betting table (board Mg_roulette), the same in every roulette: the balance and payouts, round chips, the 0 down the
    left of six rows of numbers, the outside bets as green tiles, and the stake with undo and Lock in at the bottom. */
-.roulette-table { --roulette-cell: clamp(30px, calc(5.6 * var(--dvh, 1dvh)), 44px); display: grid; gap: 10px; width: min(100%, 26rem); margin-inline: auto; min-width: 0; }
-.roulette-head { display: flex; justify-content: space-between; gap: 8px; margin: 0; color: var(--r-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.roulette-table { --roulette-cell: clamp(30px, calc(5.6 * var(--dvh, 1dvh)), 44px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(100%, 26rem); margin-inline: auto; min-width: 0; }
+.roulette-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 0; color: var(--r-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .roulette-head strong { color: var(--r-text, inherit); font-weight: 800; }
 .roulette-chips { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .roulette-chips label {
@@ -107,7 +107,7 @@
   position: relative; display: grid; place-items: center; min-height: var(--roulette-cell); min-width: 0; margin: 0; padding: 2px;
   color: #fff; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; border: 1px solid #fff3; border-radius: 8px; box-shadow: none;
 }
-.roulette-table .roulette-square.outside-bet { font-size: clamp(.62rem, calc(3 * var(--vw, 1vw)), .78rem); white-space: nowrap; }
+.roulette-table .roulette-square.outside-bet { font-size: clamp(.62rem, calc(3 * var(--vw, 1vw)), .78rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .roulette-table .roulette-square.red { background: var(--roulette-red); }
 .roulette-table .roulette-square.black { background: var(--roulette-black); }
 .roulette-table .roulette-square.green { background: var(--roulette-green); }

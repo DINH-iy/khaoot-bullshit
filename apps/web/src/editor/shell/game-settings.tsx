@@ -6,7 +6,6 @@ import { gameLanguages } from '../scene/translations.js';
 import { LANGUAGES } from '../../i18n/language.js';
 import { FINALE_STATS, GET_READY_MAX, MAX_IDLE_CLOSE_MINUTES, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT } from '@party/contracts';
 import { sceneName } from '../scene/inspector.js';
-import { GameMusicFields } from '../scene/fields/music-fields.js';
 import { Section, SectionOnly } from '../controls/section.js';
 import { FinaleSettings, WheelSettings } from './show-settings.js';
 import { RoomStartSettings, roomChanges } from './room-start-settings.js';
@@ -41,7 +40,7 @@ function TeamsNote({ definition }: { definition: Definition }) {
  * name and start, teams and default play, wheels of fortune, the end-of-game
  * awards, and the way to its look. A scene's own settings stay in the scene panel.
  */
-export function GameSettingsPanel({ definition, onChange, onLook, onClose, readOnly = false, problems = [], start }: { start?: Part | undefined; definition: Definition; onChange: Change; onLook: () => void; onClose: () => void; readOnly?: boolean; problems?: { message: string; path: string }[] }) {
+export function GameSettingsPanel({ definition, onChange, onLook, onMusic, onClose, readOnly = false, problems = [], start }: { start?: Part | undefined; definition: Definition; onChange: Change; onLook: () => void; onMusic: () => void; onClose: () => void; readOnly?: boolean; problems?: { message: string; path: string }[] }) {
   // Each problem shows in the group where it is fixed (by the setting it is about); anything else under General.
   const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', fields: 'fields', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
   const problemsIn = (group: string) => problems.filter(problem => (GROUP[problem.path.split('.')[0] ?? ''] ?? 'general') === group).map(problem => problem.message);
@@ -80,7 +79,7 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
     </nav>
     <div className="settings-main" role="tabpanel" aria-label={b(current.name)}>
     <div className="inspector-head settings-head">{onPhone && <button type="button" className="settings-back" aria-label={t('allParts')} title={t('allParts')} onClick={() => setHome(true)}><Icon name="chevron-left" size={20} /></button>}<div><h3>{b(current.name)}</h3><p>{partSub}</p></div>
-      {part === 'room' && roomChanges(definition) > 0 && !readOnly && <button type="button" className="settings-standard ui-press" onClick={() => { const next = { ...definition }; delete next['room']; delete next['phoneQuestion']; onChange(next, 'room'); }}>{t('backToStandard')}</button>}
+      {part === 'room' && roomChanges(definition) > 0 && !readOnly && <button type="button" className="settings-standard ui-press" onClick={() => { const next = { ...definition }; delete next['room']; delete next['phoneQuestion']; delete next['breakPicture']; onChange(next, 'room'); }}>{t('backToStandard')}</button>}
       <button className="small-button icon-only settings-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></div>
     <div className="settings-body">
     <SectionOnly.Provider value={[current.group]}>
@@ -113,7 +112,11 @@ export function GameSettingsPanel({ definition, onChange, onLook, onClose, readO
     </Section>
     {/* Stored only when it differs from 30 seconds. */}
     <Section title={t('music')} memory="Music" summary={(() => { const count = (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0; return count ? t(count === 1 ? 'songOne' : 'songMany', { count }) : t('noMusic'); })()}>
-      <GameMusicFields definition={definition} onChange={onChange} />
+      {/* The songs and sounds have their own page (owner, 14 Dec 2026): here, what the game has and the way there. */}
+      {(() => { const cues = Object.keys((definition['room'] as { eventCues?: object } | undefined)?.eventCues ?? {}).length;
+        return <div className="settings-link"><span className="settings-link-icon" aria-hidden="true"><Icon name="music" size={18} /></span>
+          <span><strong>{b('musicPage')}</strong><small>{b('musicSummary', { songs: (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0, sounds: cues })}</small></span>
+          <button type="button" className="ui-press" aria-label={b('openMusicPage')} onClick={onMusic}>{b('open')}<Icon name="arrow-right" size={14} /></button></div>; })()}
     </Section>
     <PartyFields definition={definition} onChange={onChange} />
     <RoomStartSettings definition={definition} onChange={onChange} problems={problemsIn('room')} />

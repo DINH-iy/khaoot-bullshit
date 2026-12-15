@@ -51,5 +51,5 @@
 .sequence-drop-lane { position:absolute; inset-inline:0; height:3.8rem; display:grid; place-items:center; border:1px dashed #738998; color:#b6c5cf; pointer-events:none }
 .sequence-drop-marker { position:absolute; inset-block:0; z-index:4; border-left:2px solid #ffc879; color:#ffc879; pointer-events:none }
 .sequence-library { padding:.75rem; background:var(--audio-panel); color:var(--audio-ink) }
-.sequence-library .cue-library-list { max-height:12rem }
-.sequence-library .cue-library-list button { cursor:grab }
+.sequence-library .cue-library-groups { max-height:12rem }
+.sequence-library .cue-library-pick { cursor:grab }

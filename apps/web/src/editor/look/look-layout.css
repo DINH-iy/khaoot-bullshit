@@ -47,8 +47,10 @@
 @media (min-width: 901px) {
   .look-editor > .look-preview-area { display: flex; flex-direction: column; overflow: hidden; padding: 12px 16px; }
   .look-preview-area > .look-preview { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-  .look-preview .look-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-  .look-preview .look-stage > :is(.look-scene, .look-devices) { display: block; width: 100%; max-width: 760px; min-height: 0; height: auto; }
+  /* The stage is a size container: the shared screen (16:9) takes the full width, or the full height when that is the
+     smaller one, on a laptop and on a large desktop alike (owner, 14 Dec 2026: it stayed small on a desktop). */
+  .look-preview .look-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; container-type: size; }
+  .look-preview .look-stage > :is(.look-scene, .look-devices) { display: block; width: min(100%, 100cqh * 16 / 9 - 4px); min-height: 0; height: auto; }
   .look-preview[data-device="phone"] .look-stage > :is(.look-scene, .look-devices) { max-width: 340px; height: 100%; }
   .look-preview .look-scene .preview { display: block; } .look-preview .look-phone { --phone-max-h: min(100%, 640px); margin: 0 auto; }
   .look-preview .look-devices figure.look-tv .room-preview { min-height: 0; aspect-ratio: 16 / 9; overflow: hidden; }

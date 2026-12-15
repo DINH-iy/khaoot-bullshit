@@ -1,4 +1,4 @@
-import { SOUND_MAX_SECONDS, type BuiltinSound, type EventCueSettings, type Sound } from '@party/contracts';
+import { EVENT_CUE_MAX_SECONDS, SOUND_MAX_SECONDS, type BuiltinSound, type EventCueSettings, type Sound } from '@party/contracts';
 import { activeSoundContext, unlockSound } from './celebrate.js';
 
 // The soundboard's sounds on the screen that plays them. Built-in sounds are made here with the Web Audio
@@ -82,16 +82,28 @@ export function playCue(cue: EventCue) {
   CUES[cue](audio, audio.currentTime + 0.02);
 }
 
-export function playEventCue(cue: EventCue, choice: EventCueSettings[keyof EventCueSettings]) {
+/** Sound lists the room sends with its music: a folder cue plays one of its songs at random. */
+export type CueFolders = Record<string, { id: string; url: string }[]> | undefined;
+/**
+ * One moment's cue (`open` when a scene starts plays nothing by default). An upload plays at most
+ * EVENT_CUE_MAX_SECONDS (a tick at most one second); a folder plays one of its sounds at random.
+ */
+export function playEventCue(cue: EventCue | 'open', choice: EventCueSettings[keyof EventCueSettings], folders?: CueFolders) {
+  const most = cue === 'tick' ? 1 : EVENT_CUE_MAX_SECONDS;
   if (typeof choice === 'object') {
-    playSound(choice, Math.min(choice.length ?? SOUND_MAX_SECONDS, cue === 'tick' ? 1 : SOUND_MAX_SECONDS), choice.start);
+    if (choice.kind === 'folder') {
+      const list = folders?.[choice.folder] ?? []; const pick = list[Math.floor(Math.random() * list.length)];
+      if (pick) playSound({ kind: 'url', url: pick.url }, most);
+      return;
+    }
+    playSound(choice, Math.min(choice.length ?? most, most), choice.start);
     return;
   }
   switch (choice) {
     case 'off': return;
     case 'percussion': return playCue('percussion');
     case undefined:
-    case 'default': return playCue(cue);
+    case 'default': if (cue !== 'open') playCue(cue); return;
     default: playSound({ kind: 'builtin', name: choice });
   }
 }

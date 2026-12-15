@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BUILTIN_SOUNDS, LibrarySoundSchema } from './party-extras.js';
 
 /**
  * Pictures, videos and songs authors put in their games (the media library): uploaded once by the
@@ -83,13 +84,19 @@ export const LibraryKindSchema = z.enum([...SCENE_MEDIA_KINDS, 'sheet']);
 export type LibraryKind = z.infer<typeof LibraryKindSchema>;
 export const SHEET_TYPES = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv' } as const;
 export const LIBRARY_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/flac,.mp3,.m4a,.ogg,.wav,.flac';
+export const LIBRARY_FOLDER_MAX = 60; export const LIBRARY_TAG_MAX = 30; export const LIBRARY_TAGS_MAX = 12;
+/** A folder name as kept: trimmed, inner spaces single. */
+export const cleanFolder = (name: string) => name.trim().replace(/\s+/g, ' ').slice(0, LIBRARY_FOLDER_MAX);
 export const LibraryItemSchema = z.object({
   // `answers`: a sheet of answers given before the game, with how many (a results sheet has none).
   id: z.uuid(), kind: LibraryKindSchema, answers: z.number().int().min(0).optional(), name: z.string().max(120), credit: z.string().max(300).nullable(), contentType: z.string(), byteSize: z.number().int().min(0), createdAt: z.string(),
+  // The library's own order (owner, 14 Dec 2026): one folder per file (null: none) and any number of tags.
+  folder: z.string().max(LIBRARY_FOLDER_MAX).nullable().optional(), tags: z.array(z.string().max(LIBRARY_TAG_MAX)).max(LIBRARY_TAGS_MAX).optional(),
 }).strict();
-/** Renaming a library file or setting its credit (composer and licence; empty: none). */
-export const UpdateLibraryItemSchema = z.object({ name: z.string().trim().min(1).max(120).optional(), credit: z.string().trim().max(300).optional() }).strict()
-  .refine(value => value.name !== undefined || value.credit !== undefined, 'Nothing to change');
+/** Renaming a library file, setting its credit (composer and licence; empty: none), its folder (empty: none) or its tags. */
+export const UpdateLibraryItemSchema = z.object({ name: z.string().trim().min(1).max(120).optional(), credit: z.string().trim().max(300).optional(),
+  folder: z.string().trim().max(LIBRARY_FOLDER_MAX).optional(), tags: z.array(z.string().trim().min(1).max(LIBRARY_TAG_MAX)).max(LIBRARY_TAGS_MAX).optional() }).strict()
+  .refine(value => value.name !== undefined || value.credit !== undefined || value.folder !== undefined || value.tags !== undefined, 'Nothing to change');
 export type LibraryItem = z.infer<typeof LibraryItemSchema>;
 /** A game that uses library files (its draft or its latest published version), for grouping the library by game. */
 export const LibraryGameSchema = z.object({ id: z.uuid(), title: z.string().max(160), archived: z.boolean() }).strict();
@@ -132,6 +139,22 @@ export const TrimAudioSchema = z.object({
  * song makes the music quieter while that scene is on. The host can switch music off and set its volume in the room.
  */
 const AudioRefSchema = z.object({ id: z.uuid(), kind: z.literal('audio') }).strict();
+/**
+ * A moment sound (the round sounds): the standard one, none, a built-in, a library sound (a part of it, up to
+ * EVENT_CUE_MAX_SECONDS), or one at random from a library folder each time (a set, owner 14 Dec 2026).
+ */
+export const EVENT_CUE_MAX_SECONDS = 12;
+export const FolderSoundSchema = z.object({ kind: z.literal('folder'), folder: z.string().trim().min(1).max(LIBRARY_FOLDER_MAX) }).strict();
+export const EventCueChoiceSchema = z.union([z.enum(['default', 'off', 'percussion', ...BUILTIN_SOUNDS]),
+  LibrarySoundSchema.extend({ start: z.number().min(0).max(86400).optional(), length: z.number().min(0.1).max(EVENT_CUE_MAX_SECONDS).optional() }), FolderSoundSchema]);
+export type EventCueChoice = z.infer<typeof EventCueChoiceSchema>;
+/** The moments: `open` the scene starts, `tick` each of a round's last five seconds, `end` the answers close, `reveal`, `winner` the game ends. */
+export const EVENT_CUE_MOMENTS = ['open', 'tick', 'end', 'reveal', 'winner'] as const;
+export const EventCueSettingsSchema = z.object({
+  open: EventCueChoiceSchema.optional(), tick: EventCueChoiceSchema.optional(), end: EventCueChoiceSchema.optional(),
+  reveal: EventCueChoiceSchema.optional(), winner: EventCueChoiceSchema.optional(),
+}).strict();
+export type EventCueSettings = z.infer<typeof EventCueSettingsSchema>;
 export const SCENE_MUSIC_MODES = ['keep', 'play', 'quiet', 'stop'] as const;
 // The mixer (step 6.5): a muted track stays silent in the room; the background's volume points run over the scene's seconds
 // (from the scene opening) and multiply its level.
@@ -156,7 +179,10 @@ export type SceneSongClip = z.infer<typeof SceneSongClipSchema>;
 // `shuffle`: songs in a random order (new for each room); `fade`: songs fade in and out, and quieter or louder glides.
 const gapBefore = z.number().min(-120).max(3600).optional();
 const placement = { timelineStart: z.number().min(0).max(86400).optional(), lane: z.number().int().min(0).max(29).optional() };
-const SequenceTrackSchema = AudioRefSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional() });
+// A sound set (owner, 14 Dec 2026: “wherever a song or sound is picked”): one at random from this library folder; the id is
+// the one the editor shows and mixes, the room plays the pick (the same on every screen).
+const setFolder = { folder: z.string().trim().min(1).max(LIBRARY_FOLDER_MAX).optional() };
+const SequenceTrackSchema = AudioRefSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional(), ...setFolder });
 export const GameMusicSchema = z.object({ tracks: z.array(SequenceTrackSchema).min(1).max(30),
   shuffle: z.boolean().optional(), fade: z.boolean().optional() }).strict();
 export type GameMusic = z.infer<typeof GameMusicSchema>;
@@ -166,17 +192,20 @@ export type GameMusic = z.infer<typeof GameMusicSchema>;
  */
 export const SOUND_TRACKS_MAX = 6;
 export const SOUND_CLIPS_MAX = 12;
-const SoundClipSchema = AudioRefSchema.extend({ at: z.number().min(0).max(3600), clip: SceneSongClipSchema.optional() }).strict();
+const SoundClipSchema = AudioRefSchema.extend({ at: z.number().min(0).max(3600), clip: SceneSongClipSchema.optional(), ...setFolder }).strict();
 export const SoundTrackSchema = z.object({ name: z.string().trim().min(1).max(40), volume: z.number().int().min(0).max(100), muted: z.literal(true).optional(),
   clips: z.array(SoundClipSchema).min(1).max(SOUND_CLIPS_MAX) }).strict();
 export type SoundTrack = z.infer<typeof SoundTrackSchema>;
-const sounds = { sounds: z.array(SoundTrackSchema).min(1).max(SOUND_TRACKS_MAX).optional() };
+// `cues`: this scene's own moment sounds, over the game's (Game settings → Music & sounds); a moment set to 'default' follows the game.
+const sounds = { sounds: z.array(SoundTrackSchema).min(1).max(SOUND_TRACKS_MAX).optional(), cues: EventCueSettingsSchema.optional() };
 export function musicMixDefaults(mode: typeof SCENE_MUSIC_MODES[number]): MusicMix {
   return { background: mode === 'keep' ? 100 : mode === 'quiet' ? 30 : 0, scene: 100 };
 }
 export const SceneMusicSchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('keep'), mix: MusicMixSchema.optional(), ...sounds }).strict(),
-  z.object({ mode: z.literal('play'), track: AudioRefSchema, mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), sequence: z.array(SequenceTrackSchema).min(1).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional(), ...sounds }).strict(),
+  z.object({ mode: z.literal('play'), track: AudioRefSchema,
+    // A song at random from this library folder each time the scene runs; `track` is the one the editor shows and mixes.
+    folder: z.string().trim().min(1).max(LIBRARY_FOLDER_MAX).optional(), mix: MusicMixSchema.optional(), timing: MusicTimingSchema.optional(), sequence: z.array(SequenceTrackSchema).min(1).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional(), ...sounds }).strict(),
   z.object({ mode: z.literal('quiet'), mix: MusicMixSchema.optional(), ...sounds }).strict(),
   z.object({ mode: z.literal('stop'), ...sounds }).strict(),
 ]);
@@ -185,13 +214,17 @@ export type SceneMusic = z.infer<typeof SceneMusicSchema>;
 const PublicAudioSchema = z.object({ id: z.uuid(), url: z.string().regex(/^\/api\/media\/[0-9a-f-]{36}$/), title: z.string().max(120), credit: z.string().max(300).nullable() }).strict();
 /** What the room's music player needs: the playlist, and what the current scene does with it. */
 export const PublicMusicSchema = z.object({
-  playlist: z.array(PublicAudioSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional() })),
+  playlist: z.array(PublicAudioSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional(), ...setFolder })),
   scene: z.object({ mode: z.enum(SCENE_MUSIC_MODES), track: PublicAudioSchema.nullable(), mix: MusicMixSchema.optional(),
-    sounds: z.array(SoundTrackSchema.extend({ clips: z.array(PublicAudioSchema.extend({ at: z.number().min(0).max(3600), clip: SceneSongClipSchema.optional() })).min(1).max(SOUND_CLIPS_MAX) })).max(SOUND_TRACKS_MAX).optional(),
+    sounds: z.array(SoundTrackSchema.extend({ clips: z.array(PublicAudioSchema.extend({ at: z.number().min(0).max(3600), clip: SceneSongClipSchema.optional(), ...setFolder })).min(1).max(SOUND_CLIPS_MAX) })).max(SOUND_TRACKS_MAX).optional(),
     // The host changed this scene's mix in this room (the mixer): what plays is the room's, not the game's.
-    roomMix: z.literal(true).optional(), timing: MusicTimingSchema.optional(), sequence: z.array(PublicAudioSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional() })).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional() }).strict(),
+    roomMix: z.literal(true).optional(), cues: EventCueSettingsSchema.optional(), timing: MusicTimingSchema.optional(), sequence: z.array(PublicAudioSchema.extend({ ...placement, gapBefore, clip: SceneSongClipSchema.optional(), ...setFolder })).max(30).optional(), clip: SceneSongClipSchema.optional(), crossfade: z.boolean().optional(),
+    // The scene song's set (the room's mixer keeps it).
+    folder: z.string().max(LIBRARY_FOLDER_MAX).optional() }).strict(),
   // The scene has its own video or song: the music plays quieter under it.
   duck: z.boolean(),
+  // The songs of each library folder a moment sound picks from (the game's and this scene's), for the screen to draw one.
+  folders: z.record(z.string().max(LIBRARY_FOLDER_MAX), z.array(PublicAudioSchema).max(200)).optional(),
   shuffle: z.boolean().optional(), fade: z.boolean().optional(),
 }).strict();
 export type PublicMusic = z.infer<typeof PublicMusicSchema>;

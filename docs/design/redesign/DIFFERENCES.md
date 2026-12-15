@@ -43,7 +43,7 @@ Reasons used below:
 | Stage | Only the dashed *Add an image, GIF or video* | The panel keeps its own *Add media* too | The panel's button is the keyboard's way to it. |
 | Stage, kind of round | The kicker right over the question | Top centre of the stage | The question can be moved by hand; the kicker has a fixed place. |
 | Media library | Durations on song and video tiles (“0:45”), “from YouTube”, “standard” | The kind and the size; a *GIF* badge | No data: the library does not keep a file's length or where it came from. |
-| Media library | A drawing on every tile | The picture itself; songs and videos on a coloured tile with an icon | App behaviour: you see the file. |
+| Media library | A drawing on every tile | The picture itself; videos on a coloured tile with an icon; songs on a soft accent tile with the accent note square of the host's Music tab | App behaviour: you see the file. Songs follow the host's Music tab (owner, 14 Dec 2026). |
 | Media library › drop row | *Upload a file* only | Also *Add YouTube video* (a scene) and the switch *Place pictures freely on the slide* | App behaviour: a scene can show a YouTube clip, and a picture can go on the slide by hand. |
 | Media library › details | *Use this*, *Remove from the library* | Also *Audio player*, *Crop* / *Cut clip* and *Trim* for the chosen file | App behaviour: these were on every row before. |
 | Media library › *Used in* | “Music Mayhem · question 4” | The games that use the file | No data: the library knows the games, not the scenes. |
@@ -433,3 +433,15 @@ Reasons used below:
 | Host screen and phones | Friday Night Chaos at Music Mayhem, 9 players, scores, answers | The game and players on the bench | Content: the bench shows the room it opens. |
 | Phones count | Board stops drawing at 4 phones | Up to 99; past 4 the phones column scrolls (two columns, two rows in view) | FEATURES.md: no 4-phone cap. 99 is what a phone's seat name holds (test-seat.ts). |
 | Right edge | Nothing | The app's *Feedback* tab | App behaviour: the feedback tab shows on every organiser page (step 9 redoes it). |
+
+## 37 Steps before and after a scene
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Every step, colour 2 | The boards' gold for first place, the crown and the lightning badge | The same gold `#ffc53d` in every look | Style: a look has one accent colour; the gold is the boards' second colour and stays readable on every built-in look. |
+| Background and round graphic | The board's own Birthday drawing (small balloons in the corners) | The app's Birthday round graphic, as on the intro and results screens; small text over it gets a quiet panel | Style: the steps use the scene's own Results (or intro) look and its graphic, the one the author chose. |
+| Host phone | The step list on a dark page | The same list in the host's page-16 room (app colours, preview, timer and *More*) | App behaviour: host screens use the app's colours; the list replaces the answers list while a step shows. |
+| Phones | No dock | The dock stays | DESIGN.md §8 (see *Everywhere*). |
+| Kickers and counts | “Round 2 · Music”, “Scene 4 of 12”, “Quiz · Q4” | The game's real round, scene number and count (the count only when the way to the end is certain) | No data: the room shows where the game really is. |
+| How it works and Scoreboard after the reveal | The step dots on the phone | Only the shared screen gets the side's step dots over them | They are the existing screens (STv_explain, RTv_scores); the phone keeps its own head. |
+| Players and points in the check | 6 players, 3,400 pts, answer times 1.8–4.8 s | The check room's 9 players, flat 10-point answers | No data: the check plays a real round. |

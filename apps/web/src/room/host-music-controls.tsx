@@ -72,7 +72,8 @@ function useHostMusic(state: RoomSnapshot, progress: MusicProgress | null | unde
   const seekPreview = (seconds: number) => { if (!disabled) { scrubbing.current = true; setScrub(seconds); } };
   // The song's place moves on by itself between the screen's reports (about once a second), so the slider glides
   // instead of jumping (owner, 13 Dec 2026).
-  const position = useGlidingPosition(progress, Boolean(music && !paused));
+  // The clock runs on only while the song really sounds: a song the browser holds back reports 0:00 again and again.
+  const position = useGlidingPosition(progress, Boolean(music && !paused && progress?.playing !== false));
   return { busy, disabled, paused, send, playlist, playing, clip, level, setVolume: changeVolume, saveVolume, playPause, seekCommit, seekPreview, position: scrub ?? position, showPlay: !music || paused };
 }
 
@@ -112,6 +113,7 @@ export function HostMusicPanel({ state, progress, onError }: { state: RoomSnapsh
           onChange={event => m.seekPreview(start + event.currentTarget.valueAsNumber)}
           onPointerUp={event => m.seekCommit(start + event.currentTarget.valueAsNumber)} onKeyUp={event => m.seekCommit(start + event.currentTarget.valueAsNumber)} />
         <div className="hmp-times" aria-hidden="true"><span>{clock(at)}</span><span>{clock(length)}</span></div>
+        {progress.held && !m.showPlay && <p className="hmp-held" role="status">{t(state.displayConnected ? 'heldThere' : 'heldHere')}</p>}
       </>}
       <div role="group" aria-label={t('controls')} className="hmp-buttons">
         <button type="button" className="hmp-round" disabled={m.disabled} aria-label={t('stopMusic')} title={t('stopMusic')}

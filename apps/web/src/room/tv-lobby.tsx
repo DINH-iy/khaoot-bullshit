@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { CSSProperties, Ref } from 'react';
 import { formatRoomCode, type RoomSnapshot } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
@@ -22,7 +22,7 @@ export function TvLobby({ state, listRef }: { state: RoomSnapshot; listRef?: Ref
       <h2 id="lobby-heading" className="tv-join-title">{t('join')}</h2>
       <div className="tv-join-card">
         <span className="tv-qr"><JoinQr origin={location.origin} roomCode={state.roomCode} link={false} copy={false} /></span>
-        <span className="tv-join-text"><span>{t('scan')}</span><strong className="tv-host">{location.host}</strong><span className="tv-enter">{t('enter')}</span>
+        <span className="tv-join-text"><span>{t('scan')}</span><strong className="tv-host" style={{ '--chars': location.host.length } as CSSProperties}>{location.host}</strong><span className="tv-enter">{t('enter')}</span>
           <strong className="tv-code">{formatRoomCode(state.roomCode)}</strong></span>
       </div>
       <span className="tv-grow" />

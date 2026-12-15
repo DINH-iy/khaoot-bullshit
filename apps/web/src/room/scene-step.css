@@ -1,0 +1,166 @@
+/* Steps before a scene and after its reveal (scene-step.tsx; canvas page 37, boards ST_parts, ST_before, ST_right, ST_points,
+   ST_leader). Everything in the game's own look: colour 1 is the look's accent, colour 2 the boards' gold (a look has one
+   accent; DIFFERENCES.md). On the shared screen sizes are the board's at 1440 × 810 (--qu), on phones the board's pixels. */
+.st { --st-a1: var(--r-accent, #a796ff); --st-on: var(--r-accent-ink, #0e0e13); --st-a2: #ffc53d; --st-on2: #1a1206; --st-ok: #22c55e; --st-bad: #ef4444;
+  --st-surface: color-mix(in srgb, var(--r-surface, #1c1b25) 92%, transparent); --st-muted: var(--r-muted, #9c9cae); }
+.st .st-ell { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.st .st-hd { margin: 0; font-family: var(--r-heading-font, inherit); font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.st .st-kick { color: var(--st-a2); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.st .st-panel { background: var(--st-surface); border-radius: 18px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.st .st-pts { display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: 999px; background: var(--st-a1); color: var(--st-on); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st .st-pts.is-top, .st .st-pts.is-total { background: var(--st-a2); color: var(--st-on2); }
+.st .st-pts.is-zero { background: var(--st-surface); color: var(--st-muted); }
+.st .st-team { display: block; flex: none; border-radius: 10px; }
+.st .st-body { display: contents; }
+
+/* Motion (board ST_parts): the content rises and fades in, faces and chips pop; the look and graphic stay put. */
+@keyframes st-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes st-pop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+.st .st-in, .st .st-row { animation: st-in 280ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--st-delay, 0ms); }
+.st .st-pop, .st .st-me { animation: st-pop 420ms cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--st-delay, 0ms); }
+@media (prefers-reduced-motion: reduce) { .st :is(.st-in, .st-row, .st-pop, .st-me) { animation: st-fade 200ms ease both; } }
+
+/* ---------- Shared screen: fills the screen (1440 × 810 units) ---------- */
+.room.t-screen { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); min-height: 0; padding: 0; overflow: hidden; }
+.room.t-screen > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+.room.t-screen .room-grid { flex: 1; display: flex; width: 100%; box-sizing: border-box; max-width: none; min-height: 0; margin: 0; padding: 0; }
+.room.t-screen .room-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.st.is-screen { position: relative; isolation: isolate; flex: 1; display: block; min-height: 0; overflow: hidden; margin: 0; padding: 0 !important; background: none !important; border: 0 !important; color: var(--r-text, #f4f4f6); text-align: center; }
+.st.is-screen .st-chip { position: absolute; z-index: 3; top: calc(40 * var(--qu)); display: flex; align-items: center; gap: calc(10 * var(--qu)); height: calc(34 * var(--qu)); margin: 0; padding: 0 calc(14 * var(--qu));
+  border-radius: 999px; background: var(--st-surface); color: var(--st-muted); font-size: calc(16 * var(--qf)); font-weight: 700; white-space: nowrap; }
+.st.is-screen .st-round { left: calc(56 * var(--qu)); }
+.st.is-screen .st-side { right: calc(56 * var(--qu)); font-size: calc(15 * var(--qf)); }
+.st .st-dots { display: flex; gap: calc(5 * var(--qu)); }
+.st .st-dots span { width: calc(7 * var(--qu)); height: calc(7 * var(--qu)); border-radius: 4px; background: color-mix(in srgb, var(--st-muted) 35%, transparent); transition: width 280ms cubic-bezier(.2, .8, .2, 1); }
+.st .st-dots span.is-done { background: var(--st-muted); }
+.st .st-dots span.is-now { width: calc(22 * var(--qu)); background: var(--st-a1); }
+/* The chips also sit over the Scoreboard and How it works when they are a scene's steps. */
+.room .st.st-chips-over { position: absolute; inset: 0; z-index: 3; display: block; pointer-events: none; background: none !important; }
+
+/* Title card */
+.st.is-screen .st-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(22 * var(--qu)); }
+.st.is-screen .st-kind { display: grid; place-items: center; width: calc(132 * var(--qu)); height: calc(132 * var(--qu)); border-radius: calc(36 * var(--qu)); background: var(--st-a1); color: var(--st-on);
+  box-shadow: 0 calc(20 * var(--qu)) calc(50 * var(--qu)) color-mix(in srgb, var(--st-a1) 45%, transparent); }
+.st.is-screen .st-kind svg { width: calc(68 * var(--qu)); height: calc(68 * var(--qu)); }
+.st.is-screen .st-cover { display: block; width: calc(400 * var(--qu)); height: calc(250 * var(--qu)); overflow: hidden; border-radius: calc(22 * var(--qu)); box-shadow: 0 calc(24 * var(--qu)) calc(60 * var(--qu)) rgb(0 0 0 / .45), 0 0 0 calc(4 * var(--qu)) var(--st-a1); }
+.st .st-cover .game-cover { width: 100%; height: 100%; border-radius: 0; }
+.st.is-screen .st-title .st-kick { font-size: calc(22 * var(--qf)); }
+.st.is-screen .st-big { font-size: calc(170 * var(--qf)); text-shadow: 0 6px 30px rgb(0 0 0 / .35); }
+.st.is-screen .st-big.is-long { font-size: calc(150 * var(--qf)); }
+.st.is-screen .st-line { color: var(--st-muted); font-size: calc(24 * var(--qf)); font-weight: 600; }
+
+/* Heading of every other step */
+.st.is-screen .st-head { position: absolute; left: 0; right: 0; top: calc(92 * var(--qu)); display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--qu)); }
+.st.is-screen .st-head .st-kick { font-size: calc(16 * var(--qf)); }
+.st.is-screen .st-head .st-hd { font-size: calc(56 * var(--qf)); text-shadow: 0 4px 24px rgb(0 0 0 / .3); }
+
+/* Lists: Scoreboard first, Points this round */
+.st.is-screen .st-list { position: absolute; left: 0; right: 0; top: calc(218 * var(--qu)); display: flex; align-items: flex-start; justify-content: center; height: auto; gap: calc(24 * var(--qu)); --row: 62; --gap: 8; --rank: 22; --av: 40; --name: 22; --chip: 36; --chipf: 18; --colw: 760; }
+.st.is-screen .st-list.is-dense { --row: 54; }
+.st.is-screen .st-list.is-big { --row: 96; --gap: 14; --rank: 30; --av: 60; --name: 32; --chip: 52; --chipf: 26; }
+.st.is-screen .st-list.is-two { --row: 46; --gap: 6; --rank: 16; --av: 30; --name: 18; --chip: 30; --chipf: 15; --colw: 560; }
+.st.is-screen .st-list ol { display: flex; flex-direction: column; justify-content: flex-start; align-self: flex-start; height: auto; min-height: 0; gap: calc(var(--gap) * var(--qu)); width: calc(var(--colw) * var(--qu)); margin: 0; padding: 0; list-style: none; }
+.st.is-screen .st-row { flex: none; margin: 0; display: flex; align-items: center; gap: calc(14 * var(--qu)); height: calc(var(--row) * var(--qu)); padding: 0 calc(18 * var(--qu)); border-radius: calc(14 * var(--qu)); background: var(--st-surface); text-align: left; }
+.st.is-screen .st-row .avatar { width: calc(var(--av) * var(--qu)) !important; height: calc(var(--av) * var(--qu)) !important; flex: none; }
+.st.is-screen .st-row .st-team { width: calc(44 * var(--qu)); height: calc(44 * var(--qu)); }
+.st.is-screen .st-rank { width: calc(32 * var(--qu)); flex: none; color: var(--st-muted); font-size: calc(var(--rank) * var(--qf)); font-weight: 800; text-align: center; }
+.st .st-row:is([data-rank="2"], [data-rank="3"]) .st-rank { color: var(--r-text, #f4f4f6); }
+.st .st-row[data-rank="1"] .st-rank { color: var(--st-a2); }
+.st.is-screen .st-name { flex: 1; min-width: 0; font-size: calc(var(--name) * var(--qf)); font-weight: 700; }
+.st.is-screen .st-row .st-pts { height: calc(var(--chip) * var(--qu)); padding: 0 calc(12 * var(--qu)); font-size: calc(var(--chipf) * var(--qf)); }
+.st.is-screen .st-total { width: calc(90 * var(--qu)); flex: none; font-size: calc(var(--name) * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.st.is-screen .st-mates { display: flex; padding-left: 6px; }
+.st.is-screen .st-mates .avatar { width: calc(28 * var(--qu)) !important; height: calc(28 * var(--qu)) !important; margin-left: calc(-6 * var(--qu)); box-shadow: 0 0 0 2px var(--r-bg2, #0e0e13); border-radius: 50%; }
+.st.is-screen .st-more { position: absolute; left: 50%; bottom: calc(34 * var(--qu)); margin: 0; padding: calc(10 * var(--qu)) calc(20 * var(--qu)); transform: translateX(-50%); border-radius: 999px; color: var(--st-muted); font-size: calc(18 * var(--qf)); font-weight: 700; white-space: nowrap; }
+
+/* Who got it right: faces in three sizes by the count (1 · 2 to 8 · 9 or more) */
+.st.is-screen .st-faces { position: absolute; left: calc(80 * var(--qu)); right: calc(80 * var(--qu)); top: calc(var(--top) * var(--qu)); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--gy) * var(--qu)) calc(var(--gx) * var(--qu)); margin: 0; padding: 0; list-style: none;
+  --top: 300; --gx: 40; --gy: 28; --face: 132; --fw: 170; --fname: 24; --fchip: 40; --fchipf: 20; --fchipp: 16; --inner: 10; --ring: 5; --badge: 44; }
+.st.is-screen .st-faces.is-one { --top: 250; --face: 200; --fw: 320; --fname: 40; --fchip: 52; --fchipf: 28; --fchipp: 22; --ring: 7; --badge: 56; }
+.st.is-screen .st-faces.is-many { --top: 222; --gx: 26; --gy: 22; --face: 92; --fw: 140; --fname: 19; --fchip: 32; --fchipf: 16; --fchipp: 12; --inner: 6; --ring: 4; --badge: 34; }
+.st.is-screen .st-faces li { display: flex; flex-direction: column; align-items: center; gap: calc(var(--inner) * var(--qu)); width: calc(var(--fw) * var(--qu)); }
+.st.is-screen .st-face { position: relative; display: block; border-radius: 50%; box-shadow: 0 0 0 calc(var(--ring) * var(--qu)) var(--r-bg2, #0e0e13); }
+.st.is-screen .st-face.is-first { box-shadow: 0 0 0 calc(var(--ring) * var(--qu)) var(--st-a2); }
+.st.is-screen .st-face .avatar { width: calc(var(--face) * var(--qu)) !important; height: calc(var(--face) * var(--qu)) !important; }
+.st .st-zap { position: absolute; top: -10px; right: -6px; display: grid; place-items: center; width: calc(var(--badge) * var(--qu)); height: calc(var(--badge) * var(--qu)); border-radius: 50%; background: var(--st-a2); color: var(--st-on2); box-shadow: 0 0 0 3px var(--r-bg2, #0e0e13); }
+.st .st-zap svg { width: 55%; height: 55%; }
+.st.is-screen .st-face-name { max-width: 100%; font-size: calc(var(--fname) * var(--qf)); font-weight: 700; }
+.st.is-screen .st-faces .st-pts { height: calc(var(--fchip) * var(--qu)); padding: 0 calc(var(--fchipp) * var(--qu)); font-size: calc(var(--fchipf) * var(--qf)); }
+.st.is-screen .st-face-time { color: var(--st-muted); font-size: calc(15 * var(--qf)); font-weight: 600; }
+.st.is-screen .st-faces ~ .st-more { bottom: calc(40 * var(--qu)); padding: calc(10 * var(--qu)) calc(22 * var(--qu)); color: inherit; font-size: calc(20 * var(--qf)); }
+.st.is-screen .st-nobody { position: absolute; left: 0; right: 0; top: calc(260 * var(--qu)); display: flex; flex-direction: column; align-items: center; gap: calc(22 * var(--qu)); }
+.st.is-screen .st-nobody-icon { display: grid; place-items: center; width: calc(140 * var(--qu)); height: calc(140 * var(--qu)); border-radius: 50%; background: var(--st-surface); color: var(--st-muted); }
+.st.is-screen .st-nobody-icon svg { width: calc(64 * var(--qu)); height: calc(64 * var(--qu)); }
+.st.is-screen .st-nobody-text { font-size: calc(30 * var(--qf)); font-weight: 700; }
+.st.is-screen .st-answer { display: flex; align-items: center; gap: calc(12 * var(--qu)); padding: calc(14 * var(--qu)) calc(22 * var(--qu)); font-size: calc(22 * var(--qf)); font-weight: 700; }
+.st .st-answer-check { display: grid; place-items: center; width: calc(30 * var(--qu)); height: calc(30 * var(--qu)); border-radius: 50%; background: var(--st-ok); color: #052e14; }
+
+/* Leader: one, or everyone tied side by side */
+.st.is-screen .st-leaders { position: absolute; left: 0; right: 0; top: calc(230 * var(--qu)); display: flex; justify-content: center; gap: calc(120 * var(--qu)); --lead: 220; --leadname: 64; }
+.st.is-screen .st-leaders.is-tie { --lead: 180; --leadname: 56; }
+/* More than two level at the top: smaller faces, and from five on rows that wrap (the board shows two; many must still fit). */
+.st.is-screen .st-leaders.is-few { --lead: 140; --leadname: 40; gap: calc(56 * var(--qu)); }
+.st.is-screen .st-leaders.is-many { --lead: 96; --leadname: 28; top: calc(200 * var(--qu)); flex-wrap: wrap; gap: calc(28 * var(--qu)) calc(40 * var(--qu)); padding: 0 calc(120 * var(--qu)); }
+.st.is-screen .st-leaders.is-many .st-leader-sub { display: none; }
+.st.is-screen .st-leader { display: flex; flex-direction: column; align-items: center; gap: calc(14 * var(--qu)); }
+.st .st-crowned { position: relative; display: block; border-radius: 50%; }
+.st.is-screen .st-crowned { margin-top: calc(40 * var(--qu)); box-shadow: 0 0 0 calc(7 * var(--qu)) var(--st-a2); }
+.st.is-screen .st-crowned .avatar, .st.is-screen .st-crowned .st-team-big { width: calc(var(--lead) * var(--qu)) !important; height: calc(var(--lead) * var(--qu)) !important; border-radius: 50%; }
+.st .st-crown { position: absolute; left: 50%; top: calc(-46 * var(--qu)); color: var(--st-a2); transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 6px 14px rgb(0 0 0 / .35)); }
+.st .st-crown svg { width: calc(72 * var(--qu)); height: calc(72 * var(--qu)); fill: var(--st-a2); stroke: color-mix(in srgb, var(--st-a2) 60%, #000); stroke-width: 1.2; }
+.st.is-screen .st-leader-name { font-size: calc(var(--leadname) * var(--qf)); text-shadow: 0 4px 24px rgb(0 0 0 / .3); }
+.st.is-screen .st-leader .st-pts { height: calc(52 * var(--qu)); padding: 0 calc(24 * var(--qu)); font-size: calc(28 * var(--qf)); }
+.st.is-screen .st-leader-sub { padding: calc(8 * var(--qu)) calc(16 * var(--qu)); border-radius: 999px; color: var(--st-muted); font-size: calc(18 * var(--qf)); font-weight: 600; }
+
+/* ---------- Phone (390 × 844 board) ---------- */
+.room.q-phone.t-phone .room-grid { padding-top: 4px; }
+.st.is-phone { display: flex; flex: 1 1 auto; flex-direction: column; gap: 14px; margin: 0; padding: 0 !important; background: none !important; border: 0 !important; color: var(--r-text); text-align: left; }
+.st .st-phone-chips { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 22px; color: var(--st-muted); font-size: 13px; font-weight: 600; }
+.room .st.is-phone h2.st-phone-head { max-height: none; font-size: 26px; line-height: 1; text-align: left; }
+.st.is-phone .st-title { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.st.is-phone .st-kind { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 26px; background: var(--st-a1); color: var(--st-on); }
+.st.is-phone .st-cover { display: block; width: 260px; height: 162px; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 3px var(--st-a1); }
+.st.is-phone .st-title .st-kick { font-size: 14px; }
+.room .st.is-phone h2.st-big { max-height: none; font-size: 60px; line-height: 1.05; text-align: center; } .room .st.is-phone h2.st-big.is-long { font-size: 52px; }
+.st.is-phone .st-line { color: var(--st-muted); font-size: 15px; }
+.st .st-me { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: var(--st-surface); }
+.st .st-me.is-ok { box-shadow: 0 0 0 2px var(--st-ok); } .st .st-me.is-accent { box-shadow: 0 0 0 2px var(--st-a1); } .st .st-me.is-gold { box-shadow: 0 0 0 2px var(--st-a2); }
+.st .st-me-icon { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--st-a1); color: var(--st-on); }
+.st .st-me-icon svg { stroke-width: 2.5; }
+.st .st-me.is-ok .st-me-icon { background: var(--st-ok); color: #052e14; } .st .st-me.is-bad .st-me-icon { background: var(--st-bad); color: #fff; }
+.st .st-me.is-gold .st-me-icon { background: var(--st-a2); color: var(--st-on2); } .st .st-me.is-team .st-me-icon { background: #0ea5e9; color: #04202e; }
+.st .st-me-text { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.st .st-me-text strong { font-size: 24px; } .st .st-me-text span { color: var(--st-muted); font-size: 14px; }
+.st .st-me .st-pts { height: 36px; padding: 0 14px; font-size: 18px; }
+.st.is-phone .st-sub { color: var(--st-muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.st .st-prows { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.st.is-phone .st-row { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; border-radius: 12px; background: var(--st-surface); }
+.st.is-phone .st-row.is-me { box-shadow: 0 0 0 2px var(--st-a1); }
+.st.is-phone .st-row .avatar, .st.is-phone .st-row .st-team { width: 28px !important; height: 28px !important; border-radius: 8px; }
+.st.is-phone .st-row .avatar { border-radius: 50%; }
+.st.is-phone .st-rank { width: 22px; flex: none; color: var(--st-muted); font-size: 14px; font-weight: 800; text-align: center; }
+.st.is-phone .st-name { flex: 1; font-size: 15px; font-weight: 600; }
+.st.is-phone .st-row .st-pts { height: 26px; padding: 0 9px; font-size: 13px; }
+.st.is-phone .st-total { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.st .st-pfaces { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.st .st-pfaces li { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 60px; font-size: 12px; font-weight: 600; }
+.st .st-pfaces .st-ell { max-width: 60px; }
+.st.is-phone .st-pmore { color: var(--st-muted); font-size: 13px; font-weight: 600; }
+.st .st-pleaders { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.st .st-pleader { display: flex; align-items: center; gap: 12px; }
+.st.is-phone .st-crowned { box-shadow: 0 0 0 4px var(--st-a2); }
+.st.is-phone .st-crowned .st-team-big { width: 72px; height: 72px; border-radius: 50%; }
+.st.is-phone .st-crown { left: 36px; top: -22px; transform: translateX(-50%); }
+.st.is-phone .st-crown svg { width: 36px; height: 36px; }
+.st .st-pleader-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.st .st-pleader-text .st-hd { font-size: 26px; }
+.st .st-pleader-text .st-pts { height: 30px; padding: 0 12px; font-size: 16px; }
+/* Phones leave the Birthday bunting out (it would sit under the heading); balloons and confetti stay (page 37, note 6). */
+.st.is-phone .round-backdrop { position: fixed; inset: 0; z-index: -1; }
+.st.is-phone .round-backdrop .round-scene-bunting { display: none; }
+.st.is-screen .st-leaders.is-many .st-pts { height: calc(40 * var(--qu)); padding: 0 calc(16 * var(--qu)); font-size: calc(22 * var(--qf)); }
+/* Over a busy round graphic (Birthday's balloons) the step stays on top and readable. */
+.st.is-screen .st-body > *, .st.is-screen > .st-chip { z-index: 1; }
+/* Small text that a balloon or confetti can cross gets a quiet panel of its own, only over a round graphic. */
+.st.is-screen:has(> .round-backdrop) :is(.st-face-time, .st-kick) { padding: calc(3 * var(--qu)) calc(10 * var(--qu)); border-radius: 999px; background: rgb(0 0 0 / .32); }

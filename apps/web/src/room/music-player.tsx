@@ -134,7 +134,7 @@ function MusicChannel(props: MusicChannelProps) {
       if (index !== current) setCurrent(index);
       if (el && performance.now() - lastReport.current > 500) {
         lastReport.current = performance.now();
-        report?.({ trackId: music.playlist[index]!.id, scene: Boolean(sequence), playlistIndex: index, duration: el.duration, position: el.currentTime });
+        report?.({ trackId: music.playlist[index]!.id, scene: Boolean(sequence), playlistIndex: index, duration: el.duration, position: el.currentTime, playing: !el.paused });
       }
     }} />{track && <p className="music-caption"><strong>{track.title}</strong> {track.credit}</p>}</>;
 }
@@ -148,6 +148,8 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
   reportGain?: ((gain: number) => void) | undefined;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
+  const held = useRef(false);
+  const block = (value: boolean) => { held.current = value; onBlocked(value); };
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [caption, setCaption] = useState(false);
@@ -201,17 +203,22 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
     const publish = () => {
       const element = audio.current;
       if (!target || !element || !(element.duration > 0) || !Number.isFinite(element.duration)) return;
-      reportRef.current?.({ trackId: target.id, scene: Boolean(own || sequence), ...(!own ? { playlistIndex } : {}), position: element.currentTime, duration: element.duration });
+      reportRef.current?.({ trackId: target.id, scene: Boolean(own || sequence), ...(!own ? { playlistIndex } : {}), position: element.currentTime, duration: element.duration, playing: !element.paused, ...(held.current ? { held: true as const } : {}) });
     };
     if (!key) { reportRef.current?.(null); return; }
     const element = audio.current;
     element?.addEventListener('loadedmetadata', publish);
     element?.addEventListener('seeked', publish);
+    // Starting or stopping is told at once, so the host's clock never runs on while the song is held.
+    element?.addEventListener('playing', publish);
+    element?.addEventListener('pause', publish);
     const interval = setInterval(publish, 1000);
     return () => {
       clearInterval(interval);
       element?.removeEventListener('loadedmetadata', publish);
       element?.removeEventListener('seeked', publish);
+      element?.removeEventListener('playing', publish);
+      element?.removeEventListener('pause', publish);
     };
   }, [key, reporting]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -232,9 +239,9 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
       if (playbackAttempt.current !== attempt) return;
       failures.current = 0;
       setPlaying(true);
-      onBlocked(false);
+      block(false);
     }).catch((error: unknown) => {
-      if (playbackAttempt.current === attempt && error instanceof DOMException && error.name === 'NotAllowedError') onBlocked(true);
+      if (playbackAttempt.current === attempt && error instanceof DOMException && error.name === 'NotAllowedError') block(true);
     });
   }
 
@@ -269,7 +276,7 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
     remainingGap.current = gap * 1000;
     completedClip.current = null;
     setPlaying(false);
-    onBlocked(false);
+    block(false);
     const previous = current.current;
     if (previous?.background && previous.key !== key && !element.ended && Number.isFinite(element.currentTime)) {
       resume.current = { key: previous.key, time: element.currentTime };
@@ -316,7 +323,7 @@ function SerialMusicChannel({ music, level: volume, dynamicLevel, stageId, onBlo
       const attempt = ++playbackAttempt.current;
       fadeTo(0, PAUSE_FADE_MS, () => { if (playbackAttempt.current === attempt) element.pause(); });
       setPlaying(false);
-      onBlocked(false);
+      block(false);
     } else {
       // …and comes back in from silence.
       if (!clip && !dynamic) { element.volume = 0; start(element); fadeTo(channelLevel(), PAUSE_FADE_MS); } else start(element);

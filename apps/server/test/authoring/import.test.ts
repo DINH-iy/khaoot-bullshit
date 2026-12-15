@@ -27,6 +27,40 @@ describe('importing a game from text', () => {
     expect(check(JSON.stringify({ title: 'A', awardsAuto: false, awardSeconds: 500, scenes: [{ type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a' }] })).definition)
       .toMatchObject({ finale: { auto: false, seconds: 60 } });
   });
+  it('takes the end screen\'s own title, confetti and picture, beside the awards, and nothing it does not know', () => {
+    const quiz = [{ type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a' }];
+    const picture = { id: '1c6f3f6e-9d2a-4f3c-8a1e-2c4d6e8f0a1b', kind: 'image' };
+    expect(check(JSON.stringify({ title: 'A', awards: ['winner'], endScreen: { title: 'Champions!', confetti: false, picture }, scenes: quiz })).definition)
+      .toMatchObject({ finale: { stats: ['winner'], title: 'Champions!', confetti: false, picture } });
+    expect(check(JSON.stringify({ title: 'A', endScreen: { title: 'Champions!' }, scenes: quiz })).definition).toMatchObject({ finale: { title: 'Champions!' } });
+    expect(check(JSON.stringify({ title: 'A', endScreen: { title: 'Champions!', sparkles: true }, scenes: quiz })).definition).not.toHaveProperty('finale');
+  });
+  it('takes a scene\'s own intro and results screens', () => {
+    const results = { graphic: 'birthday', background: 'dots', textBoxes: [{ key: 'yes', text: 'It was a!', placement: { x: 50, y: 80, width: 40 } }] };
+    const scene = { type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a', explain: 'One try.', screens: { intro: { colors: { background: '#112233' } }, results } };
+    const { issues, definition } = check(JSON.stringify({ title: 'A', scenes: [scene] }));
+    expect(issues).toEqual([]);
+    expect(definition).toMatchObject({ nodes: [{ stages: [{ screens: { intro: { colors: { background: '#112233' } }, results } }] }] });
+  });
+  it('takes a scene\'s steps before and after it, only on a scene people play', () => {
+    const scene = { type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a', before: { title: true }, after: { right: true, leader: true } };
+    const { issues, definition } = check(JSON.stringify({ title: 'A', scenes: [scene] }));
+    expect(issues).toEqual([]);
+    expect(definition).toMatchObject({ nodes: [{ stages: [{ before: { title: true }, after: { right: true, leader: true } }] }] });
+    expect(check(JSON.stringify({ title: 'A', scenes: [{ type: 'cutscene', title: 'Hi', text: 'Hi', after: { leader: true } }] })).issues).not.toEqual([]);
+  });
+  it('takes the break screen\'s own picture, and only a library image', () => {
+    const quiz = [{ type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a' }];
+    const breakPicture = { id: '1c6f3f6e-9d2a-4f3c-8a1e-2c4d6e8f0a1b', kind: 'image' };
+    expect(check(JSON.stringify({ title: 'A', breakPicture, scenes: quiz })).definition).toMatchObject({ breakPicture });
+    expect(check(JSON.stringify({ title: 'A', breakPicture: { ...breakPicture, kind: 'video' }, scenes: quiz })).definition).not.toHaveProperty('breakPicture');
+  });
+  it('takes what a scene\'s phones show: their own title and text, the question, its size and colour', () => {
+    const phone = { title: 'Look up!', text: 'Tap the capital.', question: true, scale: 140, color: '#ffcc00' };
+    const { issues, definition } = check(JSON.stringify({ title: 'A', scenes: [{ type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a', phone }] }));
+    expect(issues).toEqual([]);
+    expect(definition).toMatchObject({ nodes: [{ stages: [{ phone }] }] });
+  });
   it('imports the example from the AI instructions with every setting right and no problems', () => {
     const { issues, definition } = check(example);
     expect(issues).toEqual([]);
@@ -45,7 +79,7 @@ describe('importing a game from text', () => {
         { key: 'next', placement: { x: 72.5, y: 64, width: 36 } },
       ],
     });
-    expect(stage('warmup')).toMatchObject({ textBoxes: [{ key: 'awards', text: '', source: 'places', size: 'small' }], mediaLayout: { position: 'right', size: 'standard', imageWidth: 48, imageRotation: -12 }, translations: { nl: { prompt: 'Welke dag is het?', labels: { friday: 'Vrijdag' } } } });
+    expect(stage('warmup')).toMatchObject({ textBoxes: [{ key: 'awards', text: '', source: 'places', size: 'small' }], mediaLayout: { position: 'right', size: 'standard', imageWidth: 48, imageRotation: -12 }, translations: { nl: { prompt: 'Welke dag is het?', labels: { friday: 'Vrijdag' }, screens: { results: { weekend: 'Weekend!' } } } } });
     expect(stage('warmup')).toMatchObject({ kind: 'collect', durationMs: 15000, sharedTimerStyle: 'bar', timerPlacement: { x: 82, y: 15, width: 15 }, input: { kind: 'choice', options: [{ key: 'friday', label: 'Friday', marks: [{ start: 0, end: 3, italic: true }], placement: { x: 26.5, y: 61, width: 32, height: 14, rotation: -8 } }, { key: 'monday' }, { key: 'sunday' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'friday', awardMilli: '5000' } });
     expect(stage('excuse-vote')).toMatchObject({ kind: 'vote', source: { nodeKey: 'excuse', stageKey: 'main' }, awardPerVoteMilli: '5000', voteMode: 'ranked', voteLimit: 3, resultCards: 'manual', durationMs: 40000 });
     expect(stage('finale')).toMatchObject({ input: { kind: 'order', items: [{ label: 'Walkman' }, { label: 'Discman' }, { label: 'iPod' }, { label: 'Smartphone' }] }, scoring: { kind: 'correct-order', correctOrder: ['walkman', 'discman', 'ipod', 'smartphone'], awardMilli: '15000' } });
@@ -377,7 +411,7 @@ describe('importing a game from text', () => {
       nodes: [{ key: 'a', stages: [{ key: 'main', kind: 'info', title: 'Hi', prompt: 'Welcome', durationMs: null }] }] })).definition;
     expect(exported().room).toBeUndefined();
     expect(exported({ saveOnTap: true }).room).toEqual({ saveOnTap: true });
-    expect(check(example).definition.room).toEqual({ showScores: false, saveOnTap: true, autoCloseSeconds: 5, eventCues: { tick: 'off', end: 'ding', reveal: 'percussion' }, lobbyMusicAutoplay: true });
+    expect(check(example).definition.room).toEqual({ showScores: false, saveOnTap: true, autoCloseSeconds: 5, eventCues: { open: 'drumroll', tick: 'off', end: 'ding', reveal: 'percussion' }, lobbyMusicAutoplay: true });
   });
 
   it('shows a quiz question on the phones only when the game asks for it ("phoneQuestion": true)', () => {
@@ -543,6 +577,13 @@ describe('music in imported games', () => {
     expect(issues).toEqual([]);
     const game = definition as { nodes: { stages: Record<string, unknown>[] }[] };
     expect(game.nodes.map(node => node.stages[0]!['music'])).toEqual([music, undefined]);
+  });  it('keeps a sound set wherever a song or sound is placed: a playlist entry, a scene song clip and a sound clip', () => {
+    const music = { mode: 'play', track: song, sequence: [song, { ...song, folder: 'Themes' }], sounds: [{ name: 'Stings', volume: 70, clips: [{ ...song, at: 3, folder: 'Stings' }] }] };
+    const { issues, definition } = check(JSON.stringify({ title: 'Sets', music: { tracks: [{ ...song, folder: 'Lobby' }, song] }, scenes: [
+      { id: 'one', type: 'quiz', question: 'Q1', answers: ['A', 'B'], correct: 'A', music },
+    ] }));
+    expect(issues).toEqual([]);
+    expect(definition).toMatchObject({ music: { tracks: [{ ...song, folder: 'Lobby' }, song] }, nodes: [{ stages: [{ music }] }] });
   });
 });
 
