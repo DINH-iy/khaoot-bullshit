@@ -30,13 +30,13 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Screen part · QStage | 390×844 | [QStage.jpg](boards/00-components/QStage.jpg) | [QStage.dc.html](canvas-src/QStage.dc.html) |
 | Screen part · SStage | 390×844 | [SStage.jpg](boards/00-components/SStage.jpg) | [SStage.dc.html](canvas-src/SStage.dc.html) |
 | Screen part · MStage | 1440×810 | [MStage.jpg](boards/00-components/MStage.jpg) | [MStage.dc.html](canvas-src/MStage.dc.html) |
-| Screen part · RStage | 1440×810 | [RStage.jpg](boards/00-components/RStage.jpg) | [RStage.dc.html](canvas-src/RStage.dc.html) |
-| Screen part · PhoneDock | 390×844 | [PhoneDock.jpg](boards/00-components/PhoneDock.jpg) | [PhoneDock.dc.html](canvas-src/PhoneDock.dc.html) |
+| Screen part · Feedback | 1440×900 | [Feedback.jpg](boards/00-components/Feedback.jpg) | [Feedback.dc.html](canvas-src/Feedback.dc.html) |
 | Screen part · Join | 390×844 | [Join.jpg](boards/00-components/Join.jpg) | [Join.dc.html](canvas-src/Join.dc.html) |
 | Screen part · KeySeat | 390×844 | [KeySeat.jpg](boards/00-components/KeySeat.jpg) | [KeySeat.dc.html](canvas-src/KeySeat.dc.html) |
 | Screen part · LookBuilder | 390×844 | [LookBuilder.jpg](boards/00-components/LookBuilder.jpg) | [LookBuilder.dc.html](canvas-src/LookBuilder.dc.html) |
 | Screen part · PatchNotes | 1440×900 | [PatchNotes.jpg](boards/00-components/PatchNotes.jpg) | [PatchNotes.dc.html](canvas-src/PatchNotes.dc.html) |
-| Screen part · Feedback | 1440×900 | [Feedback.jpg](boards/00-components/Feedback.jpg) | [Feedback.dc.html](canvas-src/Feedback.dc.html) |
+| Screen part · PhoneDock | 390×844 | [PhoneDock.jpg](boards/00-components/PhoneDock.jpg) | [PhoneDock.dc.html](canvas-src/PhoneDock.dc.html) |
+| Screen part · RStage | 1440×810 | [RStage.jpg](boards/00-components/RStage.jpg) | [RStage.dc.html](canvas-src/RStage.dc.html) |
 | Screen part · States | 390×844 | [States.jpg](boards/00-components/States.jpg) | [States.dc.html](canvas-src/States.dc.html) |
 
 ## 01 Editor shell
@@ -76,7 +76,6 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Desktop · quiz question 4 (interactive) | 1440×900 | [SceneDesktop.jpg](boards/03-scene-editor/SceneDesktop.jpg) | [SceneDesktop.dc.html](canvas-src/SceneDesktop.dc.html) |
 | Desktop · phone preview · Players & time tab | 1440×900 | [SceneDesktopPhone.jpg](boards/03-scene-editor/SceneDesktopPhone.jpg) | [SceneDesktopPhone.dc.html](canvas-src/SceneDesktopPhone.dc.html) |
 | Desktop · dark · notes · scene list folded to a rail | 1440×900 | [SceneDesktopNotes.jpg](boards/03-scene-editor/SceneDesktopNotes.jpg) | [SceneDesktopNotes.dc.html](canvas-src/SceneDesktopNotes.dc.html) |
-| Add answer → an empty 5th answer, ready to type | 1440×900 | [SceneDesktopAddAnswer.jpg](boards/03-scene-editor/SceneDesktopAddAnswer.jpg) | [SceneDesktopAddAnswer.dc.html](canvas-src/SceneDesktopAddAnswer.dc.html) |
 | Phone · editing a question (interactive) | 390×844 | [ScenePhone.jpg](boards/03-scene-editor/ScenePhone.jpg) | [ScenePhone.dc.html](canvas-src/ScenePhone.dc.html) |
 | Phone · go to a scene | 390×844 | [ScenePhoneScenes.jpg](boards/03-scene-editor/ScenePhoneScenes.jpg) | [ScenePhoneScenes.dc.html](canvas-src/ScenePhoneScenes.dc.html) |
 | Text box selected (interactive): handles, toolbar, More options | 1440×900 | [SceneCanvas.jpg](boards/03-scene-editor/SceneCanvas.jpg) | [SceneCanvas.dc.html](canvas-src/SceneCanvas.dc.html) |
@@ -84,9 +83,9 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Dark · answer selected: place freely | 1440×900 | [SceneCanvasAnswer.jpg](boards/03-scene-editor/SceneCanvasAnswer.jpg) | [SceneCanvasAnswer.dc.html](canvas-src/SceneCanvasAnswer.dc.html) |
 | Media library (interactive): library · YouTube · trim | 1440×900 | [SceneMedia.jpg](boards/03-scene-editor/SceneMedia.jpg) | [SceneMedia.dc.html](canvas-src/SceneMedia.dc.html) |
 | Media library · trim a song | 1440×900 | [SceneMediaTrim.jpg](boards/03-scene-editor/SceneMediaTrim.jpg) | [SceneMediaTrim.dc.html](canvas-src/SceneMediaTrim.dc.html) |
-| Try this scene (interactive): tap an answer | 1440×900 | [SceneTry.jpg](boards/03-scene-editor/SceneTry.jpg) | [SceneTry.dc.html](canvas-src/SceneTry.dc.html) |
 | Trim · Save as new song dialog | 1440×900 | [SceneMediaSave.jpg](boards/03-scene-editor/SceneMediaSave.jpg) | [SceneMediaSave.dc.html](canvas-src/SceneMediaSave.dc.html) |
 | Trim · saved (toast with Undo) | 1440×900 | [SceneMediaSaved.jpg](boards/03-scene-editor/SceneMediaSaved.jpg) | [SceneMediaSaved.dc.html](canvas-src/SceneMediaSaved.dc.html) |
+| Try this scene (interactive): tap an answer | 1440×900 | [SceneTry.jpg](boards/03-scene-editor/SceneTry.jpg) | [SceneTry.dc.html](canvas-src/SceneTry.dc.html) |
 | Writing round (interactive: click scenes in the list) | 1440×900 | [SceneType.jpg](boards/03-scene-editor/SceneType.jpg) | [SceneType.dc.html](canvas-src/SceneType.dc.html) |
 | Intro | 1440×900 | [SceneTypeIntro.jpg](boards/03-scene-editor/SceneTypeIntro.jpg) | [SceneTypeIntro.dc.html](canvas-src/SceneTypeIntro.dc.html) |
 | Cutscene or info | 1440×900 | [SceneTypeInfo.jpg](boards/03-scene-editor/SceneTypeInfo.jpg) | [SceneTypeInfo.dc.html](canvas-src/SceneTypeInfo.dc.html) |
@@ -102,14 +101,14 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Minigame draw | 1440×900 | [SceneTypeDraw.jpg](boards/03-scene-editor/SceneTypeDraw.jpg) | [SceneTypeDraw.dc.html](canvas-src/SceneTypeDraw.dc.html) |
 | Dark · Head-to-head duel | 1440×900 | [SceneTypeDuel.jpg](boards/03-scene-editor/SceneTypeDuel.jpg) | [SceneTypeDuel.dc.html](canvas-src/SceneTypeDuel.dc.html) |
 | Wheel of fortune | 1440×900 | [SceneTypeWheel.jpg](boards/03-scene-editor/SceneTypeWheel.jpg) | [SceneTypeWheel.dc.html](canvas-src/SceneTypeWheel.dc.html) |
-| Vote · Points tab | 1440×900 | [SceneTypeVotePoints.jpg](boards/03-scene-editor/SceneTypeVotePoints.jpg) | [SceneTypeVotePoints.dc.html](canvas-src/SceneTypeVotePoints.dc.html) |
-| Picture round · Players & time tab | 1440×900 | [SceneTypeUploadPlay.jpg](boards/03-scene-editor/SceneTypeUploadPlay.jpg) | [SceneTypeUploadPlay.dc.html](canvas-src/SceneTypeUploadPlay.dc.html) |
-| Dark · Pick teams · Notes tab | 1440×900 | [SceneTypeTeamsNotes.jpg](boards/03-scene-editor/SceneTypeTeamsNotes.jpg) | [SceneTypeTeamsNotes.dc.html](canvas-src/SceneTypeTeamsNotes.dc.html) |
 | Minigame scene · Game tab (interactive: Change game…, tabs) | 1440×900 | [Minigame.jpg](boards/03-scene-editor/Minigame.jpg) | [Minigame.dc.html](canvas-src/Minigame.dc.html) |
 | Minigame · Points tab (Count the Dots) | 1440×900 | [MinigamePoints.jpg](boards/03-scene-editor/MinigamePoints.jpg) | [MinigamePoints.dc.html](canvas-src/MinigamePoints.dc.html) |
 | Dark · Minigame · Players & time tab (Hangman) | 1440×900 | [MinigamePlay.jpg](boards/03-scene-editor/MinigamePlay.jpg) | [MinigamePlay.dc.html](canvas-src/MinigamePlay.dc.html) |
 | The standard applied to all 19 minigames | 1880×2140 | [MinigameSpec.jpg](boards/03-scene-editor/MinigameSpec.jpg) | [MinigameSpec.dc.html](canvas-src/MinigameSpec.dc.html) |
 | Component · one minigame setting | 340×80 | [MinigameRule.jpg](boards/03-scene-editor/MinigameRule.jpg) | [MinigameRule.dc.html](canvas-src/MinigameRule.dc.html) |
+| Vote · Points tab | 1440×900 | [SceneTypeVotePoints.jpg](boards/03-scene-editor/SceneTypeVotePoints.jpg) | [SceneTypeVotePoints.dc.html](canvas-src/SceneTypeVotePoints.dc.html) |
+| Picture round · Players & time tab | 1440×900 | [SceneTypeUploadPlay.jpg](boards/03-scene-editor/SceneTypeUploadPlay.jpg) | [SceneTypeUploadPlay.dc.html](canvas-src/SceneTypeUploadPlay.dc.html) |
+| Dark · Pick teams · Notes tab | 1440×900 | [SceneTypeTeamsNotes.jpg](boards/03-scene-editor/SceneTypeTeamsNotes.jpg) | [SceneTypeTeamsNotes.dc.html](canvas-src/SceneTypeTeamsNotes.dc.html) |
 | Draw the Graph · pick a graph, the graph holds the settings | 1440×900 | [MinigameGraph.jpg](boards/03-scene-editor/MinigameGraph.jpg) | [MinigameGraph.dc.html](canvas-src/MinigameGraph.dc.html) |
 | Choose a graph (interactive): library, preview, new graph | 1440×900 | [GraphLibrary.jpg](boards/03-scene-editor/GraphLibrary.jpg) | [GraphLibrary.dc.html](canvas-src/GraphLibrary.dc.html) |
 | Dark · Edit a graph: question, labels, data, cutoff, source | 1440×900 | [GraphLibraryEdit.jpg](boards/03-scene-editor/GraphLibraryEdit.jpg) | [GraphLibraryEdit.dc.html](canvas-src/GraphLibraryEdit.dc.html) |
@@ -122,6 +121,7 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Phone · translate one text at a time (interactive) | 390×844 | [TranslationsPhone.jpg](boards/03-scene-editor/TranslationsPhone.jpg) | [TranslationsPhone.dc.html](canvas-src/TranslationsPhone.dc.html) |
 | Languages: side-by-side translation (interactive) | 1440×900 | [Translations.jpg](boards/03-scene-editor/Translations.jpg) | [Translations.dc.html](canvas-src/Translations.dc.html) |
 | + Add a language → pick one; it gets its own tab | 1440×900 | [TranslationsAddLang.jpg](boards/03-scene-editor/TranslationsAddLang.jpg) | [TranslationsAddLang.dc.html](canvas-src/TranslationsAddLang.dc.html) |
+| Add answer → an empty 5th answer, ready to type | 1440×900 | [SceneDesktopAddAnswer.jpg](boards/03-scene-editor/SceneDesktopAddAnswer.jpg) | [SceneDesktopAddAnswer.dc.html](canvas-src/SceneDesktopAddAnswer.dc.html) |
 | Speed run · Customize course: tap squares for walls | 1440×900 | [Ed_course.jpg](boards/03-scene-editor/Ed_course.jpg) | [Ed_course.dc.html](canvas-src/Ed_course.dc.html) |
 | Dark · Course with no path to the flag: Apply is off | 1440×900 | [Ed_courseBlocked.jpg](boards/03-scene-editor/Ed_courseBlocked.jpg) | [Ed_courseBlocked.dc.html](canvas-src/Ed_courseBlocked.dc.html) |
 | Brick Rally · Edit map: paint bricks and tough bricks | 1440×900 | [Ed_brick.jpg](boards/03-scene-editor/Ed_brick.jpg) | [Ed_brick.dc.html](canvas-src/Ed_brick.dc.html) |
@@ -165,18 +165,18 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Help · Keyboard · Windows keys (interactive) | 1440×900 | [DlgHelp.jpg](boards/05-editor-dialogs/DlgHelp.jpg) | [DlgHelp.dc.html](canvas-src/DlgHelp.dc.html) |
 | Dark · Help · Getting around | 1440×900 | [DlgHelpAround.jpg](boards/05-editor-dialogs/DlgHelpAround.jpg) | [DlgHelpAround.dc.html](canvas-src/DlgHelpAround.dc.html) |
 | Wheel test spin (interactive: Spin) | 1440×900 | [DlgWheelTest.jpg](boards/05-editor-dialogs/DlgWheelTest.jpg) | [DlgWheelTest.dc.html](canvas-src/DlgWheelTest.dc.html) |
-| Dark · Add an award… → picker of award kinds (in use ones greyed) | 1440×900 | [DlgAwardsAdd.jpg](boards/05-editor-dialogs/DlgAwardsAdd.jpg) | [DlgAwardsAdd.dc.html](canvas-src/DlgAwardsAdd.dc.html) |
-| Add songs from the library → pick several, then Add 2 songs | 1440×900 | [DlgMusicAdd.jpg](boards/05-editor-dialogs/DlgMusicAdd.jpg) | [DlgMusicAdd.dc.html](canvas-src/DlgMusicAdd.dc.html) |
-| Add a sound → built-in or from your library, listen first | 1440×900 | [DlgSoundAdd.jpg](boards/05-editor-dialogs/DlgSoundAdd.jpg) | [DlgSoundAdd.dc.html](canvas-src/DlgSoundAdd.dc.html) |
-| Dark · Make your own award… → name, emoji, who gets it | 1440×900 | [DlgAwardsCustom.jpg](boards/05-editor-dialogs/DlgAwardsCustom.jpg) | [DlgAwardsCustom.dc.html](canvas-src/DlgAwardsCustom.dc.html) |
-| Add another Pick teams scene → choose where it goes | 1440×900 | [DlgTeamsAdd.jpg](boards/05-editor-dialogs/DlgTeamsAdd.jpg) | [DlgTeamsAdd.dc.html](canvas-src/DlgTeamsAdd.dc.html) |
-| Dark · + Wheel → a new wheel with 3 sample entries, selected | 1440×900 | [DlgWheelNew.jpg](boards/05-editor-dialogs/DlgWheelNew.jpg) | [DlgWheelNew.dc.html](canvas-src/DlgWheelNew.dc.html) |
-| + Entry → an empty entry, ready to type | 1440×900 | [DlgEntryNew.jpg](boards/05-editor-dialogs/DlgEntryNew.jpg) | [DlgEntryNew.dc.html](canvas-src/DlgEntryNew.dc.html) |
 | Phone · Game settings (interactive: tap a part) | 390×844 | [EditorDialogPhone.jpg](boards/05-editor-dialogs/EditorDialogPhone.jpg) | [EditorDialogPhone.dc.html](canvas-src/EditorDialogPhone.dc.html) |
 | Phone · Room settings | 390×844 | [DlgPhoneRoom.jpg](boards/05-editor-dialogs/DlgPhoneRoom.jpg) | [DlgPhoneRoom.dc.html](canvas-src/DlgPhoneRoom.dc.html) |
 | Phone · Share & invite | 390×844 | [DlgPhoneShare.jpg](boards/05-editor-dialogs/DlgPhoneShare.jpg) | [DlgPhoneShare.dc.html](canvas-src/DlgPhoneShare.dc.html) |
 | Phone · dark · Versions | 390×844 | [DlgPhoneVersions.jpg](boards/05-editor-dialogs/DlgPhoneVersions.jpg) | [DlgPhoneVersions.dc.html](canvas-src/DlgPhoneVersions.dc.html) |
 | Phone · Help · touch gestures | 390×844 | [DlgPhoneHelp.jpg](boards/05-editor-dialogs/DlgPhoneHelp.jpg) | [DlgPhoneHelp.dc.html](canvas-src/DlgPhoneHelp.dc.html) |
+| Dark · Add an award… → picker of award kinds (in use ones greyed) | 1440×900 | [DlgAwardsAdd.jpg](boards/05-editor-dialogs/DlgAwardsAdd.jpg) | [DlgAwardsAdd.dc.html](canvas-src/DlgAwardsAdd.dc.html) |
+| Add songs from the library → pick several, then Add 2 songs | 1440×900 | [DlgMusicAdd.jpg](boards/05-editor-dialogs/DlgMusicAdd.jpg) | [DlgMusicAdd.dc.html](canvas-src/DlgMusicAdd.dc.html) |
+| Add a sound → built-in or from your library, listen first | 1440×900 | [DlgSoundAdd.jpg](boards/05-editor-dialogs/DlgSoundAdd.jpg) | [DlgSoundAdd.dc.html](canvas-src/DlgSoundAdd.dc.html) |
+| Add another Pick teams scene → choose where it goes | 1440×900 | [DlgTeamsAdd.jpg](boards/05-editor-dialogs/DlgTeamsAdd.jpg) | [DlgTeamsAdd.dc.html](canvas-src/DlgTeamsAdd.dc.html) |
+| Dark · + Wheel → a new wheel with 3 sample entries, selected | 1440×900 | [DlgWheelNew.jpg](boards/05-editor-dialogs/DlgWheelNew.jpg) | [DlgWheelNew.dc.html](canvas-src/DlgWheelNew.dc.html) |
+| + Entry → an empty entry, ready to type | 1440×900 | [DlgEntryNew.jpg](boards/05-editor-dialogs/DlgEntryNew.jpg) | [DlgEntryNew.dc.html](canvas-src/DlgEntryNew.dc.html) |
+| Dark · Make your own award… → name, emoji, who gets it | 1440×900 | [DlgAwardsCustom.jpg](boards/05-editor-dialogs/DlgAwardsCustom.jpg) | [DlgAwardsCustom.dc.html](canvas-src/DlgAwardsCustom.dc.html) |
 
 ## 06 Join screen
 
@@ -283,15 +283,15 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Shared screen · 9 players (layout; colours come from the game’s style) | 1440×810 | [Lobby.jpg](boards/15-lobby/Lobby.jpg) | [Lobby.dc.html](canvas-src/Lobby.dc.html) |
 | Host screen · players, checks, Start the game (interactive) | 1440×900 | [LobbyHost.jpg](boards/15-lobby/LobbyHost.jpg) | [LobbyHost.dc.html](canvas-src/LobbyHost.dc.html) |
 | Dark · Host: “Is this Noor?” request + manage a player | 1440×900 | [LobbyHostRequest.jpg](boards/15-lobby/LobbyHostRequest.jpg) | [LobbyHostRequest.dc.html](canvas-src/LobbyHostRequest.dc.html) |
-| 18 players · smaller seats, 5 a row (in the Party look, for comparison) | 1440×810 | [LobbyTv18.jpg](boards/15-lobby/LobbyTv18.jpg) | [LobbyTv18.dc.html](canvas-src/LobbyTv18.dc.html) |
-| 30 players · 6 seats a row, join panel narrows | 1440×810 | [LobbyTv30.jpg](boards/15-lobby/LobbyTv30.jpg) | [LobbyTv30.dc.html](canvas-src/LobbyTv30.dc.html) |
-| Over 30 · seats turn into a wall of name chips, newest first, “and 72 more” | 1440×810 | [LobbyTv120.jpg](boards/15-lobby/LobbyTv120.jpg) | [LobbyTv120.dc.html](canvas-src/LobbyTv120.dc.html) |
-| Host · 120 players: 3 columns, search + filters, list scrolls | 1440×900 | [LobbyHost30.jpg](boards/15-lobby/LobbyHost30.jpg) | [LobbyHost30.dc.html](canvas-src/LobbyHost30.dc.html) |
 | Player phone · You’re in + side games · calm default look | 390×844 | [LobbyPhone.jpg](boards/15-lobby/LobbyPhone.jpg) | [LobbyPhone.dc.html](canvas-src/LobbyPhone.dc.html) |
 | Host on a phone · code, checks, big Start (interactive) | 390×844 | [LobbyHostPhone.jpg](boards/15-lobby/LobbyHostPhone.jpg) | [LobbyHostPhone.dc.html](canvas-src/LobbyHostPhone.dc.html) |
 | Host on a phone · dark · players sheet with request | 390×844 | [LobbyHostPhonePlayers.jpg](boards/15-lobby/LobbyHostPhonePlayers.jpg) | [LobbyHostPhonePlayers.dc.html](canvas-src/LobbyHostPhonePlayers.dc.html) |
+| 18 players · smaller seats, 5 a row (in the Party look, for comparison) | 1440×810 | [LobbyTv18.jpg](boards/15-lobby/LobbyTv18.jpg) | [LobbyTv18.dc.html](canvas-src/LobbyTv18.dc.html) |
+| 30 players · 6 seats a row, join panel narrows | 1440×810 | [LobbyTv30.jpg](boards/15-lobby/LobbyTv30.jpg) | [LobbyTv30.dc.html](canvas-src/LobbyTv30.dc.html) |
+| Host · 120 players: 3 columns, search + filters, list scrolls | 1440×900 | [LobbyHost30.jpg](boards/15-lobby/LobbyHost30.jpg) | [LobbyHost30.dc.html](canvas-src/LobbyHost30.dc.html) |
 | Player phone · More: everything the dock can’t fit | 390×844 | [LobbyPhoneMore.jpg](boards/15-lobby/LobbyPhoneMore.jpg) | [LobbyPhoneMore.dc.html](canvas-src/LobbyPhoneMore.dc.html) |
 | Player phone · 18 players · Clean look | 390×844 | [LobbyPhoneClean.jpg](boards/15-lobby/LobbyPhoneClean.jpg) | [LobbyPhoneClean.dc.html](canvas-src/LobbyPhoneClean.dc.html) |
+| Over 30 · seats turn into a wall of name chips, newest first, “and 72 more” | 1440×810 | [LobbyTv120.jpg](boards/15-lobby/LobbyTv120.jpg) | [LobbyTv120.dc.html](canvas-src/LobbyTv120.dc.html) |
 | Player phone · All side games: a list with filters; a game can be solo and against someone | 390×844 | [LobbyPhoneGames.jpg](boards/15-lobby/LobbyPhoneGames.jpg) | [LobbyPhoneGames.dc.html](canvas-src/LobbyPhoneGames.dc.html) |
 
 ## 16 Host controls
@@ -309,21 +309,16 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Host on a phone · dark · revealed, retrying | 390×844 | [HostRoomPhoneRetry.jpg](boards/16-host-controls/HostRoomPhoneRetry.jpg) | [HostRoomPhoneRetry.dc.html](canvas-src/HostRoomPhoneRetry.dc.html) |
 | 1 · During the game (interactive: all 6 tabs) | 1440×900 | [HostRoomSettings.jpg](boards/16-host-controls/HostRoomSettings.jpg) | [HostRoomSettings.dc.html](canvas-src/HostRoomSettings.dc.html) |
 | 2 · Dark · Sounds & music | 1440×900 | [HostRoomSettingsSound.jpg](boards/16-host-controls/HostRoomSettingsSound.jpg) | [HostRoomSettingsSound.dc.html](canvas-src/HostRoomSettingsSound.dc.html) |
+| 6 · This room (shared screen, auto-close, lobby, close) | 1440×900 | [HostRoomSettingsRoom.jpg](boards/16-host-controls/HostRoomSettingsRoom.jpg) | [HostRoomSettingsRoom.dc.html](canvas-src/HostRoomSettingsRoom.dc.html) |
 | 3 · Host tools | 1440×900 | [HostRoomSettingsHost.jpg](boards/16-host-controls/HostRoomSettingsHost.jpg) | [HostRoomSettingsHost.dc.html](canvas-src/HostRoomSettingsHost.dc.html) |
 | 4 · Dark · While waiting | 1440×900 | [HostRoomSettingsWaiting.jpg](boards/16-host-controls/HostRoomSettingsWaiting.jpg) | [HostRoomSettingsWaiting.dc.html](canvas-src/HostRoomSettingsWaiting.dc.html) |
 | 5 · Joining & invite | 1440×900 | [HostRoomSettingsJoining.jpg](boards/16-host-controls/HostRoomSettingsJoining.jpg) | [HostRoomSettingsJoining.dc.html](canvas-src/HostRoomSettingsJoining.dc.html) |
-| 6 · This room (shared screen, auto-close, lobby, close) | 1440×900 | [HostRoomSettingsRoom.jpg](boards/16-host-controls/HostRoomSettingsRoom.jpg) | [HostRoomSettingsRoom.dc.html](canvas-src/HostRoomSettingsRoom.dc.html) |
 | Phone · 1 · During the game | 390×844 | [HostRoomPhoneSet_game.jpg](boards/16-host-controls/HostRoomPhoneSet_game.jpg) | [HostRoomPhoneSet_game.dc.html](canvas-src/HostRoomPhoneSet_game.dc.html) |
 | Phone · 2 · Sounds & music | 390×844 | [HostRoomPhoneSet_sound.jpg](boards/16-host-controls/HostRoomPhoneSet_sound.jpg) | [HostRoomPhoneSet_sound.dc.html](canvas-src/HostRoomPhoneSet_sound.dc.html) |
 | Phone · 3 · Host tools | 390×844 | [HostRoomPhoneSet_host.jpg](boards/16-host-controls/HostRoomPhoneSet_host.jpg) | [HostRoomPhoneSet_host.dc.html](canvas-src/HostRoomPhoneSet_host.dc.html) |
 | Phone · 4 · While waiting | 390×844 | [HostRoomPhoneSet_waiting.jpg](boards/16-host-controls/HostRoomPhoneSet_waiting.jpg) | [HostRoomPhoneSet_waiting.dc.html](canvas-src/HostRoomPhoneSet_waiting.dc.html) |
 | Phone · 5 · Joining & invite | 390×844 | [HostRoomPhoneSet_joining.jpg](boards/16-host-controls/HostRoomPhoneSet_joining.jpg) | [HostRoomPhoneSet_joining.dc.html](canvas-src/HostRoomPhoneSet_joining.dc.html) |
 | Phone · 6 · This room | 390×844 | [HostRoomPhoneSet_room.jpg](boards/16-host-controls/HostRoomPhoneSet_room.jpg) | [HostRoomPhoneSet_room.dc.html](canvas-src/HostRoomPhoneSet_room.dc.html) |
-| Mixer · tracks under each other, clips with volume points (+ / −) | 1440×900 | [Mixer_desk.jpg](boards/16-host-controls/Mixer_desk.jpg) | [Mixer_desk.dc.html](canvas-src/Mixer_desk.dc.html) |
-| Dark · Same mixer in the editor’s Music tab (scene default) | 1440×900 | [Mixer_deskMuted.jpg](boards/16-host-controls/Mixer_deskMuted.jpg) | [Mixer_deskMuted.dc.html](canvas-src/Mixer_deskMuted.dc.html) |
-| Phone · Mixer · Tracks | 390×844 | [Mixer_phone.jpg](boards/16-host-controls/Mixer_phone.jpg) | [Mixer_phone.dc.html](canvas-src/Mixer_phone.dc.html) |
-| Phone · Same mixer for the game playlist | 390×844 | [Mixer_phoneTiming.jpg](boards/16-host-controls/Mixer_phoneTiming.jpg) | [Mixer_phoneTiming.dc.html](canvas-src/Mixer_phoneTiming.dc.html) |
-| Phone · dark · Mixer · Sounds | 390×844 | [Mixer_phoneSounds.jpg](boards/16-host-controls/Mixer_phoneSounds.jpg) | [Mixer_phoneSounds.dc.html](canvas-src/Mixer_phoneSounds.dc.html) |
 | Host tools · Your words for this room (Hangman + Undercover) | 1440×900 | [Rm_words.jpg](boards/16-host-controls/Rm_words.jpg) | [Rm_words.dc.html](canvas-src/Rm_words.dc.html) |
 
 ## 17 Question stages
@@ -337,24 +332,24 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Phone · Drawing · 16 colours, 4 brush sizes, eraser, undo, clear (interactive) | 390×844 | [QPhone_drawing.jpg](boards/17-question-stages/QPhone_drawing.jpg) | [QPhone_drawing.dc.html](canvas-src/QPhone_drawing.dc.html) |
 | Phone · Picture or video · uploading | 390×844 | [QPhone_upload.jpg](boards/17-question-stages/QPhone_upload.jpg) | [QPhone_upload.dc.html](canvas-src/QPhone_upload.dc.html) |
 | Phone · Number · slider + nudges (interactive) | 390×844 | [QPhone_number.jpg](boards/17-question-stages/QPhone_number.jpg) | [QPhone_number.dc.html](canvas-src/QPhone_number.dc.html) |
-| Phone · 5–6 answers: still tiles, 3 rows | 390×844 | [QPhone_tiles6.jpg](boards/17-question-stages/QPhone_tiles6.jpg) | [QPhone_tiles6.dc.html](canvas-src/QPhone_tiles6.dc.html) |
-| Phone · 3 answers: full-width tiles | 390×844 | [QPhone_tiles3.jpg](boards/17-question-stages/QPhone_tiles3.jpg) | [QPhone_tiles3.dc.html](canvas-src/QPhone_tiles3.dc.html) |
 | Phone · Tiles · answer saved | 390×844 | [QPhone_tilesSaved.jpg](boards/17-question-stages/QPhone_tilesSaved.jpg) | [QPhone_tilesSaved.dc.html](canvas-src/QPhone_tilesSaved.dc.html) |
 | Phone · Writing · saved, can still change | 390×844 | [QPhone_textSaved.jpg](boards/17-question-stages/QPhone_textSaved.jpg) | [QPhone_textSaved.dc.html](canvas-src/QPhone_textSaved.dc.html) |
 | Phone · Upload done · Clean look | 390×844 | [QPhone_uploadSaved.jpg](boards/17-question-stages/QPhone_uploadSaved.jpg) | [QPhone_uploadSaved.dc.html](canvas-src/QPhone_uploadSaved.dc.html) |
 | Phone · Time’s up before sending | 390×844 | [QPhone_listLate.jpg](boards/17-question-stages/QPhone_listLate.jpg) | [QPhone_listLate.dc.html](canvas-src/QPhone_listLate.dc.html) |
 | Phone · Number · Clean look | 390×844 | [QPhone_numberClean.jpg](boards/17-question-stages/QPhone_numberClean.jpg) | [QPhone_numberClean.dc.html](canvas-src/QPhone_numberClean.dc.html) |
-| Phone · Team round · captain answers for the team (interactive) | 390×844 | [QPhone_captain.jpg](boards/17-question-stages/QPhone_captain.jpg) | [QPhone_captain.dc.html](canvas-src/QPhone_captain.dc.html) |
-| Phone · Team round · teammate: captain is choosing | 390×844 | [QPhone_member.jpg](boards/17-question-stages/QPhone_member.jpg) | [QPhone_member.dc.html](canvas-src/QPhone_member.dc.html) |
-| Phone · Team round · captain locked in | 390×844 | [QPhone_memberIn.jpg](boards/17-question-stages/QPhone_memberIn.jpg) | [QPhone_memberIn.dc.html](canvas-src/QPhone_memberIn.dc.html) |
 | Shared screen · Tiles | 1440×810 | [QTv_tiles.jpg](boards/17-question-stages/QTv_tiles.jpg) | [QTv_tiles.dc.html](canvas-src/QTv_tiles.dc.html) |
 | Shared screen · List | 1440×810 | [QTv_list.jpg](boards/17-question-stages/QTv_list.jpg) | [QTv_list.dc.html](canvas-src/QTv_list.dc.html) |
 | Shared screen · Put in order | 1440×810 | [QTv_order.jpg](boards/17-question-stages/QTv_order.jpg) | [QTv_order.dc.html](canvas-src/QTv_order.dc.html) |
-| Shared screen · 6 answers: 3 a row | 1440×810 | [QTv_tiles6.jpg](boards/17-question-stages/QTv_tiles6.jpg) | [QTv_tiles6.dc.html](canvas-src/QTv_tiles6.dc.html) |
 | Shared screen · Number | 1440×810 | [QTv_number.jpg](boards/17-question-stages/QTv_number.jpg) | [QTv_number.dc.html](canvas-src/QTv_number.dc.html) |
 | Shared screen · Writing: who answered | 1440×810 | [QTv_text.jpg](boards/17-question-stages/QTv_text.jpg) | [QTv_text.dc.html](canvas-src/QTv_text.dc.html) |
 | Shared screen · Drawing: who sent theirs | 1440×810 | [QTv_drawing.jpg](boards/17-question-stages/QTv_drawing.jpg) | [QTv_drawing.dc.html](canvas-src/QTv_drawing.dc.html) |
+| Phone · 5–6 answers: still tiles, 3 rows | 390×844 | [QPhone_tiles6.jpg](boards/17-question-stages/QPhone_tiles6.jpg) | [QPhone_tiles6.dc.html](canvas-src/QPhone_tiles6.dc.html) |
+| Phone · 3 answers: full-width tiles | 390×844 | [QPhone_tiles3.jpg](boards/17-question-stages/QPhone_tiles3.jpg) | [QPhone_tiles3.dc.html](canvas-src/QPhone_tiles3.dc.html) |
+| Shared screen · 6 answers: 3 a row | 1440×810 | [QTv_tiles6.jpg](boards/17-question-stages/QTv_tiles6.jpg) | [QTv_tiles6.dc.html](canvas-src/QTv_tiles6.dc.html) |
 | Shared screen · 40 players: 2 rows, then “+23 more” | 1440×810 | [QTv_drawing40.jpg](boards/17-question-stages/QTv_drawing40.jpg) | [QTv_drawing40.dc.html](canvas-src/QTv_drawing40.dc.html) |
+| Phone · Team round · captain answers for the team (interactive) | 390×844 | [QPhone_captain.jpg](boards/17-question-stages/QPhone_captain.jpg) | [QPhone_captain.dc.html](canvas-src/QPhone_captain.dc.html) |
+| Phone · Team round · teammate: captain is choosing | 390×844 | [QPhone_member.jpg](boards/17-question-stages/QPhone_member.jpg) | [QPhone_member.dc.html](canvas-src/QPhone_member.dc.html) |
+| Phone · Team round · captain locked in | 390×844 | [QPhone_memberIn.jpg](boards/17-question-stages/QPhone_memberIn.jpg) | [QPhone_memberIn.dc.html](canvas-src/QPhone_memberIn.dc.html) |
 | Shared screen · Team round: which teams answered | 1440×810 | [QTv_team.jpg](boards/17-question-stages/QTv_team.jpg) | [QTv_team.dc.html](canvas-src/QTv_team.dc.html) |
 
 ## 18 Social stages
@@ -454,7 +449,6 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Phone · Done, waiting for the others | 390×844 | [MgPhoneWait.jpg](boards/22-minigame-frame/MgPhoneWait.jpg) | [MgPhoneWait.dc.html](canvas-src/MgPhoneWait.dc.html) |
 | Phone · Your result | 390×844 | [MgPhoneResult.jpg](boards/22-minigame-frame/MgPhoneResult.jpg) | [MgPhoneResult.dc.html](canvas-src/MgPhoneResult.dc.html) |
 | Phone · Paused by the host | 390×844 | [MgPhonePaused.jpg](boards/22-minigame-frame/MgPhonePaused.jpg) | [MgPhonePaused.dc.html](canvas-src/MgPhonePaused.dc.html) |
-| Game kit: the standard for every minigame | 1440×2160 | [GameKit.jpg](boards/22-minigame-frame/GameKit.jpg) | [GameKit.dc.html](canvas-src/GameKit.dc.html) |
 | Shared screen · How to play, ready count | 1440×810 | [MgTvIntro.jpg](boards/22-minigame-frame/MgTvIntro.jpg) | [MgTvIntro.dc.html](canvas-src/MgTvIntro.dc.html) |
 | Shared screen · Countdown | 1440×810 | [MgTvCount.jpg](boards/22-minigame-frame/MgTvCount.jpg) | [MgTvCount.dc.html](canvas-src/MgTvCount.dc.html) |
 | Shared screen · Live race (9 players) | 1440×810 | [MgTvPlay.jpg](boards/22-minigame-frame/MgTvPlay.jpg) | [MgTvPlay.dc.html](canvas-src/MgTvPlay.dc.html) |
@@ -465,6 +459,7 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Phone · Team round: result | 390×844 | [MgPhoneTeamResult.jpg](boards/22-minigame-frame/MgPhoneTeamResult.jpg) | [MgPhoneTeamResult.dc.html](canvas-src/MgPhoneTeamResult.dc.html) |
 | Shared screen · Team round: teams race | 1440×810 | [MgTvTeamPlay.jpg](boards/22-minigame-frame/MgTvTeamPlay.jpg) | [MgTvTeamPlay.dc.html](canvas-src/MgTvTeamPlay.dc.html) |
 | Shared screen · Team round: team podium | 1440×810 | [MgTvTeamResult.jpg](boards/22-minigame-frame/MgTvTeamResult.jpg) | [MgTvTeamResult.dc.html](canvas-src/MgTvTeamResult.dc.html) |
+| Game kit: the standard for every minigame | 1440×2160 | [GameKit.jpg](boards/22-minigame-frame/GameKit.jpg) | [GameKit.dc.html](canvas-src/GameKit.dc.html) |
 | Shared screen · Minigame draw: the highlight runs over the games | 1440×810 | [Rm_drawTv.jpg](boards/22-minigame-frame/Rm_drawTv.jpg) | [Rm_drawTv.dc.html](canvas-src/Rm_drawTv.dc.html) |
 | Shared screen · Drawn: Next up: Tap race | 1440×810 | [Rm_drawTvDone.jpg](boards/22-minigame-frame/Rm_drawTvDone.jpg) | [Rm_drawTvDone.dc.html](canvas-src/Rm_drawTvDone.dc.html) |
 | Phone · Drawing… | 390×844 | [Rm_drawPhone.jpg](boards/22-minigame-frame/Rm_drawPhone.jpg) | [Rm_drawPhone.dc.html](canvas-src/Rm_drawPhone.dc.html) |
@@ -481,9 +476,6 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Phone · 5. Brick Rally | 390×844 | [Mg_brick.jpg](boards/23-the-19-minigames/Mg_brick.jpg) | [Mg_brick.dc.html](canvas-src/Mg_brick.dc.html) |
 | Phone · 6. Stop the clock | 390×844 | [Mg_clock.jpg](boards/23-the-19-minigames/Mg_clock.jpg) | [Mg_clock.dc.html](canvas-src/Mg_clock.dc.html) |
 | Phone · 7. Lucky doors (interactive) | 390×844 | [Mg_doors.jpg](boards/23-the-19-minigames/Mg_doors.jpg) | [Mg_doors.dc.html](canvas-src/Mg_doors.dc.html) |
-| Phone · Speed run: scrambled arrows | 390×844 | [Mg_speedScrambled.jpg](boards/23-the-19-minigames/Mg_speedScrambled.jpg) | [Mg_speedScrambled.dc.html](canvas-src/Mg_speedScrambled.dc.html) |
-| Phone · Speed run in a team: one shared runner | 390×844 | [Mg_speedTeam.jpg](boards/23-the-19-minigames/Mg_speedTeam.jpg) | [Mg_speedTeam.dc.html](canvas-src/Mg_speedTeam.dc.html) |
-| Phone · Lucky doors in a team: the team votes | 390×844 | [Mg_doorsTeam.jpg](boards/23-the-19-minigames/Mg_doorsTeam.jpg) | [Mg_doorsTeam.dc.html](canvas-src/Mg_doorsTeam.dc.html) |
 | Phone · 8. Perfect circle | 390×844 | [Mg_circle.jpg](boards/23-the-19-minigames/Mg_circle.jpg) | [Mg_circle.dc.html](canvas-src/Mg_circle.dc.html) |
 | Phone · 9. Cut the Line | 390×844 | [Mg_cut.jpg](boards/23-the-19-minigames/Mg_cut.jpg) | [Mg_cut.dc.html](canvas-src/Mg_cut.dc.html) |
 | Phone · 10. Match the Angle | 390×844 | [Mg_angle.jpg](boards/23-the-19-minigames/Mg_angle.jpg) | [Mg_angle.dc.html](canvas-src/Mg_angle.dc.html) |
@@ -491,15 +483,11 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Phone · 12. Draw the Graph | 390×844 | [Mg_graph.jpg](boards/23-the-19-minigames/Mg_graph.jpg) | [Mg_graph.dc.html](canvas-src/Mg_graph.dc.html) |
 | Phone · 13. Heads or Tails (interactive) | 390×844 | [Mg_coin.jpg](boards/23-the-19-minigames/Mg_coin.jpg) | [Mg_coin.dc.html](canvas-src/Mg_coin.dc.html) |
 | Phone · 14. Roulette: place your bets | 390×844 | [Mg_roulette.jpg](boards/23-the-19-minigames/Mg_roulette.jpg) | [Mg_roulette.dc.html](canvas-src/Mg_roulette.dc.html) |
-| Phone · Drive the bus: card 1, red or black | 390×844 | [Mg_bus1.jpg](boards/23-the-19-minigames/Mg_bus1.jpg) | [Mg_bus1.dc.html](canvas-src/Mg_bus1.dc.html) |
-| Phone · Drive the bus: card 3, inside or outside | 390×844 | [Mg_bus3.jpg](boards/23-the-19-minigames/Mg_bus3.jpg) | [Mg_bus3.dc.html](canvas-src/Mg_bus3.dc.html) |
-| Phone · Drive the bus: card 4, the suit (or Rainbow) | 390×844 | [Mg_bus4.jpg](boards/23-the-19-minigames/Mg_bus4.jpg) | [Mg_bus4.dc.html](canvas-src/Mg_bus4.dc.html) |
 | Phone · 15. Pass the pencil: your turn | 390×844 | [Mg_relay.jpg](boards/23-the-19-minigames/Mg_relay.jpg) | [Mg_relay.dc.html](canvas-src/Mg_relay.dc.html) |
 | Phone · 16. Hangman | 390×844 | [Mg_hangman.jpg](boards/23-the-19-minigames/Mg_hangman.jpg) | [Mg_hangman.dc.html](canvas-src/Mg_hangman.dc.html) |
 | Phone · 17. Drive the bus: card 2 | 390×844 | [Mg_bus.jpg](boards/23-the-19-minigames/Mg_bus.jpg) | [Mg_bus.dc.html](canvas-src/Mg_bus.dc.html) |
 | Phone · 18. Left or right (interactive) | 390×844 | [Mg_majority.jpg](boards/23-the-19-minigames/Mg_majority.jpg) | [Mg_majority.dc.html](canvas-src/Mg_majority.dc.html) |
 | Phone · 19. Undercover: your secret word | 390×844 | [Mg_undercover.jpg](boards/23-the-19-minigames/Mg_undercover.jpg) | [Mg_undercover.dc.html](canvas-src/Mg_undercover.dc.html) |
-| Phone · Roulette: your own chip amount | 390×844 | [Mg_rouletteCustom.jpg](boards/23-the-19-minigames/Mg_rouletteCustom.jpg) | [Mg_rouletteCustom.dc.html](canvas-src/Mg_rouletteCustom.dc.html) |
 | Shared screen · Count the Dots: the dots flash | 1440×810 | [MgTv_dots.jpg](boards/23-the-19-minigames/MgTv_dots.jpg) | [MgTv_dots.dc.html](canvas-src/MgTv_dots.dc.html) |
 | Shared screen · Draw the Graph: everyone’s lines vs the real one | 1440×810 | [MgTv_graph.jpg](boards/23-the-19-minigames/MgTv_graph.jpg) | [MgTv_graph.dc.html](canvas-src/MgTv_graph.dc.html) |
 | Shared screen · Heads or Tails: the flip | 1440×810 | [MgTv_coin.jpg](boards/23-the-19-minigames/MgTv_coin.jpg) | [MgTv_coin.dc.html](canvas-src/MgTv_coin.dc.html) |
@@ -509,6 +497,13 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Shared screen · Undercover: clue round | 1440×810 | [MgTv_undercover.jpg](boards/23-the-19-minigames/MgTv_undercover.jpg) | [MgTv_undercover.dc.html](canvas-src/MgTv_undercover.dc.html) |
 | Shared screen · Pass the pencil: team drawings | 1440×810 | [MgTv_relay.jpg](boards/23-the-19-minigames/MgTv_relay.jpg) | [MgTv_relay.dc.html](canvas-src/MgTv_relay.dc.html) |
 | Shared screen · Left or right: the majority | 1440×810 | [MgTv_majority.jpg](boards/23-the-19-minigames/MgTv_majority.jpg) | [MgTv_majority.dc.html](canvas-src/MgTv_majority.dc.html) |
+| Phone · Speed run: scrambled arrows | 390×844 | [Mg_speedScrambled.jpg](boards/23-the-19-minigames/Mg_speedScrambled.jpg) | [Mg_speedScrambled.dc.html](canvas-src/Mg_speedScrambled.dc.html) |
+| Phone · Speed run in a team: one shared runner | 390×844 | [Mg_speedTeam.jpg](boards/23-the-19-minigames/Mg_speedTeam.jpg) | [Mg_speedTeam.dc.html](canvas-src/Mg_speedTeam.dc.html) |
+| Phone · Lucky doors in a team: the team votes | 390×844 | [Mg_doorsTeam.jpg](boards/23-the-19-minigames/Mg_doorsTeam.jpg) | [Mg_doorsTeam.dc.html](canvas-src/Mg_doorsTeam.dc.html) |
+| Phone · Drive the bus: card 1, red or black | 390×844 | [Mg_bus1.jpg](boards/23-the-19-minigames/Mg_bus1.jpg) | [Mg_bus1.dc.html](canvas-src/Mg_bus1.dc.html) |
+| Phone · Drive the bus: card 3, inside or outside | 390×844 | [Mg_bus3.jpg](boards/23-the-19-minigames/Mg_bus3.jpg) | [Mg_bus3.dc.html](canvas-src/Mg_bus3.dc.html) |
+| Phone · Drive the bus: card 4, the suit (or Rainbow) | 390×844 | [Mg_bus4.jpg](boards/23-the-19-minigames/Mg_bus4.jpg) | [Mg_bus4.dc.html](canvas-src/Mg_bus4.dc.html) |
+| Phone · Roulette: your own chip amount | 390×844 | [Mg_rouletteCustom.jpg](boards/23-the-19-minigames/Mg_rouletteCustom.jpg) | [Mg_rouletteCustom.dc.html](canvas-src/Mg_rouletteCustom.dc.html) |
 
 ## 24 Head-to-head
 
@@ -547,12 +542,12 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Board | Size | Image | Source |
 |---|---|---|---|
 | Phone · Arcade home (signed in with key) | 390×844 | [Arc_home.jpg](boards/26-arcade-home/Arc_home.jpg) | [Arc_home.dc.html](canvas-src/Arc_home.dc.html) |
-| Phone · Open a lobby (sheet, signed in) | 390×844 | [Arc_open.jpg](boards/26-arcade-home/Arc_open.jpg) | [Arc_open.dc.html](canvas-src/Arc_open.dc.html) |
 | Phone · Open a lobby (guest types a name) | 390×844 | [Arc_guest.jpg](boards/26-arcade-home/Arc_guest.jpg) | [Arc_guest.dc.html](canvas-src/Arc_guest.dc.html) |
 | Phone · Leaderboards: most wins | 390×844 | [Arc_boards.jpg](boards/26-arcade-home/Arc_boards.jpg) | [Arc_boards.dc.html](canvas-src/Arc_boards.dc.html) |
 | Phone · Leaderboards: best per minigame | 390×844 | [Arc_best.jpg](boards/26-arcade-home/Arc_best.jpg) | [Arc_best.dc.html](canvas-src/Arc_best.dc.html) |
 | Phone · Join a lobby with a password | 390×844 | [Arc_join.jpg](boards/26-arcade-home/Arc_join.jpg) | [Arc_join.dc.html](canvas-src/Arc_join.dc.html) |
 | Phone · Join: wrong password | 390×844 | [Arc_joinWrong.jpg](boards/26-arcade-home/Arc_joinWrong.jpg) | [Arc_joinWrong.dc.html](canvas-src/Arc_joinWrong.dc.html) |
+| Phone · Open a lobby (sheet, signed in) | 390×844 | [Arc_open.jpg](boards/26-arcade-home/Arc_open.jpg) | [Arc_open.dc.html](canvas-src/Arc_open.dc.html) |
 
 ## 27 Arcade lobby
 
@@ -633,3 +628,42 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Dark · Add a part: plain-word templates | 1440×900 | [Simple_add.jpg](boards/34-simple-editor/Simple_add.jpg) | [Simple_add.dc.html](canvas-src/Simple_add.dc.html) |
 | Phone · a question | 390×844 | [Simple_phone.jpg](boards/34-simple-editor/Simple_phone.jpg) | [Simple_phone.dc.html](canvas-src/Simple_phone.dc.html) |
 | Phone · Add a part | 390×844 | [Simple_phoneAdd.jpg](boards/34-simple-editor/Simple_phoneAdd.jpg) | [Simple_phoneAdd.dc.html](canvas-src/Simple_phoneAdd.dc.html) |
+
+## 35 New minigames
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| All 33 new minigame ideas: rules, modes, editor settings, notes | 1880×3960 | [NM_catalog.jpg](boards/35-new-minigames/NM_catalog.jpg) | [NM_catalog.dc.html](canvas-src/NM_catalog.dc.html) |
+| New minigames 01–03 · phone + shared screen | 5930×880 | [NM_row01.jpg](boards/35-new-minigames/NM_row01.jpg) | [NM_row01.dc.html](canvas-src/NM_row01.dc.html) |
+| New minigames 04–06 · phone + shared screen | 6360×880 | [NM_row02.jpg](boards/35-new-minigames/NM_row02.jpg) | [NM_row02.dc.html](canvas-src/NM_row02.dc.html) |
+| New minigames 07–09 · phone + shared screen | 5930×880 | [NM_row03.jpg](boards/35-new-minigames/NM_row03.jpg) | [NM_row03.dc.html](canvas-src/NM_row03.dc.html) |
+| New minigames 10–12 · phone + shared screen | 5930×880 | [NM_row04.jpg](boards/35-new-minigames/NM_row04.jpg) | [NM_row04.dc.html](canvas-src/NM_row04.dc.html) |
+| New minigames 13–15 · phone + shared screen | 5930×880 | [NM_row05.jpg](boards/35-new-minigames/NM_row05.jpg) | [NM_row05.dc.html](canvas-src/NM_row05.dc.html) |
+| New minigames 16–18 · phone + shared screen | 5930×880 | [NM_row06.jpg](boards/35-new-minigames/NM_row06.jpg) | [NM_row06.dc.html](canvas-src/NM_row06.dc.html) |
+| New minigames 19–21 · phone + shared screen | 5930×880 | [NM_row07.jpg](boards/35-new-minigames/NM_row07.jpg) | [NM_row07.dc.html](canvas-src/NM_row07.dc.html) |
+| New minigames 22–24 · phone + shared screen | 5930×880 | [NM_row08.jpg](boards/35-new-minigames/NM_row08.jpg) | [NM_row08.dc.html](canvas-src/NM_row08.dc.html) |
+| New minigames 25–27 · phone + shared screen | 5930×880 | [NM_row09.jpg](boards/35-new-minigames/NM_row09.jpg) | [NM_row09.dc.html](canvas-src/NM_row09.dc.html) |
+| New minigames 28–30 · phone + shared screen | 4450×880 | [NM_row10.jpg](boards/35-new-minigames/NM_row10.jpg) | [NM_row10.dc.html](canvas-src/NM_row10.dc.html) |
+| New minigames 31–33 · phone + shared screen | 6384×880 | [NM_row11.jpg](boards/35-new-minigames/NM_row11.jpg) | [NM_row11.dc.html](canvas-src/NM_row11.dc.html) |
+
+## 36 Music & sounds
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| Music · shared parts (song row, art square, section title, ▶, Plays choice, moment chip) | 1600×856 | [MU_parts.jpg](boards/36-music-sounds/MU_parts.jpg) | [MU_parts.dc.html](canvas-src/MU_parts.dc.html) |
+| 1 · Music & sounds (editor menu) · desktop + phone | 7170×936 | [MU_page.jpg](boards/36-music-sounds/MU_page.jpg) | [MU_page.dc.html](canvas-src/MU_page.dc.html) |
+| 2 · Scene’s Music tab (side panel) · desktop + phone | 3220×936 | [MU_scene.jpg](boards/36-music-sounds/MU_scene.jpg) | [MU_scene.dc.html](canvas-src/MU_scene.dc.html) |
+| 3 · Mixer (editor and host room) · desktop + phone | 7790×936 | [MU_mixer.jpg](boards/36-music-sounds/MU_mixer.jpg) | [MU_mixer.dc.html](canvas-src/MU_mixer.dc.html) |
+| 4 · Library picker (Add a track, From the library…) · desktop + phone | 6310×936 | [MU_picker.jpg](boards/36-music-sounds/MU_picker.jpg) | [MU_picker.dc.html](canvas-src/MU_picker.dc.html) |
+| 5 · Media library · desktop + phone | 4830×936 | [MU_library.jpg](boards/36-music-sounds/MU_library.jpg) | [MU_library.dc.html](canvas-src/MU_library.dc.html) |
+
+## 37 Before & after a scene
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| Before & after a scene · shared parts and motion | 1960×1290 | [ST_parts.jpg](boards/37-before-after-a-scene/ST_parts.jpg) | [ST_parts.dc.html](canvas-src/ST_parts.dc.html) |
+| Before the question · Title card and Scoreboard first (How it works: page 18, STv_explain) | 8840×1806 | [ST_before.jpg](boards/37-before-after-a-scene/ST_before.jpg) | [ST_before.dc.html](canvas-src/ST_before.dc.html) |
+| After the reveal · Who got it right (0, 1, 6, 40) | 8840×1806 | [ST_right.jpg](boards/37-before-after-a-scene/ST_right.jpg) | [ST_right.dc.html](canvas-src/ST_right.dc.html) |
+| After the reveal · Points this round (3, 40, teams) | 7360×1806 | [ST_points.jpg](boards/37-before-after-a-scene/ST_points.jpg) | [ST_points.dc.html](canvas-src/ST_points.dc.html) |
+| After the reveal · Leader (one, tie) · Scoreboard itself stays RTv_scores (page 20) | 5880×1806 | [ST_leader.jpg](boards/37-before-after-a-scene/ST_leader.jpg) | [ST_leader.dc.html](canvas-src/ST_leader.dc.html) |
+| Editor · add and remove steps before and after a scene (Scene tab) | 6740×936 | [ST_editor.jpg](boards/37-before-after-a-scene/ST_editor.jpg) | [ST_editor.dc.html](canvas-src/ST_editor.dc.html) |

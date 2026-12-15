@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene editor · steps before and after</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.se button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.se svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.se .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out}
+.se .press:active{transform:scale(.96)}
+.se .press:hover{background-color:var(--hover)}
+.se .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.se .sub{font-size:12px;color:var(--muted)}
+.se .lab{font-size:13px;font-weight:500;color:var(--muted)}
+.se .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap;box-sizing:border-box}
+.se .sec{background:var(--panel);box-shadow:inset 0 0 0 1px var(--border)}
+.se .seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--soft)}
+.se .seg span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.se .seg span[data-on=true]{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.se .sw{position:relative;width:30px;height:18px;border-radius:999px;flex:none}
+.se .sw span{position:absolute;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .3)}
+.se .field{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px;padding:0 12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--border);background:var(--panel);font-size:14px;box-sizing:border-box}
+@keyframes se-grow{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.se .grow{animation:se-grow 180ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.se .grow{animation:none}}
+</style>
+</helmet>
+<div class="se" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif">
+
+<!-- ======================= DESKTOP ======================= -->
+<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}">
+  <header style="position: absolute; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; background: var(--chrome); border-bottom: 1px solid var(--border)">
+    <span style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--text); color: var(--bg); font-weight: 800; font-size: 14px">p.</span>
+    <span style="display: flex; flex-direction: column; gap: 1px; margin-left: 20px"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650">Friday Night Chaos<span style="padding: 1px 6px; border-radius: 5px; background: var(--soft); font-size: 11px; font-weight: 500; color: var(--muted)">Draft</span></span><span class="sub">Saved · just now</span></span>
+    <span style="flex: 1"></span>
+    <div class="seg" style="width: 316px"><span data-on="false">Flow</span><span data-on="true">Scene</span><span data-on="false">Look</span></div>
+    <span style="flex: 1"></span>
+    <button type="button" class="press btn sec"><svg class="i" viewBox="0 0 24 24" style="width: 12px; height: 12px; fill: currentColor"><path d="{{ I.play }}"></path></svg>Rehearse</button><button type="button" class="press btn" style="background: var(--accent); color: #fff">Publish</button>
+  </header>
+  <aside style="position: absolute; left: 0; top: 56px; bottom: 0; width: 252px; box-sizing: border-box; padding: 14px 8px; border-right: 1px solid var(--border); background: var(--chrome); display: flex; flex-direction: column; gap: 2px">
+    <span style="padding: 0 8px 8px; font-size: 14px; font-weight: 650">Scenes 5</span>
+    <sc-for list="{{ scenes }}" as="s" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px; border-radius: 9px; background: {{ s.bg }}"><span class="sub" style="width: 14px; text-align: center">{{ s.n }}</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1"><span class="ell" style="font-size: 14px; font-weight: 550">{{ s.t }}</span><span class="sub ell">{{ s.d }}</span></span><sc-if value="{{ s.steps }}" hint-placeholder-val="{{ false }}"><span title="Steps before and after" style="display: flex; align-items: center; gap: 3px; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--accentSoft); color: var(--accentText); font-size: 11px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 11px; height: 11px"><path d="{{ I.layers }}"></path></svg>{{ s.steps }}</span></sc-if></div></sc-for>
+  </aside>
+
+  <!-- canvas -->
+  <div style="position: absolute; left: 252px; right: 368px; top: 56px; bottom: 0">
+    <div style="position: absolute; left: 18px; right: 18px; top: 10px; display: flex; align-items: center; gap: 10px"><div class="seg" style="width: 222px"><span data-on="true"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.monitor }}"></path></svg>Shared screen</span><span data-on="false"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.phone }}"></path></svg>Phone</span></div><span style="flex: 1"></span><button type="button" class="press btn sec"><svg class="i" viewBox="0 0 24 24" style="width: 12px; height: 12px; fill: currentColor"><path d="{{ I.play }}"></path></svg>{{ tryLabel }}</button></div>
+    <div style="position: absolute; left: 0; right: 0; top: 70px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <div style="height: 28px; display: flex; align-items: center; gap: 8px"><sc-if value="{{ badge }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: {{ badgeBg }}; color: {{ badgeInk }}; font-size: 13px; font-weight: 650"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ badgeIcon }}"></path></svg>{{ badge }}</span></sc-if></div>
+      <div style="position: relative; width: 760px; height: 428px; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgb(0 0 0 / .18); outline: {{ prevOutline }}; outline-offset: 3px">
+        <sc-if value="{{ prevQ }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: #18181B; color: #fff; display: flex; flex-direction: column; align-items: center; padding-top: 70px; gap: 60px"><span style="position: absolute; right: 22px; top: 16px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 3px #8B74FF; font-weight: 800">20</span><span style="font-size: 32px; font-weight: 800">Which year did “Thriller” come out?</span><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 690px; margin-top: 90px"><sc-for list="{{ answers }}" as="a" hint-placeholder-count="4"><span style="height: 54px; display: flex; align-items: center; padding: 0 18px; border-radius: 9px; background: {{ a.c }}; font-size: 19px; font-weight: 800">{{ a.t }}</span></sc-for></div></div></sc-if>
+        <sc-if value="{{ prevStep }}" hint-placeholder-val="{{ true }}"><div style="width: 1440px; height: 810px; transform: scale(.52778); transform-origin: 0 0"><dc-import name="ST_parts" kind="{{ pv.kind }}" surface="tv" look="{{ pv.look }}" n="{{ pv.n }}" scene="{{ pv.scene }}" hint-size="1440px,810px"></dc-import></div></sc-if>
+      </div>
+    </div>
+    <sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; top: 590px; display: flex; justify-content: center"><span style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 9px; background: var(--accentSoft); color: var(--accentText); font-size: 13px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.layers }}"></path></svg>New: add a title card, scoreboard or leader with the + before or after the scene</span></div></sc-if>
+
+    <!-- strip -->
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 16px; height: 104px; display: flex; align-items: flex-end; gap: 10px">
+      <div style="flex: none; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">Before</span><div style="display: flex; gap: 6px">
+        <button type="button" class="press" aria-label="Add a step before the questions" style="display: grid; place-items: center; width: 40px; height: 76px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--borderStrong); background: {{ addBBg }}; color: {{ addBInk }}"><svg class="i" viewBox="0 0 24 24" style="transform: rotate({{ addBRot }})"><path d="{{ I.plus }}"></path></svg></button>
+        <sc-for list="{{ before }}" as="t" hint-placeholder-count="2"><div style="position: relative"><button type="button" class="press" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 64px; height: 76px; border-radius: 10px; background: var(--panel); box-shadow: {{ t.ring }}"><span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accentSoft); color: var(--accentText)"><svg class="i" viewBox="0 0 24 24"><path d="{{ t.i }}"></path></svg></span><span style="font-size: 11px; font-weight: 650">{{ t.s }}</span></button><sc-if value="{{ t.sel }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Remove {{ t.n }}" style="position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--danger); color: #fff; box-shadow: 0 0 0 2px var(--bg)"><svg class="i" viewBox="0 0 24 24" style="width: 11px; height: 11px; stroke-width: 3"><path d="{{ I.x }}"></path></svg></button></sc-if></div></sc-for>
+      </div></div>
+      <span style="flex: none; width: 1px; height: 76px; background: var(--border)"></span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">The scene</span><button type="button" class="press" style="display: flex; align-items: center; gap: 10px; width: 220px; height: 76px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; background: #18181B; color: #fff; box-shadow: {{ sceneRing }}"><span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #3F3F46; color: #F9A8D4"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.grid }}"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left"><span class="ell" style="font-size: 13px; font-weight: 700">Music Mayhem</span><span class="ell" style="font-size: 11px; color: #A1A1AA">Quiz · the question</span></span></button></div>
+      <span style="flex: none; width: 1px; height: 76px; background: var(--border)"></span>
+      <div style="flex: none; display: flex; flex-direction: column; gap: 6px; align-items: flex-end"><span style="font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">{{ afterLabel }}</span><div style="display: flex; gap: 6px">
+        <sc-for list="{{ after }}" as="t" hint-placeholder-count="2"><div style="position: relative"><button type="button" class="press" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 64px; height: 76px; border-radius: 10px; background: var(--panel); box-shadow: {{ t.ring }}"><span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, #DB2777 12%, transparent); color: #BE185D"><svg class="i" viewBox="0 0 24 24"><path d="{{ t.i }}"></path></svg></span><span style="font-size: 11px; font-weight: 650">{{ t.s }}</span></button><sc-if value="{{ t.sel }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Remove {{ t.n }}" style="position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--danger); color: #fff; box-shadow: 0 0 0 2px var(--bg)"><svg class="i" viewBox="0 0 24 24" style="width: 11px; height: 11px; stroke-width: 3"><path d="{{ I.x }}"></path></svg></button></sc-if></div></sc-for>
+        <button type="button" class="press" aria-label="Add a step after the reveal" style="display: grid; place-items: center; width: 40px; height: 76px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--borderStrong); background: {{ addABg }}; color: {{ addAInk }}"><svg class="i" viewBox="0 0 24 24" style="transform: rotate({{ addARot }})"><path d="{{ I.plus }}"></path></svg></button>
+      </div></div>
+    </div>
+
+    <!-- add menu -->
+    <sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><div role="menu" class="grow" style="position: absolute; {{ menuPos }}; width: 380px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 1px var(--border), 0 18px 50px rgb(0 0 0 / .22); transform-origin: {{ menuOrigin }}; z-index: 10">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px 10px"><span style="flex: 1; font-size: 14px; font-weight: 650">{{ menuTitle }}</span><span class="sub">{{ menuSub }}</span></div>
+      <sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="4"><button type="button" role="menuitem" class="press" aria-disabled="{{ m.added }}" style="display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; background: {{ m.bg }}; opacity: {{ m.op }}"><span style="flex: none; width: 104px; height: 58px; border-radius: 7px; overflow: hidden; box-shadow: 0 0 0 1px var(--border)"><span style="display: block; width: 1440px; height: 810px; transform: scale(.07222); transform-origin: 0 0"><dc-import name="ST_parts" kind="{{ m.kind }}" surface="tv" look="{{ m.look }}" n="6" scene="quiz" hint-size="1440px,810px"></dc-import></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ m.n }}</span><span class="sub ell">{{ m.d }}</span></span><sc-if value="{{ m.added }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 13px; height: 13px"><path d="{{ I.check }}"></path></svg>Added</span></sc-if><sc-if value="{{ m.hov }}" hint-placeholder-val="{{ false }}"><span class="btn" style="height: 28px; background: var(--accent); color: #fff">Add</span></sc-if></button></sc-for>
+      <div style="display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px; border-top: 1px solid var(--border); margin-top: 6px; font-size: 12px; color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 13px; height: 13px"><path d="{{ I.info }}"></path></svg>Steps always play in this order · each is off until added</div>
+    </div></sc-if>
+  </div>
+
+  <!-- right panel -->
+  <aside style="position: absolute; right: 0; top: 56px; bottom: 0; width: 368px; box-sizing: border-box; border-left: 1px solid var(--border); background: var(--chrome); padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <sc-if value="{{ panelScene }}" hint-placeholder-val="{{ true }}">
+      <span style="align-self: flex-start; display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 7px; background: #FCE7F3; color: #BE185D; font-size: 12px; font-weight: 700">Quiz</span>
+      <span style="font-size: 18px; font-weight: 700">Music Mayhem</span>
+      <div style="display: flex; gap: 16px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><span style="padding: 0 0 9px; color: {{ t.c }}; box-shadow: {{ t.line }}; white-space: nowrap">{{ t.n }}</span></sc-for></div>
+      <span class="lab">Question</span><div class="field" style="height: 60px; align-items: flex-start; padding-top: 10px">Which year did “Thriller” come out?</div>
+      <div style="display: flex; gap: 10px"><div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="lab">Time</span><div class="field">20<span class="sub">sec</span></div></div><div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="lab">Points</span><div class="field">As the scene<svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px; color: var(--muted)"><path d="{{ I.down }}"></path></svg></div></div></div>
+      <span class="lab">Answers</span><sc-for list="{{ answers }}" as="a" hint-placeholder-count="4"><div class="field" style="height: 42px"><span style="display: flex; align-items: center; gap: 10px"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{ a.c }}"></span>{{ a.t }}</span><sc-if value="{{ a.ok }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #15803D"><svg class="i" viewBox="0 0 24 24" style="width: 13px; height: 13px"><path d="{{ I.check }}"></path></svg>Correct</span></sc-if></div></sc-for>
+    </sc-if>
+    <sc-if value="{{ panelStep }}" hint-placeholder-val="{{ false }}">
+      <span style="align-self: flex-start; display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 7px; background: {{ ps.chipBg }}; color: {{ ps.chipInk }}; font-size: 12px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 13px; height: 13px"><path d="{{ I.layers }}"></path></svg>{{ ps.chip }}</span>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 18px; font-weight: 700">{{ ps.n }}</span><span class="sub" style="font-size: 13px">{{ ps.d }}</span></div>
+      <sc-for list="{{ ps.segs }}" as="g" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">{{ g.n }}</span><div class="seg"><sc-for list="{{ g.o }}" as="o" hint-placeholder-count="2"><span data-on="{{ o.on }}">{{ o.n }}</span></sc-for></div></div></sc-for>
+      <sc-for list="{{ ps.fields }}" as="f" hint-placeholder-count="1"><div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">{{ f.n }}</span><div class="field"><span style="color: {{ f.c }}">{{ f.v }}</span><span class="sub">{{ f.hint }}</span></div></div></sc-for>
+      <sc-for list="{{ ps.sws }}" as="s" hint-placeholder-count="2"><div role="switch" aria-checked="{{ s.on }}" style="display: flex; align-items: center; gap: 10px; padding: 2px 0"><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 600">{{ s.n }}</span><span class="sub">{{ s.d }}</span></span><span class="sw" style="background: {{ s.bg }}"><span style="left: {{ s.x }}px"></span></span></div></sc-for>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)"><span style="width: 44px; height: 28px; border-radius: 6px; background: {{ ps.lookSw }}; flex: none"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 600">{{ ps.look }}</span><span class="sub ell">{{ ps.lookD }}</span></span><button type="button" class="press btn sec" style="height: 28px">Change</button></div>
+      <span style="flex: 1"></span>
+      <div style="display: flex; align-items: center; gap: 8px"><button type="button" class="press btn sec"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.copy }}"></path></svg>Use in other scenes…</button><span style="flex: 1"></span><button type="button" class="press btn" style="color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent)"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.trash }}"></path></svg>Remove step</button></div>
+    </sc-if>
+  </aside>
+</sc-if>
+
+<!-- ======================= PHONE ======================= -->
+<sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+  <div aria-hidden="true" style="height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 0 12px 8px"><svg class="i" viewBox="0 0 24 24" style="width: 22px; height: 22px"><path d="{{ I.back }}"></path></svg><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 700">Friday Night Chaos</span><span class="sub">Saved · Draft</span></span></div>
+  <div style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 650"><span style="display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #FCE7F3; color: #BE185D; font-size: 12px">Q</span>3 · Music Mayhem<svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px; color: var(--muted)"><path d="{{ I.down }}"></path></svg></div>
+  <div style="margin: 12px 16px 0; width: 358px; height: 201px; border-radius: 12px; overflow: hidden"><div style="width: 1440px; height: 810px; transform: scale(.24861); transform-origin: 0 0"><dc-import name="ST_parts" kind="{{ pv.kind }}" surface="tv" look="{{ pv.look }}" n="{{ pv.n }}" scene="{{ pv.scene }}" hint-size="1440px,810px"></dc-import></div></div>
+  <div style="display: flex; gap: 8px; padding: 12px 16px 0; overflow: hidden">
+    <sc-for list="{{ pstrip }}" as="t" hint-placeholder-count="9"><span style="position: relative; flex: none; display: grid; place-items: center; width: {{ t.w }}px; height: 48px; border-radius: 12px; background: {{ t.bg }}; color: {{ t.ink }}; box-shadow: {{ t.ring }}; font-size: 17px; font-weight: 700"><sc-if value="{{ t.icon }}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="{{ t.icon }}"></path></svg></sc-if>{{ t.n }}</span></sc-for>
+  </div>
+  <sc-if value="{{ pPanel }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 12px; padding: 16px">
+    <div style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 700">{{ ps.n }}</span><span class="sub">{{ ps.chip }}</span></span><button type="button" aria-label="Remove {{ ps.n }}" class="press" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent)"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.trash }}"></path></svg></button></div>
+    <sc-for list="{{ ps.segs }}" as="g" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">{{ g.n }}</span><div class="seg"><sc-for list="{{ g.o }}" as="o" hint-placeholder-count="2"><span data-on="{{ o.on }}" style="height: 36px">{{ o.n }}</span></sc-for></div></div></sc-for>
+    <sc-for list="{{ ps.sws }}" as="s" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 10px; height: 48px"><span style="flex: 1; font-size: 15px; font-weight: 500">{{ s.n }}</span><span class="sw" style="background: {{ s.bg }}"><span style="left: {{ s.x }}px"></span></span></div></sc-for>
+  </div></sc-if>
+  <sc-if value="{{ pSheet }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgb(24 24 27 / .3)"></div><div role="dialog" class="grow" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 30px; border-radius: 20px 20px 0 0; background: var(--panel); transform-origin: bottom center">
+    <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--border)"></span>
+    <div style="display: flex; align-items: center; padding: 10px 4px"><span style="flex: 1; font-size: 18px; font-weight: 700">{{ menuTitle }}</span><button type="button" aria-label="Close" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--soft); color: var(--muted)"><svg class="i" viewBox="0 0 24 24"><path d="{{ I.x }}"></path></svg></button></div>
+    <sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 12px; padding: 8px 4px; opacity: {{ m.op }}"><span style="flex: none; width: 96px; height: 54px; border-radius: 7px; overflow: hidden; box-shadow: 0 0 0 1px var(--border)"><span style="display: block; width: 1440px; height: 810px; transform: scale(.06667); transform-origin: 0 0"><dc-import name="ST_parts" kind="{{ m.kind }}" surface="tv" look="{{ m.look }}" n="6" scene="quiz" hint-size="1440px,810px"></dc-import></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ m.n }}</span><span class="sub ell">{{ m.d }}</span></span><sc-if value="{{ m.added }}" hint-placeholder-val="{{ false }}"><span class="sub" style="font-weight: 600">Added</span></sc-if><sc-if value="{{ m.free }}" hint-placeholder-val="{{ true }}"><span class="btn" style="height: 34px; background: var(--accent); color: #fff">Add</span></sc-if></div></sc-for>
+    <span class="sub" style="padding: 8px 4px 0">Steps always play in this order</span>
+  </div></sc-if>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"default":"right"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props; const st = p.state || 'empty'; const phoneS = st.startsWith('p');
+    const T = { bg: '#F6F6F7', chrome: '#FBFBFC', panel: '#FFFFFF', soft: '#F0F0F2', hover: '#E9E9EC', border: '#E4E4E8', borderStrong: '#C9C9D1', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentText: '#5638C9', accentSoft: '#EFEBFF', danger: '#DC2626' };
+    const vars = Object.entries(T).map(([a, b]) => '--' + a + ':' + b).join(';');
+    const I = { grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z', play: 'M6 3 L20 12 L6 21 L6 3Z', plus: 'M5 12h14 M12 5v14', x: 'M18 6 6 18 M6 6l12 12', check: 'M20 6 9 17l-5-5', info: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4 M12 8h.01', trash: 'M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11L10 17 M14 11L14 17', copy: 'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2', down: 'M6 9l6 6 6-6', back: 'M15 18l-6-6 6-6', eye: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0', monitor: 'M2 3h20v14H2z M8 21h8 M12 17v4', phone: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z M12 18h.01', layers: 'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12 M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17' };
+    const S = {
+      title: ['Title card', 'Title', 'M4 7 L4 4 L20 4 L20 7 M9 20L15 20 M12 4L12 20', 'The scene type, big'],
+      first: ['Scoreboard first', 'Scores', 'M10 12h11 M10 18h11 M10 6h11 M4 10h2 M4 6h1v4 M6 18H4c0-1 2-2 2-3s-1-1.5-2-1', 'Standings before it starts'],
+      explain: ['How it works', 'How to', 'M12 7v14 M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', 'Rules, points and time'],
+      right: ['Who got it right', 'Right', 'M18 6 7 17l-5-5 M22 10l-7.5 7.5L13 16', 'Everyone who scored'],
+      points: ['Points this round', 'Points', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M8 12h8 M12 8v8', 'What each player got'],
+      scores: ['Scoreboard', 'Scores', 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2Z', 'The totals, moving up'],
+      leader: ['Leader', 'Leader', 'M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z M5 21h14', 'First place, ties too'] };
+    const BEF = ['title', 'first', 'explain'], AFT = ['right', 'points', 'scores', 'leader'];
+    const on = st === 'empty' ? [] : st === 'psheet' ? ['explain', 'right', 'leader'] : ['title', 'explain', 'right', 'leader'];
+    const sel = { right: 'right', title: 'title', pright: 'right', psheet: 'explain' }[st] || '';
+    const tile = k => ({ k, n: S[k][0], s: S[k][1], i: S[k][2], sel: k === sel, ring: k === sel ? '0 0 0 2px var(--accent)' : '0 0 0 1px var(--border)' });
+    const before = BEF.filter(k => on.includes(k)).map(tile), after = AFT.filter(k => on.includes(k)).map(tile);
+    const menuSide = st === 'menu' ? 'after' : st === 'psheet' ? 'before' : '';
+    const hov = st === 'menu' ? 'leader' : '';
+    const menuItems = (menuSide === 'after' ? AFT : BEF).map(k => { const added = on.includes(k) && !(st === 'menu' && k === 'leader'); return { kind: k, look: menuSide === 'after' ? 'birthday' : 'plain', n: S[k][0], d: S[k][3], added, free: !added, hov: k === hov, op: added ? .55 : 1, bg: k === hov ? 'var(--soft)' : 'transparent' }; });
+    // menu: in 'menu' state Who got it right is already added; Leader hovered (not added yet)
+    if (st === 'menu') { before.length = 0; before.push(tile('title')); after.length = 0; after.push(tile('right')); menuItems.forEach(m => { m.added = m.kind === 'right'; m.free = !m.added; m.op = m.added ? .55 : 1; }); }
+    // preview
+    let pv = { kind: 'right', look: 'birthday', n: '6', scene: 'quiz' }, prevQ = false, badge = '', badgeBg = 'var(--soft)', badgeInk = 'var(--muted)', badgeIcon = I.eye, prevOutline = 'none';
+    if (st === 'empty') prevQ = true;
+    if (st === 'menu') { pv = { kind: 'leader', look: 'birthday', n: '6', scene: 'quiz' }; badge = 'Preview · Leader · not added yet'; badgeBg = 'var(--accentSoft)'; badgeInk = 'var(--accentText)'; prevOutline = '2px dashed var(--accent)'; }
+    if (st === 'right' || st === 'pright') { badge = 'Step after the scene · Who got it right · sample players'; }
+    if (st === 'title') { pv = { kind: 'title', look: 'plain', n: '6', scene: 'quiz' }; badge = 'Step before the scene · Title card'; }
+    if (st === 'psheet') pv = { kind: 'explain', look: 'plain', n: '6', scene: 'quiz' };
+    const segO = (arr, i) => arr.map((n, j) => ({ n, on: j === i ? 'true' : 'false' }));
+    const sw = (n, d, o) => ({ n, d, on: o ? 'true' : 'false', bg: o ? 'var(--accent)' : 'var(--border)', x: o ? 14 : 2 });
+    const PS = {
+      right: { n: 'Who got it right', chip: 'Step · after the reveal', chipBg: '#FCE7F3', chipInk: '#BE185D', d: 'Faces, names and +points of everyone who scored.', segs: [{ n: 'Order', o: segO(['Fastest first', 'Most points'], 0) }], fields: [], sws: [sw('Show the answer when nobody got it', 'Instead of an empty screen', true), sw('Show answer times', 'Under each face, up to 8 players', true)], look: 'Results look · Birthday', lookD: 'The steps after the reveal use the Results look', lookSw: 'linear-gradient(135deg, #6A1A5C, #FF4FA0 60%, #FFD23F)' },
+      title: { n: 'Title card', chip: 'Step · before the question', chipBg: 'var(--accentSoft)', chipInk: 'var(--accentText)', d: 'The kind of scene, big. The question isn’t shown yet.', segs: [], fields: [{ n: 'Big text', v: 'Quiz', c: 'var(--muted)', hint: 'from the scene type · type to change' }, { n: 'Line under it', v: 'Get your phones ready', c: 'var(--text)', hint: '' }], sws: [], look: 'Intro look · Studio', lookD: 'The steps before the question use the intro’s look', lookSw: 'linear-gradient(135deg, #272043, #0E0E13 70%)' },
+      explain: { n: 'How it works', chip: 'Step · before the question', segs: [], sws: [sw('Wait for everyone’s Got it!', '', false)] } };
+    const ps = PS[sel] || PS.right;
+    const scenes = [['1', 'Opening', 'Cutscene', ''], ['2', 'Choose your challenge', 'Party choice', ''], ['3', 'Music Mayhem', 'Quiz', '@'], ['4', 'Living Sculpture', 'Challenge', '2'], ['5', 'Shared finale', 'Awards show', '']].map(([n, t, d, steps], i) => ({ n, t, d, steps: steps === '@' ? (before.length + after.length ? String(before.length + after.length) : '') : steps, bg: i === 2 ? 'var(--accentSoft)' : 'transparent' }));
+    const qs = ['Who sang “Dancing Queen”?', 'Which band released “Wonderwall”?', 'Who is known as the Queen of Pop?', 'Which year did “Thriller” come out?', '“Hey Jude” is a song by…', 'Which instrument has 88 keys?', 'Which country won Eurovision 2019?', 'Who wrote “Imagine”?'].map((t, i) => ({ n: i + 1, t, ring: i === 3 && st === 'empty' ? '0 0 0 2px var(--accent)' : 'none', nBg: i === 3 && st === 'empty' ? '#6D4FE0' : '#3F3F46' }));
+    const answers = [['1979', '#E11D48'], ['1982', '#2563EB', true], ['1984', '#D97706'], ['1987', '#059669']].map(([t, c, ok]) => ({ t, c, ok: !!ok }));
+    const tabs = ['Question', 'Points', 'Players & time', 'Music', 'Notes'].map((n, i) => ({ n, c: i === 0 ? 'var(--text)' : 'var(--muted)', line: i === 0 ? 'inset 0 -2px 0 var(--text)' : 'none' }));
+    // phone strip
+    let pstrip = [];
+    const pt = (k, s) => ({ n: '', icon: S[k][2], w: 48, bg: s ? 'var(--text)' : 'var(--panel)', ink: s ? 'var(--bg)' : (BEF.includes(k) ? 'var(--accentText)' : '#BE185D'), ring: s ? 'none' : '0 0 0 1px var(--border)' });
+    const pn = n => ({ n: 'Scene', icon: '', w: 96, bg: 'var(--panel)', ink: 'var(--text)', ring: '0 0 0 1px var(--border)' });
+    const pplus = { n: '', icon: I.plus, w: 40, bg: 'transparent', ink: 'var(--muted)', ring: 'inset 0 0 0 1.5px var(--borderStrong)' };
+    if (st === 'pright') pstrip = [pt('title'), pt('explain'), pn(), pt('right', true), pt('leader'), pplus];
+    if (st === 'psheet') pstrip = [{ ...pplus, ink: 'var(--accentText)', ring: 'inset 0 0 0 2px var(--accent)' }, pt('explain', true), pn(), pt('right'), pt('leader'), pplus];
+    return { vars, I, W: phoneS ? 390 : 1440, H: phoneS ? 844 : 900, desk: !phoneS, phone: phoneS,
+      scenes, qs, answers, tabs, before, after, afterLabel: 'After', sceneRing: sel ? 'none' : '0 0 0 2px var(--accent)',
+      addBBg: st === 'empty' ? 'var(--accentSoft)' : 'transparent', addBInk: st === 'empty' ? 'var(--accentText)' : 'var(--muted)', addBRot: '0deg',
+      addABg: st === 'menu' ? 'var(--accent)' : st === 'empty' ? 'var(--accentSoft)' : 'transparent', addAInk: st === 'menu' ? '#fff' : st === 'empty' ? 'var(--accentText)' : 'var(--muted)', addARot: st === 'menu' ? '45deg' : '0deg',
+      menu: st === 'menu', menuPos: 'right: 16px; bottom: 130px', menuOrigin: 'bottom right', menuTitle: menuSide === 'after' ? 'Add after the reveal' : 'Add before the question', menuSub: menuSide === 'after' ? 'Results look' : 'Intro look', menuItems,
+      hint: st === 'empty', prevQ, prevStep: !prevQ, pv, badge, badgeBg, badgeInk, badgeIcon, prevOutline, tryLabel: sel ? 'Try from this step' : 'Try Music Mayhem alone',
+      panelScene: !sel || st === 'menu', panelStep: !!sel && st !== 'menu', ps, pstrip, pPanel: st === 'pright', pSheet: st === 'psheet' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Steps before and after a scene · shared parts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Fredoka:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sx{position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--text)}
+.sx svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sx .hd{font-family:var(--hfont);font-weight:800;letter-spacing:-.02em;line-height:1}
+.sx .kick{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--a2)}
+.sx .av{display:grid;place-items:center;border-radius:50%;font-weight:800;color:#fff;flex:none;box-shadow:0 0 0 var(--ring,4px) var(--bg0)}
+.sx .pts{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sx .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx .panel{background:var(--surface);border-radius:18px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@keyframes sx-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes sx-pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.sx .in{animation:sx-in 280ms cubic-bezier(.2,.8,.2,1) both}
+.sx .pop{animation:sx-pop 420ms cubic-bezier(.34,1.56,.64,1) both}
+@media (prefers-reduced-motion: reduce){.sx .in,.sx .pop{animation:sx-fade 200ms ease both}@keyframes sx-fade{from{opacity:0}to{opacity:1}}}
+</style>
+</helmet>
+<div class="sx" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; background: var(--bgCss)">
+  <sc-if value="{{ gfx }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: 0; background: {{ gfx }}; pointer-events: none"></div></sc-if>
+
+  <!-- ===================== SHARED SCREEN ===================== -->
+  <sc-if value="{{ tv }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 56px; top: 40px; z-index: 3; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 16px; font-weight: 700">{{ chip }}</div>
+    <div style="position: absolute; right: 56px; top: 40px; z-index: 3; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 15px; font-weight: 700"><span>{{ side }}</span><span style="display: flex; gap: 5px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="4"><span style="width: {{ d.w }}px; height: 7px; border-radius: 4px; background: {{ d.c }}"></span></sc-for></span></div>
+
+    <!-- title card -->
+    <sc-if value="{{ k.title }}" hint-placeholder-val="{{ false }}"><div class="in" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center">
+      <sc-if value="{{ cover }}" hint-placeholder-val="{{ false }}"><div class="pop" style="width: 400px; height: 250px; border-radius: 22px; background: #2B2140 center/cover no-repeat; background-image: url('{{ cover }}'); box-shadow: 0 24px 60px rgb(0 0 0 / .45), 0 0 0 4px var(--a1)"></div></sc-if>
+      <sc-if value="{{ noCover }}" hint-placeholder-val="{{ true }}"><div class="pop" style="display: grid; place-items: center; width: 132px; height: 132px; border-radius: 36px; background: var(--a1); color: var(--onA); box-shadow: 0 20px 50px color-mix(in srgb, var(--a1) 45%, transparent)"><svg class="i" viewBox="0 0 24 24" style="width: 68px; height: 68px"><path d="{{ kindIcon }}"></path></svg></div></sc-if>
+      <span class="kick" style="font-size: 22px">{{ tKick }}</span>
+      <span class="hd" style="font-size: {{ tSize }}px; text-shadow: 0 6px 30px rgb(0 0 0 / .35)">{{ tTitle }}</span>
+      <span style="font-size: 24px; font-weight: 600; color: var(--muted)">{{ tSub }}</span>
+    </div></sc-if>
+
+    <!-- heading for every other step -->
+    <sc-if value="{{ head }}" hint-placeholder-val="{{ true }}"><div class="in" style="position: absolute; left: 0; right: 0; top: 92px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center"><span class="kick" style="font-size: 16px">{{ hKick }}</span><span class="hd" style="font-size: 56px; text-shadow: 0 4px 24px rgb(0 0 0 / .3)">{{ hTitle }}</span></div></sc-if>
+
+    <!-- list: scoreboard first / points this round -->
+    <sc-if value="{{ k.list }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; top: 218px; display: flex; justify-content: center; gap: 24px">
+      <sc-for list="{{ cols }}" as="col" hint-placeholder-count="1"><div style="width: {{ colW }}px; display: flex; flex-direction: column; gap: {{ rowGap }}px">
+        <sc-for list="{{ col.rows }}" as="r" hint-placeholder-count="5"><div class="panel in" style="display: flex; align-items: center; gap: 14px; height: {{ rowH }}px; padding: 0 18px; border-radius: 14px; animation-delay: {{ r.delay }}ms; box-shadow: {{ r.ring }}">
+          <span style="width: 32px; text-align: center; font-size: {{ rankF }}px; font-weight: 800; color: {{ r.rankC }}">{{ r.rank }}</span>
+          <sc-if value="{{ r.team }}" hint-placeholder-val="{{ false }}"><span style="width: {{ avS }}px; height: {{ avS }}px; border-radius: 10px; background: {{ r.bg }}; flex: none"></span></sc-if>
+          <sc-if value="{{ r.solo }}" hint-placeholder-val="{{ true }}"><span class="av" style="--ring: 0px; width: {{ avS }}px; height: {{ avS }}px; background: {{ r.bg }}; font-size: {{ avF }}px">{{ r.av }}</span></sc-if>
+          <span class="ell" style="flex: 1; min-width: 0; font-size: {{ nameF }}px; font-weight: 700">{{ r.name }}</span>
+          <sc-if value="{{ r.mates }}" hint-placeholder-val="{{ false }}"><span style="display: flex"><sc-for list="{{ r.mates }}" as="m" hint-placeholder-count="3"><span class="av" style="--ring: 2px; width: 28px; height: 28px; margin-left: -6px; background: {{ m.bg }}; font-size: 12px">{{ m.av }}</span></sc-for></span></sc-if>
+          <sc-if value="{{ r.ptsOn }}" hint-placeholder-val="{{ true }}"><span class="pts" style="height: {{ chipH }}px; padding: 0 12px; font-size: {{ chipF }}px; background: {{ r.pbg }}; color: {{ r.pink }}">{{ r.pts }}</span></sc-if>
+          <sc-if value="{{ r.totalOn }}" hint-placeholder-val="{{ false }}"><span style="width: 90px; text-align: right; font-size: {{ nameF }}px; font-weight: 800; font-variant-numeric: tabular-nums">{{ r.total }}</span></sc-if>
+        </div></sc-for>
+      </div></sc-for>
+    </div>
+    <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center"><span class="panel" style="padding: 10px 20px; border-radius: 999px; font-size: 18px; font-weight: 700; color: var(--muted)">{{ more }}</span></div></sc-if>
+    </sc-if>
+
+    <sc-if value="{{ k.explain }}" hint-placeholder-val="{{ false }}"><div class="in" style="position: absolute; left: 0; right: 0; top: 300px; display: flex; flex-direction: column; align-items: center; gap: 30px; text-align: center"><span style="max-width: 860px; font-size: 30px; line-height: 1.4; color: var(--muted)">Pick the right year before the time runs out. The faster you answer, the more points you get.</span><span style="display: flex; gap: 16px"><span class="panel" style="padding: 16px 26px; border-radius: 16px; font-size: 26px; font-weight: 800">Up to 10 points</span><span class="panel" style="padding: 16px 26px; border-radius: 16px; font-size: 26px; font-weight: 800">20 seconds</span></span></div></sc-if>
+    <!-- who got it right -->
+    <sc-if value="{{ k.right }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 80px; right: 80px; top: {{ faceTop }}px; display: flex; flex-wrap: wrap; justify-content: center; gap: {{ faceGapY }}px {{ faceGapX }}px">
+      <sc-for list="{{ faces }}" as="f" hint-placeholder-count="6"><div class="pop" style="width: {{ faceW }}px; display: flex; flex-direction: column; align-items: center; gap: {{ faceInner }}px; animation-delay: {{ f.delay }}ms">
+        <div style="position: relative"><span class="av" style="width: {{ faceS }}px; height: {{ faceS }}px; background: {{ f.bg }}; font-size: {{ faceF }}px; --bg0: {{ f.ringC }}; --ring: {{ ringW }}px">{{ f.av }}</span><sc-if value="{{ f.first }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -10px; right: -6px; display: grid; place-items: center; width: {{ badgeS }}px; height: {{ badgeS }}px; border-radius: 50%; background: var(--a2); color: #1A1206; box-shadow: 0 0 0 3px var(--bg0)"><svg class="i" viewBox="0 0 24 24" style="width: 55%; height: 55%"><path d="{{ I.zap }}"></path></svg></span></sc-if></div>
+        <span class="ell" style="max-width: 100%; font-size: {{ fNameF }}px; font-weight: 700">{{ f.name }}</span>
+        <span class="pts" style="height: {{ fChipH }}px; padding: 0 {{ fChipP }}px; font-size: {{ fChipF }}px; background: var(--a1); color: var(--onA)">{{ f.pts }}</span>
+        <sc-if value="{{ showTime }}" hint-placeholder-val="{{ true }}"><span style="font-size: 15px; font-weight: 600; color: var(--muted)">{{ f.t }}</span></sc-if>
+      </div></sc-for>
+    </div>
+    <sc-if value="{{ nobody }}" hint-placeholder-val="{{ false }}"><div class="in" style="position: absolute; left: 0; right: 0; top: 260px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center"><span class="pop" style="display: grid; place-items: center; width: 140px; height: 140px; border-radius: 50%; background: var(--surface); color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 64px; height: 64px"><path d="{{ I.help }}"></path></svg></span><span style="font-size: 30px; font-weight: 700">Nobody got it this time</span><span class="panel" style="display: flex; align-items: center; gap: 12px; padding: 14px 22px; font-size: 22px; font-weight: 700"><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #22C55E; color: #052E14"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px; stroke-width: 3"><path d="{{ I.check }}"></path></svg></span>The answer was Canberra</span></div></sc-if>
+    <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center"><span class="panel" style="padding: 10px 22px; border-radius: 999px; font-size: 20px; font-weight: 700">{{ more }}</span></div></sc-if>
+    </sc-if>
+
+    <!-- leader -->
+    <sc-if value="{{ k.leader }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; top: 230px; display: flex; justify-content: center; gap: 120px">
+      <sc-for list="{{ leaders }}" as="l" hint-placeholder-count="1"><div class="pop" style="display: flex; flex-direction: column; align-items: center; gap: 14px; animation-delay: {{ l.delay }}ms">
+        <div style="position: relative; padding-top: 40px"><span style="position: absolute; top: -6px; left: 50%; transform: translateX(-50%) rotate(-8deg); color: var(--a2); filter: drop-shadow(0 6px 14px rgb(0 0 0 / .35))"><svg class="i" viewBox="0 0 24 24" style="width: 72px; height: 72px; fill: var(--a2); stroke: color-mix(in srgb, var(--a2) 60%, #000); stroke-width: 1.2"><path d="{{ I.crown }}"></path></svg></span><span class="av" style="width: {{ lS }}px; height: {{ lS }}px; background: {{ l.bg }}; font-size: {{ lF }}px; --bg0: var(--a2); --ring: 7px">{{ l.av }}</span></div>
+        <span class="hd" style="font-size: {{ lNameF }}px; text-shadow: 0 4px 24px rgb(0 0 0 / .3)">{{ l.name }}</span>
+        <span class="pts" style="height: 52px; padding: 0 24px; font-size: 28px; background: var(--a2); color: #1A1206">{{ l.total }}</span>
+        <span class="panel" style="padding: 8px 16px; border-radius: 999px; font-size: 18px; font-weight: 600; color: var(--muted)">{{ l.sub }}</span>
+      </div></sc-for>
+    </div></sc-if>
+  </sc-if>
+
+  <!-- ===================== PHONE ===================== -->
+  <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: relative; z-index: 2; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+    <div style="position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 0; font-size: 13px; font-weight: 600; color: var(--muted)"><span class="ell">{{ chip }}</span><span>{{ side }}</span></div>
+    <div style="position: absolute; inset: 88px 16px 24px; z-index: 2; display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{ pHead }}" hint-placeholder-val="{{ true }}"><span class="hd in" style="font-size: 26px">{{ hTitle }}</span></sc-if>
+      <sc-if value="{{ k.title }}" hint-placeholder-val="{{ false }}"><div class="in" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+        <sc-if value="{{ cover }}" hint-placeholder-val="{{ false }}"><div class="pop" style="width: 260px; height: 162px; border-radius: 16px; background: #2B2140 center/cover no-repeat; background-image: url('{{ cover }}'); box-shadow: 0 0 0 3px var(--a1)"></div></sc-if>
+        <sc-if value="{{ noCover }}" hint-placeholder-val="{{ true }}"><span class="pop" style="display: grid; place-items: center; width: 88px; height: 88px; border-radius: 26px; background: var(--a1); color: var(--onA)"><svg class="i" viewBox="0 0 24 24" style="width: 44px; height: 44px"><path d="{{ kindIcon }}"></path></svg></span></sc-if>
+        <span class="kick" style="font-size: 14px">{{ tKick }}</span><span class="hd" style="font-size: {{ tSizeP }}px">{{ tTitle }}</span><span style="font-size: 15px; color: var(--muted)">Look at the shared screen</span></div></sc-if>
+      <sc-if value="{{ me }}" hint-placeholder-val="{{ false }}"><div class="panel pop" style="display: flex; align-items: center; gap: 14px; padding: 16px; box-shadow: {{ me.ring }}"><span style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: {{ me.iBg }}; color: {{ me.iInk }}; flex: none"><svg class="i" viewBox="0 0 24 24" style="width: 26px; height: 26px; stroke-width: 2.5"><path d="{{ me.icon }}"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span class="hd" style="font-size: 24px">{{ me.big }}</span><span style="font-size: 14px; color: var(--muted)">{{ me.small }}</span></span><sc-if value="{{ me.pts }}" hint-placeholder-val="{{ true }}"><span class="pts" style="height: 36px; padding: 0 14px; font-size: 18px; background: {{ me.pbg }}; color: {{ me.pink }}">{{ me.pts }}</span></sc-if></div></sc-if>
+      <sc-if value="{{ pSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted)">{{ pSub }}</span></sc-if>
+      <sc-if value="{{ prows }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ prows }}" as="r" hint-placeholder-count="5"><div class="panel" style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; border-radius: 12px; box-shadow: {{ r.ring }}"><span style="width: 22px; text-align: center; font-size: 14px; font-weight: 800; color: {{ r.rankC }}">{{ r.rank }}</span><sc-if value="{{ r.team }}" hint-placeholder-val="{{ false }}"><span style="width: 28px; height: 28px; border-radius: 8px; background: {{ r.bg }}; flex: none"></span></sc-if><sc-if value="{{ r.solo }}" hint-placeholder-val="{{ true }}"><span class="av" style="--ring: 0px; width: 28px; height: 28px; background: {{ r.bg }}; font-size: 12px">{{ r.av }}</span></sc-if><span class="ell" style="flex: 1; font-size: 15px; font-weight: 600">{{ r.name }}</span><sc-if value="{{ r.ptsOn }}" hint-placeholder-val="{{ true }}"><span class="pts" style="height: 26px; padding: 0 9px; font-size: 13px; background: {{ r.pbg }}; color: {{ r.pink }}">{{ r.pts }}</span></sc-if><sc-if value="{{ r.totalOn }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums">{{ r.total }}</span></sc-if></div></sc-for></div></sc-if>
+      <sc-if value="{{ pfaces }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{ pfaces }}" as="f" hint-placeholder-count="6"><span style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 60px"><span class="av" style="--ring: 0px; width: 44px; height: 44px; background: {{ f.bg }}; font-size: 16px">{{ f.av }}</span><span class="ell" style="max-width: 60px; font-size: 12px; font-weight: 600">{{ f.name }}</span></span></sc-for></div></sc-if>
+      <sc-if value="{{ pmore }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: var(--muted)">{{ pmore }}</span></sc-if>
+      <sc-if value="{{ pLeader }}" hint-placeholder-val="{{ false }}"><div class="pop" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center"><sc-for list="{{ leaders }}" as="l" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 12px"><span style="position: relative"><span class="av" style="width: 72px; height: 72px; background: {{ l.bg }}; font-size: 28px; --bg0: var(--a2); --ring: 4px">{{ l.av }}</span><svg class="i" viewBox="0 0 24 24" style="position: absolute; top: -22px; left: 18px; width: 36px; height: 36px; fill: var(--a2); stroke: color-mix(in srgb, var(--a2) 60%, #000); stroke-width: 1.2"><path d="{{ I.crown }}"></path></svg></span><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span class="hd" style="font-size: 26px">{{ l.name }}</span><span class="pts" style="height: 30px; padding: 0 12px; font-size: 16px; background: var(--a2); color: #1A1206">{{ l.total }}</span></span></div></sc-for></div></sc-if>
+    </div>
+    <sc-if value="{{ pBtn }}" hint-placeholder-val="{{ false }}"><button type="button" style="position: absolute; left: 16px; right: 16px; bottom: 26px; z-index: 3; height: 56px; border: 0; border-radius: 16px; background: var(--a1); color: var(--onA); font: 700 18px Inter, sans-serif">{{ pBtn }}</button></sc-if>
+  </sc-if>
+
+  <!-- ===================== HOST PHONE ===================== -->
+  <sc-if value="{{ host }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; background: #0E0E13; color: #F4F4F6">
+    <div aria-hidden="true" style="height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600"><span>9:41</span><span style="width: 26px; height: 12px; border-radius: 3px; border: 1.5px solid currentColor"></span></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 12px; font-size: 13px; font-weight: 600; color: #9C9CAE"><span>Host · KX7-Q2M</span><span>Scene 4 of 12 · Quiz</span></div>
+    <div style="margin: 0 16px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 16px; background: #1C1B25">
+      <sc-for list="{{ hsteps }}" as="s" hint-placeholder-count="9"><div style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 10px; background: {{ s.bg }}; color: {{ s.ink }}"><span style="display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: {{ s.dotBg }}; color: #0E0E13"><sc-if value="{{ s.done }}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" style="width: 12px; height: 12px; stroke-width: 3"><path d="{{ I.check }}"></path></svg></sc-if></span><span style="flex: 1; font-size: 15px; font-weight: {{ s.fw }}">{{ s.n }}</span><span style="font-size: 12px; color: #9C9CAE">{{ s.tag }}</span></div></sc-for>
+    </div>
+    <span style="flex: 1"></span>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 16px 26px"><span style="font-size: 13px; color: #9C9CAE; text-align: center">{{ hNote }}</span><div style="display: flex; gap: 10px"><button type="button" style="height: 56px; padding: 0 18px; border: 0; border-radius: 16px; background: #26262C; color: #F4F4F6; font: 600 16px Inter, sans-serif; display: flex; align-items: center; gap: 8px"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.skip }}"></path></svg>Skip steps</button><button type="button" style="flex: 1; height: 56px; border: 0; border-radius: 16px; background: #A796FF; color: #0E0E13; font: 800 18px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px">{{ hBtn }}<svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke-width: 2.5"><path d="{{ I.next }}"></path></svg></button></div></div>
+  </div></sc-if>
+
+  <!-- ===================== SHARED PARTS SHEET ===================== -->
+  <sc-if value="{{ k.parts }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; padding: 48px 56px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: baseline; gap: 18px"><span class="hd" style="font-size: 40px">Before &amp; after a scene · shared parts</span><span style="font-size: 18px; color: var(--muted)">Designed once in the game’s look · plain left, Birthday right</span></div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px">
+      <sc-for list="{{ sheets }}" as="sh" hint-placeholder-count="2"><div style="position: relative; overflow: hidden; border-radius: 24px; padding: {{ sh.pad }}; display: flex; flex-direction: column; gap: 24px; {{ sh.vars }}; background: var(--bgCss); color: var(--text)"><div aria-hidden="true" style="position: absolute; inset: 0; background: {{ sh.gfx }}"></div>
+        <div style="position: relative; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted)">Big heading · kicker in colour 2</span><span class="kick" style="font-size: 16px">After the reveal</span><span class="hd" style="font-size: 56px">Who got it right</span></div>
+        <div style="position: relative; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted)">Face with name and points · 4 sizes, shrink with the count</span><div style="display: flex; align-items: flex-end; gap: 26px"><sc-for list="{{ psizes }}" as="f" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span class="av" style="width: {{ f.s }}px; height: {{ f.s }}px; background: {{ f.bg }}; font-size: {{ f.fs }}px; --bg0: var(--bgSolid); --ring: {{ f.ring }}px">{{ f.av }}</span><span style="font-size: {{ f.nf }}px; font-weight: 700">{{ f.name }}</span><span class="pts" style="height: {{ f.ch }}px; padding: 0 {{ f.cp }}px; font-size: {{ f.cf }}px; background: var(--a1); color: var(--onA)">+10</span><span style="font-size: 12px; color: var(--muted)">{{ f.lab }}</span></div></sc-for></div></div>
+        <div style="position: relative; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted)">Points chip</span><div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span class="pts" style="height: 40px; padding: 0 16px; font-size: 20px; background: var(--a1); color: var(--onA)">+10</span><span class="pts" style="height: 40px; padding: 0 16px; font-size: 20px; background: var(--a2); color: #1A1206">+850 · most</span><span class="pts" style="height: 40px; padding: 0 16px; font-size: 20px; background: var(--surface); color: var(--muted)">+0</span><span class="pts" style="height: 40px; padding: 0 16px; font-size: 20px; background: #0EA5E9; color: #04202E">Blue team +40</span><span class="pts" style="height: 52px; padding: 0 24px; font-size: 28px; background: var(--a2); color: #1A1206">3,400</span></div></div>
+        <div style="position: relative; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted)">Round chip · step dots · phone result card</span><div style="display: flex; align-items: center; gap: 12px"><span style="display: flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 16px; font-weight: 700">Round 2 · Music</span><span style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 15px; font-weight: 700">After the reveal<span style="display: flex; gap: 5px"><span style="width: 7px; height: 7px; border-radius: 4px; background: var(--muted)"></span><span style="width: 22px; height: 7px; border-radius: 4px; background: var(--a1)"></span><span style="width: 7px; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 40%, transparent)"></span><span style="width: 7px; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 40%, transparent)"></span></span></span></div>
+        <div class="panel" style="position: relative; display: flex; align-items: center; gap: 14px; padding: 16px; width: 358px; box-sizing: border-box; box-shadow: 0 0 0 2px #22C55E"><span style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #22C55E; color: #052E14"><svg class="i" viewBox="0 0 24 24" style="width: 26px; height: 26px; stroke-width: 2.5"><path d="{{ I.check }}"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span class="hd" style="font-size: 24px">You got it!</span><span style="font-size: 14px; color: var(--muted)">2nd fastest · 2.4 s</span></span><span class="pts" style="height: 36px; padding: 0 14px; font-size: 18px; background: var(--a1); color: var(--onA)">+10</span></div></div>
+      </div></sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; border-radius: 24px; background: #FFFFFF; color: #18181B; font-family: Inter, sans-serif">
+      <div style="display: flex; align-items: baseline; gap: 14px"><span style="font-size: 24px; font-weight: 800">Motion · one sequence</span><span style="font-size: 15px; color: #63636D">The background and graphic stay put between steps of the same side; only the content changes.</span></div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><sc-for list="{{ seq }}" as="s" hint-placeholder-count="9"><span style="display: flex; align-items: center; gap: 8px"><span style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 9px; font-size: 14px; font-weight: 650; background: {{ s.bg }}; color: {{ s.ink }}; box-shadow: {{ s.ring }}">{{ s.n }}</span><sc-if value="{{ s.arrow }}" hint-placeholder-val="{{ true }}"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: #A1A1AA"><path d="{{ I.next }}"></path></svg></sc-if></span></sc-for></div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px"><sc-for list="{{ motion }}" as="m" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 750">{{ m.t }}</span><span style="font-size: 13.5px; line-height: 1.5; color: #52525B">{{ m.d }}</span></div></sc-for></div>
+    </div>
+  </div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"default":"parts"},"surface":{"default":"tv"},"look":{"default":"plain"},"$preview":{"width":1960,"height":1290}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props; const kind = p.kind || 'parts'; const surf = p.surface || 'tv'; const tv = surf === 'tv'; const phone = surf === 'phone'; const host = surf === 'host';
+    const LOOKS = {
+      plain: { bg0: '#0E0E13', bgSolid: '#0E0E13', bgCss: 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', surface: 'rgb(28 27 37 / .92)', text: '#F4F4F6', muted: '#9C9CAE', a1: '#A796FF', onA: '#0E0E13', a2: '#FFC53D', hfont: 'Inter, system-ui, sans-serif' },
+      birthday: { bg0: '#2A0B2C', bgSolid: '#2A0B2C', bgCss: 'radial-gradient(85% 75% at 50% 0%, #6A1A5C 0%, #2A0B2C 72%)', surface: 'rgb(48 12 50 / .88)', text: '#FFF6FB', muted: '#F2B8D8', a1: '#FF4FA0', onA: '#2A0B2C', a2: '#FFD23F', hfont: 'Fredoka, Inter, system-ui, sans-serif' },
+    };
+    const lookKey = p.look || 'plain';
+    const vOf = L => Object.entries(L).map(([a, b]) => '--' + a + ':' + b).join(';');
+    // Birthday round graphic: bunting, balloons, confetti
+    const bday = (w, h) => { const s = Math.min(w, h * 1.6) / 1440; const cols = ['#FF4FA0', '#FFD23F', '#2DD4BF', '#A78BFA', '#FB923C'];
+      let g = ''; const n = Math.round(w / (64 * Math.max(s, .5))); const sag = 22 * s + 4; const bunt = w > 500;
+      const yAt = x => 18 + sag * 4 * (x / w) * (1 - x / w);
+      if (bunt) g += `<path d='M0 18 Q${w / 2} ${18 + sag * 2} ${w} 18' fill='none' stroke='%23FFE7F3' stroke-opacity='.55' stroke-width='2'/>`;
+      for (let i = 0; bunt && i < n; i++) { const x1 = (i + .1) / n * w, x2 = (i + .9) / n * w, xm = (x1 + x2) / 2; const tw = 40 * Math.max(s, .55); g += `<path d='M${x1} ${yAt(x1)} L${x2} ${yAt(x2)} L${xm} ${yAt(xm) + tw}Z' fill='${cols[i % 5].replace('#', '%23')}'/>`; }
+      const bal = (cx, cy, r, c) => `<path d='M${cx} ${cy + r * 1.2} q${-r * .4} ${r} 0 ${r * 2} t0 ${r * 2}' fill='none' stroke='%23FFE7F3' stroke-opacity='.5' stroke-width='1.5'/><ellipse cx='${cx}' cy='${cy}' rx='${r}' ry='${r * 1.2}' fill='${c.replace('#', '%23')}'/><ellipse cx='${cx - r * .35}' cy='${cy - r * .45}' rx='${r * .22}' ry='${r * .32}' fill='white' fill-opacity='.35'/><path d='M${cx - 6} ${cy + r * 1.25} h12 l-6 -9z' fill='${c.replace('#', '%23')}'/>`;
+      const R = 54 * Math.max(s, .5);
+      g += bal(R * 1.3, h - R * 3.2, R, cols[0]) + bal(R * 3, h - R * 2.3, R * .85, cols[1]) + bal(w - R * 1.4, h - R * 3.4, R, cols[3]) + bal(w - R * 3.1, h - R * 2.2, R * .8, cols[2]);
+      let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+      for (let i = 0; i < Math.round(w * h / 9000); i++) { const x = rnd() * w, y = 60 + rnd() * (h - 60); g += `<rect x='${x.toFixed(0)}' y='${y.toFixed(0)}' width='${(5 + rnd() * 5).toFixed(0)}' height='${(3 + rnd() * 3).toFixed(0)}' rx='1' transform='rotate(${(rnd() * 180).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})' fill='${cols[i % 5].replace('#', '%23')}' fill-opacity='.7'/>`; }
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' preserveAspectRatio='xMidYMid slice'%3E${g.replace(/</g, '%3C').replace(/>/g, '%3E')}%3C/svg%3E") center/cover no-repeat`; };
+    const W = kind === 'parts' ? 1960 : tv ? 1440 : 390, H = kind === 'parts' ? 1290 : tv ? 810 : 844;
+    const L = LOOKS[lookKey];
+    const gfx = lookKey === 'birthday' && !host && kind !== 'parts' ? bday(W, H) : '';
+    const I = { zap: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z', crown: 'M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z M5 21h14', help: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01', check: 'M20 6 9 17l-5-5', x: 'M18 6 6 18 M6 6l12 12', skip: 'M5 4 L15 12 L5 20 L5 4Z M19 5L19 19', next: 'M5 12h14 M12 5l7 7-7 7', list: 'M10 12h11 M10 18h11 M10 6h11 M4 10h2 M4 6h1v4 M6 18H4c0-1 2-2 2-3s-1-1.5-2-1', trophy: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2Z' };
+    const KI = { quiz: I.help, writing: 'M12 20h9 M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z', challenge: 'M14.5 17.5 L3 6 L3 3 L6 3 L17.5 14.5 M13 19L19 13 M16 16L20 20 M19 21L21 19 M14.5 6.5 L18 3 L21 3 L21 6 L17.5 9.5 M5 14L9 18 M7 17L4 20 M3 19L5 21' };
+    const NAMES = ['Sam', 'Mila', 'Joris', 'Noor', 'Eva', 'Tom', 'Daan', 'Lotte', 'Bram', 'Sanne', 'Ruben', 'Fleur', 'Jesse', 'Iris', 'Max', 'Anouk', 'Lars', 'Femke', 'Thijs', 'Roos', 'Milan', 'Julia', 'Sem', 'Lieke', 'Finn', 'Esmee', 'Luuk', 'Maud', 'Stijn', 'Yara', 'Gijs', 'Nina', 'Koen', 'Isa', 'Teun', 'Zoë', 'Bas', 'Elif', 'Mees', 'Alexandra-Charlotte'];
+    const COL = ['#3B82F6', '#F59E0B', '#22C55E', '#EC4899', '#8B5CF6', '#14B8A6', '#EA580C', '#0EA5E9', '#DB2777', '#65A30D', '#9333EA', '#0891B2'];
+    const P = NAMES.map((n, i) => ({ name: n, av: n[0], bg: COL[i % COL.length] }));
+    const scene = p.scene || 'quiz';
+    const before = ['title', 'first', 'explain'].includes(kind);
+    const stepsB = ['title', 'first', 'explain'], stepsA = ['right', 'points', 'scores', 'leader'];
+    const list = before ? stepsB : stepsA; const ci = list.indexOf(kind);
+    const dots = list.map((s, i) => ({ w: i === ci ? 22 : 7, c: i === ci ? 'var(--a1)' : i < ci ? 'var(--muted)' : 'color-mix(in srgb, var(--muted) 35%, transparent)' }));
+    const chip = scene === 'minigame' ? 'Round 2 · Pub Quiz Night' : 'Round 2 · Music';
+    const side = before ? 'Before the question' : 'After the reveal';
+    // title
+    const T = { quiz: ['Scene 4 of 12', 'Quiz', 'Get your phones ready'], writing: ['Scene 5 of 12', 'Writing', 'You’ll write your own answer'], challenge: ['Scene 6 of 12', 'Challenge', 'Do it for real · the host judges'], minigame: ['Minigame · scene 7 of 12', 'Tap race', 'Up to 100 points · 15 seconds'] }[scene];
+    const cover = scene === 'minigame' ? '/_blob/7641b4c430d296979b4669e69531f82d' : '';
+    // rows helper
+    const fmt = n => n.toLocaleString('en-US');
+    const totals = [3400, 3080, 2760, 2530, 2210, 1890, 1660, 1340, 1020];
+    const meIdx = 2;
+    const row = (pl, i, o = {}) => ({ rank: o.rank ?? (i + 1), rankC: i === 0 ? 'var(--a2)' : (i < 3 ? 'var(--text)' : 'var(--muted)'), av: pl.av, bg: pl.bg, name: pl.name, team: !!o.team, solo: !o.team, mates: o.mates || null, ptsOn: o.pts != null, pts: o.pts != null ? (o.pts > 0 ? '+' + fmt(o.pts) : '+0') : '', pbg: o.pts == null ? '' : i === 0 && o.pts > 0 ? 'var(--a2)' : o.pts > 0 ? 'var(--a1)' : 'var(--surface)', pink: o.pts == null ? '' : i === 0 && o.pts > 0 ? '#1A1206' : o.pts > 0 ? 'var(--onA)' : 'var(--muted)', totalOn: o.total != null, total: o.total != null ? fmt(o.total) : '', delay: i * 40, ring: o.me ? '0 0 0 2px var(--a1)' : 'none' });
+    let cols = [], colW = 760, rowH = 62, rowGap = 8, rankF = 22, avS = 40, avF = 17, nameF = 22, chipH = 36, chipF = 18, more = '', hKick = side, hTitle = '';
+    let faces = [], faceS = 0, faceW = 0, faceF = 0, fNameF = 0, fChipH = 0, fChipF = 0, fChipP = 0, faceGapX = 40, faceGapY = 28, faceTop = 240, faceInner = 10, ringW = 5, badgeS = 40, showTime = true, nobody = false;
+    let leaders = [], lS = 220, lF = 90, lNameF = 64;
+    let me = null, prows = null, pfaces = null, pmore = '', pSub = '', pLeader = false, pBtn = '';
+    const n = Number(p.n ?? 6); const tie = p.tie === 'true' || p.tie === true; const teams = p.teams === 'true' || p.teams === true;
+    if (kind === 'first') { hTitle = 'Scoreboard'; hKick = 'Before the question'; cols = [{ rows: totals.map((t, i) => row(P[i], i, { total: t })) }]; rowH = 54; colW = 760;
+      me = { icon: I.list, iBg: 'var(--a1)', iInk: 'var(--onA)', big: 'You’re 3rd', small: '2,760 pts · 320 behind Mila', pts: '', ring: '0 0 0 2px var(--a1)' };
+      prows = totals.slice(0, 5).map((t, i) => row(P[i], i, { total: t, me: i === meIdx })); pSub = 'Top 5 of 9'; }
+    if (kind === 'explain') { hTitle = 'How it works'; hKick = 'Quiz · Q4'; }
+    if (kind === 'scores') { hTitle = 'Scoreboard'; hKick = 'After round 4'; cols = [{ rows: totals.map((t, i) => row(P[i], i, { total: t, pts: [850, 820, 0, 760, 700, 640, 0, 600, 0][i] })) }]; rowH = 54; colW = 760; chipH = 30; chipF = 15; }
+    if (kind === 'right') { hTitle = n === 0 ? 'Who got it right' : n === 1 ? 'Only one got it right' : 'Who got it right'; hKick = n ? (n + (n === 1 ? ' player' : ' players') + ' · fastest first') : 'After the reveal';
+      const shown = n > 12 ? 12 : n; faces = P.slice(0, shown).map((pl, i) => ({ ...pl, pts: '+' + (n === 1 ? 10 : Math.max(4, 10 - Math.floor(i / 2))), t: (1.8 + i * .6).toFixed(1) + ' s', first: i === 0, delay: i * 40, ringC: i === 0 ? 'var(--a2)' : 'var(--bg0)' }));
+      if (n === 1) { faceS = 200; faceW = 320; faceF = 84; fNameF = 40; fChipH = 52; fChipF = 28; fChipP = 22; faceTop = 250; ringW = 7; badgeS = 56; }
+      else if (n <= 8) { faceS = 132; faceW = 170; faceF = 54; fNameF = 24; fChipH = 40; fChipF = 20; fChipP = 16; faceTop = 300; badgeS = 44; }
+      else { faceS = 92; faceW = 140; faceF = 38; fNameF = 19; fChipH = 32; fChipF = 16; fChipP = 12; faceTop = 222; faceGapX = 26; faceGapY = 22; ringW = 4; badgeS = 34; faceInner = 6; }
+      if (n === 0) nobody = true;
+      if (n > 12) more = 'and ' + (n - 12) + ' more got it right';
+      const miss = p.me === 'miss';
+      me = miss ? { icon: I.x, iBg: '#EF4444', iInk: '#fff', big: 'Not this time', small: 'The answer was Canberra', pts: '', ring: 'none' } : { icon: I.check, iBg: '#22C55E', iInk: '#052E14', big: 'You got it!', small: '2nd fastest · 2.4 s', pts: '+10', pbg: 'var(--a1)', pink: 'var(--onA)', ring: '0 0 0 2px #22C55E' };
+      if (n === 0) me = { icon: I.x, iBg: '#EF4444', iInk: '#fff', big: 'Nobody got it', small: 'The answer was Canberra', pts: '', ring: 'none' };
+      pfaces = n ? P.slice(0, Math.min(n, 10)).map(pl => ({ ...pl })) : null; pmore = n > 10 ? 'and ' + (n - 10) + ' more' : ''; pSub = n ? n + ' got it right' : ''; }
+    if (kind === 'points') { hTitle = 'Points this round'; hKick = teams ? 'Team game · points go to the teams' : 'Quiz · Q4';
+      if (teams) { const TM = [['Blue team', '#0EA5E9', 40, [0, 3, 6]], ['Pink team', '#EC4899', 30, [1, 4, 7, 9]], ['Green team', '#22C55E', 10, [2, 5]], ['Gold team', '#F59E0B', 0, [8, 10, 11]]];
+        cols = [{ rows: TM.map(([nm, c, pt, m], i) => row({ name: nm, av: '', bg: c }, i, { pts: pt, team: true, mates: m.map(k => ({ av: P[k].av, bg: P[k].bg })) })) }]; rowH = 76; nameF = 26; avS = 44; chipH = 44; chipF = 22;
+        me = { icon: I.check, iBg: '#0EA5E9', iInk: '#04202E', big: 'Blue team +40', small: 'You helped: 1 of 3 right answers', pts: '', ring: '0 0 0 2px #0EA5E9' };
+        prows = TM.map(([nm, c, pt], i) => row({ name: nm, av: '', bg: c }, i, { pts: pt, team: true, me: i === 0 })); }
+      else if (n <= 3) { cols = [{ rows: P.slice(0, 3).map((pl, i) => row(pl, i, { pts: [850, 600, 0][i] })) }]; rowH = 96; nameF = 32; avS = 60; avF = 24; rankF = 30; chipH = 52; chipF = 26; rowGap = 14;
+        me = { icon: I.check, iBg: '#22C55E', iInk: '#052E14', big: '+600 this round', small: '2nd of 3 this round', pts: '', ring: '0 0 0 2px var(--a1)' };
+        prows = P.slice(0, 3).map((pl, i) => row(pl, i, { pts: [850, 600, 0][i], me: i === 1 })); }
+      else { const pts = P.map((_, i) => Math.max(0, 900 - i * 34 - (i > 24 ? 900 : 0))); cols = [0, 1].map(c => ({ rows: P.slice(c * 9, c * 9 + 9).map((pl, j) => row(pl, c * 9 + j, { pts: pts[c * 9 + j] })) })); colW = 560; rowH = 46; rowGap = 6; nameF = 18; avS = 30; avF = 13; rankF = 16; chipH = 30; chipF = 15; more = 'and 22 more · everyone sees their own on their phone';
+        me = { icon: I.check, iBg: '#22C55E', iInk: '#052E14', big: '+798 this round', small: '4th this round of 40', pts: '', ring: '0 0 0 2px var(--a1)' };
+        prows = P.slice(0, 5).map((pl, i) => row(pl, i, { pts: pts[i], me: i === 3 })); pmore = 'and 35 more'; }
+      pSub = 'This round'; }
+    if (kind === 'leader') { hTitle = tie ? 'Tied for first' : 'In the lead'; hKick = 'After round 4';
+      leaders = (tie ? [[0, '3,400', 'Tied · +850 this round'], [1, '3,400', 'Tied · +820 this round']] : [[0, '3,400 pts', '+850 this round · 320 ahead of Mila']]).map(([k, t, s], i) => ({ ...P[k], total: t, sub: s, delay: i * 120 }));
+      if (tie) { lS = 180; lF = 74; lNameF = 56; }
+      const meLead = p.me === 'leader';
+      me = meLead ? { icon: I.trophy, iBg: 'var(--a2)', iInk: '#1A1206', big: 'You’re in the lead!', small: '3,400 pts · 320 ahead', pts: '', ring: '0 0 0 2px var(--a2)' } : { icon: I.list, iBg: 'var(--a1)', iInk: 'var(--onA)', big: 'You’re 3rd', small: '2,760 pts · 640 behind the lead', pts: '', ring: 'none' };
+      pLeader = true; }
+    // host
+    const ALL = [['Title card', 'Before'], ['Scoreboard first', 'Before'], ['How it works', 'Before'], ['Question', ''], ['Reveal', ''], ['Who got it right', 'After'], ['Points this round', 'After'], ['Scoreboard', 'After'], ['Leader', 'After']];
+    const hstep = p.step || 'Who got it right'; const hi = ALL.findIndex(a => a[0] === hstep);
+    const hsteps = ALL.map(([s, tag], i) => ({ n: s, tag: i === hi ? 'On screen' : tag, done: i < hi, bg: i === hi ? 'rgb(167 150 255 / .16)' : 'transparent', ink: i < hi ? '#9C9CAE' : '#F4F4F6', fw: i === hi ? 750 : 500, dotBg: i < hi ? '#9C9CAE' : i === hi ? '#A796FF' : '#34343C' }));
+    const hBtn = hstep === 'How it works' ? 'Start the round' : 'Next';
+    const hNote = hstep === 'How it works' ? '6 of 9 tapped Got it! · Start the round starts the timer' : 'Next shows ' + (ALL[hi + 1] ? ALL[hi + 1][0] : 'the next scene') + ' on every screen';
+    // parts
+    const sheets = ['plain', 'birthday'].map(k => ({ vars: vOf(LOOKS[k]), gfx: k === 'birthday' ? bday(940, 760) : 'none', pad: k === 'birthday' ? '84px 34px 34px' : '34px' }));
+    const psizes = [[200, 84, 7, 'Sam', 34, 52, 26, 22, '1 player'], [132, 54, 5, 'Mila', 22, 40, 20, 16, '2 to 8'], [92, 38, 4, 'Joris', 18, 32, 16, 12, '9 or more'], [44, 16, 0, 'Noor', 12, 24, 12, 8, 'phone']].map(([s, fs, ring, name, nf, ch, cf, cp, lab], i) => ({ s, fs, ring, name, nf, ch, cf, cp, lab, av: name[0], bg: COL[i] }));
+    const seq = ['Title card', 'Scoreboard first', 'How it works', 'Question', 'Reveal', 'Who got it right', 'Points this round', 'Scoreboard', 'Leader'].map((s, i, a) => ({ n: s, arrow: i < a.length - 1, bg: [3, 4].includes(i) ? '#F4F4F5' : i < 3 ? '#EFEBFF' : '#FDE7F3', ink: [3, 4].includes(i) ? '#71717A' : i < 3 ? '#5638C9' : '#9D174D', ring: [3, 4].includes(i) ? 'inset 0 0 0 1px #E4E4E7' : 'none' }));
+    const motion = [['Enter', 'The heading rises 24 px and fades in (280 ms, standard curve). Rows and faces follow 40 ms apart; faces and chips pop from 60% with a small bounce.'], ['Leave', 'Content lifts 16 px and fades (180 ms) while the next step enters, so there is never a blank frame. Background and graphic stay; from the before side to the after side the look crossfades (400 ms).'], ['Numbers', 'Points chips count up from 0 (600 ms). On Scoreboard the rows slide to their new places after the totals count. The leader’s crown drops in last with one confetti burst in the look’s two colours.'], ['Phones · reduced motion', 'Phones change on the same Next; the result card pops in with a light buzz. With reduced motion every step simply crossfades (200 ms) and counts jump to the final number.']].map(([t, d]) => ({ t, d }));
+    const k = { title: kind === 'title', explain: kind === 'explain', list: ['first', 'points', 'scores'].includes(kind), right: kind === 'right', leader: kind === 'leader', parts: kind === 'parts' };
+    return { vars: vOf(L), W, H, gfx, I, tv: tv && kind !== 'parts', phone: phone && kind !== 'parts', host, k, chip, side, dots,
+      cover, noCover: !cover, kindIcon: KI[scene] || I.help, tKick: T[0], tTitle: T[1], tSub: T[2], tSize: T[1].length > 8 ? 150 : 170, tSizeP: T[1].length > 8 ? 52 : 60,
+      head: kind !== 'title' && kind !== 'parts', hKick, hTitle, cols, colW, rowH, rowGap, rankF, avS, avF, nameF, chipH, chipF, more,
+      faces, faceS, faceW, faceF, fNameF, fChipH, fChipF, fChipP, faceGapX, faceGapY, faceTop, faceInner, ringW, badgeS, showTime: n <= 8, nobody,
+      leaders, lS, lF, lNameF, me, prows, pfaces, pmore, pSub, pLeader, pBtn, pHead: kind !== 'title',
+      hsteps, hBtn, hNote, sheets, psizes, seq, motion };
+  }
+}
+</script>
+</body>
+</html>

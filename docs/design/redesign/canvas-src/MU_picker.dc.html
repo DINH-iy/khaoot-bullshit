@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>4 · Library picker (Add a track, From the library…) · desktop + phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 6310px; height: 936px; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; gap: 40px; align-items: flex-start; background: #FAFAFA"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Grouped by folder · one playing</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="picker" state="many" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Loading</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="picker" state="loading" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Failed</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="picker" state="failed" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">No results</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="picker" state="empty" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Phone</div><div style="width: 390px; height: 844px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="picker" surface="phone" hint-size="390px,844px"></dc-import></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":6310,"height":936}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

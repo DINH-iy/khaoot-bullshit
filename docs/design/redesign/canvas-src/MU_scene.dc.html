@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2 · Scene’s Music tab (side panel) · desktop + phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 3220px; height: 936px; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; gap: 40px; align-items: flex-start; background: #FAFAFA"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Background music</div><div style="width: 360px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" state="background" hint-size="360px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Its own song · playing</div><div style="width: 360px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" state="own" hint-size="360px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Own song · random from a folder</div><div style="width: 360px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" state="folder" hint-size="360px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Quieter</div><div style="width: 360px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" state="quieter" hint-size="360px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Silence</div><div style="width: 360px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" state="silence" hint-size="360px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Dark · own song</div><div style="width: 360px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" state="own" dark="true" hint-size="360px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Phone · own song</div><div style="width: 390px; height: 844px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" surface="phone" state="own" hint-size="390px,844px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Phone · random from a folder</div><div style="width: 390px; height: 844px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="Music" kind="scene" surface="phone" state="folder" hint-size="390px,844px"></dc-import></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3220,"height":936}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
