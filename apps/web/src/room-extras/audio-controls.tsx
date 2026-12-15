@@ -54,7 +54,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
 }) {
   const t = useTexts('audio-controls');
   const mx = useTexts('mixer');
-  const cueIcons = { open: 'party-popper', tick: 'timer', end: 'flag', reveal: 'eye', winner: 'trophy' } as const;
+  const cueIcons = { open: 'party-popper', tick: 'timer', end: 'flag', reveal: 'eye', winner: 'trophy', scores: 'drum' } as const;
   const seq = useTexts('music-timeline');
   const s = useTexts('sounds');
   const id = useId();
@@ -65,7 +65,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<'uploadCueFailed' | 'uploadCueUnsupported' | 'uploadCuePermission'>();
   const options = ['default', 'off', 'percussion', ...BUILTIN_SOUNDS] as const;
-  const fields = [['open', 'openSound'], ['tick', 'tick'], ['end', 'endSound'], ['reveal', 'revealSound'], ['winner', 'winner']] as const;
+  const fields = [['open', 'openSound'], ['tick', 'tick'], ['end', 'endSound'], ['reveal', 'revealSound'], ['scores', 'scoresSound'], ['winner', 'winner']] as const;
   const uploads = new Map(Object.values(value ?? {}).flatMap(sound => typeof sound === 'object' && sound.kind === 'media' ? [[sound.id, sound] as const] : []));
   const folderNames = [...new Set([...Object.keys(folders), ...Object.values(value ?? {}).flatMap(sound => typeof sound === 'object' && sound.kind === 'folder' ? [sound.folder] : [])])]
     .sort((a, b) => a.localeCompare(b));
@@ -108,7 +108,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
               const next = options.find(option => option === choice) ?? uploads.get(choice);
               if (next) onChange({ ...value, [cue]: next });
             }}>
-              <option value="default">{inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : cue === 'open' ? 'off' : 'standard')}</option>
+              <option value="default">{inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : cue === 'open' || cue === 'scores' ? 'off' : 'standard')}</option>
               <option value="off">{t('off')}</option>
               <option value="percussion">{t('percussion')}</option>
               {BUILTIN_SOUNDS.map(sound => <option value={sound} key={sound}>{s(sound)}</option>)}

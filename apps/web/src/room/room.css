@@ -1064,3 +1064,11 @@
   .room .lobby-games-grid button { transition: transform 100ms cubic-bezier(.2, .8, .2, 1); }
   .room .lobby-games-grid button:active { transform: scale(.97); }
 }
+
+/* The scoreboard waiting for its sound (the Scoreboard moment, score-hold.ts): a drum that beats with it, then the rows. */
+.room .score-hold { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 40vh; color: var(--r-text, inherit); text-align: center; }
+.room .score-hold p { margin: 0; font-family: var(--r-heading-font, inherit); font-size: clamp(22px, 4vw, 56px); font-weight: 800; }
+.room .score-hold-drum { display: grid; place-items: center; width: clamp(72px, 9vw, 128px); aspect-ratio: 1; border-radius: 50%; background: var(--r-accent, #a796ff); color: var(--r-accent-ink, #0e0e13); animation: score-hold-beat 100ms ease-in-out infinite alternate; }
+.room .score-hold-drum svg { width: 55%; height: 55%; }
+@keyframes score-hold-beat { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.06) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .room .score-hold-drum { animation: none; } }

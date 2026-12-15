@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { COUNTDOWN_SOUND_SECONDS, countdownTicks, type EventCueSettings, type RoomSnapshot } from '@party/contracts';
 import { playEventCue } from './sounds.js';
+import { scoreboardKey, scoresCue } from './score-hold.js';
 
 /**
  * The shared screen's short cues (on the host's screen without one), when the room allows them: a tick for each
  * of a round's last five seconds (a sound of the author's own plays once over the last three, countdownTicks), a gong when it closes, a chime at the reveal (brighter when there is a right
- * answer), and a fanfare when the game ends; a scene's start plays a sound only when one is chosen. A scene's own
+ * answer), and a fanfare when the game ends; a scene's start and a scoreboard coming up (score-hold.ts) play a sound
+ * only when one is chosen. A scene's own
  * choice (its Music tab) replaces the game's for that moment; a folder plays one of its sounds at random.
  * Each plays once; nothing plays while the room is paused.
  */
@@ -31,6 +33,13 @@ export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: nu
     if (on && before.game !== undefined && before.game !== 'FINISHED' && status === 'FINISHED') playEventCue('winner', cues.winner, list);
     seen.current = { ...before, stage: stage?.id, status: stage?.status, revealed: stage?.revealed ?? false, game: status };
   }, [on, reveal, cues.open, cues.end, cues.winner, stage?.id, stage?.status, stage?.revealed, state.view.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A scoreboard coming up (a Scoreboard scene, the Scoreboard step): its sound, while the scoreboard waits for it.
+  const board = scoreboardKey(stage); const scores = scoresCue(state);
+  const lastBoard = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const first = lastBoard.current === undefined; const changed = lastBoard.current !== board; lastBoard.current = board;
+    if (on && !first && changed && board && state.view.status === 'RUNNING' && scores && scores !== 'default' && scores !== 'off') playEventCue('scores', scores, folderList.current);
+  }, [board]); // eslint-disable-line react-hooks/exhaustive-deps
   // The last five seconds of a running round: a tick each second, or the chosen sound once from three seconds before the end.
   const ticks = countdownTicks(cues.tick);
   useEffect(() => {

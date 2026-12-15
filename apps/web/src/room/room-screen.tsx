@@ -15,6 +15,7 @@ import { HostInviteCard, HostLobbyChecks } from './host-lobby.js';
 import { StageTimer, useRemaining } from './stage-timer.js';
 import { RoundBackdropLayer, RoundCard, RoundIntro, useRoundCard } from './round-card.js';
 import { SceneStepCard, scoreboardStep, StepChips } from './scene-step.js';
+import { useScoreHold } from '../room-extras/score-hold.js';
 import { ConnectionMenu, FloatingScores, HostDialog, Popover, RoundBar } from './room-chrome.js';
 import { Icon } from '../presentation/icons.js';
 import { AnswerInput, draftValue, emptyDraft } from './answer-input.js';
@@ -363,6 +364,8 @@ export function RoomScreen() {
   // The host put the scores on screen between rounds (decision 14): the scoreboard instead of the round, until Next.
   const scoresNow = Boolean(state?.settings.scoresShown && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')) || scoreboardStep(sceneStep);
   // …and when they come off again, the round fades back in (the scoreboard fades in by itself).
+  // A sound before the scoreboard (the Scoreboard moment): the scoreboard waits until it has built up (score-hold.ts).
+  const scoresHeld = useScoreHold(state);
   const [scoresBack, setScoresBack] = useState(false); const hadScores = useRef(scoresNow);
   useEffect(() => {
     const left = hadScores.current && !scoresNow; hadScores.current = scoresNow; setScoresBack(left);
@@ -791,7 +794,9 @@ export function RoomScreen() {
     {/* Phones keep the scores one tap away (the dock). The shared screen shows them with the results of a round, at scoreboard scenes and at the end: nothing it does not need. */}
     {/* At the end a phone shows its own result and the awards (board RPhone_finale); the final scores are behind Scores in the dock. */}
     {screenLike && stage && scoreboardStep(sceneStep) && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
-    {scoreMoment && canSeeScores && !(role === 'player' && finaleShown(state) && !state.arcade) && <div ref={scoresRef}><Scoreboard state={state} disabled={disabled} send={command}
+    {scoreMoment && canSeeScores && scoresHeld && <div className="score-hold" role="status"><span className="score-hold-drum" aria-hidden="true"><Icon name="drum" /></span>
+      <p>{translate('room-extras', 'scoreHold')}</p></div>}
+    {scoreMoment && canSeeScores && !scoresHeld && !(role === 'player' && finaleShown(state) && !state.arcade) && <div ref={scoresRef}><Scoreboard state={state} disabled={disabled} send={command}
       onScreen={screenLike && scoresNow} correct={!hostLayout}
       reactions={scoreBubbles && role !== 'player' && state.settings.reactions ? room.reactions : undefined} /></div>}
     {state.view.status === 'FINISHED' && role === 'player' && !state.arcade && <div className="actions"><LeaveRoom /></div>}

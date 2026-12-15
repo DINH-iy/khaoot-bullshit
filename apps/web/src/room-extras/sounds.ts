@@ -89,7 +89,7 @@ export type CueFolders = Record<string, { id: string; url: string }[]> | undefin
  * EVENT_CUE_MAX_SECONDS (the countdown's own sound at most its last COUNTDOWN_SOUND_SECONDS); a folder plays one of its
  * sounds at random.
  */
-export function playEventCue(cue: EventCue | 'open', choice: EventCueSettings[keyof EventCueSettings], folders?: CueFolders) {
+export function playEventCue(cue: EventCue | 'open' | 'scores', choice: EventCueSettings[keyof EventCueSettings], folders?: CueFolders) {
   const most = cue === 'tick' ? COUNTDOWN_SOUND_SECONDS : EVENT_CUE_MAX_SECONDS;
   if (typeof choice === 'object') {
     if (choice.kind === 'folder') {
@@ -104,7 +104,7 @@ export function playEventCue(cue: EventCue | 'open', choice: EventCueSettings[ke
     case 'off': return;
     case 'percussion': return playCue('percussion');
     case undefined:
-    case 'default': if (cue !== 'open') playCue(cue); return;
+    case 'default': if (cue !== 'open' && cue !== 'scores') playCue(cue); return;
     default: playSound({ kind: 'builtin', name: choice });
   }
 }

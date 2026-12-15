@@ -882,6 +882,9 @@
       "de": "Szenentitel",
       "ro": "Melodia scenei"
     },
+    "audio-controls.scoresSound": {
+      "en": "Before the scoreboard"
+    },
     "audio-controls.seconds": {
       "en": "Seconds",
       "nl": "Seconden",
@@ -24782,6 +24785,9 @@
     "mixer.cue.reveal": {
       "en": "Reveal"
     },
+    "mixer.cue.scores": {
+      "en": "Scoreboard"
+    },
     "mixer.cue.tick": {
       "en": "Countdown"
     },
@@ -28576,6 +28582,9 @@
       "nl": "Scan om mee te doen in kamer {code}",
       "de": "Scannen, um Raum {code} beizutreten",
       "ro": "Scanează ca să intri în camera {code}"
+    },
+    "room-extras.scoreHold": {
+      "en": "And the scores are…"
     },
     "room-extras.seatDenied": {
       "en": "The host turned down this request.",

@@ -155,11 +155,15 @@ export type EventCueChoice = z.infer<typeof EventCueChoiceSchema>;
  */
 export const COUNTDOWN_SOUND_SECONDS = 3;
 export const countdownTicks = (choice: EventCueChoice | undefined) => choice === undefined || choice === 'default' || choice === 'percussion';
-/** The moments: `open` the scene starts, `tick` each of a round's last five seconds, `end` the answers close, `reveal`, `winner` the game ends. */
-export const EVENT_CUE_MOMENTS = ['open', 'tick', 'end', 'reveal', 'winner'] as const;
+/**
+ * The moments: `open` the scene starts, `tick` each of a round's last five seconds, `end` the answers close, `reveal`,
+ * `winner` the game ends, `scores` before a scoreboard shows (a Scoreboard scene or the Scoreboard step after a reveal;
+ * silent unless chosen, and the scoreboard waits for it, owner 15 Dec 2026).
+ */
+export const EVENT_CUE_MOMENTS = ['open', 'tick', 'end', 'reveal', 'winner', 'scores'] as const;
 export const EventCueSettingsSchema = z.object({
   open: EventCueChoiceSchema.optional(), tick: EventCueChoiceSchema.optional(), end: EventCueChoiceSchema.optional(),
-  reveal: EventCueChoiceSchema.optional(), winner: EventCueChoiceSchema.optional(),
+  reveal: EventCueChoiceSchema.optional(), winner: EventCueChoiceSchema.optional(), scores: EventCueChoiceSchema.optional(),
 }).strict();
 export type EventCueSettings = z.infer<typeof EventCueSettingsSchema>;
 export const SCENE_MUSIC_MODES = ['keep', 'play', 'quiet', 'stop'] as const;
