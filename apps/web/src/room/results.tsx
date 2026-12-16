@@ -26,6 +26,7 @@ const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => 
 import { defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
 import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
+import { LookText } from '../presentation/look-text.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
@@ -238,7 +239,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
         and on phones when no screen is watching (an arcade round), since nobody else shows them. */}
     {!(upload && !reveal.teamAwards.length) && <PointsFold folded={!verdict && !ownPoints && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
       {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><ul className="plain-list">{reveal.teamAwards.map(award => <li key={award.teamId}>{teamName(state, award.teamId)} · {formatPoints(award.amountMilli)}</li>)}</ul></>}
-      {stage.input?.kind !== 'media' && <h4>{t('results.points')}</h4>}
+      {stage.input?.kind !== 'media' && <h4><LookText k="results.points" /></h4>}
       {/* Shared screen (board RTv_points): every player in a row, the round's points on the right, most first. */}
       {stage.input?.kind === 'media' ? null : state.role === 'display' && (reveal.awards.length || state.players.length) ? <ol key={stage.id} className="scoreboard sb sb-points">{[...state.players.map(player => ({ id: player.id, milli: BigInt(reveal.awards.find(award => award.playerId === player.id)?.amountMilli ?? '0') })),
           ...reveal.awards.filter(award => !state.players.some(player => player.id === award.playerId)).map(award => ({ id: award.playerId, milli: BigInt(award.amountMilli) }))]

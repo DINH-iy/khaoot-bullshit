@@ -11,7 +11,9 @@ import { useSmallTexts } from './small-texts.js';
 import { fitSteps, suggestFit, type FitTarget } from './suggest-fit.js';
 import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { MAX_CUSTOM_SLIDES, MAX_SCENE_TEXT_BOXES, MAX_SLIDE_IMAGES, type DefinitionIssue, type EditorPeer } from '@party/contracts';
+import { MAX_CUSTOM_SLIDES, MAX_SCENE_TEXT_BOXES, MAX_SLIDE_IMAGES, type DefinitionIssue, type EditorPeer, type TextKey } from '@party/contracts';
+import { LookTextEdit } from '../../presentation/look-text.js';
+import { layerOf, withLayer } from '../look/layer.js';
 import { peersOn, PeerTags } from '../live/presence.js';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import { sceneTextBoxes, setSceneTextBoxes, type SceneContentTarget } from './text-edits.js';
@@ -303,6 +305,12 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   };
   // The author's own step: Add text and Add a picture in its panel put them in the middle of its slide, selected.
   // The chosen step's heading and line, typed on the canvas (How it works has a heading only).
+  // A game text typed on the canvas (look-text.tsx) becomes the game's own words; emptied, the standard one again.
+  const typeGameText = readOnly ? null : (key: TextKey, value: string | undefined) => {
+    const layer = layerOf(definition, { kind: 'game' }); const texts = { ...layer.texts };
+    if (value) texts[key] = value; else delete texts[key];
+    onChange(withLayer(definition, { kind: 'game' }, { ...layer, texts }), `game-text:${key}`);
+  };
   const stepText = ownStep && rawPart && !readOnly ? (part: 'heading' | 'line', shown: string) => ownStep.name === 'explain' && part === 'line' ? shown
     : <StepWords key={`${stepId(ownStep)}:${part}`} shown={shown} own={ownOf(rawPart, ownStep)[part]} readOnly={Boolean(readOnly)}
       label={translate('scene-steps', part === 'heading' ? 'ownHeading' : 'ownLine')} max={part === 'line' ? 120 : ownStep.name === 'title' ? 40 : 60}
@@ -668,7 +676,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       <PlaceholderFillContext.Provider value={example && current.stages[index] ? exampleFill(exampleTexts(definition, current.stages[index]!), fieldsOf(definition),
         canvasDevice === 'phone' ? { me: 'Bo', myTeam: 'Red' } : { me: roomText('placeholderEveryone'), myTeam: roomText('placeholderEveryTeam') },
         unknownGames(definition, exampleTexts(definition, current.stages[index]!))) : null}>
-      <PlaceholderExampleContext.Provider value={example}><LonePlaceholderContext.Provider value={loneExamples(definition, current.key)}>
+      <PlaceholderExampleContext.Provider value={example}><LonePlaceholderContext.Provider value={loneExamples(definition, current.key)}><LookTextEdit.Provider value={canvasDevice === 'sharedScreen' && !example ? typeGameText : null}>
       {!live && shownStep && !ownStep ? <FitWidth on={phone && canvasDevice === 'sharedScreen'}><StepPreview previewing={Boolean(stepHover && rawPart && !hasStep(rawPart, stepHover))} key={`${scenePart}:${stepId(shownStep)}:${canvasDevice}`} definition={definition} node={current} index={index} step={shownStep} device={canvasDevice} /></FitWidth>
       : live && current.stages[index] ? <GamePreview nodeKey={current.key} stageKey={current.stages[index]!.key} device={canvasDevice} definition={definition}
         start={d.previewRoom} openBench={() => { if (!d.busy) d.tryOnBench(current.key, current.stages[index]!.key); }}
@@ -684,7 +692,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         canvas={canvasDevice === 'sharedScreen' && !phone && !example ? {
           readOnly, selectedText: canvasText, selectText, selectedImage, selectImage, selectedAnswer, selectedAnswers, selectAnswer, selectedMedia, selectMedia, editMedia: () => editMedia(true), edit: editPart,
         } : undefined} /></FitWidth>}
-      </LonePlaceholderContext.Provider></PlaceholderExampleContext.Provider></PlaceholderFillContext.Provider>
+      </LookTextEdit.Provider></LonePlaceholderContext.Provider></PlaceholderExampleContext.Provider></PlaceholderFillContext.Provider>
       {hasSteps && !live && rawPart && <StepStrip key={scenePart} stage={rawPart} sceneName={currentText.banner || currentText.title} sceneLine={partLabel(definition, rawPart)}
         sceneIcon={sceneIcon(currentText.kind, currentText.input)} selected={chosenStep} select={selectStep} add={addStep} remove={removeStep} preview={setStepHover}
         thumb={step => <StepPreview definition={definition} node={current} index={index} step={step} device="sharedScreen" thumb />} phone={phone} readOnly={readOnly}

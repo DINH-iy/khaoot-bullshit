@@ -60,6 +60,7 @@ import { ScenePractice } from './scene-practice.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
 import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
+import { LookText } from '../../presentation/look-text.js';
 import { CanvasText } from './fields/text-boxes.js';
 import { hasSlideTimer, placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneCaptainsPlacement, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
 import { CanvasToolbar } from './fields/canvas-toolbar.js';
@@ -314,7 +315,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   // The captains line (a captains' round): its words are the game's own text; dragged, it gets its own place (owner, 16 Dec 2026).
   const captainsPlacement = sceneCaptainsPlacement(stage);
   const captainsShown = questionStage && !moment && gameTeams?.answers === 'captain';
-  const captainsHint = <p className="q-captains-hint canvas-captains-hint"><Icon name="crown" size={16} />{look.text('answer.captainsOnly')}</p>;
+  const captainsHint = <p className="q-captains-hint canvas-captains-hint"><Icon name="crown" size={16} /><LookContext.Provider value={look}><LookText k="answer.captainsOnly" /></LookContext.Provider></p>;
   const editableCaptains = canvas && !canvas.readOnly && <TextBoxHandles boxKey="captains" label={fields('captainsLine')} className="canvas-captains-box"
     placement={captainsPlacement} lines={undefined} resizeLines={false} resizable={false} rotation={captainsPlacement?.rotation}
     selected={canvas.selectedText === 'captains' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('captains')}

@@ -76,3 +76,32 @@ test('a scene’s phones show their own title, text and button, in the editor an
   await phone.getByRole('radio', { name: /Canberra/ }).first().check({ force: true }).catch(() => phone.getByText('Canberra').first().click());
   await expect(phone.getByRole('button', { name: 'Lock it in' })).toBeVisible();
 });
+
+// Every text the game shows is typed where it shows (owner, 16 Dec 2026): on the results screen “Points this round” is
+// typed over on the canvas and becomes the game's own words, which the room then shows.
+test('a game text on the results screen is typed in place and saved as the game’s own words', async ({ page, baseURL }, testInfo) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'A desktop editor.');
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID();
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const text = JSON.stringify({ title: `Typed ${Date.now()}`, scenes: [{ id: 'wrap', type: 'challenge', question: 'Wrap a present!', maxPoints: 3 }] });
+  expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const canvas = page.locator('.scene-canvas');
+  await expect(canvas).toBeVisible();
+  await page.getByRole('button', { name: 'Reveal', exact: true }).click();
+  const field = canvas.getByRole('textbox', { name: 'Points this round' });
+  await field.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Punten deze ronde');
+  await page.keyboard.press('Enter');
+  await expect(canvas.getByText('Punten deze ronde')).toBeVisible();
+  await canvas.screenshot({ path: testInfo.outputPath('typed-results.png') });
+  await expect(async () => {
+    const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;
+    expect(draft.definition.presentation?.texts?.['results.points']).toBe('Punten deze ronde');
+  }).toPass({ timeout: 10_000 });
+});

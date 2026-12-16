@@ -80,7 +80,7 @@ export function PointsResultsPreview({ stage, prompt, gameTitle, part }: { stage
   const board = answer?.kind === 'number';
   return <>
     <div className="canvas-question-head q-screen-head" aria-hidden="true"><p className="q-screen-chip">{questionLabel(roomStage, gameTitle)}</p></div>
-    <div className={`canvas-moment${board ? '' : ' ch-moment'}`} data-results="" aria-hidden="true" inert><h2 className="canvas-moment-heading">{prompt}</h2>
+    <div className={`canvas-moment${board ? '' : ' ch-moment'}`} data-results="" data-sample=""><h2 className="canvas-moment-heading">{prompt}</h2>
       <div className="canvas-moment-body"><StageResults state={sampleState} stage={roomStage} board={board} /></div></div>
   </>;
 }
@@ -130,7 +130,7 @@ export function CardsScreenPreview({ stage, gameTitle, part }: { stage: Record<s
     : <span className="canvas-sample-upload" aria-hidden="true"><Icon name={index === 1 ? 'clapperboard' : 'image'} size={48} /></span>;
   const meta = ['+3', '+2', '+1'];
   const tiles = SAMPLE.map((player, index) => ({ key: player.id, name: player.displayName, playerId: player.id, meta: meta[index]!, content: content(index) }));
-  return <div className="canvas-moment canvas-cards" data-results="" aria-hidden="true" inert>
+  return <div className="canvas-moment canvas-cards" data-results="" data-sample="">
     {stage['resultCards'] !== undefined
       ? <ResultCardBoard state={sampleState} stage={roomStage} offset={0} title={title} entries={tiles.map(tile => ({ ...tile, by: drawing ? 'drawnBy' as const : 'sentBy' as const }))} />
       : <GalleryBoard state={sampleState} title={title} tiles={tiles} />}
@@ -151,7 +151,7 @@ export function ResultsScreenPreview({ stage, prompt, options, gameTitle, part }
     eligibleCount: SAMPLE.length, submittedCount: SAMPLE.length, revealed: true, ...partOf(part) } as unknown as RoomStage;
   return <>
     <div className="canvas-question-head q-screen-head" aria-hidden="true"><p className="q-screen-chip">{questionLabel(roomStage, gameTitle)}</p></div>
-    <div className="canvas-moment" data-results="" aria-hidden="true" inert><h2 className="canvas-moment-heading">{prompt}</h2>
+    <div className="canvas-moment" data-results="" data-sample=""><h2 className="canvas-moment-heading">{prompt}</h2>
       <RevealTiles state={sampleState} stage={roomStage} answer={{ kind: 'choice', correctChoiceKey: right, counts, ...(right ? { correctIds: [SAMPLE[0]!.id, SAMPLE[1]!.id] } : {}) }} /></div>
   </>;
 }

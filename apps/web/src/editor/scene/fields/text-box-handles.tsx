@@ -14,7 +14,7 @@ const textLines = (value: number) => Math.min(MAX_SCENE_TEXT_LINES, Math.max(1, 
 function measureBox(element: HTMLElement) {
   const slide = element.closest<HTMLElement>('.tv-screen');
   const layer = slide?.querySelector<HTMLElement>(':scope > .scene-slide-text-layer');
-  const field = element.querySelector<HTMLElement>('textarea, .timer, .round-part, .q-score-strip');
+  const field = element.querySelector<HTMLElement>('textarea, .timer, .round-part, .q-score-strip, .q-captains-hint');
   if (!slide || !layer || !field) return;
   const board = layer.getBoundingClientRect();
   if (!board.width || !board.height || !layer.offsetWidth || !layer.offsetHeight) return;

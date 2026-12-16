@@ -935,3 +935,13 @@
   letter-spacing: 0; text-transform: none; box-shadow: 0 4px 16px rgb(0 0 0 / .3); pointer-events: none; }
 .phone-screen .canvas-skipped { bottom: 6%; border-radius: 12px; font-size: 11px; text-align: left; }
 .scene-canvas .tv-screen .canvas-captains-hint { align-self: center; display: flex; align-items: center; gap: calc(8 * var(--qu)); margin: calc(-12 * var(--qu)) auto 0; padding: calc(6 * var(--qu)) calc(16 * var(--qu)); border-radius: 999px; width: fit-content; background: var(--r-surface); color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; }
+/* The captains line in its usual place (not moved yet): its frame hugs the chip, centred under the question (owner, 16 Dec 2026: it spanned the slide). */
+.scene-canvas .tv-screen > .canvas-box-frame.canvas-captains-box { align-self: center; width: fit-content; max-width: 100%; margin: calc(-12 * var(--qu)) auto 0; }
+.scene-canvas .tv-screen > .canvas-box-frame.canvas-captains-box > .canvas-captains-hint { margin: 0; }
+/* A game text typed in place on the canvas (presentation/look-text.tsx): a quiet dashed line shows it can be typed. */
+.scene-canvas .look-text-edit { cursor: text; outline: 0; border-radius: 3px; text-decoration: underline dashed color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .2em; }
+.scene-canvas .look-text-edit:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.scene-canvas .look-text-edit[data-typing] { text-decoration: none; background: color-mix(in srgb, currentColor 10%, transparent); box-shadow: 0 0 0 2px var(--ui-accent, #7c5cff); }
+/* A results sample on the canvas: nothing in it can be pressed, but its game texts can be typed over (look-text.tsx). */
+.scene-canvas [data-sample] { pointer-events: none; user-select: none; }
+.scene-canvas [data-sample] .look-text-edit { pointer-events: auto; user-select: text; }
