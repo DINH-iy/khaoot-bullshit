@@ -356,21 +356,24 @@
 .hr-steps { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--r-card); border: 1px solid var(--r-line); }
 .hr-steps li { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--r-text); font-size: 15px; font-weight: 500; }
 /* A roadmap (owner, 15 Dec 2026): a dotted path from step to step, solid where the scene has been. */
-.hr-steps li:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 31px; height: 20px; border-left: 2px dotted var(--r-line); }
-.hr-steps li.is-done:not(:last-child)::after { border-left-style: solid; border-color: var(--r-muted); }
+.hr-steps li:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 33px; height: 16px; border-left: 2px dashed color-mix(in srgb, var(--r-text) 45%, transparent); }
+.hr-steps li.is-done:not(:last-child)::after { border-left-style: solid; border-color: var(--r-accent); }
 .hr-step-dot { position: relative; z-index: 1; }
 /* Next to who answered (during the question and the reveal): one row of stops. */
 .hr-steps.is-compact { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0; padding: 4px 8px; border-radius: 12px; }
 .hr-steps.is-compact li { height: 32px; padding: 0 8px; font-size: 13px; }
-.hr-steps.is-compact li:not(:last-child)::after { left: auto; right: -8px; top: 50%; width: 16px; height: 0; border-left: 0; border-top: 2px dotted var(--r-line); }
-.hr-steps.is-compact li.is-done:not(:last-child)::after { border-top-style: solid; border-color: var(--r-muted); }
-.hr-steps.is-compact li:not(:last-child) { margin-right: 16px; }
+.hr-steps.is-compact li:not(:last-child)::after { left: auto; right: -22px; top: 50%; width: 18px; height: 0; border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--r-text) 45%, transparent); }
+.hr-steps.is-compact li.is-done:not(:last-child)::after { border-top-style: solid; border-color: var(--r-accent); }
+.hr-steps.is-compact li:not(:last-child) { margin-right: 26px; }
 .hr-steps.is-compact .hr-step-tag { display: none; }
 .hr-steps li.is-done { color: var(--r-muted); }
 .hr-steps li.is-now { background: color-mix(in srgb, var(--r-accent) 16%, transparent); font-weight: 750; }
 .hr-step-dot { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--r-card-strong); color: var(--r-bg2); }
-.hr-steps li.is-done .hr-step-dot { background: var(--r-muted); }
-.hr-steps li.is-now .hr-step-dot { background: var(--r-accent); }
+/* A stop still to come: a ring with a small dot in it, on the dashed path. */
+.hr-steps li:not(.is-done):not(.is-now) .hr-step-dot { background: var(--r-card); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r-text) 45%, transparent); }
+.hr-steps li:not(.is-done):not(.is-now) .hr-step-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--r-text) 45%, transparent); }
+.hr-steps li.is-done .hr-step-dot { background: var(--r-accent); color: var(--r-bg2); }
+.hr-steps li.is-now .hr-step-dot { background: var(--r-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--r-accent) 30%, transparent); }
 .hr-step-dot svg { stroke-width: 3; }
 .hr-step-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hr-step-tag { color: var(--r-muted); font-size: 12px; font-weight: 500; }
