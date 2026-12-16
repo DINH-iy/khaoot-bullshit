@@ -361,7 +361,19 @@
    window it grows, as tall as the window leaves room for, DIFFERENCES.md), and answers as the board's tiles:
    filled in the answer's colour, the mark on the left, a round tick on the right for the correct one. */
 @media (min-width: 1001px) {
-  .scene-editor > .scene-stage > .preview { max-width: max(760px, min(1600px, calc((100dvh - 250px) * 16 / 9))); }
+  /* Desktop has no bottom dock. Let the tools and steps take their real heights, then fit
+     the 16:9 board in what remains, including when a toolbar wraps or a part is selected. */
+  .scene-editor > .scene-stage > .preview:has(> figure.tv) {
+    flex: 1 1 0; min-height: 0; max-width: none; container-type: size; margin-block: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: center;
+  }
+  .scene-editor > .scene-stage > .preview:has(> figure.tv) > figure.tv {
+    width: min(100%, 100cqh * 16 / 9); min-height: 0; grid-template-rows: auto; gap: 0;
+  }
+  .scene-editor > .scene-stage > .preview > figure.tv > .tv-screen { min-height: 0; }
+  .scene-editor > .scene-stage > .preview:has(> figure.tv > figcaption .canvas-media-button:not(.no-media)) {
+    padding-bottom: 30px;
+  }
   .scene-editor > .scene-stage > .preview { align-items: center; } .scene-editor > .scene-stage > .preview > figure.tv { width: 100%; height: auto; flex: 1 1 auto; align-self: center; }
 }
 .scene-editor .scene-canvas .tv-screen { border: 0; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }

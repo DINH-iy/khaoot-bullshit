@@ -71,7 +71,7 @@ export function Romania() {
         <g className="ro-arrow">
           <path d="M0 0H224L273 49L224 98H0Z" stroke="#163456" strokeWidth="12" strokeLinejoin="round" fill="#135395"/>
           <path d="M0 0H224L273 49L224 98H0Z" stroke="#fffcf1" strokeWidth="5" strokeLinejoin="round" fill="none"/>
-          <text x="21" y="66" fill="white" fontFamily="Arial, sans-serif" fontSize="49" fontWeight="bold">Brașov</text>
+          <text x="14" y="62" fill="white" fontFamily="Arial, sans-serif" fontSize="37" fontWeight="bold">Bucharest</text>
           <path d="M207 49h32m-16-16 16 16-16 16" stroke="white" strokeWidth="7" fill="none"/>
         </g>
       </g>

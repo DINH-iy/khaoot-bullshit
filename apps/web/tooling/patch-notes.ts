@@ -24,17 +24,17 @@ export async function readCommitNotes(cwd: string): Promise<PatchNoteDay[]> {
 }
 
 export function patchNotes(): Plugin {
+  // Read history while the modules compile. Catch immediately even if the build aborts.
+  let pending: Promise<PatchNoteDay[] | null> | undefined;
   return {
     name: 'party-patch-notes',
+    buildStart() {
+      if (!this.meta.watchMode) pending = readCommitNotes(repository).catch(() => null);
+    },
     async generateBundle() {
-      let notes: PatchNoteDay[];
-      try {
-        notes = await readCommitNotes(repository);
-      } catch {
-        this.warn('Could not read the Git history for patch notes. This build includes the curated history only.');
-        notes = [];
-      }
-      this.emitFile({ type: 'asset', fileName: COMMIT_NOTES_PATH, source: JSON.stringify(notes) });
+      const notes = await (pending ?? readCommitNotes(repository).catch(() => null));
+      if (!notes) this.warn('Could not read the Git history for patch notes. This build includes the curated history only.');
+      this.emitFile({ type: 'asset', fileName: COMMIT_NOTES_PATH, source: JSON.stringify(notes ?? []) });
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {

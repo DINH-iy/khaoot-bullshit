@@ -16,7 +16,7 @@ import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
 import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-question.js';
 import { DotGuessForm } from '../../minigames/count-the-dots/count-dots.js';
 import { SpeedRunBoard } from '../../minigames/speed-run/speed-run.js';
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { brickMap, BrickSettingsSchema, GraphSettingsSchema, SAMPLE_GRAPH, MINIGAMES, howToPlayKey, isMinigameKey, answerMark, DEFAULT_MEDIA_LAYOUT, MediaLayoutSchema, SceneMediaSchema, YouTubeClipSchema, mergePresentationTexts, sceneMediaUrl, type SceneTranslations } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { translate, useTexts } from '../../i18n/texts.js';
@@ -334,7 +334,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   // another scene, or another device, plays nothing.
   const pickedGraphic = canvas && device === 'sharedScreen' && usesGraphic && roundIntro ? `${node.key}:${index}:${roundIntro.graphic ?? 'beams'}` : null;
   const lastGraphic = useRef(pickedGraphic);
-  useEffect(() => {
+  // Mount the replay before paint so the finished editing layer never flashes first.
+  useLayoutEffect(() => {
     const before = lastGraphic.current; lastGraphic.current = pickedGraphic;
     if (!before || !pickedGraphic || before === pickedGraphic || before.split(':').slice(0, 2).join(':') !== pickedGraphic.split(':').slice(0, 2).join(':')) return;
     unlockSound(); setReplaying(Date.now());

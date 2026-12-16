@@ -8,5 +8,7 @@ import { splitTexts } from './tooling/split-texts.js';
 const server = 'http://127.0.0.1:3001';
 export default defineConfig({
   plugins: [splitTexts(), sourceTags(), react(), patchNotes()],
+  // The size report recompresses the bundles on every Pi release without changing the files served.
+  build: { reportCompressedSize: false },
   server: { port: 5173, strictPort: true, proxy: { '/api': { target: server, changeOrigin: false }, '/socket.io': { target: server, changeOrigin: false, ws: true } } },
 });

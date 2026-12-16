@@ -322,6 +322,6 @@
 .room .round-g-swamp .round-board .round-intro-words[data-length="medium"] { font-size: calc(5.5cqi * var(--part-scale)); }
 .room .round-g-swamp .round-board .round-intro-words[data-length="long"] { font-size: calc(4.1cqi * var(--part-scale)); }
 .room .round-g-swamp .round-card-name { position: relative; }
-.room :is(.round-g-premiere,.round-g-horizon,.round-g-orbit,.round-g-swamp) .round-part-field {
+.room :is(.round-g-premiere,.round-g-horizon,.round-g-orbit) .round-part-field {
   color: #fff3bd; -webkit-text-fill-color: currentColor;
 }

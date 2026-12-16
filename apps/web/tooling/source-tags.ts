@@ -33,9 +33,15 @@ export function tagSource(code: string, file: string): string {
     ts.forEachChild(node, visit);
   };
   visit(source);
-  let result = code;
-  for (const insert of inserts.sort((a, b) => b.at - a.at)) result = result.slice(0, insert.at) + insert.text + result.slice(insert.at);
-  return result;
+  // Visitors encounter opening tags in source order. Copy each span only once.
+  const chunks: string[] = [];
+  let start = 0;
+  for (const { at, text } of inserts) {
+    chunks.push(code.slice(start, at), text);
+    start = at;
+  }
+  chunks.push(code.slice(start));
+  return chunks.join('');
 }
 
 export function sourceTags(): Plugin {
@@ -43,10 +49,13 @@ export function sourceTags(): Plugin {
   return {
     name: 'party-source-tags',
     enforce: 'pre',
-    transform(code, id) {
-      const match = /\/apps\/web\/src\/(.+\.tsx)$/.exec(id.split('?')[0]!);
-      if (!enabled || !match) return null;
-      return { code: tagSource(code, match[1]!), map: null };
+    transform: {
+      filter: { id: /\/apps\/web\/src\/.+\.tsx(?:\?|$)/ },
+      handler(code, id) {
+        const match = /\/apps\/web\/src\/(.+\.tsx)$/.exec(id.split('?')[0]!);
+        if (!enabled || !match || !/<[a-z]/.test(code)) return null;
+        return { code: tagSource(code, match[1]!), map: null };
+      },
     },
   };
 }

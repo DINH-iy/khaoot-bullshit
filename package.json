@@ -11,11 +11,11 @@
   },
   "scripts": {
     "dev": "npm run db:generate && npm run build -w @party/contracts && concurrently -k -n server,web \"npm run dev -w @party/server\" \"npm run dev -w @party/web\"",
-    "build": "npm run db:generate && npm run build -w @party/contracts && npm run build -w @party/server && npm run build -w @party/web",
+    "build": "node scripts/server-build.mjs && npm run build -w @party/web",
     "typecheck": "npm run db:generate && npm run build -w @party/contracts && npm run typecheck --workspaces --if-present",
     "test": "npm run db:generate && npm run build -w @party/contracts && vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm test && npm run build",
+    "check": "npm run typecheck && vitest run && npm run build -w @party/server && npm run bundle -w @party/web",
     "design:compare": "node scripts/design/compare.mjs",
     "design:check": "node scripts/design/check/cli.mjs",
     "texts:keys": "node scripts/i18n/text-keys.mjs",

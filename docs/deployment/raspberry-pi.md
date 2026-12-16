@@ -1,6 +1,12 @@
 # Home-server deployment target
 
-Status: planning guidance, not an installed or benchmarked deployment. A local PostgreSQL/Prisma schema and migration foundation is implemented; durable gameplay services and production proxy configuration are not. Nothing has been deployed to the Pi.
+## Updating the existing Pi
+
+The installed `sudo party update` command lives on the Pi, outside this repository. It checks mounts and the database, makes a backup, pulls the branch with a fast-forward, builds, applies migrations and checks the service after restarting. Avoid releasing during play. A rollback of the code does not reverse database migrations.
+
+The first update with new code after installing the caching updater runs a clean dependency install. Later updates reuse dependencies when the Node and npm versions, architecture, project manifests, lockfiles and project npm configuration match the recorded install. Missing build tools, changed install inputs, rollback and `sudo party update --force` take the clean-install path. The updater prints elapsed install and build time. An ordinary update with no new commits skips the build.
+
+In this checkout, `npm run build` checks the backend sources, generated Prisma files, schema, build configuration, packages, runtime and emitted files against a saved digest in `.local/tsc`. When they match, a web-only update avoids running Prisma generation and compiling the contracts and server again. Web type checking still runs incrementally, with its cache outside `node_modules`. Vite always bundles the frontend so the current commit's patch notes are included. Set `PARTY_CLEAN_BUILD=1` to bypass backend reuse. `npm run check` independently checks all workspaces, tests and builds.
 
 ## Hardware and capacity
 

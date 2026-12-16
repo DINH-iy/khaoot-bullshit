@@ -9,7 +9,7 @@ import { BirthdayScene, ChristmasScene } from './round-scenes.js';
 import { useRoundAudio } from './round-audio.js';
 import { NewYearSky } from './round-fireworks.js';
 import './round-card.css';
-import { MudEdge, MudNumber, SwampFrame, SwampScene } from './swamp.js';
+import { MudEdge, MudNumber, SwampFrame, SwampOpening, SwampScene } from './swamp.js';
 import { Premiere, ComicPanels, Horizon } from './studios.js';
 import { Romania } from './romania.js';
 import { OrbitScene } from './orbit.js';
@@ -62,8 +62,16 @@ export interface RoundIntroEditing {
  * then the scene's text. The parts sit on a 16:9 board (as the editor's slide), in the graphic's layout unless the author
  * placed them; screen readers get the heading in one piece.
  */
-export function RoundIntro({ round, intro, title, text, preview = false, replay = false, sound = replay, editing }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean;
-  /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; sound?: boolean; editing?: RoundIntroEditing }) {
+type RoundIntroProps = { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean;
+  /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; sound?: boolean; editing?: RoundIntroEditing };
+
+export function RoundIntro(props: RoundIntroProps) {
+  const content = <RoundIntroContent {...props} />;
+  return props.intro.graphic === 'swamp' && (!props.preview || props.replay)
+    ? <SwampOpening>{content}</SwampOpening> : content;
+}
+
+function RoundIntroContent({ round, intro, title, text, preview = false, replay = false, sound = replay, editing }: RoundIntroProps) {
   const mudId = useId();
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
   const graphic = intro.graphic ?? 'beams';

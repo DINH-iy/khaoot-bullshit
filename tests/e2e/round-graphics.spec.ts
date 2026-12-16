@@ -34,6 +34,21 @@ test('each round graphic plays on the shared screen and is picked in the editor'
   if (shots) await host.screenshot({ path: `${shots}/editor-film.png` });
   await pick.getByRole('button', { name: /^Earth orbit/ }).click();
   await expect(host.locator('.tv-screen .round-g-orbit .orbit-satellite').first()).toBeVisible();
+  await host.emulateMedia({ reducedMotion: 'no-preference' });
+  await pick.getByRole('button', { name: /^Shrek/ }).click();
+  const swamp = host.locator('.canvas-replay .round-g-swamp');
+  for (const replay of [false, true]) {
+    if (replay) {
+      await host.locator('.canvas-play-graphic').click();
+      await expect(swamp).toHaveCount(0);
+      await host.locator('.canvas-play-graphic').click();
+    }
+    await expect(swamp).toHaveCSS('opacity', '1');
+    await expect(swamp.locator('.bog-ground')).toHaveCSS('opacity', '0');
+    await expect(swamp.locator('.bog-climbing-body')).toHaveCSS('opacity', '1');
+    await expect(swamp.locator('.bog-ground')).toHaveCSS('opacity', '1');
+  }
+  await host.emulateMedia({ reducedMotion: 'reduce' });
   await pick.getByRole('button', { name: /^Romania/ }).click();
   await expect(host.locator('.tv-screen .ro-granny').first()).toBeAttached();
   await pick.getByRole('button', { name: /^Beams/ }).click();
@@ -53,10 +68,14 @@ test('each round graphic plays on the shared screen and is picked in the editor'
     for (const [index, graphic] of graphics.entries()) {
       if (index) await step.click();
       const intro = screen.locator(`.round-intro.round-g-${graphic}`);
-      await intro.waitFor({ state: 'attached' });
+      await intro.waitFor({ state: 'attached', timeout: 10000 });
       await expect(intro).toContainText(names[graphic]);
       await expect(intro).toBeVisible();
-      if (graphic === 'swamp') await expect(intro.locator('.bog-digits')).toHaveAttribute('aria-label', String(index + 1));
+      if (graphic === 'swamp') {
+        await expect(intro.locator('.bog-ground')).toHaveCSS('opacity', '0');
+        await expect(intro.locator('.bog-climbing-body')).toHaveCSS('opacity', '1');
+        await expect(intro.locator('.bog-digits')).toHaveAttribute('aria-label', String(index + 1));
+      }
       else await expect(intro.locator('.round-card-number')).toHaveText(String(index + 1));
       if (shots) for (const at of [0, 1, 2]) { await screen.screenshot({ path: `${shots}/${graphic}-mid${at}.png` }); await screen.waitForTimeout(250); }
       await screen.waitForTimeout(3600);

@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react';
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import photo from './shrek.png';
 import './swamp.css';
 
@@ -129,6 +129,25 @@ export function MudEdge({ id }: { id: string }) {
       <feComposite in2="carving" operator="atop"/>
     </filter></defs>
   </svg>;
+}
+
+// A first visit may still be fetching the cutout. Keep the opening bank on screen until
+// the image can paint, then mount the animation and its audio together at time zero.
+export function SwampOpening({ children }: { children: ReactNode }) {
+  const id = useId();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const start = () => { if (active) setReady(true); };
+    const image = new Image();
+    image.src = photo;
+    const timeout = window.setTimeout(start, 1200);
+    void image.decode().then(start, start);
+    return () => { active = false; clearTimeout(timeout); };
+  }, []);
+  return ready ? children : <div className="round-card round-intro round-g-swamp" aria-hidden="true">
+    <svg className="round-scene" viewBox="0 0 1440 810" preserveAspectRatio="none"><Bank id={id}/></svg>
+  </div>;
 }
 
 function Bank({ id }: { id: string }) {

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "node ../../scripts/i18n/text-keys.mjs && tsc --noEmit && vite build",
+    "bundle": "vite build",
     "typecheck": "node ../../scripts/i18n/text-keys.mjs && tsc --noEmit"
   },
   "dependencies": {
