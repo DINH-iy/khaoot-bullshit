@@ -40,7 +40,7 @@ function TeamsNote({ definition }: { definition: Definition }) {
  * name and start, teams and default play, wheels of fortune, the end-of-game
  * awards, and the way to its look. A scene's own settings stay in the scene panel.
  */
-export function GameSettingsPanel({ definition, onChange, onLook, onMusic, onClose, readOnly = false, problems = [], start }: { start?: Part | undefined; definition: Definition; onChange: Change; onLook: () => void; onMusic: () => void; onClose: () => void; readOnly?: boolean; problems?: { message: string; path: string }[] }) {
+export function GameSettingsPanel({ definition, onChange, onLook, onMusic, onClose, readOnly = false, problems = [], start }: { start?: Part | undefined; definition: Definition; onChange: Change; onLook: () => void; onMusic: (tab?: 'moments') => void; onClose: () => void; readOnly?: boolean; problems?: { message: string; path: string }[] }) {
   // Each problem shows in the group where it is fixed (by the setting it is about); anything else under General.
   const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', fields: 'fields', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
   const problemsIn = (group: string) => problems.filter(problem => (GROUP[problem.path.split('.')[0] ?? ''] ?? 'general') === group).map(problem => problem.message);
@@ -116,10 +116,10 @@ export function GameSettingsPanel({ definition, onChange, onLook, onMusic, onClo
       {(() => { const cues = Object.keys((definition['room'] as { eventCues?: object } | undefined)?.eventCues ?? {}).length;
         return <div className="settings-link"><span className="settings-link-icon" aria-hidden="true"><Icon name="music" size={18} /></span>
           <span><strong>{b('musicPage')}</strong><small>{b('musicSummary', { songs: (definition['music'] as { tracks?: unknown[] } | undefined)?.tracks?.length ?? 0, sounds: cues })}</small></span>
-          <button type="button" className="ui-press" aria-label={b('openMusicPage')} onClick={onMusic}>{b('open')}<Icon name="arrow-right" size={14} /></button></div>; })()}
+          <button type="button" className="ui-press" aria-label={b('openMusicPage')} onClick={() => onMusic()}>{b('open')}<Icon name="arrow-right" size={14} /></button></div>; })()}
     </Section>
     <PartyFields definition={definition} onChange={onChange} />
-    <RoomStartSettings definition={definition} onChange={onChange} problems={problemsIn('room')} />
+    <RoomStartSettings definition={definition} onChange={onChange} problems={problemsIn('room')} onSounds={() => onMusic('moments')} />
     <Section title={t('hostTools')} memory="Host tools" problems={problemsIn('host')} summary={t('quickTime', { seconds: Number(definition['quickTimeSeconds'] ?? 30) })}>
       <label>{t('quickTimeLabel')}<input type="number" inputMode="numeric" min={5} max={600} step={5} value={Number(definition['quickTimeSeconds'] ?? 30)}
         onChange={event => { const value = Math.round(Number(event.target.value)); if (!(value >= 5 && value <= 600)) return; const next = { ...definition }; if (value === 30) delete next['quickTimeSeconds']; else next['quickTimeSeconds'] = value; onChange(next); }} /></label>

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, confirmTeams } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -43,7 +43,7 @@ test('teams made again start with the points the host types, and the end show cr
     };
     let forming = host.getByRole('region', { name: 'Team forming' });
     await place(forming, 'Ada', 'Red'); await place(forming, 'Ben', 'Blue');
-    await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await confirmTeams(host);
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await ada.getByRole('radio', { name: 'Nile', exact: true }).check();
     // (An imported game is a new game: the tap is the answer, there is no Save answer button.)
@@ -60,7 +60,7 @@ test('teams made again start with the points the host types, and the end show cr
     await expect(ben.getByRole('region', { name: 'Team forming' })).toContainText('Starts with 25 points');
     expect((await new AxeBuilder({ page: host }).include('.team-forming').analyze()).violations).toEqual([]);
     if (process.env['TEAM_SHOTS']) await forming.screenshot({ path: `${process.env['TEAM_SHOTS']}/start-totals.png` });
-    await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await confirmTeams(host);
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await ada.getByRole('radio', { name: 'Everest', exact: true }).check();
     // (An imported game is a new game: the tap is the answer, there is no Save answer button.)

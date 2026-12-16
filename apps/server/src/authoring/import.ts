@@ -85,7 +85,7 @@ function stageFrom(raw: Json, key: string): Json {
   // A scene can have its own look (texts, style, animations); the definition check validates it.
   // `spin`: the name of a wheel of fortune the host spins on this scene.
   // `wheelNote`: how long the spin's result stays in the corner: "once" (this scene only), "round" (until the next round) or "host" (until the host clears it, the default).
-  const wheelNote = raw['wheelNote'] === 'once' || raw['wheelNote'] === 'round' ? { note: raw['wheelNote'] } : {};
+  const wheelNote = raw['wheelNote'] === 'once' || raw['wheelNote'] === 'round' || raw['wheelNote'] === 'never' ? { note: raw['wheelNote'] } : {};
   const spun = typeof raw['spin'] === 'string' && raw['spin'].trim() ? { spin: { wheel: slug(raw['spin'], 'wheel'), ...wheelNote } } : isObject(raw['spin']) ? { spin: { ...wheelNote, ...raw['spin'] } } : {};
   const explain = introFrom(raw, stage);
   // `media`: a library item ({ id, kind }), including imported tracks and trimmed clips, as exported games carry it.
@@ -102,7 +102,7 @@ function stageFrom(raw: Json, key: string): Json {
   const round = raw['newRound']; const roundName = typeof round === 'string' ? round : isObject(round) ? text(round['name']) : '';
   const newRound = type === 'round' || !(round === true || roundName.trim()) ? {}
     : { newRound: { ...(isObject(round) ? round : {}), ...(roundName.trim() ? { name: roundName.trim().slice(0, 40) } : {}), ...(type === 'info' && !isObject(round) ? { style: 'own' } : {}) } };
-  const extras = { ...spun, ...explain, ...phoneShows, ...newRound, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'slideImages', 'screens', 'before', 'after', 'phone', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
+  const extras = { ...spun, ...explain, ...phoneShows, ...newRound, ...Object.fromEntries(['resultCards', 'countdownSeconds', 'voteMode', 'voteLimit', 'textBoxes', 'textBoxPhoneColumns', 'hideChips', 'teamAnswers', 'slideImages', 'screens', 'before', 'after', 'phone', 'promptStyle', 'titleStyle', 'promptPlacement', 'titlePlacement', 'timerPlacement', 'sharedTimerStyle', 'hostNotes'].filter(field => raw[field] !== undefined).map(field => [field, raw[field]])), ...(raw['mediaLayout'] !== undefined ? { mediaLayout: raw['mediaLayout'] } : {}), ...(raw['youtube'] !== undefined ? { youtube: raw['youtube'] } : {}), ...(raw['translations'] !== undefined ? { translations: raw['translations'] } : {}), ...(raw['wheelClear'] === true ? { wheelClear: true } : {}), ...(media.success ? { media: media.data } : {}), ...(music.success ? { music: music.data } : {}) };
   return isObject(raw['look'] ?? raw['presentation']) ? { ...stage, ...extras, presentation: raw['look'] ?? raw['presentation'] } : { ...stage, ...extras };
 }
 /**
@@ -168,7 +168,8 @@ function judgedFrom(raw: Json): Json {
 }
 function stageOfType(raw: Json, key: string, type: string, prompt: string, durationMs: ReturnType<typeof seconds>, play: Json): Json {
   switch (type) {
-    case 'info': return { key, kind: 'info', title: sceneText(raw['title'], prompt).slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], prompt), durationMs };
+    case 'info': return { key, kind: 'info', title: sceneText(raw['title'], prompt).slice(0, 120), prompt: sceneText(raw['text'] ?? raw['prompt'], prompt), durationMs,
+      ...(raw['graphic'] === 'beams' || ROUND_GRAPHICS.includes(raw['graphic'] as RoundGraphic) ? { graphic: raw['graphic'] } : {}) };
     // Round: starts a round and is its intro. `name`: the round's name; `title` (default "Round") and `text` (default
     // "Get ready!") in the round graphic, or `"style": "own"` for an ordinary info scene ({round}, {roundName});
     // `"number": false` leaves the big number out, `"final": true` shows it as *The final round*; it moves on by itself after `seconds` (default 5) unless `"auto": false`.
@@ -482,7 +483,7 @@ function roomSettings(raw: Record<string, unknown>) {
   const number = (key: string, min: number, max: number) => raw[key] !== undefined && raw[key] !== null && Number.isFinite(Number(raw[key])) ? { [key]: Math.max(min, Math.min(max, Math.round(Number(raw[key])))) } : {};
   const revealSound = RevealSoundSchema.safeParse(raw['revealSound']);
   const eventCues = EventCueSettingsSchema.safeParse(raw['eventCues']);
-  return { ...(eventCues.success ? { eventCues: eventCues.data } : {}), ...(revealSound.success ? { revealSound: revealSound.data } : {}), ...flag('showScores'), ...flag('reactions'), ...number('reactionLimit', 1, 30), ...flag('soundboard'), ...flag('eventSounds'), ...flag('lobbyMusicAutoplay'), ...flag('breakVotes'), ...number('breakPercent', 10, 100), ...flag('autoClose'), ...number('autoCloseSeconds', 1, 30), ...flag('saveOnTap') };
+  return { ...(eventCues.success ? { eventCues: eventCues.data } : {}), ...(revealSound.success ? { revealSound: revealSound.data } : {}), ...flag('showScores'), ...flag('reactions'), ...number('reactionLimit', 0, 30), ...flag('soundboard'), ...flag('eventSounds'), ...flag('lobbyMusicAutoplay'), ...flag('breakVotes'), ...number('breakPercent', 10, 100), ...flag('autoClose'), ...number('autoCloseSeconds', 1, 30), ...flag('saveOnTap') };
 }
 
 /** How the end awards move on: `"awardsAuto": false` (the host steps through them), `"awardSeconds": 8` (each award's seconds, 3 to 60). */

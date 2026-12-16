@@ -6,7 +6,6 @@ import type { GameRoomSettings } from '@party/contracts';
 import { Section } from '../controls/section.js';
 import type { Definition } from '../model.js';
 import { useTexts } from '../../i18n/texts.js';
-import { RoundSoundControls } from '../../room-extras/audio-controls.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 
 // The room's standard settings; the game stores only what differs from them (`room` in the definition).
@@ -37,7 +36,7 @@ export function SettingRow({ label, hint, on, changed, onChange, children }: { l
 }
 
 /** Game settings → Room: what a room of this game starts with. The host can change them in the room (closing a round only in the lobby). */
-export function RoomStartSettings({ definition, onChange, problems }: { definition: Definition; onChange: (next: Definition) => void; problems: string[] }) {
+export function RoomStartSettings({ definition, onChange, problems, onSounds }: { definition: Definition; onChange: (next: Definition) => void; problems: string[]; onSounds: () => void }) {
   const t = useTexts('editor-settings'); const h = useTexts('host');
   const room = (definition['room'] ?? {}) as GameRoomSettings;
   const value = <K extends Key>(key: K) => (room[key] ?? ROOM_STANDARD[key]) as NonNullable<GameRoomSettings[K]>;
@@ -60,10 +59,13 @@ export function RoomStartSettings({ definition, onChange, problems }: { definiti
       {/* Stored on the game itself (not a room setting the host changes): only when on. */}
       <SettingRow label={t('rPhoneQuestion')} hint={t('rPhoneQuestionHint')} on={definition['phoneQuestion'] === true} changed={definition['phoneQuestion'] === true}
         onChange={on => { const next = { ...definition }; if (on) next['phoneQuestion'] = true; else delete next['phoneQuestion']; onChange(next); }} />
-      {row('reactions', t('rReactions'), undefined, number('reactionLimit', t('reactionLimit'), 1, 30), ['reactionLimit'])}
+      {row('reactions', t('rReactions'), undefined, <>
+        {/* No limit (owner, 15 Dec 2026): players may send as many as they like; the room still shows at most 25 a second. */}
+        <SettingRow label={t('reactionNoLimit')} on={value('reactionLimit') === 0} changed={false} onChange={on => set('reactionLimit', on ? 0 : ROOM_STANDARD.reactionLimit)} />
+        {value('reactionLimit') > 0 && number('reactionLimit', t('reactionLimit'), 1, 30)}</>, ['reactionLimit'])}
       {row('soundboard', t('rSoundboard'), t('rSoundboardHint'))}
-      {row('eventSounds', t('rEventSounds'), t('rEventSoundsHint'), <RoundSoundControls value={room.eventCues} oldReveal={room.revealSound}
-        onChange={eventCues => onChange({ ...definition, room: { ...room, eventCues } })} />)}
+      {/* The sounds themselves are chosen in one place, Music & sounds → Moment sounds (owner, 15 Dec 2026). */}
+      {row('eventSounds', t('rEventSounds'), t('rEventSoundsHint'), <button type="button" className="small-button with-icon" onClick={onSounds}><Icon name="bell" size={14} />{t('editMomentSounds')}</button>)}
       {row('breakVotes', h('sBreakVotes'), undefined, number('breakPercent', h('mustAgree'), 10, 100, 10, '%'), ['breakPercent'])}
       <BreakPictureRow definition={definition} onChange={onChange} />
       {row('autoClose', h('sAutoClose'), undefined, number('autoCloseSeconds', h('waitSeconds'), 1, 30, 1, 's'), ['autoCloseSeconds'])}

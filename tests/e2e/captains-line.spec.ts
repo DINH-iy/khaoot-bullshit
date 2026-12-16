@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { confirmTeams } from './helpers.js';
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 // The owner (15 Dec 2026): in a captains' round the shared screen's line covered a question placed by hand; it now goes
@@ -28,7 +29,7 @@ test('the captains line sits under a question placed by hand, and the host can t
   for (const name of ['Rea', 'Bo']) { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const phone = await ctx.newPage();
     await phone.goto(`${baseURL}/?code=${code}`); await phone.getByLabel('Your name').fill(name); await phone.getByRole('button', { name: 'Join', exact: true }).click(); await expect(page.getByText(`${name} · connected`, { exact: false })).toBeAttached(); }
   await page.getByRole('button', { name: 'Start the game' }).click();
-  await page.getByRole('button', { name: 'Start round with these teams' }).click();
+  await confirmTeams(page);
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   const line = screen.locator('.q-captains-hint');
   await expect(line).toBeVisible();

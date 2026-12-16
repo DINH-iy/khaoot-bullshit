@@ -42,7 +42,7 @@ export function DrawingAnswer({ sessionId, stageRunId, input, disabled, timeUp, 
     {!pinned && <StageAction><button type="button" className="primary drawing-submit" aria-label={timeUp ? t('timer.up') : t('drawing.submit')} disabled={cannotSend} onClick={() => { void send(); }}>
       <Icon name="send" size={18} /><span>{timeUp ? t('timer.up') : d('send')}</span></button></StageAction>}
     {error && <p role="alert" className="error">{error}</p>}
-    <DrawingPad value={drawing} onChange={setDrawing} under={input.start ? [input.start] : []} blind={input.blind ?? false} maxStrokes={input.maxStrokes} disabled={timeUp || sending} label={d('yours')} />
+    <DrawingPad value={drawing} onChange={setDrawing} under={input.start ? [input.start] : []} blind={input.blind ?? false} maxStrokes={input.maxStrokes} disabled={timeUp || sending} label={d('yours')} compactColors={pinned} />
     {pinned && <button type="button" className="primary drawing-send" aria-label={timeUp ? t('timer.up') : t('drawing.submit')} disabled={cannotSend} onClick={() => { void send(); }}>
       {timeUp ? t('timer.up') : d('sendDrawing')}</button>}
   </div>;

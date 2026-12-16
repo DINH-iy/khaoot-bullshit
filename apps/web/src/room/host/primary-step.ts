@@ -42,6 +42,9 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
   return state.view.status === 'LOBBY' ? (state.tryout ? null : { kind: 'start', label: t('host.start'), run: () => command('session.start') })
     : state.view.status === 'PAUSED' ? { kind: 'resume', label: t('host.resume'), run: () => command('session.resume') }
     // While teams are picked, confirming them is the host's next step (possible once anyone is in a team).
+    // A Pick teams scene in three steps (owner, 15 Dec 2026): make the teams, let each team name itself, then show them.
+    : running && stage?.status === 'ACTIVE' && stage.teams?.forming && stage.kind === 'teams' && !stage.teams.naming ? { kind: 'naming', label: translate('host-room', 'teamsNameStep'), run: () => command('teams.step', { stageRunId: stage.id, step: 'naming' }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
+    : running && stage?.status === 'ACTIVE' && stage.teams?.forming && stage.kind === 'teams' ? { kind: 'teams', label: translate('host-room', 'teamsShowStep'), run: () => command('teams.confirm', { stageRunId: stage.id }) }
     : running && stage?.status === 'ACTIVE' && stage.teams?.forming ? { kind: 'teams', label: t('host.startTeams'), run: () => command('teams.confirm', { stageRunId: stage.id }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
     // A minigame draw in one scene waits on its cards: the host draws (*Choose it myself* is next to it, host-room.tsx).
     : running && stage?.status === 'ACTIVE' && stage.minigameDraw && !stage.minigameDraw.drawn ? { kind: 'draw', label: playText('drawNow'), run: () => command('stage.draw', { stageRunId: stage.id }) }

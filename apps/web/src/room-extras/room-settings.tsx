@@ -53,7 +53,8 @@ export function RoomSettings({ state, sessionId, onError, onSaved, part, actions
       <SettingToggle label={h('sShowScores')} hint={t('scoresSub')} checked={shown.showScores} disabled={off} onChange={value => change('showScores', value)} />
       <SettingToggle label={h('sSaveOnTap')} hint={t('saveOnTapSub')} checked={shown.saveOnTap ?? false} disabled={off} onChange={value => change('saveOnTap', value)} />
       <SettingToggle label={t('reactions')} checked={shown.reactions} disabled={off} onChange={value => change('reactions', value)}>
-        <SettingRow sub label={t('reactionsEvery')}><Stepper small label={t('reactionsEvery')} value={shown.reactionLimit} min={1} max={30} disabled={off} onChange={value => change('reactionLimit', value)} /></SettingRow>
+        <SettingRow sub label={t('reactionsNoLimit')}><button type="button" role="switch" className="ui-switch ui-press" aria-checked={shown.reactionLimit === 0} aria-label={t('reactionsNoLimit')} disabled={off} onClick={() => change('reactionLimit', shown.reactionLimit === 0 ? 10 : 0)} /></SettingRow>
+        {shown.reactionLimit > 0 && <SettingRow sub label={t('reactionsEvery')}><Stepper small label={t('reactionsEvery')} value={shown.reactionLimit} min={1} max={30} disabled={off} onChange={value => change('reactionLimit', value)} /></SettingRow>}
         <div className="room-chips" role="group" aria-label={h('allowedReactions')}>{REACTIONS.map((value, index) => {
           const on = shown.reactionChoices.includes(index); const last = on && shown.reactionChoices.length === 1;
           return <button key={value} type="button" aria-pressed={on} disabled={last || off} aria-label={`${value}${h(on ? 'allowed' : 'notAllowed')}`}

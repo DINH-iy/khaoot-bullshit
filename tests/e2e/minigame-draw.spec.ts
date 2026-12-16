@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, confirmTeams } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -88,7 +88,7 @@ test('a minigame draw: the author picks the games, the host draws, every screen 
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     if (name === 'Pass the pencil') {
       await expect(ben.getByRole('region', { name: 'Team forming' })).toBeVisible();
-      await host.getByRole('button', { name: 'Start round with these teams' }).click();
+      await confirmTeams(host);
     }
     await expect(ben.getByRole('heading', { name: `${name}!` })).toBeVisible();
   } finally {

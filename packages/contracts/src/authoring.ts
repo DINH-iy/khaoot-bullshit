@@ -128,4 +128,6 @@ export const SaveDraftSchema = z.object({ expectedRevision: RevisionSchema, defi
 export const PublishSchema = z.object({ expectedRevision: RevisionSchema }).strict();
 // Practise the current draft without publishing it, from the start or from one scene.
 /** `only`: play just the start scene (to try one minigame or round), then the game ends. */
-export const RehearseSchema = z.object({ expectedRevision: RevisionSchema, startNodeKey: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/).nullable(), only: z.boolean().optional(), sessionId: GameIdSchema, commandId: GameIdSchema }).strict();
+export const RehearseSchema = z.object({ expectedRevision: RevisionSchema, startNodeKey: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/).nullable(), only: z.boolean().optional(), sessionId: GameIdSchema, commandId: GameIdSchema,
+  /** The browser asking (a random key it keeps): each person and browser has its own practice room (owner, 15 Dec 2026). */
+  by: z.string().regex(/^[a-zA-Z0-9_-]{8,64}$/).optional() }).strict();

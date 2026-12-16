@@ -20,6 +20,7 @@ import { measureTextPlacement } from './fields/text-box-handles.js';
 import { Icon, sceneIcon, type IconName } from '../controls/icons.js';
 import { WheelOfScene } from '../shell/show-settings.js';
 import { PlacesFields } from './fields/places-fields.js';
+import { ChipsFields, sceneChips } from './fields/chips-fields.js';
 import { CriteriaChoice, CriteriaFields } from './fields/criteria-fields.js';
 import { AnswersFields, MostLikelyFields, WhoWroteFields } from './fields/answers-fields.js';
 import { MinigameFields } from './fields/minigame-fields.js';
@@ -38,10 +39,11 @@ import { MediaField } from './fields/media-field.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
 import { DEFAULT_TEAM_NAMES, defaultTeamColor, isMinigameKey, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { gameName } from '../../presentation/game-names.js';
-import { isRoundScene, drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, isEndTeamsScene, followingScenes, playsInTeams, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
+import { isRoundScene, drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, isEndTeamsScene, followingScenes, followsTeams, playsInTeams, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
-type PanelTab = 'content' | 'look' | 'moving' | 'media' | 'deciding' | 'points' | 'play' | 'music' | 'notes';
+type PanelTab = 'content' | 'look' | 'moving' | 'media' | 'deciding' | 'points' | 'chips' | 'team' | 'play' | 'music' | 'notes';
+const TAB_ICONS: Record<PanelTab, IconName> = { content: 'pencil', look: 'palette', moving: 'arrow-right', media: 'image', deciding: 'vote', points: 'trophy', chips: 'bookmark', team: 'teams', play: 'users', music: 'music', notes: 'message-square-text' };
 export type PanelChoice = { part: string; tab: PanelTab };
 // In the current language; the editor redraws its panels when the language changes.
 const t = (key: TextKeyOf<'editor-inspector'>, values?: Record<string, string | number>) => translate('editor-inspector', key, values);
@@ -144,6 +146,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     ...(hasMedia ? [['media', b('tabMedia'), b('tipMedia')]] : []),
     ...(routeVotes ? [['deciding', b('tabDeciding'), b('tipDeciding')]] : []),
     ...(hasPoints ? [['points', b('tabPoints'), b('tipPoints')]] : []),
+    ...(sceneChips(stage).length ? [['chips', b('tabChips'), b('tipChips')]] : []),
+    ...(whoPlays && playsInTeams(definition, node.key, stage) ? [['team', b('tabTeam'), b('tipTeam')]] : []),
     ...(whoPlays || (timerApart && timed && !routeVotes) ? [['play', b('tabPlay'), b('tipPlay')]] : []),
     ['music', b('tabMusic'), b('tipMusic')], ['notes', b('tabNotes'), b('tipNotes')],
   ]) as [PanelTab, string, string][];
@@ -167,7 +171,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   </section>;
   const ownChoice = useState<PanelChoice>();
   const [chosen, setChosen] = tabMemory ?? ownChoice;
-  const tab = chosen?.part === group && tabs.some(entry => entry[0] === chosen.tab) ? chosen.tab : 'content';
+  // The open tab stays open on the next scene that has it (owner, 15 Dec 2026: Points stays Points while you go through scenes).
+  const tab = chosen && tabs.some(entry => entry[0] === chosen.tab) ? chosen.tab : 'content';
   const setTab = (next: PanelTab) => setChosen({ part: group, tab: next });
   // A text or an answer picked on the canvas is edited on the first tab; a picture or Add media opens the Media tab.
   const picked = `${textTarget}|${selectedAnswer ?? ''}`; const lastPicked = useRef(picked);
@@ -180,8 +185,9 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   };
   return <div className="stage-fields">
     <div className="panel-tabs" role="tablist" aria-label={b('settingsFor')} onKeyDown={tabKeys}>{tabs.map(([key, label, tip]) =>
-      <button key={key} type="button" role="tab" id={`${group}-tab-${key}`} data-tab={key} aria-selected={tab === key} aria-controls={`${group}-panel`} tabIndex={tab === key ? 0 : -1} title={tip} onClick={() => setTab(key)}>
-        {label}{key === 'content' && problems > 0 && <span className="panel-tab-dot" role="img" aria-label={b('hasProblem')} />}</button>)}</div>
+      <button key={key} type="button" role="tab" id={`${group}-tab-${key}`} data-tab={key} aria-selected={tab === key} aria-controls={`${group}-panel`} tabIndex={tab === key ? 0 : -1} title={`${label} · ${tip}`} aria-label={label} onClick={() => setTab(key)}>
+        {/* An icon per tab, the open one also named (owner, 15 Dec 2026: the names fell off the panel); more tabs wrap to a second row. */}
+        <Icon name={TAB_ICONS[key]} size={15} />{tab === key && <span className="panel-tab-name">{label}</span>}{key === 'content' && problems > 0 && <span className="panel-tab-dot" role="img" aria-label={b('hasProblem')} />}</button>)}</div>
     <div className={`panel-tab-body tab-${tab}`} role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${tab}`}>
     {tab === 'look' && roundScene && <><RoundFields part="look" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />{!roundGraphic && phonesShow}</>}
     {tab === 'moving' && roundScene && movingOn}
@@ -193,6 +199,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
       {/* A Round scene (owner, 13 Dec 2026): it starts the round and is its intro; the round lasts until the next one. */}
       {roundScene && <RoundFields part="round" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />}
+      {/* A show scene such as the game's start can be drawn in a round graphic (owner, 15 Dec 2026), without being a round. */}
+      {stage.kind === 'info' && !roundScene && !isWheelScene(stage) && <SceneGraphicField stage={stage} edit={edit} readOnly={Boolean(readOnly)} />}
       <SceneTextSettings key={group} stage={stage} selectedTarget={textTarget} onSelect={selectText} edit={edit} readOnly={readOnly} />
       {stage.kind === 'collect' && input?.kind === 'text' && textTarget === 'promptStyle' && <div className="writing-starters" role="group" aria-label={t('writingStarters')}>
         <p className="field-title">{t('writingStarters')}</p>
@@ -292,6 +300,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       <p className="hint">{t('hostNotesHint')}</p>
       <LanguageRows definition={definition} onChange={onChange} readOnly={readOnly} />
     </>}
+    {tab === 'chips' && <ChipsFields stage={stage} edit={edit} readOnly={readOnly} />}
+    {tab === 'team' && <TeamAnswerFields definition={definition} node={node} index={index} onChange={onChange} />}
     {tab === 'points' && hasPoints && <>
       <p className="panel-summary">{pointsSummary(stage)}</p>
       {stage.kind === 'collect' && input?.kind === 'choice' && <>
@@ -485,11 +495,33 @@ function PlayFields({ definition, node, index, onChange }: { definition: Definit
     {play?.kind === 'teams' && <>
       {(play.lineup?.kind === 'round' || play.lineup?.kind === 'reform') && <FormFields form={play.lineup.form ?? defaultForm} onChange={form => set({ ...play, lineup: { ...play.lineup, form } })} />}
       {play.lineup?.kind === 'reform' && <Segmented label={t('teamScores')} stacked value={play.lineup.carryover ?? 'fresh'} choices={carryover()} onChange={carryover => set({ ...play, lineup: { ...play.lineup, carryover } })} />}
-      <Segmented label={t('whoAnswers')} value={play.answers ?? 'everyone'} choices={[{ value: 'everyone', label: t('everyone') }, { value: 'captain', label: t('oneCaptain') }]} onChange={answers => set({ ...play, answers })} />
-      {play.answers === 'captain' && (play.lineup?.kind === 'round' || play.lineup?.kind === 'reform') && <CaptainPickField form={play.lineup.form ?? defaultForm} onChange={form => set({ ...play, lineup: { ...play.lineup, form } })} />}
-      <Segmented label={t('pointsGo')} value={play.points ?? 'both'} choices={[{ value: 'both', label: t('teamAndMembers') }, { value: 'team', label: t('theTeam') }, { value: 'members', label: t('eachMember') }]} onChange={points => set({ ...play, points })} />
     </>}
   </fieldset>;
+}
+
+/**
+ * The Teams tab (owner, 15 Dec 2026): how a scene played in teams answers and scores. Its own teams: who answers and
+ * where the points go. Following a Pick teams scene with captains: the captain, or everyone (`teamAnswers`), where each
+ * right answer gives that player its points and the team the sum.
+ */
+function TeamAnswerFields({ definition, node, index, onChange }: { definition: Definition; node: Node; index: number; onChange: Change }) {
+  const stage = node.stages[index]!; const play = stage['play'] as { kind: string; lineup?: { kind: string; form?: Form; carryover?: string }; answers?: string; points?: string } | undefined;
+  const set = (change: (copy: Stage) => void) => onChange(updateStage(definition, node.key, index, current => { const copy: Stage = { ...current }; change(copy); return copy; }));
+  const defaultForm: Form = { split: { kind: 'count', teams: 2 }, formation: 'random' };
+  const answerChoices = [{ value: 'captain', label: t('answersCaptain'), hint: t('answersCaptainHint') }, { value: 'everyone', label: t('answersEveryone'), hint: t('answersEveryoneHint') }];
+  if (play?.kind === 'teams') return <fieldset className="plain-fields"><legend className="visually-hidden">{t('whoAnswers')}</legend>
+    <Segmented label={t('whoAnswers')} stacked value={play.answers === 'captain' ? 'captain' : 'everyone'} choices={answerChoices} onChange={answers => set(copy => { copy['play'] = { ...play, answers }; })} />
+    {play.answers === 'captain' && (play.lineup?.kind === 'round' || play.lineup?.kind === 'reform') && <CaptainPickField form={play.lineup.form ?? defaultForm}
+      onChange={form => set(copy => { copy['play'] = { ...play, lineup: { ...play.lineup, form } }; })} />}
+    <Segmented label={t('pointsGo')} value={play.points ?? 'both'} choices={[{ value: 'both', label: t('teamAndMembers') }, { value: 'team', label: t('theTeam') }, { value: 'members', label: t('eachMember') }]}
+      onChange={points => set(copy => { copy['play'] = { ...play, points }; })} />
+  </fieldset>;
+  if (definition['play']) return <p className="hint">{t('teamsFromGame')}</p>;
+  // Following a Pick teams scene: its captains answer unless this scene lets everyone answer.
+  const captains = definition.nodes.some(other => other.stages.some(part => followsTeams(part) && part['captains'] === true));
+  if (!captains) return <p className="hint">{t('teamsNoCaptains')}</p>;
+  return <Segmented label={t('whoAnswers')} stacked value={stage['teamAnswers'] === 'everyone' ? 'everyone' : 'captain'} choices={answerChoices}
+    onChange={value => set(copy => { if (value === 'everyone') copy['teamAnswers'] = 'everyone'; else delete copy['teamAnswers']; })} />;
 }
 type Form = { split: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: (number | 'rest')[] }; formation: string; names?: string[]; colors?: 'host' | 'teams'; naming?: 'host' | 'teams'; captainPick?: 'elected' };
 /** How captains are picked: assigned (the host, else at random; the default, left out) or elected by teammates. */
@@ -793,6 +825,20 @@ function RouteNames({ definition, node, onChange }: { definition: Definition; no
 }
 
 /** The round graphics to pick from, in the Design tab (the beams are the standard one, stored as no `graphic`). */
+/** A show scene's Shown as: a slide, or one of the round graphics (`graphic`). */
+function SceneGraphicField({ stage, edit, readOnly }: { stage: Stage; edit: (change: (current: Stage) => Stage, field?: string) => void; readOnly: boolean }) {
+  const panel = useTexts('scene-panel');
+  const graphic = typeof stage['graphic'] === 'string' ? stage['graphic'] as RoundGraphic | 'beams' : null;
+  const set = (value: RoundGraphic | 'beams' | null) => edit(current => { const next: Stage = { ...current }; if (value) next['graphic'] = value; else delete next['graphic']; return next; }, 'scene-graphic');
+  return <section className="panel-group" aria-label={panel('sceneGraphic')}>
+    <Segmented label={panel('sceneGraphic')} value={graphic ? 'graphic' : 'slide'} choices={[{ value: 'slide', label: panel('sceneGraphicSlide') }, { value: 'graphic', label: panel('roundGraphic') }]}
+      onChange={value => { if (!readOnly) set(value === 'graphic' ? 'beams' : null); }} />
+    <p className="hint">{panel(graphic ? 'sceneGraphicHint' : 'sceneSlideHint')}</p>
+    {graphic && <Segmented tiles label={panel('roundGraphicPick')} value={graphic}
+      choices={ROUND_GRAPHIC_CHOICES.map(([value, icon]) => ({ value, icon, label: panel(`roundGraphic_${value}`), hint: panel(`roundGraphic_${value}Hint`) }))}
+      onChange={value => { if (!readOnly) set(value); }} />}
+  </section>;
+}
 export const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
 /**
  * A Round scene's own settings, on two tabs. `round`: the round's name and what the round graphic shows (its number,
@@ -815,7 +861,7 @@ function RoundFields({ part, stage, edit, readOnly }: { part: 'round' | 'look'; 
       <button type="button" role="switch" className="ui-switch ui-press" aria-checked={round.backdrop === true} aria-labelledby={backdropId} disabled={readOnly}
         onClick={() => set({ backdrop: round.backdrop ? undefined : true }, 'round-backdrop')} /></div>
       <p className="hint">{panel(round.backdrop ? 'roundBackdropHint' : 'roundBackdropOffHint')}</p></>}
-    {(round.style !== 'own' || round.backdrop) && <Segmented cards label={panel('roundGraphicPick')} value={round.graphic ?? 'beams'}
+    {(round.style !== 'own' || round.backdrop) && <Segmented tiles label={panel('roundGraphicPick')} value={round.graphic ?? 'beams'}
       choices={ROUND_GRAPHIC_CHOICES.map(([value, icon]) => ({ value, icon, label: panel(`roundGraphic_${value}`), hint: panel(`roundGraphic_${value}Hint`) }))}
       onChange={value => set({ graphic: value === 'beams' ? undefined : value }, 'round-graphic')} />}
     {round.style !== 'own' && !readOnly && <>

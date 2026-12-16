@@ -84,10 +84,10 @@ export function ReactionTray({ onSend, choices, limit, playerId = null, own = []
   // The same limit as the server (per 10 seconds), so the phone can say "slow down" instead of silently dropping.
   const [recent, setRecent] = useState<number[]>([]); const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer); }, []);
-  const live = recent.filter(at => now - at < 10_000); const waiting = live.length >= limit;
+  const live = recent.filter(at => now - at < 10_000); const waiting = limit > 0 && live.length >= limit;
   // The reactions this phone sent last come first (kept on the phone; only the standard ones, which are the same in every game).
   const [used, setUsed] = useState(() => readRecentReactions(playerId));
-  const send = (index: number) => { const at = Date.now(); const kept = recent.filter(time => at - time < 10_000); if (kept.length >= limit) return; setRecent([...kept, at]); setNow(at); onSend(index); setSent(index);
+  const send = (index: number) => { const at = Date.now(); const kept = recent.filter(time => at - time < 10_000); if (limit > 0 && kept.length >= limit) return; setRecent([...kept, at]); setNow(at); onSend(index); setSent(index);
     if (index < REACTIONS.length) setUsed(rememberReaction(playerId, index)); };
   const button = (index: number, place: string) => { const value = REACTIONS[index]!;
     return <button key={`${place}-${value}`} type="button" className={/^[A-Z]/.test(value) ? 'sticker' : undefined} aria-label={x('send', { reaction: value })} disabled={waiting} onClick={() => send(index)}>{value}</button>; };
@@ -110,7 +110,7 @@ export function ReactionTray({ onSend, choices, limit, playerId = null, own = []
       <h3 className="reaction-heading">{x('reactAll')}</h3>
       <div className="reaction-grid">{REACTIONS.map((_, index) => choices.includes(index) && button(index, 'all'))}</div>
       <p className="reaction-foot" role="status"><span>{x('reactShows')}</span>
-        <span>{waiting ? x('slowDown', { limit, seconds: Math.ceil((10_000 - (now - live[0]!)) / 1000) }) : x('leftForNow', { count: limit - live.length, limit })}</span></p>
+        <span>{limit === 0 ? x('noLimit') : waiting ? x('slowDown', { limit, seconds: Math.ceil((10_000 - (now - live[0]!)) / 1000) }) : x('leftForNow', { count: limit - live.length, limit })}</span></p>
       {sent !== null && <p role="status" className="visually-hidden">Sent {sent < REACTIONS.length ? REACTIONS[sent] : s('own')}</p>}
     </>}
     {part === 'sounds' && sounds && onSound && <SoundButtons sounds={sounds} onSound={onSound} now={now} titled={!reactions} />}

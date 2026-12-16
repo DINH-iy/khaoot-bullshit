@@ -27,6 +27,26 @@ function measureBox(element: HTMLElement) {
   } };
 }
 
+/**
+ * How many lines a box's text needs at its own size (not shrunk to fit) at a width, in percent of the slide: a box made
+ * narrower, or set in a wider font, grows a line instead of shrinking its text (owner, 15 Dec 2026).
+ */
+export function naturalLines(element: HTMLElement, widthPercent?: number): number | undefined {
+  const textBox = element.querySelector<HTMLElement>('.canvas-text-box');
+  const anchor = element.querySelector<HTMLElement>('.canvas-text-anchor');
+  const field = element.querySelector<HTMLTextAreaElement>('textarea');
+  const layer = element.closest<HTMLElement>('.tv-screen')?.querySelector<HTMLElement>(':scope > .scene-slide-text-layer');
+  if (!textBox || !anchor || !field || !field.value) return undefined;
+  const fit = textBox.style.getPropertyValue('--fit'); const before = anchor.style.inlineSize;
+  const width = widthPercent === undefined || !layer ? field.clientWidth : Math.max(1, layer.offsetWidth * widthPercent / 100 - (element.offsetWidth - field.clientWidth));
+  textBox.style.setProperty('--fit', '1'); anchor.style.inlineSize = `${width}px`;
+  const lineHeight = parseFloat(getComputedStyle(anchor).lineHeight) || 20;
+  const lines = Math.ceil((anchor.offsetHeight - 1) / lineHeight);
+  anchor.style.inlineSize = before;
+  if (fit) textBox.style.setProperty('--fit', fit); else textBox.style.removeProperty('--fit');
+  return Math.max(1, lines);
+}
+
 export function measureTextPlacement(preview: HTMLElement | null, key: string) {
   const element = preview?.querySelector<HTMLElement>(`.tv-screen [data-text-box-key="${CSS.escape(key)}"]`);
   return element ? measureBox(element)?.placement : undefined;
@@ -62,6 +82,8 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
     const angle = rotation * Math.PI / 180;
     // The other objects to line up with, measured once as the drag starts.
     const around = action === 'move' ? snapContext(element, layer) : undefined;
+    // Whether the text fit its box (at full size) when the drag started.
+    const fitsAtStart = action !== 'move' && (naturalLines(element) ?? 1) <= initialLines;
     const next = (point: CanvasPoint): PlacementChange => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
@@ -77,13 +99,21 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
       const [sx, sy] = GRIP_SIGNS[grip];
       const width = Math.max(2, initial.width + localX * 100 / board.width);
       const grownX = (width - initial.width) * board.width / 100;
-      const nextLines = resizeLines ? textLines(initialLines + Math.round(localY / lineHeight)) : initialLines;
-      const grownY = resizeLines && nextLines !== initialLines ? (nextLines - initialLines) * lineHeight : 0;
+      // Its lines follow the drag, but never fewer than its text needs at this width: a resize never shrinks the text
+      // (owner, 15 Dec 2026). A box of automatic height stays automatic while only its width changes.
+      const dragged = resizeLines ? textLines(initialLines + Math.round(localY / lineHeight)) : initialLines;
+      const fixed = resizeLines && (lines !== undefined || dragged !== initialLines);
+      // A text already too long for its box when the drag started (a question shrunk to fit) resizes freely: its floor
+      // would make the box jump larger than the drag.
+      const needed = fixed && fitsAtStart ? naturalLines(element, width) ?? 1 : 1;
+      const nextLines = fixed ? textLines(Math.max(dragged, needed)) : initialLines;
+      const changed = fixed && nextLines !== (lines ?? initialLines);
+      const grownY = changed ? (nextLines - initialLines) * lineHeight : 0;
       const shiftX = sx * grownX / 2; const shiftY = sy * grownY / 2;
       return { placement: { ...initial, width: slidePercent(width, 2),
         x: slidePercent(initial.x + (shiftX * Math.cos(angle) - shiftY * Math.sin(angle)) * 100 / board.width),
         y: slidePercent(initial.y + (shiftX * Math.sin(angle) + shiftY * Math.cos(angle)) * 100 / board.height) },
-        ...(resizeLines && nextLines !== initialLines ? { lines: nextLines } : {}) };
+        ...(changed ? { lines: nextLines } : {}) };
     };
     const cancel = () => { setOutline(undefined); setPositionPreview(undefined); showSnapGuides(undefined); };
     return {

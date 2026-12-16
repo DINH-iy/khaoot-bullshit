@@ -38,9 +38,11 @@ export function RoundResultsCard({ title, label, hideHeading = false, children }
 }
 
 export function OwnRoundPoints({ message, points }: { message: string; points?: string | undefined }) {
+  // The phone's own result as page 37's result card: an icon, what happened, the points in a pill.
   return <p role="status" className={`results-own${points !== undefined ? ' earned' : ''}`}>
+    <span className="results-own-icon" aria-hidden="true"><Icon name={points !== undefined ? 'trophy' : 'minus'} size={26} /></span>
+    <span className="results-own-text">{message}</span>
     {points !== undefined && <strong className="results-points-large" aria-hidden="true">{points.startsWith('−') ? points : `+${points}`}</strong>}
-    <span>{message}</span>
   </p>;
 }
 
@@ -101,6 +103,18 @@ function ResultCardBoard({ state, stage, entries, offset, title }: { state: Room
         {entry.meta && <span className="card-board-meta">{entry.meta}</span>}</div>
     </div>
     <div className="card-board-dots" aria-hidden="true">{entries.map((item, at) => <span key={item.key} data-state={at === index ? 'now' : at < index ? 'seen' : undefined} />)}</div>
+  </div>;
+}
+
+/** Shared screen, every upload or drawing at once: a gallery of pictures, each with who made it (and its points) under it. */
+function GalleryBoard({ state, title, tiles }: { state: RoomSnapshot; title: string; tiles: { key: string; name: string; playerId?: string | null | undefined; meta: string; content: ReactNode }[] }) {
+  const columns = tiles.length <= 1 ? 1 : tiles.length <= 4 ? 2 : tiles.length <= 9 ? 3 : 4;
+  return <div className="card-board gallery-board" role="region" aria-label={p('roundResults')}>
+    <div className="q-screen-head"><p className="q-screen-chip">{title}</p></div>
+    <ul className="gallery-board-grid" style={{ '--gallery-columns': columns } as React.CSSProperties}>{tiles.map(tile => {
+      const look = tile.playerId ? state.players.find(player => player.id === tile.playerId)?.look ?? defaultLook(tile.playerId) : null;
+      return <li key={tile.key}><div className="card-board-picture">{tile.content}</div>
+        <span className="gallery-board-by">{look && <Avatar look={look} size={36} />}<strong>{tile.name}</strong>{tile.meta && <b>{tile.meta}</b>}</span></li>; })}</ul>
   </div>;
 }
 
@@ -173,6 +187,14 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
         return [{ key: row.submissionId, by: kind === 'text' ? 'writtenBy' as const : kind === 'drawing' ? 'drawnBy' as const : 'sentBy' as const, name, playerId: row.playerId, ...(kind === 'text' ? { text: found.content.text } : {}),
           meta: [gained(row.playerId), stage.voteMode === 'ranked' ? '' : votes(row.votes)].filter(Boolean).join(' · '), content: <BallotContent sessionId={state.view.sessionId} entry={found} label={p('entryFrom', { name })} /> }]; });
     if (entries.length) return <ResultCardBoard state={state} stage={stage} entries={entries} offset={offset} title={cardTitle ?? ''} />;
+  }
+  if (board && answer && (answer.kind === 'drawing' || answer.kind === 'media') && answer.entries.length) {
+    const gained = (playerId: string | null | undefined) => { const award = playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined; return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : ''; };
+    const tiles = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
+        return { key: entry.assetId, name, playerId: entry.playerId, meta: gained(entry.playerId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
+      : answer.entries.map(entry => ({ key: entry.assetId, name: nameOf(state, entry.playerId), playerId: entry.playerId, meta: gained(entry.playerId),
+        content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }));
+    return <GalleryBoard state={state} title={cardTitle ?? ''} tiles={tiles} />;
   }
   // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong); the rest folds under it.
   const verdict = state.role === 'player' && answer?.kind === 'choice' && answer.correctChoiceKey !== null ? answer : null;
@@ -379,4 +401,15 @@ export function Scoreboard({ state, disabled, send, compact = false, onScreen = 
     </>}
     {!finished && !compact && !onScreen && <p>{t('scores.note')}</p>}
   </section>;
+}
+
+/** The host shows a revealed upload, drawing or vote round's results one by one or all at once (the scene's setting is the start). */
+export function ResultShowPick({ stage, disabled, send }: { stage: Stage; disabled: boolean; send: (type: 'stage.resultCards', payload: { stageRunId: string; show: 'one' | 'all' }) => void }) {
+  const kind = stage.reveal?.answer?.kind;
+  if (!stage.revealed || (kind !== 'drawing' && kind !== 'media' && kind !== 'vote')) return null;
+  const now = stage.resultCards ? 'one' : 'all'; const label = `result-show-${stage.id}`;
+  return <div className="team-captain-pick result-show-pick"><span id={label}>{translate('room', 'resultsShow')}</span>
+    <div className="team-segments" role="group" aria-labelledby={label}>{(['one', 'all'] as const).map(show =>
+      <button key={show} type="button" aria-pressed={now === show} disabled={disabled}
+        onClick={() => { if (now !== show) send('stage.resultCards', { stageRunId: stage.id, show }); }}>{translate('room', show === 'one' ? 'resultsOneByOne' : 'resultsAllAtOnce')}</button>)}</div></div>;
 }

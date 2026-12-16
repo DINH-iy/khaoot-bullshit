@@ -1,6 +1,6 @@
 import { BUILTIN_SOUNDS, COUNTDOWN_SOUND_SECONDS, EVENT_CUE_MAX_SECONDS, type EventCueSettings, type MusicMix, type MusicTimingSchema, type RevealSoundSchema } from '@party/contracts';
 import { useSoundSets } from '../mixer/library-folders.js';
-import { createContext, useContext, useId, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
 import { uploadLibraryFile } from '../presentation/library-upload.js';
@@ -80,6 +80,15 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
     : choice.kind === 'folder' ? t('folderChoice', { folder: choice.folder }) : `${choice.label}${choice.length ? ` · ${choice.length.toFixed(1)} s` : ''}`;
   const silentByDefault = (cue: keyof EventCueSettings) => cue === 'open' || cue === 'scores' || cue === 'finale';
   const own = fields.filter(([cue]) => value?.[cue] !== undefined && value[cue] !== 'default').length;
+  /** A choice from the list or the menu: a value of the select (`library`, `upload`, `folder:…`, a sound or an upload's id). */
+  const pick = (cue: keyof EventCueSettings, choice: string) => {
+    setChanging(undefined);
+    if (choice === 'library') { setLibraryCue(cue); return; }
+    if (choice === 'upload') { pendingCue.current = cue; filePicker.current?.click(); return; }
+    if (choice.startsWith('folder:')) { onChange({ ...value, [cue]: { kind: 'folder', folder: choice.slice(7) } }); return; }
+    const next = options.find(option => option === choice) ?? uploads.get(choice);
+    if (next) onChange({ ...value, [cue]: next });
+  };
   return <div className={`round-sound-fields${compact ? ' is-compact' : ''}`} role="group" aria-labelledby={id}>
     {compact && inherit ? <div className="round-sound-head"><h3 id={id}>{t('sceneSounds')}</h3><span>{own ? t('ownCount', { count: own }) : t('allSame')}</span></div>
       : <h3 id={id}>{t('roundSounds')}</h3>}
@@ -105,30 +114,29 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
       const shown = typeof selected === 'object' ? selected.kind === 'folder' ? `folder:${selected.folder}` : selected.id : selected;
       const limit = cue === 'tick' ? COUNTDOWN_SOUND_SECONDS : EVENT_CUE_MAX_SECONDS;
       return <div className="round-sound-field" key={cue}>
-        <label htmlFor={selectId}>{variant === 'mixer' ? <><span className="round-sound-icon" aria-hidden="true"><Icon name={cueIcons[cue]} size={14} /></span>{mx(`cue.${cue}`)}</> : t(label)}</label>
-        {compact && changing !== cue && !uploading ? (() => {
+        <label htmlFor={compact ? undefined : selectId}>{variant === 'mixer' ? <><span className="round-sound-icon" aria-hidden="true"><Icon name={cueIcons[cue]} size={14} /></span>{mx(`cue.${cue}`)}</> : t(label)}</label>
+        {compact && !uploading ? (() => {
           // What plays: the scene's own choice, or (Same as the game) the game's.
           const follows = inherit && shown === 'default'; const plays = follows ? gameCues?.[cue] ?? 'default' : selected;
           return <div className="round-sound-choice">
-            <span className="round-sound-same">{follows ? t('sameAsGameIs', { sound: described(cue, plays) }) : described(cue, plays)}</span>
-            <button type="button" className="round-sound-change" disabled={disabled} aria-label={`${t('change')} · ${mx(`cue.${cue}`)}`} onClick={() => setChanging(cue)}>{t('change')}</button>
+            <span className="round-sound-same" title={follows ? t('sameAsGameIs', { sound: described(cue, plays) }) : described(cue, plays)}>{follows ? t('sameAsGameIs', { sound: described(cue, plays) }) : described(cue, plays)}</span>
+            <span className="round-sound-menu-anchor"><button type="button" className="round-sound-change" disabled={disabled} aria-haspopup="menu" aria-expanded={changing === cue}
+              aria-label={`${t('change')} · ${mx(`cue.${cue}`)}`} onClick={() => setChanging(changing === cue ? undefined : cue)}>{t('change')}</button>
+              {/* The real menu (owner, 15 Dec 2026), not the browser's list: each choice with its own ▶, then the library and an upload. */}
+              {changing === cue && <SoundMenu shown={shown} close={() => setChanging(undefined)} choose={choice => pick(cue, choice)} listen={choice => playEventCue(cue, choice, folders)}
+                groups={[
+                  { items: [{ value: 'default', label: inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : silentByDefault(cue) ? 'off' : 'standard'), play: inherit ? gameCues?.[cue] ?? 'default' : 'default' },
+                    { value: 'off', label: t('off') }, { value: 'percussion', label: t('percussion'), play: 'percussion' },
+                    ...BUILTIN_SOUNDS.map(sound => ({ value: sound, label: s(sound), play: sound }))] },
+                  ...(uploads.size ? [{ label: t('customCue'), items: [...uploads.values()].map(sound => ({ value: sound.id, label: sound.label, play: sound })) }] : []),
+                  ...(folderNames.length ? [{ label: t('randomFromFolder'), items: folderNames.map(name => ({ value: `folder:${name}`, label: t('folderChoice', { folder: name }), play: { kind: 'folder' as const, folder: name } })) }] : []),
+                ]} more={[{ value: 'library', label: seq('library'), icon: 'image' }, { value: 'upload', label: t('uploadCue'), icon: 'upload' }]} />}</span>
             <button type="button" className="round-sound-preview" disabled={disabled || plays === 'off' || (silentByDefault(cue) && plays === 'default')}
               aria-label={t('previewSound', { sound: t(label) })} title={t('previewSound', { sound: t(label) })}
               onClick={() => playEventCue(cue, plays, folders)}><Icon name="play" /></button>
           </div>; })() : <div className="round-sound-choice">
           <div className="round-sound-picker">
-            <select id={selectId} value={shown} disabled={disabled || uploading} autoFocus={changing === cue} onChange={event => {
-              const choice = event.currentTarget.value; setChanging(undefined);
-              if (choice === 'library') { setLibraryCue(cue); return; }
-              if (choice === 'upload') {
-                pendingCue.current = cue;
-                filePicker.current?.click();
-                return;
-              }
-              if (choice.startsWith('folder:')) { onChange({ ...value, [cue]: { kind: 'folder', folder: choice.slice(7) } }); return; }
-              const next = options.find(option => option === choice) ?? uploads.get(choice);
-              if (next) onChange({ ...value, [cue]: next });
-            }}>
+            <select id={selectId} value={shown} disabled={disabled || uploading} onChange={event => pick(cue, event.currentTarget.value)}>
               <option value="default">{inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : cue === 'open' || cue === 'scores' || cue === 'finale' ? 'off' : 'standard')}</option>
               <option value="off">{t('off')}</option>
               <option value="percussion">{t('percussion')}</option>
@@ -162,3 +170,38 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
 }
 /** The game's moment sounds, for a scene's own (the mixer's Sounds tab): what “Same as the game” plays. */
 export const GameCuesContext = createContext<EventCueSettings | undefined>(undefined);
+
+type Choice = EventCueSettings[keyof EventCueSettings];
+/** The moment sound menu under Change: groups of choices, each with ▶ to listen first; Escape or a click outside closes it. */
+function SoundMenu({ groups, more, shown, choose, listen, close }: {
+  groups: { label?: string; items: { value: string; label: string; play?: Choice }[] }[]; more: { value: string; label: string; icon: 'image' | 'upload' }[];
+  shown: string; choose: (value: string) => void; listen: (choice: Choice) => void; close: () => void;
+}) {
+  const t = useTexts('audio-controls');
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.querySelector<HTMLElement>('[aria-checked="true"], [role="menuitemradio"]')?.focus();
+    const outside = (event: PointerEvent) => { if (!box.current?.parentElement?.contains(event.target as Node)) close(); };
+    document.addEventListener('pointerdown', outside, true);
+    return () => document.removeEventListener('pointerdown', outside, true);
+  }, [close]);
+  return <div ref={box} className="round-sound-menu" role="menu" onKeyDown={event => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); return; }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const items = [...(box.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])]; const at = items.indexOf(document.activeElement as HTMLElement);
+    items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+  }}>
+    {groups.map((group, index) => <div key={group.label ?? index} role="group" aria-label={group.label}>
+      {group.label && <p className="round-sound-menu-head">{group.label}</p>}
+      {group.items.map(item => <div key={item.value} className="round-sound-menu-row">
+        <button type="button" role="menuitemradio" aria-checked={shown === item.value} onClick={() => choose(item.value)}>
+          <span className="round-sound-menu-check" aria-hidden="true">{shown === item.value && <Icon name="check" size={14} />}</span><span className="round-sound-menu-name">{item.label}</span></button>
+        {item.play !== undefined && <button type="button" className="round-sound-menu-play" tabIndex={-1} aria-label={t('previewSound', { sound: item.label })} title={t('previewSound', { sound: item.label })}
+          onClick={() => listen(item.play!)}><Icon name="play" size={12} /></button>}
+      </div>)}
+    </div>)}
+    <div className="round-sound-menu-more">{more.map(item => <button key={item.value} type="button" role="menuitem" onClick={() => choose(item.value)}>
+      <Icon name={item.icon} size={14} />{item.label}</button>)}</div>
+  </div>;
+}

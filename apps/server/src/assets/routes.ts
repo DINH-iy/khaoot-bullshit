@@ -52,11 +52,12 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
         roomAssert(limiter.allow(`upload:${principal.id}`, 12), 'RATE_LIMITED');
         const declared = Number(request.headers['content-length']);
         if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES) throw new UploadTooLarge();
-        // Checked before any byte is stored: an open media round this player has not answered yet.
+        // Checked before any byte is stored: an open media round this player has not answered yet, or answered with a
+        // picture they now replace (owner, 15 Dec 2026: replacing a sent photo did not work).
         const view = await readSessionView(client, principal.actor, sessionId);
         const stage = view.stage; const input = stage?.input;
         roomAssert(view.status === 'RUNNING' && stage?.status === 'ACTIVE' && input?.kind === 'media', 'INVALID_STATE');
-        roomAssert(!view.ownSubmission, 'ALREADY_SUBMITTED');
+        roomAssert(!view.ownSubmission || view.ownSubmission.value.kind === 'media', 'ALREADY_SUBMITTED');
         // Not while teams are being made, and only the captain when the captain answers for the team.
         const teams = stage.teams;
         roomAssert(!teams?.forming, 'INVALID_STATE');

@@ -96,6 +96,14 @@ describe('voting on answers from an earlier round', () => {
     await hostCommand(f, 'stage.nextResult', { stageRunId: vote });
     expect((await view(f, 2)).stage?.resultCards?.index).toBe(1);
     await expect(hostCommand(f, 'stage.nextResult', { stageRunId: vote })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    // The host shows everything at once instead, then one by one again from the first card.
+    await hostCommand(f, 'stage.resultCards', { stageRunId: vote, show: 'all' });
+    expect((await view(f, 2)).stage?.resultCards).toBeUndefined();
+    await expect(hostCommand(f, 'stage.nextResult', { stageRunId: vote })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await hostCommand(f, 'stage.resultCards', { stageRunId: vote, show: 'one' });
+    expect((await view(f, 2)).stage?.resultCards).toMatchObject({ mode: 'manual', index: 0 });
+    // A player cannot choose it.
+    await expect(service.execute(actor(f, 0), { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'stage.resultCards', stageRunId: vote, show: 'all' })).rejects.toMatchObject({ code: expect.any(String) });
   });
 
   it('accepts one vote per player for someone else, and gives each author points per vote', async () => {

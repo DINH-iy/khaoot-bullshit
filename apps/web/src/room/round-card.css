@@ -56,9 +56,9 @@
   background: radial-gradient(ellipse 60% 70% at 50% 100%, color-mix(in srgb, var(--curtain) 25%, var(--r-bg2)), #07050a 75%); }
 .room .round-spot-beam { left: 50%; top: -5%; width: 70%; height: 100%; translate: -50% 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
   background: linear-gradient(to bottom, color-mix(in srgb, var(--light) 55%, transparent), color-mix(in srgb, var(--light) 12%, transparent) 85%, transparent);
-  filter: blur(6px); transform-origin: 50% 0; animation: round-spot-on .5s ease-out 1.05s both, round-spot-sway 7s ease-in-out 1.6s infinite alternate; }
+  filter: blur(6px); transform-origin: 50% 0; animation: round-spot-flicker 1.1s steps(1) 1.05s both, round-spot-sway 7s ease-in-out 2.2s infinite alternate, round-spot-buzz 7s steps(1) 3s infinite; }
 .room .round-spot-pool { left: 50%; bottom: 4%; width: 62%; height: 18%; translate: -50% 0; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--light) 45%, transparent), transparent); animation: round-spot-on .5s ease-out 1.15s both, round-spot-breathe 3.5s ease-in-out 1.7s infinite alternate; }
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--light) 45%, transparent), transparent); animation: round-spot-flicker 1.1s steps(1) 1.05s both, round-spot-breathe 3.5s ease-in-out 2.2s infinite alternate, round-spot-buzz 7s steps(1) 3s infinite; }
 .room .round-curtain { top: 0; bottom: 0; width: 52%; box-shadow: inset 0 -40px 60px rgb(0 0 0 / .45);
   background: linear-gradient(to bottom, rgb(0 0 0 / .35), transparent 18%, transparent 80%, rgb(0 0 0 / .45)),
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--curtain) 70%, #000) 0, var(--curtain) 2.2%, color-mix(in srgb, var(--curtain) 75%, #fff) 3.4%, var(--curtain) 4.6%, color-mix(in srgb, var(--curtain) 70%, #000) 6.6%); }
@@ -67,17 +67,25 @@
 .room .round-curtain-top { inset: 0 0 auto; height: 11%; border-bottom: 3px solid color-mix(in srgb, var(--r-accent) 50%, #e8c25a);
   background: repeating-radial-gradient(circle at 50% -60%, var(--curtain) 0 18%, color-mix(in srgb, var(--curtain) 65%, #000) 22%);
   box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
-.room .round-g-spotlight .round-card-inner { animation: round-spot-on .6s ease-out 1.1s both; }
+/* Owner, 15 Dec 2026: the curtain opens, the light flickers on, and the number goes dark and light with it (and with
+   its later flickers); the other texts come once the light holds. */
+.room .round-g-spotlight .round-card-inner { animation: none; }
+.room .round-g-spotlight .round-card-number { animation: round-spot-dim 1.1s steps(1) 1.05s both, round-spot-dim-buzz 7s steps(1) 3s infinite; }
+.room .round-g-spotlight :is(.round-card-kicker, .round-card-name, .round-intro-text) { animation: round-spot-on .6s ease-out 2.1s both; }
 .room .round-g-spotlight .round-card-number { color: var(--light); text-shadow: 0 0 .25em color-mix(in srgb, var(--light) 45%, transparent), 0 .08em .2em rgb(0 0 0 / .6); }
 .room .round-g-spotlight .round-intro-text { color: color-mix(in srgb, var(--light) 80%, transparent); }
 .room .round-g-spotlight .round-card-kicker { color: color-mix(in srgb, var(--r-accent) 45%, #e8c25a); }
 @keyframes round-curtain-left { from { transform: translateX(0); } }
 @keyframes round-curtain-right { from { transform: translateX(0); } }
 @keyframes round-spot-on { from { opacity: 0; } }
+@keyframes round-spot-flicker { 0% { opacity: 0; } 12% { opacity: 1; } 20% { opacity: .15; } 32% { opacity: 1; } 40% { opacity: .3; } 52% { opacity: 1; } 60% { opacity: .2; } 72%, 100% { opacity: 1; } }
+@keyframes round-spot-dim { 0% { filter: brightness(.12); } 12% { filter: brightness(1); } 20% { filter: brightness(.2); } 32% { filter: brightness(1); } 40% { filter: brightness(.3); } 52% { filter: brightness(1); } 60% { filter: brightness(.25); } 72%, 100% { filter: brightness(1); } }
+@keyframes round-spot-buzz { 0%, 88%, 90%, 93%, 100% { opacity: 1; } 89% { opacity: .3; } 92% { opacity: .55; } }
+@keyframes round-spot-dim-buzz { 0%, 88%, 90%, 93%, 100% { filter: brightness(1); } 89% { filter: brightness(.35); } 92% { filter: brightness(.6); } }
 /* After the entrance the graphics keep moving gently (owner, 14 Dec 2026): the beam sways, the pool of light breathes,
    the slam's stripes glide and its ring pulses, the neon frame buzzes now and then. */
 @keyframes round-spot-sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
-@keyframes round-spot-breathe { from { opacity: .7; scale: .95 1; } to { opacity: 1; scale: 1.05 1; } }
+@keyframes round-spot-breathe { from { scale: .95 1; } to { scale: 1.05 1; } }
 @keyframes round-slam-glide { 50% { translate: 2% -1.2%; } }
 @keyframes round-slam-pulse { 0% { opacity: .45; scale: .3; } 35%, 100% { opacity: 0; scale: 2.6; } }
 @keyframes round-neon-buzz { 0%, 90%, 92.5%, 95%, 100% { opacity: 1; } 91% { opacity: .35; } 94% { opacity: .6; } }
@@ -88,6 +96,8 @@
   animation: round-slam-rush 1.4s cubic-bezier(.2, .7, .3, 1) both, round-slam-glide 5s ease-in-out 1.4s infinite; }
 .room .round-slam-lines { inset: -30%; background: repeating-conic-gradient(from 3deg, color-mix(in srgb, var(--r-text) 38%, transparent) 0 1.2deg, transparent 1.2deg 9deg);
   mask: radial-gradient(circle, transparent 16%, #000 30%, transparent 62%); opacity: .35; animation: round-slam-flash .7s ease-out .45s both; }
+.room .round-slam-bars { inset: -40%; opacity: 0; background: repeating-conic-gradient(from 4deg, color-mix(in srgb, var(--r-accent) 60%, #fff) 0 1.6deg, transparent 1.6deg 12deg);
+  mask: radial-gradient(circle, transparent 14%, #000 19%, #000 30%, transparent 42%); animation: round-slam-bars .9s cubic-bezier(.1, .8, .3, 1) .45s both; }
 .room .round-slam-ring { left: 50%; top: 50%; width: 40vmin; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   border: 1.6vmin solid var(--r-accent); opacity: 0; animation: round-slam-ring .75s ease-out .45s both, round-slam-pulse 3.2s ease-out 2.4s infinite; }
 .room .round-slam-ring.is-late { border-width: .8vmin; animation-delay: .58s, 2.6s; }
@@ -99,7 +109,9 @@
 @keyframes round-slam-rush { from { transform: translateX(-30%); opacity: 0; } }
 @keyframes round-slam-flash { from { opacity: 1; transform: scale(.6); } }
 @keyframes round-slam-ring { 0% { opacity: .9; scale: .3; } 100% { opacity: 0; scale: 3; } }
-@keyframes round-slam-in { from { opacity: 0; transform: skewX(-8deg) scale(5); } 80% { opacity: 1; } }
+/* Owner, 15 Dec 2026: the number slams down from above, then the speed bars burst out around it. */
+@keyframes round-slam-in { from { opacity: 0; transform: skewX(-8deg) translateY(-140%) scale(2.2); } 80% { opacity: 1; } }
+@keyframes round-slam-bars { 0% { opacity: 0; scale: .25; } 1% { opacity: 1; scale: .25; } 70% { opacity: .85; } 100% { opacity: 0; scale: 1.7; } }
 @keyframes round-slam-shake { 0%, 100% { translate: 0 0; } 15% { translate: -1.4% 1%; } 35% { translate: 1.2% -1.2%; } 55% { translate: -.8% .6%; } 75% { translate: .5% -.4%; } }
 @keyframes round-slam-side { from { opacity: 0; transform: translateX(-1.5em); } }
 
@@ -110,24 +122,38 @@
   mask: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 85%); }
 .room .round-neon-frame { inset: 12% 14%; border-radius: 4vmin; border: .7vmin solid var(--neon2);
   box-shadow: 0 0 .6vmin #fff8, 0 0 2.5vmin var(--neon2), 0 0 7vmin color-mix(in srgb, var(--neon2) 60%, transparent), inset 0 0 2.5vmin color-mix(in srgb, var(--neon2) 60%, transparent);
-  animation: round-neon-flicker 1.1s steps(1) .9s both, round-neon-buzz 6s steps(1) 3s infinite; }
+  animation: round-neon-flicker 1.1s steps(1) .2s both, round-neon-buzz 6s steps(1) 4s infinite; }
+/* Owner, 15 Dec 2026: the tubes switch on and flicker, a glow runs round the frame, then the number lights up part by part. */
+@property --neon-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.room .round-neon-runner { inset: 12% 14%; border-radius: 4cqmin; padding: .7cqmin; opacity: 0;
+  background: conic-gradient(from var(--neon-turn), transparent 0 76%, color-mix(in srgb, var(--neon2) 50%, #fff) 90%, #fff 95%, transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  filter: drop-shadow(0 0 .8cqmin var(--neon2)) drop-shadow(0 0 2.4cqmin var(--neon2)); animation: round-neon-run 2.8s linear 1.2s infinite; }
+@keyframes round-neon-run { from { --neon-turn: 0deg; opacity: 1; } to { --neon-turn: 360deg; opacity: 1; } }
+.room .round-neon-part { display: inline-block; animation: round-neon-flicker .8s steps(1) calc(1.4s + var(--part) * .45s) both; }
 .room .round-g-neon .round-card-inner { color: #fff; }
 .room .round-g-neon :is(.round-card-number, .round-card-name, .round-intro-text) { color: #fff;
   text-shadow: 0 0 .04em #fff, 0 0 .12em var(--neon), 0 0 .35em var(--neon), 0 0 .8em color-mix(in srgb, var(--neon) 70%, transparent); }
-.room .round-g-neon .round-card-number { font-weight: 700; animation: round-neon-flicker 1.2s steps(1) .1s both; }
-.room .round-g-neon .round-card-kicker { color: #fff; text-shadow: 0 0 .06em #fff, 0 0 .25em var(--neon2), 0 0 .6em var(--neon2); animation: round-neon-flicker .9s steps(1) .5s both; }
-.room .round-g-neon :is(.round-card-name, .round-intro-text) { animation: round-neon-flicker .8s steps(1) 1.2s both; }
+.room .round-g-neon .round-card-number { font-weight: 700; animation: none; }
+.room .round-g-neon .round-card-number.round-intro-words { animation: round-neon-flicker 1.2s steps(1) 1.4s both; }
+.room .round-g-neon .round-card-kicker { color: #fff; text-shadow: 0 0 .06em #fff, 0 0 .25em var(--neon2), 0 0 .6em var(--neon2); animation: round-neon-flicker .9s steps(1) 2.4s both; }
+.room .round-g-neon :is(.round-card-name, .round-intro-text) { animation: round-neon-flicker .8s steps(1) 2.7s both; }
 @keyframes round-neon-flicker { 0% { opacity: 0; } 10% { opacity: .9; } 18% { opacity: .1; } 30% { opacity: 1; } 42% { opacity: .25; } 55% { opacity: 1; } 68% { opacity: .55; } 76%, 100% { opacity: 1; } }
 
 /* Film countdown: an old film leader with grain, sprocket holes, a crosshair and a sweep going round behind the number. */
-.room .round-g-film { --film: color-mix(in srgb, var(--r-accent) 12%, #d9cfb8); --film-dark: color-mix(in srgb, var(--r-accent) 10%, #221d16);
-  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--film-dark) 70%, #5b5142), var(--film-dark) 70%, #0b0906); color: var(--film); }
-.room .round-film-grain { inset: -10%; opacity: .22; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Owner, 15 Dec 2026: greyer, the old film leader's hand sweeping round and shading the dial behind it. */
+.room .round-g-film { --film: color-mix(in srgb, var(--r-accent) 5%, #d2d2d2); --film-dark: color-mix(in srgb, var(--r-accent) 4%, #1d1d1d);
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--film-dark) 65%, #5a5a5a), var(--film-dark) 70%, #090909); color: var(--film); }
+.room .round-film-grain { inset: -10%; opacity: .3; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: round-film-jitter .3s steps(3) infinite; }
 .room .round-film-dial { left: 50%; top: 50%; width: 72vmin; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; overflow: hidden;
   border: .8vmin solid color-mix(in srgb, var(--film) 75%, transparent); box-shadow: 0 0 0 3vmin color-mix(in srgb, var(--film) 8%, transparent), 0 0 0 3.5vmin color-mix(in srgb, var(--film) 55%, transparent); }
-.room .round-film-sweep { inset: 0; border-radius: 50%; background: conic-gradient(color-mix(in srgb, var(--r-accent) 30%, transparent) 0 25%, transparent 25%);
+@property --film-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.room .round-film-dial > span { position: absolute; display: block; }
+.room .round-film-sweep { inset: 0; border-radius: 50%; background: conic-gradient(color-mix(in srgb, var(--film) 22%, transparent) 0 var(--film-turn), transparent var(--film-turn));
   animation: round-film-sweep 1s linear 3 both; }
+.room .round-film-hand { left: 50%; top: 0; width: .6cqmin; height: 50%; translate: -50% 0; transform-origin: 50% 100%; background: var(--film); opacity: .85;
+  box-shadow: 0 0 .8cqmin #0008; animation: round-film-hand 1s linear 3 both; }
 .room .round-film-cross { inset: 0; background: linear-gradient(color-mix(in srgb, var(--film) 55%, transparent), color-mix(in srgb, var(--film) 55%, transparent)) 50% 0 / .35vmin 100% no-repeat,
   linear-gradient(color-mix(in srgb, var(--film) 55%, transparent), color-mix(in srgb, var(--film) 55%, transparent)) 0 50% / 100% .35vmin no-repeat; }
 .room .round-film-holes { top: 0; bottom: 0; width: 7%; background-color: #060504; opacity: .9;
@@ -139,7 +165,8 @@
 .room .round-g-film .round-intro-text { color: color-mix(in srgb, var(--film) 80%, transparent); }
 .room .round-g-film .round-card-number { color: var(--film); animation: round-film-in .45s linear 3s both; }
 .room .round-g-film .round-card-kicker { color: color-mix(in srgb, var(--r-accent) 45%, var(--film)); letter-spacing: .5em; }
-@keyframes round-film-sweep { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes round-film-sweep { from { --film-turn: 0deg; } to { --film-turn: 360deg; } }
+@keyframes round-film-hand { from { rotate: 0deg; } to { rotate: 360deg; } }
 @keyframes round-film-jitter { 33% { translate: 1% -1%; } 66% { translate: -1% .5%; } }
 @keyframes round-film-roll { from { background-position: 50% -7.6vmin; } }
 @keyframes round-film-scratch { 20% { left: 64%; } 40% { left: 12%; } 60% { left: 80%; } 80% { left: 45%; } }
@@ -171,13 +198,17 @@
 
 /* New Year's Eve: midnight blue, fireworks bursting one after another, gold glitter drifting down, the number in gold. */
 .room .round-g-newyear { --gold: #f7d27a; background: radial-gradient(ellipse at 50% 110%, #24306b, #0a0f2c 55%, #04060f); color: #fff; }
-.room .round-firework { width: 34vmin; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; opacity: .8;
-  background: repeating-conic-gradient(var(--fw) 0 2.5deg, transparent 2.5deg 15deg); mask: radial-gradient(circle, transparent 28%, #000 32%, #000 46%, transparent 50%);
-  animation: round-firework 2.4s ease-out infinite; }
-.room .round-firework.is-a { --fw: #ff5e7a; left: 18%; top: 28%; }
-.room .round-firework.is-b { --fw: var(--gold); left: 80%; top: 22%; animation-delay: .6s; width: 42vmin; }
-.room .round-firework.is-c { --fw: #6fd6ff; left: 70%; top: 70%; animation-delay: 1.2s; width: 26vmin; }
-.room .round-firework.is-d { --fw: #b98bff; left: 26%; top: 74%; animation-delay: 1.8s; width: 30vmin; }
+.room .round-rocket { position: absolute; left: var(--x); bottom: 0; width: 0; height: 100%; animation: round-rocket-cycle 3s linear infinite; }
+.room .round-rocket > span { position: absolute; display: block; opacity: 0; }
+.room .round-rocket-trail { left: -.3cqmin; bottom: 0; width: .6cqmin; height: 8cqmin; border-radius: 1cqmin;
+  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--fw) 55%, #fff)); box-shadow: 0 0 1.2cqmin color-mix(in srgb, var(--fw) 60%, transparent);
+  animation: round-rocket-rise 3s cubic-bezier(.25, .6, .4, 1) infinite both; }
+.room .round-rocket-burst { left: 0; bottom: var(--h); width: calc(var(--size) * 1cqmin); aspect-ratio: 1; translate: -50% 50%; border-radius: 50%;
+  background: repeating-conic-gradient(var(--fw) 0 2.5deg, transparent 2.5deg 15deg); mask: radial-gradient(circle, transparent 18%, #000 24%, #000 44%, transparent 50%);
+  filter: drop-shadow(0 0 .8cqmin var(--fw)); animation: round-rocket-burst 3s ease-out infinite both; }
+@keyframes round-rocket-cycle { to { opacity: 1; } }
+@keyframes round-rocket-rise { 0% { bottom: 0; opacity: 1; } 38% { bottom: calc(var(--h) - 4cqmin); opacity: 1; } 40%, 100% { bottom: calc(var(--h) - 4cqmin); opacity: 0; } }
+@keyframes round-rocket-burst { 0%, 38% { opacity: 0; scale: .1; } 42% { opacity: 1; scale: .35; } 75% { opacity: .9; } 100% { opacity: 0; scale: 1.1; } }
 .room .round-glitter { inset: -100% 0 0; opacity: .7; background: radial-gradient(circle, var(--gold) 0 1px, transparent 1.6px) 0 0 / 9vmin 13vmin, radial-gradient(circle, #fff 0 .8px, transparent 1.3px) 4vmin 6vmin / 13vmin 9vmin;
   animation: round-snow 12s linear infinite; }
 .room .round-g-newyear .round-card-kicker { color: #fff; letter-spacing: .45em; }
@@ -186,7 +217,6 @@
 .room .round-g-newyear .round-intro-words { -webkit-text-fill-color: transparent; }
 .room .round-g-newyear .round-card-name { color: #fff; } .room .round-g-newyear .round-intro-text { color: #c9d2ff; }
 @keyframes round-snow { to { transform: translateY(50%); } }
-@keyframes round-firework { 0% { opacity: 0; scale: .2; } 12% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: 0; scale: 1.15; } }
 
 .room .round-g-birthday { background: #2a1142; color: #fff; }
 .room .round-g-birthday .round-card-kicker { color: #ffc53d; }
@@ -194,10 +224,10 @@
 .room .round-g-birthday .round-card-name { color: #fff; text-shadow: 0 .08em .3em #0008; } .room .round-g-birthday .round-intro-text { color: #ffe3ee; }
 
 @media (prefers-reduced-motion: reduce) {
-  .room .round-decor > span, .room .round-decor .round-scene *, .room .round-intro .round-card-inner, .room .round-intro :is(.round-card-kicker, .round-card-number, .round-card-name, .round-intro-text) { animation: none !important; }
+  .room .round-decor > span, .room .round-decor span span, .room .round-neon-part, .room .round-decor .round-scene *, .room .round-intro .round-card-inner, .room .round-intro :is(.round-card-kicker, .round-card-number, .round-card-name, .round-intro-text) { animation: none !important; }
 }
 /* The editor's canvas leaves out the entrances (it measures the texts) but shows the graphics' gentle motion, as the room does. */
-.room .round-card.is-preview .round-decor > span:not(.round-firework, .round-glitter, .round-film-scratch), .room .round-card.is-preview .round-card-inner, .room .round-card.is-preview .round-card-number { animation: none !important; }
+.room .round-card.is-preview .round-decor > span:not(.round-rocket, .round-glitter, .round-film-scratch, .round-neon-runner), .room .round-card.is-preview .round-card-inner, .room .round-card.is-preview .round-card-number { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   .room .round-card.is-preview .round-spot-beam { animation: round-spot-sway 7s ease-in-out infinite alternate !important; }
   .room .round-card.is-preview .round-spot-pool { animation: round-spot-breathe 3.5s ease-in-out infinite alternate !important; }
@@ -205,14 +235,13 @@
   .room .round-card.is-preview .round-slam-ring { animation: round-slam-pulse 3.2s ease-out infinite !important; }
   .room .round-card.is-preview .round-slam-ring.is-late { animation-delay: .2s !important; }
   .room .round-card.is-preview .round-neon-frame { animation: round-neon-buzz 6s steps(1) infinite !important; }
+  .room .round-card.is-preview .round-neon-runner { animation: round-neon-run 2.8s linear infinite !important; }
 }
 /* Sized to the slide in the editor (vmin there would follow the editor's window). */
 .room .round-card.is-preview .round-slam-ring { width: 40cqmin; border-width: 1.6cqmin; }
 .room .round-card.is-preview .round-film-dial { width: 72cqmin; border-width: .8cqmin; }
 .room .round-card.is-preview .round-neon-frame { border-radius: 4cqmin; border-width: .7cqmin; }
 .room .round-card.is-preview .round-neon-wall { background-size: 16cqmin 8cqmin; }
-.room .round-card.is-preview .round-firework { width: 34cqmin; } .room .round-card.is-preview .round-firework.is-b { width: 42cqmin; }
-.room .round-card.is-preview .round-firework.is-c { width: 26cqmin; } .room .round-card.is-preview .round-firework.is-d { width: 30cqmin; }
 .room .round-card.is-preview .round-film-holes { background-image: repeating-linear-gradient(to bottom, transparent 0 2.2cqmin, color-mix(in srgb, var(--film) 85%, transparent) 2.2cqmin 5.4cqmin, transparent 5.4cqmin 7.6cqmin); }
 
 /* Text boxes the author adds to a Round scene sit over its graphic, in the graphic's lettering (the heading font, its ink

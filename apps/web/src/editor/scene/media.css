@@ -42,6 +42,11 @@
 .editor .media-library .media-filter-row .ed-dropdown { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; height: 34px; min-height: 0; padding: 0 8px 0 10px; border: 0; border-radius: 7px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: .75rem; font-weight: 500; }
 .editor .media-library .media-filter-row .ed-dropdown span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor .media-library .media-filter-row .ed-dropdown svg { flex: none; width: 12px; height: 12px; color: var(--ui-muted); }
+/* New folder (owner, 15 Dec 2026): a button beside the folder filter that turns into a name field. */
+.editor .media-library .media-new-folder-button { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-muted); }
+.editor .media-library .media-new-folder-button:hover { background: var(--ui-hover); color: var(--ui-text); }
+.editor .media-library .media-new-folder { display: flex; align-items: center; gap: 6px; flex: none; height: 34px; padding: 0 4px 0 10px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--ui-accent); color: var(--ui-muted); }
+.editor .media-library .media-new-folder > input { width: 170px; height: 30px; min-height: 0; padding: 0 4px; border: 0; background: none; color: var(--ui-text); font-size: .75rem; outline: none; }
 .editor .media-library .media-folder-filter { width: 130px; } .editor .media-library .media-game-filter { width: 120px; } .editor .media-library .media-sort { width: 100px; }
 .editor .media-library .media-kinds { display: flex; flex: none; gap: 6px; }
 .editor .media-library .media-kinds button { height: 28px; padding: 0 12px; border-radius: 999px; background: var(--ui-soft); color: var(--ui-text); font-size: .75rem; font-weight: 600; white-space: nowrap; }

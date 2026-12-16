@@ -3,7 +3,7 @@ import { explainsFirst, introView, readExplain, readStep, stepsOf } from './expl
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { afterSteps, beforeSteps, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { afterSteps, beforeSteps, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { answersView } from './show/answers.js';
 import { whoWroteReveal, whoWroteView } from './show/who-wrote.js';
 import { aboutPlayerReveal, aboutPlayerView } from './show/about-player.js';
 import { mostLikelyReveal, mostLikelyView } from './show/most-likely.js';
-import { isVoteSource, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
+import { isVoteSource, resultCardsMode, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { readGraphPlayback } from '../minigames/draw-the-graph/playback.js';
@@ -237,6 +237,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,
           timerMs: 'durationMs' in entry.stage && typeof entry.stage.durationMs === 'number' ? entry.stage.durationMs : null,
           ...(round ? { round } : {}), ...(cardUntil ? { roundCardUntil: cardUntil } : {}),
+          ...(entry.stage.kind === 'info' && !entry.stage.newRound && entry.stage.graphic ? { roundIntro: { ...(entry.stage.graphic !== 'beams' ? { graphic: entry.stage.graphic } : {}), number: false as const, plain: true as const } } : {}),
           ...(entry.stage.kind === 'info' && entry.stage.newRound ? { roundIntro: { ...(entry.stage.newRound.style ? { style: entry.stage.newRound.style } : {}), ...(entry.stage.newRound.graphic ? { graphic: entry.stage.newRound.graphic } : {}), ...(entry.stage.newRound.parts && entry.stage.newRound.style !== 'own' ? { parts: entry.stage.newRound.parts } : {}), ...(entry.stage.newRound.backdrop && entry.stage.newRound.style === 'own' ? { backdrop: true as const } : {}), ...(entry.stage.newRound.number === false ? { number: false as const } : {}), ...(entry.stage.newRound.final ? { final: true as const } : {}), ...(entry.stage.newRound.auto ? { auto: true as const } : {}) } } : {}),
           ...(entry.stage.kind === 'challenge' && entry.stage.clockStart === 'host' && entry.stage.durationMs ? { hostClock: true as const,
             ...(current.status === 'ACTIVE' && !current.deadlineAt && current.pausedRemainingMs === null && !readExplain(current.presentation) && !readForming(current.presentation) ? { clockWaitMs: entry.stage.durationMs } : {}) } : {}),
@@ -262,6 +263,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           // The intro's own look always; the results' only once they are shown (its texts may name the answer).
           ...(entry.stage.screens?.intro || (revealed && entry.stage.screens?.results) ? { screens: { ...(entry.stage.screens.intro ? { intro: entry.stage.screens.intro } : {}), ...(revealed && entry.stage.screens.results ? { results: entry.stage.screens.results } : {}) } } : {}),
           textBoxPhoneColumns: entry.stage.textBoxPhoneColumns,
+          ...(entry.stage.hideChips ? { hideChips: entry.stage.hideChips } : {}),
+          ...(!entry.stage.hideChips?.includes('points') && stageEntry && scoreChip(stageEntry) ? { scoreChip: scoreChip(stageEntry) } : {}),
           ...(viewer && 'phoneShows' in entry.stage && entry.stage.phoneShows ? { phoneShows: entry.stage.phoneShows } : {}),
           ...(actor.data.role === 'host' && entry.stage.hostNotes?.trim() ? { hostNotes: entry.stage.hostNotes } : {}),
           promptStyle: entry.stage.promptStyle,
@@ -276,7 +279,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),
           ballot, ...(shownAnswers ? { answers: shownAnswers } : {}), ...(whoWrote ? { whoWrote } : {}), ...(aboutPlayer ? { aboutPlayer } : {}), ...(mostLikely ? { mostLikely } : {}), ...(entry.stage.kind === 'vote' ? { voteMode: entry.stage.voteMode ?? 'single', voteLimit: entry.stage.voteMode && entry.stage.voteMode !== 'single' ? entry.stage.voteLimit ?? 3 : 1 } : {}),
-          ...('resultCards' in entry.stage && entry.stage.resultCards !== undefined && current.revealedAt ? { resultCards: { mode: entry.stage.resultCards, revealedAt: current.revealedAt.toISOString(), index: (current.presentation as { resultCardIndex?: number }).resultCardIndex ?? 0 } } : {}), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
+          ...((cards => cards !== undefined && current.revealedAt ? { resultCards: { mode: cards, revealedAt: (current.presentation as { resultCardsFrom?: string }).resultCardsFrom ?? current.revealedAt.toISOString(), index: (current.presentation as { resultCardIndex?: number }).resultCardIndex ?? 0 } } : {})(resultCardsMode(entry.stage, current.presentation))), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
           ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
           revealed, reveal: revealed ? { answer: voteAnswer ?? minigameAnswer ?? whoWroteAnswer ?? aboutPlayerAnswer ?? mostLikelyAnswer ?? answer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),

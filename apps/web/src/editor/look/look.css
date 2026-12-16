@@ -257,3 +257,13 @@
 /* A moment drawn by the room's own screens (look-moments.tsx): the phone's room fills the phone, with room for its notch and bar. */
 .look-phone.look-room > * .room, .look-phone.look-room .room { flex: 1; min-width: 0; min-height: 0; overflow: hidden; border-radius: 0; box-shadow: none;
   padding-top: var(--phone-top, 0px); padding-bottom: var(--phone-bottom, 0px); }
+
+/* Text types (owner, 15 Dec 2026): one small card per type, its settings two to a row. */
+.text-types { display: grid; gap: 10px; }
+.text-type { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--ui-border); border-radius: 12px; }
+.text-type > legend { padding: 0 4px; font-weight: 650; font-size: .8125rem; }
+.text-type > label { display: grid; gap: 4px; min-width: 0; font-size: .75rem; color: var(--ui-muted); }
+.text-type .text-type-color { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .75rem; color: var(--ui-muted); }
+.text-type .text-type-reset { grid-column: 1 / -1; justify-self: start; }
+.text-types-apply { display: grid; gap: 4px; margin-top: 10px; }
+.text-types-apply > button { justify-self: start; }

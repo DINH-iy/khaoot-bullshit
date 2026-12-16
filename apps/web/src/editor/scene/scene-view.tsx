@@ -36,9 +36,8 @@ import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { ScenePreview, ScenePreviewDialog } from './scene-preview.js';
 import { GamePreview } from './game-preview.js';
 import { musicSummary, ownMusicStage } from './fields/music-fields.js';
-import { SceneScreenFields } from './fields/screen-fields.js';
 import { hasPhoneFields, PhoneFields, phoneTextKeys } from './fields/phone-fields.js';
-import { hasIntro, hasResults, screenLook, screensOf, screenView, screenWrite, type ScreenChoice } from './scene-screens.js';
+import { screenLook, screenView, screenWrite, type ScreenChoice } from './scene-screens.js';
 import { PhoneDevicePicker } from '../../ui/phone-devices.js';
 import { StepStrip, stepName } from './steps/step-strip.js';
 import { StepPanel, UseElsewhereDialog } from './steps/step-panel.js';
@@ -224,12 +223,10 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const [gridFolded, setGridFolded] = useState(true); const gridOpen = grid !== 0 || !gridFolded;
   const setGridOpen = (open: boolean) => setGridFolded(!open);
   const canvasItem: CanvasItem | undefined = selectedMedia ? 'media' : selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
-  // The scene's three screens (owner, 14 Dec 2026): on the intro or the results, the canvas and the panel edit that screen's look (scene-screens.ts).
-  const [screenChoice, setScreenChoice] = useState<{ part: string; screen: ScreenChoice }>();
+  // The canvas always shows play (owner, 15 Dec 2026: the Intro and Results screens went with the steps before and after;
+  // their look, background and graphic, is set in a step's panel).
   const rawPart = current.stages[index];
-  const chosenScreen = screenChoice?.part === scenePart ? screenChoice.screen : 'play';
-  const screen: ScreenChoice = (chosenScreen === 'intro' && hasIntro(rawPart)) || (chosenScreen === 'results' && hasResults(rawPart)) ? chosenScreen : 'play';
-  const setScreen = (next: ScreenChoice) => { setScreenChoice({ part: scenePart, screen: next }); deselect(); setPlacing(false); };
+  const screen = 'play' as ScreenChoice;
   const onScreen = screen !== 'play' && Boolean(screenLook(rawPart, screen));
   const viewDefinition = onScreen && rawPart ? { ...definition, nodes: definition.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? screenView(stage, screen) : stage) }) } : definition;
   const viewNode = viewDefinition.nodes.find(node => node.key === current.key) ?? current;
@@ -457,6 +454,11 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       <span className="row-number" aria-hidden="true">{numbers.get(node.key) ?? ''}</span>
       <span className={`row-icon thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`}><Icon name={sceneIcon(text.kind, text.input)} size={15} /></span>
       <span className="row-text"><small>{definition.startNodeKey === node.key ? t('start') : ''}{text.label}</small><span>{text.banner || text.title}</span></span>
+      {/* Its steps before and after (owner, 15 Dec 2026): a small roadmap, a dot per step on each side of the scene. */}
+      {(() => { const steps = sceneStepCounts(node.stages); if (!steps.before && !steps.after) return null;
+        const label = translate('editor-flow', 'stepsRow', { before: steps.before, after: steps.after });
+        return <span className="row-steps" title={label}><span className="visually-hidden">{label}</span>
+          {Array.from({ length: steps.before }, (_, i) => <i key={`b${i}`} aria-hidden="true" />)}<b aria-hidden="true" />{Array.from({ length: steps.after }, (_, i) => <i key={`a${i}`} aria-hidden="true" />)}</span>; })()}
       {music && <span className="row-team row-music" title={musicSummary(music)}><Icon name="music" size={12} /><span className="visually-hidden">{musicSummary(music)}</span></span>}
       {inTeams && <span className="row-team" title={translate('editor-flow', 'inTeams')}><Icon name="teams" size={13} /><span className="visually-hidden">{translate('editor-flow', 'inTeamsLabel')}</span></span>}
       <PeerTags peers={peersOn(peers, node.key)} className="row-peers" />
@@ -522,11 +524,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
           {(['sharedScreen', 'phone'] as const).map(device => <button key={device} type="button" aria-pressed={canvasDevice === device}
             onClick={() => setCanvasDevice(device)}><Icon name={device === 'phone' ? 'smartphone' : 'monitor'} size={15} />{t(device)}</button>)}
         </div>
-        {/* The scene's three screens: the canvas shows play, the intro or the results (owner, 14 Dec 2026). */}
-        {!live && !shownStep && canvasDevice === 'sharedScreen' && rawPart && !isRoute(current) && (hasIntro(rawPart) || hasResults(rawPart)) && <div className="segmented canvas-screens" role="group" aria-label={screenTexts('screen')}>
-          {(['play', ...(hasIntro(rawPart) ? ['intro' as const] : []), ...(hasResults(rawPart) ? ['results' as const] : [])] as ScreenChoice[]).map(choice => <button key={choice} type="button" aria-pressed={screen === choice}
-            onClick={() => setScreen(choice)}>{screenTexts(choice)}{choice !== 'play' && screenLook(rawPart, choice) && <span className="canvas-screen-own" aria-hidden="true" />}</button>)}
-        </div>}
         {/* Which phone the preview shows, next to the toggle: only while the phone is shown. */}
         {canvasDevice === 'phone' && <PhoneDevicePicker className="canvas-device-picker" label={t('phoneModel')} />}
         {/* Snap to grid: off, or a coarse, medium or fine grid (remembered in this browser). */}
@@ -592,8 +589,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         edit={editPart}
         context={`${translate('editor-media', 'forGame', { game: definition.title })}`} />
       : chosenStep && rawPart ? <StepPanel key={`${scenePart}:${chosenStep.side}:${chosenStep.name}`} definition={definition} node={current} stage={rawPart} step={chosenStep} edit={editStep} readOnly={readOnly} phone={phone}
-        remove={() => removeStep(chosenStep)} useElsewhere={() => setElsewhere(true)}
-        openLook={() => { const look = chosenStep.side === 'before' ? 'intro' : 'results'; selectStep(undefined); setCanvasDevice('sharedScreen'); if (look === 'intro' ? hasIntro(rawPart) : hasResults(rawPart)) setScreen(look); }} />
+        remove={() => removeStep(chosenStep)} useElsewhere={() => setElsewhere(true)} />
       : <>
       <div className="inspector-head props-head"><h2 id="scene-props-heading" className={`panel-chip thumb-${currentText.kind}${currentText.input ? ` thumb-${currentText.input}` : ''}`}><Icon name={sceneIcon(currentText.kind, currentText.input)} size={13} />{currentText.label}</h2>
         {current.stages.some(stage => playsInTeams(definition, current.key, stage, following)) && <span className="panel-chip panel-team"><Icon name="teams" size={13} />{translate('editor-flow', 'inTeams')}</span>}
@@ -614,10 +610,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
           extra={<>{rawPart && hasPhoneFields(rawPart) && <Section key={'phone-' + scenePart} title={phoneTexts('section')} memory="Phone"
               summary={phoneTexts(rawPart['phone'] || phoneTextKeys(rawPart).some(key => (rawPart['presentation'] as { texts?: Record<string, string> } | undefined)?.texts?.[key]) ? 'summaryOwn' : 'summaryNone')}>
               <PhoneFields definition={definition} stage={rawPart} readOnly={readOnly}
-                edit={(update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)} /></Section>}
-            {rawPart && !isRoute(current) && (hasIntro(rawPart) || hasResults(rawPart)) && <Section key={'screens-' + scenePart} title={screenTexts('screens')} memory="Intro & results screens"
-              summary={screenTexts((own => own.intro && own.results ? 'summaryBoth' : own.intro ? 'summaryIntro' : own.results ? 'summaryResults' : 'summaryNone')(screensOf(rawPart)))}>
-              <SceneScreenFields stage={rawPart} screen={screen} setScreen={setScreen} readOnly={readOnly}
                 edit={(update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)} /></Section>}
             {!isWheelScene(current.stages[index]) && (definition['wheels'] as unknown[] | undefined)?.length ? <Section key={'spin-' + current.key} title={t('wheel')} memory="Wheel of fortune" summary={t((current.stages[index]?.['spin'] as { wheel?: string } | undefined)?.wheel ? 'spunHere' : 'notHere')}><SpinFields definition={definition} node={current} index={index} onChange={onChange} /></Section> : null}</>}
           definition={viewDefinition} node={viewNode} index={index} onChange={viewChange}
@@ -670,4 +662,14 @@ function FloatingMenu({ anchor, onClose, children, above = false, keepOpenIn, be
 
 function Problems({ problems, parts }: { problems: DefinitionIssue[]; parts: number }) {
   return <div role="alert" className="inspector-problems"><h3>{t('problemsHere')}</h3><ul>{problems.map((issue, position) => <li key={position}>{issue.stageIndex !== null && parts > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}{issue.message}</li>)}</ul></div>;
+}
+
+/** How many steps a scene shows before its question (title card, scores, How it works) and after its reveal. */
+export function sceneStepCounts(stages: readonly { [key: string]: unknown }[]) {
+  let before = 0; let after = 0;
+  for (const stage of stages) {
+    before += Object.values((stage['before'] ?? {}) as object).filter(Boolean).length + (stage['explain'] ? 1 : 0);
+    after += Object.values((stage['after'] ?? {}) as object).filter(Boolean).length;
+  }
+  return { before, after };
 }

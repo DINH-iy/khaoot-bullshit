@@ -1,4 +1,4 @@
-import { AwardMilliSchema, PlacesSchema, placePoints, type StakePoints } from './game.js';
+import { AwardMilliSchema, PlacesSchema, placePoints, type ScoreChip, type StakePoints } from './game.js';
 
 import { isMinigameKey, isSharedPrediction, minigameScoring } from './minigames/shared/catalog.js';
 
@@ -87,4 +87,29 @@ export function scenePlaceAwards(stage: Record<string, unknown>): ScenePlaceAwar
   }
   return amounts?.some(amount => amount !== '0')
     ? { amounts, bonus: kind === 'vote' || (kind === 'collect' && scoring?.['kind'] !== 'judged') } : undefined;
+}
+
+/**
+ * How a scene scores, for its chip on the shared screen (ScoreChipSchema). Undefined for scenes that earn no points.
+ * Takes a scene as the server stores it, or as the editor holds it.
+ */
+export function scoreChip(stage: Record<string, unknown>): ScoreChip | undefined {
+  const stake = pointsAtStake(stage);
+  if (!stake) return undefined;
+  const places = (scenePlaceAwards(stage)?.amounts ?? []).filter(amount => amount !== '0');
+  if (stake.kind === 'vote') {
+    if (stake.perVoteMilli === '0') return places.length ? { kind: 'places', amounts: places } : undefined;
+    return { kind: 'perVote', milli: stake.perVoteMilli, ...(places.length ? { bonus: places } : {}) };
+  }
+  const scoring = stage['scoring'] as Record<string, unknown> | undefined;
+  if (stage['kind'] === 'collect' && (scoring?.['kind'] === 'correct-choice' || scoring?.['kind'] === 'correct-order')) {
+    const right = milli(scoring['awardMilli']);
+    if (right === 0n) return places.length ? { kind: 'places', amounts: places } : undefined;
+    return { kind: 'right', milli: String(right), ...(places.length ? { fastest: places } : {}) };
+  }
+  // A place list (a challenge, a judged round or a minigame with places): its points by place.
+  const ranked = stage['kind'] === 'minigame' ? !['within', 'scale'].includes(String(scoring?.['kind'])) : stage['kind'] === 'challenge' || scoring?.['kind'] === 'judged';
+  const placed = ranked && (stage['places'] || scoring?.['places'] || stage['kind'] === 'minigame');
+  if (placed && places.length > 1) return { kind: 'places', amounts: places };
+  return stake.upTo ? { kind: 'upTo', milli: stake.milli } : { kind: 'right', milli: stake.milli };
 }

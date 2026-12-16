@@ -18,6 +18,7 @@ import { TIMER_STYLE_LABELS } from '../../look/timer-styles.js';
 import { formatSelection } from '../text-marks.js';
 import { useCanvasActions } from '../canvas-actions.js';
 import { resetSceneLayout } from '../layout-reset.js';
+import { naturalLines } from './text-box-handles.js';
 import { Icon } from '../../../presentation/icons.js';
 import { uniqueKey, withRemappedText, type Stage } from '../../model.js';
 import { hasSlideTimer, sceneTimerStyle, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
@@ -221,8 +222,10 @@ function withinSelectionTools(tools: HTMLElement | null, target: Node | null) {
 
 interface TextSelection { start: number; end: number; x: number; top: number; bottom: number }
 
-export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly, format, main, title, answer, fit }: {
+export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly, format, main, title, answer, fit, onLines }: {
   value: string; label: string; onChange: (value: string, caret: number) => void;
+  /** A box of set lines whose text no longer fits at its own size (a wider font, a larger size): the lines it needs. */
+  onLines?: ((lines: number) => void) | undefined;
   onMarks?: ((marks: SceneTextMark[]) => void) | undefined; onFocus?: () => void;
   readOnly: boolean; format?: SceneTextStyle | undefined; main?: boolean; title?: boolean; answer?: boolean;
   /** Fit the text to its box as the room does (presentation/fit-text.ts): `line` for the question and answers, `wrap` for a box with a set height. */
@@ -279,11 +282,23 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
     return () => watch.disconnect();
   }, [vertical, value]);
   const offset = vertical && vertical !== 'top' ? inset : 0;
-  // Placeholders show in their own colour: the formatted copy stays over the text while it is written (only without
-  // marks, whose sizes and fonts the plain text field cannot follow), with the field's own letters see-through.
+  // A new font, size or style on a box of set lines: it grows to fit its text instead of shrinking the text (owner, 15 Dec 2026).
+  const look = `${format?.font ?? ''}|${format?.size ?? ''}|${format?.scale ?? ''}|${format?.bold ?? ''}|${format?.italic ?? ''}|${JSON.stringify(format?.marks ?? [])}`;
+  const lastLook = useRef(look);
+  useLayoutEffect(() => {
+    if (lastLook.current === look) return;
+    lastLook.current = look;
+    const box = field.current?.closest<HTMLElement>('.canvas-box-frame');
+    if (!onLines || !box || !format?.lines || (format.overflow ?? 'visible') !== 'visible') return;
+    // Wait for the new font to load before measuring.
+    void document.fonts.ready.then(() => { const needed = naturalLines(box); if (needed && needed > (format.lines ?? 0)) onLines(Math.min(needed, MAX_SCENE_TEXT_LINES)); });
+  }, [look, onLines, format?.lines, format?.overflow]);
+  // Placeholders show in their own colour in the formatted copy.
   const tokens = Boolean(value.includes('{') && placeholderRanges(value, fieldNames).length);
-  const live = tokens && focused && !readOnly && !selection && !marks.length;
   const showReading = Boolean(value && (selection || marks.length || tokens || format?.lines || format?.wrap || format?.overflow));
+  // Owner, 15 Dec 2026 (a box jumped in size and font when clicked): the formatted copy stays on screen while the text is
+  // written, the field's own letters see-through over it (its caret and selection still show).
+  const live = showReading && focused && !readOnly;
   const captureSelection = (element: HTMLTextAreaElement) => {
     const { selectionStart: start, selectionEnd: end } = element;
     if (!onMarks || readOnly || start === end || document.activeElement !== element) {
@@ -333,7 +348,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
     if (selection) onMarks?.(formatSelection(marks, selection, patch));
   };
   return <div className={`canvas-text-box scene-text-mirror ${typography}${answer ? ' canvas-answer-text' : ''}${main ? ' canvas-main-text' : ''}`} data-text={value || label}
-    data-fixed={useFixedHeight || undefined} data-reading={showReading && (!focused || readOnly || live) || undefined} data-live={live || undefined} data-fit-text={fit} style={style}>
+    data-fixed={useFixedHeight || undefined} data-reading={showReading || undefined} data-live={live || undefined} data-fit-text={fit} style={style}>
     <div ref={mirror} className={`${typography} canvas-text-anchor`} aria-hidden="true">{value}<span>{'\u200b'}</span></div>
     {showReading && <div className={`${typography} canvas-text-reading`} aria-hidden="true">
       <SceneTextContent text={value} format={format} selection={selection} />

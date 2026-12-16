@@ -327,6 +327,8 @@ html:has(.add-menu-anchor .scene-picker), html:has(.add-menu-anchor .scene-picke
 /* The music mark sits just before the team mark; alone, it takes the team mark's place. */
 .card-label > .card-music + .card-team { margin-left: 4px; }
 .card-label > .card-music:not(:last-child) { margin-right: 0; }
+/* Green, so it reads apart from the team mark (owner, 15 Dec 2026). */
+.card-label > .card-team.card-music { background: light-dark(#dcfce7, #15301f); color: light-dark(#166534, #86efac); }
 .card-label > .card-round > span[aria-hidden] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The end screen (owner, 14 Dec 2026): fixed after the last scenes, never moved or removed; dashed arrows lead to it. */
 .end-screen-card { position: absolute; cursor: grab; border-style: dashed; touch-action: none; }

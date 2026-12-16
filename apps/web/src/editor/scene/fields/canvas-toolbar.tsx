@@ -64,6 +64,15 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
   const place = useToolbarPlace(item, bar);
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [item]);
+  // The ⋯ panel closes on Escape and on a press outside the toolbar (its lists open in a portal of their own).
+  useEffect(() => {
+    if (!more) return;
+    const outside = (event: PointerEvent) => { const target = event.target as Element | null;
+      if (!target?.closest('.canvas-object-toolbar, .ed-dropdown-list')) setMore(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMore(false); };
+    document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape); };
+  }, [more]);
   const name = canvasItemName(stage, item, t);
   const host = typeof document === 'undefined' ? null : document.querySelector('.editor');
   if (!host) return null;
@@ -201,7 +210,9 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
     </>;
   } else tools = reset;
 
-  return createPortal(<div ref={bar} className="canvas-object-toolbar" role="toolbar" aria-label={t('toolbar', { item: name })} style={place}>
+  // Under the toolbar unless it sits low on the screen: then the ⋯ panel opens above it.
+  const moreAbove = typeof place.top === 'number' && place.top > window.innerHeight - 320;
+  return createPortal(<div ref={bar} className="canvas-object-toolbar" role="toolbar" aria-label={t('toolbar', { item: name })} style={place} data-more-above={moreAbove || undefined}>
     {tools}
   </div>, host);
 }

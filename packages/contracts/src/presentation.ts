@@ -93,6 +93,15 @@ export type TimerStyle = z.infer<typeof TimerStyleSchema>;
 export const TIMER_TURNS = ['clockwise', 'counterclockwise'] as const;
 /** The clock's own colours (left out: the look's text, accent and danger colours): its rim and hub, the time left, and the last seconds. */
 export const TimerColorsSchema = z.object({ face: Color.optional(), time: Color.optional(), ending: Color.optional() }).strict();
+/**
+ * A text type of the look (owner, 15 Dec 2026): headings, body text and small text each with their own font, size (a
+ * share of the standard size, in percent), colour and weight, for every slide's texts of that type that do not set their own.
+ */
+export const TEXT_TYPES = ['heading', 'body', 'small'] as const;
+export type TextType = typeof TEXT_TYPES[number];
+export const TextTypeStyleSchema = z.object({ font: ThemeFontSchema.optional(), scale: z.number().int().min(50).max(300).optional(), color: Color.optional(), bold: z.boolean().optional() }).strict();
+export type TextTypeStyle = z.infer<typeof TextTypeStyleSchema>;
+export const TextTypesSchema = z.object({ heading: TextTypeStyleSchema.optional(), body: TextTypeStyleSchema.optional(), small: TextTypeStyleSchema.optional() }).strict();
 export const ThemeSchema = z.object({
   preset: z.string().max(40).optional(),
   colors: ColorsSchema.optional(),
@@ -112,13 +121,14 @@ export const ThemeSchema = z.object({
   customMarks: z.array(z.string().trim().min(1).max(12)).max(8).optional(), markerShape: z.enum(['circle', 'square', 'rounded', 'plain']).optional(),
   markerPlace: z.enum(['start', 'end', 'top']).optional(), routeMarkers: z.enum(['arrows', 'answers']).optional(),
   uppercaseHeadings: z.boolean().optional(),
+  textTypes: TextTypesSchema.optional(),
 }).strict();
 export type Theme = z.infer<typeof ThemeSchema>;
 /** Theme settings kept only so older games still load: not offered in the editor, not in the AI instructions. */
 export const LEGACY_THEME_FIELDS = ['sliderStyle'] as const;
 export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors' | 'timerShowNumbers' | typeof LEGACY_THEME_FIELDS[number]>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> } & Pick<Theme, 'timerShowNumbers'>;
 // Defaults shared by the built-in styles. The timer is the ring, in the style's own accent (owner, 11 Dec 2026).
-const PRESET_DEFAULTS = { markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, timerStyle: 'ring' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
+const PRESET_DEFAULTS = { textTypes: {} as z.infer<typeof TextTypesSchema>, markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, timerStyle: 'ring' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
 const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'condensed', radius: 14, textScale: 1, background: 'glow', backgroundMotion: 'starlight', tiles: 'glass', uppercaseHeadings: true, gradients: false,
     colors: { background: '#0a1024', background2: '#21113e', surface: '#18213c', text: '#f5f4ff', muted: '#bec9e8', accent: '#a3e6ff', accentText: '#081827', success: '#97f0ba', danger: '#ffa8bd',
       answers: ['#8c275c', '#23508e', '#795324', '#206754', '#584097', '#8c422e'], answerText: '#ffffff' } };
@@ -195,13 +205,15 @@ export function resolveTheme(...layers: (Theme | undefined)[]): FullTheme {
   for (const layer of layers) {
     if (!layer) continue;
     const base = layer.preset && THEME_PRESETS[layer.preset] ? THEME_PRESETS[layer.preset]!.theme : result;
-    const { preset: _preset, colors, font: nextFont, headingFont: nextHeadingFont, timerColors, ...rest } = layer;
+    const { preset: _preset, colors, font: nextFont, headingFont: nextHeadingFont, timerColors, textTypes, ...rest } = layer;
     font = nextFont ?? font;
     headingFont = nextHeadingFont ?? headingFont;
     result = { ...base, ...Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined)),
       font: font ?? base.font, headingFont: headingFont ?? base.headingFont, colors: { ...base.colors, ...(colors ?? {}) },
       // A scene can change one clock colour and keep the game's others.
-      timerColors: { ...base.timerColors, ...(timerColors ?? {}) } } as FullTheme;
+      timerColors: { ...base.timerColors, ...(timerColors ?? {}) },
+      // A scene can change one text type and keep the game's others.
+      textTypes: { ...base.textTypes, ...(textTypes ?? {}) } } as FullTheme;
   }
   return result;
 }

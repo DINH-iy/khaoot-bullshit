@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, confirmTeams } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -68,7 +68,7 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await expect(ben.locator('.tb-tile.mine')).toHaveCSS('--team', '#123456');
 
     // Once the teams are made: each phone wears its team colour along the top, and the chip shows only the colour.
-    await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await confirmTeams(host);
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(ada.getByRole('heading', { name: 'Two plus two?' })).toBeVisible();
     await expect(ada.locator('main.room')).toHaveCSS('border-top-color', 'rgb(43, 179, 163)');

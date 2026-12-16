@@ -57,7 +57,7 @@ export function RoundIntro({ round, intro, title, text, preview = false, editing
   const content: Partial<Record<RoundPart, ReactNode>> = {
     ...(big !== null && !intro.final ? { title: <span className="round-card-kicker">{editing?.content('title') ?? <SceneTextContent text={title} />}</span> } : {}),
     number: <span className={words ? 'round-card-number round-intro-words' : 'round-card-number'}>
-      {editing?.content('number') ?? big ?? <SceneTextContent text={title} />}</span>,
+      {editing?.content('number') ?? (big !== null && graphic === 'neon' && !preview ? <NeonParts text={big} /> : big) ?? <SceneTextContent text={title} />}</span>,
     ...(round.name || editing?.content('name') ? { name: <span className="round-card-name">{editing?.content('name') ?? round.name}</span> } : {}),
     ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} />}</span> } : {}),
   };
@@ -79,6 +79,33 @@ export function RoundIntro({ round, intro, title, text, preview = false, editing
   </div>;
 }
 
+/** Neon: the number's tubes light one after another (owner, 15 Dec 2026), each with its own flicker; read out whole. */
+function NeonParts({ text }: { text: string }) {
+  return <>{[...text].map((part, index) => <span key={index} className="round-neon-part" style={{ '--part': index } as CSSProperties}>{part}</span>)}</>;
+}
+
+/**
+ * New Year's Eve (owner, 15 Dec 2026): rockets rise on a trail and burst at random heights, places and colours; each
+ * rocket picks a new place, height and colour every time it goes up again, so the sky never repeats.
+ */
+const FIREWORK_COLORS = ['#ff5e7a', '#f7d27a', '#6fd6ff', '#b98bff', '#7dffb0', '#ff9f43', '#ffffff'];
+const ROCKETS = 6;
+function rocketStyle(index: number, first: boolean): CSSProperties {
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
+  const seconds = 2.4 + Math.random() * 1.6;
+  return { '--x': `${8 + Math.random() * 84}%`, '--h': `${52 + Math.random() * 34}%`, '--fw': pick(FIREWORK_COLORS), '--size': `${24 + Math.random() * 20}`,
+    animationDuration: `${seconds}s`, ...(first ? { animationDelay: `${index * .55 + Math.random() * .4}s` } : {}) } as CSSProperties;
+}
+function NewYearSky() {
+  const [styles, setStyles] = useState(() => Array.from({ length: ROCKETS }, (_, index) => rocketStyle(index, true)));
+  // A new place, height and colour for a rocket each time it goes up again (its speed and start stay, so it never jumps).
+  const again = (index: number) => setStyles(current => current.map((style, position) => position === index
+    ? { ...rocketStyle(index, false), animationDuration: style.animationDuration, animationDelay: style.animationDelay } : style));
+  return <>{styles.map((style, index) => <span key={index} className="round-rocket" style={style} onAnimationIteration={event => { if (event.target === event.currentTarget) again(index); }}>
+    <span className="round-rocket-trail" style={{ animationDuration: style.animationDuration, animationDelay: style.animationDelay }} />
+    <span className="round-rocket-burst" style={{ animationDuration: style.animationDuration, animationDelay: style.animationDelay }} /></span>)}</>;
+}
+
 /** A Round scene of the author's own design over its graphic's background (Make it my own keeps it): the backdrop only. */
 export function RoundBackdropLayer({ graphic, preview = false }: { graphic: RoundGraphic | undefined; preview?: boolean }) {
   return <div className={`round-card round-backdrop round-g-${graphic ?? 'beams'}${preview ? ' is-preview' : ''}`} aria-hidden="true"><RoundBackdrop graphic={graphic ?? 'beams'} /></div>;
@@ -94,14 +121,14 @@ function RoundBackdrop({ graphic }: { graphic: RoundGraphic | 'beams' }) {
   if (graphic === 'spotlight') return <div className="round-decor" aria-hidden="true">
     <span className="round-spot-beam" /><span className="round-spot-pool" /><span className="round-curtain is-left" /><span className="round-curtain is-right" /><span className="round-curtain-top" /></div>;
   if (graphic === 'slam') return <div className="round-decor" aria-hidden="true">
-    <span className="round-slam-stripes" /><span className="round-slam-lines" /><span className="round-slam-ring" /><span className="round-slam-ring is-late" /></div>;
-  if (graphic === 'neon') return <div className="round-decor" aria-hidden="true"><span className="round-neon-wall" /><span className="round-neon-frame" /></div>;
+    <span className="round-slam-stripes" /><span className="round-slam-lines" /><span className="round-slam-bars" /><span className="round-slam-ring" /><span className="round-slam-ring is-late" /></div>;
+  if (graphic === 'neon') return <div className="round-decor" aria-hidden="true"><span className="round-neon-wall" /><span className="round-neon-frame" /><span className="round-neon-runner" /></div>;
   if (graphic === 'film') return <div className="round-decor" aria-hidden="true">
-    <span className="round-film-grain" /><span className="round-film-dial"><span className="round-film-sweep" /></span><span className="round-film-cross" />
+    <span className="round-film-grain" /><span className="round-film-dial"><span className="round-film-sweep" /><span className="round-film-hand" /></span><span className="round-film-cross" />
     <span className="round-film-holes is-left" /><span className="round-film-holes is-right" /><span className="round-film-scratch" /></div>;
   if (graphic === 'christmas') return <div className="round-decor" aria-hidden="true"><ChristmasScene /></div>;
   if (graphic === 'newyear') return <div className="round-decor" aria-hidden="true">
-    <span className="round-firework is-a" /><span className="round-firework is-b" /><span className="round-firework is-c" /><span className="round-firework is-d" /><span className="round-glitter" /></div>;
+    <NewYearSky /><span className="round-glitter" /></div>;
   if (graphic === 'birthday') return <div className="round-decor" aria-hidden="true"><BirthdayScene /></div>;
   return <div className="round-card-burst" aria-hidden="true" />;
 }

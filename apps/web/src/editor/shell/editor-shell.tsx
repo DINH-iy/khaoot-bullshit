@@ -89,7 +89,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const [audioPick, setAudioPick] = useState<{ pick: (item: LibraryItem) => void }>();
   const openAudioLibrary = useCallback((pick: (item: LibraryItem) => void) => setAudioPick({ pick }), []);
   const [graphsOpen, setGraphsOpen] = useState(false);
-  const [musicOpen, setMusicOpen] = useState(false);
+  const [musicOpen, setMusicOpen] = useState<false | true | 'moments'>(false);
   const [settingsStart, setSettingsStart] = useState<'awards'>();
   const phone = useMatches(PHONE);
   // The bottom-left bar: the map puts its zoom, Tidy up and Tips in this slot, before History.
@@ -193,7 +193,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
 
   const game: BarRow[] = [
     { key: 'settings', head: b('thisGame'), icon: 'sliders', label: t('gameSettings'), sub: b('settingsSub'), kbd: KEYS.settings, problems: gameIssues.length, run: () => openPanel('settings') },
-    { key: 'music', icon: 'music', label: b('musicPage'), sub: b('musicPageSub'), run: () => setMusicOpen(true) },
+    { key: 'music', icon: 'music', label: b('musicPage'), sub: b('musicPageSub'), kbd: KEYS.music, run: () => setMusicOpen(true) },
     { key: 'share', icon: 'invite', label: b('shareInvite'), sub: b('shareSub'), run: () => openPanel('invite') },
     ...(d.can('game.savePoints') ? [{ key: 'versions', icon: 'clock' as const, label: b('versions'), sub: b('versionsSub'), kbd: KEYS.save, run: () => openPanel('savePoints') }] : []),
     ...(role ? [{ key: 'media', icon: 'image' as const, label: mediaText('library'), sub: b('mediaSub'), run: () => setLibraryOpen(true) },
@@ -257,6 +257,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     const row = key === 'r' ? rehearse?.[event.shiftKey ? 1 : 0] : undefined;
     if (row) { event.preventDefault(); if (!row.disabled) row.run?.(); else setPanel('rehearse'); return; }
     if (event.shiftKey && key === 'p' && publish) { event.preventDefault(); setPanel('publish'); }
+    // Shift + M: Music & sounds (owner, 15 Dec 2026).
+    if (event.shiftKey && key === 'm') { event.preventDefault(); setMusicOpen(true); return; }
     if (event.shiftKey && key === 'v' && d.mayEdit) { event.preventDefault(); d.setReadOnly(!d.readOnly); }
   };
 
@@ -271,11 +273,11 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     {audioPick && <MediaLibraryDialog onTop only="audio" current={undefined} readOnly={d.readOnly || !allowed.media}
       onPick={item => { setAudioPick(undefined); audioPick.pick(item); }} onClose={() => setAudioPick(undefined)} />}
     {graphsOpen && <GraphLibraryDialog d={d} onClose={() => setGraphsOpen(false)} />}
-    {musicOpen && <MusicPage definition={definition} readOnly={d.readOnly} onChange={(next, group) => d.change(next, undefined, group)}
+    {musicOpen && <MusicPage start={musicOpen === 'moments' ? 'moments' : 'music'} definition={definition} readOnly={d.readOnly} onChange={(next, group) => d.change(next, undefined, group)}
       onLibrary={() => { setMusicOpen(false); setLibraryOpen(true); }} onClose={() => setMusicOpen(false)} />}
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
-    {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={() => { setSettings(false); setMusicOpen(true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); }} />}
+    {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={tab => { setSettings(false); setMusicOpen(tab ?? true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); }} />}
     {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>

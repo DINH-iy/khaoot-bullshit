@@ -35,6 +35,13 @@ export function GamePreviewTools({ snapshot, step, busy, nextLabel, command }: {
       <button type="button" className="game-preview-btn ui-press" disabled={busy} title={h('removeLimit')}
         onClick={() => command('stage.timer', { stageRunId: stage.id, change: { kind: 'clear' } })}><Icon name="timer-off" size={13} />{t('gamePreviewNoLimit')}</button>
     </>}
+    {/* The wheel, as on the host's screen (owner, 15 Dec 2026: spinning did not work in the preview): spin, close, clear its note. */}
+    {running && stage && view.wheel.spin && !view.wheel.spin.closed ? <button type="button" className="game-preview-btn ui-press" disabled={busy} onClick={() => command('wheel.close', { stageRunId: stage.id })}>
+      <Icon name="x" size={13} />{h('closeWheel')}</button>
+      : running && stage && view.wheel.canSpin && <button type="button" className="game-preview-btn ui-press" disabled={busy} onClick={() => command('wheel.spin', { stageRunId: stage.id })}>
+        <Icon name="ferris-wheel" size={13} />{h(view.wheel.spin ? 'spinAgain' : 'spin')}</button>}
+    {running && stage && view.wheel.current && !(view.wheel.spin && !view.wheel.spin.closed) && <button type="button" className="game-preview-btn ui-press" disabled={busy}
+      onClick={() => command('wheel.clear', { stageRunId: stage.id })}><Icon name="eraser" size={13} />{h('clearWheelNote')}</button>}
     {skip && stage && <button type="button" className="game-preview-btn ui-press" disabled={busy} title={h('skip')}
       onClick={() => command('stage.advance', { stageRunId: stage.id })}><Icon name="skip-forward" size={13} />{t('gamePreviewSkip')}</button>}
     {view.status !== 'LOBBY' && snapshot.players.length > 0 && <button type="button" className="game-preview-btn ui-press" disabled={busy} aria-haspopup="dialog"

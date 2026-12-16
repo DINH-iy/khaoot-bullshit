@@ -60,7 +60,9 @@ export function MediaView({ sessionId, media, label }: { sessionId: string; medi
  * The upload answer (boards QPhone_upload, QPhone_uploadSaved): the file in a card (its kind and size, Replace,
  * the progress along its foot), then Camera and Photos, and what each kind may weigh.
  */
-export function MediaUpload({ sessionId, accept, value, onChange }: { sessionId: string; accept: MediaKind[]; value: UploadedMedia | undefined; onChange: (media: UploadedMedia | undefined) => void }) {
+export function MediaUpload({ sessionId, accept, value, onChange, replaceOnly = false }: { sessionId: string; accept: MediaKind[]; value: UploadedMedia | undefined; onChange: (media: UploadedMedia | undefined) => void;
+  /** A sent upload (board QPhone_uploadSaved): only its card with Replace, which sends the new file at once. */
+  replaceOnly?: boolean }) {
   const q = useTexts('question');
   const [progress, setProgress] = useState<number>(); const [error, setError] = useState(''); const photos = useRef<HTMLInputElement>(null); const camera = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState<{ url: string; kind: MediaKind; bytes: number }>();
@@ -71,7 +73,7 @@ export function MediaUpload({ sessionId, accept, value, onChange }: { sessionId:
     const body = await prepare(file);
     setChosen({ url: URL.createObjectURL(body), kind, bytes: body.size });
     try { onChange(await send(sessionId, body, setProgress)); }
-    catch (cause) { onChange(undefined); setChosen(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as TextKeyOf<'room-extras'>)); }
+    catch (cause) { if (!replaceOnly) onChange(undefined); setChosen(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as TextKeyOf<'room-extras'>)); }
     finally { setProgress(undefined); for (const input of [photos.current, camera.current]) if (input) input.value = ''; }
   };
   const wanted = accept.map(kind => names[kind]).join(accept.length > 2 ? ', ' : ' or ').replace(/, ([^,]*)$/, ' or $1');
@@ -79,6 +81,16 @@ export function MediaUpload({ sessionId, accept, value, onChange }: { sessionId:
   const busy = progress !== undefined;
   const kind = chosen?.kind ?? value?.mediaKind;
   const limits = [accept.includes('image') && q('limitImage'), accept.includes('gif') && q('limitGif'), accept.includes('video') && q('limitVideo')].filter(Boolean).join(', ');
+  if (replaceOnly) return <div className="media-upload is-sent">
+    <div className="mu-card">
+      {busy && chosen ? (chosen.kind === 'video' ? <video className="media" src={chosen.url} muted playsInline preload="metadata" aria-label={x('yourUpload')} /> : <img className="media" src={chosen.url} alt={x('yourUpload')} />)
+        : value && <MediaView sessionId={sessionId} media={value} label={x('yourUpload')} />}
+      {!busy && <label className="mu-replace">{q('replace')}<input ref={photos} className="visually-hidden" type="file" accept={types} onChange={event => { void choose(event.target.files?.[0]); }} /></label>}
+      {busy && <span className="mu-progress" aria-hidden="true"><span style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} /></span>}
+    </div>
+    <p className="mu-status" role="status">{busy ? x('uploadingN', { percent: Math.round((progress ?? 0) * 100) }) : ''}</p>
+    {error && <p role="alert" className="error">{error}</p>}
+  </div>;
   return <div className="media-upload">
     <p className="mu-hint">{wanted.charAt(0).toUpperCase() + wanted.slice(1)}.</p>
     {(chosen || value) && <div className="mu-card">

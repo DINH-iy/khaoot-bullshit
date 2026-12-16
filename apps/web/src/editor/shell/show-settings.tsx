@@ -154,7 +154,7 @@ export function SpinFields({ definition, node, index, onChange }: { definition: 
     {spin && <label>{t('wheelNote')}<Dropdown value={(stage['spin'] as { note?: string }).note ?? 'host'} onChange={note => edit(current => {
       const { note: _old, ...rest } = current['spin'] as { wheel: string; note?: string };
       return { ...current, spin: note === 'host' ? rest : { ...rest, note } };
-    })} options={[{ value: 'host', label: t('wheelNoteHost') }, { value: 'round', label: t('wheelNoteRound') }, { value: 'once', label: t('wheelNoteOnce') }]} /></label>}
+    })} options={[{ value: 'host', label: t('wheelNoteHost') }, { value: 'round', label: t('wheelNoteRound') }, { value: 'once', label: t('wheelNoteOnce') }, { value: 'never', label: t('wheelNoteNever') }]} /></label>}
     <label className="choice"><input type="checkbox" checked={Boolean(stage['wheelClear'])} onChange={event => edit(current => { const copy = { ...current }; if (event.target.checked) copy['wheelClear'] = true; else delete copy['wheelClear']; return copy; })} />
       {t('wheelClear')}</label>
   </fieldset>;

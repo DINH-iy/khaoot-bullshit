@@ -139,3 +139,12 @@
 .step-sheet .step-menu-add { padding: 8px 14px; border-radius: 9px; font-size: 14px; }
 .step-sheet .step-menu-foot { margin: 10px 0 4px; font-size: 13px; }
 .step-preview-intro.is-previewing .tv-screen { outline: 2px dashed var(--ui-accent); outline-offset: 4px; }
+
+/* The look of a side's steps, folded open in the step's panel (owner, 15 Dec 2026). */
+.step-look-fields { border-radius: 10px; box-shadow: inset 0 0 0 1px var(--ui-border); }
+.step-look-fields > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.step-look-fields > summary::-webkit-details-marker { display: none; }
+.step-look-fields[open] > summary > .app-icon { rotate: 180deg; }
+.step-look-fields > .scene-screen-fields, .step-look-fields > .step-results-texts { display: grid; gap: 10px; padding: 0 12px 12px; }
+.step-results-text { display: flex; gap: 6px; align-items: flex-start; }
+.step-results-text > textarea { flex: 1; min-width: 0; }

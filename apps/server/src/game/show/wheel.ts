@@ -61,7 +61,7 @@ export async function clearWheelNote(tx: Transaction, stage: Run): Promise<void>
 export async function wheelView(tx: Transaction, sessionId: string, definition: GameDefinition, current: Run | null, host: boolean) {
   if (!definition.wheels?.length) return { canSpin: false, spin: null, current: null };
   const runs = await runsOf(tx, sessionId);
-  let last: { title: string; label: string; note?: 'once' | 'round'; runId: string } | null = null;
+  let last: { title: string; label: string; note?: 'once' | 'round' | 'never'; runId: string } | null = null;
   for (const run of runs) {
     const entry = locateRunStage(definition, run); const spin = readSpin(run.presentation); const wheel = spin ? wheelOf(definition, spin.wheel) : null;
     if (entry?.stage.wheelClear) last = null;
@@ -77,6 +77,8 @@ export async function wheelView(tx: Transaction, sessionId: string, definition: 
   }
   // A note shown *once* stays only on the scene it was spun on.
   if (last?.note === 'once' && last.runId !== current?.id) last = null;
+  // `never`: the result is never kept as a note (the spin itself still shows it).
+  if (last?.note === 'never') last = null;
   const stage = current ? locateRunStage(definition, current)?.stage : null;
   const here = stage?.spin ? wheelOf(definition, stage.spin.wheel) : null; const spin = current ? readSpin(current.presentation) : null;
   return {

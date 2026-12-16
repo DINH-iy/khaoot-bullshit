@@ -138,6 +138,28 @@ export function movePoint(points: readonly Point[], index: number, time: number,
   return points.map((point, i) => i === index ? { ...point, time: round(Math.max(before + .01, Math.min(after - .01, time))), gain: round(Math.max(0, Math.min(1, gain))) } : point);
 }
 
+/**
+ * A fade drawn with volume points (owner, 15 Dec 2026: right-click a clip to fade it): from silence up to the line's level
+ * over `length` seconds at the clip's start (`in`) or down to silence at its end (`out`); points inside the fade go.
+ */
+export function withFade(points: readonly Point[] | undefined, side: 'in' | 'out', length: number, start: number, end: number): Point[] {
+  const span = Math.min(length, (end - start) / 2);
+  const base = points?.length ? [...points] : [{ time: round(start), gain: 1 }, { time: round(end), gain: 1 }];
+  if (side === 'in') {
+    const edge = start + span; const level = gainAt(base, edge);
+    return [{ time: round(start), gain: 0 }, { time: round(edge), gain: round(level) }, ...base.filter(point => point.time > edge + .01)];
+  }
+  const edge = end - span; const level = gainAt(base, edge);
+  return [...base.filter(point => point.time < edge - .01), { time: round(edge), gain: round(level) }, { time: round(end), gain: 0 }];
+}
+/** The line's level at a time (straight between points, flat past the ends). */
+function gainAt(points: readonly Point[], time: number) {
+  const after = points.findIndex(point => point.time >= time);
+  if (after <= 0) return points[after === 0 ? 0 : points.length - 1]?.gain ?? 1;
+  const a = points[after - 1]!; const b = points[after]!;
+  return a.gain + (b.gain - a.gain) * ((time - a.time) / Math.max(.001, b.time - a.time));
+}
+
 /** Splits a clip at a place in its source file into two clips of the same file. */
 export function splitClip<T extends { clip?: SceneSongClip | undefined }>(item: T, at: number, start: number, end: number): [T, T] | null {
   if (at - start < .1 || end - at < .1) return null;

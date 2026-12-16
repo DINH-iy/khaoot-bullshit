@@ -65,7 +65,7 @@ function LiveSettings({ state, disabled, onError, onSaved, onAll }: { state: Roo
   const locked = (s.locked ?? []).includes('autoClose');
   const rows: { key: string; label: string; sub?: string; on: boolean; flip: () => void; locked?: boolean }[] = [
     { key: 'scores', label: t('sScores'), sub: t('sScoresSub'), on: s.showScores, flip: () => change({ showScores: !s.showScores }) },
-    { key: 'reactions', label: t('sReactions'), sub: t('sReactionsSub', { count: s.reactionLimit }), on: s.reactions, flip: () => change({ reactions: !s.reactions }) },
+    { key: 'reactions', label: t('sReactions'), sub: s.reactionLimit === 0 ? t('sReactionsNoLimit') : t('sReactionsSub', { count: s.reactionLimit }), on: s.reactions, flip: () => change({ reactions: !s.reactions }) },
     { key: 'soundboard', label: t('sSoundboard'), on: Boolean(s.soundboard), flip: () => change({ soundboard: !s.soundboard }) },
     { key: 'break', label: t('sBreak'), sub: t('sBreakSub', { percent: s.breakPercent }), on: s.breakVotes, flip: () => change({ breakVotes: !s.breakVotes }) },
     { key: 'autoClose', label: t('sAutoClose'), sub: locked ? t('sLocked') : t('sAutoCloseSub', { seconds: s.autoCloseSeconds }), on: s.autoClose, flip: () => change({ autoClose: !s.autoClose }), locked },

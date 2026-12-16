@@ -16,7 +16,8 @@ import { usePlaylistPlayer } from './playlist-player.js';
 import './music-page.css';
 
 type Track = GameMusic['tracks'][number];
-type Tab = 'music' | 'moments' | 'sets';
+export type MusicTab = 'music' | 'moments' | 'sets';
+type Tab = MusicTab;
 const PLAYLIST_MAX = 30;
 
 /**
@@ -25,8 +26,8 @@ const PLAYLIST_MAX = 30;
  * folder of songs and sounds, one of which plays at random wherever the folder is chosen. Desktop: the playlist on the
  * left, moments and sets on the right; phone: a tab for each.
  */
-export function MusicPage({ definition, onChange, readOnly, onLibrary, onClose }: {
-  definition: Definition; onChange: (next: Definition, group?: string) => void; readOnly: boolean; onLibrary: () => void; onClose: () => void;
+export function MusicPage({ definition, onChange, readOnly, onLibrary, onClose, start = 'music' }: {
+  definition: Definition; onChange: (next: Definition, group?: string) => void; readOnly: boolean; onLibrary: () => void; onClose: () => void; start?: Tab;
 }) {
   const t = useTexts('music-page');
   const phone = usePhone();
@@ -34,7 +35,7 @@ export function MusicPage({ definition, onChange, readOnly, onLibrary, onClose }
   const box = useRef<HTMLDivElement>(null);
   const room = (definition['room'] as GameRoomSettings | undefined) ?? {};
   const [library, setLibrary] = useState<ListedLibraryItem[] | 'failed'>();
-  const [tab, setTab] = useState<Tab>('music');
+  const [tab, setTab] = useState<Tab>(start);
   // A portal like the media library's (not a native modal dialog): the library and the mixer it opens stack above it.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -82,14 +83,20 @@ export function MusicPage({ definition, onChange, readOnly, onLibrary, onClose }
         <span className="mp-text"><h2 id={title} tabIndex={-1}>{t('title')}</h2>{!phone && <small>{t('subFor', { game: definition.title })}</small>}</span>
         <button type="button" className="mp-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button>
       </header>
-      {phone && <div className="mp-tabs" role="tablist" aria-label={t('title')}>
+      {/* A tab for each part on every layout (owner, 15 Dec 2026: the moment sounds and their trim cues made one page too long). */}
+      <div className="mp-tabs" role="tablist" aria-label={t('title')}>
         {(['music', 'moments', 'sets'] as const).map(value => <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}>
+          <Icon name={value === 'music' ? 'music' : value === 'moments' ? 'bell' : 'folder'} size={14} />
           {t(value === 'music' ? 'tabMusic' : value === 'moments' ? 'tabMoments' : 'tabSets')}</button>)}
-      </div>}
-      {/* The playlist keeps its place in the tree on both layouts, so a dialog it opened survives the window turning narrow. */}
-      <div className="music-page-body" role={phone ? 'tabpanel' : undefined}>
-        {(!phone || tab === 'music') && playlist}
-        {phone ? tab === 'moments' ? moments : tab === 'sets' ? sets : null : <aside className="mp-side">{moments}{sets}</aside>}
+      </div>
+      {/* Until the library has answered, a loader in place of half-filled rows (owner, 15 Dec 2026). The playlist stays
+          mounted while another tab shows, so its preview keeps playing and a dialog it opened survives. */}
+      <div className={`music-page-body is-${tab}`} role="tabpanel">
+        {library === undefined ? <div className="mp-loading" role="status"><Icon name="loader-circle" size={22} className="ui-spinner" /><span>{t('loading')}</span></div> : <>
+          <div className="mp-pane" hidden={tab !== 'music'}>{playlist}</div>
+          {tab === 'moments' && <div className="mp-pane">{moments}</div>}
+          {tab === 'sets' && <div className="mp-pane">{sets}</div>}
+        </>}
       </div>
       {phone && tab === 'moments' && <footer className="mp-foot"><span>{t('sameEveryScene')}</span><button type="button" className="mp-primary" onClick={onClose}>{t('done')}</button></footer>}
       {phone && tab === 'sets' && <footer className="mp-foot"><span>{t('setsFoot')}</span><button type="button" className="mp-primary" onClick={onLibrary}>{t('openLibraryShort')}</button></footer>}
@@ -150,28 +157,12 @@ function Playlist({ definition, onChange, readOnly, songs, failed, retry, phone,
     {phone && <button type="button" className="mp-link-row" disabled={!tracks.length} aria-haspopup="dialog" onClick={() => setMixing(true)}>
       <span>{mx('open').replace('…', '')}</span><small>{mixerSummary}</small><Icon name="chevron-right" size={16} /></button>}
   </div>;
-  const now = player.index !== undefined ? tracks[player.index] : undefined;
 
   return <section className="mp-playlist" aria-label={count}>
     {!phone && <div className="mp-playlist-head">
       <h3 className="mp-label">{count}</h3>
       <button type="button" className="mp-button" disabled={!tracks.length} aria-haspopup="dialog" onClick={() => setMixing(true)}><Icon name="sliders-vertical" size={16} />{mx('open')}</button>
       {addButton(panel('addFromLibrary'))}
-    </div>}
-    {!phone && now && <div className="mp-now" role="group" aria-label={t('nowPlaying')}>
-      <span className="mp-now-art" aria-hidden="true"><Icon name="music" size={20} /></span>
-      <span className="mp-text"><strong>{shownName(now)}</strong><small>{t('nowSub', { number: player.index! + 1, count: tracks.length })}</small></span>
-      {player.playing && <span className="mp-eq" aria-hidden="true"><i /><i /><i /></span>}
-      <div className="mp-now-bar">
-        <span>{songClock(player.time) || '0:00'}</span>
-        <input type="range" min={0} max={player.length || 1} step={0.1} value={Math.min(player.time, player.length || 1)} aria-label={t('nowPlaying')} aria-valuetext={songClock(player.time)}
-          style={{ '--fill': `${player.length ? player.time / player.length * 100 : 0}%` } as CSSProperties} onChange={event => player.seek(event.currentTarget.valueAsNumber)} />
-        <span>{songClock(player.length)}</span>
-        <button type="button" className="mp-round" aria-label={t('previous')} title={t('previous')} onClick={() => player.step(-1)}><Icon name="skip-forward" size={15} turn={180} /></button>
-        <button type="button" className="mp-round is-main" aria-label={t(player.playing ? 'pause' : 'resume')} title={t(player.playing ? 'pause' : 'resume')} onClick={player.pauseOrPlay}>
-          <Icon name={player.playing ? 'pause' : 'play'} size={16} /></button>
-        <button type="button" className="mp-round" aria-label={t('next')} title={t('next')} onClick={() => player.step(1)}><Icon name="skip-forward" size={15} /></button>
-      </div>
     </div>}
     {failed && <div className="mp-state is-failed" role="alert"><Icon name="circle-alert" size={18} /><span>{t('loadFailed')}</span>
       <button type="button" className="mp-button" onClick={retry}>{t('tryAgain')}</button></div>}
@@ -188,7 +179,12 @@ function Playlist({ definition, onChange, readOnly, songs, failed, retry, phone,
         {!phone && <span className="mp-number">{position + 1}</span>}
         <span className="mp-art" aria-hidden="true"><Icon name={broken ? 'circle-alert' : track.folder ? 'shuffle' : 'music'} size={15} /></span>
         {loading ? <span className="mp-text mp-skeleton" aria-hidden="true"><i /></span>
-          : <span className="mp-text"><strong className="music-name" title={label}>{label}</strong>{broken ? <small className="mp-error">{t('failed')}</small> : sub(track) ? <small>{sub(track)}</small> : null}</span>}
+          : <span className="mp-text"><strong className="music-name" title={label}>{label}</strong>{broken ? <small className="mp-error">{t('failed')}</small>
+            : player.index === position ? <small className="mp-row-time">{`${songClock(player.time) || '0:00'} / ${songClock(player.length) || sub(track)}`}</small> : sub(track) ? <small>{sub(track)}</small> : null}</span>}
+        {/* Playing shows in the song's own row (owner, 15 Dec 2026: no player card that pushes the list down): a thin line to seek. */}
+        {player.index === position && !broken && <input type="range" className="mp-row-progress" min={0} max={player.length || 1} step={0.1} value={Math.min(player.time, player.length || 1)}
+          aria-label={t('nowPlaying')} aria-valuetext={songClock(player.time)} style={{ '--fill': `${player.length ? player.time / player.length * 100 : 0}%` } as CSSProperties}
+          onChange={event => player.seek(event.currentTarget.valueAsNumber)} />}
         {!phone && (folders.length > 0 || track.folder) && <PlaysChoice track={track} label={file} folders={folders} disabled={readOnly} onChange={folder => setFolder(position, folder)} />}
         <button type="button" className={`mp-icon${isNow ? ' is-on' : ''}`} aria-pressed={isNow} aria-label={t(isNow ? 'stop' : 'play', { name: label })} title={t(isNow ? 'stop' : 'play', { name: label })}
           onClick={() => player.toggle(position)}><Icon name={isNow ? 'pause' : 'play'} size={15} /></button>

@@ -5253,6 +5253,9 @@
       "de": "{count} wheels",
       "ro": "{count} wheels"
     },
+    "editor-bar.tabChips": {
+      "en": "Chips"
+    },
     "editor-bar.tabContent": {
       "en": "Content",
       "nl": "Content",
@@ -5328,6 +5331,9 @@
       "de": "Scene",
       "ro": "Scene"
     },
+    "editor-bar.tabTeam": {
+      "en": "Teams"
+    },
     "editor-bar.tabTeams": {
       "en": "Teams",
       "nl": "Teams",
@@ -5375,6 +5381,9 @@
       "nl": "Random pick",
       "de": "Random pick",
       "ro": "Random pick"
+    },
+    "editor-bar.tipChips": {
+      "en": "The chips on the shared screen"
     },
     "editor-bar.tipContent": {
       "en": "Text, answers and pictures",
@@ -5426,6 +5435,9 @@
     },
     "editor-bar.tipRoundLook": {
       "en": "The round graphic, or a slide of your own design"
+    },
+    "editor-bar.tipTeam": {
+      "en": "How the teams answer and score"
     },
     "editor-bar.tipTeams": {
       "en": "How teams are made",
@@ -8409,6 +8421,9 @@
       "de": " Startszene.",
       "ro": " Scena de start."
     },
+    "editor-flow.stepsRow": {
+      "en": "{before} steps before, {after} after"
+    },
     "editor-flow.straighten": {
       "en": "Straighten",
       "nl": "Rechttrekken",
@@ -9446,6 +9461,18 @@
       "nl": "Antwoorden",
       "de": "Antworten",
       "ro": "Răspunsuri"
+    },
+    "editor-inspector.answersCaptain": {
+      "en": "The captain"
+    },
+    "editor-inspector.answersCaptainHint": {
+      "en": "One answer per team, given by its captain; the team gets the points."
+    },
+    "editor-inspector.answersEveryone": {
+      "en": "Everyone"
+    },
+    "editor-inspector.answersEveryoneHint": {
+      "en": "Each player answers. A right answer gives that player its points, and the team gets the sum."
     },
     "editor-inspector.atRandom": {
       "en": "At random",
@@ -10488,6 +10515,9 @@
       "de": "Teams",
       "ro": "Echipe"
     },
+    "editor-inspector.teamsFromGame": {
+      "en": "This scene answers and scores as the game's teams are set: Game settings → Teams."
+    },
     "editor-inspector.teamsHint": {
       "en": "In the room the host sees the teams first, can move players, add or remove teams, and starts when they are right.",
       "nl": "In de kamer ziet de host eerst de teams, kan spelers verplaatsen, teams toevoegen of weghalen, en begint als ze kloppen.",
@@ -10499,6 +10529,9 @@
       "nl": "Teams worden gemaakt",
       "de": "Die Teams werden gebildet",
       "ro": "Echipele se formează"
+    },
+    "editor-inspector.teamsNoCaptains": {
+      "en": "Everyone in a team answers: the Pick teams scene has no captains. Each right answer gives that player its points, and the team gets the sum."
     },
     "editor-inspector.theHost": {
       "en": "The host",
@@ -12776,6 +12809,15 @@
       "de": "Textgröße · {percent} %",
       "ro": "Mărimea textului · {percent}%"
     },
+    "editor-look.textTypes": {
+      "en": "Text types"
+    },
+    "editor-look.textTypesHint": {
+      "en": "How each kind of text looks on every slide: titles and headings, body text, small text. A text you formatted yourself keeps its own font, size or colour."
+    },
+    "editor-look.textTypesSummary": {
+      "en": "{count} changed"
+    },
     "editor-look.textsHint": {
       "en": "Type your own words in any box. Leave it empty for the standard text, shown in grey. Words in curly brackets, such as {time}, are filled in during the game.",
       "nl": "Typ je eigen woorden in een vak. Laat het leeg voor de standaardtekst, in grijs. Woorden tussen accolades, zoals {time}, worden tijdens het spel ingevuld.",
@@ -12925,6 +12967,66 @@
       "nl": "Voor Figma met Tokens Studio, en code",
       "de": "Für Figma mit Tokens Studio und Code",
       "ro": "Pentru Figma cu Tokens Studio și cod"
+    },
+    "editor-look.typeBody": {
+      "en": "Body text"
+    },
+    "editor-look.typeColor": {
+      "en": "Colour"
+    },
+    "editor-look.typeColorLook": {
+      "en": "The look's colour"
+    },
+    "editor-look.typeFont": {
+      "en": "Font"
+    },
+    "editor-look.typeFontLook": {
+      "en": "The look's font"
+    },
+    "editor-look.typeHeading": {
+      "en": "Headings"
+    },
+    "editor-look.typeReset": {
+      "en": "Back to standard"
+    },
+    "editor-look.typeSize": {
+      "en": "Size"
+    },
+    "editor-look.typeSmall": {
+      "en": "Small text"
+    },
+    "editor-look.typeWeight": {
+      "en": "Weight"
+    },
+    "editor-look.typeWeightBold": {
+      "en": "Bold"
+    },
+    "editor-look.typeWeightLook": {
+      "en": "Standard"
+    },
+    "editor-look.typeWeightNormal": {
+      "en": "Normal"
+    },
+    "editor-look.typesApplied": {
+      "en": "Every slide now follows the text types."
+    },
+    "editor-look.typesApply": {
+      "en": "Use on every slide"
+    },
+    "editor-look.typesApplyAsk": {
+      "en": "Use the text types on every slide?"
+    },
+    "editor-look.typesApplyConfirm": {
+      "en": "Use on every slide"
+    },
+    "editor-look.typesApplyHint": {
+      "en": "Takes away the fonts, sizes and colours set on single texts in every scene, so every text follows its type."
+    },
+    "editor-look.typesApplyText": {
+      "en": "The fonts, sizes, colours and weights set on single texts in {count} scenes go, so they follow the text types. Bold, italic and underlined words stay. You can undo this."
+    },
+    "editor-look.typesNothing": {
+      "en": "Every slide already follows the text types."
     },
     "editor-look.unreadable": {
       "en": "That file could not be read.",
@@ -13433,11 +13535,23 @@
     "editor-media.moreFor": {
       "en": "More for {name}"
     },
+    "editor-media.moveToFolder": {
+      "en": "Move to folder"
+    },
     "editor-media.moveUp": {
       "en": "Move {name} up",
       "nl": "{name} omhoog",
       "de": "{name} nach oben",
       "ro": "Mută {name} mai sus"
+    },
+    "editor-media.newFolder": {
+      "en": "New folder"
+    },
+    "editor-media.newFolderFor": {
+      "en": "New folder for {name}"
+    },
+    "editor-media.newFolderName": {
+      "en": "Folder name, then Enter"
     },
     "editor-media.noFiles": {
       "en": "No files to show.",
@@ -15653,6 +15767,9 @@
       "de": "Das hat nicht geklappt. Versuche es erneut.",
       "ro": "Nu a mers. Încearcă din nou."
     },
+    "editor-settings.editMomentSounds": {
+      "en": "Choose the sounds…"
+    },
     "editor-settings.editTogetherHint": {
       "en": "Everyone in this game’s editor sees each other’s changes, selections and pointers live. Inviting needs a person with a role (see Admin → Roles for what each role may do); the admin menu stays yours alone.",
       "nl": "Iedereen in de editor van dit spel ziet elkaars wijzigingen, keuzes en aanwijzers meteen. Uitnodigen kan alleen voor iemand met een rol (wat elke rol mag, staat onder Beheer → Rollen); het beheermenu blijft alleen van jou.",
@@ -16178,6 +16295,9 @@
       "de": "Reaktionen pro Spieler alle 10 Sekunden",
       "ro": "Reacții per jucător la fiecare 10 secunde"
     },
+    "editor-settings.reactionNoLimit": {
+      "en": "No limit per player"
+    },
     "editor-settings.remove": {
       "en": "Remove {award}",
       "nl": "{award} weghalen",
@@ -16474,6 +16594,9 @@
     },
     "editor-settings.wheelNoteHost": {
       "en": "Until the host clears it"
+    },
+    "editor-settings.wheelNoteNever": {
+      "en": "Don't keep a note (phones and screen show no task)"
     },
     "editor-settings.wheelNoteOnce": {
       "en": "Only on this scene"
@@ -21470,6 +21593,9 @@
       "de": "on",
       "ro": "on"
     },
+    "host-room.openScreenBar": {
+      "en": "Open the screen"
+    },
     "host-room.or": {
       "en": " or ",
       "nl": " or ",
@@ -21658,6 +21784,9 @@
       "nl": "Reactions",
       "de": "Reactions",
       "ro": "Reactions"
+    },
+    "host-room.sReactionsNoLimit": {
+      "en": "No limit per player"
     },
     "host-room.sReactionsSub": {
       "en": "{count} per player every 10 s",
@@ -21856,6 +21985,15 @@
       "nl": "Settings",
       "de": "Settings",
       "ro": "Settings"
+    },
+    "host-room.teamsBackStep": {
+      "en": "Change who is in which team"
+    },
+    "host-room.teamsNameStep": {
+      "en": "Next: name the teams"
+    },
+    "host-room.teamsShowStep": {
+      "en": "Show the teams"
     },
     "host-room.testBench": {
       "en": "Test with virtual phones",
@@ -24896,6 +25034,9 @@
     "mixer.changedHere": {
       "en": "changed here"
     },
+    "mixer.clearPoints": {
+      "en": "Remove all volume points"
+    },
     "mixer.clipLabel": {
       "en": "{name}, {start} to {end}"
     },
@@ -24934,6 +25075,18 @@
     },
     "mixer.endsAt": {
       "en": "Ends at"
+    },
+    "mixer.fadeBoth": {
+      "en": "Fade in and out (2 s)"
+    },
+    "mixer.fadeIn": {
+      "en": "Fade in"
+    },
+    "mixer.fadeOut": {
+      "en": "Fade out"
+    },
+    "mixer.fadeSeconds": {
+      "en": "{count} s"
     },
     "mixer.gamePlaylist": {
       "en": "Game playlist"
@@ -27089,6 +27242,18 @@
       "de": "{item} nach oben",
       "ro": "Mută {item} mai sus"
     },
+    "play.namingHost": {
+      "en": "Each team now picks its name and colour on its phones (the captain when it has one). You can change them too."
+    },
+    "play.namingScreen": {
+      "en": "Teams choose their name and colour"
+    },
+    "play.namingTitle": {
+      "en": "Name your team"
+    },
+    "play.namingWait": {
+      "en": "{name} picks your team's name and colour."
+    },
     "play.needTwo": {
       "en": "A duel needs at least two players in the room.",
       "nl": "Voor een duel zijn minstens twee spelers in de kamer nodig.",
@@ -27469,6 +27634,15 @@
       "nl": "Teams",
       "de": "Teams",
       "ro": "Echipe"
+    },
+    "play.teamsStep1": {
+      "en": "1 Make the teams"
+    },
+    "play.teamsStep2": {
+      "en": "2 Name them"
+    },
+    "play.teamsStep3": {
+      "en": "3 Show them"
     },
     "play.tieBetween": {
       "en": "Tie between {routes}. Choose a route.",
@@ -28694,6 +28868,9 @@
       "de": "Nächster Preis",
       "ro": "Premiul următor"
     },
+    "room-extras.noLimit": {
+      "en": "No limit: send as many as you like."
+    },
     "room-extras.noRoom": {
       "en": "No open room has that code.",
       "nl": "Geen open kamer met die code.",
@@ -29528,6 +29705,9 @@
       "de": "Reactions per player every 10 seconds",
       "ro": "Reactions per player every 10 seconds"
     },
+    "room-settings.reactionsNoLimit": {
+      "en": "No limit per player"
+    },
     "room-settings.revealDelay": {
       "en": "Reveal delay (0 = as soon as ready)",
       "nl": "Reveal delay (0 = as soon as ready)",
@@ -30095,6 +30275,9 @@
       "de": "Der Code kam aus dem QR-Code. Wähle nur noch einen Namen.",
       "ro": "Codul a venit din codul QR. Alege doar un nume."
     },
+    "room.fullScreen": {
+      "en": "Full screen"
+    },
     "room.gameWon": {
       "en": "Game won",
       "nl": "Game won",
@@ -30106,6 +30289,9 @@
       "nl": "{count} of {total} got it right",
       "de": "{count} of {total} got it right",
       "ro": "{count} of {total} got it right"
+    },
+    "room.hideQr": {
+      "en": "Hide the QR"
     },
     "room.hostClicksOn": {
       "en": "the host clicks on",
@@ -30179,6 +30365,9 @@
       "de": "Gib den Code vom großen Bildschirm ein.",
       "ro": "Introdu codul de pe ecranul mare."
     },
+    "room.joinThisRoom": {
+      "en": "Join room {code}"
+    },
     "room.joiningRoom": {
       "en": "You’re joining {title}",
       "nl": "Je doet mee aan {title}",
@@ -30196,6 +30385,9 @@
       "nl": "Laatste rondreis",
       "de": "Letzte Antwortzeit",
       "ro": "Ultimul timp dus-întors"
+    },
+    "room.leaveFullScreen": {
+      "en": "Leave full screen"
     },
     "room.linkBroken": {
       "en": "This personal link no longer works. Ask the organiser for a new one.",
@@ -30527,6 +30719,15 @@
       "de": "Gespeichert — nach dem Neuverbinden wiederhergestellt.",
       "ro": "Salvat — restaurat după reconectare."
     },
+    "room.resultsAllAtOnce": {
+      "en": "All at once"
+    },
+    "room.resultsOneByOne": {
+      "en": "One by one"
+    },
+    "room.resultsShow": {
+      "en": "Show results"
+    },
     "room.retained": {
       "en": "Not confirmed — reconnecting. Your action is retained.",
       "nl": "Niet bevestigd — opnieuw verbinden. Je actie wordt bewaard.",
@@ -30610,6 +30811,9 @@
       "nl": "{title}: gedeeld scherm",
       "de": "{title}: gemeinsamer Bildschirm",
       "ro": "{title}: ecranul comun"
+    },
+    "room.showQr": {
+      "en": "Show the QR"
     },
     "room.shownWithoutNames": {
       "en": "These answers are shown without names in the vote that comes next.",
@@ -31973,6 +32177,33 @@
     "scene-canvas-tools.tryHint": {
       "en": "Opens the test bench in a new tab: this scene with the host's screen and several phones side by side. Game preview shows the same practice room here, on the canvas."
     },
+    "scene-chips.count": {
+      "en": "Question count"
+    },
+    "scene-chips.countHint": {
+      "en": "Question 4 of 12, when the game shows the count."
+    },
+    "scene-chips.intro": {
+      "en": "The small chips this scene shows on the shared screen. Turn one off to hide it on this scene only."
+    },
+    "scene-chips.judges": {
+      "en": "The host judges"
+    },
+    "scene-chips.judgesHint": {
+      "en": "Under the challenge."
+    },
+    "scene-chips.label": {
+      "en": "What this is"
+    },
+    "scene-chips.labelHint": {
+      "en": "The chip in the top corner: the round and the kind of scene."
+    },
+    "scene-chips.none": {
+      "en": "This scene shows no chips."
+    },
+    "scene-chips.points": {
+      "en": "How it scores"
+    },
     "scene-item-panel.answerAutomatic": {
       "en": "Return answer to automatic layout"
     },
@@ -32620,6 +32851,18 @@
     },
     "scene-panel.roundShowsNumberHint": {
       "en": "The title over the round’s big number."
+    },
+    "scene-panel.sceneGraphic": {
+      "en": "Shown as"
+    },
+    "scene-panel.sceneGraphicHint": {
+      "en": "In a round graphic, like a Round scene: its title big in the middle, its text under it."
+    },
+    "scene-panel.sceneGraphicSlide": {
+      "en": "A slide"
+    },
+    "scene-panel.sceneSlideHint": {
+      "en": "Your own slide: texts, pictures and the game's look."
     },
     "scene-panel.scrambledArrows": {
       "en": "Scrambled arrows"
@@ -33707,6 +33950,9 @@
     "scene-steps.removeNamed": {
       "en": "Remove {step}"
     },
+    "scene-steps.removeResultsText": {
+      "en": "Remove results text {number}"
+    },
     "scene-steps.removeStep": {
       "en": "Remove step"
     },
@@ -33721,6 +33967,12 @@
     },
     "scene-steps.resultsLookRow": {
       "en": "Results look"
+    },
+    "scene-steps.resultsTextN": {
+      "en": "Results text {number}"
+    },
+    "scene-steps.resultsTexts": {
+      "en": "Text on the results (from before the steps)"
     },
     "scene-steps.right": {
       "en": "Who got it right"
@@ -35746,6 +35998,21 @@
       "nl": "Save my {count} votes",
       "de": "Save my {count} votes",
       "ro": "Save my {count} votes"
+    },
+    "social.scoreFastest": {
+      "en": "fastest +{list}"
+    },
+    "social.scoreMostVotes": {
+      "en": "most votes +{list}"
+    },
+    "social.scorePerVote": {
+      "en": "{points} points per vote"
+    },
+    "social.scorePlaces": {
+      "en": "Points by place: {list}"
+    },
+    "social.scoreRight": {
+      "en": "{points} points for a right answer"
     },
     "social.screenVoteHint": {
       "en": "Vote on your phone. Names come at the reveal.",

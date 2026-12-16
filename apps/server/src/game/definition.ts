@@ -1,4 +1,4 @@
-import { WHEEL_NOTES, RoundGraphicSchema, SceneScreensSchema, SceneBeforeSchema, SceneAfterSchema, ScenePhoneSchema, BreakPictureSchema, RoundPartsSchema, AwardSecondsSchema, FinaleLookSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
+import { WHEEL_NOTES, HideChipsSchema, ROUND_GRAPHICS, RoundGraphicSchema, SceneScreensSchema, SceneBeforeSchema, SceneAfterSchema, ScenePhoneSchema, BreakPictureSchema, RoundPartsSchema, AwardSecondsSchema, FinaleLookSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
 import { MAX_ABOUT_OPTIONS, MAX_LIKELY_STATEMENTS, MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -84,7 +84,7 @@ export const WheelSchema = z.object({
 // `phoneShows`: what phones show of the scene's texts and media: only the title, or nothing (look at the screen); left out, everything.
 // The scenes people play (owner, 15 Dec 2026): only these show steps before their question and after their reveal (`before`, `after`).
 export const PLAYED_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'duel'] as const satisfies readonly string[];
-const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optional(), style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), chip: z.literal(false).optional() }).strict().optional(), phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), screens: SceneScreensSchema.optional(), before: SceneBeforeSchema.optional(), after: SceneAfterSchema.optional(), phone: ScenePhoneSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema, note: z.enum(WHEEL_NOTES).optional() }).strict().optional(), wheelClear: z.boolean().optional(),
+const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optional(), style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), chip: z.literal(false).optional() }).strict().optional(), phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), screens: SceneScreensSchema.optional(), before: SceneBeforeSchema.optional(), after: SceneAfterSchema.optional(), phone: ScenePhoneSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), hideChips: HideChipsSchema.optional(), teamAnswers: z.enum(['everyone']).optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema, note: z.enum(WHEEL_NOTES).optional() }).strict().optional(), wheelClear: z.boolean().optional(),
   // An intro shown before the scene starts, until the host continues. No `text`: a minigame's “how to play”.
   // `points`: also show the points at stake (worked out from the scene's scoring). `picture`: a picture from the
   // media library. `screenOnly`: only the shared screen shows it; phones wait without “Got it”. `wait`: the round starts by
@@ -105,6 +105,8 @@ const stageSchema = z.discriminatedUnion('kind', [
   // `endTeams` (End teams, “Back to playing alone”): once it has run, scenes without their own *Who plays* no longer
   // follow the teams of a Pick teams scene (see `follow`). Left unconnected, the teams go on to the end.
   z.object({ ...look, titleStyle: SceneTextStyleSchema.optional(), titlePlacement: ScenePrimaryTextPlacementSchema.optional(), key: GameKeySchema, kind: z.literal('info'), title: SceneTitleSchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
+    // A show scene in a round graphic without being a round (owner, 15 Dec 2026: the start scene designed like a round).
+    graphic: z.enum(['beams', ...ROUND_GRAPHICS]).optional(),
     endTeams: z.literal(true).optional() }).strict(),
   // Show answers: the answers of one or more earlier writing, upload, drawing or quiz rounds again, one card at a time
   // (the host moves on) or all at once; names always shown, never shown, or shown per card when the host taps it.
@@ -406,7 +408,10 @@ export function effectivePlay(definition: GameDefinition, stage: StageDefinition
   if (stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely') return { kind: 'solo' };
   // Some minigames are always played alone (each player for themselves), also in a team game.
   if (stage.kind === 'minigame' && (SOLO_MINIGAMES as readonly string[]).includes(stage.game)) return { kind: 'solo' };
-  return stage.play ?? definition.play ?? (followed ? { kind: 'teams', lineup: { kind: 'game' }, ...followed } : { kind: 'solo' });
+  // `teamAnswers: 'everyone'` (the scene's Teams tab, owner 15 Dec 2026): in teams with captains, everyone answers here;
+  // each right answer gives that player its points and the team the sum.
+  const answers = followed?.answers === 'captain' && 'teamAnswers' in stage && stage.teamAnswers === 'everyone' ? { answers: 'everyone' as const, points: 'both' as const } : {};
+  return stage.play ?? definition.play ?? (followed ? { kind: 'teams', lineup: { kind: 'game' }, ...followed, ...answers } : { kind: 'solo' });
 }
 /** The End teams scenes, as `node/stage`. */
 export const endTeamsStages = (definition: GameDefinition) => new Set(allStages(definition).flatMap(({ nodeKey, stage }) => stage.kind === 'info' && stage.endTeams ? [`${nodeKey}/${stage.key}`] : []));
@@ -423,4 +428,16 @@ export function stageCriteria(stage: StageDefinition) {
 }
 export function stagePlaces(stage: StageDefinition): string[] | null {
   return configuredPlacePoints(stage);
+}
+
+/** Whether a scene can show its results as cards: a vote, or an upload or drawing round. */
+export function cardsChoosable(stage: StageDefinition): boolean {
+  return stage.kind === 'vote' || (stage.kind === 'collect' && (stage.input.kind === 'media' || stage.input.kind === 'drawing'));
+}
+/** How a revealed scene shows its results: the host's choice in the room ('all' / 'one') over the scene's own setting. */
+export function resultCardsMode(stage: StageDefinition, presentation: unknown): 'manual' | number | undefined {
+  const own = 'resultCards' in stage ? stage.resultCards : undefined;
+  if (!cardsChoosable(stage)) return undefined;
+  const host = (presentation as { resultCardsHost?: unknown } | null)?.resultCardsHost;
+  return host === 'all' ? undefined : host === 'one' ? own ?? 'manual' : own;
 }

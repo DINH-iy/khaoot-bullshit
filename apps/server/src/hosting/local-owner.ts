@@ -250,12 +250,14 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
   app.post('/api/host/games/:gameId/rehearse', async (request, reply) => {
     try {
       const settings = await requireEditor(request); const creator = await ownerCreator();
-      const body = request.body as { sessionId?: unknown; commandId?: unknown };
+      const body = request.body as { sessionId?: unknown; commandId?: unknown; by?: unknown };
       const gameId = gameParam(request); const versionId = await authoring.rehearsalVersion(creator.id, gameId, request.body, settings);
       const sessionId = String(body.sessionId); const commandId = String(body.commandId);
       const expiresAt = await openRoom(settings.roomSecret, creator.id, versionId, sessionId, commandId);
-      // One rehearsal room per game: the open one is replaced, and everyone in it moves along.
-      await client.$transaction(tx => replaceRehearsal(tx, creator.id, gameId, sessionId));
+      // One rehearsal room per game and person (and browser): the open one is replaced, and everyone in it moves along. Another
+      // editor's room is left alone (owner, 15 Dec 2026: their Game preview followed into yours and was refused).
+      const by = `${settings.personId ?? 'owner'}:${typeof body.by === 'string' ? body.by : ''}`;
+      await client.$transaction(tx => replaceRehearsal(tx, creator.id, gameId, sessionId, new Date(), by));
       reply.header('set-cookie', roomCookie(config, sessionId, joinToken(settings.roomSecret, sessionId, `owner:${commandId}`), expiresAt));
       return { ok: true, data: { sessionId } };
     } catch (error) { return fail(reply, error); }

@@ -16,8 +16,9 @@ const MOTIONS = [['none', 'motionOff'], ['starlight', 'motionStars'], ['light-li
  * they have their own look (background, colours, a round graphic behind it). Their text boxes and pictures are added on
  * the canvas while that screen is shown.
  */
-export function SceneScreenFields({ stage, screen, setScreen, edit, readOnly }: {
-  stage: Stage; screen: ScreenChoice; setScreen: (screen: ScreenChoice) => void; readOnly: boolean;
+export function SceneScreenFields({ stage, screen, setScreen, edit, readOnly, fixed = false }: {
+  stage: Stage; screen: ScreenChoice; setScreen?: (screen: ScreenChoice) => void; readOnly: boolean;
+  /** One screen only (a step's panel): no choice of screen, no line about it. */ fixed?: boolean;
   edit: (update: (stage: Stage) => Stage, field: string) => void;
 }) {
   const s = useTexts('scene-screens'); const look = useTexts('editor-look'); const panel = useTexts('scene-panel');
@@ -38,8 +39,8 @@ export function SceneScreenFields({ stage, screen, setScreen, edit, readOnly }: 
     set({ colors: Object.keys(colors).length ? colors : undefined }, 'colors');
   };
   return <div className="scene-screen-fields">
-    <Segmented label={s('screen')} value={screen} choices={choices} onChange={setScreen} />
-    <p className="hint">{s(screen === 'play' ? 'playHint' : own ? 'ownHint' : 'sameHint')}</p>
+    {!fixed && setScreen && <><Segmented label={s('screen')} value={screen} choices={choices} onChange={setScreen} />
+    <p className="hint">{s(screen === 'play' ? 'playHint' : own ? 'ownHint' : 'sameHint')}</p></>}
     {screen !== 'play' && <>
       <div className="item-switch"><span id={ownId}>{s(screen === 'intro' ? 'ownIntro' : 'ownResults')}</span>
         <button type="button" role="switch" className="ui-switch ui-press" aria-checked={Boolean(own)} aria-labelledby={ownId} disabled={readOnly}

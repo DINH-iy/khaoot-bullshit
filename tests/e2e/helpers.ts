@@ -158,3 +158,18 @@ export async function chooseHostLanguage(page: Page, name: string) {
   await page.locator('.owner-lang').first().click();
   await page.getByRole('menuitemradio', { name, exact: true }).click();
 }
+
+/**
+ * The host ends team making. A *Pick teams* scene goes in three steps (owner, 15 Dec 2026): the teams are made, each
+ * team names itself (*Next: name the teams*), then the teams are shown (*Show the teams*). A round with its own teams
+ * still has one button.
+ */
+export async function confirmTeams(host: Page) {
+  const naming = host.getByRole('button', { name: 'Next: name the teams' });
+  const start = host.getByRole('button', { name: 'Start round with these teams' });
+  await expect(naming.or(start).first()).toBeVisible();
+  if (await naming.isVisible()) {
+    await naming.click();
+    await host.getByRole('button', { name: 'Show the teams' }).click();
+  } else await start.click();
+}

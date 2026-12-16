@@ -37,11 +37,11 @@ export async function linkNextRoom(tx: Transaction, fromId: string, toId: string
  * adding one more: `toId` was just opened for it, the open ones end and point at it, so phones, the shared screen
  * and host tabs move over, and it takes the room code of the newest one so the code on the screen stays the same.
  */
-export async function replaceRehearsal(tx: Transaction, hostId: string, gameId: string, toId: string, now = new Date()): Promise<void> {
+export async function replaceRehearsal(tx: Transaction, hostId: string, gameId: string, toId: string, now = new Date(), by: string | null = null): Promise<void> {
   await lockRoom(tx, toId);
   const to = await tx.gameSession.findUniqueOrThrow({ where: { id: toId } });
-  await tx.gameSession.update({ where: { id: toId }, data: { state: { ...readRoomState(to.state), rehearsalOf: gameId } } });
-  const open = await tx.gameSession.findMany({ where: { id: { not: toId }, hostId, mode: 'REHEARSAL', status: { not: 'FINISHED' }, roomCode: { not: null }, state: { path: ['rehearsalOf'], equals: gameId } },
+  await tx.gameSession.update({ where: { id: toId }, data: { state: { ...readRoomState(to.state), rehearsalOf: gameId, rehearsalBy: by } } });
+  const open = await tx.gameSession.findMany({ where: { id: { not: toId }, hostId, mode: 'REHEARSAL', status: { not: 'FINISHED' }, roomCode: { not: null }, AND: [{ state: { path: ['rehearsalOf'], equals: gameId } }, ...(by ? [{ state: { path: ['rehearsalBy'], equals: by } }] : [])] },
     orderBy: { createdAt: 'asc' }, select: { id: true, roomCode: true } });
   // Oldest first, so the settings of the newest room are the ones that carry over.
   for (const room of open) await linkNextRoom(tx, room.id, toId, now);

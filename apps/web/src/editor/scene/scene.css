@@ -29,6 +29,8 @@
 .scene-editor .row-team { flex: none; display: grid; place-items: center; width: 22px; height: 18px; border-radius: 5px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
 .scene-editor.rail .row-team { display: none; }
 .scene-editor .row-music + .row-team { margin-left: -4px; }
+/* The music mark is green (owner, 15 Dec 2026), the team mark stays accent. */
+.scene-editor .row-team.row-music { background: light-dark(#dcfce7, #15301f); color: light-dark(#166534, #86efac); }
 .scene-editor .row-problems { min-width: 18px; padding: 0 5px; box-sizing: border-box; background: #fde68a; color: #78350f; font: 700 .6875rem/18px var(--ui-font); text-align: center; }
 .editor .scene-editor .route-group { min-height: 32px; border: 0; background: none; color: var(--ui-muted); font: 500 .8125rem/1 var(--ui-font); letter-spacing: 0; text-transform: none; }
 .scene-editor .route-group small { font: 400 .75rem/1 var(--ui-font); color: var(--ui-muted); }
@@ -95,9 +97,9 @@
 
 /* The panel's tabs (boards SceneType*): Content · Points · Players & time · Music · Notes; a line under the chosen one. */
 .scene-editor .stage-fields { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-.panel-tabs { position: sticky; top: 0; z-index: 3; display: flex; margin: 0 -16px; padding: 0 8px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); overflow-x: auto; scrollbar-width: none; }
+.panel-tabs { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; margin: 0 -16px; padding: 0 8px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); }
 .panel-tabs::-webkit-scrollbar, .part-tabs::-webkit-scrollbar { display: none; }
-.editor .scene-editor .scene-props .panel-tabs [role=tab] { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 46px; min-height: 0; padding: 0 8px; border: 0; border-radius: 0; background: none; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
+.editor .scene-editor .scene-props .panel-tabs [role=tab] { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 42px; min-height: 0; min-width: 36px; justify-content: center; padding: 0 9px; border: 0; border-radius: 0; background: none; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
 .editor .scene-editor .scene-props .panel-tabs [role=tab]:hover { color: var(--ui-text); }
 .editor .scene-editor .scene-props .panel-tabs [role=tab][aria-selected="true"] { color: var(--ui-text); }
 .panel-tabs [role=tab][aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ui-text); }
@@ -291,7 +293,8 @@
 .editor .scene-editor .scene-props .segmented:not(.stacked) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--ui-soft); }
 .editor .scene-editor .scene-props .segmented:not(.stacked) > button { min-height: 30px; height: 30px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); font: 600 .75rem/1 var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .editor .scene-editor .scene-props .segmented:not(.stacked) > button[aria-pressed="true"] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--ui-border); }
-.editor .scene-editor .scene-props .field-title { margin: 0 0 6px; font: 500 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
+/* The name over a group of choices reads as a heading (owner, 15 Dec 2026: “Extra for the fastest…” was easy to miss). */
+.editor .scene-editor .scene-props .field-title { margin: 6px 0 8px; font: 650 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
 /* A choice with an explanation each: cards with the radio on the right. */
 .editor .scene-editor .scene-props .segmented.stacked { display: grid; gap: 6px; padding: 0; border: 0; background: none; }
 .editor .scene-editor .scene-props .segmented.stacked .seg-row { display: flex; align-items: center; gap: 4px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); }
@@ -424,6 +427,15 @@
 
 /* A choice as cards (board MinigameMusic): icon, name and a second line, the radio on the right. */
 .scene-props .choice-cards { display: grid; gap: 8px; }
+/* Small centred tiles (Segmented `tiles`): the round graphics fit the panel without scrolling. */
+.scene-props .choice-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.editor .scene-editor .scene-props .choice-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 60px; padding: 8px 4px;
+  border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); text-align: center; font: 600 .75rem/1.2 var(--ui-font); }
+.editor .scene-editor .scene-props .choice-tile > span { max-width: 100%; overflow-wrap: anywhere; }
+.editor .scene-editor .scene-props .choice-tile svg { color: var(--ui-muted); }
+.editor .scene-editor .scene-props .choice-tile:hover { border-color: var(--ui-border-strong); }
+.editor .scene-editor .scene-props .choice-tile[aria-pressed="true"] { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 16%, transparent); }
+.editor .scene-editor .scene-props .choice-tile[aria-pressed="true"] svg { color: var(--ui-accent); }
 .editor .scene-editor .scene-props .choice-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-panel); color: var(--ui-text); text-align: left; }
 .editor .scene-editor .scene-props .choice-card:hover { border-color: var(--ui-border-strong); }
 .editor .scene-editor .scene-props .choice-card[aria-pressed="true"] { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 16%, transparent); }
@@ -790,3 +802,9 @@
 .scene-stage .tv-screen .canvas-moment .explain-board .eb-fact > strong { font-size: calc(26 * var(--qf)); }
 .scene-stage .tv-screen .canvas-moment .r-reveal { flex: 1; min-height: 0; }
 .scene-stage .tv-screen .canvas-moment .r-tile > .answer-mark { flex: none; display: grid; place-items: center; font-size: calc(20 * var(--qf)); }
+
+/* A scene's steps in the scene list: a dot per step before and after, the scene itself the bigger dot between. */
+.scene-editor .row-steps { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 5px; border-radius: 5px; background: var(--ui-soft); }
+.scene-editor .row-steps > i { width: 4px; height: 4px; border-radius: 50%; background: var(--ui-accent-text); opacity: .7; }
+.scene-editor .row-steps > b { width: 7px; height: 7px; margin: 0 1px; border-radius: 50%; background: var(--ui-accent-text); }
+.scene-editor.rail .row-steps { display: none; }

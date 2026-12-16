@@ -35,6 +35,14 @@ export function themeStyle(theme: ReturnType<typeof resolveTheme>): CSSPropertie
     '--a-shine': shine(colors.answerText), '--r-accent-shine': shine(colors.accentText),
     '--r-radius': `${theme.radius}px`, '--r-font': fontCssFamily(theme.font), '--r-heading-font': fontCssFamily(theme.headingFont), '--r-scale': String(theme.textScale),
   };
+  // The look's text types (heading, body, small): their own font, size, colour and weight (presentation/scene-composition.css).
+  for (const [type, style] of Object.entries(theme.textTypes ?? {})) {
+    if (!style) continue;
+    if (style.font) vars[`--type-${type}-font`] = fontCssFamily(style.font);
+    if (style.scale) vars[`--type-${type}-scale`] = String(style.scale / 100);
+    if (style.color) vars[`--type-${type}-color`] = style.color;
+    if (style.bold !== undefined) vars[`--type-${type}-weight`] = style.bold ? '800' : '400';
+  }
   const clock = defaultTimerColors(colors);
   vars['--r-clock-face'] = theme.timerColors.face ?? clock.face;
   vars['--r-clock-time'] = theme.timerColors.time ?? clock.time;

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openHostTool, openRoomFor, goOnAfterClose, startMinigame } from './helpers.js';
+import { closeRoundsByHand, openHostTool, openRoomFor, goOnAfterClose, startMinigame, confirmTeams } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -91,7 +91,7 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
 
   // Pass the pencil: two teams of one; each draws its turn, then votes for the other team.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
-  await host.getByRole('button', { name: 'Start round with these teams' }).click();
+  await confirmTeams(host);
   await startMinigame(host);
   for (const phone of phones) await expect(phone.getByText('Your turn! Add to the drawing')).toBeVisible({ timeout: 10_000 });
   await draw(ada, [[0.1, 0.9], [0.9, 0.9], [0.5, 0.2], [0.1, 0.9]]);

@@ -4,6 +4,7 @@ import { DraftSchema, type DefinitionIssue, type Draft } from '@party/contracts'
 import { newId, roomApi } from '../../room/api.js';
 import { isUnavailablePageError, replaceWithHome } from '../../navigation.js';
 import { convertLegacyTeams, placeUnplaced, type Definition, type Positions } from '../model.js';
+import { foldIntroTexts } from '../scene/scene-screens.js';
 import { combine, fromDoc, toDoc, type Doc, type Snapshot } from '../live/document.js';
 import { same } from '../live/merge.js';
 import { useLanguage } from '../../i18n/language.js';
@@ -64,6 +65,9 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
         show({ definition: converted.definition, positions: { ...opened.positions, ...(converted.added ? { [converted.added]: { x: start.x - 320, y: start.y } } : {}) } });
         setNotice('The teams of this game are now made in a Pick teams scene at the start.'); schedule();
       }
+      // Intro screens' own texts become each scene's How it works (owner, 15 Dec 2026), saved like that.
+      const folded = foldIntroTexts((converted?.definition ?? opened.definition) as Definition);
+      if (folded) { show({ definition: folded, positions: opened.positions }); schedule(); }
     }).catch((cause: unknown) => {
       if (!mounted) return;
       forgetEditedGame(gameId);
@@ -208,7 +212,7 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
    * `start`: the bench starts the game by itself once its phones are in (Try this question: straight to the round).
    * Changes not saved yet are saved first, so what is tried is what is on the screen.
    */
-  const rehearse = (startNodeKey: string | null, only = false, bench = false, start = false) => openRoom(`/api/host/games/${gameId}/rehearse`, () => ({ expectedRevision: revision.current, startNodeKey, ...(only ? { only: true } : {}), sessionId: newId(), commandId: newId() }),
+  const rehearse = (startNodeKey: string | null, only = false, bench = false, start = false) => openRoom(`/api/host/games/${gameId}/rehearse`, () => ({ expectedRevision: revision.current, startNodeKey, ...(only ? { only: true } : {}), sessionId: newId(), commandId: newId(), by: browserKey() }),
     rehearseFailure(startNodeKey), `${bench ? 'bench' : 'rehearse'}-${gameId}`,
     sessionId => `/?${bench ? 'bench' : 'room'}=${sessionId}&fromEditor=${gameId}${bench && start ? '&start=1' : ''}`, flush);
   /**
@@ -216,18 +220,18 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
    * the bench can go back and on from there. A draft that cannot be played as a whole (another scene still has a
    * problem) opens with just this scene, as before.
    */
-  const tryOnBench = (nodeKey: string, stageKey: string) => openRoom(`/api/host/games/${gameId}/rehearse`, () => ({ expectedRevision: revision.current, startNodeKey: null, sessionId: newId(), commandId: newId() }),
+  const tryOnBench = (nodeKey: string, stageKey: string) => openRoom(`/api/host/games/${gameId}/rehearse`, () => ({ expectedRevision: revision.current, startNodeKey: null, sessionId: newId(), commandId: newId(), by: browserKey() }),
     rehearseFailure(nodeKey), `bench-${gameId}`,
     sessionId => `/?bench=${sessionId}&fromEditor=${gameId}&start=1&at=${encodeURIComponent(nodeKey)}&atStage=${encodeURIComponent(stageKey)}`, flush,
-    { body: () => ({ expectedRevision: revision.current, startNodeKey: nodeKey, only: true, sessionId: newId(), commandId: newId() }), page: sessionId => `/?bench=${sessionId}&fromEditor=${gameId}&start=1` });
+    { body: () => ({ expectedRevision: revision.current, startNodeKey: nodeKey, only: true, sessionId: newId(), commandId: newId(), by: browserKey() }), page: sessionId => `/?bench=${sessionId}&fromEditor=${gameId}&start=1` });
   /**
    * The editor's Game preview: a practice room of the whole draft (or of this scene alone when the draft cannot be
    * played as a whole), made without opening a tab, for the canvas to show its real shared screen and a phone.
    * Changes not saved yet are saved first. Resolves the room's id, or rejects with the message to show.
    */
-  const previewRoom = (nodeKey: string) => Promise.resolve(flush()).then(() => roomApi<{ sessionId: string }>(`/api/host/games/${gameId}/rehearse`, { expectedRevision: revision.current, startNodeKey: null, sessionId: newId(), commandId: newId() })
+  const previewRoom = (nodeKey: string) => Promise.resolve(flush()).then(() => roomApi<{ sessionId: string }>(`/api/host/games/${gameId}/rehearse`, { expectedRevision: revision.current, startNodeKey: null, sessionId: newId(), commandId: newId(), by: browserKey() })
     .catch(cause => { if (!(cause instanceof Error) || cause.message !== 'INVALID_DEFINITION') throw cause;
-      return roomApi<{ sessionId: string }>(`/api/host/games/${gameId}/rehearse`, { expectedRevision: revision.current, startNodeKey: nodeKey, only: true, sessionId: newId(), commandId: newId() }); }))
+      return roomApi<{ sessionId: string }>(`/api/host/games/${gameId}/rehearse`, { expectedRevision: revision.current, startNodeKey: nodeKey, only: true, sessionId: newId(), commandId: newId(), by: browserKey() }); }))
     .then(result => result.sessionId, cause => { throw new Error(rehearseFailure(nodeKey)(cause instanceof Error ? cause.message : '')); });
   const rehearseFailure = (startNodeKey: string | null) => (code: string) => code === 'INVALID_DEFINITION' ? (startNodeKey ? 'This scene cannot be played on its own: it needs something earlier in the game, such as the teams it plays in. Use Rehearse from here on an earlier scene.' : 'Fix the problems listed before rehearsing.')
     : code === 'REVISION_CONFLICT' ? 'Someone just changed the game. Try again in a moment.' : 'Rehearsing did not work. Check the server is running and try again.';
@@ -238,3 +242,9 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
     steps: { undo: history.undo.map(step => ({ label: step.label, at: step.at })), redo: history.redo.map(step => ({ label: step.label, at: step.at })) }, canUndo: !readOnly && history.undo.length > 0, canRedo: !readOnly && history.redo.length > 0 };
 }
 export type DraftState = ReturnType<typeof useDraft>;
+
+/** This browser's own key, so each browser of each person has its own practice room (the server keeps one per key). */
+function browserKey() {
+  try { const kept = localStorage.getItem('party_browser_key'); if (kept && /^[a-zA-Z0-9_-]{8,64}$/.test(kept)) return kept;
+    const made = crypto.randomUUID().replace(/-/g, ''); localStorage.setItem('party_browser_key', made); return made; } catch { return 'nostorage'; }
+}

@@ -73,7 +73,7 @@ export function registerReactions(io: Server, client: PrismaClient) {
           const reaction = parsed.data.reaction;
           if (!room.on || (reaction < REACTIONS.length ? !room.choices.has(reaction) : reaction - REACTIONS.length >= room.own)) return;
           const key = `${sessionId}:${playerId}`; const recent = (sent.get(key) ?? []).filter(at => now - at < 10_000);
-          if (recent.length >= room.limit) return; recent.push(now); sent.delete(key); sent.set(key, recent); if (sent.size > 4096) sent.delete(sent.keys().next().value!);
+          if (room.limit > 0 && recent.length >= room.limit) return; recent.push(now); sent.delete(key); sent.set(key, recent); if (sent.size > 4096) sent.delete(sent.keys().next().value!);
           const second = Math.floor(now / 1000); const rate = roomRate.get(sessionId);
           if (rate?.second === second && rate.count >= ROOM_PER_SECOND) return;
           roomRate.set(sessionId, { second, count: rate?.second === second ? rate.count + 1 : 1 }); if (roomRate.size > 1024) roomRate.delete(roomRate.keys().next().value!);

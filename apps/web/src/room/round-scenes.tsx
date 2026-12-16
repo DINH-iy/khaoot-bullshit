@@ -24,19 +24,24 @@ const curve = (a: Point, c: Point, b: Point) => `M${a[0]} ${a[1]}Q${c[0]} ${c[1]
 /** Falls from above the screen to below it, starting part-way so the screen is never empty; still where reduced motion asks. */
 const fall = (y: number, seconds: number, at: number): CSSProperties => ({ '--from': `${-(y + 40)}px`, '--to': `${H + 40 - y}px`, animationDuration: `${seconds}s`, animationDelay: `${-at * seconds}s` } as CSSProperties);
 
+/** Rises from below the screen to above it (a balloon with its string), starting part-way. */
+const rise = (y: number, seconds: number, at: number): CSSProperties => ({ '--from': `${H + 140 - y}px`, '--to': `${-(y + 340)}px`, animationDuration: `${seconds}s`, animationDelay: `${-at * seconds}s` } as CSSProperties);
+
 function Scene({ children, className }: { children: ReactNode; className: string }) {
   return <svg className={`round-scene ${className}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{children}</svg>;
 }
 
-/** Birthday: bunting swagged across both top corners, balloons bobbing in the bottom corners, confetti drifting down. */
+/** Birthday: bunting swagged across both top corners, balloons floating up, confetti drifting down. */
 const PARTY = ['#ff5a87', '#ffc53d', '#2ec4b6', '#8f6bff', '#ff8a3d'];
 export function BirthdayScene() {
   const random = seeded(8);
   const strings: [Point, Point, Point][] = [[[-30, 18], [250, 190], [560, -6]], [[1470, 18], [1190, 190], [880, -6]]];
   const confetti = Array.from({ length: 46 }, (_, index) => ({ x: random() * W, y: random() * H, w: 7 + random() * 7, h: 12 + random() * 8, turn: random() * 360,
     color: PARTY[index % PARTY.length]!, round: random() < .3, seconds: 7 + random() * 6, at: random() }));
-  const balloons = [{ x: 150, y: 560, color: PARTY[0]!, s: 1 }, { x: 255, y: 610, color: PARTY[1]!, s: .85 }, { x: 70, y: 640, color: PARTY[3]!, s: .8 },
-    { x: 1290, y: 555, color: PARTY[2]!, s: 1 }, { x: 1185, y: 615, color: PARTY[4]!, s: .82 }, { x: 1375, y: 650, color: PARTY[0]!, s: .78 }];
+  // Balloons float up from below the screen and off the top, each at its own speed (owner, 15 Dec 2026); spread over the
+  // width, part-way up already so the screen is never empty. Still where reduced motion asks.
+  const balloons = Array.from({ length: 12 }, (_, index) => ({ x: 70 + ((index * 467) % 12) * 108 + random() * 40, y: 120 + random() * 600, color: PARTY[index % PARTY.length]!,
+    s: .62 + random() * .4, seconds: 11 + random() * 7, at: random() }));
   return <Scene className="is-birthday">
     <defs>
       <radialGradient id="bd-sky" cx="50%" cy="42%" r="75%"><stop offset="0" stopColor="#47206b" /><stop offset=".6" stopColor="#2a1142" /><stop offset="1" stopColor="#170a26" /></radialGradient>
@@ -59,12 +64,12 @@ export function BirthdayScene() {
           <path d="M-27 0L27 0L0 62Z" fill={color} stroke={color} strokeWidth="2" strokeLinejoin="round" />
           <path d="M-27 0L27 0L0 62Z" fill="url(#bd-flag)" /><path d="M-20 9L20 9" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" /></g></g>; })}
     </g>)}
-    {balloons.map((balloon, index) => <g key={index} transform={`translate(${balloon.x} ${balloon.y}) scale(${balloon.s})`}>
+    {balloons.map((balloon, index) => <g key={index} className="round-scene-faller" style={rise(balloon.y, balloon.seconds, balloon.at)}><g transform={`translate(${balloon.x} ${balloon.y}) scale(${balloon.s})`}>
       <g className="round-scene-bob" style={{ animationDelay: `${-index * .9}s`, animationDuration: `${4 + (index % 3) * .8}s` }}>
         <path d="M0 74C-14 110 16 130 2 170S-8 230 6 260" fill="none" stroke="#f3e6ff" strokeOpacity=".55" strokeWidth="2" />
         <ellipse rx="50" ry="62" fill={balloon.color} /><ellipse rx="50" ry="62" fill="url(#bd-gloss)" />
         <path d="M-7 60L7 60L4 70L-4 70Z" fill={balloon.color} /><ellipse cx="18" cy="16" rx="30" ry="40" fill="#000" opacity=".1" />
-      </g></g>)}
+      </g></g></g>)}
   </Scene>;
 }
 

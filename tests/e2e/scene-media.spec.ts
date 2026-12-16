@@ -669,25 +669,28 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await expect(musicPage.getByRole('button', { name: 'Stop Quiz loop.wav' })).toHaveAttribute('aria-pressed', 'true');
   await musicPage.getByRole('button', { name: 'Stop Quiz loop.wav' }).click();
   await musicPage.screenshot({ path: testInfo.outputPath('music-page.png') });
-  await musicPage.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
-  const settings = page.locator('.game-settings-panel');
-  await expect(settings.getByRole('tab', { name: 'Music' }).locator('.settings-nav-count')).toHaveText('1');
-  await settings.getByRole('tab', { name: 'Room', exact: true }).click();
-  const authorCue = settings.getByRole('combobox', { name: 'Round end sound' });
+  // The game's moment sounds live on Music & sounds (owner, 15 Dec 2026: Game settings only switches them on and links
+  // here): each moment is one line with Change, a menu of sounds with the library and an upload.
+  await musicPage.getByRole('tab', { name: 'Moments' }).click();
+  const gameMoment = (name: string) => musicPage.locator('.round-sound-field').filter({ hasText: name });
+  await gameMoment('Round end').getByRole('button', { name: /^Change/ }).click();
   const authorUpload = page.waitForEvent('filechooser');
-  await authorCue.selectOption('upload');
+  await musicPage.getByRole('menuitem', { name: 'Upload audio…' }).click();
   await (await authorUpload).setFiles({ name: 'Round bell.wav', mimeType: 'audio/wav', buffer: audibleWav(.4) });
-  await expect(authorCue.locator('option:checked')).toHaveText('Round bell');
-  const winnerCue = settings.getByRole('combobox', { name: 'Winner sound' });
-  await winnerCue.selectOption('library');
+  await expect(gameMoment('Round end').locator('.round-sound-same')).toHaveText('Round bell');
+  await gameMoment('Winner').getByRole('button', { name: /^Change/ }).click();
+  await musicPage.getByRole('menuitem', { name: 'Media library…' }).click();
   await page.getByRole('dialog', { name: 'Choose a sound' }).getByRole('button', { name: 'Quiz loop.wav', exact: true }).click();
-  const cueRow = settings.locator('.round-sound-field').filter({ hasText: 'Winner sound' });
+  const cueRow = gameMoment('Winner');
   await cueRow.locator('summary').click();
   await cueRow.getByLabel('Start (s)').fill('2');
   await cueRow.getByLabel('Length (s)').fill('0.5');
   await cueRow.getByLabel('Length (s)').press('Tab');
-  await settings.locator('.round-sound-fields').screenshot({ path: testInfo.outputPath('library-cue.png') });
+  await musicPage.screenshot({ path: testInfo.outputPath('library-cue.png') });
+  await musicPage.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
+  const settings = page.locator('.game-settings-panel');
+  await expect(settings.getByRole('tab', { name: 'Music' }).locator('.settings-nav-count')).toHaveText('1');
   await settings.getByRole('button', { name: 'Close' }).first().click();
 
   // The scene's own song, timed in the mixer: from the question to the reveal.
@@ -710,7 +713,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   const moment = (name: string) => mixer.locator('.round-sound-field').filter({ hasText: name });
   await expect(moment('Round end').locator('.round-sound-same')).toHaveText('Same as the game · Round bell');
   await moment('Scene starts').getByRole('button', { name: /^Change/ }).click();
-  await mixer.getByRole('combobox', { name: 'Scene starts' }).selectOption('ding');
+  await mixer.getByRole('menuitemradio', { name: 'Ding', exact: true }).click();
   await expect(moment('Scene starts').locator('.round-sound-same')).toHaveText('Ding');
   await mixer.screenshot({ path: testInfo.outputPath('scene-moment-sounds.png') });
   // The moment sounds are a track on the timeline too: the scene's own at the start, the game's at the round end.

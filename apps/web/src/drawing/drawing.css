@@ -88,3 +88,14 @@
 .room .mg-turn-title .drawing-submit { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; background: var(--r-accent); color: var(--r-accent-ink); font-weight: 800; box-shadow: none; }
 .mg-turn-sub { margin: 4px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); text-align: start; }
 .drawing-pad.tile-tools .drawing-widths button[role=radio] span { max-width: 22px; max-height: 22px; background: currentColor; box-shadow: none; }
+
+/* The colours behind one swatch (owner, 15 Dec 2026: the drawing as large as possible): a round swatch first in the tool
+   row; a tap opens the 16 colours over the tools, a pick closes them again. */
+.drawing-tools.compact-colors { position: relative; }
+.drawing-tools.compact-colors .drawing-colors { position: absolute; z-index: 6; left: 0; right: 0; bottom: calc(100% + 8px); padding: 10px; border-radius: 16px;
+  background: var(--r-card-strong, #222); box-shadow: 0 12px 32px rgb(0 0 0 / .35); }
+.room .drawing-swatch, .drawing-swatch { flex: none; display: grid; place-items: center; width: 52px; min-width: 52px; min-height: 52px; margin: 0; padding: 0; border: 0; border-radius: 14px; background: var(--r-surface, var(--r-card)); }
+.drawing-swatch > span { width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 2px rgb(255 255 255 / .8), 0 0 0 3px rgb(0 0 0 / .25); }
+.drawing-swatch[aria-expanded="true"] { outline: 3px solid var(--r-accent, #6d3fd6); outline-offset: -1px; }
+.room.q-phone .drawing-answer.pinned .drawing-send { min-height: 50px; }
+.room.q-phone .drawing-answer.pinned { gap: 8px; }

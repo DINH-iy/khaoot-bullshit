@@ -9,6 +9,7 @@ import type { DraftState } from '../shell/use-draft.js';
 import { layerOf, withLayer, type Scope } from './layer.js';
 import { StyleTransfer } from './style-transfer.js';
 import { ThemePanel } from './theme-panel.js';
+import { ApplyTextTypes } from './text-types.js';
 import { TranslatedTextsPanel } from './texts-panel.js';
 import { AnimationPanel } from './animation-panel.js';
 import { PhoneMenuPanel } from './phone-menu-panel.js';
@@ -27,7 +28,7 @@ import { ConfirmDialog } from '../controls/confirm-dialog.js';
 // The parts of a look, listed on the left (board LookDesktop). The first six are groups of the theme panel.
 type Section = 'style' | 'colours' | 'fonts' | 'shapes' | 'marks' | 'timer' | 'texts' | 'animations' | 'phoneMenu';
 const SECTIONS: Record<Section, { name: TextKeyOf<'editor-look-nav'>; icon: IconName; groups?: string[] }> = {
-  style: { name: 'style', icon: 'palette', groups: ['look:style'] }, colours: { name: 'colours', icon: 'droplet', groups: ['look:colours'] }, fonts: { name: 'fonts', icon: 'type', groups: ['look:text'] },
+  style: { name: 'style', icon: 'palette', groups: ['look:style'] }, colours: { name: 'colours', icon: 'droplet', groups: ['look:colours'] }, fonts: { name: 'fonts', icon: 'type', groups: ['look:text', 'look:types'] },
   shapes: { name: 'shapes', icon: 'shapes', groups: ['look:shapes'] }, marks: { name: 'marks', icon: 'triangle', groups: ['look:marks'] }, timer: { name: 'timer', icon: 'timer', groups: ['look:timer', 'look:sliders'] },
   texts: { name: 'texts', icon: 'text', }, animations: { name: 'animations', icon: 'sparkles' }, phoneMenu: { name: 'phoneMenu', icon: 'smartphone' },
 };
@@ -113,7 +114,8 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       <div className="look-controls-head">{phone && <button type="button" className="look-back" aria-label={n('back')} title={n('back')} onClick={() => { setPhonePage(false); scrollTo(0, 0); }}><Icon name="chevron-left" size={20} /></button>}<h2 id="look-heading">{n(SECTIONS[section].name)}</h2><span>{live.kind === 'game' ? n('wholeGame') : sceneName(live.nodeKey)}</span></div>
       {section === 'phoneMenu' && <p className="hint">{n('gameOnly')}</p>}
       <fieldset className="view-lock" disabled={d.readOnly}>
-      {SECTIONS[section].groups && <SectionOnly.Provider value={SECTIONS[section].groups!}><LookContext.Provider value={look}><ThemePanel theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')} /></LookContext.Provider></SectionOnly.Provider>}
+      {SECTIONS[section].groups && <SectionOnly.Provider value={SECTIONS[section].groups!}><LookContext.Provider value={look}><ThemePanel theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')}
+        applyTypes={live.kind === 'game' && !d.readOnly ? <ApplyTextTypes definition={definition} apply={(next, notice) => { if (next !== definition) d.change(next, undefined, 'look:text-types'); d.setNotice(notice); }} /> : undefined} /></LookContext.Provider></SectionOnly.Provider>}
       {section === 'texts' && <TranslatedTextsPanel layer={layer} below={below} language={textLanguage} onLanguageChange={setTextLanguage} onChange={update} />}
       {section === 'animations' && <AnimationPanel animations={layer.animations} below={below.animations ?? {}} onChange={animations => update({ animations }, 'animations')} />}
       {section === 'phoneMenu' && <PhoneMenuPanel icons={game.phoneMenuIcons} onChange={phoneMenuIcons => update({ phoneMenuIcons }, 'phoneMenuIcons')} />}

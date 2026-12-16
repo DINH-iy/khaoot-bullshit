@@ -384,23 +384,27 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   };
   const open = async () => { await inspector.getByRole('button', { name: 'Edit this scene →' }).click(); await expect(page.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true'); };
   const back = () => page.getByRole('tab', { name: 'Flow editor' }).click();
-  // A quiz: Question, Media, Points, Players & time, Music and Notes (its steps are in the strip under the canvas); Points holds the points, Players & time who plays.
+  // A quiz: Question, Media, Points, Chips, Players & time, Music and Notes (its steps are in the strip under the canvas); Points holds the points, Players & time who plays.
+  // The tabs are icons with the open one named (owner, 15 Dec 2026): each is known by its accessible name.
   const tabs = inspector.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab');
+  const tabNames = () => expect.poll(() => tabs.evaluateAll(list => list.map(tab => tab.getAttribute('aria-label'))));
   await add('Rounds', /^Quiz question/); await open();
-  await expect(tabs).toHaveText(['Question', 'Media', 'Points', 'Players & time', 'Music', 'Notes']);
+  await tabNames().toEqual(['Question', 'Media', 'Points', 'Chips', 'Players & time', 'Music', 'Notes']);
   await expect(inspector.getByRole('tab', { name: 'Question' })).toHaveAttribute('aria-selected', 'true');
   await inspector.getByRole('tab', { name: 'Points' }).click();
   await expect(inspector.getByLabel('Points for the correct answer')).toBeVisible();
   await inspector.getByRole('tab', { name: 'Points' }).press('ArrowRight');
+  await expect(inspector.getByRole('tab', { name: 'Chips' })).toBeFocused();
+  await inspector.getByRole('tab', { name: 'Chips' }).press('ArrowRight');
   await expect(inspector.getByRole('tab', { name: 'Players & time' })).toBeFocused();
   await expect(inspector.getByRole('region', { name: 'Who plays' })).toBeVisible();
   // A cutscene has no points and nobody plays: Content (with how it moves on), Music and Notes. Each scene opens on its first tab.
   await back(); await add('Between rounds', /^Cutscene or info/); await open();
-  await expect(tabs).toHaveText(['Content', 'Media', 'Music', 'Notes']);
+  await tabNames().toEqual(['Content', 'Media', 'Music', 'Notes']);
   await expect(inspector.getByRole('tab', { name: 'Content' })).toHaveAttribute('aria-selected', 'true');
   // A minigame: its first tab is the game.
   await back(); await add('Games', /^Minigame(?! draw)/, /^Tap race/); await open();
-  await expect(tabs).toHaveText(['Game', 'Media', 'Points', 'Players & time', 'Music', 'Notes']);
+  await tabNames().toEqual(['Game', 'Media', 'Points', 'Players & time', 'Music', 'Notes']);
 });
 
 test('View mode: look through a game without changing it by accident; Edit changes it again', async ({ page, baseURL }) => {

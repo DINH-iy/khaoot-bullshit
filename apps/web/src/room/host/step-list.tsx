@@ -16,18 +16,21 @@ export function momentName(t: (key: TextKeyOf<'scene-step'>) => string, moment: 
  * The host's view of a scene with steps (board ST_parts, host; page 37, note 1): every step of the scene in order, with
  * what is done, what is on screen and what is still to come. Shown while a step or How it works is on screen.
  */
-export function HostStepList({ stage }: { stage: Stage }) {
+export function HostStepList({ stage, compact = false }: { stage: Stage; compact?: boolean }) {
   const t = useTexts('scene-step');
   const at = sceneMoments(stage); if (!at) return null;
   const now = at.moments.indexOf(at.now);
-  return <ol className="hr-steps" aria-label={t('stepsLabel')}>
+  return <ol className={`hr-steps${compact ? ' is-compact' : ''}`} aria-label={t('stepsLabel')}>
     {at.moments.map((moment, index) => <li key={moment} className={index === now ? 'is-now' : index < now ? 'is-done' : ''} aria-current={index === now ? 'step' : undefined}>
-      <span className="hr-step-dot">{index < now && <Icon name="check" size={12} />}</span>
+      <span className="hr-step-dot">{index < now ? <Icon name="check" size={12} /> : index === now ? <Icon name="map-pin" size={12} /> : null}</span>
       <span className="hr-step-name">{momentName(t, moment)}</span>
       <span className="hr-step-tag">{index === now ? t('onScreen') : moment === 'question' || moment === 'reveal' ? '' : t(BEFORE.includes(moment) ? 'tagBefore' : 'tagAfter')}</span>
     </li>)}
   </ol>;
 }
+
+/** Whether the scene has steps before or after its question (the roadmap shows then). */
+export function hasSceneSteps(stage: Stage): boolean { const at = sceneMoments(stage); return Boolean(at && at.moments.some(moment => !['question', 'reveal'].includes(moment))); }
 
 /** Whether the host is on one of the scene's steps (or How it works when it is one): the list and Skip steps show then. */
 export function onSceneStep(stage: Stage | null | undefined): boolean {

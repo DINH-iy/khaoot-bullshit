@@ -31,7 +31,12 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
 }) {
   const t = useTexts('scene-steps') as T;
   const [menu, setMenu] = useState<'before' | 'after'>();
-  const close = () => { setMenu(undefined); preview(undefined); };
+  // The canvas follows the pointer after a short rest, and only leaving the whole menu clears it (owner, 15 Dec 2026: the
+  // canvas flickered between the scene and a step while the pointer crossed the gaps between the options).
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const hover = (step: StepKey | undefined, now = false) => { clearTimeout(hoverTimer.current); if (now) preview(step); else hoverTimer.current = setTimeout(() => preview(step), 120); };
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
+  const close = () => { setMenu(undefined); hover(undefined, true); };
   const plus = (side: 'before' | 'after') => <button type="button" className="step-add ui-press" aria-expanded={menu === side} aria-haspopup={phone ? 'dialog' : 'menu'} disabled={readOnly}
     aria-label={t(side === 'before' ? 'addBeforeLabel' : 'addAfterLabel')} title={t(side === 'before' ? 'addBefore' : 'addAfter')} onClick={() => menu === side ? close() : setMenu(side)}>
     <Icon name={menu === side && !phone ? 'x' : 'plus'} size={phone ? 18 : 16} /></button>;
@@ -42,11 +47,11 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
       {on && !readOnly && !phone && <button type="button" className="step-tile-remove ui-press" aria-label={t('removeNamed', { step: stepName(t, step) })} title={t('removeStep')} onClick={() => remove(step)}><Icon name="x" size={11} /></button>}
     </span>; };
   const items = menu ? stepChoices(stage, menu) : [];
-  const list = menu && <StepMenu side={menu} phone={phone} t={t} onClose={close}>
+  const list = menu && <StepMenu side={menu} phone={phone} t={t} onClose={close} onLeave={() => { if (!phone) hover(undefined); }}>
     {items.map(step => { const added = hasStep(stage, step);
       return <button key={step.name} type="button" role={phone ? undefined : 'menuitem'} className="step-menu-item ui-press" aria-disabled={added || undefined}
-        onPointerEnter={() => { if (!added && !phone) preview(step); }} onPointerLeave={() => { if (!phone) preview(undefined); }} onFocus={() => { if (!added && !phone) preview(step); }}
-        onClick={() => { if (added) return; add(step); setMenu(undefined); preview(undefined); }}>
+        onPointerEnter={() => { if (!added && !phone) hover(step); }} onFocus={() => { if (!added && !phone) hover(step, true); }}
+        onClick={() => { if (added) return; add(step); setMenu(undefined); hover(undefined, true); }}>
         <span className="step-menu-thumb">{thumb(step)}</span>
         <span className="step-menu-words"><span className="step-menu-name">{stepName(t, step)}</span><span className="step-menu-line">{menuLine(t, step)}</span></span>
         {added ? <span className="step-menu-added"><Icon name="check" size={13} />{t('added')}</span> : <span className="step-menu-add">{t('add')}</span>}
@@ -68,7 +73,7 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
 }
 
 /** The add menu over the strip (desktop) or a sheet (phone), with the line about the order under it. */
-function StepMenu({ side, phone, t, onClose, children }: { side: 'before' | 'after'; phone: boolean; t: T; onClose: () => void; children: ReactNode }) {
+function StepMenu({ side, phone, t, onClose, onLeave, children }: { side: 'before' | 'after'; phone: boolean; t: T; onClose: () => void; onLeave: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (phone) return;
@@ -81,7 +86,7 @@ function StepMenu({ side, phone, t, onClose, children }: { side: 'before' | 'aft
   if (phone) return <Sheet label={title} className="step-sheet" onClose={onClose}>
     <div className="step-sheet-head"><h2>{title}</h2><button type="button" className="step-sheet-close ui-press" aria-label={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></div>
     <div className="step-menu-list">{children}</div><p className="step-menu-foot">{t('orderShort')}</p></Sheet>;
-  return <div ref={box} role="menu" aria-label={title} className={`step-menu is-${side}`}>
+  return <div ref={box} role="menu" aria-label={title} className={`step-menu is-${side}`} onPointerLeave={onLeave}>
     <div className="step-menu-head"><span>{title}</span><small>{t(side === 'before' ? 'introLook' : 'resultsLook')}</small></div>
     {children}
     <p className="step-menu-foot"><Icon name="info" size={13} />{t('orderFoot')}</p>

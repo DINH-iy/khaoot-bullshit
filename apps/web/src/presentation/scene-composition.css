@@ -42,10 +42,10 @@
 :is(.scene-composition .composition-copy, .room .scene-slide-text-layer) .scene-text-mirror::after {
   margin: 0;
   min-width: 0;
-  color: var(--box-color, inherit);
-  font-family: var(--box-font, var(--slide-text-font));
-  font-size: calc(var(--slide-text-size) * var(--box-scale, 1) * var(--fit));
-  font-weight: var(--box-weight, var(--slide-text-weight));
+  color: var(--box-color, var(--slide-type-color, inherit));
+  font-family: var(--box-font, var(--slide-type-font, var(--slide-text-font)));
+  font-size: calc(var(--slide-text-size) * var(--slide-type-scale, 1) * var(--box-scale, 1) * var(--fit));
+  font-weight: var(--box-weight, var(--slide-type-weight, var(--slide-text-weight)));
   font-style: var(--box-style, normal);
   letter-spacing: var(--slide-text-spacing, normal);
   line-height: 1.3;
@@ -62,6 +62,7 @@
 }
 :is(.composition-copy, .scene-slide-text-layer) :is(p, h2).scene-slide-text::after { content: '\200b'; }
 .scene-text-heading {
+  --slide-type-font: var(--type-heading-font); --slide-type-scale: var(--type-heading-scale); --slide-type-color: var(--type-heading-color); --slide-type-weight: var(--type-heading-weight);
   --slide-text-size: var(--slide-heading-size);
   --slide-text-font: var(--r-heading-font);
   --slide-text-weight: 900;
@@ -72,8 +73,10 @@
   --slide-text-font: var(--r-font);
   --slide-text-weight: 700;
 }
-.scene-text-body { --slide-text-size: var(--slide-body-size); }
-.scene-text-small { --slide-text-size: var(--slide-small-size); }
+.scene-text-body { --slide-text-size: var(--slide-body-size);
+  --slide-type-font: var(--type-body-font); --slide-type-scale: var(--type-body-scale); --slide-type-color: var(--type-body-color); --slide-type-weight: var(--type-body-weight); }
+.scene-text-small { --slide-text-size: var(--slide-small-size);
+  --slide-type-font: var(--type-small-font); --slide-type-scale: var(--type-small-scale); --slide-type-color: var(--type-small-color); --slide-type-weight: var(--type-small-weight); }
 .scene-text-left { --slide-text-align: left; }
 .scene-text-center { --slide-text-align: center; }
 .scene-text-right { --slide-text-align: right; }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, openRoomFor, startMinigame } from './helpers.js';
+import { closeRoundsByHand, openRoomFor, startMinigame, confirmTeams } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -25,7 +25,7 @@ test('Bar games: teams drive the bus by voting on each guess, then everyone pick
   // The intro, then two random teams (one player each, so each is also its team's captain).
   await host.getByRole('button', { name: 'Start the game' }).click();
   await host.getByRole('button', { name: 'Next', exact: true }).click();
-  await host.getByRole('button', { name: 'Start round with these teams' }).click();
+  await confirmTeams(host);
   await host.getByRole('button', { name: 'Next', exact: true }).click();
 
   // Drive the bus explains itself first: the phones say they are ready, then the host starts the round.

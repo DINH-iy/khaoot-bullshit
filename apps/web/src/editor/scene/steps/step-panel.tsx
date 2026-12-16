@@ -3,6 +3,8 @@ import { useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { Icon } from '../../controls/icons.js';
 import { cardText, type Definition, type Node, type Stage } from '../../model.js';
 import { ExplainFields } from '../fields/explain-fields.js';
+import { SceneScreenFields } from '../fields/screen-fields.js';
+import { screenLook, withScreen } from '../scene-screens.js';
 import { PLAYED_KINDS, rightOf, stepIcon, stepValue, titleOf, withSettings, withStep, type StepKey } from './step-model.js';
 import { stepName } from './step-strip.js';
 
@@ -20,9 +22,9 @@ export const titleDefault = (definition: Definition, stage: Stage) => cardText(d
  * uses (the intro's before the question, the Results look after the reveal) and, at the bottom, Use in other scenes… and
  * the red Remove step.
  */
-export function StepPanel({ definition, node, stage, step, edit, remove, useElsewhere, openLook, readOnly, phone = false }: {
+export function StepPanel({ definition, node, stage, step, edit, remove, useElsewhere, readOnly, phone = false }: {
   definition: Definition; node: Node; stage: Stage; step: StepKey; edit: (next: Stage, field: string) => void; remove: () => void;
-  useElsewhere: () => void; openLook: () => void; readOnly: boolean;
+  useElsewhere: () => void; readOnly: boolean;
   /** On a phone (board ST_editor, Phone · step selected): the step's name with a red trash button, then its settings only. */ phone?: boolean;
 }) {
   const t = useTexts('scene-steps') as T;
@@ -60,9 +62,14 @@ export function StepPanel({ definition, node, stage, step, edit, remove, useElse
           if (on) value['wait'] = true; else delete value['wait']; edit(withStep(stage, step, value), 'step-explain-wait'); }, 'wait')}
         <ExplainFields definition={definition} stage={stage} onChange={edit} noToggle />
       </>}
-      {!phone && <div className="step-look"><span className="step-look-swatch" aria-hidden="true" />
-        <span className="step-look-words"><span>{t(step.side === 'before' ? 'introLookRow' : 'resultsLookRow')}</span><small>{t(step.side === 'before' ? 'introLookHint' : 'resultsLookHint')}</small></span>
-        <button type="button" className="small-button" onClick={openLook}>{t('change')}</button></div>}
+      {/* The look of this side's steps (background, colours, a graphic), set here since the Intro and Results screens went
+          (owner, 15 Dec 2026). The same for every step on this side of the scene. */}
+      <details className="step-look-fields"><summary><span className="step-look-swatch" aria-hidden="true" />
+        <span className="step-look-words"><span>{t(step.side === 'before' ? 'introLookRow' : 'resultsLookRow')}</span>{!phone && <small>{t(step.side === 'before' ? 'introLookHint' : 'resultsLookHint')}</small>}</span>
+        <Icon name="chevron-down" size={14} /></summary>
+        <SceneScreenFields stage={stage} screen={step.side === 'before' ? 'intro' : 'results'} fixed readOnly={readOnly} edit={(update, field) => edit(update(stage), field)} />
+        {step.side === 'after' && <ResultsTexts stage={stage} readOnly={readOnly} edit={edit} />}
+      </details>
     </div>
     {!readOnly && !phone && <div className="step-panel-foot">
       {others > 0 && <button type="button" className="small-button with-icon" onClick={useElsewhere}><Icon name="copy" size={14} />{t('useElsewhere')}</button>}
@@ -94,4 +101,22 @@ export function UseElsewhereDialog({ definition, node, step, apply, onClose }: {
       </div>
     </div>
   </div>;
+}
+
+/**
+ * Texts a scene's results screen had before the steps (14–15 Dec 2026): they still show over its results in the room, and
+ * are changed or taken away here (the canvas no longer shows that screen).
+ */
+function ResultsTexts({ stage, readOnly, edit }: { stage: Stage; readOnly: boolean; edit: (next: Stage, field: string) => void }) {
+  const t = useTexts('scene-steps') as T;
+  const look = screenLook(stage, 'results'); const boxes = look?.textBoxes ?? [];
+  if (!look || !boxes.length) return null;
+  const set = (next: typeof boxes) => edit(withScreen(stage, 'results', { ...look, textBoxes: next.length ? next : undefined }), 'results-texts');
+  return <div className="step-results-texts"><p className="field-title">{t('resultsTexts')}</p>
+    {boxes.map((box, index) => <div key={box.key} className="step-results-text">
+      <textarea rows={2} value={box.text} disabled={readOnly} aria-label={t('resultsTextN', { number: index + 1 })}
+        onChange={event => set(boxes.map((other, at) => at === index ? { ...other, text: event.target.value } : other))} />
+      {!readOnly && <button type="button" className="icon-button ui-press danger" aria-label={t('removeResultsText', { number: index + 1 })} title={t('removeResultsText', { number: index + 1 })}
+        onClick={() => set(boxes.filter((_, at) => at !== index))}><Icon name="trash-2" size={14} /></button>}
+    </div>)}</div>;
 }

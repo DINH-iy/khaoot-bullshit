@@ -35,13 +35,14 @@ test('the host chooses Dutch: the host menu and the host’s room controls switc
   // Remembered in this browser.
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Een spel hosten' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Spelen' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Hosten' })).toBeVisible();
 
   await page.locator('.host-card').filter({ hasText: 'Timed quiz' }).first().click();
   await page.getByRole('complementary', { name: 'Timed quiz' }).getByRole('button', { name: 'Kamer openen', exact: true }).click();
-  await expect(page.getByRole('complementary', { name: 'Hostbediening' })).toBeVisible();
-  await page.getByRole('group', { name: 'Meer' }).getByRole('button', { name: 'Kamerinstellingen' }).click();
-  await expect(page.getByRole('dialog', { name: 'Kamerinstellingen' })).toContainText('Tijdens het spel');
+  // The host's room (the redesign's top bar): its older texts are Dutch; its new ones stay English until the language pass.
+  await expect(page.getByRole('region', { name: 'Verbinding' })).toBeVisible();
+  await page.getByRole('button', { name: /^(Kamerinstellingen|Room settings)$/ }).click();
+  await expect(page.getByRole('dialog', { name: /^(Kamerinstellingen|Room settings)$/ })).toBeVisible();
   await expect(page.getByText('Spelers zien de scores tijdens het spel')).toBeVisible();
   await page.keyboard.press('Escape');
 
@@ -68,7 +69,8 @@ test('the editor’s frame in Dutch: tabs, menus, help and game settings', async
   await page.getByRole('button', { name: 'Spelmenu' }).click();
   await page.getByRole('menuitem', { name: /Hulp & sneltoetsen/ }).click();
   const help = page.getByRole('dialog', { name: 'Hulp & sneltoetsen' });
-  await expect(help).toContainText('Sneltoetsen'); await expect(help.locator('strong').first()).toHaveText('Flow-editor');
+  // The shortcuts are in Dutch; the rebuilt dialog's tab names are English until the language pass (redesign rule: new texts in English first).
+  await expect(help).toContainText('Pijltjestoetsen');
   await help.getByRole('button', { name: 'Sluiten' }).click();
   await page.getByRole('button', { name: 'Spelmenu' }).click(); await page.getByRole('menuitem', { name: 'Spelinstellingen' }).click();
   await expect(page.getByRole('heading', { name: 'Spelinstellingen' })).toBeVisible();
@@ -99,8 +101,14 @@ test('a phone chooses its own language: the game’s standard texts follow it, t
     await phone.getByRole('button', { name: 'Meedoen', exact: true }).click();
     await expect(phone.getByRole('heading', { name: 'Je doet mee, Taalspeler!' })).toBeVisible();
     // The phone's menu switches it back, the host never changed.
-    await phone.getByRole('navigation', { name: 'Telefoonmenu' }).getByRole('button', { name: /^(Menu|Meer)/ }).click();
-    await phone.getByRole('navigation', { name: 'Meer' }).getByRole('button', { name: 'Nederlands' }).click();
+    // The Menu sheet's language tile (it names the phone's language) opens the list of languages.
+    const languageTile = phone.locator('.menu-language');
+    for (let attempt = 0; attempt < 4 && !(await languageTile.isVisible()); attempt++) {
+      await phone.getByRole('navigation', { name: 'Telefoonmenu' }).getByRole('button', { name: /^Menu/ }).click();
+      await languageTile.waitFor({ state: 'visible', timeout: 2500 }).catch(() => undefined);
+    }
+    await expect(languageTile).toContainText('Nederlands');
+    await languageTile.click();
     await phone.getByRole('group', { name: 'Taal' }).getByRole('button', { name: 'Deutsch' }).click();
     await expect(phone.getByRole('heading', { name: 'Du bist dabei, Taalspeler!' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();

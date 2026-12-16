@@ -21,24 +21,12 @@ test('a scene’s own intro and results screens show in the game, the results on
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
 
-  // The editor: Play · Intro · Results over the canvas; a screen with its own look draws its graphic and text boxes.
-  const screens = page.getByRole('group', { name: 'Screen' }).first();
-  await screens.getByRole('button', { name: /^Intro/ }).click();
+  // The editor: the Play · Intro · Results switch is gone (owner, 15 Dec 2026); a scene's intro and results looks are set
+  // with its steps before and after it. The room still shows them.
   const canvas = page.locator('.scene-canvas');
-  await expect(canvas.locator('.round-backdrop.round-g-spotlight')).toBeVisible();
-  await expect(canvas.getByRole('textbox', { name: 'Text box 1', exact: true })).toHaveValue('Get ready!');
-  // The intro is drawn as the room's intro board: the explanation, not the question and its answers.
-  const tv = canvas.locator('.tv-screen');
-  await expect(tv.locator('.explain-board')).toContainText('One try only.');
-  await expect(tv.getByText('Sydney')).toHaveCount(0);
-  await tv.screenshot({ path: testInfo.outputPath('editor-intro.png') });
-  // The results as the room reveals them: the answers as tiles, the right one ticked.
-  await screens.getByRole('button', { name: /^Results/ }).click();
-  await expect(tv.locator('.r-tile.right')).toContainText('Canberra');
-  await expect(tv.locator('.r-tile.wrong')).toContainText('Sydney');
-  await tv.screenshot({ path: testInfo.outputPath('editor-results.png') });
-  await screens.getByRole('button', { name: 'Play' }).click();
-  await expect(canvas.locator('.round-backdrop')).toHaveCount(0);
+  await expect(canvas).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Intro/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Results/ })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Game preview' }).click();
   const screen = page.frameLocator('iframe[title="Shared screen of the game preview"]');

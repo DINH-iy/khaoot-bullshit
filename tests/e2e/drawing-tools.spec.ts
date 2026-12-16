@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { closeRoundsByHand, openRoomFor, startMinigame } from './helpers.js';
+import { closeRoundsByHand, openRoomFor, startMinigame, confirmTeams } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -26,7 +26,9 @@ async function line(page: Page, from: [number, number], to: [number, number]) {
 }
 // The whole pad and its tools are on screen together, with no page scrolling needed.
 async function fits(page: Page) {
-  for (const part of ['.drawing-surface', '.drawing-colors', '.drawing-widths', '.drawing-actions']) await expect(page.locator(part)).toBeInViewport({ ratio: 1 });
+  // On a phone the colours can wait behind one swatch: then the swatch is what must fit.
+  const colours = await page.locator('.drawing-swatch').isVisible() ? '.drawing-swatch' : '.drawing-colors';
+  for (const part of ['.drawing-surface', colours, '.drawing-widths', '.drawing-actions']) await expect(page.locator(part)).toBeInViewport({ ratio: 1 });
   // …and above the floating menu bar.
   const tools = (await page.locator('.drawing-tools').boundingBox())!; const dock = (await page.locator('.phone-dock-bar').boundingBox())!;
   expect(tools.y + tools.height).toBeLessThanOrEqual(dock.y);
@@ -64,7 +66,12 @@ test('every drawing has the full toolbox with an eraser, and the host can give p
 
     // The drawing round: 16 colours, 4 sizes, the eraser, undo and start over, all on screen.
     for (const phone of [ada, bo]) {
+      // The colours wait behind one swatch on a phone (owner, 15 Dec 2026: the drawing comes first); it opens them.
+      const swatch = phone.getByRole('button', { name: /^Colour: / });
+      await expect(swatch.or(phone.getByRole('radiogroup', { name: 'Colour' }))).toBeVisible();
+      if (await swatch.isVisible()) await swatch.click();
       await expect(phone.getByRole('radiogroup', { name: 'Colour' }).getByRole('radio')).toHaveCount(16);
+      if (await swatch.isVisible()) await swatch.click();
       await expect(phone.getByRole('button', { name: 'Eraser' })).toBeVisible();
     }
     await line(ada, [0.2, 0.5], [0.8, 0.5]);
@@ -75,6 +82,8 @@ test('every drawing has the full toolbox with an eraser, and the host can give p
     await expect(ada.locator('.drawing-surface path')).toHaveCount(2);
     await expect(ada.locator('.drawing-surface path').nth(1)).toHaveAttribute('stroke', '#ffffff');
     await shoot(ada, '1-drawing-round');
+    const adaSwatch = ada.getByRole('button', { name: /^Colour: / });
+    if (await adaSwatch.isVisible()) await adaSwatch.click();
     await ada.getByRole('radio', { name: 'Red' }).click();
     await expect(ada.getByRole('button', { name: 'Eraser' })).toHaveAttribute('aria-pressed', 'false');
     await shoot(bo, '2-drawing-round-small-phone');
@@ -98,11 +107,16 @@ test('every drawing has the full toolbox with an eraser, and the host can give p
 
     // Pass the pencil: the same full toolbox (no more dropdowns), and it fits on both phones.
     await host.getByRole('button', { name: 'Next', exact: true }).click();
-    await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await confirmTeams(host);
     await startMinigame(host);
     for (const phone of [ada, bo]) await expect(phone.getByText('Your turn! Add to the drawing')).toBeVisible({ timeout: 10_000 });
     for (const phone of [ada, bo]) {
+      // The colours wait behind one swatch on a phone (owner, 15 Dec 2026: the drawing comes first); it opens them.
+      const swatch = phone.getByRole('button', { name: /^Colour: / });
+      await expect(swatch.or(phone.getByRole('radiogroup', { name: 'Colour' }))).toBeVisible();
+      if (await swatch.isVisible()) await swatch.click();
       await expect(phone.getByRole('radiogroup', { name: 'Colour' }).getByRole('radio')).toHaveCount(16);
+      if (await swatch.isVisible()) await swatch.click();
       await expect(phone.getByRole('button', { name: 'Eraser' })).toBeVisible();
       await expect(phone.locator('select')).toHaveCount(0);
       await fits(phone);

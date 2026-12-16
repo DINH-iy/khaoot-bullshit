@@ -1,5 +1,6 @@
 import { contrast, resolveTheme, TIMER_STYLES, THEME_PRESETS, type FullTheme, type Theme } from '@party/contracts';
 import { FontFields, fontLabel } from './font-fields.js';
+import { TextTypeFields } from './text-types.js';
 import { fontCssFamily } from '../../presentation/theme-fonts.js';
 import { defaultTimerColors, themeStyle } from '../../presentation/look.js';
 import '../../ui/game-slider.css';
@@ -74,7 +75,8 @@ export function contrastWarnings(theme: FullTheme): string[] {
 
 /** Colours, fonts, shapes and backgrounds. Every change is a block of choices, never code. */
 /** `noAnswers`: for a screen without answers (the site's join screen): no answer colours, tiles or marks. */
-export function ThemePanel({ theme, below, title = '', onChange, noAnswers = false }: { theme: Theme | undefined; below: (Theme | undefined)[]; title?: string; onChange: (theme: Theme | undefined) => void; noAnswers?: boolean }) {
+export function ThemePanel({ theme, below, title = '', onChange, noAnswers = false, applyTypes }: { theme: Theme | undefined; below: (Theme | undefined)[]; title?: string; onChange: (theme: Theme | undefined) => void; noAnswers?: boolean;
+  /** The whole game's look: Use on every slide for the text types. */ applyTypes?: React.ReactNode }) {
   const [palette, setPalette] = useState<'import' | 'export' | null>(null);
   const layer = theme ?? {}; const full = resolveTheme(...below, theme);
   const timerDefaults = defaultTimerColors(full.colors);
@@ -195,6 +197,12 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
         ? resolveTheme(...below, { ...layer, font: undefined, headingFont: undefined }) : undefined} />
       <label>{t('textSize', { percent: Math.round(full.textScale * 100) })}<input type="range" min={80} max={160} step={5} value={Math.round(full.textScale * 100)} onChange={event => set({ textScale: Number(event.target.value) / 100 })} /></label>
       <label className="choice"><input type="checkbox" checked={full.uppercaseHeadings} onChange={event => set({ uppercaseHeadings: event.target.checked })} />{t('capitals')}</label>
+    </Section>
+
+    <Section title={t('textTypes')} memory="look:types" summary={t('textTypesSummary', { count: Object.keys(layer.textTypes ?? {}).length })}>
+      <p className="hint">{t('textTypesHint')}</p>
+      <TextTypeFields layer={layer} full={full} onChange={textTypes => set({ textTypes })} />
+      {applyTypes}
     </Section>
 
     <Section title={t('shapes')} memory="look:shapes" summary={`${t(BACKGROUND_KEYS[full.background])}${noAnswers ? '' : ` · ${t(TILE_KEYS[full.tiles])}`}${full.gradients ? t('gradient') : ''}`}>

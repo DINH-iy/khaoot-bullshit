@@ -34,7 +34,7 @@ export const RoomStateSchema = z.object({
   chat: z.boolean().default(false),
   // The host shows the scores on the shared screen and phones now (decision 14), between rounds; Next takes them away.
   scoresShown: z.boolean().default(false),
-  reactionLimit: z.number().int().min(1).max(30).default(10), reactionChoices: z.array(z.number().int().min(0).max(REACTIONS.length - 1)).min(1).max(REACTIONS.length).default(REACTIONS.map((_, index) => index)),
+  reactionLimit: z.number().int().min(0).max(30).default(10), reactionChoices: z.array(z.number().int().min(0).max(REACTIONS.length - 1)).min(1).max(REACTIONS.length).default(REACTIONS.map((_, index) => index)),
   // Side games on the phones while waiting, and whether they use chips (slot machine, blackjack, packs, stakes in challenges).
   // New rooms store both (games on, chips off, unless the game says otherwise); the defaults only cover rooms opened
   // before that, which keep both on as they had.
@@ -76,6 +76,8 @@ export const RoomStateSchema = z.object({
   tryout: z.boolean().default(false),
   // The game a rehearsal room practises (set only by the rehearse route): rehearsing it again replaces this room (restart.ts).
   rehearsalOf: GameIdSchema.nullable().default(null),
+  // Whose practice room it is (person and browser): another editor's practice room is never replaced by yours.
+  rehearsalBy: z.string().max(120).nullable().default(null),
   // The host's own words for Galgje and Undercover rounds in this room (RoomWordsSchema); never shown to players.
   ownWords: z.object({ words: z.array(z.string().max(30)).max(200), pairs: z.array(z.tuple([z.string().max(30), z.string().max(30)])).max(100) }).strict().default({ words: [], pairs: [] }),
   // Answers people gave before the game, uploaded by the host for Who wrote this? (game/show/who-wrote.ts); never shown to players as such.

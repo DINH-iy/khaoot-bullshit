@@ -212,6 +212,11 @@
 .room .q-team-faces > span { position: relative; margin-left: -6px; }
 .room .q-team-faces .avatar { border-radius: 50%; box-shadow: 0 0 0 2px var(--r-surface); background: var(--r-surface); }
 .room .q-team-faces .is-captain > .app-icon { position: absolute; left: 50%; top: -10px; translate: -50% 0; color: var(--r-text); }
+.room .q-team-banner.is-slim { align-self: center; gap: 6px; margin: 0; padding: 4px 12px 4px 8px; border-radius: 999px; color: var(--r-text); }
+.room .q-team-banner.is-slim > .app-icon { flex: none; color: var(--team, var(--r-accent)); }
+.room .q-team-banner.is-slim .q-team-text { flex: 0 1 auto; }
+.room .q-team-banner.is-slim .q-team-text > strong { font-size: calc(13px * var(--r-scale, 1)); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room .q-team-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--team, var(--r-accent)); }
 /* A teammate: the tiles dim and cannot be tapped until the captain picks; the pick then stands out. */
 .room.q-phone .q-member .tile:has(input:disabled) { filter: saturate(.65) brightness(.6); opacity: 1; }
 .room.q-phone .answer-form:has(.tile input:checked) .tile:not(:has(input:checked)) { filter: saturate(.6) brightness(.5); }
@@ -314,3 +319,10 @@
 .room.room-player .team-reveal-layer { padding: calc(var(--phone-top, 0px) + 16px) 16px calc(var(--phone-bottom, 0px) + 16px); }
 @media (prefers-reduced-motion: reduce) { .room .team-reveal :is(.tr-column, .tr-card) { animation: none; } }
 .room .team-reveal-layer > .team-reveal.is-phone { flex: 1; min-height: 0; }
+
+/* A Pick teams scene's three steps on the host's team tools (owner, 15 Dec 2026): make, name, show. */
+.team-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.team-steps > li { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--ui-accent-soft, rgba(127, 127, 127, 0.12)); color: var(--ui-muted, inherit); }
+.team-steps > li[aria-current='step'] { background: var(--ui-accent, #6d4aff); color: var(--ui-on-accent, #fff); }
+.team-steps > li[data-done] { opacity: 0.7; }
+.team-step-back { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 10px; font-size: 0.85rem; }

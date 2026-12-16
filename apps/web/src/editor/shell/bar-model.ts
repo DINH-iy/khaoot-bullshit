@@ -27,7 +27,7 @@ const mac = modLabel === '⌘';
 export const barKeys = (label: string) => mac ? label.replace(/Shift/g, '⇧').replace(/Alt/g, '⌥').replace(/ \+ /g, '') : label.replace(/ \+ /g, ' ');
 /** The frame's own keys, per platform (DESIGN.md §5). */
 export const KEYS = {
-  search: barKeys(`${modLabel} + K`), settings: barKeys(`${modLabel} + ,`), save: barKeys(`${modLabel} + S`), view: barKeys('Shift + V'), publish: barKeys('Shift + P'),
+  search: barKeys(`${modLabel} + K`), settings: barKeys(`${modLabel} + ,`), save: barKeys(`${modLabel} + S`), view: barKeys('Shift + V'), publish: barKeys('Shift + P'), music: barKeys('Shift + M'),
   rehearse: 'R', fromScene: barKeys('Shift + R'), addQuiz: 'A Q', addVote: 'A V', addGame: 'A M', flow: 'G F', scene: 'G S', look: 'G L',
 } as const;
 

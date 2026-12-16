@@ -79,7 +79,7 @@
 .mixer-point-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; height: 18px; padding: 0 6px; border-radius: 5px; background: #18181B; color: #fff; font: 700 10px/18px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .mixer-moment-row { flex: 1; }
 .mixer-moment { position: absolute; top: 30px; bottom: 0; z-index: 2; border-left: 1px dashed color-mix(in srgb, var(--ui-accent) 55%, transparent); pointer-events: none; }
-.mixer-moment-label { position: absolute; left: 3px; top: 4px; height: 16px; padding: 0 6px; border-radius: 4px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 10px; font-weight: 650; line-height: 16px; white-space: nowrap; }
+.mixer-moment-label { position: absolute; top: 3px; margin-left: 3px; height: 16px; padding: 0 6px; border-radius: 4px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 10px; font-weight: 650; line-height: 16px; white-space: nowrap; }
 .mixer-playhead { position: absolute; top: 0; bottom: 0; z-index: 4; width: 2px; margin-left: -1px; background: #EF4444; pointer-events: none; }
 .mixer-playhead::before { content: ""; position: absolute; top: 0; left: -6px; width: 14px; height: 12px; border-radius: 0 0 4px 4px; background: #EF4444; }
 
@@ -137,7 +137,7 @@
 .ui-scrim.phone .mixer-sounds { padding: 14px var(--mx-px); }
 .mixer-sounds-note { margin: 8px 0 0; color: var(--ui-muted); font-size: 12px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .mixer-tool, .mixer-play { transition: none; } .mixer-tool:active, .mixer-play:active { transform: none; } }
-.mixer-moment[data-raised] .mixer-moment-label { top: 22px; }
+.mixer-moment-label[data-raised] { top: 21px; }
 
 /* The Sounds tab (board Mixer_phoneSounds): the round sounds as flat rows with a small drawing each. */
 .mixer-sounds .round-sound-fields { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -155,7 +155,7 @@
 .mixer-sounds .round-sound-head > h3 { margin: 0; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .mixer-sounds .round-sound-head > span { color: var(--ui-muted); font-size: 12px; }
 .mixer-sounds .round-sound-fields.is-compact .round-sound-choice { align-items: center; gap: 8px; }
-.mixer-sounds .round-sound-same { overflow: hidden; max-width: 280px; padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.mixer-sounds .round-sound-same { min-width: 0; flex: 0 1 auto; overflow: hidden; max-width: 280px; padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
 .mixer-sounds .round-sound-fields .round-sound-change { height: 30px; min-height: 0; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; font-weight: 600; }
 .mixer-sounds .round-sound-fields .round-sound-change:hover { background: var(--ui-hover); }
 
@@ -208,3 +208,29 @@
 .mixer-more[aria-expanded="true"] { margin-left: 0; }
 .ui-scrim.phone .mixer-sounds .round-sound-fields .round-sound-change { height: 40px; }
 .ui-scrim.phone .mixer-sounds .round-sound-same { max-width: 150px; }
+
+/* A long sound name never runs over the moment's name (owner, 15 Dec 2026): the name keeps its room, the chip shortens. */
+.mixer-sounds .round-sound-field > label { min-width: 0; white-space: nowrap; }
+.mixer-sounds .round-sound-fields.is-compact .round-sound-choice { flex: 0 1 auto; min-width: 0; }
+/* The moment sound menu under Change. */
+.round-sound-menu-anchor { position: relative; flex: none; }
+.round-sound-menu { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; width: 250px; max-height: min(420px, 60vh); overflow: auto; padding: 6px; border-radius: 12px;
+  background: var(--ui-panel, #1f1f23); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border), 0 16px 40px rgb(0 0 0 / .3); overscroll-behavior: contain; }
+.round-sound-menu-head { margin: 8px 8px 4px; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.round-sound-menu-row { display: flex; align-items: center; border-radius: 8px; }
+.round-sound-menu-row:hover, .round-sound-menu-row:focus-within { background: var(--ui-hover, var(--ui-soft)); }
+.round-sound-menu button { min-width: 0; min-height: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.round-sound-menu-row > [role="menuitemradio"] { flex: 1; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; text-align: left; font-size: 13px; }
+.round-sound-menu-row > [aria-checked="true"] { font-weight: 600; }
+.round-sound-menu-check { display: grid; place-items: center; width: 14px; color: var(--ui-accent-text); }
+.round-sound-menu-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.round-sound-menu-play { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 2px; border-radius: 7px; color: var(--ui-muted); }
+.round-sound-menu-play:hover { background: var(--ui-soft); color: var(--ui-text); }
+.round-sound-menu-more { display: grid; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ui-border); }
+.round-sound-menu-more > button { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 13px; }
+.round-sound-menu-more > button:hover { background: var(--ui-hover, var(--ui-soft)); }
+
+/* The moments' names in their own strip under the ruler (owner, 15 Dec 2026); the heads keep a gap of the same height. */
+.mixer-moment-strip { position: relative; flex: none; height: 22px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border); background: var(--ui-chrome); }
+.mixer-moment-strip[data-two], .mixer-moment-gap[data-two] { height: 40px; }
+.mixer-moment-gap { flex: none; height: 22px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border); }

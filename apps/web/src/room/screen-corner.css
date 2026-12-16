@@ -1,0 +1,16 @@
+/* The shared screen's corner buttons: quiet, at the bottom right, only while the mouse moves. */
+.screen-corner { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; gap: 8px; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.screen-corner.is-awake { opacity: 1; pointer-events: auto; }
+.screen-corner > button { display: inline-flex; align-items: center; gap: 8px; min-height: 0; height: 40px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: rgb(0 0 0 / .62); color: #fff; font: 600 14px/1 var(--r-font, system-ui); cursor: pointer; backdrop-filter: blur(8px); }
+.screen-corner > button:hover, .screen-corner > button[aria-pressed="true"] { background: rgb(0 0 0 / .82); }
+.screen-corner > button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.screen-qr { position: fixed; z-index: 59; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .55); animation: screen-qr-in .25s ease; }
+.screen-qr-card { position: relative; display: flex; align-items: center; gap: 4vmin; padding: 4vmin 5vmin; border-radius: 3vmin; background: #fff; color: #111; box-shadow: 0 30px 80px rgb(0 0 0 / .45); }
+.screen-qr-card .join-qr img { display: block; width: min(38vmin, 420px); height: auto; image-rendering: pixelated; }
+.screen-qr-words { display: grid; gap: 1vmin; }
+.screen-qr-words > p { margin: 0; font-size: 2.6vmin; font-weight: 600; opacity: .7; }
+.screen-qr-words .big-code { font-size: 9vmin; }
+.screen-qr-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .07); color: #111; cursor: pointer; }
+@keyframes screen-qr-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .screen-qr, .screen-corner { animation: none; transition: none; } }

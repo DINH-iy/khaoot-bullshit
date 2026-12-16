@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MusicProgress, RoomSnapshot } from '@party/contracts';
-import { HostStepList, onSceneStep, stepHint } from './step-list.js';
+import { HostStepList, hasSceneSteps, onSceneStep, stepHint } from './step-list.js';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
 import { translate, useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
@@ -17,7 +17,7 @@ import { openFeedback } from '../../feedback/open-feedback.js';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 /** The host's next step, as room-screen.tsx works it out; `kind` gives it its key and the step that may go next to it. */
-export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'explain' | 'clock' | 'close' | 'reveal' | 'next' | 'draw' | 'announce'; label: string; run: () => void; blocked?: boolean }
+export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'naming' | 'explain' | 'clock' | 'close' | 'reveal' | 'next' | 'draw' | 'announce'; label: string; run: () => void; blocked?: boolean }
 
 /**
  * The host's screen during a game (canvas page 16, boards HostRoom, …Closed, …Revealed, …Time, …Lobby, …Retry and the
@@ -140,7 +140,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   </div>;
 
   return <main ref={rootRef} className={`hr ${className}`} style={style}>
-    <HostBar state={state} menu={menu} stateText={connText} tone={connTone} code={{ title: t('shareInvite'), run: onInvite }} onSettings={onSettings} connection={connectionMenu}>
+    <HostBar state={state} menu={menu} stateText={connText} tone={connTone} code={{ title: t('shareInvite'), run: onInvite }} onSettings={onSettings} onScreen={onInvite} connection={connectionMenu}>
       {(running || paused) && <button type="button" className="hr-button hr-pause" disabled={disabled} onClick={pause}><Icon name={paused ? 'play' : 'pause'} size={13} /><span className="hr-desk-only">{t(paused ? 'resume' : 'pause')}</span><kbd aria-hidden="true">P</kbd></button>}
     </HostBar>
     <div className="hr-body">
@@ -153,7 +153,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
           <span className="hr-same"><Icon name="monitor" size={14} />{t('sameScreen')}</span>
         </div>
         <ScreenFrame className={screenClass} style={screenStyle}>{screen}</ScreenFrame>
-        {stepping && stage ? <HostStepList stage={stage} /> : answered}
+        {/* A scene with steps keeps its roadmap the whole scene (owner, 15 Dec 2026: it went away after Next), small next to who answered. */}
+        {stepping && stage ? <HostStepList stage={stage} /> : <>{stage && hasSceneSteps(stage) && <HostStepList stage={stage} compact />}{answered}</>}
         {state.view.status === 'FINISHED' && <AwardControls state={state} clockOffset={clockOffset} onSaved={onSaved} onError={onError} />}
         <div className="hr-desk-tools">{tools}<p className="hr-hint">{hint}</p></div>
         {stage?.hostNotes && <details className="hr-notes" key={stage.id} open><summary>{t('notes')}<Icon name="chevron-down" size={14} /></summary><p tabIndex={0}>{stage.hostNotes}</p></details>}
@@ -200,7 +201,7 @@ function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
 }
 
 /** The command each kind of next step sends, to tell which button an unconfirmed action belongs to. */
-const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', explain: 'stage.explained', clock: 'stage.timer', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance' };
+const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', naming: 'teams.step', explain: 'stage.explained', clock: 'stage.timer', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance' };
 
 type T = Translate<TextKeyOf<'host-room'>>;
 /** What is happening now, in a few words, over the screen. */

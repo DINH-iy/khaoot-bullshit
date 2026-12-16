@@ -21,7 +21,7 @@ export const countPoints = (drawing: Drawing) => drawing.strokes.reduce((sum, st
  * a single stroke (Perfect circle). The eraser paints in the paper's white, so it also
  * rubs out what is `under` (every drawing is shown on white).
  */
-export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, namedSizes = false, tiles = false }: {
+export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, namedSizes = false, tiles = false, compactColors = false }: {
   value: Drawing; onChange: (drawing: Drawing) => void; under?: readonly Drawing[]; blind?: boolean; maxStrokes?: number; tools?: boolean; oneStroke?: boolean; disabled?: boolean; label: string;
   onStrokeEnd?: (stroke: Stroke, drawing: Drawing) => void;
   /** The stroke being drawn, as it grows (number `strokeId` in the drawing): for showing it live elsewhere. */
@@ -32,6 +32,8 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   namedSizes?: boolean;
   /** Pass the pencil (board Mg_relay): the sizes, eraser, undo and start over as one row of named tiles above the colours. */
   tiles?: boolean;
+  /** The colours behind one swatch in the tool row (owner, 15 Dec 2026: the drawing takes priority over the tools). */
+  compactColors?: boolean;
 }) {
   const t = useText(); const d = useTexts('drawing'); const surface = useRef<SVGSVGElement>(null); const hintId = useId();
   const pad = useRef<HTMLDivElement>(null); const toolbox = useRef<HTMLDivElement>(null);
@@ -39,6 +41,7 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   const [color, setColor] = useState(0); const [width, setWidth] = useState(1); const [current, setCurrent] = useState<Stroke | null>(null);
   // The eraser: the paper's colour (white, palette index 1) at the chosen size.
   const [erasing, setErasing] = useState(false); const ink = erasing ? PAPER : color;
+  const [palette, setPalette] = useState(false);
   const pointer = useRef<number | null>(null);
   // Keyboard drawing: a pen moved with the arrow keys; Space puts it down or lifts it.
   const [pen, setPen] = useState<{ x: number; y: number; active: boolean }>({ x: DRAWING_SIZE / 2, y: DRAWING_SIZE / 2, active: false });
@@ -104,12 +107,14 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
     </svg>
     <p id={hintId} className="drawing-keys">{d('keyboard')}</p>
     {blind && <p className="drawing-note">{t('drawing.blind')} · {value.strokes.length + (current ? 1 : 0)}</p>}
-    {tools && <div ref={toolbox} className="drawing-tools">
-      <div className="drawing-colors" role="radiogroup" aria-label={t('drawing.colour')}>{DRAWING_COLORS.map((swatch, index) => <button key={swatch} type="button" role="radio" aria-checked={!erasing && color === index} aria-label={d(COLOR_NAMES[index]!)}
-        style={{ background: swatch }} onClick={() => { setColor(index); setErasing(false); }} />)}</div>
+    {tools && <div ref={toolbox} className={`drawing-tools${compactColors ? ' compact-colors' : ''}`}>
+      {(!compactColors || palette) && <div className="drawing-colors" role="radiogroup" aria-label={t('drawing.colour')}>{DRAWING_COLORS.map((swatch, index) => <button key={swatch} type="button" role="radio" aria-checked={!erasing && color === index} aria-label={d(COLOR_NAMES[index]!)}
+        style={{ background: swatch }} onClick={() => { setColor(index); setErasing(false); setPalette(false); }} />)}</div>}
       {/* Sizes, the eraser (it rubs out at the chosen size), undo and start over. On a short screen they share one row
           as icons (names stay as tooltips and for screen readers), so the drawing keeps its room. */}
       <div className="drawing-row">
+        {compactColors && <button type="button" className="drawing-swatch" aria-expanded={palette} aria-label={`${t('drawing.colour')}: ${d(COLOR_NAMES[color]!)}`} title={t('drawing.colour')}
+          onClick={() => setPalette(!palette)}><span style={{ background: DRAWING_COLORS[color] }} /></button>}
         <div className="drawing-widths" role="radiogroup" aria-label={t('drawing.size')}>{DRAWING_WIDTHS.map((size, index) => <button key={size} type="button" role="radio" aria-checked={width === index} aria-label={d(WIDTH_NAMES[index]!)} onClick={() => setWidth(index)}>
           <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), ...(tiles ? {} : { background: DRAWING_COLORS[ink] }) }} />{(namedSizes || tiles) && <b className="size-name">{d(WIDTH_NAMES[index]!)}</b>}</button>)}
           <button type="button" className="drawing-eraser" aria-pressed={erasing} disabled={disabled} title={d('eraser')} onClick={() => setErasing(!erasing)}><Icon name="eraser" size={18} /><span className="tool-label">{d('eraser')}</span></button></div>

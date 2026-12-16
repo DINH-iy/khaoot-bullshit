@@ -71,6 +71,22 @@ export const StakePointsSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('vote'), perVoteMilli: AwardMilliSchema, bonusMilli: AwardMilliSchema.nullable() }).strict(),
 ]);
 export type StakePoints = z.infer<typeof StakePointsSchema>;
+/**
+ * How a scene scores, as one chip on the shared screen (owner, 15 Dec 2026: in place of “Up to 3 points”). `right`: points for
+ * a right answer (`fastest`: the extra for the fastest right answers); `upTo`: at most this many; `places`: points by place;
+ * `perVote`: points for every vote (`bonus`: the extra for the most votes, by place).
+ */
+export const ScoreChipSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('right'), milli: AwardMilliSchema, fastest: z.array(AwardMilliSchema).max(12).optional() }).strict(),
+  z.object({ kind: z.literal('upTo'), milli: AwardMilliSchema }).strict(),
+  z.object({ kind: z.literal('places'), amounts: z.array(AwardMilliSchema).min(1).max(12) }).strict(),
+  z.object({ kind: z.literal('perVote'), milli: AwardMilliSchema, bonus: z.array(AwardMilliSchema).max(12).optional() }).strict(),
+]);
+export type ScoreChip = z.infer<typeof ScoreChipSchema>;
+/** The chips a scene can hide on the shared screen (its Chips tab): what the scene is, the question count, how it scores, that the host judges. */
+export const SCENE_CHIPS = ['label', 'count', 'points', 'judges'] as const;
+export type SceneChip = typeof SCENE_CHIPS[number];
+export const HideChipsSchema = z.array(z.enum(SCENE_CHIPS)).min(1).max(SCENE_CHIPS.length);
 export const MediaKindSchema = z.enum(['image', 'gif', 'video']);
 // Show answers (see ShownAnswersSchema): how its cards are laid out and whether names show.
 export const SHOWN_ANSWER_LAYOUTS = ['one', 'all'] as const;
@@ -292,6 +308,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('stage.autoReveal'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema }).strict(),
+  // The host shows a revealed upload, drawing or vote round's results one by one or all at once (overrides the scene's setting).
+  z.object({ ...hostEnvelope, type: z.literal('stage.resultCards'), stageRunId: GameIdSchema, show: z.enum(['one', 'all']) }).strict(),
   // Show answers: which card is shown (one at a time), and per card: skip it (or bring it back) or show who wrote it.
   z.object({ ...hostEnvelope, type: z.literal('answers.show'), stageRunId: GameIdSchema, index: z.number().int().min(0).max(MAX_SHOWN_ANSWERS - 1) }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('answers.card'), stageRunId: GameIdSchema, submissionId: GameIdSchema, skipped: z.boolean().optional(), named: z.literal(true).optional() }).strict(),
@@ -321,6 +339,9 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // An elected captain: a player's vote for a teammate (changeable until the teams are confirmed).
   z.object({ ...envelope, type: z.literal('teams.vote'), stageRunId: GameIdSchema, playerId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('teams.confirm'), stageRunId: GameIdSchema }).strict(),
+  // Teams in three steps (owner, 15 Dec 2026): make the teams, then each team names itself and picks its colour (`naming`;
+  // its captain when it has one; the host can still change them), then the host shows them (teams.confirm). `make` goes back.
+  z.object({ ...hostEnvelope, type: z.literal('teams.step'), stageRunId: GameIdSchema, step: z.enum(['make', 'naming']) }).strict(),
   // A scene that explains itself first: the host starts it once everyone has read it (players tap “Got it”).
   z.object({ ...hostEnvelope, type: z.literal('stage.explained'), stageRunId: GameIdSchema }).strict(),
   // Skip steps (board ST_parts, host): before the question, past the steps (and How it works) straight to the round; after the
@@ -394,7 +415,7 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.reveal', 'stage.nextResult', 'answers.show', 'answers.card'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
 export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
 export const CommandReceiptSchema = z.object({
@@ -508,6 +529,8 @@ export const StageTeamsSchema = z.object({
   colorsBy: z.enum(['host', 'teams']).optional(),
   // `namesBy`: whether a team names itself while teams are made (its captain when it has one); the host always can.
   namesBy: z.enum(['host', 'teams']).optional(),
+  // `naming`: the teams are made and each names itself and picks its colour (the second of the three steps).
+  naming: z.literal(true).optional(),
   // While forming with captains: how they are picked. Elected: each team's votes per teammate, and whom this viewer voted for.
   captainPick: z.enum(CAPTAIN_PICKS).optional(), ownCaptainVote: GameIdSchema.nullable().optional(),
   teams: z.array(z.object({ index: z.number().int().min(0), name: z.string().min(1).max(30), color: TeamColorSchema, teamId: GameIdSchema.nullable(), targetSize: z.number().int().min(1).nullable(),
@@ -575,6 +598,8 @@ export const PublicStageSchema = z.object({
   phone: ScenePhoneSchema.optional(),
   boxPlaceAwards: z.object({ amounts: z.array(AwardMilliSchema).max(12), bonus: z.boolean() }).strict().optional(),
   textBoxPhoneColumns: z.boolean().optional(),
+  // How the scene scores (scoreChip) and the chips it hides (its Chips tab); the score chip is left out when hidden.
+  scoreChip: ScoreChipSchema.optional(), hideChips: HideChipsSchema.optional(),
   // Phones only: what they show of the scene's texts and media (the scene's On phones).
   phoneShows: PhoneShowsSchema.optional(),
   promptStyle: SceneTextStyleSchema.optional(),
@@ -598,7 +623,8 @@ export const PublicStageSchema = z.object({
   // A Round scene (the round's intro): shown in a round graphic (`graphic`, the turning beams when absent), or `style: 'own'` as an ordinary info scene
   // (`backdrop`: over the graphic's background);
   // `number: false` leaves the big number out; `final`: shown as the final round; `auto`: it moves on by itself when its countdown ends.
-  roundIntro: z.object({ style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional() }).strict().optional(),
+  // `plain`: a show scene (such as the game's start) shown in a round graphic without being a round: its title big, no round number or name.
+  roundIntro: z.object({ style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), plain: z.literal(true).optional() }).strict().optional(),
   // Progress is public; what was answered is not.
   submittedCount: z.number().int().min(0), eligibleCount: z.number().int().min(0),
   // Who has answered so far, in the order the answers came in (players only; absent in older views and where a team answers as one).
@@ -690,8 +716,9 @@ export const FinaleSlideSchema = z.object({ stat: z.enum(AWARD_RULES), title: z.
 // The wheel of fortune as screens see it: a spin on the current scene (with every entry, to draw the wheel),
 // and the last result, which stays in a corner until the next spin or until a scene clears it. `ready`: the wheel this
 // scene spins, before its spin, for the shared screen to show standing still (as the editor shows it).
-/** How long a wheel result stays in the corner after its scene: `once` (only that scene) or `round` (until the next round); else until the host clears it. */
-export const WHEEL_NOTES = ['once', 'round'] as const;
+/** How long a wheel result stays in the corner after its scene: `once` (only that scene), `round` (until the next round) or `never` (no note at all: the
+ * spin shows its result, nothing stays on the phones or the screen; owner, 15 Dec 2026); else until the host clears it. */
+export const WHEEL_NOTES = ['once', 'round', 'never'] as const;
 export const WheelViewSchema = z.object({
   canSpin: z.boolean(),
   ready: z.object({ title: z.string(), entries: z.array(z.string()), colors: z.array(ColorSchema).max(8).optional() }).strict().nullable().optional(),

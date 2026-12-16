@@ -53,7 +53,8 @@ test('the timer can be a round clock that empties and signals the end, per game 
     await shoot(phone, 'clock-3-time-up');
     await shoot(host, 'clock-4-host');
 
-    // The next scene keeps the numbers.
+    // The next scene keeps the numbers. Time up closes the round; the host reveals the answer, then moves on.
+    await host.getByRole('button', { name: 'Reveal results' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(phone.getByRole('heading', { name: 'And now numbers?' })).toBeVisible();
     await expect(phone.locator('.chip-timer')).toContainText(/left/);

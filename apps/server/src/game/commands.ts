@@ -6,7 +6,7 @@ import type { PoolBallBehavior, PoolStart } from '@party/contracts';
 import { SubmissionValueSchema, BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
 import type { GameSession, StageRun } from '../generated/prisma/client.js';
 import { withRoomWords } from './room-settings.js';
-import { drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
+import { cardsChoosable, resultCardsMode, drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { earned, revealAwards } from './scoring/place-awards.js';
 import { keepPick, sendPicks } from './picks.js';
 import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel } from './duel.js';
@@ -678,7 +678,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   if (command.type.startsWith('teams.')) {
     requireGame(stage.status === 'ACTIVE' && forming, 'INVALID_STATE');
     if (command.type === 'teams.choose' || command.type === 'teams.vote') requireGame(actor.role === 'player', 'FORBIDDEN');
-    const result = await formingCommand(tx, session.id, forming, command as { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string }, actor.role === 'player' ? actor.playerId : null, await present(tx, session.id), stage.number);
+    const result = await formingCommand(tx, session.id, forming, command as { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string; step?: string }, actor.role === 'player' ? actor.playerId : null, await present(tx, session.id), stage.number);
     const { forming: _done, ...rest } = stage.presentation as Record<string, unknown>;
     if ('lineupId' in result) {
       // Confirmed: the round starts now, with its timer, for the players in a team (after its explanation, if it has one).
@@ -769,8 +769,14 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object } });
     return { ...empty, stageRunId: stage.id };
   }
+  if (command.type === 'stage.resultCards') {
+    requireGame(stage.revealedAt && cardsChoosable(entry.stage), 'INVALID_STATE');
+    // Starting over at the first card: a timed show counts from now.
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as Record<string, unknown> | null), resultCardsHost: command.show, resultCardsFrom: new Date().toISOString(), resultCardIndex: 0 } as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
   if (command.type === 'stage.nextResult') {
-    requireGame(stage.revealedAt && 'resultCards' in entry.stage && entry.stage.resultCards === 'manual', 'INVALID_STATE');
+    requireGame(stage.revealedAt && resultCardsMode(entry.stage, stage.presentation) === 'manual', 'INVALID_STATE');
     const presentation = stage.presentation as Record<string, unknown>;
     const index = typeof presentation['resultCardIndex'] === 'number' ? presentation['resultCardIndex'] : 0;
     const source = VotePresentationSchema.safeParse(stage.presentation);
@@ -1080,6 +1086,15 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const priorValue = prior ? SubmissionValueSchema.safeParse(prior.value) : null;
     const changing = Boolean(prior) && (roomState as { saveOnTap?: unknown }).saveOnTap === true && command.value.kind === 'choice'
       && priorValue?.success === true && priorValue.data.kind === 'choice' && priorValue.data.choiceKey !== command.value.choiceKey;
+    // A sent picture or video can be replaced by another while the round is open (owner, 15 Dec 2026); it earns nothing by itself.
+    const replacing = Boolean(prior) && command.value.kind === 'media' && priorValue?.success === true && priorValue.data.kind === 'media' && priorValue.data.assetId !== command.value.assetId;
+    if (prior && replacing && asset) {
+      await tx.submission.update({ where: { id: prior.id }, data: { value: command.value, revision: prior.revision + 1, receivedAt: now } });
+      // An answer has one file: the old one is let go (and retired) before the new one is linked.
+      await tx.asset.updateMany({ where: { submissionId: prior.id }, data: { submissionId: null, removedAt: now } });
+      await tx.asset.update({ where: { id: asset.id }, data: { submissionId: prior.id } });
+      return { stageRunId: stage.id, submissionId: prior.id };
+    }
     requireGame(!prior || changing, 'ALREADY_SUBMITTED');
     if (prior) {
       // The same answer row gets the new choice and the time it was changed (speed places go by the answer that counts).

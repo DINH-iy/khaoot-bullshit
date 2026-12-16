@@ -1,5 +1,5 @@
 import type { ReactNode, Ref, RefObject } from 'react';
-import type { RoomSnapshot } from '@party/contracts';
+import type { RoomSnapshot, ScoreChip, SceneChip } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
 import { useLook, useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
@@ -146,7 +146,8 @@ export function ScreenHead({ stage, title, players, remaining, timerRef, placedT
   const faces = (stage.answeredIds ?? []).flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; }).slice(-FACES);
   const line = `${progressText(stage, t)}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
   return <div className="q-screen-head">
-    {counter ? <div className="q-screen-chips"><p className="q-screen-chip">{questionLabel(stage, title)}</p>
+    {hidesChip(stage, 'label') && (!counter || hidesChip(stage, 'count')) ? <span />
+      : counter && !hidesChip(stage, 'count') ? <div className="q-screen-chips">{!hidesChip(stage, 'label') && <p className="q-screen-chip">{questionLabel(stage, title)}</p>}
       <p className="q-screen-chip q-count"><span className="visually-hidden">{counter.count ? r('questionCountOf', { number: counter.number, count: counter.count }) : r('questionN', { number: counter.number })}</span>
         <span aria-hidden="true">{counter.count ? `${counter.number} / ${counter.count}` : counter.number}</span>
         {counter.count && <span className="q-count-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, counter.number / counter.count * 100)}%` }} /></span>}</p></div>
@@ -196,21 +197,37 @@ export function AnsweredSeats({ stage, players: everyone, hint }: { stage: Stage
  */
 // The categories shown on screen; more than this (a game may have up to 50) end in “+N more”.
 const SHOWN_CRITERIA = 6;
-export function ChallengeStrip({ points, criteria }: { points: string | null; criteria?: readonly { key: string; name: string; awardMilli: string }[] | undefined }) {
-  const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
+export function ChallengeStrip({ chip, criteria, judges = true }: { chip: ScoreChip | undefined; criteria?: readonly { key: string; name: string; awardMilli: string }[] | undefined; judges?: boolean }) {
   // Judging categories (owner, 13 Dec 2026): each with its points instead of “Up to … points”, so the room knows what counts.
   return <ul className="q-challenge-strip" aria-label={criteria?.length ? translate('play', 'criteria') : undefined}>
     {criteria?.length ? <>{criteria.slice(0, SHOWN_CRITERIA).map(criterion => <li key={criterion.key} className="q-criterion">{translate('play', 'criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}</li>)}
       {criteria.length > SHOWN_CRITERIA && <li className="q-criterion">+{translate('room', 'moreSeats', { count: criteria.length - SHOWN_CRITERIA })}</li>}</>
-      : points && <li>{s('upToPoints', { points })}</li>}
-    <li>{s('hostJudges')}</li></ul>;
+      : chip && <li>{scoreChipText(chip)}</li>}
+    {judges && <li>{translate('social', 'hostJudges')}</li>}</ul>;
 }
+
+// A place list on a chip: the first three, then “…”.
+const placeList = (amounts: readonly string[]) => `${amounts.slice(0, 3).map(formatPoints).join(' · ')}${amounts.length > 3 ? ' · …' : ''}`;
+/** How a scene scores, in words (owner, 15 Dec 2026: a chip on every scoring scene, in place of “Up to 3 points”). */
+export function scoreChipText(chip: ScoreChip): string {
+  const s = (key: TextKeyOf<'social'>, values: Record<string, string | number>) => translate('social', key, values);
+  if (chip.kind === 'upTo') return s('upToPoints', { points: formatPoints(chip.milli) });
+  if (chip.kind === 'places') return s('scorePlaces', { list: placeList(chip.amounts) });
+  if (chip.kind === 'perVote') return `${s('scorePerVote', { points: formatPoints(chip.milli) })}${chip.bonus ? ` · ${s('scoreMostVotes', { list: placeList(chip.bonus) })}` : ''}`;
+  return `${s('scoreRight', { points: formatPoints(chip.milli) })}${chip.fastest ? ` · ${s('scoreFastest', { list: placeList(chip.fastest) })}` : ''}`;
+}
+/** The score chip under a question's answers on the shared screen (the editor's canvas draws the same). */
+export function ScoreChips({ chip }: { chip: ScoreChip | undefined }) {
+  return chip ? <ul className="q-challenge-strip q-score-strip"><li>{scoreChipText(chip)}</li></ul> : null;
+}
+/** Whether a scene hides one of its chips (its Chips tab). */
+export const hidesChip = (stage: { hideChips?: readonly SceneChip[] | undefined } | null | undefined, chip: SceneChip) => Boolean(stage?.hideChips?.includes(chip));
 
 /** A challenge done in the room (boards SPhone_challenge, STv_challenge): nothing to tap; the host judges. */
 export function ChallengeCard({ stage, screen }: { stage: Stage; screen: boolean }) {
   const points = stage.challenge && stage.challenge.maxAwardMilli !== '0' ? formatPoints(stage.challenge.maxAwardMilli) : null;
   const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
-  return screen ? <ChallengeStrip points={points} criteria={stage.revealed ? undefined : stage.challenge?.criteria} />
+  return screen ? <ChallengeStrip chip={stage.scoreChip} criteria={stage.revealed ? undefined : stage.challenge?.criteria} judges={!hidesChip(stage, 'judges')} />
     : <div className="q-challenge"><span className="q-challenge-icon" aria-hidden="true"><Icon name="mic" /></span><strong>{s('doItInRoom')}</strong>
       <span>{points ? s('challengeText', { points }) : s('challengeTextPlain')}</span></div>;
 }
@@ -249,14 +266,13 @@ export function TeamBanner({ stage, players, selfId }: { stage: Stage; players: 
   if (!team) return null;
   const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
   const captain = players.find(player => player.id === team.captainId); const me = team.captainId === selfId;
-  const members = team.memberIds.flatMap(id => { const player = players.find(entry => entry.id === id); return player ? [player] : []; });
-  return <div className="q-team-banner" style={{ '--team': team.color } as React.CSSProperties}>
-    <TeamBadge team={team} />
+  // One slim line (owner, 15 Dec 2026: the card on every screen took room from the answer, a drawing above all): the team's
+  // colour, a crown and who answers; the rest (talk it over, the faces) only for screen readers.
+  return <p className="q-team-banner is-slim" style={{ '--team': team.color } as React.CSSProperties}>
+    <span className="q-team-dot" aria-hidden="true" /><Icon name="crown" size={14} />
     <span className="q-team-text"><strong>{me ? s('youAnswerFor', { team: team.name }) : s('answersFor', { name: captain?.displayName ?? '…', team: team.name })}</strong>
-      <small>{me ? s('talkOver') : s('helpOut', { name: captain?.displayName ?? '…' })}</small></span>
-    <span className="q-team-faces" aria-hidden="true">{members.slice(0, 5).map(player => <span key={player.id} className={player.id === team.captainId ? 'is-captain' : undefined}>
-      {player.id === team.captainId && <Icon name="crown" size={12} />}<Avatar look={player.look} size={26} /></span>)}</span>
-  </div>;
+      <small className="visually-hidden">{me ? s('talkOver') : s('helpOut', { name: captain?.displayName ?? '…' })}</small></span>
+  </p>;
 }
 
 /** Phone, a teammate while the captain has not answered yet (board QPhone_member). */

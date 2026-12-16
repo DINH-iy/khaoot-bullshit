@@ -195,6 +195,10 @@
 .wheel-badge span { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); font-weight: 700; } .wheel-badge strong { font-size: 1.05rem; }
 .room-display .wheel-badge, .room-host .wheel-badge.corner { position: fixed; right: 24px; bottom: 18px; z-index: 24; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
 .room-display:has(.wheel-badge) .reactions-overlay { bottom: 92px; }
+/* On a phone the wheel's task is one slim line (owner, 15 Dec 2026), and none while drawing: the drawing gets the room. */
+.room-player .wheel-badge { display: flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 12px; }
+.room-player .wheel-badge span { flex: none; font-size: .66rem; } .room-player .wheel-badge strong { min-width: 0; overflow: hidden; font-size: .9rem; white-space: nowrap; text-overflow: ellipsis; }
+.room-player:has(.drawing-answer) .wheel-badge { display: none; }
 
 /* End-of-game awards. */
 .room .finale { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 28px 24px !important; border-radius: var(--r-radius) !important; background: var(--r-card) !important; border: 1px solid var(--r-line) !important; }

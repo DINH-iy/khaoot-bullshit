@@ -9,9 +9,9 @@ import { MoreMenu, type MenuItem } from './round-tools.js';
  * settings. `code` is what a tap on the room code does: copy the join link in the lobby, the invite during the game.
  * The heading names the room, for screen readers and for anyone looking for the code.
  */
-export function HostBar({ state, menu, stateText, tone, code, onSettings, connection, children }: {
+export function HostBar({ state, menu, stateText, tone, code, onSettings, onScreen, connection, children }: {
   state: RoomSnapshot; connection?: ReactNode; menu: readonly MenuItem[]; stateText: string; tone: 'ok' | 'warn';
-  code: { title: string; run: () => Promise<void> | void; copy?: boolean }; onSettings: () => void; children?: ReactNode;
+  code: { title: string; run: () => Promise<void> | void; copy?: boolean }; onSettings: () => void; onScreen?: (() => void) | undefined; children?: ReactNode;
 }) {
   const t = useTexts('host-room');
   const room = formatRoomCode(state.roomCode);
@@ -28,6 +28,8 @@ export function HostBar({ state, menu, stateText, tone, code, onSettings, connec
       void Promise.resolve(code.run()).then(() => { if (code.copy) { setCopied(true); setTimeout(() => setCopied(false), 1600); } }).catch(() => undefined);
     }}>{t('room')} <strong>{room}</strong>{code.copy && <Icon name={copied ? 'check' : 'copy'} size={14} />}</button>
     {code.copy && <span className="visually-hidden" role="status">{copied ? t('copied') : ''}</span>}
+    {/* No shared screen connected (owner, 15 Dec 2026: a closed screen tab could not be found again): one tap to open it. */}
+    {onScreen && !state.displayConnected && <button type="button" className="hr-ghost hr-screen-button" onClick={onScreen}><Icon name="tv" size={16} /><span>{t('openScreenBar')}</span></button>}
     {children}
     <button type="button" className="hr-ghost hr-settings-button" aria-label={t('roomSettings')} onClick={onSettings}><Icon name="settings" size={16} /><span aria-hidden="true">{t('roomSettings')}</span></button>
   </header>;

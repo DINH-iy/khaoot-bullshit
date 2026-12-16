@@ -81,7 +81,7 @@ describe('uploaded pictures, GIFs and videos as answers', () => {
 
   it('binds an upload to its uploader and stage, and shows it to the room only in the vote and after the reveal', async () => {
     const r = await room(); const [ada, ben] = [r.players[0]!, r.players[1]!];
-    const assetId = (await upload(r.sessionId, ada.cookie, png)).json().data.assetId as string;
+    let assetId = (await upload(r.sessionId, ada.cookie, png)).json().data.assetId as string;
     expect((await download(r.sessionId, assetId)).statusCode).toBe(401);
     expect((await download(r.sessionId, assetId, ben.cookie)).statusCode).toBe(403);
     const other = await room();
@@ -99,8 +99,16 @@ describe('uploaded pictures, GIFs and videos as answers', () => {
     await expect(r.submit(0, randomUUID())).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
     const receipt = await r.submit(0, assetId) as { submissionId: string };
     expect((await prisma.asset.findUniqueOrThrow({ where: { id: assetId } })).submissionId).toBe(receipt.submissionId);
-    expect((await upload(r.sessionId, ada.cookie, gif, 'image/gif')).statusCode).toBe(409);
-    expect(await stored(r.sessionId)).toEqual([assetId]);
+    // While the round is open the player can replace a sent upload: the same answer gets the new file, the old one is retired.
+    const again = await upload(r.sessionId, ada.cookie, png);
+    expect(again.statusCode).toBe(200);
+    const replacement = again.json().data.assetId as string;
+    expect((await r.submit(0, replacement) as { submissionId: string }).submissionId).toBe(receipt.submissionId);
+    expect((await prisma.asset.findUniqueOrThrow({ where: { id: assetId } })).removedAt).not.toBeNull();
+    expect((await prisma.asset.findUniqueOrThrow({ where: { id: replacement } })).submissionId).toBe(receipt.submissionId);
+    expect(await prisma.submission.count({ where: { stageRunId: r.stageRunId } })).toBe(1);
+    assetId = replacement;
+    expect(await stored(r.sessionId)).toContain(assetId);
 
     await r.command('stage.close', { stageRunId: r.stageRunId });
     expect((await upload(r.sessionId, ben.cookie, png)).statusCode).toBe(409);

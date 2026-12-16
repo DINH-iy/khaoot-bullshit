@@ -63,3 +63,24 @@ function tidyLook(look: SceneScreenLook): SceneScreenLook {
 function pick(stage: Stage, keys: string[]) {
   return Object.fromEntries(keys.filter(key => stage[key] !== undefined).map(key => [key, stage[key]]));
 }
+
+/**
+ * A game made with the Intro screen's own texts (14–15 Dec 2026) opens with them as the scene's How it works (owner, 15 Dec
+ * 2026: the Intro and Results screens went with the steps): their words become the explanation when the scene has none,
+ * and the intro keeps only its look. Returns null when nothing changes.
+ */
+export function foldIntroTexts<D extends { nodes: { stages: Stage[] }[] }>(definition: D): D | null {
+  let changed = false;
+  const nodes = definition.nodes.map(node => ({ ...node, stages: node.stages.map(stage => {
+    const intro = screenLook(stage, 'intro'); const words = (intro?.textBoxes ?? []).map(box => box.text.trim()).filter(Boolean);
+    if (!intro || !intro.textBoxes) return stage;
+    changed = true;
+    const explain = stage['explain'] as { text?: string } | true | undefined;
+    const hasText = typeof explain === 'object' && Boolean(explain.text?.trim());
+    const text = words.join('\n\n').slice(0, 1000);
+    const next: Stage = hasText || !text ? stage : { ...stage, explain: { ...(typeof explain === 'object' ? explain : {}), text } };
+    const { textBoxes: _texts, ...look } = intro;
+    return withScreen(next, 'intro', Object.keys(look).length ? look : undefined);
+  }) }));
+  return changed ? { ...definition, nodes } : null;
+}

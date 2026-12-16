@@ -295,16 +295,27 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
   };
   app.get('/api/media/:id', (request, reply) => serveAsset(request, reply, false));
   app.get('/api/fonts/:id', (request, reply) => serveAsset(request, reply, true));
-  // A spreadsheet, for the owner and editors only, as a download under its own name.
+  // Any library file (a spreadsheet, a picture, a video, a song; owner, 15 Dec 2026: to keep a copy on your own device), for
+  // the owner and editors only, as a download under its own name. A name without an extension gets its type's.
   app.get('/api/host/media/:id/download', async (request, reply) => {
     try {
       await owner.requireEditor(request);
       const id = idParam(request);
-      const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: 'SHEET' }, select: { name: true, contentType: true, byteSize: true } }); roomAssert(row, 'NOT_FOUND');
+      const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: { not: 'FONT' } }, select: { name: true, contentType: true, byteSize: true } }); roomAssert(row, 'NOT_FOUND');
       const path = join(directory, LIBRARY_FOLDER, id);
       const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === row.byteSize, 'NOT_FOUND');
-      const ascii = row.name.replace(/[^\x20-\x7e]|["\\]/g, '_');
-      return sendStored(request, reply, path, size, row.contentType, 'private, no-store', `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(row.name)}`);
+      const extension = /\.[a-z0-9]{2,5}$/i.test(row.name) ? '' : DOWNLOAD_EXTENSIONS[row.contentType.split(';')[0]!.trim().toLowerCase()] ?? '';
+      const named = `${row.name}${extension}`;
+      const ascii = named.replace(/[^\x20-\x7e]|["\\]/g, '_');
+      return sendStored(request, reply, path, size, row.contentType, 'private, no-store', `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(named)}`);
     } catch (error) { return owner.fail(reply, error); }
   });
 }
+
+/** The extension a downloaded file gets when its library name has none. */
+const DOWNLOAD_EXTENSIONS: Record<string, string> = {
+  'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif', 'image/avif': '.avif', 'image/svg+xml': '.svg',
+  'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov',
+  'audio/mpeg': '.mp3', 'audio/mp4': '.m4a', 'audio/aac': '.aac', 'audio/ogg': '.ogg', 'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/wave': '.wav', 'audio/flac': '.flac', 'audio/webm': '.weba',
+  'text/csv': '.csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+};

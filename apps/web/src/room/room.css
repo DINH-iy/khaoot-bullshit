@@ -936,10 +936,13 @@
 .round-results .results-head { display: flex; align-items: center; gap: 8px; }
 .round-results .results-head > span { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: var(--r-accent-ink); background: var(--r-accent); font-size: .8rem; }
 .room .round-results .results-head h3 { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: inherit; font-size: .85rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--r-muted); }
-.round-results .results-own { display: grid; gap: 2px; justify-items: center; margin: 0; padding: 14px 12px; border-radius: 14px; background: color-mix(in srgb, var(--r-text) 6%, transparent); text-align: center; font-size: .95rem; overflow-wrap: normal; }
-.round-results .results-own.earned { background: color-mix(in srgb, var(--r-ok) 14%, transparent); color: var(--r-text); }
-/* The big number: one line, sized to the card's width. */
-.round-results .results-points-large { color: var(--r-ok); font-size: clamp(2rem, 22cqi, 3.6rem); font-weight: 850; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.round-results .results-own { display: flex; align-items: center; gap: 14px; margin: 0; padding: 16px; border-radius: 18px; background: var(--r-surface); color: var(--r-text); text-align: start; overflow-wrap: normal; }
+.round-results .results-own.earned { box-shadow: 0 0 0 2px var(--r-ok); }
+.round-results .results-own-icon { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--r-text) 14%, transparent); color: var(--r-text); }
+.round-results .results-own.earned .results-own-icon { background: var(--r-ok); color: #052e14; }
+.round-results .results-own-text { flex: 1; min-width: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+/* The points: a pill on the right, as on page 37's result card. */
+.round-results .results-points-large { flex: none; display: grid; place-items: center; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--r-ok); color: #052e14; font-size: 1.25rem; font-weight: 850; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .round-results .result-answer { display: flex; align-items: center; gap: 8px; border-inline-start: 4px solid var(--r-ok); border-radius: 6px; padding: 10px 12px; background: color-mix(in srgb, var(--r-ok) 15%, var(--r-surface)); font-weight: 750; }
 .round-results .answer-bars { display: grid; gap: 5px; }
 .round-results .answer-bars > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; }

@@ -16,11 +16,9 @@ function loadFont(id: string) {
   });
 }
 
-export function useThemeFonts({ font, headingFont }: Pick<FullTheme, 'font' | 'headingFont'>) {
-  const bodyId = typeof font === 'string' ? undefined : font.id;
-  const titleId = typeof headingFont === 'string' ? undefined : headingFont.id;
-  useEffect(() => {
-    if (bodyId) loadFont(bodyId);
-    if (titleId) loadFont(titleId);
-  }, [bodyId, titleId]);
+export function useThemeFonts({ font, headingFont, textTypes }: Pick<FullTheme, 'font' | 'headingFont'> & { textTypes?: FullTheme['textTypes'] | undefined }) {
+  // The uploaded fonts the look uses: its two fonts and those of its text types.
+  const ids = [font, headingFont, ...Object.values(textTypes ?? {}).map(type => type?.font)]
+    .flatMap(entry => entry && typeof entry !== 'string' ? [entry.id] : []).sort().join(' ');
+  useEffect(() => { for (const id of ids.split(' ')) if (id) loadFont(id); }, [ids]);
 }

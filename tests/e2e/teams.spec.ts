@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, expectPhoneScores, openRoomFor } from './helpers.js';
+import { closeRoundsByHand, expectPhoneScores, openRoomFor, confirmTeams } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -73,7 +73,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await sheet.getByRole('button', { name: 'Save' }).click();
     await expect(host.getByRole('region', { name: 'Team forming' }).locator('.team-celebration-summary')).toContainText('🚀 GO RED');
     await ben.setViewportSize({ width: 1280, height: 720 });
-    await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await confirmTeams(host);
 
     // A player's team is a coloured flag in the round bar; the (i) says who is in it.
     await expect(ada.locator('.team-flag')).toContainText('Your team: Red');
@@ -119,7 +119,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await expect(oneVsRest).toContainText('Teams for this round');
     await expect(oneVsRest.getByRole('textbox', { name: 'Name of team Soloist' })).toBeVisible();
     await expect(oneVsRest).toContainText('1 of 1');
-    await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await confirmTeams(host);
     await host.getByRole('button', { name: 'Close answers' }).click();
     const judging = host.getByRole('group', { name: 'Judge teams' });
     await judging.getByLabel('Points for Soloist').fill('30');
@@ -136,7 +136,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await ben.getByRole('button', { name: 'Join Blue' }).click();
     const blue = host.getByRole('region', { name: 'Team forming' }).locator('.team-column').filter({ has: host.getByRole('textbox', { name: 'Name of team Blue' }) });
     await expect(blue).toContainText('Ada'); await expect(blue).toContainText('Ben');
-    await host.getByRole('button', { name: 'Start round with these teams' }).click();
+    await confirmTeams(host);
     await expect(cleo.locator('.team-flag')).toContainText('Red');
     for (const page of [host, ada]) expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { for (const context of contexts) await context.close().catch(() => undefined); }

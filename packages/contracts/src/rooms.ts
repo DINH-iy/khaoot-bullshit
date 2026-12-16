@@ -78,7 +78,7 @@ export type RoomReply<T> = { ok: true; data: T } | { ok: false; error: { code: N
  */
 export const GameRoomSettingsSchema = z.object({
   showScores: z.boolean().optional(),
-  reactions: z.boolean().optional(), reactionLimit: z.number().int().min(1).max(30).optional(),
+  reactions: z.boolean().optional(), reactionLimit: z.number().int().min(0).max(30).optional(),
   // `soundboard`: players may play the game's sounds on the shared screen (one at a time, a wait per player).
   soundboard: z.boolean().optional(),
   // `eventSounds`: the shared screen plays short cues: the last seconds of a round, its end, the reveal and the winner.
@@ -180,7 +180,7 @@ export const OPEN_INVITES_DEFAULT = 3; export const MAX_OPEN_INVITES = 10;
 // Host settings for the room; send only what changes.
 // `showScores`: players and the shared screen see the scoreboard during the game (else only at scoreboard scenes and the end).
 // `reactions`: players may send emoji and stickers to the shared screen. `autoClose`: a round closes 3 seconds after everyone answered.
-// `reactionLimit`: reactions each player may send per 10 seconds. `reactionChoices`: which of REACTIONS are allowed (positions in the list).
+// `reactionLimit`: reactions each player may send per 10 seconds; 0 is no limit (owner, 15 Dec 2026; the room still shows at most 25 a second). `reactionChoices`: which of REACTIONS are allowed (positions in the list).
 export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean(), eventSounds: z.boolean(), chat: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int().min(1).max(30),
   // `breakVotes`: players may vote for a break; it starts when `breakPercent` of the players agree. The host can always call one.
   breakVotes: z.boolean(), breakPercent: z.number().int().min(10).max(100),
@@ -214,7 +214,7 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   awardAuto: z.boolean(), awardSeconds: AwardSecondsSchema, awardStep: AwardStepSchema,
   // `scoresShown`: the host shows the scores on the shared screen and phones now, between rounds (Next takes them away).
   scoresShown: z.boolean(),
-  reactionLimit: z.number().int().min(1).max(30), reactionChoices: z.array(z.number().int().min(0).max(REACTIONS.length - 1)).min(1).max(REACTIONS.length).refine(list => new Set(list).size === list.length, 'Each reaction once') }).partial().strict()
+  reactionLimit: z.number().int().min(0).max(30), reactionChoices: z.array(z.number().int().min(0).max(REACTIONS.length - 1)).min(1).max(REACTIONS.length).refine(list => new Set(list).size === list.length, 'Each reaction once') }).partial().strict()
   .refine(settings => Object.keys(settings).length > 0, 'Change at least one setting');
 /** A reaction: one of REACTIONS by its position, or after them one of the game's own (REACTIONS.length + its position). */
 export const ReactionSchema = z.object({ reaction: z.number().int().min(0).max(REACTIONS.length + MAX_OWN_REACTIONS - 1) }).strict();

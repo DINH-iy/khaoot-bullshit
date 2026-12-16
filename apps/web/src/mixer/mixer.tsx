@@ -9,7 +9,8 @@ import { AudioWaveform } from '../room/audio-waveform.js';
 import { audioClipGain, audioClipRange, envelopeGain } from '../room/audio-clip.js';
 import { sequenceLayout } from '../room/sequence-layout.js';
 import { CueLibrary } from '../room-extras/cue-library.js';
-import { addPoint, endOf, mixOf, MOMENT_KEYS, movePoint, nearestStart, removePoint, sceneEntries, soundsOf, splitClip, startOf, timingFrom, withMix, withSceneEntries, withSounds,
+import { ContextMenu, type MenuAction } from '../editor/controls/action-menu.js';
+import { addPoint, withFade, endOf, mixOf, MOMENT_KEYS, movePoint, nearestStart, removePoint, sceneEntries, soundsOf, splitClip, startOf, timingFrom, withMix, withSceneEntries, withSounds,
   withCues, momentCues, type Moments, type SceneEntry } from './mixer-model.js';
 import { playEventCue } from '../room-extras/sounds.js';
 import { useMixerPreview, type PreviewItem } from './mixer-preview.js';
@@ -76,7 +77,10 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const [point, setPoint] = useState<number | null>(null);
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoomValue] = useState(1);
+  const setZoom = (next: number) => setZoomValue(Math.round(Math.max(1, Math.min(8, next)) * 100) / 100);
+  // A clip's right-click menu (owner, 15 Dec 2026): fades and the clip's own actions.
+  const [clipMenu, setClipMenu] = useState<{ view: ClipView; at: { x: number; y: number }; from: HTMLElement }>();
   const [solo, setSolo] = useState<ReadonlySet<string>>(new Set());
   const [adding, setAdding] = useState(false);
   const [durations, setDurations] = useState<Record<string, number>>({});
@@ -313,6 +317,22 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
 
   // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────────────────────
   const scroll = useRef<HTMLDivElement>(null);
+  // Ctrl (or ⌘) + the mouse wheel, or a trackpad pinch, zooms the timeline around the pointer (owner, 15 Dec 2026).
+  const zoomRef = useRef(zoom); zoomRef.current = zoom;
+  useEffect(() => {
+    const box = scroll.current; if (!box) return;
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const before = zoomRef.current; const next = Math.round(Math.max(1, Math.min(8, before * Math.exp(-event.deltaY * .01))) * 100) / 100;
+      if (next === before) return;
+      const rect = box.getBoundingClientRect(); const pointer = event.clientX - rect.left; const at = (box.scrollLeft + pointer) / before;
+      setZoomValue(next);
+      requestAnimationFrame(() => { box.scrollLeft = at * next - pointer; });
+    };
+    box.addEventListener('wheel', wheel, { passive: false });
+    return () => box.removeEventListener('wheel', wheel);
+  }, [tab]);
   const width = `${zoom * 100}%`;
   const pct = (time: number) => `${time / total * 100}%`;
   const tickStep = (() => { const ideal = total / (6 * zoom); const options = [5, 10, 15, 20, 22, 30, 60, 120]; return options.find(n => n >= ideal) ?? 300; })();
@@ -328,6 +348,18 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
     return { at: moments[key], up };
   }, null);
   const select = (view: ClipView) => { setSelected({ lane: view.lane, clip: view.index }); setPoint(null); };
+  /** A fade of `seconds` at the clip's start or end, drawn as volume points the author can still move. */
+  const fade = (view: ClipView, side: 'in' | 'out', seconds: number) => setPoints(view, withFade(view.points, side, seconds, view.from, view.to));
+  const clipActions = (view: ClipView): MenuAction[] => [
+    { label: t('fadeIn'), icon: 'trending-up', onSelect: () => undefined, submenu: [1, 2, 4].map(n => ({ label: t('fadeSeconds', { count: n }), onSelect: () => fade(view, 'in', n) })) },
+    { label: t('fadeOut'), icon: 'trending-down', onSelect: () => undefined, submenu: [1, 2, 4].map(n => ({ label: t('fadeSeconds', { count: n }), onSelect: () => fade(view, 'out', n) })) },
+    { label: t('fadeBoth'), onSelect: () => setPoints(view, withFade(withFade(view.points, 'in', 2, view.from, view.to), 'out', 2, view.from, view.to)) },
+    { label: t('addPoint'), icon: 'plus', separated: true, onSelect: () => { const at = Math.max(view.from, Math.min(view.to, sourceAt(view, cursor)));
+      setPoints(view, addPoint(view.points, at, view.from, view.to, view.points?.length ? envelopeGain(view.points, at) : 1)); } },
+    { label: t('clearPoints'), disabled: !view.points?.length, onSelect: () => setPoints(view, undefined) },
+    ...(view.lane !== 'background' ? [{ label: t('split'), icon: 'scissors' as const, separated: true, onSelect: split },
+      { label: t('removeClip'), icon: 'trash-2' as const, danger: true, onSelect: () => removeClip(view) }] : []),
+  ];
 
   const tracksTab = <div className="mixer" data-phone={phone || undefined}>
     {ids.map(id => <audio hidden key={id} preload="metadata" src={sceneMediaUrl(id)} onError={() => setLoadFailed(true)}
@@ -351,13 +383,14 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
       </span>}
       <span className="mixer-tools mixer-zoom">
         <button type="button" className="mixer-tool" aria-label={t('zoomOut')} title={t('zoomOut')} disabled={zoom <= 1} onClick={() => setZoom(zoom / 2)}><Icon name="zoom-out" size={18} /></button>
-        {!phone && <output className="mixer-zoom-level">{zoom}×</output>}
+        {!phone && <output className="mixer-zoom-level">{Number.isInteger(zoom) ? zoom : zoom.toFixed(1)}×</output>}
         <button type="button" className="mixer-tool" aria-label={t('zoomIn')} title={t('zoomIn')} disabled={zoom >= 8} onClick={() => setZoom(zoom * 2)}><Icon name="zoom-in" size={18} /></button>
       </span>
     </div>
     <div className="mixer-desk">
       <div className="mixer-heads">
         <div className="mixer-ruler-gap" aria-hidden="true" />
+        {shownMoments.length > 0 && <div className="mixer-moment-gap" data-two={raised.size > 0 || undefined} aria-hidden="true" />}
         {lanes.map(lane => <div key={laneId(lane.key)} className="mixer-head" data-tone={toneOf(lane.key)} data-muted={!audible(lane.key, lane.muted) || undefined} role="group" aria-label={lane.label}
           style={{ '--rows': lane.rows ?? 1 } as CSSProperties}>
           <div className="mixer-head-top">{typeof lane.key === 'number' ? renaming === lane.key
@@ -397,6 +430,10 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
             onKeyDown={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); stopAndSeek(cursor + (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 10 : 1)); } }}>
             {ticks.map(tick => <span key={tick} style={{ left: pct(tick) }}>{shortStamp(tick)}</span>)}
           </div>
+          {/* The moments' names have their own strip under the ruler (owner, 15 Dec 2026: they sat over the waveforms). */}
+          {shownMoments.length > 0 && <div className="mixer-moment-strip" data-two={raised.size > 0 || undefined} aria-hidden="true">
+            {shownMoments.map(key => <span key={key} className="mixer-moment-label" data-raised={raised.has(key) || undefined} style={{ left: pct(moments[key]) }}>
+              {phone ? momentLabels[key].split(' ')[0] : momentLabels[key]}</span>)}</div>}
           {lanes.map(lane => <div key={laneId(lane.key)} className="mixer-lane" data-tone={toneOf(lane.key)} data-muted={!audible(lane.key, lane.muted) || undefined}
             data-rows={(lane.rows ?? 1) > 1 || undefined} style={{ '--rows': lane.rows ?? 1 } as CSSProperties}>
             {lane.clips.map(view => {
@@ -410,7 +447,8 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
               const label = view.lane === 'background' ? (playlist.length === 1 ? t('playlistSong', { name: view.name }) : t('playlistSongs', { name: view.name, count: playlist.length }))
                 : view.folder ? t('randomFrom', { folder: view.folder }) : view.name;
               return <div key={view.index} className="mixer-clip" data-selected={isSelected || undefined} style={{ left: pct(view.at + shift), width: pct(view.length), '--row': row } as CSSProperties}>
-                <button type="button" className="mixer-clip-body" aria-pressed={isSelected} aria-label={t('clipLabel', { name: label, start: stamp(view.at), end: stamp(view.at + view.length) })}
+                <button type="button" className="mixer-clip-body" aria-pressed={isSelected}
+                  onContextMenu={event => { event.preventDefault(); setPlaying(false); select(view); setClipMenu({ view, at: { x: event.clientX, y: event.clientY }, from: event.currentTarget }); }} aria-label={t('clipLabel', { name: label, start: stamp(view.at), end: stamp(view.at + view.length) })}
                   onPointerDown={event => {
                     if (event.button !== 0) return;
                     select(view);
@@ -470,8 +508,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
               {phone ? <Icon name={CUE_ICONS[clip.cue]} size={12} /> : <span>{cueName(clip.choice)}</span>}</button>)}
           </div>}
           <div className="mixer-moment-row" aria-hidden="true" />
-          {(variant === 'playlist' ? [] : MOMENT_KEYS).map(key => <span key={key} className="mixer-moment" data-raised={raised.has(key) || undefined} style={{ left: pct(moments[key]) }}>
-            {shownMoments.includes(key) && <span className="mixer-moment-label">{phone ? momentLabels[key].split(' ')[0] : momentLabels[key]}</span>}</span>)}
+          {(variant === 'playlist' ? [] : MOMENT_KEYS).map(key => <span key={key} className="mixer-moment" style={{ left: pct(moments[key]) }} />)}
           <span className="mixer-playhead" style={{ left: pct(cursor) }} aria-hidden="true" />
         </div>
       </div>
@@ -516,6 +553,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
     </div>}
     {(loadFailed || error) && <p className="mixer-error" role="alert">{error ?? t('loadFailed')}</p>}
     {adding && <CueLibrary close={() => setAdding(false)} onPick={addTrack} />}
+    {clipMenu && <ContextMenu label={clipMenu.view.name} at={clipMenu.at} actions={clipActions(clipMenu.view)} onClose={() => setClipMenu(undefined)} returnFocus={clipMenu.from} />}
   </div>;
 
   return <Dialog className="mixer-dialog" {...(phone ? {} : { icon: 'music' as const })} title={title ?? t('title')} sub={phone ? '' : sub} surface={phone ? 'phone' : 'desktop'} width={1320} onClose={() => { setPlaying(false); onClose(); }}

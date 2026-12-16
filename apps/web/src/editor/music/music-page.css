@@ -1,6 +1,6 @@
 /* Music & sounds (editor menu; board MU_page, page 36): the playlist on the left, moment sounds and sound sets on the right. */
 .editor .music-page-backdrop { padding: 20px; background: light-dark(rgb(24 24 27 / .28), rgb(0 0 0 / .55)); }
-.music-page { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(1320px, 100%); height: min(800px, calc(100dvh - 40px)); overflow: hidden;
+.music-page { position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr); width: min(1320px, 100%); height: min(800px, calc(100dvh - 40px)); overflow: hidden;
   border-radius: 16px; background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 24px 64px rgb(0 0 0 / .28); font-size: 13px; }
 .music-page h2:focus { outline: 0; }
 .music-page :where(button) { min-width: 0; min-height: 0; font-family: inherit; }
@@ -13,7 +13,12 @@
 .music-page .mp-text > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ui-muted); }
 .editor .music-page .mp-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--ui-soft); color: var(--ui-muted); }
 .editor .music-page .mp-close:hover { background: var(--ui-hover); color: var(--ui-text); }
-.music-page-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+.music-page-body { display: grid; min-height: 0; }
+.music-page-body > .mp-pane { display: flex; flex-direction: column; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.music-page-body > .mp-pane[hidden] { display: none; }
+/* The moment sounds and the sound sets read best at a list's width, centred under the tabs. */
+.music-page-body.is-moments > .mp-pane > *, .music-page-body.is-sets > .mp-pane > * { width: min(640px, 100%); margin-inline: auto; border: 0; }
+.music-page .mp-loading { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ui-muted); font-size: 13px; }
 .music-page .mp-label { margin: 0; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .music-page .mp-hint { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; line-height: 1.45; color: var(--ui-muted); }
 .music-page .mp-warning { color: var(--ui-text); }
@@ -36,6 +41,7 @@
 .music-page .mp-select > svg { position: absolute; right: 9px; color: var(--ui-muted); pointer-events: none; }
 
 /* The playlist. */
+.music-page .mp-pane > .mp-playlist { flex: 1; }
 .music-page .mp-playlist { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 16px 18px 0; }
 .music-page .mp-playlist-head { flex: none; display: flex; align-items: center; gap: 8px; }
 .music-page .mp-playlist-head > .mp-label { flex: 1; }
@@ -106,15 +112,25 @@
 .music-page .mp-sets-none { display: grid; justify-items: start; gap: 4px; padding: 14px; border-radius: 12px; background: var(--ui-soft); color: var(--ui-muted); font-size: 12px; line-height: 1.45; }
 .music-page .mp-sets-none > strong { color: var(--ui-text); font-size: 13px; font-weight: 650; }
 .music-page .mp-sets-none > .mp-button { margin-top: 6px; }
-.music-page .mp-tabs { display: none; }
+.music-page .mp-tabs { display: flex; gap: 2px; justify-self: start; margin: 12px 18px 0; padding: 3px; border-radius: 10px; background: var(--ui-soft); }
+.editor .music-page .mp-tabs > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.editor .music-page .mp-tabs > button[aria-selected="true"] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+/* A song playing: its time in the row and a thin line along the row's foot to seek. */
+.music-page .mp-songs-list > li { position: relative; }
+.music-page .mp-row-time { color: var(--ui-accent-text) !important; font-variant-numeric: tabular-nums; }
+.music-page .mp-row-progress { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 8px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.music-page .mp-row-progress::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--ui-accent) var(--fill), var(--ui-border) var(--fill)); }
+.music-page .mp-row-progress::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--ui-accent) var(--fill), var(--ui-border) var(--fill)); }
+.music-page .mp-row-progress::-webkit-slider-thumb { width: 0; height: 0; appearance: none; -webkit-appearance: none; }
+.music-page .mp-row-progress::-moz-range-thumb { width: 0; height: 0; border: 0; }
 
 /* Phone (board MU_page, Phone · Music / Moments / Sets): a sheet with a tab for each part and a pinned foot. */
 .music-page.is-phone { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .music-page.is-phone .music-page-head { padding: 22px 16px 10px; border: 0; }
 .music-page.is-phone .music-page-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--ui-border); }
 .music-page.is-phone .mp-text > h2 { font-size: 18px; font-weight: 700; }
-.music-page.is-phone .mp-tabs { display: flex; gap: 2px; margin: 0 16px 10px; padding: 3px; border-radius: 10px; background: var(--ui-soft); }
-.editor .music-page.is-phone .mp-tabs > button { flex: 1; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.music-page.is-phone .mp-tabs { display: flex; justify-self: stretch; gap: 2px; margin: 0 16px 10px; padding: 3px; border-radius: 10px; background: var(--ui-soft); }
+.editor .music-page.is-phone .mp-tabs > button { flex: 1; justify-content: center; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
 .editor .music-page.is-phone .mp-tabs > button[aria-selected="true"] { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
 .music-page.is-phone .music-page-body { display: block; overflow: auto; overscroll-behavior: contain; }
 .music-page.is-phone .mp-playlist { padding: 0 12px; }
