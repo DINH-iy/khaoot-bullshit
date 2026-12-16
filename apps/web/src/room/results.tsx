@@ -24,7 +24,7 @@ import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
-import { PhoneUpload, PhoneVerdict, RevealTiles } from './reveal-stage.js';
+import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -198,16 +198,20 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
   }
   // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong); the rest folds under it.
   const verdict = state.role === 'player' && answer?.kind === 'choice' && answer.correctChoiceKey !== null ? answer : null;
+  // Ordering, writing, drawing, a vote or a challenge on a phone: your points first, the same way (reveal-stage.tsx, PhonePoints).
+  const ownPoints = state.role === 'player' && !verdict && pointsReveal(stage, true);
   // A picture or video round on a phone: your own upload first, the others folded under it (as a question's verdict).
   const upload = state.role === 'player' && answer?.kind === 'media' ? answer : null;
   const foldLabel = upload ? translate('room', 'uploadEveryone') : t('results.points');
-  const everyone = (children: ReactNode) => verdict || (upload && upload.entries.some(entry => entry.playerId !== state.selfPlayerId)) ? <details className="results-more r-more" open={!state.screenConnected}><summary>{foldLabel}<Icon name="chevron-down" size={18} /></summary>{children}</details>
+  const everyone = (children: ReactNode) => verdict || ownPoints || (upload && upload.entries.some(entry => entry.playerId !== state.selfPlayerId)) ? <details className="results-more r-more" open={!state.screenConnected}><summary>{foldLabel}<Icon name="chevron-down" size={18} /></summary>{children}</details>
     : upload ? null : children;
-  return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading={Boolean(verdict || upload)}>
+  // No “Results” heading over a round's results anywhere (owner, 16 Dec 2026): the screen's own title says what it is.
+  return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
     {verdict && <PhoneVerdict state={state} stage={stage} answer={verdict} />}
+    {ownPoints && <PhonePoints state={state} stage={stage} />}
     {upload && <PhoneUpload state={state} stage={stage} answer={upload} />}
     {/* On a phone your own result comes first, big: that is what you look for. */}
-    {!verdict && state.role === 'player' && stage.input?.kind !== 'media' && <OwnRoundPoints points={own ? formatPoints(own.amountMilli) : undefined}
+    {!verdict && !ownPoints && state.role === 'player' && stage.input?.kind !== 'media' && <OwnRoundPoints points={own ? formatPoints(own.amountMilli) : undefined}
       message={own ? t('results.earned', { points: formatPoints(own.amountMilli) }) : t('results.nothing')} />}
     <OwnVerdict state={state} stage={stage} />
     {everyone(<>
@@ -221,7 +225,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
       return <li key={entry.assetId}><StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name: author })} /><span>{author}</span></li>; }))}</ul> : <p>{p('nobodyDrew')}</p>)}
     {answer?.kind === 'number' && <NumberReveal state={state} stage={stage} answer={answer} board={false} />}
     {stage.challenge?.criteria && <CriteriaWinners state={state} criteria={stage.challenge.criteria} />}
-    {answer?.kind === 'order' && answer.correctOrder && <><p>{p('correctOrder')}</p><ol>{answer.correctOrder.map(key => <li key={key}>{label(key)}</li>)}</ol></>}
+    {answer?.kind === 'order' && answer.correctOrder && <div className="order-reveal"><p>{p('correctOrder')}</p><ol>{answer.correctOrder.map(key => <li key={key}>{label(key)}</li>)}</ol></div>}
     {answer?.kind === 'vote' && (answer.entries.length ? <ol className="ballot">{cards(answer.entries.map(row => {
       const entry = stage.ballot?.find(candidate => candidate.submissionId === row.submissionId); const author = row.teamId ? teamName(state, row.teamId) : row.playerId ? nameOf(state, row.playerId) : p('formerPlayer');
       const selected = saved.includes(row.submissionId);
@@ -232,11 +236,11 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
         <span>{nameOf(state, entry.playerId)}{got && got !== '0' ? <b className="gallery-points">{got.startsWith('-') ? '' : '+'}{formatPoints(got)}</b> : null}</span></li>; }))}</ul> : upload ? null : <p>{p('nobodyUploaded')}</p>)}
     {/* Everyone's points: folded on phones so the round fits on one screen; open on the host and shared screens,
         and on phones when no screen is watching (an arcade round), since nobody else shows them. */}
-    {!(upload && !reveal.teamAwards.length) && <PointsFold folded={!verdict && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
+    {!(upload && !reveal.teamAwards.length) && <PointsFold folded={!verdict && !ownPoints && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
       {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><ul className="plain-list">{reveal.teamAwards.map(award => <li key={award.teamId}>{teamName(state, award.teamId)} · {formatPoints(award.amountMilli)}</li>)}</ul></>}
       {stage.input?.kind !== 'media' && <h4>{t('results.points')}</h4>}
       {/* Shared screen (board RTv_points): every player in a row, the round's points on the right, most first. */}
-      {stage.input?.kind === 'media' ? null : state.role === 'display' && reveal.awards.length ? <ol key={stage.id} className="scoreboard sb sb-points">{[...state.players.map(player => ({ id: player.id, milli: BigInt(reveal.awards.find(award => award.playerId === player.id)?.amountMilli ?? '0') })),
+      {stage.input?.kind === 'media' ? null : state.role === 'display' && (reveal.awards.length || state.players.length) ? <ol key={stage.id} className="scoreboard sb sb-points">{[...state.players.map(player => ({ id: player.id, milli: BigInt(reveal.awards.find(award => award.playerId === player.id)?.amountMilli ?? '0') })),
           ...reveal.awards.filter(award => !state.players.some(player => player.id === award.playerId)).map(award => ({ id: award.playerId, milli: BigInt(award.amountMilli) }))]
         .sort((a, b) => a.milli === b.milli ? nameOf(state, a.id).localeCompare(nameOf(state, b.id)) : a.milli > b.milli ? -1 : 1).map((row, index) =>
           <li key={row.id} data-top={index < 3 ? index + 1 : undefined}><span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={36} />

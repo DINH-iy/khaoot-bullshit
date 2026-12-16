@@ -375,6 +375,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // Skip steps (board ST_parts, host): before the question, past the steps (and How it works) straight to the round; after the
   // reveal, past the steps that are left to the next scene.
   z.object({ ...hostEnvelope, type: z.literal('stage.skipSteps'), stageRunId: GameIdSchema }).strict(),
+  // Back one step before the scene or after its reveal (owner, 16 Dec 2026); from the first step after it, back to the reveal.
+  z.object({ ...hostEnvelope, type: z.literal('stage.stepBack'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...envelope, type: z.literal('stage.understood'), stageRunId: GameIdSchema }).strict(),
   // The host adds a team (up to 12) or removes one; a removed team's players become unassigned.
   z.object({ ...hostEnvelope, type: z.literal('teams.add'), stageRunId: GameIdSchema }).strict(),
@@ -443,7 +445,7 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
 export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
 export const CommandReceiptSchema = z.object({

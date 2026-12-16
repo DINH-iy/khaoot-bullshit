@@ -61,6 +61,69 @@ export function PhoneVerdict({ state, stage, answer }: { state: RoomSnapshot; st
   </div>;
 }
 
+/**
+ * The results with no board of their own (owner, 16 Dec 2026: the old results card must never show again): on the phone
+ * PhonePoints (laid out as RPhone_right), on the shared screen the points layout (as RTv_points, `ch-screen`). Every
+ * revealed round falls here unless a board covers it: a quiz's tiles and verdict, guess the number with its answer, the
+ * uploads and drawings as a gallery or cards (an upload's own card on the phone), a minigame, and the rounds with boards
+ * of their own (who wrote this, about a player, most likely to, show answers, party choice, teams).
+ */
+export function pointsReveal(stage: Stage | null | undefined, phone: boolean): boolean {
+  if (!stage?.revealed || ['route', 'whowrote', 'aboutplayer', 'mostlikely', 'answers', 'teams', 'info', 'scoreboard', 'minigame'].includes(stage.kind)) return false;
+  const answer = stage.reveal?.answer;
+  if (answer?.kind === 'minigame' || answer?.kind === 'whoWrote' || answer?.kind === 'aboutPlayer' || answer?.kind === 'mostLikely') return false;
+  if (answer?.kind === 'choice') return phone && answer.correctChoiceKey === null;
+  if (answer?.kind === 'number' && answer.answer !== null) return phone;
+  if (answer?.kind === 'media') return !phone && answer.entries.length === 0;
+  if (answer?.kind === 'drawing') return phone || answer.entries.length === 0;
+  return true;
+}
+
+/** Phone, after the reveal of such a round: your points big, one line about them, your place; everyone's fold under it. */
+export function PhonePoints({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
+  const t = useText(); const self = state.selfPlayerId ?? '';
+  const earned = BigInt(stage.reveal?.awards.find(award => award.playerId === self)?.amountMilli ?? '0');
+  const answer = stage.reveal?.answer;
+  const team = ownTeam(stage.teams)?.teamId ?? null;
+  const won = (stage.challenge?.criteria ?? []).filter(criterion => criterion.playerIds.includes(self) || (team !== null && criterion.teamIds.includes(team))).map(criterion => criterion.name);
+  const items = stage.input?.kind === 'order' ? stage.input.items : [];
+  const own = state.view.ownSubmission?.value;
+  const mine = answer?.kind === 'vote' ? answer.entries.find(entry => entry.playerId === self || (team !== null && entry.teamId === team)) : undefined;
+  // A poll gives no points: what you picked instead of +0, and no place.
+  const poll = answer?.kind === 'choice' && answer.correctChoiceKey === null;
+  const sub = won.length ? r('wonCriteria', { list: won.join(' · ') })
+    : answer?.kind === 'order' && answer.correctOrder ? r('rightOrderWas', { order: answer.correctOrder.map(key => items.find(item => item.key === key)?.label ?? key).join(' › ') })
+    : mine ? r(mine.votes === 1 ? 'yourVotesOne' : 'yourVotesN', { count: mine.votes })
+    : own?.kind === 'text' ? r('yourAnswerWas', { answer: own.text })
+    : own?.kind === 'choice' && answer?.kind === 'choice' ? pollLine(stage, answer, own.choiceKey)
+    : answer?.kind === 'number' && answer.answer !== null ? [r('itWas', { answer: withUnit(stage, answer.answer) }), own?.kind === 'number' ? r('youGuessed', { guess: withUnit(stage, own.value) }) : r('noAnswer')].join(' ')
+    : poll ? r('noAnswer')
+    : earned !== 0n ? t('results.earned', { points: points(earned) }) : t('results.nothing');
+  return <div className={`r-verdict r-points ${earned > 0n ? 'is-right' : 'is-none'}`}>
+    <div className="r-verdict-main">
+      <span className="r-verdict-icon" aria-hidden="true"><Icon name={poll ? 'chart-column' : earned > 0n ? 'trophy' : 'minus'} size={54} /></span>
+      <p className="r-verdict-title">{r(poll ? 'pollTitle' : earned > 0n ? 'pointsForYou' : 'noPointsTitle')}</p>
+      {!poll && <p className={`r-verdict-points${earned === 0n ? ' none' : ''}`} aria-hidden="true">{earned < 0n ? points(earned) : `+${points(earned)}`}</p>}
+      {!poll && <p role="status" className="visually-hidden">{earned !== 0n ? t('results.earned', { points: points(earned) }) : t('results.nothing')}</p>}
+      <p className="r-verdict-sub">{sub}</p>
+    </div>
+    {!poll && <PhonePlace state={state} stage={stage} />}
+  </div>;
+}
+
+/** A number with the round's unit (Guess the number), as the phone's slider shows it. */
+function withUnit(stage: Stage, value: number): string {
+  const unit = stage.input?.kind === 'number' ? stage.input.unit : undefined;
+  return `${value.toLocaleString('en')}${unit ? ` ${unit}` : ''}`;
+}
+
+/** A poll on the phone: what you picked, and how many picked it with you. */
+function pollLine(stage: Stage, answer: ChoiceAnswer, own: string): string {
+  const label = stage.input?.kind === 'choice' ? stage.input.options.find(option => option.key === own)?.label ?? '' : '';
+  const others = (answer.counts.find(row => row.choiceKey === own)?.count ?? 1) - 1;
+  return r(others === 0 ? 'youPicked' : others === 1 ? 'youPickedOne' : 'youPickedMany', { answer: label, count: others });
+}
+
 /** Your place after this round, with how it moved and who is just ahead (board RPhone_right, bottom). */
 function PhonePlace({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
   const self = state.selfPlayerId ?? '';

@@ -90,19 +90,48 @@ describe('steps after the reveal', () => {
     expect((await view(f)).kind).toBe('info');
   });
 
-  it('Next on a scene not revealed yet reveals it and shows the first step', async () => {
+  it('Next on a scene not revealed yet shows the reveal first, then the first step', async () => {
     const f = await fixture(1, quiz({ after: { points: true } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
     await hostCommand(f, 'stage.close', { stageRunId });
     await hostCommand(f, 'stage.advance', { stageRunId });
     expect((await run(stageRunId)).revealedAt).not.toBeNull();
+    expect((await view(f)).step).toBeUndefined();
+    await hostCommand(f, 'stage.advance', { stageRunId });
     expect((await view(f)).step).toMatchObject({ side: 'after', name: 'points', awards: [] });
+  });
+
+  it('Back goes one step back, from the first step after the reveal to the reveal, and not before the first step (owner, 16 Dec 2026)', async () => {
+    const f = await fixture(1, quiz({ before: { title: true, scores: true }, after: { points: true, custom: true } }));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    await expect(hostCommand(f, 'stage.stepBack', { stageRunId })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await hostCommand(f, 'stage.explained', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ side: 'before', name: 'scores' });
+    await hostCommand(f, 'stage.stepBack', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ side: 'before', name: 'title' });
+    await hostCommand(f, 'stage.skipSteps', { stageRunId });
+    await hostCommand(f, 'stage.close', { stageRunId });
+    await hostCommand(f, 'stage.reveal', { stageRunId });
+    // On the reveal itself there is no step to go back from.
+    await expect(hostCommand(f, 'stage.stepBack', { stageRunId })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ side: 'after', name: 'custom' });
+    await hostCommand(f, 'stage.stepBack', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ side: 'after', name: 'points' });
+    await hostCommand(f, 'stage.stepBack', { stageRunId });
+    expect((await view(f)).step).toBeUndefined();
+    expect((await run(stageRunId)).revealedAt).not.toBeNull();
+    // Next then plays the steps again.
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ side: 'after', name: 'points' });
   });
 
   it('Skip steps goes past the steps that are left to the next scene', async () => {
     const f = await fixture(1, quiz({ after: { right: true, points: true, scores: true, leader: true } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
     await hostCommand(f, 'stage.close', { stageRunId });
+    await hostCommand(f, 'stage.reveal', { stageRunId });
     await hostCommand(f, 'stage.advance', { stageRunId });
     expect((await view(f)).step).toMatchObject({ name: 'right' });
     // Only while a step is on screen.
@@ -149,6 +178,7 @@ describe('step settings', () => {
     expect((await view(f)).step).toMatchObject({ name: 'title', title: { text: 'Lightning', line: 'Phones ready' } });
     await hostCommand(f, 'stage.explained', { stageRunId });
     await hostCommand(f, 'stage.close', { stageRunId });
+    await hostCommand(f, 'stage.reveal', { stageRunId });
     await hostCommand(f, 'stage.advance', { stageRunId });
     expect((await view(f)).step).toMatchObject({ name: 'right', right: { order: 'points', times: false } });
     await hostCommand(f, 'stage.advance', { stageRunId });
@@ -160,6 +190,7 @@ describe('step settings', () => {
     const f = await fixture(1, quiz({ after: { points: true, custom: [slide('one', 'Drinks break'), true, slide('three', 'Back in 5')] } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
     await hostCommand(f, 'stage.close', { stageRunId });
+    await hostCommand(f, 'stage.reveal', { stageRunId });
     await hostCommand(f, 'stage.advance', { stageRunId });
     expect((await view(f)).sceneSteps).toEqual({ before: [], after: ['points', 'custom', 'custom', 'custom'] });
     expect((await view(f)).step).toMatchObject({ name: 'points', index: 0 });
@@ -178,6 +209,7 @@ describe('step settings', () => {
     const f = await fixture(1, quiz({ after: { points: true, leader: { heading: 'Top dog', line: 'Halfway there', textBoxes: [box] } } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
     await hostCommand(f, 'stage.close', { stageRunId });
+    await hostCommand(f, 'stage.reveal', { stageRunId });
     await hostCommand(f, 'stage.advance', { stageRunId });
     expect((await view(f)).step).toMatchObject({ name: 'points' });
     expect((await view(f)).step).not.toHaveProperty('own');

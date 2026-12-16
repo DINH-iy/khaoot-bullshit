@@ -20,7 +20,7 @@ import { graphHue } from '../minigames/draw-the-graph/graph.js';
 import { readUndercover, undercoverOwn, undercoverView } from '../minigames/undercover/rules.js';
 import { relayPlan } from '../minigames/relay-drawing/relay.js';
 import { wheelView } from './show/wheel.js';
-import { finaleSlides } from './show/finale.js';
+import { sharedFinaleSlides } from './show/finale.js';
 import { minigameOutcome } from '../minigames/shared/outcome.js';
 import { allStages, locateRunStage } from './graph.js';
 import { minigameDrawView, routeGames } from './minigame-draw.js';
@@ -306,7 +306,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           const music = musicView(definition, scene, await songInfo(tx, definition, scene), folders, current?.id, session.id);
           return music && roomMix ? { ...music, scene: { ...music.scene, roomMix: true as const } } : music;
         })(),
-        awards: session.status === 'FINISHED' ? await finaleSlides(tx, session.id, definition) : null,
+        awards: session.status === 'FINISHED' ? await sharedFinaleSlides(tx, session.id, session.revision, definition) : null,
         ...(session.status === 'FINISHED' && definition.finale && (definition.finale.title || definition.finale.confetti === false || definition.finale.picture)
           ? { finaleLook: { ...(definition.finale.title ? { title: definition.finale.title } : {}), ...(definition.finale.confetti === false ? { confetti: false as const } : {}),
             ...(definition.finale.picture ? { picture: definition.finale.picture } : {}) } } : {}),

@@ -31,7 +31,7 @@ import { aboutPlayerEligible, checkPick, openAboutPlayer } from './show/about-pl
 import { checkLikely, openMostLikely } from './show/most-likely.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
 import { recordBests, type BestScope } from '../minigames/shared/bests.js';
-import { everyoneReady, explainsFirst, nextStep, READY_MS, readExplain, readStep, readyFirst, withReady, withStep, withoutExplain } from './explain.js';
+import { everyoneReady, explainsFirst, nextStep, READY_MS, readExplain, readStep, readyFirst, stepsOf, withReady, withStep, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { replacedPoints, requireBenchRoom } from './bench-jump.js';
@@ -583,6 +583,15 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   // A Round scene that moves on by itself: its countdown ending is Next.
   const movesOn = command.type === 'stage.timeout' && stage.status === 'ACTIVE' && roundMovesOn(entry.stage);
   if (movesOn) requireGame(stage.deadlineAt && now.getTime() >= closesAt(stage.deadlineAt, graceFor(entry.stage)), 'INVALID_STATE');
+  // Back one step (owner, 16 Dec 2026): before the question to the step before it; after the reveal to the step before it,
+  // and from the first one back to the reveal. Only while a step is on screen; the scene itself is left as it is.
+  if (command.type === 'stage.stepBack') {
+    const step = readStep(stage.presentation);
+    requireGame(Boolean(step) && latest?.id === stage.id && (step!.side === 'after' ? Boolean(stage.revealedAt) : step!.index > 0 && stage.status === 'ACTIVE'), 'INVALID_STATE');
+    const back = step!.index > 0 ? { side: step!.side, index: step!.index - 1 } : null;
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, back) as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
   // Skip steps after the reveal: Next, past the steps that are left (before the question it is handled with the explanation).
   const skipAfter = command.type === 'stage.skipSteps' && readStep(stage.presentation)?.side === 'after';
   if (command.type === 'stage.advance' || movesOn || skipAfter) {
@@ -603,9 +612,12 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // Scores the host put on screen between rounds (decision 14) go away with Next.
     if ((roomState as { scoresShown?: boolean }).scoresShown) await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...(session.state as object), scoresShown: false } } });
     let awards: Award[] = []; let revealed: string[] = [];
-    if (!stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key)) { revealed = await reveal(tx, stage, now, { definition, mode: session.mode }); awards = await revealAwards(tx, stage, entry.stage); }
+    const revealsNow = !stage.revealedAt && !isVoteSource(definition, entry.nodeKey, entry.stage.key);
+    if (revealsNow) { revealed = await reveal(tx, stage, now, { definition, mode: session.mode }); awards = await revealAwards(tx, stage, entry.stage); }
     // Steps after the scene (who got it right, the points, the scoreboard, the leader; owner, 15 Dec 2026): Next shows
-    // each of them before the game moves on (after the last card of a scene that plays several).
+    // each of them before the game moves on (after the last card of a scene that plays several). Next on a scene that was
+    // not revealed yet shows the reveal first: its steps follow on the next Next, never in its place.
+    if (revealsNow && !done && !moreCards(cards) && !skipAfter && stepsOf(entry.stage, 'after').length) return { ...empty, awards, stageRunId: stage.id };
     const afterStep = moreCards(cards) || skipAfter ? null : nextStep(entry.stage, readStep(stage.presentation), 'after');
     if (afterStep) {
       await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, afterStep) as object } });

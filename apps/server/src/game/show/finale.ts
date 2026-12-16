@@ -22,6 +22,26 @@ function top(counts: Map<string, number>, lowest = false): { playerIds: string[]
 const bump = (map: Map<string, number>, key: string, by = 1) => map.set(key, (map.get(key) ?? 0) + by);
 
 /**
+ * The end-of-game show as every screen of a room gets it: worked out once per room revision and shared. Every screen asks
+ * at the same moment when the game ends (the host, the shared screen and each phone), and each working out every answer
+ * and score again kept the database busy long enough for a screen's view to fail (owner, 16 Dec 2026: the shared screen
+ * stayed on the last scene). The slides are the same for everyone and only change with the room's revision. A failed
+ * attempt is forgotten, so the next screen tries again. Derived data only: nothing durable lives here.
+ */
+const shared = new Map<string, Promise<FinaleSlide[]>>();
+const MAX_SHARED = 32;
+export function sharedFinaleSlides(tx: Transaction, sessionId: string, revision: number, definition: GameDefinition): Promise<FinaleSlide[]> {
+  const key = `${sessionId}:${revision}`;
+  const known = shared.get(key); if (known) return known;
+  for (const old of shared.keys()) if (old.startsWith(`${sessionId}:`)) shared.delete(old);
+  while (shared.size >= MAX_SHARED) shared.delete(shared.keys().next().value!);
+  const slides = finaleSlides(tx, sessionId, definition);
+  shared.set(key, slides);
+  slides.catch(() => { if (shared.get(key) === slides) shared.delete(key); });
+  return slides;
+}
+
+/**
  * The end-of-game show: one slide per statistic the author picked, in their
  * order, skipping statistics this game has nothing for. Computed from saved
  * answers and scores only. ("Most reactions" is added by the room, which

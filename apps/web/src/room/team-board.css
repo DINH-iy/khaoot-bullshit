@@ -3,14 +3,16 @@
    sized in the boards' 1440 × 810 units (--qu, --qf); the phone in the boards' 390-wide pixels. */
 
 /* ——— The three steps, right of the shared screen's head chip ——— */
-.room .tp-stepper { display: flex; align-items: center; gap: calc(6 * var(--qu, 1px)); height: calc(34 * var(--qu, 1px)); margin: 0; padding: 0 calc(6 * var(--qu, 1px)); box-sizing: border-box;
+/* Even spacing (owner, 16 Dec 2026; the board has 6 px at the left end, 16 at the right and uneven gaps): the track's ends
+   and the filled chip's dot are concentric, a step without a fill takes 4 on each side, so every step sits 8–12 apart. */
+.room .tp-stepper { display: flex; align-items: center; gap: calc(4 * var(--qu, 1px)); height: calc(34 * var(--qu, 1px)); margin: 0; padding: 0 calc(5 * var(--qu, 1px)); box-sizing: border-box;
   border-radius: 999px; background: var(--r-surface); list-style: none; }
-.room .tp-stepper > li { display: flex; align-items: center; gap: calc(6 * var(--qu, 1px)); height: calc(24 * var(--qu, 1px)); padding: 0 calc(10 * var(--qu, 1px)) 0 calc(6 * var(--qu, 1px)); border-radius: 999px;
+.room .tp-stepper > li { display: flex; align-items: center; gap: calc(6 * var(--qu, 1px)); height: calc(24 * var(--qu, 1px)); padding: 0 calc(4 * var(--qu, 1px)); border-radius: 999px;
   color: var(--r-muted); font-size: calc(13 * var(--qf, 1px)); font-weight: 700; white-space: nowrap; }
 .room .tp-stepper .tp-step-dot { display: grid; place-items: center; width: calc(16 * var(--qu, 1px)); height: calc(16 * var(--qu, 1px)); border-radius: 50%;
   background: color-mix(in srgb, var(--r-text) 12%, transparent); font-size: calc(10 * var(--qf, 1px)); }
 .room .tp-stepper .tp-step-dot .app-icon { width: calc(10 * var(--qu, 1px)); height: calc(10 * var(--qu, 1px)); stroke-width: 3.5; }
-.room .tp-stepper > li[aria-current=step] { background: var(--r-accent); color: var(--r-accent-ink); }
+.room .tp-stepper > li[aria-current=step] { padding-right: calc(10 * var(--qu, 1px)); background: var(--r-accent); color: var(--r-accent-ink); }
 .room .tp-stepper > li[aria-current=step] .tp-step-dot { background: var(--r-accent-ink); color: var(--r-accent); }
 .room .tp-stepper > li[data-skipped] { opacity: .45; text-decoration: line-through; }
 
@@ -77,10 +79,11 @@
 .room .tp-foot { align-self: center; margin: auto 0 0; padding: calc(10 * var(--qu, 1px)) calc(20 * var(--qu, 1px)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted);
   font-size: calc(17 * var(--qf, 1px)); font-weight: 700; }
 .room.q-screen .stage-card > div:has(> .tp-board), .scene-canvas .tv-screen[data-teams] div:has(> .tp-board) { flex: 1; display: flex; flex-direction: column; }
-/* The boards' head row: 34 high at the top; the kicker 22 under it and the cards at 210 (220 for the final teams). */
+/* The head row is the usual 66 high, as on every other scene and in the editor (owner, 16 Dec 2026: the boards' 34 at the
+   very top squeezed the chip and the stepper against the top); the kicker 22 under it. */
 .room.q-screen .stage-card:has(.tp-board) { gap: 0; }
 .room.q-screen .stage-card:has(.tp-board) > .answers-slot { flex: none; }
-.room.q-screen .stage-card:has(.tp-board) > .q-team-head { min-height: 0; height: calc(34 * var(--qu, 1px)); margin: 0; padding-top: 0; padding-bottom: 0; }
+.room.q-screen .stage-card:has(.tp-board) > .q-team-head { margin: 0; padding-top: 0; padding-bottom: 0; }
 
 /* ——— Phone ——— */
 .room .tp-phone { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; color: var(--r-text); }

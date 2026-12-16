@@ -30827,6 +30827,9 @@
       "de": "You did not answer.",
       "ro": "You did not answer."
     },
+    "room.noPointsTitle": {
+      "en": "No points this time"
+    },
     "room.noRetain": {
       "en": "This browser cannot retain pending actions across refreshes. Keep this page open until Saved.",
       "nl": "Deze browser kan openstaande acties niet bewaren na verversen. Houd deze pagina open tot Opgeslagen.",
@@ -30986,6 +30989,9 @@
       "de": "1 Spieler · Spiel läuft",
       "ro": "1 jucător · jocul e în desfășurare"
     },
+    "room.pointsForYou": {
+      "en": "Points for you!"
+    },
     "room.pointsN": {
       "en": "{points} points",
       "nl": "{points} points",
@@ -30997,6 +31003,9 @@
       "nl": "{points} points",
       "de": "{points} points",
       "ro": "{points} points"
+    },
+    "room.pollTitle": {
+      "en": "The votes are in"
     },
     "room.previous": {
       "en": "Previous action is not confirmed. Review the current stage before retrying or discarding it.",
@@ -31054,6 +31063,9 @@
       "nl": "Controleren / oorspronkelijke actie opnieuw",
       "de": "Prüfen / ursprüngliche Aktion wiederholen",
       "ro": "Verifică / reîncearcă acțiunea inițială"
+    },
+    "room.rightOrderWas": {
+      "en": "The right order: {order}"
     },
     "room.roundKicker": {
       "en": "Round"
@@ -31346,6 +31358,9 @@
       "de": "{title}: the winners",
       "ro": "{title}: the winners"
     },
+    "room.wonCriteria": {
+      "en": "For {list}."
+    },
     "room.writeHint": {
       "en": "Write your answer on your phone.",
       "nl": "Write your answer on your phone.",
@@ -31394,6 +31409,9 @@
       "de": "Du bist der Kapitän",
       "ro": "Tu ești căpitanul"
     },
+    "room.youGuessed": {
+      "en": "You guessed {guess}."
+    },
     "room.youPicked": {
       "en": "You picked {answer}.",
       "nl": "You picked {answer}.",
@@ -31424,6 +31442,9 @@
       "de": "And you won {count} awards.",
       "ro": "And you won {count} awards."
     },
+    "room.yourAnswerWas": {
+      "en": "You wrote: {answer}"
+    },
     "room.yourCode": {
       "en": "Your personal code",
       "nl": "Je persoonlijke code",
@@ -31453,6 +31474,12 @@
       "nl": "Je team: ",
       "de": "Dein Team: ",
       "ro": "Echipa ta: "
+    },
+    "room.yourVotesN": {
+      "en": "Your answer got {count} votes."
+    },
+    "room.yourVotesOne": {
+      "en": "Your answer got 1 vote."
     },
     "roomManagement.ban": {
       "en": "Ban from this room",
@@ -34157,6 +34184,9 @@
     },
     "scene-step.skipSteps": {
       "en": "Skip steps"
+    },
+    "scene-step.stepBack": {
+      "en": "Back"
     },
     "scene-step.stepCustom": {
       "en": "Your own slide"

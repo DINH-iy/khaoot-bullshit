@@ -83,8 +83,8 @@ export function MinigamePodium({ state, stage, answer, format }: { state: RoomSn
   // Players who tie share a step (presentation/podium.ts).
   const groups = podiumSteps(ranked, entry => entry.place!);
   const podium = podiumOrder(groups.map(group => ({ entries: group.items, entry: group.items[0]!, order: group.place })));
-  const places = groups.map(group => group.place);
-  const rest = ranked.filter(entry => !places.includes(entry.place!)).slice(0, 6);
+  const onSteps = new Set(groups.flatMap(group => group.items));
+  const rest = ranked.filter(entry => !onSteps.has(entry)).slice(0, 6);
   const onPodium = groups.reduce((sum, group) => sum + group.items.length, 0);
   return <div className="mg-podium-board">
     <div className="mg-podium-steps">{podium.map(item => item && <div key={item.entry.playerId} className={`mg-step mg-step-${item.order}`} data-shared={item.entries.length > 1 ? item.entries.length : undefined}
@@ -92,7 +92,7 @@ export function MinigamePodium({ state, stage, answer, format }: { state: RoomSn
       <span className="mg-step-faces">{item.entries.slice(0, 4).map(entry => <Avatar key={entry.playerId} look={player(entry.playerId)?.look ?? defaultLook(entry.playerId ?? 'former')} size={item.order === 1 ? 92 : 76} className="mg-step-face" />)}</span>
       <p className="mg-step-name">{item.entries.map(entry => player(entry.playerId)?.displayName ?? '—').slice(0, 4).join(' · ')}{item.entries.length > 4 ? ` +${item.entries.length - 4}` : ''}</p>
       <p className="mg-step-value">{format(item.entry.value)}</p>
-      <span className="mg-step-block">{item.entry.place}</span>
+      <span className="mg-step-block">{item.order}</span>
     </div>)}</div>
     {(rest.length > 0 || ranked.length > onPodium) && <ol className="mg-rest">{rest.map((entry, index) => <li key={entry.playerId} style={{ '--delay': `${200 + index * 60}ms` } as CSSProperties}>
       <span className="mg-rest-place">{entry.place}</span><Avatar look={player(entry.playerId)?.look ?? defaultLook(entry.playerId ?? 'former')} size={30} />

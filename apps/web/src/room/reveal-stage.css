@@ -238,6 +238,9 @@
 .r-upload-own { width: min(100%, 320px); overflow: hidden; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); box-shadow: 0 18px 40px rgb(0 0 0 / .28); }
 .r-upload-own :is(img, video) { display: block; width: 100%; height: auto; max-height: 42dvh; object-fit: contain; border-radius: 0; }
 .r-upload.is-empty .r-verdict-icon { background: var(--r-surface); color: var(--r-muted); }
+/* PhonePoints (ordering, writing, drawing, vote, challenge): no right or wrong, so no points is quiet rather than red. */
+.r-points.is-none .r-verdict-icon { background: var(--r-surface); color: var(--r-muted); }
+.r-points .r-verdict-sub { overflow-wrap: anywhere; }
 .r-upload .r-verdict-title { font-size: calc(28px * var(--r-scale, 1)); }
 .r-upload .r-verdict-points { font-size: calc(44px * var(--r-scale, 1)); }
 /* Everyone's uploads, folded under your own: two columns with the name (and the points) under each. */
@@ -265,3 +268,33 @@
 .room-display .round-results .results-points-large { height: calc(52 * var(--qu)); padding: 0 calc(20 * var(--qu)); font-size: calc(28 * var(--qf)); }
 .room-display .round-results .results-own-icon { width: calc(60 * var(--qu)); height: calc(60 * var(--qu)); }
 .room-display .round-results .results-own-text { font-size: calc(26 * var(--qf)); }
+/* A challenge's results on the shared screen (owner, 16 Dec 2026; no board of its own, laid out as RTv_points): the reveal's
+   full screen with its chip and title; the categories as cards on the left (the category small, who won it big) and the
+   round's points on the right, all within one screen. A challenge without categories shows its points alone, centred. */
+.room.ch-screen .round-results { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: calc(12 * var(--qu)) calc(40 * var(--qu));
+  width: min(100%, calc(888 * var(--qu))); margin: 0 auto; padding: 0; border: 0; background: none; box-shadow: none; font-size: calc(22 * var(--qf)); }
+.room.ch-screen .round-results:has(> :is(.criteria-winners, .order-reveal, .ballot)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: min(100%, calc(1240 * var(--qu))); }
+.room.ch-screen .round-results > .results-head { display: none; }
+.room.ch-screen .round-results > :is(.criteria-winners, .order-reveal, .ballot) { grid-column: 1; grid-row: 1 / span 8; align-self: start; display: flex; flex-direction: column; gap: calc(12 * var(--qu)); margin: 0; }
+.room.ch-screen .round-results > :not(.criteria-winners, .order-reveal, .ballot) { grid-column: -2 / -1; min-width: 0; }
+.room.ch-screen .criteria-winners > li { flex-direction: column; justify-content: flex-start; gap: calc(4 * var(--qu)); padding: calc(16 * var(--qu)) calc(22 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius));
+  background: var(--r-surface); overflow-wrap: anywhere; }
+.room.ch-screen .criteria-winners > li > span { color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 600; }
+.room.ch-screen .criteria-winners > li > strong { color: var(--r-text); font-size: calc(28 * var(--qf)); font-weight: 800; line-height: 1.2; }
+.room.ch-screen .round-results h4 { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; }
+.room.ch-screen .round-results > ul.plain-list:not(.criteria-winners) { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); margin: 0; }
+.room.ch-screen .round-results > ul.plain-list:not(.criteria-winners) > li { padding: calc(12 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(14 * var(--qu)), var(--r-radius)); background: var(--r-surface); font-weight: 700; }
+.room.ch-screen .round-results .scoreboard.sb.sb-points { width: 100%; gap: calc(8 * var(--qu)); }
+.room.ch-screen .round-results .scoreboard.sb.sb-points li { min-height: calc(50 * var(--qu)); gap: calc(14 * var(--qu)); padding: 0 calc(18 * var(--qu)) 0 calc(10 * var(--qu)); }
+.room.ch-screen .round-results > p { margin: 0; color: var(--r-muted); }
+.room.ch-screen .order-reveal { display: flex; flex-direction: column; gap: calc(10 * var(--qu)); }
+.room.ch-screen .order-reveal > p { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; }
+.room.ch-screen .order-reveal > ol { display: flex; flex-direction: column; gap: calc(10 * var(--qu)); margin: 0; padding: 0; list-style: none; counter-reset: order; }
+.room.ch-screen .order-reveal > ol > li { counter-increment: order; display: flex; align-items: center; gap: calc(14 * var(--qu)); padding: calc(14 * var(--qu)) calc(20 * var(--qu));
+  border-radius: min(calc(16 * var(--qu)), var(--r-radius)); background: var(--r-surface); font-size: calc(24 * var(--qf)); font-weight: 800; overflow-wrap: anywhere; }
+.room.ch-screen .order-reveal > ol > li::before { content: counter(order); flex: none; display: grid; place-items: center; width: calc(36 * var(--qu)); height: calc(36 * var(--qu)); border-radius: 50%;
+  background: var(--r-accent); color: var(--r-accent-ink, #fff); font-size: calc(18 * var(--qf)); }
+.room.ch-screen .round-results > .ballot { display: flex; flex-direction: column; gap: calc(10 * var(--qu)); margin: 0; padding: 0; list-style: none; }
+.room.ch-screen .round-results > .ballot > li { display: flex; flex-direction: column; gap: calc(6 * var(--qu)); padding: calc(14 * var(--qu)) calc(20 * var(--qu)); border: 0; border-radius: min(calc(16 * var(--qu)), var(--r-radius));
+  background: var(--r-surface); font-size: calc(24 * var(--qf)); font-weight: 800; overflow-wrap: anywhere; }
+.room.ch-screen .round-results > .ballot > li > strong { order: 2; color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 600; }

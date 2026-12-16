@@ -1,4 +1,4 @@
-import { podiumOrder, podiumSteps } from '../presentation/podium.js';
+import { densePlace, podiumOrder, podiumSteps } from '../presentation/podium.js';
 import { useEffect, useRef, useState } from 'react';
 import type { RoomSnapshot, TextKey } from '@party/contracts';
 import { contrast, sceneMediaUrl, TEXT_DEFAULTS } from '@party/contracts';
@@ -137,7 +137,8 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
   const totals = new Map(state.view.standings.map(row => [row.playerId, Number(row.amountMilli) / 1000]));
   const ranked = [...state.players].sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0) || a.displayName.localeCompare(b.displayName));
   // A place counts ties: everyone with as many points shares it (nobody scored: all first).
-  const placeOf = (id: string) => 1 + ranked.filter(player => (totals.get(player.id) ?? 0) > (totals.get(id) ?? 0)).length;
+  // Ties never skip a place (owner, 16 Dec 2026): 18, 18, 11 are first, first and second.
+  const placeOf = (id: string) => densePlace(totals.get(id) ?? 0, ranked.map(player => totals.get(player.id) ?? 0));
   // The podium's steps: players who tie share one step (presentation/podium.ts).
   const steps = podiumSteps(ranked, player => placeOf(player.id)).map(step => ({ place: step.place, players: step.items }));
   const podium = slide.stat === 'winner' && followsHost && steps.length ? podiumOrder(steps) : null;

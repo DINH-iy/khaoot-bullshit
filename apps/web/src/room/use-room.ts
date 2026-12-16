@@ -65,6 +65,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); setLate(true); } } } catch { /* Online submission remains available. */ }
     let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined;
+    // A failed sync tries again by itself (0.5 s, then up to 8 s apart): otherwise a screen whose sync failed (a busy server
+    // as every screen loads the end of the game) keeps the old screen until something else changes, which may be never.
+    let syncRetry: ReturnType<typeof setTimeout> | undefined; let syncFailures = 0;
     // The phone's clock against the server's: from heartbeats once there are any (see clock-offset.ts), until then from a snapshot.
     let clockSamples: ClockSample[] = [];
     let sawPlaying = false; let admissionRetries = 0; let admissionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -157,6 +160,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
       if (!mounted || !socket.connected) return; if (syncing) { syncAgain = true; return; } syncing = true;
       try {
         const state = RoomSnapshotSchema.parse(await emit('room.sync', { sessionId })); if (!mounted) return;
+        syncFailures = 0; clearTimeout(syncRetry);
         setSnapshot(previous => { const next = !previous || state.view.revision >= previous.view.revision ? state : previous; latestRef.current = next; return next; });
         setLogRoom(sessionId, state.role, state.selfPlayerId);
         // The whole log once the game is over, from a device that saw it played (not one opening an old room).
@@ -166,11 +170,20 @@ export function useRoom(sessionId: string | undefined, display = false) {
       } catch (error) {
         if (!mounted) return;
         if (isUnavailablePageError(error)) denyAccess(error);
-        else setMessage(refusalText(error, 'syncFailed'));
+        else {
+          setMessage(refusalText(error, 'syncFailed'));
+          clearTimeout(syncRetry); syncRetry = setTimeout(requestSync, Math.min(8000, 500 * 2 ** Math.min(syncFailures++, 4)));
+        }
       }
       finally { syncing = false; if (syncAgain) { syncAgain = false; requestSync(); } }
     };
-    function requestSync() { if (debounce) clearTimeout(debounce); debounce = setTimeout(() => { void sync(); }, 150); }
+    // The host and the shared screen load a change first; phones follow a moment later, spread out (owner, 16 Dec 2026), so
+    // the screen everyone watches is never queued behind every phone, and the phones find the server's shared parts ready.
+    function requestSync() {
+      if (debounce) clearTimeout(debounce);
+      const phone = latestRef.current?.role === 'player';
+      debounce = setTimeout(() => { void sync(); }, phone ? 350 + Math.floor(Math.random() * 300) : 150);
+    }
     const heartbeat = async () => {
       if (!socket.connected || document.hidden) return; const nonce = String(Date.now()); const start = performance.now(); const sentAt = Date.now();
       try {
@@ -247,7 +260,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     const interval = setInterval(() => { if (!refused && !socket.connected && !socket.active && !document.hidden) socket.connect(); void heartbeat(); requestSync(); }, 10000);
     const foreground = () => { if (!document.hidden) { if (!refused && !socket.connected) socket.connect(); reconciled = false; requestSync(); void heartbeat(); } };
     document.addEventListener('visibilitychange', foreground); window.addEventListener('online', foreground); socket.connect();
-    return () => { mounted = false; clearTimeout(retryTimer); clearTimeout(lateTimer.current); setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
+    return () => { mounted = false; clearTimeout(retryTimer); clearTimeout(syncRetry); clearTimeout(lateTimer.current); setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
   return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, shownConnection, message, samples, reconnects, pending, saving, clockOffset,
     /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
