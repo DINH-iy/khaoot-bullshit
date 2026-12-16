@@ -6,8 +6,8 @@ import { sceneMoments, type SceneMoment } from '../scene-step.js';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
 const NAME: Record<SceneMoment, TextKeyOf<'scene-step'>> = { title: 'stepTitle', first: 'stepFirst', explain: 'stepExplain', question: 'stepQuestion', reveal: 'stepReveal',
-  right: 'stepRight', points: 'stepPoints', scores: 'stepScores', leader: 'stepLeader' };
-const BEFORE: SceneMoment[] = ['title', 'first', 'explain'];
+  right: 'stepRight', points: 'stepPoints', scores: 'stepScores', leader: 'stepLeader', customBefore: 'stepCustom', customAfter: 'stepCustom' };
+const BEFORE: SceneMoment[] = ['title', 'first', 'customBefore', 'explain'];
 
 /** The name of a moment of a scene (Title card, Question, Leader…). */
 export function momentName(t: (key: TextKeyOf<'scene-step'>) => string, moment: SceneMoment) { return t(NAME[moment]); }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { Icon } from '../../controls/icons.js';
 import { Sheet } from '../../shell/popover.js';
@@ -12,40 +12,46 @@ type T = (key: TextKeyOf<'scene-steps'>, values?: Record<string, string | number
 /** A step's names: in full (menus, the panel) and short (the strip's tiles), and its line in the add menu. */
 export function stepName(t: T, step: StepKey): string {
   return t(step.name === 'title' ? 'title' : step.name === 'explain' ? 'explain' : step.name === 'scores' ? (step.side === 'before' ? 'scoresFirst' : 'scores')
-    : step.name === 'right' ? 'right' : step.name === 'points' ? 'points' : 'leader');
+    : step.name === 'right' ? 'right' : step.name === 'points' ? 'points' : step.name === 'custom' ? 'custom' : 'leader');
 }
-const shortName = (t: T, step: StepKey) => t(step.name === 'title' ? 'shortTitle' : step.name === 'explain' ? 'shortExplain' : step.name === 'scores' ? 'shortScores'
-  : step.name === 'right' ? 'shortRight' : step.name === 'points' ? 'shortPoints' : 'shortLeader');
 const menuLine = (t: T, step: StepKey) => t(step.name === 'title' ? 'menuTitle' : step.name === 'explain' ? 'menuExplain' : step.name === 'scores' ? (step.side === 'before' ? 'menuFirst' : 'menuScores')
-  : step.name === 'right' ? 'menuRight' : step.name === 'points' ? 'menuPoints' : 'menuLeader');
+  : step.name === 'right' ? 'menuRight' : step.name === 'points' ? 'menuPoints' : step.name === 'custom' ? 'menuCustom' : 'menuLeader');
+
+/** How wide the bar's full row is (px), for its container query: thumbnails, then stacks, then chips (board SceneBarOverflow). */
+const bucket = (width: number) => Math.min(1500, Math.max(550, Math.round(width / 50) * 50));
+function barWidths(before: number, after: number) {
+  const many = before + after > 5; const tw = many ? 60 : 88; const gap = many ? 10 : 18; const link = many ? 12 : 28;
+  // A side: its label, or its + and thumbnails with their arrows; an empty side's dashed slot. The scene's name shrinks first.
+  const side = (count: number) => count ? Math.max(175, 38 + count * (tw + gap)) : 175;
+  const scene = many ? 200 : 300;
+  return { many, full: bucket(side(before) + side(after) + scene + 2 * link), stack: bucket(2 * 140 + scene + 20) };
+}
 
 /**
- * The row under the Scene editor's canvas (board ST_editor): Before with its +, the steps before the question, the scene,
- * the steps after the reveal, After with its +. A tile shows its step on the canvas and its settings in the panel; the
- * scene's tile goes back to the scene. The + opens the steps of that side with a real picture of each (`thumb`), in the
- * order they always play; hovering one previews it on the canvas (`preview`). On a phone the row is icons and the + a sheet.
+ * The row under the Scene editor's canvas (boards SceneBarBoard, SceneBarOverflow; ST_editor for the phone): the steps
+ * before the question as numbered thumbnails, the scene as Question › Reveal, the steps after the reveal. A thumbnail
+ * shows its step on the canvas and its settings in the panel; the scene's tile goes back to the scene. Each side's + opens
+ * its steps with a real picture of each (`thumb`), in the order they always play; hovering one previews it on the canvas.
+ * When the row does not fit the bar (a container query on the bar's own width), each side becomes a stack, then a chip,
+ * which opens that side's steps in order. On a phone the row is icons and the + a sheet.
  */
-export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, select, add, remove, preview, thumb, phone, readOnly }: {
+export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, select, add, remove, preview, thumb, phone, readOnly, reveal, revealing, setRevealing }: {
   stage: Stage; sceneName: string; sceneLine: string; sceneIcon: IconName; selected: StepKey | undefined; select: (step: StepKey | undefined) => void;
   add: (step: StepKey) => void; remove: (step: StepKey) => void; preview: (step: StepKey | undefined) => void; thumb: (step: StepKey) => ReactNode; phone: boolean; readOnly: boolean;
+  /** The scene can show its reveal on the canvas (a round with answers to pick). */ reveal?: boolean;
+  /** The canvas shows the reveal (Reveal pressed). */ revealing?: boolean; setRevealing?: (on: boolean) => void;
 }) {
   const t = useTexts('scene-steps') as T;
   const [menu, setMenu] = useState<'before' | 'after'>();
+  // A side opened from its stack or chip: its steps in order, growing up from it (board SceneBarOverflow).
+  const [opened, setOpened] = useState<'before' | 'after'>();
   // The canvas follows the pointer after a short rest, and only leaving the whole menu clears it (owner, 15 Dec 2026: the
   // canvas flickered between the scene and a step while the pointer crossed the gaps between the options).
   const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hover = (step: StepKey | undefined, now = false) => { clearTimeout(hoverTimer.current); if (now) preview(step); else hoverTimer.current = setTimeout(() => preview(step), 120); };
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
   const close = () => { setMenu(undefined); hover(undefined, true); };
-  const plus = (side: 'before' | 'after') => <button type="button" className="step-add ui-press" aria-expanded={menu === side} aria-haspopup={phone ? 'dialog' : 'menu'} disabled={readOnly}
-    aria-label={t(side === 'before' ? 'addBeforeLabel' : 'addAfterLabel')} title={t(side === 'before' ? 'addBefore' : 'addAfter')} onClick={() => menu === side ? close() : setMenu(side)}>
-    <Icon name={menu === side && !phone ? 'x' : 'plus'} size={phone ? 18 : 16} /></button>;
-  const tile = (step: StepKey) => { const on = sameStep(step, selected);
-    return <span key={step.name} className="step-tile-wrap">
-      <button type="button" className={`step-tile ui-press is-${step.side}`} aria-pressed={on} aria-label={stepName(t, step)} title={stepName(t, step)} onClick={() => select(on ? undefined : step)}>
-        <span className="step-tile-icon" aria-hidden="true"><Icon name={stepIcon(step)} size={16} /></span>{!phone && <span className="step-tile-name" aria-hidden="true">{shortName(t, step)}</span>}</button>
-      {on && !readOnly && !phone && <button type="button" className="step-tile-remove ui-press" aria-label={t('removeNamed', { step: stepName(t, step) })} title={t('removeStep')} onClick={() => remove(step)}><Icon name="x" size={11} /></button>}
-    </span>; };
+  const openMenu = (side: 'before' | 'after') => { setOpened(undefined); if (menu === side) close(); else setMenu(side); };
   const items = menu ? stepChoices(stage, menu) : [];
   const list = menu && <StepMenu side={menu} phone={phone} t={t} onClose={close} onLeave={() => { if (!phone) hover(undefined); }}>
     {items.map(step => { const added = hasStep(stage, step);
@@ -57,18 +63,118 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
         {added ? <span className="step-menu-added"><Icon name="check" size={13} />{t('added')}</span> : <span className="step-menu-add">{t('add')}</span>}
       </button>; })}
   </StepMenu>;
-  return <div className={`step-strip${phone ? ' is-phone' : ''}`} role="group" aria-label={t('stripLabel')}>
-    <div className="step-side is-before">{!phone && <span className="step-side-label">{t('beforeShort')}</span>}
-      <div className="step-tiles">{plus('before')}{stepsOn(stage, 'before').map(tile)}</div></div>
-    {!phone && <span className="step-rule" aria-hidden="true" />}
-    <div className="step-scene-side">{!phone && <span className="step-side-label">{t('theScene')}</span>}
-      <button type="button" className="step-scene ui-press" aria-pressed={!selected} onClick={() => select(undefined)}>
-        {!phone && <span className="step-scene-icon" aria-hidden="true"><Icon name={sceneIcon} size={16} /></span>}
-        {phone ? <span className="step-scene-name">{t('sceneShort')}</span> : <span className="step-scene-words"><span className="step-scene-name">{sceneName}</span><span className="step-scene-line">{sceneLine}</span></span>}</button></div>
-    {!phone && <span className="step-rule" aria-hidden="true" />}
-    <div className="step-side is-after">{!phone && <span className="step-side-label">{t('afterShort')}</span>}
-      <div className="step-tiles">{stepsOn(stage, 'after').map(tile)}{plus('after')}</div></div>
+  if (phone) return <PhoneStrip stage={stage} t={t} selected={selected} select={select} menu={menu} plus={side => menu === side ? close() : setMenu(side)} readOnly={readOnly}>{list}</PhoneStrip>;
+
+  const before = stepsOn(stage, 'before'); const after = stepsOn(stage, 'after');
+  const widths = barWidths(before.length, after.length);
+  const number = (step: StepKey) => step.side === 'before' ? before.findIndex(entry => sameStep(entry, step)) + 1 : before.length + 2 + after.findIndex(entry => sameStep(entry, step));
+  const sideLabel = (side: 'before' | 'after') => t(side === 'before' ? 'barBefore' : 'barAfter');
+  const plus = (side: 'before' | 'after') => <button type="button" className={`stepbar-plus ui-press is-${side}`} aria-expanded={menu === side} aria-haspopup="menu" disabled={readOnly}
+    aria-label={t(side === 'before' ? 'addBeforeLabel' : 'addAfterLabel')} title={t(side === 'before' ? 'addBefore' : 'addAfter')} onClick={() => openMenu(side)}><Icon name="plus" size={15} /></button>;
+  const slot = (side: 'before' | 'after') => <button type="button" className={`stepbar-slot ui-press is-${side}`} aria-expanded={menu === side} aria-haspopup="menu" disabled={readOnly}
+    onClick={() => openMenu(side)}>
+    <span className="stepbar-slot-add"><Icon name="plus" size={15} />{t('addStep')}<span className="visually-hidden"> {t(side === 'before' ? 'sideBefore' : 'sideAfter')}</span></span><span className="stepbar-slot-hint" aria-hidden="true">{t(side === 'before' ? 'exampleBefore' : 'exampleAfter')}</span></button>;
+  const arrow = (side: 'before' | 'after', key: string) => <span key={key} className={`stepbar-arrow is-${side}`} aria-hidden="true"><Icon name="chevron-right" size={12} /></span>;
+  const tile = (step: StepKey) => { const on = sameStep(step, selected);
+    return <span key={step.name} className="stepbar-step">
+      <button type="button" className={`stepbar-thumb ui-press is-${step.side}`} aria-pressed={on} aria-label={stepName(t, step)} title={stepName(t, step)} onClick={() => select(on ? undefined : step)}>
+        {thumb(step)}<span className="stepbar-edge" aria-hidden="true" /><span className="stepbar-number" aria-hidden="true">{number(step)}</span></button>
+      {on && !readOnly && <button type="button" className="stepbar-remove ui-press" aria-label={t('removeNamed', { step: stepName(t, step) })} title={t('removeStep')} onClick={() => remove(step)}><Icon name="x" size={11} /></button>}
+      <span className="stepbar-name" aria-hidden="true">{stepName(t, step)}</span>
+    </span>; };
+  const full = (side: 'before' | 'after') => { const steps = side === 'before' ? before : after;
+    return <div className={`stepbar-side is-full is-${side}`}>
+      <span className="stepbar-label"><i aria-hidden="true" />{sideLabel(side)}{steps.length > 0 && <b>{steps.length}</b>}</span>
+      <div className="stepbar-steps">
+        {!steps.length ? slot(side) : side === 'before' ? <>{plus(side)}{steps.flatMap(step => [tile(step), arrow(side, `to-${step.name}`)])}</>
+          : <>{steps.flatMap(step => [arrow(side, `to-${step.name}`), tile(step)])}{plus(side)}</>}
+      </div></div>; };
+  // Too tight: a pile of up to three thumbnails with a count, “Title card +2” under it; then a chip “Before 3”.
+  const compact = (side: 'before' | 'after') => { const steps = side === 'before' ? before : after; const first = steps[0];
+    const more = first ? steps.length > 1 ? t('stackMore', { step: stepName(t, first), count: steps.length - 1 }) : stepName(t, first) : '';
+    const toggle = () => { setMenu(undefined); setOpened(opened === side ? undefined : side); };
+    return <>
+      <div className={`stepbar-side is-stack is-${side}`}>
+        {plus(side)}
+        {first ? <button type="button" className={`stepbar-pile ui-press is-${side}`} aria-expanded={opened === side} aria-label={t(steps.length === 1 ? 'sideStep' : 'sideSteps', { side: sideLabel(side), count: steps.length })} onClick={toggle}>
+          <span className="stepbar-cards" aria-hidden="true">{steps.slice(0, 3).reverse().map((step, index, shown) => <span key={step.name} className="stepbar-card" style={{ '--at': shown.length - 1 - index } as CSSProperties}>{thumb(step)}<span className="stepbar-edge" /></span>)}
+            <b className="stepbar-count">{steps.length}</b></span>
+          <span className="stepbar-more" aria-hidden="true">{more}<Icon name="chevron-down" size={12} /></span></button>
+          : <span className="stepbar-none" aria-hidden="true">{t('addStep')}</span>}
+      </div>
+      <div className={`stepbar-side is-chip is-${side}`}>
+        <button type="button" className={`stepbar-chip ui-press is-${side}`} aria-expanded={opened === side} aria-label={t(steps.length === 1 ? 'sideStep' : 'sideSteps', { side: sideLabel(side), count: steps.length })}
+          onClick={() => { if (steps.length) toggle(); else openMenu(side); }}>
+          <i aria-hidden="true" />{t(side === 'before' ? 'legendBefore' : 'legendAfter')}<b>{steps.length}</b><Icon name="chevron-down" size={13} /></button>
+      </div>
+    </>; };
+  const sceneTile = <div className="stepbar-scene">
+    <span className="stepbar-label">{t('theScene')}</span>
+    <div className="stepbar-scene-box" data-on={!selected || undefined}>
+      <button type="button" className="stepbar-scene-name ui-press" aria-pressed={!selected && !revealing} onClick={() => { setRevealing?.(false); select(undefined); }}>
+        <span className="stepbar-scene-icon" aria-hidden="true"><Icon name={sceneIcon} size={14} /></span>
+        <span className="stepbar-scene-words"><span className="stepbar-scene-title">{sceneName}</span><span className="stepbar-scene-line">{sceneLine}</span></span></button>
+      <span className="stepbar-phases">
+        <button type="button" className="stepbar-phase ui-press" aria-pressed={!selected && !revealing} onClick={() => { setRevealing?.(false); select(undefined); }}><Icon name="circle-help" size={12} />{t('question')}</button>
+        <Icon name="chevron-right" size={11} />
+        <button type="button" className="stepbar-phase ui-press" aria-pressed={!selected && Boolean(revealing)} disabled={!reveal} title={t('revealHint')}
+          onClick={() => { select(undefined); setRevealing?.(true); }}><Icon name="eye" size={12} />{t('reveal')}</button>
+      </span>
+    </div>
+    <span className="stepbar-note">{t('sceneNote', { n: before.length + 1 })}</span>
+  </div>;
+  const shown = opened ? opened === 'before' ? before : after : [];
+  return <div className="step-strip stepbar" role="group" aria-label={t('stripLabel')}>
+    <div className="stepbar-row" data-full={widths.full} data-stack={widths.stack} data-many={widths.many || undefined}>
+      {full('before')}{compact('before')}
+      <span className="stepbar-link is-before" aria-hidden="true" />
+      {sceneTile}
+      <span className="stepbar-link is-after" aria-hidden="true" />
+      {full('after')}{compact('after')}
+    </div>
+    {!before.length && !after.length && <p className="stepbar-foot"><Icon name="info" size={13} />{t('nothingYet')}</p>}
+    {opened && shown.length > 0 && <SideList side={opened} t={t} label={sideLabel(opened)} count={shown.length} onClose={() => setOpened(undefined)}>
+      {shown.map(step => { const on = sameStep(step, selected);
+        return <div key={step.name} className="step-side-row" data-on={on || undefined}>
+          <button type="button" className="step-side-pick ui-press" aria-pressed={on} onClick={() => { select(step); setOpened(undefined); }}>
+            <span className="step-side-n">{number(step)}</span><span className="step-side-thumb">{thumb(step)}</span><span className="step-side-name">{stepName(t, step)}</span></button>
+          {!readOnly && <button type="button" className="step-side-remove ui-press" aria-label={t('removeNamed', { step: stepName(t, step) })} title={t('removeStep')} onClick={() => remove(step)}><Icon name="trash-2" size={14} /></button>}
+        </div>; })}
+      {!readOnly && <button type="button" className={`step-side-add ui-press is-${opened}`} onClick={() => openMenu(opened)}><Icon name="plus" size={14} />{t('addSideStep', { side: t(opened === 'before' ? 'sideBefore' : 'sideAfter') })}</button>}
+    </SideList>}
     {list}
+  </div>;
+}
+
+/** A side's steps in order, opened from its stack or chip (board SceneBarOverflow): grows up from it. */
+function SideList({ side, t, label, count, onClose, children }: { side: 'before' | 'after'; t: T; label: string; count: number; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => { const target = event.target as Element; if (!box.current?.contains(target) && !target.closest?.('.stepbar-pile, .stepbar-chip')) onClose(); };
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key); };
+  }, [onClose]);
+  return <div ref={box} role="dialog" aria-label={label} className={`step-side-list is-${side}`}>
+    <div className="step-side-head"><i aria-hidden="true" /><span>{t(count === 1 ? 'sideStep' : 'sideSteps', { side: label, count })}</span><small>{t('inOrder')}</small></div>
+    {children}
+  </div>;
+}
+
+/** On a phone (board ST_editor, Phone frames): icons only, the + opens a sheet. */
+function PhoneStrip({ stage, t, selected, select, menu, plus, readOnly, children }: { stage: Stage; t: T; selected: StepKey | undefined; select: (step: StepKey | undefined) => void;
+  menu: 'before' | 'after' | undefined; plus: (side: 'before' | 'after') => void; readOnly: boolean; children: ReactNode }) {
+  const add = (side: 'before' | 'after') => <button type="button" className="step-add ui-press" aria-expanded={menu === side} aria-haspopup="dialog" disabled={readOnly}
+    aria-label={t(side === 'before' ? 'addBeforeLabel' : 'addAfterLabel')} title={t(side === 'before' ? 'addBefore' : 'addAfter')} onClick={() => plus(side)}><Icon name="plus" size={18} /></button>;
+  const tile = (step: StepKey) => { const on = sameStep(step, selected);
+    return <span key={step.name} className="step-tile-wrap">
+      <button type="button" className={`step-tile ui-press is-${step.side}`} aria-pressed={on} aria-label={stepName(t, step)} title={stepName(t, step)} onClick={() => select(on ? undefined : step)}>
+        <span className="step-tile-icon" aria-hidden="true"><Icon name={stepIcon(step)} size={16} /></span></button></span>; };
+  return <div className="step-strip is-phone" role="group" aria-label={t('stripLabel')}>
+    <div className="step-side is-before"><div className="step-tiles">{add('before')}{stepsOn(stage, 'before').map(tile)}</div></div>
+    <div className="step-scene-side"><button type="button" className="step-scene ui-press" aria-pressed={!selected} onClick={() => select(undefined)}><span className="step-scene-name">{t('sceneShort')}</span></button></div>
+    <div className="step-side is-after"><div className="step-tiles">{stepsOn(stage, 'after').map(tile)}{add('after')}</div></div>
+    {children}
   </div>;
 }
 

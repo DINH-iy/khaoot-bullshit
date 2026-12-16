@@ -15,6 +15,7 @@ import { uniqueKey } from '../../model.js';
 import { measureAnswerPlacement } from './answer-option-handles.js';
 import { sceneTextBoxes, sceneTextStyle, updateTextFormat } from '../text-edits.js';
 import { CharacterFlags, fontNames } from './text-boxes.js';
+import { useWordsSelection } from './words-selection.js';
 
 type Edit = (change: (stage: Stage) => Stage, field: string) => void;
 const SCALE_STEP = 10;
@@ -73,6 +74,8 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
     document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape); };
   }, [more]);
+  // Words selected in this text: the character tools set those words (owner, 16 Dec 2026: one toolbar).
+  const words = useWordsSelection(item);
   const name = canvasItemName(stage, item, t);
   const host = typeof document === 'undefined' ? null : document.querySelector('.editor');
   if (!host) return null;
@@ -90,19 +93,25 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
     const scale = format.scale ?? 100;
     const defaultSize = target === 'titleStyle' ? 'heading' : 'body';
     tools = <>
-      <Dropdown className="canvas-tool-role" label={boxes('size')} title={boxes('size')} value={format.size ?? defaultSize}
-        onChange={value => onFormat({ size: value as SceneTextStyle['size'] })} options={SCENE_TEXT_SIZES.map(value => ({ value, label: boxes(value) }))} />
-      <Dropdown className="canvas-tool-font" label={boxes('font')} title={boxes('font')} value={format.font ?? ''}
-        onChange={value => onFormat({ font: (value || undefined) as SceneTextStyle['font'] })}
+      {/* Words selected: the mark takes the place of the box's text role (a role is the whole box's), so the bar keeps one row. */}
+      {words ? <span className="canvas-tool-words" title={t('selectedWordsHint')}>{t('selectedWords')}</span>
+        : <Dropdown className="canvas-tool-role" label={boxes('size')} title={boxes('size')} value={format.size ?? defaultSize}
+          onChange={value => onFormat({ size: value as SceneTextStyle['size'] })} options={SCENE_TEXT_SIZES.map(value => ({ value, label: boxes(value) }))} />}
+      <Dropdown className="canvas-tool-font" label={boxes('font')} title={boxes('font')} value={(words ? words.style.font : format.font) ?? ''}
+        onChange={value => { const font = (value || undefined) as SceneTextStyle['font']; if (words) words.apply({ font }); else onFormat({ font }); }}
         options={[{ value: '', label: boxes('followTheme') }, ...SCENE_TEXT_FONTS.map(value => ({ value, label: fonts(fontNames[value]) }))]} />
-      <span className="canvas-tool-group" role="group" aria-label={t('size')}>
+      {words ? <span className="canvas-tool-group" role="group" aria-label={t('size')}>
+        <button type="button" aria-label={t('smaller')} disabled={(words.style.scale ?? 100) <= 50} onClick={() => words.apply({ scale: Math.max(50, (words.style.scale ?? 100) - 10) })}><Icon name="minus" size={14} /></button>
+        <output aria-live="polite">{words.style.scale ?? 100}%</output>
+        <button type="button" aria-label={t('larger')} disabled={(words.style.scale ?? 100) >= 200} onClick={() => words.apply({ scale: Math.min(200, (words.style.scale ?? 100) + 10) })}><Icon name="plus" size={14} /></button>
+      </span> : <span className="canvas-tool-group" role="group" aria-label={t('size')}>
         <button type="button" aria-label={t('smaller')} disabled={scale <= MIN_SCENE_TEXT_SCALE} onClick={() => onFormat({ scale: Math.max(MIN_SCENE_TEXT_SCALE, scale - SCALE_STEP) })}><Icon name="minus" size={14} /></button>
         <output aria-live="polite">{scale}%</output>
         <button type="button" aria-label={t('larger')} disabled={scale >= MAX_SCENE_TEXT_SCALE} onClick={() => onFormat({ scale: Math.min(MAX_SCENE_TEXT_SCALE, scale + SCALE_STEP) })}><Icon name="plus" size={14} /></button>
-      </span>
-      <span className="canvas-tool-group"><CharacterFlags compact format={format} onFormat={onFormat} /></span>
-      <ColorPicker className="canvas-selection-color" opaque label={boxes('color')} value={format.color ?? '#ffffff'} onChange={color => onFormat({ color })}>
-        <span className="canvas-color-letter" aria-hidden="true" style={{ borderColor: format.color ?? 'currentColor' }}>A</span>
+      </span>}
+      <span className="canvas-tool-group"><CharacterFlags compact format={words ? { ...format, ...words.style } : format} onFormat={patch => { if (words) words.apply(patch); else onFormat(patch); }} /></span>
+      <ColorPicker className="canvas-selection-color" opaque label={boxes('color')} title={boxes('color')} value={(words ? words.style.color : format.color) ?? '#ffffff'} onChange={color => { if (words) words.apply({ color }); else onFormat({ color }); }}>
+        <span className="canvas-color-letter" aria-hidden="true" style={{ borderColor: (words ? words.style.color : format.color) ?? 'currentColor' }}>A</span>
       </ColorPicker>
       <span className="canvas-tool-group" role="group" aria-label={boxes('align')}>
         {(['left', 'center', 'right'] as const).map(align => <button key={align} type="button" aria-pressed={(format.align ?? 'center') === align}

@@ -10371,6 +10371,9 @@
       "de": "Szenenaktionen",
       "ro": "Acțiunile scenei"
     },
+    "editor-inspector.scoreChip": {
+      "en": "Points chip"
+    },
     "editor-inspector.scorePoints": {
       "en": "Points",
       "nl": "Points",
@@ -32120,6 +32123,15 @@
     "scene-canvas-tools.roundPart_title": {
       "en": "Round title"
     },
+    "scene-canvas-tools.scoreChip": {
+      "en": "Points chip"
+    },
+    "scene-canvas-tools.selectedWords": {
+      "en": "Selected words"
+    },
+    "scene-canvas-tools.selectedWordsHint": {
+      "en": "Font, size, marks and colour change the selected words only"
+    },
     "scene-canvas-tools.sendBackward": {
       "en": "Send backward",
       "nl": "Send backward",
@@ -33254,6 +33266,9 @@
       "de": "Bild verschieben",
       "ro": "Mută imaginea"
     },
+    "scene-presentation.playAnimation": {
+      "en": "Play animation"
+    },
     "scene-presentation.position": {
       "en": "Media placement",
       "nl": "Positie van media",
@@ -33319,6 +33334,9 @@
       "nl": "Standaard",
       "de": "Standard",
       "ro": "Standard"
+    },
+    "scene-presentation.stopAnimation": {
+      "en": "Stop"
     },
     "scene-presentation.wide": {
       "en": "Wide",
@@ -33734,6 +33752,9 @@
     "scene-step.skipSteps": {
       "en": "Skip steps"
     },
+    "scene-step.stepCustom": {
+      "en": "Your own slide"
+    },
     "scene-step.stepExplain": {
       "en": "How it works"
     },
@@ -33803,6 +33824,9 @@
     "scene-step.youreNth": {
       "en": "You’re {place}"
     },
+    "scene-steps.aboutCustom": {
+      "en": "An empty slide of your own: put text and pictures on it, then move them on the canvas."
+    },
     "scene-steps.aboutExplain": {
       "en": "The rules, the points at stake and the time, before the round starts."
     },
@@ -33839,14 +33863,29 @@
     "scene-steps.addBeforeLabel": {
       "en": "Add a step before the question"
     },
+    "scene-steps.addPicture": {
+      "en": "Add a picture"
+    },
+    "scene-steps.addSideStep": {
+      "en": "Add a step {side}"
+    },
+    "scene-steps.addStep": {
+      "en": "Add a step"
+    },
+    "scene-steps.addText": {
+      "en": "Add text"
+    },
     "scene-steps.added": {
       "en": "Added"
     },
-    "scene-steps.afterShort": {
-      "en": "After"
+    "scene-steps.allIn": {
+      "en": "Every step is in · steps always play in this order"
     },
-    "scene-steps.beforeShort": {
-      "en": "Before"
+    "scene-steps.barAfter": {
+      "en": "After the reveal"
+    },
+    "scene-steps.barBefore": {
+      "en": "Before the question"
     },
     "scene-steps.bigText": {
       "en": "Big text"
@@ -33875,11 +33914,26 @@
     "scene-steps.close": {
       "en": "Close"
     },
+    "scene-steps.custom": {
+      "en": "Your own slide"
+    },
+    "scene-steps.customEmpty": {
+      "en": "Your own text"
+    },
+    "scene-steps.exampleAfter": {
+      "en": "e.g. who got it right"
+    },
+    "scene-steps.exampleBefore": {
+      "en": "e.g. a title card"
+    },
     "scene-steps.explain": {
       "en": "How it works"
     },
     "scene-steps.fastestFirst": {
       "en": "Fastest first"
+    },
+    "scene-steps.inOrder": {
+      "en": "in this order"
     },
     "scene-steps.introLook": {
       "en": "Intro look"
@@ -33893,11 +33947,20 @@
     "scene-steps.leader": {
       "en": "Leader"
     },
+    "scene-steps.legendAfter": {
+      "en": "After"
+    },
+    "scene-steps.legendBefore": {
+      "en": "Before"
+    },
     "scene-steps.lineUnder": {
       "en": "Line under it"
     },
     "scene-steps.lineUnderPlaceholder": {
       "en": "Get your phones ready"
+    },
+    "scene-steps.menuCustom": {
+      "en": "An empty slide: add text and pictures"
     },
     "scene-steps.menuExplain": {
       "en": "Rules, points and time"
@@ -33923,9 +33986,6 @@
     "scene-steps.mostPoints": {
       "en": "Most points"
     },
-    "scene-steps.newHint": {
-      "en": "New: add a title card, scoreboard or leader with the + before or after the scene"
-    },
     "scene-steps.noteAfter": {
       "en": "Step after the scene · {step} · sample players"
     },
@@ -33934,6 +33994,9 @@
     },
     "scene-steps.notePreview": {
       "en": "Preview · {step} · not added yet"
+    },
+    "scene-steps.nothingYet": {
+      "en": "Nothing before or after: the question starts right away and the next scene follows the reveal"
     },
     "scene-steps.order": {
       "en": "Order"
@@ -33946,6 +34009,9 @@
     },
     "scene-steps.points": {
       "en": "Points this round"
+    },
+    "scene-steps.question": {
+      "en": "Question"
     },
     "scene-steps.removeNamed": {
       "en": "Remove {step}"
@@ -33974,11 +34040,32 @@
     "scene-steps.resultsTexts": {
       "en": "Text on the results (from before the steps)"
     },
+    "scene-steps.reveal": {
+      "en": "Reveal"
+    },
+    "scene-steps.revealHint": {
+      "en": "Show the scene as the room reveals it"
+    },
     "scene-steps.right": {
       "en": "Who got it right"
     },
-    "scene-steps.sceneLine": {
-      "en": "{kind} · the question"
+    "scene-steps.roadFold": {
+      "en": "Fold its steps"
+    },
+    "scene-steps.roadOpen": {
+      "en": "Show its steps"
+    },
+    "scene-steps.roadStep": {
+      "en": "1 step"
+    },
+    "scene-steps.roadSteps": {
+      "en": "{count} steps"
+    },
+    "scene-steps.roadTip": {
+      "en": "{scene} · {count} steps"
+    },
+    "scene-steps.sceneNote": {
+      "en": "Step {n} · the question, then the reveal"
     },
     "scene-steps.sceneShort": {
       "en": "Scene"
@@ -33988,24 +34075,6 @@
     },
     "scene-steps.scoresFirst": {
       "en": "Scoreboard first"
-    },
-    "scene-steps.shortExplain": {
-      "en": "How to"
-    },
-    "scene-steps.shortLeader": {
-      "en": "Leader"
-    },
-    "scene-steps.shortPoints": {
-      "en": "Points"
-    },
-    "scene-steps.shortRight": {
-      "en": "Right"
-    },
-    "scene-steps.shortScores": {
-      "en": "Scores"
-    },
-    "scene-steps.shortTitle": {
-      "en": "Title"
     },
     "scene-steps.showAnswer": {
       "en": "Show the answer when nobody got it"
@@ -34018,6 +34087,21 @@
     },
     "scene-steps.showTimesHint": {
       "en": "Under each face, up to 8 players"
+    },
+    "scene-steps.sideAfter": {
+      "en": "after the reveal"
+    },
+    "scene-steps.sideBefore": {
+      "en": "before the question"
+    },
+    "scene-steps.sideStep": {
+      "en": "{side} · 1 step"
+    },
+    "scene-steps.sideSteps": {
+      "en": "{side} · {count} steps"
+    },
+    "scene-steps.stackMore": {
+      "en": "{step} +{count}"
     },
     "scene-steps.stripLabel": {
       "en": "Steps before and after the scene"

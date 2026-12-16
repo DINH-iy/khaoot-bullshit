@@ -58,7 +58,7 @@ export const rightOf = (stage: Stage) => stepSettings<RightStep>((stage['after']
 
 /** Lucide icons of the steps (board ST_editor's tiles and menu). */
 export const STEP_ICONS: Record<StepKey['name'], IconName> = {
-  title: 'type', scores: 'list-ordered', explain: 'book-open', right: 'check-check', points: 'circle-plus', leader: 'crown',
+  title: 'type', scores: 'list-ordered', explain: 'book-open', right: 'check-check', points: 'circle-plus', leader: 'crown', custom: 'presentation',
 };
 /** After the reveal, Scoreboard has the trophy (the totals); before the question the ordered list. */
 export const stepIcon = (step: StepKey): IconName => step.side === 'after' && step.name === 'scores' ? 'trophy' : STEP_ICONS[step.name];

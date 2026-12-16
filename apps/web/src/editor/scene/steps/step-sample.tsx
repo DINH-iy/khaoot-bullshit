@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { afterSteps, beforeSteps, defaultLook, mergePresentationTexts, stepSettings, type RightStep, type RoomSnapshot, type RoundGraphic, type SceneAfter, type SceneBefore, type TitleStep } from '@party/contracts';
+import { afterSteps, beforeSteps, defaultLook, mergePresentationTexts, stepSettings, type RightStep, type CustomStep, type RoomSnapshot, type RoundGraphic, type SceneAfter, type SceneBefore, type TitleStep } from '@party/contracts';
 import { SceneStepCard, StepChips } from '../../../room/scene-step.js';
 import { ExplainPanel } from '../../../room/explain-panel.js';
 import { RoundBackdropLayer } from '../../../room/round-card.js';
@@ -101,11 +101,12 @@ function roomStage(stage: Stage, step: StepKey, sceneNumber: number): RoomStage 
   const sideBefore = beforeSteps(before) as string[]; const sideAfter = afterSteps(after) as string[];
   if (explain || step.name === 'explain') sideBefore.push('explain');
   // A step not added yet joins its side for the dots, in its place.
-  const order = { before: ['title', 'scores', 'explain'], after: ['right', 'points', 'scores', 'leader'] };
+  const order = { before: ['title', 'scores', 'custom', 'explain'], after: ['right', 'points', 'scores', 'leader', 'custom'] };
   const side = step.side === 'before' ? sideBefore : sideAfter;
   if (!side.includes(step.name)) { side.push(step.name); side.sort((a, b) => order[step.side].indexOf(a) - order[step.side].indexOf(b)); }
   const title = step.name === 'title' ? stepSettings<TitleStep>(before?.title) : {};
   const right = step.name === 'right' ? stepSettings<RightStep>(after?.right) : {};
+  const custom = step.name === 'custom' ? stepSettings<CustomStep>((step.side === 'before' ? before : after)?.custom) : {};
   const minigame = stage.kind === 'minigame' && typeof stage['game'] === 'string' ? { game: stage['game'], settings: {}, startsAt: null, goAt: null } : null;
   return {
     id: `preview-${String(stage.key)}`, nodeKey: 'sample', stageKey: String(stage.key), kind: stage.kind, prompt: String(stage.prompt ?? ''),
@@ -119,7 +120,7 @@ function roomStage(stage: Stage, step: StepKey, sceneNumber: number): RoomStage 
       side: step.side, name: step.name,
       ...(step.side === 'after' ? { awards: SAMPLE.map(([, , points, ms], index) => ({ playerId: id(index), amountMilli: milli(points), ...(ms !== null && timed ? { ms } : {}) })) } : {}),
       scene: { number: sceneNumber }, ...(timed ? { timed: true } : {}),
-      ...(Object.keys(title).length ? { title } : {}), ...(Object.keys(right).length ? { right } : {}),
+      ...(Object.keys(title).length ? { title } : {}), ...(Object.keys(right).length ? { right } : {}), ...(Object.keys(custom).length ? { custom } : {}),
     } }),
   } as unknown as RoomStage;
 }

@@ -146,8 +146,8 @@ export type SceneScreens = z.infer<typeof SceneScreensSchema>;
  * (the explanation, `explain`, comes after them). After, in this order: who got it right, the points this scene gave,
  * the scoreboard, and the leader alone. They show in the intro's and the results' own look (`screens`).
  */
-export const BEFORE_STEPS = ['title', 'scores'] as const;
-export const AFTER_STEPS = ['right', 'points', 'scores', 'leader'] as const;
+export const BEFORE_STEPS = ['title', 'scores', 'custom'] as const;
+export const AFTER_STEPS = ['right', 'points', 'scores', 'leader', 'custom'] as const;
 export type BeforeStep = typeof BEFORE_STEPS[number];
 export type AfterStep = typeof AFTER_STEPS[number];
 /**
@@ -158,10 +158,13 @@ export type AfterStep = typeof AFTER_STEPS[number];
  */
 export const TitleStepSchema = z.object({ text: z.string().trim().min(1).max(40).optional(), line: z.string().trim().min(1).max(120).optional() }).strict();
 export const RightStepSchema = z.object({ order: z.enum(['fastest', 'points']).optional(), answer: z.literal(false).optional(), times: z.literal(false).optional() }).strict();
+/** A step of the author's own (owner, 16 Dec 2026): an empty slide in the side's look with their own text boxes and pictures. */
+export const CustomStepSchema = z.object({ textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
+export type CustomStep = z.infer<typeof CustomStepSchema>;
 export type TitleStep = z.infer<typeof TitleStepSchema>;
 export type RightStep = z.infer<typeof RightStepSchema>;
-export const SceneBeforeSchema = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: z.literal(true).optional() }).strict();
-export const SceneAfterSchema = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: z.literal(true).optional(), scores: z.literal(true).optional(), leader: z.literal(true).optional() }).strict();
+export const SceneBeforeSchema = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: z.literal(true).optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
+export const SceneAfterSchema = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: z.literal(true).optional(), scores: z.literal(true).optional(), leader: z.literal(true).optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
 /** A step's settings: its object, or none for `true`. */
 export const stepSettings = <T extends object>(value: true | T | undefined): Partial<T> => (value && value !== true ? value : {});
 export type SceneBefore = z.infer<typeof SceneBeforeSchema>;
@@ -607,6 +610,8 @@ export const PublicStageSchema = z.object({
   promptPlacement: ScenePrimaryTextPlacementSchema.optional(),
   titlePlacement: ScenePrimaryTextPlacementSchema.optional(),
   timerPlacement: ScenePrimaryTextPlacementSchema.optional(),
+  // Where the score chip sits on the shared screen (moved on the canvas); without it, at the screen's bottom middle.
+  chipPlacement: ScenePrimaryTextPlacementSchema.optional(),
   sharedTimerStyle: TimerStyleSchema.optional(),
   hostNotes: HostNotesSchema.optional(),
   input: InputSchema.nullable(), status: z.enum(['ACTIVE', 'CLOSED', 'VOID']),
@@ -656,10 +661,10 @@ export const PublicStageSchema = z.object({
     awards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema, ms: z.number().int().min(0).optional() }).strict()).max(500).optional(),
     teamAwards: z.array(z.object({ teamId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()).max(100).optional(),
     scene: z.object({ number: z.number().int().min(1), count: z.number().int().min(1).optional() }).strict().optional(),
-    timed: z.literal(true).optional(), title: TitleStepSchema.optional(), right: RightStepSchema.optional() }).strict().optional(),
+    timed: z.literal(true).optional(), title: TitleStepSchema.optional(), right: RightStepSchema.optional(), custom: CustomStepSchema.optional() }).strict().optional(),
   // A scene with steps: every step on each side, in order ('explain' is How it works, before the question), for the step dots
   // and the host's list (absent for a scene without steps).
-  sceneSteps: z.object({ before: z.array(z.enum([...BEFORE_STEPS, 'explain'])).max(4), after: z.array(z.enum(AFTER_STEPS)).max(4) }).strict().optional(),
+  sceneSteps: z.object({ before: z.array(z.enum([...BEFORE_STEPS, 'explain'])).max(5), after: z.array(z.enum(AFTER_STEPS)).max(6) }).strict().optional(),
   route: PublicRouteSchema.nullable(),
   // The scene's picture, video or song from the media library (absent in older views).
   youtube: YouTubeClipSchema.optional(),

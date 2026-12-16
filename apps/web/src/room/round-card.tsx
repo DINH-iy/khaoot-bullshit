@@ -50,14 +50,15 @@ export interface RoundIntroEditing {
  * then the scene's text. The parts sit on a 16:9 board (as the editor's slide), in the graphic's layout unless the author
  * placed them; screen readers get the heading in one piece.
  */
-export function RoundIntro({ round, intro, title, text, preview = false, editing }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean; editing?: RoundIntroEditing }) {
+export function RoundIntro({ round, intro, title, text, preview = false, replay = false, editing }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean;
+  /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; editing?: RoundIntroEditing }) {
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
   const graphic = intro.graphic ?? 'beams'; const parts = intro.parts ?? {};
   const words = intro.final || big === null;
   const content: Partial<Record<RoundPart, ReactNode>> = {
     ...(big !== null && !intro.final ? { title: <span className="round-card-kicker">{editing?.content('title') ?? <SceneTextContent text={title} />}</span> } : {}),
     number: <span className={words ? 'round-card-number round-intro-words' : 'round-card-number'}>
-      {editing?.content('number') ?? (big !== null && graphic === 'neon' && !preview ? <NeonParts text={big} /> : big) ?? <SceneTextContent text={title} />}</span>,
+      {editing?.content('number') ?? (big !== null && graphic === 'neon' && (!preview || replay) ? <NeonParts text={big} /> : big) ?? <SceneTextContent text={title} />}</span>,
     ...(round.name || editing?.content('name') ? { name: <span className="round-card-name">{editing?.content('name') ?? round.name}</span> } : {}),
     ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} />}</span> } : {}),
   };
@@ -68,10 +69,10 @@ export function RoundIntro({ round, intro, title, text, preview = false, editing
     return placement ? <div key={part} className="scene-positioned-text-box round-part-place" style={slideObjectStyle(placement)}>
       <div style={placement.rotation ? { rotate: `${placement.rotation}deg` } : undefined}>{node}</div></div> : <Fragment key={part}>{node}</Fragment>; };
   const heading = words ? (intro.final ? big! : title) : `${title} ${big}`;
-  return <div className={`round-card round-intro round-g-${graphic}${preview ? ' is-preview' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || undefined}>
+  return <div className={`round-card round-intro round-g-${graphic}${preview && !replay ? ' is-preview' : ''}${replay ? ' is-replay' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || replay || undefined}>
     <RoundBackdrop graphic={graphic} />
-    {!preview && <h2 id="stage-heading" className="visually-hidden">{heading}{round.name ? ` · ${round.name}` : ''}</h2>}
-    {!preview && text.trim() && <p className="visually-hidden">{text}</p>}
+    {!preview && !replay && <h2 id="stage-heading" className="visually-hidden">{heading}{round.name ? ` · ${round.name}` : ''}</h2>}
+    {!preview && !replay && text.trim() && <p className="visually-hidden">{text}</p>}
     <div className="round-board" aria-hidden={!editing || undefined}>
       <div className="round-card-inner">{shown.filter(part => !parts[part]).map(piece)}</div>
       {shown.filter(part => parts[part]).map(piece)}
@@ -121,11 +122,13 @@ function RoundBackdrop({ graphic }: { graphic: RoundGraphic | 'beams' }) {
   if (graphic === 'spotlight') return <div className="round-decor" aria-hidden="true">
     <span className="round-spot-beam" /><span className="round-spot-pool" /><span className="round-curtain is-left" /><span className="round-curtain is-right" /><span className="round-curtain-top" /></div>;
   if (graphic === 'slam') return <div className="round-decor" aria-hidden="true">
-    <span className="round-slam-stripes" /><span className="round-slam-lines" /><span className="round-slam-bars" /><span className="round-slam-ring" /><span className="round-slam-ring is-late" /></div>;
-  if (graphic === 'neon') return <div className="round-decor" aria-hidden="true"><span className="round-neon-wall" /><span className="round-neon-frame" /><span className="round-neon-runner" /></div>;
+    <span className="round-slam-stripes" /><span className="round-slam-lines" /><span className="round-slam-bars" /><span className="round-slam-ring" /><span className="round-slam-ring is-late" /><span className="round-slam-flash" /></div>;
+  if (graphic === 'neon') return <div className="round-decor" aria-hidden="true"><span className="round-neon-wall" /><span className="round-neon-wash" /><span className="round-neon-wire is-left" /><span className="round-neon-wire is-right" />
+    <span className="round-neon-frame" /><span className="round-neon-runner" /></div>;
   if (graphic === 'film') return <div className="round-decor" aria-hidden="true">
     <span className="round-film-grain" /><span className="round-film-dial"><span className="round-film-sweep" /><span className="round-film-hand" /></span><span className="round-film-cross" />
-    <span className="round-film-holes is-left" /><span className="round-film-holes is-right" /><span className="round-film-scratch" /></div>;
+    <span className="round-film-count"><span>3</span><span>2</span><span>1</span></span>
+    <span className="round-film-holes is-left" /><span className="round-film-holes is-right" /><span className="round-film-frame" /><span className="round-film-scratch" /><span className="round-film-flicker" /></div>;
   if (graphic === 'christmas') return <div className="round-decor" aria-hidden="true"><ChristmasScene /></div>;
   if (graphic === 'newyear') return <div className="round-decor" aria-hidden="true">
     <NewYearSky /><span className="round-glitter" /></div>;

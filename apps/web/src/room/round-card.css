@@ -238,11 +238,11 @@
   .room .round-card.is-preview .round-neon-runner { animation: round-neon-run 2.8s linear infinite !important; }
 }
 /* Sized to the slide in the editor (vmin there would follow the editor's window). */
-.room .round-card.is-preview .round-slam-ring { width: 40cqmin; border-width: 1.6cqmin; }
-.room .round-card.is-preview .round-film-dial { width: 72cqmin; border-width: .8cqmin; }
-.room .round-card.is-preview .round-neon-frame { border-radius: 4cqmin; border-width: .7cqmin; }
-.room .round-card.is-preview .round-neon-wall { background-size: 16cqmin 8cqmin; }
-.room .round-card.is-preview .round-film-holes { background-image: repeating-linear-gradient(to bottom, transparent 0 2.2cqmin, color-mix(in srgb, var(--film) 85%, transparent) 2.2cqmin 5.4cqmin, transparent 5.4cqmin 7.6cqmin); }
+.room .round-card:is(.is-preview, .is-replay) .round-slam-ring { width: 40cqmin; border-width: 1.6cqmin; }
+.room .round-card:is(.is-preview, .is-replay) .round-film-dial { width: 72cqmin; border-width: .8cqmin; }
+.room .round-card:is(.is-preview, .is-replay) .round-neon-frame { border-radius: 4cqmin; border-width: .7cqmin; }
+.room .round-card:is(.is-preview, .is-replay) .round-neon-wall { background-size: 16cqmin 8cqmin; }
+.room .round-card:is(.is-preview, .is-replay) .round-film-holes { background-image: repeating-linear-gradient(to bottom, transparent 0 2.2cqmin, color-mix(in srgb, var(--film) 85%, transparent) 2.2cqmin 5.4cqmin, transparent 5.4cqmin 7.6cqmin); }
 
 /* Text boxes the author adds to a Round scene sit over its graphic, in the graphic's lettering (the heading font, its ink
    and glow); a colour the author gave a box still wins. */
@@ -262,3 +262,54 @@
 :is(.room, .room *):has(> .round-backdrop.round-g-spotlight) { color: #fff6d8; }
 :is(.room, .room *):has(> .round-backdrop:is(.round-g-christmas, .round-g-newyear, .round-g-birthday, .round-g-neon, .round-g-slam, .round-g-beams)) { color: #fff; }
 :is(.room, .room *):has(> .round-backdrop.round-g-film) { color: #ddd2b9; }
+
+/* The editor's ▶ Play (owner, 16 Dec 2026): the graphic's whole entrance once over the still canvas, then it goes. */
+.canvas-replay { position: absolute; inset: 0; z-index: 8; border-radius: inherit; overflow: hidden; pointer-events: none; animation: canvas-replay 5.5s linear both; }
+@keyframes canvas-replay { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Owner, 16 Dec 2026: the slam lands with a white flash; the whole screen shakes with it. */
+.room .round-slam-flash { inset: 0; background: #fff; opacity: 0; mix-blend-mode: soft-light; animation: round-slam-white .5s ease-out .45s both; }
+.room .round-g-slam .round-decor { animation: round-slam-shake .5s linear .45s both; }
+@keyframes round-slam-white { 0% { opacity: 0; } 8% { opacity: .95; } 100% { opacity: 0; } }
+
+/* Owner, 16 Dec 2026 (“not good enough yet”): a real sign. Hollow white-cored tubes in two colours, dark glass before the
+   power comes on, a double tube frame hanging on two wires, and the sign's light washing over the wall once lit. */
+.room .round-neon-wash { inset: 0; background: radial-gradient(ellipse 55% 50% at 50% 50%, color-mix(in srgb, var(--neon2) 22%, transparent), transparent 70%);
+  animation: round-neon-flicker 1.1s steps(1) .2s both, round-neon-buzz 6s steps(1) 4s infinite; }
+.room .round-neon-wire { top: 0; height: 12%; width: .25vmin; background: linear-gradient(#555, #222); }
+.room .round-neon-wire.is-left { left: 26%; } .room .round-neon-wire.is-right { right: 26%; }
+.room .round-neon-frame::after { content: ""; position: absolute; inset: 1.6vmin; border-radius: 2.6vmin; border: .45vmin solid var(--neon);
+  box-shadow: 0 0 .5vmin #fff8, 0 0 2vmin var(--neon), inset 0 0 1.6vmin color-mix(in srgb, var(--neon) 50%, transparent); }
+.room .round-card:is(.is-preview, .is-replay) .round-neon-frame::after { inset: 1.6cqmin; border-radius: 2.6cqmin; border-width: .45cqmin; }
+.room .round-card:is(.is-preview, .is-replay) .round-neon-wire { width: .25cqmin; }
+.room .round-g-neon .round-card-number { color: color-mix(in srgb, var(--neon2) 25%, #fff); -webkit-text-stroke: .018em #fff;
+  text-shadow: 0 0 .03em #fff, 0 0 .1em var(--neon2), 0 0 .3em var(--neon2), 0 0 .7em color-mix(in srgb, var(--neon2) 70%, transparent); }
+.room .round-g-neon .round-card-kicker { color: color-mix(in srgb, var(--neon) 40%, #fff); text-shadow: 0 0 .06em #fff, 0 0 .25em var(--neon), 0 0 .6em var(--neon); }
+.room .round-neon-runner { filter: drop-shadow(0 0 .6cqmin #fff) drop-shadow(0 0 1.6cqmin var(--neon2)) drop-shadow(0 0 3.6cqmin var(--neon2)); }
+/* Unlit glass: a neon tube is still there, dim, before it lights. */
+@keyframes round-neon-flicker { 0% { opacity: .12; } 10% { opacity: .9; } 18% { opacity: .15; } 30% { opacity: 1; } 42% { opacity: .2; } 55% { opacity: 1; } 68% { opacity: .5; } 76%, 100% { opacity: 1; } }
+
+/* Owner, 16 Dec 2026: an old film leader for real. The film runs (the sprockets roll on and on), a frame line slides down
+   now and then as the picture slips in the gate, the light flickers, and the circle counts 3, 2, 1 before the number. */
+.room .round-film-holes { animation: round-film-roll .4s linear infinite; }
+.room .round-film-frame { left: 0; right: 0; top: 0; height: 4%; background: linear-gradient(#000, #111 40%, #000);
+  box-shadow: 0 -.6vmin 1.2vmin #0008, 0 .6vmin 1.2vmin #0008; animation: round-film-slip 2.6s cubic-bezier(.5, 0, .5, 1) infinite; }
+.room .round-film-flicker { inset: 0; background: #fff; opacity: 0; mix-blend-mode: overlay; animation: round-film-light .18s steps(2) infinite; }
+.room .round-film-count { left: 50%; top: 50%; translate: -50% -50%; font: 900 30vmin/1 var(--r-heading-font); color: var(--film); text-shadow: 0 0 .1em #0009; }
+.room .round-film-count > span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; animation: round-film-digit 1s steps(1) forwards; }
+/* The canvas shows the graphic where it ends: no countdown digits over the number. */
+.room .round-card.is-preview .round-film-count { display: none; }
+.room .round-film-count > span:nth-child(2) { animation-delay: 1s; } .room .round-film-count > span:nth-child(3) { animation-delay: 2s; }
+.room .round-g-film .round-card-inner { animation: round-film-weave .5s steps(4) infinite; }
+.room .round-g-film :is(.round-card-kicker, .round-card-name, .round-intro-text) { animation: round-film-in .45s linear 3s both; }
+.room .round-card:is(.is-preview, .is-replay) .round-film-count { font-size: 30cqmin; }
+@keyframes round-film-slip { 0%, 55% { translate: 0 -120%; } 100% { translate: 0 2600%; } }
+@keyframes round-film-light { 50% { opacity: .06; } }
+@keyframes round-film-digit { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes round-film-weave { 25% { translate: 0 .15%; } 50% { translate: .1% -.1%; } 75% { translate: -.1% .1%; } }
+@keyframes round-film-roll { from { background-position: 50% 0; } to { background-position: 50% 7.6vmin; } }
+.room .round-card:is(.is-preview, .is-replay) .round-film-holes { animation-name: round-film-roll-cq; }
+@keyframes round-film-roll-cq { from { background-position: 50% 0; } to { background-position: 50% 7.6cqmin; } }
+
+/* The editor's ▶ Play button under the canvas. */
+.editor .scene-editor .scene-stage figure.tv > figcaption .canvas-play-graphic { display: inline-flex; align-items: center; gap: 6px; border-style: solid; }

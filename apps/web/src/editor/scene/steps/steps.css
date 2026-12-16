@@ -5,9 +5,6 @@
 /* The canvas area as a column, so the strip sits at its bottom (board ST_editor); its parts keep their order and gaps. */
 .scene-stage:has(> .step-strip) { display: flex; flex-direction: column; }
 .scene-stage:has(> .step-strip) > * { flex: none; }
-/* The board's “New:” line under the preview, while a scene has no steps yet. */
-.step-new { align-self: center; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px; border-radius: 999px;
-  background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 12.5px; font-weight: 500; }
 .step-side, .step-scene-side { display: grid; gap: 6px; min-width: 0; }
 .step-side.is-after { justify-items: end; margin-left: auto; }
 .step-scene-side { justify-items: center; margin-inline: auto; }
@@ -15,8 +12,11 @@
 .step-tiles { display: flex; align-items: center; gap: 8px; }
 .step-rule { flex: none; align-self: stretch; width: 1px; background: var(--ui-border); }
 
-.step-add { display: grid; place-items: center; width: 26px; height: 52px; border-radius: 10px; border: 0; background: none; color: var(--ui-muted);
+/* The + is a tile like the steps' (owner, 16 Dec 2026: it was squished and its + off-centre): + over “Add”, dashed. */
+.step-add.step-add { display: grid; justify-items: center; align-content: center; gap: 4px; width: 52px; min-width: 0; height: 52px; min-height: 0; padding: 0; border-radius: 10px; border: 0; background: none; color: var(--ui-muted);
   box-shadow: inset 0 0 0 1.5px var(--ui-border-strong); cursor: pointer; }
+.step-add .step-tile-name { color: inherit; }
+.step-add > svg { display: block; }
 .step-add:hover { background: var(--ui-hover); color: var(--ui-text); }
 .step-add[aria-expanded="true"] { background: var(--ui-accent); color: var(--ui-on-accent, #fff); box-shadow: none; }
 .step-add:disabled { opacity: .5; cursor: default; }
@@ -115,7 +115,7 @@
 .step-input-hint > small { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); font-size: 12px; color: var(--ui-muted); pointer-events: none; }
 
 /* Phone (board ST_editor, Phone frames): the strip right under the preview, the chosen step dark, the + ringed while its sheet is open. */
-.scene-editor.on-phone .scene-stage > :is(.step-strip, .step-new) { order: 1; }
+.scene-editor.on-phone .scene-stage > .step-strip { order: 1; }
 .step-strip.is-phone .step-tile[aria-pressed="true"] { background: var(--ui-text); color: var(--ui-panel); box-shadow: none; }
 .step-strip.is-phone .step-tile[aria-pressed="true"] .step-tile-icon { background: none; color: inherit; }
 .step-strip.is-phone .step-add[aria-expanded="true"] { background: none; color: var(--ui-accent-text); box-shadow: inset 0 0 0 2px var(--ui-accent); }
@@ -148,3 +148,179 @@
 .step-look-fields > .scene-screen-fields, .step-look-fields > .step-results-texts { display: grid; gap: 10px; padding: 0 12px 12px; }
 .step-results-text { display: flex; gap: 6px; align-items: flex-start; }
 .step-results-text > textarea { flex: 1; min-width: 0; }
+
+/* The author's own step: Add text and Add a picture side by side (owner, 16 Dec 2026). */
+.step-custom-add { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ===== The scene bar under the canvas (boards SceneBarBoard, SceneBarOverflow; owner, 16 Dec 2026) ===== */
+.stepbar { --step-before: light-dark(#6d4fe0, #9f8bff); --step-after: light-dark(#db2777, #f472b6); --step-before-text: light-dark(#5638c9, #b9a8ff); --step-after-text: light-dark(#be185d, #f9a8d4);
+  --tw: 88px; --th: 50px; --tgap: 18px; --link: 28px;
+  container: stepbar / inline-size; display: block; padding: 14px 0 4px; }
+.stepbar-row { display: flex; align-items: flex-start; justify-content: center; }
+.stepbar-row[data-many] { --tw: 60px; --th: 34px; --tgap: 10px; --link: 12px; }
+.stepbar-row[data-many] .stepbar-scene-name { display: none; }
+.stepbar-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.stepbar-side.is-before { align-items: flex-end; }
+.stepbar-side.is-after { align-items: flex-start; }
+.stepbar-side:is(.is-stack, .is-chip) { display: none; flex-direction: row; align-items: center; gap: 8px; align-self: center; }
+.stepbar-side.is-stack.is-after { flex-direction: row-reverse; }
+.stepbar-label { display: flex; align-items: center; gap: 6px; height: 16px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); white-space: nowrap; }
+.stepbar-label > i { width: 6px; height: 6px; border-radius: 50%; }
+.is-before > .stepbar-label > i { background: var(--step-before); }
+.is-after > .stepbar-label > i { background: var(--step-after); }
+.stepbar-label > b { padding: 1px 6px; border-radius: 5px; background: var(--ui-soft); font-weight: 700; letter-spacing: 0; }
+.stepbar-steps { display: flex; align-items: flex-start; }
+.stepbar-link { flex: none; width: var(--link); height: 2px; margin-top: calc(24px + var(--th) / 2); }
+.stepbar-link.is-before { background: linear-gradient(90deg, var(--step-before), var(--ui-border-strong, var(--ui-border))); }
+.stepbar-link.is-after { background: linear-gradient(90deg, var(--ui-border-strong, var(--ui-border)), var(--step-after)); }
+
+/* The + of a side: a ringed circle in the side's colour. */
+.stepbar .stepbar-plus { flex: none; display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--ui-panel); color: var(--step-before-text); box-shadow: inset 0 0 0 1.5px var(--step-before); cursor: pointer; }
+.stepbar-steps > .stepbar-plus { align-self: flex-start; margin-top: calc((var(--th) - 30px) / 2); }
+.stepbar-steps > .stepbar-plus.is-before { margin-right: 8px; }
+.stepbar-steps > .stepbar-plus.is-after { margin-left: 8px; }
+.stepbar .stepbar-plus.is-after { color: var(--step-after-text); box-shadow: inset 0 0 0 1.5px var(--step-after); }
+.stepbar .stepbar-plus > svg { transition: transform 180ms var(--ui-ease-out, cubic-bezier(.2,.8,.2,1)); }
+.stepbar .stepbar-plus[aria-expanded="true"] { background: var(--step-before); color: #fff; box-shadow: none; }
+.stepbar .stepbar-plus.is-after[aria-expanded="true"] { background: var(--step-after); }
+.stepbar .stepbar-plus[aria-expanded="true"] > svg { transform: rotate(45deg); }
+.stepbar .stepbar-plus:disabled { opacity: .5; cursor: default; }
+
+/* An empty side: a big dashed “Add a step” with an example. */
+.stepbar .stepbar-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 150px; height: max(var(--th), 50px); min-height: 0; padding: 0;
+  border: 1.5px dashed var(--step-before); border-radius: 10px; background: color-mix(in srgb, var(--step-before) 6%, transparent); color: var(--step-before-text); cursor: pointer; }
+.stepbar .stepbar-slot.is-after { border-color: var(--step-after); background: color-mix(in srgb, var(--step-after) 6%, transparent); color: var(--step-after-text); }
+.stepbar-slot-add { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 650; }
+.stepbar-slot-hint { font-size: 11px; color: var(--ui-muted); }
+.stepbar .stepbar-slot:hover { background: color-mix(in srgb, var(--step-before) 12%, transparent); }
+.stepbar .stepbar-slot.is-after:hover { background: color-mix(in srgb, var(--step-after) 12%, transparent); }
+
+/* A step: its real picture, numbered in play order, an edge in its side's colour, its name under it. */
+.stepbar-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: var(--tw); }
+.stepbar .stepbar-thumb { position: relative; display: block; width: var(--tw); height: var(--th); min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 9px; overflow: hidden;
+  background: #18181b; box-shadow: 0 0 0 1px var(--ui-border); cursor: pointer; }
+.stepbar .stepbar-thumb[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-panel), 0 0 0 4px var(--step-before); }
+.stepbar .stepbar-thumb.is-after[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-panel), 0 0 0 4px var(--step-after); }
+.stepbar-thumb .step-thumb { width: var(--tw); height: var(--th); }
+.stepbar-thumb .step-thumb > .tv-screen { transform: scale(calc(var(--tw) / 1280px)); }
+.stepbar-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--step-before); }
+.is-after .stepbar-edge, .stepbar-pile.is-after .stepbar-edge { background: var(--step-after); }
+.stepbar-number { position: absolute; left: 4px; top: 4px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 5px;
+  background: rgb(0 0 0 / .55); color: #fff; font-size: 10px; font-weight: 700; }
+.stepbar-name { max-width: var(--tw); overflow: hidden; font-size: 11px; font-weight: 550; color: var(--ui-muted); white-space: nowrap; text-overflow: ellipsis; }
+.stepbar-thumb[aria-pressed="true"] ~ .stepbar-name { font-weight: 700; color: var(--ui-text); }
+.stepbar .stepbar-remove { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--ui-danger); color: #fff; box-shadow: 0 0 0 2px var(--ui-bg, var(--ui-panel)); cursor: pointer; z-index: 1; }
+.stepbar-arrow { display: grid; place-items: center; width: var(--tgap); height: var(--th); color: var(--step-before); }
+.stepbar-arrow.is-after { color: var(--step-after); }
+.stepbar-arrow svg { stroke-width: 2.5; }
+
+/* The scene: its name, then Question › Reveal (the canvas shows the one pressed). */
+.stepbar-scene { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; }
+.stepbar-scene-box { max-width: 100%; }
+.stepbar-scene-box { display: flex; align-items: stretch; height: var(--th); padding: 4px; box-sizing: border-box; border-radius: 12px; background: #18181b; color: #fafafa; }
+.stepbar-scene-box[data-on] { box-shadow: 0 0 0 2px var(--ui-bg, var(--ui-panel)), 0 0 0 4px var(--ui-accent); }
+.stepbar .stepbar-scene-name { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 200px; height: auto; min-height: 0; padding: 0 10px 0 6px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.stepbar-scene-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #3f3f46; }
+.stepbar-scene-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.stepbar-scene-title { overflow: hidden; font-size: 13px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.stepbar-scene-line { overflow: hidden; font-size: 11px; color: #a1a1aa; white-space: nowrap; text-overflow: ellipsis; }
+.stepbar-phases { display: flex; align-items: center; gap: 4px; padding: 0 4px; color: #71717a; }
+.stepbar-scene-name + .stepbar-phases { border-left: 1px solid #3f3f46; }
+.stepbar .stepbar-phase { display: flex; align-items: center; gap: 5px; height: 100%; min-height: 0; padding: 0 9px; border: 0; border-radius: 8px; background: none; color: #fafafa; font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.stepbar .stepbar-phase[aria-pressed="true"] { background: #3f3f46; }
+.stepbar .stepbar-phase:hover:not(:disabled) { background: #27272a; }
+.stepbar .stepbar-phase[aria-pressed="true"]:hover { background: #3f3f46; }
+.stepbar .stepbar-phase:disabled { color: #71717a; cursor: default; }
+.stepbar-note { font-size: 11px; color: var(--ui-muted); white-space: nowrap; }
+.stepbar-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0; font-size: 12px; color: var(--ui-muted); }
+
+/* Too tight (board SceneBarOverflow): a stack of up to three thumbnails with a count, “Title card +2” under it. */
+.stepbar .stepbar-pile { display: flex; flex-direction: column; align-items: center; gap: 6px; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.stepbar-cards { position: relative; width: 94px; height: 54px; }
+.stepbar-card { position: absolute; left: calc(var(--at) * 7px); top: calc(var(--at) * 4px); width: 80px; height: 45px; border-radius: 8px; overflow: hidden; background: #18181b;
+  box-shadow: 0 0 0 1px var(--ui-border), 0 2px 6px rgb(0 0 0 / .15); }
+.stepbar-card .step-thumb { width: 80px; height: 45px; }
+.stepbar-card .step-thumb > .tv-screen { transform: scale(.0625); }
+.stepbar-count { position: absolute; right: -6px; top: -6px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px;
+  background: var(--step-before); color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 0 0 2px var(--ui-bg, var(--ui-panel)); }
+.stepbar-pile.is-after .stepbar-count { background: var(--step-after); }
+.stepbar-more { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ui-muted); white-space: nowrap; }
+.stepbar-pile[aria-expanded="true"] .stepbar-more svg, .stepbar-chip[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.stepbar-none { font-size: 11px; color: var(--ui-muted); }
+/* Very narrow: each side a chip “Before 3 ▾”, and the scene without its title. */
+.stepbar .stepbar-chip { display: flex; align-items: center; gap: 7px; height: 36px; min-height: 0; padding: 0 10px 0 12px; border: 0; border-radius: 999px; background: var(--ui-panel);
+  box-shadow: inset 0 0 0 1.5px var(--step-before); color: var(--step-before-text); font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.stepbar .stepbar-chip.is-after { box-shadow: inset 0 0 0 1.5px var(--step-after); color: var(--step-after-text); }
+.stepbar-chip > i { width: 7px; height: 7px; border-radius: 50%; background: var(--step-before); }
+.stepbar-chip.is-after > i { background: var(--step-after); }
+.stepbar-chip > b { padding: 1px 6px; border-radius: 6px; background: var(--ui-soft); color: var(--ui-text); font-size: 12px; }
+.stepbar .stepbar-chip[aria-expanded="true"] { background: color-mix(in srgb, var(--step-before) 10%, var(--ui-panel)); }
+.stepbar .stepbar-chip.is-after[aria-expanded="true"] { background: color-mix(in srgb, var(--step-after) 10%, var(--ui-panel)); }
+
+/* A side opened from its stack or chip: its steps in order, growing up from it. */
+.step-side-list { position: absolute; bottom: calc(100% - 6px); z-index: 30; display: flex; flex-direction: column; width: 300px; padding: 6px; border-radius: 14px; background: var(--ui-panel);
+  box-shadow: 0 0 0 1px var(--ui-border), 0 18px 50px rgb(0 0 0 / .25); animation: step-grow var(--ui-dur-pop, 180ms) var(--ui-ease-out, ease-out) both; }
+.step-side-list.is-before { left: 28px; transform-origin: bottom left; }
+.step-side-list.is-after { right: 28px; transform-origin: bottom right; }
+@media (prefers-reduced-motion: reduce) { .step-side-list { animation: none; } }
+.step-side-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 8px; font-size: 13px; font-weight: 650; }
+.step-side-head > i { width: 7px; height: 7px; border-radius: 50%; background: var(--step-before); }
+.step-side-list.is-after .step-side-head > i { background: var(--step-after); }
+.step-side-head > span { flex: 1; }
+.step-side-head > small { font-size: 11px; font-weight: 400; color: var(--ui-muted); }
+.step-side-row { display: flex; align-items: center; gap: 4px; padding: 0 6px 0 0; border-radius: 9px; }
+.step-side-row[data-on], .step-side-row:hover { background: var(--ui-soft); }
+.stepbar .step-side-pick { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: auto; min-height: 0; padding: 5px 6px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.step-side-n { width: 16px; font-size: 11px; font-weight: 700; color: var(--ui-muted); text-align: right; }
+.step-side-thumb { flex: none; width: 64px; height: 36px; border-radius: 6px; overflow: hidden; background: #18181b; box-shadow: 0 0 0 1px var(--ui-border); }
+.step-side-thumb .step-thumb { width: 64px; height: 36px; }
+.step-side-thumb .step-thumb > .tv-screen { transform: scale(.05); }
+.step-side-name { flex: 1; font-size: 13px; font-weight: 500; }
+.step-side-row[data-on] .step-side-name { font-weight: 650; }
+.stepbar .step-side-remove { display: grid; place-items: center; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--ui-danger); opacity: .7; cursor: pointer; }
+.stepbar .step-side-remove:hover { opacity: 1; background: color-mix(in srgb, var(--ui-danger) 10%, transparent); }
+.stepbar .step-side-add { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-height: 0; margin-top: 6px; border: 0; border-radius: 9px; background: none;
+  box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--step-before-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.stepbar .step-side-add.is-after { color: var(--step-after-text); }
+@container stepbar (width < 550px) { .stepbar-row[data-full="550"] > .stepbar-link { display: none; } .stepbar-row[data-full="550"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="550"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="550"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="550"] > .is-full { display: none; } .stepbar-row[data-full="550"] > .is-stack { display: flex; } }
+@container stepbar (width < 600px) { .stepbar-row[data-full="600"] > .stepbar-link { display: none; } .stepbar-row[data-full="600"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="600"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="600"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="600"] > .is-full { display: none; } .stepbar-row[data-full="600"] > .is-stack { display: flex; } }
+@container stepbar (width < 650px) { .stepbar-row[data-full="650"] > .stepbar-link { display: none; } .stepbar-row[data-full="650"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="650"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="650"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="650"] > .is-full { display: none; } .stepbar-row[data-full="650"] > .is-stack { display: flex; } }
+@container stepbar (width < 700px) { .stepbar-row[data-full="700"] > .stepbar-link { display: none; } .stepbar-row[data-full="700"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="700"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="700"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="700"] > .is-full { display: none; } .stepbar-row[data-full="700"] > .is-stack { display: flex; } }
+@container stepbar (width < 750px) { .stepbar-row[data-full="750"] > .stepbar-link { display: none; } .stepbar-row[data-full="750"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="750"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="750"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="750"] > .is-full { display: none; } .stepbar-row[data-full="750"] > .is-stack { display: flex; } }
+@container stepbar (width < 800px) { .stepbar-row[data-full="800"] > .stepbar-link { display: none; } .stepbar-row[data-full="800"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="800"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="800"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="800"] > .is-full { display: none; } .stepbar-row[data-full="800"] > .is-stack { display: flex; } }
+@container stepbar (width < 850px) { .stepbar-row[data-full="850"] > .stepbar-link { display: none; } .stepbar-row[data-full="850"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="850"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="850"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="850"] > .is-full { display: none; } .stepbar-row[data-full="850"] > .is-stack { display: flex; } }
+@container stepbar (width < 900px) { .stepbar-row[data-full="900"] > .stepbar-link { display: none; } .stepbar-row[data-full="900"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="900"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="900"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="900"] > .is-full { display: none; } .stepbar-row[data-full="900"] > .is-stack { display: flex; } }
+@container stepbar (width < 950px) { .stepbar-row[data-full="950"] > .stepbar-link { display: none; } .stepbar-row[data-full="950"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="950"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="950"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="950"] > .is-full { display: none; } .stepbar-row[data-full="950"] > .is-stack { display: flex; } }
+@container stepbar (width < 1000px) { .stepbar-row[data-full="1000"] > .stepbar-link { display: none; } .stepbar-row[data-full="1000"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1000"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1000"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1000"] > .is-full { display: none; } .stepbar-row[data-full="1000"] > .is-stack { display: flex; } }
+@container stepbar (width < 1050px) { .stepbar-row[data-full="1050"] > .stepbar-link { display: none; } .stepbar-row[data-full="1050"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1050"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1050"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1050"] > .is-full { display: none; } .stepbar-row[data-full="1050"] > .is-stack { display: flex; } }
+@container stepbar (width < 1100px) { .stepbar-row[data-full="1100"] > .stepbar-link { display: none; } .stepbar-row[data-full="1100"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1100"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1100"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1100"] > .is-full { display: none; } .stepbar-row[data-full="1100"] > .is-stack { display: flex; } }
+@container stepbar (width < 1150px) { .stepbar-row[data-full="1150"] > .stepbar-link { display: none; } .stepbar-row[data-full="1150"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1150"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1150"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1150"] > .is-full { display: none; } .stepbar-row[data-full="1150"] > .is-stack { display: flex; } }
+@container stepbar (width < 1200px) { .stepbar-row[data-full="1200"] > .stepbar-link { display: none; } .stepbar-row[data-full="1200"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1200"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1200"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1200"] > .is-full { display: none; } .stepbar-row[data-full="1200"] > .is-stack { display: flex; } }
+@container stepbar (width < 1250px) { .stepbar-row[data-full="1250"] > .stepbar-link { display: none; } .stepbar-row[data-full="1250"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1250"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1250"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1250"] > .is-full { display: none; } .stepbar-row[data-full="1250"] > .is-stack { display: flex; } }
+@container stepbar (width < 1300px) { .stepbar-row[data-full="1300"] > .stepbar-link { display: none; } .stepbar-row[data-full="1300"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1300"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1300"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1300"] > .is-full { display: none; } .stepbar-row[data-full="1300"] > .is-stack { display: flex; } }
+@container stepbar (width < 1350px) { .stepbar-row[data-full="1350"] > .stepbar-link { display: none; } .stepbar-row[data-full="1350"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1350"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1350"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1350"] > .is-full { display: none; } .stepbar-row[data-full="1350"] > .is-stack { display: flex; } }
+@container stepbar (width < 1400px) { .stepbar-row[data-full="1400"] > .stepbar-link { display: none; } .stepbar-row[data-full="1400"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1400"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1400"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1400"] > .is-full { display: none; } .stepbar-row[data-full="1400"] > .is-stack { display: flex; } }
+@container stepbar (width < 1450px) { .stepbar-row[data-full="1450"] > .stepbar-link { display: none; } .stepbar-row[data-full="1450"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1450"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1450"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1450"] > .is-full { display: none; } .stepbar-row[data-full="1450"] > .is-stack { display: flex; } }
+@container stepbar (width < 1500px) { .stepbar-row[data-full="1500"] > .stepbar-link { display: none; } .stepbar-row[data-full="1500"] { --th: 46px; gap: 10px; align-items: center; } .stepbar-row[data-full="1500"] .stepbar-scene-name { display: flex; } .stepbar-row[data-full="1500"] :is(.stepbar-scene > .stepbar-label, .stepbar-note, .stepbar-scene-line) { display: none; } .stepbar-row[data-full="1500"] > .is-full { display: none; } .stepbar-row[data-full="1500"] > .is-stack { display: flex; } }
+@container stepbar (width < 550px) { .stepbar-row[data-stack="550"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="550"] > .is-chip { display: flex; } .stepbar-row[data-stack="550"] .stepbar-scene-name, .stepbar-row[data-stack="550"] .stepbar-note, .stepbar-row[data-stack="550"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 600px) { .stepbar-row[data-stack="600"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="600"] > .is-chip { display: flex; } .stepbar-row[data-stack="600"] .stepbar-scene-name, .stepbar-row[data-stack="600"] .stepbar-note, .stepbar-row[data-stack="600"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 650px) { .stepbar-row[data-stack="650"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="650"] > .is-chip { display: flex; } .stepbar-row[data-stack="650"] .stepbar-scene-name, .stepbar-row[data-stack="650"] .stepbar-note, .stepbar-row[data-stack="650"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 700px) { .stepbar-row[data-stack="700"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="700"] > .is-chip { display: flex; } .stepbar-row[data-stack="700"] .stepbar-scene-name, .stepbar-row[data-stack="700"] .stepbar-note, .stepbar-row[data-stack="700"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 750px) { .stepbar-row[data-stack="750"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="750"] > .is-chip { display: flex; } .stepbar-row[data-stack="750"] .stepbar-scene-name, .stepbar-row[data-stack="750"] .stepbar-note, .stepbar-row[data-stack="750"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 800px) { .stepbar-row[data-stack="800"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="800"] > .is-chip { display: flex; } .stepbar-row[data-stack="800"] .stepbar-scene-name, .stepbar-row[data-stack="800"] .stepbar-note, .stepbar-row[data-stack="800"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 850px) { .stepbar-row[data-stack="850"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="850"] > .is-chip { display: flex; } .stepbar-row[data-stack="850"] .stepbar-scene-name, .stepbar-row[data-stack="850"] .stepbar-note, .stepbar-row[data-stack="850"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 900px) { .stepbar-row[data-stack="900"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="900"] > .is-chip { display: flex; } .stepbar-row[data-stack="900"] .stepbar-scene-name, .stepbar-row[data-stack="900"] .stepbar-note, .stepbar-row[data-stack="900"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 950px) { .stepbar-row[data-stack="950"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="950"] > .is-chip { display: flex; } .stepbar-row[data-stack="950"] .stepbar-scene-name, .stepbar-row[data-stack="950"] .stepbar-note, .stepbar-row[data-stack="950"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1000px) { .stepbar-row[data-stack="1000"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1000"] > .is-chip { display: flex; } .stepbar-row[data-stack="1000"] .stepbar-scene-name, .stepbar-row[data-stack="1000"] .stepbar-note, .stepbar-row[data-stack="1000"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1050px) { .stepbar-row[data-stack="1050"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1050"] > .is-chip { display: flex; } .stepbar-row[data-stack="1050"] .stepbar-scene-name, .stepbar-row[data-stack="1050"] .stepbar-note, .stepbar-row[data-stack="1050"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1100px) { .stepbar-row[data-stack="1100"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1100"] > .is-chip { display: flex; } .stepbar-row[data-stack="1100"] .stepbar-scene-name, .stepbar-row[data-stack="1100"] .stepbar-note, .stepbar-row[data-stack="1100"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1150px) { .stepbar-row[data-stack="1150"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1150"] > .is-chip { display: flex; } .stepbar-row[data-stack="1150"] .stepbar-scene-name, .stepbar-row[data-stack="1150"] .stepbar-note, .stepbar-row[data-stack="1150"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1200px) { .stepbar-row[data-stack="1200"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1200"] > .is-chip { display: flex; } .stepbar-row[data-stack="1200"] .stepbar-scene-name, .stepbar-row[data-stack="1200"] .stepbar-note, .stepbar-row[data-stack="1200"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1250px) { .stepbar-row[data-stack="1250"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1250"] > .is-chip { display: flex; } .stepbar-row[data-stack="1250"] .stepbar-scene-name, .stepbar-row[data-stack="1250"] .stepbar-note, .stepbar-row[data-stack="1250"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1300px) { .stepbar-row[data-stack="1300"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1300"] > .is-chip { display: flex; } .stepbar-row[data-stack="1300"] .stepbar-scene-name, .stepbar-row[data-stack="1300"] .stepbar-note, .stepbar-row[data-stack="1300"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1350px) { .stepbar-row[data-stack="1350"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1350"] > .is-chip { display: flex; } .stepbar-row[data-stack="1350"] .stepbar-scene-name, .stepbar-row[data-stack="1350"] .stepbar-note, .stepbar-row[data-stack="1350"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1400px) { .stepbar-row[data-stack="1400"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1400"] > .is-chip { display: flex; } .stepbar-row[data-stack="1400"] .stepbar-scene-name, .stepbar-row[data-stack="1400"] .stepbar-note, .stepbar-row[data-stack="1400"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1450px) { .stepbar-row[data-stack="1450"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1450"] > .is-chip { display: flex; } .stepbar-row[data-stack="1450"] .stepbar-scene-name, .stepbar-row[data-stack="1450"] .stepbar-note, .stepbar-row[data-stack="1450"] .stepbar-scene > .stepbar-label { display: none; } }
+@container stepbar (width < 1500px) { .stepbar-row[data-stack="1500"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1500"] > .is-chip { display: flex; } .stepbar-row[data-stack="1500"] .stepbar-scene-name, .stepbar-row[data-stack="1500"] .stepbar-note, .stepbar-row[data-stack="1500"] .stepbar-scene > .stepbar-label { display: none; } }

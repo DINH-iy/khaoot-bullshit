@@ -12,7 +12,7 @@ type T = (key: TextKeyOf<'scene-steps'>, values?: Record<string, string | number
 
 /** A step's line in the panel (board ST_editor). */
 const about = (t: T, step: StepKey) => t(step.name === 'title' ? 'aboutTitle' : step.name === 'explain' ? 'aboutExplain' : step.name === 'scores' ? (step.side === 'before' ? 'aboutFirst' : 'aboutScores')
-  : step.name === 'right' ? 'aboutRight' : step.name === 'points' ? 'aboutPoints' : 'aboutLeader');
+  : step.name === 'right' ? 'aboutRight' : step.name === 'points' ? 'aboutPoints' : step.name === 'custom' ? 'aboutCustom' : 'aboutLeader');
 
 /** What the title card says by default: the scene's kind (Quiz, Challenge…), as the room shows it. */
 export const titleDefault = (definition: Definition, stage: Stage) => cardText(definition, { key: '\u0000step', stages: [stage] }).label;
@@ -22,8 +22,9 @@ export const titleDefault = (definition: Definition, stage: Stage) => cardText(d
  * uses (the intro's before the question, the Results look after the reveal) and, at the bottom, Use in other scenes… and
  * the red Remove step.
  */
-export function StepPanel({ definition, node, stage, step, edit, remove, useElsewhere, readOnly, phone = false }: {
+export function StepPanel({ definition, node, stage, step, edit, remove, useElsewhere, readOnly, phone = false, addText, addPicture }: {
   definition: Definition; node: Node; stage: Stage; step: StepKey; edit: (next: Stage, field: string) => void; remove: () => void;
+  /** The author's own step: a text box, or a picture from the library, on its slide (undefined: it is full). */ addText?: (() => void) | undefined; addPicture?: (() => void) | undefined;
   useElsewhere: () => void; readOnly: boolean;
   /** On a phone (board ST_editor, Phone · step selected): the step's name with a red trash button, then its settings only. */ phone?: boolean;
 }) {
@@ -49,6 +50,10 @@ export function StepPanel({ definition, node, stage, step, edit, remove, useElse
         <label>{t('lineUnder')}<input type="text" maxLength={120} disabled={readOnly} value={title.line ?? ''} placeholder={t('lineUnderPlaceholder')}
           onChange={event => edit(withSettings(stage, step, { line: event.target.value.trim() ? event.target.value : undefined }), 'step-title-line')} /></label>
       </>}
+      {step.name === 'custom' && !readOnly && <div className="step-custom-add">
+        <button type="button" className="small-button with-icon" disabled={!addText} onClick={addText}><Icon name="type" size={14} />{t('addText')}</button>
+        <button type="button" className="small-button with-icon" disabled={!addPicture} onClick={addPicture}><Icon name="image" size={14} />{t('addPicture')}</button>
+      </div>}
       {step.name === 'right' && <>
         <div className="step-field"><span className="step-field-label" id="step-order">{t('order')}</span>
           <div className="segmented step-order" role="group" aria-labelledby="step-order">

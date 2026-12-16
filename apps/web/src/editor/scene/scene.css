@@ -97,13 +97,16 @@
 
 /* The panel's tabs (boards SceneType*): Content · Points · Players & time · Music · Notes; a line under the chosen one. */
 .scene-editor .stage-fields { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-.panel-tabs { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; margin: 0 -16px; padding: 0 8px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); }
+.panel-tabs { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: nowrap; margin: 0 -16px; padding: 0 8px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); }
 .panel-tabs::-webkit-scrollbar, .part-tabs::-webkit-scrollbar { display: none; }
-.editor .scene-editor .scene-props .panel-tabs [role=tab] { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 42px; min-height: 0; min-width: 36px; justify-content: center; padding: 0 9px; border: 0; border-radius: 0; background: none; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
+.editor .scene-editor .scene-props .panel-tabs [role=tab] { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 42px; min-height: 0; min-width: 32px; justify-content: center; padding: 0 8px; border: 0; border-radius: 0; background: none; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; cursor: pointer; }
 .editor .scene-editor .scene-props .panel-tabs [role=tab]:hover { color: var(--ui-text); }
 .editor .scene-editor .scene-props .panel-tabs [role=tab][aria-selected="true"] { color: var(--ui-text); }
-.panel-tabs [role=tab][aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ui-text); }
+.panel-tabs [role=tab][aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; border-radius: 2px; background: var(--ui-text); }
 .editor .scene-editor .scene-props .panel-tabs [role=tab]:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: -3px; border-radius: 6px; }
+/* The open tab takes the room the icons leave and shortens its name to it. */
+.editor .scene-editor .scene-props .panel-tabs [role=tab][aria-selected="true"] { flex: 0 1 auto; min-width: 32px; overflow: hidden; }
+.panel-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .panel-tab-body { display: flex; flex-direction: column; gap: 16px; padding: 18px 0 8px; min-width: 0; }
 .panel-tab-body > * { margin: 0; }
 .panel-summary { font: 400 .75rem/1.45 var(--ui-font); color: var(--ui-muted); }
@@ -490,6 +493,8 @@
 .tv-screen[data-question] .composition-copy { gap: calc(22 * var(--qu)); justify-items: center; }
 .tv-screen[data-question] .composition-copy > :is(.canvas-box-frame:has(> .canvas-main-text), .canvas-main-text) { width: min(100%, calc(1100 * var(--qu))); }
 .scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text:not([data-fixed]) { max-height: calc(160 * var(--qu)); }
+/* Placed by hand it grows with its text, as the room's placed question does (owner, 16 Dec 2026: the frame stayed two lines high). */
+.scene-canvas .tv-screen .scene-positioned-text-box .canvas-text-box.canvas-main-text:not([data-fixed]) { max-height: none; }
 .scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text { --slide-text-weight: 800;
   font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); line-height: 1.15; }
 /* A fitted text's parts all take the box's size (the fitted scale is on the box only). */
@@ -804,7 +809,69 @@
 .scene-stage .tv-screen .canvas-moment .r-tile > .answer-mark { flex: none; display: grid; place-items: center; font-size: calc(20 * var(--qf)); }
 
 /* A scene's steps in the scene list: a dot per step before and after, the scene itself the bigger dot between. */
-.scene-editor .row-steps { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 5px; border-radius: 5px; background: var(--ui-soft); }
-.scene-editor .row-steps > i { width: 4px; height: 4px; border-radius: 50%; background: var(--ui-accent-text); opacity: .7; }
-.scene-editor .row-steps > b { width: 7px; height: 7px; margin: 0 1px; border-radius: 50%; background: var(--ui-accent-text); }
-.scene-editor.rail .row-steps { display: none; }
+
+/* The scene list's small roadmap (board SceneRoadmap, owner 16 Dec 2026): a dot per step, purple above the icon for the
+   steps before, pink below for the steps after; the selected scene opens into its steps on one line through its icon. */
+.scene-editor { --road-before: light-dark(#6d4fe0, #9f8bff); --road-after: light-dark(#db2777, #f472b6); }
+.scene-editor .row-station { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; align-self: stretch; }
+.scene-editor .row-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; }
+.scene-editor .row-dot.is-before { background: var(--road-before); }
+.scene-editor .row-dot.is-after { background: var(--road-after); }
+.scene-editor .row-station[data-up]::before, .scene-editor .row-station[data-down]::after { content: ''; position: absolute; left: calc(50% - 1px); width: 2px; height: calc(50% - 14px); opacity: .5; }
+.scene-editor .row-station[data-up]::before { top: -6px; height: calc(50% - 8px); background: var(--road-before); }
+.scene-editor .row-station[data-down]::after { bottom: -6px; height: calc(50% - 8px); background: var(--road-after); }
+.scene-editor .row-text small { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.scene-editor .row-kind { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scene-editor .row-step-count { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; border-radius: 6px; background: var(--ui-soft); font-size: 11px; font-weight: 600; color: var(--ui-muted); }
+.scene-editor .row-road-chevron { flex: none; display: grid; place-items: center; width: 20px; color: var(--ui-muted); transition: transform 200ms var(--ui-ease-out, cubic-bezier(.2,.8,.2,1)); }
+.scene-editor .row-road-chevron[data-open] { transform: rotate(90deg); }
+.scene-editor .scene-road-scene { position: relative; }
+.scene-editor .row-road-toggle { position: absolute; top: 50%; right: 6px; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 7px; background: none; translate: 0 -50%; cursor: pointer; }
+.scene-editor .row-road-toggle:hover { background: color-mix(in srgb, var(--ui-text) 8%, transparent); }
+.scene-editor .row-road-toggle:focus-visible { outline: 2px solid var(--ui-accent); }
+/* While one of its steps is chosen, the scene's own row is a lighter selection. */
+.editor .scene-editor .scene-road-scene.is-open:has(~ .scene-road-item .scene-road-step[aria-pressed="true"]) .scene-row.current,
+.editor .scene-editor .scene-road-item:has(.scene-road-step[aria-pressed="true"]) ~ .scene-road-scene .scene-row.current { background: color-mix(in srgb, var(--ui-accent-soft) 55%, transparent) !important; }
+/* A step of the open scene: a node on the line, its icon, its name and its side. */
+.scene-editor .scene-road-step { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; min-height: 0; padding-block: 0; padding-right: 8px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted);
+  font: 500 13px/1.2 var(--ui-font); text-align: left; cursor: pointer; animation: road-open 200ms var(--ui-ease-out, cubic-bezier(.2,.8,.2,1)) both; }
+.scene-editor .scene-road-step:hover { background: var(--ui-hover); }
+.scene-editor .scene-road-step[aria-pressed="true"] { background: var(--ui-accent-soft); color: var(--ui-text); font-weight: 650; }
+@keyframes road-open { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .scene-editor .scene-road-step { animation: none; } }
+.scene-editor .scene-road-rail { position: relative; flex: none; align-self: stretch; width: 28px; }
+.scene-editor .scene-road-rail::before { content: ''; position: absolute; left: 13px; top: -2px; bottom: -2px; width: 2px; opacity: .5; }
+.scene-road-item.is-before .scene-road-rail::before { background: var(--road-before); }
+.scene-road-item.is-after .scene-road-rail::before { background: var(--road-after); }
+.scene-road-step[data-first] .scene-road-rail::before { top: 50%; }
+.scene-road-step[data-last] .scene-road-rail::before { bottom: 50%; }
+.scene-editor .scene-road-node { position: absolute; left: 10px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--ui-chrome, var(--ui-panel)); box-shadow: 0 0 0 2px var(--road-before); }
+.scene-road-item.is-after .scene-road-node { box-shadow: 0 0 0 2px var(--road-after); }
+.scene-road-step[aria-pressed="true"] .scene-road-node { background: var(--road-before); box-shadow: 0 0 0 2px var(--road-before), 0 0 0 4px color-mix(in srgb, var(--road-before) 25%, transparent); }
+.scene-road-item.is-after .scene-road-step[aria-pressed="true"] .scene-road-node { background: var(--road-after); box-shadow: 0 0 0 2px var(--road-after), 0 0 0 4px color-mix(in srgb, var(--road-after) 25%, transparent); }
+.scene-editor .scene-road-icon { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: var(--road-before); }
+.scene-road-item.is-after .scene-road-icon { color: var(--road-after); }
+.scene-editor .scene-road-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scene-editor .scene-road-tag { flex: none; font-size: 11px; font-weight: 400; color: var(--ui-muted); }
+/* Hovering the dots: which steps, in order (a dark bubble beside the row). */
+.scene-road-tip { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 6px; width: 210px; padding: 10px 12px; border-radius: 10px; background: var(--ui-text); color: var(--ui-panel);
+  box-shadow: 0 12px 30px rgb(0 0 0 / .3); translate: 0 -24px; pointer-events: none; animation: road-tip 160ms ease-out both; }
+.scene-road-tip::before { content: ''; position: absolute; left: -5px; top: 18px; width: 10px; height: 10px; border-radius: 2px; background: inherit; rotate: 45deg; }
+.scene-road-tip > strong { font-size: 12px; font-weight: 700; }
+.scene-road-tip > span { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+.scene-road-tip > span > i { width: 6px; height: 6px; border-radius: 50%; background: var(--road-before); }
+.scene-road-tip > span.is-after > i { background: var(--road-after); }
+.scene-road-tip > span > small { margin-left: auto; font-size: 12px; opacity: .6; }
+@keyframes road-tip { from { opacity: 0; transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) { .scene-road-tip { animation: none; } }
+/* The list's foot: which colour is which side. */
+.scene-road-legend { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; margin: auto 0 0; padding: 10px 14px 12px 60px; background: var(--ui-chrome, var(--ui-panel)); border-top: 1px solid var(--ui-border); font-size: 12px; color: var(--ui-muted); }
+.scene-road-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.scene-road-legend i { width: 6px; height: 6px; border-radius: 50%; background: var(--road-before); }
+.scene-road-legend .is-after i { background: var(--road-after); }
+/* Folded to a rail: only the dots. */
+.editor .scene-editor.rail .scene-row.has-steps { height: auto; padding-block: 6px !important; }
+.scene-editor.rail .row-station { gap: 3px; }
+/* The scene list as a strip (narrow windows) keeps the dots, without the open roadmap. */
+@media (max-width: 1000px) { .scene-editor:not(.on-phone) :is(.scene-road-item, .row-road-toggle, .row-road-chevron, .scene-road-legend) { display: none; }
+  .editor .scene-editor:not(.on-phone) .scene-track .scene-row.has-steps { height: auto; min-height: 44px; } }

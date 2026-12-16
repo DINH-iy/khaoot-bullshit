@@ -66,7 +66,7 @@ import { useSiteThemeState } from '../presentation/site-look.js';
 import { LeaveRoom } from '../room-extras/leave-room.js';
 import { AnswerOptionLabel, PlaceholderFillContext, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../presentation/scene-text.js';
 import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
-import { SlideTimer } from '../presentation/slide-timer.js';
+import { SlideChip, SlideTimer } from '../presentation/slide-timer.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
 import { MediaHostControls, StageMedia, StageYouTube, ZoomEyes, type MediaCommand, type MediaReport } from './stage-media.js';
@@ -654,6 +654,9 @@ export function RoomScreen() {
           {...(stage.info ? {} : { as: 'h2' as const, id: 'stage-heading' })} after={captainsLine} />}
       </SlideTextLayer>}
       {timerPlacement && <SlideTimer placement={timerPlacement} timerRef={timerRef}><StageTimer stage={stage} remaining={remaining} /></SlideTimer>}
+      {/* How the scene scores (owner, 15 Dec 2026), where the author put it or at the bottom middle: always on the screen
+          (16 Dec 2026). A challenge has it in its own strip. */}
+      {boardScreen && stage.kind !== 'challenge' && !stage.revealed && stage.scoreChip && <SlideChip placement={stage.chipPlacement}><ScoreChips chip={stage.scoreChip} /></SlideChip>}
       {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
         <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
       {/* A Round scene in the standard graphic: the round's intro is the whole scene. */}
@@ -705,8 +708,6 @@ export function RoomScreen() {
       {!forming && !explaining && <><div ref={answersRef} className="answers-slot">{quietHead && captainRound(stage) && <TeamBanner stage={stage} players={state.players} selfId={state.selfPlayerId} />}{role !== 'player' && stage.input?.kind === 'number' && !stage.revealed && <NumberScreen input={stage.input} />}{role !== 'player' && stage.input && stage.input.kind !== 'text' && stage.input.kind !== 'media' && stage.input.kind !== 'number' && !stage.revealed && <OptionsBoard input={stage.input} route={stage.kind === 'route'} counts={stage.route?.counts ?? null} fit={Boolean(question)} />}
       {boardScreen && stage.input?.kind === 'order' && <p className="q-seats-hint">{r('orderHint')}</p>}
       {boardScreen && stage.input?.kind === 'number' && <p className="q-seats-hint">{translate('question', 'screenNumberHint')}</p>}
-      {/* How the scene scores (owner, 15 Dec 2026), under the answers; a challenge has it in its own strip. */}
-      {boardScreen && stage.kind !== 'challenge' && stage.kind !== 'vote' && !stage.revealed && <ScoreChips chip={stage.scoreChip} />}
       {boardScreen && stage.input && ['text', 'media', 'drawing'].includes(stage.input.kind) && <AnsweredSeats stage={stage} players={state.players} hint={r(stage.input.kind === 'text' ? 'writeHint' : stage.input.kind === 'drawing' ? 'drawHint' : 'uploadHint')} />}
       {question && stage.kind === 'challenge' && <ChallengeCard stage={stage} screen={screenLike} />}
       {question && stage.kind === 'challenge' && stage.hostClock && (screenLike || role === 'player') && <ChallengeClock stage={stage} remaining={remaining} screen={screenLike} />}
@@ -721,7 +722,7 @@ export function RoomScreen() {
         : role === 'player' ? <AboutPlayerPhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
           canGuess={!state.view.ownSubmission && stage.status === 'ACTIVE' && running && !timeUp} /> : null}</div>}
       {stage.kind === 'vote' && !stage.revealed && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
-        onVote={value => command('submission.submit', { stageRunId: stage.id, value })} />{boardScreen && <p className="q-seats-hint">{translate('social', 'screenVoteHint')}</p>}{boardScreen && <ScoreChips chip={stage.scoreChip} />}</div>}
+        onVote={value => command('submission.submit', { stageRunId: stage.id, value })} />{boardScreen && <p className="q-seats-hint">{translate('social', 'screenVoteHint')}</p>}</div>}
       {/* Phones see the count in the top bar (x/y); the host and the shared screen keep the line. */}
       {stage.kind !== 'challenge' && stage.kind !== 'route' && stage.kind !== 'duel' && role !== 'player' && !showOnly && !stage.revealed && !boardScreen && !mgScreen && <p className="progress-line">{t(stage.kind === 'vote' ? 'progress.voted' : 'progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}{stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}</p>}
       {host && !hostLayout && stage.kind === 'challenge' && stage.status === 'CLOSED' && !stage.revealed && running && <JudgePanel state={state} stage={stage} disabled={disabled} send={command} />}

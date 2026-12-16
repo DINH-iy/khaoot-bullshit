@@ -67,6 +67,10 @@ export function installTextFitting(root: HTMLElement = document.body) {
   const sizes = new WeakMap<HTMLElement, string>();
   const dirty = new Set<HTMLElement>();
   let frame = 0;
+  // A box's own style holds its size (`--box-scale`, a font): a change there is fitted again, but not the `--fit` this
+  // file writes into the same attribute (owner, 16 Dec 2026: a text made larger kept running out of its box).
+  const ownStyles = new WeakMap<HTMLElement, string>();
+  const ownStyle = (box: HTMLElement) => (box.getAttribute('style') ?? '').replace(/--fit:\s*[^;]*;?/, '').trim();
   const flush = () => {
     if (frame) { cancelAnimationFrame(frame); frame = 0; }
     // A box of a group is fitted with the whole group: each finds its own size, then they all take the smallest.
@@ -85,7 +89,7 @@ export function installTextFitting(root: HTMLElement = document.body) {
       const smallest = Math.min(...members.map(box => scales.get(box)!));
       for (const box of members) if (scales.get(box)! > smallest) box.style.setProperty('--fit', String(Math.round(smallest * 1000) / 1000));
     }
-    for (const box of boxes) if (box.isConnected) sizes.set(box, sizeOf(box));
+    for (const box of boxes) if (box.isConnected) { sizes.set(box, sizeOf(box)); ownStyles.set(box, ownStyle(box)); }
   };
   // Size changes are fitted on the next frame: fitting inside the observer's own callback can resize again.
   const resize = new ResizeObserver(entries => {
@@ -109,12 +113,18 @@ export function installTextFitting(root: HTMLElement = document.body) {
   // text running out of its box. Only attributes this file does not write are watched, so fitting never loops.
   const mutations = new MutationObserver(records => {
     for (const record of records) {
+      if (record.attributeName === 'style') {
+        const box = record.target as HTMLElement;
+        if (!box.hasAttribute?.('data-fit-text')) { const owner = box.closest?.<HTMLElement>('[data-fit-text]'); if (owner) add(owner); continue; }
+        const now = ownStyle(box); if (ownStyles.get(box) === now) continue;
+        ownStyles.set(box, now); add(box); continue;
+      }
       scan(record.target);
       record.addedNodes.forEach(scan);
     }
     flush();
   });
-  mutations.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-text', 'data-fit-text', 'data-fit-same', 'value'] });
+  mutations.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-text', 'data-fit-text', 'data-fit-same', 'value', 'style'] });
   scan(root); flush();
   const refitAll = () => { root.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(add); flush(); };
   document.fonts?.addEventListener?.('loadingdone', refitAll);

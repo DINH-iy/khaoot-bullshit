@@ -25,6 +25,8 @@ export function placeableItems(stage: Stage): CanvasItem[] {
   const media = stage['media'] as { kind?: string } | undefined;
   // A round graphic: its parts instead of the title and text (which are parts of it).
   if (usesRoundGraphic(stage)) return [...shownRoundParts(stage).map(part => `round:${part}` as const), ...sceneTextBoxes(stage).map(box => `box:${box.key}` as const), ...sceneSlideImages(stage).map(image => `image:${image.key}` as const)];
+  // The author's own step (steps/custom-step.ts): only its boxes and pictures.
+  if (stage['customStep'] === true) return [...sceneTextBoxes(stage).map(box => `box:${box.key}` as const), ...sceneSlideImages(stage).map(image => `image:${image.key}` as const)];
   return [
     ...(stage.kind === 'info' ? ['titleStyle' as const] : []),
     ...(stage.kind !== 'minigame' ? ['promptStyle' as const] : []),

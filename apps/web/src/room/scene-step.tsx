@@ -8,6 +8,8 @@ import { GameCover } from '../presentation/game-cover.js';
 import { formatPoints } from './results.js';
 import { roundText } from './question-stage.js';
 import { quizReveal } from './reveal-stage.js';
+import { SlideImages } from '../presentation/slide-images.js';
+import { SlideTextLayer } from '../presentation/scene-text.js';
 import './scene-step.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -41,13 +43,18 @@ function kindIcon(stage: Stage): IconName {
 }
 
 /** Every step of the scene in order, the question and the reveal in between (the host's list and the step dots). */
-export type SceneMoment = 'title' | 'first' | 'explain' | 'question' | 'reveal' | 'right' | 'points' | 'scores' | 'leader';
+// `customBefore`, `customAfter`: the author's own step on that side (owner, 16 Dec 2026).
+export type SceneMoment = 'title' | 'first' | 'customBefore' | 'explain' | 'question' | 'reveal' | 'right' | 'points' | 'scores' | 'leader' | 'customAfter';
+/** The moment of a step: the scoreboard before is “first”, the author's own step is named by its side. */
+export const momentOf = (side: 'before' | 'after', name: string): SceneMoment =>
+  (name === 'custom' ? (side === 'before' ? 'customBefore' : 'customAfter') : side === 'before' && name === 'scores' ? 'first' : name) as SceneMoment;
+export const BEFORE_MOMENTS: SceneMoment[] = ['title', 'first', 'customBefore', 'explain'];
 export function sceneMoments(stage: Stage): { moments: SceneMoment[]; now: SceneMoment } | null {
   const steps = stage.sceneSteps; if (!steps) return null;
-  const before = steps.before.map(name => (name === 'scores' ? 'first' : name) as SceneMoment);
-  const moments: SceneMoment[] = [...before, 'question', 'reveal', ...steps.after];
+  const before = steps.before.map(name => momentOf('before', name));
+  const moments: SceneMoment[] = [...before, 'question', 'reveal', ...steps.after.map(name => momentOf('after', name))];
   const step = stage.step;
-  const now: SceneMoment = step ? (step.side === 'before' ? (step.name === 'scores' ? 'first' : step.name) : step.name) as SceneMoment
+  const now: SceneMoment = step ? momentOf(step.side, step.name)
     : stage.explain && !stage.explain.auto && steps.before.includes('explain') ? 'explain' : stage.revealed ? 'reveal' : 'question';
   return { moments, now };
 }
@@ -56,8 +63,8 @@ export function sceneMoments(stage: Stage): { moments: SceneMoment[]; now: Scene
 export function StepChips({ stage, screen, fallback, sideOnly = false }: { stage: Stage; screen: boolean; fallback: string; sideOnly?: boolean }) {
   const t = useTexts('scene-step');
   const at = sceneMoments(stage); if (!at) return null;
-  const before = ['title', 'first', 'explain'].includes(at.now);
-  const side = at.moments.filter(moment => (['title', 'first', 'explain'].includes(moment)) === before && moment !== 'question' && moment !== 'reveal');
+  const before = BEFORE_MOMENTS.includes(at.now);
+  const side = at.moments.filter(moment => BEFORE_MOMENTS.includes(moment) === before && moment !== 'question' && moment !== 'reveal');
   const index = side.indexOf(at.now);
   const chip = roundText(stage) ?? fallback;
   const label = t(before ? 'beforeSide' : 'afterSide');
@@ -125,11 +132,14 @@ export function SceneStepCard({ state, stage, step, screen, backdrop }: { state:
   const t = useTexts('scene-step') as T;
   const player = (id: string) => state.players.find(entry => entry.id === id);
   const self = state.role === 'player' ? state.selfPlayerId : null;
-  const name = step.side === 'before' && step.name === 'scores' ? 'first' : step.name;
+  const name = momentOf(step.side, step.name);
   const content = screen ? <ScreenStep state={state} stage={stage} step={step} name={name} t={t} player={player} />
     : <PhoneStep state={state} stage={stage} step={step} name={name} t={t} player={player} self={self} />;
-  return <section className={`stage-card step-card st st-${name}${screen ? ' is-screen' : ' is-phone'}`} aria-labelledby="step-heading">
+  const custom = name === 'customBefore' || name === 'customAfter';
+  return <section className={`stage-card step-card st st-${custom ? 'custom' : name}${screen ? ' is-screen' : ' is-phone'}`} aria-labelledby="step-heading">
     {backdrop}
+    {/* The author's own step: their pictures and text boxes, placed on the screen as on the editor's canvas. */}
+    {custom && screen && <><SlideImages images={step.custom?.slideImages} /><SlideTextLayer boxes={step.custom?.textBoxes} /></>}
     <StepChips stage={stage} screen={screen} fallback={state.view.title} />
     <div className="st-body" key={name}>{content}</div>
   </section>;
@@ -153,6 +163,8 @@ export function titleLine(kind: string, input: string | undefined, timerMs: numb
 }
 
 function ScreenStep({ state, stage, step, name, t, player }: StepProps) {
+  // The author's own step is its pictures and text boxes (on the card itself); a heading for screen readers.
+  if (name === 'customBefore' || name === 'customAfter') return <h2 id="step-heading" className="visually-hidden">{customHeading(step, t)}</h2>;
   if (name === 'title') {
     const { where, big, line, minigame } = titleLines(stage, step, t);
     return <div className="st-title st-in">
@@ -275,7 +287,15 @@ function placeCard(state: RoomSnapshot, self: string | null | undefined, player:
   return <MeCard icon="list-ordered" tone="accent" big={t('youreNth', { place: ordinal(place) })} small={small} />;
 }
 
+/** The author's own step in words: its first text, or “Look at the screen”. */
+const customHeading = (step: Step, t: T) => step.custom?.textBoxes?.map(box => box.text.trim()).find(Boolean) ?? t('lookUp');
+
 function PhoneStep({ state, stage, step, name, t, player, self }: StepProps & { self: string | null | undefined }) {
+  if (name === 'customBefore' || name === 'customAfter') return <div className="st-title st-in">
+    <span className="st-kind st-pop"><Icon name="monitor" size={44} /></span>
+    <h2 id="step-heading" className="st-hd st-big is-long">{customHeading(step, t)}</h2>
+    <span className="st-line">{t('lookUp')}</span>
+  </div>;
   if (name === 'title') {
     const { where, big, minigame } = titleLines(stage, step, t);
     return <div className="st-title st-in">

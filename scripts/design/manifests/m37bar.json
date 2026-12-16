@@ -1,0 +1,628 @@
+[
+ {
+  "board": "SceneBarBoard",
+  "name": "bar-empty",
+  "frame": [
+   0,
+   34,
+   900,
+   190
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:190px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:20px;width:860px;z-index:99999;margin:0;padding:0;top:18px'; })()",
+   "wait:300"
+  ]
+ },
+ {
+  "board": "SceneBarBoard",
+  "name": "bar-some",
+  "frame": [
+   960,
+   34,
+   900,
+   190
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:190px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:20px;width:860px;z-index:99999;margin:0;padding:0;top:18px'; })()",
+   "wait:300"
+  ]
+ },
+ {
+  "board": "SceneBarBoard",
+  "name": "bar-sel",
+  "frame": [
+   0,
+   298,
+   900,
+   190
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "click:Who got it right",
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:190px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:20px;width:860px;z-index:99999;margin:0;padding:0;top:18px'; })()",
+   "wait:300"
+  ]
+ },
+ {
+  "board": "SceneBarBoard",
+  "name": "bar-all",
+  "frame": [
+   960,
+   298,
+   900,
+   190
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:190px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:20px;width:860px;z-index:99999;margin:0;padding:0;top:18px'; })()",
+   "wait:300"
+  ]
+ },
+ {
+  "board": "SceneBarBoard",
+  "name": "bar-dark",
+  "frame": [
+   0,
+   562,
+   900,
+   190
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:190px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:20px;width:860px;z-index:99999;margin:0;padding:0;top:18px'; })()",
+   "wait:300"
+  ],
+  "dark": true
+ },
+ {
+  "board": "SceneBarBoard",
+  "name": "bar-dark-one",
+  "frame": [
+   960,
+   562,
+   900,
+   190
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:190px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:20px;width:860px;z-index:99999;margin:0;padding:0;top:18px'; })()",
+   "wait:300"
+  ],
+  "dark": true
+ },
+ {
+  "board": "SceneBarOverflow",
+  "name": "ov-stack",
+  "frame": [
+   0,
+   36,
+   640,
+   190
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:640px;height:190px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:12px;width:616px;z-index:99999;margin:0;padding:0;bottom:calc(100vh - 190px + 30px)'; })()",
+   "wait:300",
+   "wait:400",
+   "wait:400"
+  ]
+ },
+ {
+  "board": "SceneBarOverflow",
+  "name": "ov-open",
+  "frame": [
+   700,
+   36,
+   640,
+   420
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:640px;height:420px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:12px;width:616px;z-index:99999;margin:0;padding:0;bottom:calc(100vh - 420px + 30px)'; })()",
+   "wait:300",
+   "wait:400",
+   "css:.stepbar-pile.is-after",
+   "wait:400"
+  ]
+ },
+ {
+  "board": "SceneBarOverflow",
+  "name": "ov-chips",
+  "frame": [
+   1400,
+   36,
+   440,
+   150
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:440px;height:150px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:12px;width:416px;z-index:99999;margin:0;padding:0;bottom:calc(100vh - 150px + 20px)'; })()",
+   "wait:300",
+   "wait:400",
+   "wait:400"
+  ]
+ },
+ {
+  "board": "SceneBarOverflow",
+  "name": "ov-dark-open",
+  "frame": [
+   1900,
+   36,
+   440,
+   420
+  ],
+  "on": "made",
+  "scene": 1,
+  "viewport": [
+   1680,
+   1000
+  ],
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "theme": {
+     "preset": "studio"
+    },
+    "scenes": [
+     {
+      "id": "opening",
+      "type": "intro",
+      "title": "Opening"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which year?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982",
+      "seconds": 20,
+      "screens": {
+       "results": {
+        "graphic": "birthday"
+       }
+      },
+      "before": {
+       "title": true,
+       "scores": true
+      },
+      "explain": "Pick the right year.",
+      "after": {
+       "right": true,
+       "points": true,
+       "scores": true,
+       "leader": true
+      }
+     }
+    ]
+   }
+  },
+  "do": [
+   "eval:(() => { const bar = document.querySelector('.stepbar'); const f = document.createElement('div'); f.style.cssText = 'position:fixed;left:0;top:0;width:440px;height:420px;z-index:99998;background-color:light-dark(#F4F4F5,#131316);background-image:radial-gradient(light-dark(#DCDCE1,#26262C) 1px, transparent 1px);background-size:20px 20px'; document.body.append(f); bar.style.cssText = 'position:fixed;left:12px;width:416px;z-index:99999;margin:0;padding:0;bottom:calc(100vh - 420px + 30px)'; })()",
+   "wait:300",
+   "wait:400",
+   "css:.stepbar-chip.is-after",
+   "wait:400"
+  ],
+  "dark": true
+ }
+]

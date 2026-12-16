@@ -25,9 +25,13 @@ export function measureAnswerPlacement(preview: HTMLElement | null, key: string)
   return element ? measureAnswer(element)?.position : undefined;
 }
 
-export function AnswerOptionHandles({ option, index, selected, select, change, accent, children }: {
-  option: AnswerOption; index: number; selected: boolean; select: () => void;
-  change: (placement: AnswerPlacement) => void; accent: string; children: ReactNode;
+export function AnswerOptionHandles({ option, index, selected, select, change, accent, group = [], changeGroup, children }: {
+  option: AnswerOption; index: number; selected: boolean;
+  /** `add`: Alt-click (owner, 16 Dec 2026): this answer joins the selection, or leaves it. */
+  select: (add?: boolean) => void;
+  change: (placement: AnswerPlacement) => void; accent: string;
+  /** The other answers selected with this one: they move along with it, as one. */
+  group?: readonly string[]; changeGroup?: (placement: AnswerPlacement, dx: number, dy: number) => void; children: ReactNode;
 }) {
   const t = useTexts('answer-placement');
   const frame = useRef<HTMLLIElement>(null);
@@ -54,6 +58,12 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
 
     const radians = rotation * Math.PI / 180;
     const around = action === 'move' && layer ? snapContext(element, layer) : undefined;
+    // The others of a selection move by as much as this one; shown by shifting them while the drag lasts.
+    const others = action === 'move' && changeGroup ? group.filter(key => key !== option.key).flatMap(key => {
+      const other = slide.querySelector<HTMLElement>(`[data-canvas-answer-key="${CSS.escape(key)}"]`);
+      return other ? [{ key, element: other }] : [];
+    }) : [];
+    const shiftOthers = (dx: number, dy: number) => others.forEach(({ element: other }) => { other.style.translate = dx || dy ? `${dx * board.width / 100}px ${dy * board.height / 100}px` : ''; });
     const position = (point: CanvasPoint): AnswerPlacement => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
@@ -67,9 +77,13 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
       return { ...initial, width: slidePercent(initial.width + 200 * localX / board.width, MIN_ANSWER_WIDTH_PERCENT),
         height: slidePercent(initial.height + 200 * localY / board.height, MIN_ANSWER_HEIGHT_PERCENT) };
     };
-    return { update: (point: CanvasPoint) => setPreview(position(point)),
-      commit: (point: CanvasPoint) => { const result = position(point); showSnapGuides(undefined); setPreview(undefined); commit(slide, action, result); },
-      cancel: () => { showSnapGuides(undefined); setPreview(undefined); } };
+    return { update: (point: CanvasPoint) => { const result = position(point); setPreview(result); shiftOthers(result.x - initial.x, result.y - initial.y); },
+      commit: (point: CanvasPoint) => {
+        const result = position(point); showSnapGuides(undefined); setPreview(undefined); shiftOthers(0, 0);
+        if (!others.length || !changeGroup) { commit(slide, action, result); return; }
+        changeGroup(result, result.x - initial.x, result.y - initial.y);
+      },
+      cancel: () => { showSnapGuides(undefined); setPreview(undefined); shiftOthers(0, 0); } };
   };
   const arrow = (action: CanvasAction, x: number, y: number, shift: boolean) => {
     const geometry = frame.current && measureAnswer(frame.current);
@@ -98,10 +112,11 @@ export function AnswerOptionHandles({ option, index, selected, select, change, a
   return <li ref={frame} className={`canvas-answer canvas-box-frame${current ? ' scene-positioned-answer' : ''}`}
     style={{ '--option-accent': accent, '--positioned-answer-color': accent, ...(current ? answerPlacementStyle(preview ?? current) : {}) } as CSSProperties}
     data-canvas-answer-key={option.key} data-selected={selected || undefined} data-authored-answer
-    onFocus={select} onPointerDown={select}>
+    onFocus={() => select()} onPointerDown={() => select()}
+    onPointerDownCapture={event => { if (!event.altKey) return; event.preventDefault(); event.stopPropagation(); select(true); }}>
     {children}
     {(['move', 'resize', 'rotate'] as const).map(action => <CanvasObjectHandle key={action} action={action} label={t(action, { number: index + 1 })}
-      description={t('keys')} select={select} grips={CORNER_GRIPS} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
+      description={t('keys')} select={() => select()} grips={CORNER_GRIPS} start={point => start(action, point)} arrow={(x, y, shift) => arrow(action, x, y, shift)} />)}
     {previewStyle && editor && createPortal(<div className="canvas-box-preview" aria-hidden="true" style={previewStyle} />, editor)}
   </li>;
 }

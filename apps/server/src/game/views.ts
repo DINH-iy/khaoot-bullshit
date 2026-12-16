@@ -271,6 +271,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           titleStyle: entry.stage.kind === 'info' ? entry.stage.titleStyle : undefined,
           promptPlacement: sharedScreen ? entry.stage.promptPlacement : undefined,
           timerPlacement: sharedScreen ? entry.stage.timerPlacement : undefined,
+          chipPlacement: sharedScreen ? entry.stage.chipPlacement : undefined,
           sharedTimerStyle: sharedScreen ? entry.stage.sharedTimerStyle : undefined,
           titlePlacement: sharedScreen && entry.stage.kind === 'info' ? entry.stage.titlePlacement : undefined,
           // A zoom-out picture stays off phones until the reveal (they would see it whole): they are told it is on the screen.
@@ -409,7 +410,9 @@ async function sceneStepView(tx: Transaction, run: { id: string; presentation: u
   const step = readStep(run.presentation); const name = step ? stepsOf(stage, step.side)[step.index] : undefined;
   if (!step || !name || (step.side === 'after' && !run.revealedAt)) return sceneSteps;
   const title = stepSettings(stage.before?.title); const right = stepSettings(stage.after?.right);
-  const settings = { ...(name === 'title' && Object.keys(title).length ? { title } : {}), ...(name === 'right' && Object.keys(right).length ? { right } : {}), ...(stage.durationMs ? { timed: true as const } : {}) };
+  const custom = name === 'custom' ? stepSettings(step.side === 'before' ? stage.before?.custom : stage.after?.custom) : {};
+  const settings = { ...(name === 'title' && Object.keys(title).length ? { title } : {}), ...(name === 'right' && Object.keys(right).length ? { right } : {}),
+    ...(name === 'custom' ? { custom } : {}), ...(stage.durationMs ? { timed: true as const } : {}) };
   if (step.side === 'before') return { ...sceneSteps, step: { side: step.side, name: name as never, ...settings } };
   const sum = (row: { _sum: { amountMilli: bigint | null } }) => row._sum.amountMilli ?? 0n;
   const most = <T extends { amountMilli: bigint }>(a: T, b: T) => (b.amountMilli > a.amountMilli ? 1 : b.amountMilli < a.amountMilli ? -1 : 0);

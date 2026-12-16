@@ -793,7 +793,7 @@
 /* The phone model, in the same pill style as the Shared screen / Phone toggle beside it. */
 .editor .scene-canvas-tools .canvas-device-picker { width: auto; min-height: 36px; padding: 4px 10px 4px 14px; border-radius: 999px; border-color: var(--e-border); background: var(--e-panel); }
 .editor .scene-canvas-tools .small-button { background: var(--e-panel); color: var(--e-text); border: 1px solid var(--e-border); }
-.scene-canvas .tv, .scene-preview-dialog .tv { max-width: none; min-width: 0; }
+.scene-canvas .tv, .scene-stage > .step-preview .tv, .scene-preview-dialog .tv { max-width: none; min-width: 0; }
 .scene-canvas .tv > figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--e-muted); font-weight: 650; }
 .editor .canvas-media-button { min-height: 44px; padding: 6px 10px; font-size: .85rem; color: var(--e-text); background: var(--e-panel); border: 1px solid var(--e-border); }
 .scene-canvas .tv-screen { aspect-ratio: auto; min-height: 280px; overflow: visible; box-shadow: 0 16px 35px rgb(0 0 0 / .2); }
@@ -1216,3 +1216,5 @@ body:has(.game-settings-panel) .canvas-object-toolbar,
    grid's content edge, so any extra offset lifted it over the last answer tiles. */
 .preview .phone-screen.q-phone :is(.answer-form > button.primary, .drawing-send, .ballot-form > .ballot-submit, .duel-board > .db-submit, .explain-board > :is(.eb-ok, .q-saved), .answer-form > .q-saved) { bottom: 0; }
 .preview .phone-screen.q-phone > .phone-dock-bar { position: static; flex: none; translate: none; margin: 0 auto; width: calc(100% - 24px); pointer-events: none; }
+/* The toolbar while words of the text are selected: a small mark that its character tools set those words. */
+.editor .canvas-object-toolbar .canvas-tool-words { flex: none; align-self: center; padding: 3px 8px; border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font: 600 .72rem/1.2 var(--ui-font); white-space: nowrap; }

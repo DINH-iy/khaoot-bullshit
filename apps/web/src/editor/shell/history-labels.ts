@@ -21,7 +21,7 @@ type FieldGroup = [label: TextKeyOf<'editor-history-fields'>, keys: string[]];
 const sceneFields: FieldGroup[] = [
   ['type', ['kind']], ['title', ['title']], ['prompt', ['prompt']], ['answers', ['input', 'voteMode', 'voteLimit']],
   ['points', ['places', 'placementMilli', 'maxAwardMilli', 'awardPerVoteMilli', 'awardMilli', 'foolMilli', 'knownMilli', 'choices', 'betMilli', 'teamResult', 'tiebreak', 'criteria']],
-  ['timer', ['countdownSeconds', 'timerPlacement', 'sharedTimerStyle', 'clockStart']],
+  ['timer', ['countdownSeconds', 'timerPlacement', 'chipPlacement', 'sharedTimerStyle', 'clockStart']],
   ['textLayout', ['textBoxes', 'textBoxPhoneColumns', 'phoneShows', 'promptStyle', 'promptPlacement', 'titleStyle', 'titlePlacement']],
   ['media', ['media', 'mediaLayout', 'youtube']], ['slides', ['slideImages']], ['notes', ['hostNotes']], ['intro', ['explain', 'newRound']],
   ['look', ['presentation']], ['translation', ['translations']], ['participants', ['play', 'teamMode', 'pick']],

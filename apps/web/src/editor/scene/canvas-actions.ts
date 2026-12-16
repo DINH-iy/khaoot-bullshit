@@ -24,13 +24,14 @@ export interface CanvasActions {
 export const CanvasActionsContext = createContext<CanvasActions | undefined>(undefined);
 export const useCanvasActions = () => useContext(CanvasActionsContext);
 
-type Translate = (key: 'question' | 'title' | 'timer' | 'media' | 'answer' | 'picture' | 'textBox' | `roundPart_${RoundPart}`, values?: Record<string, string | number>) => string;
+type Translate = (key: 'question' | 'title' | 'timer' | 'scoreChip' | 'media' | 'answer' | 'picture' | 'textBox' | `roundPart_${RoundPart}`, values?: Record<string, string | number>) => string;
 
 /** How an item is called in the toolbar, the menus and the Undo toast. */
 export function canvasItemName(stage: Stage, item: CanvasItem, t: Translate): string {
   if (item === 'promptStyle') return t('question');
   if (item === 'titleStyle') return t('title');
   if (item === 'timer') return t('timer');
+  if (item === 'chip') return t('scoreChip');
   if (item === 'media') return t('media');
   if (item.startsWith('round:')) return t(`roundPart_${roundPartOf(item)!}`);
   if (item.startsWith('answer:')) {

@@ -19,6 +19,7 @@ import { formatSelection } from '../text-marks.js';
 import { useCanvasActions } from '../canvas-actions.js';
 import { resetSceneLayout } from '../layout-reset.js';
 import { naturalLines } from './text-box-handles.js';
+import { clearWordsSelection, setWordsSelection } from './words-selection.js';
 import { Icon } from '../../../presentation/icons.js';
 import { uniqueKey, withRemappedText, type Stage } from '../../model.js';
 import { hasSlideTimer, sceneTimerStyle, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
@@ -212,10 +213,12 @@ export function CharacterFlags({ format, onFormat, compact, keys = characterTogg
 }
 
 function withinSelectionTools(tools: HTMLElement | null, target: Node | null) {
-  if (!tools || !target) return false;
+  if (!target) return false;
+  // The font list opens outside the toolbar (in a portal), like the colour picker; the box's toolbar sets the words too
+  // (then there is no toolbar of the words' own: `tools` is null).
+  if (target instanceof Element && target.closest('.ed-dropdown-list, .canvas-object-toolbar, .color-pop')) return true;
+  if (!tools) return false;
   if (tools.contains(target)) return true;
-  // The font list opens outside the toolbar (in a portal), like the colour picker.
-  if (target instanceof Element && target.closest('.ed-dropdown-list')) return true;
   const popover = tools.querySelector('.color-trigger')?.getAttribute('aria-controls');
   return Boolean(popover && document.getElementById(popover)?.contains(target));
 }
@@ -347,6 +350,16 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   const formatSelected = (patch: SceneCharacterStyle | null) => {
     if (selection) onMarks?.(formatSelection(marks, selection, patch));
   };
+  // A text in a box with its own toolbar (not an answer) hands its words to that toolbar: one toolbar for both.
+  const boxKey = !answer && onMarks ? field.current?.closest<HTMLElement>('[data-text-box-key]')?.dataset['textBoxKey'] : undefined;
+  const applyRef = useRef(formatSelected); applyRef.current = formatSelected;
+  const styleKey = JSON.stringify(selectedStyle);
+  useEffect(() => {
+    if (!boxKey) return;
+    if (selection) setWordsSelection({ box: boxKey, style: JSON.parse(styleKey) as SceneCharacterStyle, apply: patch => applyRef.current(patch) });
+    else clearWordsSelection(boxKey);
+  }, [boxKey, selection, styleKey]);
+  useEffect(() => () => clearWordsSelection(boxKey), [boxKey]);
   return <div className={`canvas-text-box scene-text-mirror ${typography}${answer ? ' canvas-answer-text' : ''}${main ? ' canvas-main-text' : ''}`} data-text={value || label}
     data-fixed={useFixedHeight || undefined} data-reading={showReading || undefined} data-live={live || undefined} data-fit-text={fit} style={style}>
     <div ref={mirror} className={`${typography} canvas-text-anchor`} aria-hidden="true">{value}<span>{'\u200b'}</span></div>
@@ -374,7 +387,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
         if (!target || !text) return; target.focus(); target.setRangeText(answer ? text.replace(/[\r\n]/g, ' ') : text, target.selectionStart, target.selectionEnd, 'end');
         target.dispatchEvent(new Event('input', { bubbles: true })); }).catch(() => undefined); } },
       ...placeholderActions(field.current).map((action, index) => index === 0 ? { ...action, separated: true } : action)]} />}
-    {selection && portal && createPortal(<div ref={tools} className="canvas-object-toolbar canvas-selection-tools" role="group"
+    {selection && portal && !boxKey && createPortal(<div ref={tools} className="canvas-object-toolbar canvas-selection-tools" role="group"
       aria-label={t('selection')} style={{ left, ...toolbarPosition }}
       onKeyDown={event => {
         if (event.key !== 'Escape') return;

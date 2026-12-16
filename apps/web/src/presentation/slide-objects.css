@@ -28,6 +28,10 @@
 
 :is(.tv-screen[data-timer-placed], .stage-card:has(> .scene-positioned-timer)) { position: relative; aspect-ratio: 16 / 9; }
 .scene-positioned-timer { position: absolute; translate: -50% -50%; z-index: 2; pointer-events: none; }
+/* The score chip: placed on the screen like the clock (by itself at the bottom middle), so it is never off the screen. */
+.stage-card:has(> .scene-positioned-chip) { position: relative; }
+.scene-positioned-chip { position: absolute; translate: -50% -50%; z-index: 2; display: flex; justify-content: center; pointer-events: none; }
+:is(.scene-positioned-chip, .scene-positioned-text-box) > .q-score-strip, .canvas-box-frame > .q-score-strip { margin: 0; justify-content: center; }
 .scene-positioned-timer, .scene-positioned-text-box:has(.canvas-countdown) { container-type: inline-size; }
 :is(.scene-positioned-timer, .scene-positioned-text-box .canvas-countdown) > p.timer {
   margin: 0; font-size: 20cqi; text-align: center; line-height: 1.2; overflow-wrap: anywhere;

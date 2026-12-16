@@ -1,9 +1,10 @@
-import { DEFAULT_TEAM_NAMES, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
+import { DEFAULT_TEAM_NAMES, MAX_SCENE_TEXT_SCALE, MIN_SCENE_TEXT_SCALE, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
 import { phoneTextStyle } from '../../presentation/phone-look.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { Icon } from '../controls/icons.js';
 import { SlideAnswers, answerAccent } from '../../presentation/slide-answers.js';
-import { AnswerOptionHandles } from './fields/answer-option-handles.js';
+import { AnswerOptionHandles, measureAnswerPlacement } from './fields/answer-option-handles.js';
+import { slidePercent } from '../../presentation/slide-object.js';
 import { setAnswerLabel, setAnswerPlacement, setAnswerMarks } from './answer-edits.js';
 import { choiceLayout, NumberInputSchema, scenePlaceAwards, scoreChip, type SceneChip, screenTileColumns, type SceneTextBox, type AnswerOption } from '@party/contracts';
 import { NumberGuess, NumberScreen, startGuess } from '../../room/number-input.js';
@@ -32,7 +33,7 @@ import { GameSymbol } from '../../presentation/game-symbol.js';
 import { gameDescription, gameName } from '../../presentation/game-names.js';
 import { Mark } from '../../presentation/mark-icons.js';
 import { AnswerOptionLabel, withAnswerTranslation, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../../presentation/scene-text.js';
-import { SlideTimer } from '../../presentation/slide-timer.js';
+import { DEFAULT_CHIP_PLACEMENT, SlideChip, SlideTimer } from '../../presentation/slide-timer.js';
 import { SlideImages } from '../../presentation/slide-images.js';
 import { SlideImageHandles } from './fields/slide-image-handles.js';
 import { sceneSlideImages, updateSlideImage } from './slide-image-edits.js';
@@ -54,7 +55,7 @@ import { PhoneFrame } from '../../ui/phone-devices.js';
 import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
 import { CanvasText } from './fields/text-boxes.js';
-import { hasSlideTimer, placeSceneTimer, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget } from './text-edits.js';
+import { hasSlideTimer, placeSceneChip, placeSceneTimer, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
 import { CanvasToolbar } from './fields/canvas-toolbar.js';
 import { useScreenUnits } from './screen-units.js';
 
@@ -70,11 +71,20 @@ interface CanvasControls {
   selectedImage: string | undefined;
   selectImage: (key?: string) => void;
   selectedAnswer: string | undefined;
-  selectAnswer: (key: string) => void;
+  /** The answers selected together (Alt-click): they move as one. */
+  selectedAnswers?: readonly string[];
+  selectAnswer: (key: string, add?: boolean) => void;
   /** The scene's own picture, selected on the canvas. */
   selectedMedia: boolean;
   selectMedia: () => void;
   editMedia: () => void;
+}
+
+/** A text the canvas showed shrunk, placed by hand for the first time: its own size becomes what it showed (a placed box
+ * of free height grows with its text instead of shrinking it). */
+function keepShownSize(stage: Stage, target: SceneTextTarget, scale: number | undefined, fit: number | undefined): Stage {
+  if (!fit) return stage;
+  return updateTextFormat(stage, target, { scale: Math.max(MIN_SCENE_TEXT_SCALE, Math.min(MAX_SCENE_TEXT_SCALE, Math.round((scale ?? 100) * fit))) });
 }
 
 export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, screen }: PreviewProps & {
@@ -143,6 +153,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   // A question on the shared screen is drawn as the room draws it (canvas page 17, room/question-stage.tsx): the part's
   // number as a chip and the kind of round in the corner, the clock as a ring in the other corner when the style has a ring.
   // A slide laid out by hand too: its placed parts float over the same layout, as in the room (room-screen.tsx).
+  // The author's own step before or after a scene (steps/custom-step.ts): an empty slide, its boxes and pictures only.
+  const customStep = stage['customStep'] === true;
   const questionStage = device === 'sharedScreen' && !interactive && (stage.kind === 'collect' || stage.kind === 'vote');
   // A challenge on the shared screen as the room draws it (owner, 13 Dec 2026): the head chip, the author's text at its
   // own size, the slim chips (points, The host judges) at the bottom.
@@ -233,7 +245,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     return <TextBoxHandles key={box.key} boxKey={target} label={label} placement={box.placement} lines={box.lines} rotation={box.layout?.rotation}
       selected={canvas.selectedText === target && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={select}
       onRotate={rotation => canvas.edit(current => updateBoxLayout(current, box.key, { rotation }), `layout-${box.key}`)}
-      onPlace={(next, lines) => canvas.edit(current => placeSlideTextBox(current, box.key, next, lines), `layout-${box.key}`)}>
+      onPlace={(next, lines, fit) => canvas.edit(current => keepShownSize(placeSlideTextBox(current, box.key, next, lines), target, box.scale, fit), `layout-${box.key}`)}>
       <CanvasText value={box.text} label={label} format={box} readOnly={box.source === 'places'} onFocus={select}
         fit={box.lines !== undefined && (box.overflow ?? 'visible') === 'visible' ? 'wrap' : undefined}
         onMarks={box.source === 'places' ? undefined : marks => canvas.edit(current => updateTextFormat(current, target, { marks: marks.length ? marks : undefined }), `textBox-${box.key}-marks`)}
@@ -258,12 +270,19 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     if (canvas.readOnly) return content;
     return <TextBoxHandles boxKey={target} label={name} placement={placement} lines={format?.lines} rotation={placement?.rotation}
       selected={canvas.selectedText === target && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={select}
-      onPlace={(next, lines) => canvas.edit(current => placePrimaryText(current, target, { ...placement, ...next }, lines), `${field}-placement`)}
+      onPlace={(next, lines, fit) => canvas.edit(current => keepShownSize(placePrimaryText(current, target, { ...placement, ...next }, lines), target, format?.scale, fit), `${field}-placement`)}
       onRotate={rotation => {
         const measured = placement ?? measureTextPlacement(slideRef.current, target);
         if (measured) canvas.edit(current => placePrimaryText(current, target, { ...measured, rotation }), `${field}-placement`);
       }}>{content}</TextBoxHandles>;
   };
+  const chipPlacement = sceneChipPlacement(stage);
+  const editableChip = sceneScoreChip && canvas && !canvas.readOnly && <TextBoxHandles boxKey="chip" label={fields('scoreChip')} className="canvas-score-chip"
+    placement={chipPlacement ?? DEFAULT_CHIP_PLACEMENT} lines={undefined} resizeLines={false} rotation={chipPlacement?.rotation}
+    selected={canvas.selectedText === 'chip' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('chip')}
+    onPlace={next => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), ...next }), 'chip-placement')}
+    onRotate={rotation => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), rotation }), 'chip-placement')}>
+    <ScoreChips chip={sceneScoreChip} /></TextBoxHandles>;
   const editableTimer = timer && canvas && !canvas.readOnly && <TextBoxHandles boxKey="timer" label={fields('timer')} className="canvas-countdown"
     placement={timerPlacement} lines={undefined} resizeLines={false} rotation={timerPlacement?.rotation}
     selected={canvas.selectedText === 'timer' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('timer')}
@@ -294,10 +313,13 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
       onRotate={rotation => { const at = placement ?? measurePart(part); const others = measureParts();
         if (at) canvas.edit(current => placeRoundPart(current, part, { ...at, rotation }, others), `round-${part}`); }}>{node}</TextBoxHandles>,
   } : undefined;
-  const roundGraphic = usesGraphic && roundIntro ? <RoundIntro preview title={title} text={prompt}
+  // ▶ Play (owner, 16 Dec 2026): the canvas shows the graphic still; this plays its entrance once over it, as the room does.
+  const [replaying, setReplaying] = useState(0);
+  const roundGraphicFor = (replay: boolean) => usesGraphic && roundIntro ? <RoundIntro preview replay={replay} title={title} text={prompt}
     round={{ number: Math.max(1, definition.nodes.filter(entry => isRoundScene(entry.stages[0])).indexOf(node) + 1), ...(roundIntro.name?.trim() && !plainGraphic ? { name: roundIntro.name.trim() } : {}) }}
     intro={{ ...(roundIntro.graphic ? { graphic: roundIntro.graphic } : {}), ...(roundIntro.number === false ? { number: false as const } : {}), ...(roundIntro.final ? { final: true as const } : {}),
-      ...(Object.keys(roundParts(stage)).length ? { parts: roundParts(stage) } : {}) }} {...(roundEditing ? { editing: roundEditing } : {})} /> : null;
+      ...(Object.keys(roundParts(stage)).length ? { parts: roundParts(stage) } : {}) }} {...(roundEditing && !replay ? { editing: roundEditing } : {})} /> : null;
+  const roundGraphic = roundGraphicFor(false);
   const positionedTitle = titlePlacement && <PositionedSlideText position={titlePlacement} text={title} format={visibleTitleStyle}
     size="heading" rotation={titlePlacement.rotation ?? 0} />;
   const positionedPrompt = (text: string) => promptPlacement && <PositionedSlideText position={promptPlacement} text={text}
@@ -317,7 +339,16 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     </>;
     const answer = choices?.[position];
     if (canvas && !canvas.readOnly && answer) return <AnswerOptionHandles key={option.key} option={answer}
-      index={position} selected={canvas.selectedAnswer === option.key} select={() => canvas.selectAnswer(option.key)} accent={accent}
+      index={position} selected={canvas.selectedAnswer === option.key || Boolean(canvas.selectedAnswers?.includes(option.key))} select={add => canvas.selectAnswer(option.key, add)} accent={accent}
+      group={canvas.selectedAnswers?.includes(option.key) ? canvas.selectedAnswers : []}
+      changeGroup={(placement, dx, dy) => {
+        // Each of the others moves by as much; one not placed yet starts where the canvas shows it.
+        const moved = (canvas.selectedAnswers ?? []).filter(key => key !== option.key).flatMap(key => {
+          const from = choices?.find(choice => choice.key === key)?.placement ?? measureAnswerPlacement(slideRef.current, key);
+          return from ? [[key, { ...from, x: slidePercent(from.x + dx), y: slidePercent(from.y + dy) }] as const] : [];
+        });
+        canvas.edit(current => moved.reduce((next, [key, at]) => setAnswerPlacement(next, key, at), setAnswerPlacement(current, option.key, placement)), 'answer-placement-group');
+      }}
       change={placement => canvas.edit(current => setAnswerPlacement(current, option.key, placement), `answer-placement-${option.key}`)}>{content}</AnswerOptionHandles>;
     return <li key={option.key} className={canvas && choices ? 'canvas-answer' : undefined}
       data-fit-text={!canvas && questionStage ? 'line' : undefined}
@@ -332,6 +363,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
       {canvas && !canvas.readOnly && usesSlideTypography(stage.kind) && !roundGraphic && <button type="button" className={`canvas-media-button${media || clip || images.length || !(choices && scoring?.kind === 'correct-choice') ? '' : ' no-media'}`} onClick={canvas.editMedia}>
         {labels(media || clip ? 'editMedia' : 'addMedia')}
       </button>}
+      {canvas && roundGraphic && device === 'sharedScreen' && <button type="button" className="canvas-media-button canvas-play-graphic" aria-pressed={replaying > 0}
+        onClick={() => setReplaying(replaying > 0 ? 0 : Date.now())}><Icon name={replaying ? 'square' : 'play'} size={12} />{labels(replaying ? 'stopAnimation' : 'playAnimation')}</button>}
     </figcaption>
       <div ref={slideRef} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={scoresStage || undefined}
         data-slide={challengeStage || (device === 'sharedScreen' && !interactive && stage.kind === 'info' && !roundGraphic) ? '' : undefined} style={style}
@@ -340,6 +373,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         } : undefined}>
         {/* A Round scene in the standard graphic: the room's round intro (room/round-card.tsx). */}
         {roundGraphic}
+        {replaying > 0 && device === 'sharedScreen' && <div key={replaying} className="canvas-replay" onAnimationEnd={event => { if ((event.target as Element).classList.contains('canvas-replay')) setReplaying(0); }}>{roundGraphicFor(true)}</div>}
         {roundIntro?.style === 'own' && roundIntro.backdrop && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={roundIntro.graphic} />}
         {screen?.graphic && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={screen.graphic === 'beams' ? undefined : screen.graphic} />}
         {/* The room's head line (room/question-stage.tsx ScreenHead): the round and game in a chip, the count of answers in the
@@ -359,13 +393,15 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {titlePlacement && !usesGraphic && (renderBox ? primaryCanvasText('titleStyle') : positionedTitle)}
           {promptPlacement && !usesGraphic && (renderBox ? primaryCanvasText('promptStyle') : positionedPrompt(prompt))}
           {!interactive && timerPlacement && (editableTimer || <SlideTimer placement={timerPlacement}>{timer}</SlideTimer>)}
+          {/* The score chip, placed like the clock: at the bottom middle until the author moves it (as the room shows it). */}
+          {questionStage && !moment && sceneScoreChip && device === 'sharedScreen' && (editableChip || <SlideChip placement={chipPlacement}><ScoreChips chip={sceneScoreChip} /></SlideChip>)}
         </SlideTextLayer>
         {introMoment ? <LookContext.Provider value={look}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
           : resultsMoment ? <LookContext.Provider value={look}><ResultsScreenPreview stage={stage} prompt={prompt} options={options as AnswerOption[]} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider> : <>
         <SceneComposition layout={layout} media={sharedMedia}>
-          {stage.kind === 'info' && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')
+          {stage.kind === 'info' && !customStep && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}
-          {!promptPlacement && !usesGraphic && !teamsStage && !minigameReady && (canvas ? primaryCanvasText('promptStyle')
+          {!promptPlacement && !customStep && !usesGraphic && !teamsStage && !minigameReady && (canvas ? primaryCanvasText('promptStyle')
             : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)} {...(questionStage ? { 'data-fit-text': 'line' } : {})}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
           {/* A question placed by hand floats; its usual place stays, so the answers keep theirs (as in the room). */}
           {promptPlacement && questionStage && <p {...sceneTextProps({ ...(visiblePromptStyle?.size ? { size: visiblePromptStyle.size } : {}), ...(visiblePromptStyle?.scale ? { scale: visiblePromptStyle.scale } : {}) })} data-fit-text="line" aria-hidden="true" data-spacer="">{prompt}</p>}
@@ -412,7 +448,6 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {canvas && choices && input && quizKind(input) !== 'true-false' && choices.length < 12 && <button className="canvas-add-answer" type="button" disabled={canvas.readOnly || placedAnswerCount > 0}
           style={placedAnswerCount ? { visibility: 'hidden' } : undefined} aria-hidden={placedAnswerCount ? true : undefined} tabIndex={placedAnswerCount ? -1 : undefined}
           onClick={() => canvas.edit(current => ({ ...current, input: { ...input, options: [...choices, { key: uniqueKey('answer', choices.map(option => option.key)), label: fields('newAnswer') }] } }), 'answers')}>{fields('addAnswer')}</button>}
-        {questionStage && !moment && <ScoreChips chip={sceneScoreChip} />}
         {/* Board SceneTypeDuel: the two players with VS between them, as the room shows them while bets are placed. */}
         {stage.kind === 'duel' && !interactive && <div className="duel-stage-preview" aria-hidden="true">
           <p className="duel-stage-kicker">{t('duelKicker')}</p>

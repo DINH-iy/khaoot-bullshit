@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
-// Board ST_editor (page 37): the row under the Scene editor's canvas adds steps before and after a scene from a menu with
+// Boards ST_editor, SceneBarBoard, SceneBarOverflow and SceneRoadmap (page 37): the row under the Scene editor's canvas adds steps before and after a scene from a menu with
 // pictures (the one under the pointer shows on the canvas), a step's settings are in the panel, and Remove step can be undone.
 test('the Scene editor adds, sets and removes steps before and after a scene from the strip under the canvas', async ({ page, baseURL }) => {
   test.skip(test.info().project.name === 'android-chrome', 'The desktop editor.');
@@ -20,12 +20,14 @@ test('the Scene editor adds, sets and removes steps before and after a scene fro
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const strip = page.getByRole('group', { name: 'Steps before and after the scene' });
   await expect(strip).toBeVisible();
-  await expect(page.getByText('New: add a title card, scoreboard or leader')).toBeVisible();
+  // Nothing before or after yet: each side is a big dashed slot (board SceneBarBoard).
+  await expect(strip.getByRole('button', { name: 'Add a step before the question' })).toHaveCSS('width', '150px');
+  await expect(strip.getByText('Nothing before or after', { exact: false })).toBeVisible();
 
   // + after the reveal: the menu lists the four steps in their order; the one under the pointer shows on the canvas.
   await strip.getByRole('button', { name: 'Add a step after the reveal' }).click();
   const menu = page.getByRole('menu', { name: 'Add after the reveal' });
-  await expect(menu.getByRole('menuitem')).toHaveText([/Who got it right/, /Points this round/, /Scoreboard/, /Leader/]);
+  await expect(menu.getByRole('menuitem')).toHaveText([/Who got it right/, /Points this round/, /Scoreboard/, /Leader/, /Your own slide/]);
   await menu.getByRole('menuitem', { name: /Leader/ }).hover();
   await expect(page.getByText('Preview · Leader · not added yet')).toBeVisible();
   await menu.getByRole('menuitem', { name: /Who got it right/ }).click();
@@ -57,4 +59,21 @@ test('the Scene editor adds, sets and removes steps before and after a scene fro
   // The scene's tile goes back to the scene and its own panel.
   await strip.getByRole('button', { name: /Which year/ }).click();
   await expect(props.getByText('Step · after the reveal')).toHaveCount(0);
+
+  // The scene list's roadmap (board SceneRoadmap): the selected scene opens into its steps; a step there selects it.
+  const road = page.locator('.scene-list .scene-road-step');
+  await expect(road).toHaveText([/Title card/, /Who got it right/]);
+  await road.filter({ hasText: 'Title card' }).click();
+  await expect(strip.getByRole('button', { name: 'Title card', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Fold its steps' }).click();
+  await expect(road).toHaveCount(0);
+
+  // Too narrow for every thumbnail (board SceneBarOverflow): each side is a stack that opens its steps in order.
+  await page.setViewportSize({ width: 1060, height: 900 });
+  const stack = strip.getByRole('button', { name: 'After the reveal · 1 step' }).first();
+  await expect(stack).toBeVisible();
+  await stack.click();
+  const side = page.getByRole('dialog', { name: 'After the reveal' });
+  await expect(side.getByRole('button', { name: /^\d+ Who got it right$/ })).toBeVisible();
+  await expect(side.getByRole('button', { name: 'Add a step after the reveal' })).toBeVisible();
 });

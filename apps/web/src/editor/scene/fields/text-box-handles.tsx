@@ -7,12 +7,14 @@ import { CanvasObjectHandle, GRIP_SIGNS, TEXT_GRIPS, type CanvasGrip, normalizeR
 import { showSnapGuides, snapContext, snapToSlide, type SnapGuides } from './canvas-snap.js';
 
 type PlacementChange = { placement: SceneTextBoxPlacement; lines?: number; guides?: SnapGuides };
+/** How much the canvas shrinks the box's text now (1: not at all). */
+const shownFit = (element: HTMLElement) => Number(element.querySelector<HTMLElement>('.canvas-text-box')?.style.getPropertyValue('--fit') || 1) || 1;
 const textLines = (value: number) => Math.min(MAX_SCENE_TEXT_LINES, Math.max(1, value));
 
 function measureBox(element: HTMLElement) {
   const slide = element.closest<HTMLElement>('.tv-screen');
   const layer = slide?.querySelector<HTMLElement>(':scope > .scene-slide-text-layer');
-  const field = element.querySelector<HTMLElement>('textarea, .timer, .round-part');
+  const field = element.querySelector<HTMLElement>('textarea, .timer, .round-part, .q-score-strip');
   if (!slide || !layer || !field) return;
   const board = layer.getBoundingClientRect();
   if (!board.width || !board.height || !layer.offsetWidth || !layer.offsetHeight) return;
@@ -54,7 +56,10 @@ export function measureTextPlacement(preview: HTMLElement | null, key: string) {
 
 export function TextBoxHandles({ boxKey, label, className, placement, lines, resizeLines = true, rotation = 0, selected, onSelect, onPlace, onRotate, children }: {
   boxKey: string; label: string; className?: string; placement: SceneTextBoxPlacement | undefined; lines: number | undefined; resizeLines?: boolean; rotation?: number | undefined;
-  selected: boolean; onSelect: () => void; onPlace: (placement: SceneTextBoxPlacement, lines?: number) => void;
+  selected: boolean; onSelect: () => void;
+  /** `fit`: a text shrunk to fit its place that is placed by hand for the first time (owner, 16 Dec 2026: it jumped to its
+   * full size): its size times this keeps it as big as it was, since a placed box of free height no longer shrinks it. */
+  onPlace: (placement: SceneTextBoxPlacement, lines?: number, fit?: number) => void;
   onRotate: (degrees: number) => void; children: ReactNode;
 }) {
   const t = useTexts('scene-text-boxes');
@@ -64,7 +69,8 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
   const [outline, setOutline] = useState<{ left: number; top: number; width: number; height: number }>();
   const commit = (slide: HTMLElement, action: CanvasAction, { placement: next, lines }: PlacementChange) => {
     const focused = !placement && wrapper.current?.contains(document.activeElement);
-    onPlace(next, lines);
+    const fit = !placement && lines === undefined && wrapper.current ? shownFit(wrapper.current) : 1;
+    onPlace(next, lines, fit < .99 ? fit : undefined);
     if (focused) requestAnimationFrame(() => slide.querySelector<HTMLButtonElement>(
       `.scene-slide-text-layer [data-text-box-key="${CSS.escape(boxKey)}"] .canvas-box-handle.${action}:not([tabindex="-1"])`,
     )?.focus({ preventScroll: true }));

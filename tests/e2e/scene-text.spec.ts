@@ -49,8 +49,9 @@ test('slide text, blank lines and selected letters survive editing, publishing a
   await box.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(0, 0));
   await box.press('Shift+ArrowRight');
   await box.press('Shift+ArrowRight');
-  const mini = page.getByRole('group', { name: 'Format selected text' });
-  await expect(mini).toBeVisible();
+  // One toolbar for the box and for words selected in it (owner, 16 Dec 2026): it then marks *Selected words*.
+  const mini = page.locator('.canvas-object-toolbar');
+  await expect(mini.getByText('Selected words', { exact: true })).toBeVisible();
   const menuFrame = await mini.boundingBox();
   const fieldFrame = await box.boundingBox();
   expect(menuFrame!.height).toBeLessThan(65);
@@ -688,4 +689,32 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   // (An imported game keeps the Save answer button unless it says saveOnTap: owner, 9 Dec 2026.)
   await phone.getByRole('button', { name: 'Save answer' }).click();
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();
+});
+
+// Owner, 16 Dec 2026: a long question the canvas had shrunk jumped to full size when its box was first moved or
+// narrowed. A text placed by hand keeps the size it was shown at.
+test('a fitted question keeps its shown size when its box is first narrowed', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome');
+  await page.setViewportSize({ width: 1512, height: 945 });
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const gameId = randomUUID();
+  const imported = await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text: JSON.stringify({ title: 'Fit',
+    scenes: [{ id: 'u', type: 'upload', question: 'Fotochallenge!\nMaak deze foto zo goed mogelijk na met jouw team.', promptStyle: { scale: 260 } }] }) } });
+  expect(imported.ok()).toBe(true);
+  await page.goto(`${baseURL}/?host=1&edit=${gameId}`);
+  await page.getByRole('tab', { name: 'Scene editor' }).click();
+  const box = page.locator('.tv-screen [data-text-box-key="promptStyle"]').first();
+  const shownSize = () => box.evaluate(element => parseFloat(getComputedStyle(element.querySelector('.canvas-main-text') ?? element).fontSize));
+  await box.click();
+  const before = await shownSize();
+  const grip = (await box.locator('.canvas-box-handle.resize.grip-e').boundingBox())!;
+  await page.mouse.move(grip.x + 5, grip.y + 5); await page.mouse.down();
+  await page.mouse.move(grip.x - 20, grip.y + 5, { steps: 6 }); await page.mouse.up();
+  await expect.poll(shownSize).toBeLessThan(before * 1.25);
+  // Saved as it is shown: placed, at the smaller size the canvas showed it (the draft saves after a short pause).
+  const saved = async () => (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data.definition.nodes[0].stages[0];
+  await expect.poll(async () => Boolean((await saved()).promptPlacement), { timeout: 15_000 }).toBe(true);
+  expect((await saved()).promptStyle.scale).toBeLessThan(260);
 });

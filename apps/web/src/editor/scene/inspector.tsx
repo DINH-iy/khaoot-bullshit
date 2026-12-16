@@ -43,7 +43,7 @@ import { isRoundScene, drawGameOf, isDrawScene, stageLabel, withDrawGame, isWhee
 
 type Change = (next: Definition, group?: string) => void;
 type PanelTab = 'content' | 'look' | 'moving' | 'media' | 'deciding' | 'points' | 'chips' | 'team' | 'play' | 'music' | 'notes';
-const TAB_ICONS: Record<PanelTab, IconName> = { content: 'pencil', look: 'palette', moving: 'arrow-right', media: 'image', deciding: 'vote', points: 'trophy', chips: 'bookmark', team: 'teams', play: 'users', music: 'music', notes: 'message-square-text' };
+const TAB_ICONS: Record<PanelTab, IconName> = { content: 'pencil', look: 'palette', moving: 'arrow-right', media: 'image', deciding: 'vote', points: 'trophy', chips: 'bookmark', team: 'shield', play: 'timer', music: 'music', notes: 'message-square-text' };
 export type PanelChoice = { part: string; tab: PanelTab };
 // In the current language; the editor redraws its panels when the language changes.
 const t = (key: TextKeyOf<'editor-inspector'>, values?: Record<string, string | number>) => translate('editor-inspector', key, values);
@@ -186,7 +186,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   return <div className="stage-fields">
     <div className="panel-tabs" role="tablist" aria-label={b('settingsFor')} onKeyDown={tabKeys}>{tabs.map(([key, label, tip]) =>
       <button key={key} type="button" role="tab" id={`${group}-tab-${key}`} data-tab={key} aria-selected={tab === key} aria-controls={`${group}-panel`} tabIndex={tab === key ? 0 : -1} title={`${label} · ${tip}`} aria-label={label} onClick={() => setTab(key)}>
-        {/* An icon per tab, the open one also named (owner, 15 Dec 2026: the names fell off the panel); more tabs wrap to a second row. */}
+        {/* An icon per tab, the open one also named (owner, 15 Dec 2026: the names fell off the panel); one row, the open tab's name
+            shortened when the row is full (owner, 16 Dec 2026: no second row). */}
         <Icon name={TAB_ICONS[key]} size={15} />{tab === key && <span className="panel-tab-name">{label}</span>}{key === 'content' && problems > 0 && <span className="panel-tab-dot" role="img" aria-label={b('hasProblem')} />}</button>)}</div>
     <div className={`panel-tab-body tab-${tab}`} role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${tab}`}>
     {tab === 'look' && roundScene && <><RoundFields part="look" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />{!roundGraphic && phonesShow}</>}

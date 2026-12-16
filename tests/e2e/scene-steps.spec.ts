@@ -19,10 +19,10 @@ test('a scene’s steps before the question and after the reveal play one by one
       before: { title: true, scores: true }, after: { right: true, points: true, scores: true, leader: true }, screens: { results: { graphic: 'birthday' } } }] });
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  // The Scene editor's strip (board ST_editor): the steps the import set, in the order they play.
+  // The Scene editor's strip (boards ST_editor, SceneBarBoard): the steps the import set, in the order they play.
   const strip = page.getByRole('group', { name: 'Steps before and after the scene' });
-  await expect(strip.locator('.step-tile')).toHaveCount(7);
-  expect(await strip.locator('.step-tile').evaluateAll(tiles => tiles.map(tile => tile.getAttribute('aria-label')))).toEqual(['Title card', 'Scoreboard first', 'How it works', 'Who got it right', 'Points this round', 'Scoreboard', 'Leader']);
+  await expect(strip.locator('.stepbar-thumb')).toHaveCount(7);
+  expect(await strip.locator('.stepbar-thumb').evaluateAll(tiles => tiles.map(tile => tile.getAttribute('aria-label')))).toEqual(['Title card', 'Scoreboard first', 'How it works', 'Who got it right', 'Points this round', 'Scoreboard', 'Leader']);
 
   await page.getByRole('button', { name: 'Game preview' }).click();
   const screen = page.frameLocator('iframe[title="Shared screen of the game preview"]');

@@ -63,7 +63,7 @@ test('selecting a text and typing in it does not move it; a click elsewhere and 
   const after = (await question.boundingBox())!;
   expect(after.x).toBeCloseTo(before.x, 0);
   expect(after.width).toBeCloseTo(before.width, 0);
-  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(0);
+  await expect(canvas.locator('.scene-positioned-text-box:not(:has([data-text-box-key="chip"]))')).toHaveCount(0);
   await expect(question.locator('textarea')).toHaveValue('Which planet has rings? And which has the most moons?');
 
   // Escape leaves the text (the box stays selected, its handles take the keys), a second Escape deselects.
@@ -211,11 +211,11 @@ test('Reset position and Reset layout put moved items back, and Undo brings them
   await question.locator('textarea').click();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Shift+ArrowDown');
-  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(1);
+  await expect(canvas.locator('.scene-positioned-text-box:not(:has([data-text-box-key="chip"]))')).toHaveCount(1);
   const slide = (await canvas.locator('.tv-screen').boundingBox())!;
   await page.mouse.click(slide.x + slide.width - 8, slide.y + slide.height / 2, { button: 'right' });
   await page.getByRole('menuitem', { name: 'Reset layout' }).click();
-  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(0);
+  await expect(canvas.locator('.scene-positioned-text-box:not(:has([data-text-box-key="chip"]))')).toHaveCount(0);
   await expect(canvas.locator('.scene-positioned-answer')).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'The layout of this scene is reset' })).toBeVisible();
   await expect(canvas.locator('.canvas-prompt')).toHaveValue('Which planet has rings?');
@@ -223,14 +223,14 @@ test('Reset position and Reset layout put moved items back, and Undo brings them
   // Ctrl/⌘ + Z undoes it like any other change.
   await page.locator('.scene-stage').click({ position: { x: 8, y: 8 } });
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(1);
+  await expect(canvas.locator('.scene-positioned-text-box:not(:has([data-text-box-key="chip"]))')).toHaveCount(1);
   await expect(canvas.locator('.scene-positioned-answer')).toHaveCount(1);
 
   // The command menu has it too.
   await page.keyboard.press('ControlOrMeta+k');
   await page.keyboard.type('Reset layout');
   await page.keyboard.press('Enter');
-  await expect(canvas.locator('.scene-positioned-text-box')).toHaveCount(0);
+  await expect(canvas.locator('.scene-positioned-text-box:not(:has([data-text-box-key="chip"]))')).toHaveCount(0);
   await expect(canvas.locator('.scene-positioned-answer')).toHaveCount(0);
 });
 
