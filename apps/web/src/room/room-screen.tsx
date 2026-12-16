@@ -983,7 +983,7 @@ export function RoomScreen() {
         onBreak={vote => { void roomApi(`/api/rooms/${sessionId}/break`, { vote }).catch(() => setError(r('voteFailed'))); }}
         scores={<Scoreboard state={state} disabled={disabled} send={command} />} />}
       {state && role === 'player' && <PointsCelebration customizable={state.view.phoneEffects === true} roundId={stage?.revealed ? stage.id : null} points={ownPoints ? Number(ownPoints) / 1000 : null} label={ownPoints ? formatPoints(ownPoints) : ''} />}
-      {state && screenLike && !hostLayout && canSeeScores && !scoreMoment && !stepCard && state.view.status !== 'LOBBY' && stage?.revealed && <FloatingScores leader={leaderLine(state)}><Scoreboard state={state} disabled={disabled} send={command} compact /></FloatingScores>}
+      {/* No score card on the shared screen (owner, 16 Dec 2026: a TV is not clicked); scores show with a Scoreboard step or scene, and at the end. */}
       {state && role !== 'player' && !hostLayout && state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
       {/* The soundboard plays where the room's sound plays: the shared screen, or the host's screen without one. */}
       {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <SoundPlayer state={state} event={room.soundEvent} />}
@@ -995,7 +995,6 @@ export function RoomScreen() {
   const screenOverlays = state && <>
     <WheelOverlay wheel={state.view.wheel} offset={room.clockOffset} phone={false} />
     <WheelBadge wheel={state.view.wheel} />
-    {canSeeScores && !scoreMoment && !stepCard && stage?.revealed && <FloatingScores leader={leaderLine(state)}><Scoreboard state={state} disabled={disabled} send={command} compact /></FloatingScores>}
     {state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
     <TeamCelebrationShow state={state} playsSound={!state.displayConnected} />
   </>;
