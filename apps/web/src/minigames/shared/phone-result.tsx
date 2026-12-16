@@ -116,9 +116,14 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
       break;
     case 'lucky-doors': facts = [[t('door'), value == null ? '—' : minigameResult(game, value, settings)]]; break;
     case 'majority': {
+      // Big, as the points (owner, 16 Dec 2026: “chosen” was small): what the room chose, then your pick, green with the room.
       const winner = answer.entries.find(row => row.place === 1)?.value;
-      facts = [[t('majority'), winner == null ? t('tie') : minigameResult(game, winner, settings)],
-        [t('pick'), value == null ? '—' : minigameResult(game, value, settings)]];
+      const withRoom = winner != null && value != null && value === winner;
+      visual = <div className={`mg-big-pick${withRoom ? ' is-with' : value == null ? '' : ' is-against'}`}>
+        <p className="mg-big-pick-label">{t('majority')}</p>
+        <p className="mg-big-pick-value">{winner == null ? t('tie') : minigameResult(game, winner, settings)}</p>
+        <p className="mg-big-pick-own"><span>{t('pick')}</span><strong>{value == null ? '—' : minigameResult(game, value, settings)}</strong></p>
+      </div>;
       break;
     }
     case 'bus': {

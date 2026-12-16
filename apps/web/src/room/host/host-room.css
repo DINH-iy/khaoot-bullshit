@@ -385,3 +385,4 @@
 .hr-step-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hr-step-tag { color: var(--r-muted); font-size: 12px; font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) { .hr-steps li { transition: background-color 180ms ease-out, color 180ms ease-out; } }
+.hr-steps li.is-skipped .hr-step-name { text-decoration: line-through; opacity: .55; }

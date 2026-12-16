@@ -14,7 +14,7 @@ import './room-extras.css';
 /** The six tabs of the room settings (boards HostRoomSettings*). */
 export type RoomSettingsPart = 'game' | 'sound' | 'host' | 'waiting' | 'joining' | 'room';
 type Settings = RoomSnapshot['settings'];
-type Changeable = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'saveOnTap' | 'chat' | 'reactionLimit'
+type Changeable = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'screenButtons' | 'saveOnTap' | 'chat' | 'reactionLimit'
   | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'eventCues' | 'keepOpen'
   | 'autoRevealSeconds' | 'sideGames' | 'chips' | 'openInvites' | 'signup' | 'reclaimApproval' | 'testBench';
 
@@ -115,6 +115,7 @@ export function RoomSettings({ state, sessionId, onError, onSaved, part, actions
       <SettingRow label={t('invite')} hint={t('inviteSub', { host: location.host, code: formatRoomCode(state.roomCode) })}>
         <button type="button" className="room-action" onClick={actions.onInvite}>{t('showQr')}</button><CopyAction text={url} label={t('copyJoin')} done={t('copied')} /></SettingRow>
       <SettingToggle label={t('codeOnScreen')} hint={t('codeOnScreenSub')} checked={shown.codeOnScreen === true} disabled={off} onChange={value => change('codeOnScreen', value)} />
+      <SettingToggle label={t('screenButtons')} hint={t('screenButtonsSub')} checked={shown.screenButtons !== false} disabled={off} onChange={value => change('screenButtons', value)} />
       <SettingToggle label={h('signupSetting')} hint={t('signupSub')} checked={shown.signup} disabled={off} onChange={value => change('signup', value)} />
       <SettingToggle label={h('seatApproval')} hint={t('seatSub')} checked={shown.reclaimApproval} disabled={off} onChange={value => change('reclaimApproval', value)} />
       <SettingToggle label={h('testBenchSetting')} hint={t('benchSub')} checked={shown.testBench} disabled={off} onChange={value => change('testBench', value)} />

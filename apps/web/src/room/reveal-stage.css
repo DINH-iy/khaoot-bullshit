@@ -187,7 +187,10 @@
 .gallery-board-by strong { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gallery-board-by b { color: var(--r-ok); font-variant-numeric: tabular-nums; }
 .gallery-board-by .avatar { flex: none; width: calc(36 * var(--qu)) !important; height: calc(36 * var(--qu)) !important; border-radius: 50%; }
-.card-board-picture :is(img, video, canvas, svg) { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+/* The whole picture, never cut (owner, 16 Dec 2026: half of a portrait photo was cut off): the frame's one cell is its own
+   size, not the picture's, so the picture shrinks into it. */
+.card-board-picture { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.card-board-picture :is(img, video, canvas, svg) { width: 100%; height: 100%; min-width: 0; min-height: 0; max-height: none; object-fit: contain; border-radius: 0; }
 .card-board-picture.is-text { box-sizing: border-box; padding: calc(40 * var(--qu)); background: var(--r-surface); color: var(--r-text); font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .card-board-by { display: flex; flex-direction: column; gap: calc(14 * var(--qu)); width: calc(340 * var(--qu)); min-width: 0; }
 .card-board-label { color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 600; }

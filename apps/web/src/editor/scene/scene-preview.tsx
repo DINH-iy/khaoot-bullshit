@@ -40,7 +40,7 @@ import { SlideImages } from '../../presentation/slide-images.js';
 import { SlideImageHandles } from './fields/slide-image-handles.js';
 import { sceneSlideImages, updateSlideImage } from './slide-image-edits.js';
 import { SceneComposition } from '../../presentation/scene-composition.js';
-import { StageMedia, StageYouTube } from '../../room/stage-media.js';
+import { EyesOnScreen, StageMedia, StageYouTube } from '../../room/stage-media.js';
 import { answerFit } from '../../room/answer-fit.js';
 import { layerOf } from '../look/layer.js';
 import { PhoneQuestion, roomInput } from './phone-question.js';
@@ -234,7 +234,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     : compactPhone && !label && minigame ? gameName(minigame) : label;
   // The scene's On phones (as in the room): only its title, or nothing but “Look at the screen”.
   const phoneShows = stage['phoneShows'] === 'title' || stage['phoneShows'] === 'nothing' ? stage['phoneShows'] : undefined;
-  const lookAtScreen = phoneShows === 'nothing' && <p className="wait-note look-at-screen"><Icon name="tv" /> {translate('room', 'lookAtScreen')}</p>;
+  const lookAtScreen = phoneShows === 'nothing' && (stage.kind === 'info' ? <EyesOnScreen text={translate('room', 'eyesText')} />
+    : <p className="wait-note look-at-screen"><Icon name="tv" /> {translate('room', 'lookAtScreen')}</p>);
   const minigameIntro = minigame ? <MinigamePreview stage={stage} game={minigame} text={look.text} compact={Boolean(compactIntro)} /> : null;
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
@@ -509,7 +510,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <PhoneScores prompt={phoneLabel} gameTitle={String(definition.title ?? '')} />
       </div> : stage.kind === 'vote' && !interactive ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         <PhoneVote stage={stage} prompt={phoneLabel} promptStyle={phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} gameTitle={String(definition.title ?? '')} />
-      </div> : roundGraphic ? <div className={`phone-screen room room-player ${classes}`} style={style}>{roundGraphic}</div>
+      </div> : roundGraphic ? <div className={`phone-screen room room-player ${classes}${phoneShows === 'nothing' ? ' eyes-phone' : ''}`} style={style}>
+        {/* Eyes on the screen (On phones), as the room shows it while the graphic plays on the shared screen. */}
+        {phoneShows === 'nothing' ? <EyesOnScreen text={translate('room', 'eyesRound', { number: 1 })} /> : roundGraphic}</div>
       : minigameReady ? <div className={`phone-screen room room-player q-phone kit-phone ${classes}`} style={style}>
         <PhoneMinigameReady stage={stage} game={minigameReady} />
       </div> : teamNames && !interactive ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>

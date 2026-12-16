@@ -116,3 +116,7 @@
 .room .stage-media.video.is-failed > video { opacity: 0; }
 
 .room .stage-media.video.is-failed > .clip-bar { display: none; }
+
+/* Eyes on the screen for a scene that shows nothing on phones (board MPhone_zoom): centred on the phone, in the editor's preview too. */
+.phone-screen.eyes-phone { display: flex; flex-direction: column; justify-content: center; }
+.media-eyes.eyes-only { margin-block: auto; }

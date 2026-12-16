@@ -47,6 +47,16 @@ export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean 
   </div>;
 }
 
+/** A scene whose phones show nothing (On phones: Nothing; a round graphic set to Eyes on the screen): board MPhone_zoom's eyes. */
+export function EyesOnScreen({ text }: { text: string }) {
+  const m = useTexts('media-stage');
+  return <div className="media-eyes eyes-only" role="status">
+    <span className="media-eyes-tile" aria-hidden="true"><Icon name="eye" size={56} /></span>
+    <p className="media-eyes-title">{m('eyesTitle')}</p>
+    <p className="media-eyes-text">{text}</p>
+  </div>;
+}
+
 export function StageYouTube({ clip, role, displayConnected, label, paused = false, preview = false, control = null, report, answering = false }: {
   clip: YouTubeClip; role: Role; displayConnected: boolean; label: string; paused?: boolean; preview?: boolean; control?: MediaCommand; report?: MediaReport | undefined; answering?: boolean;
 }) {

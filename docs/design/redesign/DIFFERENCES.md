@@ -309,6 +309,7 @@ Reasons used below:
 
 | Where | The board | The app | Why |
 |---|---|---|---|
+| Shared screen, How it works (STv_explain) | The explanation in the middle of the screen | Right under the heading | Owner, 16 Dec 2026: a short explanation left a big gap under the heading. The editor's canvas shows it the same way. |
 | Vote, head line | “Vote · Caption this” (the writing round's name) | “Vote · <game>” | Scenes have no names (as §17). |
 | Vote, phone button | “Pick the funniest first” | “Pick your favourite first” | The board's word fits one question only. |
 | Vote, saved | *Change my vote* | No button: a vote is final once saved | The server keeps one vote per player (as before); changing it would need a new rule. |
@@ -491,7 +492,7 @@ Restyled to MU_mixer (page 36, `scripts/design/manifests/m36mix.json`: clip sele
 
 | Where | The board | The app | Why |
 |---|---|---|---|
-| Host screens (TM_make, TM_setup, TM_final) | A new host layout: the step bar in the top bar, team cards, a side panel with *On the shared screen*, *How teams are made*, *Who sets up*, *Who answers*, *Points go to* | The host's existing team columns and tools in the app's colours, with the boards' controls: *Next: Set up*, *Next: Final teams*, *Name the rest for them* and the stepper above the tools | Owner, 16 Dec: the host screen is ignored except for its controls. The side panel's segments would also need server commands that do not exist (who sets up, who answers and where the points go are scene settings). |
+| Host screens (TM_make, TM_setup, TM_final) | A new host layout: the step bar in the top bar, team cards, a side panel with *On the shared screen*, *How teams are made*, *Who sets up*, *Who answers*, *Points go to* | The host's existing team columns and tools in the app's colours, with the boards' controls: *Next: Set up*, *Next: Final teams*, *Name the rest for them*, and the steps as the host's roadmap under the screen (as every scene with steps; owner, 16 Dec 2026) | Owner, 16 Dec: the host screen is ignored except for its controls. The side panel's segments would also need server commands that do not exist (who sets up, who answers and where the points go are scene settings). |
 | Shared screen, head row | The scene chip and the step bar 34 high at the very top; the steps 6 apart with 6 at the left end and 16 at the right | The usual 66-high head row of every scene (as in the editor); the step bar 5 at each end, a step without a fill 4 on each side, 4 apart | Owner, 16 Dec 2026: the step bar looked squeezed against the top and its spacing was uneven. |
 | Phone, Set up and Final teams | *We're ready* and *Ready* buttons | No ready button; a team counts as ready once its name or colour changed | No data: the server has no ready message (rules and messages stay as they are). The phone and the shared screen work it out from the name and colour at the start of Set up, so a reload of the shared screen starts the count again. |
 | Phone, Set up colours | Twelve swatches | The twelve swatches, then an *Own colour* row with the app's colour picker (any solid colour; a colour another team has is not sent) | Owner, 16 Dec: teams may pick a colour of their own. The server now accepts any solid `#rrggbb` from a team, not only the swatches. |

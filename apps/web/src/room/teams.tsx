@@ -64,7 +64,8 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
   return <div role="region" aria-label={p('teamForming')} className="team-forming">
     <div className="team-forming-head">
       <h3>{p(teams.scope === 'game' ? 'forGame' : 'forRound')}</h3>
-      {stage.kind === 'teams' && <TeamSteps naming={naming} setUp={teamsSetUp(teams)} />}
+      {/* Pick teams' steps are in the host's roadmap under the screen (host/step-list.tsx); a host phone keeps them here. */}
+      {stage.kind === 'teams' && !asScreen && state.role !== 'host' && <TeamSteps naming={naming} setUp={teamsSetUp(teams)} />}
       {naming ? <p>{p('namingHost')}{host && <> <button type="button" className="ghost team-step-back" disabled={disabled} onClick={() => send('teams.step', { stageRunId: stage.id, step: 'make' })}>
         <Icon name="arrow-left" size={14} /> {translate('host-room', 'teamsBackStep')}</button></>}
         {/* Teams that have not named themselves get their colour's name (board TM_setup); the host then moves on. */}

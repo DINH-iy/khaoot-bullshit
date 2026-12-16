@@ -65,8 +65,16 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
     : running && stage?.status === 'CLOSED' && !stage.revealed && !showOnly && !stage.revealAfterVote && stage.kind !== 'duel' && (stage.kind !== 'route' || stage.route?.decision) ? { kind: stage.kind === 'route' ? 'announce' : 'reveal', label: stage.kind === 'route' ? t('host.announce') : stage.minigame?.game === 'heads-or-tails' ? translate('coin', 'flipNow') : t('host.reveal'), run: () => command('stage.reveal', { stageRunId: stage.id }) }
     // Who wrote this?: after a revealed card, the next card (the scene goes on) until the last.
     : !state.tryout && running && stage?.status === 'CLOSED' && stage.revealed && (moreCards(stage) || moreAboutCards(stage) || moreLikelyCards(stage)) ? { kind: 'next', label: translate('who-wrote', 'nextCard'), run: () => command('stage.advance', { stageRunId: stage.id }) }
+    // Results one card at a time, the host clicking on (owner, 16 Dec 2026: Next went past them): the next card first, then on.
+    : running && stage?.revealed && stage.resultCards?.mode === 'manual' && stage.resultCards.index + 1 < resultCardCount(stage) && !stage.step ? { kind: 'next', label: translate('roundControls', 'nextCard'), run: () => command('stage.nextResult', { stageRunId: stage.id }) }
     // Show answers one at a time: the next card first, then on to the next scene.
     : !state.tryout && running && stage?.status === 'ACTIVE' && nextAnswer(stage) !== null ? { kind: 'next', label: translate('answers-scene', 'nextAnswer'), run: () => command('answers.show', { stageRunId: stage.id, index: nextAnswer(stage)! }) }
     : !state.tryout && running && stage && (stage.status === 'CLOSED' || (stage.status === 'ACTIVE' && showOnly)) && (stage.kind !== 'route' || stage.route?.decision) && (stage.kind !== 'duel' || stage.duel?.winnerId || (poolDuel && stage.revealed)) ? { kind: 'next', label: t('host.next'), run: () => command('stage.advance', { stageRunId: stage.id }) }
     : null;
+}
+
+/** How many result cards a revealed round has (its drawings, uploads or voted answers). */
+function resultCardCount(stage: NonNullable<RoomSnapshot['view']['stage']>): number {
+  const answer = stage.reveal?.answer;
+  return answer && (answer.kind === 'drawing' || answer.kind === 'media' || answer.kind === 'vote') ? answer.entries.length : 0;
 }

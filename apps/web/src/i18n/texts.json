@@ -30047,6 +30047,12 @@
       "de": "Shared screen",
       "ro": "Shared screen"
     },
+    "room-settings.screenButtons": {
+      "en": "Buttons on the shared screen"
+    },
+    "room-settings.screenButtonsSub": {
+      "en": "Show the QR and Full screen in the corner of the shared screen (they appear when the mouse moves there). Off: nobody at the screen can press them."
+    },
     "room-settings.screenOpen": {
       "en": "Shared screen & invite…",
       "nl": "Shared screen & invite…",
@@ -30565,6 +30571,12 @@
       "nl": "iedereen antwoordt",
       "de": "alle antworten",
       "ro": "răspunde toată lumea"
+    },
+    "room.eyesRound": {
+      "en": "Round {number} is starting."
+    },
+    "room.eyesText": {
+      "en": "Everything is on the shared screen."
     },
     "room.fastest": {
       "en": "fastest: {name}",
@@ -33026,11 +33038,23 @@
     "scene-panel.phonesEverythingHint": {
       "en": "Phones show the scene’s texts, text boxes and picture too."
     },
+    "scene-panel.phonesEyes": {
+      "en": "Eyes on the screen"
+    },
+    "scene-panel.phonesEyesHint": {
+      "en": "Phones show “Eyes on the screen” while the graphic plays on the shared screen."
+    },
+    "scene-panel.phonesGraphic": {
+      "en": "The graphic"
+    },
+    "scene-panel.phonesGraphicHint": {
+      "en": "Phones play the round graphic too."
+    },
     "scene-panel.phonesNothing": {
       "en": "Nothing"
     },
     "scene-panel.phonesNothingHint": {
-      "en": "Phones say “Look at the screen”; everything is on the shared screen. Answers and votes stay on the phones."
+      "en": "Phones show “Eyes on the screen”; everything is on the shared screen. Answers and votes stay on the phones."
     },
     "scene-panel.phonesShow": {
       "en": "Phones show"

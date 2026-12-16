@@ -171,6 +171,13 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'everything') delete next['phoneShows']; else next['phoneShows'] = value; return next; }, 'phone-shows')} />
     <p className="hint">{panel(stage['phoneShows'] === 'nothing' ? 'phonesNothingHint' : stage['phoneShows'] === 'title' ? 'phonesTitleHint' : 'phonesEverythingHint')}</p>
   </section>;
+  // A round graphic on phones (owner, 16 Dec 2026): the graphic itself, or “Eyes on the screen” (board MPhone_zoom) while it plays.
+  const graphicOnPhones = <section className="panel-group" aria-label={panel('onPhones')}><h3 className="panel-group-head">{panel('onPhones')}</h3>
+    <Segmented label={panel('phonesShow')} value={stage['phoneShows'] === 'nothing' ? 'nothing' : 'everything'}
+      choices={[{ value: 'everything', label: panel('phonesGraphic') }, { value: 'nothing', label: panel('phonesEyes') }]}
+      onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'everything') delete next['phoneShows']; else next['phoneShows'] = 'nothing'; return next; }, 'phone-shows')} />
+    <p className="hint">{panel(stage['phoneShows'] === 'nothing' ? 'phonesEyesHint' : 'phonesGraphicHint')}</p>
+  </section>;
   const ownChoice = useState<PanelChoice>();
   const [chosen, setChosen] = tabMemory ?? ownChoice;
   // The open tab stays open on the next scene that has it (owner, 15 Dec 2026: Points stays Points while you go through scenes).
@@ -192,7 +199,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
             shortened when the row is full (owner, 16 Dec 2026: no second row). */}
         <Icon name={TAB_ICONS[key]} size={15} />{tab === key && <span className="panel-tab-name">{label}</span>}{key === 'content' && problems > 0 && <span className="panel-tab-dot" role="img" aria-label={b('hasProblem')} />}</button>)}</div>
     <div className={`panel-tab-body tab-${tab}`} role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${tab}`}>
-    {tab === 'look' && roundScene && <><RoundFields part="look" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />{!roundGraphic && phonesShow}</>}
+    {tab === 'look' && roundScene && <><RoundFields part="look" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />{roundGraphic ? graphicOnPhones : phonesShow}</>}
     {tab === 'moving' && roundScene && movingOn}
     {tab === 'content' && <>
       {stage.kind === 'duel' && !poolStage && <DuelFields part="card" stage={stage} onChange={(next, field) => edit(() => next, field)} />}

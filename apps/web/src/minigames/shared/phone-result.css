@@ -67,3 +67,13 @@
   .mg-results-everyone .mg-result-points { min-width: 0; }
 }
 .mg-results-everyone h3 { margin-block-end: 4px; }
+
+/* Left or right (majority): what the room chose as big as the points, your own pick under it (green with the room). */
+.mg-big-pick { display: grid; justify-items: center; gap: 6px; margin: 8px 0 4px; text-align: center; }
+.mg-big-pick-label { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 600; }
+.mg-big-pick-value { margin: 0; font-size: calc(54px * var(--r-scale, 1)); font-weight: 800; line-height: 1.05; }
+.mg-big-pick-own { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 10px 18px; border-radius: 999px; background: var(--r-surface); font-size: calc(20px * var(--r-scale, 1)); }
+.mg-big-pick-own span { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 600; }
+.mg-big-pick-own strong { font-weight: 800; }
+.mg-big-pick.is-with .mg-big-pick-own { background: color-mix(in srgb, var(--r-ok, #059669) 22%, var(--r-surface)); color: var(--r-ok, #059669); }
+.mg-big-pick.is-with .mg-big-pick-own span { color: inherit; }

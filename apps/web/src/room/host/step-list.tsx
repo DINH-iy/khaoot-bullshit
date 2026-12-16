@@ -1,7 +1,9 @@
 import type { RoomSnapshot } from '@party/contracts';
 import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
-import { sceneMoments, type SceneMoment } from '../scene-step.js';
+import { momentOf, sceneMoments, type SceneMoment } from '../scene-step.js';
+import { p as playText, teamStepOf } from '../team-parts.js';
+import { teamsSetUp } from './primary-step.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
@@ -18,6 +20,7 @@ export function momentName(t: (key: TextKeyOf<'scene-step'>) => string, moment: 
  */
 export function HostStepList({ stage, compact = false }: { stage: Stage; compact?: boolean }) {
   const t = useTexts('scene-step');
+  if (stage.kind === 'teams' && stage.teams) return <TeamStepList stage={stage} teams={stage.teams} compact={compact} />;
   const at = sceneMoments(stage); if (!at) return null;
   const now = at.nowAt;
   return <ol className={`hr-steps${compact ? ' is-compact' : ''}`} aria-label={t('stepsLabel')}>
@@ -25,6 +28,29 @@ export function HostStepList({ stage, compact = false }: { stage: Stage; compact
       <span className="hr-step-dot">{index < now ? <Icon name="check" size={12} /> : index === now ? <Icon name="map-pin" size={12} /> : null}</span>
       <span className="hr-step-name">{momentName(t, moment)}</span>
       <span className="hr-step-tag">{index === now ? t('onScreen') : moment === 'question' || moment === 'reveal' ? '' : t(BEFORE.includes(moment) ? 'tagBefore' : 'tagAfter')}</span>
+    </li>)}
+  </ol>;
+}
+
+/**
+ * Pick teams for the host (owner, 16 Dec 2026: the same roadmap as every scene with steps): its own steps before, then
+ * Make teams › Set up › Final teams (Set up struck through when the scene has nothing to set up), then its steps after.
+ */
+function TeamStepList({ stage, teams, compact }: { stage: Stage; teams: NonNullable<Stage['teams']>; compact: boolean }) {
+  const t = useTexts('scene-step');
+  const before = (stage.sceneSteps?.before ?? []).filter(name => name !== 'explain').map(name => momentName(t, momentOf('before', name)));
+  const after = (stage.sceneSteps?.after ?? []).map(name => momentName(t, momentOf('after', name)));
+  const skipsSetUp = teams.forming && !teams.naming && !teamsSetUp(teams);
+  const rows = [...before.map(name => ({ name, tag: t('tagBefore'), skipped: false })),
+    ...(['teamsStep1', 'teamsStep2', 'teamsStep3'] as const).map((key, index) => ({ name: playText(key), tag: '', skipped: index === 1 && skipsSetUp })),
+    ...after.map(name => ({ name, tag: t('tagAfter'), skipped: false }))];
+  const step = stage.step;
+  const now = step ? (step.side === 'before' ? (step.index ?? 0) : before.length + 3 + (step.index ?? 0)) : before.length + ['make', 'setup', 'final'].indexOf(teamStepOf(teams));
+  return <ol className={`hr-steps${compact ? ' is-compact' : ''}`} aria-label={t('stepsLabel')}>
+    {rows.map((row, index) => <li key={`${row.name}:${index}`} className={`${index === now ? 'is-now' : index < now ? 'is-done' : ''}${row.skipped ? ' is-skipped' : ''}`} aria-current={index === now ? 'step' : undefined}>
+      <span className="hr-step-dot">{index < now ? <Icon name="check" size={12} /> : index === now ? <Icon name="map-pin" size={12} /> : null}</span>
+      <span className="hr-step-name">{row.name}</span>
+      <span className="hr-step-tag">{index === now ? t('onScreen') : row.tag}</span>
     </li>)}
   </ol>;
 }

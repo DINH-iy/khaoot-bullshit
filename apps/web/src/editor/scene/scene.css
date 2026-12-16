@@ -810,6 +810,8 @@
 .scene-stage .tv-screen .canvas-moment-heading { flex: none; align-self: center; max-width: calc(1100 * var(--qu)); margin: 0 auto; color: var(--r-text); font-size: calc(44 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
 .scene-stage .tv-screen .canvas-moment[data-results] .canvas-moment-heading { margin-top: calc(-10 * var(--qu)); font-size: calc(40 * var(--qf)); }
 .scene-stage .tv-screen .canvas-moment-body { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+/* How it works: right under the heading, as in the room (owner, 16 Dec 2026). */
+.scene-stage .tv-screen .canvas-moment-body:has(> .explain-board) { justify-content: flex-start; padding-top: calc(28 * var(--qu)); }
 .scene-stage .tv-screen .canvas-moment .explain-board { flex: 0 0 auto; align-items: center; gap: calc(24 * var(--qu)); }
 .scene-stage .tv-screen .canvas-moment .explain-board .eb-card { align-items: center; gap: calc(24 * var(--qu)); padding: 0; background: none; }
 .scene-stage .tv-screen .canvas-moment .explain-board .explain-text { max-width: calc(900 * var(--qu)); color: var(--r-muted); font-size: calc(28 * var(--qf)); line-height: 1.45; text-align: center; }

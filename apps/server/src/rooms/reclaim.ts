@@ -47,6 +47,8 @@ export const RoomStateSchema = z.object({
   captainsHint: z.boolean().default(true),
   // The room code in a corner of the shared screen during the game (owner, 15 Dec 2026); the host turns it on.
   codeOnScreen: z.boolean().default(false),
+  // The shared screen's Show the QR and Full screen buttons (owner, 16 Dec 2026); the host can hide them.
+  screenButtons: z.boolean().default(true),
   // A tap on an answer saves it at once and it can be changed until the round closes (from the game; rooms and games
   // from before this setting keep the Save answer button).
   saveOnTap: z.boolean().default(false),

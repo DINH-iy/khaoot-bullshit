@@ -95,7 +95,15 @@ function gameWinner(state: RoomSnapshot) {
  */
 export function TeamCelebrationShow({ state, playsSound }: { state: RoomSnapshot; playsSound: boolean }) {
   const c = useTexts('celebration'); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<ReturnType<typeof roundWinner>>(null);
-  const winner = gameWinner(state) ?? roundWinner(state.view.stage);
+  // A round the host judges after its reveal (a picture, drawing or writing round with points): its team points come in
+  // while the host is still giving them, so its celebration waits until the host moves on (owner, 16 Dec 2026: the first
+  // place set it off at once). It plays on a step after the reveal, or as the next scene comes up.
+  const stage = state.view.stage; const round = roundWinner(stage);
+  const judgedLater = Boolean(stage?.kind === 'collect' && stage.challenge && !stage.step);
+  const held = useRef<NonNullable<ReturnType<typeof roundWinner>> | null>(null);
+  if (round && judgedLater) held.current = round;
+  const released = held.current && !shown.current.has(held.current.key) && held.current.key !== `round:${stage?.id}` ? held.current : null;
+  const winner = gameWinner(state) ?? (judgedLater ? null : round) ?? released ?? (held.current && stage?.step && held.current.key === `round:${stage.id}` ? held.current : null);
   const forMe = state.role !== 'player' ? playsSound : Boolean(winner && state.selfPlayerId && winner.memberIds.includes(state.selfPlayerId));
   useEffect(() => {
     if (!winner?.celebration || !forMe || shown.current.has(winner.key)) return;

@@ -146,7 +146,8 @@
 .room.q-phone div:has(> .explain-board) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 
 /* Shared screen: the text large and quiet, what is at stake as chips; who is ready is in the head. */
-.room.q-screen div:has(> .explain-board) { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+/* How it works: the explanation right under the heading (owner, 16 Dec 2026; the board STv_explain centres it on the screen). */
+.room.q-screen div:has(> .explain-board) { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-top: calc(28 * var(--qu)); }
 .room.q-screen .explain-board { flex: 0 0 auto; align-items: center; gap: calc(24 * var(--qu)); }
 .room.q-screen .explain-board .eb-card { align-items: center; gap: calc(24 * var(--qu)); padding: 0; background: none; }
 .room.q-screen .explain-board .explain-text { max-width: calc(900 * var(--qu)); color: var(--r-muted); font-size: calc(28 * var(--qf)); line-height: 1.45; text-align: center; }

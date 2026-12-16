@@ -160,7 +160,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
         </div>
         <ScreenFrame className={screenClass} style={screenStyle}>{screen}</ScreenFrame>
         {/* A scene with steps keeps its roadmap the whole scene (owner, 15 Dec 2026: it went away after Next), small next to who answered. */}
-        {stepping && stage ? <HostStepList stage={stage} /> : <>{stage && hasSceneSteps(stage) && <HostStepList stage={stage} compact />}{answered}</>}
+        {stage && (stepping || (stage.kind === 'teams' && stage.teams)) ? <HostStepList stage={stage} /> : <>{stage && hasSceneSteps(stage) && <HostStepList stage={stage} compact />}{answered}</>}
         {state.view.status === 'FINISHED' && <AwardControls state={state} clockOffset={clockOffset} onSaved={onSaved} onError={onError} />}
         <div className="hr-desk-tools">{tools}<p className="hr-hint">{hint}</p></div>
         {stage?.hostNotes && <details className="hr-notes" key={stage.id} open><summary>{t('notes')}<Icon name="chevron-down" size={14} /></summary><p tabIndex={0}>{stage.hostNotes}</p></details>}

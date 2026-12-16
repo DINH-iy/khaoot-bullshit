@@ -71,7 +71,7 @@ import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
 import { SlideChip, SlideTimer } from '../presentation/slide-timer.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
-import { MediaHostControls, StageMedia, StageYouTube, ZoomEyes, type MediaCommand, type MediaReport } from './stage-media.js';
+import { EyesOnScreen, MediaHostControls, StageMedia, StageYouTube, ZoomEyes, type MediaCommand, type MediaReport } from './stage-media.js';
 import { RoundAbout } from './round-about.js';
 import { ClipControls } from './host/clip-controls.js';
 import { OfflineBanner, RoomGone, ScreenOffline, type FinalScores } from './room-gone.js';
@@ -555,7 +555,9 @@ export function RoomScreen() {
   const challengeShown = Boolean(screenLike && showingScene && pointsReveal(stage, false) && state?.view.status !== 'FINISHED' && !stepCard && !cardScreen);
   // Any other round on a phone (a vote, a minigame, a slide): the round's own quiet line instead of the tall room bar.
   // A zoom-out picture with nothing to answer (board MPhone_zoom): the round's quiet head and the eyes, the question stays on the screen.
-  const zoomPhone = Boolean(role === 'player' && stage?.zoomOut && !stage.revealed && !question && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
+  // A slide or a round graphic set to show nothing on phones (owner, 16 Dec 2026): “Eyes on the screen” (board MPhone_zoom) in its quiet layout.
+  const eyesPhone = Boolean(role === 'player' && stage?.kind === 'info' && phoneShows === 'nothing' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
+  const zoomPhone = Boolean(role === 'player' && ((stage?.zoomOut && !stage.revealed && !question) || eyesPhone) && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
     && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
   const screenClasses = screenLike && stepCard ? ' t-screen' : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${challengeShown ? ' r-screen ch-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}`;
@@ -675,7 +677,7 @@ export function RoomScreen() {
       {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
         <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
       {/* A Round scene in the standard graphic: the round's intro is the whole scene. */}
-      {roundIntro ? <RoundIntro key={`${stage.id}:${stage.roundIntro?.replay ?? 0}`} sound={running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default')
+      {eyesPhone ? <EyesOnScreen text={stage.round && roundIntro ? r('eyesRound', { number: stage.round.number }) : r('eyesText')} /> : roundIntro ? <RoundIntro key={`${stage.id}:${stage.roundIntro?.replay ?? 0}`} sound={running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default')
         && (role === 'display' || (role === 'host' && !state.displayConnected))} round={stage.roundIntro!.plain ? { number: 1 } : stage.round!} intro={stage.roundIntro!} title={stage.info?.title ?? ''} text={stage.prompt} /> :
       <SceneComposition layout={stage.mediaLayout} media={showingScene && !phoneShows && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
         {stage.zoomOut && !stage.revealed && !stage.media && <ZoomEyes left={zoomLeft} speed={stage.zoomOut.speed} />}
@@ -826,7 +828,7 @@ export function RoomScreen() {
     {/* The room code in a corner of the shared screen during the game, when the host turns it on (the lobby shows it big). */}
     {role === 'display' && state.settings.codeOnScreen && state.view.status !== 'LOBBY' && <p className="code-corner"><span className="visually-hidden">{translate('room', 'codeCornerLabel', { code: formatRoomCode(state.roomCode) })}</span>
       <span aria-hidden="true">{location.host}</span><strong aria-hidden="true">{formatRoomCode(state.roomCode)}</strong></p>}
-    {role === 'display' && <ScreenCorner roomCode={state.roomCode} />}
+    {role === 'display' && state.settings.screenButtons !== false && <ScreenCorner roomCode={state.roomCode} />}
     {state.view.status === 'FINISHED' && !scoresHeld && <div ref={finaleRef}><FinaleShow state={state} clockOffset={room.clockOffset} /></div>}
     {/* Phones keep the scores one tap away (the dock). The shared screen shows them with the results of a round, at scoreboard scenes and at the end: nothing it does not need. */}
     {/* At the end a phone shows its own result and the awards (board RPhone_finale); the final scores are behind Scores in the dock. */}
