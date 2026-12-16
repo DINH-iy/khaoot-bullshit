@@ -1,4 +1,5 @@
 import { Icon } from '../controls/icons.js';
+import { Loader } from '../../ui/loader.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LibraryItem } from '@party/contracts';
 import { FlowView } from '../flow/flow-view.js';
@@ -56,7 +57,7 @@ const VIEW_NAMES = { flow: 'viewFlow', scene: 'viewScene', look: 'viewLook' } as
 export function EditorShell({ gameId }: { gameId: string }) {
   const [ready, setReady] = useState(() => !pendingClaim()); const t = useTexts('editor-shell');
   useEffect(() => { const claim = pendingClaim(); if (claim) void claim.finally(() => setReady(true)); }, []);
-  return ready ? <EditorPage gameId={gameId} /> : <main className="editor-message"><p role="status">{t('signingIn')}</p></main>;
+  return ready ? <EditorPage gameId={gameId} /> : <Loader full label={t('signingIn')} />;
 }
 
 function EditorPage({ gameId }: { gameId: string }) {
@@ -128,7 +129,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const chord = useRef<{ key: string; at: number } | null>(null);
   const gamesHref = hostMenuHref(role);
   if (d.loadError) return <main className="editor-message"><p role="alert" className="error">{d.loadError}</p>{gamesHref && <p><a href={gamesHref}>{t('backToGames')}</a></p>}</main>;
-  if (!d.definition || !d.draft) return <main className="editor-message"><p role="status">{t('opening')}</p></main>;
+  // The app's one full-screen loader (board StLoader), the same as while the editor downloads, so opening reads as one wait.
+  if (!d.definition || !d.draft) return <Loader full label={t('opening')} />;
   if (simple) return <PlaceholderFieldsContext.Provider value={fieldNames}><div className="editor" data-theme={theme}><SimpleEditor d={d} gamesHref={gamesHref} /></div></PlaceholderFieldsContext.Provider>;
   const { definition, draft } = d; const nodes = definition.nodes; const routes = nodes.filter(isRoute).length;
   const ready = d.issues.length === 0 && d.save === 'saved';
