@@ -91,3 +91,18 @@
   47% { rotate: -8deg; }
   71% { rotate: 4deg; }
 }
+
+/* The speed test starts at the snatch and finishes before the thief leaves the road. */
+.room .ro-speed:not(.ro-speed-3) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .round-g-romania:not(.is-preview) {
+    & .ro-speed-0 { animation: ro-reading .15s steps(1) 1.79s backwards; }
+    & .ro-speed-1 { animation: ro-reading .16s steps(1) 1.94s; }
+    & .ro-speed-2 { animation: ro-reading .18s steps(1) 2.10s; }
+    & .ro-speed-3 { animation: ro-online .12s steps(1) 2.16s backwards; }
+    & .ro-meter { transform-origin: 23px 112px; animation: ro-bandwidth .49s steps(15) 1.79s backwards; }
+  }
+}
+@keyframes ro-reading { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ro-online { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ro-bandwidth { from { transform: scaleX(0); } }

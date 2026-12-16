@@ -40,13 +40,34 @@ export function Romania() {
         </g>)}
       </g>)}
       <path d="M0 571Q335 655 691 606Q1120 562 1440 611V810H0Z" fill="#568c3e"/>
-      <path d="M0 648H1440V810H0Z" fill="#474e63"/>
-      <path d="M0 659H1440" stroke="#d3d5ca" strokeWidth="8"/>
-      <path d="M0 779H1440" stroke="#f8efce" strokeWidth="13" strokeDasharray="144 78"/>
-      <g transform="translate(44 381) rotate(-5)">
-        <path d="M119 264V-123" stroke="#374655" strokeWidth="14"/>
-        <path d="M116 264V-123" stroke="#ccd4d3" strokeWidth="6"/>
+      <path d="M0 640l87 6 59-5 109 11 164-12 69 8 87-10 206 13 80-9 135 3 131-9 76 9 140-4 97 8V810H0Z" fill="#b68250"/>
+      <path d="M0 663l199 4 293-7 244 11 207-14 324 5 173-4v19l-300-5-384 16-300-14-456 9ZM0 754l248 6 231-14 300 18 287-5 374-19v38l-376-3-258 16-376-20-430 16Z" fill="#92603e"/>
+      <path d="M0 682l237 5 212-9-259 17-190-6ZM0 790l364-14-126 11-238 12ZM916 790l334-13 190 6-192 4Z" fill="#dca46a"/>
+      {Array.from({ length: 92 }, (_, i) =>
+        <path key={i} transform={`translate(${i * 197 % 1440} ${655 + i * 59 % 156}) scale(${.5 + i % 5 * .25})`}
+          d="M-5 0l4-3h5l4 4Z" fill={i % 3 ? '#805334' : '#ecc28a'}/>)}
+      {[[74,727,.85],[325,767,1.1],[575,695,.55],[809,780,.93],[1049,712,1.16],[1326,777,.72]].map(([x,y,size],i) =>
+        <g key={i} transform={`translate(${x} ${y}) scale(${size})`}>
+          <path fill="#d6a168" d="M-103 6l30-17 63-5 26-7 64 6 23 14-24 18-100 6-66-7Z"/>
+          <path fill="#513525" d="M-97 5l27-14 64-5 22-6 63 7 19 10-29 14-86 5-64-6Z"/>
+          <path fill="#785133" d="M-81 12l20-10 49-3 40-7 41 4 16 6-22 8-77 6Z"/>
+          {i % 2 === 1 && <path fill="#91aca7" d="M-75 11l50-7 29 1 32-6 44 5-20 6-82 7Z"/>}
+          <path fill="#f3d099" d="M-94 5l35-17 51-3-47 6ZM-57 11l34-5 17 2Z"/>
+        </g>)}
+      <g transform="translate(44 326) rotate(-5)">
+        <path d="M119 330V-123" stroke="#374655" strokeWidth="14"/>
+        <path d="M116 330V-123" stroke="#ccd4d3" strokeWidth="6"/>
         <g transform="translate(119 -121) scale(.93)"><RomanianFlag/></g>
+        <g transform="translate(-13 131) rotate(5 131 61)">
+          <rect width="286" height="128" rx="8" fill="#142333" stroke="#354658" strokeWidth="9"/>
+          <rect x="4" y="4" width="278" height="120" rx="5" fill="none" stroke="#9cabb2" strokeWidth="3"/>
+          <g fill="#72ffab" fontFamily="Arial, sans-serif" fontWeight="bold">
+            <path d="M24 33q23-21 46 0M32 41q15-13 30 0M41 49q6-6 12 0" fill="none" stroke="#72ffab" strokeWidth="6" strokeLinecap="round"/>
+            <text x="84" y="49" fontSize="30" letterSpacing="2">INTERNET</text>
+            {['0','1','5','10'].map((speed,i) => <text key={speed} x="143" y="99" textAnchor="middle" fontSize="49" className={`ro-speed ro-speed-${i}`}>{speed} Gbps</text>)}
+            <path className="ro-meter" d="M23 112H263" stroke="#72ffab" strokeWidth="6" strokeDasharray="13 3"/>
+          </g>
+        </g>
         <g className="ro-arrow">
           <path d="M0 0H224L273 49L224 98H0Z" stroke="#163456" strokeWidth="12" strokeLinejoin="round" fill="#135395"/>
           <path d="M0 0H224L273 49L224 98H0Z" stroke="#fffcf1" strokeWidth="5" strokeLinejoin="round" fill="none"/>
