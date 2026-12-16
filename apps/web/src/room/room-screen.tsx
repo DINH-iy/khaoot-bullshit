@@ -31,6 +31,7 @@ import { KeyLinkedPage, KeySignInPage, NewKeyPage } from '../people/key-pages.js
 import { PlayerLobby } from './lobby-phone.js';
 import type { SideGame } from '../side-games/side-games.js';
 import { TeamForming, TeamRevealOverlay, TeamSummary, captainAnswers, ownTeam } from './teams.js';
+import { TeamStepper, teamStepLine } from './team-board.js';
 import { RouteChoice } from './route-choice.js';
 import { drawChoice, DrawPickDialog, MinigameDraw } from './minigame-draw.js';
 import { StageActionSlot } from './stage-action.js';
@@ -577,8 +578,9 @@ export function RoomScreen() {
         : mgPhone && mgMoment ? <MinigamePhoneHead stage={stage} moment={mgMoment} remaining={remaining} tools={leaderTools} />
         : explainPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{questionLabel(stage, state.view.title)}</p>
             <p className="q-head-time">{translate('social', 'beforeStart')}</p>{leaderTools}</div></div>
-        : teamPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{translate('social', 'teamsRound')}</p>
-            <p className="q-head-time">{translate('social', state.players.length === 1 ? 'playerOne' : 'playersN', { count: state.players.length })}</p>{stage.teams?.forming && leaderTools}</div>
+        : teamPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : translate('social', 'teamsRound')}</p>
+            {/* A Pick teams scene's step (board TM_*: *Set up · 2 of 3*); a team round that makes its own teams counts the players. */}
+            <p className="q-head-time">{stage.kind === 'teams' && stage.teams ? teamStepLine(stage.teams) : translate('social', state.players.length === 1 ? 'playerOne' : 'playersN', { count: state.players.length })}</p>{stage.teams?.forming && leaderTools}</div>
             {/* Once the teams are set: your team's flag and the (i) with your team mates, as in the rounds. */}
             {!stage.teams?.forming && !roundIntro && <RoundBar state={state} stage={stage} phase={null} remaining={remaining} timerRef={timerRef} positionedTimer />}</div>
         : verdictPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{questionLabel(stage, state.view.title)}</p></div></div>
@@ -634,9 +636,10 @@ export function RoomScreen() {
       {explainScreen && stage.explain && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p>
         {!stage.explain.screenOnly && <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => stage.explain!.readyIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
           <p className="progress-line">{t('explain.ready', { count: state.players.filter(player => stage.explain!.readyIds.includes(player.id)).length, total: state.players.length })}</p></div>}</div>}
-      {teamScreen && stage.teams && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{withRound(stage, translate('social', 'teamsRound'))}</p>
-        <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => !stage.teams!.unassignedIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
-          <p className="progress-line">{translate('social', 'inTeam', { count: state.players.length - stage.teams.unassignedIds.length, total: state.players.length })}</p></div></div>}
+      {teamScreen && stage.teams && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{withRound(stage, stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : translate('social', 'teamsRound'))}</p>
+        {/* Pick teams: its three steps on the right (boards TM_*); a team round that makes its own teams: who is in a team. */}
+        {stage.kind === 'teams' ? <TeamStepper teams={stage.teams} /> : <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => !stage.teams!.unassignedIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
+          <p className="progress-line">{translate('social', 'inTeam', { count: state.players.length - stage.teams.unassignedIds.length, total: state.players.length })}</p></div>}</div>}
       {boardScreen && <ScreenHead stage={stage} title={state.view.title} players={state.players} remaining={remaining} timerRef={timerRef} placedTimer={Boolean(timerPlacement)} counter={state.questionNumber} />}
       {scoreScreen && <div className="q-screen-head"><p className="q-screen-chip">{roundText(stage) ?? state.view.title}</p><p className="s-count">{r(state.players.length === 1 ? 'playersOne' : 'playersN', { count: state.players.length })}</p></div>}
       {revealScreen && <div className="q-screen-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p></div>}

@@ -72,51 +72,6 @@
 .route-count, .route-bar { display: none; }
 .room.q-screen .options-board.route :is(.route-count, .route-bar) { display: block; }
 
-/* ── Teams being made (SPhone_teams, STv_teams): a card per team in the team's colour ─────────────────────────── */
-.room .team-board { display: flex; flex-direction: column; gap: 10px; }
-.room .team-board .tb-hint { margin: -4px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
-.room.q-screen .stage-card > div:has(> .team-board) { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-.room .team-board .tb-cards { display: flex; flex-direction: column; gap: 10px; }
-.room .team-board .tb-card { display: flex; flex-direction: column; gap: 10px; min-height: 0; margin: 0; padding: 14px; border: 0; border-radius: min(20px, var(--r-radius)); background: var(--r-surface); color: var(--r-text);
-  box-shadow: none; text-align: left; font: inherit; }
-.room .team-board button.tb-card { cursor: pointer; }
-.room .team-board .tb-card.mine { box-shadow: 0 0 0 2px var(--team); }
-.room .team-board button.tb-card:focus-visible { outline: 3px solid var(--r-text); outline-offset: 2px; }
-.room .team-board button.tb-card:disabled:not(.mine) { opacity: .55; cursor: default; }
-.room .team-board button.tb-card.mine:disabled { opacity: 1; }
-.room .team-board .tb-head { display: flex; align-items: center; gap: 10px; }
-.room .team-board .tb-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--team); }
-.room .team-board .tb-name { flex: 1; min-width: 0; font-size: calc(19px * var(--r-scale, 1)); font-weight: 800; overflow-wrap: anywhere; }
-.room .team-board .tb-count { flex: none; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
-.room .team-board .tb-people { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.room .team-board .tb-faces { flex: none; display: flex; padding-right: 8px; }
-.room .team-board .tb-faces > .avatar { margin-right: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-surface); }
-.room .team-board .tb-names { min-width: 0; margin: 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.35; }
-.room .team-board .tb-mine { display: flex; align-items: center; gap: 6px; color: var(--r-accent); font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; }
-.room .team-board .tb-mine .app-icon { stroke-width: 3; }
-.room .team-board .tb-note { margin: 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.4; }
-.room .team-board .tb-own { display: flex; flex-direction: column; gap: 10px; }
-.room .team-board :is(.team-start, .team-celebration-summary) { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); margin: 0; }
-.room .team-board .tb-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.room .team-board .tb-chips > li { display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 8%, transparent);
-  font-size: 17px; font-weight: 650; }
-.room .team-board .tb-chips > li > .avatar { border-radius: 50%; }
-.room .team-board .tb-bench { display: flex; flex-direction: column; gap: 10px; }
-.room .team-board .tb-bench > p { margin: 0; color: var(--r-muted); }
-
-/* Shared screen: three across, a colour band on top, every member as a chip (STv_teams). */
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board { flex: 1; justify-content: center; gap: calc(20 * var(--qu)); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-hint { display: none; }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards { display: grid; grid-template-columns: repeat(min(var(--teams, 3), 4), minmax(0, 1fr)); gap: calc(20 * var(--qu)); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-card { gap: calc(14 * var(--qu)); padding: calc(24 * var(--qu)); border-radius: min(calc(26 * var(--qu)), var(--r-radius)); box-shadow: inset 0 calc(6 * var(--qu)) 0 var(--team); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-head { align-items: baseline; }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-dot { display: none; }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-name { font-size: calc(30 * var(--qf)); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-count { font-size: calc(20 * var(--qf)); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-chips { gap: calc(8 * var(--qu)); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-chips > li { height: calc(40 * var(--qu)); padding: 0 calc(14 * var(--qu)) 0 calc(5 * var(--qu)); font-size: calc(17 * var(--qf)); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-chips > li > .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board :is(.tb-names, .tb-bench > p) { font-size: calc(19 * var(--qf)); }
 .room.q-screen .q-team-head + * { margin-top: 0; }
 
 /* ── Duel while bets are open (SPhone_duel, SPhone_duelist, STv_duel) ─────────────────────────────────────────── */
@@ -246,8 +201,6 @@
 .room .team-column .team-column-head .team-name-edit input { width: 100%; min-width: 0; min-height: 36px; padding: 4px 8px; border: 1px solid rgb(255 255 255 / .35); border-radius: 8px; background: rgb(0 0 0 / .12); color: #fff; font: inherit; font-size: 1.15rem; font-weight: 700; text-shadow: inherit; box-shadow: none; }
 .room .team-column .team-column-head .team-name-edit input:hover, .room .team-column .team-column-head .team-name-edit input:focus { border-color: #fff; background: rgb(0 0 0 / .22); outline: none; }
 .room .team-name-edit { flex: 1; min-width: 0; }
-.room .tb-name-edit { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-.room .tb-name-edit input { min-height: 48px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 1.05rem; }
 
 /* A challenge whose clock the host starts: the clock, big, on the shared screen. */
 .room .challenge-clock { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 auto; padding-bottom: 12px; text-align: center; }
@@ -258,72 +211,16 @@
 @keyframes challenge-clock-pulse { 50% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .room .challenge-clock[data-ending] .challenge-clock-time { animation: none; } }
 
-/* The team board's own title (the scene's heading is only for screen readers here): board STv_teams, SPhone_teams. */
-.room .team-board .tb-title { margin: 0; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; color: var(--r-text); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-title { text-align: center; font-size: calc(56 * var(--qf)); letter-spacing: -.01em; }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board { justify-content: flex-start; padding-top: calc(10 * var(--qu)); }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards { margin-top: auto; }
-:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards + * , :is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards:last-child { margin-bottom: auto; }
-
-/* A phone picking its team: each team one big tile in its colour, like the answer tiles. */
-.room .team-board.is-phone { flex: 1; min-height: 0; gap: 14px; }
-.room .tb-tiles { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.room .tb-tile { position: relative; flex: 1 1 0; min-height: clamp(110px, 22vh, 190px); max-height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; margin: 0; padding: 18px 20px; box-sizing: border-box;
-  border: 0; border-radius: min(22px, var(--r-radius)); background: var(--team); color: var(--team-ink); text-align: left; font: inherit; box-shadow: inset 0 -5px 0 rgb(0 0 0 / .18); transition: transform .12s ease, opacity .2s ease; }
-.room button.tb-tile { cursor: pointer; }
-.room button.tb-tile:active:not(:disabled) { transform: scale(.98); }
-.room button.tb-tile:focus-visible { outline: 3px solid var(--r-text); outline-offset: 3px; }
-.room .tb-tile.mine { box-shadow: 0 0 0 4px var(--r-bg1, #000), 0 0 0 7px var(--team), inset 0 -5px 0 rgb(0 0 0 / .18); }
-.room .tb-tile.other { opacity: .55; }
-.room button.tb-tile:disabled:not(.mine) { opacity: .4; cursor: default; }
-.room button.tb-tile.mine:disabled { opacity: 1; }
-.room .tb-tile-name { font-size: calc(32px * var(--r-scale, 1)); font-weight: 900; line-height: 1; overflow-wrap: anywhere; }
-.room .tb-tile-foot { display: flex; align-items: center; gap: 10px; font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
-.room .tb-tile .tb-faces { display: flex; padding-right: 8px; }
-.room .tb-tile .tb-faces > .avatar { margin-right: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--team); }
-.room .tb-tile-mine { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px;
-  background: var(--team-ink); color: var(--team); font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; }
-.room .tb-tile-mine .app-icon { stroke-width: 3; }
-
-/* These are the teams: the shared screen's columns, each team in its colour with all its players. */
-.room .team-reveal { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: calc(36 * var(--qu, 1px)); flex: 1; min-height: 0; }
-.room .team-reveal .tr-title { margin: 0; text-align: center; font-size: calc(60 * var(--qf, 1px)); font-weight: 900; letter-spacing: -.01em; color: var(--r-text); }
-/* Shared screen: the board's team cards (STv_teams): a colour band on top, name and size, every player as a chip. */
-.room .team-reveal .tr-columns { display: grid; grid-template-columns: repeat(min(var(--teams, 2), 4), minmax(0, 1fr)); gap: calc(20 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
-.room .team-reveal .tr-column { display: flex; flex-direction: column; gap: calc(14 * var(--qu, 1px)); padding: calc(24 * var(--qu, 1px)); border-radius: min(calc(26 * var(--qu, 1px)), var(--r-radius)); background: var(--r-surface);
-  box-shadow: inset 0 calc(6 * var(--qu, 1px)) 0 var(--team); animation: tr-rise .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--at) * 140ms); }
-.room .team-reveal .tr-column-head { display: flex; align-items: baseline; gap: calc(10 * var(--qu, 1px)); margin: 0; color: var(--r-text); font-size: calc(30 * var(--qf, 1px)); font-weight: 800; }
-.room .team-reveal .tr-count { margin-left: auto; color: var(--r-muted); font-size: calc(20 * var(--qf, 1px)); font-weight: 600; white-space: nowrap; }
-.room .team-reveal .tr-members { display: flex; flex-wrap: wrap; gap: calc(8 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
-.room .team-reveal .tr-members > li { display: flex; align-items: center; gap: calc(8 * var(--qu, 1px)); height: calc(40 * var(--qu, 1px)); box-sizing: border-box; padding: 0 calc(14 * var(--qu, 1px)) 0 calc(5 * var(--qu, 1px));
-  border-radius: 999px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-text); font-size: calc(17 * var(--qf, 1px)); font-weight: 650; }
-.room .team-reveal .tr-members .avatar { width: calc(30 * var(--qu, 1px)) !important; height: calc(30 * var(--qu, 1px)) !important; border-radius: 50%; }
-@keyframes tr-rise { from { opacity: 0; transform: translateY(calc(30 * var(--qu, 1px))) scale(.97); } }
-
-/* Phone: your team as the board's picked team card (SPhone_teams), centred and big. */
-.room .team-reveal.is-phone { min-height: min(560px, 64vh); justify-content: center; gap: 14px; padding: 16px 0; }
-.room .team-reveal .tr-kicker { margin: 0; text-align: center; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.room .team-reveal .tr-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 2px solid var(--team); border-radius: min(20px, var(--r-radius)); background: var(--r-surface); color: var(--r-text);
-  animation: tr-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
-.room .team-reveal .tr-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.room .team-reveal .tr-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--team); }
-.room .team-reveal .tr-team { margin: 0; min-width: 0; font-size: calc(34px * var(--r-scale, 1)); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
-.room .team-reveal .tr-head .tr-count { font-size: calc(15px * var(--r-scale, 1)); }
-.room .team-reveal .tr-team.tr-out { text-align: center; font-size: calc(28px * var(--r-scale, 1)); }
-.room .team-reveal .tr-emoji { font-size: 1.4em; }
-.room .team-reveal .tr-faces { display: flex; padding-right: 10px; }
-.room .team-reveal .tr-faces > .avatar { margin-right: -10px; border-radius: 50%; box-shadow: 0 0 0 3px var(--r-surface); }
-.room .team-reveal .tr-mates { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 600; }
-
 .room .team-reveal-layer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(56 * var(--qu, 1px)); box-sizing: border-box; background: var(--r-bg1, #000); }
 .room.room-player .team-reveal-layer { padding: calc(var(--phone-top, 0px) + 16px) 16px calc(var(--phone-bottom, 0px) + 16px); }
-@media (prefers-reduced-motion: reduce) { .room .team-reveal :is(.tr-column, .tr-card) { animation: none; } }
-.room .team-reveal-layer > .team-reveal.is-phone { flex: 1; min-height: 0; }
+.room .team-reveal-layer > .team-reveal.tp-phone { flex: 1; min-height: 0; }
 
 /* A Pick teams scene's three steps on the host's team tools (owner, 15 Dec 2026): make, name, show. */
 .team-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
-.team-steps > li { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--ui-accent-soft, rgba(127, 127, 127, 0.12)); color: var(--ui-muted, inherit); }
+.team-steps > li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--ui-accent-soft, rgba(127, 127, 127, 0.12)); color: var(--ui-muted, inherit); }
 .team-steps > li[aria-current='step'] { background: var(--ui-accent, #6d4aff); color: var(--ui-on-accent, #fff); }
 .team-steps > li[data-skipped] { border: 1px dashed currentColor; background: transparent; text-decoration: line-through; }
 .team-steps > li[data-done] { opacity: 0.7; }
+.team-step-n { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, currentColor 18%, transparent); font-size: 0.65rem; font-weight: 700; }
+.team-steps > li[aria-current='step'] .team-step-n { background: var(--ui-on-accent, #fff); color: var(--ui-accent, #6d4aff); }
 .team-step-back { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 10px; font-size: 0.85rem; }

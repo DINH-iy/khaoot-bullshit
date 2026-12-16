@@ -12,7 +12,7 @@ import { canvasItemName, useCanvasActions } from './canvas-actions.js';
 import { MediaLibraryDialog } from './fields/media-library.js';
 import { MediaSettings } from './fields/media-field.js';
 import type { CanvasItem } from './layout-reset.js';
-import { placeRoundPart, resizedRoundPart, roundPartOf, roundParts, shownRoundParts } from './round-parts.js';
+import { placeRoundPart, ROUND_PART_MAX, ROUND_PART_MIN, roundPartOf, roundParts, shownRoundParts, sizedRoundPart } from './round-parts.js';
 import { measureTextPlacement } from './fields/text-box-handles.js';
 import { sceneSlideImages, setSlideImages, updateSlideImage } from './slide-image-edits.js';
 import { primaryTextPlacement, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxLayout, updateTextFormat } from './text-edits.js';
@@ -181,14 +181,17 @@ function RoundPartPanel({ stage, part, edit }: { stage: Stage; part: RoundPart; 
   const placement = roundParts(stage)[part]; const scale = placement?.scale ?? 1;
   const here = () => placement ?? measureTextPlacement(document.querySelector<HTMLElement>('.scene-canvas'), `round:${part}`);
   const others = () => Object.fromEntries(shownRoundParts(stage).flatMap(entry => { const at = measureTextPlacement(document.querySelector<HTMLElement>('.scene-canvas'), `round:${entry}`); return at ? [[entry, at]] : []; }));
-  const size = (factor: number) => { const at = here(); if (!at) return; const around = others();
-    edit(current => placeRoundPart(current, part, resizedRoundPart({ ...at, ...(placement?.scale ? { scale: placement.scale } : {}) }, { ...at, width: Math.min(100, Math.round(at.width * factor * 10) / 10) }), around), `round-${part}`); };
+  const percent = Math.round(scale * 100);
+  const sizeTo = (next: number) => { const at = here(); if (!at || !Number.isFinite(next)) return; const around = others();
+    edit(current => placeRoundPart(current, part, sizedRoundPart({ ...at, ...(placement?.scale ? { scale: placement.scale } : {}) }, next), around), `round-${part}`); };
+  // Steps of 10 % (to the next ten first, so an odd size lands on a round one), or the size typed in.
+  const step = (direction: 1 | -1) => sizeTo(direction > 0 ? Math.floor(percent / 10) * 10 + 10 : Math.ceil(percent / 10) * 10 - 10);
   return <>
-    <div className="item-row"><span>{tools('roundPartSize')}</span>
-      <div className="canvas-scale" role="group" aria-label={tools('roundPartSize')}>
-        <button type="button" className="small-button icon-only" aria-label={tools('smaller')} disabled={scale <= .25} onClick={() => size(.85)}><Icon name="minus" size={14} /></button>
-        <output aria-live="polite">{Math.round(scale * 100)}%</output>
-        <button type="button" className="small-button icon-only" aria-label={tools('larger')} disabled={scale >= 4.5} onClick={() => size(1 / .85)}><Icon name="plus" size={14} /></button></div></div>
+    <div className="item-row"><span id={`round-size-${part}`}>{tools('roundPartSize')}</span>
+      <div className="canvas-scale" role="group" aria-labelledby={`round-size-${part}`}>
+        <button type="button" className="small-button icon-only" aria-label={tools('smaller')} disabled={percent <= ROUND_PART_MIN} onClick={() => step(-1)}><Icon name="minus" size={14} /></button>
+        <PercentField key={`${part}:${percent}`} value={percent} label={tools('roundPartSize')} onChange={sizeTo} />
+        <button type="button" className="small-button icon-only" aria-label={tools('larger')} disabled={percent >= ROUND_PART_MAX} onClick={() => step(1)}><Icon name="plus" size={14} /></button></div></div>
     <button type="button" className="item-restore" disabled={!placement} onClick={() => edit(current => placeRoundPart(current, part, undefined), `reset-round-${part}`)}>
       <Icon name="rotate-ccw" size={13} />{tools('roundPartBack')}</button>
     <p className="hint">{t('roundPartHint')}</p>
@@ -254,4 +257,14 @@ function MediaPanel({ stage, edit, context }: { stage: Stage; edit: Edit; contex
       setReplacing(false);
     }} onClose={() => setReplacing(false)} />}
   </>;
+}
+
+/** A size typed in percent: applied on Enter or when the field is left; Escape puts the size back. */
+function PercentField({ value, label, onChange }: { value: number; label: string; onChange: (percent: number) => void }) {
+  const [text, setText] = useState(String(value));
+  const apply = () => { const typed = Number(text.replace(',', '.').replace('%', '').trim());
+    if (text.trim() && Number.isFinite(typed) && Math.round(typed) !== value) onChange(typed); else setText(String(value)); };
+  return <label className="canvas-scale-field"><input type="text" inputMode="numeric" aria-label={label} value={text} size={4}
+    onChange={event => setText(event.target.value)} onBlur={apply}
+    onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); apply(); } else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setText(String(value)); } }} /><span aria-hidden="true">%</span></label>;
 }

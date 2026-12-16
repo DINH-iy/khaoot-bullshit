@@ -253,15 +253,14 @@ export async function formingCommand(tx: Transaction, sessionId: string, forming
     return { forming: { ...forming, assignment: { ...forming.assignment, [playerId]: index }, captains, ...(moved && forming.captainVotes ? { captainVotes: withoutVotes(forming.captainVotes, playerId) } : {}) } };
   }
   if (command.type === 'teams.color') {
-    // The host picks any colour for any team; a member picks one of the swatches for their own team, when the
-    // scene lets teams choose. Two teams never share a colour.
+    // The host picks any colour for any team; a member picks a swatch or any solid colour of their own for their own
+    // team, when the scene lets teams choose (owner, 16 Dec 2026). Two teams never share a colour.
     const index = command.teamIndex ?? -1; const color = (command.color ?? '').toLowerCase();
     requireGame(index >= 0 && index < forming.teams.length, 'INVALID_COMMAND');
     if (actorPlayerId) {
       // Only when the scene lets teams pick their colour (owner, 16 Dec 2026: Set up has what the scene allows); while the teams
       // set themselves up, its captain picks it when it has one.
       requireGame(forming.assignment[actorPlayerId] === index && forming.colorsBy === 'teams' && settingUp && (forming.step !== 'naming' || namer(index)), 'FORBIDDEN');
-      requireGame((TEAM_SWATCHES as readonly string[]).includes(color), 'INVALID_COMMAND');
     }
     const teams = withColors(forming.teams);
     requireGame(!teams.some((team, position) => position !== index && team.color === color), 'INVALID_COMMAND');

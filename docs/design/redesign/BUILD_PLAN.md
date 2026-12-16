@@ -119,6 +119,7 @@ Every game and every style that exists now must keep working and look the way it
 | 7.9 | ★ Steps before and after a scene (page 37): title card, scoreboard first, who got it right, points this round, leader in the game’s look; editor strip with + Before / + After, step settings, Remove step; host Next / Start the round. | 03, 18, 20, 37 | scene editor strip, stage results |
 | 7.10 | ★ Guides (page 38): fifth part of Help & shortcuts; chapters, search, topics with steps; “Show me” highlight with scrim cut-out, pulsing ring and bubble (targets named with data-guide); GuidePic drawings from tokens; phone sheet. | 05, 38 | help dialog, a guide registry, highlight overlay |
 | 7.11 | Look & feel › Fonts (LookDesktopFonts, page 04): the look’s two fonts as pickers with samples; Headings / Body text / Small text cards with live sample, font, size stepper, weight, colour (follows the look or fixed), In capitals, Back to the look; the stage outlines the kind being edited. | 04 | look fonts section |
+| 7.12 | Pick teams in the room (page 39: TM_make, TM_setup, TM_final): Make teams › Set up › Final teams on the shared screen, phones and host controls, with the three-step indicator on every screen; game look on the shared screen and phones, app colours for the host; text on a team colour dark or white. Compared with `scripts/design/manifests/m39.json`. | 39 | room/team-board.tsx, team-parts.tsx |
 
 ## 8. Arcade, test bench, tryout
 

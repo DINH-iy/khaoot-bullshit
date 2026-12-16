@@ -29,7 +29,7 @@ import { placeRoundPart, resizedRoundPart, roundParts, shownRoundParts } from '.
 import { RoundPartText } from './fields/round-part-text.js';
 import { ChallengeStrip, progressText, questionLabel, ScoreChips } from '../../room/question-stage.js';
 import { StepTextEdit } from '../../room/scene-step.js';
-import { CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, ResultsScreenPreview } from './moment-preview.js';
+import { CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, MinigameResultsPreview, ResultsScreenPreview } from './moment-preview.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
 import { gameDescription, gameName } from '../../presentation/game-names.js';
@@ -89,7 +89,7 @@ function keepShownSize(stage: Stage, target: SceneTextTarget, scale: number | un
   return updateTextFormat(stage, target, { scale: Math.max(MIN_SCENE_TEXT_SCALE, Math.min(MAX_SCENE_TEXT_SCALE, Math.round((scale ?? 100) * fit))) });
 }
 
-export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, screen, under, stepText, backdrop, teamPhase: requestedTeamPhase = 'final' }: PreviewProps & {
+export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, screen, under, stepText, backdrop, teamPhase = 'final' }: PreviewProps & {
   /** A step before or after the scene, drawn as the room does under the canvas that edits its own boxes. */ under?: ReactNode;
   /** A step's graphic: the one its side's look puts behind it in the room. */ backdrop?: RoundGraphic | 'beams' | undefined;
   /** Pick teams: which of its three steps is shown (the scene bar's Make teams › Set up › Final teams). */ teamPhase?: TeamPhase;
@@ -129,7 +129,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const teamForm = stage.kind === 'teams' ? stage['form'] as { split?: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: unknown[] }; names?: string[]; formation?: 'random' | 'skill' | 'host' | 'players' } | undefined : undefined;
   const teamRules = { ...(teamForm as object), captains: stage['captains'] === true };
   // Nothing to set up: the room skips Set up and goes straight to the final teams, so the preview shows those too.
-  const shownTeamPhase: TeamPhase = requestedTeamPhase === 'setup' && !hasSetUp(teamRules) ? 'final' : requestedTeamPhase;
+  // Set up while the teams pick nothing themselves (owner, 16 Dec 2026): its screen anyway, marked as skipped in the room.
+  const stepTexts = useTexts('scene-steps');
+  const setUpSkipped = teamPhase === 'setup' && !hasSetUp(teamRules) ? <p className="canvas-skipped"><Icon name="info" size={13} />{stepTexts('setUpSkipped')}</p> : null;
   const teamCount = teamForm?.split ? Math.min(8, teamForm.split.kind === 'count' ? teamForm.split.teams : teamForm.split.sizes.length) : 0;
   const teamNames = teamCount ? Array.from({ length: teamCount }, (_, position) => teamForm?.names?.[position] ?? DEFAULT_TEAM_NAMES[position] ?? String(position + 1)) : undefined;
   // A Round scene in the standard graphic: numbered by its place among the game's Round scenes (the room counts as played).
@@ -308,6 +310,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     content: part => {
       const field = part === 'name' ? 'name' : part === 'text' ? 'prompt' : part === 'title' || (roundIntro.number === false && !roundIntro.final) ? 'title' : null;
       if (!field) return undefined;
+      // A round without a name shows no name on the graphic (owner, 16 Dec 2026: the empty name's sample word stood
+      // behind the number); the Round tab's *Round name* adds one.
+      if (field === 'name' && !roundIntro.name?.trim()) return undefined;
       const select = () => canvas.selectText(`round:${part}`);
       if (field === 'name') return <RoundPartText value={roundIntro.name ?? ''} label={panelText('roundName')} placeholder={panelText('roundNamePlaceholder')} onFocus={select}
         onChange={value => canvas.edit(current => { const setup = { ...(current['newRound'] as object) } as Record<string, unknown>;
@@ -324,6 +329,15 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   } : undefined;
   // ▶ Play (owner, 16 Dec 2026): the canvas shows the graphic still; this plays its entrance once over it, as the room does.
   const [replaying, setReplaying] = useState(0);
+  // Picking another graphic plays its entrance once from the start (owner, 16 Dec 2026), on this scene only: opening
+  // another scene, or another device, plays nothing.
+  const pickedGraphic = canvas && device === 'sharedScreen' && usesGraphic && roundIntro ? `${node.key}:${index}:${roundIntro.graphic ?? 'beams'}` : null;
+  const lastGraphic = useRef(pickedGraphic);
+  useEffect(() => {
+    const before = lastGraphic.current; lastGraphic.current = pickedGraphic;
+    if (!before || !pickedGraphic || before === pickedGraphic || before.split(':').slice(0, 2).join(':') !== pickedGraphic.split(':').slice(0, 2).join(':')) return;
+    unlockSound(); setReplaying(Date.now());
+  }, [pickedGraphic]);
   const roundGraphicFor = (replay: boolean) => usesGraphic && roundIntro ? <RoundIntro preview replay={replay} title={title} text={prompt}
     round={{ number: Math.max(1, definition.nodes.filter(entry => isRoundScene(entry.stages[0])).indexOf(node) + 1), ...(roundIntro.name?.trim() && !plainGraphic ? { name: roundIntro.name.trim() } : {}) }}
     intro={{ ...(roundIntro.graphic ? { graphic: roundIntro.graphic } : {}), ...(roundIntro.number === false ? { number: false as const } : {}), ...(roundIntro.final ? { final: true as const } : {}),
@@ -412,6 +426,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         </SlideTextLayer>
         {introMoment ? <LookContext.Provider value={look}><StepTextEdit.Provider value={stepText ?? null}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></StepTextEdit.Provider></LookContext.Provider>
           : resultsMoment && hasResultCards(stage) ? <LookContext.Provider value={look}><CardsScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
+          : resultsMoment && minigame ? <LookContext.Provider value={look}><MinigameResultsPreview stage={stage} game={minigame} part={part} /></LookContext.Provider>
           : resultsMoment ? <LookContext.Provider value={look}><ResultsScreenPreview stage={stage} prompt={prompt} options={options as AnswerOption[]} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider> : <>
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !customStep && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')
@@ -427,8 +442,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             <Icon name="image" size={16} /><span data-fit-text="line">{labels('addMediaStage')}</span></button>}
         </SceneComposition>
         {/* Board STv_teams: the room's *These are the teams* with sample players, the scene's title as its heading. */}
-        {teamsStage && shownTeamPhase !== 'final' && <FormingScreen teams={sampleTeamList} phase={shownTeamPhase} rules={teamRules} />}
-        {teamsStage && shownTeamPhase === 'final' && <TeamsScreen teams={sampleTeamList} title={promptPlacement ? <span aria-hidden="true" /> : canvas ? primaryCanvasText('promptStyle')
+        {teamsStage && setUpSkipped}
+        {teamsStage && teamPhase !== 'final' && <FormingScreen teams={sampleTeamList} phase={teamPhase} rules={teamRules} sceneTitle={prompt} />}
+        {teamsStage && teamPhase === 'final' && <TeamsScreen teams={sampleTeamList} sceneTitle={prompt} title={promptPlacement ? <span aria-hidden="true" /> : canvas ? primaryCanvasText('promptStyle')
           : <span {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={prompt} format={visiblePromptStyle} /></span>} />}
         {/* Board SceneTypeWheel: the wheel this scene spins, standing still, under its title. */}
         {!interactive && device === 'sharedScreen' && spunWheel && spunWheel.entries.length > 1 && <div className="canvas-wheel" aria-hidden="true">
@@ -496,8 +512,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <PhoneMinigameReady stage={stage} game={minigameReady} />
       </div> : teamNames && !interactive ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         {/* Pick teams: the phone as the room draws it once the teams are set (room/teams.tsx), your own team big. */}
-        {shownTeamPhase === 'final' ? <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} />
-          : <PhoneForming teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} phase={shownTeamPhase} rules={teamRules} />}
+        {teamPhase === 'final' ? <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} sceneTitle={prompt} />
+          : <PhoneForming teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} phase={teamPhase} rules={teamRules} sceneTitle={prompt} />}
+        {setUpSkipped}
       </div> : <div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
         <SceneComposition layout={layout} media={phoneShows ? undefined : contentMedia('player')}>
           {stage.kind === 'info' && phoneShows !== 'nothing' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}

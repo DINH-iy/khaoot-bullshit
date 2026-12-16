@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
 import { TeamBoard, TeamReveal } from '../../room/teams.js';
-import { Avatar } from '../../players/avatar.js';
+import { TeamStepper, teamStepLine } from '../../room/team-board.js';
 import { translate } from '../../i18n/texts.js';
 import { sampleRoom } from '../look/sample-room.js';
 
@@ -15,26 +15,32 @@ function sampleTeams(teams: { name: string; color: string }[], role: 'display' |
   return { state, teams: { forming: false, answers: 'everyone', teams: shown, unassignedIds: [], ownTeamIndex: role === 'player' ? 0 : null } as unknown as Teams };
 }
 
+/** The room's head line over a Pick teams scene (boards TM_*): the scene's title in a chip, its three steps on the right. */
+function ScreenHead({ sceneTitle, teams }: { sceneTitle: string; teams: Teams }) {
+  return <div className="canvas-question-head q-screen-head q-team-head" aria-hidden="true"><p className="q-screen-chip">{sceneTitle.trim() || translate('social', 'teamsRound')}</p><TeamStepper teams={teams} /></div>;
+}
+/** The phone's head line: the scene's title and its step (*Set up · 2 of 3*). */
+function PhoneHead({ sceneTitle, teams }: { sceneTitle: string; teams: Teams }) {
+  return <div className="q-head"><div className="q-head-line"><p className="q-head-label">{sceneTitle.trim() || translate('social', 'teamsRound')}</p><p className="q-head-time">{teamStepLine(teams)}</p></div></div>;
+}
+
 /**
  * Pick teams on the shared screen (board STv_teams), drawn by the room's own *These are the teams*: the head line (Pick
  * teams, everyone in a team), the scene's title as the heading (the editable field), a card per team with its players.
  */
-export function TeamsScreen({ teams, title }: { teams: { name: string; color: string }[]; title: ReactNode }) {
+export function TeamsScreen({ teams, title, sceneTitle }: { teams: { name: string; color: string }[]; title: ReactNode; sceneTitle: string }) {
   const { state, teams: shown } = sampleTeams(teams, 'display');
   return <>
-    <div className="canvas-question-head q-screen-head q-team-head" aria-hidden="true"><p className="q-screen-chip">{translate('social', 'teamsRound')}</p>
-      <div className="q-screen-answered"><span className="q-screen-faces">{state.players.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
-        <p className="progress-line">{translate('social', 'inTeam', { count: state.players.length, total: state.players.length })}</p></div></div>
+    <ScreenHead sceneTitle={sceneTitle} teams={shown} />
     <TeamReveal state={state} teams={shown} preview title={title} />
   </>;
 }
 
 /** Pick teams on a phone, as the room shows it once the teams are set (board SPhone_teams): your own team, big, in its colour. */
-export function PhoneTeams({ teams }: { teams: { name: string; color: string }[] }) {
+export function PhoneTeams({ teams, sceneTitle }: { teams: { name: string; color: string }[]; sceneTitle: string }) {
   const { state, teams: shown } = sampleTeams(teams, 'player');
   return <>
-    <div className="q-head"><div className="q-head-line"><p className="q-head-label">{translate('social', 'teamsRound')}</p>
-      <p className="q-head-time">{translate('social', 'playersN', { count: state.players.length })}</p></div></div>
+    <PhoneHead sceneTitle={sceneTitle} teams={shown} />
     <div className="room-grid"><div className="room-main"><div aria-hidden="true"><TeamReveal state={state} teams={shown} preview /></div></div></div>
   </>;
 }
@@ -46,37 +52,41 @@ export type TeamRules = { formation?: string | undefined; naming?: string | unde
 /** Set up has something to do only when the teams name themselves or pick their colour; else the room skips it. */
 export const hasSetUp = (rules: TeamRules) => rules.naming === 'teams' || rules.colors === 'teams';
 
+/** The sample teams while they are made or set up: with elected captains the first team has one vote in (the sample phone's own). */
+function formingTeams(teams: { name: string; color: string }[], phase: 'make' | 'setup', rules: TeamRules, role: 'display' | 'player' = 'display') {
+  const { teams: shown } = sampleTeams(teams, role);
+  const captains = Boolean(rules.captains); const voting = captains && rules.captainPick === 'elected' && phase === 'make';
+  return { ...shown, forming: true, naming: phase === 'setup' ? true : undefined, formation: rules.formation ?? 'random', scope: 'game', points: 'team',
+    answers: captains ? 'captain' : 'everyone', ...(rules.naming === 'teams' ? { namesBy: 'teams' } : {}), ...(rules.colors === 'teams' ? { colorsBy: 'teams' } : {}),
+    ...(captains && rules.captainPick === 'elected' ? { captainPick: 'elected', ownCaptainVote: voting ? shown.teams[0]?.memberIds[1] ?? null : null } : {}),
+    teams: shown.teams.map((team, index) => {
+      const vote = voting && index === 0 ? team.memberIds[1] : undefined;
+      return { ...team, teamId: null, targetSize: null, captainId: captains && phase === 'setup' ? team.memberIds[0] ?? null : vote ?? null,
+        ...(voting ? { captainVotes: vote ? [{ playerId: vote, count: 1 }] : [] } : {}) }; }),
+  } as unknown as Teams;
+}
+
 /** The room's team board while the teams are made or set up, with the sample players (the room's own TeamBoard). */
 function formingSample(teams: { name: string; color: string }[], role: 'display' | 'player', phase: 'make' | 'setup', rules: TeamRules) {
-  const { state, teams: shown } = sampleTeams(teams, role);
-  const captains = Boolean(rules.captains);
-  const forming = { ...shown, forming: true, naming: phase === 'setup' ? true : undefined, formation: rules.formation ?? 'random', scope: 'game', points: 'team',
-    answers: captains ? 'captain' : 'everyone', ...(rules.naming === 'teams' ? { namesBy: 'teams' } : {}), ...(rules.colors === 'teams' ? { colorsBy: 'teams' } : {}),
-    ...(captains && rules.captainPick === 'elected' ? { captainPick: 'elected', ownCaptainVote: null } : {}),
-    teams: shown.teams.map(team => ({ ...team, teamId: null, targetSize: null, captainId: captains && phase === 'setup' ? team.memberIds[0] ?? null : null })),
-  } as unknown as Teams;
+  const { state } = sampleTeams(teams, role);
+  const forming = formingTeams(teams, phase, rules, role);
   const stage = { id: 'preview-teams', kind: 'teams', prompt: '', status: 'ACTIVE', teams: forming } as unknown as NonNullable<RoomSnapshot['view']['stage']>;
   const self = role === 'player' ? { ...state, selfPlayerId: forming.teams[0]?.memberIds[0] ?? null } : state;
-  return <TeamBoard state={self} stage={stage} teams={forming} disabled send={() => undefined} chip={() => null} onCelebrate={() => undefined} celebrating={false} onCloseCelebrate={() => undefined} preview />;
+  return <TeamBoard state={self} stage={stage} teams={forming} disabled send={() => undefined} onCelebrate={() => undefined} celebrating={false} onCloseCelebrate={() => undefined} preview />;
 }
 
 /** Pick teams on the shared screen while the teams are made or set up. */
-export function FormingScreen({ teams, phase, rules }: { teams: { name: string; color: string }[]; phase: 'make' | 'setup'; rules: TeamRules }) {
-  const { state } = sampleTeams(teams, 'display');
+export function FormingScreen({ teams, phase, rules, sceneTitle }: { teams: { name: string; color: string }[]; phase: 'make' | 'setup'; rules: TeamRules; sceneTitle: string }) {
   return <>
-    <div className="canvas-question-head q-screen-head q-team-head" aria-hidden="true"><p className="q-screen-chip">{translate('social', 'teamsRound')}</p>
-      <div className="q-screen-answered"><span className="q-screen-faces">{state.players.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
-        <p className="progress-line">{translate('social', 'inTeam', { count: state.players.length, total: state.players.length })}</p></div></div>
+    <ScreenHead sceneTitle={sceneTitle} teams={formingTeams(teams, phase, rules)} />
     <div aria-hidden="true">{formingSample(teams, 'display', phase, rules)}</div>
   </>;
 }
 
 /** Pick teams on a phone while the teams are made or set up. */
-export function PhoneForming({ teams, phase, rules }: { teams: { name: string; color: string }[]; phase: 'make' | 'setup'; rules: TeamRules }) {
-  const { state } = sampleTeams(teams, 'player');
+export function PhoneForming({ teams, phase, rules, sceneTitle }: { teams: { name: string; color: string }[]; phase: 'make' | 'setup'; rules: TeamRules; sceneTitle: string }) {
   return <>
-    <div className="q-head"><div className="q-head-line"><p className="q-head-label">{translate('social', 'teamsRound')}</p>
-      <p className="q-head-time">{translate('social', 'playersN', { count: state.players.length })}</p></div></div>
+    <PhoneHead sceneTitle={sceneTitle} teams={formingTeams(teams, phase, rules)} />
     <div className="room-grid"><div className="room-main"><div aria-hidden="true" inert>{formingSample(teams, 'player', phase, rules)}</div></div></div>
   </>;
 }

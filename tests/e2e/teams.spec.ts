@@ -22,7 +22,7 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await host.getByRole('button', { name: 'Start the game' }).click();
 
     // A random proposal appears everywhere; nobody can answer yet.
-    await expect(ada.getByRole('region', { name: 'Team forming' })).toContainText('Teams were drawn at random');
+    await expect(ada.getByRole('region', { name: 'Team forming' })).toContainText('The teams were drawn');
     await expect(ada.getByText('Answers open once the host starts the round')).toBeVisible();
     // The Pick teams scene: a coloured column per team. The host taps a player, then the team to put them in.
     const forming = host.getByRole('region', { name: 'Team forming' });

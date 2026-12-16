@@ -1,9 +1,10 @@
-import { defaultLook, pointsAtStake, sceneMediaUrl, type AnswerOption, type RoomSnapshot } from '@party/contracts';
+import { defaultLook, isMinigameKey, MINIGAMES, pointsAtStake, sceneMediaUrl, type AnswerOption, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { useContext } from 'react';
 import { ExplainPanel } from '../../room/explain-panel.js';
 import { StepTextEdit } from '../../room/scene-step.js';
 import { RevealTiles } from '../../room/reveal-stage.js';
-import { GalleryBoard, ResultCardBoard } from '../../room/results.js';
+import { GalleryBoard, ResultCardBoard, StageResults } from '../../room/results.js';
+import { MinigameScreenHead } from '../../minigames/shared/frame/screen-frame.js';
 import { Icon } from '../../presentation/icons.js';
 import { questionLabel } from '../../room/question-stage.js';
 import { Avatar } from '../../players/avatar.js';
@@ -44,8 +45,30 @@ export function IntroScreenPreview({ stage, gameTitle, part }: { stage: Record<s
   </>;
 }
 
-/** Whether the canvas can draw this scene's results as the room does: a round with answers to choose from, or a round of drawings or uploads. */
-export const hasResultsPreview = (stage: Record<string, unknown>) => ['choice', 'drawing', 'media'].includes(String((stage['input'] as { kind?: string } | undefined)?.kind));
+/** Whether the canvas can draw this scene's results as the room does: a round with answers to choose from, a round of drawings or uploads, or a minigame. */
+export const hasResultsPreview = (stage: Record<string, unknown>) => ['choice', 'drawing', 'media'].includes(String((stage['input'] as { kind?: string } | undefined)?.kind))
+  || (stage['kind'] === 'minigame' && typeof stage['game'] === 'string' && isMinigameKey(stage['game']));
+
+/** Games whose result is a time in milliseconds, lowest first: sample times look like times. */
+const TIMED = new Set<MinigameKey>(['reaction', 'stop-clock', 'speed-run']);
+
+/**
+ * A minigame's Reveal on the canvas (owner, 16 Dec 2026: Drive the bus and every other minigame have one in the room): the
+ * room's own result (a podium, or the places with their results) with the three sample players first, second and third.
+ * What only a played game has (the bus rows, the coin, the word, the chart) is left out.
+ */
+export function MinigameResultsPreview({ stage, game, part }: { stage: Record<string, unknown>; game: MinigameKey; part?: { index: number; count: number } | undefined }) {
+  const values = TIMED.has(game) ? [231, 287, 344] : [24, 19, 12];
+  const settings = (stage['settings'] ?? MINIGAMES[game].defaults) as Record<string, unknown>;
+  const answer = { kind: 'minigame', game, doorsMilli: null, entries: SAMPLE.map((player, index) => ({ playerId: player.id, teamId: null, value: values[index]!, place: index + 1 })) };
+  const roomStage = { id: 'preview-minigame-results', kind: 'minigame', prompt: String(stage['prompt'] ?? ''), status: 'CLOSED', revealed: true, media: null,
+    eligibleCount: SAMPLE.length, submittedCount: SAMPLE.length, minigame: { game, settings }, ...partOf(part),
+    reveal: { answer, teamAwards: [], awards: SAMPLE.map((player, index) => ({ playerId: player.id, amountMilli: String([1000, 600, 300][index]! * 1000) })) } } as unknown as RoomStage;
+  return <div className="canvas-minigame-results" aria-hidden="true" inert>
+    <MinigameScreenHead state={sampleState} stage={roomStage} moment="result" remaining={null} />
+    <div className="results-slot"><StageResults state={sampleState} stage={roomStage} board /></div>
+  </div>;
+}
 /** A round of drawings or uploads: its reveal is a gallery, or one card at a time (`resultCards`). */
 export const hasResultCards = (stage: Record<string, unknown>) => stage['kind'] === 'collect' && ['drawing', 'media'].includes(String((stage['input'] as { kind?: string } | undefined)?.kind));
 

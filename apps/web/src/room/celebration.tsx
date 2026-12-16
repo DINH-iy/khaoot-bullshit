@@ -13,8 +13,9 @@ type Send = (type: string, extra: Record<string, unknown>) => void;
 const ownSoundUrl = (sessionId: string, assetId: string) => `/api/rooms/${sessionId}/assets/${assetId}`;
 
 /** A team's members pick their celebration while teams are made: an emoji, a cheer, and one of the game's sounds. */
-export function CelebrationPicker({ state, stage, teamIndex, current, disabled, send, onClose }: {
+export function CelebrationPicker({ state, stage, teamIndex, current, disabled, send, onClose, inline = false }: {
   state: RoomSnapshot; stage: Stage; teamIndex: number; current: TeamCelebration | null | undefined; disabled: boolean; send: Send; onClose: () => void;
+  /** In the team's Set up form (board TM_setup): in place, without a sheet, each pick saved straight away. */ inline?: boolean;
 }) {
   const c = useTexts('celebration'); const s = useTexts('sounds'); const sounds = state.view.party?.sounds ?? [];
   const [emoji, setEmoji] = useState(current?.emoji ?? CELEBRATION_EMOJI[0]); const [text, setText] = useState(current?.text ?? ''); const [sound, setSound] = useState<number | null>(current?.sound ?? (sounds.length ? 0 : null));
@@ -40,16 +41,21 @@ export function CelebrationPicker({ state, stage, teamIndex, current, disabled, 
     setCustom(value); setEmoji(value); setTyping(false); setTyped(''); setProblem('');
   };
   const save = () => { send('teams.celebration', { stageRunId: stage.id, teamIndex, celebration: { emoji, text: text.trim(), sound: own ? null : sound, ...(own && upload ? { upload } : {}) } }); onClose(); };
-  return <BottomSheet title={c('ours')} onClose={onClose}>
-    <div className="celebration-picker">
-      <div className="celebration-emoji" role="radiogroup" aria-label={c('emoji')}>{CELEBRATION_EMOJI.map(option =>
+  // In place: a changed emoji or sound is saved at once, the cheer when its field is left.
+  const picks = `${emoji}|${own ? `u:${upload}` : `s:${sound}`}`; const lastPicks = useRef(picks);
+  useEffect(() => { if (!inline || lastPicks.current === picks) return; lastPicks.current = picks; save(); }, [inline, picks]);
+  // In place (board TM_setup) six emoji and +; the chosen one always shows. The sheet has them all.
+  const shown = inline ? [...CELEBRATION_EMOJI.slice(0, 5), CELEBRATION_EMOJI.indexOf(emoji as typeof CELEBRATION_EMOJI[number]) >= 5 ? emoji : CELEBRATION_EMOJI[5]!] : CELEBRATION_EMOJI;
+  const body = <div className={`celebration-picker${inline ? ' is-inline' : ''}`}>
+      <div className="celebration-emoji" role="radiogroup" aria-label={c('emoji')}>{shown.map(option =>
         <button key={option} type="button" role="radio" aria-checked={emoji === option} onClick={() => setEmoji(option)}>{option}</button>)}
         <button type="button" role="radio" className="celebration-own" aria-checked={custom !== null && emoji === custom} aria-label={custom ? `${c('ownEmoji')}: ${custom}` : c('ownEmoji')} title={c('ownEmoji')}
           onClick={() => { if (custom && emoji !== custom) setEmoji(custom); else setTyping(true); }}>{custom ?? '+'}</button></div>
       {typing && <form className="celebration-type" onSubmit={event => { event.preventDefault(); keepTyped(); }}>
         <input value={typed} maxLength={16} autoFocus aria-label={c('typeEmoji')} placeholder={c('typeEmoji')} onChange={event => setTyped(event.target.value)} />
         <button type="submit" className="primary">{c('ok')}</button></form>}
-      <label>{c('cheer')}<input value={text} maxLength={24} placeholder={c('placeholder')} onChange={event => setText(event.target.value)} /></label>
+      <label>{inline ? <span className="visually-hidden">{c('cheer')}</span> : c('cheer')}<input value={text} maxLength={24} placeholder={c('placeholder')} onChange={event => setText(event.target.value)}
+        onBlur={inline ? () => { if (text.trim() !== (current?.text ?? '')) save(); } : undefined} /></label>
       <div className="celebration-sounds" role="radiogroup" aria-label={c('sound')}>
         <button type="button" role="radio" aria-checked={!own && sound === null} onClick={() => { setOwn(false); setSound(null); }}>{c('noSound')}</button>
         {sounds.map((option, index) => <button key={index} type="button" role="radio" aria-checked={!own && sound === index}
@@ -59,12 +65,12 @@ export function CelebrationPicker({ state, stage, teamIndex, current, disabled, 
           onClick={() => { if (upload && !own) { setOwn(true); playSound({ kind: 'url', url: urlOf(upload) }); } else file.current?.click(); }}>{uploading ? '…' : upload ? '🎤' : '+'}</button>
         <input ref={file} type="file" className="visually-hidden" tabIndex={-1} aria-hidden="true" accept={TEAM_SOUND_ACCEPT} onChange={event => { choose(event.target.files?.[0]); event.target.value = ''; }} /></div>
       {problem && <p role="alert" className="error">{problem}</p>}
-      <div className="actions celebration-actions">
+      {!inline && <div className="actions celebration-actions">
         <button type="button" className="primary" disabled={disabled} onClick={save}>{c('save')}</button>
         {current && <button type="button" className="danger" disabled={disabled} onClick={() => { send('teams.celebration', { stageRunId: stage.id, teamIndex, celebration: null }); onClose(); }}>{c('clear')}</button>}
-      </div>
-    </div>
-  </BottomSheet>;
+      </div>}
+    </div>;
+  return inline ? body : <BottomSheet title={c('ours')} onClose={onClose}>{body}</BottomSheet>;
 }
 
 /** The team that won the round just revealed: the most team points, and only one team with that many. */

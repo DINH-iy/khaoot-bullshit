@@ -1,0 +1,537 @@
+[
+ {
+  "board": "TM_make",
+  "name": "tm-make-tv-players",
+  "on": "room",
+  "as": "tv",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "players",
+      "next": "q1",
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "frame": [
+   0,
+   36,
+   1440,
+   810
+  ],
+  "steps": [
+   "o0|css:.tp-tile"
+  ]
+ },
+ {
+  "board": "TM_make",
+  "name": "tm-make-tv-drawn",
+  "on": "room",
+  "as": "tv",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "frame": [
+   1480,
+   36,
+   1440,
+   810
+  ]
+ },
+ {
+  "board": "TM_make",
+  "name": "tm-make-tv-vote",
+  "on": "room",
+  "as": "tv",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "captains": "elected",
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "frame": [
+   2960,
+   36,
+   1440,
+   810
+  ]
+ },
+ {
+  "board": "TM_make",
+  "name": "tm-make-phone-join",
+  "on": "room",
+  "as": "phone",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "players",
+      "next": "q1",
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "frame": [
+   0,
+   962,
+   390,
+   844
+  ],
+  "steps": [
+   "me|css:.tp-tile >> nth=1"
+  ]
+ },
+ {
+  "board": "TM_make",
+  "name": "tm-make-phone-vote",
+  "on": "room",
+  "as": "phone",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "captains": "elected",
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "frame": [
+   430,
+   962,
+   390,
+   844
+  ],
+  "steps": [
+   "me|css:.tp-vote"
+  ]
+ },
+ {
+  "board": "TM_make",
+  "name": "tm-make-phone-host",
+  "on": "room",
+  "as": "phone",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "host",
+      "next": "q1",
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "frame": [
+   860,
+   962,
+   390,
+   844
+  ]
+ },
+ {
+  "board": "TM_setup",
+  "name": "tm-setup-tv",
+  "on": "room",
+  "as": "tv",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "captains": true,
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Set up",
+   "wait:800"
+  ],
+  "frame": [
+   0,
+   36,
+   1440,
+   810
+  ]
+ },
+ {
+  "board": "TM_setup",
+  "name": "tm-setup-phone",
+  "on": "room",
+  "as": "phone",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Set up",
+   "wait:800"
+  ],
+  "frame": [
+   1480,
+   36,
+   390,
+   844
+  ]
+ },
+ {
+  "board": "TM_setup",
+  "name": "tm-setup-phone-mate",
+  "on": "room",
+  "as": "phone",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "captains": true,
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Set up",
+   "wait:800"
+  ],
+  "frame": [
+   1910,
+   36,
+   390,
+   844
+  ]
+ },
+ {
+  "board": "TM_final",
+  "name": "tm-final-tv",
+  "on": "room",
+  "as": "tv",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "captains": true,
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Set up",
+   "wait:800",
+   "click:Next: Final teams",
+   "wait:1200"
+  ],
+  "frame": [
+   0,
+   36,
+   1440,
+   810
+  ]
+ },
+ {
+  "board": "TM_final",
+  "name": "tm-final-phone",
+  "on": "room",
+  "as": "phone",
+  "players": 12,
+  "make": {
+   "text": {
+    "title": "Kerstquiz",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Dit zijn de teams!",
+      "teams": 4,
+      "how": "random",
+      "next": "q1",
+      "captains": true,
+      "naming": "teams",
+      "colors": "teams"
+     },
+     {
+      "id": "q1",
+      "type": "quiz",
+      "question": "Which year did Thriller come out?",
+      "answers": [
+       "1979",
+       "1982",
+       "1984",
+       "1987"
+      ],
+      "correct": "1982"
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Set up",
+   "wait:800",
+   "click:Next: Final teams",
+   "wait:1200"
+  ],
+  "frame": [
+   1480,
+   36,
+   390,
+   844
+  ]
+ }
+]

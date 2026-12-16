@@ -682,3 +682,13 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Dark · Help · Guides · the same topic | 1440×936 | [GD_topicDark.jpg](boards/38-guides-in-app-manual/GD_topicDark.jpg) | [GD_topicDark.dc.html](canvas-src/GD_topicDark.dc.html) |
 | Phone · Help sheet: Guides list → topic → Show me | 1680×880 | [GD_phone.jpg](boards/38-guides-in-app-manual/GD_phone.jpg) | [GD_phone.dc.html](canvas-src/GD_phone.dc.html) |
 | Guide pictures · light and dark | 3880×676 | [GD_pics.jpg](boards/38-guides-in-app-manual/GD_pics.jpg) | [GD_pics.dc.html](canvas-src/GD_pics.dc.html) |
+
+## 39 Pick teams
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| 1 · Make teams: players pick, drawn teams, captain vote · shared screen, phones, host | 4400×1862 | [TM_make.jpg](boards/39-pick-teams/TM_make.jpg) | [TM_make.dc.html](canvas-src/TM_make.dc.html) |
+| 2 · Set up: name, colour, captain, celebration · shared screen, phones, host | 3780×936 | [TM_setup.jpg](boards/39-pick-teams/TM_setup.jpg) | [TM_setup.dc.html](canvas-src/TM_setup.dc.html) |
+| 3 · Final teams · shared screen, phones, host | 3780×936 | [TM_final.jpg](boards/39-pick-teams/TM_final.jpg) | [TM_final.dc.html](canvas-src/TM_final.dc.html) |
+
+The three boards share their parts from [TeamsPick.dc.html](canvas-src/TeamsPick.dc.html).

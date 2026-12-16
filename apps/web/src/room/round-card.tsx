@@ -1,6 +1,7 @@
 import { Fragment, useId, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ROUND_PARTS, type RoomSnapshot, type RoundGraphic, type RoundPart, type RoundPartPlacement } from '@party/contracts';
 import { slideObjectStyle } from '../presentation/slide-object.js';
+import { followingPlacements } from './round-part-follow.js';
 import { translate } from '../i18n/texts.js';
 import { SceneTextContent } from '../presentation/scene-text.js';
 import { BirthdayScene, ChristmasScene } from './round-scenes.js';
@@ -61,7 +62,7 @@ export function RoundIntro({ round, intro, title, text, preview = false, replay 
   /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; sound?: boolean; editing?: RoundIntroEditing }) {
   const mudId = useId();
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
-  const graphic = intro.graphic ?? 'beams'; const parts = intro.parts ?? {};
+  const graphic = intro.graphic ?? 'beams';
   const words = intro.final || big === null;
   const mudNumber = graphic === 'swamp' && !words && big !== null && /^\d+$/.test(big);
   const tubes = graphic === 'neon' && (!preview || replay);
@@ -76,6 +77,7 @@ export function RoundIntro({ round, intro, title, text, preview = false, replay 
   const firework = useRoundAudio(graphic, sound, { title: !!content.title, digits: words ? 1 : big!.length,
     name: !!content.name, text: !!content.text });
   const shown = ROUND_PARTS.filter(part => content[part] !== undefined);
+  const parts = followingPlacements(shown, intro.parts ?? {}, words, mudNumber);
   const piece = (part: RoundPart) => { const placement = parts[part];
     const node = <div className="round-part" data-part={part} style={placement?.scale ? { '--part-scale': placement.scale } as CSSProperties : undefined}>{graphic === 'slam' && part === 'number' && <SlamImpact />}{content[part]}</div>;
     if (editing) return <Fragment key={part}>{editing.frame(part, node, placement)}</Fragment>;

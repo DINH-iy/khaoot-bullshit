@@ -22101,10 +22101,10 @@
       "en": "Change who is in which team"
     },
     "host-room.teamsNameStep": {
-      "en": "Next: name the teams"
+      "en": "Next: Set up"
     },
     "host-room.teamsShowStep": {
-      "en": "Show the teams"
+      "en": "Next: Final teams"
     },
     "host-room.testBench": {
       "en": "Test with virtual phones",
@@ -27753,19 +27753,202 @@
       "ro": "Echipe"
     },
     "play.teamsStep1": {
-      "en": "1 Make the teams"
+      "en": "Make teams"
     },
     "play.teamsStep2": {
-      "en": "2 Name them"
+      "en": "Set up"
     },
     "play.teamsStep3": {
-      "en": "3 Show them"
+      "en": "Final teams"
+    },
+    "play.teamsSteps": {
+      "en": "Steps"
     },
     "play.tieBetween": {
       "en": "Tie between {routes}. Choose a route.",
       "nl": "Gelijkspel tussen {routes}. Kies een route.",
       "de": "Gleichstand zwischen {routes}. Wähle einen Weg.",
       "ro": "Egalitate între {routes}. Alege un traseu."
+    },
+    "play.tpAnswerCaptains": {
+      "en": "Captains answer for their team"
+    },
+    "play.tpAnswerEveryone": {
+      "en": "Everyone answers"
+    },
+    "play.tpAnyoneChooses": {
+      "en": "Anyone in your team can choose."
+    },
+    "play.tpCanMove": {
+      "en": "The host can still move you."
+    },
+    "play.tpCaptainChooses": {
+      "en": "You’re the captain: you choose for the team."
+    },
+    "play.tpCaptainPicks": {
+      "en": "{name} is your captain: they pick the name and colour. Everyone can pick the celebration."
+    },
+    "play.tpCelebration": {
+      "en": "Our celebration · plays when we win"
+    },
+    "play.tpChoosing": {
+      "en": "{name} is choosing…"
+    },
+    "play.tpColour": {
+      "en": "Your team’s colour"
+    },
+    "play.tpEveryoneAnswers": {
+      "en": "Everyone in your team answers for themselves."
+    },
+    "play.tpFootCaptain": {
+      "en": "Captain answers for the team"
+    },
+    "play.tpFootMove": {
+      "en": "The host can still move anyone"
+    },
+    "play.tpForNow": {
+      "en": "For now you’re in"
+    },
+    "play.tpFreeSpot": {
+      "en": "Free spot"
+    },
+    "play.tpFull": {
+      "en": "Full"
+    },
+    "play.tpJoin": {
+      "en": "Join"
+    },
+    "play.tpJoinSub": {
+      "en": "Tap a team. You can switch until the host moves on."
+    },
+    "play.tpJoinTitle": {
+      "en": "Join a team"
+    },
+    "play.tpKickFinal": {
+      "en": "Final teams"
+    },
+    "play.tpKickMake": {
+      "en": "Make teams"
+    },
+    "play.tpKickRandom": {
+      "en": "Drawn at random"
+    },
+    "play.tpKickSetup": {
+      "en": "Set up"
+    },
+    "play.tpKickSkill": {
+      "en": "Balanced by skill"
+    },
+    "play.tpKickVote": {
+      "en": "Captains"
+    },
+    "play.tpLeads": {
+      "en": "{name} leads · {count} of {total} voted"
+    },
+    "play.tpLocked": {
+      "en": "A lock: another team has it"
+    },
+    "play.tpName": {
+      "en": "Name"
+    },
+    "play.tpNameRest": {
+      "en": "Name the rest for them"
+    },
+    "play.tpNameRestHint": {
+      "en": "Gives a team that hasn’t named itself its colour’s name."
+    },
+    "play.tpNoVoteYet": {
+      "en": "No votes yet"
+    },
+    "play.tpNoVotes": {
+      "en": "Nobody voted yet"
+    },
+    "play.tpOwnColour": {
+      "en": "Own colour"
+    },
+    "play.tpPicked": {
+      "en": "{count} of {total} picked"
+    },
+    "play.tpPointsBoth": {
+      "en": "points go to the team and its players"
+    },
+    "play.tpPointsMembers": {
+      "en": "points go to each player"
+    },
+    "play.tpPointsTeam": {
+      "en": "points go to the team"
+    },
+    "play.tpPreview": {
+      "en": "Preview"
+    },
+    "play.tpReady": {
+      "en": "Ready"
+    },
+    "play.tpReadyCount": {
+      "en": "{count} of {total} teams ready"
+    },
+    "play.tpSettingUp": {
+      "en": "Your team is setting up"
+    },
+    "play.tpStepOf": {
+      "en": "{step} · {n} of 3"
+    },
+    "play.tpStillPicking": {
+      "en": "Still picking"
+    },
+    "play.tpTeamChoosing": {
+      "en": "The team is choosing…"
+    },
+    "play.tpTheyCaptain": {
+      "en": "{name} is your captain and answers for the team. You can still react."
+    },
+    "play.tpTie": {
+      "en": "{count} of {total} voted · a tie"
+    },
+    "play.tpTitleChoose": {
+      "en": "Join a team on your phone"
+    },
+    "play.tpTitleDrawn": {
+      "en": "Your teams"
+    },
+    "play.tpTitleHost": {
+      "en": "The host is making the teams"
+    },
+    "play.tpTitleVote": {
+      "en": "Each team votes for its captain"
+    },
+    "play.tpVoteSoFar": {
+      "en": "1 vote so far"
+    },
+    "play.tpVoteSub": {
+      "en": "Your captain answers for the team. Tap a teammate."
+    },
+    "play.tpVoteTitle": {
+      "en": "Vote for your captain"
+    },
+    "play.tpVotesSoFar": {
+      "en": "{count} votes so far"
+    },
+    "play.tpWaitDrawn": {
+      "en": "The teams were drawn"
+    },
+    "play.tpWaitSkill": {
+      "en": "The teams are balanced by skill"
+    },
+    "play.tpWaitSub": {
+      "en": "Hang on: you see your team as soon as it is set."
+    },
+    "play.tpYouCaptain": {
+      "en": "You’re the captain: you answer for the team."
+    },
+    "play.tpYourTeam": {
+      "en": "Your team"
+    },
+    "play.tpYourVote": {
+      "en": "Your vote"
+    },
+    "play.tpYoureIn": {
+      "en": "You’re in"
     },
     "play.twoRandom": {
       "en": "Two at random",
@@ -34283,6 +34466,9 @@
     },
     "scene-steps.setUpNone": {
       "en": "Nothing to set up: the host and the room skip this step. Let the teams pick their own name or colour to use it."
+    },
+    "scene-steps.setUpSkipped": {
+      "en": "Skipped in the room: the teams don't pick their own name or colour"
     },
     "scene-steps.showAnswer": {
       "en": "Show the answer when nobody got it"

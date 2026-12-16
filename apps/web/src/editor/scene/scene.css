@@ -902,3 +902,16 @@
 .scene-editor .scene-stage figure.tv > .canvas-play-graphic { position: absolute; top: 12px; right: 12px; z-index: 20; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
   border: 1px solid var(--e-border, var(--ui-border-strong)); border-radius: 999px; background: var(--e-panel, var(--ui-panel)); color: var(--e-text, var(--ui-text)); font: 600 .8rem/1 var(--ui-font); box-shadow: 0 4px 14px rgb(0 0 0 / .25); cursor: pointer; }
 .scene-editor .scene-stage figure.tv > .canvas-play-graphic:hover { background: var(--e-hover, var(--ui-hover)); }
+
+/* A round graphic part's size: − and + around the size, which can also be typed (owner, 16 Dec 2026). */
+.canvas-scale { display: flex; align-items: center; gap: 6px; }
+.canvas-scale-field { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); font: 600 13px var(--ui-font); font-variant-numeric: tabular-nums; cursor: text; }
+.canvas-scale-field:focus-within { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); }
+.editor .canvas-scale-field input { width: 4ch; min-width: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: right; outline: none; }
+.canvas-scale-field > span { color: var(--ui-muted); }
+
+/* Pick teams › Set up while the teams pick nothing themselves: its screen with a note that the room skips it (editor colours). */
+.canvas-skipped { position: absolute; z-index: 30; left: 50%; bottom: 4%; translate: -50% 0; display: flex; align-items: center; gap: 6px; width: max-content;
+  max-width: 88%; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgb(20 18 28 / .88); color: #fff; font: 600 12px/1.3 var(--font-ui, system-ui), sans-serif;
+  letter-spacing: 0; text-transform: none; box-shadow: 0 4px 16px rgb(0 0 0 / .3); pointer-events: none; }
+.phone-screen .canvas-skipped { bottom: 6%; border-radius: 12px; font-size: 11px; text-align: left; }

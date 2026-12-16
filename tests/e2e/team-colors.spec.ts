@@ -46,7 +46,7 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await ada.getByRole('button', { name: 'Join Red' }).click();
     await ben.getByRole('button', { name: 'Join Blue' }).click();
     // Colours are picked in the scene's second step, Set up (owner, 16 Dec 2026).
-    await host.getByRole('button', { name: 'Next: name the teams' }).click();
+    await host.getByRole('button', { name: 'Next: Set up' }).click();
 
     // Ada's team picks teal from the set; Blue's colour is taken for her.
     const swatches = ada.getByRole('radiogroup', { name: 'Your team’s colour' });
@@ -54,7 +54,7 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await swatches.getByRole('radio', { name: 'Teal', exact: true }).click();
     await expect(swatches.getByRole('radio', { name: 'Teal', exact: true })).toHaveAttribute('aria-checked', 'true');
     // Named after its colour, the team follows it: Red is now Teal (in Set up the phone shows its own team only).
-    await expect(ada.locator('.tb-tile.mine')).toContainText('Teal');
+    await expect(ada.locator('.tp-band')).toContainText('Teal');
     await shoot(ada, 'teams-1-player-picks');
     // Ben's phone has no say over Red's colour.
     await expect(ben.getByRole('radiogroup', { name: 'Your team’s colour' }).getByRole('radio', { name: /Teal/ })).toBeDisabled();
@@ -67,7 +67,7 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await picker.getByLabel('Hex code').press('Enter');
     await picker.getByLabel('Hex code').press('Escape');
     await shoot(host, 'teams-2-host');
-    await expect(ben.locator('.tb-tile.mine')).toHaveCSS('--team', '#123456');
+    await expect(ben.locator('.tp-band')).toHaveCSS('--team', '#123456');
 
     // Once the teams are made: each phone wears its team colour along the top, and the chip shows only the colour.
     await confirmTeams(host);

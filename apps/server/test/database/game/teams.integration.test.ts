@@ -346,7 +346,7 @@ describe('team rounds', () => {
     expect((await hostView(f)).teamStandings.map(team => team.name).sort()).toEqual(['Blue', 'Sharks']);
   });
 
-  it('gives teams colours: the host picks any colour, a team picks a swatch for itself when allowed; two teams never share one, and the colour stays', async () => {
+  it('gives teams colours: the host picks any colour, a team picks a swatch or its own colour for itself when allowed; two teams never share one, and the colour stays', async () => {
     const pickScene = (colors?: 'teams') => ({ key: 'pick', stages: [{ key: 'teams', kind: 'teams', prompt: 'Pick your teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'players', ...(colors ? { colors } : {}) } }] });
     const f = await fixture(3, game([pickScene('teams'), quiz('a', teams('everyone', 'team'))]));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
@@ -358,10 +358,10 @@ describe('team rounds', () => {
     // Not while the teams are made: in Set up (owner, 16 Dec 2026).
     await expect(act(f, 0, 'teams.color', { stageRunId, teamIndex: 0, color: '#2bb3a3' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await hostCommand(f, 'teams.step', { stageRunId, step: 'naming' });
-    // A member picks one of the swatches for their own team; not another team's, not any colour, not one in use.
+    // A member picks a swatch or any solid colour of their own for their own team; not another team's, not one in use.
     await act(f, 0, 'teams.color', { stageRunId, teamIndex: 0, color: '#2bb3a3' });
     await expect(act(f, 0, 'teams.color', { stageRunId, teamIndex: 1, color: '#f28c28' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    await expect(act(f, 1, 'teams.color', { stageRunId, teamIndex: 1, color: '#123456' })).rejects.toMatchObject({ code: 'INVALID_COMMAND' });
+    await act(f, 1, 'teams.color', { stageRunId, teamIndex: 1, color: '#654321' });
     await expect(act(f, 1, 'teams.color', { stageRunId, teamIndex: 1, color: '#2bb3a3' })).rejects.toMatchObject({ code: 'INVALID_COMMAND' });
     // The host picks any colour (not one another team has).
     await hostColor(f, { stageRunId, teamIndex: 1, color: '#123456' });

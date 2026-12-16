@@ -1,34 +1,23 @@
 import { teamsSetUp } from './host/primary-step.js';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { contrast, defaultLook, TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
+import { useEffect, useRef, useState } from 'react';
+import { TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
 import { ColorPicker } from '../ui/color-picker.js';
 import { Avatar } from '../players/avatar.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { CelebrationPicker } from './celebration.js';
-const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { formatPoints } from './results.js';
 import { Icon } from '../presentation/icons.js';
 import { TeamChips } from './question-stage.js';
-import { useText } from '../presentation/look.js';
 import './social-stages.css';
+import { colourName, how, list, lookOf, nameOf, p, solid, swatchName, TeamName, type Send, type Stage, type Teams } from './team-parts.js';
+import { TeamBoard, TeamReveal, useSetUpStart } from './team-board.js';
+export { TeamBoard, TeamReveal, nameList } from './team-board.js';
+export { inkOn } from './team-parts.js';
 
-type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-type Teams = NonNullable<Stage['teams']>;
-type Send = (type: string, extra: Record<string, unknown>) => void;
-const nameOf = (state: RoomSnapshot, playerId: string) => state.players.find(player => player.id === playerId)?.displayName ?? p('formerPlayer');
-const list = (state: RoomSnapshot, ids: string[]) => ids.length ? ids.map(id => nameOf(state, id)).join(', ') : p('nobodyYet');
-const how = { random: 'tRandom', skill: 'tSkill', host: 'tHost', players: 'tPlayers' } as const satisfies Record<Teams['formation'], TextKeyOf<'play'>>;
 const pointsText = { team: 'pTeam', members: 'pMembers', both: 'pBoth' } as const satisfies Record<Teams['points'], TextKeyOf<'play'>>;
 
 export const captainAnswers = (teams: Teams | null) => Boolean(teams && !teams.forming && teams.answers === 'captain');
 export const ownTeam = (teams: Teams | null) => teams?.teams.find(team => team.index === teams.ownTeamIndex);
-
-/** The names of the team colours players pick from (the drawing palette's names). */
-const SWATCH_NAMES: Record<string, TextKeyOf<'drawing'>> = { '#e8505b': 'red', '#36a2eb': 'blue', '#5fb84a': 'green', '#e6b422': 'yellow', '#8e5be8': 'purple', '#f28c28': 'orange', '#f07aa8': 'pink', '#2bb3a3': 'teal', '#8d6e63': 'brown', '#9aa0ad': 'grey', '#4f6ae0': 'indigo', '#c2185b': 'wine' };
-const swatchName = (color: string) => SWATCH_NAMES[color] ? translate('drawing', SWATCH_NAMES[color]!) : color.toUpperCase();
-/** A solid lower-case #rrggbb (the picker may give a see-through colour; teams stay solid). */
-const solid = (hex: string) => hex.slice(0, 7).toLowerCase();
-const lookOf = (state: RoomSnapshot, id: string) => state.players.find(player => player.id === id)?.look ?? defaultLook(id);
 
 /**
  * Forming: every team as a coloured column with its players, for everyone. The host taps a player and then a
@@ -37,6 +26,7 @@ const lookOf = (state: RoomSnapshot, id: string) => state.players.find(player =>
  */
 export function TeamForming({ state, stage, disabled, send, asScreen = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; asScreen?: boolean }) {
   const [picked, setPicked] = useState<string | null>(null); const [celebrating, setCelebrating] = useState(false); const c = useTexts('celebration');
+  const done = useSetUpStart(stage, stage.teams);
   const teams = stage.teams; if (!teams) return null;
   const host = state.role === 'host';
   // Once the host confirmed the teams, the team scene shows them as they are (read-only) until the next scene; the host's own tools are done.
@@ -69,14 +59,18 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
   } : {};
   // Players and the shared screen: the teams as cards (boards SPhone_teams, STv_teams). The host keeps every tool below.
   // The host's preview of the shared screen shows what the room sees; the host's tools are next to it.
-  if (!host || asScreen) return <TeamBoard state={state} stage={stage} teams={teams} disabled={disabled} send={send} chip={chip} onCelebrate={() => setCelebrating(true)}
+  if (!host || asScreen) return <TeamBoard state={state} stage={stage} teams={teams} disabled={disabled} send={send} onCelebrate={() => setCelebrating(true)}
     celebrating={celebrating} onCloseCelebrate={() => setCelebrating(false)} preview={host} />;
   return <div role="region" aria-label={p('teamForming')} className="team-forming">
     <div className="team-forming-head">
       <h3>{p(teams.scope === 'game' ? 'forGame' : 'forRound')}</h3>
       {stage.kind === 'teams' && <TeamSteps naming={naming} setUp={teamsSetUp(teams)} />}
       {naming ? <p>{p('namingHost')}{host && <> <button type="button" className="ghost team-step-back" disabled={disabled} onClick={() => send('teams.step', { stageRunId: stage.id, step: 'make' })}>
-        <Icon name="arrow-left" size={14} /> {translate('host-room', 'teamsBackStep')}</button></>}</p>
+        <Icon name="arrow-left" size={14} /> {translate('host-room', 'teamsBackStep')}</button></>}
+        {/* Teams that have not named themselves get their colour's name (board TM_setup); the host then moves on. */}
+        {host && teams.namesBy === 'teams' && teams.teams.some(team => !done(team) && colourName(team.color) && colourName(team.color) !== team.name) && <button type="button" className="ghost team-name-rest"
+          disabled={disabled} title={p('tpNameRestHint')} onClick={() => { for (const team of teams.teams) { const name = colourName(team.color); if (!done(team) && name && name !== team.name) send('teams.name', { stageRunId: stage.id, teamIndex: team.index, name }); } }}>
+          <Icon name="pencil" size={14} /> {p('tpNameRest')}</button>}</p>
       : <p>{host ? (picked ? p(captains && pickedTeam ? 'tapTeamOrCaptain' : 'tapTeamFor', { name: nameOf(state, picked) }) : p('tapPlayer')) : state.arcade && teams.formation === 'random' ? p('leaderShuffle') : p(how[teams.formation])}
         {' '}{p(captains ? 'captainsAnswer' : 'everyoneAnswers')} {p(pointsText[teams.points])}{host && elected ? ` ${p('electHint')}` : ''}
         {teams.carryover === 'redistribute' ? ` ${p('carryShare')}` : teams.carryover === 'manual' ? ` ${p(host ? 'carryManualHost' : 'carryManual')}` : ''}</p>}
@@ -141,127 +135,10 @@ function TeamSteps({ naming, setUp }: { naming: boolean; setUp: boolean }) {
   const steps = [p('teamsStep1'), p('teamsStep2'), p('teamsStep3')];
   const current = naming ? 1 : 0;
   return <ol className="team-steps">{steps.map((step, index) => <li key={step} aria-current={index === current ? 'step' : undefined} data-done={index < current || undefined}
-    data-skipped={index === 1 && !setUp || undefined} title={index === 1 && !setUp ? p('nothingToSetUp') : undefined}>{step}</li>)}</ol>;
+    data-skipped={index === 1 && !setUp || undefined} title={index === 1 && !setUp ? p('nothingToSetUp') : undefined}>
+    <span className="team-step-n" aria-hidden="true">{index < current ? <Icon name="check" size={10} /> : index + 1}</span>{step}</li>)}</ol>;
 }
 
-type Team = Teams['teams'][number];
-/** Text that reads on a team's colour: near-black on light colours, white on the rest. */
-export const inkOn = (color: string) => contrast('#000000', color) >= contrast('#ffffff', color) ? '#141414' : '#ffffff';
-
-/**
- * Players pick or see their team; the shared screen shows who is where (boards SPhone_teams, STv_teams).
- * A phone that picks shows each team as one big button in its colour, like the answer tiles; captain votes, the
- * team's name, colour and celebration stay with your own team, under them. Once the host starts the round with
- * these teams, everyone gets *These are the teams* (TeamReveal) instead.
- */
-export function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, celebrating, onCloseCelebrate, preview = false }: {
-  state: RoomSnapshot; stage: Stage; teams: Teams; disabled: boolean; send: Send; chip: (id: string, team?: Team) => React.ReactNode;
-  onCelebrate: () => void; celebrating: boolean; onCloseCelebrate: () => void; preview?: boolean;
-}) {
-  const s = useTexts('social'); const c = useTexts('celebration'); const look = useText();
-  // A team scene's own title is the shared screen's heading (owner, 14 Dec 2026), in place of *These are the teams*.
-  const sceneTitle = stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : undefined;
-  if (!teams.forming) return <TeamReveal state={state} teams={teams} preview={preview} title={sceneTitle} />;
-  const namingStep = Boolean(teams.naming);
-  const player = state.role === 'player'; const chooser = player && !namingStep && teams.formation === 'players' && stage.status === 'ACTIVE';
-  const captains = teams.answers === 'captain';
-  const voter = captains && !namingStep && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
-  const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
-  const taken = new Set(teams.teams.filter(other => other.index !== mine?.index).map(other => other.color));
-  // Teams name themselves and pick their colour when the scene lets them: on Pick teams in its second step, Set up (owner,
-  // 16 Dec 2026), the captain when the team has one, else anyone in it; a team round that makes its teams has no such step.
-  const settingUp = stage.kind !== 'teams' || namingStep;
-  const naming = Boolean(player && mine && teams.namesBy === 'teams' && settingUp && stage.status === 'ACTIVE');
-  const own = Boolean(player && mine && (!namingStep || !captains || !mine!.captainId || mine!.captainId === state.selfPlayerId));
-  const namer = naming && own;
-  const colours = teams.colorsBy === 'teams' && settingUp && own;
-  const count = (team: Team) => team.targetSize !== null ? `${team.memberIds.length} / ${team.targetSize}` : s(team.memberIds.length === 1 ? 'playerOne' : 'playersN', { count: team.memberIds.length });
-  const title = namingStep ? (player && mine ? p('namingTitle') : p('namingScreen')) : s(teams.formation === 'players' ? 'joinTeam' : teams.formation === 'host' ? 'hostMakes' : 'teamsTitle');
-  const faces = (team: Team, size: number) => team.memberIds.length > 0 && <span className="tb-faces" aria-hidden="true">{team.memberIds.slice(0, 5).map(id => <Avatar key={id} look={lookOf(state, id)} size={size} />)}</span>;
-  // A phone: each team one big tile in its colour (tap to join when players choose); the shared screen: the board's cards.
-  const tile = (team: Team) => {
-    const own = team.index === teams.ownTeamIndex; const full = team.targetSize !== null && team.memberIds.length >= team.targetSize;
-    const body = <><strong className="tb-tile-name">{team.name}</strong>
-      <span className="tb-tile-foot">{faces(team, 26)}<span>{count(team)}</span>
-        {team.startMilli !== undefined && <span>· {p('startsWith', { points: formatPoints(team.startMilli) })}</span>}</span>
-      {own && <span className="tb-tile-mine"><Icon name="check" size={16} />{s('youreInTeam')}</span>}</>;
-    const style = { '--team': team.color, '--team-ink': inkOn(team.color) } as React.CSSProperties;
-    return chooser ? <button key={team.index} type="button" aria-pressed={own} className={`tb-tile${own ? ' mine' : ''}${mine && !own ? ' other' : ''}`} style={style}
-      aria-label={p(own ? 'youAreIn' : full ? 'isFull' : 'join', { team: team.name })} disabled={disabled || (full && !own)}
-      onClick={() => { if (!own) send('teams.choose', { stageRunId: stage.id, teamIndex: team.index }); }}>{body}</button>
-      : <div key={team.index} role="listitem" className={`tb-tile${own ? ' mine' : ''}${mine && !own ? ' other' : ''}`} style={style}>{body}</div>;
-  };
-  const card = (team: Team) => <div key={team.index} role="listitem" className="tb-card" style={{ '--team': team.color } as React.CSSProperties}>
-    <span className="tb-head"><strong className="tb-name">{team.name}</strong><span className="tb-count">{count(team)}</span></span>
-    {team.memberIds.length ? <ul className="tb-chips">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span>
-      {captains && team.captainId === id && <span className="team-crown"><Icon name="crown" size={16} label="captain" /></span>}</li>)}</ul> : <p className="tb-names">{p('nobody')}</p>}
-    {team.startMilli !== undefined && <span className="team-start">{p('startsWith', { points: formatPoints(team.startMilli) })}</span>}
-  </div>;
-  // In the host's preview the stage card already names the board, so the host's own tools keep the region 'Team forming'.
-  return <div {...(preview ? {} : { role: 'region', 'aria-label': p('teamForming') })} className={`team-forming team-board${player ? ' is-phone' : ''}`} style={{ '--teams': teams.teams.length } as React.CSSProperties}>
-    <p className="tb-title" aria-hidden="true">{title}</p>
-    {player ? <>
-      {/* Someone else makes the teams: your own team as one tile, once you are in one. */}
-      <div className="tb-tiles" role={chooser ? 'group' : 'list'} aria-label={s('teamsLabel')}>{(chooser ? teams.teams : mine ? [mine] : []).map(tile)}</div>
-      {/* How the teams are made (drawn at random, by the host…), when you do not pick yourself. */}
-      {!chooser && !namingStep && <p className="tb-note">{state.arcade && teams.formation === 'random' ? p('leaderShuffle') : p(how[teams.formation])} {look('wait.forming')}</p>}
-      {/* Your own team: vote for its captain, pick its colour, name it, choose its celebration. */}
-      {mine && <div className="tb-own">
-        {namer && <TeamName key={mine.name} name={mine.name} label={p('ourName')} disabled={disabled} className="tb-name-edit" visibleLabel
-          onSave={name => send('teams.name', { stageRunId: stage.id, teamIndex: mine.index, name })} />}
-        {naming && !namer && <p className="team-vote-note">{p(namingStep ? 'namingWait' : 'captainNames', { name: nameOf(state, mine.captainId!) })}</p>}
-        {voter && mine.memberIds.length > 1 && <><p className="team-vote-note" role="status">{teams.ownCaptainVote ? p('votedFor', { name: nameOf(state, teams.ownCaptainVote) }) : p('voteCaptain')}</p>
-          <ul className="team-members">{mine.memberIds.map(id => chip(id, mine))}</ul></>}
-        {colours && <div className="team-swatches" role="radiogroup" aria-label={p('ourColour')}>{TEAM_SWATCHES.map(swatch =>
-          <button key={swatch} type="button" role="radio" aria-checked={swatch === mine.color} disabled={disabled || taken.has(swatch)} style={{ background: swatch }}
-            aria-label={taken.has(swatch) ? p('colourTaken', { colour: swatchName(swatch) }) : swatchName(swatch)} title={swatchName(swatch)}
-            onClick={() => { if (swatch !== mine.color) send('teams.color', { stageRunId: stage.id, teamIndex: mine.index, color: swatch }); }} />)}</div>}
-        {stage.status === 'ACTIVE' && <button type="button" className="ghost team-celebrate" disabled={disabled} onClick={onCelebrate}><Icon name="party-popper" size={16} /> {c('ours')}</button>}
-      </div>}
-    </> : <>
-      <div className="tb-cards" role="list" aria-label={s('teamsLabel')}>{teams.teams.map(card)}</div>
-      {teams.unassignedIds.length > 0 && <div className="tb-bench"><p>{p('notInTeam')}</p><ul className="tb-chips">{teams.unassignedIds.map(id =>
-        <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span></li>)}</ul></div>}
-    </>}
-    {celebrating && teams.ownTeamIndex !== null && <CelebrationPicker state={state} stage={stage} teamIndex={teams.ownTeamIndex} disabled={disabled} send={send}
-      current={mine?.celebration} onClose={onCloseCelebrate} />}
-  </div>;
-}
-
-/**
- * *These are the teams*, once the host starts the round with them: on the shared screen every team as a column in
- * its colour with all its players; on a phone only your own team, big, in its colour. The team scene keeps it until
- * the next scene; a round that made its teams first shows it for a few seconds over its start (TeamRevealOverlay).
- * `title`: the shared screen's heading in place of *These are the teams* (a team scene's own title; in the editor, the field).
- */
-export function TeamReveal({ state, teams, preview = false, overlay = false, title }: { state: RoomSnapshot; teams: Teams; preview?: boolean; overlay?: boolean; title?: ReactNode }) {
-  const s = useTexts('social');
-  const player = state.role === 'player';
-  const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
-  const captains = teams.answers === 'captain';
-  const count = (team: Team) => s(team.memberIds.length === 1 ? 'playerOne' : 'playersN', { count: team.memberIds.length });
-  // Phone: your own team as the board's picked team card (SPhone_teams), big.
-  if (player) return <div {...(preview ? {} : { role: 'region', 'aria-label': s('theseTeams') })} className={`team-reveal is-phone${overlay ? ' is-overlay' : ''}`}
-    style={mine ? { '--team': mine.color } as React.CSSProperties : undefined}>
-    {mine ? <>
-      <p className="tr-kicker">{s('youreOnTeam')}</p>
-      <div className="tr-card">
-        <span className="tr-head"><span className="tr-dot" aria-hidden="true" />{mine.celebration && <span className="tr-emoji" aria-hidden="true">{mine.celebration.emoji}</span>}<strong className="tr-team">{mine.name}</strong><span className="tr-count">{count(mine)}</span></span>
-        <span className="tr-faces" aria-hidden="true">{mine.memberIds.slice(0, 8).map(id => <Avatar key={id} look={lookOf(state, id)} size={44} />)}</span>
-        <p className="tr-mates">{list(state, mine.memberIds)}</p>
-      </div>
-    </> : <p className="tr-team tr-out">{s('sitOut')}</p>}
-  </div>;
-  // Shared screen: every team as the board's team card (STv_teams): a colour band on top, its size, each player as a chip.
-  return <div {...(preview ? {} : { role: 'region', 'aria-label': s('theseTeams') })} className={`team-reveal${overlay ? ' is-overlay' : ''}`} style={{ '--teams': teams.teams.length } as React.CSSProperties}>
-    {typeof title === 'object' && title !== null ? <div className="tr-title">{title}</div> : <p className="tr-title">{title ?? s('theseTeams')}</p>}
-    <ul className="tr-columns">{teams.teams.map((team, at) => <li key={team.index} className="tr-column" style={{ '--team': team.color, '--at': at } as React.CSSProperties}>
-      <p className="tr-column-head">{team.celebration && <span aria-hidden="true">{team.celebration.emoji}</span>}<strong>{team.name}</strong><span className="tr-count">{count(team)}</span></p>
-      <ul className="tr-members">{team.memberIds.map(id => <li key={id}><Avatar look={lookOf(state, id)} size={30} /><span>{nameOf(state, id)}</span>
-        {captains && team.captainId === id && <Icon name="crown" size={16} label="captain" />}</li>)}</ul>
-    </li>)}</ul>
-  </div>;
-}
 
 /** A round that made its own teams first: *These are the teams* for a few seconds as the round starts, on the shared screen and phones. */
 export function TeamRevealOverlay({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
@@ -279,18 +156,6 @@ export function TeamRevealOverlay({ state, stage }: { state: RoomSnapshot; stage
 }
 const REVEAL_MS = 5000;
 
-/** During a team round: who is in which team. */
-/** “Ben and Cleo”: the names, joined for a sentence. */
-export const nameList = (state: RoomSnapshot, ids: string[]) => list(state, ids);
-
-/** A team's name to type: saved when the field is left or on Enter; an empty field goes back to the name. */
-function TeamName({ name, label, disabled, onSave, className, visibleLabel = false }: { name: string; label: string; disabled: boolean; onSave: (name: string) => void; className: string; visibleLabel?: boolean }) {
-  const [text, setText] = useState(name);
-  const save = () => { const next = text.trim().slice(0, 30); if (!next) { setText(name); return; } if (next !== name) onSave(next); };
-  const input = <input value={text} maxLength={30} disabled={disabled} aria-label={visibleLabel ? undefined : label} enterKeyHint="done"
-    onChange={event => setText(event.target.value)} onBlur={save} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); if (event.key === 'Escape') { setText(name); } }} />;
-  return visibleLabel ? <label className={className}>{label}{input}</label> : <span className={className}>{input}</span>;
-}
 
 /** The host types what a team starts with (whole or decimal points); saved when the field is left or on Enter. */
 function StartTotal({ team, milli, disabled, onSave }: { team: string; milli: string; disabled: boolean; onSave: (amountMilli: string) => void }) {

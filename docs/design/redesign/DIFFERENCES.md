@@ -484,3 +484,19 @@ Restyled to MU_mixer (page 36, `scripts/design/manifests/m36mix.json`: clip sele
 | Scene list roadmap, foot | “● Before ● After” and a history button with a count, right | The legend next to the editor's own History button, bottom left (only while a scene has steps) | App behaviour: History is the editor's existing button. |
 | Scene list roadmap, step count | A route icon | Lucide's *route* icon, added to the app's icon set | Same icon. |
 | Scene list, narrow window | No board | The list as a strip keeps the dots; the roadmap opens only in the full list | App behaviour: the strip has no room for rows under a scene. |
+
+## 39 Pick teams
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Host screens (TM_make, TM_setup, TM_final) | A new host layout: the step bar in the top bar, team cards, a side panel with *On the shared screen*, *How teams are made*, *Who sets up*, *Who answers*, *Points go to* | The host's existing team columns and tools in the app's colours, with the boards' controls: *Next: Set up*, *Next: Final teams*, *Name the rest for them* and the stepper above the tools | Owner, 16 Dec: the host screen is ignored except for its controls. The side panel's segments would also need server commands that do not exist (who sets up, who answers and where the points go are scene settings). |
+| Phone, Set up and Final teams | *We're ready* and *Ready* buttons | No ready button; a team counts as ready once its name or colour changed | No data: the server has no ready message (rules and messages stay as they are). The phone and the shared screen work it out from the name and colour at the start of Set up, so a reload of the shared screen starts the count again. |
+| Phone, Set up colours | Twelve swatches | The twelve swatches, then an *Own colour* row with the app's colour picker (any solid colour; a colour another team has is not sent) | Owner, 16 Dec: teams may pick a colour of their own. The server now accepts any solid `#rrggbb` from a team, not only the swatches. |
+| Phone and shared screen, second accent | Gold kickers, *Your vote* chips, crowns | The game look's accent colour | Game look: the shared screen and phones only use the look's colours; the boards' gold is the Studio look's second accent, which the look does not have. |
+| Shared screen, Set up foot | *3 of 4 teams ready* | The same count, worked out as above | See the ready row. |
+| Host, Name the rest for them | Gives each team not done its colour's name and moves on | Gives each team not done its colour's name (an own colour keeps the team's name); the host moves on with *Next: Final teams* | App behaviour: moving on stays one deliberate tap. |
+| Shared screen, 5–12 teams | Four teams only | From 5 teams each team is a compact tile in its colour: its name, its players' faces side by side (the captain's crown on the face) and its status line; 4 to a row | Owner, 16 Dec: the boards' cards do not fit a second row; the names stay for screen readers. |
+| Phone, 7–12 teams to join | Four tiles | The tiles go two by two | Every team stays in reach without a long scroll. |
+| Phone, Set up celebration | Six emoji and + | The same; the chosen emoji always shows, + types any other, and *Our celebration* (the sheet) still lists all twelve | Same as the board. |
+| Phone, Final teams | The band and the captain line only | The same, under the round bar's team flag with (i) (who is in the team, the captain) | App behaviour: the flag and its details are the team's place on every phone screen from the final teams on. |
+| Other languages | — | *Next: Set up*, *Next: Final teams* and the step names (*Make teams*, *Set up*, *Final teams*) are English until translated | Redesign texts are English first (owner). |

@@ -33,8 +33,8 @@ test('teams name themselves on their phones once the teams are made, and the hos
     // Ada joins Red and types the team's name; the host sees it.
     await phone.getByRole('button', { name: /Red/ }).first().click();
     // Names are typed in the scene's second step, Set up (owner, 16 Dec 2026).
-    await host.getByRole('button', { name: 'Next: name the teams' }).click();
-    const ours = phone.getByLabel('Your team’s name');
+    await host.getByRole('button', { name: 'Next: Set up' }).click();
+    const ours = phone.getByLabel('Name', { exact: true });
     await ours.fill('Sharks'); await ours.press('Enter');
     await expect(host.getByLabel('Name of team Sharks')).toHaveValue('Sharks');
     await phone.screenshot({ path: test.info().outputPath('phone-name.png') });

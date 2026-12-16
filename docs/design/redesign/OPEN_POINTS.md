@@ -22,7 +22,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 ## 2. Not built yet
 
 - *Owner's review, 16 Dec (evening), still open:*
-  - Pick teams bar (built 16 Dec: Make teams › Set up › Final teams with Before/After steps; Set up skipped when there is nothing to set up): not checked in a real room with the owner yet. Open: an elected captain is still voted for while the teams are made (step 1), since the captain then names the team in Set up; moving the vote into Set up needs the owner's choice.
+  - Pick teams bar (built 16 Dec: Make teams › Set up › Final teams with Before/After steps; Set up skipped when there is nothing to set up): not checked in a real room with the owner yet. Owner, 16 Dec: elected captains stay voted for while the teams are made (as the page-39 boards). Open: the Make teams and Set up headings become editable per scene, on the shared screen and the phone (owner's choice, not built yet).
   - *Your own slide* (built 16 Dec: up to 6 a side, *Your own slide 2*…): not checked in a real room with the owner yet.
   - Step texts (built 16 Dec): the phone canvas shows a step's preview only (its texts are edited on the shared screen's canvas); the boxes on Scoreboard after the reveal sit over the room's scoreboard, not checked in a real room yet; step texts have no translations yet.
   - A text box dragged one notch bigger jumped to a much smaller text: a box whose text was already too big now grows to hold it at its size (a question shrunk to its one line still resizes freely). Not reproduced with the owner's game; check on it.

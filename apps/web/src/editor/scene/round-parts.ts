@@ -44,6 +44,19 @@ export function placeRoundPart(stage: Stage, part: RoundPart, placement: RoundPa
 /** Every part back in the graphic's own layout. */
 export const resetRoundParts = (stage: Stage): Stage => Object.keys(roundParts(stage)).length ? withParts(stage, {}) : stage;
 
+/** The sizes a part can have, in percent of the graphic's own size. */
+export const ROUND_PART_MIN = 20; export const ROUND_PART_MAX = 500;
+/**
+ * A part at the size the author typed or stepped to (owner, 16 Dec 2026: the steps alone were too fiddly), in percent
+ * of the graphic's own size. Its box grows or shrinks with it, so its text keeps its lines, up to the slide's width.
+ */
+export function sizedRoundPart(before: RoundPartPlacement, percent: number): RoundPartPlacement {
+  const scale = Math.min(ROUND_PART_MAX, Math.max(ROUND_PART_MIN, Math.round(percent))) / 100;
+  const width = Math.min(100, Math.max(2, Math.round(before.width * scale / (before.scale ?? 1) * 10) / 10));
+  const { scale: _old, ...rest } = before;
+  return { ...rest, width, ...(scale === 1 ? {} : { scale }) };
+}
+
 /** A resize sizes the part with its box (as a picture), so its text keeps its lines. */
 export function resizedRoundPart(before: RoundPartPlacement, next: SceneTextBoxPlacement & { rotation?: number | undefined }): RoundPartPlacement {
   const scale = Math.round((before.scale ?? 1) * (next.width / before.width) * 100) / 100;
