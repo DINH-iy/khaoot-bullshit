@@ -11051,6 +11051,9 @@
       "de": "Streifen",
       "ro": "Dungi"
     },
+    "editor-look.backToLook": {
+      "en": "Back to the look"
+    },
     "editor-look.background": {
       "en": "Background",
       "nl": "Achtergrond",
@@ -11200,6 +11203,27 @@
       "nl": "De bouwer sluiten",
       "de": "Den Baukasten schließen",
       "ro": "Închide constructorul"
+    },
+    "editor-look.colourAccentKind": {
+      "en": "Accent"
+    },
+    "editor-look.colourAnswerKind": {
+      "en": "Answer colour"
+    },
+    "editor-look.colourAny": {
+      "en": "Pick any colour"
+    },
+    "editor-look.colourFixed": {
+      "en": "Fixed colour for this kind of text"
+    },
+    "editor-look.colourFollows": {
+      "en": "Follows the look: changes when the look’s colours change"
+    },
+    "editor-look.colourLookText": {
+      "en": "The look’s text colour"
+    },
+    "editor-look.colourMutedKind": {
+      "en": "Muted"
     },
     "editor-look.colours": {
       "en": "Colours",
@@ -11405,6 +11429,9 @@
       "de": "{name} kann jetzt für Text oder Titel ausgewählt werden.",
       "ro": "Poți alege acum {name} pentru text sau titluri."
     },
+    "editor-look.fontAddedTag": {
+      "en": "Added"
+    },
     "editor-look.fontAdding": {
       "en": "Adding font…",
       "nl": "Lettertype toevoegen…",
@@ -11441,11 +11468,17 @@
       "de": "Google-Fonts-Link",
       "ro": "Link Google Fonts"
     },
+    "editor-look.fontGoogleAdd": {
+      "en": "Add"
+    },
     "editor-look.fontGoogleLink": {
       "en": "Paste a Google Fonts link for one font family.",
       "nl": "Plak een Google Fonts-link voor één lettertypefamilie.",
       "de": "Füge einen Google-Fonts-Link für eine Schriftfamilie ein.",
       "ro": "Lipește un link Google Fonts pentru o singură familie."
+    },
+    "editor-look.fontGoogleMenu": {
+      "en": "Google Fonts link…"
     },
     "editor-look.fontImport": {
       "en": "Import font",
@@ -11560,6 +11593,15 @@
       "nl": "Lettertype uploaden",
       "de": "Schrift hochladen",
       "ro": "Încarcă un font"
+    },
+    "editor-look.fontUploadMenu": {
+      "en": "Upload a font…"
+    },
+    "editor-look.fontsLook": {
+      "en": "The look’s fonts"
+    },
+    "editor-look.fontsLookHint": {
+      "en": "Every kind of text starts from these"
     },
     "editor-look.fontsTitles": {
       "en": "{font}, titles {titles}",
@@ -11867,6 +11909,9 @@
       "de": "Farben importieren",
       "ro": "Importă culori"
     },
+    "editor-look.inCapitals": {
+      "en": "In capitals"
+    },
     "editor-look.inFile": {
       "en": " in {name}",
       "nl": " in {name}",
@@ -11878,6 +11923,21 @@
       "nl": "{name} is {meaning}",
       "de": "{name} ist {meaning}",
       "ro": "{name} este {meaning}"
+    },
+    "editor-look.kindBodyFont": {
+      "en": "{font} (body font)"
+    },
+    "editor-look.kindChanged": {
+      "en": "Changed"
+    },
+    "editor-look.kindTitleFont": {
+      "en": "{font} (title font)"
+    },
+    "editor-look.kindsHint": {
+      "en": "How each kind looks on every slide. Text you formatted yourself keeps its own style."
+    },
+    "editor-look.kindsTitle": {
+      "en": "Kinds of text"
     },
     "editor-look.length": {
       "en": "Length · {seconds} s",
@@ -12040,6 +12100,12 @@
       "nl": "De tekens staan voor (of na, of boven) elk antwoord op de telefoons en het gedeelde scherm.",
       "de": "Die Zeichen stehen vor (oder nach, oder über) jeder Antwort auf den Handys und dem gemeinsamen Bildschirm.",
       "ro": "Semnele apar înaintea (sau după, sau deasupra) fiecărui răspuns pe telefoane și pe ecranul comun."
+    },
+    "editor-look.menuBody": {
+      "en": "Font for body text"
+    },
+    "editor-look.menuTitles": {
+      "en": "Font for titles"
     },
     "editor-look.missingMany": {
       "en": "{names} are not in your text, so they will not be shown.",
@@ -12238,6 +12304,12 @@
       "nl": "Telefoon",
       "de": "Handy",
       "ro": "Telefon"
+    },
+    "editor-look.pickBody": {
+      "en": "Body"
+    },
+    "editor-look.pickTitles": {
+      "en": "Titles"
     },
     "editor-look.plain": {
       "en": "Just mark",
@@ -12497,6 +12569,15 @@
       "de": "Welcher Planet ist der größte?",
       "ro": "Care planetă este cea mai mare?"
     },
+    "editor-look.sampleBody": {
+      "en": "Pick the year before the time runs out."
+    },
+    "editor-look.sampleHeading": {
+      "en": "Which year did “Thriller” come out?"
+    },
+    "editor-look.sampleSmall": {
+      "en": "{title} · 4 / 8"
+    },
     "editor-look.sceneFallback": {
       "en": "The game has no scenes yet.",
       "nl": "Het spel heeft nog geen scènes.",
@@ -12541,6 +12622,12 @@
       "nl": "Show and play: {moment}",
       "de": "Show and play: {moment}",
       "ro": "Show and play: {moment}"
+    },
+    "editor-look.sizeBigger": {
+      "en": "Bigger"
+    },
+    "editor-look.sizeSmaller": {
+      "en": "Smaller"
     },
     "editor-look.slowsDown": {
       "en": "slows down",
@@ -12757,6 +12844,12 @@
       "nl": "Je stijlen konden niet worden geladen.",
       "de": "Deine Stile konnten nicht geladen werden.",
       "ro": "Stilurile tale nu au putut fi încărcate."
+    },
+    "editor-look.sumLookColour": {
+      "en": "look’s text colour"
+    },
+    "editor-look.sumOwnColour": {
+      "en": "own colour"
     },
     "editor-look.tFilled": {
       "en": "Filled",
@@ -13186,6 +13279,21 @@
       "nl": "Eerst wachten · {seconds} s",
       "de": "Erst warten · {seconds} s",
       "ro": "Așteaptă întâi · {seconds} s"
+    },
+    "editor-look.weightHeavy": {
+      "en": "Heavy"
+    },
+    "editor-look.weightRegular": {
+      "en": "Regular"
+    },
+    "editor-look.whereBody": {
+      "en": "Questions, answers and explanations"
+    },
+    "editor-look.whereHeading": {
+      "en": "Titles, headings and big numbers"
+    },
+    "editor-look.whereSmall": {
+      "en": "Chips, labels and timers"
     },
     "editor-look.yourMarks": {
       "en": "Your marks, with spaces between them",
@@ -25553,6 +25661,9 @@
       "de": "Nach vorne",
       "ro": "Mută mai devreme"
     },
+    "music-timeline.end": {
+      "en": "End"
+    },
     "music-timeline.fadeIn": {
       "en": "Fade-in point",
       "nl": "Infadepunt",
@@ -27334,6 +27445,9 @@
       "nl": "Er is niets om op te stemmen: niemand antwoordde in die ronde.",
       "de": "Es gibt nichts zum Abstimmen: In dieser Runde hat niemand geantwortet.",
       "ro": "Nu e nimic de votat: nimeni n-a răspuns în acea rundă."
+    },
+    "play.nothingToSetUp": {
+      "en": "Nothing to set up: the teams name themselves and pick colours only when the scene lets them"
     },
     "play.nothingToVote": {
       "en": "There was nothing to vote on.",
@@ -32771,6 +32885,14 @@
     "scene-panel.roundGraphicPick": {
       "en": "Graphic"
     },
+    "scene-panel.roundGraphic_arcade": {
+      "en": "Game round",
+      "nl": "Spelronde"
+    },
+    "scene-panel.roundGraphic_arcadeHint": {
+      "en": "Pixel hearts light up to an arcade jingle above a glowing grid.",
+      "nl": "Pixelhartjes lichten op boven een gloeiend raster met arcadegeluid."
+    },
     "scene-panel.roundGraphic_beams": {
       "en": "Beams"
     },
@@ -32795,6 +32917,14 @@
     "scene-panel.roundGraphic_filmHint": {
       "en": "An old film leader counts down, then the number shows."
     },
+    "scene-panel.roundGraphic_jungle": {
+      "en": "Jungle",
+      "nl": "Jungle"
+    },
+    "scene-panel.roundGraphic_jungleHint": {
+      "en": "A monkey swings through the canopy as leaves tumble down.",
+      "nl": "Een aap slingert door de boomtoppen terwijl de bladeren naar beneden dwarrelen."
+    },
     "scene-panel.roundGraphic_neon": {
       "en": "Neon sign"
     },
@@ -32818,6 +32948,30 @@
     },
     "scene-panel.roundGraphic_spotlightHint": {
       "en": "Curtains part and a spotlight falls on the number."
+    },
+    "scene-panel.roundGraphic_swamp": {
+      "en": "Shrek’s swamp",
+      "nl": "Shreks moeras"
+    },
+    "scene-panel.roundGraphic_swampHint": {
+      "en": "Shrek climbs out of the mud, wipes the screen and winks.",
+      "nl": "Shrek klimt uit de modder, veegt het scherm schoon en knipoogt."
+    },
+    "scene-panel.roundGraphic_vinyl": {
+      "en": "Vinyl drop",
+      "nl": "Platenspeler"
+    },
+    "scene-panel.roundGraphic_vinylHint": {
+      "en": "The needle drops and the number lands on the beat.",
+      "nl": "De naald zakt en het nummer verschijnt op de maat."
+    },
+    "scene-panel.roundGraphic_warp": {
+      "en": "Warp drive",
+      "nl": "Warpsnelheid"
+    },
+    "scene-panel.roundGraphic_warpHint": {
+      "en": "Stars streak past before the round flies into view.",
+      "nl": "Sterren schieten voorbij en de ronde vliegt in beeld."
     },
     "scene-panel.roundGroup": {
       "en": "Round"
@@ -33267,7 +33421,7 @@
       "ro": "Mută imaginea"
     },
     "scene-presentation.playAnimation": {
-      "en": "Play animation"
+      "en": "Replay animation"
     },
     "scene-presentation.position": {
       "en": "Media placement",
@@ -33932,6 +34086,12 @@
     "scene-steps.fastestFirst": {
       "en": "Fastest first"
     },
+    "scene-steps.finalAbout": {
+      "en": "The teams as they are, on every screen, until the host moves on"
+    },
+    "scene-steps.finalTeams": {
+      "en": "Final teams"
+    },
     "scene-steps.inOrder": {
       "en": "in this order"
     },
@@ -33958,6 +34118,9 @@
     },
     "scene-steps.lineUnderPlaceholder": {
       "en": "Get your phones ready"
+    },
+    "scene-steps.makeTeams": {
+      "en": "Make teams"
     },
     "scene-steps.menuCustom": {
       "en": "An empty slide: add text and pictures"
@@ -33995,8 +34158,14 @@
     "scene-steps.notePreview": {
       "en": "Preview · {step} · not added yet"
     },
+    "scene-steps.nothingToSetUp": {
+      "en": "Nothing to set up"
+    },
     "scene-steps.nothingYet": {
       "en": "Nothing before or after: the question starts right away and the next scene follows the reveal"
+    },
+    "scene-steps.nothingYetTeams": {
+      "en": "Nothing before or after: the teams are made right away and the next scene follows the final teams"
     },
     "scene-steps.order": {
       "en": "Order"
@@ -34006,6 +34175,21 @@
     },
     "scene-steps.orderShort": {
       "en": "Steps always play in this order"
+    },
+    "scene-steps.ownBoxes": {
+      "en": "Your own text and pictures"
+    },
+    "scene-steps.ownHeading": {
+      "en": "Heading"
+    },
+    "scene-steps.ownHint": {
+      "en": "Click the heading or the small line on the screen to type your own; leave it empty for the standard words."
+    },
+    "scene-steps.ownLine": {
+      "en": "Small line"
+    },
+    "scene-steps.ownLineOver": {
+      "en": "Small line over it"
     },
     "scene-steps.points": {
       "en": "Points this round"
@@ -34058,6 +34242,9 @@
     "scene-steps.revealHint": {
       "en": "Show the scene as the room reveals it"
     },
+    "scene-steps.revealLookHint": {
+      "en": "The reveal and the steps after it use this look"
+    },
     "scene-steps.right": {
       "en": "Who got it right"
     },
@@ -34088,6 +34275,15 @@
     "scene-steps.scoresFirst": {
       "en": "Scoreboard first"
     },
+    "scene-steps.setUp": {
+      "en": "Set up"
+    },
+    "scene-steps.setUpAbout": {
+      "en": "Each team picks its captain, its name and its colour, as the scene lets it"
+    },
+    "scene-steps.setUpNone": {
+      "en": "Nothing to set up: the host and the room skip this step. Let the teams pick their own name or colour to use it."
+    },
     "scene-steps.showAnswer": {
       "en": "Show the answer when nobody got it"
     },
@@ -34117,6 +34313,12 @@
     },
     "scene-steps.stripLabel": {
       "en": "Steps before and after the scene"
+    },
+    "scene-steps.teamsChip": {
+      "en": "The scene"
+    },
+    "scene-steps.teamsNote": {
+      "en": "Make teams, set them up, then the final teams"
     },
     "scene-steps.theScene": {
       "en": "The scene"

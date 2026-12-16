@@ -1,0 +1,87 @@
+/* Each entrance has a quiet resting state for the editor and reduced motion. */
+.room .birthday-opening, .room .winter-opening { display: none; }
+.room .round-g-birthday .round-card-number { text-shadow: .024em .032em #ff698c, .046em .064em #c22461, 0 .11em .18em #180227a8; }
+.room .round-g-christmas .round-intro-text { text-shadow: 0 .05em .24em #08122d, 0 0 .45em #08122d; }
+.room .round-g-christmas .round-card-number { text-shadow: 0 .022em #c6e2fc, 0 .042em #84adea, 0 0 .23em #a2dcff80; }
+
+/* Two banks of moving lights in the game's own colours, separate from the short between-scene card. */
+.room .beam-stage { --shine: color-mix(in srgb, var(--r-accent) 70%, white); }
+.room .beam-fan { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 160cqmax; aspect-ratio: 1;
+  background: repeating-conic-gradient(from 6deg, transparent 0 11deg, color-mix(in srgb,var(--r-accent) 38%, transparent) 12deg, transparent 21deg, transparent 24deg);
+  mask: radial-gradient(closest-side, transparent 6%, #000 38%, transparent 85%); }
+.room .beam-fan.is-fine { background: repeating-conic-gradient(var(--shine) 0 .24deg, transparent .32deg 12deg); opacity: .31; }
+.room .beam-halo { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 83cqmin; aspect-ratio: 1; border-radius: 50%;
+  border: .22cqmin solid color-mix(in srgb, var(--shine) 55%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--r-bg1) 88%, transparent) 22%, transparent 70%);
+  box-shadow: inset 0 0 6cqmin color-mix(in srgb, var(--r-accent) 18%, transparent); }
+.room .beam-halo::after { content: ''; position: absolute; inset: -2cqmin; border-radius: 50%;
+  background: repeating-conic-gradient(var(--shine) 0 .75deg,transparent .75deg 5deg);
+  mask: radial-gradient(closest-side,transparent 97%,#000 97.4%); opacity: .78; }
+.room .beam-flare { inset: 0; opacity: 0; background: radial-gradient(ellipse 52% 2.4%, white, var(--shine) 25%, transparent 98%),
+  radial-gradient(circle closest-side, #fff, transparent 68%); }
+.room .round-g-beams .round-card-number { text-shadow: 0 .028em var(--r-accent), 0 .06em .13em #0008; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .beam-fan { animation: round-card-spin 38s linear infinite; }
+  .room .beam-fan.is-fine { animation: round-card-spin 68s linear infinite reverse; }
+  .room .round-card:not(.is-preview) :is(.birthday-opening,.winter-opening) { display: inline; }
+  .room .gift-box { animation: gift-shake 1.06s ease-in-out both; }
+  .room .gift-lid { animation: lid-off .46s ease-out .77s forwards; }
+  .room .gift-paper { animation: paper-flight var(--duration) linear .78s both; }
+  .room .round-g-birthday:not(.is-preview) .round-card-number { animation: birthday-pop .8s cubic-bezier(.16,.76,.32,1) .8s both; }
+  .room .round-g-birthday:not(.is-preview) .round-card-kicker { animation-delay: 1s; }
+  .room .round-g-birthday:not(.is-preview) .round-card-name { animation-delay: 1.25s; }
+  .room .round-g-birthday:not(.is-preview) .round-intro-text { animation-delay: 1.47s; }
+  .room .round-g-christmas:not(.is-preview) .winter-bulb { animation: winter-light .2s ease-out var(--on) backwards; }
+  .room .round-g-christmas:not(.is-preview) .cabin-light { animation: winter-light .52s ease .87s backwards; }
+  .room .winter-comet { animation: winter-flight 1.24s linear both; }
+  .room .winter-spark { animation: winter-burst .95s cubic-bezier(.12,.77,.24,1) var(--wait) both; }
+  .room .round-g-christmas:not(.is-preview) .round-card-number { animation: winter-reveal .98s ease-out 1.17s both; }
+  .room .round-g-christmas:not(.is-preview) .round-card-kicker { animation-delay: 1.33s; }
+  .room .round-g-christmas:not(.is-preview) .round-card-name { animation-delay: 1.62s; }
+  .room .round-g-christmas:not(.is-preview) .round-intro-text { animation-delay: 1.82s; }
+  .room .round-g-beams:not(.is-preview) .beam-rig { animation: beams-open 1.25s cubic-bezier(.55,.02,.22,1) both; }
+  .room .round-g-beams:not(.is-preview) .beam-halo { animation: halo-lock .81s cubic-bezier(.16,.74,.34,1.14) .44s both; }
+  .room .round-g-beams:not(.is-preview) .beam-flare { animation: beam-hit .61s ease-out .68s both; }
+  .room .round-g-beams:not(.is-preview) .round-card-number { animation: beam-number .66s cubic-bezier(.17,.8,.2,1.13) .85s both; }
+  .room .round-g-beams:not(.is-preview) .round-card-kicker { animation-delay: .99s; }
+  .room .round-g-beams:not(.is-preview) .round-card-name { animation-delay: 1.19s; }
+  .room .round-g-beams:not(.is-preview) .round-intro-text { animation-delay: 1.35s; }
+}
+.room .beam-rig { position: absolute; inset: 0; }
+@keyframes gift-shake {
+  0% { transform: translateY(480px) scale(.5); }
+  17% { transform: translateY(-26px) rotate(-8deg); }
+  32%, 62% { transform: rotate(7deg); }
+  47%, 72% { transform: rotate(-6deg); }
+  75% { opacity: 1; transform: scale(1.09); }
+  100% { opacity: 0; transform: translateY(192px) scale(.65); }
+}
+@keyframes lid-off { to { transform: translate(130px,-620px) rotate(51deg); } }
+@keyframes paper-flight {
+  0% { opacity: 0; transform: translate(0,0) rotate(0deg); animation-timing-function: cubic-bezier(.13,.6,.35,1); }
+  5% { opacity: 1; }
+  37% { transform: translate(calc(var(--x)*.81),var(--peak)) rotate(var(--spin)); animation-timing-function: ease-in; }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x),510px) rotate(calc(var(--spin)*2)); }
+}
+@keyframes birthday-pop {
+  0% { opacity: 0; transform: scale(.1) rotate(-14deg); }
+  38% { opacity: 1; transform: scale(1.24,.92) rotate(5deg); }
+  64% { transform: scale(.92,1.09) rotate(-3deg); }
+  83% { transform: scale(1.04,.98); }
+}
+@keyframes winter-light { from { opacity: .09; } }
+@keyframes winter-flight {
+  0% { transform: translate(-60px,260px) rotate(-20deg); }
+  36% { transform: translate(660px,82px) rotate(8deg); }
+  58% { transform: translate(1190px,170px) rotate(30deg); }
+  70% { transform: translate(1260px,300px) rotate(118deg); }
+  94% { opacity: 1; transform: translate(720px,362px) rotate(178deg); }
+  100% { opacity: 0; transform: translate(720px,362px) rotate(180deg); }
+}
+@keyframes winter-burst { 0% { opacity: 0; } 16% { opacity: 1; } 100% { transform: translateX(var(--reach)) scale(.35); opacity: 0; } }
+@keyframes winter-reveal { from { opacity: 0; filter: blur(1.6cqi); transform: scale(.57); } 52% { opacity: 1; filter: blur(0); transform: scale(1.06); } }
+@keyframes beams-open { from { opacity: .08; transform: rotate(-95deg) scale(.08); } 73% { opacity: 1; transform: rotate(4deg) scale(1.1); } }
+@keyframes halo-lock { from { opacity: 0; transform: scale(.1) rotate(-105deg); } }
+@keyframes beam-hit { 0% { opacity: 0; scale: .1; } 29% { opacity: .94; scale: 1; } 100% { opacity: 0; scale: 1.4; } }
+@keyframes beam-number { from { opacity: 0; transform: perspective(45cqi) rotateX(-85deg) scale(.38); } }

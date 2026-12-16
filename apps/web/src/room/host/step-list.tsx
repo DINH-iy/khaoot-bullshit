@@ -19,9 +19,9 @@ export function momentName(t: (key: TextKeyOf<'scene-step'>) => string, moment: 
 export function HostStepList({ stage, compact = false }: { stage: Stage; compact?: boolean }) {
   const t = useTexts('scene-step');
   const at = sceneMoments(stage); if (!at) return null;
-  const now = at.moments.indexOf(at.now);
+  const now = at.nowAt;
   return <ol className={`hr-steps${compact ? ' is-compact' : ''}`} aria-label={t('stepsLabel')}>
-    {at.moments.map((moment, index) => <li key={moment} className={index === now ? 'is-now' : index < now ? 'is-done' : ''} aria-current={index === now ? 'step' : undefined}>
+    {at.moments.map((moment, index) => <li key={`${moment}:${index}`} className={index === now ? 'is-now' : index < now ? 'is-done' : ''} aria-current={index === now ? 'step' : undefined}>
       <span className="hr-step-dot">{index < now ? <Icon name="check" size={12} /> : index === now ? <Icon name="map-pin" size={12} /> : null}</span>
       <span className="hr-step-name">{momentName(t, moment)}</span>
       <span className="hr-step-tag">{index === now ? t('onScreen') : moment === 'question' || moment === 'reveal' ? '' : t(BEFORE.includes(moment) ? 'tagBefore' : 'tagAfter')}</span>
@@ -43,6 +43,6 @@ export function onSceneStep(stage: Stage | null | undefined): boolean {
 export function stepHint(stage: Stage, t: (key: TextKeyOf<'scene-step'>, values?: Record<string, string | number>) => string): string | null {
   const at = sceneMoments(stage); if (!at || ['question', 'reveal'].includes(at.now)) return null;
   if (at.now === 'explain' && stage.explain) return t('hintExplain', { ready: stage.explain.readyIds.length, count: stage.eligibleCount });
-  const next = at.moments[at.moments.indexOf(at.now) + 1];
+  const next = at.moments[at.nowAt + 1];
   return t('hintNext', { step: next && next !== 'reveal' ? momentName(t, next) : t('nextScene') });
 }

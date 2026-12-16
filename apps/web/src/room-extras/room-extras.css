@@ -307,10 +307,12 @@
 .cue-trim summary { cursor:pointer; font-size:.85rem }
 .cue-trim-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem }
 .cue-window { position:relative; height:2.6rem; margin:.45rem 0; overflow:hidden; background:color-mix(in srgb,currentColor 6%,transparent); border-radius:.35rem }
-.cue-window svg,.cue-window input { position:absolute; inset:0; width:100%; height:100% }
-.cue-window input { opacity:0; cursor:ew-resize }
-.cue-window:focus-within { outline:2px solid var(--cue-focus) }
-.cue-window span { position:absolute; inset-block:0; border-inline:2px solid var(--cue-focus); background:color-mix(in srgb,var(--cue-focus) 25%,transparent); pointer-events:none }
+.cue-window { cursor:ew-resize; touch-action:none; overflow:visible }
+.cue-window svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.cue-window:focus-within { outline:2px solid var(--cue-focus); outline-offset:2px }
+.cue-window .cue-kept { position:absolute; inset-block:0; background:color-mix(in srgb,var(--cue-focus) 25%,transparent); pointer-events:none }
+.cue-window .cue-grip { position:absolute; inset-block:-4px; width:10px; margin-left:-5px; border-radius:4px; background:var(--cue-focus); box-shadow:0 1px 3px rgb(0 0 0 / .3); pointer-events:none }
+.cue-window .cue-grip::after { content:''; position:absolute; inset:35% 4px; border-inline:1px solid rgb(255 255 255 / .8) }
 /* The library picker (cue-library.tsx): rows after the host room's Music tab (host-room.css .hmp-list), in the dialog's colours. */
 .cue-library { display:grid; gap:12px; min-width:0 }
 .cue-library-sub { margin:0; font-size:13px; color:var(--audio-dim) }

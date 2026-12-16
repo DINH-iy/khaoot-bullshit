@@ -1,11 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { FONT_FILE_ACCEPT, FONT_FILE_MAX, FONTS, FontLibrarySchema, FontUploadResultSchema, type FontName, type FontUploadResult, type FullTheme, type Theme, type ThemeFont, type UploadedFont } from '@party/contracts';
+import { useEffect, useState } from 'react';
+import { FONT_FILE_MAX, FONTS, FontLibrarySchema, FontUploadResultSchema, type FontName, type FontUploadResult, type ThemeFont, type UploadedFont } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
-import { fontCssFamily } from '../../presentation/theme-fonts.js';
 import { roomApi } from '../../room/api.js';
-import { Dropdown } from '../../ui/dropdown.js';
-import { ConfirmDialog } from '../controls/confirm-dialog.js';
-import { Icon } from '../controls/icons.js';
 
 const LABELS = { system: 'fSystem', rounded: 'fRounded', serif: 'fSerif', slab: 'fSlab', mono: 'fMono', condensed: 'fCondensed', playful: 'fPlayful', elegant: 'fElegant' } as const;
 const key = (font: ThemeFont) => typeof font === 'string' ? font : font.id;
@@ -27,20 +23,16 @@ async function uploadFont(file: File) {
   return FontUploadResultSchema.parse(reply.data);
 }
 
-export function FontFields({ theme, full, inherited, onChange }: {
-  theme: Theme; full: FullTheme; inherited?: FullTheme | undefined; onChange: (patch: Partial<Theme>) => void;
-}) {
-  const t = useTexts('editor-look');
+/**
+ * The shared font library (uploaded and Google fonts): listing, adding and removing, with what happened as a message.
+ * `shown`: fonts this look shows (here or inherited) stay, since the server refuses fonts that saved games or prefabs use.
+ */
+export function useFontLibrary(shown: Set<string>) {
   const [fonts, setFonts] = useState<UploadedFont[]>([]);
-  const [googleUrl, setGoogleUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<TextKeyOf<'editor-look'> | ''>('');
   const [added, setAdded] = useState<FontUploadResult>();
-  const [managing, setManaging] = useState(false);
-  const [removing, setRemoving] = useState<UploadedFont>();
   const [removed, setRemoved] = useState('');
-  const file = useRef<HTMLInputElement>(null);
-  const manage = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -53,101 +45,57 @@ export function FontFields({ theme, full, inherited, onChange }: {
   }, []);
 
   const add = async (load: () => Promise<FontUploadResult>) => {
-    if (busy) return;
-    setBusy(true);
-    setError('');
-    setAdded(undefined);
-    setRemoved('');
+    if (busy) return undefined;
+    setBusy(true); setError(''); setAdded(undefined); setRemoved('');
     try {
       const result = await load();
       const { id, name } = result;
       setFonts(previous => previous.some(font => font.id === id) ? previous : [...previous, { id, name }]);
       setAdded(result);
+      return result;
     } catch (cause) {
       const code = cause instanceof Error ? cause.message : '';
       const errors: Record<string, TextKeyOf<'editor-look'>> = { FILE_TOO_LARGE: 'fontTooLarge', UNSUPPORTED_MEDIA: 'fontUnsupported', INVALID_COMMAND: 'fontGoogleLink',
         FONT_IMPORT_FAILED: 'fontImportFailed', STORAGE_FULL: 'fontStorageFull', RATE_LIMITED: 'fontBusy' };
       setError(errors[code] ?? 'fontAddFailed');
+      return undefined;
     } finally { setBusy(false); }
   };
+  const upload = (file: File) => add(() => uploadFont(file));
+  const google = (url: string) => add(async () => FontUploadResultSchema.parse(await roomApi('/api/host/fonts/google', { url }, 'POST', 15000)));
 
-  // Fonts this look shows (here or inherited) stay: the server refuses fonts that saved games or prefabs use.
-  const shown = new Set([full.font, full.headingFont, ...(inherited ? [inherited.font, inherited.headingFont] : [])]
-    .flatMap(font => typeof font === 'string' ? [] : [font.id]));
   const remove = async (font: UploadedFont) => {
-    setRemoving(undefined);
+    if (shown.has(font.id)) return;
     setBusy(true); setError(''); setAdded(undefined); setRemoved('');
     try {
       await roomApi(`/api/host/fonts/${font.id}/remove`, {});
       setFonts(previous => previous.filter(entry => entry.id !== font.id));
       setRemoved(font.name);
-      // Its remove button is gone: keep keyboard focus in the font list's control.
-      requestAnimationFrame(() => manage.current?.focus());
     } catch (cause) {
       const code = cause instanceof Error ? cause.message : '';
       if (code === 'NOT_FOUND') setFonts(previous => previous.filter(entry => entry.id !== font.id));
       setError(code === 'MEDIA_IN_USE' ? 'fontInUse' : code === 'NOT_FOUND' ? 'fontGone' : 'fontRemoveFailed');
     } finally { setBusy(false); }
   };
+  return { fonts, busy, error, added, removed, upload, google, remove };
+}
+export type FontLibrary = ReturnType<typeof useFontLibrary>;
 
-  const selection = (role: 'font' | 'headingFont') => {
-    const known = new Map(fonts.map(font => [font.id, font]));
-    const current = full[role];
-    if (typeof current !== 'string' && !known.has(current.id)) known.set(current.id, current);
-    const values: ThemeFont[] = [...Object.keys(FONTS) as FontName[], ...known.values()];
-    const options = values.map(font => ({ value: key(font), label: fontLabel(font),
-      ...(typeof font === 'string' ? { style: { fontFamily: fontCssFamily(font) } } : {}) }));
-    if (inherited) options.unshift({ value: 'inherit', label: t('fontInherited', { name: fontLabel(inherited[role]) }) });
-    return <label>{t(role === 'font' ? 'font' : 'titleFont')}
-      <Dropdown value={inherited && !theme[role] ? 'inherit' : key(current)} options={options}
-        onChange={value => onChange({ [role]: values.find(font => key(font) === value) })} />
-    </label>;
-  };
-
+/** What the library did last, as a status or an alert under the fonts. */
+export function FontMessages({ library }: { library: FontLibrary }) {
+  const t = useTexts('editor-look');
   return <>
-    {selection('font')}
-    {selection('headingFont')}
-    <input ref={file} type="file" aria-label={t('fontUpload')} accept={FONT_FILE_ACCEPT} hidden onChange={event => {
-      const selected = event.currentTarget.files?.[0];
-      event.currentTarget.value = '';
-      if (selected) void add(() => uploadFont(selected));
-    }} />
-    <div className="palette-actions">
-      <button type="button" className="small-button theme-font-upload" disabled={busy} onClick={() => file.current?.click()}>{t('fontUpload')}</button>
-    </div>
-    <p className="hint">{t('fontFormats')}</p>
-    <form className="theme-font-import" onSubmit={event => {
-      event.preventDefault();
-      void add(async () => {
-        const font = FontUploadResultSchema.parse(await roomApi('/api/host/fonts/google', { url: googleUrl }, 'POST', 15000));
-        setGoogleUrl('');
-        return font;
-      });
-    }}>
-      <label>{t('fontGoogle')}<input type="url" value={googleUrl} placeholder="https://fonts.google.com/specimen/…"
-        maxLength={2048} onChange={event => setGoogleUrl(event.target.value)} /></label>
-      <button type="submit" className="small-button" disabled={busy || !googleUrl.trim()}>{t('fontImport')}</button>
-    </form>
-    {busy && <p role="status" className="hint">{t('fontAdding')}</p>}
-    {fonts.length > 0 && <>
-      <button ref={manage} type="button" className="small-button with-icon theme-font-manage" aria-expanded={managing} aria-controls="theme-font-library" onClick={() => setManaging(open => !open)}>
-        <svg className="ed-chevron" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        {t('fontLibrary', { count: fonts.length })}
-      </button>
-      {managing && <ul id="theme-font-library" className="theme-font-library">{[...fonts].sort((a, b) => a.name.localeCompare(b.name)).map(font => {
-        const inLook = shown.has(font.id);
-        return <li key={font.id}>
-          <span className="theme-font-name" title={font.name}>{font.name}</span>
-          {inLook && <span className="hint">{t('fontInLook')}</span>}
-          <button type="button" className="small-button icon-only danger-icon" disabled={busy || inLook} aria-label={t('fontRemoveLabel', { name: font.name })}
-            title={t(inLook ? 'fontInLookTitle' : 'fontRemoveTitle')} onClick={() => setRemoving(font)}><Icon name="trash-2" size={16} /></button>
-        </li>;
-      })}</ul>}
-    </>}
-    {removing && <ConfirmDialog title={t('fontRemoveAsk', { name: removing.name })} text={t('fontRemoveText')} confirm={t('fontRemoveConfirm')}
-      onConfirm={() => void remove(removing)} onCancel={() => setRemoving(undefined)} />}
-    {removed && <p role="status" className="hint">{t('fontRemoved', { name: removed })}</p>}
-    {added && <p role="status" className="hint">{t(added.alreadyPresent ? 'fontAlreadyPresent' : 'fontAdded', { name: added.name })}</p>}
-    {error && <p role="alert" className="error">{t(error)}</p>}
+    {library.busy && <p role="status" className="hint">{t('fontAdding')}</p>}
+    {library.removed && <p role="status" className="hint">{t('fontRemoved', { name: library.removed })}</p>}
+    {library.added && <p role="status" className="hint">{t(library.added.alreadyPresent ? 'fontAlreadyPresent' : 'fontAdded', { name: library.added.name })}</p>}
+    {library.error && <p role="alert" className="error">{t(library.error)}</p>}
   </>;
 }
+
+/** Every font to pick: the built-in ones, then the shared library's (and a look's own font no longer listed). */
+export function fontChoices(fonts: UploadedFont[], current: ThemeFont[]): ThemeFont[] {
+  const known = new Map(fonts.map(font => [font.id, font]));
+  for (const font of current) if (typeof font !== 'string' && !known.has(font.id)) known.set(font.id, font);
+  return [...Object.keys(FONTS) as FontName[], ...known.values()];
+}
+export const fontKey = key;

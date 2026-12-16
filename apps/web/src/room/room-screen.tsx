@@ -236,6 +236,9 @@ export function RoomScreen() {
   const stepCard = sceneStep && !scoreboardStep(sceneStep) ? sceneStep : undefined;
   const roundCard = useRoundCard(stage, room.clockOffset);
   // A Round scene in its graphic, or a show scene drawn in one without being a round (`plain`: no round number or name).
+  // An explicit opening cue (including Off) takes precedence over the graphic's built-in score.
+  const sceneOpen = state?.view.music?.scene.cues?.open;
+  const openingCue = sceneOpen && sceneOpen !== 'default' ? sceneOpen : state?.settings.eventCues?.open;
   const roundIntro = Boolean(stage?.roundIntro && !stage.roundIntro.style && (stage.round || stage.roundIntro.plain));
   const remaining = useRemaining(stage, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
   // A minigame in the game kit's frame (canvas page 22): its moment (How to play, 3-2-1, Play, Done, Result, Paused).
@@ -287,7 +290,7 @@ export function RoomScreen() {
   const siteLook = useSiteThemeState();
   const siteTheme = siteLook?.theme; const presentation = state?.view.presentation; const inArcade = Boolean(state?.arcade);
   // The scene's intro and results can have their own look (owner, 14 Dec 2026): its background goes over the scene's.
-  const screenLook = stage ? (stage.explain && !stage.teams?.forming ? stage.screens?.intro : stage.revealed ? stage.screens?.results : undefined) : undefined;
+  const screenLook = stage ? (stage.explain && (!stage.teams?.forming || stage.step?.side === 'before') ? stage.screens?.intro : stage.revealed ? stage.screens?.results : undefined) : undefined;
   const screenTheme = useMemo(() => screenLook && (screenLook.background || screenLook.backgroundMotion || screenLook.colors)
     ? { ...(screenLook.background ? { background: screenLook.background } : {}), ...(screenLook.backgroundMotion ? { backgroundMotion: screenLook.backgroundMotion } : {}), ...(screenLook.colors ? { colors: screenLook.colors } : {}) } : undefined, [screenLook]);
   const lookInput = useMemo<LookInput | undefined>(() => {
@@ -660,7 +663,8 @@ export function RoomScreen() {
       {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
         <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
       {/* A Round scene in the standard graphic: the round's intro is the whole scene. */}
-      {roundIntro ? <RoundIntro round={stage.roundIntro!.plain ? { number: 1 } : stage.round!} intro={stage.roundIntro!} title={stage.info?.title ?? ''} text={stage.prompt} /> :
+      {roundIntro ? <RoundIntro key={stage.id} sound={running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default')
+        && (role === 'display' || (role === 'host' && !state.displayConnected))} round={stage.roundIntro!.plain ? { number: 1 } : stage.round!} intro={stage.roundIntro!} title={stage.info?.title ?? ''} text={stage.prompt} /> :
       <SceneComposition layout={stage.mediaLayout} media={showingScene && !phoneShows && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
         {stage.zoomOut && !stage.revealed && !stage.media && <ZoomEyes left={zoomLeft} speed={stage.zoomOut.speed} />}
         {stage.youtube ? <StageYouTube key={stage.id} clip={stage.youtube} role={role} displayConnected={Boolean(state.displayConnected)} label={stage.info?.title ?? stage.prompt} paused={state.view.status === 'PAUSED' || state.view.status === 'FINISHED'}
@@ -815,10 +819,12 @@ export function RoomScreen() {
     {/* Phones keep the scores one tap away (the dock). The shared screen shows them with the results of a round, at scoreboard scenes and at the end: nothing it does not need. */}
     {/* At the end a phone shows its own result and the awards (board RPhone_finale); the final scores are behind Scores in the dock. */}
     {screenLike && stage && scoreboardStep(sceneStep) && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
+    {/* The Scoreboard step's own pictures and text boxes over the scoreboard (StepOwnSchema). */}
+    {screenLike && stage && scoreboardStep(sceneStep) && <><SlideImages images={sceneStep?.own?.slideImages} /><SlideTextLayer boxes={sceneStep?.own?.textBoxes} placeText={placeText} /></>}
     {scoresHeld && (state.view.status === 'FINISHED' || (scoreMoment && canSeeScores)) && <div className="score-hold" role="status"><span className="score-hold-drum" aria-hidden="true"><Icon name="drum" /></span>
       <p>{translate('room-extras', state.view.status === 'FINISHED' ? 'winnerHold' : 'scoreHold')}</p></div>}
     {scoreMoment && canSeeScores && !scoresHeld && !(role === 'player' && finaleShown(state) && !state.arcade) && <div ref={scoresRef}><Scoreboard state={state} disabled={disabled} send={command}
-      onScreen={screenLike && scoresNow} correct={!hostLayout}
+      onScreen={screenLike && scoresNow} correct={!hostLayout} heading={scoreboardStep(sceneStep) ? sceneStep?.own?.heading : undefined}
       reactions={scoreBubbles && role !== 'player' && state.settings.reactions ? room.reactions : undefined} /></div>}
     {state.view.status === 'FINISHED' && role === 'player' && !state.arcade && <div className="actions"><LeaveRoom /></div>}
   </>;
@@ -856,7 +862,7 @@ export function RoomScreen() {
   </>;
   // The host's own panels during a game, under the frame (they are the host's, not the shared screen's).
   const hostPanels = state && stage && <>
-    {stage.teams?.forming && <TeamForming state={state} stage={stage} disabled={disabled} send={command} />}
+    {stage.teams?.forming && !stage.step && <TeamForming state={state} stage={stage} disabled={disabled} send={command} />}
     {(stage.youtube || (stage.media && stage.media.kind !== 'image')) && running
       && <ClipControls stage={stage} status={clipHere ? localClipStatus : room.mediaStatus} disabled={disabled}
         onControl={action => { if (clipHere) setLocalClip({ stageRunId: stage.id, action, id: Date.now() }); else room.sendMediaControl(stage.id, action); }} />}

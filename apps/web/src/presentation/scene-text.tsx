@@ -49,8 +49,9 @@ export const LonePlaceholderContext = createContext<Readonly<Record<string, stri
 /** The game's own field names (the editor), so `{fruits}` is shown as a placeholder too. */
 export const PlaceholderFieldsContext = createContext<readonly string[]>([]);
 
-export function SceneTextContent({ text: written, format: style, selection }: {
+export function SceneTextContent({ text: written, format: style, selection, renderText }: {
   text: string;
+  renderText?: ((value: string) => ReactNode) | undefined;
   format?: SceneTextStyle | undefined;
   selection?: { start: number; end: number } | undefined;
 }) {
@@ -65,7 +66,7 @@ export function SceneTextContent({ text: written, format: style, selection }: {
   const tokens = fill ? (example ? filled?.filled ?? [] : []) : placeholderRanges(text, fields);
   const plain = (start: number, end: number) => {
     const inside = tokens.filter(token => token.start < end && token.end > start);
-    if (!inside.length) return text.slice(start, end);
+    if (!inside.length) return renderText?.(text.slice(start, end)) ?? text.slice(start, end);
     let cursor = start;
     return <>{inside.map(token => {
       const from = Math.max(start, token.start); const to = Math.min(end, token.end); const before = text.slice(cursor, from); cursor = to;

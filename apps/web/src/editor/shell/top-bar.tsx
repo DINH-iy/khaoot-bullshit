@@ -24,6 +24,7 @@ export interface BarProps {
   problems: ProblemRow[]; problemCount: string; game: BarRow[]; places: BarRow[]; theme: BarRow; help: BarRow;
   rehearse: BarRow[] | null; publish: PublishModel | null;
   undo: BarRow; redo: BarRow; live: LiveState; gamesHref: string | undefined;
+  /** Your edits (History), next to Undo and Redo on a laptop (owner, 16 Dec 2026: it covered the scene list in the corner). */ history?: ReactNode;
 }
 
 /** What the game's save state looks like: a tick, a pulsing dot or a warning, with the short word. The full sentence is there for screen readers. */
@@ -100,7 +101,7 @@ export function TopBar(p: BarProps) {
 
     <div className="bar-tools">
       <button type="button" className="bar-search ui-press" aria-label={t('searchLabel')} aria-keyshortcuts="Control+K Meta+K" onClick={toggle('command')}><Icon name="search" size={15} /><span className="bar-search-label">{t('search')}</span><kbd data-key={KEYS.search} aria-hidden="true" /></button>
-      {tool(p.undo)}{tool(p.redo)}
+      {tool(p.undo)}{tool(p.redo)}{p.history}
       <span className="bar-divider" aria-hidden="true" />
       <span className="bar-anchor bar-tip-host">
         <button type="button" className="bar-people ui-press" aria-label={s('everyoneEditing')} aria-expanded={p.panel === 'people'} onClick={toggle('people')}><PeerDots live={p.live} /></button><PeerNames live={p.live} />

@@ -266,7 +266,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     save: d.save, minutes: t('minutes', { minutes: estimateMinutes(definition) }), overview, badge, builtIn: draft.builtIn?.title ?? null, problems, problemCount, game, places, theme: themeRow, help: helpRow,
     rehearse, publish, undo, redo, live, gamesHref };
   return <PlaceholderFieldsContext.Provider value={fieldNames}><MediaLibraryOpener.Provider value={openAudioLibrary}><div className={`editor${d.readOnly ? ' viewing' : ''}${phone ? ' phone-editor' : ''}`}>
-    {phone ? <PhoneBar {...bar} /> : <TopBar {...bar} />}
+    {phone ? <PhoneBar {...bar} /> : <TopBar {...bar} history={<HistoryPanel steps={d.steps} disabled={d.readOnly} keys={`${undo.kbd} / ${redo.kbd}`} onRestore={d.restore} />} />}
     {panel === 'command' && <CommandMenu commands={commands} onClose={() => setPanel(null)} />}
     {helping && <HelpPanel zoomShortcuts={zoomShortcuts} onZoomShortcuts={changeZoomShortcuts} onClose={() => setHelping(false)} />}
     {libraryOpen && <MediaLibraryDialog readOnly={d.readOnly || !allowed.media} onClose={() => setLibraryOpen(false)} />}
@@ -283,9 +283,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
       {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} onEndScreen={() => { setSettingsStart('awards'); openPanel('settings'); }} />
         : view === 'scene' ? <SceneView commands={sceneCommands} d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
-      {/* Bottom left on a laptop: the map's tools and your edits (History). On a phone the dock floats there instead. */}
-      {phone ? <PhoneDock {...bar} /> : <div className="editor-corner"><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} />
-        <HistoryPanel steps={d.steps} disabled={d.readOnly} keys={`${undo.kbd} / ${redo.kbd}`} onRestore={d.restore} /></div></div>}
+      {/* Bottom left on the map: its tools (zoom, Tidy up, Tips); History is in the top bar. */}
+      {phone ? <PhoneDock {...bar} /> : <div className="editor-corner" data-empty={view === 'flow' ? undefined : ''}><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} /></div></div>}
     </main>
   </div></MediaLibraryOpener.Provider></PlaceholderFieldsContext.Provider>;
 }

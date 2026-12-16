@@ -60,6 +60,18 @@ test('the Scene editor adds, sets and removes steps before and after a scene fro
   await strip.getByRole('button', { name: /Which year/ }).click();
   await expect(props.getByText('Step · after the reveal')).toHaveCount(0);
 
+  // Reveal is edited like a scene of its own: a text added there sits on the results screen, not on the question.
+  await strip.locator('.stepbar-phase', { hasText: 'Reveal' }).click();
+  await expect(props.getByText(/^Reveal · Which year/)).toBeVisible();
+  await props.getByRole('button', { name: 'Add text' }).click();
+  const canvas = page.locator('.scene-canvas .tv-screen');
+  await expect(canvas.getByText('Your own text').locator('visible=true').first()).toBeVisible();
+  await strip.locator('.stepbar-phase', { hasText: 'Question' }).click();
+  await expect(canvas.getByText('Your own text').locator('visible=true')).toHaveCount(0);
+  await strip.locator('.stepbar-phase', { hasText: 'Reveal' }).click();
+  await expect(canvas.getByText('Your own text').locator('visible=true').first()).toBeVisible();
+  await strip.locator('.stepbar-phase', { hasText: 'Question' }).click();
+
   // The scene list's roadmap (board SceneRoadmap): the selected scene opens into its steps; a step there selects it.
   const road = page.locator('.scene-list .scene-road-step');
   await expect(road).toHaveText([/Title card/, /Who got it right/]);
@@ -76,4 +88,22 @@ test('the Scene editor adds, sets and removes steps before and after a scene fro
   const side = page.getByRole('dialog', { name: 'After the reveal' });
   await expect(side.getByRole('button', { name: /^\d+ Who got it right$/ })).toBeVisible();
   await expect(side.getByRole('button', { name: 'Add a step after the reveal' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // As many own slides as wanted (owner, 16 Dec 2026): the + offers the next one, and each is a step of its own.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const name of [/^Your own slide/, /^Your own slide 2/]) {
+    await strip.getByRole('button', { name: 'Add a step after the reveal' }).click();
+    await page.getByRole('menu', { name: 'Add after the reveal' }).getByRole('menuitem', { name }).click();
+  }
+  await expect(props.getByText('Your own slide 2', { exact: true })).toBeVisible();
+  await props.getByRole('button', { name: 'Add text' }).click();
+  // Four steps fold the bar into stacks: the side's list has both slides, in order.
+  await strip.getByRole('button', { name: 'After the reveal · 3 steps' }).first().click();
+  await expect(page.getByRole('dialog', { name: 'After the reveal' }).locator('.step-side-name')).toHaveText(['Who got it right', 'Your own slide', 'Your own slide 2']);
+  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
+  const slides = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data.definition.nodes[0].stages[0].after.custom;
+  expect(slides).toHaveLength(2);
+  expect(slides[0]).toBe(true);
+  expect(slides[1].textBoxes).toHaveLength(1);
 });

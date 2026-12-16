@@ -11,14 +11,17 @@ import { useSmallTexts } from './small-texts.js';
 import { fitSteps, suggestFit, type FitTarget } from './suggest-fit.js';
 import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { MAX_SCENE_TEXT_BOXES, MAX_SLIDE_IMAGES, type DefinitionIssue, type EditorPeer } from '@party/contracts';
+import { MAX_CUSTOM_SLIDES, MAX_SCENE_TEXT_BOXES, MAX_SLIDE_IMAGES, type DefinitionIssue, type EditorPeer } from '@party/contracts';
 import { peersOn, PeerTags } from '../live/presence.js';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import { sceneTextBoxes, setSceneTextBoxes, type SceneContentTarget } from './text-edits.js';
 import { defaultSlideImagePlace, sceneSlideImages, setSlideImages } from './slide-image-edits.js';
 import { MediaLibraryDialog } from './fields/media-library.js';
-import { hasResultCards, hasResultsPreview } from './moment-preview.js';
+import { hasResultsPreview } from './moment-preview.js';
 import { RevealPanel } from './reveal-panel.js';
+import { TeamPhasePanel } from './steps/team-phase-panel.js';
+import { hasSetUp, type TeamPhase, type TeamRules } from './teams-preview.js';
+import { TeamPartContext } from './inspector.js';
 import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canvas-actions.js';
 import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
 import { useToasts } from '../../ui/toasts.js';
@@ -41,13 +44,14 @@ import { ScenePreview, ScenePreviewDialog } from './scene-preview.js';
 import { GamePreview } from './game-preview.js';
 import { musicSummary, ownMusicStage } from './fields/music-fields.js';
 import { hasPhoneFields, PhoneFields, phoneTextKeys } from './fields/phone-fields.js';
-import { screenLook, screenView, screenWrite, type ScreenChoice } from './scene-screens.js';
+import { screenLook, screenView, screenWrite, withScreen, type ScreenChoice } from './scene-screens.js';
 import { PhoneDevicePicker } from '../../ui/phone-devices.js';
-import { StepStrip, stepName } from './steps/step-strip.js';
+import { StepStrip, stepName, type ScenePhase } from './steps/step-strip.js';
 import { StepPanel, UseElsewhereDialog } from './steps/step-panel.js';
 import { StepPreview } from './steps/step-sample.js';
-import { EXPLAINING_KINDS, hasStep, PLAYED_KINDS, sameStep, stepIcon, stepsOn, stepValue, withoutStep, withStep, type StepKey } from './steps/step-model.js';
-import { customView, customWrite } from './steps/custom-step.js';
+import { customCount, hasStep, stepFits, PLAYED_KINDS, sameStep, stepIcon, stepId, stepsOn, stepValue, withoutStep, withStep, type StepKey } from './steps/step-model.js';
+import { stepView, stepWrite, withOwn, ownOf } from './steps/custom-step.js';
+import { StepWords } from './steps/step-words.js';
 import { CANVAS_GRIDS, setCanvasGrid, useCanvasGrid } from './fields/canvas-snap.js';
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import type { DraftState } from '../shell/use-draft.js';
@@ -238,8 +242,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   // The canvas always shows play (owner, 15 Dec 2026: the Intro and Results screens went with the steps before and after;
   // their look, background and graphic, is set in a step's panel).
   const rawPart = current.stages[index];
-  const screen = 'play' as ScreenChoice;
-  const onScreen = screen !== 'play' && Boolean(screenLook(rawPart, screen));
   /** An edit of this part, made on the screen shown: on the intro or the results it goes to that screen's look. */
   // Steps before and after the scene (board ST_editor): the strip under the canvas picks one; the canvas shows it and the
   // panel its settings. A step in the add menu that the pointer is on shows on the canvas as a preview.
@@ -249,6 +251,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const [elsewhere, setElsewhere] = useState(false);
   // The scene bar's Reveal (board SceneBarBoard): the canvas shows the scene as the room reveals it, as a preview.
   const [revealChoice, setRevealChoice] = useState<string>();
+  // Pick teams in the scene bar (owner, 16 Dec 2026): Make teams › Set up › Final teams, each its own screen and settings.
+  const [teamChoice, setTeamChoice] = useState<{ part: string; phase: TeamPhase }>();
   const hasSteps = Boolean(rawPart && PLAYED_KINDS.includes(rawPart.kind) && !isRoute(current));
   const chosenStep = hasSteps && rawPart && stepChoice?.part === scenePart && hasStep(rawPart, stepChoice.step) ? stepChoice.step : undefined;
   const shownStep = hasSteps ? stepHover ?? chosenStep : undefined;
@@ -261,31 +265,51 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   };
   const useStepElsewhere = (step: StepKey, keys: string[]) => {
     if (!rawPart) return; const value = stepValue(rawPart, step);
-    const fits = (stage: Node['stages'][number]) => PLAYED_KINDS.includes(stage.kind) && (step.name !== 'explain' || EXPLAINING_KINDS.includes(stage.kind));
-    onChange({ ...definition, nodes: definition.nodes.map(node => !keys.includes(node.key) ? node : { ...node, stages: node.stages.map(stage => fits(stage) ? withStep(stage, step, value) : stage) }) }, 'steps-elsewhere');
+    const fits = (stage: Node['stages'][number]) => stepFits(stage, step);
+    onChange({ ...definition, nodes: definition.nodes.map(node => !keys.includes(node.key) ? node : { ...node, stages: node.stages.map(stage => !fits(stage) ? stage : step.name !== 'custom' ? withStep(stage, step, value)
+      : customCount(stage, step.side) < MAX_CUSTOM_SLIDES ? withStep(stage, { ...step, slide: customCount(stage, step.side) }, value) : stage) }) }, 'steps-elsewhere');
     setElsewhere(false);
     toasts.show({ id: 'canvas', tone: 'ok', undo: d.undo, text: stepTexts('usedToast', { step: stepName(stepTexts, step), count: keys.length }) });
   };
+  const teamsScene = rawPart?.kind === 'teams';
+  const teamRules = { ...(rawPart?.['form'] as object | undefined), captains: rawPart?.['captains'] === true } as TeamRules;
+  const teamPhase: TeamPhase | undefined = teamsScene && !shownStep && !live ? (teamChoice?.part === scenePart ? teamChoice.phase : 'make') : undefined;
+  const teamPhases: ScenePhase[] | undefined = teamsScene ? (['make', 'setup', 'final'] as const).map(phase => ({ key: phase, on: teamPhase === phase,
+    label: stepTexts(phase === 'make' ? 'makeTeams' : phase === 'setup' ? 'setUp' : 'finalTeams'), icon: phase === 'make' ? 'teams' : phase === 'setup' ? 'sliders-horizontal' : 'users',
+    ...(phase === 'setup' && !hasSetUp(teamRules) ? { title: stepTexts('nothingToSetUp'), skipped: true } : {}),
+    pick: () => setTeamChoice({ part: scenePart, phase }) })) : undefined;
   const canReveal = Boolean(rawPart && hasResultsPreview(rawPart) && canvasDevice === 'sharedScreen');
   const revealing = canReveal && !shownStep && !live && revealChoice === scenePart;
+  // The Reveal is edited like a scene of its own (owner, 16 Dec 2026): the canvas shows the results screen, and its own
+  // text boxes, pictures and look go to that screen (`screens.results`), which the room draws over the reveal.
+  const screen: ScreenChoice = revealing && !phone ? 'results' : 'play';
+  const onScreen = screen !== 'play';
+  const lookOn = (stage: Node['stages'][number]) => screen === 'play' || screenLook(stage, screen) ? stage : withScreen(stage, screen, {});
   // The author's own step (owner, 16 Dec 2026): chosen on the shared screen, the canvas edits it as an empty slide of its own.
-  const customSide = !live && !stepHover && chosenStep?.name === 'custom' && canvasDevice === 'sharedScreen' && !phone ? chosenStep.side : undefined;
-  const shownView = (stage: Node['stages'][number]) => customSide ? customView(stage, customSide) : onScreen ? screenView(stage, screen) : stage;
-  const writeView = (original: Node['stages'][number], edited: Node['stages'][number]) => customSide ? customWrite(original, edited, customSide) : onScreen ? screenWrite(original, edited, screen) : edited;
-  const viewDefinition = (onScreen || customSide) && rawPart ? { ...definition, nodes: definition.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? shownView(stage) : stage) }) } : definition;
+  // A chosen step on the shared screen is edited on the canvas (owner, 16 Dec 2026: "Texts + own boxes", "On the canvas"):
+  // its own boxes and pictures over the step as the room draws it, its heading and line typed in place.
+  const ownStep = !live && !stepHover && chosenStep && canvasDevice === 'sharedScreen' && !phone ? chosenStep : undefined;
+  const shownView = (stage: Node['stages'][number]) => ownStep ? stepView(stage, ownStep) : onScreen ? screenView(lookOn(stage), screen) : stage;
+  const writeView = (original: Node['stages'][number], edited: Node['stages'][number]) => ownStep ? stepWrite(original, edited, ownStep) : onScreen ? screenWrite(lookOn(original), edited, screen) : edited;
+  const viewDefinition = (onScreen || ownStep) && rawPart ? { ...definition, nodes: definition.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? shownView(stage) : stage) }) } : definition;
   const viewNode = viewDefinition.nodes.find(node => node.key === current.key) ?? current;
   const partStage = viewNode.stages[index];
   const editPart = (update: (stage: Node['stages'][number]) => Node['stages'][number], field: string) =>
     onChange(updateStage(definition, current.key, index, stage => writeView(stage, update(shownView(stage)))), `${current.key}:${index}:${field}`);
   /** A change made by the panel on the screen shown (it edits the view of the scene). */
   const viewChange = (next: Definition, group?: string) => {
-    const edited = (onScreen || customSide) && rawPart ? next.nodes.find(node => node.key === current.key)?.stages[index] : undefined;
+    const edited = (onScreen || ownStep) && rawPart ? next.nodes.find(node => node.key === current.key)?.stages[index] : undefined;
     onChange(edited && rawPart ? { ...next, nodes: next.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? writeView(rawPart, edited) : stage) }) } : next, group);
   };
   // The author's own step: Add text and Add a picture in its panel put them in the middle of its slide, selected.
+  // The chosen step's heading and line, typed on the canvas (How it works has a heading only).
+  const stepText = ownStep && rawPart && !readOnly ? (part: 'heading' | 'line', shown: string) => ownStep.name === 'explain' && part === 'line' ? shown
+    : <StepWords key={`${stepId(ownStep)}:${part}`} shown={shown} own={ownOf(rawPart, ownStep)[part]} readOnly={Boolean(readOnly)}
+      label={translate('scene-steps', part === 'heading' ? 'ownHeading' : 'ownLine')} max={part === 'line' ? 120 : ownStep.name === 'title' ? 40 : 60}
+      onChange={value => editStep(withOwn(rawPart, ownStep, { [part]: value }), `step-${ownStep.side}-${ownStep.name}-${part}`)} /> : undefined;
   const [customPicture, setCustomPicture] = useState(false);
-  const customBoxes = partStage && customSide ? sceneTextBoxes(partStage) : [];
-  const customImages = partStage && customSide ? sceneSlideImages(partStage) : [];
+  const customBoxes = partStage && (ownStep || onScreen) ? sceneTextBoxes(partStage) : [];
+  const customImages = partStage && (ownStep || onScreen) ? sceneSlideImages(partStage) : [];
   const addCustomText = () => {
     const key = uniqueKey('text', customBoxes.map(box => box.key));
     editPart(stage => setSceneTextBoxes(stage, [...sceneTextBoxes(stage), { key, text: stepTexts('customEmpty'), size: 'heading',
@@ -490,7 +514,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   };
   const roadRow = (step: StepKey, index: number, steps: StepKey[], depth: number) => { const on = sameStep(step, chosenStep);
     const first = index === 0; const last = index === steps.length - 1;
-    return <li key={`road-${step.side}-${step.name}`} className={`scene-road-item is-${step.side}`}>
+    return <li key={`road-${stepId(step)}`} className={`scene-road-item is-${step.side}`}>
       <button type="button" className="scene-road-step" style={{ paddingLeft: 12 + depth * 18 }} aria-pressed={on} data-first={(step.side === 'before' && first) || undefined} data-last={(step.side === 'after' && last) || undefined}
         onClick={() => selectStep(on ? undefined : step)}>
         <span className="row-number" aria-hidden="true" /><span className="scene-road-rail" aria-hidden="true"><span className="scene-road-node" /></span>
@@ -521,9 +545,9 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       <span className="row-station" data-up={(open && before.length > 0) || undefined} data-down={(open && after.length > 0) || undefined}
         onPointerEnter={event => { if (!steps.length || open) return; const box = event.currentTarget.getBoundingClientRect(); const end = event.currentTarget.closest('.scene-row')?.getBoundingClientRect().right ?? box.right; setRoadTip({ key: node.key, x: rail ? box.right + 10 : end - 12, y: box.top + box.height / 2 }); }}
         onPointerLeave={() => setRoadTip(undefined)}>
-        {!open && before.map(step => <i key={`b-${step.name}`} className="row-dot is-before" aria-hidden="true" />)}
+        {!open && before.map(step => <i key={`b-${stepId(step)}`} className="row-dot is-before" aria-hidden="true" />)}
         <span className={`row-icon thumb-${text.kind}${text.input ? ` thumb-${text.input}` : ''}`}><Icon name={sceneIcon(text.kind, text.input)} size={15} /></span>
-        {!open && after.map(step => <i key={`a-${step.name}`} className="row-dot is-after" aria-hidden="true" />)}
+        {!open && after.map(step => <i key={`a-${stepId(step)}`} className="row-dot is-after" aria-hidden="true" />)}
       </span>
       <span className="row-text"><small><span className="row-kind">{definition.startNodeKey === node.key ? t('start') : ''}{text.label}</span>
         {steps.length > 0 && <span className="row-step-count" title={stepsLabel}><Icon name="route" size={11} /><span aria-hidden="true">{steps.length}</span><span className="visually-hidden">{stepsLabel}</span></span>}</small>
@@ -570,7 +594,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         const text = cardText(definition, node);
         return <div className="scene-road-tip" role="tooltip" style={{ left: roadTip.x, top: roadTip.y }}>
           <strong>{stepTexts('roadTip', { scene: text.banner || text.title, count: steps.length })}</strong>
-          {steps.map(step => <span key={`${step.side}-${step.name}`} className={`is-${step.side}`}><i aria-hidden="true" />{stepName(stepTexts, step)}<small>{stepTexts(step.side === 'before' ? 'legendBefore' : 'legendAfter')}</small></span>)}
+          {steps.map(step => <span key={stepId(step)} className={`is-${step.side}`}><i aria-hidden="true" />{stepName(stepTexts, step)}<small>{stepTexts(step.side === 'before' ? 'legendBefore' : 'legendAfter')}</small></span>)}
         </div>; })()}
       {!rail && definition.nodes.some(node => roadSteps(node).length > 0) && <p className="scene-road-legend" aria-hidden="true"><span className="is-before"><i />{stepTexts('legendBefore')}</span><span className="is-after"><i />{stepTexts('legendAfter')}</span></p>}
       <p className="scene-timeline-detail" aria-hidden="true" title={timelineDetail.banner || timelineDetail.title}>
@@ -611,7 +635,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         {canvasDevice === 'phone' && <PhoneDevicePicker className="canvas-device-picker" label={t('phoneModel')} />}
         {/* Snap to grid: off, or a coarse, medium or fine grid (remembered in this browser). */}
         {/* While off it folds to its icon (owner, 13 Dec 2026); the icon opens the sizes, and picking Off folds it again. */}
-        {!readOnly && !phone && (!shownStep || customSide) && canvasDevice === 'sharedScreen' && !live && <div className="segmented canvas-grid" role="group" aria-label={tools('snapToGrid')} title={tools('snapToGridHint')} data-open={gridOpen || undefined}>
+        {!readOnly && !phone && (!shownStep || ownStep) && canvasDevice === 'sharedScreen' && !live && <div className="segmented canvas-grid" role="group" aria-label={tools('snapToGrid')} title={tools('snapToGridHint')} data-open={gridOpen || undefined}>
           <button type="button" className="canvas-grid-toggle" aria-label={tools('snapToGrid')} aria-expanded={gridOpen} disabled={grid !== 0} onClick={() => setGridOpen(!gridOpen)}><Icon name="grid-3x3" size={15} /></button>
           <div className="canvas-grid-options" inert={!gridOpen}><div>
             {CANVAS_GRIDS.map(size => <button key={size} type="button" aria-pressed={grid === size} onClick={() => { setCanvasGrid(size); if (size === 0) setGridFolded(true); }}>
@@ -619,7 +643,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
           </div></div>
         </div>}
         {/* Position (owner, 13 Dec 2026): where each item sits, for every scene type; it stays open while items are picked on the canvas. */}
-        {!readOnly && !phone && (!shownStep || customSide) && canvasDevice === 'sharedScreen' && !example && !live && partStage && placeableItems(partStage).length > 0 && <button ref={placeButton} type="button" className="canvas-position ui-press"
+        {!readOnly && !phone && (!shownStep || ownStep) && canvasDevice === 'sharedScreen' && !example && !live && partStage && placeableItems(partStage).length > 0 && <button ref={placeButton} type="button" className="canvas-position ui-press"
           aria-expanded={placing} aria-haspopup="dialog" onClick={() => { if (!placing && placeItem && placeItem !== canvasItem) pickPlaceItem(placeItem); setPlacing(!placing); }}><Icon name="move" size={15} />{tools('position')}</button>}
         {/* Beside the canvas (over the panel), so nothing on the slide is under it while items are dragged. */}
         {placing && partStage && placeItem && <FloatingMenu anchor={placeButton.current} keepOpenIn={preview.current} beside={(preview.current?.getBoundingClientRect().right ?? 0) + 8} onClose={() => setPlacing(false)}>
@@ -637,8 +661,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       <div className="canvas-notes">
         {example ? <span className="canvas-note accent" role="status"><Icon name="braces" size={13} /><strong>{tools('exampleTitle')}</strong>{tools('exampleRoom')}{canvasDevice === 'phone' && ` · ${tools('examplePhone')}`}</span>
           : !live && !readOnly && !phone && canvasDevice === 'sharedScreen' && canvasItem && <span className="canvas-note-hints" aria-hidden="true">{tools('hints')}</span>}
-        {!live && screen !== 'play' && <span className="canvas-note accent" role="status"><Icon name="layers" size={13} /><strong>{screenTexts(screen === 'intro' ? 'canvasIntro' : 'canvasResults')}</strong>
-          {screenTexts(onScreen ? (screen === 'intro' ? 'canvasNoteIntro' : 'canvasNoteResults') : 'sameHint')}</span>}
+        {!live && screen !== 'play' && <span className="canvas-note accent" role="status"><Icon name="layers" size={13} /><strong>{screenTexts('canvasResults')}</strong>{screenTexts('canvasNoteResults')}</span>}
         {!live && shownStep && !phone && <span className="canvas-note accent" role="status"><Icon name="eye" size={13} />{stepTexts(stepHover && !(rawPart && hasStep(rawPart, stepHover)) ? 'notePreview' : shownStep.side === 'before' ? 'noteBefore' : 'noteAfter', { step: stepName(stepTexts, shownStep) })}</span>}
         {current.stages[index] && <PlaceholderCheck definition={definition} stage={current.stages[index]!} />}
       </div>
@@ -646,14 +669,18 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         canvasDevice === 'phone' ? { me: 'Bo', myTeam: 'Red' } : { me: roomText('placeholderEveryone'), myTeam: roomText('placeholderEveryTeam') },
         unknownGames(definition, exampleTexts(definition, current.stages[index]!))) : null}>
       <PlaceholderExampleContext.Provider value={example}><LonePlaceholderContext.Provider value={loneExamples(definition, current.key)}>
-      {!live && shownStep && !customSide ? <FitWidth on={phone && canvasDevice === 'sharedScreen'}><StepPreview previewing={Boolean(stepHover && rawPart && !hasStep(rawPart, stepHover))} key={`${scenePart}:${shownStep.side}:${shownStep.name}:${canvasDevice}`} definition={definition} node={current} index={index} step={shownStep} device={canvasDevice} /></FitWidth>
+      {!live && shownStep && !ownStep ? <FitWidth on={phone && canvasDevice === 'sharedScreen'}><StepPreview previewing={Boolean(stepHover && rawPart && !hasStep(rawPart, stepHover))} key={`${scenePart}:${stepId(shownStep)}:${canvasDevice}`} definition={definition} node={current} index={index} step={shownStep} device={canvasDevice} /></FitWidth>
       : live && current.stages[index] ? <GamePreview nodeKey={current.key} stageKey={current.stages[index]!.key} device={canvasDevice} definition={definition}
         start={d.previewRoom} openBench={() => { if (!d.busy) d.tryOnBench(current.key, current.stages[index]!.key); }}
         follow={(nodeKey, stageKey) => { const node = definition.nodes.find(entry => entry.key === nodeKey); if (!node) return;
           const at = Math.max(0, node.stages.findIndex(stage => stage.key === stageKey));
           if (nodeKey === current.key) setPart(at); else { followPart.current = at; setSelected([nodeKey]); } }} />
-      : revealing ? <FitWidth on={phone}><ScenePreview key={`${scenePart}:reveal`} definition={definition} node={current} index={index} screen={{ name: 'results' }} device="sharedScreen" phonePicker={false} /></FitWidth>
-      : <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}:${screen}:${customSide ?? ''}`} definition={viewDefinition} node={viewNode} index={index} screen={screen === 'play' ? undefined : { name: screen, graphic: screenLook(rawPart, screen)?.graphic }} device={canvasDevice} phonePicker={false}
+      : revealing && phone ? <FitWidth on><ScenePreview key={`${scenePart}:reveal`} definition={definition} node={current} index={index} screen={{ name: 'results' }} device="sharedScreen" phonePicker={false} /></FitWidth>
+      : <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}:${screen}:${ownStep ? stepId(ownStep) : ''}`} definition={viewDefinition} node={viewNode} index={index}
+        screen={ownStep?.name === 'explain' ? { name: 'intro', graphic: screenLook(rawPart, 'intro')?.graphic } : screen === 'play' || ownStep ? undefined : { name: screen, graphic: screenLook(rawPart, screen)?.graphic }}
+        under={ownStep && ownStep.name !== 'custom' && ownStep.name !== 'explain' ? <StepPreview layer definition={definition} node={current} index={index} step={ownStep} device="sharedScreen" editText={stepText} /> : undefined}
+        stepText={ownStep?.name === 'explain' ? stepText : undefined} device={canvasDevice} phonePicker={false} {...(teamPhase ? { teamPhase } : {})}
+        backdrop={ownStep && ownStep.name !== 'explain' ? screenLook(rawPart, ownStep.side === 'before' ? 'intro' : 'results')?.graphic : undefined}
         canvas={canvasDevice === 'sharedScreen' && !phone && !example ? {
           readOnly, selectedText: canvasText, selectText, selectedImage, selectImage, selectedAnswer, selectedAnswers, selectAnswer, selectedMedia, selectMedia, editMedia: () => editMedia(true), edit: editPart,
         } : undefined} /></FitWidth>}
@@ -661,7 +688,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       {hasSteps && !live && rawPart && <StepStrip key={scenePart} stage={rawPart} sceneName={currentText.banner || currentText.title} sceneLine={partLabel(definition, rawPart)}
         sceneIcon={sceneIcon(currentText.kind, currentText.input)} selected={chosenStep} select={selectStep} add={addStep} remove={removeStep} preview={setStepHover}
         thumb={step => <StepPreview definition={definition} node={current} index={index} step={step} device="sharedScreen" thumb />} phone={phone} readOnly={readOnly}
-        reveal={canReveal} revealing={revealing} setRevealing={on => setRevealChoice(on ? scenePart : undefined)} />}
+        reveal={canReveal} revealing={revealing} setRevealing={on => setRevealChoice(on ? scenePart : undefined)} phases={teamPhases} />}
       {problems.some(issue => issue.stageIndex === null || issue.stageIndex === index) && <p className="canvas-problem"><Icon name="triangle-alert" size={15} />{shownProblem!.message}
         {!readOnly && shownSmall && <button type="button" className="canvas-problem-fit" onClick={() => void fitText(shownSmall as FitTarget)}>
           <Icon name="sparkles" size={14} />{tools('suggestFit')}</button>}</p>}
@@ -673,11 +700,14 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       {itemPanel && partStage && canvasItem ? <SelectionPanel key={`${scenePart}:${canvasItem}`} stage={partStage} item={canvasItem} scene={currentText.banner || currentText.label} deselect={deselect}
         edit={editPart}
         context={`${translate('editor-media', 'forGame', { game: definition.title })}`} />
-      : revealing && rawPart && hasResultCards(rawPart) ? <RevealPanel key={`${scenePart}:reveal`} stage={rawPart} sceneName={currentText.banner || currentText.title} readOnly={Boolean(readOnly)}
+      : revealing && rawPart ? <RevealPanel key={`${scenePart}:reveal`} stage={rawPart} sceneName={currentText.banner || currentText.title} readOnly={Boolean(readOnly)} phone={phone}
+        addText={onScreen && customBoxes.length < MAX_SCENE_TEXT_BOXES ? addCustomText : undefined} addPicture={onScreen && customImages.length < MAX_SLIDE_IMAGES ? () => setCustomPicture(true) : undefined}
         edit={(update, field = '') => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)} />
-      : chosenStep && rawPart ? <StepPanel key={`${scenePart}:${chosenStep.side}:${chosenStep.name}`} definition={definition} node={current} stage={rawPart} step={chosenStep} edit={editStep} readOnly={readOnly} phone={phone}
+      : teamPhase && teamPhase !== 'make' && rawPart ? <TeamPhasePanel key={`${scenePart}:${teamPhase}`} definition={definition} node={current} stage={rawPart} phase={teamPhase}
+        sceneName={currentText.banner || currentText.title} readOnly={Boolean(readOnly)} edit={(next, field) => editStep(next, `teams-${field}`)} />
+      : chosenStep && rawPart ? <StepPanel key={`${scenePart}:${stepId(chosenStep)}`} definition={definition} node={current} stage={rawPart} step={chosenStep} edit={editStep} readOnly={readOnly} phone={phone}
         remove={() => removeStep(chosenStep)} useElsewhere={() => setElsewhere(true)}
-        {...(customSide ? { addText: customBoxes.length < MAX_SCENE_TEXT_BOXES ? addCustomText : undefined, addPicture: customImages.length < MAX_SLIDE_IMAGES ? () => setCustomPicture(true) : undefined } : {})} />
+        {...(ownStep ? { addText: customBoxes.length < MAX_SCENE_TEXT_BOXES ? addCustomText : undefined, addPicture: customImages.length < MAX_SLIDE_IMAGES ? () => setCustomPicture(true) : undefined } : {})} />
       : <>
       <div className="inspector-head props-head"><h2 id="scene-props-heading" className={`panel-chip thumb-${currentText.kind}${currentText.input ? ` thumb-${currentText.input}` : ''}`}><Icon name={sceneIcon(currentText.kind, currentText.input)} size={13} />{currentText.label}</h2>
         {current.stages.some(stage => playsInTeams(definition, current.key, stage, following)) && <span className="panel-chip panel-team"><Icon name="teams" size={13} />{translate('editor-flow', 'inTeams')}</span>}
@@ -694,7 +724,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       {/* On a phone the part's problem is the amber line under the scene; the full list only when there is more to say. */}
       {problems.length > (phone ? 1 : 0) && <Problems problems={problems} parts={current.stages.length} />}
       <div className="scene-edit-fields">
-        <fieldset className="view-lock" disabled={readOnly}><StageFields key={scenePart} onTry={tryScene} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index).length}
+        <TeamPartContext.Provider value={teamPhase === 'make' ? 'make' : undefined}><fieldset className="view-lock" disabled={readOnly}><StageFields key={scenePart} onTry={tryScene} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index).length}
           extra={<>{rawPart && hasPhoneFields(rawPart) && <Section key={'phone-' + scenePart} title={phoneTexts('section')} memory="Phone"
               summary={phoneTexts(rawPart['phone'] || phoneTextKeys(rawPart).some(key => (rawPart['presentation'] as { texts?: Record<string, string> } | undefined)?.texts?.[key]) ? 'summaryOwn' : 'summaryNone')}>
               <PhoneFields definition={definition} stage={rawPart} readOnly={readOnly}
@@ -704,7 +734,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
           textTarget={selectedText} selectText={selectText} selectedImage={selectedImage} selectImage={selectImage} readOnly={readOnly}
           selectMedia={!readOnly && !phone && canvasDevice === 'sharedScreen' ? selectMedia : undefined} tabMemory={panelTab}
           selectedAnswer={selectedAnswer}
-          addTeams={addTeamSetup} mediaOpen={!readOnly && mediaDialog?.part === scenePart} editCurrentMedia={mediaDialog?.editCurrent ?? false} openMedia={() => editMedia(false)} closeMedia={() => setMediaDialog(undefined)} /></fieldset>
+          addTeams={addTeamSetup} mediaOpen={!readOnly && mediaDialog?.part === scenePart} editCurrentMedia={mediaDialog?.editCurrent ?? false} openMedia={() => editMedia(false)} closeMedia={() => setMediaDialog(undefined)} /></fieldset></TeamPartContext.Provider>
       </div>
       {confirming && <ConfirmDialog title={t('deleteAsk', { title: cardText(definition, current).title })} text={t('deleteText')} confirm={t('deleteConfirm')}
         onConfirm={() => { const kept = ungrouped(positions, [current.key]); delete kept[current.key]; setConfirming(false); change(deleteScene(definition, current.key), kept); setSelected([]); }} onCancel={() => setConfirming(false)} />}

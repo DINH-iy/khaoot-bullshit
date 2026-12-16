@@ -45,14 +45,16 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await host.getByRole('button', { name: 'Start the game' }).click();
     await ada.getByRole('button', { name: 'Join Red' }).click();
     await ben.getByRole('button', { name: 'Join Blue' }).click();
+    // Colours are picked in the scene's second step, Set up (owner, 16 Dec 2026).
+    await host.getByRole('button', { name: 'Next: name the teams' }).click();
 
     // Ada's team picks teal from the set; Blue's colour is taken for her.
     const swatches = ada.getByRole('radiogroup', { name: 'Your team’s colour' });
     await expect(swatches.getByRole('radio', { name: /Blue \(another team’s\)/ })).toBeDisabled();
     await swatches.getByRole('radio', { name: 'Teal', exact: true }).click();
     await expect(swatches.getByRole('radio', { name: 'Teal', exact: true })).toHaveAttribute('aria-checked', 'true');
-    // Named after its colour, the team follows it: Red is now Teal.
-    await expect(ada.getByRole('button', { name: 'You are in Teal' })).toBeVisible();
+    // Named after its colour, the team follows it: Red is now Teal (in Set up the phone shows its own team only).
+    await expect(ada.locator('.tb-tile.mine')).toContainText('Teal');
     await shoot(ada, 'teams-1-player-picks');
     // Ben's phone has no say over Red's colour.
     await expect(ben.getByRole('radiogroup', { name: 'Your team’s colour' }).getByRole('radio', { name: /Teal/ })).toBeDisabled();

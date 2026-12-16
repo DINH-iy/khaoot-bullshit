@@ -224,3 +224,93 @@
 .look-panel .swatch[data-new] > .color-trigger.swatch-pick { box-shadow: 0 0 0 2px var(--ui-panel), 0 0 0 4px var(--ui-accent); }
 /* A notice (“This scene now follows the game's look”) stands above the moments along the bottom, never over them. */
 .look-editor > .flow-notice { bottom: 96px; }
+
+/* Fonts (board LookDesktopFonts): the look's two fonts as pickers, then the kinds of text as cards. */
+.look-fonts { display: flex; flex-direction: column; gap: 22px; font-family: var(--ui-font); color: var(--ui-text); }
+.look-fonts-block { display: flex; flex-direction: column; gap: 8px; }
+.look-fonts-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.look-fonts-head.stacked { flex-direction: column; align-items: stretch; gap: 3px; }
+.look-fonts-head .hint { margin: 0; font-size: 11px; line-height: 1.45; }
+.look-fonts-head.stacked .hint { font-size: 12px; }
+.look-cap { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); }
+.look-font-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.look-font-pick-wrap { position: relative; min-width: 0; }
+.look-font-pick { display: flex; align-items: center; gap: 10px; width: 100%; height: 56px; padding: 0 10px 0 12px; border-radius: 11px; border: 1px solid var(--ui-border); background: var(--ui-panel); color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.look-font-pick:hover { background: var(--ui-hover); }
+.look-font-pick[aria-expanded="true"] { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); }
+.look-font-pick > .app-icon { color: var(--ui-muted); transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
+.look-font-pick[aria-expanded="true"] > .app-icon { transform: rotate(180deg); }
+.look-font-aa { font-size: 24px; font-weight: 700; line-height: 1; }
+.look-font-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.look-font-role { font-size: 11px; font-weight: 500; color: var(--ui-muted); }
+.look-font-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.look-font-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: max(100%, 340px); max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--ui-panel); box-shadow: 0 0 0 1px var(--ui-border), 0 16px 44px rgb(0 0 0 / .2); animation: look-font-menu 160ms cubic-bezier(.2,.8,.2,1) both; transform-origin: top left; }
+.look-font-pick-wrap:nth-child(2) .look-font-menu { left: auto; right: 0; transform-origin: top right; }
+@keyframes look-font-menu { from { opacity: 0; transform: scale(.97); } }
+.look-font-menu > .look-cap { padding: 6px 8px; }
+.look-font-menu ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; max-height: min(360px, 50vh); overflow-y: auto; }
+.look-font-sample { flex: none; width: 58px; font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.look-font-option-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.look-font-added { font-size: 11px; color: var(--ui-muted); }
+.look-font-remove { flex: none; }
+.look-font-menu-foot, .look-font-link { display: flex; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ui-border-soft, var(--ui-border)); }
+.look-font-menu-foot > button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 0; border-radius: 8px; background: none; color: inherit; font: 600 12px var(--ui-font); cursor: pointer; }
+.look-font-menu-foot > button:hover { background: var(--ui-hover); }
+.look-font-link input { flex: 1; min-width: 0; height: 34px; }
+@media (prefers-reduced-motion: reduce) { .look-font-menu { animation: none; } }
+
+.look-kind { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--ui-border); background: var(--ui-panel); overflow: hidden; }
+.look-kind[data-open] { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 14%, transparent); }
+.look-kind-head { display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 10px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.look-kind-title { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 13px; font-weight: 650; }
+.look-kind-title > span:first-child { flex: 1; }
+.look-kind-title > .app-icon { color: var(--ui-muted); transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
+.look-kind[data-open] .look-kind-title > .app-icon { transform: rotate(180deg); }
+.look-kind-changed { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 11px; font-weight: 600; }
+.look-kind-sample { display: flex; align-items: center; width: 100%; height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 8px; overflow: hidden; }
+.look-kind-sample[data-kind="heading"] { height: 44px; }
+.look-kind-sample > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.look-kind-summary { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--ui-muted); }
+.look-kind-summary > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.look-kind-summary > i { flex: none; width: 10px; height: 10px; border-radius: 3px; box-shadow: 0 0 0 1px var(--ui-border); }
+.look-kind-body { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-top: 1px solid var(--ui-border-soft, var(--ui-border)); animation: look-kind-open 180ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes look-kind-open { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .look-kind-body { animation: none; } }
+.look-kind-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.look-kind-field > span:first-child { font-size: 12px; font-weight: 500; color: var(--ui-muted); }
+.look-kind-field select { height: 36px; }
+.look-kind-row { display: grid; grid-template-columns: 124px 1fr; gap: 10px; }
+.look-stepper { display: flex; align-items: center; height: 36px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; border: 1px solid var(--ui-border); background: var(--ui-panel); }
+.look-stepper > button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 7px; background: none; color: inherit; cursor: pointer; }
+.look-stepper > button:hover:not(:disabled) { background: var(--ui-hover); }
+.look-stepper > output { flex: 1; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.look-weights { display: flex; gap: 2px; height: 36px; padding: 3px; box-sizing: border-box; border-radius: 9px; background: var(--ui-soft); }
+.look-weights > button { flex: 1; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--ui-muted); font: 500 12px var(--ui-font); cursor: pointer; }
+.look-weights > button[aria-checked="true"] { background: var(--ui-panel); color: var(--ui-text); font-weight: 650; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.look-kind-colours { display: flex; align-items: center; gap: 8px; }
+.look-kind-colours > code { margin-left: auto; font: 500 12px ui-monospace, Menlo, monospace; color: var(--ui-muted); }
+.look-swatch { position: relative; flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); cursor: pointer; }
+.look-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-panel), 0 0 0 4px var(--ui-accent); }
+.look-swatch.follows > span { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-panel); box-shadow: 0 0 0 1px var(--ui-border); color: var(--ui-muted); }
+.look-swatch.any { display: grid; place-items: center; background: none; border: 1px dashed var(--ui-border-strong); box-shadow: none; color: var(--ui-muted); }
+.look-kind-field > .hint { margin: 0; font-size: 11px; }
+.look-kind-switch { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; }
+.look-kind-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.look-kind-foot > .hint { margin: 0; font-size: 11px; }
+
+/* The preview marks the text of the open kind (board LookDesktopFonts). */
+.look-preview .look-stage { position: relative; }
+.look-stage[data-mark-kind="heading"] .scene-text-heading:not(textarea),
+.look-stage[data-mark-kind="body"] .scene-text-body:not(textarea),
+.look-stage[data-mark-kind="small"] :is(.scene-text-small:not(textarea), .q-screen-chip, .q-head-label, .q-head-time, .q-screen-answered .progress-line, .q-ring-face) { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.look-kind-mark { position: absolute; z-index: 5; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ui-accent); color: #fff; font: 600 11px var(--ui-font); pointer-events: none; }
+.look-kind-colours .color-trigger.color-trigger.look-swatch { display: grid; place-items: center; width: 30px; min-height: 0; height: 30px; padding: 0; gap: 0; border: 1px dashed var(--ui-border-strong); border-radius: 8px; color: var(--ui-muted); justify-self: auto; }
+.look-kind-colours .color-trigger.look-swatch > .color-chip { display: none; }
+.look-kind-foot > .hint { flex: 1; min-width: 0; }
+.look-kind-foot > button { flex: none; white-space: nowrap; }
+.look-font-menu-foot > button { white-space: nowrap; }
+.look-font-option { display: flex; align-items: center; gap: 4px; padding: 0; }
+.look-font-choose { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: 500 13px var(--ui-font); text-align: left; cursor: pointer; }
+.look-font-choose:hover { background: var(--ui-hover); }
+.look-font-choose[aria-pressed="true"] { background: var(--ui-accent-soft); font-weight: 650; }
+.look-font-choose > .app-icon { flex: none; color: var(--ui-accent-text); }

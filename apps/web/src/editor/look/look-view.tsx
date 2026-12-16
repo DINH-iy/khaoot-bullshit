@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { mergePresentationTexts, THEME_PRESETS, type Presentation } from '@party/contracts';
+import { mergePresentationTexts, THEME_PRESETS, type Presentation, type TextType } from '@party/contracts';
 import { PHONE, useMatches } from '../shell/bar-model.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { useLanguage } from '../../i18n/language.js';
@@ -28,12 +28,12 @@ import { ConfirmDialog } from '../controls/confirm-dialog.js';
 // The parts of a look, listed on the left (board LookDesktop). The first six are groups of the theme panel.
 type Section = 'style' | 'colours' | 'fonts' | 'shapes' | 'marks' | 'timer' | 'texts' | 'animations' | 'phoneMenu';
 const SECTIONS: Record<Section, { name: TextKeyOf<'editor-look-nav'>; icon: IconName; groups?: string[] }> = {
-  style: { name: 'style', icon: 'palette', groups: ['look:style'] }, colours: { name: 'colours', icon: 'droplet', groups: ['look:colours'] }, fonts: { name: 'fonts', icon: 'type', groups: ['look:text', 'look:types'] },
+  style: { name: 'style', icon: 'palette', groups: ['look:style'] }, colours: { name: 'colours', icon: 'droplet', groups: ['look:colours'] }, fonts: { name: 'fonts', icon: 'type', groups: ['look:text'] },
   shapes: { name: 'shapes', icon: 'shapes', groups: ['look:shapes'] }, marks: { name: 'marks', icon: 'triangle', groups: ['look:marks'] }, timer: { name: 'timer', icon: 'timer', groups: ['look:timer', 'look:sliders'] },
   texts: { name: 'texts', icon: 'text', }, animations: { name: 'animations', icon: 'sparkles' }, phoneMenu: { name: 'phoneMenu', icon: 'smartphone' },
 };
 // How many things this layer changes in a part (board LookDesktop: “Colours 1”, “Texts 1”).
-const PART_FIELDS: Partial<Record<Section, string[]>> = { fonts: ['font', 'headingFont', 'textScale', 'uppercaseHeadings'], shapes: ['radius', 'background', 'backgroundMotion', 'tiles', 'gradients'],
+const PART_FIELDS: Partial<Record<Section, string[]>> = { fonts: ['font', 'headingFont', 'textScale', 'uppercaseHeadings', 'textTypes'], shapes: ['radius', 'background', 'backgroundMotion', 'tiles', 'gradients'],
   marks: ['markers', 'customMarks', 'markerShape', 'markerPlace', 'routeMarkers'], timer: ['timerStyle', 'timerTurn', 'timerColors', 'timerShowNumbers'] };
 function changesIn(section: Section, layer: Presentation): number {
   const theme = (layer.theme ?? {}) as Record<string, unknown>;
@@ -70,6 +70,8 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
   const changedScenes = definition.nodes.flatMap(node => node.stages.map((stage, index) => ({ node, index, stage }))).filter(entry => entry.stage['presentation']);
   // Scenes with their own look ignore the game's: they can follow it again, one at a time or all at once (one undo step).
   const [askReset, setAskReset] = useState(false);
+  // The kind of text open in Fonts: the preview marks where it shows.
+  const [textKind, setTextKind] = useState<TextType | null>(null);
   const followGame = (scenes: { nodeKey: string; stageIndex: number }[], notice: string) => {
     let next = definition; for (const scene of scenes) next = withLayer(next, { kind: 'scene', ...scene }, {});
     d.change(next as Definition, undefined, 'look:follow-game'); d.setNotice(notice);
@@ -97,7 +99,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
         onConfirm={() => { setAskReset(false); followGame(changedScenes.map(entry => ({ nodeKey: entry.node.key, stageIndex: entry.index })), t('resetDone')); }} onCancel={() => setAskReset(false)} />}
     </nav>
     <section className="look-preview-area" aria-label={t('previewLabel')}>
-      <LookContext.Provider value={look}><LookPreview definition={definition} scope={live} style={style} className={themeClass(look.theme)} shownScene={shownScene}
+      <LookContext.Provider value={look}><LookPreview markKind={section === 'fonts' ? textKind : null} definition={definition} scope={live} style={style} className={themeClass(look.theme)} shownScene={shownScene}
         sceneLabel={(nodeKey, index) => { const node = definition.nodes.find(entry => entry.key === nodeKey); return `${sceneName(nodeKey)}${node && node.stages.length > 1 ? ` · ${index + 1}` : ''}`; }}
         scenePicker={<Dropdown label={t('sceneShown')} className="look-scene-pick" value={shownScene ? `${shownScene.nodeKey}|${shownScene.stageIndex}` : ''}
           onChange={value => { const [nodeKey, index] = value.split('|') as [string, string]; const next = { nodeKey, stageIndex: Number(index) };
@@ -114,7 +116,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       <div className="look-controls-head">{phone && <button type="button" className="look-back" aria-label={n('back')} title={n('back')} onClick={() => { setPhonePage(false); scrollTo(0, 0); }}><Icon name="chevron-left" size={20} /></button>}<h2 id="look-heading">{n(SECTIONS[section].name)}</h2><span>{live.kind === 'game' ? n('wholeGame') : sceneName(live.nodeKey)}</span></div>
       {section === 'phoneMenu' && <p className="hint">{n('gameOnly')}</p>}
       <fieldset className="view-lock" disabled={d.readOnly}>
-      {SECTIONS[section].groups && <SectionOnly.Provider value={SECTIONS[section].groups!}><LookContext.Provider value={look}><ThemePanel theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')}
+      {SECTIONS[section].groups && <SectionOnly.Provider value={SECTIONS[section].groups!}><LookContext.Provider value={look}><ThemePanel onTextKind={setTextKind} theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')}
         applyTypes={live.kind === 'game' && !d.readOnly ? <ApplyTextTypes definition={definition} apply={(next, notice) => { if (next !== definition) d.change(next, undefined, 'look:text-types'); d.setNotice(notice); }} /> : undefined} /></LookContext.Provider></SectionOnly.Provider>}
       {section === 'texts' && <TranslatedTextsPanel layer={layer} below={below} language={textLanguage} onLanguageChange={setTextLanguage} onChange={update} />}
       {section === 'animations' && <AnimationPanel animations={layer.animations} below={below.animations ?? {}} onChange={animations => update({ animations }, 'animations')} />}

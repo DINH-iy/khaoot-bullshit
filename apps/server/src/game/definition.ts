@@ -290,7 +290,9 @@ export const GameDefinitionSchema = z.object({
       if (stage.media?.waveform !== undefined && stage.media.kind !== 'audio') at('Only songs can show a waveform', stageIndex);
       if (stage.youtube && !['collect', 'challenge', 'info'].includes(stage.kind)) at('This scene cannot play a YouTube clip', stageIndex);
       if (stage.newRound && (stage.newRound.style || stage.newRound.graphic || stage.newRound.parts || stage.newRound.backdrop || stage.newRound.number === false || stage.newRound.final || stage.newRound.auto || stage.newRound.chip === false) && stage.kind !== 'info') at('Only a Round scene has intro options', stageIndex);
-      if ((stage.before || stage.after) && !(PLAYED_KINDS as readonly string[]).includes(stage.kind)) at('Only a scene people play has steps before and after it', stageIndex);
+      if ((stage.before || stage.after) && !(PLAYED_KINDS as readonly string[]).includes(stage.kind) && stage.kind !== 'teams') at('Only a scene people play or Pick teams has steps before and after it', stageIndex);
+      // Pick teams gives no points: nothing to show for who got it right or the points of the round (owner, 16 Dec 2026).
+      if (stage.kind === 'teams' && (stage.after?.right || stage.after?.points)) at('Pick teams has no “Who got it right” or “Points this round” after it', stageIndex);
       if (stage.kind === 'info' && stage.newRound?.auto && stage.durationMs === null) at('A Round scene that moves on by itself needs its seconds', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'correct-choice') {
         const rule = stage.scoring;

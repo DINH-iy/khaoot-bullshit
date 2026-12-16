@@ -188,7 +188,7 @@ export async function pickedLineupForRound(tx: Transaction, sessionId: string, p
 }
 
 /** Applies a team-forming command to the proposal; returns the updated proposal, or the confirmed lineup. */
-export async function formingCommand(tx: Transaction, sessionId: string, forming: Forming, command: { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string; step?: string }, actorPlayerId: string | null, presentIds: string[], stageNumber?: number) {
+export async function formingCommand(tx: Transaction, sessionId: string, forming: Forming, command: { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string; step?: string }, actorPlayerId: string | null, presentIds: string[], stageNumber?: number, pickTeams = false) {
   const present = new Set(presentIds);
   // Once the teams are being named, who is in which team stays as it is (the host goes back a step to change that).
   if (forming.step === 'naming') requireGame(!['teams.add', 'teams.remove', 'teams.shuffle', 'teams.assign', 'teams.choose', 'teams.captainPick', 'teams.vote'].includes(command.type), 'INVALID_STATE');
@@ -207,7 +207,10 @@ export async function formingCommand(tx: Transaction, sessionId: string, forming
     }));
     return { forming: { ...forming, captains, step: 'naming' as const } };
   }
-  // Who in a team may name it and pick its colour: its captain when it has one, else anyone in it.
+  // Who in a team may name it and pick its colour: its captain when it has one, else anyone in it. A Pick teams scene does
+  // that in its second step, Set up, and only what the scene lets teams do (owner, 16 Dec 2026); a team round that makes
+  // its own teams has no such step and lets them while the teams are made.
+  const settingUp = !pickTeams || forming.step === 'naming';
   const namer = (index: number) => { const captain = forming.answers === 'captain' ? forming.captains[String(index)] ?? electionLeader(forming, index, presentIds) : null; return !captain || captain === actorPlayerId; };
   const size = (index: number) => Object.entries(forming.assignment).filter(([id, team]) => team === index && present.has(id)).length;
   // More or fewer teams than the game proposed: a new team gets the next free colour name; at least one team stays.
@@ -255,7 +258,9 @@ export async function formingCommand(tx: Transaction, sessionId: string, forming
     const index = command.teamIndex ?? -1; const color = (command.color ?? '').toLowerCase();
     requireGame(index >= 0 && index < forming.teams.length, 'INVALID_COMMAND');
     if (actorPlayerId) {
-      requireGame(forming.assignment[actorPlayerId] === index && (forming.step === 'naming' ? namer(index) : forming.colorsBy === 'teams'), 'FORBIDDEN');
+      // Only when the scene lets teams pick their colour (owner, 16 Dec 2026: Set up has what the scene allows); while the teams
+      // set themselves up, its captain picks it when it has one.
+      requireGame(forming.assignment[actorPlayerId] === index && forming.colorsBy === 'teams' && settingUp && (forming.step !== 'naming' || namer(index)), 'FORBIDDEN');
       requireGame((TEAM_SWATCHES as readonly string[]).includes(color), 'INVALID_COMMAND');
     }
     const teams = withColors(forming.teams);
@@ -272,7 +277,7 @@ export async function formingCommand(tx: Transaction, sessionId: string, forming
     const index = command.teamIndex ?? -1; const name = (command.name ?? '').trim();
     requireGame(index >= 0 && index < forming.teams.length && name.length >= 1 && name.length <= 30, 'INVALID_COMMAND');
     if (actorPlayerId) {
-      requireGame((forming.step === 'naming' || forming.namesBy === 'teams') && forming.assignment[actorPlayerId] === index && namer(index), 'FORBIDDEN');
+      requireGame(forming.namesBy === 'teams' && settingUp && forming.assignment[actorPlayerId] === index && namer(index), 'FORBIDDEN');
     }
     requireGame(!forming.teams.some((team, position) => position !== index && team.name.toLowerCase() === name.toLowerCase()), 'INVALID_COMMAND');
     return { forming: { ...forming, teams: forming.teams.map((team, position) => position === index ? { ...team, name } : team) } };

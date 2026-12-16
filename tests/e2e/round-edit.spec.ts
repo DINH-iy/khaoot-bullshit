@@ -5,9 +5,9 @@ const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
 // The round graphic edited in place (owner, 13 Dec 2026): its texts are written on the graphic, its parts move, size and
-// turn like text boxes (the first move fixes the others where they stood), the room draws them where they were put, and
-// Make it my own turns the graphic into ordinary text boxes. EDIT_SHOTS=<folder> saves pictures.
-test('the round graphic is edited in place and can be made into text boxes', async ({ page, browser, baseURL }) => {
+// turn like text boxes (the first move fixes the others where they stood), and the room draws them where they were put.
+// EDIT_SHOTS=<folder> saves pictures.
+test('the round graphic is edited in place, and Make it my own is not offered for now', async ({ page, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The editor canvas is a desktop screen.');
   test.setTimeout(120_000);
   const shots = process.env['EDIT_SHOTS'];
@@ -76,23 +76,9 @@ test('the round graphic is edited in place and can be made into text boxes', asy
     await screenContext.close();
   }
 
-  // Make it my own: ordinary text boxes in the same places, the number and name still following the round.
+  // Make it my own is switched off for now (owner, 16 Dec 2026: too buggy); the Design tab no longer offers it.
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await page.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab', { name: 'Design' }).click();
-  await page.getByRole('button', { name: 'Make it my own' }).click();
-  await expect.poll(async () => (await saved()).newRound.style).toBe('own');
-  const own = await saved();
-  expect(own.newRound.parts).toBeUndefined();
-  expect(own.textBoxes.map((entry: { text: string }) => entry.text)).toEqual(['{round}', '{roundName}']);
-  expect(own.titlePlacement).toBeDefined(); expect(own.promptPlacement).toBeDefined();
-  await expect(slide.locator('.round-intro')).toHaveCount(0);
-  // The graphic's background stays behind the slide (owner, 14 Dec 2026), until its switch takes it away.
-  expect(own.newRound.backdrop).toBe(true);
-  await expect(slide.locator('.round-backdrop.round-g-neon')).toBeVisible();
-  if (shots) await page.screenshot({ path: `${shots}/editor-own-backdrop.png` });
-  const keep = page.getByRole('switch', { name: 'Keep the graphic’s background' });
-  await expect(keep).toHaveAttribute('aria-checked', 'true');
-  await keep.click();
-  await expect(slide.locator('.round-backdrop')).toHaveCount(0);
-  await expect.poll(async () => (await saved()).newRound.backdrop).toBeUndefined();
+  await expect(page.getByRole('switch', { name: 'Keep the graphic’s background' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Make it my own' })).toHaveCount(0);
 });

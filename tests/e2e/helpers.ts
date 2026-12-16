@@ -161,15 +161,25 @@ export async function chooseHostLanguage(page: Page, name: string) {
 
 /**
  * The host ends team making. A *Pick teams* scene goes in three steps (owner, 15 Dec 2026): the teams are made, each
- * team names itself (*Next: name the teams*), then the teams are shown (*Show the teams*). A round with its own teams
+ * team sets itself up (*Next: name the teams*, only when the teams name themselves or pick a colour), then the teams
+ * are shown (*Show the teams*). A round with its own teams
  * still has one button.
  */
 export async function confirmTeams(host: Page) {
   const naming = host.getByRole('button', { name: 'Next: name the teams' });
   const start = host.getByRole('button', { name: 'Start round with these teams' });
-  await expect(naming.or(start).first()).toBeVisible();
+  const show = host.getByRole('button', { name: 'Show the teams' });
+  await expect(naming.or(start).or(show).first()).toBeVisible();
   if (await naming.isVisible()) {
     await naming.click();
-    await host.getByRole('button', { name: 'Show the teams' }).click();
-  } else await start.click();
+    await show.click();
+  } else if (await show.isVisible()) await show.click();
+  else await start.click();
+}
+
+/** Look & feel › Fonts: picks one of the look's two fonts from its menu (board LookDesktopFonts). */
+export async function pickLookFont(page: Page, role: 'titles' | 'body', name: string | RegExp) {
+  const menuName = role === 'titles' ? 'Font for titles' : 'Font for body text';
+  await page.getByRole('button', { name: new RegExp(`^${menuName}: `) }).click();
+  await page.getByRole('list', { name: menuName }).getByRole('button', { name: typeof name === 'string' ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( Added)?$`) : name }).click();
 }

@@ -178,3 +178,8 @@
 .music-page.is-phone .mp-playlist { min-height: 100%; box-sizing: border-box; }
 .music-page .mp-foot .mp-primary > svg { display: none; }
 .music-page .mp-text > :is(strong, small) { line-height: 1.3; }
+/* The playing row (owner, 16 Dec 2026): a little taller so its seek line has room under the time, and the line no
+   wider than the row (a width of 100% on top of left and right made the list scroll sideways). */
+.music-page .mp-songs-list { overflow-x: hidden; }
+.music-page .mp-songs-list > li.is-now { height: 58px; padding-bottom: 8px; }
+.editor .music-page .mp-row-progress { width: auto; left: 64px; right: 16px; bottom: 5px; }

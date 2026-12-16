@@ -1,3 +1,5 @@
+import { ownOf, withOwn } from './custom-step.js';
+import { translate } from '../../../i18n/texts.js';
 import { useState } from 'react';
 import { useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { Icon } from '../../controls/icons.js';
@@ -29,7 +31,7 @@ export function StepPanel({ definition, node, stage, step, edit, remove, useElse
   /** On a phone (board ST_editor, Phone · step selected): the step's name with a red trash button, then its settings only. */ phone?: boolean;
 }) {
   const t = useTexts('scene-steps') as T;
-  const title = titleOf(stage); const right = rightOf(stage);
+  const title = titleOf(stage); const right = rightOf(stage); const own = ownOf(stage, step);
   const explain = stage['explain'] as { wait?: true } | undefined;
   const switchRow = (label: string, hint: string, on: boolean, change: (on: boolean) => void, field: string) =>
     <div key={field} className="step-switch"><span className="step-switch-words" id={`step-switch-${field}`}><span>{label}</span>{hint && <small>{hint}</small>}</span>
@@ -50,7 +52,15 @@ export function StepPanel({ definition, node, stage, step, edit, remove, useElse
         <label>{t('lineUnder')}<input type="text" maxLength={120} disabled={readOnly} value={title.line ?? ''} placeholder={t('lineUnderPlaceholder')}
           onChange={event => edit(withSettings(stage, step, { line: event.target.value.trim() ? event.target.value : undefined }), 'step-title-line')} /></label>
       </>}
-      {step.name === 'custom' && !readOnly && <div className="step-custom-add">
+      {/* Every step's own heading and small line (this scene only); the canvas types them in place too. */}
+      {step.name !== 'title' && step.name !== 'custom' && <>
+        <label>{t('ownHeading')}<input type="text" maxLength={60} disabled={readOnly} value={own.heading ?? ''} placeholder={standardHeading(step)}
+          onChange={event => edit(withOwn(stage, step, { heading: event.target.value.trim() ? event.target.value : undefined }), `step-${step.name}-heading`)} /></label>
+        {step.name !== 'explain' && !(step.side === 'after' && step.name === 'scores') && <label>{t('ownLineOver')}<input type="text" maxLength={120} disabled={readOnly} value={own.line ?? ''} placeholder={t('lineUnderPlaceholder')}
+          onChange={event => edit(withOwn(stage, step, { line: event.target.value.trim() ? event.target.value : undefined }), `step-${step.name}-line`)} /></label>}
+        {!phone && <p className="hint">{t('ownHint')}</p>}
+      </>}
+      {!readOnly && (addText || addPicture) && <div className="step-custom-add">{step.name !== 'custom' && <p className="field-title">{t('ownBoxes')}</p>}
         <button type="button" className="small-button with-icon" disabled={!addText} onClick={addText}><Icon name="type" size={14} />{t('addText')}</button>
         <button type="button" className="small-button with-icon" disabled={!addPicture} onClick={addPicture}><Icon name="image" size={14} />{t('addPicture')}</button>
       </div>}
@@ -124,4 +134,11 @@ function ResultsTexts({ stage, readOnly, edit }: { stage: Stage; readOnly: boole
       {!readOnly && <button type="button" className="icon-button ui-press danger" aria-label={t('removeResultsText', { number: index + 1 })} title={t('removeResultsText', { number: index + 1 })}
         onClick={() => set(boxes.filter((_, at) => at !== index))}><Icon name="trash-2" size={14} /></button>}
     </div>)}</div>;
+}
+
+/** A step's standard heading, shown in its empty field (the room's own words, scene-step.tsx). */
+function standardHeading(step: StepKey): string {
+  if (step.name === 'explain') return translate('game-texts', 'explain.title');
+  const key = step.name === 'scores' ? 'scoreboard' : step.name === 'points' ? 'pointsTitle' : step.name === 'leader' ? 'leader' : 'right';
+  return translate('scene-step', key);
 }

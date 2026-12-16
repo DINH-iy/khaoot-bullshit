@@ -9,9 +9,9 @@ import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
 import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
-import { SlideImagesSchema } from './slide-images.js';
+import { SlideImagesSchema, type SlideImage } from './slide-images.js';
 import { GameKeySchema } from './game-key.js';
-import { RoundPartsSchema, ScenePrimaryTextPlacementSchema, SceneTextBoxPlacementSchema, SceneTextMarksSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema } from './scene-text.js';
+import { RoundPartsSchema, ScenePrimaryTextPlacementSchema, SceneTextBoxPlacementSchema, SceneTextMarksSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, type SceneTextBox } from './scene-text.js';
 import { MediaLayoutSchema, PublicMusicSchema, PublicSceneMediaSchema, YouTubeClipSchema } from './media.js';
 
 /** How team captains are picked: assigned (by the host, else at random) or elected by their teammates. */
@@ -107,7 +107,7 @@ export const SOFT_ANSWER_LENGTH = 75;
  * in, a neon sign, an old film countdown; and three for the occasion, in their own colours: Christmas (snow and lights),
  * New Year's Eve (fireworks at midnight) and a birthday (bunting, balloons and confetti).
  */
-export const ROUND_GRAPHICS = ['spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday'] as const;
+export const ROUND_GRAPHICS = ['spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday', 'warp', 'vinyl', 'arcade', 'jungle', 'swamp'] as const;
 export const RoundGraphicSchema = z.enum(ROUND_GRAPHICS);
 export type RoundGraphic = z.infer<typeof RoundGraphicSchema>;
 /**
@@ -163,25 +163,38 @@ export type AfterStep = typeof AFTER_STEPS[number];
  */
 export const StepOwnSchema = z.object({ heading: z.string().trim().min(1).max(60).optional(), line: z.string().trim().min(1).max(120).optional(),
   textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
-export type StepOwn = z.infer<typeof StepOwnSchema>;
+// Named types: the step schemas sit in every scene of a game, so their inferred types are spelled out once here (the
+// game's schema would otherwise grow past what the compiler writes out).
+export type StepOwn = { heading?: string | undefined; line?: string | undefined; textBoxes?: SceneTextBox[] | undefined; slideImages?: SlideImage[] | undefined };
+export type TitleStep = { text?: string | undefined; line?: string | undefined; textBoxes?: SceneTextBox[] | undefined; slideImages?: SlideImage[] | undefined };
+export type RightStep = StepOwn & { order?: 'fastest' | 'points' | undefined; answer?: false | undefined; times?: false | undefined };
+export type CustomStep = { textBoxes?: SceneTextBox[] | undefined; slideImages?: SlideImage[] | undefined };
 export const TitleStepSchema = z.object({ text: z.string().trim().min(1).max(40).optional(), line: z.string().trim().min(1).max(120).optional(),
   textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
 export const RightStepSchema = StepOwnSchema.extend({ order: z.enum(['fastest', 'points']).optional(), answer: z.literal(false).optional(), times: z.literal(false).optional() }).strict();
-const OwnStep = z.union([z.literal(true), StepOwnSchema]);
+const OwnStep = z.union([z.literal(true), StepOwnSchema as z.ZodType<StepOwn>]);
 /** A step of the author's own (owner, 16 Dec 2026): an empty slide in the side's look with their own text boxes and pictures. */
 export const CustomStepSchema = z.object({ textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
-export type CustomStep = z.infer<typeof CustomStepSchema>;
-export type TitleStep = z.infer<typeof TitleStepSchema>;
-export type RightStep = z.infer<typeof RightStepSchema>;
-export const SceneBeforeSchema = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: OwnStep.optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
-export const SceneAfterSchema = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: OwnStep.optional(), scores: OwnStep.optional(), leader: OwnStep.optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
+/** As many slides of the author's own on a side as they want (owner, 16 Dec 2026), up to this many. */
+export const MAX_CUSTOM_SLIDES = 6;
+export type CustomSlide = true | CustomStep;
+/** One slide (games saved before), or a list of them played in order. */
+export type CustomSlides = CustomSlide | CustomSlide[];
+export type SceneBefore = { title?: true | TitleStep | undefined; scores?: true | StepOwn | undefined; custom?: CustomSlides | undefined };
+export type SceneAfter = { right?: true | RightStep | undefined; points?: true | StepOwn | undefined; scores?: true | StepOwn | undefined; leader?: true | StepOwn | undefined; custom?: CustomSlides | undefined };
+const CustomSlide = z.union([z.literal(true), CustomStepSchema as z.ZodType<CustomStep>]);
+const CustomSlidesSchema = z.union([CustomSlide, z.array(CustomSlide).min(1).max(MAX_CUSTOM_SLIDES)]);
+export const SceneBeforeSchema: z.ZodType<SceneBefore> = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: OwnStep.optional(), custom: CustomSlidesSchema.optional() }).strict();
+export const SceneAfterSchema: z.ZodType<SceneAfter> = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: OwnStep.optional(), scores: OwnStep.optional(), leader: OwnStep.optional(), custom: CustomSlidesSchema.optional() }).strict();
+/** A side's own slides in order (none, one from games saved before, or the list). */
+export const customSlides = (value: CustomSlides | undefined): CustomSlide[] => Array.isArray(value) ? value : value ? [value] : [];
 /** A step's settings: its object, or none for `true`. */
 export const stepSettings = <T extends object>(value: true | T | undefined): Partial<T> => (value && value !== true ? value : {});
-export type SceneBefore = z.infer<typeof SceneBeforeSchema>;
-export type SceneAfter = z.infer<typeof SceneAfterSchema>;
-/** The steps switched on, in the order they play. */
-export const beforeSteps = (before: SceneBefore | undefined): BeforeStep[] => BEFORE_STEPS.filter(step => before?.[step]);
-export const afterSteps = (after: SceneAfter | undefined): AfterStep[] => AFTER_STEPS.filter(step => after?.[step]);
+/** The steps switched on, in the order they play; the author's own slide once per slide. */
+export const beforeSteps = (before: SceneBefore | undefined): BeforeStep[] =>
+  BEFORE_STEPS.flatMap(step => step === 'custom' ? customSlides(before?.custom).map(() => step) : before?.[step] ? [step] : []);
+export const afterSteps = (after: SceneAfter | undefined): AfterStep[] =>
+  AFTER_STEPS.flatMap(step => step === 'custom' ? customSlides(after?.custom).map(() => step) : after?.[step] ? [step] : []);
 export const ChoiceOptionSchema = z.object({ key: GameKeySchema, label: z.string().trim().min(1).max(MAX_ANSWER_LABEL_LENGTH) }).strict();
 export const MIN_ANSWER_WIDTH_PERCENT = 8;
 export const MIN_ANSWER_HEIGHT_PERCENT = 5;
@@ -669,7 +682,8 @@ export const PublicStageSchema = z.object({
   // `scene`: where the scene is in the game (`count` only when the way to the end is certain).
   // `awards`: per player, `ms`: how long their answer took (a scene with answers). `teamAwards`: a team round's points per team.
   // `timed`: the scene had a clock. `title`, `right`: the step's settings (TitleStepSchema, RightStepSchema).
-  step: z.object({ side: z.enum(['before', 'after']), name: z.enum([...BEFORE_STEPS, ...AFTER_STEPS]),
+  // `index`: where the step is on its side (the author's own slides can be there more than once).
+  step: z.object({ side: z.enum(['before', 'after']), name: z.enum([...BEFORE_STEPS, ...AFTER_STEPS]), index: z.number().int().min(0).max(16).optional(),
     awards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema, ms: z.number().int().min(0).optional() }).strict()).max(500).optional(),
     teamAwards: z.array(z.object({ teamId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()).max(100).optional(),
     scene: z.object({ number: z.number().int().min(1), count: z.number().int().min(1).optional() }).strict().optional(),
@@ -678,7 +692,7 @@ export const PublicStageSchema = z.object({
     own: StepOwnSchema.optional() }).strict().optional(),
   // A scene with steps: every step on each side, in order ('explain' is How it works, before the question), for the step dots
   // and the host's list (absent for a scene without steps).
-  sceneSteps: z.object({ before: z.array(z.enum([...BEFORE_STEPS, 'explain'])).max(5), after: z.array(z.enum(AFTER_STEPS)).max(6) }).strict().optional(),
+  sceneSteps: z.object({ before: z.array(z.enum([...BEFORE_STEPS, 'explain'])).max(16), after: z.array(z.enum(AFTER_STEPS)).max(16) }).strict().optional(),
   route: PublicRouteSchema.nullable(),
   // The scene's picture, video or song from the media library (absent in older views).
   youtube: YouTubeClipSchema.optional(),

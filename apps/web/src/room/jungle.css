@@ -1,0 +1,38 @@
+.room .round-g-jungle { background: #063e39; color: #fffde0; }
+.room .round-g-jungle .round-card-kicker { color: #ffdf71; text-shadow: 0 .06em .12em #042d2d; }
+.room .round-g-jungle .round-card-number { color: #fff6ae; text-shadow: 0 .022em #fabb42,0 .05em #ac5329,0 .08em .12em #052d27; }
+.room .round-g-jungle :is(.round-card-name,.round-intro-text) { color: #fffce7; text-shadow: 0 .08em .15em #002520,0 0 .34em #002520; }
+.room .jungle-vine { transform: rotate(45deg); }
+.room .jungle-pilot { transform: rotate(-41deg) scale(.71); }
+.room .jungle-shower { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .jungle-mote { animation: jungle-glow 3.9s ease-in-out infinite alternate; }
+  .room .jungle-head { transform-origin: 95px 134px; animation: jungle-nod 2.4s ease-in-out infinite alternate; }
+  .room .round-g-jungle:not(.is-preview) .jungle-vine { animation: jungle-swing 2.62s ease-in-out backwards; }
+  .room .round-g-jungle:not(.is-preview) .jungle-pilot { animation: jungle-hang 2.62s ease-in-out backwards; }
+  .room .round-g-jungle:not(.is-preview) .jungle-shower { animation: jungle-leaf 1.77s ease-in var(--lag) both; }
+  .room .round-g-jungle:not(.is-preview) .round-card-number { animation: jungle-land .74s cubic-bezier(.15,.83,.26,1.35) 1.58s both; }
+  .room .round-g-jungle:not(.is-preview) .round-card-kicker { animation-delay: 1.7s; }
+  .room .round-g-jungle:not(.is-preview) .round-card-name { animation-delay: 1.85s; }
+  .room .round-g-jungle:not(.is-preview) .round-intro-text { animation-delay: 2s; }
+}
+@keyframes jungle-swing {
+  0% { transform: rotate(-86deg); animation-timing-function: ease-in; }
+  42% { transform: rotate(0deg); animation-timing-function: ease-out; }
+  75% { transform: rotate(54deg); }
+  91% { transform: rotate(42deg); }
+}
+@keyframes jungle-hang {
+  0% { transform: rotate(48deg) scale(.75); }
+  42% { transform: rotate(-16deg) scale(1.09); }
+  76% { transform: rotate(-68deg) scale(.69); }
+  91% { transform: rotate(-37deg) scale(.74); }
+}
+@keyframes jungle-leaf {
+  0% { opacity: 0; transform: scale(.2); }
+  13%,82% { opacity: .94; }
+  100% { opacity: 0; transform: translate(var(--drift),1010px) rotate(350deg) scale(.26); }
+}
+@keyframes jungle-land { from { opacity: 0; transform: scale(.1) rotate(-17deg); } }
+@keyframes jungle-glow { from { opacity: .12; } to { opacity: .81; translate: 28px -39px; } }
+@keyframes jungle-nod { from { rotate: -5deg; } to { rotate: 5deg; } }

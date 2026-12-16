@@ -121,6 +121,11 @@ Reasons used below:
 | Versions | A *PUBLISHED* chip; “7 of 20” | No chip; the limit is 60 | No data: a version does not know it was published; 60 is the server's limit. |
 | Copy or export | The short text form in the box; *Download .txt* | The game's exact JSON in the box, *Download .json*; the readable outline as *Download .txt* | The JSON is what Import takes back; the outline is for reading only. |
 | Timer & sliders (LookDesktopTimer) | A *Sliders* part (Blade, Notch, Ring, Dial) | No sliders part; the tab is *Timer* | The owner's decision (14 Dec 2026): Cut the Line draws the board's scissors bar, the only game that used the slider style, so the setting went. |
+| Fonts (LookDesktopFonts), Headings | The question is outlined as a heading (“Questions, titles and big numbers”) | Questions follow **Body text** (“Questions, answers and explanations”); Headings are titles, headings and big numbers | App behaviour: a question's text is body-sized unless its author makes it a heading; moving it would change every game's questions. The board's sample texts stay on the cards. |
+| Fonts, preview marks | One outline round the whole answers block, label above it | An outline round each text of the open kind (question and each answer for Body text), the label over the first | The preview marks the texts the kind really changes. |
+| Fonts, weight | Regular, Bold, Heavy | The same three, stored in the look's existing bold switch (the kind's standard weight is no setting) | Keep the data model (owner): old looks read the same. |
+| Fonts, colour swatches | Look's text colour, lilac, pink, gold | Look's text colour, then the look's muted, accent and fourth answer colour | Content: the swatches come from the look being edited. |
+| Fonts, removing an added font | Not shown | A red remove next to each *Added* font in the menu, off while a look uses it | App behaviour: the shared library still needs its remove. |
 
 ## 06 Join · 12–14 Host menu
 

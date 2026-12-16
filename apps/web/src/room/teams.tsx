@@ -1,3 +1,4 @@
+import { teamsSetUp } from './host/primary-step.js';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { contrast, defaultLook, TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
 import { ColorPicker } from '../ui/color-picker.js';
@@ -73,7 +74,7 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
   return <div role="region" aria-label={p('teamForming')} className="team-forming">
     <div className="team-forming-head">
       <h3>{p(teams.scope === 'game' ? 'forGame' : 'forRound')}</h3>
-      {stage.kind === 'teams' && <TeamSteps naming={naming} />}
+      {stage.kind === 'teams' && <TeamSteps naming={naming} setUp={teamsSetUp(teams)} />}
       {naming ? <p>{p('namingHost')}{host && <> <button type="button" className="ghost team-step-back" disabled={disabled} onClick={() => send('teams.step', { stageRunId: stage.id, step: 'make' })}>
         <Icon name="arrow-left" size={14} /> {translate('host-room', 'teamsBackStep')}</button></>}</p>
       : <p>{host ? (picked ? p(captains && pickedTeam ? 'tapTeamOrCaptain' : 'tapTeamFor', { name: nameOf(state, picked) }) : p('tapPlayer')) : state.arcade && teams.formation === 'random' ? p('leaderShuffle') : p(how[teams.formation])}
@@ -135,10 +136,12 @@ export function TeamForming({ state, stage, disabled, send, asScreen = false }: 
 }
 
 /** A Pick teams scene's three steps for the host (owner, 15 Dec 2026): make the teams, name them, show them. */
-function TeamSteps({ naming }: { naming: boolean }) {
+// `setUp`: the scene lets teams name themselves or pick their colour; without it the second step is skipped (owner, 16 Dec 2026).
+function TeamSteps({ naming, setUp }: { naming: boolean; setUp: boolean }) {
   const steps = [p('teamsStep1'), p('teamsStep2'), p('teamsStep3')];
   const current = naming ? 1 : 0;
-  return <ol className="team-steps">{steps.map((step, index) => <li key={step} aria-current={index === current ? 'step' : undefined} data-done={index < current || undefined}>{step}</li>)}</ol>;
+  return <ol className="team-steps">{steps.map((step, index) => <li key={step} aria-current={index === current ? 'step' : undefined} data-done={index < current || undefined}
+    data-skipped={index === 1 && !setUp || undefined} title={index === 1 && !setUp ? p('nothingToSetUp') : undefined}>{step}</li>)}</ol>;
 }
 
 type Team = Teams['teams'][number];
@@ -151,7 +154,7 @@ export const inkOn = (color: string) => contrast('#000000', color) >= contrast('
  * team's name, colour and celebration stay with your own team, under them. Once the host starts the round with
  * these teams, everyone gets *These are the teams* (TeamReveal) instead.
  */
-function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, celebrating, onCloseCelebrate, preview = false }: {
+export function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, celebrating, onCloseCelebrate, preview = false }: {
   state: RoomSnapshot; stage: Stage; teams: Teams; disabled: boolean; send: Send; chip: (id: string, team?: Team) => React.ReactNode;
   onCelebrate: () => void; celebrating: boolean; onCloseCelebrate: () => void; preview?: boolean;
 }) {
@@ -165,11 +168,13 @@ function TeamBoard({ state, stage, teams, disabled, send, chip, onCelebrate, cel
   const voter = captains && !namingStep && teams.captainPick === 'elected' && player && stage.status === 'ACTIVE';
   const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
   const taken = new Set(teams.teams.filter(other => other.index !== mine?.index).map(other => other.color));
-  // Teams name themselves (when the scene lets them): the captain when the team has one, else anyone in it.
-  // Teams name themselves (in the naming step, or when the scene lets them): the captain when the team has one, else anyone in it.
-  const naming = Boolean(player && mine && (teams.naming || teams.namesBy === 'teams') && stage.status === 'ACTIVE');
-  const namer = naming && (!captains || !mine!.captainId || mine!.captainId === state.selfPlayerId);
-  const colours = teams.naming ? namer : teams.colorsBy === 'teams';
+  // Teams name themselves and pick their colour when the scene lets them: on Pick teams in its second step, Set up (owner,
+  // 16 Dec 2026), the captain when the team has one, else anyone in it; a team round that makes its teams has no such step.
+  const settingUp = stage.kind !== 'teams' || namingStep;
+  const naming = Boolean(player && mine && teams.namesBy === 'teams' && settingUp && stage.status === 'ACTIVE');
+  const own = Boolean(player && mine && (!namingStep || !captains || !mine!.captainId || mine!.captainId === state.selfPlayerId));
+  const namer = naming && own;
+  const colours = teams.colorsBy === 'teams' && settingUp && own;
   const count = (team: Team) => team.targetSize !== null ? `${team.memberIds.length} / ${team.targetSize}` : s(team.memberIds.length === 1 ? 'playerOne' : 'playersN', { count: team.memberIds.length });
   const title = namingStep ? (player && mine ? p('namingTitle') : p('namingScreen')) : s(teams.formation === 'players' ? 'joinTeam' : teams.formation === 'host' ? 'hostMakes' : 'teamsTitle');
   const faces = (team: Team, size: number) => team.memberIds.length > 0 && <span className="tb-faces" aria-hidden="true">{team.memberIds.slice(0, 5).map(id => <Avatar key={id} look={lookOf(state, id)} size={size} />)}</span>;

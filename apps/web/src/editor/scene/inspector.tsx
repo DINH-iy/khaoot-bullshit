@@ -1,6 +1,6 @@
 import { ResultCardsField } from './reveal-panel.js';
 import { setAnswerLabel } from './answer-edits.js';
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { type JudgingCriterion, MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type LibraryItem } from '@party/contracts';
 import { LanguageRows } from './translations-dialog.js';
 import { ActionMenu, type MenuAction } from '../controls/action-menu.js';
@@ -72,6 +72,9 @@ function pointsSummary(stage: Stage): string {
   if (stage.kind === 'duel') return t('duelSummary', { winner: placesOf(stage['places'])?.split('/')[0] ?? '10', bet: points(stage['betMilli']) });
   return '';
 }
+/** The round's *Make it my own* button (off until it is reworked; see OPEN_POINTS.md). */
+const MAKE_ROUND_OWN = false as boolean;
+
 const scoreboardShows = () => [{ value: 'players', label: t('showPlayers') }, { value: 'teams', label: t('showTeams') }, { value: 'both', label: t('showBoth') }] as const;
 
 /**
@@ -361,25 +364,35 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
  * A Pick teams scene: how many teams, how they are made, captains, and (when teams are made again) what happens
  * to the team scores. The rounds after it play in these teams when their "Who plays" says so.
  */
-function PickTeamsFields({ definition, node, stage, onChange }: { definition: Definition; node: Node; stage: Stage; onChange: (next: Stage, field: string) => void }) {
+/** Which of a Pick teams scene's steps the panel is for (the scene bar's Make teams › Set up › Final teams); none: all of it. */
+export const TeamPartContext = createContext<'make' | 'setup' | 'final' | undefined>(undefined);
+export function PickTeamsFields({ definition, node, stage, onChange, part: own }: { definition: Definition; node: Node; stage: Stage; onChange: (next: Stage, field: string) => void; part?: 'make' | 'setup' | 'final' }) {
+  const chosen = useContext(TeamPartContext); const part = own ?? chosen;
+  const shows = (which: 'make' | 'setup' | 'final') => !part || part === which;
   const form = stage['form'] as Form; const set = (key: string, value: unknown) => { const copy: Stage = { ...stage }; if (value === undefined) delete copy[key]; else copy[key] = value; onChange(copy, key); };
   // Making teams again later in the game: the team scores can start over or carry on.
   const again = definition.nodes.some(other => other.key !== node.key && other.stages.some(part => part.kind === 'teams'));
   return <>
+    {shows('make') && <>
     <FormFields form={form} onChange={next => set('form', withNames(next))} />
     <TeamNameFields form={form} onChange={next => set('form', next)} />
+    </>}
+    {shows('setup') && <>
     <label className="choice"><input type="checkbox" checked={stage['captains'] === true} onChange={event => set('captains', event.target.checked ? true : undefined)} />{t('captains')}</label>
     {stage['captains'] === true && <CaptainPickField form={form} onChange={next => set('form', next)} />}
-    <label className="choice"><input type="checkbox" checked={stage['follow'] === true} onChange={event => set('follow', event.target.checked ? true : undefined)} />{t('followTeams')}</label>
-    <p className="hint">{t(stage['follow'] !== true ? 'followOffHint' : stage['captains'] === true ? 'followCaptainsHint' : 'followHint')}</p>
     <Segmented label={t('colorsBy')} value={form.colors === 'teams' ? 'teams' : 'host'} choices={[{ value: 'host', label: t('colorsHost') }, { value: 'teams', label: t('colorsTeams') }]}
       onChange={value => { const next = { ...form }; if (value === 'teams') next.colors = 'teams'; else delete next.colors; set('form', next); }} />
     {form.colors === 'teams' && <p className="hint">{t('colorsHint')}</p>}
     <Segmented label={t('namesBy')} value={form.naming === 'teams' ? 'teams' : 'host'} choices={[{ value: 'host', label: t('namesHost') }, { value: 'teams', label: t('namesTeams') }]}
       onChange={value => { const next = { ...form }; if (value === 'teams') next.naming = 'teams'; else delete next.naming; set('form', next); }} />
     {form.naming === 'teams' && <p className="hint">{t('namesHint')}</p>}
+    </>}
+    {shows('final') && <>
+    <label className="choice"><input type="checkbox" checked={stage['follow'] === true} onChange={event => set('follow', event.target.checked ? true : undefined)} />{t('followTeams')}</label>
+    <p className="hint">{t(stage['follow'] !== true ? 'followOffHint' : stage['captains'] === true ? 'followCaptainsHint' : 'followHint')}</p>
     {again && <Segmented label={t('scoresAgain')} stacked value={String(stage['carryover'] ?? 'fresh')} choices={carryover()} onChange={value => set('carryover', value === 'fresh' ? undefined : value)} />}
     <p className="hint">{t('teamsHint')}</p>
+    </>}
   </>;
 }
 
@@ -835,7 +848,7 @@ function SceneGraphicField({ stage, edit, readOnly }: { stage: Stage; edit: (cha
       onChange={value => { if (!readOnly) set(value); }} />}
   </section>;
 }
-export const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
+export const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake'], ['warp', 'star'], ['vinyl', 'music'], ['arcade', 'gamepad-2'], ['jungle', 'paw-print'], ['swamp', 'droplet']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
 /**
  * A Round scene's own settings, on two tabs. `round`: the round's name and what the round graphic shows (its number,
  * *The final round*, or the name only: one choice, so nothing greys out or jumps). `look` (the Design tab): the standard round graphic
@@ -860,7 +873,9 @@ function RoundFields({ part, stage, edit, readOnly }: { part: 'round' | 'look'; 
     {(round.style !== 'own' || round.backdrop) && <Segmented tiles label={panel('roundGraphicPick')} value={round.graphic ?? 'beams'}
       choices={ROUND_GRAPHIC_CHOICES.map(([value, icon]) => ({ value, icon, label: panel(`roundGraphic_${value}`), hint: panel(`roundGraphic_${value}Hint`) }))}
       onChange={value => set({ graphic: value === 'beams' ? undefined : value }, 'round-graphic')} />}
-    {round.style !== 'own' && !readOnly && <>
+    {/* Make it my own is switched off for now (owner, 16 Dec 2026: too buggy; undo only by keyboard, the graphic no longer
+        changed afterwards). Rounds already made their own keep working. */}
+    {MAKE_ROUND_OWN && round.style !== 'own' && !readOnly && <>
       <button type="button" className="small-button with-icon" onClick={() => {
         // Where each part stands on the canvas now, so the text boxes start exactly there.
         const canvas = document.querySelector<HTMLElement>('.scene-canvas');

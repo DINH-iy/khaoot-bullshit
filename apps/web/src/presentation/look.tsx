@@ -33,7 +33,7 @@ export function themeStyle(theme: ReturnType<typeof resolveTheme>): CSSPropertie
     '--r-accent': colors.accent, '--r-accent-ink': colors.accentText, '--r-ok': colors.success, '--r-bad': colors.danger, '--a-text': colors.answerText,
     // For gradient tiles and buttons: the shine goes towards white under dark text and towards black under light text, so text stays readable.
     '--a-shine': shine(colors.answerText), '--r-accent-shine': shine(colors.accentText),
-    '--r-radius': `${theme.radius}px`, '--r-font': fontCssFamily(theme.font), '--r-heading-font': fontCssFamily(theme.headingFont), '--r-scale': String(theme.textScale),
+    '--r-radius': `${theme.radius}px`, '--r-font': fontCssFamily(theme.font), '--r-heading-font': fontCssFamily(theme.headingFont), '--r-scale': String(theme.textScale), '--r-scale-base': String(theme.textScale),
   };
   // The look's text types (heading, body, small): their own font, size, colour and weight (presentation/scene-composition.css).
   for (const [type, style] of Object.entries(theme.textTypes ?? {})) {
@@ -55,7 +55,9 @@ export function useThemeStyle(theme: ReturnType<typeof resolveTheme>) {
   useThemeFonts(theme);
   return themeStyle(theme);
 }
-export const themeClass = (theme: ReturnType<typeof resolveTheme>) => `bg-${theme.background} motion-${theme.backgroundMotion} tiles-${theme.tiles}${theme.uppercaseHeadings ? ' caps' : ''}${theme.gradients ? ' gradients' : ''} marks-${theme.markerShape} marks-${theme.markerPlace}`;
+/** Small text's own font, size, colour and weight, each a class only when the look sets it (scene-composition.css: chips, labels, timers). */
+const smallKind = (small: ReturnType<typeof resolveTheme>['textTypes']['small']) => !small ? '' : `${small.scale ? ' ks-small' : ''}${small.font ? ' kf-small' : ''}${small.color ? ' kc-small' : ''}${small.bold !== undefined ? ' kw-small' : ''}`;
+export const themeClass = (theme: ReturnType<typeof resolveTheme>) => `bg-${theme.background} motion-${theme.backgroundMotion} tiles-${theme.tiles}${theme.uppercaseHeadings ? ' caps' : ''}${theme.gradients ? ' gradients' : ''} marks-${theme.markerShape} marks-${theme.markerPlace}${smallKind(theme.textTypes?.small)}`;
 
 /**
  * A standard text (one the author did not change) in a language: the game's texts in every language, and the

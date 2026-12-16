@@ -36,3 +36,11 @@
 .editor .history-list .history-latest:hover:not(:disabled) { background: var(--ui-hover); } .editor .history-list .history-latest:disabled { opacity: .45; cursor: default; }
 .history-list kbd { font: 500 .6875rem/1 var(--ui-font); color: var(--ui-muted); }
 .history-count::before { content: attr(data-count); }
+
+/* History in the top bar (owner, 16 Dec 2026): a clock button with the number of edits, its list opening under it. */
+.editor-corner[data-empty] { display: none; }
+.editor-bar .history-panel { position: relative; }
+.editor .editor-bar .history-toggle { display: inline-flex; align-items: center; gap: 4px; height: 32px; min-height: 0; margin: 0; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); cursor: pointer; }
+.editor .editor-bar .history-toggle:is(:hover, [aria-expanded="true"]) { background: var(--ui-hover); color: var(--ui-text); }
+.editor-bar .history-list { top: calc(100% + 8px); bottom: auto; left: auto; right: 0; transform-origin: 100% 0; --pop-direction: -1; }
+.editor .editor-bar section.history-panel { width: auto; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }

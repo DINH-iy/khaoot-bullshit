@@ -4,7 +4,14 @@ import { slideObjectStyle } from '../presentation/slide-object.js';
 import { translate } from '../i18n/texts.js';
 import { SceneTextContent } from '../presentation/scene-text.js';
 import { BirthdayScene, ChristmasScene } from './round-scenes.js';
+import { useRoundAudio } from './round-audio.js';
+import { NewYearSky } from './round-fireworks.js';
 import './round-card.css';
+import { SwampFrame, SwampScene } from './swamp.js';
+import { JungleScene } from './jungle.js';
+import { VelvetCurtains } from './velvet.js';
+import './round-extras.css';
+import './round-entrances.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
@@ -50,27 +57,31 @@ export interface RoundIntroEditing {
  * then the scene's text. The parts sit on a 16:9 board (as the editor's slide), in the graphic's layout unless the author
  * placed them; screen readers get the heading in one piece.
  */
-export function RoundIntro({ round, intro, title, text, preview = false, replay = false, editing }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean;
-  /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; editing?: RoundIntroEditing }) {
+export function RoundIntro({ round, intro, title, text, preview = false, replay = false, sound = replay, editing }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean;
+  /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; sound?: boolean; editing?: RoundIntroEditing }) {
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
   const graphic = intro.graphic ?? 'beams'; const parts = intro.parts ?? {};
   const words = intro.final || big === null;
+  const tubes = graphic === 'neon' && (!preview || replay);
+  const letters = (start: number) => tubes ? (value: string) => <NeonLetters text={value} start={start} /> : undefined;
   const content: Partial<Record<RoundPart, ReactNode>> = {
-    ...(big !== null && !intro.final ? { title: <span className="round-card-kicker">{editing?.content('title') ?? <SceneTextContent text={title} />}</span> } : {}),
+    ...(big !== null && !intro.final ? { title: <span className="round-card-kicker">{editing?.content('title') ?? <SceneTextContent text={title} renderText={letters(.62)} />}</span> } : {}),
     number: <span className={words ? 'round-card-number round-intro-words' : 'round-card-number'}>
-      {editing?.content('number') ?? (big !== null && graphic === 'neon' && (!preview || replay) ? <NeonParts text={big} /> : big) ?? <SceneTextContent text={title} />}</span>,
-    ...(round.name || editing?.content('name') ? { name: <span className="round-card-name">{editing?.content('name') ?? round.name}</span> } : {}),
-    ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} />}</span> } : {}),
+      {editing?.content('number') ?? (big !== null && tubes ? (words ? <NeonLetters text={big} start={1.22} /> : <NeonParts text={big} />) : big) ?? <SceneTextContent text={title} renderText={letters(1.22)} />}</span>,
+    ...(round.name || editing?.content('name') ? { name: <span className="round-card-name">{editing?.content('name') ?? (round.name && tubes ? <NeonLetters text={round.name} start={2} /> : round.name)}</span> } : {}),
+    ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} renderText={letters(2.65)} />}</span> } : {}),
   };
+  const firework = useRoundAudio(graphic, sound, { title: !!content.title, digits: words ? 1 : big!.length,
+    name: !!content.name, text: !!content.text });
   const shown = ROUND_PARTS.filter(part => content[part] !== undefined);
   const piece = (part: RoundPart) => { const placement = parts[part];
-    const node = <div className="round-part" data-part={part} style={placement?.scale ? { '--part-scale': placement.scale } as CSSProperties : undefined}>{content[part]}</div>;
+    const node = <div className="round-part" data-part={part} style={placement?.scale ? { '--part-scale': placement.scale } as CSSProperties : undefined}>{graphic === 'slam' && part === 'number' && <SlamImpact />}{content[part]}</div>;
     if (editing) return <Fragment key={part}>{editing.frame(part, node, placement)}</Fragment>;
     return placement ? <div key={part} className="scene-positioned-text-box round-part-place" style={slideObjectStyle(placement)}>
       <div style={placement.rotation ? { rotate: `${placement.rotation}deg` } : undefined}>{node}</div></div> : <Fragment key={part}>{node}</Fragment>; };
   const heading = words ? (intro.final ? big! : title) : `${title} ${big}`;
   return <div className={`round-card round-intro round-g-${graphic}${preview && !replay ? ' is-preview' : ''}${replay ? ' is-replay' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || replay || undefined}>
-    <RoundBackdrop graphic={graphic} />
+    <RoundBackdrop graphic={graphic} firework={firework} />
     {!preview && !replay && <h2 id="stage-heading" className="visually-hidden">{heading}{round.name ? ` · ${round.name}` : ''}</h2>}
     {!preview && !replay && text.trim() && <p className="visually-hidden">{text}</p>}
     <div className="round-board" aria-hidden={!editing || undefined}>
@@ -80,31 +91,31 @@ export function RoundIntro({ round, intro, title, text, preview = false, replay 
   </div>;
 }
 
+/** Anchor the debris to the number even when the author moves or scales it. */
+function SlamImpact() {
+  return <span className="round-impact" aria-hidden="true">
+    <svg viewBox="0 0 600 135" fill="currentColor">
+      <path d="M300 75L221 60 196 64 132 32 189 67 114 60 71 72 8 68 70 76 115 65 171 78 143 84 120 108 148 89 198 82 247 91Z
+        M293 76L358 62 406 69 456 43 434 60 484 54 542 18 488 59 429 67 412 78 504 73 530 84 600 80 528 88 501 79 447 87 479 105 508 110 476 109 428 90 370 86Z"/>
+      <path d="M207 63L173 36 168 17 177 35 223 62 M79 55L55 43 76 47Z M398 58L412 32 426 29Z M465 96L485 94 496 101Z M116 91L90 103 104 92Z"/>
+    </svg>
+    {Array.from({ length: 32 }, (_, i) => <span key={i} className={i < 16 ? 'dust' : 'chip'} style={{
+      '--dx': ((i % 2 ? 1 : -1) * (22 + i * 17 % 31)) + '%', '--dy': -(12 + i * 29 % 70) + '%',
+      '--delay': (450 + i * 23 % 85) + 'ms',
+    } as CSSProperties} />)}
+  </span>;
+}
+
+// Separate grapheme clusters keep combining marks and emoji together. Long copy uses word-sized tubes.
+function NeonLetters({ text, start }: { text: string; start: number }) {
+  const segments = text.length > 150 ? text.split(/(\s+)/) : Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), item => item.segment);
+  return <>{segments.map((letter, i) => letter.trim() ? <span key={i} className={i % 7 === 1 ? 'tube-letter tube-weak' : 'tube-letter'}
+    style={{ '--start': start + 's', '--lag': ((i * 73 + Math.floor(i / 3) * 31) % 310) + 'ms', '--period': (4.4 + (i * 13 % 29) / 5) + 's' } as CSSProperties}>{letter}</span> : letter)}</>;
+}
+
 /** Neon: the number's tubes light one after another (owner, 15 Dec 2026), each with its own flicker; read out whole. */
 function NeonParts({ text }: { text: string }) {
   return <>{[...text].map((part, index) => <span key={index} className="round-neon-part" style={{ '--part': index } as CSSProperties}>{part}</span>)}</>;
-}
-
-/**
- * New Year's Eve (owner, 15 Dec 2026): rockets rise on a trail and burst at random heights, places and colours; each
- * rocket picks a new place, height and colour every time it goes up again, so the sky never repeats.
- */
-const FIREWORK_COLORS = ['#ff5e7a', '#f7d27a', '#6fd6ff', '#b98bff', '#7dffb0', '#ff9f43', '#ffffff'];
-const ROCKETS = 6;
-function rocketStyle(index: number, first: boolean): CSSProperties {
-  const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
-  const seconds = 2.4 + Math.random() * 1.6;
-  return { '--x': `${8 + Math.random() * 84}%`, '--h': `${52 + Math.random() * 34}%`, '--fw': pick(FIREWORK_COLORS), '--size': `${24 + Math.random() * 20}`,
-    animationDuration: `${seconds}s`, ...(first ? { animationDelay: `${index * .55 + Math.random() * .4}s` } : {}) } as CSSProperties;
-}
-function NewYearSky() {
-  const [styles, setStyles] = useState(() => Array.from({ length: ROCKETS }, (_, index) => rocketStyle(index, true)));
-  // A new place, height and colour for a rocket each time it goes up again (its speed and start stay, so it never jumps).
-  const again = (index: number) => setStyles(current => current.map((style, position) => position === index
-    ? { ...rocketStyle(index, false), animationDuration: style.animationDuration, animationDelay: style.animationDelay } : style));
-  return <>{styles.map((style, index) => <span key={index} className="round-rocket" style={style} onAnimationIteration={event => { if (event.target === event.currentTarget) again(index); }}>
-    <span className="round-rocket-trail" style={{ animationDuration: style.animationDuration, animationDelay: style.animationDelay }} />
-    <span className="round-rocket-burst" style={{ animationDuration: style.animationDuration, animationDelay: style.animationDelay }} /></span>)}</>;
 }
 
 /** A Round scene of the author's own design over its graphic's background (Make it my own keeps it): the backdrop only. */
@@ -118,20 +129,47 @@ export function RoundBackdropLayer({ graphic, preview = false }: { graphic: Roun
  * frame that flickers on. Film: an old film leader, sprocket holes down both sides, grain and a sweeping countdown circle.
  * New Year's Eve: fireworks over midnight blue with gold glitter. Christmas and Birthday are drawn scenes (round-scenes.tsx).
  */
-function RoundBackdrop({ graphic }: { graphic: RoundGraphic | 'beams' }) {
+function RoundBackdrop({ graphic, firework }: { graphic: RoundGraphic | 'beams'; firework?: ReturnType<typeof useRoundAudio> }) {
+  if (graphic === 'swamp') return <div className="round-decor" aria-hidden="true"><SwampScene /><SwampFrame /></div>;
+  if (graphic === 'jungle') return <div className="round-decor" aria-hidden="true"><JungleScene /></div>;
+  if (graphic === 'arcade') return <div className="round-decor arcade-decor" aria-hidden="true">
+    <span className="arcade-grid" />
+    <svg viewBox="0 0 39 10" className="arcade-hearts">
+      {[0, 1, 2].map(i => <path key={i} transform={`translate(${i * 14})`} style={{ '--at': (.12 + i * .16) + 's' } as CSSProperties}
+        d="M1 0H4V1H5V2H6V1H7V0H10V1H11V5H10V6H9V7H8V8H7V9H6V10H5V9H4V8H3V7H2V6H1V5H0V1H1Z" />)}
+    </svg>
+  </div>;
+  if (graphic === 'vinyl') return <div className="round-decor vinyl-deck" aria-hidden="true">
+    <span className="vinyl-record" /><span className="vinyl-arm" /></div>;
+  if (graphic === 'warp') return <div className="round-decor" aria-hidden="true">
+    <svg className="warp-field" viewBox="-800 -450 1600 900" preserveAspectRatio="xMidYMid slice">
+      {Array.from({ length: 240 }, (_, i) => {
+        const angle = i * 137.508;
+        const radius = 115 + i * 317 % 820;
+        const color = ['#89eaff', '#bbadff', '#fff', '#608cff'][i % 4];
+        return <g key={i} transform={`rotate(${angle})`} fill={color}>
+          <circle cx={radius} cy="0" r={.7 + i % 5 * .38} opacity={.35 + i % 6 * .11} />
+          <line x1={radius * .48} x2={radius} y1="0" y2="0" stroke={color} strokeWidth={1 + i % 3}
+            style={{ '--lag': `${i * 43 % 430 - 280}ms` } as CSSProperties} />
+        </g>;
+      })}
+    </svg><span className="warp-horizon" /></div>;
   if (graphic === 'spotlight') return <div className="round-decor" aria-hidden="true">
-    <span className="round-spot-beam" /><span className="round-spot-pool" /><span className="round-curtain is-left" /><span className="round-curtain is-right" /><span className="round-curtain-top" /></div>;
+    <span className="round-spot-beam" /><span className="round-spot-pool" /><VelvetCurtains /></div>;
   if (graphic === 'slam') return <div className="round-decor" aria-hidden="true">
     <span className="round-slam-stripes" /><span className="round-slam-lines" /><span className="round-slam-bars" /><span className="round-slam-ring" /><span className="round-slam-ring is-late" /><span className="round-slam-flash" /></div>;
   if (graphic === 'neon') return <div className="round-decor" aria-hidden="true"><span className="round-neon-wall" /><span className="round-neon-wash" /><span className="round-neon-wire is-left" /><span className="round-neon-wire is-right" />
     <span className="round-neon-frame" /><span className="round-neon-runner" /></div>;
   if (graphic === 'film') return <div className="round-decor" aria-hidden="true">
-    <span className="round-film-grain" /><span className="round-film-dial"><span className="round-film-sweep" /><span className="round-film-hand" /></span><span className="round-film-cross" />
+    <span className="round-film-grain" /><span className="round-film-sweep" /><span className="round-film-dial" /><span className="round-film-cross" />
     <span className="round-film-count"><span>3</span><span>2</span><span>1</span></span>
     <span className="round-film-holes is-left" /><span className="round-film-holes is-right" /><span className="round-film-frame" /><span className="round-film-scratch" /><span className="round-film-flicker" /></div>;
   if (graphic === 'christmas') return <div className="round-decor" aria-hidden="true"><ChristmasScene /></div>;
   if (graphic === 'newyear') return <div className="round-decor" aria-hidden="true">
-    <NewYearSky /><span className="round-glitter" /></div>;
+    <NewYearSky cue={firework} /></div>;
   if (graphic === 'birthday') return <div className="round-decor" aria-hidden="true"><BirthdayScene /></div>;
-  return <div className="round-card-burst" aria-hidden="true" />;
+  return <div className="round-decor beam-stage" aria-hidden="true">
+    <div className="beam-rig"><div className="beam-fan" /><div className="beam-fan is-fine" /></div>
+    <div className="beam-halo" /><span className="beam-flare" />
+  </div>;
 }

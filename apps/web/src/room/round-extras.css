@@ -1,0 +1,83 @@
+/* Warp drive. The radial trails stretch past the viewer, then the stars hold behind the title. */
+.room .round-g-warp { color: white; background: radial-gradient(ellipse at 50% 49%, #184d86, #141847 39%, #040618 74%); }
+.room .warp-field { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room .warp-field line { transform-origin: 0 0; animation: warp-flight 1.22s cubic-bezier(.58,.04,.77,.34) var(--lag) backwards; }
+@keyframes warp-flight {
+  0% { transform: scale(.03); opacity: 0; }
+  42% { opacity: 1; }
+  96% { transform: scale(2.4); opacity: .9; }
+  100% { transform: scale(3); opacity: 0; }
+}
+.room .warp-horizon { inset: 0; background: radial-gradient(ellipse 66% 4%, #fff, #85eeff88 20%, transparent 76%),
+  radial-gradient(circle, #fff 1%, #56cfff88 9%, transparent 43%); opacity: 0; animation: warp-horizon .8s ease-out .93s; }
+@keyframes warp-horizon { 0% { scale: .1; } 34% { opacity: .94; scale: 1; } 100% { scale: 1.7; opacity: 0; } }
+.room .round-g-warp .round-card-number { color: #f4ffff; text-shadow: 0 .025em #65c4ff, 0 .052em #315cbd, 0 0 .22em #59aaff;
+  animation: warp-arrive .77s cubic-bezier(.14,.86,.23,1.14) 1.12s both; }
+@keyframes warp-arrive { from { opacity: 0; transform: scale(.03); filter: blur(1.3cqi); } }
+.room .round-g-warp .round-card-kicker { color: #a4efff; animation-delay: 1.42s; }
+.room .round-g-warp .round-card-name { animation-delay: 1.59s; }
+.room .round-g-warp .round-intro-text { color: #d3efff; animation-delay: 1.72s; }
+.room .round-g-warp .warp-field line { opacity: 0; }
+
+/* Vinyl drop. A platter, pressed grooves, paper label and pivoting pickup. */
+.room .round-g-vinyl { background: linear-gradient(118deg, #ed784c, #aa342c 66%, #67222e); color: #fff7db; }
+.room .vinyl-deck { background: repeating-linear-gradient(90deg, #40161710 0 1px, transparent 1px 5px);
+  box-shadow: inset 0 0 8cqmin #380c2980; }
+.room .vinyl-record { left: 50%; top: 50%; translate: -50% -50%; width: 113cqmin; aspect-ratio: 1; border-radius: 50%;
+  border: 1.2cqmin solid #101015; box-shadow: 0 1cqmin 0 #07060c, 0 2cqmin 3cqmin #1d0608ad, 0 0 0 .65cqmin #ebbd7a;
+  background: repeating-radial-gradient(circle, transparent 0 .43cqmin, #c0c6d429 .46cqmin .52cqmin),
+    conic-gradient(from 25deg, #101018, #45404b 12%, #090a10 22%, #1a1920 44%, #494452 60%, #131218 69%, #06070d 86%, #101018);
+  animation: vinyl-spin 2.45s linear infinite; }
+.room .vinyl-record::before { content: ''; position: absolute; inset: 28%; border-radius: 50%; border: .65cqmin double #ffc676;
+  box-shadow: 0 0 0 1.7cqmin #161318, 0 0 0 2cqmin #65606a;
+  background: repeating-radial-gradient(#0000 0 1cqmin,#fff1 1.05cqmin 1.15cqmin), conic-gradient(#a32630 0 73%, #dc4a31 73% 80%, #a32630 80%); }
+.room .vinyl-record::after { content: ''; position: absolute; inset: 48.8%; border-radius: 50%; background: #e6dcb6; box-shadow: 0 .2cqmin .4cqmin #0009; }
+@keyframes vinyl-spin { to { rotate: 360deg; } }
+.room .vinyl-arm { top: 12%; right: 6%; width: 2cqmin; height: 53cqmin; border-radius: 1cqmin; transform-origin: top center;
+  background: linear-gradient(90deg,#403a40,#fdf5db 36%,#93897e 70%,#2b2729); rotate: 36deg; filter: drop-shadow(1cqmin 1.5cqmin 1cqmin #0007);
+  animation: vinyl-lower .31s cubic-bezier(.25,.68,.44,1) backwards; }
+.room .vinyl-arm::before { content: ''; position: absolute; left: 50%; translate: -50% -50%; width: 13cqmin; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(#ebe3d8 10%,#454046 12% 32%,#aaa195 34% 39%,#15151b 40% 56%,#807478 58%,#252129 62%); }
+.room .vinyl-arm::after { content: ''; position: absolute; left: 50%; bottom: -5%; translate: -50% 0; width: 5.4cqmin; height: 10cqmin;
+  background: linear-gradient(#1b1b20 75%,#f6b841 75%); border-radius: .65cqmin; rotate: 12deg; }
+@keyframes vinyl-lower { from { rotate: 0deg; } }
+.room .round-g-vinyl .round-card-number { color: #fff5ce; text-shadow: .026em .03em #151321, .05em .06em #e78b48;
+  animation: vinyl-hit .56s cubic-bezier(.12,.77,.26,1.35) .65s backwards; }
+@keyframes vinyl-hit { from { opacity: 0; transform: rotate(-24deg) scale(.1); } }
+.room .round-g-vinyl :is(.round-card-name,.round-card-kicker,.round-intro-text) { color: #fff6db; text-shadow: 0 .06em .12em #000, 0 0 .4em #160b0b; }
+.room .round-g-vinyl .round-card-kicker { animation-delay: .4s; }
+.room .round-g-vinyl .round-card-name { animation-delay: .89s; }
+.room .round-g-vinyl .round-intro-text { animation-delay: 1.13s; }
+.room .is-preview .warp-field line { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room .warp-field line { animation: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .room .round-card.is-preview .vinyl-record { animation: vinyl-spin 2.45s linear infinite !important; }
+}
+
+/* Game round: arcade cabinet scan lines, a scrolling perspective grid and pixel hearts. */
+.room .round-g-arcade { color: #fff; background: linear-gradient(#10072a, #31136b 44%, #a42583 73%, #180a36 73%); }
+.room .arcade-decor { perspective: 44cqmin; }
+.room .arcade-decor::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 3px,#08011933 3px 4px); }
+.room .arcade-grid { left: -100%; width: 300%; height: 180%; top: 73%; transform: rotateX(72deg); transform-origin: center top;
+  background: linear-gradient(#c83ee8 1.5%, transparent 1.5%),linear-gradient(90deg,#c83ee8 1.5%,transparent 1.5%);
+  background-size: 10cqmin 10cqmin; border-top: .6cqmin solid #ffbaf2; box-shadow: 0 -1cqmin 3cqmin #f038ad;
+  animation: arcade-scroll 1s linear infinite; }
+@keyframes arcade-scroll { to { background-position: 0 10cqmin; } }
+.room .arcade-hearts { position: absolute; top: 5%; left: 50%; translate: -50% 0; width: 21cqmin; overflow: visible; }
+.room .arcade-hearts path { fill: #ff386e; stroke: #360938; stroke-width: .7; paint-order: stroke; filter: drop-shadow(0 1px #ffacd6);
+  animation: arcade-heart .26s steps(4) var(--at) backwards; transform-box: fill-box; transform-origin: center; }
+@keyframes arcade-heart { from { opacity: 0; scale: 2; } }
+.room .round-g-arcade .round-card-number { font-family: 'Courier New',monospace; color: #ffec70; letter-spacing: -.05em;
+  text-shadow: 0 .025em #ff9736, 0 .055em #f33868, .035em .09em #130730; animation: arcade-load .54s steps(8) .76s backwards; }
+@keyframes arcade-load { from { clip-path: inset(50% 0); transform: scaleX(1.7); } to { clip-path: inset(0); } }
+.room .round-g-arcade .round-card-kicker { color: #70fff6; animation-delay: .46s; }
+.room .round-g-arcade .round-card-name { text-shadow: .06em .07em #280035; animation-delay: 1.22s; }
+.room .round-g-arcade .round-intro-text { color: white; text-shadow: 0 0 .2em #120427,0 .08em .12em #120427; animation-delay: 1.42s; }
+.room .is-preview .arcade-hearts path { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room .arcade-hearts path { animation: none; } }
+.room .round-g-neon .tube-letter { animation: tube-start .54s steps(1) calc(var(--start) + var(--lag)) backwards; }
+.room .round-g-neon .tube-weak { animation: tube-start .67s steps(1) calc(var(--start) + var(--lag)) backwards,
+  tube-unsteady var(--period) steps(1) calc(3.9s + var(--lag)) infinite; }
+@keyframes tube-start { 0%, 19%, 44% { opacity: .055; } 11%, 31%, 57% { opacity: .95; } 71% { opacity: .28; } 82% { opacity: 1; } }
+@keyframes tube-unsteady { 0%, 81%, 83%, 85%, 100% { opacity: 1; } 82% { opacity: .14; } 84% { opacity: .43; } }
+@media (prefers-reduced-motion: reduce) { .room .round-g-neon .tube-letter { animation: none; } }

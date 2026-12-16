@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseOption, removeForkedStyles, styleLookOf } from './helpers.js';
+import { pickLookFont, removeForkedStyles, styleLookOf } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -52,7 +52,7 @@ test('a built-in style is never changed: the first change makes a new style of y
   await expect(page.getByRole('dialog', { name: /^Change/ })).toHaveCount(0);
   const name = await forkedName(page, 'Pub quiz');
   await part(page, 'Fonts').click();
-  await chooseOption(page.getByRole('combobox', { name: 'Font', exact: true }), 'mono');
+  await pickLookFont(page, 'body', 'Typewriter');
   await expect.poll(theme).toEqual({ preset: 'pub', colors: { background: '#336699' }, font: 'mono' });
   // The new style keeps following, and the look is that style (shown under Yours, selected).
   await expect.poll(() => savedStyle(page, baseURL!, name)).toEqual({ preset: 'pub', colors: { background: '#336699' }, font: 'mono' });
@@ -68,7 +68,7 @@ test('changing your own style asks: update it or save the change as a new style;
   await styleGroup(page, 'Everyday');
   await page.getByRole('button', { name: 'Gala', exact: true }).click();
   await part(page, 'Fonts').click();
-  await chooseOption(page.getByRole('combobox', { name: 'Font', exact: true }), 'mono');
+  await pickLookFont(page, 'body', 'Typewriter');
   const name = await forkedName(page, 'Gala');
   await part(page, 'Style').click();
   const card = page.getByRole('button', { name, exact: true });
@@ -86,7 +86,7 @@ test('changing your own style asks: update it or save the change as a new style;
   await expect(card).toContainText('In use');
   await expect(page.getByText(`In use: ${name}`, { exact: true })).toBeVisible();
   await part(page, 'Fonts').click();
-  await chooseOption(page.getByRole('combobox', { name: 'Font', exact: true }), 'serif');
+  await pickLookFont(page, 'body', 'Classic serif');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(() => savedStyle(page, baseURL!, name)).toEqual({ preset: 'elegant', font: 'serif' });
   // Shown from another group, the style in use is still named, and its group is marked.
@@ -96,7 +96,7 @@ test('changing your own style asks: update it or save the change as a new style;
   await expect(page.locator('.style-group[data-current]')).toHaveAccessibleName('Yours');
   await styleGroup(page, 'Yours');
   await part(page, 'Fonts').click();
-  await chooseOption(page.getByRole('combobox', { name: 'Font for titles', exact: true }), 'slab');
+  await pickLookFont(page, 'titles', 'Slab');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(() => savedStyle(page, baseURL!, name)).toEqual({ preset: 'elegant', font: 'serif', headingFont: 'slab' });
 

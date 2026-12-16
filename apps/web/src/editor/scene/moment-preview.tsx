@@ -1,5 +1,7 @@
 import { defaultLook, pointsAtStake, sceneMediaUrl, type AnswerOption, type RoomSnapshot } from '@party/contracts';
+import { useContext } from 'react';
 import { ExplainPanel } from '../../room/explain-panel.js';
+import { StepTextEdit } from '../../room/scene-step.js';
 import { RevealTiles } from '../../room/reveal-stage.js';
 import { GalleryBoard, ResultCardBoard } from '../../room/results.js';
 import { Icon } from '../../presentation/icons.js';
@@ -9,7 +11,7 @@ import { translate } from '../../i18n/texts.js';
 import { useText } from '../../presentation/look.js';
 
 type RoomStage = NonNullable<RoomSnapshot['view']['stage']>;
-type Explain = { text?: string; points?: boolean; picture?: { id: string; kind: 'image' }; screenOnly?: boolean };
+type Explain = { heading?: string; text?: string; points?: boolean; picture?: { id: string; kind: 'image' }; screenOnly?: boolean };
 
 /** Three made-up players, as the editor's other samples (scores-preview.tsx); the first is ready, the first two right. */
 const SAMPLE = (['playerOne', 'playerTwo', 'playerThree'] as const).map((name, index) => {
@@ -24,7 +26,7 @@ const partOf = (part: { index: number; count: number } | undefined) => part ? { 
  * board (room/explain-panel.tsx, board STv_explain) with the scene's text, points and picture, and sample players ready.
  */
 export function IntroScreenPreview({ stage, gameTitle, part }: { stage: Record<string, unknown>; gameTitle: string; part?: { index: number; count: number } | undefined }) {
-  const t = useText();
+  const t = useText(); const editText = useContext(StepTextEdit);
   const explain = (stage['explain'] ?? {}) as Explain;
   const points = explain.points ? pointsAtStake(stage) : null;
   const ready = [SAMPLE[0]!.id];
@@ -36,8 +38,9 @@ export function IntroScreenPreview({ stage, gameTitle, part }: { stage: Record<s
     <div className="canvas-question-head q-screen-head q-team-head" aria-hidden="true"><p className="q-screen-chip">{questionLabel(roomStage, gameTitle)}</p>
       {!explain.screenOnly && <div className="q-screen-answered"><span className="q-screen-faces">{SAMPLE.filter(player => ready.includes(player.id)).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
         <p className="progress-line">{t('explain.ready', { count: ready.length, total: SAMPLE.length })}</p></div>}</div>
-    <div className="canvas-moment" aria-hidden="true" inert><h2 className="canvas-moment-heading">{t('explain.title')}</h2>
-      <div className="canvas-moment-body"><ExplainPanel state={sampleState} stage={roomStage} disabled send={() => {}} board /></div></div>
+    {/* The heading is the author's own when they gave one (typed here on the canvas while How it works is chosen). */}
+    <div className="canvas-moment"><h2 className="canvas-moment-heading" aria-hidden={editText ? undefined : true}>{editText ? editText('heading', explain.heading ?? t('explain.title')) : explain.heading ?? t('explain.title')}</h2>
+      <div className="canvas-moment-body" aria-hidden="true" inert><ExplainPanel state={sampleState} stage={roomStage} disabled send={() => {}} board /></div></div>
   </>;
 }
 

@@ -21,7 +21,7 @@ describe('steps before a scene', () => {
   it('show one by one, untimed and closed to answers, then the explanation, then the round', async () => {
     const f = await fixture(2, quiz({ before: { title: true, scores: true }, explain: { text: 'One try.' } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
-    expect((await view(f)).step).toEqual({ side: 'before', name: 'title', timed: true });
+    expect((await view(f)).step).toEqual({ side: 'before', name: 'title', timed: true, index: 0 });
     expect((await view(f)).sceneSteps).toEqual({ before: ['title', 'scores', 'explain'], after: [] });
     expect((await run(stageRunId)).deadlineAt).toBeNull();
     await expect(service.execute(as(f, 0), answer(f.sessionId, stageRunId))).rejects.toMatchObject({ code: 'INVALID_STATE' });
@@ -111,6 +111,37 @@ describe('steps after the reveal', () => {
   });
 });
 
+describe('steps around Pick teams (owner, 16 Dec 2026)', () => {
+  const pick = (extra: Record<string, unknown>) => two({ key: 'main', kind: 'teams', prompt: 'Pick your teams', durationMs: null, form: { split: { kind: 'count', teams: 2 }, formation: 'random' }, ...extra });
+
+  it('shows its steps before the teams are made, then the teams, then its steps after the final teams', async () => {
+    const f = await fixture(2, pick({ before: { title: true }, after: { scores: true, custom: true } }));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    expect((await view(f)).step).toMatchObject({ side: 'before', name: 'title' });
+    // Nobody changes the teams while a step shows.
+    await expect(hostCommand(f, 'teams.shuffle', { stageRunId })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await hostCommand(f, 'stage.explained', { stageRunId });
+    expect((await view(f)).step).toBeUndefined();
+    expect((await view(f)).teams?.forming).toBe(true);
+    await hostCommand(f, 'teams.confirm', { stageRunId });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ side: 'after', name: 'scores' });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ side: 'after', name: 'custom' });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).kind).toBe('info');
+  });
+
+  it('Skip steps goes to making the teams; no “who got it right” or points after it', async () => {
+    const f = await fixture(1, pick({ before: { title: true, scores: true } }));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'stage.skipSteps', { stageRunId });
+    expect((await view(f)).step).toBeUndefined();
+    expect((await view(f)).teams?.forming).toBe(true);
+    expect(() => pick({ after: { right: true } })).toThrow();
+  });
+});
+
 describe('step settings', () => {
   it('a title card and Who got it right carry their settings to the screens; `true` keeps the standard', async () => {
     const f = await fixture(1, quiz({ before: { title: { text: 'Lightning', line: 'Phones ready' } }, after: { right: { order: 'points', times: false }, leader: true } }));
@@ -124,10 +155,41 @@ describe('step settings', () => {
     expect((await view(f)).step).not.toHaveProperty('right');
   });
 
+  it('the author’s own slides play one by one, each with its own texts (owner, 16 Dec 2026: as many as wanted)', async () => {
+    const slide = (key: string, text: string) => ({ textBoxes: [{ key, text, placement: { x: 50, y: 50, width: 60 } }] });
+    const f = await fixture(1, quiz({ after: { points: true, custom: [slide('one', 'Drinks break'), true, slide('three', 'Back in 5')] } }));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'stage.close', { stageRunId });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).sceneSteps).toEqual({ before: [], after: ['points', 'custom', 'custom', 'custom'] });
+    expect((await view(f)).step).toMatchObject({ name: 'points', index: 0 });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ name: 'custom', index: 1, custom: slide('one', 'Drinks break') });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ name: 'custom', index: 2, custom: {} });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ name: 'custom', index: 3, custom: slide('three', 'Back in 5') });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).kind).toBe('info');
+  });
+
+  it('a step’s own heading, line and text boxes reach the screens on that step only (owner, 16 Dec 2026)', async () => {
+    const box = { key: 'n', text: 'Drinks on the winner!', placement: { x: 50, y: 88, width: 50 } };
+    const f = await fixture(1, quiz({ after: { points: true, leader: { heading: 'Top dog', line: 'Halfway there', textBoxes: [box] } } }));
+    const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'stage.close', { stageRunId });
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ name: 'points' });
+    expect((await view(f)).step).not.toHaveProperty('own');
+    await hostCommand(f, 'stage.advance', { stageRunId });
+    expect((await view(f)).step).toMatchObject({ name: 'leader', own: { heading: 'Top dog', line: 'Halfway there', textBoxes: [box] } });
+  });
+
   it('games saved with the switches (`true`) still load, and a setting that is not one is refused', () => {
     expect(quiz({ before: { title: true, scores: true }, after: { right: true, points: true, scores: true, leader: true } }).nodes[0]!.stages[0]!.before).toEqual({ title: true, scores: true });
     expect(() => quiz({ after: { right: { order: 'slowest' } } })).toThrow();
     expect(() => quiz({ after: { points: { order: 'fastest' } } })).toThrow();
+    expect(() => quiz({ after: { scores: { heading: 'x'.repeat(61) } } })).toThrow();
   });
 });
 

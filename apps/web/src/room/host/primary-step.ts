@@ -33,6 +33,12 @@ export function canSkip(state: RoomSnapshot | undefined, step: HostStep | null, 
  * and the editor's Game preview both use it, so the preview steps through a scene exactly as a host would.
  * `command` sends a game command for this room; it adds the ids and revision.
  */
+/**
+ * Whether a Pick teams scene has its second step, Set up: only when the teams name themselves or pick their colour
+ * (owner, 16 Dec 2026: with nothing to set up the host goes straight to the final teams).
+ */
+export const teamsSetUp = (teams: { namesBy?: string | undefined; colorsBy?: string | undefined }) => teams.namesBy === 'teams' || teams.colorsBy === 'teams';
+
 export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepTexts, command: (type: string, extra?: Record<string, unknown>) => void): HostStep | null {
   if (!state) return null;
   const { t, h, poolText, playText } = texts;
@@ -41,10 +47,12 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
   const timer = (change: Record<string, unknown>) => { if (stage) command('stage.timer', { stageRunId: stage.id, change }); };
   return state.view.status === 'LOBBY' ? (state.tryout ? null : { kind: 'start', label: t('host.start'), run: () => command('session.start') })
     : state.view.status === 'PAUSED' ? { kind: 'resume', label: t('host.resume'), run: () => command('session.resume') }
+    // Pick teams with steps before it (owner, 16 Dec 2026): Next goes through them, then the teams are made.
+    : running && stage?.status === 'ACTIVE' && stage.kind === 'teams' && stage.step?.side === 'before' && stage.explain ? { kind: 'explain', label: t('host.next'), run: () => command('stage.explained', { stageRunId: stage.id }) }
     // While teams are picked, confirming them is the host's next step (possible once anyone is in a team).
     // A Pick teams scene in three steps (owner, 15 Dec 2026): make the teams, let each team name itself, then show them.
-    : running && stage?.status === 'ACTIVE' && stage.teams?.forming && stage.kind === 'teams' && !stage.teams.naming ? { kind: 'naming', label: translate('host-room', 'teamsNameStep'), run: () => command('teams.step', { stageRunId: stage.id, step: 'naming' }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
-    : running && stage?.status === 'ACTIVE' && stage.teams?.forming && stage.kind === 'teams' ? { kind: 'teams', label: translate('host-room', 'teamsShowStep'), run: () => command('teams.confirm', { stageRunId: stage.id }) }
+    : running && stage?.status === 'ACTIVE' && stage.teams?.forming && stage.kind === 'teams' && !stage.teams.naming && teamsSetUp(stage.teams) ? { kind: 'naming', label: translate('host-room', 'teamsNameStep'), run: () => command('teams.step', { stageRunId: stage.id, step: 'naming' }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
+    : running && stage?.status === 'ACTIVE' && stage.teams?.forming && stage.kind === 'teams' ? { kind: 'teams', label: translate('host-room', 'teamsShowStep'), run: () => command('teams.confirm', { stageRunId: stage.id }), ...(stage.teams.naming ? {} : { blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }) }
     : running && stage?.status === 'ACTIVE' && stage.teams?.forming ? { kind: 'teams', label: t('host.startTeams'), run: () => command('teams.confirm', { stageRunId: stage.id }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
     // A minigame draw in one scene waits on its cards: the host draws (*Choose it myself* is next to it, host-room.tsx).
     : running && stage?.status === 'ACTIVE' && stage.minigameDraw && !stage.minigameDraw.drawn ? { kind: 'draw', label: playText('drawNow'), run: () => command('stage.draw', { stageRunId: stage.id }) }

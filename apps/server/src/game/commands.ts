@@ -675,10 +675,12 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: stage.id, decision, awards: picked, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed: [], opened: null }) } : {}) };
   }
   const forming = readForming(stage.presentation);
+  // Pick teams with steps before it (owner, 16 Dec 2026): they show first, and the teams are made once they are over.
+  const teamSteps = Boolean(forming && entry.stage.kind === 'teams' && readStep(stage.presentation)?.side === 'before');
   if (command.type.startsWith('teams.')) {
-    requireGame(stage.status === 'ACTIVE' && forming, 'INVALID_STATE');
+    requireGame(stage.status === 'ACTIVE' && forming && !teamSteps, 'INVALID_STATE');
     if (command.type === 'teams.choose' || command.type === 'teams.vote') requireGame(actor.role === 'player', 'FORBIDDEN');
-    const result = await formingCommand(tx, session.id, forming, command as { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string; step?: string }, actor.role === 'player' ? actor.playerId : null, await present(tx, session.id), stage.number);
+    const result = await formingCommand(tx, session.id, forming, command as { type: string; playerId?: string; teamIndex?: number | null; method?: 'skill'; color?: string; name?: string; pick?: string; celebration?: TeamCelebration | null; amountMilli?: string; step?: string }, actor.role === 'player' ? actor.playerId : null, await present(tx, session.id), stage.number, entry.stage.kind === 'teams');
     const { forming: _done, ...rest } = stage.presentation as Record<string, unknown>;
     if ('lineupId' in result) {
       // Confirmed: the round starts now, with its timer, for the players in a team (after its explanation, if it has one).
@@ -714,20 +716,24 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   }
   if (command.type === 'stage.skipSteps') {
     // Skip steps before the question: past the steps and How it works to the round (a minigame to its Ready moment).
-    requireGame(stage.status === 'ACTIVE' && explaining && !forming && (readStep(stage.presentation)?.side === 'before' || (!explaining.auto && explainsFirst(entry.stage))), 'INVALID_STATE');
+    requireGame(stage.status === 'ACTIVE' && explaining && (!forming || teamSteps) && (readStep(stage.presentation)?.side === 'before' || (!explaining.auto && explainsFirst(entry.stage))), 'INVALID_STATE');
     const presentation = withStep(stage.presentation, null);
+    // Pick teams: past its steps to making the teams.
+    if (teamSteps) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withoutExplain(presentation) as object } }); return { ...empty, stageRunId: stage.id }; }
     if (explaining.auto) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...timerColumns(READY_MS, session.status === 'PAUSED', now) } }); return { ...empty, stageRunId: stage.id }; }
     await startExplained(tx, { ...stage, presentation: presentation as StageRun['presentation'] }, entry.stage, session.state, now);
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.explained') {
     // The host starts the round: its timer runs from now and a minigame starts its countdown. Teams come first.
-    requireGame(stage.status === 'ACTIVE' && explaining && !forming, 'INVALID_STATE');
-    // A step before the scene: on to the next one, then to the explanation (or the Ready moment), or the round starts.
+    // Pick teams shows its steps before the teams are made (owner, 16 Dec 2026): Next goes through them, then to making the teams.
     const step = readStep(stage.presentation);
+    requireGame(stage.status === 'ACTIVE' && explaining && (!forming || teamSteps), 'INVALID_STATE');
+    // A step before the scene: on to the next one, then to the explanation (or the Ready moment), or the round starts.
     if (step?.side === 'before') {
       const following = nextStep(entry.stage, step, 'before');
       const presentation = withStep(stage.presentation, following);
+      if (teamSteps && !following) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withoutExplain(presentation) as object } }); return { ...empty, stageRunId: stage.id }; }
       if (following || (!explaining.bare && !explaining.auto)) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object } }); return { ...empty, stageRunId: stage.id }; }
       if (explaining.auto) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...timerColumns(READY_MS, session.status === 'PAUSED', now) } }); return { ...empty, stageRunId: stage.id }; }
       await startExplained(tx, { ...stage, presentation: presentation as StageRun['presentation'] }, entry.stage, session.state, now);

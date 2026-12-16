@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { RoomSnapshot, StepOwn } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
@@ -49,14 +49,16 @@ export type SceneMoment = 'title' | 'first' | 'customBefore' | 'explain' | 'ques
 export const momentOf = (side: 'before' | 'after', name: string): SceneMoment =>
   (name === 'custom' ? (side === 'before' ? 'customBefore' : 'customAfter') : side === 'before' && name === 'scores' ? 'first' : name) as SceneMoment;
 export const BEFORE_MOMENTS: SceneMoment[] = ['title', 'first', 'customBefore', 'explain'];
-export function sceneMoments(stage: Stage): { moments: SceneMoment[]; now: SceneMoment } | null {
+/** `nowAt`: where `now` is in `moments` (the author's own slides can be there more than once). */
+export function sceneMoments(stage: Stage): { moments: SceneMoment[]; now: SceneMoment; nowAt: number } | null {
   const steps = stage.sceneSteps; if (!steps) return null;
   const before = steps.before.map(name => momentOf('before', name));
   const moments: SceneMoment[] = [...before, 'question', 'reveal', ...steps.after.map(name => momentOf('after', name))];
   const step = stage.step;
   const now: SceneMoment = step ? momentOf(step.side, step.name)
     : stage.explain && !stage.explain.auto && steps.before.includes('explain') ? 'explain' : stage.revealed ? 'reveal' : 'question';
-  return { moments, now };
+  const placed = step?.index !== undefined ? (step.side === 'before' ? step.index : before.length + 2 + step.index) : -1;
+  return { moments, now, nowAt: moments[placed] === now ? placed : moments.indexOf(now) };
 }
 
 /** Round chip top left, the side with its step dots top right (board ST_parts). The dots count the steps of this side. */
@@ -65,11 +67,11 @@ export function StepChips({ stage, screen, fallback, sideOnly = false }: { stage
   const at = sceneMoments(stage); if (!at) return null;
   const before = BEFORE_MOMENTS.includes(at.now);
   const side = at.moments.filter(moment => BEFORE_MOMENTS.includes(moment) === before && moment !== 'question' && moment !== 'reveal');
-  const index = side.indexOf(at.now);
+  const index = before ? at.nowAt : at.nowAt - (at.moments.indexOf('reveal') + 1);
   const chip = roundText(stage) ?? fallback;
   const label = t(before ? 'beforeSide' : 'afterSide');
   const dots = <span className="st-dots" role="img" aria-label={t('stepOf', { number: index + 1, count: side.length })}>
-    {side.map((moment, i) => <span key={moment} className={i === index ? 'is-now' : i < index ? 'is-done' : ''} />)}</span>;
+    {side.map((moment, i) => <span key={`${moment}:${i}`} className={i === index ? 'is-now' : i < index ? 'is-done' : ''} />)}</span>;
   if (!screen) return <div className="st-phone-chips"><span className="st-ell">{chip}</span><span>{label}</span></div>;
   return <>{!sideOnly && <p className="st-chip st-round">{chip}</p>}<p className="st-chip st-side"><span>{label}</span>{dots}</p></>;
 }
@@ -172,7 +174,15 @@ export function titleLine(kind: string, input: string | undefined, timerMs: numb
   return t(kind === 'challenge' ? 'lineChallenge' : kind === 'vote' ? 'lineVote' : kind === 'collect' && input === 'text' ? 'lineWriting' : kind === 'collect' && input === 'drawing' ? 'lineDrawing' : 'lineQuiz');
 }
 
+/**
+ * The editor's canvas types a step's heading and line in place (owner, 16 Dec 2026: "On the canvas"): given, it draws
+ * each of them (`shown` is what the step shows now). Absent in the room.
+ */
+export const StepTextEdit = createContext<((part: 'heading' | 'line', shown: string) => ReactNode) | null>(null);
+
 function ScreenStep({ state, stage, step, name, t, player }: StepProps) {
+  const editText = useContext(StepTextEdit);
+  const words = (part: 'heading' | 'line', shown: string): ReactNode => editText ? editText(part, shown) : shown;
   // The author's own step is its pictures and text boxes (on the card itself); a heading for screen readers.
   if (name === 'customBefore' || name === 'customAfter') return <h2 id="step-heading" className="visually-hidden">{customHeading(step, t)}</h2>;
   if (name === 'title') {
@@ -181,12 +191,12 @@ function ScreenStep({ state, stage, step, name, t, player }: StepProps) {
       {minigame && stage.minigame ? <span className="st-cover st-pop"><GameCover game={stage.minigame.game as never} /></span>
         : <span className="st-kind st-pop"><Icon name={kindIcon(stage)} size={68} /></span>}
       {where && <span className="st-kick">{where}</span>}
-      <h2 id="step-heading" className={`st-hd st-big${big.length > 8 ? ' is-long' : ''}`}>{big}</h2>
-      <span className="st-line">{line}</span>
+      <h2 id="step-heading" className={`st-hd st-big${big.length > 8 ? ' is-long' : ''}`}>{words('heading', big)}</h2>
+      <span className="st-line">{words('line', line)}</span>
     </div>;
   }
   const own = ownOf(step);
-  const head = (kick: string, title: string) => <div className="st-head st-in"><span className="st-kick">{own.line ?? kick}</span><h2 id="step-heading" className="st-hd">{own.heading ?? title}</h2></div>;
+  const head = (kick: string, title: string) => <div className="st-head st-in"><span className="st-kick">{words('line', own.line ?? kick)}</span><h2 id="step-heading" className="st-hd">{words('heading', own.heading ?? title)}</h2></div>;
   const afterRound = stage.round ? t('afterRound', { number: stage.round.number }) : t('afterSide');
   if (name === 'first') {
     const rows = standings(state);

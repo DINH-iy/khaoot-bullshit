@@ -44,7 +44,7 @@ export function introView(stage: StageDefinition, readyIds: string[], auto = fal
 // right…) that the host moves on from. Stored in the stage run's presentation as `step: { side, index }`. A scene with
 // steps before it opens like one that explains itself (untimed, closed to answers); `explain.bare` marks one without an
 // explanation of its own, which starts as soon as its last step is over.
-const StepSchema = z.object({ step: z.object({ side: z.enum(['before', 'after']), index: z.number().int().min(0).max(8) }).strict() }).passthrough();
+const StepSchema = z.object({ step: z.object({ side: z.enum(['before', 'after']), index: z.number().int().min(0).max(16) }).strict() }).passthrough();
 export type SceneStep = { side: 'before' | 'after'; index: number };
 export function readStep(presentation: unknown): SceneStep | null {
   const parsed = StepSchema.safeParse(presentation); return parsed.success ? parsed.data.step : null;

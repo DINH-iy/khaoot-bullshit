@@ -38,9 +38,9 @@ export function BirthdayScene() {
   const strings: [Point, Point, Point][] = [[[-30, 18], [250, 190], [560, -6]], [[1470, 18], [1190, 190], [880, -6]]];
   const confetti = Array.from({ length: 46 }, (_, index) => ({ x: random() * W, y: random() * H, w: 7 + random() * 7, h: 12 + random() * 8, turn: random() * 360,
     color: PARTY[index % PARTY.length]!, round: random() < .3, seconds: 7 + random() * 6, at: random() }));
-  // Balloons float up from below the screen and off the top, each at its own speed (owner, 15 Dec 2026); spread over the
-  // width, part-way up already so the screen is never empty. Still where reduced motion asks.
-  const balloons = Array.from({ length: 12 }, (_, index) => ({ x: 70 + ((index * 467) % 12) * 108 + random() * 40, y: 120 + random() * 600, color: PARTY[index % PARTY.length]!,
+  // Balloons float up from below the screen and off the top, each at its own speed (owner, 15 Dec 2026); kept near the
+  // edges, part-way up already so the screen is never empty. Still where reduced motion asks.
+  const balloons = Array.from({ length: 10 }, (_, index) => ({ x: (index % 2 ? 1160 : 35) + Math.floor(index / 2) * 58 + random() * 25, y: 120 + random() * 600, color: PARTY[index % PARTY.length]!,
     s: .62 + random() * .4, seconds: 11 + random() * 7, at: random() }));
   return <Scene className="is-birthday">
     <defs>
@@ -70,6 +70,7 @@ export function BirthdayScene() {
         <ellipse rx="50" ry="62" fill={balloon.color} /><ellipse rx="50" ry="62" fill="url(#bd-gloss)" />
         <path d="M-7 60L7 60L4 70L-4 70Z" fill={balloon.color} /><ellipse cx="18" cy="16" rx="30" ry="40" fill="#000" opacity=".1" />
       </g></g></g>)}
+    <GiftBurst />
   </Scene>;
 }
 
@@ -84,6 +85,9 @@ function Pine({ x, y, size, star = false }: { x: number; y: number; size: number
     {/* Snow on the tiers. */}
     <path d={`M${x - size * .2} ${y - size * .64}Q${x} ${y - size * .58} ${x + size * .2} ${y - size * .64}`} stroke="#fff" strokeOpacity=".85" strokeWidth={size * .03} fill="none" strokeLinecap="round" />
     <path d={`M${x - size * .3} ${y - size * .36}Q${x} ${y - size * .3} ${x + size * .3} ${y - size * .36}`} stroke="#fff" strokeOpacity=".8" strokeWidth={size * .03} fill="none" strokeLinecap="round" />
+    {star && Array.from({ length: 14 }, (_, i) => <circle key={i} className="round-scene-bulb"
+      cx={x + Math.sin(i * 2.4) * size * (.09 + .018 * i)} cy={y - size * (.76 - i * .046)}
+      r={size * .023} fill={BULBS[i % BULBS.length]} style={{ animationDelay: -i * .27 + 's' }} />)}
     {star && <path className="round-scene-twinkle" d={`M${x} ${y - size - 22}l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2Z`} fill="#ffd45e" />}
   </g>;
 }
@@ -100,21 +104,87 @@ export function ChristmasScene() {
       <filter id="xm-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" /></filter>
     </defs>
     <rect width={W} height={H} fill="url(#xm-sky)" /><rect width={W} height={H} fill="url(#xm-moonlight)" />
+    <WinterVillage />
     {/* Snowy hills and pines, low and to the sides so the texts stay clear. */}
     <path d="M0 655Q220 585 470 700Q720 795 980 712Q1200 640 1440 648V810H0Z" fill="url(#xm-snow-back)" />
     <Pine x={110} y={700} size={190} star /><Pine x={240} y={712} size={130} /><Pine x={1330} y={690} size={200} star /><Pine x={1205} y={708} size={128} /><Pine x={1110} y={722} size={92} />
     <path d="M0 742Q300 700 620 778Q900 820 1180 748Q1320 715 1440 728V810H0Z" fill="url(#xm-snow-front)" />
     <g className="round-scene-fall">{flakes.map((flake, index) => <g key={index} className="round-scene-faller" style={fall(flake.y, flake.seconds, flake.at)}>
       <circle className="round-scene-drift" cx={flake.x} cy={flake.y} r={flake.r} fill="#fff" opacity={flake.o} style={{ animationDuration: `${flake.drift}s`, animationDelay: `${-flake.at * flake.drift}s` }} /></g>)}</g>
+    <ChristmasStar />
     {swags.map(([a, c, b], side) => <g key={side}>
       <path d={curve(a, c, b)} fill="none" stroke="#1b2a1f" strokeWidth="3" />
       {Array.from({ length: 12 }, (_, index) => { const at = along(a, c, b, (index + 1) / 13); const color = BULBS[(index + side * 3) % BULBS.length]!;
         return <g key={index} transform={`translate(${at.x} ${at.y}) rotate(${at.angle})`}>
+          <g className="winter-bulb" style={{ '--on': (.08 + (side * 12 + index) * .029) + 's' } as CSSProperties}>
           <g className="round-scene-bulb" style={{ animationDelay: `${-((index * 7 + side * 3) % 10) * .23}s` }}>
             <circle cy="24" r="17" fill={color} opacity=".55" filter="url(#xm-glow)" />
             <rect x="-5" y="1" width="10" height="9" rx="2" fill="#2f3b33" />
             <path d="M0 9C9 9 11 22 9 29C7 36 3 40 0 40C-3 40-7 36-9 29C-11 22-9 9 0 9Z" fill={color} />
-            <ellipse cx="-3" cy="20" rx="2.5" ry="6" fill="#fff" opacity=".55" /></g></g>; })}
+            <ellipse cx="-3" cy="20" rx="2.5" ry="6" fill="#fff" opacity=".55" /></g></g></g>; })}
     </g>)}
   </Scene>;
+}
+
+/** A wrapped parcel shakes on the first three notes and scatters paper on the downbeat. */
+function GiftBurst() {
+  const random = seeded(91);
+  return <g className="birthday-opening">
+    <g transform="translate(720 390)">
+      <g className="gift-box">
+        <rect x="-114" y="-49" width="228" height="166" rx="12" fill="#db326d" />
+        <path d="M-112 -42H112V-12H-112Z" fill="#9b2252" />
+        <rect x="-23" y="-49" width="46" height="166" fill="#ffd158" />
+        <g className="gift-lid">
+          <rect x="-128" y="-87" width="256" height="58" rx="10" fill="#ff6384" />
+          <path d="M-23 -87H23V-29H-23Z" fill="#ffe684" />
+          <path d="M0 -87C-147 -89 -75 -209 0 -87C76 -209 147 -89 0 -87Z" fill="none" stroke="#ffd04d" strokeWidth="19" />
+          <circle cy="-96" r="20" fill="#fff1a7" />
+        </g>
+      </g>
+      {Array.from({ length: 92 }, (_, i) => {
+        const direction = i % 2 ? 1 : -1;
+        const x = direction * (120 + random() * 690);
+        const y = -100 - random() * 420;
+        return <g key={i} className="gift-paper" style={{ '--x': x + 'px', '--peak': y + 'px',
+          '--duration': 1.17 + random() * 1.28 + 's', '--spin': direction * (210 + random() * 620) + 'deg' } as CSSProperties}>
+          <rect x="-6" y="-12" width="12" height={10 + random() * 23} rx="2" fill={PARTY[i % PARTY.length]} />
+        </g>;
+      })}
+    </g>
+  </g>;
+}
+
+function WinterVillage() {
+  return <>
+    <path d="M0 537L175 362L367 559L476 488L690 671L972 525L1108 579L1287 392L1440 515V810H0Z" fill="#274678" />
+    <path d="M68 469L175 362L279 469L216 442L194 462L161 419L135 453L124 439Z M1190 494L1287 392L1394 478L1325 455L1310 467L1273 438L1243 478L1236 465Z" fill="#98b9ea" />
+    {[272, 1147].map((x, i) => <g key={x} transform={`translate(${x} ${i ? 684 : 660}) scale(${i ? .84 : 1})`}>
+      <rect x="-65" y="-68" width="130" height="94" fill="#663949" />
+      <path d="M-65 -66L0 -130L65 -66Z" fill="#8d4a47" />
+      <path d="M-80 -59L0 -135L80 -59" fill="none" stroke="#d7eaff" strokeWidth="17" strokeLinecap="round" />
+      <rect x="-12" y="-33" width="24" height="56" fill="#402337" />
+      {[-42, 42].map(offset => <g key={offset} transform={`translate(${offset} -31)`} className="cabin-light">
+        <circle r="33" fill="#ffaf36" opacity=".34" filter="url(#xm-glow)" />
+        <rect x="-12" y="-16" width="24" height="32" fill="#ffdd81" />
+        <path d="M0 -16V16M-12 0H12" stroke="#98532f" strokeWidth="3" />
+      </g>)}
+    </g>)}
+  </>;
+}
+
+function ChristmasStar() {
+  return <g className="winter-opening">
+    <g className="winter-comet">
+      <path d="M0 0Q-130 -10 -334 94Q-140 -36 0 -9Z" fill="#fff1ad" opacity=".76" />
+      <circle r="31" fill="#ffbf3e" opacity=".7" filter="url(#xm-glow)" />
+      <path d="M0 -42L9 -10L39 0L9 10L0 42L-9 10L-39 0L-9 -10Z" fill="#fff8d4" />
+    </g>
+    <g transform="translate(720 362)">
+      {Array.from({ length: 38 }, (_, i) => <g key={i} transform={`rotate(${i * 137.5})`}>
+        <path className="winter-spark" style={{ '--reach': 142 + i * 47 % 288 + 'px', '--wait': 1.16 + (i % 6) * .022 + 's' } as CSSProperties}
+          d="M0 -12L3 -3L12 0L3 3L0 12L-3 3L-12 0L-3 -3Z" fill={i % 3 ? '#ffdc7f' : '#fff'} />
+      </g>)}
+    </g>
+  </g>;
 }

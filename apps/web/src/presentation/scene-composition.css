@@ -109,3 +109,13 @@
 .room-player .composition-media:has(.stage-media.image) { --composition-width: var(--preset-width); }
 .room-player .scene-composition .stage-media.image { rotate: none; }
 .room-player .scene-composition[data-image-width] .stage-media.image:not(.cropped) img { max-height: var(--composition-height); }
+
+/*
+ * Small text also dresses the room's chips, labels and timers (owner, 16 Dec 2026: the kinds of text change every
+ * text of their kind). Each part is switched on by a class only when the look changes it (presentation/look.tsx
+ * themeClass), so a look that leaves Small text alone shows these exactly as before.
+ */
+:is(.room.ks-small, .ks-small .room) :is(.q-screen-chip, .q-head-label, .q-head-time, .q-screen-answered .progress-line, .q-ring-face) { --r-scale: calc(var(--r-scale-base, 1) * var(--type-small-scale, 1)); --qf: calc(var(--qu, 1px) * var(--r-scale)); }
+:is(.room.kf-small, .kf-small .room) :is(.q-screen-chip, .q-head-label, .q-head-time, .q-screen-answered .progress-line, .q-ring-face) { font-family: var(--type-small-font); }
+:is(.room.kc-small, .kc-small .room) :is(.q-screen-chip, .q-head-label, .q-head-time, .q-screen-answered .progress-line, .q-ring-face) { color: var(--type-small-color); }
+:is(.room.kw-small, .kw-small .room) :is(.q-screen-chip, .q-head-label, .q-head-time, .q-screen-answered .progress-line, .q-ring-face) { font-weight: var(--type-small-weight); }

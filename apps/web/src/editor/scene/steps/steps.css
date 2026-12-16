@@ -150,7 +150,9 @@
 .step-results-text > textarea { flex: 1; min-width: 0; }
 
 /* The author's own step: Add text and Add a picture side by side (owner, 16 Dec 2026). */
-.step-custom-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.step-custom-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.step-custom-add > .field-title { grid-column: 1 / -1; margin: 4px 0 0; }
+.editor .step-custom-add > button { justify-content: center; margin: 0; }
 
 /* ===== The scene bar under the canvas (boards SceneBarBoard, SceneBarOverflow; owner, 16 Dec 2026) ===== */
 .stepbar { --step-before: light-dark(#6d4fe0, #9f8bff); --step-after: light-dark(#db2777, #f472b6); --step-before-text: light-dark(#5638c9, #b9a8ff); --step-after-text: light-dark(#be185d, #f9a8d4);
@@ -230,6 +232,8 @@
 .stepbar-scene-name + .stepbar-phases { border-left: 1px solid #3f3f46; }
 .stepbar .stepbar-phase { display: flex; align-items: center; gap: 5px; height: 100%; min-height: 0; padding: 0 9px; border: 0; border-radius: 8px; background: none; color: #fafafa; font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; }
 .stepbar .stepbar-phase[aria-pressed="true"] { background: #3f3f46; }
+.stepbar .stepbar-phase[data-skipped] { color: #71717a; font-weight: 500; }
+.stepbar .stepbar-phase[data-skipped][aria-pressed="true"] { color: #d4d4d8; }
 .stepbar .stepbar-phase:hover:not(:disabled) { background: #27272a; }
 .stepbar .stepbar-phase[aria-pressed="true"]:hover { background: #3f3f46; }
 .stepbar .stepbar-phase:disabled { color: #71717a; cursor: default; }
@@ -324,3 +328,15 @@
 @container stepbar (width < 1400px) { .stepbar-row[data-stack="1400"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1400"] > .is-chip { display: flex; } .stepbar-row[data-stack="1400"] .stepbar-scene-name, .stepbar-row[data-stack="1400"] .stepbar-note, .stepbar-row[data-stack="1400"] .stepbar-scene > .stepbar-label { display: none; } }
 @container stepbar (width < 1450px) { .stepbar-row[data-stack="1450"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1450"] > .is-chip { display: flex; } .stepbar-row[data-stack="1450"] .stepbar-scene-name, .stepbar-row[data-stack="1450"] .stepbar-note, .stepbar-row[data-stack="1450"] .stepbar-scene > .stepbar-label { display: none; } }
 @container stepbar (width < 1500px) { .stepbar-row[data-stack="1500"] > :is(.is-full, .is-stack) { display: none; } .stepbar-row[data-stack="1500"] > .is-chip { display: flex; } .stepbar-row[data-stack="1500"] .stepbar-scene-name, .stepbar-row[data-stack="1500"] .stepbar-note, .stepbar-row[data-stack="1500"] .stepbar-scene > .stepbar-label { display: none; } }
+
+/* A chosen step on the canvas (owner, 16 Dec 2026: "Texts + own boxes", "On the canvas"): the step as the room draws it
+   under the canvas's own boxes and pictures; its heading and small line are typed in place. */
+.canvas-step-under { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.canvas-step-under > .tv-screen { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; }
+.tv-screen:has(> .canvas-step-under) > :is(.scene-slide-text-layer, .scene-slide-image-layer, .scene-slide-images) { z-index: 2; }
+.step-words { pointer-events: auto; cursor: text; border-radius: 6px; outline: 2px dashed transparent; outline-offset: 4px; transition: outline-color .12s ease-out; }
+.step-words:hover { outline-color: color-mix(in srgb, #8B74FF 70%, transparent); }
+.step-words:focus { outline: 2px solid #8B74FF; }
+.step-words:empty::before { content: '\200b'; }
+.team-phase-none { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 12px; }
+.team-phase-none > svg { flex: none; margin-top: 2px; }

@@ -26,7 +26,7 @@ export function DrawingFields({ stage, onChange }: { stage: Stage; onChange: (ne
       <p className="doodle-card-head"><span className="doodle-card-icon" aria-hidden="true"><Icon name="brush" size={16} /></span><strong>{p('doodleTitle')}</strong></p>
       <p className="doodle-card-text">{p('doodleText')}</p>
       {editing ? <div className="doodle-editor"><DrawingPad value={doodle} onChange={setDoodle} maxStrokes={60} label={t('doodleLabel')} />
-        <div className="actions"><button type="button" className="small-button" onClick={() => { const { start: _start, ...rest } = input; setInput(doodle.strokes.length ? { ...rest, start: doodle } : rest, 'start'); setEditing(false); }}>{t('useDoodle')}</button>
+        <div className="actions"><button type="button" className="small-button primary" onClick={() => { const { start: _start, ...rest } = input; setInput(doodle.strokes.length ? { ...rest, start: doodle } : rest, 'start'); setEditing(false); }}>{t('useDoodle')}</button>
           <button type="button" className="small-button" onClick={() => { setDoodle(input.start ?? emptyDrawing()); setEditing(false); }}>{t('cancel')}</button></div></div>
         : <>{input.start && <div className="doodle-preview"><DrawingView drawings={[input.start]} label={t('doodleLabel')} /></div>}
           <div className="actions"><button type="button" className="small-button doodle-card-action" onClick={() => setEditing(true)}>{t(input.start ? 'changeDoodle' : 'drawDoodle')}</button>

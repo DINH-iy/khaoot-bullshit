@@ -7,8 +7,8 @@ if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E
 // The round graphics (owner, 13 and 14 Dec 2026): besides the turning beams, Spotlight & curtain, Number slam, Neon sign,
 // Film countdown, Christmas, New Year's Eve and Birthday. Each is picked in the Round scene's Design tab and plays on the shared screen. GRAPHIC_SHOTS=<folder> saves
 // a picture of each, mid-way and at rest.
-const graphics = ['beams', 'spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday'] as const;
-const names = { beams: 'Beams', spotlight: 'Spotlight & curtain', slam: 'Number slam', neon: 'Neon sign', film: 'Film countdown', christmas: 'Christmas', newyear: 'New Year’s Eve', birthday: 'Birthday' } as const;
+const graphics = ['beams', 'spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday', 'warp', 'vinyl', 'arcade', 'jungle', 'swamp'] as const;
+const names = { beams: 'Beams', spotlight: 'Spotlight & curtain', slam: 'Number slam', neon: 'Neon sign', film: 'Film countdown', christmas: 'Christmas', newyear: 'New Year’s Eve', birthday: 'Birthday', warp: 'Warp drive', vinyl: 'Vinyl drop', arcade: 'Game round', jungle: 'Jungle', swamp: 'Shrek’s swamp' } as const;
 
 test('each round graphic plays on the shared screen and is picked in the editor', async ({ page: host, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The host and the shared screen are separate contexts.');
@@ -25,7 +25,7 @@ test('each round graphic plays on the shared screen and is picked in the editor'
   const sceneTabs = host.getByRole('tablist', { name: 'Settings for this scene' });
   await sceneTabs.getByRole('tab', { name: 'Design' }).click();
   const pick = host.getByRole('group', { name: 'Graphic' });
-  await expect(pick.getByRole('button')).toHaveCount(8);
+  await expect(pick.getByRole('button')).toHaveCount(graphics.length);
   await expect(pick.getByRole('button', { name: /^Beams/ })).toHaveAttribute('aria-pressed', 'true');
   await pick.getByRole('button', { name: /^Film countdown/ }).click();
   await expect(host.locator('.tv-screen .round-intro.round-g-film')).toBeVisible();

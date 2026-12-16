@@ -105,18 +105,18 @@
 .room .team-board .tb-bench > p { margin: 0; color: var(--r-muted); }
 
 /* Shared screen: three across, a colour band on top, every member as a chip (STv_teams). */
-.room.q-screen .team-board { flex: 1; justify-content: center; gap: calc(20 * var(--qu)); }
-.room.q-screen .team-board .tb-hint { display: none; }
-.room.q-screen .team-board .tb-cards { display: grid; grid-template-columns: repeat(min(var(--teams, 3), 4), minmax(0, 1fr)); gap: calc(20 * var(--qu)); }
-.room.q-screen .team-board .tb-card { gap: calc(14 * var(--qu)); padding: calc(24 * var(--qu)); border-radius: min(calc(26 * var(--qu)), var(--r-radius)); box-shadow: inset 0 calc(6 * var(--qu)) 0 var(--team); }
-.room.q-screen .team-board .tb-head { align-items: baseline; }
-.room.q-screen .team-board .tb-dot { display: none; }
-.room.q-screen .team-board .tb-name { font-size: calc(30 * var(--qf)); }
-.room.q-screen .team-board .tb-count { font-size: calc(20 * var(--qf)); }
-.room.q-screen .team-board .tb-chips { gap: calc(8 * var(--qu)); }
-.room.q-screen .team-board .tb-chips > li { height: calc(40 * var(--qu)); padding: 0 calc(14 * var(--qu)) 0 calc(5 * var(--qu)); font-size: calc(17 * var(--qf)); }
-.room.q-screen .team-board .tb-chips > li > .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; }
-.room.q-screen .team-board :is(.tb-names, .tb-bench > p) { font-size: calc(19 * var(--qf)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board { flex: 1; justify-content: center; gap: calc(20 * var(--qu)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-hint { display: none; }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards { display: grid; grid-template-columns: repeat(min(var(--teams, 3), 4), minmax(0, 1fr)); gap: calc(20 * var(--qu)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-card { gap: calc(14 * var(--qu)); padding: calc(24 * var(--qu)); border-radius: min(calc(26 * var(--qu)), var(--r-radius)); box-shadow: inset 0 calc(6 * var(--qu)) 0 var(--team); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-head { align-items: baseline; }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-dot { display: none; }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-name { font-size: calc(30 * var(--qf)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-count { font-size: calc(20 * var(--qf)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-chips { gap: calc(8 * var(--qu)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-chips > li { height: calc(40 * var(--qu)); padding: 0 calc(14 * var(--qu)) 0 calc(5 * var(--qu)); font-size: calc(17 * var(--qf)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-chips > li > .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board :is(.tb-names, .tb-bench > p) { font-size: calc(19 * var(--qf)); }
 .room.q-screen .q-team-head + * { margin-top: 0; }
 
 /* ── Duel while bets are open (SPhone_duel, SPhone_duelist, STv_duel) ─────────────────────────────────────────── */
@@ -260,10 +260,10 @@
 
 /* The team board's own title (the scene's heading is only for screen readers here): board STv_teams, SPhone_teams. */
 .room .team-board .tb-title { margin: 0; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; color: var(--r-text); }
-.room.q-screen .team-board .tb-title { text-align: center; font-size: calc(56 * var(--qf)); letter-spacing: -.01em; }
-.room.q-screen .team-board { justify-content: flex-start; padding-top: calc(10 * var(--qu)); }
-.room.q-screen .team-board .tb-cards { margin-top: auto; }
-.room.q-screen .team-board .tb-cards + * , .room.q-screen .team-board .tb-cards:last-child { margin-bottom: auto; }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-title { text-align: center; font-size: calc(56 * var(--qf)); letter-spacing: -.01em; }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board { justify-content: flex-start; padding-top: calc(10 * var(--qu)); }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards { margin-top: auto; }
+:is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards + * , :is(.room.q-screen, .scene-canvas .tv-screen[data-teams]) .team-board .tb-cards:last-child { margin-bottom: auto; }
 
 /* A phone picking its team: each team one big tile in its colour, like the answer tiles. */
 .room .team-board.is-phone { flex: 1; min-height: 0; gap: 14px; }
@@ -324,5 +324,6 @@
 .team-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
 .team-steps > li { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--ui-accent-soft, rgba(127, 127, 127, 0.12)); color: var(--ui-muted, inherit); }
 .team-steps > li[aria-current='step'] { background: var(--ui-accent, #6d4aff); color: var(--ui-on-accent, #fff); }
+.team-steps > li[data-skipped] { border: 1px dashed currentColor; background: transparent; text-decoration: line-through; }
 .team-steps > li[data-done] { opacity: 0.7; }
 .team-step-back { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 10px; font-size: 0.85rem; }

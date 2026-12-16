@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
-test('teams name themselves on their phones while teams are made, and the host can rename them', async ({ page: host, browser, baseURL }) => {
+test('teams name themselves on their phones once the teams are made, and the host can rename them', async ({ page: host, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The host and phone are separate contexts.');
   test.setTimeout(60_000);
   await host.goto(`${baseURL}/?host=1#owner=${token}`);
@@ -32,6 +32,8 @@ test('teams name themselves on their phones while teams are made, and the host c
 
     // Ada joins Red and types the team's name; the host sees it.
     await phone.getByRole('button', { name: /Red/ }).first().click();
+    // Names are typed in the scene's second step, Set up (owner, 16 Dec 2026).
+    await host.getByRole('button', { name: 'Next: name the teams' }).click();
     const ours = phone.getByLabel('Your team’s name');
     await ours.fill('Sharks'); await ours.press('Enter');
     await expect(host.getByLabel('Name of team Sharks')).toHaveValue('Sharks');
@@ -40,7 +42,9 @@ test('teams name themselves on their phones while teams are made, and the host c
     // The host renames Blue.
     const blue = host.getByLabel('Name of team Blue');
     await blue.fill('Jets'); await blue.press('Enter');
-    await expect(phone.getByText('Jets', { exact: true })).toBeVisible();
+    await expect(host.getByLabel('Name of team Jets')).toHaveValue('Jets');
+    // Set up shows each phone its own team only: Ada still sees Sharks.
+    await expect(phone.getByText('Sharks', { exact: true }).first()).toBeVisible();
     await host.screenshot({ path: test.info().outputPath('host-names.png') });
   } finally {
     await phoneContext.close();

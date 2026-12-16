@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AFTER_STEPS, BEFORE_STEPS, TitleStepSchema, RightStepSchema, ROUND_GRAPHICS, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, EVENT_CUE_MOMENTS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema, LEGACY_THEME_FIELDS } from '@party/contracts';
+import { AFTER_STEPS, BEFORE_STEPS, TitleStepSchema, StepOwnSchema, RightStepSchema, ROUND_GRAPHICS, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, EVENT_CUE_MOMENTS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema, LEGACY_THEME_FIELDS } from '@party/contracts';
 
 // The instructions the app copies for an AI ("Copy instructions for an AI") must know every
 // feature an author can use, or AI-made games silently miss them. When a feature is added,
@@ -60,7 +60,7 @@ describe('the instructions for an AI know every feature', () => {
   it('the steps before a scene and after its reveal', () => {
     expect(missing(['before', 'after', ...BEFORE_STEPS, ...AFTER_STEPS])).toEqual([]);
     // Each step's own settings (board ST_editor): a new one fails here until the instructions name it.
-    expect(missing([...Object.keys(TitleStepSchema.shape), ...Object.keys(RightStepSchema.shape)])).toEqual([]);
+    expect(missing([...Object.keys(TitleStepSchema.shape), ...Object.keys(RightStepSchema.shape), ...Object.keys(StepOwnSchema.shape)])).toEqual([]);
   });
   it('a scene\'s own intro and results screens', () => {
     expect(missing(['screens', 'intro', 'results', 'graphic', 'background2', 'beams', ...ROUND_GRAPHICS])).toEqual([]);

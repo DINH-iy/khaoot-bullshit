@@ -1,6 +1,6 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Icon } from '../controls/icons.js';
-import { answerMark, type Moment } from '@party/contracts';
+import { answerMark, type Moment, type TextType } from '@party/contracts';
 import { play, useLook } from '../../presentation/look.js';
 import type { Definition, Stage } from '../model.js';
 import type { Scope } from './layer.js';
@@ -34,13 +34,14 @@ function sampleStage(definition: Definition, scope: Scope): { prompt: string; op
 const VIEW_ONLY_CANVAS = { readOnly: true, edit: () => {}, selectText: () => {}, selectedText: undefined, selectedImage: undefined, selectImage: () => {}, selectedAnswer: undefined, selectAnswer: () => {}, selectedMedia: false, selectMedia: () => {}, editMedia: () => {} };
 
 /** The shared screen and a phone, drawn with the real room styles and the chosen look. */
-export function LookPreview({ definition, scope, style, className, shownScene, ownLook, scenePicker, sceneLabel }: { definition: Definition; scope: Scope; style: CSSProperties; className: string; shownScene?: { nodeKey: string; stageIndex: number } | undefined; scenePicker?: ReactNode; sceneLabel?: (nodeKey: string, stageIndex: number) => string;
+export function LookPreview({ definition, scope, style, className, shownScene, ownLook, scenePicker, sceneLabel, markKind = null }: { definition: Definition;
+  /** Fonts: the kind of text whose card is open; the stage outlines that text, with a label (board LookDesktopFonts). */ markKind?: TextType | null; scope: Scope; style: CSSProperties; className: string; shownScene?: { nodeKey: string; stageIndex: number } | undefined; scenePicker?: ReactNode; sceneLabel?: (nodeKey: string, stageIndex: number) => string;
   ownLook?: { edit: (nodeKey: string, stageIndex: number) => void; follow: (nodeKey: string, stageIndex: number) => void } | undefined }) {
   // “This scene” first: the scene being styled (or the one selected in the editor, or the first), as it really looks.
   const look = useLook(); const t = look.text; const [shown, setShown] = useState<Moment_>('scene'); const [device, setDevice] = useState<'tv' | 'phone'>('tv');
   const sceneNode = definition.nodes.find(node => node.key === shownScene?.nodeKey) ?? definition.nodes.find(node => node.key === definition.startNodeKey) ?? definition.nodes[0];
   const sceneIndex = shownScene && sceneNode?.key === shownScene.nodeKey ? Math.min(shownScene.stageIndex, sceneNode.stages.length - 1) : 0;
-  const tvRef = useRef<HTMLDivElement>(null); const phoneRef = useRef<HTMLDivElement>(null);
+  const tvRef = useRef<HTMLDivElement>(null); const phoneRef = useRef<HTMLDivElement>(null); const stageRef = useRef<HTMLDivElement>(null);
   const sample = sampleStage(definition, scope);
   // The Question moment: the scene shown when it is a question, else the game's first question, as the Scene tab draws it.
   const isQuestion = (stage: Stage | undefined) => (stage?.['input'] as { kind?: string } | undefined)?.kind === 'choice';
@@ -66,7 +67,8 @@ export function LookPreview({ definition, scope, style, className, shownScene, o
       {ownLook && <div className="actions"><button type="button" className="small-button" onClick={() => ownLook.edit(sceneNode.key, sceneIndex)}>{tx('editSceneLook')}</button>
         <button type="button" className="small-button" onClick={() => ownLook.follow(sceneNode.key, sceneIndex)}>{tx('useGameLook')}</button></div>}
     </div>}
-    <div className="look-stage">
+    <div ref={stageRef} className="look-stage" data-mark-kind={markKind ?? undefined}>
+    {markKind && <KindLabel stage={stageRef} kind={markKind} key={`${markKind}:${device}:${shown}`} />}
     {shown === 'scene' || (shown === 'question' && questionScene) ? <div ref={tvRef} className="look-scene">{shownNode ? <ScenePreview key={`${shownNode.node.key}:${shownNode.index}:${device}:${shown}`} definition={definition} node={shownNode.node} index={shownNode.index} device={device === 'tv' ? 'sharedScreen' : 'phone'}
       canvas={device === 'tv' ? VIEW_ONLY_CANVAS : undefined} /> : <p className="hint">{tx('sceneFallback')}</p>}</div>
     : shown !== 'join' && shown !== 'question' ? <div ref={device === 'tv' ? tvRef : phoneRef} className="look-devices">
@@ -96,4 +98,31 @@ export function LookPreview({ definition, scope, style, className, shownScene, o
       <div className="segmented look-moments">{order.map(key => <button key={key} type="button" aria-pressed={shown === key} onClick={() => replay(key)}>{tx(MOMENTS_SHOWN[key])}</button>)}</div>
     </div>
   </div>;
+}
+
+/** Where each kind of text shows on the stage (scene-composition.css): slide texts of that size, and for small text the room's chips, labels and timers. */
+export const KIND_SELECTORS: Record<TextType, string> = {
+  heading: '.scene-text-heading:not(textarea)',
+  body: '.scene-text-body:not(textarea)',
+  small: '.scene-text-small:not(textarea), .q-screen-chip, .q-head-label, .q-head-time, .q-screen-answered .progress-line, .q-ring-face',
+};
+const KIND_NAMES = { heading: 'typeHeading', body: 'typeBody', small: 'typeSmall' } as const;
+
+/** The label over the first text of the open kind; the outlines themselves are CSS (look.css, data-mark-kind). */
+function KindLabel({ stage, kind }: { stage: RefObject<HTMLDivElement | null>; kind: TextType }) {
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+  useEffect(() => {
+    const box = stage.current; if (!box) return undefined;
+    const measure = () => {
+      const first = [...box.querySelectorAll<HTMLElement>(KIND_SELECTORS[kind])].find(element => element.getBoundingClientRect().width > 0);
+      if (!first) { setPlace(null); return; }
+      const outer = box.getBoundingClientRect(); const inner = first.getBoundingClientRect();
+      setPlace({ left: Math.max(0, inner.left - outer.left - 4), top: Math.max(0, inner.top - outer.top - 26) });
+    };
+    measure();
+    const observer = new ResizeObserver(measure); observer.observe(box);
+    const later = window.setTimeout(measure, 400);
+    return () => { observer.disconnect(); window.clearTimeout(later); };
+  }, [stage, kind]);
+  return place ? <span className="look-kind-mark" style={place} aria-hidden="true">{translate('editor-look', KIND_NAMES[kind])}</span> : null;
 }

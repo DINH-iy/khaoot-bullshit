@@ -881,3 +881,24 @@
 .canvas-sample-doodle { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .canvas-sample-upload { display: grid; place-items: center; width: 100%; height: 100%; background: color-mix(in srgb, var(--r-accent, #8B74FF) 14%, #fff); color: color-mix(in srgb, var(--r-accent, #8B74FF) 70%, #18181b); }
 .canvas-sample-upload svg { width: 26%; height: auto; }
+
+/* The doodle drawn in the editor (owner, 16 Dec 2026: even spacing): colours, then the sizes with the eraser in one
+   row of equal tiles, then Undo and Start over side by side, then Use this doodle and Cancel side by side. */
+.scene-props .doodle-editor { display: grid; gap: 12px; }
+.scene-props .doodle-editor .drawing-tools { gap: 12px; }
+.scene-props .doodle-editor .drawing-colors { gap: 8px; padding: 2px; }
+.scene-props .doodle-editor .drawing-colors button[aria-checked=true] { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.scene-props .doodle-editor .drawing-row { display: grid; gap: 8px; }
+.scene-props .doodle-editor .drawing-widths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.8fr); gap: 8px; }
+.editor .scene-props .doodle-editor .drawing-widths button { width: 100%; min-width: 0; min-height: 40px; margin: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); }
+.editor .scene-props .doodle-editor .drawing-widths button[aria-checked=true], .editor .scene-props .doodle-editor .drawing-eraser[aria-pressed=true] { outline: 2px solid var(--ui-accent); outline-offset: -1px; }
+.editor .scene-props .doodle-editor .drawing-eraser { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 .8125rem/1 var(--ui-font); }
+.scene-props .doodle-editor .drawing-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.editor .scene-props .doodle-editor .drawing-actions button { justify-content: center; width: 100%; min-height: 40px; margin: 0; }
+.scene-props .doodle-editor > .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 4px; border-top: 1px solid var(--ui-border); padding-top: 12px; }
+.editor .scene-props .doodle-editor > .actions button { justify-content: center; min-height: 40px; margin: 0; }
+
+/* Replay the round's animation: a solid button in the screen's top right corner (round scenes have no clock there). */
+.scene-editor .scene-stage figure.tv > .canvas-play-graphic { position: absolute; top: 12px; right: 12px; z-index: 20; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--e-border, var(--ui-border-strong)); border-radius: 999px; background: var(--e-panel, var(--ui-panel)); color: var(--e-text, var(--ui-text)); font: 600 .8rem/1 var(--ui-font); box-shadow: 0 4px 14px rgb(0 0 0 / .25); cursor: pointer; }
+.scene-editor .scene-stage figure.tv > .canvas-play-graphic:hover { background: var(--e-hover, var(--ui-hover)); }

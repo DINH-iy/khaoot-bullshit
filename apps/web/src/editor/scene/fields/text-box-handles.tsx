@@ -91,6 +91,7 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
     const around = action === 'move' ? snapContext(element, layer) : undefined;
     // Whether the text fit its box (at full size) when the drag started.
     const fitsAtStart = action !== 'move' && (naturalLines(element) ?? 1) <= initialLines;
+    const lineFit = Boolean(element.querySelector('[data-fit-text="line"]'));
     const next = (point: CanvasPoint): PlacementChange => {
       const dx = point.x - origin.x;
       const dy = point.y - origin.y;
@@ -110,9 +111,10 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
       // (owner, 15 Dec 2026). A box of automatic height stays automatic while only its width changes.
       const dragged = resizeLines ? textLines(initialLines + Math.round(localY / lineHeight)) : initialLines;
       const fixed = resizeLines && (lines !== undefined || dragged !== initialLines);
-      // A text already too long for its box when the drag started (a question shrunk to fit) resizes freely: its floor
-      // would make the box jump larger than the drag.
-      const needed = fixed && fitsAtStart ? naturalLines(element, width) ?? 1 : 1;
+      // A question shrunk to fit its one line resizes freely: its floor would make the box jump larger than the drag.
+      // Any other text keeps its size, also one already too long for its box: the box grows to hold it (owner, 16 Dec
+      // 2026: a box dragged one notch jumped to a much smaller text).
+      const needed = fixed && (fitsAtStart || !lineFit) ? naturalLines(element, width) ?? 1 : 1;
       const nextLines = fixed ? textLines(Math.max(dragged, needed)) : initialLines;
       const changed = fixed && nextLines !== (lines ?? initialLines);
       const grownY = changed ? (nextLines - initialLines) * lineHeight : 0;

@@ -1,5 +1,6 @@
 import { DEFAULT_TEAM_NAMES, MAX_SCENE_TEXT_SCALE, MIN_SCENE_TEXT_SCALE, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
 import { phoneTextStyle } from '../../presentation/phone-look.js';
+import { unlockSound } from '../../room-extras/celebrate.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
 import { Icon } from '../controls/icons.js';
 import { SlideAnswers, answerAccent } from '../../presentation/slide-answers.js';
@@ -15,7 +16,7 @@ import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
 import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-question.js';
 import { DotGuessForm } from '../../minigames/count-the-dots/count-dots.js';
 import { SpeedRunBoard } from '../../minigames/speed-run/speed-run.js';
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { brickMap, BrickSettingsSchema, GraphSettingsSchema, SAMPLE_GRAPH, MINIGAMES, howToPlayKey, isMinigameKey, answerMark, DEFAULT_MEDIA_LAYOUT, MediaLayoutSchema, SceneMediaSchema, YouTubeClipSchema, mergePresentationTexts, sceneMediaUrl, type SceneTranslations } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { translate, useTexts } from '../../i18n/texts.js';
@@ -27,6 +28,7 @@ import { RoundBackdropLayer, RoundIntro, type RoundIntroEditing } from '../../ro
 import { placeRoundPart, resizedRoundPart, roundParts, shownRoundParts } from './round-parts.js';
 import { RoundPartText } from './fields/round-part-text.js';
 import { ChallengeStrip, progressText, questionLabel, ScoreChips } from '../../room/question-stage.js';
+import { StepTextEdit } from '../../room/scene-step.js';
 import { CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, ResultsScreenPreview } from './moment-preview.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
@@ -44,7 +46,7 @@ import { layerOf } from '../look/layer.js';
 import { PhoneQuestion, roomInput } from './phone-question.js';
 import { PhoneVote, VoteScreenBallot } from './vote-preview.js';
 import { PhoneScores, SampleScoreRows, ScoresScreenHead } from './scores-preview.js';
-import { PhoneTeams, TeamsScreen } from './teams-preview.js';
+import { FormingScreen, hasSetUp, PhoneForming, PhoneTeams, TeamsScreen, type TeamPhase } from './teams-preview.js';
 import { MinigameReadyScreen, PhoneMinigameReady, showsMinigameReady } from './minigame-ready.js';
 import { cardText, isRoundScene, isWheelScene, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
 import { MinigamePractice } from './minigame-practice.js';
@@ -87,7 +89,11 @@ function keepShownSize(stage: Stage, target: SceneTextTarget, scale: number | un
   return updateTextFormat(stage, target, { scale: Math.max(MIN_SCENE_TEXT_SCALE, Math.min(MAX_SCENE_TEXT_SCALE, Math.round((scale ?? 100) * fit))) });
 }
 
-export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, screen }: PreviewProps & {
+export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, screen, under, stepText, backdrop, teamPhase: requestedTeamPhase = 'final' }: PreviewProps & {
+  /** A step before or after the scene, drawn as the room does under the canvas that edits its own boxes. */ under?: ReactNode;
+  /** A step's graphic: the one its side's look puts behind it in the room. */ backdrop?: RoundGraphic | 'beams' | undefined;
+  /** Pick teams: which of its three steps is shown (the scene bar's Make teams › Set up › Final teams). */ teamPhase?: TeamPhase;
+  /** The chosen step's heading typed in place (How it works' heading on the intro). */ stepText?: ((part: 'heading' | 'line', shown: string) => ReactNode) | undefined;
   /** The intro or the results is shown (scene-screens.ts): its graphic sits behind the canvas. */
   screen?: { name: 'intro' | 'results'; graphic?: RoundGraphic | 'beams' | undefined } | undefined;
   /** Practice starts at once (the Try dialog with both devices), without a Start practice button first. */
@@ -121,6 +127,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const editMainText = (field: 'prompt' | 'title', value: string, caret: number) => canvas?.edit(current =>
     withRemappedText(current, { ...current, [field]: value }, field, caret), field);
   const teamForm = stage.kind === 'teams' ? stage['form'] as { split?: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: unknown[] }; names?: string[]; formation?: 'random' | 'skill' | 'host' | 'players' } | undefined : undefined;
+  const teamRules = { ...(teamForm as object), captains: stage['captains'] === true };
+  // Nothing to set up: the room skips Set up and goes straight to the final teams, so the preview shows those too.
+  const shownTeamPhase: TeamPhase = requestedTeamPhase === 'setup' && !hasSetUp(teamRules) ? 'final' : requestedTeamPhase;
   const teamCount = teamForm?.split ? Math.min(8, teamForm.split.kind === 'count' ? teamForm.split.teams : teamForm.split.sizes.length) : 0;
   const teamNames = teamCount ? Array.from({ length: teamCount }, (_, position) => teamForm?.names?.[position] ?? DEFAULT_TEAM_NAMES[position] ?? String(position + 1)) : undefined;
   // A Round scene in the standard graphic: numbered by its place among the game's Round scenes (the room counts as played).
@@ -360,22 +369,27 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   return <div className={canvas ? 'preview scene-canvas' : 'preview'}>
     {canvas && selectedItem && device === 'sharedScreen' && !selectedItem.startsWith('round:') && <CanvasToolbar stage={stage} item={selectedItem} edit={canvas.edit} />}
     {device !== 'phone' && <figure className="tv"><figcaption>{t('sharedScreen')}
-      {canvas && !canvas.readOnly && usesSlideTypography(stage.kind) && !roundGraphic && <button type="button" className={`canvas-media-button${media || clip || images.length || !(choices && scoring?.kind === 'correct-choice') ? '' : ' no-media'}`} onClick={canvas.editMedia}>
+      {canvas && !canvas.readOnly && usesSlideTypography(stage.kind) && !roundGraphic && !customStep && !moment && <button type="button" className={`canvas-media-button${media || clip || images.length || !(choices && scoring?.kind === 'correct-choice') ? '' : ' no-media'}`} onClick={canvas.editMedia}>
         {labels(media || clip ? 'editMedia' : 'addMedia')}
       </button>}
-      {canvas && roundGraphic && device === 'sharedScreen' && <button type="button" className="canvas-media-button canvas-play-graphic" aria-pressed={replaying > 0}
-        onClick={() => setReplaying(replaying > 0 ? 0 : Date.now())}><Icon name={replaying ? 'square' : 'play'} size={12} />{labels(replaying ? 'stopAnimation' : 'playAnimation')}</button>}
     </figcaption>
+      {/* Replay the round's animation (owner, 16 Dec 2026): in the screen's top corner, where it is always in view. */}
+      {canvas && roundGraphic && device === 'sharedScreen' && <button type="button" className="canvas-play-graphic ui-press" aria-pressed={replaying > 0}
+        onClick={() => {
+          if (!replaying) unlockSound();
+          setReplaying(replaying > 0 ? 0 : Date.now());
+        }}><Icon name={replaying ? 'square' : 'rotate-ccw'} size={14} />{labels(replaying ? 'stopAnimation' : 'playAnimation')}</button>}
       <div ref={slideRef} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={scoresStage || undefined}
         data-slide={challengeStage || (device === 'sharedScreen' && !interactive && stage.kind === 'info' && !roundGraphic) ? '' : undefined} style={style}
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
         } : undefined}>
+        {under && <div className="canvas-step-under">{under}</div>}
         {/* A Round scene in the standard graphic: the room's round intro (room/round-card.tsx). */}
         {roundGraphic}
         {replaying > 0 && device === 'sharedScreen' && <div key={replaying} className="canvas-replay" onAnimationEnd={event => { if ((event.target as Element).classList.contains('canvas-replay')) setReplaying(0); }}>{roundGraphicFor(true)}</div>}
         {roundIntro?.style === 'own' && roundIntro.backdrop && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={roundIntro.graphic} />}
-        {screen?.graphic && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={screen.graphic === 'beams' ? undefined : screen.graphic} />}
+        {(screen?.graphic ?? backdrop) && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={(screen?.graphic ?? backdrop) === 'beams' ? undefined : (screen?.graphic ?? backdrop) as RoundGraphic} />}
         {/* The room's head line (room/question-stage.tsx ScreenHead): the round and game in a chip, the count of answers in the
             middle (three sample players, as the scoreboard's), the clock in the corner. */}
         {(questionStage || challengeStage) && !moment && (headStage => <div className="canvas-question-head q-screen-head" aria-hidden="true">
@@ -396,7 +410,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {/* The score chip, placed like the clock: at the bottom middle until the author moves it (as the room shows it). */}
           {questionStage && !moment && sceneScoreChip && device === 'sharedScreen' && (editableChip || <SlideChip placement={chipPlacement}><ScoreChips chip={sceneScoreChip} /></SlideChip>)}
         </SlideTextLayer>
-        {introMoment ? <LookContext.Provider value={look}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
+        {introMoment ? <LookContext.Provider value={look}><StepTextEdit.Provider value={stepText ?? null}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></StepTextEdit.Provider></LookContext.Provider>
           : resultsMoment && hasResultCards(stage) ? <LookContext.Provider value={look}><CardsScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
           : resultsMoment ? <LookContext.Provider value={look}><ResultsScreenPreview stage={stage} prompt={prompt} options={options as AnswerOption[]} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider> : <>
         <SceneComposition layout={layout} media={sharedMedia}>
@@ -413,7 +427,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             <Icon name="image" size={16} /><span data-fit-text="line">{labels('addMediaStage')}</span></button>}
         </SceneComposition>
         {/* Board STv_teams: the room's *These are the teams* with sample players, the scene's title as its heading. */}
-        {teamsStage && <TeamsScreen teams={sampleTeamList} title={promptPlacement ? <span aria-hidden="true" /> : canvas ? primaryCanvasText('promptStyle')
+        {teamsStage && shownTeamPhase !== 'final' && <FormingScreen teams={sampleTeamList} phase={shownTeamPhase} rules={teamRules} />}
+        {teamsStage && shownTeamPhase === 'final' && <TeamsScreen teams={sampleTeamList} title={promptPlacement ? <span aria-hidden="true" /> : canvas ? primaryCanvasText('promptStyle')
           : <span {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={prompt} format={visiblePromptStyle} /></span>} />}
         {/* Board SceneTypeWheel: the wheel this scene spins, standing still, under its title. */}
         {!interactive && device === 'sharedScreen' && spunWheel && spunWheel.entries.length > 1 && <div className="canvas-wheel" aria-hidden="true">
@@ -481,7 +496,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <PhoneMinigameReady stage={stage} game={minigameReady} />
       </div> : teamNames && !interactive ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         {/* Pick teams: the phone as the room draws it once the teams are set (room/teams.tsx), your own team big. */}
-        <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} />
+        {shownTeamPhase === 'final' ? <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} />
+          : <PhoneForming teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} phase={shownTeamPhase} rules={teamRules} />}
       </div> : <div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
         <SceneComposition layout={layout} media={phoneShows ? undefined : contentMedia('player')}>
           {stage.kind === 'info' && phoneShows !== 'nothing' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}

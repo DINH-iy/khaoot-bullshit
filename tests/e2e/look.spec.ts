@@ -1,4 +1,4 @@
-import { chooseOption, removeForkedStyles, openRoomFor, yourGames, styleLookOf } from './helpers.js';
+import { pickLookFont, removeForkedStyles, openRoomFor, yourGames, styleLookOf } from './helpers.js';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -90,7 +90,7 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   await page.getByRole('tab', { name: 'Style', exact: true }).click();
   await styleLookOf(page, { label: 'Capital of France?' });
   await page.getByRole('tab', { name: 'Fonts', exact: true }).click();
-  await page.getByLabel('Font for titles').click(); await page.getByRole('option', { name: 'Elegant' }).click();
+  await pickLookFont(page, 'titles', 'Elegant');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
   const exported = await (async () => { await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Copy or export' }).click(); return JSON.parse(await page.getByLabel('The game as text').inputValue()); })();
   expect(exported.presentation).toMatchObject({ theme: { preset: 'neon', colors: { accentText: '#001417' } }, texts: { 'answer.saved': 'Locked in, good luck!', 'join.title': 'Welcome to quiz night', 'timer.left': 'Hurry! {time}' },

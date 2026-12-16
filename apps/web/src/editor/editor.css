@@ -948,6 +948,10 @@
 .scene-stage .scene-canvas .tv { grid-template-rows: auto auto; align-content: start; }
 .scene-stage > .preview:has(.phone) { justify-content: center; }
 .scene-stage .phone { --phone-max-h: max(380px, calc(100dvh - 250px)); }
+/* In the Scene editor the phone leaves room for the scene bar under it (owner, 16 Dec 2026: it pushed everything down):
+   at most the window less the top bar, the canvas tools and the bar, scaled as a whole. */
+.scene-editor .scene-stage .phone { --scene-phone-h: max(300px, calc(100dvh - 400px));
+  --phone-shown: min(calc(var(--phone-w, 393) * 1px), calc(min(var(--phone-max-h, 72dvh), var(--scene-phone-h)) * var(--phone-w, 393) / var(--phone-h, 852))); }
 .scene-canvas-tools .segmented { flex-wrap: wrap; justify-content: end; }
 .minigame-preview { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 18px; align-items: center; padding: clamp(12px, 3vw, 28px); border: 1px solid var(--r-line); border-radius: var(--r-radius); background: var(--r-card); overflow-wrap: anywhere; }
 .minigame-preview-symbol { display: grid; place-items: center; width: clamp(60px, 10vw, 104px); aspect-ratio: 1; border-radius: 18px; background: color-mix(in srgb, var(--r-surface) 80%, var(--r-accent)); color: var(--r-text); font-size: clamp(1.75rem, 5vw, 3.5rem); line-height: 1; font-weight: 750; }

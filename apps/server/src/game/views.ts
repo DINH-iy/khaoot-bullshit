@@ -3,7 +3,7 @@ import { explainsFirst, introView, readExplain, readStep, stepsOf } from './expl
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { afterSteps, beforeSteps, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -410,12 +410,14 @@ async function sceneStepView(tx: Transaction, run: { id: string; presentation: u
   const step = readStep(run.presentation); const name = step ? stepsOf(stage, step.side)[step.index] : undefined;
   if (!step || !name || (step.side === 'after' && !run.revealedAt)) return sceneSteps;
   const title = stepSettings(stage.before?.title); const right = stepSettings(stage.after?.right);
-  const custom = name === 'custom' ? stepSettings(step.side === 'before' ? stage.before?.custom : stage.after?.custom) : {};
+  // The author's own slides can be there more than once: the one shown is counted among them.
+  const slide = stepsOf(stage, step.side).slice(0, step.index).filter(entry => entry === 'custom').length;
+  const custom = name === 'custom' ? stepSettings(customSlides(step.side === 'before' ? stage.before?.custom : stage.after?.custom)[slide]) : {};
   // Every other step's own heading, line, text boxes and pictures (StepOwnSchema); Who got it right keeps them with its settings.
   const ownValue = name === 'title' || name === 'custom' || name === 'right' ? undefined : (step.side === 'before' ? stage.before : stage.after)?.[name as 'scores'];
   const own = stepSettings(ownValue);
   const settings = { ...(name === 'title' && Object.keys(title).length ? { title } : {}), ...(name === 'right' && Object.keys(right).length ? { right } : {}),
-    ...(name === 'custom' ? { custom } : {}), ...(Object.keys(own).length ? { own } : {}), ...(stage.durationMs ? { timed: true as const } : {}) };
+    ...(name === 'custom' ? { custom } : {}), ...(Object.keys(own).length ? { own } : {}), ...(stage.durationMs ? { timed: true as const } : {}), index: step.index };
   if (step.side === 'before') return { ...sceneSteps, step: { side: step.side, name: name as never, ...settings } };
   const sum = (row: { _sum: { amountMilli: bigint | null } }) => row._sum.amountMilli ?? 0n;
   const most = <T extends { amountMilli: bigint }>(a: T, b: T) => (b.amountMilli > a.amountMilli ? 1 : b.amountMilli < a.amountMilli ? -1 : 0);

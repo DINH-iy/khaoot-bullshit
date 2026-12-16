@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, styleLookOf } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, pickLookFont, styleLookOf } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -23,29 +23,35 @@ test('an uploaded font reaches every room screen and a scene can override the ga
   await host.goto(`${baseURL}/?edit=${gameId}&view=look`);
   await styleLookOf(host, 'game');
   await host.getByRole('tab', { name: 'Fonts', exact: true }).click();
+  // The look's fonts are two pickers; adding a font is at the bottom of their menu (board LookDesktopFonts).
+  const bodyMenu = host.getByRole('button', { name: /^Font for body text: / });
+  await bodyMenu.click();
+  await host.getByRole('button', { name: 'Google Fonts link…' }).click();
   await host.getByLabel('Google Fonts link').fill('https://example.com/fonts/Inter');
-  await host.getByRole('button', { name: 'Import font' }).click();
+  await host.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(host.getByRole('alert').filter({ hasText: 'Google Fonts link for one font family' })).toBeVisible();
   await host.getByLabel('Upload font', { exact: true }).setInputFiles(fixture);
   await expect(host.getByRole('status').filter({ hasText: 'Tiny5 is ready' })).toBeVisible();
   await host.getByLabel('Upload font', { exact: true }).setInputFiles(fixture);
   await expect(host.getByRole('status').filter({ hasText: 'Tiny5 is already in the shared library' })).toBeVisible();
+  await host.keyboard.press('Escape');
   const fonts = (await (await host.request.get(`${baseURL}/api/host/fonts`, { headers })).json()).data as { id: string; name: string }[];
   expect(fonts.filter(font => font.name === 'Tiny5')).toHaveLength(1);
   const asset = fonts.find(font => font.name === 'Tiny5')!;
-  const textFont = host.getByRole('combobox', { name: 'Font', exact: true });
-  const titleFont = host.getByRole('combobox', { name: 'Font for titles', exact: true });
-  await chooseOption(textFont, { label: 'Tiny5' });
-  await chooseOption(titleFont, { label: 'Tiny5' });
+  await pickLookFont(host, 'body', 'Tiny5');
+  await pickLookFont(host, 'titles', 'Tiny5');
   const family = `party-font-${asset.id}`;
 
+  // A scene follows the game's fonts until it picks its own.
   await styleLookOf(host, 'intro|0');
-  await expect(textFont).toContainText('Inherited · Tiny5');
-  await expect(titleFont).toContainText('Inherited · Tiny5');
-  await chooseOption(textFont, 'serif');
-  await chooseOption(textFont, 'inherit');
-  await expect(textFont).toContainText('Inherited · Tiny5');
-  await chooseOption(textFont, 'serif');
+  await expect(bodyMenu).toHaveAccessibleName('Font for body text: Tiny5');
+  await expect(host.getByRole('button', { name: /^Font for titles: / })).toHaveAccessibleName('Font for titles: Tiny5');
+  await pickLookFont(host, 'body', 'Classic serif');
+  await pickLookFont(host, 'body', 'Inherited · Tiny5');
+  await bodyMenu.click();
+  await expect(host.getByRole('button', { name: 'Inherited · Tiny5' })).toHaveAttribute('aria-pressed', 'true');
+  await host.keyboard.press('Escape');
+  await pickLookFont(host, 'body', 'Classic serif');
   const getDraft = async () => (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   await expect.poll(async () => (await getDraft()).definition).toMatchObject({
     presentation: { theme: { font: asset, headingFont: asset } },
@@ -100,13 +106,16 @@ test('a shared font can be removed once no look uses it', async ({ page: host, b
   await host.goto(`${baseURL}/?edit=${gameId}&view=look`);
   await styleLookOf(host, 'game');
   await host.getByRole('tab', { name: 'Fonts', exact: true }).click();
-  const textFont = host.getByRole('combobox', { name: 'Font', exact: true });
-  await chooseOption(textFont, { label: 'Spare font' });
-  await host.getByRole('button', { name: /^Shared fonts \(\d+\)$/ }).click();
+  await pickLookFont(host, 'body', 'Spare font');
+  // Each added font has a red remove in the font menu, off while a look uses it.
+  const bodyMenu = host.getByRole('button', { name: /^Font for body text: / });
+  await bodyMenu.click();
   const removeSpare = host.getByRole('button', { name: 'Remove Spare font from the shared fonts' });
   await expect(removeSpare).toBeDisabled();
-  await chooseOption(textFont, 'serif');
+  await host.keyboard.press('Escape');
+  await pickLookFont(host, 'body', 'Classic serif');
   await expect.poll(async () => JSON.stringify((await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data.definition)).not.toContain(spare.id);
+  await bodyMenu.click();
   await removeSpare.click();
   await host.getByRole('alertdialog').getByRole('button', { name: 'Remove font' }).click();
   await expect(host.getByRole('status').filter({ hasText: 'Spare font was removed from the shared fonts.' })).toBeVisible();

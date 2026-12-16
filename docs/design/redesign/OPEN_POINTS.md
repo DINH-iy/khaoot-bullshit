@@ -21,6 +21,13 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 
 ## 2. Not built yet
 
+- *Owner's review, 16 Dec (evening), still open:*
+  - Pick teams bar (built 16 Dec: Make teams › Set up › Final teams with Before/After steps; Set up skipped when there is nothing to set up): not checked in a real room with the owner yet. Open: an elected captain is still voted for while the teams are made (step 1), since the captain then names the team in Set up; moving the vote into Set up needs the owner's choice.
+  - *Your own slide* (built 16 Dec: up to 6 a side, *Your own slide 2*…): not checked in a real room with the owner yet.
+  - Step texts (built 16 Dec): the phone canvas shows a step's preview only (its texts are edited on the shared screen's canvas); the boxes on Scoreboard after the reveal sit over the room's scoreboard, not checked in a real room yet; step texts have no translations yet.
+  - A text box dragged one notch bigger jumped to a much smaller text: a box whose text was already too big now grows to hold it at its size (a question shrunk to its one line still resizes freely). Not reproduced with the owner's game; check on it.
+  - Look & feel › Fonts (BUILD_PLAN 7.11, built 16 Dec; owner: the kinds of text change everything): Small text now also dresses chips, labels and timers. Open: questions follow Body text (their size), not Headings as on the board; moving them to Headings would change every game's questions, so it waits for the owner. Next: Guides (page 38) once the owner says go.
+
 **Owner's review of 16 December 2026** (screenshots in the chat). Built 16 Dec. Still open:
 - *Empty space around the canvas:* the canvas keeps the screen's 16:9 shape, so on a wide window it is limited by the height left above the step strip; only the step preview was widened to the canvas. Using the side space would need a smaller strip or a narrower panel (owner to decide).
 - *Page 37 in the Scene editor* (built 16 Dec, waiting for the owner's OK on the side-by-sides from `m37bar.json` and `m37road.json`): the scene bar (SceneBarBoard, SceneBarOverflow) and the scene list's roadmap (SceneRoadmap). Next: Guides (page 38, BUILD_PLAN 7.10).
