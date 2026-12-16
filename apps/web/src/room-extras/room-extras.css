@@ -153,17 +153,21 @@
 .break-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
   background: color-mix(in srgb, var(--r-bg2) 94%, transparent); backdrop-filter: blur(8px); color: var(--r-text); }
 .break-overlay .break-icon { margin: 0 0 8px; display: grid; place-items: center; font-size: clamp(4rem, calc(10 * var(--vw, 1vw)), 8rem); line-height: 1; }
-/* The drawn mug (break-art.tsx), in the game's colours; or the game's own picture or GIF. */
+/* The drawn cigarette (break-art.tsx), in the game's colours; or the game's own picture or GIF. */
 .break-overlay .break-art { width: clamp(170px, calc(22 * var(--vw, 1vw)), 300px); height: auto; overflow: visible; }
 .break-art-glow { fill: color-mix(in srgb, var(--r-accent) 14%, transparent); filter: blur(14px); }
 .break-art-dot { fill: color-mix(in srgb, var(--r-accent) 55%, var(--r-text)); opacity: .55; animation: break-dot 6s ease-in-out infinite; }
 .break-art-steam path { fill: none; stroke: color-mix(in srgb, var(--r-text) 70%, transparent); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 40 120; animation: break-steam 2.6s linear infinite; }
-.break-art-mug { transform-box: fill-box; transform-origin: 50% 100%; animation: break-rock 5s ease-in-out infinite; }
+.break-art-cigarette { transform-box: fill-box; transform-origin: 20% 50%; animation: break-rock 5s ease-in-out infinite; }
 .break-art-saucer { fill: color-mix(in srgb, var(--r-text) 22%, var(--r-bg2)); }
-.break-art-cup { fill: var(--r-accent); }
-.break-art-handle { fill: none; stroke: var(--r-accent); stroke-width: 12; stroke-linecap: round; }
-.break-art-coffee { fill: color-mix(in srgb, var(--r-accent) 45%, #2a160b); }
-.break-art-shine { stroke: #fff; stroke-opacity: .35; stroke-width: 8; stroke-linecap: round; }
+.break-art-tray { fill: color-mix(in srgb, var(--r-text) 10%, var(--r-bg2)); }
+.break-art-filter { fill: var(--r-accent); }
+.break-art-paper { fill: color-mix(in srgb, var(--r-text) 92%, #fff); }
+.break-art-band { stroke: color-mix(in srgb, var(--r-accent) 60%, #000); stroke-width: 3; }
+.break-art-ash { fill: color-mix(in srgb, var(--r-text) 45%, var(--r-bg2)); }
+.break-art-ember { fill: #ff7a2e; filter: drop-shadow(0 0 6px #ff7a2e); animation: break-ember 1.8s ease-in-out infinite; }
+.break-art-shine { stroke: #fff; stroke-opacity: .35; stroke-width: 4; stroke-linecap: round; }
+@keyframes break-ember { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
 .break-overlay .break-picture { display: block; width: auto; height: auto; max-width: min(80vw, 520px); max-height: 38vh; margin-bottom: 8px; border-radius: min(20px, var(--r-radius, 20px)); object-fit: contain; }
 @keyframes break-steam { from { stroke-dashoffset: 160; opacity: 0; } 20% { opacity: 1; } 80% { opacity: .8; } to { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes break-rock { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }

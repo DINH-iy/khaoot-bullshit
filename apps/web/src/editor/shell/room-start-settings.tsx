@@ -78,14 +78,14 @@ export function RoomStartSettings({ definition, onChange, problems, onSounds }: 
   </Section>;
 }
 
-/** The break screen's graphic (owner, 14 Dec 2026): the drawn mug, or the game's own picture or GIF from the media library. */
+/** The break screen's graphic (owner, 14 Dec 2026): the drawn cigarette, or the game's own picture or GIF from the media library. */
 function BreakPictureRow({ definition, onChange }: { definition: Definition; onChange: (next: Definition) => void }) {
   const t = useTexts('editor-settings'); const [choosing, setChoosing] = useState(false);
   const picture = definition['breakPicture'] as { id: string; kind: 'image' } | undefined;
   const set = (next: { id: string; kind: 'image' } | undefined) => { const copy = { ...definition }; if (next) copy['breakPicture'] = next; else delete copy['breakPicture']; onChange(copy); };
   return <div className="room-row break-picture-row">
     <div className="ui-control-row">
-      {picture ? <img className="break-picture-thumb" src={sceneMediaUrl(picture.id)} alt="" /> : <span className="break-picture-thumb is-drawn" aria-hidden="true"><Icon name="coffee" size={18} /></span>}
+      {picture ? <img className="break-picture-thumb" src={sceneMediaUrl(picture.id)} alt="" /> : <span className="break-picture-thumb is-drawn" aria-hidden="true"><Icon name="cigarette" size={18} /></span>}
       <span className="ui-control-text">
         <span className="ui-control-label">{t('rBreakPicture')}{picture && <span className="room-changed">{t('changed')}</span>}</span>
         <span className="ui-hint">{t(picture ? 'rBreakPictureOwn' : 'rBreakPictureHint')}</span>

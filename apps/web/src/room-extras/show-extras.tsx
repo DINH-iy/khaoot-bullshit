@@ -22,7 +22,7 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
   const minutes = state.break.startedAt ? Math.max(0, Math.floor((now - Date.parse(state.break.startedAt)) / 60_000)) : 0;
   return <div className="break-overlay" role="dialog" aria-modal="true" aria-labelledby="break-title">
     {/* Canvas page 21 (Rm_breakPhone, Rm_breakHost, Rm_breakTv): the break's graphic, how long it has been, and only the host's Continue.
-        The graphic (owner, 14 Dec 2026): the game's own picture or GIF, else its own break mark, else the drawn mug. */}
+        The graphic (owner, 14 Dec 2026): the game's own picture or GIF, else its own break mark, else the drawn cigarette. */}
     {state.view.breakPicture ? <img className="break-picture" src={sceneMediaUrl(state.view.breakPicture.id)} alt="" />
       : t('break.icon') !== TEXT_DEFAULTS['break.icon'] ? <p className="break-icon" aria-hidden="true"><span>{t('break.icon')}</span></p> : <BreakArt />}
     <h2 id="break-title">{t('break.title')}</h2>
