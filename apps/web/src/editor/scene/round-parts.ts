@@ -48,7 +48,10 @@ export const resetRoundParts = (stage: Stage): Stage => Object.keys(roundParts(s
 export function resizedRoundPart(before: RoundPartPlacement, next: SceneTextBoxPlacement & { rotation?: number | undefined }): RoundPartPlacement {
   const scale = Math.round((before.scale ?? 1) * (next.width / before.width) * 100) / 100;
   const sized = next.width === before.width ? before.scale : Math.min(5, Math.max(.2, scale));
-  return { ...before, ...next, ...(sized === undefined || sized === 1 ? {} : { scale: sized }) };
+  // Back at full size the part has no scale of its own: the old one must not stay behind (owner, 16 Dec 2026: a part
+  // made bigger never came back down to 100%).
+  const { scale: _old, ...rest } = { ...before, ...next };
+  return { ...rest, ...(sized === undefined || sized === 1 ? {} : { scale: sized }) };
 }
 
 /**
