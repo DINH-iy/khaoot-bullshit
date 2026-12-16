@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { MediaLibrarySchema, sceneMediaUrl, type GameMusic, type GameRoomSettings, type SceneMusic } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
-import type { Definition, Stage } from '../../model.js';
+import { isRoundScene, type Definition, type Stage } from '../../model.js';
+import type { RoundGraphic } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 const t = (key: TextKeyOf<'editor-media'>, values?: Record<string, string | number>) => translate('editor-media', key, values);
 import { MediaLibraryDialog } from './media-field.js';
@@ -11,6 +12,7 @@ import { useSoundSets } from '../../../mixer/library-folders.js';
 import { songClock, useSongLengths } from '../../../presentation/song-length.js';
 import './scene-music.css';
 import { RoundSoundControls } from '../../../room-extras/audio-controls.js';
+import { mixerEntrance } from '../../../room/round-entrance-audio.js';
 import { Icon as PresentationIcon } from '../../../presentation/icons.js';
 
 // Music (contracts/media.ts): the game's background playlist (Game settings) and what each scene does with it.
@@ -20,6 +22,12 @@ const modes = () => [
 ] as const;
 type Mode = 'keep' | 'play' | 'quiet' | 'stop';
 /** A scene's part with its own music or sound (a song, quieter or stopped music, its own volumes): marked on its card and list row. */
+/** A scene shown in a round graphic (a Round scene, or a cutscene in a graphic), as the room has it: its entrance plays. */
+const editorRoundIntro = (stage: Stage) => {
+  if (isRoundScene(stage)) return stage['newRound'] as { style?: 'own'; graphic?: RoundGraphic };
+  const graphic = stage['graphic']; if (typeof graphic !== 'string') return undefined;
+  return graphic === 'beams' ? {} : { graphic: graphic as RoundGraphic };
+};
 export const ownMusicStage = (stages: readonly Stage[]) => stages.find(stage => { const music = stage['music'] as { mode?: Mode; mix?: unknown; sounds?: unknown; cues?: unknown } | undefined;
   return Boolean(music && ((music.mode ?? 'keep') !== 'keep' || music.mix || music.sounds || music.cues)); });
 export const musicSummary = (stage: Stage) => t(({ keep: 'sKeep', play: 'sOwn', quiet: 'sQuiet', stop: 'sStop' } as const)[((stage['music'] as { mode?: Mode } | undefined)?.mode ?? 'keep')]);
@@ -58,6 +66,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
 }) {
   const controls = useTexts('audio-controls');
   const sm = useTexts('scene-music');
+  const entrance = mixerEntrance({ roundIntro: editorRoundIntro(stage) });
   const music = (stage['music'] as SceneMusic | undefined) ?? { mode: 'keep' };
   const { mode } = music;
   const own = mode === 'play' ? music : undefined;
@@ -98,13 +107,16 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
       moments={sceneMoments(countdown, stage.durationMs === undefined || stage.durationMs === null ? null : stage.durationMs / 1000)}
       footNote={mx('editorNote')} footNoteShort={mx('editorNoteShort')} apply="done" onApply={next => { set(next); setMixing(false); }} onReset={() => undefined} onClose={() => setMixing(false)}
       gameCues={gameMomentCues((definition['room'] as GameRoomSettings | undefined)?.eventCues, (definition['room'] as GameRoomSettings | undefined)?.revealSound)}
+      entrance={entrance}
       sounds={(cues, change) => <RoundSoundControls variant="mixer" inherit value={cues} onChange={change} />} />}
     <div className="sm-modes" role="group" aria-labelledby="sm-plays">
       <h3 id="sm-plays" className="sm-label">{sm('plays')}</h3>
       {modes().map(choice => <button key={choice.value} type="button" className="sm-mode" aria-pressed={mode === choice.value} aria-label={choice.label} aria-describedby={`sm-${choice.value}`} onClick={() => choose(choice.value)}>
         <PresentationIcon name={icons[choice.value]} size={15} /><strong>{choice.label}</strong><small id={`sm-${choice.value}`}>{cardSub[choice.value]}</small></button>)}
     </div>
-    {info && <div className="sm-info"><strong>{info[0]}</strong><span>{info[1]}</span></div>}
+    {info && <div className="sm-info"><strong>{info[0]}</strong><span>{info[1]}</span>
+      {/* The round graphic's entrance: the playlist dips under it unless the mixer changes that (owner, 16 Dec 2026). */}
+      {mode === 'keep' && entrance && !music.mix && <span>{sm(entrance.kind === 'song' ? 'entranceSong' : 'entranceEffects', { graphic: entrance.name })}</span>}</div>}
     {own && <div className="music-own">
       <div className="music-own-row">
         <span className={`music-own-art${own.folder ? ' is-set' : ''}`} aria-hidden="true"><PresentationIcon name={own.folder ? 'shuffle' : 'music'} size={20} /></span>

@@ -133,7 +133,7 @@
 .mixer[data-phone] .mixer-tools.is-small { padding: 2px; }
 
 .mixer-sounds { flex: 1; min-height: 0; overflow: auto; padding: 18px 24px; }
-.mixer-sounds > * { max-width: 760px; }
+/* The sounds use the mixer's full width (owner, 16 Dec 2026). */
 .ui-scrim.phone .mixer-sounds { padding: 14px var(--mx-px); }
 .mixer-sounds-note { margin: 8px 0 0; color: var(--ui-muted); font-size: 12px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .mixer-tool, .mixer-play { transition: none; } .mixer-tool:active, .mixer-play:active { transform: none; } }
@@ -155,7 +155,7 @@
 .mixer-sounds .round-sound-head > h3 { margin: 0; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .mixer-sounds .round-sound-head > span { color: var(--ui-muted); font-size: 12px; }
 .mixer-sounds .round-sound-fields.is-compact .round-sound-choice { align-items: center; gap: 8px; }
-.mixer-sounds .round-sound-same { min-width: 0; flex: 0 1 auto; overflow: hidden; max-width: 280px; padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.mixer-sounds .round-sound-same { min-width: 0; flex: 0 1 auto; overflow: hidden; max-width: 480px; padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
 .mixer-sounds .round-sound-fields .round-sound-change { height: 30px; min-height: 0; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; font-weight: 600; }
 .mixer-sounds .round-sound-fields .round-sound-change:hover { background: var(--ui-hover); }
 
@@ -234,3 +234,10 @@
 .mixer-moment-strip { position: relative; flex: none; height: 22px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border); background: var(--ui-chrome); }
 .mixer-moment-strip[data-two], .mixer-moment-gap[data-two] { height: 40px; }
 .mixer-moment-gap { flex: none; height: 22px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border); }
+/* A Round scene's entrance (owner, 16 Dec 2026): what its round graphic plays, from the scene's start; the playlist dips under it. */
+.mixer-entrance-lane, .mixer-entrance-head { height: 56px; }
+.mixer-entrance-head { gap: 4px; }
+.mixer-entrance-note { color: var(--ui-muted); font-size: 11px; line-height: 1.3; }
+.mixer-entrance { position: absolute; top: 14px; height: 28px; z-index: 2; min-width: 24px; box-sizing: border-box; display: flex; align-items: center; overflow: hidden; padding: 0 5px;
+  border: 1.5px solid var(--mx-c); border-radius: 6px; background: color-mix(in srgb, var(--mx-c) 22%, var(--ui-panel)); color: var(--ui-text); font: 700 11px/1 var(--ui-font); white-space: nowrap; }
+.mixer-entrance > span { overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }

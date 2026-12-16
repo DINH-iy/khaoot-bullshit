@@ -56,7 +56,7 @@ const toneOf = (lane: LaneKey) => lane === 'background' ? TONES[0] : lane === 's
  * split, join and move; the scene's moments as markers; the round sounds in their own tab. It edits a copy of the
  * scene's music and hands it back on Apply (the room) or Done (the editor).
  */
-export function Mixer({ title, sub, music: initial, playlist, playlistName, name, moments, footNote, footNoteShort, apply, onApply, onReset, onClose, sounds, gameCues, startTab = 'tracks', busy, error, variant = 'scene' }: {
+export function Mixer({ title, sub, music: initial, playlist, playlistName, name, moments, footNote, footNoteShort, apply, onApply, onReset, onClose, sounds, gameCues, startTab = 'tracks', busy, error, variant = 'scene', entrance }: {
   /** `playlist`: the game playlist itself (Game settings → Music): its songs are the one track, without scene moments or sound tracks. */
   variant?: 'scene' | 'playlist';
   title?: string; sub: string; music: SceneMusic; playlist: readonly Song[]; playlistName?: string;
@@ -67,6 +67,9 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   gameCues?: EventCueSettings | undefined;
   /** The tab it opens on. */
   startTab?: 'tracks' | 'sounds';
+  /** A Round scene's entrance (its graphic's name, a song or sound effects, its length) and the mix it gives the scene
+   *  while the scene has none of its own: the playlist dips under it (room/round-entrance-audio.ts). */
+  entrance?: { name: string; kind: 'song' | 'effects'; seconds: number; mix: MusicMix } | undefined;
   sounds?: ReactNode | ((cues: EventCueSettings | undefined, change: (cues: EventCueSettings) => void) => ReactNode); busy?: boolean; error?: string | undefined;
 }) {
   const t = useTexts('mixer');
@@ -95,7 +98,9 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const folders = Object.keys(sets).sort((a, b) => a.localeCompare(b));
   const soundName = useTexts('sounds'); const cueText = useTexts('audio-controls');
 
-  const mix = mixOf(music);
+  // A Round scene without a mix of its own starts from the entrance's: the playlist's dip shows as its volume points.
+  const mixFor = (value: SceneMusic) => entrance && value.mode === 'keep' && !value.mix ? entrance.mix : mixOf(value);
+  const mix = mixFor(music);
   const entries = sceneEntries(music);
   const soundTracks = soundsOf(music);
   const timing = music.mode === 'play' ? music.timing : undefined;
@@ -140,7 +145,7 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const current = selected ? lanes.find(lane => lane.key === selected.lane)?.clips[selected.clip] ?? null : null;
 
   // ── Changes ──────────────────────────────────────────────────────────────────────────────────────────────────────
-  const setMix = (next: Partial<MusicMix>) => setMusic(value => withMix(value, { ...mixOf(value), ...next }));
+  const setMix = (next: Partial<MusicMix>) => setMusic(value => withMix(value, { ...mixFor(value), ...next }));
   const setEntries = (next: SceneEntry[]) => setMusic(value => value.mode === 'play' ? withSceneEntries(value, next) : value);
   const setSoundTracks = (next: SoundTrack[]) => setMusic(value => withSounds(value, next));
   const setTrack = (lane: LaneKey, change: { volume?: number; muted?: boolean }) => {
@@ -419,6 +424,10 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
             </span>}</div>
           <button type="button" className="mixer-cue-change" onClick={toSounds}>{t('changeSounds')}</button>
         </div>}
+        {entrance && <div className="mixer-head mixer-entrance-head" data-tone="slate" role="group" aria-label={t('entranceTrack')}>
+          <div className="mixer-head-top"><strong className="mixer-head-name">{t('entranceTrack')}</strong></div>
+          <span className="mixer-entrance-note">{t(entrance.kind === 'song' ? 'entranceSongNote' : 'entranceEffectsNote')}</span>
+        </div>}
         {variant === 'scene' && <button type="button" className="mixer-add" disabled={soundTracks.length >= SOUND_TRACKS_MAX} title={soundTracks.length >= SOUND_TRACKS_MAX ? t('tooManyTracks') : undefined}
           onClick={() => { setPlaying(false); setAdding(true); }}><Icon name="plus" size={16} /> {phone ? t('addShort') : t('addTrack')}</button>}
       </div>
@@ -506,6 +515,11 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
               style={clip.cue === 'tick' ? { left: pct(clip.at), width: pct(clip.length) } : { left: pct(clip.at) }} title={clip.own ? cueName(clip.choice) : t('momentGame', { sound: cueName(clip.choice) })}
               aria-label={t('momentClip', { moment: t(`cue.${clip.cue}`), sound: clip.own ? cueName(clip.choice) : t('momentGame', { sound: cueName(clip.choice) }) })} onClick={toSounds}>
               {phone ? <Icon name={CUE_ICONS[clip.cue]} size={12} /> : <span>{cueName(clip.choice)}</span>}</button>)}
+          </div>}
+          {entrance && <div className="mixer-lane mixer-entrance-lane" data-tone="slate">
+            <span className="mixer-entrance" style={{ left: 0, width: pct(Math.min(entrance.seconds, total)) }}
+              title={t(entrance.kind === 'song' ? 'entranceSong' : 'entranceEffects', { graphic: entrance.name })}>
+              <span>{t(entrance.kind === 'song' ? 'entranceSong' : 'entranceEffects', { graphic: entrance.name })}</span></span>
           </div>}
           <div className="mixer-moment-row" aria-hidden="true" />
           {(variant === 'playlist' ? [] : MOMENT_KEYS).map(key => <span key={key} className="mixer-moment" style={{ left: pct(moments[key]) }} />)}

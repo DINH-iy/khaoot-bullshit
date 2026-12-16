@@ -32,6 +32,7 @@ import { PlayerLobby } from './lobby-phone.js';
 import type { SideGame } from '../side-games/side-games.js';
 import { TeamForming, TeamRevealOverlay, TeamSummary, captainAnswers, ownTeam } from './teams.js';
 import { TeamStepper, teamStepLine } from './team-board.js';
+import { entranceGraphic } from './round-entrance-audio.js';
 import { RouteChoice } from './route-choice.js';
 import { drawChoice, DrawPickDialog, MinigameDraw } from './minigame-draw.js';
 import { StageActionSlot } from './stage-action.js';
@@ -959,6 +960,8 @@ export function RoomScreen() {
       {state?.view.music && (role === 'display' || (role === 'host' && !state.displayConnected)) && <MusicPlayer music={state.view.music}
         volume={state.settings.musicVolume / 100} override={state.settings.musicMix?.mix} transport={state.settings.music ? effectiveMusicTransport(state) : MUSIC_OFF}
         stage={state.view.stage} questionVisible={showingScene} offset={room.clockOffset}
+        entrance={roundIntro && running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default') && entranceGraphic(stage)
+          ? { graphic: entranceGraphic(stage)!, replay: stage?.roundIntro?.replay ?? 0 } : undefined}
         onProgress={role === 'display' ? room.sendMusicProgress : setLocalMusic} />}
       {state && <BreakOverlay state={state} host={host} disabled={disabled} onContinue={() => command('session.resume')} />}
       {state && role === 'player' && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} openGames={openGames} challengeTick={room.challengeTick} canSeeScores={canSeeScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}

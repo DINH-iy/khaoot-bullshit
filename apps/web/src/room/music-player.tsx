@@ -4,6 +4,8 @@ import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
 import { audioClipGain, audioClipRange, backgroundMixLevel, envelopeGain, updateAudioClip } from './audio-clip.js';
 import { SceneSounds, useSceneClock } from './scene-sounds.js';
+import { entranceMix } from './round-entrance-audio.js';
+import type { RoundGraphic } from '@party/contracts';
 
 import { SequenceTransport } from './sequence-transport.js';
 
@@ -24,8 +26,10 @@ export function effectiveMusicTransport({ settings, view }: RoomSnapshot) {
   return settings.musicTransport ?? (view.status === 'LOBBY' && settings.lobbyMusicAutoplay === false ? lobbyPaused : undefined);
 }
 
-export function MusicPlayer({ music, volume, override, stage, questionVisible, offset, transport, onProgress }: {
+export function MusicPlayer({ music, volume, override, stage, questionVisible, offset, transport, onProgress, entrance }: {
   music: PublicMusic; volume: number; override: MusicMix | null | undefined;
+  /** A Round scene's entrance playing on this screen (its graphic; `replay` counts the host's replays). */
+  entrance?: { graphic: RoundGraphic | 'beams'; replay: number } | undefined;
   stage: Stage; questionVisible: boolean; offset: number; transport: RoomMusicTransport | undefined;
   onProgress: (progress: MusicProgress | null) => void;
 }) {
@@ -56,17 +60,21 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   const clipKey = (clip || sequence?.length) && own ? JSON.stringify([stage?.id, own.id, clip, sequence]) : undefined;
   const clipFinished = clipKey !== undefined && finishedClip === clipKey;
   const sceneSong = own && songStarted && !songEnded && !clipFinished ? own : null;
-  const mix = override ?? music.scene.mix;
+  // A Round scene's entrance: unless the scene or the host mixed it, the playlist dips under it (round-entrance-audio.ts).
+  const entranceDefault = entrance && music.scene.mode === 'keep' && !override && !music.scene.mix ? entranceMix(entrance.graphic) : undefined;
+  const mix = override ?? music.scene.mix ?? entranceDefault;
   const chosen = mix ?? musicMixDefaults(music.scene.mode);
   // The mixer's Mute is kept with the scene: a muted track is silent in the room (Solo is only for listening).
   const levels = { ...chosen, background: chosen.backgroundMuted ? 0 : chosen.background, scene: chosen.sceneMuted ? 0 : chosen.scene };
   const clock = useSceneClock(stage?.id, transport?.paused ?? false);
+  // The entrance's dip starts again with each replay of the entrance.
+  const entranceClock = useSceneClock(entrance ? `${stage?.id ?? ''}:${entrance.replay}` : undefined, transport?.paused ?? false);
   const envelope = chosen.backgroundMuted ? undefined : chosen.backgroundEnvelope;
   const crossfade = Boolean(!sequence?.length && sceneSong && music.scene.crossfade && clip && music.playlist.length);
   const mixed = Boolean(!sequence?.length && sceneSong && (mix || crossfade) && music.playlist.length);
   const background = chosen.backgroundMuted ? 0 : own && !sceneSong ? 100 : levels.background;
   // The background's volume points run over the scene's seconds and shape its level.
-  const shape = () => envelope ? envelopeGain(envelope, clock.current()) : 1;
+  const shape = () => envelope ? envelopeGain(envelope, (entranceDefault ? entranceClock : clock).current()) : 1;
   const currentBackgroundLevel = crossfade ? () => {
     const read = sceneGain.current;
     const gain = read && read.key === clipKey ? read.value : clip?.fadeIn ? 0 : 1;

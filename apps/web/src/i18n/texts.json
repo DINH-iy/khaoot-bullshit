@@ -25187,6 +25187,21 @@
     "mixer.endsAt": {
       "en": "Ends at"
     },
+    "mixer.entranceEffects": {
+      "en": "{graphic} · sound effects"
+    },
+    "mixer.entranceEffectsNote": {
+      "en": "The playlist plays quieter under it"
+    },
+    "mixer.entranceSong": {
+      "en": "{graphic} · song"
+    },
+    "mixer.entranceSongNote": {
+      "en": "The playlist fades out under it"
+    },
+    "mixer.entranceTrack": {
+      "en": "Entrance"
+    },
     "mixer.fadeBoth": {
       "en": "Fade in and out (2 s)"
     },
@@ -32737,6 +32752,12 @@
     },
     "scene-music.crossfadeHint": {
       "en": "The playlist dips under the song"
+    },
+    "scene-music.entranceEffects": {
+      "en": "Under the {graphic} entrance's sound effects, the playlist plays at 25%. Change it in the mixer."
+    },
+    "scene-music.entranceSong": {
+      "en": "While the {graphic} entrance plays its song, the playlist fades out. Change it in the mixer."
     },
     "scene-music.folderSub": {
       "en": "{count} songs · picked once per room"

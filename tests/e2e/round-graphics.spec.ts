@@ -28,11 +28,12 @@ test('each round graphic plays on the shared screen and is picked in the editor'
   await expect(pick.getByRole('button')).toHaveCount(graphics.length);
   await expect(pick.getByRole('button', { name: /^Beams/ })).toHaveAttribute('aria-pressed', 'true');
   await pick.getByRole('button', { name: /^Film countdown/ }).click();
-  await expect(host.locator('.tv-screen .round-intro.round-g-film')).toBeVisible();
+  // Picking a graphic plays its entrance once over it on the canvas: the graphic shows (twice while it plays).
+  await expect(host.locator('.tv-screen .round-intro.round-g-film').first()).toBeVisible();
   const shots = process.env['GRAPHIC_SHOTS'];
   if (shots) await host.screenshot({ path: `${shots}/editor-film.png` });
   await pick.getByRole('button', { name: /^Beams/ }).click();
-  await expect(host.locator('.tv-screen .round-intro.round-g-beams')).toBeVisible();
+  await expect(host.locator('.tv-screen .round-intro.round-g-beams').first()).toBeVisible();
 
   const draft = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);

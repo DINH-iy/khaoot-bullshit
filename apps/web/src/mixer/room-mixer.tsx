@@ -4,6 +4,7 @@ import { useTexts } from '../i18n/texts.js';
 import { roomApi } from '../room/api.js';
 import { RoundSoundControls } from '../room-extras/audio-controls.js';
 import { Mixer } from './mixer.js';
+import { mixerEntrance } from '../room/round-entrance-audio.js';
 import { gameMomentCues, sceneMoments, sceneMusicFromPublic } from './mixer-model.js';
 
 /**
@@ -32,5 +33,6 @@ export function RoomMixer({ state, onClose }: { state: RoomSnapshot; onClose: ()
     gameCues={state.settings.eventSounds === false ? { open: 'off', tick: 'off', end: 'off', reveal: 'off' } : gameMomentCues(state.settings.eventCues, state.settings.revealSound)}
     footNote={t('roomNote')} footNoteShort={t('roomNoteShort')} apply="apply" busy={busy} error={error}
     onApply={music => void save(music)} onReset={() => { if (playback.scene.roomMix) void save(null); }} onClose={onClose}
+    entrance={state.settings.eventSounds === false ? undefined : mixerEntrance(stage)}
     sounds={(cues, change) => <RoundSoundControls variant="mixer" inherit value={cues} disabled={busy} onChange={change} />} />;
 }
