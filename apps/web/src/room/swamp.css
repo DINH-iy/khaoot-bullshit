@@ -3,61 +3,166 @@
 .room .round-g-swamp .round-card-kicker,
 .room .round-g-swamp .round-card-name,
 .room .round-g-swamp .round-intro-text {
-  animation: none; font-family: Georgia, 'Times New Roman', serif; color: #daed80;
-  text-shadow: 0 -.022em #fff7b2, 0 .036em #74932e, 0 .064em #40551a, .015em .091em .018em #1d1006, 0 .105em .11em #1d0f06;
+  animation: none; font-family: Georgia, 'Times New Roman', serif;
+  color: #e6f4a8; text-shadow: 0 -.08em .06em #22180b,0 .04em .04em #261808, 0 .1em .12em #341e0c;
 }
-.room .round-g-swamp .round-card-number { font-weight: 900; letter-spacing: -.055em; padding-inline-end: .055em; }
+.room .round-g-swamp .round-card-number { font-weight: 900; letter-spacing: -.055em; padding-inline-end: .055em;
+  /* A repeating scatter clipped to the glyphs also works for single-digit rounds. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 83'%3E%3Cg fill='%2343280e' opacity='.76'%3E%3Cpath d='M8 16l2-4 5 1 4-2 2 4-3 3-6 2zM47 64l3-6 6 1 2 4-7 4zM74 32l5-3 2 3-4 4zM24 45l3-3 2 4-3 1z'/%3E%3Ccircle cx='6' cy='10' r='2'/%3E%3Ccircle cx='23' cy='19' r='1.5'/%3E%3Ccircle cx='60' cy='56' r='2'/%3E%3Ccircle cx='42' cy='68' r='1.5'/%3E%3C/g%3E%3Cpath stroke='%23503c17' opacity='.43' stroke-linecap='round' stroke-dasharray='1 9 2 19 1 6 1 15' stroke-width='2' d='M0 5l90 7M0 26l90-6M0 37l90 13M0 57l90-13M0 71l90 7'/%3E%3C/svg%3E") 40% 50% / .36em .332em,
+    linear-gradient(172deg, #5e7434 10%,#8ea756 32%,#c2d97e 52%,#96b354 64%,#cfdf88 86%);
+  background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none;
+  -webkit-text-stroke: .012em #3d3318;
+  filter: var(--mud-edge, blur(0)) drop-shadow(0 -.029em .012em #201309) drop-shadow(0 .014em .005em #ba9061) drop-shadow(0 .009em .018em #291807); }
+.room .round-g-swamp .round-card-number:has(.bog-digits) {
+  display: grid; place-items: center; height: .9em; background: none; padding: 0;
+}
+.room .bog-digits { overflow: visible; }
 .room .round-g-swamp .round-intro-text { color: #fff3c1; text-shadow: 0 .05em .13em #120901; }
 .room .bog-scene { overflow: hidden; }
-.room .bog-actor { transform: translate(1354px,404px) rotate(-14deg) scale(1.05); }
+.room .bog-actor { transform: translate(1333px,340px) rotate(-28deg) scale(1.08); }
+.room .bog-climbing-body { opacity: 0; }
+.room .bog-approval { translate: -18px 0; }
 .room .bog-head { transform-origin: 402px 262px; }
-.room .bog-arm-far { transform-origin: 279px 231px; transform: rotate(-67deg); }
+.room .bog-arm-far { transform-origin: 279px 231px; transform: rotate(-84deg); }
 .room .bog-arm-near { transform-origin: 507px 231px; transform: rotate(62deg); }
+.room .bog-blink { opacity: 0; transform-origin: 406px 161px; }
 .room .bog-wink { opacity: 0; transform-origin: 441px 176px; }
 .room .bog-wipe, .room .bog-ripples { opacity: 0; }
 .room .bog-earth { position: absolute; inset: 0; background:
   radial-gradient(ellipse at 45% 45%, transparent 26%, #1c0c03aa 89%),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='450' height='350'%3E%3Cfilter id='earth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.036 .14' numOctaves='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='5' diffuseConstant='1.1' lighting-color='%23b99063'%3E%3CfeDistantLight azimuth='235' elevation='38'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23earth)'/%3E%3C/svg%3E"),
-  #644425; background-blend-mode: normal, soft-light, normal; }
-.room .bog-earth { mask: radial-gradient(ellipse 66% 76%, black 57%, transparent 91%); }
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='450' height='350'%3E%3Cfilter id='earth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.051 .085' numOctaves='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='4.4' diffuseConstant='1.1' lighting-color='%23988770'%3E%3CfeDistantLight azimuth='235' elevation='38'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23earth)'/%3E%3C/svg%3E"),
+  #725a41; background-blend-mode: normal, overlay, normal; }
+.room .bog-ground { opacity: 1; }
+.room .bog-water { opacity: 0; }
+.room .bog-ripple { transform-box: fill-box; transform-origin: center; }
+.room .bog-traces { opacity: .24; filter: blur(7px); }
+.room .bog-palm { filter: drop-shadow(14px 22px 18px #241204a1); }
 .room .bog-frame { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .room .bog-fly { animation: bog-glimmer 3.5s ease-in-out infinite alternate; }
+  .room .round-g-swamp:not(.is-preview) .bog-climbing-body { animation: bank-cut 1.18s steps(1) backwards; }
+  .room .round-g-swamp:not(.is-preview) .bog-close-up { animation: mud-cut 1.18s steps(1) backwards; }
   .room .round-g-swamp:not(.is-preview) .bog-actor { animation: bog-climb 4.65s ease-in-out backwards; }
-  .room .round-g-swamp:not(.is-preview) .bog-head { animation: bog-tilt 4.65s ease-in-out backwards; }
+  /* Independent rhythms start when the entrance has settled. */
+  .room .round-g-swamp:not(.is-preview) .bog-breath {
+    transform-origin: 407px 487px;
+    animation: bog-breathe 4.3s ease-in-out 4.65s infinite;
+  }
+  .room .round-g-swamp:not(.is-preview) .bog-head {
+    animation: bog-tilt 4.65s ease-in-out backwards, bog-idle-head 10.7s ease-in-out 4.65s infinite;
+  }
+  .room .round-g-swamp:not(.is-preview) .bog-blink {
+    animation: bog-blink 19s ease-in-out 4.65s infinite;
+  }
   .room .round-g-swamp:not(.is-preview) .bog-arm-near { animation: bog-reach 2.4s ease-in-out backwards; }
   .room .round-g-swamp:not(.is-preview) .bog-arm-far { animation: bog-push 2.4s ease-in-out backwards; }
   .room .round-g-swamp:not(.is-preview) .bog-ripples { animation: bog-ripple 1.24s ease-out both; }
   .room .round-g-swamp:not(.is-preview) .bog-splash { animation: bog-drop .85s ease-out var(--wait) both; }
-  .room .round-g-swamp:not(.is-preview) .bog-wipe { animation: bog-smear 2.85s linear both; }
-  .room .round-g-swamp:not(.is-preview) .bog-earth { animation: bog-wet .15s 1.34s steps(1) backwards; }
+  .room .bog-ripple { animation: pool-spread 2.8s ease-out infinite; }
+  .room .round-g-swamp:not(.is-preview) .bog-water { animation: bank-cut 1.18s steps(1) backwards; }
+  .room .round-g-swamp:not(.is-preview) .bog-ground { animation: mud-cut 1.18s steps(1) backwards; }
+  .room .round-g-swamp:not(.is-preview) .bog-traces { stroke-dasharray: 1; animation: bog-rake 1.25s ease-in-out 1.31s both; }
+  .room .round-g-swamp:not(.is-preview) .bog-wipe { animation: bog-smear 1.51s 1.17s linear both; }
+  .room .round-g-swamp:not(.is-preview) .bog-palm { animation: bog-scoop 1.51s 1.17s ease-in-out both; }
+  .room .round-g-swamp:not(.is-preview) .bog-approval {
+    transform-origin: -52px 32px;
+    animation: bog-thumbs-up .54s 2.64s ease-out backwards, bog-idle-arm 6.7s ease-in-out 4.65s infinite;
+  }
+  .room .round-g-swamp:not(.is-preview) .bog-ear {
+    animation: bog-ear-flick .54s ease-in-out 2.99s;
+  }
+  .room .round-g-swamp:not(.is-preview) .bog-ear-left {
+    transform-origin: 342px 155px; --flick: 11deg; animation-delay: 3.03s;
+  }
+  .room .bog-ear-right { transform-origin: 466px 167px; --flick: -14deg; }
   .room .round-g-swamp:not(.is-preview) .bog-wink { animation: bog-wink .42s ease-in-out 2.99s both; }
-  .room .round-g-swamp:not(.is-preview) .round-board { animation: bog-words 1.19s cubic-bezier(.45,0,.24,1) 1.59s backwards; }
+  .room .round-g-swamp:not(.is-preview) .bog-channel,
+  .room .round-g-swamp:not(.is-preview) .round-board { animation: bog-words 1.51s linear 1.17s backwards; }
 }
 @keyframes bog-climb {
   0% { transform: translate(720px,980px) rotate(-5deg) scale(1.06); }
   7% { transform: translate(720px,578px) rotate(-6deg) scale(1.14); }
   16% { transform: translate(719px,271px) rotate(4deg) scale(1.25); }
   21% { transform: translate(718px,314px) rotate(-3deg) scale(1.32); }
-  30% { transform: translate(815px,376px) rotate(-9deg) scale(2.14); }
-  37% { transform: translate(1750px,515px) scale(1.6); }
-  52% { transform: translate(1590px,461px) rotate(-12deg) scale(1.56); }
-  64%,73% { transform: translate(1236px,352px) rotate(-18deg) scale(1.73); }
-  83% { transform: translate(1218px,381px) rotate(-12deg) scale(1.65); }
+  25.3% { opacity: 1; transform: translate(762px,342px) rotate(-5deg) scale(1.65); }
+  25.4%,45% { opacity: 0; transform: translate(1750px,515px) scale(1.6); }
+
+  52% { opacity: 1; transform: translate(1590px,461px) rotate(-12deg) scale(1.56); }
+  64%,73% { transform: translate(1252px,291px) rotate(-27deg) scale(1.64); }
+  83% { transform: translate(1264px,320px) rotate(-24deg) scale(1.48); }
 }
 @keyframes bog-tilt { 0%,20% { rotate: 6deg; } 64% { rotate: 1deg; } 68% { rotate: -7deg; } 81% { rotate: 5deg; } }
 @keyframes bog-reach { 0% { transform: rotate(-32deg); } 25% { transform: rotate(21deg); } 52%,65% { transform: rotate(-9deg) scale(1.38); } }
 @keyframes bog-push { 0% { transform: rotate(25deg); } 32% { transform: rotate(-32deg); } 54% { transform: rotate(3deg); } }
 @keyframes bog-ripple { 0%,100% { opacity: 0; } 30%,74% { opacity: 1; } }
 @keyframes bog-drop { 0%,100% { opacity: 0; } 37% { opacity: 1; translate: var(--dx) var(--dy); animation-timing-function: ease-in; } 100% { translate: calc(1.5 * var(--dx)) 64px; } }
+@keyframes mud-cut { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bank-cut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pool-spread { from { scale: .13; opacity: .75; } to { scale: 2; opacity: 0; } }
+@keyframes bog-rake { from { stroke-dashoffset: 1; opacity: .7; } to { stroke-dashoffset: 0; opacity: .24; } }
 @keyframes bog-smear {
-  0%,38% { opacity: 0; transform: translateX(1560px); clip-path: circle(0 at -517px 385px); }
-  40% { opacity: 1; }
-  51% { opacity: 1; transform: translateX(1560px); clip-path: circle(1590px at -517px 385px); animation-timing-function: cubic-bezier(.45,0,.24,1); }
-  100% { opacity: 1; transform: translateX(-605px); clip-path: circle(1590px at -517px 385px); }
+  0% { opacity: 1; transform: translate(1850px,890px); }
+  20% { transform: translate(1450px,562px); }
+  42% { transform: translate(941px,369px); }
+  64% { transform: translate(363px,359px); }
+  82% { transform: translate(-55px,525px); }
+  100% { opacity: 1; transform: translate(-640px,950px); }
 }
-@keyframes bog-wet { from { opacity: 0; } to { opacity: 1; } }
-@keyframes bog-words { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes bog-scoop {
+  0% { transform: rotate(-49deg) scale(.74); }
+  47% { transform: rotate(-13deg) scale(1.08); }
+  100% { transform: rotate(38deg) scale(.86); }
+}
+@keyframes bog-words {
+  0%,20% { clip-path: inset(0 0 0 100%); }
+  42% { clip-path: inset(0 0 0 65%); }
+  64% { clip-path: inset(0 0 0 25%); }
+  82%,100% { clip-path: inset(0); }
+}
+@keyframes bog-ear-flick {
+  0%, 100% { rotate: 0deg; }
+  21% { rotate: var(--flick); }
+  45% { rotate: calc(var(--flick) * -.5); }
+  68% { rotate: calc(var(--flick) * .28); }
+  86% { rotate: calc(var(--flick) * -.09); }
+}
 @keyframes bog-wink { 0%,100% { opacity: 0; scale: 1 .01; } 20%,74% { opacity: 1; scale: 1 1; } }
 @keyframes bog-glimmer { from { opacity: .14; } to { opacity: .85; translate: 16px -25px; } }
 .room .bog-front { z-index: 4; pointer-events: none; }
+
+/* Keep the editor replay mounted through All Star, with the usual short fade at the end. */
+.canvas-replay:has(.round-g-swamp) { animation-delay: 195s; }
+
+@keyframes bog-thumbs-up {
+  from { transform: rotate(-25deg); }
+  68% { transform: rotate(4deg); }
+  to { transform: rotate(0); }
+}
+
+@keyframes bog-breathe {
+  0%, 100% { transform: none; }
+  42% { transform: scale(1.005, 1.016); }
+}
+@keyframes bog-idle-head {
+  0%, 100% { rotate: 0deg; }
+  17% { rotate: 2.3deg; }
+  32% { rotate: 1.4deg; }
+  45% { rotate: -1.6deg; }
+  62% { rotate: -.6deg; }
+  73% { rotate: -2.1deg; }
+}
+@keyframes bog-idle-arm {
+  0%, 100% { transform: none; }
+  32% { transform: translateY(3px) rotate(-3deg); }
+  58% { transform: translateY(-1px) rotate(1.2deg); }
+  79% { transform: rotate(-1deg); }
+}
+@keyframes bog-blink {
+  0%, 10%, 11.1%, 36%, 37.1%, 38%, 39%, 56%, 57.1%, 86%, 87.1%, 100% {
+    opacity: 0; scale: 1 0;
+  }
+  10.4%, 10.55%, 36.4%, 36.55%, 38.4%, 38.5%, 56.4%, 56.55%, 86.4%, 86.55% {
+    opacity: 1; scale: 1 1;
+  }
+}

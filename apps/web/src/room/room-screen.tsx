@@ -663,7 +663,7 @@ export function RoomScreen() {
       {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
         <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
       {/* A Round scene in the standard graphic: the round's intro is the whole scene. */}
-      {roundIntro ? <RoundIntro key={stage.id} sound={running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default')
+      {roundIntro ? <RoundIntro key={`${stage.id}:${stage.roundIntro?.replay ?? 0}`} sound={running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default')
         && (role === 'display' || (role === 'host' && !state.displayConnected))} round={stage.roundIntro!.plain ? { number: 1 } : stage.round!} intro={stage.roundIntro!} title={stage.info?.title ?? ''} text={stage.prompt} /> :
       <SceneComposition layout={stage.mediaLayout} media={showingScene && !phoneShows && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
         {stage.zoomOut && !stage.revealed && !stage.media && <ZoomEyes left={zoomLeft} speed={stage.zoomOut.speed} />}

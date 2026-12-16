@@ -82,7 +82,7 @@ test('the editor adds a Round scene with its own settings, and shows its round g
   await expect(page.getByLabel('Round name (optional)')).toHaveCount(2);
   for (const field of await page.getByLabel('Round name (optional)').all()) await expect(field).toHaveValue('Music');
   // Its own tabs: Round, Design, Moving on (owner, 13 Dec 2026).
-  await expect(page.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab')).toHaveText(['Round', 'Design', 'Moving on', 'Music', 'Notes']);
+  await expect.poll(() => page.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.getAttribute('aria-label')))).toEqual(['Round', 'Design', 'Moving on', 'Music', 'Notes']);
   const shows = page.getByRole('group', { name: 'The graphic shows' });
   await expect(shows.getByRole('button', { name: 'Round number' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.tv-screen .round-intro')).toContainText('Music');

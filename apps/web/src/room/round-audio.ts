@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { RoundGraphic } from '@party/contracts';
 import { soundOn, whenSoundReady } from '../room-extras/celebrate.js';
 
+import allStar from './scores/all-star.mp3';
 import swamp from './scores/swamp.mp3';
 import jungle from './scores/jungle.mp3';
 import christmas from './scores/christmas.mp3';
@@ -108,7 +109,16 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
     });
   }
 
-  if (graphic === 'swamp') sample(swamp, 0, .84);
+  // Stream the full track so the short-effect cache doesn't retain minutes of decoded PCM.
+  let song: HTMLAudioElement | undefined;
+  if (graphic === 'swamp') {
+    sample(swamp, 0, .4);
+    song = new Audio(allStar);
+    const music = audio.createGain();
+    music.gain.value = .55;
+    audio.createMediaElementSource(song).connect(music).connect(bus);
+    void song.play().catch(() => { /* The splash still plays if media playback is blocked. */ });
+  }
   else if (graphic === 'jungle') sample(jungle, .02, .54);
   else if (graphic === 'christmas') sample(christmas, .02, .48);
   else if (graphic === 'birthday') sample(birthday, .02, .6);
@@ -158,6 +168,7 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
   };
   return { firework, stop() {
     stopped = true;
+    song?.pause();
     bus.gain.setTargetAtTime(0, audio.currentTime, .005);
     for (const source of sources) source.stop(audio.currentTime + .025);
     setTimeout(() => bus.disconnect(), 35);

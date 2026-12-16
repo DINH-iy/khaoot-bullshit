@@ -763,6 +763,14 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, graphPlayback } } });
     return { ...empty, stageRunId: stage.id };
   }
+  if (command.type === 'stage.replayGraphic') {
+    // A Round scene in a round graphic (not an own design): every screen plays the entrance again.
+    requireGame(stage.status === 'ACTIVE' && graphicReplayable(entry.stage), 'INVALID_STATE');
+    const presentation = (stage.presentation ?? {}) as Record<string, unknown>;
+    const graphicReplay = Math.min(999, (typeof presentation['graphicReplay'] === 'number' ? presentation['graphicReplay'] : 0) + 1);
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, graphicReplay } as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
   if (command.type === 'stage.skipRoundCard') {
     // The round's own clock keeps the card's seconds: skipping only takes the card away.
     requireGame(roundCardOf(entry.stage), 'INVALID_STATE');
@@ -1128,4 +1136,11 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
 /** Heads or Tails set to wait for the host: the coin is flipped by the host's Reveal, never by closing or auto-reveal. */
 function hostFlips(stage: { kind: string; game?: string; settings?: unknown }): boolean {
   return stage.kind === 'minigame' && stage.game === 'heads-or-tails' && (stage.settings as { flip?: string } | undefined)?.flip === 'host';
+}
+
+/** A scene whose round graphic can be replayed: a Round scene in a graphic (not its own design), or a cutscene over one. */
+function graphicReplayable(stage: { kind: string } & Record<string, unknown>): boolean {
+  if (stage.kind !== 'info') return false;
+  const round = stage['newRound'] as { style?: string } | undefined;
+  return round ? round.style !== 'own' : Boolean(stage['graphic']);
 }

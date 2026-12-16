@@ -332,6 +332,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // Shows the closed stage's answer, awards and updated scores to everyone.
   z.object({ ...hostEnvelope, type: z.literal('stage.reveal'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...envelope, type: z.literal('stage.autoReveal'), stageRunId: GameIdSchema }).strict(),
+  // The host plays a Round scene's graphic entrance again on every screen (owner, 16 Dec 2026).
+  z.object({ ...hostEnvelope, type: z.literal('stage.replayGraphic'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema }).strict(),
   // The host shows a revealed upload, drawing or vote round's results one by one or all at once (overrides the scene's setting).
@@ -652,7 +654,8 @@ export const PublicStageSchema = z.object({
   // (`backdrop`: over the graphic's background);
   // `number: false` leaves the big number out; `final`: shown as the final round; `auto`: it moves on by itself when its countdown ends.
   // `plain`: a show scene (such as the game's start) shown in a round graphic without being a round: its title big, no round number or name.
-  roundIntro: z.object({ style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), plain: z.literal(true).optional() }).strict().optional(),
+  roundIntro: z.object({ style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), plain: z.literal(true).optional(),
+    /** How many times the host replayed the graphic's entrance (owner, 16 Dec 2026): each screen plays it again when it changes. */ replay: z.number().int().min(1).max(999).optional() }).strict().optional(),
   // Progress is public; what was answered is not.
   submittedCount: z.number().int().min(0), eligibleCount: z.number().int().min(0),
   // Who has answered so far, in the order the answers came in (players only; absent in older views and where a team answers as one).

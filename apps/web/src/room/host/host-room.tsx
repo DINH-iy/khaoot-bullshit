@@ -67,6 +67,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const stepping = onSceneStep(stage);
   const secondary = stepping && stage && running ? { label: translate('scene-step', 'skipSteps'), icon: 'skip-forward' as const, run: () => send('stage.skipSteps', { stageRunId: stage.id }) }
     : skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
+    // A round graphic: the host plays its entrance again on every screen (owner, 16 Dec 2026).
+    : running && stage?.status === 'ACTIVE' && stage.roundIntro && stage.roundIntro.style !== 'own' ? { label: translate('scene-presentation', 'playAnimation'), icon: 'rotate-ccw' as const, run: () => send('stage.replayGraphic', { stageRunId: stage.id }) }
     // A minigame draw: *Choose it myself* next to *Draw a game* (board Rm_drawHost).
     : drawPick && step?.kind === 'draw' ? { label: translate('play', 'pickMyself'), run: drawPick }
     : wheelOpen ? { label: t('closeWheel'), run: () => send('wheel.close', { stageRunId: stage.id }) }

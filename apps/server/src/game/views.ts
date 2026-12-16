@@ -237,8 +237,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,
           timerMs: 'durationMs' in entry.stage && typeof entry.stage.durationMs === 'number' ? entry.stage.durationMs : null,
           ...(round ? { round } : {}), ...(cardUntil ? { roundCardUntil: cardUntil } : {}),
-          ...(entry.stage.kind === 'info' && !entry.stage.newRound && entry.stage.graphic ? { roundIntro: { ...(entry.stage.graphic !== 'beams' ? { graphic: entry.stage.graphic } : {}), number: false as const, plain: true as const } } : {}),
-          ...(entry.stage.kind === 'info' && entry.stage.newRound ? { roundIntro: { ...(entry.stage.newRound.style ? { style: entry.stage.newRound.style } : {}), ...(entry.stage.newRound.graphic ? { graphic: entry.stage.newRound.graphic } : {}), ...(entry.stage.newRound.parts && entry.stage.newRound.style !== 'own' ? { parts: entry.stage.newRound.parts } : {}), ...(entry.stage.newRound.backdrop && entry.stage.newRound.style === 'own' ? { backdrop: true as const } : {}), ...(entry.stage.newRound.number === false ? { number: false as const } : {}), ...(entry.stage.newRound.final ? { final: true as const } : {}), ...(entry.stage.newRound.auto ? { auto: true as const } : {}) } } : {}),
+          ...(entry.stage.kind === 'info' && !entry.stage.newRound && entry.stage.graphic ? { roundIntro: { ...(entry.stage.graphic !== 'beams' ? { graphic: entry.stage.graphic } : {}), number: false as const, plain: true as const, ...graphicReplay(current.presentation) } } : {}),
+          ...(entry.stage.kind === 'info' && entry.stage.newRound ? { roundIntro: { ...(entry.stage.newRound.style ? { style: entry.stage.newRound.style } : {}), ...(entry.stage.newRound.graphic ? { graphic: entry.stage.newRound.graphic } : {}), ...(entry.stage.newRound.parts && entry.stage.newRound.style !== 'own' ? { parts: entry.stage.newRound.parts } : {}), ...(entry.stage.newRound.backdrop && entry.stage.newRound.style === 'own' ? { backdrop: true as const } : {}), ...(entry.stage.newRound.number === false ? { number: false as const } : {}), ...(entry.stage.newRound.final ? { final: true as const } : {}), ...(entry.stage.newRound.auto ? { auto: true as const } : {}), ...graphicReplay(current.presentation) } } : {}),
           ...(entry.stage.kind === 'challenge' && entry.stage.clockStart === 'host' && entry.stage.durationMs ? { hostClock: true as const,
             ...(current.status === 'ACTIVE' && !current.deadlineAt && current.pausedRemainingMs === null && !readExplain(current.presentation) && !readForming(current.presentation) ? { clockWaitMs: entry.stage.durationMs } : {}) } : {}),
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
@@ -434,4 +434,10 @@ async function sceneStepView(tx: Transaction, run: { id: string; presentation: u
     .map(row => ({ playerId: row.playerId, amountMilli: row.amountMilli.toString(), ...(took.has(row.playerId) ? { ms: took.get(row.playerId)! } : {}) }));
   const teamAwards = teams.map(row => ({ teamId: row.recipientTeamId!, amountMilli: sum(row) })).sort(most).map(row => ({ teamId: row.teamId, amountMilli: row.amountMilli.toString() }));
   return { ...sceneSteps, step: { side: step.side, name: name as never, ...settings, awards: given, ...(teamAwards.length ? { teamAwards } : {}) } };
+}
+
+/** How many times the host replayed the round graphic's entrance (stage.replayGraphic), for every screen to play it again. */
+function graphicReplay(presentation: unknown): { replay?: number } {
+  const count = (presentation as { graphicReplay?: unknown } | null)?.graphicReplay;
+  return typeof count === 'number' && Number.isInteger(count) && count >= 1 && count <= 999 ? { replay: count } : {};
 }

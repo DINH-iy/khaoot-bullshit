@@ -208,6 +208,28 @@ describe('timed stages', () => {
     expect((await view()).round).toEqual({ number: 2, final: true });
   });
 
+  it('lets the host replay a round graphic on every screen, never an own-design Round scene or a question', async () => {
+    const quizStage = { key: 'one', stages: [{ key: 'q', kind: 'collect', prompt: 'Question', durationMs: DURATION,
+      input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '1000' } }] };
+    const rounds = parseDefinition({ formatVersion: 1, title: 'Replay', startNodeKey: 'r1',
+      nodes: [{ key: 'r1', stages: [{ key: 'main', kind: 'info', title: 'Round', prompt: 'Get ready!', durationMs: null, newRound: { graphic: 'slam' } }] }, quizStage,
+        { key: 'r2', stages: [{ key: 'main', kind: 'info', title: 'Round', prompt: 'Own', durationMs: null, newRound: { style: 'own' } }] }],
+      edges: [{ key: 'e1', from: 'r1', to: 'one' }, { key: 'e2', from: 'one', to: 'r2' }] });
+    const w = await world(1, rounds);
+    const view = async () => (await readSessionView(prisma, w.player(0), w.f.sessionId)).stage!;
+    const latest = () => prisma.stageRun.findFirstOrThrow({ where: { sessionId: w.f.sessionId }, orderBy: { number: 'desc' } });
+    expect((await view()).roundIntro?.replay).toBeUndefined();
+    await w.host('stage.replayGraphic', { stageRunId: w.stageRunId });
+    expect((await view()).roundIntro).toMatchObject({ graphic: 'slam', replay: 1 });
+    await w.host('stage.replayGraphic', { stageRunId: w.stageRunId });
+    expect((await view()).roundIntro?.replay).toBe(2);
+    await w.host('stage.advance', { stageRunId: w.stageRunId });
+    const one = await latest();
+    await expect(w.host('stage.replayGraphic', { stageRunId: one.id })).rejects.toBeTruthy();
+    await w.host('stage.close', { stageRunId: one.id }); await w.host('stage.reveal', { stageRunId: one.id }); await w.host('stage.advance', { stageRunId: one.id });
+    await expect(w.host('stage.replayGraphic', { stageRunId: (await latest()).id })).rejects.toBeTruthy();
+  });
+
   it('lets a challenge clock wait for the host: no clock when it opens, then Start the clock runs it and nothing waits any more', async () => {
     const hostClock = parseDefinition({ formatVersion: 1, title: 'Clock', startNodeKey: 'challenge', edges: [],
       nodes: [{ key: 'challenge', stages: [{ key: 'perform', kind: 'challenge', prompt: 'Sing!', durationMs: 60_000, maxAwardMilli: '5000', clockStart: 'host' }] }] });

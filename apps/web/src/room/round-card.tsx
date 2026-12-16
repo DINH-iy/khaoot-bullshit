@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useId, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ROUND_PARTS, type RoomSnapshot, type RoundGraphic, type RoundPart, type RoundPartPlacement } from '@party/contracts';
 import { slideObjectStyle } from '../presentation/slide-object.js';
 import { translate } from '../i18n/texts.js';
@@ -7,7 +7,7 @@ import { BirthdayScene, ChristmasScene } from './round-scenes.js';
 import { useRoundAudio } from './round-audio.js';
 import { NewYearSky } from './round-fireworks.js';
 import './round-card.css';
-import { SwampFrame, SwampScene } from './swamp.js';
+import { MudEdge, MudNumber, SwampFrame, SwampScene } from './swamp.js';
 import { JungleScene } from './jungle.js';
 import { VelvetCurtains } from './velvet.js';
 import './round-extras.css';
@@ -59,15 +59,17 @@ export interface RoundIntroEditing {
  */
 export function RoundIntro({ round, intro, title, text, preview = false, replay = false, sound = replay, editing }: { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean;
   /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; sound?: boolean; editing?: RoundIntroEditing }) {
+  const mudId = useId();
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
   const graphic = intro.graphic ?? 'beams'; const parts = intro.parts ?? {};
   const words = intro.final || big === null;
+  const mudNumber = graphic === 'swamp' && !words && big !== null && /^\d+$/.test(big);
   const tubes = graphic === 'neon' && (!preview || replay);
   const letters = (start: number) => tubes ? (value: string) => <NeonLetters text={value} start={start} /> : undefined;
   const content: Partial<Record<RoundPart, ReactNode>> = {
     ...(big !== null && !intro.final ? { title: <span className="round-card-kicker">{editing?.content('title') ?? <SceneTextContent text={title} renderText={letters(.62)} />}</span> } : {}),
-    number: <span className={words ? 'round-card-number round-intro-words' : 'round-card-number'}>
-      {editing?.content('number') ?? (big !== null && tubes ? (words ? <NeonLetters text={big} start={1.22} /> : <NeonParts text={big} />) : big) ?? <SceneTextContent text={title} renderText={letters(1.22)} />}</span>,
+    number: <span style={mudNumber ? { '--mud-edge': `url(#${mudId})` } as CSSProperties : undefined} className={words ? 'round-card-number round-intro-words' : 'round-card-number'}>
+      {editing?.content('number') ?? (mudNumber ? <MudNumber value={big} /> : big !== null && tubes ? (words ? <NeonLetters text={big} start={1.22} /> : <NeonParts text={big} />) : big) ?? <SceneTextContent text={title} renderText={letters(1.22)} />}</span>,
     ...(round.name || editing?.content('name') ? { name: <span className="round-card-name">{editing?.content('name') ?? (round.name && tubes ? <NeonLetters text={round.name} start={2} /> : round.name)}</span> } : {}),
     ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} renderText={letters(2.65)} />}</span> } : {}),
   };
@@ -81,6 +83,7 @@ export function RoundIntro({ round, intro, title, text, preview = false, replay 
       <div style={placement.rotation ? { rotate: `${placement.rotation}deg` } : undefined}>{node}</div></div> : <Fragment key={part}>{node}</Fragment>; };
   const heading = words ? (intro.final ? big! : title) : `${title} ${big}`;
   return <div className={`round-card round-intro round-g-${graphic}${preview && !replay ? ' is-preview' : ''}${replay ? ' is-replay' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || replay || undefined}>
+    {mudNumber && <MudEdge id={mudId} />}
     <RoundBackdrop graphic={graphic} firework={firework} />
     {!preview && !replay && <h2 id="stage-heading" className="visually-hidden">{heading}{round.name ? ` · ${round.name}` : ''}</h2>}
     {!preview && !replay && text.trim() && <p className="visually-hidden">{text}</p>}
