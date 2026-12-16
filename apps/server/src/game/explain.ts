@@ -36,7 +36,8 @@ export function withoutExplain(presentation: unknown): Record<string, unknown> {
 export function introView(stage: StageDefinition, readyIds: string[], auto = false): NonNullable<z.infer<typeof PublicStageSchema>['explain']> {
   const intro = stage.explain; const points = intro?.points ? pointsAtStake(stage) : null;
   return { text: intro?.text ?? null, readyIds, ...(auto ? { auto: true as const } : {}), ...(points ? { points } : {}),
-    ...(intro?.picture ? { picture: { ...intro.picture, url: sceneMediaUrl(intro.picture.id) } } : {}), ...(intro?.screenOnly ? { screenOnly: true } : {}), ...(intro?.wait && !auto ? { wait: true as const } : {}) };
+    ...(intro?.picture ? { picture: { ...intro.picture, url: sceneMediaUrl(intro.picture.id) } } : {}), ...(intro?.screenOnly ? { screenOnly: true } : {}), ...(intro?.wait && !auto ? { wait: true as const } : {}),
+    ...(intro?.heading ? { heading: intro.heading } : {}), ...(intro?.textBoxes?.length ? { textBoxes: intro.textBoxes } : {}), ...(intro?.slideImages?.length ? { slideImages: intro.slideImages } : {}) };
 }
 
 // Steps before and after a scene (owner, 15 Dec 2026): screens of their own (a title card, the scoreboard, who got it

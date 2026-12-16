@@ -875,3 +875,9 @@
 /* The scene list as a strip (narrow windows) keeps the dots, without the open roadmap. */
 @media (max-width: 1000px) { .scene-editor:not(.on-phone) :is(.scene-road-item, .row-road-toggle, .row-road-chevron, .scene-road-legend) { display: none; }
   .editor .scene-editor:not(.on-phone) .scene-track .scene-row.has-steps { height: auto; min-height: 44px; } }
+
+/* The reveal of a round of drawings or uploads (moment-preview.tsx): the room's gallery or card, with its own heading row. */
+.scene-stage .tv-screen .canvas-moment.canvas-cards { inset: calc(36 * var(--qu)) calc(56 * var(--qu)); }
+.canvas-sample-doodle { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-sample-upload { display: grid; place-items: center; width: 100%; height: 100%; background: color-mix(in srgb, var(--r-accent, #8B74FF) 14%, #fff); color: color-mix(in srgb, var(--r-accent, #8B74FF) 70%, #18181b); }
+.canvas-sample-upload svg { width: 26%; height: auto; }

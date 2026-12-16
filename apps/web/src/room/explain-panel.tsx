@@ -48,7 +48,7 @@ export function ExplainPanel({ state, stage, disabled, send, board = false }: { 
   return <section className="explain-panel" aria-labelledby={text ? 'explain-heading' : undefined} aria-label={text ? undefined : t('explain.atStake')}>
     {explain.points && <StakeBadge points={explain.points} />}
     {explain.picture && <StageMedia media={explain.picture} role={state.role} displayConnected={Boolean(state.displayConnected)} label={stage.prompt} />}
-    {text && <><h3 id="explain-heading"><Icon name="info" /> {t('explain.title')}</h3><p className="explain-text">{text}</p></>}
+    {text && <><h3 id="explain-heading"><Icon name="info" /> {explain.heading ?? t('explain.title')}</h3><p className="explain-text">{text}</p></>}
     {!explain.screenOnly && <>
       {state.role === 'player' && (mine ? <p className="wait-note" role="status"><Icon name="clock" /> {t('explain.waiting')}</p>
         : <button type="button" className="primary big explain-ok" disabled={disabled} onClick={() => send('stage.understood', { stageRunId: stage.id })}>{t('explain.ok')}</button>)}

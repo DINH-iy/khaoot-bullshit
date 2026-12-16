@@ -1218,3 +1218,8 @@ body:has(.game-settings-panel) .canvas-object-toolbar,
 .preview .phone-screen.q-phone > .phone-dock-bar { position: static; flex: none; translate: none; margin: 0 auto; width: calc(100% - 24px); pointer-events: none; }
 /* The toolbar while words of the text are selected: a small mark that its character tools set those words. */
 .editor .canvas-object-toolbar .canvas-tool-words { flex: none; align-self: center; padding: 3px 8px; border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font: 600 .72rem/1.2 var(--ui-font); white-space: nowrap; }
+
+/* The score chip keeps its own size: its frame hugs the chip (no width of its own to drag). */
+.scene-canvas .scene-positioned-text-box.is-hugging { width: max-content !important; max-width: 96%; }
+.scene-canvas .scene-positioned-text-box.is-hugging > .canvas-box-frame { width: max-content; }
+.scene-canvas .canvas-box-frame.canvas-score-chip > .q-score-strip { margin: 0; }

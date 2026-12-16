@@ -54,8 +54,9 @@ export function measureTextPlacement(preview: HTMLElement | null, key: string) {
   return element ? measureBox(element)?.placement : undefined;
 }
 
-export function TextBoxHandles({ boxKey, label, className, placement, lines, resizeLines = true, rotation = 0, selected, onSelect, onPlace, onRotate, children }: {
-  boxKey: string; label: string; className?: string; placement: SceneTextBoxPlacement | undefined; lines: number | undefined; resizeLines?: boolean; rotation?: number | undefined;
+export function TextBoxHandles({ boxKey, label, className, placement, lines, resizeLines = true, resizable = true, rotation = 0, selected, onSelect, onPlace, onRotate, children }: {
+  boxKey: string; label: string; className?: string;
+  /** false: the object keeps its own size (the score chip): no resize grips, and its frame hugs it. */ resizable?: boolean; placement: SceneTextBoxPlacement | undefined; lines: number | undefined; resizeLines?: boolean; rotation?: number | undefined;
   selected: boolean; onSelect: () => void;
   /** `fit`: a text shrunk to fit its place that is placed by hand for the first time (owner, 16 Dec 2026: it jumped to its
    * full size): its size times this keeps it as big as it was, since a placed box of free height no longer shrinks it. */
@@ -157,10 +158,10 @@ export function TextBoxHandles({ boxKey, label, className, placement, lines, res
     data-dragging={Boolean(outline || positionPreview || previewRotation !== undefined) || undefined}
     style={{ rotate: (previewRotation ?? rotation) ? `${previewRotation ?? rotation}deg` : undefined }}>
     {children}
-    {(['move', 'resize', 'rotate'] as const).map(action =>
+    {(['move', 'resize', 'rotate'] as const).filter(action => resizable || action !== 'resize').map(action =>
       <CanvasObjectHandle key={action} action={action} label={t(action === 'move' ? 'moveCanvas' : action === 'resize' ? 'resizeCanvas' : 'rotateCanvas', { box: label })}
         description={t('canvasKeys')} select={onSelect} grips={TEXT_GRIPS} start={(point, grip) => begin(action, point, grip)} arrow={(x, y, shift) => key(action, x, y, shift)} />)}
     {outline && editor && createPortal(<div className="canvas-box-preview" aria-hidden="true" style={{ ...outline, rotate: rotation ? `${rotation}deg` : undefined }} />, editor)}
   </div>;
-  return placement ? <div className="scene-positioned-text-box" style={slideObjectStyle(positionPreview ?? placement)}>{frame}</div> : frame;
+  return placement ? <div className={resizable ? 'scene-positioned-text-box' : 'scene-positioned-text-box is-hugging'} style={slideObjectStyle(positionPreview ?? placement)}>{frame}</div> : frame;
 }

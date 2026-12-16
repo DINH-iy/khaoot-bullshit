@@ -127,7 +127,7 @@ function roundScenesFirst(nodes: { key: string; original: Json; stages: Json[] }
 }
 /**
  * The intro before a round. `explain`: true (a minigame's standard “how to play”), the scene's own explanation,
- * or { text, points, picture, screenOnly, wait }. `"showPoints": true` alone makes an intro that shows the points.
+ * or { text, points, picture, screenOnly, wait, heading, textBoxes, slideImages }. `"showPoints": true` alone makes an intro that shows the points.
  * A round that earns points shows them in its intro unless `points` (or `showPoints`) is false.
  */
 function introFrom(raw: Json, stage: Json): Json {
@@ -142,6 +142,10 @@ function introFrom(raw: Json, stage: Json): Json {
   const picture = SceneMediaSchema.safeParse(written['picture']); if (picture.success && picture.data.kind === 'image') intro['picture'] = picture.data;
   if (written['screenOnly'] === true) intro['screenOnly'] = true;
   if (written['wait'] === true) intro['wait'] = true;
+  // The author's own heading in place of How it works, and text boxes and pictures over the intro (checked with the game).
+  const heading = text(written['heading']).slice(0, 60); if (heading) intro['heading'] = heading;
+  if (Array.isArray(written['textBoxes'])) intro['textBoxes'] = written['textBoxes'];
+  if (Array.isArray(written['slideImages'])) intro['slideImages'] = written['slideImages'];
   return { explain: intro };
 }
 /**

@@ -411,8 +411,11 @@ async function sceneStepView(tx: Transaction, run: { id: string; presentation: u
   if (!step || !name || (step.side === 'after' && !run.revealedAt)) return sceneSteps;
   const title = stepSettings(stage.before?.title); const right = stepSettings(stage.after?.right);
   const custom = name === 'custom' ? stepSettings(step.side === 'before' ? stage.before?.custom : stage.after?.custom) : {};
+  // Every other step's own heading, line, text boxes and pictures (StepOwnSchema); Who got it right keeps them with its settings.
+  const ownValue = name === 'title' || name === 'custom' || name === 'right' ? undefined : (step.side === 'before' ? stage.before : stage.after)?.[name as 'scores'];
+  const own = stepSettings(ownValue);
   const settings = { ...(name === 'title' && Object.keys(title).length ? { title } : {}), ...(name === 'right' && Object.keys(right).length ? { right } : {}),
-    ...(name === 'custom' ? { custom } : {}), ...(stage.durationMs ? { timed: true as const } : {}) };
+    ...(name === 'custom' ? { custom } : {}), ...(Object.keys(own).length ? { own } : {}), ...(stage.durationMs ? { timed: true as const } : {}) };
   if (step.side === 'before') return { ...sceneSteps, step: { side: step.side, name: name as never, ...settings } };
   const sum = (row: { _sum: { amountMilli: bigint | null } }) => row._sum.amountMilli ?? 0n;
   const most = <T extends { amountMilli: bigint }>(a: T, b: T) => (b.amountMilli > a.amountMilli ? 1 : b.amountMilli < a.amountMilli ? -1 : 0);

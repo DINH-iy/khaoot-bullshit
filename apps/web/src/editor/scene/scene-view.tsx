@@ -17,7 +17,8 @@ import { Icon, sceneIcon } from '../controls/icons.js';
 import { sceneTextBoxes, setSceneTextBoxes, type SceneContentTarget } from './text-edits.js';
 import { defaultSlideImagePlace, sceneSlideImages, setSlideImages } from './slide-image-edits.js';
 import { MediaLibraryDialog } from './fields/media-library.js';
-import { hasResultsPreview } from './moment-preview.js';
+import { hasResultCards, hasResultsPreview } from './moment-preview.js';
+import { RevealPanel } from './reveal-panel.js';
 import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canvas-actions.js';
 import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
 import { useToasts } from '../../ui/toasts.js';
@@ -672,6 +673,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       {itemPanel && partStage && canvasItem ? <SelectionPanel key={`${scenePart}:${canvasItem}`} stage={partStage} item={canvasItem} scene={currentText.banner || currentText.label} deselect={deselect}
         edit={editPart}
         context={`${translate('editor-media', 'forGame', { game: definition.title })}`} />
+      : revealing && rawPart && hasResultCards(rawPart) ? <RevealPanel key={`${scenePart}:reveal`} stage={rawPart} sceneName={currentText.banner || currentText.title} readOnly={Boolean(readOnly)}
+        edit={(update, field = '') => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)} />
       : chosenStep && rawPart ? <StepPanel key={`${scenePart}:${chosenStep.side}:${chosenStep.name}`} definition={definition} node={current} stage={rawPart} step={chosenStep} edit={editStep} readOnly={readOnly} phone={phone}
         remove={() => removeStep(chosenStep)} useElsewhere={() => setElsewhere(true)}
         {...(customSide ? { addText: customBoxes.length < MAX_SCENE_TEXT_BOXES ? addCustomText : undefined, addPicture: customImages.length < MAX_SLIDE_IMAGES ? () => setCustomPicture(true) : undefined } : {})} />

@@ -83,12 +83,12 @@ function useCardIndex(mode: Stage['resultCards'], count: number, offset: number)
   return Math.min(count - 1, mode.mode === 'manual' ? mode.index : Math.max(0, Math.floor((time + offset - Date.parse(mode.revealedAt)) / (mode.mode * 1000))));
 }
 
-type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | 'writtenBy'; name: string; playerId?: string | null | undefined; text?: string | undefined; meta: string };
+export type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | 'writtenBy'; name: string; playerId?: string | null | undefined; text?: string | undefined; meta: string };
 /**
  * Shared screen, results one card at a time (board RTv_cards): the answer large on the left, who made it and what it
  * earned on the right, a dot per card under it.
  */
-function ResultCardBoard({ state, stage, entries, offset, title }: { state: RoomSnapshot; stage: Stage; entries: CardEntry[]; offset: number; title: string }) {
+export function ResultCardBoard({ state, stage, entries, offset, title }: { state: RoomSnapshot; stage: Stage; entries: CardEntry[]; offset: number; title: string }) {
   const index = useCardIndex(stage.resultCards, entries.length, offset); const entry = entries[index];
   const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
   if (!entry) return null;
@@ -107,7 +107,7 @@ function ResultCardBoard({ state, stage, entries, offset, title }: { state: Room
 }
 
 /** Shared screen, every upload or drawing at once: a gallery of pictures, each with who made it (and its points) under it. */
-function GalleryBoard({ state, title, tiles }: { state: RoomSnapshot; title: string; tiles: { key: string; name: string; playerId?: string | null | undefined; meta: string; content: ReactNode }[] }) {
+export function GalleryBoard({ state, title, tiles }: { state: RoomSnapshot; title: string; tiles: { key: string; name: string; playerId?: string | null | undefined; meta: string; content: ReactNode }[] }) {
   const columns = tiles.length <= 1 ? 1 : tiles.length <= 4 ? 2 : tiles.length <= 9 ? 3 : 4;
   return <div className="card-board gallery-board" role="region" aria-label={p('roundResults')}>
     <div className="q-screen-head"><p className="q-screen-chip">{title}</p></div>

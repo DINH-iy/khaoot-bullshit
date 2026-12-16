@@ -433,7 +433,7 @@ export function RoomScreen() {
   const draw = host ? drawChoice(stage) : null;
   // What is happening now, in a word or two, above the round.
   const forming = Boolean(stage?.teams?.forming);
-  const stageHeading = stage && (!forming && !mgMoment && stage.explain && (role !== 'host' || hostLayout) && !(stage.explain.screenOnly && role === 'player') && state?.view.status !== 'FINISHED' ? t('explain.title') : bettingDuel(stage) && showingScene ? translate('social', stage.duel!.duelistIds!.includes(state?.selfPlayerId ?? '') ? 'getReady' : 'whoWins') : forming ? (role !== 'host' || hostLayout ? translate('social', stage.teams?.formation === 'players' ? 'joinTeam' : 'teamsTitle') : t('phase.teams')) : stage.info?.title ?? (stage.scoreboard && !stage.promptStyle ? r('scoreboard')
+  const stageHeading = stage && (!forming && !mgMoment && stage.explain && (role !== 'host' || hostLayout) && !(stage.explain.screenOnly && role === 'player') && state?.view.status !== 'FINISHED' ? stage.explain.heading ?? t('explain.title') : bettingDuel(stage) && showingScene ? translate('social', stage.duel!.duelistIds!.includes(state?.selfPlayerId ?? '') ? 'getReady' : 'whoWins') : forming ? (role !== 'host' || hostLayout ? translate('social', stage.teams?.formation === 'players' ? 'joinTeam' : 'teamsTitle') : t('phase.teams')) : stage.info?.title ?? (stage.scoreboard && !stage.promptStyle ? r('scoreboard')
     : stage.minigame?.graph && !stage.promptStyle && isDefaultGraphQuestion(stage.prompt)
       ? graphText(state.tryout || stage.minigame.graph.chart.yLabel === 'Books lent (thousands)' ? 'sampleQuestion' : 'trendQuestion')
       : stage.prompt));
@@ -453,7 +453,7 @@ export function RoomScreen() {
   const positionedHeading = Boolean(titlePlacement || (!stage?.info && promptPlacement));
   // Teams are made first; then the explanation; then the round itself.
   const explaining = !forming && Boolean(stage?.explain) && !mgMoment && !sceneStep;
-  const phase = !stage || showOnly ? null : state?.view.status === 'PAUSED' ? t('phase.paused') : forming ? t('phase.teams') : explaining ? t('explain.title')
+  const phase = !stage || showOnly ? null : state?.view.status === 'PAUSED' ? t('phase.paused') : forming ? t('phase.teams') : explaining ? stage?.explain?.heading ?? t('explain.title')
     : stage.route?.method === 'draw' ? playText('drawPhase') : stage.revealed ? t('phase.results') : stage.kind === 'duel' ? (stage.status === 'CLOSED' ? t('phase.duelOn') : t('phase.duel')) : stage.status === 'CLOSED' ? t('phase.locked')
     : stage.kind === 'challenge' ? t('phase.challenge') : stage.kind === 'minigame' ? t('phase.minigame') : stage.kind === 'route' ? t('phase.route') : stage.kind === 'vote' ? t('phase.vote')
     : stage.eligibleCount > 0 && stage.submittedCount >= stage.eligibleCount ? t('phase.allIn') : t('phase.answer');
@@ -702,6 +702,8 @@ export function RoomScreen() {
       </div>}
       {/* How it works as a scene's last step before the question keeps the side chip and step dots (page 37, note 7). */}
       {explainScreen && stage.sceneSteps && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
+      {/* How it works' own pictures and text boxes, over the shared screen's intro (StepOwnSchema). */}
+      {explaining && explainScreen && <><SlideImages images={stage.explain?.slideImages} /><SlideTextLayer boxes={stage.explain?.textBoxes} placeText={placeText} /></>}
       {explaining && <div ref={explanationRef}><ExplainPanel state={state} stage={stage} disabled={disabled} send={command} board={explainPhone || explainScreen} /></div>}
       {/* A question placed by hand carries the line in its own box (it floats over the board, and would cover it here). */}
       {!(promptPlacement && !roundIntro) && captainsLine}

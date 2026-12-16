@@ -27,7 +27,7 @@ import { RoundBackdropLayer, RoundIntro, type RoundIntroEditing } from '../../ro
 import { placeRoundPart, resizedRoundPart, roundParts, shownRoundParts } from './round-parts.js';
 import { RoundPartText } from './fields/round-part-text.js';
 import { ChallengeStrip, progressText, questionLabel, ScoreChips } from '../../room/question-stage.js';
-import { hasResultsPreview, IntroScreenPreview, ResultsScreenPreview } from './moment-preview.js';
+import { CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, ResultsScreenPreview } from './moment-preview.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
 import { gameDescription, gameName } from '../../presentation/game-names.js';
@@ -278,7 +278,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   };
   const chipPlacement = sceneChipPlacement(stage);
   const editableChip = sceneScoreChip && canvas && !canvas.readOnly && <TextBoxHandles boxKey="chip" label={fields('scoreChip')} className="canvas-score-chip"
-    placement={chipPlacement ?? DEFAULT_CHIP_PLACEMENT} lines={undefined} resizeLines={false} rotation={chipPlacement?.rotation}
+    placement={chipPlacement ?? DEFAULT_CHIP_PLACEMENT} lines={undefined} resizeLines={false} resizable={false} rotation={chipPlacement?.rotation}
     selected={canvas.selectedText === 'chip' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('chip')}
     onPlace={next => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), ...next }), 'chip-placement')}
     onRotate={rotation => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), rotation }), 'chip-placement')}>
@@ -397,6 +397,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {questionStage && !moment && sceneScoreChip && device === 'sharedScreen' && (editableChip || <SlideChip placement={chipPlacement}><ScoreChips chip={sceneScoreChip} /></SlideChip>)}
         </SlideTextLayer>
         {introMoment ? <LookContext.Provider value={look}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
+          : resultsMoment && hasResultCards(stage) ? <LookContext.Provider value={look}><CardsScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
           : resultsMoment ? <LookContext.Provider value={look}><ResultsScreenPreview stage={stage} prompt={prompt} options={options as AnswerOption[]} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider> : <>
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !customStep && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')

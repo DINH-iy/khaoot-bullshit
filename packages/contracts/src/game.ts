@@ -156,15 +156,25 @@ export type AfterStep = typeof AFTER_STEPS[number];
  * Who got it right: `order` (left out: fastest first on a timed scene, else most points), `answer: false` (nobody got it:
  * no right answer shown again), `times: false` (no answer times under the faces).
  */
-export const TitleStepSchema = z.object({ text: z.string().trim().min(1).max(40).optional(), line: z.string().trim().min(1).max(120).optional() }).strict();
-export const RightStepSchema = z.object({ order: z.enum(['fastest', 'points']).optional(), answer: z.literal(false).optional(), times: z.literal(false).optional() }).strict();
+/**
+ * What the author makes their own on any step (owner, 16 Dec 2026: "Texts + own boxes", this scene only): `heading` in
+ * place of the step's big heading, `line` in place of the small line over it, and text boxes and pictures over the step.
+ * The step's own parts (faces, lists, the leader) stay where the design puts them.
+ */
+export const StepOwnSchema = z.object({ heading: z.string().trim().min(1).max(60).optional(), line: z.string().trim().min(1).max(120).optional(),
+  textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
+export type StepOwn = z.infer<typeof StepOwnSchema>;
+export const TitleStepSchema = z.object({ text: z.string().trim().min(1).max(40).optional(), line: z.string().trim().min(1).max(120).optional(),
+  textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
+export const RightStepSchema = StepOwnSchema.extend({ order: z.enum(['fastest', 'points']).optional(), answer: z.literal(false).optional(), times: z.literal(false).optional() }).strict();
+const OwnStep = z.union([z.literal(true), StepOwnSchema]);
 /** A step of the author's own (owner, 16 Dec 2026): an empty slide in the side's look with their own text boxes and pictures. */
 export const CustomStepSchema = z.object({ textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
 export type CustomStep = z.infer<typeof CustomStepSchema>;
 export type TitleStep = z.infer<typeof TitleStepSchema>;
 export type RightStep = z.infer<typeof RightStepSchema>;
-export const SceneBeforeSchema = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: z.literal(true).optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
-export const SceneAfterSchema = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: z.literal(true).optional(), scores: z.literal(true).optional(), leader: z.literal(true).optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
+export const SceneBeforeSchema = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: OwnStep.optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
+export const SceneAfterSchema = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: OwnStep.optional(), scores: OwnStep.optional(), leader: OwnStep.optional(), custom: z.union([z.literal(true), CustomStepSchema]).optional() }).strict();
 /** A step's settings: its object, or none for `true`. */
 export const stepSettings = <T extends object>(value: true | T | undefined): Partial<T> => (value && value !== true ? value : {});
 export type SceneBefore = z.infer<typeof SceneBeforeSchema>;
@@ -651,7 +661,9 @@ export const PublicStageSchema = z.object({
   // deadline (15 s, paused with the room), and the host may start it sooner.
   // `wait`: the round starts by itself once everyone has tapped Got it! (the scene's *Wait for everyone's Got it!*).
   explain: z.object({ text: z.string().max(1000).nullable(), readyIds: z.array(GameIdSchema), auto: z.literal(true).optional(), wait: z.literal(true).optional(),
-    points: StakePointsSchema.optional(), picture: PublicSceneMediaSchema.optional(), screenOnly: z.boolean().optional() }).strict().nullable(),
+    points: StakePointsSchema.optional(), picture: PublicSceneMediaSchema.optional(), screenOnly: z.boolean().optional(),
+    // The author's own heading in place of How it works, and text boxes and pictures over the shared screen's intro (StepOwnSchema).
+    heading: z.string().max(60).optional(), textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict().nullable(),
   // A step before the scene or after its reveal is on screen (owner, 15 Dec 2026; SceneBeforeSchema, SceneAfterSchema): it
   // shows instead of the scene. `awards`: after the reveal, what this scene gave each player (most first).
   // `scene`: where the scene is in the game (`count` only when the way to the end is certain).
@@ -661,7 +673,9 @@ export const PublicStageSchema = z.object({
     awards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema, ms: z.number().int().min(0).optional() }).strict()).max(500).optional(),
     teamAwards: z.array(z.object({ teamId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()).max(100).optional(),
     scene: z.object({ number: z.number().int().min(1), count: z.number().int().min(1).optional() }).strict().optional(),
-    timed: z.literal(true).optional(), title: TitleStepSchema.optional(), right: RightStepSchema.optional(), custom: CustomStepSchema.optional() }).strict().optional(),
+    timed: z.literal(true).optional(), title: TitleStepSchema.optional(), right: RightStepSchema.optional(), custom: CustomStepSchema.optional(),
+    // `own`: the step's own heading, line, text boxes and pictures (StepOwnSchema), for every step but the title card and the author's own.
+    own: StepOwnSchema.optional() }).strict().optional(),
   // A scene with steps: every step on each side, in order ('explain' is How it works, before the question), for the step dots
   // and the host's list (absent for a scene without steps).
   sceneSteps: z.object({ before: z.array(z.enum([...BEFORE_STEPS, 'explain'])).max(5), after: z.array(z.enum(AFTER_STEPS)).max(6) }).strict().optional(),

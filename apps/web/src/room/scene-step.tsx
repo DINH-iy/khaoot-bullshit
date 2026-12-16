@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { RoomSnapshot } from '@party/contracts';
+import type { RoomSnapshot, StepOwn } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 import { Avatar } from '../players/avatar.js';
@@ -138,11 +138,21 @@ export function SceneStepCard({ state, stage, step, screen, backdrop }: { state:
   const custom = name === 'customBefore' || name === 'customAfter';
   return <section className={`stage-card step-card st st-${custom ? 'custom' : name}${screen ? ' is-screen' : ' is-phone'}`} aria-labelledby="step-heading">
     {backdrop}
-    {/* The author's own step: their pictures and text boxes, placed on the screen as on the editor's canvas. */}
-    {custom && screen && <><SlideImages images={step.custom?.slideImages} /><SlideTextLayer boxes={step.custom?.textBoxes} /></>}
+    {/* The author's own pictures and text boxes on the step, placed on the screen as on the editor's canvas. */}
+    {screen && <><SlideImages images={ownOf(step).slideImages} /><SlideTextLayer boxes={ownOf(step).textBoxes} /></>}
     <StepChips stage={stage} screen={screen} fallback={state.view.title} />
     <div className="st-body" key={name}>{content}</div>
   </section>;
+}
+
+/**
+ * What the author made their own on the step (StepOwnSchema): a heading and a line in place of the standard ones, and text
+ * boxes and pictures over it. The title card keeps its own text and line in its settings; Who got it right with its settings.
+ */
+export function ownOf(step: Step): StepOwn {
+  if (step.name === 'title') return { ...(step.title?.textBoxes ? { textBoxes: step.title.textBoxes } : {}), ...(step.title?.slideImages ? { slideImages: step.title.slideImages } : {}) };
+  if (step.name === 'custom') return step.custom ?? {};
+  return (step.name === 'right' ? step.right : step.own) ?? {};
 }
 
 type StepProps = { state: RoomSnapshot; stage: Stage; step: Step; name: SceneMoment; t: T; player: (id: string) => Player | undefined };
@@ -175,7 +185,8 @@ function ScreenStep({ state, stage, step, name, t, player }: StepProps) {
       <span className="st-line">{line}</span>
     </div>;
   }
-  const head = (kick: string, title: string) => <div className="st-head st-in"><span className="st-kick">{kick}</span><h2 id="step-heading" className="st-hd">{title}</h2></div>;
+  const own = ownOf(step);
+  const head = (kick: string, title: string) => <div className="st-head st-in"><span className="st-kick">{own.line ?? kick}</span><h2 id="step-heading" className="st-hd">{own.heading ?? title}</h2></div>;
   const afterRound = stage.round ? t('afterRound', { number: stage.round.number }) : t('afterSide');
   if (name === 'first') {
     const rows = standings(state);
@@ -308,7 +319,7 @@ function PhoneStep({ state, stage, step, name, t, player, self }: StepProps & { 
   }
   const title = name === 'first' ? t('scoreboard') : name === 'right' ? t(rightOf(step).right.length === 1 ? 'rightOne' : 'right') : name === 'points' ? t('pointsTitle')
     : t(leadersOf(state, stage, step, player).length > 1 ? 'tied' : 'leader');
-  const head = <h2 id="step-heading" className="st-hd st-phone-head st-in">{title}</h2>;
+  const head = <h2 id="step-heading" className="st-hd st-phone-head st-in">{ownOf(step).heading ?? title}</h2>;
   if (name === 'first') {
     const rows = standings(state);
     return <>{head}{placeCard(state, self, player, t, 'name')}<span className="st-sub">{t('topOf', { shown: Math.min(5, rows.length), count: rows.length })}</span>

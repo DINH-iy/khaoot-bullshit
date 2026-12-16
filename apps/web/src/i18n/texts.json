@@ -34034,6 +34034,12 @@
     "scene-steps.resultsLookRow": {
       "en": "Results look"
     },
+    "scene-steps.resultsShow": {
+      "en": "How the results show"
+    },
+    "scene-steps.resultsShowHint": {
+      "en": "The host can still switch between all at once and one at a time during the game."
+    },
     "scene-steps.resultsTextN": {
       "en": "Results text {number}"
     },
@@ -34042,6 +34048,12 @@
     },
     "scene-steps.reveal": {
       "en": "Reveal"
+    },
+    "scene-steps.revealAbout": {
+      "en": "How the answers show when the round is over"
+    },
+    "scene-steps.revealChip": {
+      "en": "The scene"
     },
     "scene-steps.revealHint": {
       "en": "Show the scene as the room reveals it"

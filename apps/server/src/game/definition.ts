@@ -89,7 +89,9 @@ const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optio
   // `points`: also show the points at stake (worked out from the scene's scoring). `picture`: a picture from the
   // media library. `screenOnly`: only the shared screen shows it; phones wait without “Got it”. `wait`: the round starts by
   // itself once everyone has tapped Got it! (the host can still start it sooner).
-  explain: z.object({ text: z.string().trim().min(1).max(1000).optional(), points: z.boolean().optional(), picture: SceneMediaSchema.optional(), screenOnly: z.boolean().optional(), wait: z.literal(true).optional() }).strict().optional() };
+  explain: z.object({ text: z.string().trim().min(1).max(1000).optional(), points: z.boolean().optional(), picture: SceneMediaSchema.optional(), screenOnly: z.boolean().optional(), wait: z.literal(true).optional(),
+    // The author's own heading (in place of How it works), and text boxes and pictures over the intro (StepOwnSchema).
+    heading: z.string().trim().min(1).max(60).optional(), textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict().optional() };
 const common = { key: GameKeySchema, prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(), play: PlaySchema.optional(), resultCards: ResultCardsSchema.optional(), countdownSeconds: z.number().int().min(0).max(15).optional(), ...look };
 const stageSchema = z.discriminatedUnion('kind', [
   // `criteria`: judging criteria of an open round the host scores (`scoring.kind: 'judged'`), instead of places.

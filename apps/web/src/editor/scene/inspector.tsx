@@ -1,3 +1,4 @@
+import { ResultCardsField } from './reveal-panel.js';
 import { setAnswerLabel } from './answer-edits.js';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { type JudgingCriterion, MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type LibraryItem } from '@party/contracts';
@@ -113,8 +114,6 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const hasPoints = openRound || (stage.kind === 'collect' && (input?.kind === 'choice' || input?.kind === 'order' || input?.kind === 'number')) || stage.kind === 'challenge' || stage.kind === 'vote' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' || (stage.kind === 'duel' && !poolStage) || (stage.kind === 'minigame' && stage['game'] !== 'lucky-doors');
   const hasPlay = ['collect', 'challenge', 'vote', 'minigame'].includes(stage.kind);
   const voting = stage['voteMode'] === 'multi' || stage['voteMode'] === 'ranked' ? stage['voteMode'] : 'single';
-  const cards = stage['resultCards'];
-  const cardMode = typeof cards === 'number' ? 'timed' : cards === 'manual' ? 'manual' : 'together';
   const incoming = definition.edges.filter(edge => edge.to === node.key);
   const hasTeamSetup = node.stages.slice(0, index).some(part => part.kind === 'teams') ||
     (node.key !== definition.startNodeKey && incoming.length > 0 && incoming.every(edge =>
@@ -246,11 +245,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
           onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 2 && value <= 8) edit(current => ({ ...current, voteLimit: value }), 'vote-limit'); }} /></label>}
       </>}
       {(stage.kind === 'vote' || (stage.kind === 'collect' && (input?.kind === 'media' || input?.kind === 'drawing'))) && <>
-        <label>{rounds('cards')}<Dropdown value={cardMode} onChange={mode => {
-          edit(current => { const { resultCards: _old, ...rest } = current; return mode === 'together' ? rest : { ...rest, resultCards: mode === 'manual' ? 'manual' : 5 }; }, 'result-cards');
-        }} options={(['together', 'manual', 'timed'] as const).map(value => ({ value, label: rounds(value) }))} /></label>
-        {typeof cards === 'number' && <label>{rounds('interval')}<input type="number" min={1} max={60} value={cards}
-          onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 1 && value <= 60) edit(current => ({ ...current, resultCards: value }), 'result-cards'); }} /></label>}
+        <ResultCardsField stage={stage} edit={edit} />
       </>}
       {/* "Get ready" before this round: empty uses the game's countdown (Game settings › Host tools). */}
       {stage.kind === 'collect' && input && <label>{rounds('countdown')}

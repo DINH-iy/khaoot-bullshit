@@ -1,6 +1,8 @@
 import { defaultLook, pointsAtStake, sceneMediaUrl, type AnswerOption, type RoomSnapshot } from '@party/contracts';
 import { ExplainPanel } from '../../room/explain-panel.js';
 import { RevealTiles } from '../../room/reveal-stage.js';
+import { GalleryBoard, ResultCardBoard } from '../../room/results.js';
+import { Icon } from '../../presentation/icons.js';
 import { questionLabel } from '../../room/question-stage.js';
 import { Avatar } from '../../players/avatar.js';
 import { translate } from '../../i18n/texts.js';
@@ -39,8 +41,39 @@ export function IntroScreenPreview({ stage, gameTitle, part }: { stage: Record<s
   </>;
 }
 
-/** Whether the canvas can draw this scene's results as the room does (a round with answers to choose from). */
-export const hasResultsPreview = (stage: Record<string, unknown>) => (stage['input'] as { kind?: string } | undefined)?.kind === 'choice';
+/** Whether the canvas can draw this scene's results as the room does: a round with answers to choose from, or a round of drawings or uploads. */
+export const hasResultsPreview = (stage: Record<string, unknown>) => ['choice', 'drawing', 'media'].includes(String((stage['input'] as { kind?: string } | undefined)?.kind));
+/** A round of drawings or uploads: its reveal is a gallery, or one card at a time (`resultCards`). */
+export const hasResultCards = (stage: Record<string, unknown>) => stage['kind'] === 'collect' && ['drawing', 'media'].includes(String((stage['input'] as { kind?: string } | undefined)?.kind));
+
+/** A made-up drawing per sample player (a sun, a house, a cat): lines in the look's text colour, never a real picture. */
+const DOODLES = [
+  'M50 30a14 14 0 1 0 0.1 0M50 8v10M50 66v10M22 44h-10M88 44h-10M30 24l-7-7M70 24l7-7M30 64l-7 7M70 64l7 7',
+  'M20 76V44l30-24 30 24v32ZM42 76V56h16v20M27 50h9v9h-9Z',
+  'M28 70c0-16 10-28 22-28s22 12 22 28ZM34 46l-4-18 14 10M66 46l4-18-14 10M42 54h2M56 54h2M46 62q4 4 8 0',
+];
+
+/**
+ * The reveal of a round of drawings or uploads on the canvas (boards RTv_cards and the room's gallery): every answer at
+ * once, or the first of the cards shown one at a time, with three sample players.
+ */
+export function CardsScreenPreview({ stage, gameTitle, part }: { stage: Record<string, unknown>; gameTitle: string; part?: { index: number; count: number } | undefined }) {
+  const drawing = (stage['input'] as { kind?: string } | undefined)?.kind === 'drawing';
+  const roomStage = { id: 'preview-cards', kind: stage['kind'], prompt: String(stage['prompt'] ?? ''), input: { kind: drawing ? 'drawing' : 'media' }, media: null,
+    eligibleCount: SAMPLE.length, submittedCount: SAMPLE.length, revealed: true, ...partOf(part),
+    ...(stage['resultCards'] !== undefined ? { resultCards: { mode: stage['resultCards'], index: 0, revealedAt: new Date(0).toISOString() } } : {}) } as unknown as RoomStage;
+  const title = questionLabel(roomStage, gameTitle);
+  const content = (index: number) => drawing
+    ? <svg className="canvas-sample-doodle" viewBox="0 0 100 90" aria-hidden="true"><path d={DOODLES[index % DOODLES.length]} /></svg>
+    : <span className="canvas-sample-upload" aria-hidden="true"><Icon name={index === 1 ? 'clapperboard' : 'image'} size={48} /></span>;
+  const meta = ['+3', '+2', '+1'];
+  const tiles = SAMPLE.map((player, index) => ({ key: player.id, name: player.displayName, playerId: player.id, meta: meta[index]!, content: content(index) }));
+  return <div className="canvas-moment canvas-cards" data-results="" aria-hidden="true" inert>
+    {stage['resultCards'] !== undefined
+      ? <ResultCardBoard state={sampleState} stage={roomStage} offset={0} title={title} entries={tiles.map(tile => ({ ...tile, by: drawing ? 'drawnBy' as const : 'sentBy' as const }))} />
+      : <GalleryBoard state={sampleState} title={title} tiles={tiles} />}
+  </div>;
+}
 
 /**
  * The results screen on the canvas: the room's revealed answers (room/reveal-stage.tsx, board RTv_reveal) with sample
