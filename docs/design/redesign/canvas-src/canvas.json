@@ -4104,6 +4104,15 @@
    "title": "Scene bar · when the steps don’t fit: stacks, then chips",
    "page": "steps",
    "is_interactive": true
+  },
+  "LookDesktopFonts.dc.html": {
+   "x": 0,
+   "y": 4400,
+   "w": 4890,
+   "h": 936,
+   "title": "Fonts · the look’s two fonts, then headings, body text and small text",
+   "page": "look",
+   "is_interactive": true
   }
  },
  "createdOnFiles": {
@@ -4204,7 +4213,8 @@
   "stEdit",
   "gdTitle",
   "gdNote",
-  "srNote"
+  "srNote",
+  "fontsNote"
  ],
  "notes": {
   "addsTitle": {
@@ -5192,6 +5202,14 @@
    "fill": "yellow",
    "page": "steps",
    "text": "SCENE LIST ROADMAP\n• A scene with steps gets small dots above its icon (before, purple) and below it (after, pink): one dot per step. The subtitle carries a small count chip.\n• Hover the dots: a tooltip names the steps in order.\n• The selected scene opens into its roadmap: before steps above the scene row, after steps below, on one line through the icon. Click a step to preview and edit it; the chevron folds it again.\n• The folded rail keeps the dots, so the roadmap still reads at 76 px.\n• Only in the Scene editor; the Flow map stays as it is.\n\nSCENE BAR\n• The scene tile is split into Question → Reveal, so it is clear that before-steps come before the question and after-steps after the reveal.\n• Steps are real thumbnails, numbered in play order, with arrows between them and a coloured edge for their side. Empty sides are big dashed “Add a step” slots that say what goes there.\n\nWHEN THE BAR IS TOO NARROW\n1. Full: every step as a thumbnail.\n2. Then each side becomes a stack: up to 3 thumbnails on top of each other, a count badge, and the first step’s name “+2”. The + stays next to it.\n3. Then the sides become chips: “Before 3 ▾” / “After 4 ▾”, and the scene drops its title (it’s in the list anyway).\nClicking a stack or chip opens its steps in play order, growing up from it: number, thumbnail, name, red remove, and “Add a step …” at the bottom. Picking a row previews and selects that step.\nThe switch happens on the bar’s own width (container query), not the window’s."
+  },
+  "fontsNote": {
+   "x": 0,
+   "y": 5400,
+   "w": 820,
+   "fill": "yellow",
+   "page": "look",
+   "text": "FONTS SECTION (LookFonts, used on desktop and phone)\n• The look’s fonts: two pickers, Titles and Body, each showing “Aa” in that font. The list grows from the picker, shows a sample per font, and ends with Upload a font… / Google Fonts link… (added fonts are marked).\n• Kinds of text: Headings, Body text, Small text as cards. Each card shows a live sample on the look’s background and a one-line summary (font · size · weight · colour). Only one card is open at a time.\n• Open card: Font (“the look’s title/body font” or a fixed one), Size as a − 100% + stepper, Weight as Regular / Bold / Heavy, Colour as the look’s swatches (the first one follows the look and shows a link mark) plus any colour and the hex, In capitals for headings, and Back to the look. A changed kind gets a “Changed” chip.\n• While a card is open, the stage outlines the text it changes, with a small label.\n• Replaces the old font grids, the overall text size slider and the separate Add a font box."
   }
  },
  "order": [
@@ -5686,7 +5704,8 @@
   "GD_pics.dc.html",
   "SceneBarBoard.dc.html",
   "SceneRoadmap.dc.html",
-  "SceneBarOverflow.dc.html"
+  "SceneBarOverflow.dc.html",
+  "LookDesktopFonts.dc.html"
  ],
  "pages": [
   {

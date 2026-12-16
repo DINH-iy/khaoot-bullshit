@@ -194,22 +194,7 @@ a{color:#5638C9}a:hover{color:#3F25A0}
           <span style="font-size: 12px; color: var(--muted)">Paste from Canva, Figma or Coolors, or use a swatch file.</span>
         </sc-if>
 
-        <sc-if value="{{ s.fonts }}" hint-placeholder-val="{{ false }}">
-          <sc-for list="{{ fontPickers }}" as="fp" hint-placeholder-count="2">
-            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: var(--muted)">{{ fp.label }}</span>
-              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
-                <sc-for list="{{ fp.opts }}" as="fo" hint-placeholder-count="8"><button type="button" class="press" aria-pressed="{{ fo.on }}" onClick="{{ fo.pick }}" style="display: flex; align-items: baseline; gap: 8px; height: 40px; padding: 0 10px; border-radius: 9px; border: 1px solid {{ fo.border }}; background: {{ fo.bg }}"><span style="font-family: {{ fo.css }}; font-size: 18px; font-weight: 700">Aa</span><span style="font-size: 12px; font-weight: 600">{{ fo.label }}</span></button></sc-for>
-              </div>
-            </div>
-          </sc-for>
-          <label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted)"><span style="display: flex; justify-content: space-between"><span>Text size</span><span style="font-variant-numeric: tabular-nums">{{ textSize }}%</span></span><input type="range" min="80" max="130" step="5" value="{{ textSize }}" onChange="{{ onTextSize }}" style="accent-color: var(--accent)"></label>
-          <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 14px; font-weight: 500">Titles in capitals</span><button type="button" role="switch" aria-checked="{{ capsOn }}" aria-label="Titles in capitals" onClick="{{ toggleCaps }}" style="position: relative; width: 36px; height: 22px; border-radius: 999px; background: {{ capsBg }}"><span style="position: absolute; top: 3px; left: {{ capsX }}px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: left 180ms cubic-bezier(.2,.8,.2,1)"></span></button></div>
-          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--border)">
-            <span style="font-size: 13px; font-weight: 600">Add a font</span>
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" class="press" style="height: 34px; border-radius: 9px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; text-align: center">Upload a file</button><button type="button" class="press" style="height: 34px; border-radius: 9px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; text-align: center">Google Fonts link</button></div>
-            <span style="font-size: 12px; color: var(--muted)">WOFF2, WOFF, TTF or OTF, up to 10 MB. Added fonts are shared by every game.</span>
-          </div>
-        </sc-if>
+        <sc-if value="{{ s.fonts }}" hint-placeholder-val="{{ false }}"><dc-import name="LookFonts" open="{{ fontOpen }}" menu="{{ fontMenu }}" compact="true" hint-size="100%,760px"></dc-import></sc-if>
 
         <sc-if value="{{ s.shapes }}" hint-placeholder-val="{{ false }}">
           <label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted)"><span style="display: flex; justify-content: space-between"><span>Corner roundness</span><span style="font-variant-numeric: tabular-nums">{{ radius }} px</span></span><input type="range" min="0" max="28" value="{{ radius }}" onChange="{{ onRadius }}" style="accent-color: var(--accent)"></label>
@@ -455,6 +440,7 @@ class Component extends DCLogic {
       sections: SEC.map(([k, label]) => ({ label, icon: ICON[k], on: k === section ? 'true' : 'false', weight: k === section ? 600 : 500, color: k === section ? 'var(--text)' : 'var(--muted)', bg: k === section ? 'var(--panel)' : 'transparent',
         badge: k === 'colours' && worst ? '!' : k === 'texts' ? '1' : '', badgeBg: k === 'colours' ? 'var(--warnBg)' : 'var(--accentSoft)', badgeInk: k === 'colours' ? 'var(--warnText)' : 'var(--accentText)', pick: () => setS({ section: k }) })),
       secTitle: SEC.find(x => x[0] === section)[1],
+      fontOpen: this.props.fontopen ?? 'headings', fontMenu: this.props.fontmenu || '',
       s: { style: section === 'style', colours: section === 'colours', fonts: section === 'fonts', shapes: section === 'shapes', marks: section === 'marks', timer: section === 'timer', texts: section === 'texts', motion: section === 'motion', menu: section === 'menu' },
       presetGroups, colourRows, lowContrast: worst,
       answerSwatches: answers.map((col, i) => ({ ring: adding === 'colour' && i === answers.length - 1 ? '0 0 0 3px var(--panel), 0 0 0 5px var(--accent)' : 'none', c: col, l: 'ABCDE'[i], ink: contrast('#FFFFFF', col) >= 3 ? '#FFFFFF' : '#18181B', set: (e) => { const next = answers.slice(); next[i] = e.target.value; setS({ over: Object.assign({}, over, { answers: next }) }); } })),

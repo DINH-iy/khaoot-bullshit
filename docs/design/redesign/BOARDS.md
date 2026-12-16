@@ -135,6 +135,7 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Colours · contrast check warns (Bright & playful) | 1440×900 | [LookDesktopColours.jpg](boards/04-look-feel/LookDesktopColours.jpg) | [LookDesktopColours.dc.html](canvas-src/LookDesktopColours.dc.html) |
 | Shapes & background · phone preview (Neon night) | 1440×900 | [LookDesktopNeon.jpg](boards/04-look-feel/LookDesktopNeon.jpg) | [LookDesktopNeon.dc.html](canvas-src/LookDesktopNeon.dc.html) |
 | Timer & sliders (Retro arcade) | 1440×900 | [LookDesktopTimer.jpg](boards/04-look-feel/LookDesktopTimer.jpg) | [LookDesktopTimer.dc.html](canvas-src/LookDesktopTimer.dc.html) |
+| Fonts · the look’s two fonts, then headings, body text and small text | 4890×936 | [LookDesktopFonts.jpg](boards/04-look-feel/LookDesktopFonts.jpg) | [LookDesktopFonts.dc.html](canvas-src/LookDesktopFonts.dc.html) |
 | Dark · Answer marks · results moment (Ocean) | 1440×900 | [LookDesktopMarks.jpg](boards/04-look-feel/LookDesktopMarks.jpg) | [LookDesktopMarks.dc.html](canvas-src/LookDesktopMarks.dc.html) |
 | Texts · own words per moment (Pub quiz) | 1440×900 | [LookDesktopTexts.jpg](boards/04-look-feel/LookDesktopTexts.jpg) | [LookDesktopTexts.dc.html](canvas-src/LookDesktopTexts.dc.html) |
 | Dark · Animations · only this scene (Space) | 1440×900 | [LookDesktopMotion.jpg](boards/04-look-feel/LookDesktopMotion.jpg) | [LookDesktopMotion.dc.html](canvas-src/LookDesktopMotion.dc.html) |

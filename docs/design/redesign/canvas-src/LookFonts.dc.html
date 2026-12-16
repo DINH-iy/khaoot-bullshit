@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Look &amp; feel · Fonts section</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Fredoka:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600&amp;family=Roboto+Slab:wght@500;800&amp;family=Oswald:wght@500;700&amp;family=IBM+Plex+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+.lf button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.lf svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lf .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out}
+.lf .press:active{transform:scale(.97)}
+.lf .row:hover{background:var(--hover)}
+.lf .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lf .cap{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.lf .lab{font-size:12px;font-weight:500;color:var(--muted)}
+.lf .ctl{display:flex;align-items:center;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--panel);box-sizing:border-box}
+@keyframes lf-open{from{opacity:0;transform:translateY(-4px)}}
+.lf .open{animation:lf-open 180ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes lf-menu{from{opacity:0;transform:scale(.97)}}
+.lf .menu{animation:lf-menu 160ms cubic-bezier(.2,.8,.2,1) both;transform-origin:top left}
+@media (prefers-reduced-motion: reduce){.lf .open,.lf .menu{animation:none}}
+</style>
+</helmet>
+<div class="lf" style="position: relative; display: flex; flex-direction: column; gap: {{ gap }}px; font-family: Inter, system-ui, sans-serif; color: var(--text)">
+
+  <!-- 1. the look's two fonts -->
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between"><span class="cap">The look’s fonts</span><span class="lab" style="font-size: 11px">Every kind of text starts from these</span></div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+      <sc-for list="{{ picks }}" as="f" hint-placeholder-count="2"><button type="button" class="press row" aria-haspopup="listbox" aria-expanded="{{ f.open }}" style="display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 10px 0 12px; border-radius: 11px; border: 1px solid {{ f.border }}; background: var(--panel); box-shadow: {{ f.ring }}; min-width: 0"><span style="font-family: {{ f.css }}; font-size: 24px; font-weight: 700; line-height: 1">Aa</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span class="lab" style="font-size: 11px">{{ f.role }}</span><span class="ell" style="font-size: 13px; font-weight: 600">{{ f.name }}</span></span><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px; color: var(--muted); transform: rotate({{ f.rot }}); transition: transform 180ms cubic-bezier(.2,.8,.2,1)"><path d="{{ I.down }}"></path></svg></button></sc-for>
+    </div>
+  </div>
+
+  <!-- font menu (grows from the picker) -->
+  <sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><div role="listbox" class="menu" style="position: absolute; left: 0; top: 92px; z-index: 30; width: {{ menuW }}px; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: 0 0 0 1px var(--border), 0 16px 44px rgb(0 0 0 / .2)">
+    <span class="cap" style="padding: 6px 8px 6px">Font for titles</span>
+    <sc-for list="{{ fontList }}" as="o" hint-placeholder-count="8"><button type="button" role="option" aria-selected="{{ o.on }}" class="press row" style="display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; border-radius: 8px; background: {{ o.bg }}"><span style="width: 58px; font-family: {{ o.css }}; font-size: 19px; font-weight: 700; white-space: nowrap">Aa Bb</span><span style="flex: 1; font-size: 13px; font-weight: {{ o.fw }}">{{ o.n }}</span><sc-if value="{{ o.mine }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: var(--muted)">Added</span></sc-if><sc-if value="{{ o.sel }}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px; color: var(--accentText)"><path d="{{ I.check }}"></path></svg></sc-if></button></sc-for>
+    <div style="display: flex; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--borderSoft)"><button type="button" class="press row" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 8px; font-size: 12px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.upload }}"></path></svg>Upload a font…</button><button type="button" class="press row" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 8px; font-size: 12px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.link }}"></path></svg>Google Fonts link…</button></div>
+  </div></sc-if>
+
+  <!-- 2. kinds of text -->
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; flex-direction: column; gap: 3px"><span class="cap">Kinds of text</span><span class="lab" style="line-height: 1.45">How each kind looks on every slide. Text you formatted yourself keeps its own style.</span></div>
+    <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; border-radius: 12px; border: 1px solid {{ k.border }}; background: var(--panel); box-shadow: {{ k.ring }}; overflow: hidden">
+      <button type="button" class="press" aria-expanded="{{ k.open }}" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 10px 12px">
+        <span style="display: flex; align-items: center; gap: 8px; width: 100%"><span style="flex: 1; font-size: 13px; font-weight: 650">{{ k.n }}</span><sc-if value="{{ k.changed }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--accentSoft); color: var(--accentText); font-size: 11px; font-weight: 600">Changed</span></sc-if><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px; color: var(--muted); transform: rotate({{ k.rot }}); transition: transform 180ms cubic-bezier(.2,.8,.2,1)"><path d="{{ I.down }}"></path></svg></span>
+        <span style="display: flex; align-items: center; width: 100%; height: {{ k.sampleH }}px; padding: 0 12px; box-sizing: border-box; border-radius: 8px; background: linear-gradient(120deg, #3B1C7A, #1E1240); overflow: hidden"><span class="ell" style="font-family: {{ k.css }}; font-size: {{ k.px }}px; font-weight: {{ k.w }}; color: {{ k.c }}; text-transform: {{ k.tt }}">{{ k.sample }}</span></span>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span class="ell">{{ k.sum }}</span><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ k.c }}; box-shadow: 0 0 0 1px var(--border); flex: none"></span></span>
+      </button>
+      <sc-if value="{{ k.isOpen }}" hint-placeholder-val="{{ false }}"><div class="open" style="display: flex; flex-direction: column; gap: 12px; padding: 4px 12px 12px; border-top: 1px solid var(--borderSoft)">
+        <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px"><span class="lab">Font</span><span class="ctl" style="justify-content: space-between; padding: 0 10px 0 12px; font-size: 13px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: {{ k.css }}; font-weight: 700">Aa</span>{{ k.fontName }}</span><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px; color: var(--muted)"><path d="{{ I.down }}"></path></svg></span></label>
+        <div style="display: grid; grid-template-columns: 124px 1fr; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">Size</span><span class="ctl" style="padding: 0 3px"><button type="button" aria-label="Smaller" class="press row" style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.minus }}"></path></svg></button><span style="flex: 1; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">{{ k.size }}%</span><button type="button" aria-label="Bigger" class="press row" style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.plus }}"></path></svg></button></span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">Weight</span><span role="radiogroup" style="display: flex; gap: 2px; height: 36px; padding: 3px; box-sizing: border-box; border-radius: 9px; background: var(--soft)"><sc-for list="{{ k.weights }}" as="w" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ w.on }}" style="flex: 1; display: grid; place-items: center; border-radius: 7px; font-size: 12px; font-weight: {{ w.fw }}; color: {{ w.c }}; background: {{ w.bg }}; box-shadow: {{ w.sh }}">{{ w.n }}</button></sc-for></span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">Colour</span><div style="display: flex; align-items: center; gap: 8px"><sc-for list="{{ k.colours }}" as="c" hint-placeholder-count="5"><button type="button" title="{{ c.n }}" aria-pressed="{{ c.on }}" class="press" style="position: relative; width: 30px; height: 30px; border-radius: 8px; background: {{ c.c }}; box-shadow: {{ c.ring }}"><sc-if value="{{ c.isLook }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 1px var(--border); color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 9px; height: 9px; stroke-width: 2.5"><path d="{{ I.link2 }}"></path></svg></span></sc-if></button></sc-for><button type="button" aria-label="Pick any colour" class="press" style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px dashed var(--borderStrong); color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.plus }}"></path></svg></button><span style="flex: 1"></span><span style="font: 500 12px ui-monospace, Menlo, monospace; color: var(--muted)">{{ k.hex }}</span></div><span class="lab" style="font-size: 11px">{{ k.colourNote }}</span></div>
+        <sc-if value="{{ k.capsRow }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 500">In capitals</span><button type="button" role="switch" aria-checked="false" style="position: relative; width: 36px; height: 22px; border-radius: 999px; background: var(--borderStrong)"><span style="position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff"></span></button></div></sc-if>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="lab" style="font-size: 11px">{{ k.where }}</span><button type="button" class="press row" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; opacity: {{ k.resetOp }}"><svg class="i" viewBox="0 0 24 24" style="width: 13px; height: 13px"><path d="{{ I.reset }}"></path></svg>Back to the look</button></div>
+      </div></sc-if>
+    </div></sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"default":"headings"},"menu":{"default":""},"compact":{"default":false},"$preview":{"width":364,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props; const open = p.open ?? 'headings'; const menu = p.menu || ''; const compact = p.compact === true || p.compact === 'true';
+    const I = { down: 'M6 9l6 6 6-6', check: 'M20 6 9 17l-5-5', plus: 'M5 12h14 M12 5v14', minus: 'M5 12h14', upload: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12', link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71', link2: 'M9 17H7A5 5 0 0 1 7 7h2 M15 7h2a5 5 0 1 1 0 10h-2 M8 12h8', reset: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5' };
+    const F = { system: ['Standard', 'Inter, sans-serif'], rounded: ['Rounded', 'Fredoka, sans-serif'], serif: ['Classic serif', 'Fraunces, serif'], slab: ['Slab', '"Roboto Slab", serif'], mono: ['Typewriter', '"IBM Plex Mono", monospace'], condensed: ['Condensed', 'Oswald, sans-serif'], kerst: ['Mountains of Christmas', 'Fredoka, sans-serif', true] };
+    const titleF = 'rounded', bodyF = 'system';
+    const picks = [['Titles', titleF, 'title'], ['Body', bodyF, 'body']].map(([role, k, id]) => ({ role, name: F[k][0], css: F[k][1], open: menu === id ? 'true' : 'false', rot: menu === id ? '180deg' : '0deg', border: menu === id ? 'var(--accent)' : 'var(--border)', ring: menu === id ? '0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)' : 'none' }));
+    const fontList = Object.keys(F).map(k => ({ n: F[k][0], css: F[k][1], mine: !!F[k][2], on: k === titleF ? 'true' : 'false', sel: k === titleF, fw: k === titleF ? 650 : 500, bg: k === titleF ? 'var(--accentSoft)' : 'transparent' }));
+    const PAL = [['The look’s text colour', '#F4EBE0', true], ['Muted', '#C4B5FD'], ['Accent', '#F472B6'], ['Gold', '#FFC53D']];
+    const K = [
+      ['headings', 'Headings', 'Which year did “Thriller” come out?', 18, F[titleF][1], 'Rounded (title font)', 100, 2, 0, 'Questions, titles and big numbers', true, false],
+      ['body', 'Body text', 'Pick the year before the time runs out.', 15, F[bodyF][1], 'Standard (body font)', 110, 1, 0, 'Answers, explanations and lists', false, true],
+      ['small', 'Small text', 'Music Mayhem · 4 / 8', 12, F[bodyF][1], 'Standard (body font)', 100, 1, 1, 'Labels, chips, timers and footnotes', false, false]];
+    const kinds = K.map(([id, n, sample, px, css, fontName, size, wi, ci, where, caps, changed]) => {
+      const isOpen = id === open; const W = ['Regular', 'Bold', 'Heavy'];
+      return { n, sample, px, css, fontName, size, where, changed, isOpen, open: isOpen ? 'true' : 'false', rot: isOpen ? '180deg' : '0deg', border: isOpen ? 'var(--accent)' : 'var(--border)', ring: isOpen ? '0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent)' : 'none', sampleH: id === 'headings' ? 44 : 36,
+        w: [500, 700, 900][wi], c: PAL[ci][1], tt: 'none', hex: PAL[ci][1], capsRow: caps,
+        sum: fontName.replace(/ \(.*\)/, '') + ' · ' + size + '% · ' + W[wi] + ' · ' + (ci === 0 ? 'look’s text colour' : PAL[ci][0].toLowerCase()),
+        weights: W.map((w, j) => ({ n: w, on: j === wi ? 'true' : 'false', fw: j === wi ? 650 : 500, c: j === wi ? 'var(--text)' : 'var(--muted)', bg: j === wi ? 'var(--panel)' : 'transparent', sh: j === wi ? '0 1px 2px rgb(0 0 0 / .12)' : 'none' })),
+        colours: PAL.map(([cn, c, look], j) => ({ n: cn, c, isLook: !!look, on: j === ci ? 'true' : 'false', ring: j === ci ? '0 0 0 2px var(--panel), 0 0 0 4px var(--accent)' : 'inset 0 0 0 1px rgb(0 0 0 / .12)' })),
+        colourNote: ci === 0 ? 'Follows the look: changes when the look’s colours change' : 'Fixed colour for this kind of text',
+        resetOp: changed ? 1 : .5 };
+    });
+    return { I, picks, fontList, kinds, menu: !!menu, menuW: compact ? 358 : 340, gap: compact ? 20 : 22 };
+  }
+}
+</script>
+</body>
+</html>

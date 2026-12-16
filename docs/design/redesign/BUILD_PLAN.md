@@ -118,6 +118,7 @@ Every game and every style that exists now must keep working and look the way it
 | 7.8 | The mixer (6.5) in the scene’s Music tab and for the game playlist; the whole music family on page 36: Music & sounds page, scene Music tab (4 modes), library picker, media library, “Plays: one at random from a folder”, moment sounds track. Read the functional-change note on page 36. | 03, 16, 36 | music-fields.tsx |
 | 7.9 | ★ Steps before and after a scene (page 37): title card, scoreboard first, who got it right, points this round, leader in the game’s look; editor strip with + Before / + After, step settings, Remove step; host Next / Start the round. | 03, 18, 20, 37 | scene editor strip, stage results |
 | 7.10 | ★ Guides (page 38): fifth part of Help & shortcuts; chapters, search, topics with steps; “Show me” highlight with scrim cut-out, pulsing ring and bubble (targets named with data-guide); GuidePic drawings from tokens; phone sheet. | 05, 38 | help dialog, a guide registry, highlight overlay |
+| 7.11 | Look & feel › Fonts (LookDesktopFonts, page 04): the look’s two fonts as pickers with samples; Headings / Body text / Small text cards with live sample, font, size stepper, weight, colour (follows the look or fixed), In capitals, Back to the look; the stage outlines the kind being edited. | 04 | look fonts section |
 
 ## 8. Arcade, test bench, tryout
 
