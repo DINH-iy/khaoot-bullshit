@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { CommandReceiptSchema, GameIdSchema, UNDO_SECONDS, type GameCommand, type UndoStep } from '@party/contracts';
 import type { GameSession, PrismaClient, StageRun } from '../generated/prisma/client.js';
@@ -88,11 +89,23 @@ export async function undoStep(tx: Transaction, session: GameSession, actor: Tru
  * Award keys a stage gives again after its earlier award was taken back by an undo (Reveal, undo, Reveal) get a new
  * key; any other repeat still hits the database's one-award-per-key rule.
  */
-export async function freshAwardKeys(tx: Transaction, sessionId: string, awards: Award[], commandId: string): Promise<Award[]> {
+export async function freshAwardKeys(tx: Transaction, sessionId: string, given: Award[], commandId: string): Promise<Award[]> {
+  const awards = given.map(award => award.awardKey.length > MAX_AWARD_KEY ? { ...award, awardKey: fitAwardKey(award.awardKey) } : award);
   const keys = awards.filter(award => award.kind !== 'REVERSAL').map(award => award.awardKey);
   if (!keys.length) return awards;
   const reversed = new Set((await tx.scoreEntry.findMany({ where: { sessionId, awardKey: { in: keys }, corrections: { some: { kind: 'REVERSAL' } } }, select: { awardKey: true } })).map(entry => entry.awardKey));
-  return reversed.size ? awards.map(award => reversed.has(award.awardKey) ? { ...award, awardKey: `${award.awardKey}:again:${commandId}` } : award) : awards;
+  return reversed.size ? awards.map(award => reversed.has(award.awardKey) ? { ...award, awardKey: fitAwardKey(`${award.awardKey}:again:${commandId}`) } : award) : awards;
+}
+
+/** The longest award key the database keeps (score_entries.award_key is varchar(200)). */
+export const MAX_AWARD_KEY = 200;
+/**
+ * An award key that fits the database (owner, 16 Dec 2026: taking back a team's category failed when its key, a team
+ * member's key with more added, went past 200 characters). A longer key keeps its start, which lookups by prefix use
+ * (`criterion:<stage>:<key>:`), and ends in a hash of the whole key, so two different keys never become the same.
+ */
+export function fitAwardKey(key: string): string {
+  return key.length <= MAX_AWARD_KEY ? key : `${key.slice(0, 150)}~${createHash('sha256').update(key).digest('hex').slice(0, 40)}`;
 }
 
 /** For the host's screen: the latest step, if it can still be undone, and until when the toast offers it. */

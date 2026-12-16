@@ -48,9 +48,9 @@ export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean 
 }
 
 /** A scene whose phones show nothing (On phones: Nothing; a round graphic set to Eyes on the screen): board MPhone_zoom's eyes. */
-export function EyesOnScreen({ text }: { text: string }) {
+export function EyesOnScreen({ text, compact = false }: { text: string; compact?: boolean }) {
   const m = useTexts('media-stage');
-  return <div className="media-eyes eyes-only" role="status">
+  return <div className={`media-eyes eyes-only${compact ? ' is-compact' : ''}`} role="status">
     <span className="media-eyes-tile" aria-hidden="true"><Icon name="eye" size={56} /></span>
     <p className="media-eyes-title">{m('eyesTitle')}</p>
     <p className="media-eyes-text">{text}</p>

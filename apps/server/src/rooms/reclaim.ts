@@ -57,7 +57,7 @@ export const RoomStateSchema = z.object({
   // "Get ready": seconds of countdown before every answer round (from the game, none unless it says otherwise).
   getReadySeconds: z.number().int().min(0).max(GET_READY_MAX).default(0),
   // The game's music on the shared screen: playing or not, and how loud (0 to 100).
-  music: z.boolean().default(true), lobbyMusicAutoplay: z.boolean().default(true), musicVolume: z.number().int().min(0).max(100).default(MUSIC_VOLUME_DEFAULT), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional(),
+  music: z.boolean().default(true), lobbyMusicAutoplay: z.boolean().default(true), musicVolume: z.number().int().min(0).max(100).default(MUSIC_VOLUME_DEFAULT), entranceVolume: z.number().int().min(0).max(100).default(100), musicMix: RoomMusicMixSchema.optional(), musicTransport: RoomMusicTransportSchema.optional(),
   // The host's mixes for scenes in this room (the mixer): see game/scene-mixes.ts.
   sceneMixes: SceneMixesSchema.optional(),
   // The end awards (from the game; the host can change them): moving on by themselves, how fast, and the one the host chose.
@@ -213,7 +213,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         await recordRoomChange(tx, sessionId, 'room.settings');
       });
     },
-    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>> & { sceneMix?: RoomSceneMix }) {
+    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'screenButtons' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'entranceVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>> & { sceneMix?: RoomSceneMix }) {
       const updated = Object.keys(settings);
       const onlyReveal = updated.length === 1 && updated[0] === 'autoRevealSeconds';
       roomAssert(principal.role === 'host' || (principal.role === 'player' && onlyReveal), 'FORBIDDEN');

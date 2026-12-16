@@ -120,6 +120,11 @@ export function WheelOfScene({ definition, stage, onChange, onStage }: { definit
   return <fieldset className="wheel-scene-fields answer-rows"><legend className="visually-hidden">{t('theWheel')}</legend>
     <label>{panel('whichWheel')}<Dropdown value={wheel.key} onChange={value => onStage(current => ({ ...current, spin: { ...(current['spin'] as object), wheel: value } }))}
       options={wheels.map(entry => ({ value: entry.key, label: panel('wheelSlices', { wheel: entry.title || t('thisWheel'), count: entry.entries.length }) }))} /></label>
+    {/* How long the result stays in the corner (owner, 16 Dec 2026: set on the Wheel of fortune scene too, before the game). */}
+    <label>{t('wheelNote')}<Dropdown value={(stage['spin'] as { note?: string }).note ?? 'host'} onChange={note => onStage(current => {
+      const { note: _old, ...rest } = current['spin'] as { wheel: string; note?: string };
+      return { ...current, spin: note === 'host' ? rest : { ...rest, note } };
+    })} options={[{ value: 'host', label: t('wheelNoteHost') }, { value: 'round', label: t('wheelNoteRound') }, { value: 'once', label: t('wheelNoteOnce') }, { value: 'never', label: t('wheelNoteNever') }]} /></label>
     <p className="field-title wheel-entries-head"><span>{panel('slices')}</span><span>{panel('editsEverywhere')}</span></p>
     {entries.map((entry, position) => <div key={entry.key} className={`option-row answer-row team-row${dragged === position ? ' dragging' : ''}`}
       onDragOver={event => { if (dragged !== null && dragged !== position) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}

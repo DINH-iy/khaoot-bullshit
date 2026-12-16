@@ -89,7 +89,7 @@ import { previewEditorId } from '../navigation.js';
 import { answerFit } from './answer-fit.js';
 import { Mark } from '../presentation/mark-icons.js';
 import { LobbySeats } from './lobby-seats.js';
-import { AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCard, ChallengeClock, ScoreChips, TeamBanner, isAuthoredSlide, isQuestionStage, progressKey, progressText, QuestionHead, questionLabel, SavedBar, ScreenHead, roundText, withRound } from './question-stage.js';
+import { AnswerInScreen, AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCard, ChallengeClock, ScoreChips, TeamBanner, isAuthoredSlide, isQuestionStage, progressKey, progressText, QuestionHead, questionLabel, SavedBar, ScreenHead, roundText, withRound } from './question-stage.js';
 import { pointsReveal, quizReveal } from './reveal-stage.js';
 import { HostRoom } from './host/host-room.js';
 import { canSkip, hostPrimaryStep, showsOnly } from './host/primary-step.js';
@@ -591,7 +591,7 @@ export function RoomScreen() {
             <p className="q-head-time">{translate('social', 'beforeStart')}</p>{leaderTools}</div></div>
         : teamPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : translate('social', 'teamsRound')}</p>
             {/* A Pick teams scene's step (board TM_*: *Set up · 2 of 3*); a team round that makes its own teams counts the players. */}
-            <p className="q-head-time">{stage.kind === 'teams' && stage.teams ? teamStepLine(stage.teams) : translate('social', state.players.length === 1 ? 'playerOne' : 'playersN', { count: state.players.length })}</p>{stage.teams?.forming && leaderTools}</div>
+            <p className="q-head-time">{stage.kind === 'teams' && stage.teams ? teamStepLine(stage.teams, stage.teamScreen) : translate('social', state.players.length === 1 ? 'playerOne' : 'playersN', { count: state.players.length })}</p>{stage.teams?.forming && leaderTools}</div>
             {/* Once the teams are set: your team's flag and the (i) with your team mates, as in the rounds. */}
             {!stage.teams?.forming && !roundIntro && <RoundBar state={state} stage={stage} phase={null} remaining={remaining} timerRef={timerRef} positionedTimer />}</div>
         : verdictPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{questionLabel(stage, state.view.title)}</p></div></div>
@@ -649,7 +649,7 @@ export function RoomScreen() {
           <p className="progress-line">{t('explain.ready', { count: state.players.filter(player => stage.explain!.readyIds.includes(player.id)).length, total: state.players.length })}</p></div>}</div>}
       {teamScreen && stage.teams && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{withRound(stage, stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : translate('social', 'teamsRound'))}</p>
         {/* Pick teams: its three steps on the right (boards TM_*); a team round that makes its own teams: who is in a team. */}
-        {stage.kind === 'teams' ? <TeamStepper teams={stage.teams} /> : <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => !stage.teams!.unassignedIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
+        {stage.kind === 'teams' ? <TeamStepper teams={stage.teams} own={stage.teamScreen} /> : <div className="q-screen-answered"><span className="q-screen-faces" aria-hidden="true">{state.players.filter(player => !stage.teams!.unassignedIds.includes(player.id)).slice(-9).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
           <p className="progress-line">{translate('social', 'inTeam', { count: state.players.length - stage.teams.unassignedIds.length, total: state.players.length })}</p></div>}</div>}
       {boardScreen && <ScreenHead stage={stage} title={state.view.title} players={state.players} remaining={remaining} timerRef={timerRef} placedTimer={Boolean(timerPlacement)} counter={state.questionNumber} />}
       {scoreScreen && <div className="q-screen-head"><p className="q-screen-chip">{roundText(stage) ?? state.view.title}</p><p className="s-count">{r(state.players.length === 1 ? 'playersOne' : 'playersN', { count: state.players.length })}</p></div>}
@@ -678,7 +678,7 @@ export function RoomScreen() {
         <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
       {/* A Round scene in the standard graphic: the round's intro is the whole scene. */}
       {eyesPhone ? <EyesOnScreen text={stage.round && roundIntro ? r('eyesRound', { number: stage.round.number }) : r('eyesText')} /> : roundIntro ? <RoundIntro key={`${stage.id}:${stage.roundIntro?.replay ?? 0}`} sound={running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default')
-        && (role === 'display' || (role === 'host' && !state.displayConnected))} round={stage.roundIntro!.plain ? { number: 1 } : stage.round!} intro={stage.roundIntro!} title={stage.info?.title ?? ''} text={stage.prompt} /> :
+        && (role === 'display' || (role === 'host' && !state.displayConnected))} round={stage.roundIntro!.plain ? { number: 1 } : stage.round!} intro={stage.roundIntro!} title={stage.info?.title ?? ''} text={stage.prompt} volume={(state.settings.entranceVolume ?? 100) / 100} /> :
       <SceneComposition layout={stage.mediaLayout} media={showingScene && !phoneShows && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
         {stage.zoomOut && !stage.revealed && !stage.media && <ZoomEyes left={zoomLeft} speed={stage.zoomOut.speed} />}
         {stage.youtube ? <StageYouTube key={stage.id} clip={stage.youtube} role={role} displayConnected={Boolean(state.displayConnected)} label={stage.info?.title ?? stage.prompt} paused={state.view.status === 'PAUSED' || state.view.status === 'FINISHED'}
@@ -697,7 +697,7 @@ export function RoomScreen() {
           : !forming && (headingStyle || usesSlideTypography(stage.kind)) ? sceneTextProps(headingStyle) : {})}
           // A quiz question fits on one line as in the editor; other texts keep the author's own wrapping, and shrink
           // when that is taller than the heading's room (never over the text boxes under it).
-          {...(!stage.info ? { 'data-fit-text': question?.kind === 'collect' ? 'line' : 'wrap' } : {})}>
+          {...(!stage.info ? { 'data-fit-text': question?.kind === 'collect' ? 'line' : 'wrap', ...(question?.kind === 'collect' ? { 'data-fit-larger': '' } : {}) } : {})}>
           <SceneTextContent text={stageHeading ?? ''} format={headingStyle} />
         </h2>}
         {/* A question placed by hand floats over the board layout; its usual place stays, so the answers keep theirs (as on the editor's canvas). */}
@@ -707,7 +707,8 @@ export function RoomScreen() {
         {role === 'player' && showingScene && stage.phone?.text && phoneShows !== 'nothing' && <p {...sceneTextProps(phoneTextStyle(undefined, stage.phone, true))} data-phone-text="">{stage.phone.text}</p>}
         {stage.info && !promptPlacement && !phoneShows && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
         {showingScene && !phoneShows && !revealScreen && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
-        {phoneShows === 'nothing' && <p className="wait-note look-at-screen"><Icon name="tv" /> {r('lookAtScreen')}</p>}
+        {/* Always the eyes when phones show nothing (owner, 16 Dec 2026); a scene with answers keeps them under it. */}
+        {phoneShows === 'nothing' && <EyesOnScreen text={r('eyesAnswer')} compact />}
       </SceneComposition>}
       {/* Board SceneTypeWheel: before its spin the shared screen shows this scene's wheel standing still, as the editor does. */}
       {(role === 'display' || hostLayout) && state.view.wheel.ready && state.view.wheel.ready.entries.length > 1 && <div className="room-wheel-still" aria-hidden="true">
@@ -797,8 +798,7 @@ export function RoomScreen() {
           <SavedBar barRef={savedRef} title={memberSaved ?? saved} sub={progressText(stage, t)} /></div>
         // (Once the verdict is on the phone, “your answer is in” has nothing left to say.)
         : verdictPhone ? null
-        : role === 'player' && state.view.ownSubmission ? (question ? <SavedBar barRef={savedRef} title={memberSaved ?? saved} sub={progressText(stage, t)} />
-          : <p ref={savedRef} role="status" className="answer-in">{saved}</p>)
+        : role === 'player' && state.view.ownSubmission ? <AnswerInScreen barRef={savedRef} title={memberSaved ?? saved} sub={question ? progressText(stage, t) : ''} />
         // The captain has not answered yet: the tiles stay in view, locked, with who is choosing.
         : memberOfCaptain && stage.status === 'ACTIVE' ? (choiceRound && stage.input ? <form className="answer-form q-member" onSubmit={event => event.preventDefault()}>
           <AnswerInput sessionId={state.view.sessionId} input={stage.input} locked draft={{ ...draft, text: '' }} onChange={() => {}} />

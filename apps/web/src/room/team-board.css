@@ -171,3 +171,6 @@
 @keyframes tp-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 @keyframes tp-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .room .tp-heading, .room .tp-card, .room .tp-band, .room .tp-card-foot .app-icon { animation: none; } }
+/* The page's list items carry a bottom margin (style.css); in the chip it pushed every step up against the top edge
+   (owner, 16 Dec 2026). The head line's team chips are list items too. */
+.room .tp-stepper > li, .tp-stepper > li, .q-team-chips li { margin: 0; }

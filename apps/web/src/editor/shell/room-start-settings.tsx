@@ -9,9 +9,9 @@ import { useTexts } from '../../i18n/texts.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 
 // The room's standard settings; the game stores only what differs from them (`room` in the definition).
-export const ROOM_STANDARD = { showScores: true, reactions: true, reactionLimit: 10, soundboard: true, eventSounds: true, breakVotes: true, breakPercent: 50, autoClose: true, autoCloseSeconds: 3, saveOnTap: false };
+export const ROOM_STANDARD = { showScores: true, reactions: true, reactionLimit: 10, soundboard: true, eventSounds: true, breakVotes: true, breakPercent: 50, autoClose: true, autoCloseSeconds: 3, saveOnTap: false, codeOnScreen: false, screenButtons: true, captainsHint: true };
 type Key = keyof typeof ROOM_STANDARD;
-type Toggle = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'breakVotes' | 'autoClose' | 'saveOnTap';
+type Toggle = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'breakVotes' | 'autoClose' | 'saveOnTap' | 'codeOnScreen' | 'screenButtons' | 'captainsHint';
 
 /** How many of the room's settings this game sets to something else than the standard. */
 export const roomChanges = (definition: Definition) => Object.keys((definition['room'] ?? {}) as object).filter(key => key in ROOM_STANDARD || key === 'eventCues').length
@@ -37,7 +37,7 @@ export function SettingRow({ label, hint, on, changed, onChange, children }: { l
 
 /** Game settings → Room: what a room of this game starts with. The host can change them in the room (closing a round only in the lobby). */
 export function RoomStartSettings({ definition, onChange, problems, onSounds }: { definition: Definition; onChange: (next: Definition) => void; problems: string[]; onSounds: () => void }) {
-  const t = useTexts('editor-settings'); const h = useTexts('host');
+  const t = useTexts('editor-settings'); const h = useTexts('host'); const rs = useTexts('room-settings');
   const room = (definition['room'] ?? {}) as GameRoomSettings;
   const value = <K extends Key>(key: K) => (room[key] ?? ROOM_STANDARD[key]) as NonNullable<GameRoomSettings[K]>;
   const set = (key: Key, next: boolean | number) => {
@@ -69,6 +69,10 @@ export function RoomStartSettings({ definition, onChange, problems, onSounds }: 
       {row('breakVotes', h('sBreakVotes'), undefined, number('breakPercent', h('mustAgree'), 10, 100, 10, '%'), ['breakPercent'])}
       <BreakPictureRow definition={definition} onChange={onChange} />
       {row('autoClose', h('sAutoClose'), undefined, number('autoCloseSeconds', h('waitSeconds'), 1, 30, 1, 's'), ['autoCloseSeconds'])}
+      {/* The shared screen, as the host's Room settings have them (owner, 16 Dec 2026: set beforehand too). */}
+      {row('codeOnScreen', rs('codeOnScreen'), rs('codeOnScreenSub'))}
+      {row('screenButtons', rs('screenButtons'), rs('screenButtonsSub'))}
+      {row('captainsHint', rs('captainsHint'), rs('captainsHintSub'))}
     </div>
     <p className="hint">{t('roomHint')}</p>
   </Section>;

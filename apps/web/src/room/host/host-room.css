@@ -386,3 +386,14 @@
 .hr-step-tag { color: var(--r-muted); font-size: 12px; font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) { .hr-steps li { transition: background-color 180ms ease-out, color 180ms ease-out; } }
 .hr-steps li.is-skipped .hr-step-name { text-decoration: line-through; opacity: .55; }
+/* Result cards one at a time (owner, 16 Dec 2026): back and forward next to the tools, not the big Next. */
+.hr-cards { display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 4px; border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-card); }
+.hr .hr-cards .hr-icon-button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; background: none; }
+.hr .hr-cards .hr-icon-button:hover:not(:disabled) { background: var(--r-card-strong); }
+.hr .hr-cards .hr-icon-button:disabled { opacity: .35; }
+.hr-cards-count { min-width: 5ch; padding: 0 4px; text-align: center; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.hr-dock .hr-cards { grid-column: 1 / -1; justify-content: space-between; }
+/* The round graphic's own sound (owner, 16 Dec 2026): its name, song or effects, a mute and its volume. */
+.hmp-graphic { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--r-line); border-radius: 14px; }
+.hmp-graphic .hmp-head { display: flex; align-items: center; gap: 10px; }
+.hmp-graphic .hmp-text { flex: 1; min-width: 0; }

@@ -266,6 +266,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(entry.stage.hideChips ? { hideChips: entry.stage.hideChips } : {}),
           ...(!entry.stage.hideChips?.includes('points') && stageEntry && scoreChip(stageEntry) ? { scoreChip: scoreChip(stageEntry) } : {}),
           ...(viewer && 'phoneShows' in entry.stage && entry.stage.phoneShows ? { phoneShows: entry.stage.phoneShows } : {}),
+          ...(entry.stage.kind === 'teams' && entry.stage.teamScreen ? { teamScreen: entry.stage.teamScreen } : {}),
           ...(actor.data.role === 'host' && entry.stage.hostNotes?.trim() ? { hostNotes: entry.stage.hostNotes } : {}),
           promptStyle: entry.stage.promptStyle,
           titleStyle: entry.stage.kind === 'info' ? entry.stage.titleStyle : undefined,
@@ -280,6 +281,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),
           ballot, ...(shownAnswers ? { answers: shownAnswers } : {}), ...(whoWrote ? { whoWrote } : {}), ...(aboutPlayer ? { aboutPlayer } : {}), ...(mostLikely ? { mostLikely } : {}), ...(entry.stage.kind === 'vote' ? { voteMode: entry.stage.voteMode ?? 'single', voteLimit: entry.stage.voteMode && entry.stage.voteMode !== 'single' ? entry.stage.voteLimit ?? 3 : 1 } : {}),
+          ...(current.revealedAt && (current.presentation as { celebrate?: unknown } | null)?.celebrate === true ? { celebrate: true as const } : {}),
           ...((cards => cards !== undefined && current.revealedAt ? { resultCards: { mode: cards, revealedAt: (current.presentation as { resultCardsFrom?: string }).resultCardsFrom ?? current.revealedAt.toISOString(), index: (current.presentation as { resultCardIndex?: number }).resultCardIndex ?? 0 } } : {})(resultCardsMode(entry.stage, current.presentation))), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
           ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
@@ -406,7 +408,8 @@ export function musicView(definition: { music?: GameMusic | undefined }, stage: 
  */
 async function sceneStepView(tx: Transaction, run: { id: string; presentation: unknown; revealedAt: Date | null; openedAt: Date }, stage: StageDefinition) {
   const before = beforeSteps(stage.before); const after = afterSteps(stage.after);
-  const sceneSteps = before.length || after.length ? { sceneSteps: { before: [...before, ...(explainsFirst(stage) ? ['explain' as const] : [])], after } } : {};
+  // How it works alone counts too (owner, 16 Dec 2026: the host's roadmap was missing on a scene with only How it works).
+  const sceneSteps = before.length || after.length || explainsFirst(stage) ? { sceneSteps: { before: [...before, ...(explainsFirst(stage) ? ['explain' as const] : [])], after } } : {};
   const step = readStep(run.presentation); const name = step ? stepsOf(stage, step.side)[step.index] : undefined;
   if (!step || !name || (step.side === 'after' && !run.revealedAt)) return sceneSteps;
   const title = stepSettings(stage.before?.title); const right = stepSettings(stage.after?.right);

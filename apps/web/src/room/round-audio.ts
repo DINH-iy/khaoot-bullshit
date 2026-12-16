@@ -48,9 +48,11 @@ function noiseBuffer(audio: AudioContext) {
 }
 
 // One bus per entrance. Stopping a replay cuts even the cues already scheduled on the audio clock.
-function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: Parts, elapsed: number) {
+// The entrance's whole sound runs through one bus at this level, times the host's volume (room setting `entranceVolume`).
+const BUS_LEVEL = .7;
+function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: Parts, elapsed: number, volume = 1) {
   const bus = audio.createGain();
-  bus.gain.value = .7;
+  bus.gain.value = BUS_LEVEL * volume;
   bus.connect(audio.destination);
   const sources = new Set<AudioScheduledSourceNode>();
   const start = audio.currentTime - elapsed;
@@ -195,7 +197,7 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
       sample(blooms[index++ % blooms.length]!, at + .055, .61, .9 + Math.random() * .23, pan * .72);
     }
   };
-  return { firework, stop() {
+  return { firework, setVolume(next: number) { if (!stopped) bus.gain.setTargetAtTime(BUS_LEVEL * next, audio.currentTime, .05); }, stop() {
     stopped = true;
     song?.pause();
     bus.gain.setTargetAtTime(0, audio.currentTime, .005);
@@ -204,9 +206,13 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
   } };
 }
 
-export function useRoundAudio(graphic: RoundGraphic | 'beams', enabled: boolean, { title, digits, name, text }: Parts) {
+/** `volume`: the host's level for the entrance (0 to 1); changing it while the entrance plays follows at once. */
+export function useRoundAudio(graphic: RoundGraphic | 'beams', enabled: boolean, { title, digits, name, text }: Parts, volume = 1) {
   const firework = useRef<FireworkCue | null>(null);
   const mounted = useRef(performance.now());
+  const playing = useRef<ReturnType<typeof entrance> | undefined>(undefined);
+  const level = useRef(volume); level.current = volume;
+  useEffect(() => { playing.current?.setVolume(volume); }, [volume]);
   useEffect(() => {
     if (!enabled) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -216,6 +222,7 @@ export function useRoundAudio(graphic: RoundGraphic | 'beams', enabled: boolean,
     const stop = () => {
       cancelled = true;
       firework.current = null;
+      playing.current = undefined;
       current?.stop();
       current = undefined;
     };
@@ -223,7 +230,8 @@ export function useRoundAudio(graphic: RoundGraphic | 'beams', enabled: boolean,
     whenSoundReady(audio => {
       const elapsed = (performance.now() - mounted.current) / 1000;
       if (cancelled || elapsed > 4 || !soundOn()) return;
-      current = entrance(audio, graphic, { title, digits, name, text }, elapsed);
+      current = entrance(audio, graphic, { title, digits, name, text }, elapsed, level.current);
+      playing.current = current;
       firework.current = current.firework;
     });
     return () => { motion.removeEventListener('change', stop); stop(); };

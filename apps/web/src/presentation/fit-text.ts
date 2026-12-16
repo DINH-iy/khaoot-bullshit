@@ -15,7 +15,9 @@ import './fit-text.css';
  * long answer does not leave the others at a different size.
  */
 export type FitMode = 'line' | 'wrap' | 'break';
-export interface FitOptions { oneLine?: boolean; min?: number; floor?: number }
+// `larger`: a question (owner, 16 Dec 2026, “biggest wins”): one line or wrapped, whichever lets the text be larger, so a
+// long question never flips between one small line and two big ones at the edge of the one-line rule.
+export interface FitOptions { oneLine?: boolean; min?: number; floor?: number; larger?: boolean }
 
 // A part inside the box that clips its own text (the editor's text field and its mirror) hides its overflow from the
 // box, so the box's direct parts are measured too. Widths are strict: a word a fraction too wide is cut off.
@@ -26,7 +28,7 @@ const keepsOwnSize = (part: Element) => part.classList.contains('answer-mark') |
 const overflows = (box: HTMLElement) => spills(box) || [...box.children].some(part => part.clientWidth > 0 && !keepsOwnSize(part) && spills(part));
 
 /** Fits one box now. Returns the scale it ended at (1 is the box's own size). */
-export function fitText(box: HTMLElement, { oneLine = true, min = 0.7, floor = 0.4 }: FitOptions = {}): number {
+export function fitText(box: HTMLElement, { oneLine = true, min = 0.7, floor = 0.4, larger = false }: FitOptions = {}): number {
   const set = (scale: number, mode: FitMode) => {
     box.style.setProperty('--fit', String(Math.round(scale * 1000) / 1000));
     if (box.dataset['fit'] !== mode) box.dataset['fit'] = mode;
@@ -47,14 +49,15 @@ export function fitText(box: HTMLElement, { oneLine = true, min = 0.7, floor = 0
     return low;
   };
   const line = oneLine ? largest(min, 'line') : undefined;
-  if (line !== undefined) { set(line, 'line'); return line; }
+  if (line !== undefined && (line === 1 || !larger)) { set(line, 'line'); return line; }
   const wrapped = largest(floor, 'wrap');
+  if (line !== undefined && (wrapped === undefined || line >= wrapped)) { set(line, 'line'); return line; }
   if (wrapped !== undefined) { set(wrapped, 'wrap'); return wrapped; }
   set(floor, 'break');
   return floor;
 }
 
-const optionsOf = (box: HTMLElement): FitOptions => ({ oneLine: box.dataset['fitText'] !== 'wrap' });
+const optionsOf = (box: HTMLElement): FitOptions => ({ oneLine: box.dataset['fitText'] !== 'wrap', larger: box.dataset['fitLarger'] !== undefined });
 const sizeOf = (box: HTMLElement) => `${box.clientWidth}x${box.clientHeight}`;
 
 /**

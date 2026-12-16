@@ -47,7 +47,43 @@ export function IntroScreenPreview({ stage, gameTitle, part }: { stage: Record<s
 
 /** Whether the canvas can draw this scene's results as the room does: a round with answers to choose from, a round of drawings or uploads, or a minigame. */
 export const hasResultsPreview = (stage: Record<string, unknown>) => ['choice', 'drawing', 'media'].includes(String((stage['input'] as { kind?: string } | undefined)?.kind))
-  || (stage['kind'] === 'minigame' && typeof stage['game'] === 'string' && isMinigameKey(stage['game']));
+  || (stage['kind'] === 'minigame' && typeof stage['game'] === 'string' && isMinigameKey(stage['game'])) || hasPointsPreview(stage);
+
+/**
+ * Every other scene people play has its Reveal on the canvas too (owner, 16 Dec 2026: “everything has the reveal”): a
+ * challenge, ordering, writing, guess the number, a vote and a duel, drawn as the room shows them (PointsResultsPreview).
+ */
+export const hasPointsPreview = (stage: Record<string, unknown>) => ['challenge', 'vote', 'duel'].includes(String(stage['kind']))
+  || ['order', 'text', 'number'].includes(String((stage['input'] as { kind?: string } | undefined)?.kind));
+
+/**
+ * The Reveal of those scenes on the canvas: the room's own results (room/results.tsx, the reveal's points layout) with the
+ * three sample players: the categories or places, the right order, the answers with their votes, the right number, and
+ * the points each got.
+ */
+export function PointsResultsPreview({ stage, prompt, gameTitle, part }: { stage: Record<string, unknown>; prompt: string; gameTitle: string; part?: { index: number; count: number } | undefined }) {
+  const input = (stage['input'] ?? null) as { kind?: string; items?: { key: string; label: string }[] } | null;
+  const scoring = (stage['scoring'] ?? {}) as { answer?: number };
+  const ids = SAMPLE.map(player => player.id);
+  const awards = [{ playerId: ids[0]!, amountMilli: '3000' }, { playerId: ids[1]!, amountMilli: '2000' }];
+  const criteria = (stage['criteria'] as { key: string; name: string; awardMilli: string }[] | undefined)?.map((criterion, index) => ({ ...criterion, playerIds: [ids[index % 2]!], teamIds: [] }));
+  const texts = [translate('editor-fields', 'sampleAnswerOne'), translate('editor-fields', 'sampleAnswerTwo')];
+  const answer = input?.kind === 'order' ? { kind: 'order', correctOrder: (input.items ?? []).map(item => item.key) }
+    : input?.kind === 'number' && typeof scoring.answer === 'number' ? { kind: 'number', answer: scoring.answer, closest: ids.slice(0, 2).map(playerId => ({ playerId, teamId: null, value: scoring.answer! })) }
+    : stage['kind'] === 'vote' ? { kind: 'vote', entries: texts.map((_, index) => ({ submissionId: `5c0a1e00-0000-4000-8000-0000000001${index}0`, playerId: ids[index]!, teamId: null, votes: 2 - index })) }
+    : null;
+  const roomStage = { id: 'preview-points', kind: stage['kind'], prompt: String(stage['prompt'] ?? ''), input, media: null, revealed: true, status: 'CLOSED',
+    eligibleCount: SAMPLE.length, submittedCount: SAMPLE.length, ...partOf(part),
+    ...(stage['kind'] === 'challenge' ? { challenge: { maxAwardMilli: String(stage['maxAwardMilli'] ?? '0'), placesMilli: null, judgedPlayerIds: [], judgedTeamIds: [], ...(criteria ? { criteria } : {}) } } : {}),
+    ...(answer?.kind === 'vote' ? { ballot: texts.map((text, index) => ({ submissionId: `5c0a1e00-0000-4000-8000-0000000001${index}0`, own: false, content: { kind: 'text', text } })) } : {}),
+    reveal: { answer, awards, teamAwards: [] } } as unknown as RoomStage;
+  const board = answer?.kind === 'number';
+  return <>
+    <div className="canvas-question-head q-screen-head" aria-hidden="true"><p className="q-screen-chip">{questionLabel(roomStage, gameTitle)}</p></div>
+    <div className={`canvas-moment${board ? '' : ' ch-moment'}`} data-results="" aria-hidden="true" inert><h2 className="canvas-moment-heading">{prompt}</h2>
+      <div className="canvas-moment-body"><StageResults state={sampleState} stage={roomStage} board={board} /></div></div>
+  </>;
+}
 
 /** Games whose result is a time in milliseconds, lowest first: sample times look like times. */
 const TIMED = new Set<MinigameKey>(['reaction', 'stop-clock', 'speed-run']);

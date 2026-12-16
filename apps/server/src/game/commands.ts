@@ -583,6 +583,13 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   // A Round scene that moves on by itself: its countdown ending is Next.
   const movesOn = command.type === 'stage.timeout' && stage.status === 'ACTIVE' && roundMovesOn(entry.stage);
   if (movesOn) requireGame(stage.deadlineAt && now.getTime() >= closesAt(stage.deadlineAt, graceFor(entry.stage)), 'INVALID_STATE');
+  // Show the round's winners (owner, 16 Dec 2026): a round judged after its reveal celebrates when the host says so, not as
+  // the points come in; Next then moves on.
+  if (command.type === 'stage.celebrate') {
+    requireGame(Boolean(stage.revealedAt) && latest?.id === stage.id, 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as Record<string, unknown> | null), celebrate: true } as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
   // Back one step (owner, 16 Dec 2026): before the question to the step before it; after the reveal to the step before it,
   // and from the first one back to the reveal. Only while a step is on screen; the scene itself is left as it is.
   if (command.type === 'stage.stepBack') {
@@ -807,8 +814,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const index = typeof presentation['resultCardIndex'] === 'number' ? presentation['resultCardIndex'] : 0;
     const source = VotePresentationSchema.safeParse(stage.presentation);
     const total = await tx.submission.count({ where: { stageRunId: source.success ? source.data.sourceStageRunId : stage.id, slotKey: 'answer' } });
-    requireGame(index + 1 < total, 'INVALID_STATE');
-    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardIndex: index + 1 } as object } });
+    const to = command.back ? index - 1 : index + 1;
+    requireGame(to >= 0 && to < total, 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardIndex: to } as object } });
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.reveal' || command.type === 'stage.autoReveal') {
@@ -896,7 +904,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const earlier = await tx.scoreEntry.findMany({ where: { stageRunId: stage.id, kind: 'AWARD', awardKey: { startsWith: prefix }, corrections: { none: { kind: 'REVERSAL' } } }, orderBy: { awardKey: 'asc' } });
     const taken: Award[] = earlier.map(given => ({
       ...(given.recipientPlayerId ? { playerId: given.recipientPlayerId } : { teamId: given.recipientTeamId! }), ...(given.lineupId ? { lineupId: given.lineupId } : {}),
-      amountMilli: -given.amountMilli, stageRunId: stage.id, awardKey: `${given.awardKey}:retake:${command.commandId}`, reason: criterion.name, kind: 'REVERSAL', reversesEntryId: given.id }));
+      amountMilli: -given.amountMilli, stageRunId: stage.id, awardKey: `retake:${given.id}:${command.commandId}`, reason: criterion.name, kind: 'REVERSAL', reversesEntryId: given.id }));
+    // The reversal's key is the entry it takes back and this command: a team's member keys are long, and adding to them
+    // went past the key's 200 characters (owner, 16 Dec 2026: tapping a given category again failed).
     const base = { amountMilli: BigInt(criterion.awardMilli), stageRunId: stage.id, reason: criterion.name };
     const given = context ? command.teamIds.flatMap(teamId => route({ ...base, awardKey: `${prefix}${command.commandId}:team-${teamId}` }, { teamId }, context))
       : command.playerIds.flatMap(playerId => route({ ...base, awardKey: `${prefix}${command.commandId}:${playerId}` }, { playerId }, null));

@@ -200,6 +200,8 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         // `"follow": true`: the later scenes without `inTeams`, `alone` or `play` play in these teams (only the captains
         // answering when `captains` is on) until an `end-teams` scene.
         ...(raw['follow'] === true ? { follow: true } : {}),
+        // `teamScreen`: the scene's own words on the shared screen and its steps chip (TeamScreenSchema); checked with the game.
+        ...(isObject(raw['teamScreen']) ? { teamScreen: raw['teamScreen'] } : {}),
         // `scores`: the team scores when teams are made again (a later Pick teams scene). Standard: "fresh".
         ...((CARRYOVERS as readonly string[]).includes(text(raw['scores'])) && text(raw['scores']) !== 'fresh' ? { carryover: text(raw['scores']) } : {}) };
     }
@@ -487,7 +489,7 @@ function roomSettings(raw: Record<string, unknown>) {
   const number = (key: string, min: number, max: number) => raw[key] !== undefined && raw[key] !== null && Number.isFinite(Number(raw[key])) ? { [key]: Math.max(min, Math.min(max, Math.round(Number(raw[key])))) } : {};
   const revealSound = RevealSoundSchema.safeParse(raw['revealSound']);
   const eventCues = EventCueSettingsSchema.safeParse(raw['eventCues']);
-  return { ...(eventCues.success ? { eventCues: eventCues.data } : {}), ...(revealSound.success ? { revealSound: revealSound.data } : {}), ...flag('showScores'), ...flag('reactions'), ...number('reactionLimit', 0, 30), ...flag('soundboard'), ...flag('eventSounds'), ...flag('lobbyMusicAutoplay'), ...flag('breakVotes'), ...number('breakPercent', 10, 100), ...flag('autoClose'), ...number('autoCloseSeconds', 1, 30), ...flag('saveOnTap') };
+  return { ...(eventCues.success ? { eventCues: eventCues.data } : {}), ...(revealSound.success ? { revealSound: revealSound.data } : {}), ...flag('showScores'), ...flag('codeOnScreen'), ...flag('screenButtons'), ...flag('captainsHint'), ...flag('reactions'), ...number('reactionLimit', 0, 30), ...flag('soundboard'), ...flag('eventSounds'), ...flag('lobbyMusicAutoplay'), ...flag('breakVotes'), ...number('breakPercent', 10, 100), ...flag('autoClose'), ...number('autoCloseSeconds', 1, 30), ...flag('saveOnTap') };
 }
 
 /** How the end awards move on: `"awardsAuto": false` (the host steps through them), `"awardSeconds": 8` (each award's seconds, 3 to 60). */

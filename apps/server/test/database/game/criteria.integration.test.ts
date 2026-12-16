@@ -74,4 +74,20 @@ describe('judging criteria', () => {
     expect(new Map(view.teamStandings.map(team => [team.teamId, team.amountMilli]))).toEqual(new Map([[red!.teamId, '13000'], [blue!.teamId, '3000']]));
     expect(view.stage!.challenge!.criteria!.find(entry => entry.key === 'naam')!.teamIds.sort()).toEqual([red!.teamId, blue!.teamId].sort());
   });
+
+  it('takes a team\'s criterion back when the host taps it again, with the points going to the members (owner, 16 Dec 2026)', async () => {
+    for (const points of ['members', 'team', 'both'] as const) {
+      const f = await fixture(4, cocktail({ teams: { split: { kind: 'count', teams: 2 }, formation: 'random' }, play: { kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points } }));
+      const stage = (await hostCommand(f, 'session.start')).stageRunId!;
+      await hostCommand(f, 'teams.confirm', { stageRunId: stage });
+      await hostCommand(f, 'stage.close', { stageRunId: stage });
+      const [red, blue] = (await readSessionView(prisma, f.host, f.sessionId)).stage!.teams!.teams;
+      await hostCommand(f, 'stage.criterion', { stageRunId: stage, criterionKey: 'naam', playerIds: [], teamIds: [red!.teamId] });
+      await hostCommand(f, 'stage.criterion', { stageRunId: stage, criterionKey: 'naam', playerIds: [], teamIds: [red!.teamId, blue!.teamId] });
+      await hostCommand(f, 'stage.criterion', { stageRunId: stage, criterionKey: 'naam', playerIds: [], teamIds: [blue!.teamId] });
+      await hostCommand(f, 'stage.criterion', { stageRunId: stage, criterionKey: 'naam', playerIds: [], teamIds: [] });
+      const entries = await prisma.scoreEntry.findMany({ where: { stageRunId: stage } });
+      expect(entries.reduce((sum, entry) => sum + entry.amountMilli, 0n)).toBe(0n);
+    }
+  });
 });

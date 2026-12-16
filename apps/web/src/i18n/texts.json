@@ -738,6 +738,24 @@
     "audio-controls.gamePlaylist": {
       "en": "Game playlist"
     },
+    "audio-controls.graphicEffects": {
+      "en": "Sound effects"
+    },
+    "audio-controls.graphicMute": {
+      "en": "Mute the graphic"
+    },
+    "audio-controls.graphicSong": {
+      "en": "Song"
+    },
+    "audio-controls.graphicSound": {
+      "en": "Round graphic"
+    },
+    "audio-controls.graphicUnmute": {
+      "en": "Turn the graphic on"
+    },
+    "audio-controls.graphicVolume": {
+      "en": "Graphic volume"
+    },
     "audio-controls.heldHere": {
       "en": "The browser holds the sound until someone clicks on this screen."
     },
@@ -7416,6 +7434,12 @@
       "de": "Tempo der Auflösung",
       "ro": "Ritmul dezvăluirii"
     },
+    "editor-fields.sampleAnswerOne": {
+      "en": "…and then the cat sat on the keyboard"
+    },
+    "editor-fields.sampleAnswerTwo": {
+      "en": "…my alarm went off in the wrong time zone"
+    },
     "editor-fields.scaleDistance": {
       "en": "No points from",
       "nl": "Geen punten vanaf",
@@ -10511,6 +10535,27 @@
       "nl": "Teamscores",
       "de": "Teampunkte",
       "ro": "Scorurile echipelor"
+    },
+    "editor-inspector.teamScreenHint": {
+      "en": "Empty keeps the standard words (shown greyed). The final teams heading is the scene title."
+    },
+    "editor-inspector.teamScreenKick": {
+      "en": "Small line over it"
+    },
+    "editor-inspector.teamScreenTitle": {
+      "en": "Heading"
+    },
+    "editor-inspector.teamScreenWords": {
+      "en": "On the shared screen"
+    },
+    "editor-inspector.teamStepName": {
+      "en": "Step {number}"
+    },
+    "editor-inspector.teamSteps": {
+      "en": "Steps chip (top right)"
+    },
+    "editor-inspector.teamStepsShow": {
+      "en": "Show the steps chip"
     },
     "editor-inspector.teams": {
       "en": "Teams",
@@ -22016,6 +22061,9 @@
       "de": "Back to the controls",
       "ro": "Back to the controls"
     },
+    "host-room.showWinner": {
+      "en": "Show the winner"
+    },
     "host-room.skip": {
       "en": "Skip this question",
       "nl": "Skip this question",
@@ -30572,6 +30620,9 @@
       "de": "alle antworten",
       "ro": "răspunde toată lumea"
     },
+    "room.eyesAnswer": {
+      "en": "The question is on the shared screen. Answer here."
+    },
     "room.eyesRound": {
       "en": "Round {number} is starting."
     },
@@ -32140,6 +32191,9 @@
       "nl": "Geen",
       "de": "Keins",
       "ro": "Niciunul"
+    },
+    "roundControls.prevCard": {
+      "en": "Previous card"
     },
     "roundControls.ranked": {
       "en": "Rank choices",

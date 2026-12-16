@@ -120,3 +120,9 @@
 /* Eyes on the screen for a scene that shows nothing on phones (board MPhone_zoom): centred on the phone, in the editor's preview too. */
 .phone-screen.eyes-phone { display: flex; flex-direction: column; justify-content: center; }
 .media-eyes.eyes-only { margin-block: auto; }
+.media-eyes.eyes-only.is-compact { margin-block: 8px; padding: 12px 8px; }
+.media-eyes.is-compact .media-eyes-tile { width: 84px; height: 84px; margin-bottom: 6px; border-radius: 22px; }
+.media-eyes.is-compact .media-eyes-title { font-size: 22px; }
+/* Your answer is in (question-stage.tsx AnswerInScreen): the eyes' layout with the tick in the look's success colour. */
+.answer-in-screen { margin-block: auto; padding: 24px 8px; }
+.answer-in-screen .media-eyes-tile { background: color-mix(in srgb, var(--r-ok, #059669) 22%, var(--r-card)); color: var(--r-ok, #059669); }

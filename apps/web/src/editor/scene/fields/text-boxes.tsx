@@ -361,7 +361,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   }, [boxKey, selection, styleKey]);
   useEffect(() => () => clearWordsSelection(boxKey), [boxKey]);
   return <div className={`canvas-text-box scene-text-mirror ${typography}${answer ? ' canvas-answer-text' : ''}${main ? ' canvas-main-text' : ''}`} data-text={value || label}
-    data-fixed={useFixedHeight || undefined} data-reading={showReading || undefined} data-live={live || undefined} data-fit-text={fit} style={style}>
+    data-fixed={useFixedHeight || undefined} data-reading={showReading || undefined} data-live={live || undefined} data-fit-text={fit} data-fit-larger={main && fit === 'line' ? '' : undefined} style={style}>
     <div ref={mirror} className={`${typography} canvas-text-anchor`} aria-hidden="true">{value}<span>{'\u200b'}</span></div>
     {showReading && <div className={`${typography} canvas-text-reading`} aria-hidden="true">
       <SceneTextContent text={value} format={format} selection={selection} />

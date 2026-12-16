@@ -91,6 +91,9 @@ export const GameRoomSettingsSchema = z.object({
   // `saveOnTap`: a tap on an answer saves it at once and it can still be changed until the round closes.
   // Left out (every game made before this setting): players choose an answer and press Save answer.
   saveOnTap: z.boolean().optional(),
+  // The shared screen (owner, 16 Dec 2026: set beforehand too): the room code in a corner, the Show the QR and Full
+  // screen buttons, and the line that only captains answer in a captains' round.
+  codeOnScreen: z.boolean().optional(), screenButtons: z.boolean().optional(), captainsHint: z.boolean().optional(),
 }).strict();
 export type GameRoomSettings = z.infer<typeof GameRoomSettingsSchema>;
 /** Room settings the game fixes once it has started (when the game sets them). */
@@ -127,7 +130,7 @@ export const RoomSnapshotSchema = z.object({
   questionNumber: z.object({ number: z.number().int().min(1), count: z.number().int().min(1).optional() }).strict().optional(),
   hostPhone: z.boolean().optional(), hostPhonePlayerId: GameIdSchema.nullable().optional(),
   players: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40), connected: z.boolean(), look: PlayerLookSchema, canBan: z.boolean().optional() }).strict()),
-  settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), captainsHint: z.boolean().optional(), codeOnScreen: z.boolean().optional(), screenButtons: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), getReadySeconds: z.number().int().optional(), music: z.boolean(), musicVolume: z.number().int(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
+  settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), captainsHint: z.boolean().optional(), codeOnScreen: z.boolean().optional(), screenButtons: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), getReadySeconds: z.number().int().optional(), music: z.boolean(), musicVolume: z.number().int(), entranceVolume: z.number().int().min(0).max(100).optional(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
     // A tap on an answer saves it (absent on older servers: off).
     saveOnTap: z.boolean().optional(),
     // The host shows the scores now, between rounds: the shared screen and phones show the scoreboard until Next.
@@ -205,6 +208,8 @@ export const RoomSettingsSchema = z.object({ reclaimApproval: z.boolean(), showS
   getReadySeconds: z.number().int().min(0).max(GET_READY_MAX),
   // `music`: the game's music plays (on the shared screen); `musicVolume`: how loud, 0 to 100.
   music: z.boolean(), musicVolume: z.number().int().min(0).max(100), lobbyMusicAutoplay: z.boolean(),
+  // `entranceVolume`: how loud a round graphic's entrance plays on the shared screen, 0 (muted) to 100 (owner, 16 Dec 2026).
+  entranceVolume: z.number().int().min(0).max(100),
   musicMix: RoomMusicMixSchema, sceneMix: RoomSceneMixSchema, musicTransport: RoomMusicTransportSchema, revealSound: RevealSoundSchema, eventCues: EventCueSettingsSchema,
   // `signup`: a guest may make their own account while joining (and sees their personal key once).
   signup: z.boolean(),

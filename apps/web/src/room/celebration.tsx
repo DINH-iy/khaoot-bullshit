@@ -73,37 +73,45 @@ export function CelebrationPicker({ state, stage, teamIndex, current, disabled, 
   return inline ? body : <BottomSheet title={c('ours')} onClose={onClose}>{body}</BottomSheet>;
 }
 
-/** The team that won the round just revealed: the most team points, and only one team with that many. */
-function roundWinner(stage: Stage | null | undefined) {
+type Winner = { key: string; teamIds: string[]; name: string; color: string; celebration: NonNullable<Stage['teams']>['teams'][number]['celebration'] | null; emojis: string[]; memberIds: string[] };
+/** Teams that share the top together (owner, 16 Dec 2026: two teams given 1st place both stand on the victory screen). */
+function together(key: string, teams: { teamId: string | null; name: string; color: string; celebration?: Winner['celebration'] | undefined; memberIds: string[] }[]): Winner | null {
+  if (!teams.length) return null;
+  const withCheer = teams.find(team => team.celebration) ?? teams[0]!;
+  return { key, teamIds: teams.map(team => team.teamId ?? ''), name: teams.map(team => team.name).join(' & '), color: withCheer.color,
+    // One team's cheer and sound; every winner's emoji.
+    celebration: teams.length === 1 ? withCheer.celebration ?? null : withCheer.celebration ? { ...withCheer.celebration, text: '' } : null,
+    emojis: teams.flatMap(team => team.celebration?.emoji ? [team.celebration.emoji] : []), memberIds: teams.flatMap(team => team.memberIds) };
+}
+/** The team (or teams, tied) that won the round just revealed: the most team points. */
+export function roundWinner(stage: Stage | null | undefined): Winner | null {
   if (!stage?.revealed || !stage.teams || stage.teams.forming || !stage.reveal) return null;
-  const awards = stage.reveal.teamAwards.map(award => ({ teamId: award.teamId, amount: BigInt(award.amountMilli) })).filter(award => award.amount > 0n).sort((a, b) => (b.amount > a.amount ? 1 : b.amount < a.amount ? -1 : 0));
-  if (!awards.length || (awards[1] && awards[1].amount === awards[0]!.amount)) return null;
-  const team = stage.teams.teams.find(entry => entry.teamId === awards[0]!.teamId);
-  return team ? { key: `round:${stage.id}`, teamId: team.teamId!, name: team.name, color: team.color, celebration: team.celebration ?? null, memberIds: team.memberIds } : null;
+  const awards = stage.reveal.teamAwards.map(award => ({ teamId: award.teamId, amount: BigInt(award.amountMilli) })).filter(award => award.amount > 0n);
+  if (!awards.length) return null;
+  const best = awards.reduce((top, award) => award.amount > top ? award.amount : top, 0n);
+  const ids = awards.filter(award => award.amount === best).map(award => award.teamId);
+  return together(`round:${stage.id}:${[...ids].sort().join(',')}`, stage.teams.teams.filter(team => team.teamId && ids.includes(team.teamId)));
 }
-/** The team that won the game: first in the team standings at the end, alone. */
-function gameWinner(state: RoomSnapshot) {
+/** The team (or teams, tied) that won the game: first in the team standings at the end. */
+function gameWinner(state: RoomSnapshot): Winner | null {
   if (state.view.status !== 'FINISHED') return null;
-  const [first, second] = state.view.teamStandings;
-  if (!first || BigInt(first.amountMilli) <= 0n || (second && second.amountMilli === first.amountMilli)) return null;
-  return { key: `game:${state.view.sessionId}`, teamId: first.teamId, name: first.name, color: first.color, celebration: first.celebration ?? null, memberIds: first.memberIds };
+  const first = state.view.teamStandings[0];
+  if (!first || BigInt(first.amountMilli) <= 0n) return null;
+  return together(`game:${state.view.sessionId}`, state.view.teamStandings.filter(team => team.amountMilli === first.amountMilli));
 }
+/** A round the host judges after its reveal (a picture, drawing or writing round with points): it celebrates when the host says so. */
+export const judgedAfterReveal = (stage: Stage | null | undefined) => Boolean(stage?.kind === 'collect' && stage.challenge);
 
 /**
  * The winning team's celebration: on the screen that plays the room's sound (the shared screen, or the host's without one)
  * with its sound, and on the winning team's own phones without sound. Once per round and once at the end.
  */
 export function TeamCelebrationShow({ state, playsSound }: { state: RoomSnapshot; playsSound: boolean }) {
-  const c = useTexts('celebration'); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<ReturnType<typeof roundWinner>>(null);
-  // A round the host judges after its reveal (a picture, drawing or writing round with points): its team points come in
-  // while the host is still giving them, so its celebration waits until the host moves on (owner, 16 Dec 2026: the first
-  // place set it off at once). It plays on a step after the reveal, or as the next scene comes up.
+  const c = useTexts('celebration'); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<Winner | null>(null);
+  // A round judged after its reveal waits for the host's *Show the winner* (stage.celebrate, owner 16 Dec 2026): its team
+  // points come in while the host is still giving them, and the room must not move on under the celebration.
   const stage = state.view.stage; const round = roundWinner(stage);
-  const judgedLater = Boolean(stage?.kind === 'collect' && stage.challenge && !stage.step);
-  const held = useRef<NonNullable<ReturnType<typeof roundWinner>> | null>(null);
-  if (round && judgedLater) held.current = round;
-  const released = held.current && !shown.current.has(held.current.key) && held.current.key !== `round:${stage?.id}` ? held.current : null;
-  const winner = gameWinner(state) ?? (judgedLater ? null : round) ?? released ?? (held.current && stage?.step && held.current.key === `round:${stage.id}` ? held.current : null);
+  const winner = gameWinner(state) ?? (judgedAfterReveal(stage) && !stage?.celebrate ? null : round);
   const forMe = state.role !== 'player' ? playsSound : Boolean(winner && state.selfPlayerId && winner.memberIds.includes(state.selfPlayerId));
   useEffect(() => {
     if (!winner?.celebration || !forMe || shown.current.has(winner.key)) return;
@@ -121,7 +129,7 @@ export function TeamCelebrationShow({ state, playsSound }: { state: RoomSnapshot
     <span className="team-celebration-label" aria-hidden="true">{translate('room', showing.key.startsWith('game:') ? 'gameWon' : 'roundWon')}</span>
     <div className="team-celebration-burst" aria-hidden="true">{Array.from({ length: phone ? 18 : 40 }, (_, index) =>
       <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>
-    <p className="team-celebration-card"><span className="team-celebration-emoji" aria-hidden="true">{emoji}</span><strong>{c(!phone ? 'wins' : showing.key.startsWith('game:') ? 'winsGame' : 'winsRound', { team: showing.name })}</strong>
+    <p className="team-celebration-card"><span className="team-celebration-emoji" aria-hidden="true">{showing.emojis.length > 1 ? showing.emojis.join(' ') : emoji}</span><strong>{c(!phone ? 'wins' : showing.key.startsWith('game:') ? 'winsGame' : 'winsRound', { team: showing.name })}</strong>
       {text && !phone && <span className="team-celebration-text">“{text}”</span>}{phone && state.screenConnected && <small>{translate('room', 'cheerOnScreen')}</small>}</p>
   </div>;
 }

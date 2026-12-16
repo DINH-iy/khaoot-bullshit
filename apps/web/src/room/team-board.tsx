@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { TEAM_SWATCHES, type RoomSnapshot } from '@party/contracts';
+import { TEAM_SWATCHES, type RoomSnapshot, type TeamScreen } from '@party/contracts';
 import { Avatar } from '../players/avatar.js';
 import { useTexts } from '../i18n/texts.js';
 import { Icon, type IconName } from '../presentation/icons.js';
@@ -20,15 +20,19 @@ import './team-board.css';
 const STEPS: { key: TeamStep; text: 'teamsStep1' | 'teamsStep2' | 'teamsStep3' }[] = [{ key: 'make', text: 'teamsStep1' }, { key: 'setup', text: 'teamsStep2' }, { key: 'final', text: 'teamsStep3' }];
 
 /** The three steps as a small stepper (the shared screen's head line); the one on screen filled, the ones done ticked. Set up is faded when the scene skips it. */
-export function TeamStepper({ teams }: { teams: Teams }) {
+export function TeamStepper({ teams, own }: { teams: Teams; own?: TeamScreen | undefined }) {
+  // The scene's own step names and its switch to leave the chip out (owner, 16 Dec 2026).
+  if (own?.hideSteps) return null;
   const at = STEPS.findIndex(step => step.key === teamStepOf(teams)); const skipsSetUp = teams.forming && !teams.naming && !teamsSetUp(teams);
   return <ol className="tp-stepper" aria-label={p('teamsSteps')}>{STEPS.map((step, index) => <li key={step.key} aria-current={index === at ? 'step' : undefined}
     data-done={index < at || undefined} data-skipped={(index === 1 && skipsSetUp) || undefined} title={index === 1 && skipsSetUp ? p('nothingToSetUp') : undefined}>
-    <span className="tp-step-dot" aria-hidden="true">{index < at ? <Icon name="check" size={10} /> : index + 1}</span>{p(step.text)}</li>)}</ol>;
+    <span className="tp-step-dot" aria-hidden="true">{index < at ? <Icon name="check" size={10} /> : index + 1}</span>{stepName(index, own)}</li>)}</ol>;
 }
 
 /** The phone's head line on a Pick teams scene: *Set up · 2 of 3*. */
-export const teamStepLine = (teams: Teams) => { const at = STEPS.findIndex(step => step.key === teamStepOf(teams)); return p('tpStepOf', { step: p(STEPS[at]!.text), n: at + 1 }); };
+export const teamStepLine = (teams: Teams, own?: TeamScreen) => { const at = STEPS.findIndex(step => step.key === teamStepOf(teams)); return p('tpStepOf', { step: stepName(at, own), n: at + 1 }); };
+/** A step's name in the chip: the scene's own, or the standard one. */
+export const stepName = (index: number, own?: TeamScreen) => own?.steps?.[index]?.trim() || p(STEPS[index]!.text);
 
 // A chip on a team colour moves away from its ink (lighter under dark text, darker under white), so the text keeps its contrast.
 const teamStyle = (team: { color: string }) => { const ink = inkOn(team.color);
@@ -85,7 +89,13 @@ function Heading({ kick, title }: { kick: string; title: ReactNode }) {
 }
 
 /** The shared screen's kicker and title while the teams are made or set up. */
-function screenHeading(teams: Teams, step: TeamStep): [string, string] {
+export function screenHeading(teams: Pick<Teams, 'answers' | 'captainPick' | 'formation'>, step: TeamStep, own?: TeamScreen): [string, string] {
+  const [kick, title] = standardHeading(teams, step);
+  const mine = step === 'make' ? own?.make : step === 'setup' ? own?.setup : undefined;
+  return [mine?.kick ?? kick, mine?.title ?? title];
+}
+/** The standard small line and heading of a step (what the scene's own words replace). */
+export function standardHeading(teams: Pick<Teams, 'answers' | 'captainPick' | 'formation'>, step: TeamStep): [string, string] {
   if (step === 'setup') return [p('tpKickSetup'), p('namingScreen')];
   if (teams.answers === 'captain' && teams.captainPick === 'elected') return [p('tpKickVote'), p('tpTitleVote')];
   return teams.formation === 'players' ? [p('tpKickMake'), p('tpTitleChoose')] : teams.formation === 'host' ? [p('tpKickMake'), p('tpTitleHost')]
@@ -129,7 +139,7 @@ export function TeamBoard({ state, stage, teams, disabled, send, onCelebrate, ce
   const ready = useSetUpStart(stage, teams);
   // A team scene's own title is the final step's heading (owner, 14 Dec 2026), in place of *These are the teams*.
   const sceneTitle = stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : undefined;
-  if (!teams.forming) return <TeamReveal state={state} teams={teams} preview={preview} title={sceneTitle} />;
+  if (!teams.forming) return <TeamReveal state={state} teams={teams} preview={preview} title={sceneTitle} kick={stage.teamScreen?.final?.kick} />;
   const step = teamStepOf(teams); const namingStep = step === 'setup';
   const player = state.role === 'player'; const active = stage.status === 'ACTIVE';
   const chooser = player && !namingStep && teams.formation === 'players' && active;
@@ -148,7 +158,7 @@ export function TeamBoard({ state, stage, teams, disabled, send, onCelebrate, ce
 
   // ——— Shared screen ———
   if (!player) {
-    const [kick, title] = screenHeading(teams, step);
+    const [kick, title] = screenHeading(teams, step, stage.teamScreen);
     const picked = state.players.length - teams.unassignedIds.length;
     const readyCount = teams.teams.filter(ready).length;
     const foot = teams.unassignedIds.length > 0 ? null : step === 'setup' ? p('tpReadyCount', { count: readyCount, total: teams.teams.length })
@@ -234,7 +244,7 @@ export function TeamBoard({ state, stage, teams, disabled, send, onCelebrate, ce
  * until the next scene; a round that made its teams first shows it for a few seconds over its start (TeamRevealOverlay).
  * `title`: the shared screen's heading in place of *These are the teams* (a team scene's own title; in the editor, the field).
  */
-export function TeamReveal({ state, teams, preview = false, overlay = false, title }: { state: RoomSnapshot; teams: Teams; preview?: boolean; overlay?: boolean; title?: ReactNode }) {
+export function TeamReveal({ state, teams, preview = false, overlay = false, title, kick }: { state: RoomSnapshot; teams: Teams; preview?: boolean; overlay?: boolean; title?: ReactNode; kick?: string | undefined }) {
   const s = useTexts('social');
   const player = state.role === 'player';
   const mine = teams.teams.find(team => team.index === teams.ownTeamIndex);
@@ -256,7 +266,7 @@ export function TeamReveal({ state, teams, preview = false, overlay = false, tit
   const answers = captains ? p('tpAnswerCaptains') : p('tpAnswerEveryone');
   const points = p(teams.points === 'members' ? 'tpPointsMembers' : teams.points === 'both' ? 'tpPointsBoth' : 'tpPointsTeam');
   return <div {...region} className={`team-reveal tp-board is-final${overlay ? ' is-overlay' : ''}`} data-many={teams.teams.length > 4 || undefined} style={{ '--teams': teams.teams.length } as CSSProperties}>
-    <Heading kick={p('tpKickFinal')} title={title ?? s('theseTeams')} />
+    <Heading kick={kick ?? p('tpKickFinal')} title={title ?? s('theseTeams')} />
     <ul className="tp-grid" aria-label={s('teamsLabel')}>{teams.teams.map((team, at) => <TeamCard key={team.index} state={state} teams={teams} team={team} step="final" ready={() => false} at={at} tinted />)}</ul>
     <p className="tp-foot">{answers} · {points}</p>
   </div>;

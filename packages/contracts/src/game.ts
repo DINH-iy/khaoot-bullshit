@@ -146,6 +146,15 @@ export type SceneScreens = z.infer<typeof SceneScreensSchema>;
  * (the explanation, `explain`, comes after them). After, in this order: who got it right, the points this scene gave,
  * the scoreboard, and the leader alone. They show in the intro's and the results' own look (`screens`).
  */
+/**
+ * A Pick teams scene's own words on the shared screen (owner, 16 Dec 2026): for Make teams and Set up the small line
+ * (`kick`) and the heading (`title`) over the teams, for Final teams the small line (its heading is the scene's title);
+ * the three steps' names in the chip top right (an empty one keeps its standard name) and `hideSteps` to leave the chip out.
+ */
+const TeamScreenText = z.object({ kick: z.string().trim().min(1).max(40).optional(), title: z.string().trim().min(1).max(120).optional() }).strict();
+export const TeamScreenSchema = z.object({ make: TeamScreenText.optional(), setup: TeamScreenText.optional(), final: TeamScreenText.pick({ kick: true }).optional(),
+  steps: z.array(z.string().trim().max(24)).max(3).optional(), hideSteps: z.literal(true).optional() }).strict();
+export type TeamScreen = z.infer<typeof TeamScreenSchema>;
 export const BEFORE_STEPS = ['title', 'scores', 'custom'] as const;
 export const AFTER_STEPS = ['right', 'points', 'scores', 'leader', 'custom'] as const;
 export type BeforeStep = typeof BEFORE_STEPS[number];
@@ -335,7 +344,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // The host plays a Round scene's graphic entrance again on every screen (owner, 16 Dec 2026).
   z.object({ ...hostEnvelope, type: z.literal('stage.replayGraphic'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
-  z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema }).strict(),
+  // The next result card, or with `back` the one before (owner, 16 Dec 2026: back and forward through the cards).
+  z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional() }).strict(),
   // The host shows a revealed upload, drawing or vote round's results one by one or all at once (overrides the scene's setting).
   z.object({ ...hostEnvelope, type: z.literal('stage.resultCards'), stageRunId: GameIdSchema, show: z.enum(['one', 'all']) }).strict(),
   // Show answers: which card is shown (one at a time), and per card: skip it (or bring it back) or show who wrote it.
@@ -377,6 +387,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('stage.skipSteps'), stageRunId: GameIdSchema }).strict(),
   // Back one step before the scene or after its reveal (owner, 16 Dec 2026); from the first step after it, back to the reveal.
   z.object({ ...hostEnvelope, type: z.literal('stage.stepBack'), stageRunId: GameIdSchema }).strict(),
+  // A round the host judged after its reveal: show the winning team (or teams) on every screen before moving on (owner, 16 Dec 2026).
+  z.object({ ...hostEnvelope, type: z.literal('stage.celebrate'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...envelope, type: z.literal('stage.understood'), stageRunId: GameIdSchema }).strict(),
   // The host adds a team (up to 12) or removes one; a removed team's players become unassigned.
   z.object({ ...hostEnvelope, type: z.literal('teams.add'), stageRunId: GameIdSchema }).strict(),
@@ -445,7 +457,7 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
 export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
 export const CommandReceiptSchema = z.object({
@@ -718,6 +730,10 @@ export const PublicStageSchema = z.object({
   voteMode: VotingModeSchema.optional(), voteLimit: z.number().int().min(1).max(MAX_BALLOT_SELECTIONS).optional(),
   graphPlayback: GraphPlaybackSchema.optional(),
   resultCards: z.object({ mode: ResultCardsSchema, revealedAt: z.string().datetime(), index: z.number().int().min(0) }).strict().optional(),
+  // A Pick teams scene's own words on the shared screen (TeamScreenSchema).
+  teamScreen: TeamScreenSchema.optional(),
+  // The host showed the round's winning team (stage.celebrate): the screens play its celebration.
+  celebrate: z.literal(true).optional(),
   minigame: PublicMinigameSchema.nullable(),
   // A minigame draw in one scene: the games in it, and once drawn which one, when (server clock, so every screen runs the
   // same shuffle), until when the draw stays on screen before the game's Ready moment, and whether the host picked it.

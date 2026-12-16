@@ -7,6 +7,7 @@ import { Icon } from '../presentation/icons.js';
 import { effectiveMusicTransport } from './music-player.js';
 import { RoomMixer } from '../mixer/room-mixer.js';
 import { mixOf, sceneMusicFromPublic } from '../mixer/mixer-model.js';
+import { mixerEntrance } from './round-entrance-audio.js';
 
 /** The reported place of the song, moved on with the clock while it plays (never past its end), redrawn each frame. */
 function useGlidingPosition(progress: MusicProgress | null | undefined, playing: boolean) {
@@ -130,6 +131,7 @@ export function HostMusicPanel({ state, progress, onError }: { state: RoomSnapsh
     </section>
     <VolumeSlider level={m.level} onChange={m.setVolume} onCommit={m.saveVolume} label={t('volume')} />
     {playback && state.view.stage && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED') && <MixerRow state={state} onError={onError} />}
+    <GraphicSoundRow state={state} onError={onError} />
     {songs.length > 0 && <section className="hmp-list" aria-labelledby="hmp-list-heading">
       <h3 id="hmp-list-heading">{t(progress?.scene ? 'afterSong' : 'gamePlaylist')}</h3>
       <ul>{songs.map((song, index) => {
@@ -154,6 +156,30 @@ export function HostMusicPanel({ state, progress, onError }: { state: RoomSnapsh
       </form>
     </details>
   </div>;
+}
+
+/**
+ * The round graphic's own sound (owner, 16 Dec 2026: in the host's music controls too): while a Round scene shows its
+ * graphic, its name, whether it plays a song or sound effects, its volume and a mute, played at once on the shared screen.
+ */
+export function GraphicSoundRow({ state, onError }: { state: RoomSnapshot; onError: (message: string) => void }) {
+  const t = useTexts('audio-controls'); const host = useTexts('host');
+  const saved = state.settings.entranceVolume ?? 100;
+  const [level, setLevel] = useState<number>(); const lastSent = useRef(0); const before = useRef(100);
+  useEffect(() => { if (level !== undefined && level === saved) setLevel(undefined); }, [saved, level]);
+  const entrance = mixerEntrance(state.view.stage); if (!entrance || (state.view.status !== 'RUNNING' && state.view.status !== 'PAUSED')) return null;
+  const save = (value: number) => void roomApi(`/api/rooms/${state.view.sessionId}/settings`, { entranceVolume: value }).catch(() => { setLevel(undefined); onError(host('settingFailed')); });
+  const shown = level ?? saved;
+  return <section className="hmp-graphic" aria-label={t('graphicSound')}>
+    <div className="hmp-head"><span className="hmp-art is-small" aria-hidden="true"><Icon name="sparkles" size={14} /></span>
+      <span className="hmp-text"><strong>{entrance.name}</strong><small>{t('graphicSound')} · {t(entrance.kind === 'song' ? 'graphicSong' : 'graphicEffects')}</small></span>
+      <button type="button" className="hmp-round" aria-pressed={shown === 0} aria-label={t(shown === 0 ? 'graphicUnmute' : 'graphicMute')} title={t(shown === 0 ? 'graphicUnmute' : 'graphicMute')}
+        onClick={() => { const next = shown === 0 ? before.current || 100 : 0; if (shown > 0) before.current = shown; setLevel(next); save(next); }}>
+        <Icon name={shown === 0 ? 'volume-x' : 'volume-2'} size={16} /></button></div>
+    <VolumeSlider level={shown} label={t('graphicVolume')}
+      onChange={value => { setLevel(value); if (performance.now() - lastSent.current > 200) { lastSent.current = performance.now(); save(value); } }}
+      onCommit={() => { if (level !== undefined) save(level); }} />
+  </section>;
 }
 
 /** The *Mixer…* row (board HostRoomRevealed): the scene's levels at a glance; it opens the mixer for this scene in this room. */

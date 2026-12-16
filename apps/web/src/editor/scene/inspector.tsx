@@ -1,5 +1,7 @@
 import { ResultCardsField } from './reveal-panel.js';
 import { setAnswerLabel } from './answer-edits.js';
+import { standardHeading, stepName } from '../../room/team-board.js';
+import type { TeamScreen } from '@party/contracts';
 import { createContext, Fragment, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { type JudgingCriterion, MAX_SLIDE_IMAGES, isSharedPrediction, MAX_HOST_NOTES_LENGTH, placePoints, PlacesSchema, type DefinitionIssue, type Places, type PrefabContent, MAX_ANSWER_LABEL_LENGTH, SOFT_ANSWER_LENGTH, type AnswerOption, type LibraryItem } from '@party/contracts';
 import { LanguageRows } from './translations-dialog.js';
@@ -400,7 +402,40 @@ export function PickTeamsFields({ definition, node, stage, onChange, part: own }
     {again && <Segmented label={t('scoresAgain')} stacked value={String(stage['carryover'] ?? 'fresh')} choices={carryover()} onChange={value => set('carryover', value === 'fresh' ? undefined : value)} />}
     <p className="hint">{t('teamsHint')}</p>
     </>}
+    <TeamScreenFields stage={stage} form={form} part={part} onChange={next => set('teamScreen', next)} />
   </>;
+}
+
+/**
+ * A Pick teams scene's own words on the shared screen (owner, 16 Dec 2026): the small line and heading of the step the
+ * panel is for (Final teams: its small line; its heading is the scene title), the steps chip's names and a switch to hide it.
+ * An empty field keeps the standard words, shown greyed as its placeholder.
+ */
+function TeamScreenFields({ stage, form, part, onChange }: { stage: Stage; form: Form; part: 'make' | 'setup' | 'final' | undefined; onChange: (next: TeamScreen | undefined) => void }) {
+  const own = (stage['teamScreen'] ?? {}) as TeamScreen;
+  const rules = { answers: stage['captains'] === true ? 'captain' : 'everyone', captainPick: (form as { captainPick?: string }).captainPick, formation: form.formation ?? 'random' } as Parameters<typeof standardHeading>[0];
+  const save = (next: TeamScreen) => { const clean = JSON.parse(JSON.stringify(next)) as TeamScreen;
+    for (const key of ['make', 'setup', 'final'] as const) if (clean[key] && !Object.keys(clean[key]!).length) delete clean[key];
+    if (clean.steps && !clean.steps.some(Boolean)) delete clean.steps;
+    onChange(Object.keys(clean).length ? clean : undefined); };
+  const text = (value: string) => value.trim() ? value : undefined;
+  const words = (step: 'make' | 'setup' | 'final') => { const [kick, title] = standardHeading(rules, step);
+    const mine = own[step] as { kick?: string; title?: string } | undefined;
+    return <div className="team-screen-words">
+      <label>{t('teamScreenKick')}<input value={mine?.kick ?? ''} placeholder={step === 'final' ? translate('play', 'tpKickFinal') : kick} maxLength={40}
+        onChange={event => save({ ...own, [step]: { ...mine, kick: text(event.target.value) } })} /></label>
+      {step !== 'final' && <label>{t('teamScreenTitle')}<input value={mine?.title ?? ''} placeholder={title} maxLength={120}
+        onChange={event => save({ ...own, [step]: { ...mine, title: text(event.target.value) } })} /></label>}
+    </div>; };
+  const steps = [0, 1, 2].map(index => own.steps?.[index] ?? '');
+  return <fieldset className="team-screen-fields"><legend>{t('teamScreenWords')}</legend>
+    {(['make', 'setup', 'final'] as const).filter(step => !part || part === step).map(step => <Fragment key={step}>{words(step)}</Fragment>)}
+    <p className="hint">{t('teamScreenHint')}</p>
+    <label className="choice"><input type="checkbox" checked={!own.hideSteps} onChange={event => save({ ...own, hideSteps: event.target.checked ? undefined : true })} />{t('teamStepsShow')}</label>
+    {!own.hideSteps && <div className="team-screen-steps" role="group" aria-label={t('teamSteps')}>{steps.map((name, index) =>
+      <label key={index}>{t('teamStepName', { number: index + 1 })}<input value={name} placeholder={stepName(index)} maxLength={24}
+        onChange={event => save({ ...own, steps: steps.map((other, at) => at === index ? event.target.value : other) })} /></label>)}</div>}
+  </fieldset>;
 }
 
 const formCount = (form: Form) => form.split.kind === 'count' ? form.split.teams : form.split.sizes.length;

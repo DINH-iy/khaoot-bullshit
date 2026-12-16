@@ -16,7 +16,7 @@ import { GraphChart } from '../../minigames/draw-the-graph/graph-chart.js';
 import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-question.js';
 import { DotGuessForm } from '../../minigames/count-the-dots/count-dots.js';
 import { SpeedRunBoard } from '../../minigames/speed-run/speed-run.js';
-import { Fragment, useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { brickMap, BrickSettingsSchema, GraphSettingsSchema, SAMPLE_GRAPH, MINIGAMES, howToPlayKey, isMinigameKey, answerMark, DEFAULT_MEDIA_LAYOUT, MediaLayoutSchema, SceneMediaSchema, YouTubeClipSchema, mergePresentationTexts, sceneMediaUrl, type SceneTranslations } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { translate, useTexts } from '../../i18n/texts.js';
@@ -29,7 +29,7 @@ import { placeRoundPart, resizedRoundPart, roundParts, shownRoundParts } from '.
 import { RoundPartText } from './fields/round-part-text.js';
 import { ChallengeStrip, progressText, questionLabel, ScoreChips } from '../../room/question-stage.js';
 import { StepTextEdit } from '../../room/scene-step.js';
-import { CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, MinigameResultsPreview, ResultsScreenPreview } from './moment-preview.js';
+import { hasPointsPreview, PointsResultsPreview, CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, MinigameResultsPreview, ResultsScreenPreview } from './moment-preview.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
 import { gameDescription, gameName } from '../../presentation/game-names.js';
@@ -46,6 +46,10 @@ import { layerOf } from '../look/layer.js';
 import { PhoneQuestion, roomInput } from './phone-question.js';
 import { PhoneVote, VoteScreenBallot } from './vote-preview.js';
 import { PhoneScores, SampleScoreRows, ScoresScreenHead } from './scores-preview.js';
+import { ScreenHead } from '../../room/question-stage.js';
+import { playsInTeams } from '../model.js';
+import type { RoomSnapshot, TeamScreen } from '@party/contracts';
+type RoomStage = NonNullable<RoomSnapshot['view']['stage']>;
 import { FormingScreen, hasSetUp, PhoneForming, PhoneTeams, TeamsScreen, type TeamPhase } from './teams-preview.js';
 import { MinigameReadyScreen, PhoneMinigameReady, showsMinigameReady } from './minigame-ready.js';
 import { cardText, isRoundScene, isWheelScene, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
@@ -127,7 +131,19 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const editMainText = (field: 'prompt' | 'title', value: string, caret: number) => canvas?.edit(current =>
     withRemappedText(current, { ...current, [field]: value }, field, caret), field);
   const teamForm = stage.kind === 'teams' ? stage['form'] as { split?: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: unknown[] }; names?: string[]; formation?: 'random' | 'skill' | 'host' | 'players' } | undefined : undefined;
-  const teamRules = { ...(teamForm as object), captains: stage['captains'] === true };
+  const teamRules = { ...(teamForm as object), captains: stage['captains'] === true, ...(stage['teamScreen'] ? { screen: stage['teamScreen'] as TeamScreen } : {}) };
+  // The game's teams, as a later scene played in them sees them (the first Pick teams scene, its names, colours and captains).
+  const gameTeams = useMemo(() => {
+    if (stage.kind === 'teams' || !playsInTeams(definition, node.key, stage)) return null;
+    const pick = (definition.nodes ?? []).flatMap(entry => entry.stages).find(entry => entry.kind === 'teams');
+    const form = pick?.['form'] as { split?: { kind: 'count'; teams: number } | { kind: 'sizes'; sizes: unknown[] }; names?: string[] } | undefined;
+    const count = form?.split ? Math.min(8, form.split.kind === 'count' ? form.split.teams : form.split.sizes.length) : 2;
+    const ownPlay = stage['play'] as { answers?: string } | undefined;
+    const captains = ownPlay?.answers ? ownPlay.answers === 'captain' : pick?.['captains'] === true;
+    return { forming: false, formation: 'random', scope: 'game', answers: captains ? 'captain' : 'everyone', points: 'team',
+      teams: Array.from({ length: count }, (_, position) => { const name = form?.names?.[position] ?? DEFAULT_TEAM_NAMES[position] ?? String(position + 1);
+        return { index: position, name, color: defaultTeamColor(name, position), teamId: `5c0a1e00-0000-4000-8000-00000000077${position}`, targetSize: null, memberIds: [], captainId: null }; }) } as const;
+  }, [definition, node.key, stage]);
   // Nothing to set up: the room skips Set up and goes straight to the final teams, so the preview shows those too.
   // Set up while the teams pick nothing themselves (owner, 16 Dec 2026): its screen anyway, marked as skipped in the room.
   const stepTexts = useTexts('scene-steps');
@@ -235,7 +251,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   // The scene's On phones (as in the room): only its title, or nothing but “Look at the screen”.
   const phoneShows = stage['phoneShows'] === 'title' || stage['phoneShows'] === 'nothing' ? stage['phoneShows'] : undefined;
   const lookAtScreen = phoneShows === 'nothing' && (stage.kind === 'info' ? <EyesOnScreen text={translate('room', 'eyesText')} />
-    : <p className="wait-note look-at-screen"><Icon name="tv" /> {translate('room', 'lookAtScreen')}</p>);
+    : <EyesOnScreen text={translate('room', 'eyesAnswer')} compact />);
   const minigameIntro = minigame ? <MinigamePreview stage={stage} game={minigame} text={look.text} compact={Boolean(compactIntro)} /> : null;
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
@@ -409,7 +425,13 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {(screen?.graphic ?? backdrop) && device === 'sharedScreen' && <RoundBackdropLayer preview graphic={(screen?.graphic ?? backdrop) === 'beams' ? undefined : (screen?.graphic ?? backdrop) as RoundGraphic} />}
         {/* The room's head line (room/question-stage.tsx ScreenHead): the round and game in a chip, the count of answers in the
             middle (three sample players, as the scoreboard's), the clock in the corner. */}
-        {(questionStage || challengeStage) && !moment && (headStage => <div className="canvas-question-head q-screen-head" aria-hidden="true">
+        {/* A scene played in the game's teams: the room's own head line with those teams as chips, and the captains line
+            (owner, 16 Dec 2026: the editor and the room must show the same screen). */}
+        {(questionStage || challengeStage) && !moment && gameTeams && <div className="canvas-question-head" aria-hidden="true" inert>
+          <ScreenHead stage={{ kind: stage.kind, input: stage['input'] ?? null, prompt, media: stage['media'] ?? null, status: 'ACTIVE', submittedCount: 0, eligibleCount: gameTeams.teams.length,
+            answeredIds: [], answeredTeamIds: [], teams: gameTeams, ...(hiddenChips.length ? { hideChips: hiddenChips } : {}), ...(node.stages.length > 1 ? { part: { index: index + 1, count: node.stages.length } } : {}) } as unknown as RoomStage}
+            title={String(definition.title ?? '')} players={[]} remaining={null} timerRef={{ current: null }} placedTimer /></div>}
+        {(questionStage || challengeStage) && !moment && !gameTeams && (headStage => <div className="canvas-question-head q-screen-head" aria-hidden="true">
           {hiddenChips.includes('label') ? <span /> : <p className="q-screen-chip">{questionLabel(headStage, String(definition.title ?? ''))}</p>}
           {challengeStage ? <span /> : <div className="q-screen-answered"><p className="progress-line">{progressText(headStage, look.text)}</p></div>}
           <span className="q-screen-timer" /></div>)({ kind: stage.kind, input: stage['input'], prompt, media: stage['media'] ?? null, submittedCount: 0, eligibleCount: 3,
@@ -430,12 +452,13 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {introMoment ? <LookContext.Provider value={look}><StepTextEdit.Provider value={stepText ?? null}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></StepTextEdit.Provider></LookContext.Provider>
           : resultsMoment && hasResultCards(stage) ? <LookContext.Provider value={look}><CardsScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
           : resultsMoment && minigame ? <LookContext.Provider value={look}><MinigameResultsPreview stage={stage} game={minigame} part={part} /></LookContext.Provider>
+          : resultsMoment && hasPointsPreview(stage) ? <LookContext.Provider value={look}><PointsResultsPreview stage={stage} prompt={prompt} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
           : resultsMoment ? <LookContext.Provider value={look}><ResultsScreenPreview stage={stage} prompt={prompt} options={options as AnswerOption[]} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider> : <>
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !customStep && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}
           {!promptPlacement && !customStep && !usesGraphic && !teamsStage && !minigameReady && (canvas ? primaryCanvasText('promptStyle')
-            : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)} {...(questionStage ? { 'data-fit-text': 'line' } : {})}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
+            : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)} {...(questionStage ? { 'data-fit-text': 'line', 'data-fit-larger': '' } : {})}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
           {/* A question placed by hand floats; its usual place stays, so the answers keep theirs (as in the room). */}
           {promptPlacement && questionStage && <p {...sceneTextProps({ ...(visiblePromptStyle?.size ? { size: visiblePromptStyle.size } : {}), ...(visiblePromptStyle?.scale ? { scale: visiblePromptStyle.scale } : {}) })} data-fit-text="line" aria-hidden="true" data-spacer="">{prompt}</p>}
           <SceneTextBoxes boxes={boxes} placeText={editorPlaceText} phoneColumns={stage['textBoxPhoneColumns'] === true}
@@ -444,10 +467,12 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {canvas && !canvas.readOnly && choices && scoring?.kind === 'correct-choice' && !media && !clip && !images.length && !promptPlacement && !titlePlacement && <button type="button" className="canvas-media-drop" onClick={canvas.editMedia}>
             <Icon name="image" size={16} /><span data-fit-text="line">{labels('addMediaStage')}</span></button>}
         </SceneComposition>
+        {/* The captains line where the room puts it: under the question, above the answers. */}
+        {(questionStage || challengeStage) && !moment && gameTeams?.answers === 'captain' && !challengeStage && <p className="q-captains-hint canvas-captains-hint" aria-hidden="true"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p>}
         {/* Board STv_teams: the room's *These are the teams* with sample players, the scene's title as its heading. */}
         {teamsStage && setUpSkipped}
         {teamsStage && teamPhase !== 'final' && <FormingScreen teams={sampleTeamList} phase={teamPhase} rules={teamRules} sceneTitle={prompt} />}
-        {teamsStage && teamPhase === 'final' && <TeamsScreen teams={sampleTeamList} sceneTitle={prompt} title={promptPlacement ? <span aria-hidden="true" /> : canvas ? primaryCanvasText('promptStyle')
+        {teamsStage && teamPhase === 'final' && <TeamsScreen teams={sampleTeamList} sceneTitle={prompt} own={teamRules.screen} title={promptPlacement ? <span aria-hidden="true" /> : canvas ? primaryCanvasText('promptStyle')
           : <span {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={prompt} format={visiblePromptStyle} /></span>} />}
         {/* Board SceneTypeWheel: the wheel this scene spins, standing still, under its title. */}
         {!interactive && device === 'sharedScreen' && spunWheel && spunWheel.entries.length > 1 && <div className="canvas-wheel" aria-hidden="true">
@@ -517,7 +542,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <PhoneMinigameReady stage={stage} game={minigameReady} />
       </div> : teamNames && !interactive ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         {/* Pick teams: the phone as the room draws it once the teams are set (room/teams.tsx), your own team big. */}
-        {teamPhase === 'final' ? <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} sceneTitle={prompt} />
+        {teamPhase === 'final' ? <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} sceneTitle={prompt} own={teamRules.screen} />
           : <PhoneForming teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} phase={teamPhase} rules={teamRules} sceneTitle={prompt} />}
         {setUpSkipped}
       </div> : <div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>

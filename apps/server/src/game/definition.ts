@@ -1,4 +1,4 @@
-import { WHEEL_NOTES, HideChipsSchema, ROUND_GRAPHICS, RoundGraphicSchema, SceneScreensSchema, SceneBeforeSchema, SceneAfterSchema, ScenePhoneSchema, BreakPictureSchema, RoundPartsSchema, AwardSecondsSchema, FinaleLookSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
+import { TeamScreenSchema, WHEEL_NOTES, HideChipsSchema, ROUND_GRAPHICS, RoundGraphicSchema, SceneScreensSchema, SceneBeforeSchema, SceneAfterSchema, ScenePhoneSchema, BreakPictureSchema, RoundPartsSchema, AwardSecondsSchema, FinaleLookSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
 import { MAX_ABOUT_OPTIONS, MAX_LIKELY_STATEMENTS, MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -191,7 +191,7 @@ const stageSchema = z.discriminatedUnion('kind', [
   // `follow` (left out in games made before it, which keep their behaviour): the later scenes without their own *Who plays*
   // play in these teams, the captains answering when `captains` is on, until an End teams scene (`endTeams`) has run.
   z.object({ ...look, key: GameKeySchema, kind: z.literal('teams'), prompt: ScenePromptSchema, durationMs: z.null(),
-    form: FormationSchema, carryover: z.enum(CARRYOVERS).optional(), captains: z.boolean().optional(), follow: z.literal(true).optional() }).strict(),
+    form: FormationSchema, carryover: z.enum(CARRYOVERS).optional(), captains: z.boolean().optional(), follow: z.literal(true).optional(), teamScreen: TeamScreenSchema.optional() }).strict(),
   // Format 2: the party picks one route. It is the only stage of its node, each
   // option is connected by one edge naming it, and it never awards points. It
   // has no `play`: who decides is part of `decide`.

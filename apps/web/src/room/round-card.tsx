@@ -63,7 +63,8 @@ export interface RoundIntroEditing {
  * placed them; screen readers get the heading in one piece.
  */
 type RoundIntroProps = { round: NonNullable<Stage['round']>; intro: NonNullable<Stage['roundIntro']>; title: string; text: string; preview?: boolean;
-  /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; sound?: boolean; editing?: RoundIntroEditing };
+  /** The editor's ▶ Play (owner, 16 Dec 2026): the graphic with its whole entrance, as the room plays it, over the canvas; read by nobody. */ replay?: boolean; sound?: boolean; editing?: RoundIntroEditing;
+  /** How loud its entrance plays, 0 to 1 (the host's Music panel, room setting `entranceVolume`). */ volume?: number };
 
 export function RoundIntro(props: RoundIntroProps) {
   const content = <RoundIntroContent {...props} />;
@@ -71,7 +72,7 @@ export function RoundIntro(props: RoundIntroProps) {
     ? <SwampOpening>{content}</SwampOpening> : content;
 }
 
-function RoundIntroContent({ round, intro, title, text, preview = false, replay = false, sound = replay, editing }: RoundIntroProps) {
+function RoundIntroContent({ round, intro, title, text, preview = false, replay = false, sound = replay, editing, volume = 1 }: RoundIntroProps) {
   const mudId = useId();
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
   const graphic = intro.graphic ?? 'beams';
@@ -92,7 +93,7 @@ function RoundIntroContent({ round, intro, title, text, preview = false, replay 
     ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} renderText={letters(2.65)} />}</span> } : {}),
   };
   const firework = useRoundAudio(graphic, sound, { title: !!content.title, digits: words ? 1 : big!.length,
-    name: !!content.name, text: !!content.text });
+    name: !!content.name, text: !!content.text }, volume);
   const shown = ROUND_PARTS.filter(part => content[part] !== undefined);
   const parts = followingPlacements(shown, intro.parts ?? {}, words);
   const piece = (part: RoundPart) => {

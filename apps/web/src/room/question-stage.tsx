@@ -122,6 +122,19 @@ export function SavedBar({ title, sub, barRef }: { title: string; sub: string; b
   </div>;
 }
 
+/**
+ * Your answer is in, as a screen of its own (owner, 16 Dec 2026: not just a line of text): a big tick in a tile, the title
+ * and how many have answered, in the style of the phone's “Eyes on the screen” (board MPhone_zoom). For every round that
+ * does not keep your answer on the phone (a drawing sent, an order, a vote).
+ */
+export function AnswerInScreen({ title, sub, barRef }: { title: string; sub: string; barRef?: Ref<HTMLDivElement> }) {
+  return <div ref={barRef} role="status" className="answer-in media-eyes answer-in-screen">
+    <span className="media-eyes-tile" aria-hidden="true"><Icon name="check" size={56} /></span>
+    <p className="media-eyes-title">{title}</p>
+    {sub && <p className="media-eyes-text">{sub}</p>}
+  </div>;
+}
+
 /** Shared screen: the clock as a ring with the seconds inside (board QTv_*), when the game's style has a ring; any other timer style keeps its own face. */
 function ScreenClock({ stage, remaining, timerRef }: { stage: Stage; remaining: number | null; timerRef: RefObject<HTMLDivElement | null> }) {
   const { theme } = useLook(); const clock = useClock(stage, remaining); const t = useText();

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MusicProgress, RoomSnapshot } from '@party/contracts';
 import { HostStepList, hasSceneSteps, onSceneStep, stepHint } from './step-list.js';
+import { resultCardCount } from './primary-step.js';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
 import { translate, useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
@@ -68,6 +69,9 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   // Back one step (owner, 16 Dec 2026): on a step after the reveal (the first goes back to the reveal), or a step before the question past the first.
   const backStep = stepping && stage && running && stage.step && (stage.step.side === 'after' || (stage.step.index ?? 0) > 0)
     ? () => send('stage.stepBack', { stageRunId: stage.id }) : null;
+  // Result cards one at a time, the host clicking on (owner, 16 Dec 2026): their own back and forward, not the big Next.
+  const cardTotal = stage ? resultCardCount(stage) : 0;
+  const cardNav = running && stage?.revealed && stage.resultCards?.mode === 'manual' && cardTotal > 1 && !stage.step ? { index: stage.resultCards.index, total: cardTotal } : null;
   const secondary = stepping && stage && running ? { label: translate('scene-step', 'skipSteps'), icon: 'skip-forward' as const, run: () => send('stage.skipSteps', { stageRunId: stage.id }) }
     : skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
     // A round graphic: the host plays its entrance again on every screen (owner, 16 Dec 2026).
@@ -140,6 +144,12 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       <span className="hr-time-chips">{[['+10 s', { kind: 'add', ms: 10_000 }], ['+30 s', { kind: 'add', ms: 30_000 }], ['+1 min', { kind: 'add', ms: 60_000 }], ['0:30', { kind: 'set', ms: 30_000 }]].map(([text, change]) =>
         <button key={text as string} type="button" disabled={disabled} onClick={() => onTimer(change as TimerChange)}>{text as string}</button>)}</span></> : undefined} />
     <span className="hr-grow" />
+    {cardNav && <div className="hr-cards" role="group" aria-label={translate('roundControls', 'cardNumber', { current: cardNav.index + 1, total: cardNav.total })}>
+      <button type="button" className="hr-button hr-icon-button" disabled={disabled || cardNav.index === 0} aria-label={translate('roundControls', 'prevCard')} title={translate('roundControls', 'prevCard')}
+        onClick={() => send('stage.nextResult', { stageRunId: stage!.id, back: true })}><Icon name="chevron-left" size={18} /></button>
+      <span className="hr-cards-count">{translate('roundControls', 'cardNumber', { current: cardNav.index + 1, total: cardNav.total })}</span>
+      <button type="button" className="hr-button hr-icon-button" disabled={disabled || cardNav.index + 1 >= cardNav.total} aria-label={translate('roundControls', 'nextCard')} title={translate('roundControls', 'nextCard')}
+        onClick={() => send('stage.nextResult', { stageRunId: stage!.id })}><Icon name="chevron-right" size={18} /></button></div>}
     {backStep && <button type="button" className="hr-button hr-secondary is-step-back" disabled={disabled} onClick={backStep}><Icon name="chevron-left" size={16} />{translate('scene-step', 'stepBack')}</button>}
     {secondary && <button type="button" className={`hr-button hr-secondary${step?.kind === 'draw' ? ' is-draw-pick' : ''}${stepping ? ' is-step-skip' : ''}`} disabled={disabled} onClick={secondary.run}>{'icon' in secondary && <Icon name={secondary.icon} size={16} />}{secondary.label}</button>}
     {primaryButton}
