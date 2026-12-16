@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guide picture · small drawings for the manual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.gp svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gp .t{font-size:9px;font-weight:600;line-height:1;white-space:nowrap}
+.gp .bar{height:5px;border-radius:3px;background:var(--borderStrong)}
+</style>
+</helmet>
+<div class="gp" style="{{ vars }}; width: 240px; height: 150px; position: relative; overflow: hidden; border-radius: 12px; background: var(--soft); color: var(--text); font-family: Inter, system-ui, sans-serif">
+
+  <!-- playlist rows -->
+  <sc-if value="{{ k.playlist }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: {{ r.bg }}; box-shadow: {{ r.ring }}"><span style="display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: {{ r.art }}; color: {{ r.artInk }}"><svg class="i" viewBox="0 0 24 24" style="width: 11px; height: 11px"><path d="{{ I.note }}"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span class="bar" style="width: {{ r.w1 }}px; background: var(--text); opacity: .75"></span><span class="bar" style="width: {{ r.w2 }}px; height: 4px"></span></span><span style="display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: {{ r.pbg }}; color: {{ r.pink }}"><svg class="i" viewBox="0 0 24 24" style="width: 10px; height: 10px; fill: currentColor; stroke: none"><path d="{{ r.pI }}"></path></svg></span></div></sc-for>
+  </div></sc-if>
+
+  <!-- four music cards -->
+  <sc-if value="{{ k.cards }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+    <sc-for list="{{ cards }}" as="c" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 10px; border-radius: 9px; background: {{ c.bg }}; box-shadow: {{ c.ring }}"><span style="color: {{ c.ink }}"><svg class="i" viewBox="0 0 24 24" style="width: 13px; height: 13px"><path d="{{ c.i }}"></path></svg></span><span class="t" style="color: {{ c.tink }}">{{ c.n }}</span></div></sc-for>
+  </div></sc-if>
+
+  <!-- mixer timeline -->
+  <sc-if value="{{ k.mixer }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 14px 14px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--border); overflow: hidden">
+    <div style="height: 14px; border-bottom: 1px solid var(--border); display: flex; gap: 38px; padding-left: 46px; align-items: center"><sc-for list="{{ ticks }}" as="tk" hint-placeholder-count="4"><span style="width: 1px; height: 6px; background: var(--borderStrong)"></span></sc-for></div>
+    <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="3"><div style="position: relative; height: 34px; border-bottom: 1px solid var(--border)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 40px; background: var(--chrome); box-shadow: inset 3px 0 0 {{ l.c }}, inset -1px 0 0 var(--border)"></span><span class="bar" style="position: absolute; left: 9px; top: 10px; width: 22px; height: 4px; background: var(--muted)"></span><span style="position: absolute; left: 9px; top: 19px; display: flex; gap: 2px"><span style="width: 8px; height: 6px; border-radius: 2px; background: var(--border)"></span><span style="width: 8px; height: 6px; border-radius: 2px; background: var(--border)"></span></span>
+      <sc-for list="{{ l.clips }}" as="c" hint-placeholder-count="1"><span style="position: absolute; left: {{ c.x }}px; width: {{ c.w }}px; top: 6px; height: 22px; border-radius: 5px; background: color-mix(in srgb, {{ l.c }} 18%, var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, {{ l.c }} 50%, transparent); background-image: repeating-linear-gradient(90deg, color-mix(in srgb, {{ l.c }} 45%, transparent) 0 1.5px, transparent 1.5px 4px); background-size: 100% 60%; background-position: 0 50%; background-repeat: no-repeat"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%"><polyline points="{{ c.env }}" fill="none" stroke="{{ l.c }}" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg></span></sc-for></div></sc-for>
+    <span style="position: absolute; left: 118px; top: 0; bottom: 0; width: 1.5px; background: var(--danger)"></span>
+  </div></sc-if>
+
+  <!-- moment sound line -->
+  <sc-if value="{{ k.moment }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)"><span style="display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--soft); color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 11px; height: 11px"><path d="{{ I.eye }}"></path></svg></span><span class="t" style="flex: 1; min-width: 0; overflow: hidden; font-size: 8.5px; color: var(--muted)">Same as the game · Drumroll</span><span class="t" style="padding: 4px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--border); font-size: 9px">Change</span><span style="display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--onAccent)"><svg class="i" viewBox="0 0 24 24" style="width: 9px; height: 9px; fill: currentColor; stroke: none"><path d="{{ I.play }}"></path></svg></span></div>
+    <div style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px; opacity: .55"><span style="width: 20px; height: 20px; border-radius: 6px; background: var(--border)"></span><span class="bar" style="width: 90px"></span></div>
+  </div></sc-if>
+
+  <!-- media library tiles -->
+  <sc-if value="{{ k.library }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 14px 16px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 6px">
+    <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="8"><span style="position: relative; display: grid; place-items: center; border-radius: 7px; background: {{ t.bg }}; color: {{ t.ink }}; box-shadow: {{ t.ring }}"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ t.i }}"></path></svg></span></sc-for>
+  </div></sc-if>
+
+  <!-- flow map -->
+  <sc-if value="{{ k.flow }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background-image: radial-gradient(var(--borderStrong) 1px, transparent 1px); background-size: 12px 12px">
+    <svg viewBox="0 0 240 150" style="position: absolute; inset: 0; width: 240px; height: 150px; color: var(--accent)"><path d="M78 75 C 100 75, 100 42, 124 42 M78 75 C 100 75, 100 108, 124 108" fill="none" stroke="currentColor" stroke-width="1.6"></path><circle cx="78" cy="75" r="3" fill="var(--panel)" stroke="var(--borderStrong)" stroke-width="1.5"></circle></svg>
+    <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="3"><span style="position: absolute; left: {{ n.x }}px; top: {{ n.y }}px; width: 62px; height: 42px; box-sizing: border-box; padding: 5px; border-radius: 7px; background: var(--panel); box-shadow: {{ n.ring }}; display: flex; flex-direction: column; gap: 4px"><span style="height: 14px; border-radius: 3px; background: {{ n.c }}"></span><span class="bar" style="width: 36px; height: 4px; background: var(--muted)"></span></span></sc-for>
+  </div></sc-if>
+
+  <!-- host Next bar -->
+  <sc-if value="{{ k.next }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 14px 14px; display: flex; flex-direction: column; gap: 8px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)"><sc-for list="{{ steps }}" as="s" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 6px; height: 14px; padding: 0 5px; border-radius: 4px; background: {{ s.bg }}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ s.dot }}"></span><span class="bar" style="width: {{ s.w }}px; height: 4px; background: {{ s.ink }}"></span></span></sc-for></div>
+    <div style="display: flex; gap: 6px"><span style="display: flex; align-items: center; justify-content: center; gap: 4px; width: 66px; height: 30px; border-radius: 8px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 11px; height: 11px"><path d="{{ I.skip }}"></path></svg><span class="t">Skip</span></span><span style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--onAccent)"><span class="t" style="font-size: 11px; font-weight: 700">Next</span><svg class="i" viewBox="0 0 24 24" style="width: 12px; height: 12px; stroke-width: 2.5"><path d="{{ I.next }}"></path></svg></span></div>
+  </div></sc-if>
+
+  <!-- phone with answer tiles -->
+  <sc-if value="{{ k.phone }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 50%; top: 12px; translate: -50% 0; width: 72px; height: 132px; box-sizing: border-box; padding: 10px 6px 8px; border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 2px var(--borderStrong); display: flex; flex-direction: column; gap: 5px">
+    <span style="align-self: center; width: 18px; height: 3px; border-radius: 2px; background: var(--border)"></span><span class="bar" style="width: 44px; height: 4px; background: var(--muted)"></span>
+    <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px"><sc-for list="{{ ans }}" as="a" hint-placeholder-count="4"><span style="display: grid; place-items: center; border-radius: 5px; background: {{ a.bg }}; color: {{ a.ink }}; box-shadow: {{ a.ring }}"><svg class="i" viewBox="0 0 24 24" style="width: 11px; height: 11px; fill: currentColor; stroke: none"><path d="{{ a.i }}"></path></svg></span></sc-for></div>
+  </div></sc-if>
+
+  <!-- scene editor stage -->
+  <sc-if value="{{ k.scene }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 14px 16px; display: grid; grid-template-columns: 36px 1fr 52px; gap: 6px">
+    <div style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{ side }}" as="s" hint-placeholder-count="5"><span style="height: 14px; border-radius: 4px; background: {{ s.bg }}"></span></sc-for></div>
+    <div style="border-radius: 7px; background: var(--text); padding: 10px 8px; display: flex; flex-direction: column; gap: 8px; align-items: center"><span style="width: 70px; height: 5px; border-radius: 3px; background: var(--bg); opacity: .9"></span><span style="flex: 1"></span><div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 3px"><span style="height: 12px; border-radius: 3px; background: var(--accent)"></span><span style="height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 55%, var(--bg))"></span><span style="height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 30%, var(--muted))"></span><span style="height: 12px; border-radius: 3px; background: var(--muted)"></span></div></div>
+    <div style="display: flex; flex-direction: column; gap: 5px; padding: 5px; border-radius: 6px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)"><span class="bar" style="width: 30px; height: 4px; background: var(--muted)"></span><span style="height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border)"></span><span style="height: 8px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--border)"></span><span style="height: 8px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--border)"></span><span style="height: 8px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--accent)"></span></div>
+  </div></sc-if>
+
+  <!-- answers editing -->
+  <sc-if value="{{ k.answers }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 16px 22px; display: flex; flex-direction: column; gap: 5px">
+    <sc-for list="{{ arows }}" as="a" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 7px; border-radius: 7px; background: var(--panel); box-shadow: {{ a.ring }}"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{ a.c }}"></span><span class="bar" style="flex: none; width: {{ a.w }}px; background: var(--muted)"></span><span style="flex: 1"></span><sc-if value="{{ a.ok }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 3px; color: var(--ok)"><svg class="i" viewBox="0 0 24 24" style="width: 10px; height: 10px; stroke-width: 3"><path d="{{ I.check }}"></path></svg><span class="t" style="font-size: 8px">Correct</span></span></sc-if></div></sc-for>
+    <span style="display: flex; align-items: center; justify-content: center; gap: 4px; height: 20px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--borderStrong); color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 9px; height: 9px"><path d="{{ I.plus }}"></path></svg><span class="t" style="font-size: 8px">Add answer</span></span>
+  </div></sc-if>
+
+  <!-- look: colours, type, corners -->
+  <sc-if value="{{ k.look }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 18px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+    <div style="display: flex; flex-wrap: wrap; align-content: center; gap: 6px; padding: 8px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)"><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent)"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--accentText)"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--text)"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--muted)"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--accentSoft); box-shadow: inset 0 0 0 1px var(--border)"></span><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--borderStrong)"></span></div>
+    <div style="display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 8px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)"><span style="font-size: 11px; font-weight: 800">Aa</span><span class="bar" style="width: 60px; height: 4px; background: var(--muted)"></span><span style="display: flex; gap: 5px"><span style="width: 18px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--borderStrong)"></span><span style="width: 18px; height: 14px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--accent)"></span></span></div>
+  </div></sc-if>
+
+  <!-- settings switches -->
+  <sc-if value="{{ k.settings }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 16px 22px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)">
+    <sc-for list="{{ sws }}" as="s" hint-placeholder-count="4"><div style="flex: 1; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--borderSoft)"><span class="bar" style="width: {{ s.w }}px; background: var(--muted)"></span><span style="flex: 1"></span><span style="position: relative; width: 22px; height: 13px; border-radius: 7px; background: {{ s.bg }}"><span style="position: absolute; top: 2px; left: {{ s.x }}px; width: 9px; height: 9px; border-radius: 50%; background: #fff"></span></span></div></sc-for>
+  </div></sc-if>
+
+  <!-- rehearse & publish -->
+  <sc-if value="{{ k.publish }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+    <div style="display: flex; gap: 6px"><span style="display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 7px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border)"><svg class="i" viewBox="0 0 24 24" style="width: 9px; height: 9px; fill: currentColor; stroke: none"><path d="{{ I.play }}"></path></svg><span class="t">Rehearse</span></span><span style="display: flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 7px; background: var(--accent); color: var(--onAccent)"><span class="t">Publish</span></span></div>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: var(--panel); box-shadow: 0 0 0 1px var(--border)"><span style="display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ok); color: #fff"><svg class="i" viewBox="0 0 24 24" style="width: 10px; height: 10px; stroke-width: 3"><path d="{{ I.check }}"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px"><span class="bar" style="width: 70px; background: var(--text); opacity: .7"></span><span class="bar" style="width: 46px; height: 4px"></span></span></div>
+  </div></sc-if>
+
+  <!-- hosting a room -->
+  <sc-if value="{{ k.room }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+    <span style="padding: 7px 12px; border-radius: 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--border); font-size: 11px; font-weight: 800; letter-spacing: .12em">KX7-Q2M</span>
+    <span style="display: flex"><sc-for list="{{ faces }}" as="f" hint-placeholder-count="6"><span style="width: 20px; height: 20px; margin-left: -5px; border-radius: 50%; background: {{ f }}; box-shadow: 0 0 0 2px var(--soft)"></span></sc-for></span>
+    <span class="bar" style="width: 52px; height: 4px; background: var(--muted)"></span>
+  </div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pic":{"default":"cards"},"dark":{"default":false},"$preview":{"width":240,"height":150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props; const dark = p.dark === true || p.dark === 'true'; const pic = p.pic || 'cards';
+    const c = dark ? { bg: '#131316', chrome: '#17171B', panel: '#1D1D22', soft: '#26262C', border: '#2C2C33', borderSoft: '#25252B', borderStrong: '#3D3D46', text: '#EDEDF0', muted: '#A1A1AB', accent: '#8B74FF', onAccent: '#120B2E', accentSoft: '#2A2440', accentText: '#B9A8FF', ok: '#22A355', danger: '#F87171' }
+      : { bg: '#F6F6F7', chrome: '#FBFBFC', panel: '#FFFFFF', soft: '#F0F0F2', border: '#E4E4E8', borderSoft: '#EEEEF1', borderStrong: '#CFCFD6', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', onAccent: '#FFFFFF', accentSoft: '#EFEBFF', accentText: '#5638C9', ok: '#15803D', danger: '#DC2626' };
+    const vars = Object.entries(c).map(([a, b]) => '--' + a + ':' + b).join(';');
+    const I = { note: 'M9 18V5l12-2v13 M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', play: 'M6 3l14 9-14 9z', pause: 'M6 4h4v16H6z M14 4h4v16h-4z', eye: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0', skip: 'M5 4 L15 12 L5 20 L5 4Z M19 5L19 19', next: 'M5 12h14 M12 5l7 7-7 7', check: 'M20 6 9 17l-5-5', plus: 'M5 12h14 M12 5v14', image: 'M3 3h18v18H3z M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M21 15l-5-5L5 21', film: 'M3 3h18v18H3z M7 3v18 M17 3v18 M3 12h18', music: 'M9 18V5l12-2v13 M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', vol: 'M11 5 6 9H2v6h4l5 4z M15.54 8.46a5 5 0 0 1 0 7.07', mute: 'M11 5 6 9H2v6h4l5 4z M22 9l-6 6 M16 9l6 6' };
+    const rows = [[false, 64, 40], [true, 52, 34], [false, 72, 46]].map(([on, w1, w2]) => ({ w1, w2, bg: on ? 'var(--accentSoft)' : 'var(--panel)', ring: on ? 'none' : '0 0 0 1px var(--border)', art: on ? 'var(--accent)' : 'var(--soft)', artInk: on ? 'var(--onAccent)' : 'var(--muted)', pI: on ? I.pause : I.play, pbg: on ? 'color-mix(in srgb, var(--accent) 16%, transparent)' : 'transparent', pink: on ? 'var(--accentText)' : 'var(--text)' }));
+    const cards = [['Background', I.music], ['Its own song', I.note, true], ['Quieter', I.vol], ['Silence', I.mute]].map(([n, i, on]) => ({ n, i, bg: on ? 'var(--accentSoft)' : 'var(--panel)', ring: on ? 'inset 0 0 0 1.5px var(--accent)' : 'inset 0 0 0 1px var(--border)', ink: on ? 'var(--accentText)' : 'var(--muted)', tink: on ? 'var(--accentText)' : 'var(--text)' }));
+    const lanes = [['var(--accent)', [[42, 150, '0,30 20,30 30,70 80,70 100,30']]], ['var(--accentText)', [[70, 70, '0,100 15,25 80,25 100,100']]], ['var(--muted)', [[130, 34, '0,60 100,20'], [176, 26, '0,100 30,30 100,30']]]].map(([c, cl]) => ({ c, clips: cl.map(([x, w, env]) => ({ x: x + 0, w, env })) }));
+    const tiles = [['img'], ['song', true], ['img'], ['film'], ['song'], ['img'], ['img'], ['song']].map(([k, on], i) => ({ i: k === 'song' ? I.note : k === 'film' ? I.film : I.image, bg: k === 'song' ? 'var(--accent)' : k === 'film' ? 'var(--text)' : ['color-mix(in srgb, var(--accent) 35%, var(--panel))', 'color-mix(in srgb, var(--muted) 35%, var(--panel))', 'color-mix(in srgb, var(--accentText) 25%, var(--panel))'][i % 3], ink: k === 'img' ? 'var(--muted)' : 'var(--onAccent)', ring: on ? '0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent)' : 'none' }));
+    const nodes = [[16, 54, 'var(--muted)'], [124, 21, 'var(--accent)', true], [124, 87, 'color-mix(in srgb, var(--accent) 45%, var(--panel))']].map(([x, y, c2, on]) => ({ x, y, c: c2, ring: on ? '0 0 0 1.5px var(--accent)' : '0 0 0 1px var(--border)' }));
+    const steps = [['done', 40], ['done', 56], ['on', 62], ['', 44]].map(([s, w]) => ({ w, bg: s === 'on' ? 'var(--accentSoft)' : 'transparent', dot: s === 'on' ? 'var(--accent)' : s === 'done' ? 'var(--muted)' : 'var(--border)', ink: s === 'on' ? 'var(--accentText)' : 'var(--borderStrong)' }));
+    const ans = [['M12 4l9 16H3z', 'var(--accent)'], ['M12 2l10 10-10 10L2 12z', 'var(--accentText)'], ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'var(--muted)'], ['M4 4h16v16H4z', 'var(--borderStrong)']].map(([i, bg], j) => ({ i, bg, ink: 'var(--panel)', ring: j === 1 ? '0 0 0 1.5px var(--panel), 0 0 0 3px var(--text)' : 'none' }));
+    const side = [0, 1, 0, 0, 0].map(o => ({ bg: o ? 'var(--accentSoft)' : 'var(--panel)' }));
+    const arows = [[60], [44, true], [52], [38]].map(([w, ok], i) => ({ w, ok: !!ok, c: ['var(--accent)', 'var(--accentText)', 'var(--muted)', 'var(--borderStrong)'][i], ring: ok ? '0 0 0 1.5px var(--ok)' : '0 0 0 1px var(--border)' }));
+    const sws = [[70, true], [52, false], [84, true], [44, false]].map(([w, on]) => ({ w, bg: on ? 'var(--accent)' : 'var(--borderStrong)', x: on ? 11 : 2 }));
+    const faces = ['var(--accent)', 'var(--accentText)', 'var(--muted)', 'color-mix(in srgb, var(--accent) 50%, var(--panel))', 'var(--text)', 'var(--borderStrong)'];
+    const k = {}; ['playlist', 'cards', 'mixer', 'moment', 'library', 'flow', 'next', 'phone', 'scene', 'answers', 'look', 'settings', 'publish', 'room'].forEach(n => k[n] = n === pic);
+    return { vars, I, k, rows, cards, lanes, ticks: [1, 2, 3, 4], tiles, nodes, steps, ans, side, arows, sws, faces };
+  }
+}
+</script>
+</body>
+</html>

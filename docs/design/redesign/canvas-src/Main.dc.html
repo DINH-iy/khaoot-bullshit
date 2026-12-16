@@ -75,7 +75,7 @@ a{color:#3B3BCF}a:hover{color:#26269A}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1560}}'>
 class Component extends DCLogic {
   renderVals() {
-    const DONE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37];
+    const DONE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38];
     const S = (n, name, sub, surf) => ({ n: String(n).padStart(2, '0'), name, sub, done: DONE.includes(n), p: surf.includes('p'), d: surf.includes('d'), t: surf.includes('t') });
     const editor = { letter: 'C', title: 'Editor', who: 'Authors and co-editors. Desktop-first; the biggest and densest area.', kit: 'shadcn/ui · cmdk · Sonner · Radix Popover/Tooltip · Base UI', screens: [
       S(1, 'Editor shell', 'Header + breadcrumb, save state, edit/view toggle, ☰ game menu, Flow / Scene / Look tabs, History + Problems corner panels', 'd'),
@@ -113,6 +113,7 @@ class Component extends DCLogic {
       S(35, 'New minigames', '33 new ideas: claim the grid, codebreaker, control room, bluff builder, secret auction, share or snatch, stack attack, paint the map and more', 'pt'),
       S(36, 'Music & sounds', 'music page, scene Music tab, one mixer, library picker, media library', 'pd'),
       S(37, 'Before & after a scene', 'title card, scoreboard first, who got it right, points this round, leader', 'pt'),
+      S(38, 'Guides', 'the in-app manual: chapters, topics with steps, Show me', 'pd'),
       S(24, 'Head-to-head', 'Tic-tac-toe, rock paper scissors, chess, creature duel, 8-ball pool, replays', 'pt'),
       S(25, 'Side games', 'While waiting: slots, blackjack, coin, roulette, packs, challenges, leaderboard, wallet', 'p'),
     ] };

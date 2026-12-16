@@ -667,3 +667,17 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | After the reveal · Points this round (3, 40, teams) | 7360×1806 | [ST_points.jpg](boards/37-before-after-a-scene/ST_points.jpg) | [ST_points.dc.html](canvas-src/ST_points.dc.html) |
 | After the reveal · Leader (one, tie) · Scoreboard itself stays RTv_scores (page 20) | 5880×1806 | [ST_leader.jpg](boards/37-before-after-a-scene/ST_leader.jpg) | [ST_leader.dc.html](canvas-src/ST_leader.dc.html) |
 | Editor · add and remove steps before and after a scene (Scene tab) | 6740×936 | [ST_editor.jpg](boards/37-before-after-a-scene/ST_editor.jpg) | [ST_editor.dc.html](canvas-src/ST_editor.dc.html) |
+| Scene bar · before the question, the scene (question → reveal), after the reveal | 1860×752 | [SceneBarBoard.jpg](boards/37-before-after-a-scene/SceneBarBoard.jpg) | [SceneBarBoard.dc.html](canvas-src/SceneBarBoard.dc.html) |
+| Scene list · steps before and after shown as a small roadmap | 2646×936 | [SceneRoadmap.jpg](boards/37-before-after-a-scene/SceneRoadmap.jpg) | [SceneRoadmap.dc.html](canvas-src/SceneRoadmap.dc.html) |
+| Scene bar · when the steps don’t fit: stacks, then chips | 2340×456 | [SceneBarOverflow.jpg](boards/37-before-after-a-scene/SceneBarOverflow.jpg) | [SceneBarOverflow.dc.html](canvas-src/SceneBarOverflow.dc.html) |
+
+## 38 Guides (in-app manual)
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| Help · Guides home: chapters on the left, search and chapter cards | 1440×936 | [GD_home.jpg](boards/38-guides-in-app-manual/GD_home.jpg) | [GD_home.dc.html](canvas-src/GD_home.dc.html) |
+| Help · Guides · a topic: Give a scene its own song | 1440×936 | [GD_topic.jpg](boards/38-guides-in-app-manual/GD_topic.jpg) | [GD_topic.dc.html](canvas-src/GD_topic.dc.html) |
+| Show me: the target pulses, the rest is dimmed (panel card · top bar) | 2920×936 | [GD_show.jpg](boards/38-guides-in-app-manual/GD_show.jpg) | [GD_show.dc.html](canvas-src/GD_show.dc.html) |
+| Dark · Help · Guides · the same topic | 1440×936 | [GD_topicDark.jpg](boards/38-guides-in-app-manual/GD_topicDark.jpg) | [GD_topicDark.dc.html](canvas-src/GD_topicDark.dc.html) |
+| Phone · Help sheet: Guides list → topic → Show me | 1680×880 | [GD_phone.jpg](boards/38-guides-in-app-manual/GD_phone.jpg) | [GD_phone.dc.html](canvas-src/GD_phone.dc.html) |
+| Guide pictures · light and dark | 3880×676 | [GD_pics.jpg](boards/38-guides-in-app-manual/GD_pics.jpg) | [GD_pics.dc.html](canvas-src/GD_pics.dc.html) |

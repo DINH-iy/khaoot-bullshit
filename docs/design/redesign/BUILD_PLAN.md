@@ -116,7 +116,8 @@ Every game and every style that exists now must keep working and look the way it
 | 7.6 | Editor dialogs: p. menu, game settings tabs, end awards, copy/export, help and keyboard, songs, reactions and sounds, share and invite, side games, teams, versions, wheels and test spin; phone versions. | 05 | editor/shell/* |
 | 7.7 | ★ **Simple editor**: parts in a list, 9 pre-filled templates, essentials up front, More options, Start a room; per person. | 34 | new editor mode, uses 7.1–7.3 parts |
 | 7.8 | The mixer (6.5) in the scene’s Music tab and for the game playlist; the whole music family on page 36: Music & sounds page, scene Music tab (4 modes), library picker, media library, “Plays: one at random from a folder”, moment sounds track. Read the functional-change note on page 36. | 03, 16, 36 | music-fields.tsx |
-| 7.9 | ★ Steps before and after a scene (page 37): title card, scoreboard first, who got it right, points this round, leader in the game’s look; editor strip with + Before / + After, step settings, Remove step; host Next / Start the round. | 03, 18, 20, 37 | Built 15 Dec: the room (room/scene-step.tsx, room/host/step-list.tsx) and the editor strip (editor/scene/steps/); check m37.json, differences in DIFFERENCES.md §37. |
+| 7.9 | ★ Steps before and after a scene (page 37): title card, scoreboard first, who got it right, points this round, leader in the game’s look; editor strip with + Before / + After, step settings, Remove step; host Next / Start the round. | 03, 18, 20, 37 | scene editor strip, stage results |
+| 7.10 | ★ Guides (page 38): fifth part of Help & shortcuts; chapters, search, topics with steps; “Show me” highlight with scrim cut-out, pulsing ring and bubble (targets named with data-guide); GuidePic drawings from tokens; phone sheet. | 05, 38 | help dialog, a guide registry, highlight overlay |
 
 ## 8. Arcade, test bench, tryout
 

@@ -4023,6 +4023,87 @@
    "title": "Editor · add and remove steps before and after a scene (Scene tab)",
    "page": "steps",
    "is_interactive": true
+  },
+  "GD_home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 936,
+   "title": "Help · Guides home: chapters on the left, search and chapter cards",
+   "page": "guides",
+   "is_interactive": true
+  },
+  "GD_topic.dc.html": {
+   "x": 1540,
+   "y": 0,
+   "w": 1440,
+   "h": 936,
+   "title": "Help · Guides · a topic: Give a scene its own song",
+   "page": "guides",
+   "is_interactive": true
+  },
+  "GD_show.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 2920,
+   "h": 936,
+   "title": "Show me: the target pulses, the rest is dimmed (panel card · top bar)",
+   "page": "guides",
+   "is_interactive": true
+  },
+  "GD_topicDark.dc.html": {
+   "x": 3080,
+   "y": 0,
+   "w": 1440,
+   "h": 936,
+   "title": "Dark · Help · Guides · the same topic",
+   "page": "guides",
+   "is_interactive": true
+  },
+  "GD_phone.dc.html": {
+   "x": 3080,
+   "y": 1060,
+   "w": 1680,
+   "h": 880,
+   "title": "Phone · Help sheet: Guides list → topic → Show me",
+   "page": "guides",
+   "is_interactive": true
+  },
+  "GD_pics.dc.html": {
+   "x": 0,
+   "y": 2100,
+   "w": 3880,
+   "h": 676,
+   "title": "Guide pictures · light and dark",
+   "page": "guides",
+   "is_interactive": true
+  },
+  "SceneBarBoard.dc.html": {
+   "x": 0,
+   "y": 11550,
+   "w": 1860,
+   "h": 752,
+   "title": "Scene bar · before the question, the scene (question → reveal), after the reveal",
+   "page": "steps",
+   "is_interactive": true
+  },
+  "SceneRoadmap.dc.html": {
+   "x": 0,
+   "y": 13078,
+   "w": 2646,
+   "h": 936,
+   "title": "Scene list · steps before and after shown as a small roadmap",
+   "page": "steps",
+   "is_interactive": true
+  },
+  "SceneBarOverflow.dc.html": {
+   "x": 0,
+   "y": 12462,
+   "w": 2340,
+   "h": 456,
+   "title": "Scene bar · when the steps don’t fit: stacks, then chips",
+   "page": "steps",
+   "is_interactive": true
   }
  },
  "createdOnFiles": {
@@ -4120,7 +4201,10 @@
   "muFunc",
   "stTitle",
   "stFunc",
-  "stEdit"
+  "stEdit",
+  "gdTitle",
+  "gdNote",
+  "srNote"
  ],
  "notes": {
   "addsTitle": {
@@ -5084,6 +5168,30 @@
    "fill": "yellow",
    "page": "steps",
    "text": "EDITOR · how steps are added and removed\n• Under the preview sits the scene’s sequence: BEFORE on the left, the scene itself in the middle, AFTER on the right, each end with a + tile. (Scenes are one question each; the scene list on the left stays the way to move between scenes.)\n• + opens a menu growing from the tile, with a real thumbnail of every step; hovering one previews it on the canvas (dashed outline, “not added yet”). Steps already in are greyed with “Added”. Add drops it into its fixed place in the order.\n• Clicking a step tile shows it on the canvas with sample players and swaps the right panel to that step’s settings (order, switches, which look it uses with Change). Clicking the scene tile goes back to the scene’s own tabs. Remove: the red ✕ on the selected tile or the red Remove step button; Undo in the toast.\n• “Use in other scenes…” copies the steps to chosen scenes (or every scene of that type). The scene list shows a small layers badge with the number of steps.\n• Phone: the same row of tiles under the preview (+, steps, Scene, steps, +); + opens a sheet; a selected step shows its settings with a red trash button."
+  },
+  "gdTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "38 · Guides · the in-app manual, a fifth part of Help & shortcuts (page 05)",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "guides"
+  },
+  "gdNote": {
+   "x": 4920,
+   "y": 2100,
+   "w": 760,
+   "fill": "yellow",
+   "page": "guides",
+   "text": "HOW GUIDES WORK\n• Guides is the fifth part of Help & shortcuts (same frame as DlgHelp). Its 10 chapters sit under it on the left; the right side searches all topics.\n• A topic is 4–6 numbered steps, one plain sentence each. A step that is a place in the app has an outlined “Show me” button.\n• Show me closes Help, opens the right view/tab, dims everything else (scrim with a cut-out), pulses a 2px accent ring around the target and points at it with a dark bubble: the sentence, ✕, which step it is, and “Back to the guide”. Clicking the target or ✕ ends it; Esc too.\n• Targets are named in code (data-guide=\"music.ownSong\"), so guides keep working when the layout changes; a missing target falls back to opening the tab with a toast.\n• Pictures are drawn from tokens (GuidePic), never screenshots, so they follow light/dark and never go stale. Text inside a picture is 11px at most.\n• Reduced motion: the ring stays still."
+  },
+  "srNote": {
+   "x": 2760,
+   "y": 13078,
+   "w": 700,
+   "fill": "yellow",
+   "page": "steps",
+   "text": "SCENE LIST ROADMAP\n• A scene with steps gets small dots above its icon (before, purple) and below it (after, pink): one dot per step. The subtitle carries a small count chip.\n• Hover the dots: a tooltip names the steps in order.\n• The selected scene opens into its roadmap: before steps above the scene row, after steps below, on one line through the icon. Click a step to preview and edit it; the chevron folds it again.\n• The folded rail keeps the dots, so the roadmap still reads at 76 px.\n• Only in the Scene editor; the Flow map stays as it is.\n\nSCENE BAR\n• The scene tile is split into Question → Reveal, so it is clear that before-steps come before the question and after-steps after the reveal.\n• Steps are real thumbnails, numbered in play order, with arrows between them and a coloured edge for their side. Empty sides are big dashed “Add a step” slots that say what goes there.\n\nWHEN THE BAR IS TOO NARROW\n1. Full: every step as a thumbnail.\n2. Then each side becomes a stack: up to 3 thumbnails on top of each other, a count badge, and the first step’s name “+2”. The + stays next to it.\n3. Then the sides become chips: “Before 3 ▾” / “After 4 ▾”, and the scene drops its title (it’s in the list anyway).\nClicking a stack or chip opens its steps in play order, growing up from it: number, thumbnail, name, red remove, and “Add a step …” at the bottom. Picking a row previews and selects that step.\nThe switch happens on the bar’s own width (container query), not the window’s."
   }
  },
  "order": [
@@ -5569,7 +5677,16 @@
   "NM_row09.dc.html",
   "NM_row10.dc.html",
   "NM_row11.dc.html",
-  "ST_editor.dc.html"
+  "ST_editor.dc.html",
+  "GD_home.dc.html",
+  "GD_topic.dc.html",
+  "GD_show.dc.html",
+  "GD_topicDark.dc.html",
+  "GD_phone.dc.html",
+  "GD_pics.dc.html",
+  "SceneBarBoard.dc.html",
+  "SceneRoadmap.dc.html",
+  "SceneBarOverflow.dc.html"
  ],
  "pages": [
   {
@@ -5719,6 +5836,10 @@
   {
    "id": "steps",
    "name": "37 Before & after a scene"
+  },
+  {
+   "id": "guides",
+   "name": "38 Guides (in-app manual)"
   }
  ],
  "title": "Party game redesign"

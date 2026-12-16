@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene list · steps before and after shown as a small roadmap</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2646px; height: 936px; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; gap: 60px; align-items: flex-start; background: #FAFAFA"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Dark · list: dots above and below the icon = steps before and after</div><div style="width: 320px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="SceneRoad" state="list" hint-size="320px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Dark · hover the dots: which steps</div><div style="width: 540px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="SceneRoad" state="tip" hint-size="540px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Dark · selected scene opens into its roadmap</div><div style="width: 320px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="SceneRoad" state="open" hint-size="320px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Dark · a step selected in the roadmap</div><div style="width: 320px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="SceneRoad" state="step" hint-size="320px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Dark · folded to a rail: only the dots</div><div style="width: 76px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="SceneRoad" state="rail" hint-size="76px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Light · same roadmap</div><div style="width: 320px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="SceneRoad" state="open" dark="false" hint-size="320px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Phone · the scene picker sheet</div><div style="width: 390px; height: 844px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="SceneRoad" state="open" surface="phone" hint-size="390px,844px"></dc-import></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2646,"height":936}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
