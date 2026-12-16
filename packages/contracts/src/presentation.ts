@@ -24,7 +24,7 @@ export const TEXT_DEFAULTS = {
   'status.waiting': 'waiting to start', 'status.playing': 'playing', 'status.paused': 'paused', 'status.finished': 'finished',
   'lobby.playerTitle': 'You’re in, {name}!', 'lobby.playerText': 'Waiting for the host to start. Keep this screen open.',
   'lobby.screenTitle': 'Join on your phone', 'lobby.screenGo': 'Go to {host} and enter',
-  'answer.legend': 'Your private answer', 'answer.submit': 'Save answer', 'answer.saved': 'Your answer is in!', 'answer.savedTeam': 'Your team’s answer is in!',
+  'answer.legend': 'Your private answer', 'answer.submit': 'Save answer', 'answer.saved': 'Your answer is in!', 'answer.savedTeam': 'Your team’s answer is in!', 'answer.captainsOnly': 'Team round · only captains answer. Talk it over!',
   'vote.legend': 'Your private vote', 'vote.submit': 'Save vote', 'vote.saved': 'Your vote is in!', 'vote.savedTeam': 'Your team’s vote is in!',
   'timer.left': '{time} left', 'timer.up': 'Time is up', 'timer.none': 'No time limit', 'timer.paused': 'Paused · {time} left',
   'wait.screen': 'Watch the shared screen.', 'wait.challenge': 'Follow the host’s instructions.', 'wait.forming': 'Answers open once the host starts the round with these teams.',

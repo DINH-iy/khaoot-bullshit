@@ -1,7 +1,7 @@
 import { MediaLayoutSchema, ROUND_PARTS, SceneTextStyleSchema, type AnswerOption } from '@party/contracts';
 import { placeRoundPart, roundPartOf, roundParts } from './round-parts.js';
 import type { Stage } from '../model.js';
-import { placeSceneChip, placeSceneTimer, sceneTextBoxes, setSceneTextBoxes, type SceneContentTarget } from './text-edits.js';
+import { placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneTextBoxes, setSceneTextBoxes, type SceneContentTarget } from './text-edits.js';
 import { defaultSlideImagePlace, sceneSlideImages, setSlideImages } from './slide-image-edits.js';
 
 /**
@@ -43,6 +43,7 @@ export function resetItemLayout(stage: Stage, item: CanvasItem): Stage {
   }
   if (item === 'timer') return stage['timerPlacement'] === undefined ? stage : placeSceneTimer(stage);
   if (item === 'chip') return stage['chipPlacement'] === undefined ? stage : placeSceneChip(stage);
+  if (item === 'captains') return stage['captainsPlacement'] === undefined ? stage : placeSceneCaptains(stage);
   // A round graphic's part: back in the graphic's layout (the others stay where they were put).
   if (item.startsWith('round:')) { const part = roundPartOf(item)!; return roundParts(stage)[part] ? placeRoundPart(stage, part, undefined) : stage; }
   if (item === 'media') {
@@ -86,7 +87,7 @@ export function resetItemLayout(stage: Stage, item: CanvasItem): Stage {
 /** Every item on the stage that has a place of its own, in the order the canvas draws them. */
 export function canvasItems(stage: Stage): CanvasItem[] {
   return [
-    'titleStyle', 'promptStyle', 'timer', 'chip', 'media', ...ROUND_PARTS.map(part => `round:${part}` as const),
+    'titleStyle', 'promptStyle', 'timer', 'chip', 'captains', 'media', ...ROUND_PARTS.map(part => `round:${part}` as const),
     ...sceneTextBoxes(stage).map(box => `box:${box.key}` as const),
     ...(choiceOptions(stage) ?? []).map(option => `answer:${option.key}` as const),
     ...sceneSlideImages(stage).map(image => `image:${image.key}` as const),

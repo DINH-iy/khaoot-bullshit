@@ -9594,6 +9594,9 @@
       "de": "Jedes Team bekommt einen Kapitän (der für das Team antworten kann)",
       "ro": "Fiecare echipă are un căpitan (care poate răspunde pentru echipă)"
     },
+    "editor-inspector.captainsLine": {
+      "en": "Captains line"
+    },
     "editor-inspector.captainsVote": {
       "en": "Captains vote",
       "nl": "Aanvoerders stemmen",
@@ -18539,17 +18542,41 @@
     "end-screen.changePicture": {
       "en": "Change"
     },
+    "end-screen.changeSong": {
+      "en": "Change song"
+    },
     "end-screen.choosePicture": {
       "en": "Choose a picture"
     },
+    "end-screen.chooseSong": {
+      "en": "Choose the end screen’s song"
+    },
     "end-screen.confetti": {
       "en": "Confetti"
+    },
+    "end-screen.dip": {
+      "en": "Lower the music under the drumroll and fanfare"
     },
     "end-screen.heading": {
       "en": "End screen"
     },
     "end-screen.hint": {
       "en": "Every game ends here: the podium, then the awards below. It can't be removed; change its title, confetti and picture."
+    },
+    "end-screen.music": {
+      "en": "Background music"
+    },
+    "end-screen.musicKeep": {
+      "en": "Keep playing"
+    },
+    "end-screen.musicOwn": {
+      "en": "Its own song"
+    },
+    "end-screen.musicQuiet": {
+      "en": "Quieter"
+    },
+    "end-screen.musicStop": {
+      "en": "Pause"
     },
     "end-screen.picture": {
       "en": "Picture"
@@ -18949,6 +18976,12 @@
       "nl": "JSON-bestand openen",
       "de": "JSON-Datei öffnen",
       "ro": "Deschide fișierul JSON"
+    },
+    "game-texts.answer.captainsOnly": {
+      "en": "Team round · only captains answer. Talk it over!",
+      "nl": "Team round · only captains answer. Talk it over!",
+      "de": "Team round · only captains answer. Talk it over!",
+      "ro": "Team round · only captains answer. Talk it over!"
     },
     "game-texts.answer.legend": {
       "en": "Your private answer",
@@ -30620,9 +30653,6 @@
       "de": "alle antworten",
       "ro": "răspunde toată lumea"
     },
-    "room.eyesAnswer": {
-      "en": "The question is on the shared screen. Answer here."
-    },
     "room.eyesRound": {
       "en": "Round {number} is starting."
     },
@@ -32276,6 +32306,9 @@
       "de": "Canvas",
       "ro": "Canvas"
     },
+    "scene-canvas-tools.captainsLine": {
+      "en": "Captains line"
+    },
     "scene-canvas-tools.description": {
       "en": "Description"
     },
@@ -33108,7 +33141,7 @@
       "en": "Nothing"
     },
     "scene-panel.phonesNothingHint": {
-      "en": "Phones show “Eyes on the screen”; everything is on the shared screen. Answers and votes stay on the phones."
+      "en": "Everything is on the shared screen. A phone with nothing to do shows “Eyes on the screen”; a phone that answers or votes shows only its answers."
     },
     "scene-panel.phonesShow": {
       "en": "Phones show"
@@ -33758,6 +33791,9 @@
       "nl": "Media-instellingen",
       "de": "Medieneinstellungen",
       "ro": "Setări media"
+    },
+    "scene-presentation.hideMediaDrop": {
+      "en": "Hide this box"
     },
     "scene-presentation.imageKeys": {
       "en": "Use the arrow keys to adjust the picture.",
@@ -36467,12 +36503,6 @@
       "nl": "Captains: {names}",
       "de": "Captains: {names}",
       "ro": "Captains: {names}"
-    },
-    "social.captainsOnly": {
-      "en": "Team round · only captains answer. Talk it over!",
-      "nl": "Team round · only captains answer. Talk it over!",
-      "de": "Team round · only captains answer. Talk it over!",
-      "ro": "Team round · only captains answer. Talk it over!"
     },
     "social.challengeRound": {
       "en": "Challenge · host judges",

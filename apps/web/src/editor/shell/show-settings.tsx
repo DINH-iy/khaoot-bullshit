@@ -178,10 +178,13 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
   const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[]; auto?: boolean; seconds?: number } & FinaleLook | undefined; const t = useTexts('editor-settings');
   const e = useTexts('end-screen'); const [choosingPicture, setChoosingPicture] = useState(false);
   // The end screen's own title, confetti and picture, kept whatever happens to the awards.
-  const look: FinaleLook = { ...(finale?.title ? { title: finale.title } : {}), ...(finale?.confetti === false ? { confetti: false } : {}), ...(finale?.picture ? { picture: finale.picture } : {}) };
+  const look: FinaleLook = { ...(finale?.title ? { title: finale.title } : {}), ...(finale?.confetti === false ? { confetti: false } : {}), ...(finale?.picture ? { picture: finale.picture } : {}),
+    ...(finale?.music ? { music: finale.music } : {}), ...(finale?.dip === false ? { dip: false } : {}) };
+  const [choosingSong, setChoosingSong] = useState(false);
+  const musicChoice = !finale?.music ? 'keep' : typeof finale.music === 'string' ? finale.music : 'own';
   const setLook = (change: Partial<Record<keyof FinaleLook, unknown>>) => {
     const next: Record<string, unknown> = { ...finale, ...change };
-    for (const key of ['title', 'confetti', 'picture'] as const) if (next[key] === undefined || next[key] === '' || (key === 'confetti' && next[key] === true)) delete next[key];
+    for (const key of ['title', 'confetti', 'picture', 'music', 'dip'] as const) if (next[key] === undefined || next[key] === '' || ((key === 'confetti' || key === 'dip') && next[key] === true)) delete next[key];
     const copy = { ...definition }; if (Object.keys(next).length) copy['finale'] = next; else delete copy['finale']; onChange(copy, 'finale-look');
   };
   const chosen: Award[] = finale?.awards ?? (finale?.stats ?? [...FINALE_STATS]).map(rule => ({ rule }));
@@ -214,6 +217,15 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
       </div>
       {choosingPicture && <MediaLibraryDialog only="image" current={finale?.picture?.id} title={e('choosePicture')}
         onPick={item => { setLook({ picture: { id: item.id, kind: 'image' } }); setChoosingPicture(false); }} onClose={() => setChoosingPicture(false)} />}
+      {/* The background music on the end screen, and whether it dips under the drumroll and fanfare (owner, 16 Dec 2026). */}
+      <Segmented label={e('music')} value={musicChoice} choices={[{ value: 'keep', label: e('musicKeep') }, { value: 'quiet', label: e('musicQuiet') }, { value: 'stop', label: e('musicStop') }, { value: 'own', label: e('musicOwn') }]}
+        onChange={value => { if (value === 'own') setChoosingSong(true); else setLook({ music: value === 'keep' ? undefined : value }); }} />
+      {finale?.music && typeof finale.music === 'object' && <div className="end-screen-picture">
+        <span className="end-screen-picture-none"><Icon name="music" size={18} /></span><span>{e('musicOwn')}</span>
+        <button type="button" className="small-button" onClick={() => setChoosingSong(true)}>{e('changeSong')}</button></div>}
+      {choosingSong && <MediaLibraryDialog only="audio" current={finale?.music && typeof finale.music === 'object' ? finale.music.id : undefined} title={e('chooseSong')}
+        onPick={item => { setLook({ music: { id: item.id, kind: 'audio' } }); setChoosingSong(false); }} onClose={() => setChoosingSong(false)} />}
+      <label className="choice"><input type="checkbox" checked={finale?.dip !== false} onChange={event => setLook({ dip: event.target.checked ? undefined : false })} />{e('dip')}</label>
     </div>
     <p className="hint">{t('awardsHint')}</p>
     {/* Board DlgAwards: a list to drag into order (↑ for the keyboard), each award with its drawing, its title to rename in place, what it is for. */}

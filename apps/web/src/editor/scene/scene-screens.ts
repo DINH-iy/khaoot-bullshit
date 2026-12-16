@@ -19,8 +19,9 @@ export const hasResults = (stage: Stage | undefined) => Boolean(stage && !['info
 
 /** The scene as the canvas shows it on one of its screens. */
 export function screenView(stage: Stage, screen: ScreenChoice): Stage {
-  const look = screenLook(stage, screen);
-  if (!look) return stage;
+  if (screen === 'play') return stage;
+  // The room shows only a screen's own boxes and pictures over it, never the scene's (owner, 16 Dec 2026: they piled up on the results).
+  const look = screenLook(stage, screen) ?? {};
   const presentation = (stage['presentation'] ?? {}) as { theme?: Record<string, unknown> };
   const background = backgroundTheme(look);
   return { ...stage, textBoxes: look.textBoxes ?? [], slideImages: look.slideImages ?? [],
@@ -38,14 +39,17 @@ export function backgroundTheme(look: SceneScreenLook) {
  * without a place gets one, since a screen's boxes sit over it), the rest of the edit to the scene.
  */
 export function screenWrite(original: Stage, edited: Stage, screen: ScreenChoice): Stage {
-  const look = screenLook(original, screen);
-  if (screen === 'play' || !look) return edited;
+  if (screen === 'play') return edited;
+  const look = screenLook(original, screen) ?? {};
   const boxes = (edited['textBoxes'] ?? []) as NonNullable<SceneScreenLook['textBoxes']>;
   const placed = boxes.map((box, index) => box.placement ? box : { ...box, placement: { x: 50, y: Math.min(90, 22 + index * 14), width: 60 } });
   const images = (edited['slideImages'] ?? []) as NonNullable<SceneScreenLook['slideImages']>;
   const nextLook: SceneScreenLook = { ...look, ...(placed.length ? { textBoxes: placed } : { textBoxes: undefined }), ...(images.length ? { slideImages: images } : { slideImages: undefined }) };
   const { textBoxes: _boxes, slideImages: _images, presentation: _presentation, ...rest } = edited;
-  return withScreen({ ...rest, ...pick(original, ['textBoxes', 'slideImages', 'presentation']) } as Stage, screen, tidyLook(nextLook));
+  const scene = { ...rest, ...pick(original, ['textBoxes', 'slideImages', 'presentation']) } as Stage;
+  const tidy = tidyLook(nextLook);
+  // A screen that had no look of its own and still has nothing of its own stays without one.
+  return !screenLook(original, screen) && !Object.keys(tidy).length ? scene : withScreen(scene, screen, tidy);
 }
 
 /** Gives a screen its own look (`look`), or takes it away (undefined): it is then the same as play again. */

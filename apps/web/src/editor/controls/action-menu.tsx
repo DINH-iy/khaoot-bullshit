@@ -1,5 +1,7 @@
 import type { IconName } from '../../presentation/icons.js';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import './menus.css';
 import { popoverOrigin } from '../../ui/motion.js';
 import { Icon } from './icons.js';
 
@@ -120,9 +122,11 @@ export function ContextMenu({ label, actions, at, onClose, returnFocus }: { labe
     window.addEventListener('resize', onClose); window.addEventListener('blur', onClose);
     return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('wheel', outside, true); window.removeEventListener('resize', onClose); window.removeEventListener('blur', onClose); };
   }, [onClose]);
-  return <div ref={anchor} className="context-menu-anchor" onBlur={event => { if (event.relatedTarget && !anchor.current?.contains(event.relatedTarget as Node)) onClose(); }}
+  // Drawn on its own layer on the page (owner, 16 Dec 2026): inside a dialog (the mixer's clip menu) the dialog's pop-in
+  // made the menu and its submenu measure from the dialog instead of the window, and the editor's menu styles did not reach it.
+  return createPortal(<div ref={anchor} className="context-menu-anchor menu-layer" onBlur={event => { if (event.relatedTarget && !anchor.current?.contains(event.relatedTarget as Node)) onClose(); }}
     onContextMenu={event => { event.preventDefault(); event.stopPropagation(); }}>
     <MenuList listRef={list} label={label} actions={actions} className="context-menu ui-pop-in" style={{ '--menu-x': `${spot.x}px`, '--menu-y': `${spot.y}px` } as CSSProperties}
       onPick={onClose} onEscape={() => { onClose(); returnFocus?.focus(); }} />
-  </div>;
+  </div>, document.body);
 }

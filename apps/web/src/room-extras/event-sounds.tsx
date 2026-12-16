@@ -3,6 +3,9 @@ import { COUNTDOWN_SOUND_SECONDS, countdownTicks, type EventCueSettings, type Ro
 import { playEventCue } from './sounds.js';
 import { unlockSound } from './celebrate.js';
 import { finaleCue, holdSeconds, scoreboardKey, scoresCue } from './score-hold.js';
+import { dipMusic } from './music-dip.js';
+/** How long the winner's standard fanfare lasts, and how long the music stays low after the end screen's sounds. */
+const WINNER_SECONDS = 2; const DIP_AFTER_SECONDS = 1;
 
 /**
  * The shared screen's short cues (on the host's screen without one), when the room allows them: a tick for each
@@ -45,6 +48,8 @@ export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: nu
     // The game ends: the sound before the end screen (which waits for it, score-hold.ts), then the winner's as it shows.
     if (on && before.game !== undefined && before.game !== 'FINISHED' && status === 'FINISHED') {
       const wait = holdSeconds(finale); const winner = cues.winner;
+      // The music dips under the drumroll and the fanfare unless the end screen says not to (a winner's own default is the fanfare).
+      if (state.view.finaleLook?.dip !== false && (wait > 0 || winner !== 'off')) dipMusic(wait + (holdSeconds(winner) || (winner === 'off' ? 0 : WINNER_SECONDS)) + DIP_AFTER_SECONDS);
       if (wait > 0) { playEventCue('finale', finale, list); winnerLater.current = setTimeout(() => playEventCue('winner', winner, folderList.current), wait * 1000); }
       else playEventCue('winner', winner, list);
     }

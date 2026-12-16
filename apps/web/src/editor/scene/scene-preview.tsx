@@ -61,7 +61,7 @@ import { PhoneFrame } from '../../ui/phone-devices.js';
 import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
 import { CanvasText } from './fields/text-boxes.js';
-import { hasSlideTimer, placeSceneChip, placeSceneTimer, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
+import { hasSlideTimer, placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneCaptainsPlacement, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
 import { CanvasToolbar } from './fields/canvas-toolbar.js';
 import { useScreenUnits } from './screen-units.js';
 
@@ -250,8 +250,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     : compactPhone && !label && minigame ? gameName(minigame) : label;
   // The scene's On phones (as in the room): only its title, or nothing but “Look at the screen”.
   const phoneShows = stage['phoneShows'] === 'title' || stage['phoneShows'] === 'nothing' ? stage['phoneShows'] : undefined;
-  const lookAtScreen = phoneShows === 'nothing' && (stage.kind === 'info' ? <EyesOnScreen text={translate('room', 'eyesText')} />
-    : <EyesOnScreen text={translate('room', 'eyesAnswer')} compact />);
+  // Only a phone with nothing to do shows the eyes, in the middle; a phone that answers just answers (owner, 16 Dec 2026).
+  const lookAtScreen = phoneShows === 'nothing' && (stage.kind === 'info' || stage.kind === 'challenge') ? <EyesOnScreen text={translate('room', 'eyesText')} /> : null;
   const minigameIntro = minigame ? <MinigamePreview stage={stage} game={minigame} text={look.text} compact={Boolean(compactIntro)} /> : null;
   const practice = interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
@@ -311,6 +311,16 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     onPlace={next => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), ...next }), 'chip-placement')}
     onRotate={rotation => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), rotation }), 'chip-placement')}>
     <ScoreChips chip={sceneScoreChip} /></TextBoxHandles>;
+  // The captains line (a captains' round): its words are the game's own text; dragged, it gets its own place (owner, 16 Dec 2026).
+  const captainsPlacement = sceneCaptainsPlacement(stage);
+  const captainsShown = questionStage && !moment && gameTeams?.answers === 'captain';
+  const captainsHint = <p className="q-captains-hint canvas-captains-hint"><Icon name="crown" size={16} />{look.text('answer.captainsOnly')}</p>;
+  const editableCaptains = canvas && !canvas.readOnly && <TextBoxHandles boxKey="captains" label={fields('captainsLine')} className="canvas-captains-box"
+    placement={captainsPlacement} lines={undefined} resizeLines={false} resizable={false} rotation={captainsPlacement?.rotation}
+    selected={canvas.selectedText === 'captains' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('captains')}
+    onPlace={next => canvas.edit(current => placeSceneCaptains(current, { ...captainsPlacement, ...next }), 'captains-placement')}
+    onRotate={rotation => { const at = captainsPlacement ?? measureTextPlacement(slideRef.current, 'captains'); if (at) canvas.edit(current => placeSceneCaptains(current, { ...at, rotation }), 'captains-placement'); }}>
+    {captainsHint}</TextBoxHandles>;
   const editableTimer = timer && canvas && !canvas.readOnly && <TextBoxHandles boxKey="timer" label={fields('timer')} className="canvas-countdown"
     placement={timerPlacement} lines={undefined} resizeLines={false} rotation={timerPlacement?.rotation}
     selected={canvas.selectedText === 'timer' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('timer')}
@@ -443,10 +453,11 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             change={patch => canvas.edit(current => updateSlideImage(current, image.key, patch), `slide-image-${image.key}`)} />,
         } : {})} />
         <SlideTextLayer boxes={boxes} placeText={editorPlaceText} {...(renderBox ? { renderBox } : {})}>
-          {titlePlacement && !usesGraphic && (renderBox ? primaryCanvasText('titleStyle') : positionedTitle)}
-          {promptPlacement && !usesGraphic && (renderBox ? primaryCanvasText('promptStyle') : positionedPrompt(prompt))}
+          {titlePlacement && !usesGraphic && !moment && (renderBox ? primaryCanvasText('titleStyle') : positionedTitle)}
+          {promptPlacement && !usesGraphic && !moment && (renderBox ? primaryCanvasText('promptStyle') : positionedPrompt(prompt))}
           {!interactive && timerPlacement && (editableTimer || <SlideTimer placement={timerPlacement}>{timer}</SlideTimer>)}
           {/* The score chip, placed like the clock: at the bottom middle until the author moves it (as the room shows it). */}
+          {captainsShown && captainsPlacement && (editableCaptains || <SlideChip placement={captainsPlacement}>{captainsHint}</SlideChip>)}
           {questionStage && !moment && sceneScoreChip && device === 'sharedScreen' && (editableChip || <SlideChip placement={chipPlacement}><ScoreChips chip={sceneScoreChip} /></SlideChip>)}
         </SlideTextLayer>
         {introMoment ? <LookContext.Provider value={look}><StepTextEdit.Provider value={stepText ?? null}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></StepTextEdit.Provider></LookContext.Provider>
@@ -464,11 +475,15 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           <SceneTextBoxes boxes={boxes} placeText={editorPlaceText} phoneColumns={stage['textBoxPhoneColumns'] === true}
             {...(renderBox ? { renderBox } : {})} />
           {/* Board SceneDesktop: a dashed place for media under the text, while the scene has none. */}
-          {canvas && !canvas.readOnly && choices && scoring?.kind === 'correct-choice' && !media && !clip && !images.length && !promptPlacement && !titlePlacement && <button type="button" className="canvas-media-drop" onClick={canvas.editMedia}>
-            <Icon name="image" size={16} /><span data-fit-text="line">{labels('addMediaStage')}</span></button>}
+          {canvas && !canvas.readOnly && choices && scoring?.kind === 'correct-choice' && !media && !clip && !images.length && !promptPlacement && !titlePlacement && stage['mediaDrop'] !== false && <div className="canvas-media-drop-wrap">
+            <button type="button" className="canvas-media-drop" onClick={canvas.editMedia}>
+              <Icon name="image" size={16} /><span data-fit-text="line">{labels('addMediaStage')}</span></button>
+            {/* The author may not want media here (owner, 16 Dec 2026): × hides the box for this scene; the Media tab still adds it. */}
+            <button type="button" className="canvas-media-drop-close" aria-label={labels('hideMediaDrop')} title={labels('hideMediaDrop')}
+              onClick={() => canvas.edit(current => ({ ...current, mediaDrop: false }), 'media-drop')}><Icon name="x" size={12} /></button></div>}
         </SceneComposition>
         {/* The captains line where the room puts it: under the question, above the answers. */}
-        {(questionStage || challengeStage) && !moment && gameTeams?.answers === 'captain' && !challengeStage && <p className="q-captains-hint canvas-captains-hint" aria-hidden="true"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p>}
+        {captainsShown && !captainsPlacement && (editableCaptains || captainsHint)}
         {/* Board STv_teams: the room's *These are the teams* with sample players, the scene's title as its heading. */}
         {teamsStage && setUpSkipped}
         {teamsStage && teamPhase !== 'final' && <FormingScreen teams={sampleTeamList} phase={teamPhase} rules={teamRules} sceneTitle={prompt} />}
@@ -552,8 +567,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             format={stage.kind === 'info' || phoneLabel === prompt ? visiblePromptStyle : withoutMarks(visiblePromptStyle)} /></p> : <p className="phone-prompt">{phoneLabel}</p>)}
           {phoneText}
           {!phoneShows && <SceneTextBoxes boxes={boxes} responsive placeText={placeText} phoneColumns={stage['textBoxPhoneColumns'] === true} />}
-          {lookAtScreen}
         </SceneComposition>
+        {lookAtScreen}
         {!interactive && previewTimer(theme.timerStyle)}
         {minigameCard}
         {practice}
@@ -567,7 +582,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
               return <div key={option.key} className="tile">{mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>}<AnswerOptionLabel option={option} /></div>;
             })}
           </fieldset> : <div className="phone-list">{options.map(option => <span key={option.key}><AnswerOptionLabel option={option} /></span>)}</div>
-          : <p className="phone-hint">{phoneHint}</p>)}
+          : !lookAtScreen && <p className="phone-hint">{phoneHint}</p>)}
         <SlideImages images={images} responsive />
       </div>}</PhoneFrame>}
   </div>;

@@ -379,12 +379,17 @@
 .scene-editor .scene-canvas .tv-screen { border: 0; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
 /* Media: a dashed place under the text while there is none (the corner button stays for a scene that has media). */
 .scene-editor .scene-stage figure.tv > figcaption .canvas-media-button.no-media { display: none; }
-.simple-stage .canvas-media-drop { display: none; }
+.simple-stage .canvas-media-drop-wrap { display: none; }
 .editor .scene-editor .scene-canvas .canvas-media-drop { justify-self: center; align-self: center; display: flex; align-items: center; justify-content: center; gap: calc(1.2 * var(--cq, 1cqw)); width: calc(39.5 * var(--cq, 1cqw)); height: calc(10 * var(--cq, 1cqw)); min-height: 0; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 0 calc(1.2 * var(--cq, 1cqw)); border: 1px dashed rgb(255 255 255 / .28); border-radius: calc(1.3 * var(--cq, 1cqw)); background: none; color: rgb(255 255 255 / .75); font: 600 calc(1.7 * var(--cq, 1cqw))/1 var(--ui-font); cursor: pointer; }
 .editor .scene-editor .scene-canvas .canvas-media-drop > .app-icon { flex: none; }
 .editor .scene-editor .scene-canvas .canvas-media-drop > [data-fit-text] { min-width: 0; font-size: calc(calc(1.7 * var(--cq, 1cqw)) * var(--fit)); line-height: 1.2; }
 /* The dashed place takes no room (owner, 14 Dec 2026: the answers sat lower than in the room, which has nothing there). */
-.editor .scene-editor .scene-canvas .canvas-media-drop { margin-bottom: calc(-10 * var(--cq, 1cqw)); position: relative; z-index: 1; }
+.editor .scene-editor .scene-canvas .canvas-media-drop-wrap { justify-self: center; align-self: center; position: relative; z-index: 1; display: flex; width: calc(39.5 * var(--cq, 1cqw)); max-width: 100%; margin: 0 auto calc(-10 * var(--cq, 1cqw)); }
+.editor .scene-editor .scene-canvas .canvas-media-drop-wrap > .canvas-media-drop { width: 100%; }
+/* × on the dashed place: hides it for this scene (scene-preview.tsx). */
+.editor .scene-editor .scene-canvas .canvas-media-drop-close { position: absolute; top: calc(.8 * var(--cq, 1cqw)); right: calc(.8 * var(--cq, 1cqw)); display: grid; place-items: center; width: calc(2.6 * var(--cq, 1cqw)); height: calc(2.6 * var(--cq, 1cqw)); min-width: 18px; min-height: 18px; padding: 0; border: 1px solid rgb(255 255 255 / .28); border-radius: 50%; background: #26262b; color: rgb(255 255 255 / .8); cursor: pointer; opacity: 0; transition: opacity 120ms; }
+.editor .scene-editor .scene-canvas .canvas-media-drop-wrap:is(:hover, :focus-within) > .canvas-media-drop-close { opacity: 1; }
+.editor .scene-editor .scene-canvas .canvas-media-drop-close:hover { border-color: rgb(255 255 255 / .6); color: #fff; }
 .editor .scene-editor .scene-canvas .canvas-media-drop:hover { border-color: rgb(255 255 255 / .6); color: #fff; background: rgb(255 255 255 / .06); }
 /* The stage stacks its parts; answers sit at the bottom as on the shared screen. The canvas has no own "+ Answer": that is in the panel. */
 :is(.scene-editor, .simple-stage, .look-scene) .scene-canvas .tv-screen { display: flex; flex-direction: column; aspect-ratio: 16 / 9; }

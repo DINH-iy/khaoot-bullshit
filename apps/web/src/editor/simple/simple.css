@@ -100,7 +100,7 @@
 main.simple-editor { max-width: none; margin: 0; padding: 0; }
 /* The stage (Simple_edit) is the plain TV: words change in place, but nothing is moved, sized or added there. Handles,
    media buttons and "+ Answer" belong to the full editor; the right answer keeps its tick, the others show none. */
-.simple-editor .simple-stage :is(.canvas-box-handle, .canvas-media-button, .canvas-media-drop, .canvas-add-answer):is(*, .room *) { display: none; }
+.simple-editor .simple-stage :is(.canvas-box-handle, .canvas-media-button, .canvas-media-drop-wrap, .canvas-add-answer):is(*, .room *) { display: none; }
 .simple-stage .canvas-answer input[type=radio]:not(:checked) { visibility: hidden; }
 /* Guess the number: the right number, then the slider's range (step 4.1). */
 .simple-number { display: flex; flex-direction: column; gap: 12px; }

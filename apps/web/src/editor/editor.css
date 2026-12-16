@@ -1227,3 +1227,6 @@ body:has(.game-settings-panel) .canvas-object-toolbar,
 .scene-canvas .scene-positioned-text-box.is-hugging { width: max-content !important; max-width: 96%; }
 .scene-canvas .scene-positioned-text-box.is-hugging > .canvas-box-frame { width: max-content; }
 .scene-canvas .canvas-box-frame.canvas-score-chip > .q-score-strip { margin: 0; }
+/* A phone with nothing to do (On phones › Nothing): the eyes in the middle of the screen, as the room shows them. */
+.preview .phone-screen:has(> .media-eyes.eyes-only) { align-content: stretch; }
+.preview .phone-screen > .media-eyes.eyes-only { align-self: center; }

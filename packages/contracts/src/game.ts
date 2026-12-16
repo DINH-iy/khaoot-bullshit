@@ -651,6 +651,8 @@ export const PublicStageSchema = z.object({
   timerPlacement: ScenePrimaryTextPlacementSchema.optional(),
   // Where the score chip sits on the shared screen (moved on the canvas); without it, at the screen's bottom middle.
   chipPlacement: ScenePrimaryTextPlacementSchema.optional(),
+  // Where the captains line sits on the shared screen (moved on the canvas); without it, under the question.
+  captainsPlacement: ScenePrimaryTextPlacementSchema.optional(),
   sharedTimerStyle: TimerStyleSchema.optional(),
   hostNotes: HostNotesSchema.optional(),
   input: InputSchema.nullable(), status: z.enum(['ACTIVE', 'CLOSED', 'VOID']),
@@ -762,8 +764,12 @@ export type AwardRule = typeof AWARD_RULES[number];
  */
 /** The break screen's own picture or GIF from the media library, in place of the drawn mug (owner, 14 Dec 2026). */
 export const BreakPictureSchema = z.object({ id: z.uuid(), kind: z.literal('image') }).strict();
+/** End screen music (owner, 16 Dec 2026): `music` what the background music does (left out: keeps playing; `quiet`, `stop`, or a
+ * library song of its own); `dip: false` keeps it at full volume under the drumroll and fanfare (left out: it dips). */
+export const FinaleMusicSchema = z.union([z.enum(['quiet', 'stop']), z.object({ id: z.uuid(), kind: z.literal('audio') }).strict()]);
+export type FinaleMusic = z.infer<typeof FinaleMusicSchema>;
 export const FinaleLookSchema = z.object({ title: z.string().trim().min(1).max(80).optional(), confetti: z.literal(false).optional(),
-  picture: z.object({ id: z.uuid(), kind: z.literal('image') }).strict().optional() }).strict();
+  picture: z.object({ id: z.uuid(), kind: z.literal('image') }).strict().optional(), music: FinaleMusicSchema.optional(), dip: z.literal(false).optional() }).strict();
 export type FinaleLook = z.infer<typeof FinaleLookSchema>;
 export const FinaleSlideSchema = z.object({ stat: z.enum(AWARD_RULES), title: z.string().max(60).optional(), playerIds: z.array(GameIdSchema), value: z.string().max(60),
   team: z.object({ name: z.string().min(1).max(60), color: TeamColorSchema }).strict().optional() }).strict();

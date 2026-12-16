@@ -23,7 +23,7 @@ export type PlaceField = { key: 'x' | 'y' | 'width' | 'height' | 'rotation'; lab
 
 /** The items the panel has its own page for: a text, an answer, a picture or the scene's own picture (the timer keeps the full panel). */
 export function hasItemPanel(item: CanvasItem | undefined): item is CanvasItem {
-  return Boolean(item && item !== 'timer' && item !== 'chip');
+  return Boolean(item && item !== 'timer' && item !== 'chip' && item !== 'captains');
 }
 
 /**

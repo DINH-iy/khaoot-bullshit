@@ -105,6 +105,7 @@ Not checked at all: a real phone; the team game, minigames, drawing and picture 
 ## 4. Tests
 
 **Failing**
+- `editor.spec` › *scenes can be duplicated…*: dragging the question's corner up makes it taller instead of shorter (354 high, expected under 90). Fails the same on the last commit (checked 16 Dec), so it is older than the captains line and media-box work.
 - `host-controls.spec` › *Undo takes back…* and *a step the server…*: the host's *Answers closed* / *Not confirmed yet…* toasts are not found (host screens, not the canvas or the phones).
 - `step-games.spec` › *Bar games…*: on the phone the head line repeats the round's title (“Minigame · Left or right? No talking!”) next to the heading. `minigame-draw.spec`: the practice room's draw cards are not found. `team-colors.spec` › *the author renames teams…*: *Team 1* matches three fields in the editor. (Seen 13 Dec; not from the team screens.)
 - `timer-clock.spec` › *the timer can…*: after time is up the host has *Reveal results*, not *Next*, so the test waits for *Next*.

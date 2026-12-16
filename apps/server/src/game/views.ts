@@ -3,7 +3,7 @@ import { explainsFirst, introView, readExplain, readStep, stepsOf } from './expl
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -273,6 +273,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           promptPlacement: sharedScreen ? entry.stage.promptPlacement : undefined,
           timerPlacement: sharedScreen ? entry.stage.timerPlacement : undefined,
           chipPlacement: sharedScreen ? entry.stage.chipPlacement : undefined,
+          captainsPlacement: sharedScreen ? entry.stage.captainsPlacement : undefined,
           sharedTimerStyle: sharedScreen ? entry.stage.sharedTimerStyle : undefined,
           titlePlacement: sharedScreen && entry.stage.kind === 'info' ? entry.stage.titlePlacement : undefined,
           // A zoom-out picture stays off phones until the reveal (they would see it whole): they are told it is on the screen.
@@ -303,15 +304,17 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         music: await (async () => {
           // The host's mix for this scene in this room (the mixer) plays instead of the game's own.
           const roomMix = current ? roomSceneMix(session.state, current) : undefined;
-          const scene = current && entry ? (roomMix ? { ...entry.stage, music: roomMix } : entry.stage) : null;
+          // The end screen's own music (FinaleMusicSchema) once the game has finished.
+          const ending = session.status === 'FINISHED' ? finaleSceneMusic(definition.finale?.music) : undefined;
+          const scene = ending ? { music: ending } : current && entry ? (roomMix ? { ...entry.stage, music: roomMix } : entry.stage) : null;
           const folders = await cueFolders(tx, session.state, scene, definition);
           const music = musicView(definition, scene, await songInfo(tx, definition, scene), folders, current?.id, session.id);
           return music && roomMix ? { ...music, scene: { ...music.scene, roomMix: true as const } } : music;
         })(),
         awards: session.status === 'FINISHED' ? await sharedFinaleSlides(tx, session.id, session.revision, definition) : null,
-        ...(session.status === 'FINISHED' && definition.finale && (definition.finale.title || definition.finale.confetti === false || definition.finale.picture)
+        ...(session.status === 'FINISHED' && definition.finale && (definition.finale.title || definition.finale.confetti === false || definition.finale.picture || definition.finale.dip === false)
           ? { finaleLook: { ...(definition.finale.title ? { title: definition.finale.title } : {}), ...(definition.finale.confetti === false ? { confetti: false as const } : {}),
-            ...(definition.finale.picture ? { picture: definition.finale.picture } : {}) } } : {}),
+            ...(definition.finale.picture ? { picture: definition.finale.picture } : {}), ...(definition.finale.dip === false ? { dip: false as const } : {}) } } : {}),
       });
       // Placeholders ({player}, {team}, {me}…) filled in, as picked when the scene opened.
       return current ? filledView(view, await viewFill(tx, current, view, viewer)) : view;
@@ -356,6 +359,11 @@ async function cueFolders(tx: Transaction, roomState: unknown, stage: { music?: 
 export function runPick(runId: string, count: number) {
   let hash = 0; for (const char of runId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return hash % count;
+}
+/** What the end screen does with the music, as a scene's music (left out: the playlist keeps playing). */
+export function finaleSceneMusic(music: FinaleMusic | undefined): SceneMusic | undefined {
+  if (!music) return undefined;
+  return typeof music === 'string' ? { mode: music } : { mode: 'play', track: music };
 }
 /**
  * The room's music: the game's playlist and what the scene on screen does with it (contracts/media.ts).

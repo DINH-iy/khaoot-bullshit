@@ -6,7 +6,7 @@ import { moveTextMarks } from './text-marks.js';
 export type PrimaryTextTarget = 'promptStyle' | 'titleStyle';
 export type SceneTextTarget = PrimaryTextTarget | `box:${string}`;
 /** A round graphic's part (round-parts.ts): the title line, the number, the round's name, the text. */
-export type SceneContentTarget = SceneTextTarget | 'timer' | 'chip' | `round:${RoundPart}`;
+export type SceneContentTarget = SceneTextTarget | 'timer' | 'chip' | 'captains' | `round:${RoundPart}`;
 
 export const hasSlideTimer = (stage: Stage) => typeof stage.durationMs === 'number' && stage.durationMs > 0
   && !(stage.kind === 'minigame' && stage['game'] === 'stop-clock');
@@ -16,6 +16,13 @@ export const sceneChipPlacement = (stage: Stage) => ScenePrimaryTextPlacementSch
 export function placeSceneChip(stage: Stage, placement?: ScenePrimaryTextPlacement): Stage {
   const next = { ...stage };
   if (placement) next['chipPlacement'] = placement; else delete next['chipPlacement'];
+  return next;
+}
+export const sceneCaptainsPlacement = (stage: Stage) => ScenePrimaryTextPlacementSchema.safeParse(stage['captainsPlacement']).data;
+/** The captains line placed by hand on the shared screen, or back under the question. */
+export function placeSceneCaptains(stage: Stage, placement?: ScenePrimaryTextPlacement): Stage {
+  const next = { ...stage };
+  if (placement) next['captainsPlacement'] = placement; else delete next['captainsPlacement'];
   return next;
 }
 export const sceneTimerPlacement = (stage: Stage) => ScenePrimaryTextPlacementSchema.safeParse(stage['timerPlacement']).data;

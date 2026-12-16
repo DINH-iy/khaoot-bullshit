@@ -9,11 +9,19 @@ const quiz: Stage = { key: 'q', kind: 'collect', prompt: 'Which ocean?', textBox
   presentation: { theme: { colors: { accent: '#ff0000' } } } };
 
 describe('a scene’s intro and results screens', () => {
-  it('stay the same as play until they get their own look', () => {
-    expect(screenView(quiz, 'results')).toBe(quiz);
-    const edited = screenWrite(quiz, { ...quiz, prompt: 'Which sea?' }, 'results');
+  it('never show the scene’s own text boxes over the results, as the room does not (owner, 16 Dec 2026)', () => {
+    const view = screenView(quiz, 'results');
+    expect(view['textBoxes']).toEqual([]);
+    expect(view.prompt).toBe(quiz.prompt);
+    // An edit that adds nothing of the screen's own gives it no look of its own.
+    const edited = screenWrite(quiz, { ...view, prompt: 'Which sea?' }, 'results');
     expect(edited.prompt).toBe('Which sea?');
+    expect(edited['textBoxes']).toEqual(quiz['textBoxes']);
     expect(edited['screens']).toBeUndefined();
+    // A box added on the results goes to the results, not to play.
+    const boxed = screenWrite(quiz, { ...view, textBoxes: [{ key: 'won', text: 'Well done!' }] }, 'results');
+    expect(boxed['textBoxes']).toEqual(quiz['textBoxes']);
+    expect(SceneScreensSchema.parse(boxed['screens']).results?.textBoxes?.map(box => box.text)).toEqual(['Well done!']);
   });
 
   it('edit the screen’s own text boxes and leave the scene’s alone', () => {

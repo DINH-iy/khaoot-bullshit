@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { musicView, runPick } from '../../src/game/views.js';
+import { finaleSceneMusic, musicView, runPick } from '../../src/game/views.js';
 
 const a = '1c6f3f6e-9d2a-4f3c-8a1e-2c4d6e8f0a1b'; const b = '2d7f3f6e-9d2a-4f3c-8a1e-2c4d6e8f0a1b'; const own = '3e8f3f6e-9d2a-4f3c-8a1e-2c4d6e8f0a1b';
 const audio = (id: string) => ({ id, kind: 'audio' as const });
@@ -25,6 +25,12 @@ describe('the music a room plays', () => {
     expect(musicView({}, { music: { mode: 'play', track: { id: own, kind: 'audio' } } }, library)).toEqual({ playlist: [], scene: { mode: 'play', track: song(own) }, duck: false });
     expect(musicView(playlist, { music: { mode: 'quiet' } }, library)?.scene.mode).toBe('quiet');
     expect(musicView(playlist, { music: { mode: 'stop' } }, library)?.scene.mode).toBe('stop');
+  });
+  it('on the end screen does what the end screen says: keeps playing, quieter, paused or its own song (owner, 16 Dec 2026)', () => {
+    expect(finaleSceneMusic(undefined)).toBeUndefined();
+    expect(musicView(playlist, { music: finaleSceneMusic('quiet')! }, library)?.scene.mode).toBe('quiet');
+    expect(musicView(playlist, { music: finaleSceneMusic('stop')! }, library)?.scene.mode).toBe('stop');
+    expect(musicView(playlist, { music: finaleSceneMusic(audio(own))! }, library)?.scene).toEqual({ mode: 'play', track: song(own) });
   });
   it('carries a scene’s own moment sounds and the sound sets they pick from, even without any music', () => {
     const folders = { Drumrolls: [song(a), song(b)] };

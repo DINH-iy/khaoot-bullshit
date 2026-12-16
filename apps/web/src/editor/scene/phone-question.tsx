@@ -1,4 +1,3 @@
-import { EyesOnScreen } from '../../room/stage-media.js';
 import { useRef, type ReactNode } from 'react';
 import { InputSchema, type RoomSnapshot } from '@party/contracts';
 import { QuestionHead } from '../../room/question-stage.js';
@@ -49,7 +48,6 @@ export function PhoneQuestion({ stage, input, prompt, promptStyle, gameTitle, pa
         {/* A quiz or poll question stays on the shared screen unless the game shows it on phones too (as in the room). */}
         <div className="stage-heading-row"><h2 {...((showQuestion || input.kind !== 'choice') && phoneShows !== 'nothing' ? sceneTextProps(promptStyle) : { className: 'visually-hidden' })} data-fit-text="line"><SceneTextContent text={prompt} format={promptStyle} /></h2></div>
         {!phoneShows && boxes}
-        {phoneShows === 'nothing' && <EyesOnScreen text={translate('room', 'eyesAnswer')} compact />}
       </SceneComposition>
       {/* A picture of the round: nothing in it can be pressed, drawn on or sent from the editor. */}
       <div className="answers-slot" inert>{input.kind === 'drawing'

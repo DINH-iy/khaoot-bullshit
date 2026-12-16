@@ -69,6 +69,7 @@ import { LeaveRoom } from '../room-extras/leave-room.js';
 import { AnswerOptionLabel, PlaceholderFillContext, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../presentation/scene-text.js';
 import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
 import { SlideChip, SlideTimer } from '../presentation/slide-timer.js';
+import { useMusicDip } from '../room-extras/music-dip.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
 import { EyesOnScreen, MediaHostControls, StageMedia, StageYouTube, ZoomEyes, type MediaCommand, type MediaReport } from './stage-media.js';
@@ -301,6 +302,8 @@ export function RoomScreen() {
     return joinLook?.presentation ?? (siteTheme ? { themes: [siteTheme] } : undefined);
   }, [presentation, inArcade, siteTheme, joinLook, screenTheme]);
   const look = useBuiltLook(lookInput); const t = look.text;
+  // The end screen's drumroll and fanfare lower the music for a moment (music-dip.ts).
+  const musicDipped = useMusicDip();
   // The host's own controls follow the language chosen in this browser; players' words stay the game's texts (t).
   const fromEditor = previewEditorId(initial.search);
   const h = useTexts('host'); const hr = useTexts('host-room'); const hl = useTexts('host-lobby'); const rs = useTexts('room-settings'); const [settingsTab, setSettingsTab] = useState<SettingsTab>('game'); const management = useTexts('roomManagement'); const rounds = useTexts('roundControls');
@@ -520,8 +523,10 @@ export function RoomScreen() {
   const captainPick = memberOfCaptain && stage?.input?.kind === 'choice' ? stage.input.options.find(option => option.key === ownChoice)?.label : undefined;
   const memberSaved = memberOfCaptain && myTeam ? translate('social', captainPick ? 'captainAnswered' : 'captainAnsweredPlain', { name: teamCaptain?.displayName ?? '…', answer: captainPick ?? '', team: myTeam.name }) : null; const boardScreen = screenLike && question ? question : null;
   // The shared screen's line in a captains' round (the host can turn it off in the room settings).
-  const captainsLine = boardScreen && stage && captainRound(stage) && state?.settings.captainsHint !== false
-    ? <p className="q-captains-hint"><Icon name="crown" size={16} />{translate('social', 'captainsOnly')}</p> : null;
+  // Its words are a game text (Look & feel › Texts); moved on the canvas, it sits where the author put it (owner, 16 Dec 2026).
+  const captainsShown = boardScreen && stage && captainRound(stage) && state?.settings.captainsHint !== false;
+  const captainsHint = <p className="q-captains-hint"><Icon name="crown" size={16} />{look.text('answer.captainsOnly')}</p>;
+  const captainsLine = captainsShown && !stage.captainsPlacement ? captainsHint : null;
   // Save on tap (a room setting): a tapped choice is saved at once and can be changed while the round is open.
   const choiceRound = stage?.kind === 'collect' && stage.input?.kind === 'choice';
   // A quiz or poll question is on the shared screen; a phone shows only the answers unless the game asks for the
@@ -556,7 +561,8 @@ export function RoomScreen() {
   // Any other round on a phone (a vote, a minigame, a slide): the round's own quiet line instead of the tall room bar.
   // A zoom-out picture with nothing to answer (board MPhone_zoom): the round's quiet head and the eyes, the question stays on the screen.
   // A slide or a round graphic set to show nothing on phones (owner, 16 Dec 2026): “Eyes on the screen” (board MPhone_zoom) in its quiet layout.
-  const eyesPhone = Boolean(role === 'player' && stage?.kind === 'info' && phoneShows === 'nothing' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
+  // A phone with nothing to do (a cutscene, a challenge the host judges) and On phones › Nothing: only the eyes, in the middle (owner, 16 Dec 2026).
+  const eyesPhone = Boolean(role === 'player' && (stage?.kind === 'info' || stage?.kind === 'challenge') && phoneShows === 'nothing' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const zoomPhone = Boolean(role === 'player' && ((stage?.zoomOut && !stage.revealed && !question) || eyesPhone) && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
     && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
@@ -674,6 +680,7 @@ export function RoomScreen() {
       {/* How the scene scores (owner, 15 Dec 2026), where the author put it or at the bottom middle: always on the screen
           (16 Dec 2026). A challenge has it in its own strip. */}
       {boardScreen && stage.kind !== 'challenge' && !stage.revealed && stage.scoreChip && <SlideChip placement={stage.chipPlacement}><ScoreChips chip={stage.scoreChip} /></SlideChip>}
+      {captainsShown && stage.captainsPlacement && <SlideChip placement={stage.captainsPlacement}>{captainsHint}</SlideChip>}
       {showingScene && role !== 'player' && !stage.revealed && stage.input?.kind === 'choice' &&
         <SlideAnswers options={stage.input.options} theme={look.theme} label={r('answers')} />}
       {/* A Round scene in the standard graphic: the round's intro is the whole scene. */}
@@ -707,8 +714,6 @@ export function RoomScreen() {
         {role === 'player' && showingScene && stage.phone?.text && phoneShows !== 'nothing' && <p {...sceneTextProps(phoneTextStyle(undefined, stage.phone, true))} data-phone-text="">{stage.phone.text}</p>}
         {stage.info && !promptPlacement && !phoneShows && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
         {showingScene && !phoneShows && !revealScreen && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
-        {/* Always the eyes when phones show nothing (owner, 16 Dec 2026); a scene with answers keeps them under it. */}
-        {phoneShows === 'nothing' && <EyesOnScreen text={r('eyesAnswer')} compact />}
       </SceneComposition>}
       {/* Board SceneTypeWheel: before its spin the shared screen shows this scene's wheel standing still, as the editor does. */}
       {(role === 'display' || hostLayout) && state.view.wheel.ready && state.view.wheel.ready.entries.length > 1 && <div className="room-wheel-still" aria-hidden="true">
@@ -730,8 +735,8 @@ export function RoomScreen() {
       {boardScreen && stage.input?.kind === 'order' && <p className="q-seats-hint">{r('orderHint')}</p>}
       {boardScreen && stage.input?.kind === 'number' && <p className="q-seats-hint">{translate('question', 'screenNumberHint')}</p>}
       {boardScreen && stage.input && ['text', 'media', 'drawing'].includes(stage.input.kind) && <AnsweredSeats stage={stage} players={state.players} hint={r(stage.input.kind === 'text' ? 'writeHint' : stage.input.kind === 'drawing' ? 'drawHint' : 'uploadHint')} />}
-      {question && stage.kind === 'challenge' && <ChallengeCard stage={stage} screen={screenLike} />}
-      {question && stage.kind === 'challenge' && stage.hostClock && (screenLike || role === 'player') && <ChallengeClock stage={stage} remaining={remaining} screen={screenLike} />}
+      {question && stage.kind === 'challenge' && !eyesPhone && <ChallengeCard stage={stage} screen={screenLike} />}
+      {question && stage.kind === 'challenge' && !eyesPhone && stage.hostClock && (screenLike || role === 'player') && <ChallengeClock stage={stage} remaining={remaining} screen={screenLike} />}
       {stage.kind === 'answers' && <div className="answers-slot-show"><AnswersBoard state={state} stage={stage} board={screenLike} /></div>}
       {stage.kind === 'whowrote' && !explaining && <div className="answers-slot-show">{screenLike ? <WhoWroteBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <WhoWrotePhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
@@ -967,7 +972,7 @@ export function RoomScreen() {
       {state && role === 'display' && <WheelBadge wheel={state.view.wheel} />}
       {/* The music plays where sound plays: the shared screen, or the host's screen without one. Switched off, it stays
           and pauses, so it fades out instead of stopping dead (owner, 13 Dec 2026). */}
-      {state?.view.music && (role === 'display' || (role === 'host' && !state.displayConnected)) && <MusicPlayer music={state.view.music}
+      {state?.view.music && (role === 'display' || (role === 'host' && !state.displayConnected)) && <MusicPlayer music={musicDipped && !state.view.music.duck ? { ...state.view.music, duck: true } : state.view.music}
         volume={state.settings.musicVolume / 100} override={state.settings.musicMix?.mix} transport={state.settings.music ? effectiveMusicTransport(state) : MUSIC_OFF}
         stage={state.view.stage} questionVisible={showingScene} offset={room.clockOffset}
         entrance={roundIntro && running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default') && entranceGraphic(stage)
