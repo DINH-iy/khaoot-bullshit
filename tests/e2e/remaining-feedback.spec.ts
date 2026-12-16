@@ -193,7 +193,9 @@ test('editor practice plays a draft minigame without opening a room', async ({ p
     if (request.method() === 'POST' && /\/api\/(host\/rooms|rooms\/)|\/rehearse$/.test(request.url())) roomWrites.push(request.url());
   });
   const practice = page.getByRole('dialog', { name: 'Preview' });
-  await page.getByRole('button', { name: 'Minigame Pick a prize', exact: true }).click();
+  // The minigame is the second scene: picked in the scene list on a desktop; a phone shows one scene at a time with a switcher.
+  if (test.info().project.name === 'android-chrome') await page.getByRole('button', { name: 'Next scene' }).click();
+  else await page.getByRole('button', { name: 'Minigame Pick a prize', exact: true }).click();
   const tryMinigame = page.getByRole('button', { name: 'Try this scene', exact: true });
   await tryMinigame.click();
   await expect(practice.locator('.phone-screen')).toBeVisible();
@@ -206,7 +208,8 @@ test('editor practice plays a draft minigame without opening a room', async ({ p
   await expect(practice).toBeHidden();
   await expect(tryMinigame).toBeFocused();
 
-  await page.getByRole('button', { name: 'Minigame Play along', exact: true }).click();
+  if (test.info().project.name === 'android-chrome') await page.getByRole('button', { name: 'Next scene' }).click();
+  else await page.getByRole('button', { name: 'Minigame Play along', exact: true }).click();
   await tryMinigame.click();
   await practice.getByRole('button', { name: 'Use microphone' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-practice-mic', 'live');

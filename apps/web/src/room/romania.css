@@ -1,0 +1,93 @@
+.room .round-card.round-g-romania { background: linear-gradient(#73c1ee, #e1f4f3 54%, #fff8cc); color: #122f52; }
+.room .round-g-romania .round-card-number { color: #ffce1f; font-family: 'Arial Black', sans-serif;
+  -webkit-text-stroke: .018em #102d58; text-shadow: -.032em .03em #0349ad, .035em .04em #de2133, 0 .065em #122e58; }
+.room .round-g-romania .round-card-kicker { color: #10366a; letter-spacing: .14em; }
+.room .round-g-romania .round-card-name { font-weight: 900; color: white; text-shadow: 0 .065em #122e58, 0 0 .16em #18385d; }
+.room .round-g-romania .round-intro-text { color: #fff; padding: .18em .55em; background: #132d51; }
+.room .ro-heist, .room .ro-dust { position: absolute; inset: 0; display: none; }
+.room .ro-heist { z-index: 3; }
+.room .ro-scout { position: absolute; left: -42%; top: 26%; width: 52%; transform-origin: 50% 100%; }
+.room .ro-scout img, .room .ro-runner, .room .ro-granny > img:first-child { width: 100%; display: block; }
+.room .ro-chase { position: absolute; width: 29%; left: 40%; bottom: 9%; }
+.room .ro-granny { position: relative; transform-origin: 48% 95%; }
+.room .ro-granny strong { position: absolute; left: 59%; top: -4%; font: 900 7cqi/1 Arial,sans-serif; color: #e8271a; -webkit-text-stroke: .18cqi #43180d; rotate: 14deg; }
+.room .ro-pocket-wallet { position: absolute; width: 28%; top: 32%; left: 14%; rotate: -9deg; }
+.room .ro-pocket { position: absolute; width: 18%; height: 6%; top: 41%; left: 20%; border-radius: 0 0 35% 35%;
+  background: linear-gradient(100deg,#b9937e,#e4c4ae 70%,#dbb39b); border: .14cqi dashed #aa7b68; rotate: -6deg; }
+.room .ro-crook { position: absolute; width: 34%; left: 21.3%; bottom: 8%; transform-origin: 50% 95%; }
+.room .ro-runner { position: relative; filter: drop-shadow(.4cqi .5cqi .04cqi #06101a60); }
+.room .ro-carried { position: absolute; width: 25%; top: 14%; left: 65%; }
+.room .ro-peek { position: absolute; width: 19%; right: -7.5%; bottom: -27%; rotate: -17deg; }
+.room .ro-dust i { position: absolute; width: 4cqi; height: 3cqi; background: #fff9dd; border-radius: 50%; left: calc(26% + var(--x)); bottom: 9%; }
+.room .ro-dust i:nth-child(3n) { width: 1.65cqi; height: 1.65cqi; background: #ffce24; border: .26cqi solid #b6701f; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .round-g-romania:not(.is-preview) {
+    & .ro-heist, & .ro-dust { display: block; }
+    & .ro-clouds { animation: ro-clouds 24s ease-in-out infinite alternate; }
+    & .ro-flag { animation: ro-breeze 2.45s ease-in-out infinite alternate; }
+    & .ro-arrow { transform-origin: 119px 49px; animation: ro-rattle .67s 2s backwards; }
+    & .ro-scout { animation: ro-scout .82s both; }
+    & .ro-crook { animation: ro-dash 2.54s linear both; }
+    & .ro-runner { animation: ro-check 1.79s steps(1) both; }
+    & .ro-pocket-wallet { animation: ro-pocket 1.79s steps(1) forwards; }
+    & .ro-pocket { animation: ro-pocket 1.92s steps(1) forwards; }
+    & .ro-carried { animation: ro-take .22s 1.79s both; }
+    & .ro-granny strong { animation: ro-alert .47s 2s both; }
+    & .ro-chase { animation: ro-chase 1.91s 2.33s linear both; }
+    & .ro-granny { animation: ro-step .245s 2.33s ease-in-out 8; }
+    & .ro-dust i { animation: ro-puff .58s var(--lag) ease-out both; }
+    & .ro-peek { animation: ro-return .52s 4.36s backwards; }
+    & .round-board { animation: ro-reveal 1.12s 2.39s both; }
+    & :is(.round-card-number,.round-card-name,.round-card-kicker,.round-intro-text) { animation: none; }
+  }
+}
+@keyframes ro-scout {
+  0%, 100% { transform: translateX(-45%); }
+  27%, 68% { transform: translateX(5%) rotate(18deg); }
+  51% { transform: translateX(3%) rotate(14deg); }
+}
+@keyframes ro-dash {
+  0%, 29% { transform: translateX(-180%); }
+  45%, 66% { transform: none; }
+  70% { transform: translateX(2%); }
+  75% { transform: translateX(-6%) rotate(-7deg); }
+  81% { transform: translate(37%,-6%) rotate(7deg); }
+  87% { transform: translate(103%,0) rotate(3deg); }
+  93% { transform: translate(174%,-7%) rotate(7deg); }
+  100% { transform: translate(257%,0) rotate(3deg); }
+}
+@keyframes ro-check { 0%, 83% { scale: 1 1; } 69%, 90% { scale: -1 1; } 96%, 100% { scale: 1 1; } }
+@keyframes ro-pocket { to { visibility: hidden; } }
+@keyframes ro-take {
+  from { visibility: hidden; transform: translate(-15%, 21%) rotate(-9deg); }
+  1% { visibility: visible; }
+  to { visibility: visible; transform: translate(24%,-5%) rotate(27deg); }
+}
+@keyframes ro-alert { 0%, 100% { scale: 0; } 23%, 76% { scale: 1; } }
+@keyframes ro-chase { from { translate: 0; } to { translate: 217%; } }
+@keyframes ro-step {
+  0%, 100% { transform: rotate(0); }
+  38% { transform: translateY(-3%) rotate(4deg); }
+  68% { transform: rotate(-1.5deg); }
+}
+@keyframes ro-puff {
+  from { opacity: 0; transform: scale(.15); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: translate(-13cqi,var(--y)) rotate(330deg) scale(1.7); }
+}
+@keyframes ro-reveal {
+  from { opacity: 0; transform: translate(5%,8%) scale(.09); }
+  24% { opacity: 1; }
+  74% { transform: scale(1.045); }
+  to { transform: none; }
+}
+@keyframes ro-return { from { translate: 100% 28%; } 72% { translate: -5% -4%; } }
+
+@keyframes ro-clouds { to { translate: 95px 0; } }
+@keyframes ro-breeze { to { transform: skewY(-6deg) scaleX(.9); } }
+@keyframes ro-rattle {
+  0%, 100% { rotate: 0deg; }
+  24% { rotate: 12deg; }
+  47% { rotate: -8deg; }
+  71% { rotate: 4deg; }
+}

@@ -1,0 +1,42 @@
+.room .round-g-arcade { background: #505925; color: #ffff00; }
+.room .fishing svg { width: 100%; height: 100%; }
+.room .fishing::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 47% 47%, #14130477, transparent 56%, #110d0626); }
+.room .round-g-arcade .round-card-inner, .room .round-g-arcade .round-part {
+  font-family: 'Trebuchet MS', Arial, sans-serif; text-shadow: .14cqi .19cqi #000, 0 0 .35cqi #100e04;
+}
+.room .round-g-arcade .round-card-kicker { color: #ffb32c; letter-spacing: .03em; text-transform: none; animation-delay: 1.15s; }
+.room .round-g-arcade .round-card-number {
+  color: #ffef32; font-family: Georgia, serif; text-shadow: .065em .06em #291d10, .032em .032em #b45913;
+  -webkit-text-stroke: .012em #28190b; animation-delay: 1.29s;
+}
+.room .round-g-arcade .round-card-name { color: #fff; animation-delay: 1.59s; }
+.room .round-g-arcade .round-intro-text {
+  position: relative; text-wrap: balance; color: #311e10; font-family: Georgia, serif; font-weight: bold; text-shadow: 0 .08em #fff5;
+  background: linear-gradient(95deg,#b79d75,#dac69d 15%,#d1bb94 80%,#ae916b);
+  padding: .6em 1em; margin-top: 1em; border: .29cqi solid #322719; outline: .36cqi ridge #87765c;
+  box-shadow: inset 0 0 .6em #603d2280, 0 .5cqi .1cqi .32cqi #22190f; animation-delay: 1.82s;
+}
+.room .fish-star, .room .fish-xp, .room .fish-catch { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .fish-water { animation: fish-water 3s steps(9) infinite alternate; }
+  .room .fish-ring { animation: fish-ring 2.4s steps(14) infinite; }
+  .room .round-g-arcade:not(.is-preview) {
+    & .fish-lift { transform-origin: 0 -41px; animation: fish-lift 1.55s steps(12) .52s backwards; }
+    & .fish-line { animation: fish-hide 1.55s .52s steps(1); }
+    & .fish-catch { animation: fish-catch 1.12s steps(22) .69s; }
+    & .fish-xp { animation: fish-xp 1.55s steps(20) 1.14s; }
+    & .fish-star { animation: fish-star .85s steps(14) var(--delay); }
+  }
+}
+@keyframes fish-water { to { translate: -6px 3px; } }
+@keyframes fish-ring { from { transform: scale(.2); } to { transform: scale(2); opacity: 0; } }
+@keyframes fish-lift { 0%,100% { rotate: 0deg; } 23%,58% { rotate: -42deg; } }
+@keyframes fish-hide { 10%,87% { opacity: 0; } }
+@keyframes fish-catch {
+  0% { transform: translate(69px,1px); opacity: 1; }
+  46% { transform: translate(36px,-90px) rotate(-240deg); opacity: 1; }
+  88% { transform: translate(4px,-41px) rotate(-380deg); opacity: 1; }
+  100% { transform: translate(4px,-40px) scale(.1); }
+}
+@keyframes fish-xp { 0%,70% { opacity: 1; } to { translate: 0 -29px; opacity: 0; } }
+@keyframes fish-star { from { opacity: 1; } 68% { opacity: 1; } to { transform: translateY(-53px) scale(.45); opacity: 0; } }

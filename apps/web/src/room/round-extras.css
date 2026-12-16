@@ -54,27 +54,6 @@
   .room .round-card.is-preview .vinyl-record { animation: vinyl-spin 2.45s linear infinite !important; }
 }
 
-/* Game round: arcade cabinet scan lines, a scrolling perspective grid and pixel hearts. */
-.room .round-g-arcade { color: #fff; background: linear-gradient(#10072a, #31136b 44%, #a42583 73%, #180a36 73%); }
-.room .arcade-decor { perspective: 44cqmin; }
-.room .arcade-decor::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 3px,#08011933 3px 4px); }
-.room .arcade-grid { left: -100%; width: 300%; height: 180%; top: 73%; transform: rotateX(72deg); transform-origin: center top;
-  background: linear-gradient(#c83ee8 1.5%, transparent 1.5%),linear-gradient(90deg,#c83ee8 1.5%,transparent 1.5%);
-  background-size: 10cqmin 10cqmin; border-top: .6cqmin solid #ffbaf2; box-shadow: 0 -1cqmin 3cqmin #f038ad;
-  animation: arcade-scroll 1s linear infinite; }
-@keyframes arcade-scroll { to { background-position: 0 10cqmin; } }
-.room .arcade-hearts { position: absolute; top: 5%; left: 50%; translate: -50% 0; width: 21cqmin; overflow: visible; }
-.room .arcade-hearts path { fill: #ff386e; stroke: #360938; stroke-width: .7; paint-order: stroke; filter: drop-shadow(0 1px #ffacd6);
-  animation: arcade-heart .26s steps(4) var(--at) backwards; transform-box: fill-box; transform-origin: center; }
-@keyframes arcade-heart { from { opacity: 0; scale: 2; } }
-.room .round-g-arcade .round-card-number { font-family: 'Courier New',monospace; color: #ffec70; letter-spacing: -.05em;
-  text-shadow: 0 .025em #ff9736, 0 .055em #f33868, .035em .09em #130730; animation: arcade-load .54s steps(8) .76s backwards; }
-@keyframes arcade-load { from { clip-path: inset(50% 0); transform: scaleX(1.7); } to { clip-path: inset(0); } }
-.room .round-g-arcade .round-card-kicker { color: #70fff6; animation-delay: .46s; }
-.room .round-g-arcade .round-card-name { text-shadow: .06em .07em #280035; animation-delay: 1.22s; }
-.room .round-g-arcade .round-intro-text { color: white; text-shadow: 0 0 .2em #120427,0 .08em .12em #120427; animation-delay: 1.42s; }
-.room .is-preview .arcade-hearts path { animation: none; }
-@media (prefers-reduced-motion: reduce) { .room .arcade-hearts path { animation: none; } }
 .room .round-g-neon .tube-letter { animation: tube-start .54s steps(1) calc(var(--start) + var(--lag)) backwards; }
 .room .round-g-neon .tube-weak { animation: tube-start .67s steps(1) calc(var(--start) + var(--lag)) backwards,
   tube-unsteady var(--period) steps(1) calc(3.9s + var(--lag)) infinite; }

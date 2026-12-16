@@ -33094,8 +33094,8 @@
       "nl": "Spelronde"
     },
     "scene-panel.roundGraphic_arcadeHint": {
-      "en": "Pixel hearts light up to an arcade jingle above a glowing grid.",
-      "nl": "Pixelhartjes lichten op boven een gloeiend raster met arcadegeluid."
+      "en": "An angler lands a fish and levels up to a victory tune.",
+      "nl": "Een visser haalt een vis binnen en stijgt een level met een vrolijk deuntje."
     },
     "scene-panel.roundGraphic_beams": {
       "en": "Beams"
@@ -33121,13 +33121,21 @@
     "scene-panel.roundGraphic_filmHint": {
       "en": "An old film leader counts down, then the number shows."
     },
+    "scene-panel.roundGraphic_horizon": {
+      "en": "World premiere",
+      "nl": "Wereldpremière"
+    },
+    "scene-panel.roundGraphic_horizonHint": {
+      "en": "Silver letters sweep around a globe lit by sunrise.",
+      "nl": "Zilveren letters draaien om de aarde bij zonsopkomst."
+    },
     "scene-panel.roundGraphic_jungle": {
       "en": "Jungle",
       "nl": "Jungle"
     },
     "scene-panel.roundGraphic_jungleHint": {
-      "en": "A monkey swings through the canopy as leaves tumble down.",
-      "nl": "Een aap slingert door de boomtoppen terwijl de bladeren naar beneden dwarrelen."
+      "en": "Tarzan swings through the canopy as leaves tumble down.",
+      "nl": "Tarzan slingert door de boomtoppen terwijl de bladeren naar beneden dwarrelen."
     },
     "scene-panel.roundGraphic_neon": {
       "en": "Neon sign"
@@ -33140,6 +33148,46 @@
     },
     "scene-panel.roundGraphic_newyearHint": {
       "en": "Fireworks over midnight blue, the number in gold."
+    },
+    "scene-panel.roundGraphic_orbit": {
+      "en": "Earth orbit",
+      "nl": "Baan om de aarde",
+      "de": "Erdumlaufbahn",
+      "ro": "Orbita Pământului"
+    },
+    "scene-panel.roundGraphic_orbitHint": {
+      "en": "A satellite flies past as the round appears above Earth.",
+      "nl": "Een satelliet vliegt voorbij en de ronde verschijnt boven de aarde.",
+      "de": "Ein Satellit fliegt vorbei und die Runde erscheint über der Erde.",
+      "ro": "Un satelit trece în zbor, iar runda apare deasupra Pământului."
+    },
+    "scene-panel.roundGraphic_panels": {
+      "en": "Comic rush",
+      "nl": "Stripavontuur"
+    },
+    "scene-panel.roundGraphic_panelsHint": {
+      "en": "Comic panels snap into place behind a bold red title.",
+      "nl": "Stripplaten schuiven achter een knalrode titelkaart."
+    },
+    "scene-panel.roundGraphic_premiere": {
+      "en": "Golden premiere",
+      "nl": "Gouden première"
+    },
+    "scene-panel.roundGraphic_premiereHint": {
+      "en": "Searchlights sweep across a golden stage to a brass fanfare.",
+      "nl": "Schijnwerpers verlichten een gouden podium bij een fanfare."
+    },
+    "scene-panel.roundGraphic_romania": {
+      "en": "Romania",
+      "nl": "Roemenië",
+      "de": "Rumänien",
+      "ro": "România"
+    },
+    "scene-panel.roundGraphic_romaniaHint": {
+      "en": "A thief checks both ways, grabs a wallet and reveals the round.",
+      "nl": "Een dief kijkt om zich heen en grist een portemonnee weg. De ronde verschijnt.",
+      "de": "Ein Dieb schaut sich um und schnappt sich die Geldbörse. Die Runde erscheint.",
+      "ro": "Un hoț se uită în jur și înșfacă portofelul. Apare runda."
     },
     "scene-panel.roundGraphic_slam": {
       "en": "Number slam"

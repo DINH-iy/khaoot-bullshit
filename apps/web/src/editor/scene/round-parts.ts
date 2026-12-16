@@ -21,7 +21,7 @@ export const roundParts = (stage: Stage): RoundParts => RoundPartsSchema.safePar
 export function shownRoundParts(stage: Stage): RoundPart[] {
   const setup = setupOf(stage);
   return ROUND_PARTS.filter(part => part === 'title' ? setup.number !== false && !setup.final
-    : part === 'name' ? Boolean(setup.name?.trim()) : part === 'text' ? Boolean(String(stage.prompt ?? '').trim()) : true);
+    : part === 'name' ? Boolean(setup.name?.trim() && (setup.number !== false || setup.final)) : part === 'text' ? Boolean(String(stage.prompt ?? '').trim()) : true);
 }
 
 function withParts(stage: Stage, parts: RoundParts): Stage {
@@ -91,7 +91,11 @@ export function makeRoundOwn(stage: Stage, measured: Partial<Record<RoundPart, S
   // Over a number: the title keeps its line and the number becomes a box. Otherwise the title is the big text
   // (*The final round* written into it, as the graphic showed it).
   if (shown.includes('title')) { placeTitle('title'); box('round-number', '{round}', 'number'); }
-  else { placeTitle('number'); if (setup.final) next.title = translate('room', 'finalRound'); }
+  else {
+    placeTitle('number');
+    if (setup.final) next.title = translate('room', 'finalRound');
+    else if (setup.name?.trim()) next.title = '{roundName}';
+  }
   if (shown.includes('name')) box('round-name', '{roundName}', 'name');
   if (shown.includes('text')) { next['promptPlacement'] = { ...place('text'), ...(rotation('text') === undefined ? {} : { rotation: rotation('text') }) }; next['promptStyle'] = { ...(next['promptStyle'] as object ?? {}), size: 'body', scale: scaleOf('text') }; }
   const existing = Array.isArray(stage['textBoxes']) ? stage['textBoxes'] as SceneTextBox[] : [];

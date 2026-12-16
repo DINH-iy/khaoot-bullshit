@@ -309,3 +309,19 @@
 
 /* The editor's ▶ Play button under the canvas. */
 .editor .scene-editor .scene-stage figure.tv > figcaption .canvas-play-graphic { display: inline-flex; align-items: center; gap: 6px; border-style: solid; }
+
+.room .round-g-swamp .round-board .round-part .round-intro-text { max-width: 66cqi; text-wrap: balance; }
+.room .round-g-swamp .round-board .round-intro-words { filter: brightness(1.25) drop-shadow(0 -.035em .015em #1d130b); }
+.room .round-g-premiere .round-intro-text { background: #261331d9; padding: .18em .62em; }
+/* Word modes share the digit slot, including in the canvas. Leave room for the name and prompt. */
+.room .round-board .round-intro-words { display: block; line-height: 1.08; letter-spacing: -.025em; padding: .045em .08em; }
+.room .round-board .round-intro-words[data-length="medium"] { font-size: calc(6.6cqi * var(--part-scale)); }
+.room .round-board .round-intro-words[data-length="long"] { font-size: calc(4.65cqi * var(--part-scale)); }
+.room .round-board .round-card-inner:has(.round-intro-words) { gap: 1cqi; }
+.room .round-g-swamp .round-board .round-intro-words { max-width: 62cqi; }
+.room .round-g-swamp .round-board .round-intro-words[data-length="medium"] { font-size: calc(5.5cqi * var(--part-scale)); }
+.room .round-g-swamp .round-board .round-intro-words[data-length="long"] { font-size: calc(4.1cqi * var(--part-scale)); }
+.room .round-g-swamp .round-card-name { position: relative; }
+.room :is(.round-g-premiere,.round-g-horizon,.round-g-orbit,.round-g-swamp) .round-part-field {
+  color: #fff3bd; -webkit-text-fill-color: currentColor;
+}

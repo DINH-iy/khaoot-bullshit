@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react';
 import type { RoundGraphic } from '@party/contracts';
 import { soundOn, whenSoundReady } from '../room-extras/celebrate.js';
 
+import romania from './scores/romania.mp3';
+import premiere from './scores/premiere.mp3';
+import panels from './scores/panels.mp3';
+import horizon from './scores/horizon.mp3';
 import allStar from './scores/all-star.mp3';
 import swamp from './scores/swamp.mp3';
 import jungle from './scores/jungle.mp3';
@@ -119,6 +123,24 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
     audio.createMediaElementSource(song).connect(music).connect(bus);
     void song.play().catch(() => { /* The splash still plays if media playback is blocked. */ });
   }
+  else if (graphic === 'premiere') sample(premiere, 0, .66);
+  else if (graphic === 'panels') sample(panels, 0, .65);
+  else if (graphic === 'horizon') sample(horizon, 0, .69);
+  else if (graphic === 'romania') sample(romania, 0, .94);
+  else if (graphic === 'orbit') {
+    // A low swell follows the pass, then two telemetry pings resolve into a chord.
+    voice(0, 3.9, 55, 82.4, .25, 'sine', .82);
+    voice(.05, 2.55, 630, 95, .34, 'noise', .88, -.55);
+    voice(.45, 2.65, 1300, 140, .22, 'noise', .68, .62);
+    voice(.33, 2.1, 260, 74, .11, 'triangle', .52);
+    for (const [at, hz] of [[1.32, 988], [1.53, 1318]] as const) {
+      voice(at, .67, hz, hz, .093, 'sine', .016, .35);
+      voice(at + .22, .76, hz, hz, .024, 'sine', .012, -.42);
+    }
+    for (const hz of [82.41, 164.81, 246.94, 369.99, 415.3]) {
+      voice(1.58, 3.7, hz * .995, hz, .095, 'sine', .42);
+    }
+  }
   else if (graphic === 'jungle') sample(jungle, .02, .54);
   else if (graphic === 'christmas') sample(christmas, .02, .48);
   else if (graphic === 'birthday') sample(birthday, .02, .6);
@@ -146,11 +168,18 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
     }
     for (const at of [0, 1, 2]) voice(at, .17, 1000, 1000, .105, 'sine', .02);
   } else if (graphic === 'arcade') {
-    for (const [i, hz] of [523, 659, 784, 1047, 784, 1047, 1319, 1568].entries()) {
-      const at = .12 + i * .16;
-      voice(at, i === 7 ? .55 : .18, hz, hz, .075, 'square');
-      voice(at, .32, hz / 4, hz / 4, .14, 'triangle');
-      voice(at + .22, .25, hz, hz, .024, 'square', .005, .55);
+    // Water pops as the line snaps up, then a short lute and recorder flourish.
+    voice(.64, .48, 2800, 530, .13, 'noise', .045, .65);
+    for (const [i, hz] of [420, 710, 530].entries()) voice(.68 + i * .08, .14, hz, hz * 1.74, .11, 'sine', .016, .6);
+    for (const [i, hz] of [294, 440, 587, 740, 659, 494, 554, 587].entries()) {
+      const at = 1.13 + i * .16 + (i >= 4 ? .16 : 0);
+      voice(at, i === 7 ? 1.54 : .69, hz, hz, .14, 'sine', .036);
+      voice(at, .42, hz * 2, hz * 2, .037, 'triangle', .012);
+      voice(at + .18, .64, hz, hz, .026, 'sine', .04, -.32);
+    }
+    for (const [i, bass] of [147, 196, 110, 147].entries()) {
+      voice(1.13 + i * .42, 1.14, bass, bass, .15, 'triangle', .012);
+      voice(1.19 + i * .42, .94, bass * 1.5, bass * 1.5, .08, 'sine', .018);
     }
   } else if (graphic === 'warp') sample(warp, .035, .66);
   else if (graphic === 'vinyl') sample(vinyl, .035, .55);

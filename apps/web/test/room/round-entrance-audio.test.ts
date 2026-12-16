@@ -12,7 +12,7 @@ describe('the playlist under a round graphic’s entrance', () => {
   });
 
   it('plays at a quarter under sound effects, then comes back', () => {
-    for (const graphic of ['beams', 'spotlight', 'neon'] as const) {
+    for (const graphic of ['beams', 'spotlight', 'neon', 'premiere', 'panels', 'horizon', 'orbit', 'romania'] as const) {
       expect(playlistAt(graphic, 2)).toBe(.25);
       expect(playlistAt(graphic, 30)).toBe(1);
     }

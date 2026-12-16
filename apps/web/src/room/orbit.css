@@ -1,0 +1,38 @@
+.room .round-card.round-g-orbit { background: radial-gradient(ellipse at 24% 76%, #0c2247, #040c20 46%, #020510 86%); color: #fff; }
+.room .orbit-flight { transform: translate(1205px, 198px) rotate(13deg) scale(.74); }
+.room .orbit-space::after { content: ''; position: absolute; inset: 0; background:
+  radial-gradient(ellipse 42% 34% at 50% 73%, #02122dc4, transparent),
+  linear-gradient(transparent 68%, #030c2266); }
+.room .round-g-orbit .round-card-kicker { color: #a4e7ff; font-weight: 600; letter-spacing: .24em; }
+.room .round-g-orbit .round-card-number {
+  background: linear-gradient(170deg, #fff 30%, #d7f4ff 65%, #76caff 99%); background-clip: text; color: transparent;
+  text-shadow: none; letter-spacing: -.055em; padding-inline-end: .055em; filter: drop-shadow(0 .022em .08em #2067a988);
+}
+.room .round-g-orbit :is(.round-card-name, .round-intro-text) { color: #fff; text-shadow: 0 2px 6px #000d, 0 0 18px #011029; }
+.room .round-g-orbit .round-card-name { letter-spacing: .055em; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .round-g-orbit:not(.is-preview) .orbit-earth { animation: orbit-rise 2.8s cubic-bezier(.15,.64,.2,1) backwards, orbit-drift 32s 2.8s ease-in-out infinite alternate; }
+  .room .round-g-orbit:not(.is-preview) .orbit-flight { animation: orbit-pass 3.2s linear backwards; }
+  .room .round-g-orbit:not(.is-preview) .orbit-satellite { animation: orbit-coast 12s 3.2s ease-in-out infinite alternate; }
+  .room .round-g-orbit:not(.is-preview) .orbit-stars { animation: orbit-parallax 35s ease-in-out infinite alternate; }
+  .room .round-g-orbit:not(.is-preview) .orbit-beacon { animation: orbit-pulse 2.4s ease-in-out infinite; }
+  .room .round-g-orbit:not(.is-preview) .orbit-glint { animation: orbit-flash 3.2s both; }
+  .room .round-g-orbit:not(.is-preview) .round-card-kicker { animation: round-card-rise .6s 1.82s ease-out both; }
+  .room .round-g-orbit:not(.is-preview) .round-card-number { animation: orbit-reveal .86s 1.32s cubic-bezier(.18,.68,.22,1) both; }
+  .room .round-g-orbit:not(.is-preview) .round-card-name { animation: round-card-rise .62s 1.71s ease-out both; }
+  .room .round-g-orbit:not(.is-preview) .round-intro-text { animation: round-card-rise .62s 1.93s ease-out both; }
+}
+@keyframes orbit-rise { from { transform: translateY(320px); } }
+@keyframes orbit-drift { to { transform: translate(-45px, -15px); } }
+@keyframes orbit-parallax { to { transform: translateX(14px); } }
+@keyframes orbit-pass {
+  0% { transform: translate(-920px, 680px) rotate(-23deg) scale(2.95); }
+  27% { transform: translate(346px, 371px) rotate(-14deg) scale(2.1); }
+  46% { transform: translate(1035px, 215px) rotate(0deg) scale(1.23); }
+  65% { transform: translate(1165px, 190px) rotate(8deg) scale(.88); animation-timing-function: ease-out; }
+  100% { transform: translate(1205px, 198px) rotate(13deg) scale(.74); }
+}
+@keyframes orbit-coast { to { transform: translate(40px, -52px) rotate(5deg); } }
+@keyframes orbit-pulse { 0%, 15%, 100% { opacity: .14; } 6% { opacity: 1; } }
+@keyframes orbit-flash { 0%, 31%, 50%, 84%, 100% { opacity: 0; } 39%, 90% { opacity: 1; } }
+@keyframes orbit-reveal { from { opacity: 0; transform: scale(.74) translateY(.15em); filter: blur(.05em); } }

@@ -7,8 +7,7 @@
 .room .jungle-shower { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .room .jungle-mote { animation: jungle-glow 3.9s ease-in-out infinite alternate; }
-  .room .jungle-head { transform-origin: 95px 134px; animation: jungle-nod 2.4s ease-in-out infinite alternate; }
-  .room .round-g-jungle:not(.is-preview) .jungle-vine { animation: jungle-swing 2.62s ease-in-out backwards; }
+  .room .round-g-jungle:not(.is-preview) .jungle-vine { animation: jungle-swing 2.62s ease-in-out backwards, jungle-sway 5.4s 2.62s ease-in-out infinite; }
   .room .round-g-jungle:not(.is-preview) .jungle-pilot { animation: jungle-hang 2.62s ease-in-out backwards; }
   .room .round-g-jungle:not(.is-preview) .jungle-shower { animation: jungle-leaf 1.77s ease-in var(--lag) both; }
   .room .round-g-jungle:not(.is-preview) .round-card-number { animation: jungle-land .74s cubic-bezier(.15,.83,.26,1.35) 1.58s both; }
@@ -35,4 +34,4 @@
 }
 @keyframes jungle-land { from { opacity: 0; transform: scale(.1) rotate(-17deg); } }
 @keyframes jungle-glow { from { opacity: .12; } to { opacity: .81; translate: 28px -39px; } }
-@keyframes jungle-nod { from { rotate: -5deg; } to { rotate: 5deg; } }
+@keyframes jungle-sway { from { rotate: 0deg; } 45% { rotate: -2.8deg; } to { rotate: 0deg; } }

@@ -308,7 +308,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const measureParts = () => Object.fromEntries(shownRoundParts(stage).flatMap(part => { const at = measurePart(part); return at ? [[part, at]] : []; }));
   const roundEditing: RoundIntroEditing | undefined = usesGraphic && roundIntro && canvas && !canvas.readOnly && device === 'sharedScreen' ? {
     content: part => {
-      const field = part === 'name' ? 'name' : part === 'text' ? 'prompt' : part === 'title' || (roundIntro.number === false && !roundIntro.final) ? 'title' : null;
+      const named = part === 'number' && !plainGraphic && roundIntro.number === false && !roundIntro.final && roundIntro.name?.trim();
+      const field = part === 'name' || named ? 'name' : part === 'text' ? 'prompt' : part === 'title' || (roundIntro.number === false && !roundIntro.final) ? 'title' : null;
       if (!field) return undefined;
       // A round without a name shows no name on the graphic (owner, 16 Dec 2026: the empty name's sample word stood
       // behind the number); the Round tab's *Round name* adds one.

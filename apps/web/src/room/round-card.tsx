@@ -1,3 +1,4 @@
+import { FishingScene } from './fishing.js';
 import { Fragment, useId, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ROUND_PARTS, type RoomSnapshot, type RoundGraphic, type RoundPart, type RoundPartPlacement } from '@party/contracts';
 import { slideObjectStyle } from '../presentation/slide-object.js';
@@ -9,6 +10,9 @@ import { useRoundAudio } from './round-audio.js';
 import { NewYearSky } from './round-fireworks.js';
 import './round-card.css';
 import { MudEdge, MudNumber, SwampFrame, SwampScene } from './swamp.js';
+import { Premiere, ComicPanels, Horizon } from './studios.js';
+import { Romania } from './romania.js';
+import { OrbitScene } from './orbit.js';
 import { JungleScene } from './jungle.js';
 import { VelvetCurtains } from './velvet.js';
 import './round-extras.css';
@@ -64,30 +68,39 @@ export function RoundIntro({ round, intro, title, text, preview = false, replay 
   const big = intro.final ? translate('room', 'finalRound') : intro.number === false ? null : String(round.number);
   const graphic = intro.graphic ?? 'beams';
   const words = intro.final || big === null;
+  // A cutscene has a title but no round name. Keep that fallback for unnamed rounds too.
+  const nameOnly = big === null && !intro.plain && Boolean(round.name?.trim());
+  const headline = nameOnly ? round.name! : title;
+  const wordLength = (big ?? headline).length;
   const mudNumber = graphic === 'swamp' && !words && big !== null && /^\d+$/.test(big);
   const tubes = graphic === 'neon' && (!preview || replay);
   const letters = (start: number) => tubes ? (value: string) => <NeonLetters text={value} start={start} /> : undefined;
   const content: Partial<Record<RoundPart, ReactNode>> = {
     ...(big !== null && !intro.final ? { title: <span className="round-card-kicker">{editing?.content('title') ?? <SceneTextContent text={title} renderText={letters(.62)} />}</span> } : {}),
-    number: <span style={mudNumber ? { '--mud-edge': `url(#${mudId})` } as CSSProperties : undefined} className={words ? 'round-card-number round-intro-words' : 'round-card-number'}>
-      {editing?.content('number') ?? (mudNumber ? <MudNumber value={big} /> : big !== null && tubes ? (words ? <NeonLetters text={big} start={1.22} /> : <NeonParts text={big} />) : big) ?? <SceneTextContent text={title} renderText={letters(1.22)} />}</span>,
-    ...(round.name || editing?.content('name') ? { name: <span className="round-card-name">{editing?.content('name') ?? (round.name && tubes ? <NeonLetters text={round.name} start={2} /> : round.name)}</span> } : {}),
+    number: <span style={mudNumber ? { '--mud-edge': `url(#${mudId})` } as CSSProperties : undefined} className={words ? 'round-card-number round-intro-words' : 'round-card-number'}
+      data-length={words ? (wordLength > 23 ? 'long' : wordLength > 12 ? 'medium' : 'short') : undefined}>
+      {editing?.content('number') ?? (mudNumber ? <MudNumber value={big} /> : big !== null && tubes ? (words ? <NeonLetters text={big} start={1.22} /> : <NeonParts text={big} />) : big) ?? <SceneTextContent text={headline} renderText={letters(1.22)} />}</span>,
+    ...(!nameOnly && (round.name || editing?.content('name')) ? { name: <span className="round-card-name">{editing?.content('name') ?? (round.name && tubes ? <NeonLetters text={round.name} start={2} /> : round.name)}</span> } : {}),
     ...(text.trim() ? { text: <span className="round-intro-text">{editing?.content('text') ?? <SceneTextContent text={text} renderText={letters(2.65)} />}</span> } : {}),
   };
   const firework = useRoundAudio(graphic, sound, { title: !!content.title, digits: words ? 1 : big!.length,
     name: !!content.name, text: !!content.text });
   const shown = ROUND_PARTS.filter(part => content[part] !== undefined);
-  const parts = followingPlacements(shown, intro.parts ?? {}, words, mudNumber);
-  const piece = (part: RoundPart) => { const placement = parts[part];
+  const parts = followingPlacements(shown, intro.parts ?? {}, words);
+  const piece = (part: RoundPart) => {
+    const saved = parts[part];
+    // Switching a moved digit to words must not force a title into a one-digit box.
+    const placement = saved && part === 'number' && words && saved.width < 76
+      ? { ...saved, width: 76, x: Math.max(38, Math.min(62, saved.x)) } : saved;
     const node = <div className="round-part" data-part={part} style={placement?.scale ? { '--part-scale': placement.scale } as CSSProperties : undefined}>{graphic === 'slam' && part === 'number' && <SlamImpact />}{content[part]}</div>;
     if (editing) return <Fragment key={part}>{editing.frame(part, node, placement)}</Fragment>;
     return placement ? <div key={part} className="scene-positioned-text-box round-part-place" style={slideObjectStyle(placement)}>
       <div style={placement.rotation ? { rotate: `${placement.rotation}deg` } : undefined}>{node}</div></div> : <Fragment key={part}>{node}</Fragment>; };
-  const heading = words ? (intro.final ? big! : title) : `${title} ${big}`;
+  const heading = words ? (big ?? headline) : `${title} ${big}`;
   return <div className={`round-card round-intro round-g-${graphic}${preview && !replay ? ' is-preview' : ''}${replay ? ' is-replay' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || replay || undefined}>
     {mudNumber && <MudEdge id={mudId} />}
     <RoundBackdrop graphic={graphic} firework={firework} />
-    {!preview && !replay && <h2 id="stage-heading" className="visually-hidden">{heading}{round.name ? ` · ${round.name}` : ''}</h2>}
+    {!preview && !replay && <h2 id="stage-heading" className="visually-hidden">{heading}{!nameOnly && round.name ? ` · ${round.name}` : ''}</h2>}
     {!preview && !replay && text.trim() && <p className="visually-hidden">{text}</p>}
     <div className="round-board" aria-hidden={!editing || undefined}>
       <div className="round-card-inner">{shown.filter(part => !parts[part]).map(piece)}</div>
@@ -135,15 +148,14 @@ export function RoundBackdropLayer({ graphic, preview = false }: { graphic: Roun
  * New Year's Eve: fireworks over midnight blue with gold glitter. Christmas and Birthday are drawn scenes (round-scenes.tsx).
  */
 function RoundBackdrop({ graphic, firework }: { graphic: RoundGraphic | 'beams'; firework?: ReturnType<typeof useRoundAudio> }) {
+  if (graphic === 'premiere') return <Premiere />;
+  if (graphic === 'panels') return <ComicPanels />;
+  if (graphic === 'horizon') return <Horizon />;
+  if (graphic === 'romania') return <Romania />;
+  if (graphic === 'orbit') return <OrbitScene />;
   if (graphic === 'swamp') return <div className="round-decor" aria-hidden="true"><SwampScene /><SwampFrame /></div>;
   if (graphic === 'jungle') return <div className="round-decor" aria-hidden="true"><JungleScene /></div>;
-  if (graphic === 'arcade') return <div className="round-decor arcade-decor" aria-hidden="true">
-    <span className="arcade-grid" />
-    <svg viewBox="0 0 39 10" className="arcade-hearts">
-      {[0, 1, 2].map(i => <path key={i} transform={`translate(${i * 14})`} style={{ '--at': (.12 + i * .16) + 's' } as CSSProperties}
-        d="M1 0H4V1H5V2H6V1H7V0H10V1H11V5H10V6H9V7H8V8H7V9H6V10H5V9H4V8H3V7H2V6H1V5H0V1H1Z" />)}
-    </svg>
-  </div>;
+  if (graphic === 'arcade') return <FishingScene />;
   if (graphic === 'vinyl') return <div className="round-decor vinyl-deck" aria-hidden="true">
     <span className="vinyl-record" /><span className="vinyl-arm" /></div>;
   if (graphic === 'warp') return <div className="round-decor" aria-hidden="true">
