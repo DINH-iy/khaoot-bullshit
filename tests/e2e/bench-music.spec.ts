@@ -58,3 +58,62 @@ test('the test bench plays the lobby music after a click anywhere on the bench',
   await page.frameLocator('iframe[name="party-seat-1"]').locator('body').click({ position: { x: 20, y: 300 } });
   await expect.poll(() => paused(page), { timeout: 5000 }).toBe(false);
 });
+
+test('wheel scene keeps its wheel after closing and plays an uploaded win cue on the bench and shared screen', async ({page, browser, baseURL}) => {
+  test.skip(test.info().project.name !== 'desktop-chrome');
+  test.setTimeout(80000);
+  await page.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const upload = await page.request.post(`${baseURL}/api/host/media?name=Applause.wav`, {
+    headers: { ...headers, 'content-type': 'application/octet-stream' }, data: wav(1.75),
+  });
+  const song = (await upload.json()).data.id;
+  const gameId = randomUUID(); const sessionId = randomUUID(); const games = `${baseURL}/api/host/games`;
+  const text = JSON.stringify({ title: 'Wheel test', wheels: [{ title: 'Rad', entries: ['A', 'B', 'C'], spinSeconds: 2 }],
+    room: { eventCues: { wheelWin: {kind: 'media', label: 'Applause', id: song} } },
+    scenes: [{ id: 'start', type: 'info', title: 'Rad van fortuin!', text: 'Wie moet er drinken?', spin: 'Rad', auto: false }] });
+  expect((await page.request.post(`${games}/import`, {headers, data: {gameId, text}})).ok()).toBe(true);
+  const draft = (await (await page.request.get(`${games}/${gameId}`, {headers})).json()).data;
+  expect(draft.definition.room.eventCues.wheelWin.id).toBe(song);
+  expect((await page.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
+  expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers, data: {gameId, sessionId, commandId: randomUUID()} })).ok()).toBe(true);
+  const observe = (id: string) => {
+    // A new HTML player started by the landing timer may be denied in a frame.
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.endsWith(id)) return Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
+      return play.call(this);
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.context instanceof AudioContext && this.buffer?.duration === 1.75) performance.mark('win-playing');
+      return start.apply(this, args);
+    };
+  };
+  await page.addInitScript(observe, song);
+  await page.setViewportSize({width:1600,height:1000});
+  await page.goto(`${baseURL}/?bench=${sessionId}`);
+  const host = page.frameLocator('iframe[title="Host screen"]');
+  await host.getByRole('button',{name:'Start the game'}).click({timeout:15000});
+  const wheel = host.locator('.room-wheel-still');
+  await expect(wheel).toBeVisible();
+  await host.getByRole('button',{name:'Spin the wheel'}).click();
+  await expect(host.locator('.wheel-result.shown')).toBeVisible();
+  const count = () => performance.getEntriesByName('win-playing').length;
+  await expect.poll(() => host.locator('body').evaluate(count)).toBe(1);
+  await host.getByRole('button',{name:'Close the wheel'}).click();
+  await expect(wheel).toBeVisible();
+  const display = (await (await page.request.post(`${baseURL}/api/rooms/${sessionId}/display`, {headers,data:{}})).json()).data.token;
+  const screen = await browser.newPage({ reducedMotion:'no-preference' });
+  await screen.addInitScript(observe, song);
+  await screen.goto(`${baseURL}/?room=${sessionId}&display=1#access=${display}`);
+  await screen.locator('.room-display').first().waitFor();
+  await screen.mouse.click(12,12);
+  await expect(screen.locator('.room-wheel-still')).toBeVisible();
+  await host.getByRole('button',{name:'Spin again'}).click();
+  await expect(screen.locator('.wheel-result.shown')).toBeVisible();
+  await expect.poll(() => screen.evaluate(count)).toBe(1);
+  expect(await host.locator('body').evaluate(count)).toBe(1);
+  await screen.close();
+});

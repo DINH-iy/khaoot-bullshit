@@ -49,6 +49,9 @@
 @media (min-width: 1001px) and (max-width: 1220px) { .scene-editor { grid-template-columns: 220px minmax(0, 1fr) 320px; } }
 /* The panel: the kind as a chip with •••, the scene's name, where it sits in the game. */
 .scene-editor .scene-props { gap: 12px; background: var(--ui-panel); }
+/* The panel scrolls up and down only: its tab row reaches into the padding on both sides, and Chrome adds the padding
+   after it, which gave the panel a sideways scroll of 16 px (owner, 17 Dec 2026). */
+.scene-editor .scene-props { overflow-x: hidden; }
 @media (min-width: 1001px) { .scene-editor .scene-props { padding: 14px 16px; border-left: 1px solid var(--ui-border); } }
 .scene-editor .props-head { gap: 8px; }
 .scene-editor .scene-props h2.panel-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; margin: 0 auto 0 0; padding: 0 8px; border-radius: 7px; font: 600 .75rem/1 var(--ui-font); white-space: nowrap; }

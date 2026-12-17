@@ -234,6 +234,10 @@ export function RoomScreen() {
   const poolText = useTexts('hosted-pool'); const playText = useTexts('play');
   const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
   const stage = state?.view.stage; const disabled = room.saving || Boolean(room.pending) || room.connection !== 'Connected';
+  // Closing a spin returns a dedicated wheel scene to its idle view. On a
+  // challenge the overlay must instead give way to the task underneath.
+  const wheel = state?.view.wheel;
+  const idleWheel = wheel?.ready ?? (stage?.info && wheel?.spin?.closed ? wheel.spin : null);
   // A step before the scene or after its reveal (scene-step.tsx): the scoreboard steps are the Scoreboard, the others a card of their own.
   const sceneStep = state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED') ? stage?.step : undefined;
   const stepCard = sceneStep && !scoreboardStep(sceneStep) ? sceneStep : undefined;
@@ -715,9 +719,9 @@ export function RoomScreen() {
         {stage.info && !promptPlacement && !phoneShows && <p {...sceneTextProps(stage.promptStyle)}><SceneTextContent text={stage.prompt} format={stage.promptStyle} /></p>}
         {showingScene && !phoneShows && !revealScreen && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
       </SceneComposition>}
-      {/* Board SceneTypeWheel: before its spin the shared screen shows this scene's wheel standing still, as the editor does. */}
-      {(role === 'display' || hostLayout) && state.view.wheel.ready && state.view.wheel.ready.entries.length > 1 && <div className="room-wheel-still" aria-hidden="true">
-        <WheelDisc entries={state.view.wheel.ready.entries} index={0} seconds={0} spinKey="still" colors={state.view.wheel.ready.colors} still /></div>}
+      {/* The stationary wheel between spins, as shown in the editor. */}
+      {(role === 'display' || hostLayout) && idleWheel && idleWheel.entries.length > 1 && <div className="room-wheel-still" aria-hidden="true">
+        <WheelDisc entries={idleWheel.entries} index={0} seconds={0} spinKey="still" colors={idleWheel.colors} still /></div>}
       {forming && role === 'player' && !teamPhone && <p className="wait-note">{t('wait.forming')}</p>}
       {stage.teams && <div ref={teamMomentRef}>
         <TeamForming state={state} stage={stage} disabled={disabled} send={command} asScreen={hostLayout} />

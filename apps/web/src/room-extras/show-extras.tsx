@@ -1,5 +1,5 @@
 import { WheelConfetti } from './wheel-confetti.js';
-import { trackWheelClicks, wheelLanded, type WheelAudio } from './wheel-clicks.js';
+import { prepareWheelWin, trackWheelClicks, wheelLanded, type WheelAudio } from './wheel-clicks.js';
 import { densePlace, podiumOrder, podiumSteps } from '../presentation/podium.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RoomSnapshot, TextKey } from '@party/contracts';
@@ -44,18 +44,33 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
 export function WheelOverlay({ wheel, offset, clicks, cues, folders, phone = false }: WheelAudio & { wheel: View['wheel']; offset: number; clicks: boolean; phone?: boolean }) {
   const spin = wheel.spin?.closed ? null : wheel.spin; const [now, setNow] = useState(() => Date.now() + offset);
   const spunAt = spin ? Date.parse(spin.spunAt) : 0; const landsAt = spin ? spunAt + spin.seconds * 1000 : 0;
+  const win = useRef<(() => void) | undefined>(undefined);
+  const winFile = typeof cues?.wheelWin === 'object' && cues.wheelWin.kind === 'media' ? cues.wheelWin : undefined;
+  const winId = winFile?.id, start = winFile?.start, length = winFile?.length;
   useEffect(() => {
-    if (!spin) return; setNow(Date.now() + offset);
-    // Ticks only until the wheel has landed: after that nothing changes until the host closes it.
-    const timer = setInterval(() => { const at = Date.now() + offset; setNow(at); if (at >= landsAt) clearInterval(timer); }, 250); return () => clearInterval(timer);
-  }, [spin?.spunAt, offset]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!spin || !clicks || phone || !winFile || Date.now() + offset >= landsAt) return;
+    const controller = new AbortController();
+    win.current = prepareWheelWin(winFile, controller.signal);
+    return () => { controller.abort(); win.current = undefined; };
+  }, [spunAt, landsAt, clicks, phone, winId, start, length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!landsAt) return;
+    const at = Date.now() + offset;
+    setNow(at);
+    if (at >= landsAt) return;
+    const timer = setTimeout(() => setNow(landsAt), landsAt - at);
+    return () => clearTimeout(timer);
+  }, [landsAt, offset]);
   // The host clock controls the reveal. Rejoining a completed spin stays quiet.
   const [celebrated, setCelebrated] = useState<number>();
   const pending = useRef<number | null>(null);
   useEffect(() => {
     if (pending.current === spunAt && now >= landsAt) {
       setCelebrated(spunAt);
-      if (clicks && !phone) wheelLanded(cues?.wheelWin, folders);
+      if (clicks && !phone) {
+        if (win.current) win.current();
+        else wheelLanded(cues?.wheelWin, folders);
+      }
     }
     pending.current = spin && now < landsAt ? spunAt : null;
   }, [spunAt, landsAt, now, clicks, phone, spin, cues, folders]);

@@ -1,4 +1,4 @@
-import { sceneMediaUrl, type EventCueChoice, type EventCueSettings } from '@party/contracts';
+import { EVENT_CUE_MAX_SECONDS, sceneMediaUrl, type EventCueChoice, type EventCueSettings } from '@party/contracts';
 import { playEventCue, renderPegSound, type CueFolders } from './sounds.js';
 import { activeSoundContext, soundOn, whenSoundReady } from './celebrate.js';
 
@@ -14,6 +14,34 @@ export type WheelAudio = { cues?: EventCueSettings | undefined; folders?: CueFol
 export function wheelLanded(choice?: EventCueChoice, folders?: CueFolders) {
   if (document.hidden || !soundOn()) return;
   playEventCue('winner', !choice || choice === 'default' ? wheelDefaults.wheelWin : choice, folders);
+}
+
+// Prepare short uploads during the spin on the same unlocked context as the
+// clicks. Starting a new media element at landing can be blocked in a frame.
+export function prepareWheelWin(choice: EventCueChoice | undefined, signal: AbortSignal) {
+  if (typeof choice !== 'object' || choice.kind !== 'media') return;
+  let clip: AudioBuffer | undefined;
+  whenSoundReady(audio => {
+    if (signal.aborted) return;
+    void fetch(sceneMediaUrl(choice.id), { signal }).then(async response => {
+      // Stream long tracks through the regular player instead of decoding them in memory.
+      if (!response.ok || Number(response.headers.get('content-length')) > 5 * 1024 * 1024) {
+        await response.body?.cancel();
+        return;
+      }
+      const bytes = await response.arrayBuffer();
+      if (!signal.aborted) clip = await audio.decodeAudioData(bytes);
+    }).catch(() => { /* Keep normal media playback as a fallback. */ });
+  });
+  return () => {
+    const audio = activeSoundContext();
+    if (signal.aborted || document.hidden || !soundOn()) return;
+    if (!clip || !audio) return wheelLanded(choice);
+    const source = audio.createBufferSource();
+    source.buffer = clip;
+    source.connect(audio.destination);
+    source.start(0, choice.start ?? 0, choice.length ?? EVENT_CUE_MAX_SECONDS);
+  };
 }
 
 // Decode once per spin. Replaying a full soundboard clip for every peg would
@@ -59,8 +87,9 @@ export function previewWheelClick(choice?: EventCueChoice, folders?: CueFolders)
 // Follow the displayed angle so CSS spins and editor boosts share the same timing.
 // Collapse missed boundaries into one click on slow frames or very dense wheels.
 export function trackWheelClicks(disc: HTMLElement, count: number, animation: Animation, { cues, folders }: WheelAudio = {}, announce = true) {
-  const landed = () => wheelLanded(cues?.wheelWin, folders);
   const controller = new AbortController();
+  const landed = (announce && prepareWheelWin(cues?.wheelWin, controller.signal))
+    || (() => wheelLanded(cues?.wheelWin, folders));
   if (announce) animation.addEventListener('finish', landed, { once: true });
   // The pointer follows the pegs even when sound is muted or blocked.
   const pointer = disc.parentElement?.querySelector<HTMLElement>('.wheel-pointer');
