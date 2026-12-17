@@ -30,6 +30,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 
 **Owner's review of 17 December 2026** (screenshots in the chat). Built 17 Dec: a team round's results on the shared screen list the team points only; a phone stops showing *Eyes on the screen* once a challenge's results show its points; the standing wheel shrinks to the room left under the title; result cards slide like a slideshow; a team's card shows its team's points, big, next to the picture; no captains line on a challenge; the Chips tab is a library (*On this scene* with a red remove, *Add a chip*) with a new `teams` chip, and the points chip has a bin on the canvas. Still open:
 - None of it checked in a real room or on the owner's TV yet, and not compared with a board (no board has the chips library or the team points in columns: they follow DESIGN.md).
+- Built that evening (owner: “it needs to be 1 on 1”): a placed chip, captains line or clock now measures from the whole screen in the room as on the canvas (it measured from the card inside the screen's margins); the shared screen is always a 16:9 picture, centred, the game's background around it (`screen-letterbox.tsx`); the editor's top line in a team round spreads out as the room's. `placed-chip-parity.spec` checks the editor, the host's preview, a 16:9 TV and a 1600 × 1057 window. The Get ready and offline screens size by the picture too.
 - Built later the same day: every chip is selectable on the canvas with a red bin; a team round's points in columns (12 teams fit a 1600 × 845 screen, `team-results-fit.spec`); 7+ team chips on centred lines of at most 6; `editor-room-parity.spec` passes again (3 of 3).
 
 **Owner's review of 16 December 2026** (screenshots in the chat). Built 16 Dec. Still open:
@@ -58,6 +59,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 - While the cards wait, the host cannot change the 20 s after which the timer draws; the time box is hidden then.
 
 **Tests that fail**
+- `page-access.spec` (*a temporary admin failure…*: no *Retry*; *the start page shows only links…*: no *Edit games* link) and `round-edit.spec` (the round graphic's *Size* shows “%” without a number): fail on the commit of 17 Dec too (seen 17 Dec, desktop-chrome).
 - `drawing.spec.ts` (*players draw blind…*) and `drawing-tools.spec.ts` (*every drawing has the full toolbox…*): the minigame steps (Perfect circle, Pass the pencil) do not appear (seen 13 Dec). Most likely the minigame *Ready* moment (step 5.1, built alongside); not checked.
 - `team-colors.spec.ts` › *the author renames teams in the editor…*: Team 1's field in the editor's *Team names* has no `Red` placeholder (seen 13 Dec, desktop-chrome; the editor's team fields were not changed by the team work).
 - `editors.integration.test.ts` › *work on games…*: `/api/host/access` now also answers the person's `name`, which the test does not expect (seen 13 Dec; not from the team work).

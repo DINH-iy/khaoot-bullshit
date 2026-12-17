@@ -249,6 +249,9 @@
    canvas measures them (not of the card inside the screen's margins), and the card keeps the board's flexible height. */
 .room.q-screen { position: relative; }
 .room.q-screen .stage-card:has(> .scene-slide-layer) { position: static; aspect-ratio: auto; }
+/* A placed chip, captains line or clock is a share of the whole screen too, as on the editor's canvas: without a placed text
+   the card kept its own box, inside the screen's margins, and the chip landed elsewhere than placed (owner, 17 Dec 2026). */
+.room.q-screen .stage-card:has(> :is(.scene-positioned-chip, .scene-positioned-timer)) { position: static; aspect-ratio: auto; }
 
 /* Answer tiles: the phone is one screen, never longer. The tiles share what the question leaves, and a long answer gets
    smaller (fit-text) instead of running under Save and the dock. Other answers (typing, ordering) can still scroll. */

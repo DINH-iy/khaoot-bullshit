@@ -71,6 +71,7 @@ import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
 import { SlideChip, SlideTimer } from '../presentation/slide-timer.js';
 import { wheelCues } from '../room-extras/wheel-clicks.js';
 import { WheelStill } from '../room-extras/wheel-still.js';
+import { ScreenLetterbox } from './screen-letterbox.js';
 import { useMusicDip } from '../room-extras/music-dip.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
@@ -482,10 +483,10 @@ export function RoomScreen() {
 
   if (role === 'display' && state && poolDuel && stage?.status === 'CLOSED' && stage.duel?.contest.kind === 'game' &&
       stage.duel.contest.view && state.view.status !== 'FINISHED') {
-    return <LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><main ref={roomRoot} className={`room room-display pool-tv ${lookClass}`} style={lookStyle}>
+    return <LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><ScreenLetterbox lookClass={lookClass} lookStyle={lookStyle}><main ref={roomRoot} className={`room room-display pool-tv ${lookClass}`} style={lookStyle}>
       <DuelPanel key={stage.id} state={state} stage={stage} disabled send={command} />
       <div className="pool-tv-clock"><StageTimer stage={stage} remaining={remaining} /></div>
-    </main></PoolAimContext.Provider></LookContext.Provider>;
+    </main></ScreenLetterbox></PoolAimContext.Provider></LookContext.Provider>;
   }
 
   // A player in a team: the page's top stripe is the team's colour (this round's team, else the game's).
@@ -1037,7 +1038,7 @@ export function RoomScreen() {
   const pickDialog = draw && picking === stage?.id && <DrawPickDialog options={draw.options} games={draw.games} onClose={() => setPicking(null)}
     onPick={index => { const [type, extra] = draw.pick(index); command(type, extra); }} />;
   if (hostLayout && state) return providers(<>{hostScreen(<>{roomBar}{roundHead}<div className="room-grid"><div className="room-main">{mainContent}</div></div>{screenOverlays}</>)}{overlays}{settingsDialog}{inviteDialog}{playersDialog}{pickDialog}</>);
-  return providers(<main ref={roomRoot} className={`room room-${role}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone ? ' q-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
+  const page = <main ref={roomRoot} className={`room room-${role}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone ? ' q-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
     {roomBar}
     {state?.hostPhone && role === 'player' && state.view.status !== 'FINISHED' && <div className="host-phone-controls">
       <Popover label={rounds('controls')} text={rounds('controls')} closeOnAction>
@@ -1067,7 +1068,9 @@ export function RoomScreen() {
     {overlays}
     {stage && readyLeft > 0 && (role === 'player' || role === 'display') && <GetReady stage={stage} left={readyLeft} total={Math.max(readyTotal, readyLeft)} screen={role === 'display'}
       players={{ ready: state.players.filter(player => player.connected).length, total: state.players.length }} />}
-  </main>);
+  </main>;
+  // The shared screen is always a 16:9 picture, as the editor draws it (owner, 17 Dec 2026).
+  return providers(role === 'display' ? <ScreenLetterbox lookClass={lookClass} lookStyle={lookStyle}>{page}</ScreenLetterbox> : page);
 }
 
 type StageInput = NonNullable<NonNullable<ReturnType<typeof useRoom>['snapshot']>['view']['stage']>['input'];

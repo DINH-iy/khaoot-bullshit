@@ -966,3 +966,6 @@
 .scene-canvas .tv-screen [data-chip] { cursor: pointer; pointer-events: auto; }
 .scene-canvas .tv-screen [data-chip]:hover:not([data-chip-selected]) { outline: 1.5px dashed color-mix(in srgb, #8B74FF 70%, transparent); outline-offset: 2px; }
 .scene-canvas .tv-screen [data-chip-selected] { outline: 1.5px solid #8B74FF; outline-offset: 2px; }
+/* The room's own head line inside the canvas's head (a scene played in teams) takes the full width, as in the room: the
+   team chips in the middle, the clock on the right (owner, 17 Dec 2026: they bunched up on the left). */
+.tv-screen > .canvas-question-head > .q-screen-head { flex: 1; min-width: 0; }
