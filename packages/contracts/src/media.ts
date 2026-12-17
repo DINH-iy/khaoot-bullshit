@@ -161,11 +161,11 @@ export const countdownTicks = (choice: EventCueChoice | undefined) => choice ===
  * silent unless chosen, and the scoreboard waits for it, owner 15 Dec 2026), `finale` before the end screen shows (silent
  * unless chosen; the end screen waits for it and `winner` plays as it shows, owner 15 Dec 2026).
  */
-export const EVENT_CUE_MOMENTS = ['open', 'tick', 'end', 'reveal', 'winner', 'scores', 'finale'] as const;
+export const EVENT_CUE_MOMENTS = ['open', 'tick', 'end', 'reveal', 'winner', 'scores', 'finale', 'wheelClick', 'wheelWin'] as const;
 export const EventCueSettingsSchema = z.object({
   open: EventCueChoiceSchema.optional(), tick: EventCueChoiceSchema.optional(), end: EventCueChoiceSchema.optional(),
   reveal: EventCueChoiceSchema.optional(), winner: EventCueChoiceSchema.optional(), scores: EventCueChoiceSchema.optional(),
-  finale: EventCueChoiceSchema.optional(),
+  finale: EventCueChoiceSchema.optional(), wheelClick: EventCueChoiceSchema.optional(), wheelWin: EventCueChoiceSchema.optional(),
 }).strict();
 export type EventCueSettings = z.infer<typeof EventCueSettingsSchema>;
 export const SCENE_MUSIC_MODES = ['keep', 'play', 'quiet', 'stop'] as const;

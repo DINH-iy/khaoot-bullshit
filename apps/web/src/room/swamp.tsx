@@ -30,6 +30,8 @@ function Ogre({ id }: { id: string }) {
       {part('body')}
     </g>
     <g className="bog-close-up">
+      {/* Keep the original straight sleeve tucked under the vest seam. */}
+      <g transform="translate(495 231) scale(.77) translate(-507 -231)">{part('right')}</g>
       <ThumbsUp id={id} />
       {part('body')}
     </g>

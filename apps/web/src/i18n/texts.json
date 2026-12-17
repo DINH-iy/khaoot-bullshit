@@ -999,6 +999,24 @@
       "de": "Lautstärke",
       "ro": "Volum"
     },
+    "audio-controls.wheelClick": {
+      "en": "Wheel click",
+      "nl": "Wielklik",
+      "de": "Radklick",
+      "ro": "Clicul roții"
+    },
+    "audio-controls.wheelSounds": {
+      "en": "Sounds for all wheels",
+      "nl": "Geluiden voor alle wielen",
+      "de": "Töne für alle Räder",
+      "ro": "Sunete pentru toate roțile"
+    },
+    "audio-controls.wheelWin": {
+      "en": "Wheel win",
+      "nl": "Wielwinst",
+      "de": "Radgewinn",
+      "ro": "Câștig la roată"
+    },
     "audio-controls.winner": {
       "en": "Winner sound",
       "nl": "Winnaarsgeluid",
@@ -25250,6 +25268,18 @@
     "mixer.cue.tick": {
       "en": "Countdown"
     },
+    "mixer.cue.wheelClick": {
+      "en": "Wheel click",
+      "nl": "Wielklik",
+      "de": "Radklick",
+      "ro": "Clicul roții"
+    },
+    "mixer.cue.wheelWin": {
+      "en": "Wheel win",
+      "nl": "Wielwinst",
+      "de": "Radgewinn",
+      "ro": "Câștig la roată"
+    },
     "mixer.cue.winner": {
       "en": "Winner"
     },
@@ -32510,6 +32540,9 @@
       "de": "Remove answer",
       "ro": "Remove answer"
     },
+    "scene-canvas-tools.removeCaptains": {
+      "en": "Remove the captains line from this scene"
+    },
     "scene-canvas-tools.removePicture": {
       "en": "Remove picture",
       "nl": "Remove picture",
@@ -32626,6 +32659,12 @@
     },
     "scene-canvas-tools.tryHint": {
       "en": "Opens the test bench in a new tab: this scene with the host's screen and several phones side by side. Game preview shows the same practice room here, on the canvas."
+    },
+    "scene-chips.captains": {
+      "en": "Captains line"
+    },
+    "scene-chips.captainsHint": {
+      "en": "“Team round · only captains answer” under the question, when captains answer for their team."
     },
     "scene-chips.count": {
       "en": "Question count"

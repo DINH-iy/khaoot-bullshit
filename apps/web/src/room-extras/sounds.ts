@@ -6,7 +6,7 @@ import { whenSoundReady } from './celebrate.js';
 
 type Note = { at: number; frequency: number; length: number; type?: OscillatorType; to?: number | undefined; volume?: number };
 
-function tone(audio: AudioContext, start: number, note: Note) {
+function tone(audio: BaseAudioContext, start: number, note: Note) {
   const oscillator = audio.createOscillator(); const gain = audio.createGain(); const at = start + note.at; const volume = note.volume ?? 0.2;
   oscillator.type = note.type ?? 'triangle'; oscillator.frequency.setValueAtTime(note.frequency, at);
   if (note.to) oscillator.frequency.exponentialRampToValueAtTime(note.to, at + note.length);
@@ -15,7 +15,7 @@ function tone(audio: AudioContext, start: number, note: Note) {
   oscillator.connect(gain).connect(audio.destination); oscillator.start(at); oscillator.stop(at + note.length + 0.02);
 }
 /** Noise shaped by a gain envelope: a drum hit, a crash, applause. */
-function noise(audio: AudioContext, start: number, at: number, length: number, volume: number, filter = 2000) {
+function noise(audio: BaseAudioContext, start: number, at: number, length: number, volume: number, filter = 2000) {
   const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * length), audio.sampleRate); const data = buffer.getChannelData(0);
   for (let index = 0; index < data.length; index++) data[index] = Math.random() * 2 - 1;
   const source = audio.createBufferSource(); const gain = audio.createGain(); const pass = audio.createBiquadFilter();
@@ -24,7 +24,7 @@ function noise(audio: AudioContext, start: number, at: number, length: number, v
   source.connect(pass).connect(gain).connect(audio.destination); source.start(start + at);
 }
 
-const SYNTH: Record<BuiltinSound, (audio: AudioContext, start: number) => void> = {
+const SYNTH: Record<BuiltinSound, (audio: BaseAudioContext, start: number) => void> = {
   fanfare: (audio, start) => [[0, 523.25, 0.14], [0.15, 523.25, 0.14], [0.3, 523.25, 0.14], [0.45, 659.25, 0.5], [0.95, 587.33, 0.16], [1.12, 659.25, 0.16], [1.29, 783.99, 0.8]]
     .forEach(([at, frequency, length]) => tone(audio, start, { at: at!, frequency: frequency!, length: length!, type: 'sawtooth', volume: 0.12 })),
   tada: (audio, start) => { for (const frequency of [523.25, 659.25, 783.99]) tone(audio, start, { at: 0, frequency, length: 0.12 }); for (const frequency of [587.33, 739.99, 880, 1174.66]) tone(audio, start, { at: 0.16, frequency, length: 0.9, volume: 0.14 }); },
@@ -61,7 +61,7 @@ export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS, 
 
 /** The shared screen's short cues: the last seconds of a round, its end, the reveal (a right answer) and the winner. */
 export type EventCue = 'tick' | 'end' | 'reveal' | 'correct' | 'percussion' | 'winner';
-const CUES: Record<EventCue, (audio: AudioContext, start: number) => void> = {
+const CUES: Record<EventCue, (audio: BaseAudioContext, start: number) => void> = {
   tick: (audio, start) => noise(audio, start, 0, 0.055, 0.14, 1450),
   end: (audio, start) => {
     noise(audio, start, 0, 0.14, 0.18, 620);
@@ -104,4 +104,12 @@ export function playEventCue(cue: EventCue | 'open' | 'scores' | 'finale', choic
     case 'default': if (cue !== 'open' && cue !== 'scores' && cue !== 'finale') playCue(cue); return;
     default: playSound({ kind: 'builtin', name: choice });
   }
+}
+
+// Render only the attack of a built-in effect for repeated wheel peg hits.
+export function renderPegSound(choice: BuiltinSound | 'percussion', rate: number) {
+  const audio = new OfflineAudioContext(1, Math.ceil(rate * .1), rate);
+  if (choice === 'percussion') CUES.percussion(audio, 0);
+  else SYNTH[choice](audio, 0);
+  return audio.startRendering();
 }

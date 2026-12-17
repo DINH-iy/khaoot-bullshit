@@ -259,22 +259,33 @@
 }
 /* Text boxes the author adds to a Round scene sit over its graphic, in the graphic's lettering (the heading font, its ink
    and glow); a colour the author gave a box still wins. */
-:is(.room, .room *):has(> :is(.round-intro, .round-backdrop)) > .scene-slide-text-layer { z-index: 2; --slide-copy-inset: 0px; }
-:is(.room, .room *):has(> :is(.round-intro, .round-backdrop)) > .scene-slide-text-layer .scene-slide-text { font-family: var(--box-font, var(--r-heading-font)); text-shadow: 0 .06em .25em #0008; }
-:is(.room, .room *):has(> .round-g-spotlight) > .scene-slide-text-layer { color: #fff6d8; }
-:is(.room, .room *):has(> :is(.round-g-christmas, .round-g-newyear, .round-g-birthday)) > .scene-slide-text-layer { color: #fff; }
-:is(.room, .room *):has(> .round-g-film) > .scene-slide-text-layer { color: #ddd2b9; }
-:is(.room, .room *):has(> .round-g-neon) > .scene-slide-text-layer { color: #fff; }
-:is(.room, .room *):has(> .round-g-neon) > .scene-slide-text-layer .scene-slide-text { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--r-accent), 0 0 .4em var(--r-accent); }
+:is(.room, .room *):has(> .round-viewport) > .scene-slide-text-layer { z-index: 2; --slide-copy-inset: 0px; }
+:is(.room, .room *):has(> .round-viewport) > .scene-slide-text-layer .scene-slide-text { font-family: var(--box-font, var(--r-heading-font)); text-shadow: 0 .06em .25em #0008; }
+:is(.room, .room *):has(> .round-viewport > .round-g-spotlight) > .scene-slide-text-layer { color: #fff6d8; }
+:is(.room, .room *):has(> .round-viewport > :is(.round-g-christmas, .round-g-newyear, .round-g-birthday)) > .scene-slide-text-layer { color: #fff; }
+:is(.room, .room *):has(> .round-viewport > .round-g-film) > .scene-slide-text-layer { color: #ddd2b9; }
+:is(.room, .room *):has(> .round-viewport > .round-g-neon) > .scene-slide-text-layer { color: #fff; }
+:is(.room, .room *):has(> .round-viewport > .round-g-neon) > .scene-slide-text-layer .scene-slide-text { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--r-accent), 0 0 .4em var(--r-accent); }
 
 /* Own design over the graphic's background (RoundBackdropLayer): behind everything on the slide, still, for as long as
    the scene shows; the slide's texts take the graphic's ink. */
+/* Keep scenery, characters and text on the same board at any window shape. */
+.room .round-viewport {
+  position: absolute; inset: 0; container-type: size; overflow: hidden;
+  border-radius: inherit; background: #090910; z-index: 1;
+}
+.room .round-viewport.round-backdrop { z-index: -1; pointer-events: none; }
+.room .round-viewport > .round-card {
+  width: min(100cqw, 100cqh * 16 / 9);
+  height: min(100cqh, 100cqw * 9 / 16);
+  margin: auto;
+}
 .room .round-card.round-backdrop { container-type: size; position: absolute; inset: 0; z-index: -1; animation: none; border-radius: inherit; pointer-events: none; }
 :is(.room, .room *):has(> .round-backdrop) { isolation: isolate; }
 :is(.room .stage-card, .tv-screen.room):has(> .round-backdrop) { position: relative; }
-:is(.room, .room *):has(> .round-backdrop.round-g-spotlight) { color: #fff6d8; }
-:is(.room, .room *):has(> .round-backdrop:is(.round-g-christmas, .round-g-newyear, .round-g-birthday, .round-g-neon, .round-g-slam, .round-g-beams)) { color: #fff; }
-:is(.room, .room *):has(> .round-backdrop.round-g-film) { color: #ddd2b9; }
+:is(.room, .room *):has(> .round-viewport > .round-backdrop.round-g-spotlight) { color: #fff6d8; }
+:is(.room, .room *):has(> .round-viewport > .round-backdrop:is(.round-g-christmas, .round-g-newyear, .round-g-birthday, .round-g-neon, .round-g-slam, .round-g-beams)) { color: #fff; }
+:is(.room, .room *):has(> .round-viewport > .round-backdrop.round-g-film) { color: #ddd2b9; }
 
 /* The editor's ▶ Play (owner, 16 Dec 2026): the graphic's whole entrance once over the still canvas, then it goes. */
 .canvas-replay { position: absolute; inset: 0; z-index: 8; border-radius: inherit; overflow: hidden; pointer-events: none; animation: canvas-replay 5.5s linear both; }
@@ -310,7 +321,7 @@
 /* The editor's ▶ Play button under the canvas. */
 .editor .scene-editor .scene-stage figure.tv > figcaption .canvas-play-graphic { display: inline-flex; align-items: center; gap: 6px; border-style: solid; }
 
-.room .round-g-swamp .round-board .round-part .round-intro-text { max-width: 66cqi; text-wrap: balance; }
+.room .round-g-swamp .round-board .round-part .round-intro-text { max-width: 52cqi; text-wrap: balance; }
 .room .round-g-swamp .round-board .round-intro-words { filter: brightness(1.25) drop-shadow(0 -.035em .015em #1d130b); }
 .room .round-g-premiere .round-intro-text { background: #261331d9; padding: .18em .62em; }
 /* Word modes share the digit slot, including in the canvas. Leave room for the name and prompt. */

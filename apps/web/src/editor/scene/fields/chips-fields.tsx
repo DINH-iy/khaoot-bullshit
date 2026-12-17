@@ -12,6 +12,7 @@ export function sceneChips(stage: Stage): SceneChip[] {
     ...(stage.kind !== 'challenge' ? ['count' as const] : []),
     ...(scoreChip(stage) ? ['points' as const] : []),
     ...(stage.kind === 'challenge' ? ['judges' as const] : []),
+    ...(stage.kind !== 'challenge' ? ['captains' as const] : []),
   ];
 }
 

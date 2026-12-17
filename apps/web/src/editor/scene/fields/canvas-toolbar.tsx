@@ -217,6 +217,19 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
         actions?.deselect(); actions?.notify(t('removePicture'));
       }}><Icon name="trash-2" size={15} /></button>
     </>;
+  } else if (item === 'captains') {
+    // The captains line: its place, and removed from this scene (its Chips tab brings it back; owner, 16 Dec 2026).
+    tools = <>
+      {reset}
+      <span className="canvas-tool-divider" aria-hidden="true" />
+      <button type="button" className="canvas-tool-remove" aria-label={t('removeCaptains')} title={t('removeCaptains')} onClick={() => {
+        edit(current => {
+          const hidden = (Array.isArray(current['hideChips']) ? current['hideChips'] : []) as string[];
+          return { ...current, hideChips: [...new Set([...hidden, 'captains'])] };
+        }, 'hide-chips');
+        actions?.deselect(); actions?.notify(t('removeCaptains'));
+      }}><Icon name="trash-2" size={15} /></button>
+    </>;
   } else tools = reset;
 
   // Under the toolbar unless it sits low on the screen: then the ⋯ panel opens above it.

@@ -314,7 +314,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
     <ScoreChips chip={sceneScoreChip} /></TextBoxHandles>;
   // The captains line (a captains' round): its words are the game's own text; dragged, it gets its own place (owner, 16 Dec 2026).
   const captainsPlacement = sceneCaptainsPlacement(stage);
-  const captainsShown = questionStage && !moment && gameTeams?.answers === 'captain';
+  const captainsShown = questionStage && !moment && gameTeams?.answers === 'captain' && !hiddenChips.includes('captains');
   const captainsHint = <p className="q-captains-hint canvas-captains-hint"><Icon name="crown" size={16} /><LookContext.Provider value={look}><LookText k="answer.captainsOnly" /></LookContext.Provider></p>;
   const editableCaptains = canvas && !canvas.readOnly && <TextBoxHandles boxKey="captains" label={fields('captainsLine')} className="canvas-captains-box"
     placement={captainsPlacement} lines={undefined} resizeLines={false} resizable={false} rotation={captainsPlacement?.rotation}

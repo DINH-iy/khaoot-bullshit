@@ -644,8 +644,8 @@
 .scene-props .wheel-scene-fields .wheel-entries-head { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 0; }
 .scene-props .wheel-scene-fields .wheel-entries-head span + span { color: var(--ui-text-muted); font-weight: 400; }
 .editor .scene-editor .scene-props .wheel-scene-fields .wheel-test-wide { justify-content: center; width: 100%; min-height: 36px; }
-/* The room's standing wheel (room-extras.css .room-wheel-still): 40% of a 16:9 screen's height is 22.5% of its width; labels and hub as there. */
-.scene-stage .canvas-wheel { width: min(calc(22.5 * var(--cq, 1cqw)), 46%); margin: 1.5cqh auto 0; flex: none; }
+/* The room's standing wheel (room-extras.css .room-wheel-still): 59% of a 16:9 screen's height is about 33% of its width; labels and hub as there. */
+.scene-stage .canvas-wheel { width: min(calc(33.2 * var(--cq, 1cqw)), 60%); margin: 1.5cqh auto 0; flex: none; }
 .scene-stage .canvas-wheel .wheel-frame { width: 100%; }
 .scene-stage .canvas-wheel .wheel-disc { border-width: max(3px, calc(.6 * var(--cq, 1cqw))); box-shadow: none; }
 .scene-stage .canvas-wheel .wheel-pointer { border-left-width: calc(1.2 * var(--cq, 1cqw)); border-right-width: calc(1.2 * var(--cq, 1cqw)); border-top-width: calc(2.2 * var(--cq, 1cqw)); top: -.6cqw; }
@@ -917,10 +917,12 @@
 .scene-props .doodle-editor > .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 4px; border-top: 1px solid var(--ui-border); padding-top: 12px; }
 .editor .scene-props .doodle-editor > .actions button { justify-content: center; min-height: 40px; margin: 0; }
 
-/* Replay the round's animation: a solid button in the screen's top right corner (round scenes have no clock there). */
-.scene-editor .scene-stage figure.tv > .canvas-play-graphic { position: absolute; top: 12px; right: 12px; z-index: 20; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+/* Replay the round's animation: a solid button in the screen's top right corner (round scenes have no clock there), in the
+   Scene editor and in Look & feel's preview (owner, 17 Dec 2026: it was an unstyled bar there). */
+.look-preview figure.tv:has(> .canvas-play-graphic) { position: relative; }
+:is(.scene-editor .scene-stage, .look-preview) figure.tv > .canvas-play-graphic { position: absolute; top: 12px; right: 12px; z-index: 20; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
   border: 1px solid var(--e-border, var(--ui-border-strong)); border-radius: 999px; background: var(--e-panel, var(--ui-panel)); color: var(--e-text, var(--ui-text)); font: 600 .8rem/1 var(--ui-font); box-shadow: 0 4px 14px rgb(0 0 0 / .25); cursor: pointer; }
-.scene-editor .scene-stage figure.tv > .canvas-play-graphic:hover { background: var(--e-hover, var(--ui-hover)); }
+:is(.scene-editor .scene-stage, .look-preview) figure.tv > .canvas-play-graphic:hover { background: var(--e-hover, var(--ui-hover)); }
 
 /* A round graphic part's size: − and + around the size, which can also be typed (owner, 16 Dec 2026). */
 .canvas-scale { display: flex; align-items: center; gap: 6px; }

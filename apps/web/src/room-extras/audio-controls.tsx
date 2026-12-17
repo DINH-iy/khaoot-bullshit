@@ -6,6 +6,7 @@ import { Icon } from '../presentation/icons.js';
 import { uploadLibraryFile } from '../presentation/library-upload.js';
 import { CueLibrary } from './cue-library.js';
 import { CueTrim } from './cue-trim.js';
+import { previewWheelClick, wheelDefaults, wheelLanded } from './wheel-clicks.js';
 import { playEventCue } from './sounds.js';
 
 type RevealSound = typeof RevealSoundSchema.options[number];
@@ -44,11 +45,11 @@ export function MusicTimingFields({ timing, onChange }: { timing: MusicTiming; o
 }
 
 
-export function RoundSoundControls({ value, oldReveal, onChange, disabled, variant, inherit }: {
+export function RoundSoundControls({ value, oldReveal, onChange, disabled, variant, inherit, wheelsOnly }: {
   value?: EventCueSettings | undefined; oldReveal?: RevealSound | undefined;
   onChange: (value: EventCueSettings) => void; disabled?: boolean;
   /** `mixer`: the mixer's Sounds tab (board Mixer_phoneSounds): a drawing and a short name on each row. */
-  variant?: 'mixer';
+  variant?: 'mixer'; wheelsOnly?: boolean;
   /** A scene's own sounds: "Same as the game" first, and the game's choice is what plays for it. */
   inherit?: boolean;
 }) {
@@ -58,7 +59,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
   // sound, with Change (the list) and ▶. A scene's own sounds say “Same as the game · …” where they follow the game.
   const gameCues = useContext(GameCuesContext); const compact = variant === 'mixer';
   const [changing, setChanging] = useState<keyof EventCueSettings>();
-  const cueIcons = { open: 'party-popper', tick: 'timer', end: 'flag', reveal: 'eye', winner: 'trophy', scores: 'drum', finale: 'drum' } as const;
+  const cueIcons = { open: 'party-popper', tick: 'timer', end: 'flag', reveal: 'eye', winner: 'trophy', scores: 'drum', finale: 'drum', wheelClick: 'ferris-wheel', wheelWin: 'trophy' } as const;
   const seq = useTexts('music-timeline');
   const s = useTexts('sounds');
   const media = useTexts('editor-media');
@@ -70,7 +71,13 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<'uploadCueFailed' | 'uploadCueUnsupported' | 'uploadCuePermission'>();
   const options = ['default', 'off', 'percussion', ...BUILTIN_SOUNDS] as const;
-  const fields = [['open', 'openSound'], ['tick', 'tick'], ['end', 'endSound'], ['reveal', 'revealSound'], ['scores', 'scoresSound'], ['finale', 'finaleSound'], ['winner', 'winner']] as const;
+  const wheelFields = [['wheelClick', 'wheelClick'], ['wheelWin', 'wheelWin']] as const;
+  const fields = wheelsOnly ? wheelFields : [['open', 'openSound'], ['tick', 'tick'], ['end', 'endSound'], ['reveal', 'revealSound'], ['scores', 'scoresSound'], ['finale', 'finaleSound'], ['winner', 'winner'], ...(!inherit ? wheelFields : [])] as const;
+  function preview(cue: keyof EventCueSettings, choice: Choice) {
+    if (cue === 'wheelClick') previewWheelClick(choice, folders);
+    else if (cue === 'wheelWin') wheelLanded(choice, folders);
+    else playEventCue(cue, choice, folders);
+  }
   const uploads = new Map(Object.values(value ?? {}).flatMap(sound => typeof sound === 'object' && sound.kind === 'media' ? [[sound.id, sound] as const] : []));
   const folderNames = [...new Set([...Object.keys(folders), ...Object.values(value ?? {}).flatMap(sound => typeof sound === 'object' && sound.kind === 'folder' ? [sound.folder] : [])])]
     .sort((a, b) => a.localeCompare(b));
@@ -91,7 +98,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
   };
   return <div className={`round-sound-fields${compact ? ' is-compact' : ''}`} role="group" aria-labelledby={id}>
     {compact && inherit ? <div className="round-sound-head"><h3 id={id}>{t('sceneSounds')}</h3><span>{own ? t('ownCount', { count: own }) : t('allSame')}</span></div>
-      : <h3 id={id}>{t('roundSounds')}</h3>}
+      : <h3 id={id}>{t(wheelsOnly ? 'wheelSounds' : 'roundSounds')}</h3>}
     <input ref={filePicker} type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac" hidden onChange={event => {
       const file = event.currentTarget.files?.[0];
       const cue = pendingCue.current;
@@ -109,10 +116,11 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
       }).finally(() => setUploading(false));
     }} />
     {fields.map(([cue, label]) => {
-      const selected = value?.[cue] ?? (!inherit && cue === 'reveal' && oldReveal && oldReveal !== 'soft' ? oldReveal : 'default');
+      const wheel = cue === 'wheelClick' || cue === 'wheelWin';
+      const selected = wheel && (!value?.[cue] || value[cue] === 'default') ? wheelDefaults[cue] : value?.[cue] ?? (!inherit && cue === 'reveal' && oldReveal && oldReveal !== 'soft' ? oldReveal : 'default');
       const selectId = `${id}-${cue}`;
       const shown = typeof selected === 'object' ? selected.kind === 'folder' ? `folder:${selected.folder}` : selected.id : selected;
-      const limit = cue === 'tick' ? COUNTDOWN_SOUND_SECONDS : EVENT_CUE_MAX_SECONDS;
+      const limit = cue === 'wheelClick' ? .1 : cue === 'tick' ? COUNTDOWN_SOUND_SECONDS : EVENT_CUE_MAX_SECONDS;
       return <div className="round-sound-field" key={cue}>
         <label htmlFor={compact ? undefined : selectId}>{variant === 'mixer' ? <><span className="round-sound-icon" aria-hidden="true"><Icon name={cueIcons[cue]} size={14} /></span>{mx(`cue.${cue}`)}</> : t(label)}</label>
         {compact && !uploading ? (() => {
@@ -123,9 +131,9 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
             <span className="round-sound-menu-anchor"><button type="button" className="round-sound-change" disabled={disabled} aria-haspopup="menu" aria-expanded={changing === cue}
               aria-label={`${t('change')} · ${mx(`cue.${cue}`)}`} onClick={() => setChanging(changing === cue ? undefined : cue)}>{t('change')}</button>
               {/* The real menu (owner, 15 Dec 2026), not the browser's list: each choice with its own ▶, then the library and an upload. */}
-              {changing === cue && <SoundMenu shown={shown} close={() => setChanging(undefined)} choose={choice => pick(cue, choice)} listen={choice => playEventCue(cue, choice, folders)}
+              {changing === cue && <SoundMenu shown={shown} close={() => setChanging(undefined)} choose={choice => pick(cue, choice)} listen={choice => preview(cue, choice)}
                 groups={[
-                  { items: [{ value: 'default', label: inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : silentByDefault(cue) ? 'off' : 'standard'), play: inherit ? gameCues?.[cue] ?? 'default' : 'default' },
+                  { items: [...(wheel ? [] : [{ value: 'default', label: inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : silentByDefault(cue) ? 'off' : 'standard'), play: inherit ? gameCues?.[cue] ?? 'default' : 'default' } as const]),
                     { value: 'off', label: t('off') }, { value: 'percussion', label: t('percussion'), play: 'percussion' },
                     ...BUILTIN_SOUNDS.map(sound => ({ value: sound, label: s(sound), play: sound }))] },
                   ...(uploads.size ? [{ label: t('customCue'), items: [...uploads.values()].map(sound => ({ value: sound.id, label: sound.label, play: sound })) }] : []),
@@ -133,11 +141,11 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
                 ]} more={[{ value: 'library', label: seq('library'), icon: 'image' }, { value: 'upload', label: t('uploadCue'), icon: 'upload' }]} />}</span>
             <button type="button" className="round-sound-preview" disabled={disabled || plays === 'off' || (silentByDefault(cue) && plays === 'default')}
               aria-label={t('previewSound', { sound: t(label) })} title={t('previewSound', { sound: t(label) })}
-              onClick={() => playEventCue(cue, plays, folders)}><Icon name="play" /></button>
+              onClick={() => preview(cue, plays)}><Icon name="play" /></button>
           </div>; })() : <div className="round-sound-choice">
           <div className="round-sound-picker">
             <select id={selectId} value={shown} disabled={disabled || uploading} onChange={event => pick(cue, event.currentTarget.value)}>
-              <option value="default">{inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : cue === 'open' || cue === 'scores' || cue === 'finale' ? 'off' : 'standard')}</option>
+              {!wheel && <option value="default">{inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : cue === 'open' || cue === 'scores' || cue === 'finale' ? 'off' : 'standard')}</option>}
               <option value="off">{t('off')}</option>
               <option value="percussion">{t('percussion')}</option>
               {BUILTIN_SOUNDS.map(sound => <option value={sound} key={sound}>{s(sound)}</option>)}
@@ -154,7 +162,7 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
           </div>
           <button type="button" className="round-sound-preview" disabled={disabled || uploading || selected === 'off' || (cue === 'open' && selected === 'default')}
             aria-label={t('previewSound', { sound: t(label) })} title={t('previewSound', { sound: t(label) })}
-            onClick={() => playEventCue(cue, selected, folders)}><Icon name="play" /></button>
+            onClick={() => preview(cue, selected)}><Icon name="play" /></button>
         </div>}
         {typeof selected === 'object' && selected.kind === 'media' && <CueTrim key={selected.id} sound={selected} limit={limit}
           disabled={disabled} change={sound => onChange({ ...value, [cue]: sound })} />}

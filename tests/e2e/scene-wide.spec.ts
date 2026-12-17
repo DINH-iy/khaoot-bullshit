@@ -8,11 +8,17 @@ test('desktop scene fits the stage with steps and edited swamp titles', async ({
   await page.goto(`${baseURL}/?host=1#owner=${token}`);
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   for (const scene of [
+    { type: 'info', title: 'Rad van fortuin!', text: 'Wie moet er drinken?', spin: 'Wheel' },
     { type: 'challenge', question: 'Cocktail ronde!\n\nJullie worden beoordeeld op naam, presentatie, smaak en het geheel.', criteria: { Naam: 3, Presentatie: 3, Smaak: 3, Geheel: 3 } },
     { type: 'round', graphic: 'swamp', number: false, name: 'De finale', text: 'Beantwoord de vragen!' },
   ]) {
     const gameId = randomUUID();
-    const text = JSON.stringify({ title: 'Wide ' + gameId.slice(0,8), scenes: [{ id: 'start', ...scene }] });
+    const wheels = scene.type === 'info' ? [{ title: 'Wheel', entries: [
+      'Iedereen drinkt 3 slokken', 'Team dat als laatste staat mag 5 slokken uitdelen',
+      'Host mag 3 shots uitdelen', 'Iedereen die zwart draagt neemt 2 slokken',
+      'Iedereen mag kiezen met iemand die een beurt overslaat', '{player} neemt een shot!',
+    ] }] : undefined;
+    const text = JSON.stringify({ wheels, title: 'Wide ' + gameId.slice(0,8), scenes: [{ id: 'start', ...scene }] });
     expect((await page.request.post(`${baseURL}/api/host/games/import`, {headers: {'x-party-request':'1',origin:baseURL!},data:{gameId,text}})).ok()).toBe(true);
     await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
     const board = page.locator('.scene-stage > .preview > .tv > .tv-screen');
@@ -28,6 +34,14 @@ test('desktop scene fits the stage with steps and edited swamp titles', async ({
           top:r.top, bottom:r.bottom, steps:stage.querySelector('.step-strip')?.getBoundingClientRect().bottom,
           fill:field && getComputedStyle(field).webkitTextFillColor, spacing:field && getComputedStyle(field).letterSpacing};
       });
+      if (scene.type === 'info') {
+        const wheel = board.locator('.canvas-wheel');
+        await expect(wheel).toBeVisible();
+        const rect = await wheel.boundingBox();
+        expect.soft(rect!.y + rect!.height).toBeLessThanOrEqual(result.bottom + 1);
+        const sizes = await wheel.locator('.wheel-label i').evaluateAll(nodes => nodes.map(node => parseFloat(getComputedStyle(node).fontSize)));
+        expect.soft(Math.min(...sizes)).toBeGreaterThan(rect!.width * .03);
+      }
       if (scene.type === 'challenge') {
         const input = board.locator('textarea').first();
         await expect(input).toBeAttached();

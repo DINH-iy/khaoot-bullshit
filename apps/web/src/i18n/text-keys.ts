@@ -206,6 +206,9 @@ export interface TextKeys {
     | "uploadCueUnsupported"
     | "uploadingCue"
     | "volume"
+    | "wheelClick"
+    | "wheelSounds"
+    | "wheelWin"
     | "winner";
   "audio-edit":
     | "aboutSize"
@@ -4617,6 +4620,8 @@ export interface TextKeys {
     | "cue.reveal"
     | "cue.scores"
     | "cue.tick"
+    | "cue.wheelClick"
+    | "cue.wheelWin"
     | "cue.winner"
     | "done"
     | "earlier"
@@ -6062,6 +6067,7 @@ export interface TextKeys {
     | "positionReset"
     | "question"
     | "removeAnswer"
+    | "removeCaptains"
     | "removePicture"
     | "replace"
     | "resetLayout"
@@ -6090,6 +6096,8 @@ export interface TextKeys {
     | "toolbar"
     | "tryHint";
   "scene-chips":
+    | "captains"
+    | "captainsHint"
     | "count"
     | "countHint"
     | "intro"

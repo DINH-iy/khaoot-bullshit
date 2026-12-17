@@ -22,7 +22,7 @@
 .room .bog-digits { overflow: visible; }
 .room .round-g-swamp .round-intro-text { color: #fff3c1; text-shadow: 0 .05em .13em #120901; }
 .room .bog-scene { overflow: hidden; }
-.room .bog-actor { transform: translate(1333px,340px) rotate(-28deg) scale(1.08); }
+.room .bog-actor { transform: translate(1330px,346px) rotate(-28deg) scale(1.08); }
 .room .bog-climbing-body { opacity: 0; }
 .room .bog-approval { translate: -18px 0; }
 .room .bog-head { transform-origin: 402px 262px; }
@@ -91,8 +91,8 @@
   25.4%,45% { opacity: 0; transform: translate(1750px,515px) scale(1.6); }
 
   52% { opacity: 1; transform: translate(1590px,461px) rotate(-12deg) scale(1.56); }
-  64%,73% { transform: translate(1252px,291px) rotate(-27deg) scale(1.64); }
-  83% { transform: translate(1264px,320px) rotate(-24deg) scale(1.48); }
+  64%,73% { transform: translate(1250px,290px) rotate(-24deg) scale(1.36); }
+  83% { transform: translate(1286px,316px) rotate(-26deg) scale(1.23); }
 }
 @keyframes bog-tilt { 0%,20% { rotate: 6deg; } 64% { rotate: 1deg; } 68% { rotate: -7deg; } 81% { rotate: 5deg; } }
 @keyframes bog-reach { 0% { transform: rotate(-32deg); } 25% { transform: rotate(21deg); } 52%,65% { transform: rotate(-9deg) scale(1.38); } }

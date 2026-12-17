@@ -68,8 +68,8 @@ type RoundIntroProps = { round: NonNullable<Stage['round']>; intro: NonNullable<
 
 export function RoundIntro(props: RoundIntroProps) {
   const content = <RoundIntroContent {...props} />;
-  return props.intro.graphic === 'swamp' && (!props.preview || props.replay)
-    ? <SwampOpening>{content}</SwampOpening> : content;
+  return <div className="round-viewport">{props.intro.graphic === 'swamp' && (!props.preview || props.replay)
+    ? <SwampOpening>{content}</SwampOpening> : content}</div>;
 }
 
 function RoundIntroContent({ round, intro, title, text, preview = false, replay = false, sound = replay, editing, volume = 1 }: RoundIntroProps) {
@@ -147,7 +147,7 @@ function NeonParts({ text }: { text: string }) {
 
 /** A Round scene of the author's own design over its graphic's background (Make it my own keeps it): the backdrop only. */
 export function RoundBackdropLayer({ graphic, preview = false }: { graphic: RoundGraphic | undefined; preview?: boolean }) {
-  return <div className={`round-card round-backdrop round-g-${graphic ?? 'beams'}${preview ? ' is-preview' : ''}`} aria-hidden="true"><RoundBackdrop graphic={graphic ?? 'beams'} /></div>;
+  return <div className="round-viewport round-backdrop"><div className={`round-card round-backdrop round-g-${graphic ?? 'beams'}${preview ? ' is-preview' : ''}`} aria-hidden="true"><RoundBackdrop graphic={graphic ?? 'beams'} /></div></div>;
 }
 
 /**

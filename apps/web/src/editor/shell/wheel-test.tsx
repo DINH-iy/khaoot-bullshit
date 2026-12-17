@@ -1,3 +1,6 @@
+import type { GameRoomSettings } from '@party/contracts';
+import { WheelConfetti } from '../../room-extras/wheel-confetti.js';
+import { useSoundSets } from '../../mixer/library-folders.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { buildLook, LookContext, useThemeStyle } from '../../presentation/look.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
@@ -6,8 +9,7 @@ import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import type { Definition } from '../model.js';
 
-/** The disc's angle right now (0–360), also halfway through a turn. */
-const angleOf = (disc: HTMLElement) => { const matrix = new DOMMatrix(getComputedStyle(disc).transform); return ((Math.atan2(matrix.b, matrix.a) * 180) / Math.PI + 360) % 360; };
+import { trackWheelClicks, wheelAngle } from '../../room-extras/wheel-clicks.js';
 
 /**
  * A test spin of a wheel in the editor: the real wheel, in the game's look, landing
@@ -17,26 +19,30 @@ const angleOf = (disc: HTMLElement) => { const matrix = new DOMMatrix(getCompute
 export function WheelTest({ definition, wheel, onClose }: {
   definition: Definition; wheel: { title: string; entries: { label: string }[]; spinSeconds: number; colors?: string[] | undefined }; onClose: () => void;
 }) {
+  const cues = (definition['room'] as GameRoomSettings | undefined)?.eventCues;
+  const folders = useSoundSets();
   const look = buildLook({ themes: [layerOf(definition, { kind: 'game' }).theme] });
   const style = useThemeStyle(look.theme);
   const entries = wheel.entries.map(entry => entry.label);
   const t = useTexts('editor-settings');
   const [result, setResult] = useState<number | null>(null); const [spinning, setSpinning] = useState(false); const [boosts, setBoosts] = useState(0);
+  const stopClicks = useRef<(() => void) | null>(null);
   const box = useRef<HTMLDivElement>(null); const stage = useRef<HTMLDivElement>(null); const turning = useRef<Animation | null>(null); const id = useId();
-  useEffect(() => { const previous = document.activeElement as HTMLElement | null; box.current?.querySelector<HTMLElement>('.actions button.accent')?.focus(); return () => { turning.current?.cancel(); previous?.focus?.(); }; }, []);
+  useEffect(() => { const previous = document.activeElement as HTMLElement | null; box.current?.querySelector<HTMLElement>('.actions button.accent')?.focus(); return () => { stopClicks.current?.(); turning.current?.cancel(); previous?.focus?.(); }; }, []);
   const spin = () => {
     const disc = stage.current?.querySelector<HTMLElement>('.wheel-disc'); if (!disc) return;
     const index = Math.floor(Math.random() * entries.length); const slice = 360 / entries.length;
     const boost = spinning ? boosts + 1 : 0; setBoosts(boost);
     // From where it is now, several turns (more with every boost), ending with the picked slice under the pointer.
-    const from = angleOf(disc); const land = (360 - (index * slice + slice / 2)) % 360;
+    const from = wheelAngle(disc); const land = (360 - (index * slice + slice / 2)) % 360;
     const to = from + 360 * (5 + boost * 3) + ((land - from + 360) % 360);
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    turning.current?.cancel(); setResult(null);
+    stopClicks.current?.(); turning.current?.cancel(); setResult(null);
     if (still || typeof disc.animate !== 'function') { disc.style.transform = `rotate(${land}deg)`; setResult(index); return; }
     disc.style.transform = `rotate(${land}deg)`;
     // A boost starts fast from the current angle, so the wheel speeds up and keeps going.
     const animation = disc.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: wheel.spinSeconds * 1000 * (1 + boost * .4), easing: 'cubic-bezier(.15, .75, .2, 1)' });
+    stopClicks.current = trackWheelClicks(disc, entries.length, animation, { cues, folders });
     turning.current = animation; setSpinning(true);
     animation.onfinish = () => { if (turning.current === animation) { setSpinning(false); setBoosts(0); setResult(index); } };
   };
@@ -51,8 +57,9 @@ export function WheelTest({ definition, wheel, onClose }: {
         </div>
         <div ref={stage} className="wheel-test-stage">
           {/* Clicking the wheel itself does what the Spin button does (that button is the keyboard's way); while it turns, a boost. */}
+          {result !== null && <WheelConfetti />}
           <div className={`wheel-hit${spinning ? ' turning' : ''}`} title={t(spinning ? 'clickBoost' : 'clickTurn')} onClick={spin}>
-            <WheelDisc entries={entries} index={0} seconds={wheel.spinSeconds} spinKey="test" colors={wheel.colors} still /></div>
+            <WheelDisc winner={result ?? undefined} entries={entries} index={result ?? 0} seconds={wheel.spinSeconds} spinKey="test" colors={wheel.colors} still /></div>
         </div>
         <div className="actions">
           <p className={`wheel-test-result${result !== null ? ' shown' : ''}`} role="status">{status}</p>

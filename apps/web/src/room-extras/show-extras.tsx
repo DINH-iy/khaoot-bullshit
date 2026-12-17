@@ -1,5 +1,7 @@
+import { WheelConfetti } from './wheel-confetti.js';
+import { trackWheelClicks, wheelLanded, type WheelAudio } from './wheel-clicks.js';
 import { densePlace, podiumOrder, podiumSteps } from '../presentation/podium.js';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RoomSnapshot, TextKey } from '@party/contracts';
 import { contrast, sceneMediaUrl, TEXT_DEFAULTS } from '@party/contracts';
 import { BreakArt } from './break-art.js';
@@ -39,7 +41,7 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
  * until the host closes the wheel (or moves on); then it stays small in a
  * corner ("Now: …") until the next spin.
  */
-export function WheelOverlay({ wheel, offset, phone = false }: { wheel: View['wheel']; offset: number; phone?: boolean }) {
+export function WheelOverlay({ wheel, offset, clicks, cues, folders, phone = false }: WheelAudio & { wheel: View['wheel']; offset: number; clicks: boolean; phone?: boolean }) {
   const spin = wheel.spin?.closed ? null : wheel.spin; const [now, setNow] = useState(() => Date.now() + offset);
   const spunAt = spin ? Date.parse(spin.spunAt) : 0; const landsAt = spin ? spunAt + spin.seconds * 1000 : 0;
   useEffect(() => {
@@ -47,50 +49,118 @@ export function WheelOverlay({ wheel, offset, phone = false }: { wheel: View['wh
     // Ticks only until the wheel has landed: after that nothing changes until the host closes it.
     const timer = setInterval(() => { const at = Date.now() + offset; setNow(at); if (at >= landsAt) clearInterval(timer); }, 250); return () => clearInterval(timer);
   }, [spin?.spunAt, offset]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The host clock controls the reveal. Rejoining a completed spin stays quiet.
+  const [celebrated, setCelebrated] = useState<number>();
+  const pending = useRef<number | null>(null);
+  useEffect(() => {
+    if (pending.current === spunAt && now >= landsAt) {
+      setCelebrated(spunAt);
+      if (clicks && !phone) wheelLanded(cues?.wheelWin, folders);
+    }
+    pending.current = spin && now < landsAt ? spunAt : null;
+  }, [spunAt, landsAt, now, clicks, phone, spin, cues, folders]);
   if (!spin || now < spunAt - 2000) return null;
   const done = now >= landsAt;
   // The shared screen (board RTv_wheel): the wheel on the left, what it says on the right. A phone (RPhone_wheel) shows the
   // result only: the wheel turns on the big screen.
   return <div className={`wheel-overlay${phone ? ' on-phone' : ''}`} role="status" aria-label={done ? `${spin.title}: ${spin.label}` : spin.title}>
+    {done && celebrated === spunAt && <WheelConfetti key={spunAt} />}
     <p className="wheel-title">{spin.title}</p>
     {phone ? <span className="wheel-glyph" aria-hidden="true"><Icon name="ferris-wheel" size={96} /></span>
-      : <WheelDisc entries={spin.entries} index={spin.index} seconds={spin.seconds} spinKey={spin.spunAt} colors={spin.colors} />}
+      : <WheelDisc cues={cues} folders={folders} announce={false} clicks={clicks} winner={done ? spin.index : undefined} entries={spin.entries} index={spin.index} seconds={spin.seconds} spinKey={spin.spunAt} colors={spin.colors} />}
     <div className="wheel-says">{!phone && <span className="wheel-says-label">{translate('room', 'wheelSays')}</span>}
       <p className={`wheel-result${done ? ' shown' : ''}`}>{done ? spin.label : '…'}</p>
       {done && <span className="wheel-says-sub">{translate('room', phone ? 'wheelLanded' : 'wheelStays')}</span>}</div>
   </div>;
 }
-/** Where a wheel label starts (past the hub) and ends (before the rim), in % of the wheel's width from its centre. */
-const LABEL_FROM = 9; const LABEL_TO = 45;
-/**
- * A label's font size in % of the wheel's width (owner, 14 Dec 2026: set like other spin wheels): one line from the hub
- * out to the rim, as big as its slice allows near the hub and its length allows along the radius; a very long label
- * ends in “…”.
- */
-const labelSize = (label: string, count: number) => {
-  const along = (LABEL_TO - LABEL_FROM) / (.58 * Math.max(label.length, 1));
-  const across = (2 * Math.PI * (LABEL_FROM + 12)) / count * .62;
-  return Math.round(Math.max(1.6, Math.min(along, across, 6)) * 100) / 100;
-};
+// Work in percentages of the diameter so the layout scales with the wheel.
+// A taller block needs to start farther from the hub to clear the wedge edges.
+function fitWheelLabels(disc: HTMLElement, count: number) {
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return;
+  const slope = count > 2 ? Math.tan(Math.PI / count) : Infinity;
+  for (const label of disc.querySelectorAll<HTMLElement>('.wheel-label i')) {
+    const style = getComputedStyle(label);
+    context.font = `${style.fontWeight} 100px ${style.fontFamily}`;
+    const space = context.measureText(' ').width / 100;
+    const words = (label.textContent ?? '').trim().split(/\s+/).map(word => context.measureText(word).width / 100);
+    const minimum = Math.min(3.2, 45 * slope);
+    // Try the largest type first. The outer corners must fit inside the rim.
+    search: for (let step = 76; step >= 0; step--) {
+      const size = Math.max(minimum, step / 10);
+      let best = 0;
+      for (let lines = 1; lines <= 5; lines++) {
+        const halfHeight = size * lines * .55;
+        const inner = Math.max(10, (halfHeight + .35) / slope);
+        const width = Math.sqrt(46 * 46 - halfHeight * halfHeight) - inner;
+        if (width <= 0) break;
+        const capacity = width / size * .96;
+        let used = 0, rows = 1;
+        for (const word of words) {
+          if (word > capacity) { rows = Infinity; break; }
+          if (used && used + space + word > capacity) { rows++; used = 0; }
+          used += (used ? space : 0) + word;
+        }
+        // If a very long entry cannot fit, clamp it at a readable size.
+        if (rows > lines && (size > minimum || capacity * lines <= best)) continue;
+        best = capacity * lines;
+        label.style.fontSize = size + 'cqw';
+        label.style.left = 50 + inner + '%';
+        label.style.width = width + '%';
+        label.style.webkitLineClamp = String(lines);
+        if (rows <= lines) break search;
+      }
+      if (size === minimum) break;
+    }
+  }
+}
 /**
  * The wheel itself: one slice per entry in the wheel's own colours (or the game's answer
  * colours), each label in black or white, whichever reads better on its slice. A new
  * `spinKey` spins it again for `seconds`, ending with entry `index` under the pointer.
  * Used in the room and for the editor's test spin.
  */
-export function WheelDisc({ entries, index, seconds, spinKey, colors, still = false }: { entries: string[]; index: number; seconds: number; spinKey: string; colors?: string[] | undefined; still?: boolean }) {
+export function WheelDisc({ entries, index, winner, seconds, spinKey, colors, cues, folders, clicks = true, announce = true, still = false }: WheelAudio & { entries: string[]; index: number; winner?: number | undefined; seconds: number; spinKey: string; colors?: string[] | undefined; still?: boolean; announce?: boolean; clicks?: boolean }) {
   const { theme } = useLook();
   const palette = colors?.length ? colors : theme.colors.answers;
   const count = entries.length; const slice = 360 / count;
   // Several full turns, ending with the picked slice under the pointer at the top.
   const turn = 360 * 6 - (index * slice + slice / 2);
+  const disc = useRef<HTMLDivElement>(null);
+  const labels = JSON.stringify(entries);
+  const audio = useRef<WheelAudio>({});
+  audio.current = { cues, folders };
+  const soundKey = JSON.stringify([cues?.wheelClick, cues?.wheelWin]);
+  useLayoutEffect(() => {
+    const element = disc.current;
+    if (!element) return;
+    const fit = () => fitWheelLabels(element, count);
+    fit();
+    document.fonts?.addEventListener('loadingdone', fit);
+    return () => document.fonts?.removeEventListener('loadingdone', fit);
+  }, [labels, count, spinKey]);
+  useEffect(() => {
+    const element = disc.current;
+    if (!element || still) return;
+    const animation = element.getAnimations?.().find(item => 'animationName' in item && item.animationName === 'wheel-turn');
+    return animation ? trackWheelClicks(element, count, animation, clicks ? audio.current : { cues: { wheelClick: 'off' } }, clicks && announce) : undefined;
+  }, [still, clicks, announce, soundKey, count, spinKey, seconds, index]);
   const fill = (at: number) => palette[at % palette.length]!;
   const ink = (at: number) => contrast('#000000', fill(at)) >= contrast('#ffffff', fill(at)) ? '#1a1a1a' : '#ffffff';
   const gradient = `conic-gradient(${entries.map((_, at) => `${fill(at)} ${at * slice}deg ${(at + 1) * slice}deg`).join(', ')})`;
   return <div className="wheel-frame"><span className="wheel-pointer" aria-hidden="true" />
-    <div className="wheel-disc" key={spinKey} style={{ background: gradient, '--turn': `${turn}deg`, '--spin-time': `${seconds}s`, ...(still ? { animation: 'none', transform: 'none' } : {}) } as React.CSSProperties} aria-hidden="true">
-      {/* Each label lies on the middle line of its slice and reads from the hub out to the rim. */}
-      {entries.map((label, at) => <span key={at} className="wheel-label" style={{ transform: `rotate(${at * slice + slice / 2 - 90}deg)`, '--label-size': `${labelSize(label, count)}cqw` } as React.CSSProperties}><i style={{ color: ink(at) }}>{label}</i></span>)}
+    <div ref={disc} className="wheel-disc" key={spinKey} style={{ background: gradient, '--turn': `${turn}deg`, '--spin-time': `${seconds}s`, ...(still ? { animation: 'none', transform: 'none' } : {}) } as React.CSSProperties} aria-hidden="true">
+      {winner !== undefined && <span className="wheel-light" style={{
+        transform: `rotate(${winner * slice}deg)`, '--slice': `${slice}deg`, '--winner': fill(winner),
+      } as React.CSSProperties} />}
+      {entries.map((label, at) => {
+        const angle = at * slice + slice / 2 - 90;
+        const restingAngle = angle + (winner === undefined ? 0 : turn);
+        const flip = Math.cos(restingAngle * Math.PI / 180) < -1e-6;
+        return <span key={at} className="wheel-label" data-winner={at === winner || undefined} style={{ transform: `rotate(${angle}deg)` }}>
+          <i style={{ color: ink(at), transform: flip ? 'rotate(180deg)' : undefined }}>{label}</i>
+        </span>;
+      })}
       <span className="wheel-hub" aria-hidden="true" />
     </div></div>;
 }

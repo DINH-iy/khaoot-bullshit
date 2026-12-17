@@ -1,3 +1,6 @@
+import type { GameRoomSettings } from '@party/contracts';
+import { WheelConfetti } from '../../room-extras/wheel-confetti.js';
+import { useSoundSets } from '../../mixer/library-folders.js';
 import { useEffect, useState } from 'react';
 import { emptyDrawing, InputSchema, VotingModeSchema, voteChoices, type SubmissionValue, type ScenePrimaryTextPlacement, type TimerStyle } from '@party/contracts';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
@@ -29,7 +32,7 @@ export function ScenePractice({ definition, stage, options, timerPlacement, time
   const wheelKey = (stage['spin'] as { wheel?: string } | undefined)?.wheel;
   const wheel = (definition['wheels'] as Wheel[] | undefined)?.find(entry => entry.key === wheelKey);
 
-  if (wheel?.entries.length) return <WheelPractice wheel={wheel} />;
+  if (wheel?.entries.length) return <WheelPractice definition={definition} wheel={wheel} />;
   if (isDrawScene(stage) || isSharedDraw(stage)) return options.length ? <DrawPractice options={options} /> : null;
   if (!translated && !['vote', 'teams', 'duel', 'challenge'].includes(stage.kind) && typeof stage.durationMs !== 'number') return null;
   return <div className="scene-practice">
@@ -129,7 +132,10 @@ function RoundPractice({ stage, input, attempt, timerPlacement, timerStyle }: { 
   </Countdown>;
 }
 
-function WheelPractice({ wheel }: { wheel: Wheel }) {
+function WheelPractice({ wheel, definition }: { wheel: Wheel; definition: Definition }) {
+  const cues = (definition['room'] as GameRoomSettings | undefined)?.eventCues;
+  const folders = useSoundSets();
+
   const t = useTexts('editor-settings');
   const [spin, setSpin] = useState<{ id: string; index: number; done: boolean }>();
   useEffect(() => {
@@ -139,7 +145,8 @@ function WheelPractice({ wheel }: { wheel: Wheel }) {
   }, [spin, wheel.spinSeconds]);
   const turning = spin !== undefined && !spin.done;
   return <div className="scene-practice practice-wheel">
-    <WheelDisc entries={wheel.entries.map(entry => entry.label)} index={spin?.index ?? 0} seconds={wheel.spinSeconds}
+    {spin?.done && <WheelConfetti />}
+    <WheelDisc winner={spin?.done ? spin.index : undefined} cues={cues} folders={folders} entries={wheel.entries.map(entry => entry.label)} index={spin?.index ?? 0} seconds={wheel.spinSeconds}
       spinKey={spin?.id ?? 'still'} colors={wheel.colors} still={!spin} />
     <button type="button" disabled={turning} onClick={() => setSpin({ id: String(Date.now()),
       index: Math.floor(Math.random() * wheel.entries.length), done: matchMedia('(prefers-reduced-motion: reduce)').matches })}>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AWARD_RULES as RULES, AWARD_SECONDS, FINALE_STATS, resolveTheme, sceneMediaUrl, TEXT_DEFAULTS, type AwardRule, type FinaleLook, type FinaleStat, type TextKey } from '@party/contracts';
+import { RoundSoundControls } from '../../room-extras/audio-controls.js';
+import { type GameRoomSettings, AWARD_RULES as RULES, AWARD_SECONDS, FINALE_STATS, resolveTheme, sceneMediaUrl, TEXT_DEFAULTS, type AwardRule, type FinaleLook, type FinaleStat, type TextKey } from '@party/contracts';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { Segmented } from '../controls/segmented.js';
 import { layerOf } from '../look/layer.js';
@@ -22,6 +23,7 @@ const withWheels = (definition: Definition, wheels: Wheel[]): Definition => { co
 
 /** Wheels of fortune for this game: entries, whether a picked entry leaves the wheel, and how long it spins. */
 export function WheelSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
+  const room = definition['room'] as GameRoomSettings | undefined;
   const wheels = wheelsOf(definition); const t = useTexts('editor-settings');
   const [chosen, setChosen] = useState<string | undefined>(wheels[0]?.key);
   const wheel = wheels.find(entry => entry.key === chosen) ?? wheels[0];
@@ -44,6 +46,9 @@ export function WheelSettings({ definition, onChange, problems = [] }: { definit
         <button type="button" className="wheels-add" disabled={wheels.length >= 10} title={t('addWheel')} onClick={add}><Icon name="plus" size={14} />{t('wheelPlus')}</button>
       </div>
       {wheel && <div className="wheels-detail" key={wheel.key}>
+        <RoundSoundControls wheelsOnly value={room?.eventCues} onChange={eventCues => onChange({
+          ...definition, room: { ...room, eventCues },
+        }, 'room')} />
         <WheelFields definition={definition} wheel={wheel} set={(change, field) => set(wheel.key, change, field)} onRemove={() => remove(wheel.key)} />
       </div>}
     </div>

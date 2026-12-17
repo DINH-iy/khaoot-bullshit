@@ -1,0 +1,15 @@
+.wheel-test-stage, .practice-wheel { position: relative; }
+.wheel-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; z-index: 3; }
+.wheel-confetti i {
+  position: absolute; top: 85%; width: clamp(5px, .75cqw, 16px); aspect-ratio: .55;
+  animation: peg-burst var(--flight) ease-out both, peg-fall var(--flight) linear both;
+}
+@keyframes peg-burst {
+  to { translate: var(--dx) 0; }
+}
+@keyframes peg-fall {
+  0% { transform: translateY(0) rotate(0deg); animation-timing-function: ease-out; }
+  40% { transform: translateY(var(--dy)) rotate(calc(var(--twist) * .4)); animation-timing-function: ease-in; }
+  100% { transform: translateY(20cqh) rotate(var(--twist)); }
+}
+@media (prefers-reduced-motion: reduce) { .wheel-confetti { display: none; } }

@@ -54,6 +54,7 @@ test('each round graphic plays on the shared screen and is picked in the editor'
   await pick.getByRole('button', { name: /^Beams/ }).click();
   await expect(host.locator('.tv-screen .round-intro.round-g-beams').first()).toBeVisible();
 
+  await expect(host.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
   const draft = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
@@ -77,6 +78,11 @@ test('each round graphic plays on the shared screen and is picked in the editor'
         await expect(intro.locator('.bog-digits')).toHaveAttribute('aria-label', String(index + 1));
       }
       else await expect(intro.locator('.round-card-number')).toHaveText(String(index + 1));
+      for (const [width, height] of [[600, 810], [1680, 720], [1280, 720]] as const) {
+        await screen.setViewportSize({ width, height });
+        const bounds = await intro.boundingBox();
+        expect(Math.abs(bounds!.width - bounds!.height * 16 / 9)).toBeLessThan(2);
+      }
       if (shots) for (const at of [0, 1, 2]) { await screen.screenshot({ path: `${shots}/${graphic}-mid${at}.png` }); await screen.waitForTimeout(250); }
       await screen.waitForTimeout(3600);
       if (shots) await screen.screenshot({ path: `${shots}/${graphic}-rest.png` });

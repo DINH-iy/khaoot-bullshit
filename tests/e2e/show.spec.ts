@@ -26,12 +26,29 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await page.getByRole('button', { name: 'Game menu' }).click(); await page.getByRole('menuitem', { name: 'Game settings' }).click();
   await page.locator('.game-settings-panel').getByRole('tab', { name: 'Wheels' }).click();
   await expect(page.getByLabel('Entry 1 of Forfeits', { exact: true })).toHaveValue('Sing a song');
+  const wheelSounds = page.getByRole('group', { name: 'Sounds for all wheels' });
+  await expect(wheelSounds.getByLabel('Wheel click', { exact: true })).toHaveValue('percussion');
+  await expect(wheelSounds.getByLabel('Wheel win', { exact: true })).toHaveValue('off');
+  await wheelSounds.getByLabel('Wheel win', { exact: true }).selectOption('ding');
   // A test spin shows the real wheel in the game's look and lands on one of its entries; nothing is saved.
   await page.locator('.game-settings-panel').getByRole('button', { name: 'Test spin…' }).click();
   const spinTest = page.getByRole('dialog', { name: 'Test spin: Forfeits' });
   await expect(spinTest.locator('.wheel-label')).toHaveCount(3);
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if (this.matches('.wheel-pointer')) performance.mark('pointer-bounce');
+      return animate.call(this, frames, options);
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.context instanceof AudioContext && this.buffer && Math.abs(this.buffer.duration - .1) < .001) performance.mark('wheel-click');
+      return start.apply(this, args);
+    };
+  });
   await spinTest.getByRole('button', { name: 'Spin' }).click();
   await expect(spinTest.getByRole('status')).toHaveText(/^(Sing a song|Tell a joke|Do a dance)$/, { timeout: 8000 });
+  expect(await page.evaluate(() => performance.getEntriesByName('wheel-click').length)).toBe(0);
   // Clicking the wheel turns it; clicking again while it turns gives it a boost; it still lands on an entry.
   // (With motion allowed: for less motion the wheel stops at once, as above.)
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -39,7 +56,13 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await expect(spinTest.getByRole('button', { name: 'Boost' })).toBeVisible();
   await spinTest.locator('.wheel-hit').click();
   await expect(spinTest.getByRole('status')).toHaveText('Boost…');
+  await expect(spinTest.locator('.wheel-light')).toHaveCount(0);
   await expect(spinTest.getByRole('status')).toHaveText(/^(Sing a song|Tell a joke|Do a dance)$/, { timeout: 15000 });
+  const clicks = await page.evaluate(() => performance.getEntriesByName('wheel-click').map(mark => mark.startTime));
+  expect(clicks.length).toBeGreaterThan(5);
+  expect(await page.evaluate(() => performance.getEntriesByName('pointer-bounce').length)).toBeGreaterThanOrEqual(clicks.length);
+  await expect(spinTest.locator('.wheel-label[data-winner]')).toHaveText(await spinTest.getByRole('status').innerText());
+  expect(clicks.at(-1)! - clicks.at(-3)!).toBeGreaterThan(clicks[3]! - clicks[1]!);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect((await new AxeBuilder({ page }).include('.wheel-test').analyze()).violations).toEqual([]);
   await spinTest.getByRole('button', { name: 'Close' }).click();
@@ -63,9 +86,29 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await phone.getByLabel('Your name').fill('Wim'); await phone.getByRole('button', { name: 'Join', exact: true }).click();
   await page.getByRole('button', { name: 'Start the game' }).click();
 
+  const roomId = new URL(page.url()).searchParams.get('room');
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const display = (await (await page.request.post(`${baseURL}/api/rooms/${roomId}/display`, { headers, data: {} })).json()).data.token;
+  const screen = await browser.newPage({ reducedMotion: 'no-preference' });
+  await screen.goto(`${baseURL}/?room=${roomId}&display=1#access=${display}`);
+  await screen.locator('.room-display').first().waitFor();
+  await screen.mouse.click(12, 12);
+  await screen.evaluate(() => {
+    const set = AudioParam.prototype.setValueAtTime;
+    AudioParam.prototype.setValueAtTime = function (value, time) {
+      if (value === 1318.51) performance.mark('wheel-ding');
+      return set.call(this, value, time);
+    };
+  });
   // The host spins: every screen shows the wheel, then the result stays as a small note.
   await page.getByRole('button', { name: 'Spin the wheel' }).click();
   await expect(phone.getByRole('status', { name: /^Forfeits: (Sing a song|Tell a joke|Do a dance)$/ })).toBeVisible({ timeout: 8000 });
+  await expect(screen.locator('.wheel-result.shown')).toBeVisible();
+  await expect(screen.locator('.wheel-light')).toBeVisible();
+  await expect(screen.locator('.wheel-label[data-winner]')).toHaveText(await screen.locator('.wheel-result.shown').innerText());
+  await expect(screen.locator('.wheel-confetti i').first()).toBeAttached();
+  await expect.poll(() => screen.evaluate(() => performance.getEntriesByName('wheel-ding').length)).toBe(1);
+  await screen.close();
   await expect(phone.locator('.wheel-badge')).toContainText(/Now: (Sing a song|Tell a joke|Do a dance)/);
   // The wheel stays on every screen until the host closes it; the result stays as the note.
   await page.getByRole('button', { name: 'Close the wheel' }).click();

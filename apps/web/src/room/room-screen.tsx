@@ -90,7 +90,7 @@ import { previewEditorId } from '../navigation.js';
 import { answerFit } from './answer-fit.js';
 import { Mark } from '../presentation/mark-icons.js';
 import { LobbySeats } from './lobby-seats.js';
-import { AnswerInScreen, AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCard, ChallengeClock, ScoreChips, TeamBanner, isAuthoredSlide, isQuestionStage, progressKey, progressText, QuestionHead, questionLabel, SavedBar, ScreenHead, roundText, withRound } from './question-stage.js';
+import { AnswerInScreen, hidesChip, AnsweredSeats, bettingDuel, CaptainChoosing, captainRound, ChallengeCard, ChallengeClock, ScoreChips, TeamBanner, isAuthoredSlide, isQuestionStage, progressKey, progressText, QuestionHead, questionLabel, SavedBar, ScreenHead, roundText, withRound } from './question-stage.js';
 import { pointsReveal, quizReveal } from './reveal-stage.js';
 import { HostRoom } from './host/host-room.js';
 import { canSkip, hostPrimaryStep, showsOnly } from './host/primary-step.js';
@@ -524,7 +524,7 @@ export function RoomScreen() {
   const memberSaved = memberOfCaptain && myTeam ? translate('social', captainPick ? 'captainAnswered' : 'captainAnsweredPlain', { name: teamCaptain?.displayName ?? '…', answer: captainPick ?? '', team: myTeam.name }) : null; const boardScreen = screenLike && question ? question : null;
   // The shared screen's line in a captains' round (the host can turn it off in the room settings).
   // Its words are a game text (Look & feel › Texts); moved on the canvas, it sits where the author put it (owner, 16 Dec 2026).
-  const captainsShown = boardScreen && stage && captainRound(stage) && state?.settings.captainsHint !== false;
+  const captainsShown = boardScreen && stage && captainRound(stage) && state?.settings.captainsHint !== false && !hidesChip(stage, 'captains');
   const captainsHint = <p className="q-captains-hint"><Icon name="crown" size={16} />{look.text('answer.captainsOnly')}</p>;
   const captainsLine = captainsShown && !stage.captainsPlacement ? captainsHint : null;
   // Save on tap (a room setting): a tapped choice is saved at once and can be changed while the round is open.
@@ -968,7 +968,7 @@ export function RoomScreen() {
         onCancel={() => setEditingLook(false)} onSave={next => { rememberLook(next); command('player.look', { look: next }); setEditingLook(false); }}
         // Unless the host wants players to confirm, every choice is used at once, and the game starting finishes the look.
         confirm={state.settings.confirmLooks} onApply={next => { rememberLook(next); command('player.look', { look: next }); }} finishSignal={state.view.status === 'LOBBY' ? 0 : 1} /></div>}
-      {state && !hostLayout && <WheelOverlay wheel={state.view.wheel} offset={room.clockOffset} phone={role === 'player'} />}
+      {state && !hostLayout && <WheelOverlay cues={state.settings.eventCues} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && (role === 'display' || (role === 'host' && !state.displayConnected))} phone={role === 'player'} />}
       {state && role === 'display' && <WheelBadge wheel={state.view.wheel} />}
       {/* The music plays where sound plays: the shared screen, or the host's screen without one. Switched off, it stays
           and pauses, so it fades out instead of stopping dead (owner, 13 Dec 2026). */}
@@ -993,7 +993,7 @@ export function RoomScreen() {
   </>;
   // What the shared screen shows over its stage, drawn inside the host's frame too.
   const screenOverlays = state && <>
-    <WheelOverlay wheel={state.view.wheel} offset={room.clockOffset} phone={false} />
+    <WheelOverlay cues={state.settings.eventCues} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && !state.displayConnected} phone={false} />
     <WheelBadge wheel={state.view.wheel} />
     {state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
     <TeamCelebrationShow state={state} playsSound={!state.displayConnected} />
