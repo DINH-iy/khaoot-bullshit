@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MediaLibrarySchema, sceneMediaUrl, type GameMusic, type GameRoomSettings, type SceneMusic } from '@party/contracts';
 import { roomApi } from '../../../room/api.js';
-import { isRoundScene, type Definition, type Stage } from '../../model.js';
+import { isRoundScene, isWheelScene, type Definition, type Stage } from '../../model.js';
 import type { RoundGraphic } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 const t = (key: TextKeyOf<'editor-media'>, values?: Record<string, string | number>) => translate('editor-media', key, values);
@@ -107,7 +107,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
       moments={sceneMoments(countdown, stage.durationMs === undefined || stage.durationMs === null ? null : stage.durationMs / 1000)}
       footNote={mx('editorNote')} footNoteShort={mx('editorNoteShort')} apply="done" onApply={next => { set(next); setMixing(false); }} onReset={() => undefined} onClose={() => setMixing(false)}
       gameCues={gameMomentCues((definition['room'] as GameRoomSettings | undefined)?.eventCues, (definition['room'] as GameRoomSettings | undefined)?.revealSound)}
-      entrance={entrance}
+      entrance={entrance} wheel={isWheelScene(stage)}
       sounds={(cues, change) => <RoundSoundControls variant="mixer" inherit value={cues} onChange={change} />} />}
     <div className="sm-modes" role="group" aria-labelledby="sm-plays">
       <h3 id="sm-plays" className="sm-label">{sm('plays')}</h3>
@@ -116,7 +116,8 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
     </div>
     {info && <div className="sm-info"><strong>{info[0]}</strong><span>{info[1]}</span>
       {/* The round graphic's entrance: the playlist dips under it unless the mixer changes that (owner, 16 Dec 2026). */}
-      {mode === 'keep' && entrance && !music.mix && <span>{sm(entrance.kind === 'song' ? 'entranceSong' : 'entranceEffects', { graphic: entrance.name })}</span>}</div>}
+      {mode === 'keep' && entrance && !music.mix && <span>{sm(entrance.kind === 'song' ? 'entranceSong' : 'entranceEffects', { graphic: entrance.name })}</span>}
+      {mode === 'keep' && !entrance && isWheelScene(stage) && !music.mix && <span>{sm('wheelQuieter')}</span>}</div>}
     {own && <div className="music-own">
       <div className="music-own-row">
         <span className={`music-own-art${own.folder ? ' is-set' : ''}`} aria-hidden="true"><PresentationIcon name={own.folder ? 'shuffle' : 'music'} size={20} /></span>

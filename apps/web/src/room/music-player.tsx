@@ -26,8 +26,10 @@ export function effectiveMusicTransport({ settings, view }: RoomSnapshot) {
   return settings.musicTransport ?? (view.status === 'LOBBY' && settings.lobbyMusicAutoplay === false ? lobbyPaused : undefined);
 }
 
-export function MusicPlayer({ music, volume, override, stage, questionVisible, offset, transport, onProgress, entrance }: {
+export function MusicPlayer({ music, volume, override, stage, questionVisible, offset, transport, onProgress, entrance, wheel = false }: {
   music: PublicMusic; volume: number; override: MusicMix | null | undefined;
+  /** The scene spins a wheel of fortune: unless the scene or the host mixed it, the playlist plays quieter (owner, 17 Dec 2026). */
+  wheel?: boolean;
   /** A Round scene's entrance playing on this screen (its graphic; `replay` counts the host's replays). */
   entrance?: { graphic: RoundGraphic | 'beams'; replay: number } | undefined;
   stage: Stage; questionVisible: boolean; offset: number; transport: RoomMusicTransport | undefined;
@@ -62,7 +64,9 @@ export function MusicPlayer({ music, volume, override, stage, questionVisible, o
   const sceneSong = own && songStarted && !songEnded && !clipFinished ? own : null;
   // A Round scene's entrance: unless the scene or the host mixed it, the playlist dips under it (round-entrance-audio.ts).
   const entranceDefault = entrance && music.scene.mode === 'keep' && !override && !music.scene.mix ? entranceMix(entrance.graphic) : undefined;
-  const mix = override ?? music.scene.mix ?? entranceDefault;
+  // A wheel scene: the playlist steps back as under *Quieter*, so the spin's clicks and its landing sound stand out.
+  const wheelDefault = wheel && music.scene.mode === 'keep' && !override && !music.scene.mix ? musicMixDefaults('quiet') : undefined;
+  const mix = override ?? music.scene.mix ?? entranceDefault ?? wheelDefault;
   const chosen = mix ?? musicMixDefaults(music.scene.mode);
   // The mixer's Mute is kept with the scene: a muted track is silent in the room (Solo is only for listening).
   const levels = { ...chosen, background: chosen.backgroundMuted ? 0 : chosen.background, scene: chosen.sceneMuted ? 0 : chosen.scene };

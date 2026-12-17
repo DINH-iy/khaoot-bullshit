@@ -6191,7 +6191,8 @@ export interface TextKeys {
     | "stopSub"
     | "stopText"
     | "stopTitle"
-    | "thisSong";
+    | "thisSong"
+    | "wheelQuieter";
   "scene-panel":
     | "addCaption"
     | "addChallengeMedia"

@@ -1,6 +1,6 @@
 import { GameCuesContext } from '../room-extras/audio-controls.js';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { sceneMediaUrl, SOUND_CLIPS_MAX, SOUND_TRACKS_MAX, type EventCueChoice, type EventCueSettings, type MusicMix, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
+import { musicMixDefaults, sceneMediaUrl, SOUND_CLIPS_MAX, SOUND_TRACKS_MAX, type EventCueChoice, type EventCueSettings, type MusicMix, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { Dialog } from '../ui/dialog.js';
 import { usePhone } from '../ui/use-phone.js';
@@ -56,7 +56,7 @@ const toneOf = (lane: LaneKey) => lane === 'background' ? TONES[0] : lane === 's
  * split, join and move; the scene's moments as markers; the round sounds in their own tab. It edits a copy of the
  * scene's music and hands it back on Apply (the room) or Done (the editor).
  */
-export function Mixer({ title, sub, music: initial, playlist, playlistName, name, moments, footNote, footNoteShort, apply, onApply, onReset, onClose, sounds, gameCues, startTab = 'tracks', busy, error, variant = 'scene', entrance }: {
+export function Mixer({ title, sub, music: initial, playlist, playlistName, name, moments, footNote, footNoteShort, apply, onApply, onReset, onClose, sounds, gameCues, startTab = 'tracks', busy, error, variant = 'scene', entrance, wheel = false }: {
   /** `playlist`: the game playlist itself (Game settings → Music): its songs are the one track, without scene moments or sound tracks. */
   variant?: 'scene' | 'playlist';
   title?: string; sub: string; music: SceneMusic; playlist: readonly Song[]; playlistName?: string;
@@ -70,6 +70,8 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   /** A Round scene's entrance (its graphic's name, a song or sound effects, its length) and the mix it gives the scene
    *  while the scene has none of its own: the playlist dips under it (room/round-entrance-audio.ts). */
   entrance?: { name: string; kind: 'song' | 'effects'; seconds: number; mix: MusicMix } | undefined;
+  /** A scene that spins a wheel: without a mix of its own the playlist plays quieter, as in the room (music-player.tsx). */
+  wheel?: boolean;
   sounds?: ReactNode | ((cues: EventCueSettings | undefined, change: (cues: EventCueSettings) => void) => ReactNode); busy?: boolean; error?: string | undefined;
 }) {
   const t = useTexts('mixer');
@@ -99,7 +101,9 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
   const soundName = useTexts('sounds'); const cueText = useTexts('audio-controls');
 
   // A Round scene without a mix of its own starts from the entrance's: the playlist's dip shows as its volume points.
-  const mixFor = (value: SceneMusic) => entrance && value.mode === 'keep' && !value.mix ? entrance.mix : mixOf(value);
+  // A wheel scene without one starts from *Quieter*'s levels (owner, 17 Dec 2026).
+  const mixFor = (value: SceneMusic) => entrance && value.mode === 'keep' && !value.mix ? entrance.mix
+    : wheel && value.mode === 'keep' && !value.mix ? musicMixDefaults('quiet') : mixOf(value);
   const mix = mixFor(music);
   const entries = sceneEntries(music);
   const soundTracks = soundsOf(music);

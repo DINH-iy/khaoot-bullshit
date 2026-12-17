@@ -32993,6 +32993,9 @@
     "scene-music.thisSong": {
       "en": "This song"
     },
+    "scene-music.wheelQuieter": {
+      "en": "On a wheel scene the playlist plays at 30%, so the wheel's clicks and landing sound stand out. Change it in the mixer."
+    },
     "scene-panel.addCaption": {
       "en": "Add a picture to caption",
       "nl": "Add a picture to caption",

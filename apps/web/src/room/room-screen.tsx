@@ -979,7 +979,7 @@ export function RoomScreen() {
           and pauses, so it fades out instead of stopping dead (owner, 13 Dec 2026). */}
       {state?.view.music && (role === 'display' || (role === 'host' && !state.displayConnected)) && <MusicPlayer music={musicDipped && !state.view.music.duck ? { ...state.view.music, duck: true } : state.view.music}
         volume={state.settings.musicVolume / 100} override={state.settings.musicMix?.mix} transport={state.settings.music ? effectiveMusicTransport(state) : MUSIC_OFF}
-        stage={state.view.stage} questionVisible={showingScene} offset={room.clockOffset}
+        stage={state.view.stage} questionVisible={showingScene} offset={room.clockOffset} wheel={Boolean(state.view.wheel.ready || state.view.wheel.spin)}
         entrance={roundIntro && running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default') && entranceGraphic(stage)
           ? { graphic: entranceGraphic(stage)!, replay: stage?.roundIntro?.replay ?? 0 } : undefined}
         onProgress={role === 'display' ? room.sendMusicProgress : setLocalMusic} />}
