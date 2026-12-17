@@ -1,4 +1,4 @@
-import type { ReactNode, Ref, RefObject } from 'react';
+import { Fragment, type ReactNode, type Ref, type RefObject } from 'react';
 import type { RoomSnapshot, ScoreChip, SceneChip } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
 import { useLook, useText } from '../presentation/look.js';
@@ -160,18 +160,18 @@ export function ScreenHead({ stage, title, players, remaining, timerRef, placedT
   const line = `${progressText(stage, t)}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
   return <div className="q-screen-head">
     {hidesChip(stage, 'label') && (!counter || hidesChip(stage, 'count')) ? <span />
-      : counter && !hidesChip(stage, 'count') ? <div className="q-screen-chips">{!hidesChip(stage, 'label') && <p className="q-screen-chip">{questionLabel(stage, title)}</p>}
-      <p className="q-screen-chip q-count"><span className="visually-hidden">{counter.count ? r('questionCountOf', { number: counter.number, count: counter.count }) : r('questionN', { number: counter.number })}</span>
+      : counter && !hidesChip(stage, 'count') ? <div className="q-screen-chips">{!hidesChip(stage, 'label') && <p className="q-screen-chip" data-chip="label">{questionLabel(stage, title)}</p>}
+      <p className="q-screen-chip q-count" data-chip="count"><span className="visually-hidden">{counter.count ? r('questionCountOf', { number: counter.number, count: counter.count }) : r('questionN', { number: counter.number })}</span>
         <span aria-hidden="true">{counter.count ? `${counter.number} / ${counter.count}` : counter.number}</span>
         {counter.count && <span className="q-count-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, counter.number / counter.count * 100)}%` }} /></span>}</p></div>
-      : <p className="q-screen-chip">{questionLabel(stage, title)}</p>}
-    {captainRound(stage) && stage.kind !== 'challenge' ? <div className="q-screen-answered q-team-chips"><ul aria-label={translate('social', 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
-        {stage.teams!.teams.map(team => { const done = Boolean(team.teamId && stage.answeredTeamIds?.includes(team.teamId));
-          return <li key={team.index} data-done={done || undefined} style={{ '--team': team.color } as React.CSSProperties}><TeamBadge team={team} /><span>{team.name}</span>
-            {done ? <Icon name="check" size={14} /> : <span aria-hidden="true">…</span>}<span className="visually-hidden">{done ? ` · ${r('answeredOne')}` : ''}</span></li>; })}</ul>
-      <p className="progress-line" aria-hidden="true">{line}</p></div>
+      : <p className="q-screen-chip" data-chip="label">{questionLabel(stage, title)}</p>}
+    {captainRound(stage) && stage.kind !== 'challenge' ? <div className="q-screen-answered q-team-chips">{!hidesChip(stage, 'teams') && <ul data-chip="teams" data-two-lines={twoLines(stage.teams!.teams.length) || undefined} aria-label={translate('social', 'teamsAnswered', { count: stage.submittedCount, total: stage.teams!.teams.length })}>
+        {stage.teams!.teams.map((team, at) => { const done = Boolean(team.teamId && stage.answeredTeamIds?.includes(team.teamId));
+          return <Fragment key={team.index}>{lineBreakBefore(at, stage.teams!.teams.length)}<li data-done={done || undefined} style={{ '--team': team.color } as React.CSSProperties}><TeamBadge team={team} /><span>{team.name}</span>
+            {done ? <Icon name="check" size={14} /> : <span aria-hidden="true">…</span>}<span className="visually-hidden">{done ? ` · ${r('answeredOne')}` : ''}</span></li></Fragment>; })}</ul>}
+      <p className="progress-line" aria-hidden={!hidesChip(stage, 'teams') || undefined}>{line}</p></div>
     // Any other team round: the teams as chips in the head line (board QTv_team), never as boxes over the scene.
-    : stage.teams && !stage.teams.forming ? <div className="q-screen-answered q-team-chips"><TeamChips teams={stage.teams.teams} />
+    : stage.teams && !stage.teams.forming ? <div className="q-screen-answered q-team-chips">{!hidesChip(stage, 'teams') && <TeamChips teams={stage.teams.teams} chip />}
       {stage.kind !== 'challenge' && <p className="progress-line">{line}</p>}</div>
     : stage.kind === 'challenge' ? <span />
     : <div className="q-screen-answered">{faces.length > 0 && <span className="q-screen-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
@@ -215,8 +215,8 @@ export function ChallengeStrip({ chip, criteria, judges = true }: { chip: ScoreC
   return <ul className="q-challenge-strip" aria-label={criteria?.length ? translate('play', 'criteria') : undefined}>
     {criteria?.length ? <>{criteria.slice(0, SHOWN_CRITERIA).map(criterion => <li key={criterion.key} className="q-criterion">{translate('play', 'criterionPoints', { name: criterion.name, points: formatPoints(criterion.awardMilli) })}</li>)}
       {criteria.length > SHOWN_CRITERIA && <li className="q-criterion">+{translate('room', 'moreSeats', { count: criteria.length - SHOWN_CRITERIA })}</li>}</>
-      : chip && <li>{scoreChipText(chip)}</li>}
-    {judges && <li>{translate('social', 'hostJudges')}</li>}</ul>;
+      : chip && <li data-chip="points">{scoreChipText(chip)}</li>}
+    {judges && <li data-chip="judges">{translate('social', 'hostJudges')}</li>}</ul>;
 }
 
 // A place list on a chip: the first three, then “…”.
@@ -264,10 +264,27 @@ export function ChallengeClock({ stage, remaining, screen }: { stage: Stage; rem
 type TeamView = NonNullable<Stage['teams']>['teams'][number];
 /** A team's badge: its colour with its celebration emoji, else its first letter. */
 /** The teams as coloured chips (board QTv_team's head line), each with its players' names for screen readers. */
-export function TeamChips({ teams }: { teams: readonly TeamView[] }) {
-  return <ul aria-label={translate('play', 'teams')}>{teams.map(team => <li key={team.index} data-done style={{ '--team': team.color } as React.CSSProperties}>
-    <TeamBadge team={team} /><span>{team.name}</span><span className="q-team-count">{team.memberIds.length}</span></li>)}</ul>;
+/** `chip`: the scene's team chips (its Chips tab), marked so the editor's canvas can select them. */
+export function TeamChips({ teams, chip = false }: { teams: readonly TeamView[]; chip?: boolean }) {
+  return <ul aria-label={translate('play', 'teams')} data-chip={chip ? 'teams' : undefined} data-two-lines={twoLines(teams.length) || undefined}>{teams.map((team, at) => <Fragment key={team.index}>
+    {lineBreakBefore(at, teams.length)}<li data-done style={{ '--team': team.color } as React.CSSProperties}>
+    <TeamBadge team={team} /><span>{team.name}</span><span className="q-team-count">{team.memberIds.length}</span></li></Fragment>)}</ul>;
 }
+/**
+ * From 7 teams the chips go on smaller lines, centred, at most 6 a line; the lines share them as evenly as they can, the
+ * fuller lines on top: 7 → 4 · 3, 11 → 6 · 5, 13 → 5 · 4 · 4 (owner, 17 Dec 2026).
+ */
+const CHIPS_PER_LINE = 6;
+const twoLines = (count: number) => count > CHIPS_PER_LINE;
+/** Where each line of team chips after the first starts (an index into the teams); none up to 6 teams. */
+export function teamChipLineStarts(count: number): number[] {
+  if (!twoLines(count)) return [];
+  const lines = Math.ceil(count / CHIPS_PER_LINE); const base = Math.floor(count / lines); const fuller = count % lines;
+  const starts: number[] = []; let start = 0;
+  for (let line = 0; line < lines - 1; line++) { start += base + (line < fuller ? 1 : 0); starts.push(start); }
+  return starts;
+}
+const lineBreakBefore = (at: number, count: number) => teamChipLineStarts(count).includes(at) ? <li className="q-team-break" aria-hidden="true" /> : null;
 
 export function TeamBadge({ team }: { team: TeamView }) {
   return <span className="q-team-badge" aria-hidden="true" style={{ background: team.color }}>{team.celebration?.emoji ?? team.name.slice(0, 1).toUpperCase()}</span>;

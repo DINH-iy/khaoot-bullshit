@@ -6070,6 +6070,8 @@ export interface TextKeys {
     | "question"
     | "removeAnswer"
     | "removeCaptains"
+    | "removeChip"
+    | "removeHeadChip"
     | "removePicture"
     | "replace"
     | "resetLayout"
@@ -6098,6 +6100,10 @@ export interface TextKeys {
     | "toolbar"
     | "tryHint";
   "scene-chips":
+    | "add"
+    | "addChip"
+    | "addTitle"
+    | "allShown"
     | "captains"
     | "captainsHint"
     | "count"
@@ -6108,7 +6114,12 @@ export interface TextKeys {
     | "label"
     | "labelHint"
     | "none"
-    | "points";
+    | "noneShown"
+    | "onScene"
+    | "points"
+    | "removeChip"
+    | "teams"
+    | "teamsHint";
   "scene-item-panel":
     | "answerAutomatic"
     | "answersLineUp"

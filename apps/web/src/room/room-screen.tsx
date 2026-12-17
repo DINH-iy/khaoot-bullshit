@@ -70,6 +70,7 @@ import { AnswerOptionLabel, PlaceholderFillContext, PositionedSlideText, SceneTe
 import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
 import { SlideChip, SlideTimer } from '../presentation/slide-timer.js';
 import { wheelCues } from '../room-extras/wheel-clicks.js';
+import { WheelStill } from '../room-extras/wheel-still.js';
 import { useMusicDip } from '../room-extras/music-dip.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
@@ -529,7 +530,8 @@ export function RoomScreen() {
   const memberSaved = memberOfCaptain && myTeam ? translate('social', captainPick ? 'captainAnswered' : 'captainAnsweredPlain', { name: teamCaptain?.displayName ?? '…', answer: captainPick ?? '', team: myTeam.name }) : null; const boardScreen = screenLike && question ? question : null;
   // The shared screen's line in a captains' round (the host can turn it off in the room settings).
   // Its words are a game text (Look & feel › Texts); moved on the canvas, it sits where the author put it (owner, 16 Dec 2026).
-  const captainsShown = boardScreen && stage && captainRound(stage) && state?.settings.captainsHint !== false && !hidesChip(stage, 'captains');
+  // Not on a challenge: nobody answers on a phone there (as the editor's canvas and Chips tab; owner, 17 Dec 2026).
+  const captainsShown = boardScreen && stage && stage.kind !== 'challenge' && captainRound(stage) && state?.settings.captainsHint !== false && !hidesChip(stage, 'captains');
   const captainsHint = <p className="q-captains-hint"><Icon name="crown" size={16} />{look.text('answer.captainsOnly')}</p>;
   const captainsLine = captainsShown && !stage.captainsPlacement ? captainsHint : null;
   // Save on tap (a room setting): a tapped choice is saved at once and can be changed while the round is open.
@@ -567,7 +569,8 @@ export function RoomScreen() {
   // A zoom-out picture with nothing to answer (board MPhone_zoom): the round's quiet head and the eyes, the question stays on the screen.
   // A slide or a round graphic set to show nothing on phones (owner, 16 Dec 2026): “Eyes on the screen” (board MPhone_zoom) in its quiet layout.
   // A phone with nothing to do (a cutscene, a challenge the host judges) and On phones › Nothing: only the eyes, in the middle (owner, 16 Dec 2026).
-  const eyesPhone = Boolean(role === 'player' && (stage?.kind === 'info' || stage?.kind === 'challenge') && phoneShows === 'nothing' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
+  // Once a challenge's results are out the phone shows its points instead (owner, 17 Dec 2026).
+  const eyesPhone = Boolean(role === 'player' && (stage?.kind === 'info' || (stage?.kind === 'challenge' && !(stage.revealed && stage.reveal))) && phoneShows === 'nothing' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const zoomPhone = Boolean(role === 'player' && ((stage?.zoomOut && !stage.revealed && !question) || eyesPhone) && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
     && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
@@ -721,8 +724,8 @@ export function RoomScreen() {
         {showingScene && !phoneShows && !revealScreen && <SceneTextBoxes boxes={stage.textBoxes} responsive={role === 'player'} placeText={placeText} phoneColumns={stage.textBoxPhoneColumns} />}
       </SceneComposition>}
       {/* The stationary wheel between spins, as shown in the editor. */}
-      {(role === 'display' || hostLayout) && idleWheel && idleWheel.entries.length > 1 && <div className="room-wheel-still" aria-hidden="true">
-        <WheelDisc entries={idleWheel.entries} index={0} seconds={0} spinKey="still" colors={idleWheel.colors} still /></div>}
+      {(role === 'display' || hostLayout) && idleWheel && idleWheel.entries.length > 1 && <WheelStill>
+        <WheelDisc entries={idleWheel.entries} index={0} seconds={0} spinKey="still" colors={idleWheel.colors} still /></WheelStill>}
       {forming && role === 'player' && !teamPhone && <p className="wait-note">{t('wait.forming')}</p>}
       {stage.teams && <div ref={teamMomentRef}>
         <TeamForming state={state} stage={stage} disabled={disabled} send={command} asScreen={hostLayout} />

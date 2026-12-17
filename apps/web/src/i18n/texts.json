@@ -32549,6 +32549,12 @@
     "scene-canvas-tools.removeCaptains": {
       "en": "Remove the captains line from this scene"
     },
+    "scene-canvas-tools.removeChip": {
+      "en": "Remove the points chip from this scene"
+    },
+    "scene-canvas-tools.removeHeadChip": {
+      "en": "Remove “{name}” from this scene"
+    },
     "scene-canvas-tools.removePicture": {
       "en": "Remove picture",
       "nl": "Remove picture",
@@ -32666,6 +32672,18 @@
     "scene-canvas-tools.tryHint": {
       "en": "Opens the test bench in a new tab: this scene with the host's screen and several phones side by side. Game preview shows the same practice room here, on the canvas."
     },
+    "scene-chips.add": {
+      "en": "Add"
+    },
+    "scene-chips.addChip": {
+      "en": "Add {name}"
+    },
+    "scene-chips.addTitle": {
+      "en": "Add a chip"
+    },
+    "scene-chips.allShown": {
+      "en": "Every chip this scene can show is on it."
+    },
     "scene-chips.captains": {
       "en": "Captains line"
     },
@@ -32679,7 +32697,7 @@
       "en": "Question 4 of 12, when the game shows the count."
     },
     "scene-chips.intro": {
-      "en": "The small chips this scene shows on the shared screen. Turn one off to hide it on this scene only."
+      "en": "The small chips this scene shows on the shared screen. Remove one to hide it on this scene only; it stays under Add a chip."
     },
     "scene-chips.judges": {
       "en": "The host judges"
@@ -32696,8 +32714,23 @@
     "scene-chips.none": {
       "en": "This scene shows no chips."
     },
+    "scene-chips.noneShown": {
+      "en": "No chips on this scene. Add one below."
+    },
+    "scene-chips.onScene": {
+      "en": "On this scene"
+    },
     "scene-chips.points": {
       "en": "How it scores"
+    },
+    "scene-chips.removeChip": {
+      "en": "Remove {name}"
+    },
+    "scene-chips.teams": {
+      "en": "Team chips"
+    },
+    "scene-chips.teamsHint": {
+      "en": "The teams in the top line, when the scene plays in teams."
     },
     "scene-item-panel.answerAutomatic": {
       "en": "Return answer to automatic layout"

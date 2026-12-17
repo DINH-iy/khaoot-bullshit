@@ -84,6 +84,12 @@ function useCardIndex(mode: Stage['resultCards'], count: number, offset: number)
   return Math.min(count - 1, mode.mode === 'manual' ? mode.index : Math.max(0, Math.floor((time + offset - Date.parse(mode.revealedAt)) / (mode.mode * 1000))));
 }
 
+/** What a player or team got this round, as “+3”, or '' for nothing; a team's entry shows its team's points (owner, 17 Dec 2026). */
+function pointsGained(reveal: NonNullable<Stage['reveal']>, playerId: string | null | undefined, teamId?: string | null): string {
+  const award = teamId ? reveal.teamAwards.find(row => row.teamId === teamId) : playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined;
+  return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : '';
+}
+
 export type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | 'writtenBy'; name: string; playerId?: string | null | undefined; text?: string | undefined; meta: string };
 /**
  * Shared screen, results one card at a time (board RTv_cards): the answer large on the left, who made it and what it
@@ -92,17 +98,29 @@ export type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sent
 export function ResultCardBoard({ state, stage, entries, offset, title }: { state: RoomSnapshot; stage: Stage; entries: CardEntry[]; offset: number; title: string }) {
   const index = useCardIndex(stage.resultCards, entries.length, offset); const entry = entries[index];
   const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
+  // A slideshow (owner, 17 Dec 2026): the card that was on screen slides out while the next slides in, from the side it comes from.
+  const [slide, setSlide] = useState<{ index: number; leaving: number | null; forward: boolean }>({ index, leaving: null, forward: true });
+  useEffect(() => {
+    if (index === slide.index) return;
+    setSlide({ index, leaving: slide.index, forward: index > slide.index });
+    const timer = setTimeout(() => setSlide(current => ({ ...current, leaving: null })), 560);
+    return () => clearTimeout(timer);
+  }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!entry) return null;
-  const look = entry.playerId ? state.players.find(player => player.id === entry.playerId)?.look ?? defaultLook(entry.playerId) : null;
+  const card = (shown: CardEntry, phase: 'now' | 'leaving') => {
+    const look = shown.playerId ? state.players.find(player => player.id === shown.playerId)?.look ?? defaultLook(shown.playerId) : null;
+    return <div className="card-board-main" key={shown.key} data-slide={phase} aria-hidden={phase === 'leaving' || undefined}>
+      <div className={`card-board-picture${shown.text !== undefined ? ' is-text' : ''}`}>{shown.content}</div>
+      <div className="card-board-by"><span className="card-board-label">{r(shown.by)}</span>
+        <span className="card-board-name">{look && <Avatar look={look} size={56} />}<strong>{shown.name}</strong></span>
+        {shown.meta && <span className="card-board-meta">{shown.meta}</span>}</div>
+    </div>;
+  };
+  const leaving = slide.leaving !== null && slide.leaving !== index ? entries[slide.leaving] : undefined;
   return <div className="card-board" role="region" aria-label={p('roundResults')}>
     <div className="q-screen-head"><p className="q-screen-chip">{title}</p>
       <p className="s-count" role="status">{r('cardOf', { current: index + 1, total: entries.length })}{stage.resultCards?.mode === 'manual' ? ` · ${r('hostClicksOn')}` : ''}</p></div>
-    <div className="card-board-main" key={entry.key}>
-      <div className={`card-board-picture${entry.text !== undefined ? ' is-text' : ''}`}>{entry.content}</div>
-      <div className="card-board-by"><span className="card-board-label">{r(entry.by)}</span>
-        <span className="card-board-name">{look && <Avatar look={look} size={56} />}<strong>{entry.name}</strong></span>
-        {entry.meta && <span className="card-board-meta">{entry.meta}</span>}</div>
-    </div>
+    <div className="card-board-track" data-direction={slide.forward ? 'forward' : 'back'}>{leaving && card(leaving, 'leaving')}{card(entry, 'now')}</div>
     <div className="card-board-dots" aria-hidden="true">{entries.map((item, at) => <span key={item.key} data-state={at === index ? 'now' : at < index ? 'seen' : undefined} />)}</div>
   </div>;
 }
@@ -177,22 +195,22 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
   if (board && answer?.kind === 'choice') return <RevealTiles state={state} stage={stage} answer={answer} />;
   if (board && answer?.kind === 'number' && answer.answer !== null) return <NumberReveal state={state} stage={stage} answer={answer} board />;
   if (board && stage.resultCards && answer && (answer.kind === 'drawing' || answer.kind === 'media' || answer.kind === 'vote')) {
-    const gained = (playerId: string | null | undefined) => { const award = playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined; return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : ''; };
+    const gained = (playerId: string | null | undefined, teamId?: string | null) => pointsGained(reveal, playerId, teamId);
     const votes = (count: number) => translate('room', count === 1 ? 'votesOne' : 'votesN', { count });
     const entries: CardEntry[] = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
-        return { key: entry.assetId, by: 'drawnBy' as const, name, playerId: entry.playerId, meta: gained(entry.playerId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
+        return { key: entry.assetId, by: 'drawnBy' as const, name, playerId: entry.playerId, meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
       : answer.kind === 'media' ? answer.entries.map(entry => ({ key: entry.assetId, by: 'sentBy' as const, name: nameOf(state, entry.playerId), playerId: entry.playerId, meta: gained(entry.playerId),
         content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }))
       : answer.entries.flatMap(row => { const found = stage.ballot?.find(candidate => candidate.submissionId === row.submissionId); if (!found) return [];
         const name = row.teamId ? teamName(state, row.teamId) : row.playerId ? nameOf(state, row.playerId) : p('formerPlayer'); const kind = found.content.kind;
         return [{ key: row.submissionId, by: kind === 'text' ? 'writtenBy' as const : kind === 'drawing' ? 'drawnBy' as const : 'sentBy' as const, name, playerId: row.playerId, ...(kind === 'text' ? { text: found.content.text } : {}),
-          meta: [gained(row.playerId), stage.voteMode === 'ranked' ? '' : votes(row.votes)].filter(Boolean).join(' · '), content: <BallotContent sessionId={state.view.sessionId} entry={found} label={p('entryFrom', { name })} /> }]; });
+          meta: [gained(row.playerId, row.teamId), stage.voteMode === 'ranked' ? '' : votes(row.votes)].filter(Boolean).join(' · '), content: <BallotContent sessionId={state.view.sessionId} entry={found} label={p('entryFrom', { name })} /> }]; });
     if (entries.length) return <ResultCardBoard state={state} stage={stage} entries={entries} offset={offset} title={cardTitle ?? ''} />;
   }
   if (board && answer && (answer.kind === 'drawing' || answer.kind === 'media') && answer.entries.length) {
-    const gained = (playerId: string | null | undefined) => { const award = playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined; return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : ''; };
+    const gained = (playerId: string | null | undefined, teamId?: string | null) => pointsGained(reveal, playerId, teamId);
     const tiles = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
-        return { key: entry.assetId, name, playerId: entry.playerId, meta: gained(entry.playerId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
+        return { key: entry.assetId, name, playerId: entry.playerId, meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
       : answer.entries.map(entry => ({ key: entry.assetId, name: nameOf(state, entry.playerId), playerId: entry.playerId, meta: gained(entry.playerId),
         content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }));
     return <GalleryBoard state={state} title={cardTitle ?? ''} tiles={tiles} />;
@@ -204,6 +222,7 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
   // A picture or video round on a phone: your own upload first, the others folded under it (as a question's verdict).
   const upload = state.role === 'player' && answer?.kind === 'media' ? answer : null;
   const foldLabel = upload ? translate('room', 'uploadEveryone') : t('results.points');
+  const teamsOnly = (state.role === 'display' || board) && reveal.teamAwards.length > 0;
   const everyone = (children: ReactNode) => verdict || ownPoints || (upload && upload.entries.some(entry => entry.playerId !== state.selfPlayerId)) ? <details className="results-more r-more" open={!state.screenConnected}><summary>{foldLabel}<Icon name="chevron-down" size={18} /></summary>{children}</details>
     : upload ? null : children;
   // No “Results” heading over a round's results anywhere (owner, 16 Dec 2026): the screen's own title says what it is.
@@ -238,7 +257,9 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
     {/* Everyone's points: folded on phones so the round fits on one screen; open on the host and shared screens,
         and on phones when no screen is watching (an arcade round), since nobody else shows them. */}
     {!(upload && !reveal.teamAwards.length) && <PointsFold folded={!verdict && !ownPoints && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
-      {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><ul className="plain-list">{reveal.teamAwards.map(award => <li key={award.teamId}>{teamName(state, award.teamId)} · {formatPoints(award.amountMilli)}</li>)}</ul></>}
+      {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><TeamAwards state={state} stage={stage} awards={reveal.teamAwards} /></>}
+      {/* A team round on the shared screen: the team points say it all; each player's points again pushed it off the screen (owner, 17 Dec 2026). */}
+      {teamsOnly ? null : <>
       {stage.input?.kind !== 'media' && <h4><LookText k="results.points" /></h4>}
       {/* Shared screen (board RTv_points): every player in a row, the round's points on the right, most first. */}
       {stage.input?.kind === 'media' ? null : state.role === 'display' && (reveal.awards.length || state.players.length) ? <ol key={stage.id} className="scoreboard sb sb-points">{[...state.players.map(player => ({ id: player.id, milli: BigInt(reveal.awards.find(award => award.playerId === player.id)?.amountMilli ?? '0') })),
@@ -251,9 +272,23 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
           const difference = BigInt(b.amountMilli) - BigInt(a.amountMilli);
           return difference > 0n ? 1 : difference < 0n ? -1 : 0;
         }).map(award => <li key={award.playerId}><span>{nameOf(state, award.playerId)}</span><strong>{formatPoints(award.amountMilli)}</strong></li>)} /> : <p>{t('results.nobody')}</p>}
+      </>}
     </PointsFold>}
     </>)}
   </RoundResultsCard>;
+}
+
+/**
+ * The team points of a round, most first, each team with its colour. On the shared screen in columns from 5 teams, so
+ * 12 teams still fit under the question (owner, 17 Dec 2026).
+ */
+function TeamAwards({ state, stage, awards }: { state: RoomSnapshot; stage: Stage; awards: NonNullable<Stage['reveal']>['teamAwards'] }) {
+  const sorted = [...awards].sort((a, b) => { const difference = BigInt(b.amountMilli) - BigInt(a.amountMilli); return difference > 0n ? 1 : difference < 0n ? -1 : teamName(state, a.teamId).localeCompare(teamName(state, b.teamId)); });
+  const columns = sorted.length <= 4 ? 1 : sorted.length <= 8 ? 2 : 3;
+  return <ul className="plain-list team-awards" data-columns={columns} style={{ '--team-columns': columns } as React.CSSProperties}>{sorted.map(award => {
+    const color = stage.teams?.teams.find(team => team.teamId === award.teamId)?.color ?? state.view.teamStandings.find(team => team.teamId === award.teamId)?.color;
+    return <li key={award.teamId}>{color && <span className="team-awards-dot" aria-hidden="true" style={{ background: color }} />}<span className="team-awards-name">{teamName(state, award.teamId)}</span>
+      <strong className="team-awards-points">{formatPoints(award.amountMilli)}</strong></li>; })}</ul>;
 }
 
 /** Host judging of a closed challenge: one award per player, then reveal. */

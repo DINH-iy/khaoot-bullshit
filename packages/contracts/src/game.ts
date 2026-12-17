@@ -85,7 +85,8 @@ export const ScoreChipSchema = z.discriminatedUnion('kind', [
 export type ScoreChip = z.infer<typeof ScoreChipSchema>;
 /** The chips a scene can hide on the shared screen (its Chips tab): what the scene is, the question count, how it scores, that the host judges. */
 // `captains`: the line in a captains' round (owner, 16 Dec 2026: removable per scene).
-export const SCENE_CHIPS = ['label', 'count', 'points', 'judges', 'captains'] as const;
+// `teams`: the teams as chips in the head line of a scene played in teams (owner, 17 Dec 2026).
+export const SCENE_CHIPS = ['label', 'count', 'points', 'judges', 'captains', 'teams'] as const;
 export type SceneChip = typeof SCENE_CHIPS[number];
 export const HideChipsSchema = z.array(z.enum(SCENE_CHIPS)).min(1).max(SCENE_CHIPS.length);
 export const MediaKindSchema = z.enum(['image', 'gif', 'video']);

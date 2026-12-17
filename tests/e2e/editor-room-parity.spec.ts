@@ -41,7 +41,9 @@ async function placed(screen: Locator, text: string): Promise<Box | null> {
       const element = node.parentElement!; const style = getComputedStyle(element);
       // The editor's canvas types in a textarea over a copy of the text laid out the same way (.canvas-text-anchor): that copy is measured.
       const mirror = element.closest('.canvas-text-anchor');
-      if (!mirror && (style.visibility === 'hidden' || element.closest('.visually-hidden, [aria-hidden="true"]'))) continue;
+      // The canvas's top line is a drawn copy of the room's, hidden from screen readers there but on the screen (owner, 17 Dec 2026).
+      const drawnHead = element.closest('.canvas-question-head');
+      if (!mirror && (style.visibility === 'hidden' || element.closest('.visually-hidden') || (!drawnHead && element.closest('[aria-hidden="true"]')))) continue;
       // The text itself (not its element's box, which may be as wide as its column); the biggest one shown wins.
       const range = document.createRange(); range.selectNodeContents(node);
       const rects = [...range.getClientRects()].filter(rect => rect.width > 4 && rect.height > 4); if (!rects.length) continue;
@@ -139,7 +141,11 @@ test('the editor draws each scene as the room does, on the shared screen and on 
       await expect(editorPhone).toBeVisible();
       if (shots) { await editorPhone.screenshot({ path: `${shots}/${scene.id}-editor-phone.png` }); await phone.screenshot({ path: `${shots}/${scene.id}-room-phone.png` }); }
       const phoneMain = phoneText(scene);
-      const [onEditorPhone, onPhone] = [await placed(editorPhone, phoneMain), await placed(phone.locator('body'), phoneMain)];
+      const onEditorPhone = await placed(editorPhone, phoneMain);
+      // The room's phone can be a moment behind the shared screen (it failed once in three runs, 17 Dec 2026): when the
+      // editor's phone shows the text, give the phone a few seconds to catch up before calling it missing.
+      let onPhone = await placed(phone.locator('body'), phoneMain);
+      for (let wait = 0; onEditorPhone && !onPhone && wait < 10; wait++) { await phone.waitForTimeout(500); onPhone = await placed(phone.locator('body'), phoneMain); }
       if (Boolean(onEditorPhone) !== Boolean(onPhone)) problems.push(`${scene.id}: the phone ${onPhone ? 'shows' : 'hides'} “${phoneMain}”, the editor's phone ${onEditorPhone ? 'shows' : 'hides'} it`);
       for (const note of ['Look at the screen']) {
         const [inE, inR] = [await editorPhone.getByText(note).count(), await phone.getByText(note).count()];

@@ -950,3 +950,19 @@
 /* A results sample on the canvas: nothing in it can be pressed, but its game texts can be typed over (look-text.tsx). */
 .scene-canvas [data-sample] { pointer-events: none; user-select: none; }
 .scene-canvas [data-sample] .look-text-edit { pointer-events: auto; user-select: text; }
+
+/* The Chips tab as a library (owner, 17 Dec 2026): rows as the panel's lists (grey icon square, name and hint), a red remove on a
+   chip that is on the scene, Add on one that waits. */
+.scene-props .chip-library-list { display: grid; gap: 6px; }
+.scene-props .chip-library-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 10px; }
+.scene-props .chip-library-row:not([data-shown]) { border-style: dashed; }
+.scene-props .chip-library-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ui-hover); color: var(--ui-text-muted); }
+.scene-props .chip-library-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.scene-props .chip-library-text strong { font-size: 13px; font-weight: 600; }
+.scene-props .chip-library-text .hint { margin: 0; font-size: 12px; }
+.scene-props .chip-library-add { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+/* The chips in the top line and under a challenge can be selected on the canvas (owner, 17 Dec 2026): a pointer over
+   them, and the canvas's purple outline on the selected one. */
+.scene-canvas .tv-screen [data-chip] { cursor: pointer; pointer-events: auto; }
+.scene-canvas .tv-screen [data-chip]:hover:not([data-chip-selected]) { outline: 1.5px dashed color-mix(in srgb, #8B74FF 70%, transparent); outline-offset: 2px; }
+.scene-canvas .tv-screen [data-chip-selected] { outline: 1.5px solid #8B74FF; outline-offset: 2px; }

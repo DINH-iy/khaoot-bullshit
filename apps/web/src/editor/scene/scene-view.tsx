@@ -228,7 +228,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const canvasPointer = (event: ReactPointerEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
     // The toolbars and their lists are portals: their events still reach this section, and must not deselect.
-    if (event.button !== 0 || target.closest('.canvas-box-frame, .canvas-object-toolbar, .canvas-selection-tools, button, a, input, textarea, select, label, [role=menu], [role=dialog], [role=listbox], .part-strip, .scene-canvas-tools')) return;
+    if (event.button !== 0 || target.closest('.canvas-box-frame, .scene-canvas [data-chip], .canvas-object-toolbar, .canvas-selection-tools, button, a, input, textarea, select, label, [role=menu], [role=dialog], [role=listbox], .part-strip, .scene-canvas-tools')) return;
     deselect();
   };
   // Reset position / Reset layout (board SceneCanvas): one undo step each, with Undo in a toast and Ctrl/⌘ + Z.

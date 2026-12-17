@@ -1,7 +1,8 @@
 import { createContext, useContext } from 'react';
 import type { RoundPart } from '@party/contracts';
 import type { Stage } from '../model.js';
-import { sceneTextBoxes, type SceneTextTarget } from './text-edits.js';
+import { sceneTextBoxes, type HeadChip, type SceneTextTarget } from './text-edits.js';
+import { translate } from '../../i18n/texts.js';
 import { roundPartOf } from './round-parts.js';
 import { sceneSlideImages } from './slide-image-edits.js';
 import type { CanvasItem } from './layout-reset.js';
@@ -33,6 +34,7 @@ export function canvasItemName(stage: Stage, item: CanvasItem, t: Translate): st
   if (item === 'timer') return t('timer');
   if (item === 'chip') return t('scoreChip');
   if (item === 'captains') return t('captainsLine');
+  if (item.startsWith('head:')) return translate('scene-chips', item.slice(5) as HeadChip);
   if (item === 'media') return t('media');
   if (item.startsWith('round:')) return t(`roundPart_${roundPartOf(item)!}`);
   if (item.startsWith('answer:')) {

@@ -62,7 +62,7 @@ import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
 import { LookText } from '../../presentation/look-text.js';
 import { CanvasText } from './fields/text-boxes.js';
-import { hasSlideTimer, placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneCaptainsPlacement, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
+import { hasSlideTimer, placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneCaptainsPlacement, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type HeadChip, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
 import { CanvasToolbar } from './fields/canvas-toolbar.js';
 import { useScreenUnits } from './screen-units.js';
 
@@ -115,6 +115,22 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const radioGroup = useId();
   const slideRef = useRef<HTMLDivElement>(null);
   useScreenUnits(slideRef);
+  // The chips in the top line and under a challenge (owner, 17 Dec 2026): a click selects one, outlined, with a toolbar
+  // whose red bin removes it from this scene (its Chips tab adds it back). The room marks them with data-chip.
+  const chipsEditable = Boolean(canvas && !canvas.readOnly && device === 'sharedScreen');
+  const selectedHeadChip = chipsEditable && canvas!.selectedText?.startsWith('head:') ? canvas!.selectedText.slice(5) : chipsEditable && canvas!.selectedText === 'chip' ? 'points' : null;
+  useLayoutEffect(() => {
+    const root = slideRef.current; if (!root) return;
+    root.querySelectorAll('[data-chip-selected]').forEach(element => element.removeAttribute('data-chip-selected'));
+    if (selectedHeadChip) root.querySelector(`[data-chip="${selectedHeadChip}"]`)?.setAttribute('data-chip-selected', '');
+  });
+  const pickChip = (event: React.MouseEvent<HTMLElement>) => {
+    if (!chipsEditable) return;
+    const chip = (event.target as HTMLElement).closest<HTMLElement>('[data-chip]')?.dataset['chip'];
+    if (!chip) return;
+    event.stopPropagation();
+    canvas!.selectText(chip === 'points' ? 'chip' : `head:${chip as HeadChip}`);
+  };
   const language = useLanguage();
   // The phone shows the scene's own phone title, size and colour, as in the room (presentation/phone-look.ts).
   const phone = node.stages[index]!['phone'] as ScenePhone | undefined;
@@ -423,7 +439,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           if (!replaying) unlockSound();
           setReplaying(replaying > 0 ? 0 : Date.now());
         }}><Icon name={replaying ? 'square' : 'rotate-ccw'} size={14} />{labels(replaying ? 'stopAnimation' : 'playAnimation')}</button>}
-      <div ref={slideRef} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={scoresStage || undefined}
+      <div ref={slideRef} onClickCapture={pickChip} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={scoresStage || undefined}
         data-slide={challengeStage || (device === 'sharedScreen' && !interactive && stage.kind === 'info' && !roundGraphic) ? '' : undefined} style={style}
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
@@ -438,12 +454,12 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
             middle (three sample players, as the scoreboard's), the clock in the corner. */}
         {/* A scene played in the game's teams: the room's own head line with those teams as chips, and the captains line
             (owner, 16 Dec 2026: the editor and the room must show the same screen). */}
-        {(questionStage || challengeStage) && !moment && gameTeams && <div className="canvas-question-head" aria-hidden="true" inert>
+        {(questionStage || challengeStage) && !moment && gameTeams && <div className="canvas-question-head" aria-hidden="true" inert={!chipsEditable || undefined}>
           <ScreenHead stage={{ kind: stage.kind, input: stage['input'] ?? null, prompt, media: stage['media'] ?? null, status: 'ACTIVE', submittedCount: 0, eligibleCount: gameTeams.teams.length,
             answeredIds: [], answeredTeamIds: [], teams: gameTeams, ...(hiddenChips.length ? { hideChips: hiddenChips } : {}), ...(node.stages.length > 1 ? { part: { index: index + 1, count: node.stages.length } } : {}) } as unknown as RoomStage}
             title={String(definition.title ?? '')} players={[]} remaining={null} timerRef={{ current: null }} placedTimer /></div>}
         {(questionStage || challengeStage) && !moment && !gameTeams && (headStage => <div className="canvas-question-head q-screen-head" aria-hidden="true">
-          {hiddenChips.includes('label') ? <span /> : <p className="q-screen-chip">{questionLabel(headStage, String(definition.title ?? ''))}</p>}
+          {hiddenChips.includes('label') ? <span /> : <p className="q-screen-chip" data-chip="label">{questionLabel(headStage, String(definition.title ?? ''))}</p>}
           {challengeStage ? <span /> : <div className="q-screen-answered"><p className="progress-line">{progressText(headStage, look.text)}</p></div>}
           <span className="q-screen-timer" /></div>)({ kind: stage.kind, input: stage['input'], prompt, media: stage['media'] ?? null, submittedCount: 0, eligibleCount: 3,
           ...(node.stages.length > 1 ? { part: { index: index + 1, count: node.stages.length } } : {}) } as unknown as Parameters<typeof questionLabel>[0])}

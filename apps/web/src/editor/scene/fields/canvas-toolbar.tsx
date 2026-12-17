@@ -1,3 +1,5 @@
+import { setChipShown } from './chips-fields.js';
+import type { HeadChip } from '../text-edits.js';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PlaceholderButton } from '../../controls/placeholder-menu.js';
 import { createPortal } from 'react-dom';
@@ -24,7 +26,7 @@ const SCALE_STEP = 10;
 function useToolbarPlace(item: CanvasItem, bar: React.RefObject<HTMLDivElement | null>) {
   const [place, setPlace] = useState<CSSProperties>({ visibility: 'hidden' });
   const measure = () => {
-    const frame = document.querySelector<HTMLElement>('.scene-stage .scene-canvas .canvas-box-frame[data-selected]');
+    const frame = document.querySelector<HTMLElement>('.scene-stage .scene-canvas :is(.canvas-box-frame[data-selected], [data-chip-selected])');
     const own = bar.current;
     if (!frame || !own) { setPlace(current => current.visibility === 'hidden' ? current : { visibility: 'hidden' }); return; }
     const box = frame.getBoundingClientRect();
@@ -40,7 +42,9 @@ function useToolbarPlace(item: CanvasItem, bar: React.RefObject<HTMLDivElement |
     const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
     window.addEventListener('resize', later); window.addEventListener('scroll', later, true);
     const watch = new ResizeObserver(later);
-    const selected = document.querySelector('.scene-stage .scene-canvas .canvas-box-frame[data-selected]');
+    // A chip in the top line is marked selected by the canvas after this toolbar first measures: measure once more then.
+    later();
+    const selected = document.querySelector('.scene-stage .scene-canvas :is(.canvas-box-frame[data-selected], [data-chip-selected])');
     if (selected) watch.observe(selected);
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', later); window.removeEventListener('scroll', later, true); watch.disconnect(); };
   }, [item]);
@@ -223,11 +227,25 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
       {reset}
       <span className="canvas-tool-divider" aria-hidden="true" />
       <button type="button" className="canvas-tool-remove" aria-label={t('removeCaptains')} title={t('removeCaptains')} onClick={() => {
-        edit(current => {
-          const hidden = (Array.isArray(current['hideChips']) ? current['hideChips'] : []) as string[];
-          return { ...current, hideChips: [...new Set([...hidden, 'captains'])] };
-        }, 'hide-chips');
+        edit(current => setChipShown(current, 'captains', false), 'hide-chips');
         actions?.deselect(); actions?.notify(t('removeCaptains'));
+      }}><Icon name="trash-2" size={15} /></button>
+    </>;
+  } else if (item.startsWith('head:')) {
+    // A chip in the top line or under a challenge: only removed from this scene; it waits under Add a chip in the Chips tab (owner, 17 Dec 2026).
+    const chip = item.slice(5) as HeadChip;
+    tools = <button type="button" className="canvas-tool-remove" aria-label={t('removeHeadChip', { name })} title={t('removeHeadChip', { name })} onClick={() => {
+      edit(current => setChipShown(current, chip, false), 'hide-chips');
+      actions?.deselect(); actions?.notify(t('removeHeadChip', { name }));
+    }}><Icon name="trash-2" size={15} /></button>;
+  } else if (item === 'chip') {
+    // The points chip: its place, and removed from this scene; it waits under Add a chip in the Chips tab (owner, 17 Dec 2026).
+    tools = <>
+      {reset}
+      <span className="canvas-tool-divider" aria-hidden="true" />
+      <button type="button" className="canvas-tool-remove" aria-label={t('removeChip')} title={t('removeChip')} onClick={() => {
+        edit(current => setChipShown(current, 'points', false), 'hide-chips');
+        actions?.deselect(); actions?.notify(t('removeChip'));
       }}><Icon name="trash-2" size={15} /></button>
     </>;
   } else tools = reset;

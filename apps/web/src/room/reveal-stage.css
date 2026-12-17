@@ -177,6 +177,8 @@
 .room.r-screen .answers-show .shown-answer-by { font-size: calc(20 * var(--qf)); }
 .room.r-screen .answers-show .ballot-text { font-size: inherit; font-weight: 800; }
 .card-board { flex: 1; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); min-height: 0; }
+.card-board-track { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; overflow: clip; overflow-clip-margin: calc(90 * var(--qu)); }
+.card-board-track > .card-board-main { grid-area: 1 / 1; }
 .card-board-main { flex: 1; display: flex; align-items: center; justify-content: center; gap: calc(40 * var(--qu)); min-height: 0; }
 .card-board-picture { height: 100%; max-height: calc(520 * var(--qu)); aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; border-radius: min(calc(24 * var(--qu)), var(--r-radius)); background: #fff; color: #18181b; box-shadow: 0 calc(30 * var(--qu)) calc(80 * var(--qu)) rgb(0 0 0 / .45); }
 /* Every upload or drawing at once: a grid sized to fit the slide, the name under each picture. */
@@ -197,7 +199,8 @@
 .card-board-name { display: flex; align-items: center; gap: calc(14 * var(--qu)); font-size: calc(34 * var(--qf)); line-height: 1.1; }
 .card-board-name strong { font-weight: 800; overflow-wrap: anywhere; }
 .card-board-name .avatar { flex: none; width: calc(56 * var(--qu)) !important; height: calc(56 * var(--qu)) !important; border-radius: 50%; }
-.card-board-meta { margin-top: calc(8 * var(--qu)); color: var(--r-ok); font-size: calc(22 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* What the card earned: a big pill next to the picture, so the room sees the host's judgment (owner, 17 Dec 2026). */
+.card-board-meta { align-self: flex-start; margin-top: calc(8 * var(--qu)); padding: calc(8 * var(--qu)) calc(20 * var(--qu)); border-radius: 999px; background: color-mix(in srgb, var(--r-ok) 18%, transparent); color: var(--r-ok); font-size: calc(36 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .card-board.who-wrote > .who-wrote-question { margin: 0; color: var(--r-muted); font-size: calc(24 * var(--qf)); font-weight: 700; text-align: center; }
 .who-wrote-tally { margin: 0; color: var(--r-muted); font-size: calc(20 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .who-wrote-faces { display: flex; align-items: center; gap: calc(6 * var(--qu)); }
@@ -234,7 +237,20 @@
 .card-board-dots span { width: calc(8 * var(--qu)); height: calc(8 * var(--qu)); border-radius: 999px; background: var(--r-surface); }
 .card-board-dots span[data-state="seen"] { background: color-mix(in srgb, var(--r-text) 45%, transparent); }
 .card-board-dots span[data-state="now"] { width: calc(28 * var(--qu)); background: var(--r-text); }
-@media (prefers-reduced-motion: no-preference) { .card-board-main { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; } }
+/* The results slideshow (owner, 17 Dec 2026): the next card slides in from the side it comes from, the last one slides out. */
+.card-board-main[data-slide="leaving"] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-board-main { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; }
+  .card-board-track > .card-board-main { animation: card-slide-in 520ms cubic-bezier(.2, .8, .2, 1) both; }
+  .card-board-track[data-direction="back"] > .card-board-main { animation-name: card-slide-in-back; }
+  .card-board-track > .card-board-main[data-slide="leaving"] { animation: card-slide-out 520ms cubic-bezier(.4, 0, .2, 1) both; }
+  .card-board-track[data-direction="back"] > .card-board-main[data-slide="leaving"] { animation-name: card-slide-out-back; }
+}
+@media (prefers-reduced-motion: reduce) { .card-board-main[data-slide="leaving"] { display: none; } }
+@keyframes card-slide-in { from { opacity: 0; transform: translateX(40%); } }
+@keyframes card-slide-in-back { from { opacity: 0; transform: translateX(-40%); } }
+@keyframes card-slide-out { to { opacity: 0; transform: translateX(-40%); } }
+@keyframes card-slide-out-back { to { opacity: 0; transform: translateX(40%); } }
 
 /* A picture or video round on a phone: your own upload first, big, framed like the sent upload (QPhone_uploadSaved). */
 .r-upload .r-verdict-main { gap: 12px; }
@@ -287,6 +303,11 @@
 :is(.room.ch-screen, .ch-moment) .round-results h4 { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; }
 :is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list:not(.criteria-winners) { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); margin: 0; }
 :is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list:not(.criteria-winners) > li { padding: calc(12 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(14 * var(--qu)), var(--r-radius)); background: var(--r-surface); font-weight: 700; }
+/* The team points in columns from 5 teams (results.tsx TeamAwards), wider from 9, so 12 teams fit (owner, 17 Dec 2026). */
+:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list.team-awards { display: grid; grid-template-columns: repeat(var(--team-columns, 1), minmax(0, 1fr)); gap: calc(8 * var(--qu)) calc(14 * var(--qu)); }
+:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list.team-awards > li { display: flex; align-items: center; gap: calc(12 * var(--qu)); }
+:is(.room.ch-screen, .ch-moment) .round-results:has(> .team-awards[data-columns="3"]) { width: min(100%, calc(1240 * var(--qu))); }
+:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list.team-awards[data-columns="3"] > li { padding-block: calc(9 * var(--qu)); font-size: calc(20 * var(--qf)); }
 :is(.room.ch-screen, .ch-moment) .round-results .scoreboard.sb.sb-points { width: 100%; gap: calc(8 * var(--qu)); }
 :is(.room.ch-screen, .ch-moment) .round-results .scoreboard.sb.sb-points li { min-height: calc(50 * var(--qu)); gap: calc(14 * var(--qu)); padding: 0 calc(18 * var(--qu)) 0 calc(10 * var(--qu)); }
 :is(.room.ch-screen, .ch-moment) .round-results > p { margin: 0; color: var(--r-muted); }
@@ -301,3 +322,14 @@
 :is(.room.ch-screen, .ch-moment) .round-results > .ballot > li { display: flex; flex-direction: column; gap: calc(6 * var(--qu)); padding: calc(14 * var(--qu)) calc(20 * var(--qu)); border: 0; border-radius: min(calc(16 * var(--qu)), var(--r-radius));
   background: var(--r-surface); font-size: calc(24 * var(--qf)); font-weight: 800; overflow-wrap: anywhere; }
 :is(.room.ch-screen, .ch-moment) .round-results > .ballot > li > strong { order: 2; color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 600; }
+
+/* A round's team points (results.tsx TeamAwards): the team's colour, its name, its points on the right. On the shared
+   screen in columns from 5 teams (2) and 9 teams (3), so 12 teams fit under the question (owner, 17 Dec 2026). */
+.team-awards > li { display: flex; align-items: center; gap: 10px; }
+.team-awards-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.team-awards-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-awards-points { flex: none; font-variant-numeric: tabular-nums; }
+.room-display .round-results .team-awards { display: grid; grid-template-columns: repeat(var(--team-columns, 1), minmax(0, 1fr)); gap: calc(10 * var(--qu)) calc(16 * var(--qu)); }
+.room-display .round-results .team-awards > li { gap: calc(14 * var(--qu)); padding: calc(12 * var(--qu)) calc(20 * var(--qu)); font-size: calc(24 * var(--qf)); }
+.room-display .round-results .team-awards-dot { width: calc(18 * var(--qu)); height: calc(18 * var(--qu)); }
+.room-display .round-results .team-awards[data-columns="3"] > li { padding-block: calc(8 * var(--qu)); font-size: calc(20 * var(--qf)); }

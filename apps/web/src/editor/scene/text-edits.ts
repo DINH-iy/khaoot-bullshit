@@ -6,7 +6,10 @@ import { moveTextMarks } from './text-marks.js';
 export type PrimaryTextTarget = 'promptStyle' | 'titleStyle';
 export type SceneTextTarget = PrimaryTextTarget | `box:${string}`;
 /** A round graphic's part (round-parts.ts): the title line, the number, the round's name, the text. */
-export type SceneContentTarget = SceneTextTarget | 'timer' | 'chip' | 'captains' | `round:${RoundPart}`;
+export type SceneContentTarget = SceneTextTarget | 'timer' | 'chip' | 'captains' | `round:${RoundPart}` | `head:${HeadChip}`;
+/** A chip in the screen's top line or under a challenge (its Chips tab): selected on the canvas, it has only a red bin. */
+export type HeadChip = 'label' | 'count' | 'teams' | 'judges';
+export const HEAD_CHIPS: readonly HeadChip[] = ['label', 'count', 'teams', 'judges'];
 
 export const hasSlideTimer = (stage: Stage) => typeof stage.durationMs === 'number' && stage.durationMs > 0
   && !(stage.kind === 'minigame' && stage['game'] === 'stop-clock');
