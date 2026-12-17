@@ -1,3 +1,4 @@
+import { contextFactor } from '../../presentation/sharp-canvas.js';
 import { BALL_RADIUS, DEFAULT_POOL_FELT, inPoolMouth, DEFAULT_POOL_START, isLegalPoolContact, POOL_HEIGHT, POOL_POCKETS, POOL_WIDTH, poolStartX, type PoolFelt, type PoolFrame, type PoolTarget, type ResolvedPoolStart } from '@party/contracts';
 import { POOL_CUE_LENGTH, poolAimPath, poolCueOffset, poolObjectPath } from './aim.js';
 
@@ -37,16 +38,18 @@ function seeded(seed: number) { let value = seed >>> 0; return () => { value = (
 const tables = new Map<string, HTMLCanvasElement>();
 function paintTable(ctx: CanvasRenderingContext2D, felt: PoolFelt, eightPocket: number | null | undefined) {
   if (typeof document === 'undefined') { paintTableOnce(ctx, felt, eightPocket); return; }
-  const key = `${felt}:${eightPocket ?? ''}`;
+  // Made at the scale the table is drawn at (sharp-canvas.ts), so a 4K screen gets a sharp table too.
+  const factor = contextFactor(ctx);
+  const key = `${felt}:${eightPocket ?? ''}:${factor}`;
   let table = tables.get(key);
   if (!table) {
-    table = document.createElement('canvas'); table.width = POOL_CANVAS_WIDTH; table.height = POOL_CANVAS_HEIGHT;
+    table = document.createElement('canvas'); table.width = Math.round(POOL_CANVAS_WIDTH * factor); table.height = Math.round(POOL_CANVAS_HEIGHT * factor);
     const paint = table.getContext('2d');
     if (!paint) { paintTableOnce(ctx, felt, eightPocket); return; }
-    paint.translate(POOL_RAIL, POOL_RAIL); paintTableOnce(paint, felt, eightPocket);
+    paint.scale(factor, factor); paint.translate(POOL_RAIL, POOL_RAIL); paintTableOnce(paint, felt, eightPocket);
     tables.set(key, table);
   }
-  ctx.drawImage(table, -POOL_RAIL, -POOL_RAIL);
+  ctx.drawImage(table, -POOL_RAIL, -POOL_RAIL, POOL_CANVAS_WIDTH, POOL_CANVAS_HEIGHT);
 }
 
 function paintTableOnce(ctx: CanvasRenderingContext2D, felt: PoolFelt, eightPocket: number | null | undefined) {

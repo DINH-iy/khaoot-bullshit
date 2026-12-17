@@ -126,3 +126,10 @@
 /* Your answer is in (question-stage.tsx AnswerInScreen): the eyes' layout with the tick in the look's success colour. */
 .answer-in-screen { margin-block: auto; padding: 24px 8px; }
 .answer-in-screen .media-eyes-tile { background: color-mix(in srgb, var(--r-ok, #059669) 22%, var(--r-card)); color: var(--r-ok, #059669); }
+
+/* The clip's poster on the shared screen: its cap as a share of the screen's width (see scene-composition.css). */
+.room-display .clip-poster { max-height: calc(11.458 * var(--vw, 1vw)); }
+/* The scene's picture on the shared screen (stage-media.tsx notes its size): at most as big as on a 1920-wide screen,
+   scaled with the screen, and within its place; the same at 1080p, twice as big on a 4K TV. */
+.room-display .composition-media .stage-media.image:not(.cropped) img[style*="--media-w"] {
+  width: min(100%, calc(var(--media-w) * var(--vw, 1vw) / 19.2), calc(var(--composition-height, 52vh) * var(--media-ratio))); height: auto; }

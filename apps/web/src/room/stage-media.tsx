@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react';
 import './media-stages.css';
 import { CROP_RATIOS, ZOOM_OUT_START, youtubeWatchUrl, type MediaControl, type MediaStatus, type PublicSceneMedia, type YouTubeClip } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
@@ -48,6 +48,15 @@ export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean 
 }
 
 /** A scene whose phones show nothing (On phones: Nothing; a round graphic set to Eyes on the screen): board MPhone_zoom's eyes. */
+/**
+ * A picture notes its own size once it loads, so the shared screen can show it as big for the screen as a 1920-wide one
+ * would (owner, 17 Dec 2026: on a 4K TV it stayed at its own pixels, half as big). See media-stages.css.
+ */
+function notePictureSize(event: SyntheticEvent<HTMLImageElement>) {
+  const img = event.currentTarget; if (!img.naturalWidth || !img.naturalHeight) return;
+  img.style.setProperty('--media-w', String(img.naturalWidth)); img.style.setProperty('--media-ratio', String(img.naturalWidth / img.naturalHeight));
+}
+
 export function EyesOnScreen({ text, compact = false }: { text: string; compact?: boolean }) {
   const m = useTexts('media-stage');
   return <div className={`media-eyes eyes-only${compact ? ' is-compact' : ''}`} role="status">
@@ -177,7 +186,7 @@ export function StageMedia({ media, role, displayConnected, label, paused = fals
     const zoomed = zoom ? { '--media-zoom': String(1 + (ZOOM_OUT_START - 1) * Math.min(1, Math.max(0, zoom.left))) } : {};
     const style = crop || zoom ? { ...(crop ? { '--media-crop-ratio': CROP_RATIOS[crop.ratio], '--media-crop-position': `${crop.x}% ${crop.y}%` } : {}), ...zoomed } as CSSProperties : undefined;
     // Board MTv_zoom: the picture starts zoomed in and zooms out over the round, with a chip that says so.
-    const picture = <figure className={`stage-media image${crop ? ' cropped' : ''}${zoom ? ' zoom-out' : ''}`} style={style}><img src={media.url} alt={media.alt ?? t('picture', { label })} draggable={renderPicture ? false : undefined} />
+    const picture = <figure className={`stage-media image${crop ? ' cropped' : ''}${zoom ? ' zoom-out' : ''}`} style={style}><img src={media.url} alt={media.alt ?? t('picture', { label })} draggable={renderPicture ? false : undefined} onLoad={notePictureSize} />
       {zoom && <span className="zoom-chip"><Icon name="search" size={14} />{m('zoomChip', { seconds: Math.round(zoom.seconds) })}</span>}</figure>;
     return <>{renderPicture ? renderPicture(picture) : picture}
       {media.caption && <p className="stage-media-caption">{media.caption}</p>}</>;

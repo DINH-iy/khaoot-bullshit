@@ -146,7 +146,8 @@ export function NewYearSky({ cue }: { cue: RefObject<FireworkCue | null> | undef
     function refresh() {
       if (!canvas) return;
       cancelAnimationFrame(frame);
-      const scale = Math.min(devicePixelRatio, 1600 / Math.max(1, canvas.clientWidth));
+      // At most 2560 drawn pixels across: sharp enough on a 4K TV (owner, 17 Dec 2026), bounded for slower screens.
+      const scale = Math.min(devicePixelRatio, 2560 / Math.max(1, canvas.clientWidth));
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
       last = 0;

@@ -247,7 +247,8 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
     </div>}
     {podiumOnly && !podium ? null : podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
       {look?.confetti !== false && <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>
-        <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, width: 8 + (index % 3) * 3, height: 12 + (index % 4) * 3, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>}
+        <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, // Sized by the screen's width (its pixels at 1920 wide), so a 4K TV gets pieces as big for its size (owner, 17 Dec 2026).
+          width: `calc(var(--vw, 1vw) * ${((8 + (index % 3) * 3) / 19.2).toFixed(3)})`, height: `calc(var(--vw, 1vw) * ${((12 + (index % 4) * 3) / 19.2).toFixed(3)})`, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>}
       {look?.picture && <img className="finale-picture" src={sceneMediaUrl(look.picture.id)} alt="" />}
       <p className="finale-podium-title">{look?.title ?? translate('room', 'winnersOf', { title: state.view.title })}</p>
       <ol>{podium.map(({ place, players: on }) => { const shown = on.slice(0, 6);

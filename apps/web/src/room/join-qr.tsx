@@ -24,8 +24,10 @@ export function useQr(url: string) {
   return useMemo(() => {
     try {
       const qr = qrcode(0, 'M'); qr.addData(url, 'Byte'); qr.make();
-      // Four-module quiet zone. Generated locally; no third-party QR service.
-      return { src: qr.createDataURL(4, 16), pixels: qr.getModuleCount() * 4 + 32 };
+      // Four-module quiet zone. Generated locally; no third-party QR service. A vector drawing, so every square stays
+      // exact at any size, also on a 4K TV (owner, 17 Dec 2026).
+      const svg = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true }).replace('<svg ', '<svg shape-rendering="crispEdges" ');
+      return { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, pixels: qr.getModuleCount() * 4 + 32 };
     } catch { return undefined; }
   }, [url]);
 }

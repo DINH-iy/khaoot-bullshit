@@ -812,6 +812,8 @@
 .stage-media { margin: 0; display: grid; justify-items: center; gap: 10px; }
 .stage-media-caption { margin: 6px 0 0; text-align: center; color: var(--r-muted); font-weight: 700; font-size: .95rem; }
 .stage-media.image img, .stage-media.video video { display: block; max-width: 100%; max-height: min(calc(52 * var(--vh, 1vh)), 560px); border-radius: var(--r-radius, 16px); object-fit: contain; background: rgb(0 0 0 / .2); }
+/* On the shared screen the cap follows the screen, not pixels: the same at 1080p, and as big a share of a 4K TV (owner, 17 Dec 2026). */
+.room-display .stage-media.image img, .room-display .stage-media.video video { max-height: calc(52 * var(--vh, 1vh)); }
 .stage-media.image.cropped { margin-inline: auto; width: 100%; max-width: calc(min(calc(42 * var(--dvh, 1dvh)), 480px) * var(--media-crop-ratio)); aspect-ratio: var(--media-crop-ratio); overflow: hidden; border-radius: var(--r-radius, 12px); }
 .stage-media.image.cropped img { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; object-position: var(--media-crop-position); }
 .stage-media.audio { width: 100%; padding: clamp(8px, calc(2 * var(--vw, 1vw)), 14px); border-radius: var(--r-radius, 12px); background: var(--r-card-strong, var(--e-bg)); box-sizing: border-box; }

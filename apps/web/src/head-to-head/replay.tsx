@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { HeadToHeadReplay } from '@party/contracts';
 import { paintPool, POOL_CANVAS_HEIGHT, POOL_CANVAS_WIDTH } from './eight-ball/table.js';
 import { CREATURE_NAMES } from './creature-board.js';
+import { sharpContext } from '../presentation/sharp-canvas.js';
 import { h } from './h2h-words.js';
 import { PIECES, RPS_ICONS, squaresOf } from './pieces.js';
 
@@ -71,7 +72,7 @@ const videoType = () => typeof MediaRecorder === 'undefined' ? null : ['video/mp
 export function Replay({ replay, names, result }: { replay: HeadToHeadReplay; names: [string, string]; result: string }) {
   const canvas = useRef<HTMLCanvasElement>(null); const total = frameCount(replay);
   const [index, setIndex] = useState(total - 1); const [playing, setPlaying] = useState(false); const [saving, setSaving] = useState(''); const type = videoType();
-  useEffect(() => { const ctx = canvas.current?.getContext('2d'); if (ctx) draw(ctx, replay, index, names, result); }, [replay, index, names, result]);
+  useEffect(() => { const ctx = canvas.current ? sharpContext(canvas.current, SIZE, SIZE + 40) : null; if (ctx) draw(ctx, replay, index, names, result); }, [replay, index, names, result]);
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => setIndex(current => { if (current >= total - 1) { setPlaying(false); return current; } return current + 1; }), FRAME_MS);

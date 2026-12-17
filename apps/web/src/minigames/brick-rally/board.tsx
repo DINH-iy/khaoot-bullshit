@@ -4,6 +4,7 @@ import {
   brickControl, brickElapsed, brickPaddleWidth, brickRect, startBrickRun, tickBrickRun, type BrickRun,
 } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
+import { contextFactor, sharpContext } from '../../presentation/sharp-canvas.js';
 import './brick-rally.css';
 
 function paintField(context: CanvasRenderingContext2D, run: BrickRun) {
@@ -54,7 +55,7 @@ function paintPaddle(context: CanvasRenderingContext2D, run: BrickRun) {
 export function BrickMapPreview({ map, label }: { map: readonly string[]; label?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const context = canvas.current?.getContext('2d');
+    const context = canvas.current ? sharpContext(canvas.current, BRICK_WIDTH, BRICK_HEIGHT) : null;
     if (context) {
       const run = startBrickRun(map);
       paintField(context, run);
@@ -86,22 +87,25 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
   const layout = map.join('|');
 
   useEffect(() => {
-    const context = canvas.current?.getContext('2d');
+    const context = canvas.current ? sharpContext(canvas.current, BRICK_WIDTH, BRICK_HEIGHT) : null;
     if (!context) return;
     canvas.current?.focus({ preventScroll: true });
     const run = startBrickRun(layout.split('|'), lives);
+    // The bricks are drawn once per hit at the screen's own scale, then copied each frame (sharp-canvas.ts).
+    const factor = contextFactor(context);
     const field = document.createElement('canvas');
-    field.width = BRICK_WIDTH;
-    field.height = BRICK_HEIGHT;
+    field.width = Math.round(BRICK_WIDTH * factor);
+    field.height = Math.round(BRICK_HEIGHT * factor);
     const fieldContext = field.getContext('2d');
     if (!fieldContext) return;
+    fieldContext.scale(factor, factor);
     let renderedHits = -1;
     const paint = () => {
       if (renderedHits !== run.hits) {
         paintField(fieldContext, run);
         renderedHits = run.hits;
       }
-      context.drawImage(field, 0, 0);
+      context.drawImage(field, 0, 0, BRICK_WIDTH, BRICK_HEIGHT);
       paintPaddle(context, run);
     };
     const trace: string[] = [];

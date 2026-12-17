@@ -3,6 +3,7 @@ import { BALL_RADIUS, canPlacePoolCue, DEFAULT_POOL_START, poolAngle, poolLegalT
 import { useTexts } from '../../i18n/texts.js';
 import { usePoolLandscape } from './landscape.js';
 import { paintPool, POOL_CANVAS_HEIGHT, POOL_CANVAS_WIDTH, POOL_RAIL } from './table.js';
+import { sharpContext } from '../../presentation/sharp-canvas.js';
 import { usePoolPlayback, type PredictedPoolShot } from './playback.js';
 import { preloadPoolSounds } from './impact-sound.js';
 import { isPoolCueShaftAt, poolCueOffset } from './aim.js';
@@ -151,7 +152,7 @@ export function PoolBoard({ view, board, names, canMove, onMove, statusLabel, li
   }, []);
 
   useLayoutEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
+    const ctx = canvas.current ? sharpContext(canvas.current, POOL_CANVAS_WIDTH, POOL_CANVAS_HEIGHT) : null;
     if (ctx) paintPool(ctx, table, {
       aim: ready && !placing ? { angle: aimAngle, power, pull: pullOffset } : undefined,
       strike: striking ? { angle: striking.angle, power: striking.power, progress: strikeProgress, pull: striking.pull } : undefined,

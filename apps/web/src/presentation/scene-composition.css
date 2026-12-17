@@ -14,6 +14,11 @@
 .media-compact { --preset-width: min(48%, 320px); --composition-share: 29%; --composition-height: min(calc(26 * var(--dvh, 1dvh)), 300px); }
 .media-standard { --preset-width: min(74%, 640px); --composition-share: 40%; --composition-height: min(calc(38 * var(--dvh, 1dvh)), 460px); }
 .media-wide { --preset-width: 100%; --composition-share: 55%; --composition-height: min(calc(52 * var(--dvh, 1dvh)), 640px); }
+/* On the shared screen the caps above are a share of the screen's width (their pixels at 1920 wide): the same on a 1080p
+   TV, and as big a share of a 4K one (owner, 17 Dec 2026). */
+.room-display .media-compact { --preset-width: min(48%, calc(16.667 * var(--vw, 1vw))); --composition-height: min(calc(26 * var(--dvh, 1dvh)), calc(15.625 * var(--vw, 1vw))); }
+.room-display .media-standard { --preset-width: min(74%, calc(33.333 * var(--vw, 1vw))); --composition-height: min(calc(38 * var(--dvh, 1dvh)), calc(23.958 * var(--vw, 1vw))); }
+.room-display .media-wide { --composition-height: min(calc(52 * var(--dvh, 1dvh)), calc(33.333 * var(--vw, 1vw))); }
 @container (min-width: 340px) {
   .media-left .has-media, .media-right .has-media { --media-track: max(var(--media-min, 0px), var(--composition-share)); }
   :is(.media-left, .media-right) .has-media:has(.stage-media.image) { --media-track: var(--image-width, var(--composition-share)); }
