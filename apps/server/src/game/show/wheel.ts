@@ -84,7 +84,7 @@ export async function wheelView(tx: Transaction, sessionId: string, definition: 
   return {
     canSpin: Boolean(host && here),
     ready: here && !(spin && spin.wheel === here.key) ? { title: here.title, entries: here.entries.map(entry => entry.label), ...(here.colors ? { colors: here.colors } : {}) } : null,
-    spin: here && spin && spin.wheel === here.key ? { title: here.title, entries: here.entries.map(entry => entry.label), index: spin.index, label: here.entries[spin.index]?.label ?? '', spunAt: spin.spunAt, seconds: here.spinSeconds, ...(here.colors ? { colors: here.colors } : {}), ...(spin.closed ? { closed: true } : {}) } : null,
+    spin: here && spin && spin.wheel === here.key ? { title: here.title, entries: here.entries.map(entry => entry.label), index: spin.index, label: here.entries[spin.index]?.label ?? '', spunAt: spin.spunAt, seconds: here.spinSeconds, ...(here.colors ? { colors: here.colors } : {}), ...(spin.closed ? { closed: true } : {}), ...(stage?.spin?.note ? { note: stage.spin.note } : {}) } : null,
     current: last ? { title: last.title, label: last.label } : null,
   };
 }

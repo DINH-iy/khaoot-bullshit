@@ -85,7 +85,8 @@ export function WheelOverlay({ wheel, offset, clicks, cues, folders, phone = fal
       : <WheelDisc cues={cues} folders={folders} announce={false} clicks={clicks} winner={done ? spin.index : undefined} entries={spin.entries} index={spin.index} seconds={spin.seconds} spinKey={spin.spunAt} colors={spin.colors} />}
     <div className="wheel-says">{!phone && <span className="wheel-says-label">{translate('room', 'wheelSays')}</span>}
       <p className={`wheel-result${done ? ' shown' : ''}`}>{done ? spin.label : '…'}</p>
-      {done && <span className="wheel-says-sub">{translate('room', phone ? 'wheelLanded' : 'wheelStays')}</span>}</div>
+      {/* The line under the result follows the scene's “The result stays” (owner, 17 Dec 2026: it promised a corner note that was never kept). */}
+      {done && (phone || spin.note !== 'never') && <span className="wheel-says-sub">{translate('room', phone ? 'wheelLanded' : spin.note === 'once' ? 'wheelStaysScene' : spin.note === 'round' ? 'wheelStaysRound' : 'wheelStays')}</span>}</div>
   </div>;
 }
 // Work in percentages of the diameter so the layout scales with the wheel.

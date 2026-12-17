@@ -11,6 +11,16 @@ export const wheelDefaults = { wheelClick: 'percussion', wheelWin: 'off' } as co
 
 export type WheelAudio = { cues?: EventCueSettings | undefined; folders?: CueFolders };
 
+/**
+ * The wheel's sounds: the scene's own choice for each (its Music & sounds), else the game's (owner, 17 Dec 2026: a
+ * landing sound set on the wheel scene never played, because only the game's were read).
+ */
+export function wheelCues(game: EventCueSettings | undefined, scene: EventCueSettings | undefined): EventCueSettings | undefined {
+  const own = (key: 'wheelClick' | 'wheelWin') => scene?.[key] !== undefined && scene[key] !== 'default' ? { [key]: scene[key] } : {};
+  const merged = { ...game, ...own('wheelClick'), ...own('wheelWin') };
+  return Object.keys(merged).length ? merged : undefined;
+}
+
 export function wheelLanded(choice?: EventCueChoice, folders?: CueFolders) {
   if (document.hidden || !soundOn()) return;
   playEventCue('winner', !choice || choice === 'default' ? wheelDefaults.wheelWin : choice, folders);

@@ -31469,6 +31469,12 @@
       "de": "It stays in the corner until the next spin.",
       "ro": "It stays in the corner until the next spin."
     },
+    "room.wheelStaysRound": {
+      "en": "It stays in the corner until the next round."
+    },
+    "room.wheelStaysScene": {
+      "en": "It stays in the corner during this scene."
+    },
     "room.whoAnswered": {
       "en": "Who has answered",
       "nl": "Who has answered",

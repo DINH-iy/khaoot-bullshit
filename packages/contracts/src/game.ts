@@ -784,7 +784,9 @@ export const WheelViewSchema = z.object({
   canSpin: z.boolean(),
   ready: z.object({ title: z.string(), entries: z.array(z.string()), colors: z.array(ColorSchema).max(8).optional() }).strict().nullable().optional(),
   spin: z.object({ title: z.string(), entries: z.array(z.string()), index: z.number().int().min(0), label: z.string(), spunAt: z.string().datetime(), seconds: z.number().int(),
-    colors: z.array(ColorSchema).max(8).optional(), closed: z.boolean().optional() }).strict().nullable(),
+    colors: z.array(ColorSchema).max(8).optional(), closed: z.boolean().optional(),
+    // How long the result stays in the corner (the scene's choice; absent: until the host clears it), for the line under it.
+    note: z.enum(WHEEL_NOTES).optional() }).strict().nullable(),
   current: z.object({ title: z.string(), label: z.string() }).strict().nullable(),
 }).strict();
 export const SessionViewSchema = z.object({

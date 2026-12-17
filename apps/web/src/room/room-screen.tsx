@@ -69,6 +69,7 @@ import { LeaveRoom } from '../room-extras/leave-room.js';
 import { AnswerOptionLabel, PlaceholderFillContext, PositionedSlideText, SceneTextBoxes, SlideTextLayer, SceneTextContent, sceneTextProps, usesSlideTypography, withoutMarks } from '../presentation/scene-text.js';
 import { useScenePlaceAwards } from '../presentation/scene-place-awards.js';
 import { SlideChip, SlideTimer } from '../presentation/slide-timer.js';
+import { wheelCues } from '../room-extras/wheel-clicks.js';
 import { useMusicDip } from '../room-extras/music-dip.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
@@ -972,7 +973,7 @@ export function RoomScreen() {
         onCancel={() => setEditingLook(false)} onSave={next => { rememberLook(next); command('player.look', { look: next }); setEditingLook(false); }}
         // Unless the host wants players to confirm, every choice is used at once, and the game starting finishes the look.
         confirm={state.settings.confirmLooks} onApply={next => { rememberLook(next); command('player.look', { look: next }); }} finishSignal={state.view.status === 'LOBBY' ? 0 : 1} /></div>}
-      {state && !hostLayout && <WheelOverlay cues={state.settings.eventCues} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && (role === 'display' || (role === 'host' && !state.displayConnected))} phone={role === 'player'} />}
+      {state && !hostLayout && <WheelOverlay cues={wheelCues(state.settings.eventCues, state.view.music?.scene.cues)} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && (role === 'display' || (role === 'host' && !state.displayConnected))} phone={role === 'player'} />}
       {state && role === 'display' && <WheelBadge wheel={state.view.wheel} />}
       {/* The music plays where sound plays: the shared screen, or the host's screen without one. Switched off, it stays
           and pauses, so it fades out instead of stopping dead (owner, 13 Dec 2026). */}
@@ -997,7 +998,7 @@ export function RoomScreen() {
   </>;
   // What the shared screen shows over its stage, drawn inside the host's frame too.
   const screenOverlays = state && <>
-    <WheelOverlay cues={state.settings.eventCues} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && !state.displayConnected} phone={false} />
+    <WheelOverlay cues={wheelCues(state.settings.eventCues, state.view.music?.scene.cues)} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && !state.displayConnected} phone={false} />
     <WheelBadge wheel={state.view.wheel} />
     {state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
     <TeamCelebrationShow state={state} playsSound={!state.displayConnected} />

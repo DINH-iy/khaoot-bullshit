@@ -5565,6 +5565,8 @@ export interface TextKeys {
     | "wheelLanded"
     | "wheelSays"
     | "wheelStays"
+    | "wheelStaysRound"
+    | "wheelStaysScene"
     | "whoAnswered"
     | "winnersOf"
     | "wonCriteria"
