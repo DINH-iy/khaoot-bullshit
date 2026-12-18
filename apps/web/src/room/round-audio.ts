@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react';
 import type { RoundGraphic } from '@party/contracts';
 import { soundOn, whenSoundReady } from '../room-extras/celebrate.js';
 
+// elf.mp3 mixes six footsteps and three laughs from two CC0 recordings.
+// xkeril https://freesound.org/people/xkeril/sounds/611277/
+// canucklovingbrit https://freesound.org/people/canucklovingbrit/sounds/110641/
+import elf from './scores/elf.mp3';
 import romania from './scores/romania.mp3';
 import premiere from './scores/premiere.mp3';
 import panels from './scores/panels.mp3';
@@ -117,7 +121,12 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
 
   // Stream the full track so the short-effect cache doesn't retain minutes of decoded PCM.
   let song: HTMLAudioElement | undefined;
-  if (graphic === 'swamp') {
+  if (graphic === 'swamp' || graphic === 'snowglobe') {
+    if (graphic === 'snowglobe') {
+      voice(2.78, .54, 620, 2800, .22, 'noise', .12);
+      for (const at of [3.42, 3.73, 4.04, 4.35]) voice(at, .27, 1700, 620, .16, 'noise', .065);
+      [784, 988, 1175, 1568, 1976, 2349].forEach((hz, i) => voice(4.52 + i * .073, 1.4, hz, hz, .14));
+    }
     sample(swamp, 0, .4);
     song = new Audio(allStar);
     const music = audio.createGain();
@@ -128,6 +137,7 @@ function entrance(audio: AudioContext, graphic: RoundGraphic | 'beams', parts: P
   else if (graphic === 'premiere') sample(premiere, 0, .66);
   else if (graphic === 'panels') sample(panels, 0, .65);
   else if (graphic === 'horizon') sample(horizon, 0, .69);
+  else if (graphic === 'elf') sample(elf, 0, .94);
   else if (graphic === 'romania') sample(romania, 0, .94);
   else if (graphic === 'orbit') {
     // A low swell follows the pass, then two telemetry pings resolve into a chord.

@@ -1,0 +1,83 @@
+.room .round-card.round-g-elf {
+  background: radial-gradient(ellipse at 60% 48%, #226655, #0b3936 68%, #062623);
+  color: #fff9dc;
+}
+.room .round-g-elf .round-board > .round-card-inner { left: 10cqi; max-width: 67cqi; }
+.room .round-g-elf .round-card-inner :is(.round-card-name,.round-intro-text,.round-intro-words) { max-width: 66cqi; }
+.room .round-g-elf .round-card-inner .round-card-kicker { white-space: normal; letter-spacing: .12em; }
+.room .round-g-elf .round-card-kicker { color: #ffda84; }
+.room .round-g-elf .round-intro-text { color: #fff9dc; }
+.room .round-g-elf .round-card-number {
+  font-family: Georgia, serif; color: #fff4c4; text-shadow: .021em .023em #d53839, .03em .043em #842327;
+}
+.elf-walk { transform: translate(215px,744px); }
+.elf-talk, .elf-ho, .elf-glints { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .round-g-elf:not(.is-preview) {
+    /* Six 320ms steps. The costume is mirrored on the right, so both boots
+       use the same skew but lift on opposite halves of the stride. */
+    & .elf-walk { animation: elf-enter 1.76s linear both; }
+    & .elf-leg { transform-origin: 345px 940px; animation: elf-left .64s linear 2.75, elf-plant .16s 1.76s; }
+    & .elf-other { animation: elf-right .64s linear 2.75; }
+    & .elf-coat { transform-origin: 400px 940px; animation: elf-rock .64s ease-in-out 3, elf-strut .84s 2.08s ease-in-out, elf-pose .64s 2.92s ease-in-out, elf-idle 3s 3.6s ease-in-out infinite; }
+    & .elf-skirt { transform-origin: 400px 870px; animation: elf-swish .64s 3, elf-swish .84s 2.08s; }
+    & .elf-kick { transform-origin: 458px 939px; animation: elf-kick .64s 2.92s; }
+    & .elf-glints { transform-origin: 390px 580px; animation: elf-flash .5s 3.02s; }
+    & .elf-head { transform-origin: 400px 590px; animation: elf-nod .42s 2.08s 3; }
+    & .elf-jaw { animation: elf-open .42s 2.08s 2, elf-open .63s 2.92s; }
+    & .elf-talk { animation: elf-speak .42s 2.08s 2, elf-speak .63s 2.92s; }
+    & .elf-ho { animation: elf-caption .34s both; }
+    & .elf-laugh { animation: elf-clear .15s 3.4s forwards; }
+    & .round-board .round-part { animation: elf-reveal .43s 3.54s both; }
+  }
+}
+/* 408px hip to sole × .46 costume scale × tan(9.9deg) offsets half a step. */
+@keyframes elf-enter { from { transform: translate(-145px,744px); } }
+@keyframes elf-left {
+  0%,100% { transform: skewX(9.9deg); }
+  50% { transform: skewX(-9.9deg); }
+  75% { transform: skewX(0deg) scaleY(.81) rotate(-5deg); }
+}
+@keyframes elf-right {
+  0%,100% { transform: skewX(9.9deg); }
+  25% { transform: skewX(0deg) scaleY(.81) rotate(5deg); }
+  50% { transform: skewX(-9.9deg); }
+}
+@keyframes elf-plant { from { transform: scaleY(.81) rotate(-5deg); } }
+@keyframes elf-rock {
+  12% { transform: translateY(11px) rotate(-2deg); }
+  29% { transform: translateY(-12px) rotate(3deg); }
+  62% { transform: translateY(11px) rotate(4deg); }
+  79% { transform: translateY(-12px) rotate(-3deg); }
+}
+@keyframes elf-idle { 50% { transform: rotate(-1.6deg) translateY(-8px); } }
+@keyframes elf-nod { 30% { transform: translateY(-33px) rotate(7deg); } 75% { transform: rotate(-3deg); } }
+@keyframes elf-speak { 0%, 80% { opacity: 0; } 10%, 69% { opacity: 1; } }
+@keyframes elf-open { 23%, 40% { transform: translateY(64px); } 80% { transform: none; } }
+@keyframes elf-caption {
+  0% { opacity: 0; transform: scale(.5); }
+  24% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes elf-clear { to { opacity: 0; } }
+@keyframes elf-reveal { from { opacity: 0; transform: scale(.65); } 68% { transform: scale(1.06); } }
+
+@keyframes elf-swish {
+  25% { transform: rotate(9deg); }
+  75% { transform: rotate(-9deg); }
+}
+@keyframes elf-strut {
+  23% { transform: translateX(-36px) rotate(9deg); }
+  73% { transform: translateX(36px) rotate(-9deg); }
+}
+@keyframes elf-pose { 30%,60% { transform: translateX(-24px) rotate(-9deg); } }
+@keyframes elf-kick {
+  15% { transform: rotate(9deg); }
+  38%,55% { transform: rotate(-56deg); }
+  84% { transform: rotate(4deg); }
+}
+@keyframes elf-flash {
+  from { opacity: 0; transform: scale(.2); }
+  40% { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: translateY(-45px) scale(1.2); }
+}

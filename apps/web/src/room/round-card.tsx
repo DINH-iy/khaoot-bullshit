@@ -11,6 +11,7 @@ import { NewYearSky } from './round-fireworks.js';
 import './round-card.css';
 import { MudEdge, MudNumber, SwampFrame, SwampOpening, SwampScene } from './swamp.js';
 import { Premiere, ComicPanels, Horizon } from './studios.js';
+import { ChristmasElf } from './elf.js';
 import { Romania } from './romania.js';
 import { OrbitScene } from './orbit.js';
 import { JungleScene } from './jungle.js';
@@ -68,7 +69,7 @@ type RoundIntroProps = { round: NonNullable<Stage['round']>; intro: NonNullable<
 
 export function RoundIntro(props: RoundIntroProps) {
   const content = <RoundIntroContent {...props} />;
-  return <div className="round-viewport">{props.intro.graphic === 'swamp' && (!props.preview || props.replay)
+  return <div className="round-viewport">{(props.intro.graphic === 'swamp' || props.intro.graphic === 'snowglobe') && (!props.preview || props.replay)
     ? <SwampOpening>{content}</SwampOpening> : content}</div>;
 }
 
@@ -81,7 +82,7 @@ function RoundIntroContent({ round, intro, title, text, preview = false, replay 
   const nameOnly = big === null && !intro.plain && Boolean(round.name?.trim());
   const headline = nameOnly ? round.name! : title;
   const wordLength = (big ?? headline).length;
-  const mudNumber = graphic === 'swamp' && !words && big !== null && /^\d+$/.test(big);
+  const mudNumber = (graphic === 'swamp' || graphic === 'snowglobe') && !words && big !== null && /^\d+$/.test(big);
   const tubes = graphic === 'neon' && (!preview || replay);
   const letters = (start: number) => tubes ? (value: string) => <NeonLetters text={value} start={start} /> : undefined;
   const content: Partial<Record<RoundPart, ReactNode>> = {
@@ -106,7 +107,7 @@ function RoundIntroContent({ round, intro, title, text, preview = false, replay 
     return placement ? <div key={part} className="scene-positioned-text-box round-part-place" style={slideObjectStyle(placement)}>
       <div style={placement.rotation ? { rotate: `${placement.rotation}deg` } : undefined}>{node}</div></div> : <Fragment key={part}>{node}</Fragment>; };
   const heading = words ? (big ?? headline) : `${title} ${big}`;
-  return <div className={`round-card round-intro round-g-${graphic}${preview && !replay ? ' is-preview' : ''}${replay ? ' is-replay' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || replay || undefined}>
+  return <div className={`round-card round-intro round-g-${graphic}${graphic === 'snowglobe' ? ' round-g-swamp' : ''}${preview && !replay ? ' is-preview' : ''}${replay ? ' is-replay' : ''}${editing ? ' is-editing' : ''}`} aria-hidden={(preview && !editing) || replay || undefined}>
     {mudNumber && <MudEdge id={mudId} />}
     <RoundBackdrop graphic={graphic} firework={firework} />
     {!preview && !replay && <h2 id="stage-heading" className="visually-hidden">{heading}{!nameOnly && round.name ? ` · ${round.name}` : ''}</h2>}
@@ -160,9 +161,10 @@ function RoundBackdrop({ graphic, firework }: { graphic: RoundGraphic | 'beams';
   if (graphic === 'premiere') return <Premiere />;
   if (graphic === 'panels') return <ComicPanels />;
   if (graphic === 'horizon') return <Horizon />;
+  if (graphic === 'elf') return <ChristmasElf />;
   if (graphic === 'romania') return <Romania />;
   if (graphic === 'orbit') return <OrbitScene />;
-  if (graphic === 'swamp') return <div className="round-decor" aria-hidden="true"><SwampScene /><SwampFrame /></div>;
+  if (graphic === 'swamp' || graphic === 'snowglobe') return <div className="round-decor" aria-hidden="true"><SwampScene festive={graphic === 'snowglobe'} /><SwampFrame /></div>;
   if (graphic === 'jungle') return <div className="round-decor" aria-hidden="true"><JungleScene /></div>;
   if (graphic === 'arcade') return <FishingScene />;
   if (graphic === 'vinyl') return <div className="round-decor vinyl-deck" aria-hidden="true">

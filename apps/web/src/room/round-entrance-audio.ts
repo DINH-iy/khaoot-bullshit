@@ -12,11 +12,13 @@ const EFFECTS_SECONDS = 4.5;
 const ENTRANCE_AUDIO: Partial<Record<RoundGraphic | 'beams', EntranceAudio>> = {
   // Shrek climbs out of the swamp to All Star, which keeps playing under the round.
   swamp: { kind: 'song', seconds: 200 },
+  snowglobe: { kind: 'song', seconds: 200 },
   // These cues finish with the entrance. Restore the playlist after their tails.
   premiere: { kind: 'effects', seconds: 5.35 },
   panels: { kind: 'effects', seconds: 4.75 },
   horizon: { kind: 'effects', seconds: 5.45 },
   orbit: { kind: 'effects', seconds: 5.28 },
+  elf: { kind: 'effects', seconds: 4.5 },
   romania: { kind: 'effects', seconds: 4.8 },
 };
 /** The playlist's level under an entrance: silent under a song, a quarter under sound effects. */

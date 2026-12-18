@@ -109,7 +109,7 @@ export const SOFT_ANSWER_LENGTH = 75;
  * in, a neon sign, an old film countdown; and three for the occasion, in their own colours: Christmas (snow and lights),
  * New Year's Eve (fireworks at midnight) and a birthday (bunting, balloons and confetti).
  */
-export const ROUND_GRAPHICS = ['spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday', 'warp', 'vinyl', 'arcade', 'jungle', 'swamp', 'orbit', 'premiere', 'panels', 'horizon', 'romania'] as const;
+export const ROUND_GRAPHICS = ['spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday', 'warp', 'vinyl', 'arcade', 'jungle', 'swamp', 'orbit', 'premiere', 'panels', 'horizon', 'romania', 'elf', 'snowglobe'] as const;
 export const RoundGraphicSchema = z.enum(ROUND_GRAPHICS);
 export type RoundGraphic = z.infer<typeof RoundGraphicSchema>;
 /**

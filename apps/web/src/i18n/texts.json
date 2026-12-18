@@ -33334,6 +33334,18 @@
     "scene-panel.roundGraphic_christmasHint": {
       "en": "Falling snow and a string of twinkling lights, in red and green."
     },
+    "scene-panel.roundGraphic_elf": {
+      "en": "Christmas elf",
+      "nl": "Kerstelf",
+      "de": "Weihnachtself",
+      "ro": "Spiriduș de Crăciun"
+    },
+    "scene-panel.roundGraphic_elfHint": {
+      "en": "An elf waddles in and says “Ho ho ho!”",
+      "nl": "Een elf waggelt binnen en zegt “Ho ho ho!”",
+      "de": "Ein Elf watschelt herein und sagt „Ho ho ho!“",
+      "ro": "Un spiriduș intră legănându-se și spune „Ho ho ho!”"
+    },
     "scene-panel.roundGraphic_film": {
       "en": "Film countdown"
     },
@@ -33413,6 +33425,18 @@
     },
     "scene-panel.roundGraphic_slamHint": {
       "en": "The number crashes in with a shock ring and speed lines."
+    },
+    "scene-panel.roundGraphic_snowglobe": {
+      "en": "Christmas Shrek",
+      "nl": "Kerst-Shrek",
+      "de": "Weihnachts-Shrek",
+      "ro": "Shrek de Crăciun"
+    },
+    "scene-panel.roundGraphic_snowglobeHint": {
+      "en": "Shrek rubs a crystal ball and William appears in the snow.",
+      "nl": "Shrek wrijft over een glazen bol en William verschijnt in de sneeuw.",
+      "de": "Shrek reibt eine Kristallkugel und William erscheint im Schnee.",
+      "ro": "Shrek freacă un glob de cristal și William apare în zăpadă."
     },
     "scene-panel.roundGraphic_spotlight": {
       "en": "Spotlight & curtain"

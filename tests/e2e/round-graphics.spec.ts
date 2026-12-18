@@ -7,8 +7,8 @@ if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E
 // The round graphics (owner, 13 and 14 Dec 2026): besides the turning beams, Spotlight & curtain, Number slam, Neon sign,
 // Film countdown, Christmas, New Year's Eve and Birthday. Each is picked in the Round scene's Design tab and plays on the shared screen. GRAPHIC_SHOTS=<folder> saves
 // a picture of each, mid-way and at rest.
-const graphics = ['beams', 'spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday', 'warp', 'vinyl', 'arcade', 'jungle', 'swamp', 'orbit', 'premiere', 'panels', 'horizon', 'romania'] as const;
-const names = { beams: 'Beams', spotlight: 'Spotlight & curtain', slam: 'Number slam', neon: 'Neon sign', film: 'Film countdown', christmas: 'Christmas', newyear: 'New Year’s Eve', birthday: 'Birthday', warp: 'Warp drive', vinyl: 'Vinyl drop', arcade: 'Game round', jungle: 'Jungle', swamp: 'Shrek’s swamp', orbit: 'Earth orbit', premiere: 'Golden premiere', panels: 'Comic rush', horizon: 'World premiere', romania: 'Romania' } as const;
+const graphics = ['beams', 'spotlight', 'slam', 'neon', 'film', 'christmas', 'newyear', 'birthday', 'warp', 'vinyl', 'arcade', 'jungle', 'swamp', 'orbit', 'premiere', 'panels', 'horizon', 'romania', 'elf', 'snowglobe'] as const;
+const names = { beams: 'Beams', spotlight: 'Spotlight & curtain', slam: 'Number slam', neon: 'Neon sign', film: 'Film countdown', christmas: 'Christmas', newyear: 'New Year’s Eve', birthday: 'Birthday', warp: 'Warp drive', vinyl: 'Vinyl drop', arcade: 'Game round', jungle: 'Jungle', swamp: 'Shrek’s swamp', orbit: 'Earth orbit', premiere: 'Golden premiere', panels: 'Comic rush', horizon: 'World premiere', romania: 'Romania', elf: 'Christmas elf', snowglobe: 'Christmas Shrek' } as const;
 
 test('each round graphic plays on the shared screen and is picked in the editor', async ({ page: host, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The host and the shared screen are separate contexts.');
@@ -49,6 +49,10 @@ test('each round graphic plays on the shared screen and is picked in the editor'
     await expect(swamp.locator('.bog-ground')).toHaveCSS('opacity', '1');
   }
   await host.emulateMedia({ reducedMotion: 'reduce' });
+  await pick.getByRole('button', { name: /^Christmas Shrek/ }).click();
+  await expect(host.locator('.tv-screen .round-g-snowglobe .crystal-face').first()).toBeVisible();
+  await pick.getByRole('button', { name: /^Christmas elf/ }).click();
+  await expect(host.locator('.tv-screen .round-g-elf .elf-head').first()).toBeVisible();
   await pick.getByRole('button', { name: /^Romania/ }).click();
   await expect(host.locator('.tv-screen .ro-granny').first()).toBeAttached();
   await pick.getByRole('button', { name: /^Beams/ }).click();
@@ -75,6 +79,8 @@ test('each round graphic plays on the shared screen and is picked in the editor'
       if (graphic === 'swamp') {
         await expect(intro.locator('.bog-ground')).toHaveCSS('opacity', '0');
         await expect(intro.locator('.bog-climbing-body')).toHaveCSS('opacity', '1');
+      }
+      if (graphic === 'swamp' || graphic === 'snowglobe') {
         await expect(intro.locator('.bog-digits')).toHaveAttribute('aria-label', String(index + 1));
       }
       else await expect(intro.locator('.round-card-number')).toHaveText(String(index + 1));
@@ -84,7 +90,11 @@ test('each round graphic plays on the shared screen and is picked in the editor'
         expect(Math.abs(bounds!.width - bounds!.height * 16 / 9)).toBeLessThan(2);
       }
       if (shots) for (const at of [0, 1, 2]) { await screen.screenshot({ path: `${shots}/${graphic}-mid${at}.png` }); await screen.waitForTimeout(250); }
-      await screen.waitForTimeout(3600);
+      if (graphic === 'snowglobe') {
+        await expect(intro.locator('.crystal-face')).toHaveCSS('opacity', '0');
+        await expect(intro.locator('.crystal-face')).toHaveCSS('opacity', '1');
+        await expect(intro.locator('.round-board')).toHaveCSS('opacity', '1');
+      } else await screen.waitForTimeout(3600);
       if (shots) await screen.screenshot({ path: `${shots}/${graphic}-rest.png` });
       // At rest the number is fully there (the film's waits for its countdown).
       await expect.poll(() => intro.locator('.round-card-number').evaluate(element => Number(getComputedStyle(element).opacity))).toBe(1);

@@ -1,10 +1,11 @@
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import photo from './shrek.png';
 import './swamp.css';
+import { SantaHat, SnowDress, Snowfall } from './snowglobe.js';
 
 // Source-space silhouettes keep the baked-in checkerboard out of the picture.
 // The crown uses a lower, rounded arc. The sleeves pivot at the vest seams.
-function Ogre({ id }: { id: string }) {
+function Ogre({ id, festive }: { id: string; festive: boolean }) {
   const part = (name: string) => <g clipPath={`url(#${id}-${name})`}><use href={'#'+id+'-photo'} /></g>;
   return <g className="bog-breath">
     <defs>
@@ -23,6 +24,7 @@ function Ogre({ id }: { id: string }) {
         <path d="M456 177L464 175M456 179L462 183" stroke="#584323" strokeWidth="2" />
       </g>
     </defs>
+    {festive ? <SnowDress id={id} /> : <>
     <g className="bog-climbing-body">
       <g className="bog-arm-far">{part('left')}</g>
       <g className="bog-arm-near">{part('right')}</g>
@@ -35,10 +37,12 @@ function Ogre({ id }: { id: string }) {
       <ThumbsUp id={id} />
       {part('body')}
     </g>
+    </>}
     <g className="bog-head">
       <g className="bog-ear bog-ear-left">{part('ear-left')}</g>
       <g className="bog-ear bog-ear-right">{part('ear-right')}</g>
       {part('face')}
+      {festive && <SantaHat id={id} />}
       <use className="bog-wink" href={'#'+id+'-eyelid'} />
       <g className="bog-blink">
         <use href={'#'+id+'-eyelid'} />
@@ -233,13 +237,13 @@ function MudFlat({ id }: { id: string }) {
   </g>;
 }
 
-export function SwampScene() {
+export function SwampScene({ festive = false }: { festive?: boolean }) {
   const id = 'bog'+useId().replace(/:/g,'');
   return <><svg className="round-scene bog-scene" viewBox="0 0 1440 810" preserveAspectRatio="none" aria-hidden="true">
     <Bank id={id} />
     <MudFlat id={id} />
     <g className="bog-actor">
-      <g transform="translate(-405 -185)"><Ogre id={id} /></g>
+      <g transform="translate(-405 -185)"><Ogre id={id} festive={festive} /></g>
     </g>
     <path className="bog-water" d="M0 681Q117 655 337 679T636 675Q711 665 830 687T1131 671T1440 682V810H0Z" fill={`url(#${id}-pool)`} />
     <g className="bog-ripples">
@@ -277,7 +281,7 @@ export function SwampScene() {
         </g>
       </g>
     </g>
-  </svg></>;
+  </svg>{festive && <Snowfall />}</>;
 }
 
 export function SwampFrame() {

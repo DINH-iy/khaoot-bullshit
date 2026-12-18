@@ -890,7 +890,7 @@ function SceneGraphicField({ stage, edit, readOnly }: { stage: Stage; edit: (cha
       onChange={value => { if (!readOnly) set(value); }} />}
   </section>;
 }
-export const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake'], ['warp', 'star'], ['vinyl', 'music'], ['arcade', 'gamepad-2'], ['jungle', 'paw-print'], ['swamp', 'droplet'], ['orbit', 'globe'], ['premiere', 'trophy'], ['panels', 'book-open'], ['horizon', 'moon'], ['romania', 'flag']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
+export const ROUND_GRAPHIC_CHOICES = [['beams', 'sun'], ['spotlight', 'lightbulb'], ['slam', 'zap'], ['neon', 'sparkles'], ['film', 'clapperboard'], ['christmas', 'gift'], ['newyear', 'party-popper'], ['birthday', 'cake'], ['warp', 'star'], ['vinyl', 'music'], ['arcade', 'gamepad-2'], ['jungle', 'paw-print'], ['swamp', 'droplet'], ['orbit', 'globe'], ['premiere', 'trophy'], ['panels', 'book-open'], ['horizon', 'moon'], ['romania', 'flag'], ['elf', 'gift'], ['snowglobe', 'sparkles']] as const satisfies readonly (readonly [RoundGraphic | 'beams', IconName])[];
 /**
  * A Round scene's own settings, on two tabs. `round`: the round's name and what the round graphic shows (its number,
  * *The final round*, or the name only: one choice, so nothing greys out or jumps). `look` (the Design tab): the standard round graphic
