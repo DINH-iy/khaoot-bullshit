@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { BUS_RAINBOW, BusViewSchema, busRainbowOpen, SUITS, type BusGuess, type MinigameSettings, type PlayingCard } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf, hasText } from '../../i18n/texts.js';
 import './bus.css';
@@ -104,7 +104,9 @@ function OneBus({ state, sides }: StepScreenProps) {
 
 /** Board MgTv_bus, a row of cards per side (owner's decision, 14 Dec): its face and name, its four cards, its sips and where it is. */
 function Screen({ state, sides }: StepScreenProps) {
-  return <ol className="bus-screen mg-tv-fill" data-count={Math.min(sides.length, 8)}>{sides.map(side => { const view = busView(side.view);
+  // Many sides share the screen in two or three columns; the cards shrink with the rows so every side stays in view.
+  const columns = sides.length <= 4 ? 1 : sides.length <= 10 ? 2 : 3; const rows = Math.max(1, Math.ceil(sides.length / columns));
+  return <ol className="bus-screen mg-tv-fill" data-columns={columns} style={{ '--bus-rows': rows, '--bus-columns': columns } as CSSProperties}>{sides.map(side => { const view = busView(side.view);
     return <li key={side.teamId ?? side.playerId} className={side.options ? undefined : 'is-done'}>
       <span className="bus-screen-side"><SideFace state={state} side={side} size={40} /><span className="bus-screen-name">{side.name}</span></span>
       <span className="bus-cards">{[0, 1, 2, 3].map(at => <Card key={at} card={view.cards[at]} right={view.right[at]} />)}</span>

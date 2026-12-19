@@ -56,18 +56,20 @@
 .room .bus-pick.is-rainbow strong { font-size: calc(17px * var(--r-scale, 1)); }
 .room .bus-pick:disabled { opacity: .55; }
 .bus-field > .mg-field-note:last-child { text-align: center; }
-/* Board MgTv_bus: a row of cards per side, the cards big in the middle. */
-.bus-screen { flex: 1; min-height: 0; width: 100%; display: grid; align-content: center; gap: calc(14 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
-.bus-screen > li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: calc(24 * var(--qu, 1px)); padding: calc(14 * var(--qu, 1px)) calc(24 * var(--qu, 1px)); border-radius: calc(20 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }
+/* Board MgTv_bus: a row of cards per side, the cards big in the middle. The card height comes from the number of rows
+   (set by the board), so every side fits on the screen; five or more sides sit in two or three columns. */
+.bus-screen { --bus-gap: calc(clamp(6, 28 - 3 * var(--bus-rows, 1), 14) * var(--qu, 1px)); --bus-pad: calc(clamp(6, 28 - 3 * var(--bus-rows, 1), 14) * var(--qu, 1px));
+  --bus-card-h: clamp(calc(40 * var(--qu, 1px)), calc(600 * var(--qu, 1px) / var(--bus-rows, 1) - 2 * var(--bus-pad) - var(--bus-gap)), calc(168 * var(--qu, 1px)));
+  flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--bus-columns, 1), minmax(0, 1fr)); align-content: center; gap: var(--bus-gap) calc(16 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; overflow: auto; }
+.bus-screen > li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: calc(24 * var(--qu, 1px)); padding: var(--bus-pad) calc(24 * var(--qu, 1px)); border-radius: calc(20 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }
+.bus-screen:not([data-columns="1"]) > li { gap: calc(12 * var(--qu, 1px)); padding-inline: calc(14 * var(--qu, 1px)); }
 .bus-screen-side { display: flex; align-items: center; gap: calc(12 * var(--qu, 1px)); min-width: 0; font-size: calc(20 * var(--qf, 1px)); font-weight: 800; }
 .bus-screen-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bus-screen .bus-cards { display: flex; gap: calc(12 * var(--qu, 1px)); }
-.bus-screen .bus-card { width: clamp(calc(48 * var(--qu, calc(1 * var(--qu, 1px)))), calc(560 * var(--qu, calc(1 * var(--qu, 1px))) / var(--bus-rows, 2) / 1.5), calc(120 * var(--qu, calc(1 * var(--qu, 1px))))); height: auto; aspect-ratio: 120 / 168; border-radius: calc(10 * var(--qu, 1px)); font-size: calc(28 * var(--qf, 1px)); }
-.bus-screen[data-count="1"], .bus-screen[data-count="2"] { --bus-rows: 1; } .bus-screen[data-count="3"], .bus-screen[data-count="4"] { --bus-rows: 2; }
-.bus-screen[data-count="5"], .bus-screen[data-count="6"] { --bus-rows: 3; } .bus-screen[data-count="7"], .bus-screen[data-count="8"] { --bus-rows: 4; }
+.bus-screen .bus-cards { display: flex; gap: calc(min(12, 4 + var(--bus-rows, 1)) * var(--qu, 1px)); }
+.bus-screen .bus-card { height: var(--bus-card-h); width: auto; aspect-ratio: 120 / 168; border-radius: calc(10 * var(--qu, 1px)); font-size: calc(var(--bus-card-h) / 6); }
 .bus-screen .bus-card.down { background: repeating-linear-gradient(135deg, #3b2fc9 0 calc(14 * var(--qu, 1px)), #4a3fe0 calc(14 * var(--qu, 1px)) calc(28 * var(--qu, 1px))); border: 0; }
-.bus-screen-state { font-size: calc(17 * var(--qf, 1px)); font-weight: 700; color: var(--r-muted); text-align: end; }
-.bus-screen .bus-sips { font-size: calc(20 * var(--qf, 1px)); font-weight: 800; }
+.bus-screen-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(17 * var(--qf, 1px)); font-weight: 700; color: var(--r-muted); text-align: end; }
+.bus-screen .bus-sips { font-size: calc(20 * var(--qf, 1px)); font-weight: 800; white-space: nowrap; }
 /* Board MgTv_bus with one bus: the four cards big in a row, what each asks under it, a chip per side below. */
 .bus-one { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: calc(36 * var(--qu, 1px)); }
 .bus-one-cards { display: flex; justify-content: center; gap: calc(24 * var(--qu, 1px)); }
