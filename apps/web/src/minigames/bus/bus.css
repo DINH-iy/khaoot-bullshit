@@ -56,16 +56,24 @@
 .room .bus-pick.is-rainbow strong { font-size: calc(17px * var(--r-scale, 1)); }
 .room .bus-pick:disabled { opacity: .55; }
 .bus-field > .mg-field-note:last-child { text-align: center; }
-/* Board MgTv_bus: a row of cards per side, the cards big in the middle. The card height comes from the number of rows
-   (set by the board), so every side fits on the screen; five or more sides sit in two or three columns. */
-.bus-screen { --bus-gap: calc(clamp(6, 28 - 3 * var(--bus-rows, 1), 14) * var(--qu, 1px)); --bus-pad: calc(clamp(6, 28 - 3 * var(--bus-rows, 1), 14) * var(--qu, 1px));
-  --bus-card-h: clamp(calc(40 * var(--qu, 1px)), calc(600 * var(--qu, 1px) / var(--bus-rows, 1) - 2 * var(--bus-pad) - var(--bus-gap)), calc(168 * var(--qu, 1px)));
-  flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--bus-columns, 1), minmax(0, 1fr)); align-content: center; gap: var(--bus-gap) calc(16 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; overflow: auto; }
-.bus-screen > li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: calc(24 * var(--qu, 1px)); padding: var(--bus-pad) calc(24 * var(--qu, 1px)); border-radius: calc(20 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }
-.bus-screen:not([data-columns="1"]) > li { gap: calc(12 * var(--qu, 1px)); padding-inline: calc(14 * var(--qu, 1px)); }
+/* Board MgTv_bus: a row of cards per side, the cards big in the middle. With three or more sides they become tiles in a
+   grid (columns and rows set by the board). The display cannot scroll, so the card height comes from the room the
+   screen really has (container units), never from a fixed size. */
+.bus-screen { --bus-gap: calc(14 * var(--qu, 1px)); --bus-pad: calc(14 * var(--qu, 1px)); --bus-card-gap: calc(10 * var(--qu, 1px));
+  --bus-row-h: calc((100cqh - (var(--bus-rows, 1) - 1) * var(--bus-gap)) / var(--bus-rows, 1));
+  --bus-card-h: max(calc(28 * var(--qu, 1px)), min(calc(168 * var(--qu, 1px)), calc(var(--bus-row-h) - 2 * var(--bus-pad))));
+  container-type: size; flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--bus-columns, 1), minmax(0, 1fr));
+  align-content: center; gap: var(--bus-gap); margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.bus-screen > li { min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: calc(24 * var(--qu, 1px)); padding: var(--bus-pad) calc(24 * var(--qu, 1px)); border-radius: calc(20 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }
+/* Tiles: face, name, where it is and sips on top, the four cards under them, as big as the tile allows. */
+.bus-screen:not([data-columns="1"]) { --bus-pad: calc(12 * var(--qu, 1px)); grid-template-rows: repeat(var(--bus-rows, 1), minmax(0, 1fr)); align-content: stretch;
+  --bus-card-h: max(calc(28 * var(--qu, 1px)), min(calc(168 * var(--qu, 1px)), calc(var(--bus-row-h) - 2 * var(--bus-pad) - 52 * var(--qu, 1px)),
+    calc(((100cqw - (var(--bus-columns, 1) - 1) * var(--bus-gap)) / var(--bus-columns, 1) - 2 * var(--bus-pad) - 3 * var(--bus-card-gap)) / 4 * 1.4))); }
+.bus-screen:not([data-columns="1"]) > li { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr); align-items: center; gap: calc(10 * var(--qu, 1px)) calc(14 * var(--qu, 1px)); padding: var(--bus-pad); }
+.bus-screen:not([data-columns="1"]) > li > .bus-cards { grid-area: 2 / 1 / 3 / -1; justify-self: center; }
 .bus-screen-side { display: flex; align-items: center; gap: calc(12 * var(--qu, 1px)); min-width: 0; font-size: calc(20 * var(--qf, 1px)); font-weight: 800; }
 .bus-screen-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bus-screen .bus-cards { display: flex; gap: calc(min(12, 4 + var(--bus-rows, 1)) * var(--qu, 1px)); }
+.bus-screen .bus-cards { display: flex; gap: var(--bus-card-gap); }
 .bus-screen .bus-card { height: var(--bus-card-h); width: auto; aspect-ratio: 120 / 168; border-radius: calc(10 * var(--qu, 1px)); font-size: calc(var(--bus-card-h) / 6); }
 .bus-screen .bus-card.down { background: repeating-linear-gradient(135deg, #3b2fc9 0 calc(14 * var(--qu, 1px)), #4a3fe0 calc(14 * var(--qu, 1px)) calc(28 * var(--qu, 1px))); border: 0; }
 .bus-screen-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(17 * var(--qf, 1px)); font-weight: 700; color: var(--r-muted); text-align: end; }

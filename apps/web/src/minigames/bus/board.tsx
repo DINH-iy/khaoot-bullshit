@@ -104,8 +104,8 @@ function OneBus({ state, sides }: StepScreenProps) {
 
 /** Board MgTv_bus, a row of cards per side (owner's decision, 14 Dec): its face and name, its four cards, its sips and where it is. */
 function Screen({ state, sides }: StepScreenProps) {
-  // Many sides share the screen in two or three columns; the cards shrink with the rows so every side stays in view.
-  const columns = sides.length <= 4 ? 1 : sides.length <= 10 ? 2 : 3; const rows = Math.max(1, Math.ceil(sides.length / columns));
+  // One or two sides in rows; more as tiles in a grid (2 × 2, 3 × 2, 3 × 3, 4 × 3…) sized to the screen, which cannot scroll.
+  const columns = sides.length <= 2 ? 1 : sides.length <= 4 ? 2 : sides.length <= 9 ? 3 : 4; const rows = Math.max(1, Math.ceil(sides.length / columns));
   return <ol className="bus-screen mg-tv-fill" data-columns={columns} style={{ '--bus-rows': rows, '--bus-columns': columns } as CSSProperties}>{sides.map(side => { const view = busView(side.view);
     return <li key={side.teamId ?? side.playerId} className={side.options ? undefined : 'is-done'}>
       <span className="bus-screen-side"><SideFace state={state} side={side} size={40} /><span className="bus-screen-name">{side.name}</span></span>
