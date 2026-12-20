@@ -140,7 +140,7 @@ Reasons used below:
 | Open rooms on a phone | “Friday Night Chaos · question 4 of 8” | The game's title only | No data: the room list does not carry the round. |
 | Host cards | *BY YOU* badge on the cover | *by you* under the cover (the badge only says *Not published*) | Owner's request (9 Dec 2026): who made a game, inside the card. |
 | Owner bar | The person's initial in the avatar | The initial of the signed-in person (11 Dec); O for the owner signed in with the owner key alone | The owner key carries no name; once the owner's browser is also signed in as a person, that name's initial shows. |
-| Owner bar, p. menu | — | Minigame Tryout, Patch notes, Feedback and the admin pages | These had to go somewhere: they were in the old header (the admin pages until the admin sidebar, 9.1). |
+| Owner bar, p. menu | — | Minigame Tryout, Patch notes and Feedback | These had to go somewhere: they were in the old header. (The admin pages left it for the admin sidebar, 9.1.) |
 | Full guide, texts | Short texts written for the board (scene types, how it works, teams) | The texts of docs/guides/importing-games.md, word for word | The guide is read from the same file as the AI instructions, so the two never disagree; the board's shorter texts would drift from them. |
 | Full guide, example | “7 scenes, about 20 min” | “8 scenes”, no time | The board's example has 8 scenes in its code; the time is not known without playing it. |
 | Full guide, scene types | 15 kinds, one row each | Every row of the guide's table, incl. *Minigame draw* | The rows come from the guide's own table. |
@@ -463,6 +463,40 @@ Restyled to MU_mixer (page 36, `scripts/design/manifests/m36mix.json`: clip sele
 | Phones count | Board stops drawing at 4 phones | Up to 99; past 4 the phones column scrolls (two columns, two rows in view) | FEATURES.md: no 4-phone cap. 99 is what a phone's seat name holds (test-seat.ts). |
 | Right edge | Nothing | The app's *Feedback* tab | App behaviour: the feedback tab shows on every organiser page (step 9 redoes it). |
 
+## 31–33 Admin sidebar (9.1)
+
+Compared with `scripts/design/manifests/m31.json` (the sidebar and header of every admin board, light and dark). The pages' own content is still the old one until 9.2–9.4.
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Content group | Feedback, Chips & packs, Minigames, Join screen | Also **GIFs (KLIPY)**, after Join screen | App behaviour: the GIF keys page exists and had to go somewhere (owner's choice, 20 Dec 2026). *Minigames* (covers) comes with 9.3. |
+| Top row | “Ctrl+K” | “⌘K” on a Mac, “Ctrl+K” elsewhere; hidden on a phone | The key that works on that computer; a phone has no keyboard. |
+| Top row, clicked | Not drawn | Opens the **quick jump**: the admin pages (with their counts), Games, Host menu, Join as a player, Patch notes, Send feedback | Owner's choice (20 Dec 2026). No board: it is the editor's command menu (EditorDesktopCommand), the same part. |
+| Warning counts (Feedback, Health) | #D97706 | The app's warning colour (`--ui-warn`, #B45309 light, #FBBF24 dark) | The tokens are the one set of app colours; the board's amber is not one of them. |
+| Counts | Always a number | Feedback, Live rooms and Health show a count only when it is above 0 | A count that needs no attention is noise (the boards only draw ones that do). |
+| Phone | No board | A slim header (menu button, p., title); the menu opens the sidebar as a sheet from the left | Owner's choice (20 Dec 2026). |
+| Owner bar on admin pages | None | None: language, the avatar and *Join as a player* are not on admin pages (Join as a player is in the quick jump) | The boards' admin has no owner bar; language stays in the host menu. |
+
+## 31 People, groups, roles and leaderboard (9.2)
+
+Compared with `scripts/design/manifests/m31.json` (Adm_people, Adm_person, Adm_personSimple, Adm_groups, Adm_roles, Adm_board, Adm_addPerson, Adm_newKey) on the check copy filled by `npm run design:check -- people`. The leaderboard's numbers come from a fixed reply (`scripts/design/manifests/fixtures/leaderboard.json`): the check copy has no finished games.
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| People list, Mila | Role “Owner” | No owner row | App behaviour: the owner signs in with the owner sign-in, not a personal key, so the owner is not a person on the list. |
+| People list, filter | All · Game makers · Hosts · Players | All, one chip per role (the server's roles by name), Players | Owner's choice (20 Dec 2026): the roles are the owner's own, so the chips follow them. |
+| People list, rows | 10 rows, then “and 26 more · scroll to load” | 50 rows a page, then “and N more · scroll to load”, loading the next 50 on scroll | Bounded pages (AGENTS.md); 10 a page would mean a request per screen of scrolling. |
+| Person page, Role | A flat “Game maker ▾” | The shared Dropdown (bordered) | The app's one dropdown part (DESIGN.md §4); changing a role asks first. |
+| Person page, stats | 12 tiles | The same 12, then **More numbers**: each number's place (“#3 of 41”) and the extras (win %, top 3, points, right and wrong answers, duels lost and drawn, each head-to-head game, side-game rounds, last game, the record against the rival) | Owner's choice (20 Dec 2026): the earlier person page showed all of these; the board shows the first 12. |
+| Leaderboard, table | 6 number columns | The same 6, then **More numbers**: Win %, Top 3, Points, Right, Wrong | Owner's choice (20 Dec 2026), as on the person page. Clicking a column heading sorts by it. |
+| Leaderboard, Sharpshooter | “Joris · 0.18 s” (fastest answer) | The most right answers (“Noor · 297 right”) | No data: answer times are not kept per person. Brainiac is the share right (at least 10 answers), as on the board. |
+| Groups, bulk | Not drawn | Quiet **Add everyone / Add all N found** and red **Remove everyone / Remove those found** next to the search; a pager over 50 people | Owner's choice (20 Dec 2026): kept from the earlier groups page. |
+| Groups, order | Friday crew first | Groups A–Z; people A–Z | App behaviour: the server sorts by name. |
+| Roles, Player only | An editable card | A read-only card (no ticks, no ⋯): people without a role only play | App behaviour: “no role” is not a role the server stores; its rights cannot change. |
+| Roles | Game maker, Host, Player only | Also the built-in **Editor** and **Viewer** (cannot be deleted) | App behaviour: every server starts with these two. |
+| New key dialog | No QR | A 72 px QR code with “or scan this on their phone” | Owner's choice (20 Dec 2026): scanning is the quickest way to sign a phone in. |
+| Phone | No board | Tiles 2 × 2; the list keeps name and last seen; the person page stacks Account over Stats; groups list over members (2 columns); role cards one per row; leaderboard titles 2 × 2 with the table scrolling sideways | DESIGN.md §8 (compact phone screens). |
+
 ## 37 Steps before and after a scene
 
 | Where | The board | The app | Why |
@@ -487,6 +521,21 @@ Restyled to MU_mixer (page 36, `scripts/design/manifests/m36mix.json`: clip sele
 | Scene list roadmap, foot | “● Before ● After” and a history button with a count, right | The legend next to the editor's own History button, bottom left (only while a scene has steps) | App behaviour: History is the editor's existing button. |
 | Scene list roadmap, step count | A route icon | Lucide's *route* icon, added to the app's icon set | Same icon. |
 | Scene list, narrow window | No board | The list as a strip keeps the dots; the roadmap opens only in the full list | App behaviour: the strip has no room for rows under a scene. |
+
+## 38 Guides
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Help dialog, laptop | 860 × 660 at the top of the window (y 92) | 860 × 660, centred like Help's other parts | One Help dialog for all five parts; it does not jump when you switch part. |
+| Behind the dialog | The Flow drawn as dots and cards | The real editor, as it is | Help opens over whatever is open. |
+| Show me bubble | Its own sentence (“Click here to give this scene its own song”) | The step's own words (“Pick “Its own song”.”) | One text per step to write and translate; the ring already says “here”. |
+| Show me, step count | “Getting started · step 2 of 5” on the p. menu | “Step 1 of 6” (the tour's first step) | The tour's steps differ from the board's example. |
+| Show me on a cutscene | — | For a Points, Players & time or Deciding tab, or the step bar, Show me first selects the first scene that has it | A cutscene has none of those; the board shows a quiz already selected. |
+| Show me where the target is not on screen | — | The bubble at the top: *This isn't on the screen right now.* with the step's hint | The board has no such state. |
+| A chapter's page | — (home and topic only) | The chapter's drawing, title, its line and topic rows (icon, title, *n steps · for …*) | Clicking a chapter needs a place to land; built from the topic page's parts. |
+| Phone, Help sheet | Status bar, grab handle | The sheet from 50 px under the top, no handle | It is closed with × or Esc, not dragged (as Help's other parts). |
+| Phone, search | “Search the guides” | The same; the laptop says “…, e.g. own song” | As the boards. |
+| Topic list | One topic shown | 36 topics in 10 chapters, written from docs/guides/using-the-app.md | The board shows one topic as the example. |
 
 ## 39 Pick teams
 

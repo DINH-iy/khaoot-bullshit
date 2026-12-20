@@ -2,6 +2,9 @@ import { Dropdown } from '../ui/dropdown.js';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import type { RoomSnapshot } from '@party/contracts';
+import { Button } from '../ui/button.js';
+import { Dialog } from '../ui/dialog.js';
+import { CopyIcon, useQr } from './join-qr.js';
 import { Avatar } from '../players/avatar.js';
 import { LookBuilder, sendPhoto } from '../players/look-builder.js';
 import { Icon } from '../presentation/icons.js';
@@ -61,12 +64,49 @@ export function HostPlayerList({ state, disabled, send, onError, listRef }: {
 /** Which player's phone may also run the game (Start, Close answers…) from the phone's own controls. */
 export function HostPhonePicker({ state, disabled, onError }: { state: RoomSnapshot; disabled: boolean; onError: (message: string) => void }) {
   const rounds = useTexts('roundControls'); const [assigning, setAssigning] = useState(false);
-  return <label className="host-phone-picker">{rounds('hostPhone')}
+  return <><label className="host-phone-picker">{rounds('hostPhone')}
     <Dropdown disabled={disabled || assigning} value={state.hostPhonePlayerId ?? ''} onChange={value => {
       setAssigning(true);
       void roomApi(`/api/rooms/${state.view.sessionId}/host-phone`, { playerId: value || null })
         .catch(() => onError(rounds('hostPhoneFailed'))).finally(() => setAssigning(false));
-    }} options={[{ value: '', label: rounds('none') }, ...state.players.map(player => ({ value: player.id, label: player.displayName, disabled: !player.connected }))]} /></label>;
+    }} options={[{ value: '', label: rounds('none') }, ...state.players.map(player => ({ value: player.id, label: player.displayName, disabled: !player.connected }))]} /></label>
+    {!state.remote && <HostRemote state={state} disabled={disabled} onError={onError} />}</>;
+}
+
+/**
+ * The host's own phone as a second host screen, without playing: a link of its own (as a QR). The phone has the host's
+ * controls but no seat, team or score. *Stop remote* ends every remote of the room. Not offered on the phone itself.
+ */
+function HostRemote({ state, disabled, onError }: { state: RoomSnapshot; disabled: boolean; onError: (message: string) => void }) {
+  const t = useTexts('remote'); const [url, setUrl] = useState(''); const [busy, setBusy] = useState(false);
+  const sessionId = state.view.sessionId;
+  const open = () => {
+    setBusy(true);
+    void roomApi<{ token: string }>(`/api/rooms/${sessionId}/remote`, {}).then(result => setUrl(`${location.origin}/?room=${sessionId}#access=${result.token}`))
+      .catch(() => onError(t('failed'))).finally(() => setBusy(false));
+  };
+  const stop = () => {
+    setBusy(true);
+    void roomApi(`/api/rooms/${sessionId}/remote/stop`, {}).then(() => setUrl('')).catch(() => onError(t('stopFailed'))).finally(() => setBusy(false));
+  };
+  return <div className="host-remote">
+    {state.remoteConnected && <span className="host-remote-on"><Icon name="smartphone" size={16} />{t('connected')}</span>}
+    <div className="host-remote-buttons">
+      <Button kind="secondary" size="sm" icon="smartphone" label={t('use')} busy={busy} disabled={disabled} onClick={open} />
+      {state.remoteConnected && <Button kind="secondary" size="sm" label={t('stop')} disabled={disabled || busy} onClick={stop} />}
+    </div>
+    {url && createPortal(<div className="ui-scheme"><Dialog title={t('scanTitle')} sub={t('scanSub')} width={420} onClose={() => setUrl('')}
+      primary={{ label: t('done'), onClick: () => setUrl('') }}><RemoteQr url={url} /></Dialog></div>, document.body)}
+  </div>;
+}
+
+function RemoteQr({ url }: { url: string }) {
+  const t = useTexts('remote'); const image = useQr(url);
+  return <div className="host-remote-qr">
+    {image ? <img src={image.src} width={240} height={240} alt={t('qrLabel')} /> : null}
+    <p className="host-remote-link"><span>{t('orLink')}</span><CopyIcon text={url} label={t('copy')} icon="link" /></p>
+    <p className="host-remote-private"><Icon name="lock" size={14} />{t('private')}</p>
+  </div>;
 }
 
 /**

@@ -25,8 +25,8 @@ export function PhoneBar(p: BarProps) {
       <div className="bar-state crumb"><SaveStatus save={p.save} extra={` · ${p.readOnly ? t('viewOnlyBadge') : p.badge.label}`} />
         {names.length > 0 && <span className="bar-phone-peers"><PeerDots live={p.live} /></span>}<PeerNames live={p.live} /></div>
     </div>
-    <button type="button" className="bar-phone-icon muted ui-press" aria-label={p.undo.label} disabled={p.undo.disabled} onClick={p.undo.run}><Icon name="undo-2" size={20} /></button>
-    <button type="button" className="bar-phone-icon ui-press" aria-label={long('gameMenu')} aria-haspopup="dialog" aria-expanded={p.panel === 'menu'} onClick={() => p.setPanel('menu')}><Icon name="ellipsis" size={22} className="bar-dots" /></button>
+    <button type="button" className="bar-phone-icon muted ui-press" data-guide="undo" aria-label={p.undo.label} disabled={p.undo.disabled} onClick={p.undo.run}><Icon name="undo-2" size={20} /></button>
+    <button type="button" className="bar-phone-icon ui-press" data-guide="menu" aria-label={long('gameMenu')} aria-haspopup="dialog" aria-expanded={p.panel === 'menu'} onClick={() => p.setPanel('menu')}><Icon name="ellipsis" size={22} className="bar-dots" /></button>
     {p.panel === 'menu' && <Sheet label={long('gameMenu')} className="bar-menu-sheet" onClose={close}>
       <div className="bar-sheet-top"><div><strong>{p.title}</strong><span>{others}</span></div><span className="bar-sheet-peers"><PeerDots live={p.live} max={4} /></span></div>
       <div className="bar-quick">{quick.map(row => <button key={row.key} type="button" className="ui-press" aria-pressed={row.checked} disabled={row.disabled} onClick={() => { if (row.key !== 'redo') close(); row.run?.(); }}>
@@ -52,10 +52,10 @@ export function PhoneDock(p: BarProps) {
       <Icon name="triangle-alert" size={20} /><span aria-hidden="true">{p.problems.length}</span></button> : <span className="bar-dock-gap" />}
     <div className="bar-dock-tabs" role="tablist" aria-label={long('editorView')}>
       <span className="bar-tab-pill" aria-hidden="true" style={{ translate: `${index * 100}% 0` }} />
-      {VIEWS.map(entry => <button key={entry.view} type="button" role="tab" className="ui-press" aria-label={long(entry.full)} aria-selected={p.view === entry.view} onClick={() => p.setView(entry.view)}>
+      {VIEWS.map(entry => <button key={entry.view} type="button" role="tab" className="ui-press" data-guide={`view-${entry.view}`} aria-label={long(entry.full)} aria-selected={p.view === entry.view} onClick={() => p.setView(entry.view)}>
         <Icon name={entry.icon} size={18} /><span>{t(entry.short)}</span></button>)}
     </div>
-    {p.rehearse || p.publish ? <button type="button" className="bar-dock-play ui-press" aria-label={t('playPublishAria')} aria-haspopup="dialog" aria-expanded={p.panel === 'publish'} onClick={() => p.setPanel('publish')}>
+    {p.rehearse || p.publish ? <button type="button" className="bar-dock-play ui-press" data-guide="rehearse publish" aria-label={t('playPublishAria')} aria-haspopup="dialog" aria-expanded={p.panel === 'publish'} onClick={() => p.setPanel('publish')}>
       <Icon name="play" size={18} className="bar-filled" /></button> : <span className="bar-dock-gap" />}
     {p.panel === 'publish' && <Sheet label={t('playPublishAria')} className="bar-publish-sheet" onClose={close}>
       <div className="bar-sheet-title"><strong>{t('playPublish')}</strong>{p.publish && <span>{p.publish.phoneSub}</span>}</div>

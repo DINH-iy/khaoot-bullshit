@@ -9,7 +9,8 @@ import { assertExecutable, contentHash, parseDefinition } from '../game/definiti
 import { cookieToken, joinToken, roomAssert, tokenHash } from './security.js';
 import { readRoomState } from './reclaim.js';
 
-export interface Principal { id: string; sessionId: string; role: 'host' | 'player' | 'display'; expiresAt: Date; actor: TrustedActor; source: 'OIDC' | 'LOCAL_REHEARSAL' }
+/** `remote`: the host's own phone (Phone as remote), a host in this room with room access of its own (not the owner's sign-in). */
+export interface Principal { id: string; sessionId: string; role: 'host' | 'player' | 'display'; remote?: true; expiresAt: Date; actor: TrustedActor; source: 'OIDC' | 'LOCAL_REHEARSAL' }
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const makeRoomCode = () => Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
 export async function lockRoom(tx: Transaction, sessionId: string) {
@@ -40,8 +41,9 @@ export function createRoomGateway(client: PrismaClient, config: Config) {
         roomAssert(credential.expiresAt.getTime() > Date.now(), 'CREDENTIAL_EXPIRED');
         roomAssert(config.NODE_ENV !== 'production' || credential.source !== 'LOCAL_REHEARSAL', 'UNAUTHORIZED');
         const proof = { kind: 'room' as const, id: credential.id, tokenHash: hash };
-        return { id: credential.id, sessionId, role: credential.role === 'HOST' ? 'host' : 'display', source: credential.source, expiresAt: credential.expiresAt,
-          actor: credential.role === 'HOST' ? { role: 'host', creatorId: credential.session.hostId, credentialProof: proof } : { role: 'display', sessionId, credentialProof: proof } };
+        const host = credential.role === 'HOST' || credential.role === 'REMOTE';
+        return { id: credential.id, sessionId, role: host ? 'host' : 'display', ...(credential.role === 'REMOTE' ? { remote: true as const } : {}), source: credential.source, expiresAt: credential.expiresAt,
+          actor: host ? { role: 'host', creatorId: credential.session.hostId, credentialProof: proof } : { role: 'display', sessionId, credentialProof: proof } };
       }
       const player = await client.playerCredential.findUnique({ where: { tokenHash: hash }, include: { player: { include: { session: true } } } });
       // A phone whose seat was taken over on another phone (the seat is still in the room, with a newer key) hears so (board StDenied).

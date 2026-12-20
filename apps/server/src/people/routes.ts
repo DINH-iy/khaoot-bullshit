@@ -106,7 +106,7 @@ export function registerPeopleRoutes(app: FastifyInstance, client: PrismaClient,
       // A role given here, or (the older way) "can edit games" as the Editor role.
       const roleId = parsed.data.roleId !== undefined ? parsed.data.roleId : parsed.data.canEdit ? EDITOR_ROLE_ID : null;
       if (roleId) roomAssert(await client.accessRole.findUnique({ where: { id: roleId }, select: { id: true } }), 'INVALID_COMMAND');
-      const { person, key } = await createPerson(client, roomSecret, parsed.data.name, roleId);
+      const { person, key } = await createPerson(client, roomSecret, parsed.data.name, roleId, parsed.data.simpleEditor);
       app.log.info({ event: 'person_added', canEdit: person.canEdit }, 'Person added');
       await recordAction(client, { personId: null }, 'person.added', person.name, { roleId: person.roleId });
       return { ok: true, data: PersonKeyViewSchema.parse({ id: person.id, name: person.name, key }) };

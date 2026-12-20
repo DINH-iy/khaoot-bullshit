@@ -116,7 +116,7 @@
 .editor .export-dialog .export-main { border: 0; background: var(--ui-ink, light-dark(#15151a, #ededf0)); color: var(--ui-on-ink, light-dark(#fff, #15151a)); }
 
 /* Help & shortcuts (board DlgHelp): the parts on the left, a search and Change shortcuts on top, key rows in groups. */
-.editor .ed-dialog.help-panel.help-two { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0; width: min(860px, calc(100vw - 32px)); height: min(640px, calc(100dvh - 48px)); max-height: none; padding: 0; overflow: hidden; border-radius: 16px; font-family: var(--ui-font); }
+.editor .ed-dialog.help-panel.help-two { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0; width: min(860px, calc(100vw - 32px)); height: min(660px, calc(100dvh - 48px)); max-height: none; padding: 0; overflow: hidden; border-radius: 16px; font-family: var(--ui-font); }
 .help-two .help-nav { display: flex; flex-direction: column; gap: 10px; padding: 18px 10px; background: var(--ui-chrome); border-right: 1px solid var(--ui-border); min-height: 0; overflow-y: auto; }
 .editor .help-two .help-nav h2 { margin: 0 8px 4px; font: 650 1rem/1.3 var(--ui-font); letter-spacing: -.01em; outline: 0; }
 .help-two .help-nav [role=tablist] { display: flex; flex-direction: column; gap: 2px; }
@@ -141,11 +141,19 @@
 @media (max-width: 700px) { .editor .ed-dialog.help-panel.help-two { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: min(92dvh, 720px); }
   .help-two .help-nav { padding: 12px 12px 8px; border-right: 0; border-bottom: 1px solid var(--ui-border); } .help-two .help-nav [role=tablist] { flex-direction: row; overflow-x: auto; }
   .editor .help-two .help-nav [role=tab] { flex: none; } .editor .help-two .help-change { display: none; }
-  /* Board DlgPhoneHelp: the four parts as one segmented row with short names. */
-  .help-two .help-nav [role=tablist] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--ui-hover); overflow: visible; }
+  /* Boards DlgPhoneHelp and GD_phone: the five parts as one segmented row with short names. */
+  .help-two .help-nav [role=tablist] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--ui-hover); overflow: visible; }
   .editor .help-two .help-nav [role=tab] { justify-content: center; height: 34px; padding: 0 4px; }
-  .editor .help-two .help-nav [role=tab] :is(.app-icon, .help-tab-long) { display: none; } .editor .help-two .help-nav [role=tab] .help-tab-short { display: inline; } }
+  .editor .help-two .help-nav [role=tab] :is(.app-icon, .help-tab-long) { display: none; } .help-two .help-nav .gd-chapters { display: none; } .editor .help-two .help-nav [role=tab] .help-tab-short { display: inline; } }
 .help-tab-short { display: none; }
+.help-nav-title { display: flex; align-items: center; } .help-nav-title h2 { flex: 1; } .editor .help-two .help-close-phone { display: none; }
+/* Board GD_phone: on a phone Help is a sheet from the bottom, the whole width, its × next to the title. */
+@media (max-width: 700px) {
+  .editor .ed-dialog-backdrop:has(> .help-panel.help-two) { place-items: end stretch; padding: 50px 0 0; }
+  .editor .ed-dialog.help-panel.help-two { width: 100%; height: 100%; border-radius: 20px 20px 0 0; border-bottom: 0; }
+  .editor .help-two .help-close-phone { display: grid; width: 36px; height: 36px; } .editor .help-two .help-close-desk { display: none; }
+  .editor .help-two .help-nav h2 { margin: 0 0 4px 6px; font-size: 1.125rem; font-weight: 700; }
+}
 
 /* Game settings (boards DlgRoom, DlgSide, DlgParty): a tick box is a switch row: the words left, the switch right, a line between rows. */
 .editor .game-settings-panel label.choice:not(.ed-checks .choice) { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--ui-border-soft, var(--ui-border)); font: 500 .875rem/1.4 var(--ui-font); color: var(--ui-text); }

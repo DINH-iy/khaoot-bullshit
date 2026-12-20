@@ -21,7 +21,7 @@ export const MeSchema = z.object({ person: z.object({ id: z.uuid(), name: z.stri
 export type Me = z.infer<typeof MeSchema>;
 
 // `roleId`: the person's role (what they may do besides playing); `canEdit` (older form) gives the Editor role.
-export const NewPersonSchema = z.object({ name: PersonNameSchema, canEdit: z.boolean().default(false), roleId: z.uuid().nullable().optional() }).strict();
+export const NewPersonSchema = z.object({ name: PersonNameSchema, canEdit: z.boolean().default(false), roleId: z.uuid().nullable().optional(), simpleEditor: z.boolean().default(false) }).strict();
 export const RenamePersonSchema = z.object({ name: PersonNameSchema }).strict();
 export const PersonEditorSchema = z.object({ canEdit: z.boolean() }).strict();
 /** The Simple editor for one person: the same editor with fewer choices (the owner switches it). */
@@ -47,6 +47,8 @@ export const PeopleQuerySchema = z.object({
   search: z.string().trim().max(40).default(''), page: z.coerce.number().int().min(0).max(100_000).default(0),
   // Only the owner's People page asks for the keys themselves.
   withKeys: z.enum(['0', '1']).default('0'),
+  // The People page (step 9.2): last seen first (never seen last) and one role (`none`: players only); everywhere else A–Z, everyone.
+  sort: z.enum(['name', 'seen']).default('name'), role: z.union([z.literal('all'), z.literal('none'), z.uuid()]).default('all'),
 }).strict();
 export type PeopleQuery = z.input<typeof PeopleQuerySchema>;
 /** One page of people; `total` counts everyone matching the search, on every page. */
@@ -54,7 +56,9 @@ export const PeoplePageSchema = z.object({ people: z.array(PersonRowSchema).max(
 export type PeoplePage = z.infer<typeof PeoplePageSchema>;
 /** The numbers at a glance above the People page, over everyone. */
 export const PeopleSummarySchema = z.object({ people: z.number().int().min(0), editors: z.number().int().min(0), seenThisWeek: z.number().int().min(0),
-  neverSignedIn: z.number().int().min(0), phones: z.number().int().min(0) }).strict();
+  neverSignedIn: z.number().int().min(0), phones: z.number().int().min(0),
+  // People with a role who work in the Simple editor (optional: older servers leave it out).
+  simpleEditor: z.number().int().min(0).optional() }).strict();
 export type PeopleSummary = z.infer<typeof PeopleSummarySchema>;
 /** A person's key, for the owner: shown after adding, after a new key, or when looked up. */
 export const PersonKeyViewSchema = z.object({ id: z.uuid(), name: z.string(), key: PersonKeySchema }).strict();

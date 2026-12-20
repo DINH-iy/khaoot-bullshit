@@ -10,6 +10,16 @@ export const AdminRoomsSchema = z.object({ rooms: z.array(z.object({
 }).strict()) }).strict();
 export type AdminRooms = z.infer<typeof AdminRoomsSchema>;
 
+/**
+ * The admin sidebar's counts (step 9.1): people and roles, feedback still open (new, planned or in progress),
+ * games open now (not rehearsals, tryouts or arcade rounds) and Health parts that are not ok; null when the server cannot tell.
+ */
+export const AdminCountsSchema = z.object({
+  people: z.number().int().nonnegative(), roles: z.number().int().nonnegative(), openFeedback: z.number().int().nonnegative(),
+  liveRooms: z.number().int().nonnegative(), healthWarnings: z.number().int().nonnegative().nullable(),
+}).strict();
+export type AdminCounts = z.infer<typeof AdminCountsSchema>;
+
 /** Admin → Storage: what the server keeps, in bytes, and the free disk space where files are stored. */
 export const AdminStorageSchema = z.object({
   library: z.array(z.object({ kind: z.string(), files: z.number().int(), bytes: z.number() }).strict()),

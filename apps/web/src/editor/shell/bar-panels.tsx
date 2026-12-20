@@ -18,8 +18,8 @@ export function MenuRow({ row, role = 'menuitem', onPick }: { row: BarRow; role?
   const itemRole = role === 'none' ? undefined : row.checked === undefined ? 'menuitem' : 'menuitemcheckbox';
   // Named by its label alone; the second line is its description.
   const said = { 'aria-label': row.label, ...(row.sub ? { 'aria-description': row.sub } : {}) };
-  if (row.href) return <a className="bar-row" role={itemRole} href={row.href} {...said} onClick={onPick}>{content}</a>;
-  return <button type="button" className="bar-row" role={itemRole} {...said} aria-checked={itemRole === 'menuitemcheckbox' ? row.checked : undefined} disabled={row.disabled}
+  if (row.href) return <a className="bar-row" data-guide={`menu-${row.key}`} role={itemRole} href={row.href} {...said} onClick={onPick}>{content}</a>;
+  return <button type="button" className="bar-row" data-guide={`menu-${row.key}`} role={itemRole} {...said} aria-checked={itemRole === 'menuitemcheckbox' ? row.checked : undefined} disabled={row.disabled}
     onClick={() => { onPick(); row.run?.(); }}>{content}</button>;
 }
 

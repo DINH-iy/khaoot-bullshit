@@ -37,6 +37,8 @@ async function act(page, action) {
   else if (kind === 'offline') await page.context().setOffline(arg !== 'off');
   else if (kind === 'block') await page.context().route(arg, route => route.abort());
   else if (kind === 'stall') await page.context().route(arg, () => {});
+  // `fixture:<url glob>|<file in manifests/fixtures>`: that request answers with the file (numbers the check copy cannot make, such as a season of finished games).
+  else if (kind === 'fixture') { const [glob, file] = arg.split('|'); const body = readFileSync(join(import.meta.dirname, '../manifests/fixtures', file), 'utf8'); await page.context().route(glob, route => route.fulfill({ contentType: 'application/json', body })); }
   else if (kind === 'closeRoom') { const id = new URL(lastHost.url()).searchParams.get('room'); const r = await lastHost.request.post(`${base}/api/rooms/${id}/close`, { headers: { origin: base, 'x-party-request': '1' }, data: {} }); if (!r.ok()) throw new Error('close ' + r.status()); }
   // Check-copy only: another phone takes over this player's seat (board StDenied); the seat must be away first (`offline`).
   else if (kind === 'takeSeat') { const other = await browser.newContext(); const h = { origin: base, 'x-party-request': '1' };

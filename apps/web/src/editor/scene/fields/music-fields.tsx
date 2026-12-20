@@ -21,6 +21,8 @@ const modes = () => [
   { value: 'keep', label: t('keep') }, { value: 'play', label: t('own') }, { value: 'quiet', label: t('quiet') }, { value: 'stop', label: t('stop') },
 ] as const;
 type Mode = 'keep' | 'play' | 'quiet' | 'stop';
+// The cards' names for the Guides' Show me (editor/guides/guide-book.ts).
+const GUIDE_MODES: Record<Mode, string> = { keep: 'music-keep', play: 'music-own', quiet: 'music-quiet', stop: 'music-stop' };
 /** A scene's part with its own music or sound (a song, quieter or stopped music, its own volumes): marked on its card and list row. */
 /** A scene shown in a round graphic (a Round scene, or a cutscene in a graphic), as the room has it: its entrance plays. */
 const editorRoundIntro = (stage: Stage) => {
@@ -111,7 +113,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
       sounds={(cues, change) => <RoundSoundControls variant="mixer" inherit value={cues} onChange={change} />} />}
     <div className="sm-modes" role="group" aria-labelledby="sm-plays">
       <h3 id="sm-plays" className="sm-label">{sm('plays')}</h3>
-      {modes().map(choice => <button key={choice.value} type="button" className="sm-mode" aria-pressed={mode === choice.value} aria-label={choice.label} aria-describedby={`sm-${choice.value}`} onClick={() => choose(choice.value)}>
+      {modes().map(choice => <button key={choice.value} type="button" className="sm-mode" data-guide={GUIDE_MODES[choice.value]} aria-pressed={mode === choice.value} aria-label={choice.label} aria-describedby={`sm-${choice.value}`} onClick={() => choose(choice.value)}>
         <PresentationIcon name={icons[choice.value]} size={15} /><strong>{choice.label}</strong><small id={`sm-${choice.value}`}>{cardSub[choice.value]}</small></button>)}
     </div>
     {info && <div className="sm-info"><strong>{info[0]}</strong><span>{info[1]}</span>
@@ -123,7 +125,7 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
         <span className={`music-own-art${own.folder ? ' is-set' : ''}`} aria-hidden="true"><PresentationIcon name={own.folder ? 'shuffle' : 'music'} size={20} /></span>
         <span className="music-own-text"><strong className="music-name">{own.folder ? page('randomFrom', { folder: own.folder }) : name(own.track.id)}</strong>
           {ownSub && <small>{ownSub}</small>}</span>
-        <button type="button" className="music-own-play" aria-pressed={playingOwn} aria-label={page(playingOwn ? 'stop' : 'play', { name: name(own.track.id) })}
+        <button type="button" className="music-own-play" data-guide="music-listen" aria-pressed={playingOwn} aria-label={page(playingOwn ? 'stop' : 'play', { name: name(own.track.id) })}
           title={page(playingOwn ? 'stop' : 'play', { name: name(own.track.id) })} onClick={() => listen.toggle(own.track.id)}><PresentationIcon name={playingOwn ? 'pause' : 'play'} size={15} /></button>
       </div>
       <div className="sm-plays"><span id="sm-plays-label">{sm('playsLabel')}</span>
@@ -133,8 +135,8 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
             onClick={() => { if (!own.folder) setFolder(folders[0]); }}>{sm('fromFolder')}</button>
         </span></div>
       <div className="music-own-actions">
-        {own.folder ? <button type="button" className="sm-change" aria-expanded={pickingFolder} onClick={() => setPickingFolder(!pickingFolder)}><PresentationIcon name="arrow-left-right" size={15} />{sm('changeFolder')}</button>
-          : <button type="button" className="sm-change" onClick={() => setChoosing('scene')}><PresentationIcon name="arrow-left-right" size={15} />{t('changeSong')}</button>}
+        {own.folder ? <button type="button" className="sm-change" data-guide="music-change" aria-expanded={pickingFolder} onClick={() => setPickingFolder(!pickingFolder)}><PresentationIcon name="arrow-left-right" size={15} />{sm('changeFolder')}</button>
+          : <button type="button" className="sm-change" data-guide="music-change" onClick={() => setChoosing('scene')}><PresentationIcon name="arrow-left-right" size={15} />{t('changeSong')}</button>}
       </div>
       {own.folder && pickingFolder && <div className="sm-folders" role="group" aria-label={sm('folders')}>
         {[...new Set([...folders, own.folder])].map(folder => <button key={folder} type="button" aria-pressed={own.folder === folder} onClick={() => setFolder(folder)}>
@@ -145,10 +147,10 @@ export function SceneMusicFields({ stage, definition, onChange, onPlaylistChange
       <button type="button" role="switch" className="ui-switch ui-press" aria-checked={own.crossfade ?? false} aria-labelledby="sm-crossfade"
         onClick={() => set({ ...own, crossfade: own.crossfade ? undefined : true })} /></div>}
     <div className="sm-rows">
-      <button type="button" className="mixer-open" aria-haspopup="dialog" title={mx('openHint')} onClick={() => setMixing('tracks')}>
+      <button type="button" className="mixer-open" data-guide="music-mixer" aria-haspopup="dialog" title={mx('openHint')} onClick={() => setMixing('tracks')}>
         <span className="sm-row-icon" aria-hidden="true"><PresentationIcon name="sliders-vertical" size={15} /></span><span>{mx('open')}</span><small>{[mixSummary, music.sounds?.length ? music.sounds.length === 1 ? sm('soundTrackOne') : sm('soundTracks', { count: music.sounds.length }) : ''].filter(Boolean).join(' · ')}</small>
         <PresentationIcon name="chevron-right" size={16} className="sm-chevron" /></button>
-      <button type="button" className="mixer-open" aria-haspopup="dialog" onClick={() => setMixing('sounds')}>
+      <button type="button" className="mixer-open" data-guide="music-moments" aria-haspopup="dialog" onClick={() => setMixing('sounds')}>
         <span className="sm-row-icon" aria-hidden="true"><PresentationIcon name="bell" size={15} /></span><span>{mx('momentSounds')}</span>
         <small>{ownCues ? mx(ownCues === 1 ? 'momentSoundsOne' : 'momentSoundsMany', { count: ownCues }) : mx('momentSoundsGame')}</small>
         <PresentationIcon name="chevron-right" size={16} className="sm-chevron" /></button>

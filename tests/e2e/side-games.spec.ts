@@ -13,19 +13,23 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     await host.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
     await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
     await host.goto(`${baseURL}/?admin=people`);
-    await host.getByLabel('Name', { exact: true }).fill(name);
     await host.getByRole('button', { name: 'Add person' }).click();
-    await expect(host.getByRole('heading', { name: `Personal key for ${name}` })).toBeVisible();
-    expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);
-    const link = (await host.locator('.person-url code').textContent())!;
-    expect(link).toMatch(/\/#person=[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
-    await host.getByRole('button', { name: 'Done' }).click();
-    await expect(host.getByRole('row', { name: new RegExp(name) })).toBeVisible();
-    const key = host.getByRole('button', { name: `Share key for ${name}` });
-    await expect(key).toHaveText(new URLSearchParams(new URL(link).hash.slice(1)).get('person')!);
-    await key.click();
-    await expect(host.getByRole('dialog', { name: `Personal key for ${name}` })).toBeVisible();
-    await host.getByRole('button', { name: 'Done' }).click();
+    const add = host.getByRole('dialog', { name: 'Add a person' });
+    await add.getByLabel('Name', { exact: true }).fill(name);
+    await add.getByRole('button', { name: 'Add person' }).click();
+    // The key is shown once, with its sign-in link behind Copy link.
+    const shown = host.getByRole('dialog', { name: `${name}’s personal key` });
+    await expect(shown).toBeVisible();
+    await host.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
+    expect((await new AxeBuilder({ page: host }).include('.ui-dialog').analyze()).violations).toEqual([]);
+    const keyText = (await shown.locator('.ad-key').textContent())!;
+    expect(keyText).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    const link = `${baseURL}/#person=${keyText}`;
+    await shown.getByRole('button', { name: 'Done' }).click();
+    // Their page keeps the key masked until Show key.
+    await host.getByRole('row', { name: new RegExp(name) }).click();
+    await host.getByRole('button', { name: 'Show key' }).click();
+    await expect(host.locator('.person-key')).toHaveText(keyText);
 
     await host.goto(`${baseURL}/?host=1`);
     await openRoomFor(host, 'Timed quiz');

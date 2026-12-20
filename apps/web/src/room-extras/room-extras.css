@@ -498,6 +498,7 @@
 /* A phone: your own result first (RPhone_finale). */
 .finale-own { display: grid; justify-items: center; gap: 10px; width: 100%; padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); }
 .finale-own > p { margin: 0; }
+.room .finale-gallery { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; padding: 6px 18px; font-size: .9rem; background: transparent; border: 1px solid var(--r-line); }
 .finale-own-title { font-family: var(--r-heading-font); font-size: calc(30px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; }
 .finale-own-sub { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.45; }
 .finale-own-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 6px 0 0; }

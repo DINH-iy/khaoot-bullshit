@@ -23,12 +23,20 @@ describe('admin: live rooms, storage and the action log', () => {
     const name = `Ed ${randomUUID().slice(0, 8)}`;
     const made = (await call('POST', '/api/host/people', { name, canEdit: true })).json().data as { id: string; key: string };
     const editor = cookieOf(await call('POST', '/api/people/claim', { token: made.key }, ''));
-    for (const path of ['/api/host/admin/rooms', '/api/host/admin/storage', '/api/host/admin/actions', '/api/host/admin/health']) expect((await call('GET', path, undefined, editor)).statusCode).toBe(401);
+    for (const path of ['/api/host/admin/counts', '/api/host/admin/rooms', '/api/host/admin/storage', '/api/host/admin/actions', '/api/host/admin/health']) expect((await call('GET', path, undefined, editor)).statusCode).toBe(401);
     expect((await call('POST', '/api/host/admin/storage/clean-up', {}, editor)).statusCode).toBe(401);
 
     // A room the owner opened shows as open; closing it ends it without removing anything.
     const sessionId = randomUUID();
+    const before = (await call('GET', '/api/host/admin/counts')).json().data as { liveRooms: number; people: number; roles: number; openFeedback: number; healthWarnings: number | null };
     expect((await call('POST', '/api/host/rooms', { sessionId, commandId: randomUUID(), gameKey: 'timed-quiz' })).statusCode).toBe(200);
+    // The sidebar's counts: the new game counts as live; people, roles and Health are counted too.
+    const counts = (await call('GET', '/api/host/admin/counts')).json().data as typeof before;
+    expect(counts.liveRooms).toBe(before.liveRooms + 1);
+    expect(counts.people).toBe(await prisma.person.count({ where: { removedAt: null } }));
+    expect(counts.roles).toBe(await prisma.accessRole.count());
+    expect(counts.openFeedback).toBe(await prisma.feedbackItem.count({ where: { status: { in: ['NEW', 'PLANNED', 'IN_PROGRESS'] } } }));
+    expect(counts.healthWarnings).toEqual(expect.any(Number));
     const rooms = (await call('GET', '/api/host/admin/rooms')).json().data.rooms as { sessionId: string; kind: string; yours: boolean; status: string }[];
     expect(rooms.find(room => room.sessionId === sessionId)).toMatchObject({ kind: 'game', yours: true, status: 'LOBBY' });
     expect((await call('POST', `/api/host/admin/rooms/${sessionId}/close`, {})).json().data).toEqual({ closed: true });

@@ -92,7 +92,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       </div>
       <p className="look-nav-hint">{live.kind === 'scene' ? n('onlyHere') : changedScenes.length === 0 ? n('everyScene') : n(changedScenes.length === 1 ? 'everySceneExcept' : 'everySceneExceptMany', { count: changedScenes.length })}</p>
       <div className="look-parts" role="tablist" aria-orientation="vertical" aria-label={t('partOfLook')}>{(Object.keys(SECTIONS) as Section[]).map(key =>
-        <button key={key} type="button" role="tab" aria-selected={section === key} aria-description={changesIn(key, layer) > 0 ? n('changedHere', { count: changesIn(key, layer) }) : undefined} onClick={() => setSection(key)}><Icon name={SECTIONS[key].icon} size={16} />{n(SECTIONS[key].name)}
+        <button key={key} type="button" role="tab" data-guide={`look-${key}`} aria-selected={section === key} aria-description={changesIn(key, layer) > 0 ? n('changedHere', { count: changesIn(key, layer) }) : undefined} onClick={() => setSection(key)}><Icon name={SECTIONS[key].icon} size={16} />{n(SECTIONS[key].name)}
           {changesIn(key, layer) > 0 && <span className="look-part-count" aria-hidden="true" title={n('changedHere', { count: changesIn(key, layer) })}>{changesIn(key, layer)}</span>}</button>)}</div>
       {!d.readOnly && <button type="button" className="look-remove ui-press" disabled={!(live.kind === 'game' ? changedScenes.length > 0 : hasOwn)} onClick={() => { if (live.kind === 'game') setAskReset(true); else followGame([{ nodeKey: live.nodeKey, stageIndex: live.stageIndex }], n('removed')); }}>{n(live.kind === 'game' ? 'removeGame' : 'removeScene')}</button>}
       {askReset && <ConfirmDialog title={t('resetAllAsk')} text={t('resetAllText', { count: changedScenes.length })} confirm={t('resetAllConfirm')}
@@ -110,7 +110,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
     </section>
     {phone && !phonePage && <ul className="look-part-rows" aria-label={n('parts')}>{(Object.keys(SECTIONS) as Section[]).map(key => <li key={key}>
-      <button type="button" onClick={() => { setSection(key); setPhonePage(true); scrollTo(0, 0); }}><span className="look-part-icon" aria-hidden="true"><Icon name={SECTIONS[key].icon} size={16} /></span>
+      <button type="button" data-guide={`look-${key}`} onClick={() => { setSection(key); setPhonePage(true); scrollTo(0, 0); }}><span className="look-part-icon" aria-hidden="true"><Icon name={SECTIONS[key].icon} size={16} /></span>
         <span className="look-part-name">{n(SECTIONS[key].name)}</span><span className="look-part-value">{partValue(key)}</span><Icon name="chevron-right" size={16} /></button></li>)}</ul>}
     <aside className="look-controls" aria-labelledby="look-heading">
       <div className="look-controls-head">{phone && <button type="button" className="look-back" aria-label={n('back')} title={n('back')} onClick={() => { setPhonePage(false); scrollTo(0, 0); }}><Icon name="chevron-left" size={20} /></button>}<h2 id="look-heading">{n(SECTIONS[section].name)}</h2><span>{live.kind === 'game' ? n('wholeGame') : sceneName(live.nodeKey)}</span></div>

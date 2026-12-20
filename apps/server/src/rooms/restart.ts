@@ -64,11 +64,12 @@ export async function followRoom(client: PrismaClient, config: Config, principal
     await lockRoom(tx, toId);
     const to = await tx.gameSession.findUniqueOrThrow({ where: { id: toId } });
     roomAssert(to.status !== 'FINISHED', 'ROOM_NOT_AVAILABLE');
-    if (principal.actor.role === 'display') {
-      // The shared screen stays valid as long as its access to the old room was.
-      const token = newToken();
-      await tx.roomCredential.create({ data: { sessionId: toId, role: 'DISPLAY', source: principal.source, tokenHash: tokenHash(token), expiresAt: principal.expiresAt } });
-      return { sessionId: toId, token, expiresAt: principal.expiresAt, display: true };
+    if (principal.actor.role === 'display' || principal.remote) {
+      // The shared screen (or the host's phone) stays valid as long as its access to the old room was.
+      const token = newToken(); const remote = principal.remote === true;
+      if (remote) roomAssert(to.hostId === (await tx.gameSession.findUniqueOrThrow({ where: { id: principal.sessionId }, select: { hostId: true } })).hostId, 'FORBIDDEN');
+      await tx.roomCredential.create({ data: { sessionId: toId, role: remote ? 'REMOTE' : 'DISPLAY', source: principal.source, tokenHash: tokenHash(token), expiresAt: principal.expiresAt } });
+      return { sessionId: toId, token, expiresAt: principal.expiresAt, display: !remote };
     }
     roomAssert(principal.actor.role === 'player', 'FORBIDDEN');
     const old = await tx.sessionPlayer.findUniqueOrThrow({ where: { id: principal.actor.playerId } });

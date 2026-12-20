@@ -12,6 +12,7 @@ import { setLogLobby } from './diagnostics/recorder.js';
 import { installTextFitting } from './presentation/fit-text.js';
 import { installPreviewSound } from './presentation/preview-sound.js';
 import { NotFoundPage } from './ui/not-found.js';
+import { adminSection } from './admin/admin-sections.js';
 import { AppToasts } from './ui/toasts.js';
 import { languageReady, setLanguageLoader } from './i18n/language.js';
 import { loadLanguage } from './i18n/load-language.js';
@@ -26,6 +27,7 @@ installTextFitting();
 
 // The editor and the admin menu load only when opened, so phones never download them.
 const EditorShell = lazyPage(() => import('./editor/shell/editor-shell.js').then(module => module.EditorShell));
+const GalleryPage = lazyPage(() => import('./game-gallery/gallery-page.js').then(module => module.GalleryPage));
 const ArcadePage = lazyPage(() => import('./arcade/arcade-page.js').then(module => module.ArcadePage));
 const AdminPage = lazyPage(() => import('./admin/admin-page.js').then(module => module.AdminPage));
 const TestBench = lazyPage(() => import('./room/test-bench.js').then(module => module.TestBench));
@@ -49,17 +51,19 @@ function App() {
   const benchId = GameIdSchema.safeParse(bench).data;
   const arcade = params.get('arcade');
   const admin = params.get('admin');
+  const gallery = GameIdSchema.safeParse(params.get('gallery')).data;
   const invalid = (params.has('edit') && !editing)
+    || (params.has('gallery') && !gallery)
     || (room !== null && !GameIdSchema.safeParse(room).success)
     || (room === null && bench !== null && !benchId)
     || (arcade !== null && arcade !== '' && !GameIdSchema.safeParse(arcade).success)
-    || (admin !== null && !['', 'feedback', 'people', 'packs', 'look', 'gifs', 'logs', 'rooms', 'storage', 'actions', 'health', 'roles'].includes(admin));
+    || (admin !== null && !adminSection(address));
   useEffect(() => { if (invalid) replaceWithHome(); }, [invalid]);
   // An arcade lobby stays the log's place while its rounds are played; elsewhere there is none.
   useEffect(() => { if (arcade && GameIdSchema.safeParse(arcade).success) setLogLobby(arcade); else if (room === null) setLogLobby(null); }, [arcade, room]);
   // Another screen (or another room or lobby) starts fresh, as if the page had loaded there; within the admin
   // menu or one editor the screen stays and reads the address itself.
-  const screen = editing ? `edit:${editing}` : params.has('components') ? 'components' : params.has('admin') ? 'admin' : params.has('host') ? 'host' : params.has('bench') ? `bench:${params.get('bench')}`
+  const screen = editing ? `edit:${editing}` : gallery ? `gallery:${gallery}` : params.has('components') ? 'components' : params.has('admin') ? 'admin' : params.has('host') ? 'host' : params.has('bench') ? `bench:${params.get('bench')}`
     : params.has('arcade') ? `arcade:${params.get('arcade')}` : `room:${address}`;
   // Parts this person is likely to open next are fetched ahead while idle: the owner's pages fetch the editor and
   // the admin menu; the start page (no room yet) fetches the arcade. A player in a game fetches nothing extra.
@@ -73,6 +77,7 @@ function App() {
   if (location.pathname !== '/' && location.pathname !== '/index.html') { applyTheme(); return <NotFoundPage />; }
   return <Fragment key={screen}>{editing
     ? <OnDemand what="editor"><EditorShell gameId={editing} /></OnDemand>
+    : gallery ? <OnDemand what="gallery"><GalleryPage sessionId={gallery} /></OnDemand>
     : params.has('components') ? <OnDemand what="components"><ComponentsPage /></OnDemand>
     : params.has('admin') ? <OnDemand what="admin menu"><AdminPage /></OnDemand>
     : params.has('host') ? <HostMenu />

@@ -1,6 +1,6 @@
 import { statfs } from 'node:fs/promises';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { AdminHealthRecoverySchema, AdminHealthSchema, GameIdSchema, AdminActionListSchema, AdminRoomsSchema, AdminStorageSchema } from '@party/contracts';
+import { AdminCountsSchema, AdminHealthRecoverySchema, AdminHealthSchema, GameIdSchema, AdminActionListSchema, AdminRoomsSchema, AdminStorageSchema } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { createOwnerAccess } from '../hosting/owner-access.js';
@@ -27,19 +27,41 @@ export function registerAdminRoutes(app: FastifyInstance, client: PrismaClient, 
   const directory = config.MEDIA_DIR ?? defaultMediaDirectory;
   const sessionParam = (request: FastifyRequest) => { const id = GameIdSchema.safeParse((request.params as { sessionId?: string }).sessionId); roomAssert(id.success, 'INVALID_COMMAND'); return id.data; };
 
+  // Every room still open, newest first (at most 200), and what kind it is.
+  const openRooms = () => client.gameSession.findMany({ where: { status: { not: 'FINISHED' }, roomCode: { not: null } }, orderBy: { createdAt: 'desc' }, take: 200,
+    select: { id: true, roomCode: true, status: true, mode: true, hostId: true, createdAt: true, updatedAt: true, state: true, arcadeRound: { select: { id: true } },
+      gameVersion: { select: { game: { select: { title: true } } } }, _count: { select: { players: { where: { leftAt: null } } } } } });
+  const roomKind = (room: Awaited<ReturnType<typeof openRooms>>[number]) => {
+    const state = readRoomState(room.state);
+    return room.arcadeRound ? 'arcade' as const : state.tryout ? 'tryout' as const : room.mode === 'REHEARSAL' && state.rehearsalOf ? 'rehearsal' as const : 'game' as const;
+  };
+
+  // The sidebar's counts: what needs the owner, at a glance (Feedback open, games live, Health parts not ok).
+  app.get('/api/host/admin/counts', async (request, reply) => {
+    try {
+      owner.requireOwner(request);
+      const [people, roles, openFeedback, rooms, checked] = await Promise.all([
+        client.person.count({ where: { removedAt: null } }), client.accessRole.count(),
+        client.feedbackItem.count({ where: { status: { in: ['NEW', 'PLANNED', 'IN_PROGRESS'] } } }),
+        // Games open now, counted the way roomKind sorts them (not capped like the list): no arcade round, tryout or rehearsal.
+        client.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_sessions s WHERE s.status <> 'FINISHED' AND s."roomCode" IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM arcade_rounds a WHERE a."sessionId" = s.id) AND coalesce(s.state->>'tryout', 'false') <> 'true'
+          AND NOT (s.mode = 'REHEARSAL' AND s.state->>'rehearsalOf' IS NOT NULL)`,
+        health ? readHealth(client, { ...health, version: config.APP_VERSION, mediaDirectory: directory }).catch(() => null) : null,
+      ]);
+      return { ok: true, data: AdminCountsSchema.parse({ people, roles, openFeedback, liveRooms: Number(rooms[0]?.count ?? 0n),
+        healthWarnings: checked ? checked.parts.filter(part => part.level !== 'ok').length : null }) };
+    } catch (error) { return owner.fail(reply, error); }
+  });
+
   app.get('/api/host/admin/rooms', async (request, reply) => {
     try {
       owner.requireOwner(request);
       const creator = await ownerCreator(client);
-      const rooms = await client.gameSession.findMany({ where: { status: { not: 'FINISHED' }, roomCode: { not: null } }, orderBy: { createdAt: 'desc' }, take: 200,
-        select: { id: true, roomCode: true, status: true, mode: true, hostId: true, createdAt: true, updatedAt: true, state: true, arcadeRound: { select: { id: true } },
-          gameVersion: { select: { game: { select: { title: true } } } }, _count: { select: { players: { where: { leftAt: null } } } } } });
-      return { ok: true, data: AdminRoomsSchema.parse({ rooms: rooms.map(room => {
-        const state = readRoomState(room.state);
-        const kind = room.arcadeRound ? 'arcade' : state.tryout ? 'tryout' : room.mode === 'REHEARSAL' && state.rehearsalOf ? 'rehearsal' : 'game';
-        return { sessionId: room.id, roomCode: room.roomCode, title: room.gameVersion.game.title, status: room.status, kind, players: room._count.players,
-          openedAt: room.createdAt.toISOString(), lastActiveAt: room.updatedAt.toISOString(), yours: room.hostId === creator.id };
-      }) }) };
+      return { ok: true, data: AdminRoomsSchema.parse({ rooms: (await openRooms()).map(room => ({
+        sessionId: room.id, roomCode: room.roomCode, title: room.gameVersion.game.title, status: room.status, kind: roomKind(room), players: room._count.players,
+        openedAt: room.createdAt.toISOString(), lastActiveAt: room.updatedAt.toISOString(), yours: room.hostId === creator.id,
+      })) }) };
     } catch (error) { return owner.fail(reply, error); }
   });
   // Closing any open room (also an arcade round or someone's rehearsal): it ends as it is; answers and scores stay.

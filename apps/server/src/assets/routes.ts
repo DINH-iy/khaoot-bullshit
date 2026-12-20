@@ -17,6 +17,7 @@ import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/secu
 import { cleanUpMedia } from './cleanup.js';
 import { assetPath, cleanPicture, sendStored, defaultMediaDirectory, MAX_PICTURE_BYTES, MAX_UPLOAD_BYTES, removeStored, SESSION_MEDIA_BYTES, storeBytes, storeUpload, UPLOAD_CONTENT_TYPES, UploadTooLarge } from './media.js';
 import { recordProblem } from '../diagnostics/problems.js';
+import { inGallery } from '../gallery/collect.js';
 
 const MAX_ACTIVE_UPLOADS = 4;
 
@@ -222,9 +223,11 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
       const shown = latest ? AnswersStateSchema.safeParse(latest.presentation) : null;
       // During Who wrote this?, the room sees the card on show (without its name).
       const card = latest ? readWhoWrote(latest.presentation) : null;
-      roomAssert(open || own || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
+      const during = open || own || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
         || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId)
-        || (card && asset.submissionId && card.cards[card.index] === asset.submissionId), 'FORBIDDEN');
+        || (card && asset.submissionId && card.cards[card.index] === asset.submissionId);
+      // Once the game is over, everything in its gallery is for everyone who was in the room (owner, 20 Dec 2026), the room's chat photos included.
+      roomAssert(during || (inGallery(asset) && (await client.gameSession.findUnique({ where: { id: sessionId }, select: { status: true } }))?.status === 'FINISHED'), 'FORBIDDEN');
       const path = assetPath(directory, sessionId, assetId);
       const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === asset.byteSize, 'NOT_FOUND');
       return sendStored(request, reply, path, size, asset.contentType, open ? 'private, max-age=86400, immutable' : 'private, no-store');

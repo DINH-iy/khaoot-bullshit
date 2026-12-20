@@ -10,6 +10,7 @@ import { Avatar } from '../players/avatar.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { Icon, type IconName } from '../presentation/icons.js';
+import { navigate } from '../navigation.js';
 import { ordinal } from '../i18n/ordinal.js';
 import { useAwardIndex } from './award-step.js';
 import './room-extras.css';
@@ -244,6 +245,8 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
       <dl className="finale-own-stats"><div><dd>{(totals.get(self.id) ?? 0).toLocaleString('en')}</dd><dt>{translate('room', 'statPoints')}</dt></div>
         <div><dd>{ordinal(ownPlace)}</dd><dt>{translate('room', 'statPlace', { count: ranked.length })}</dt></div>
         <div><dd>{won.length}</dd><dt>{translate('room', 'statAwards')}</dt></div></dl>
+      {/* Everything players made in this game, to look at and download (owner, 20 Dec 2026). */}
+      <button type="button" className="finale-gallery" onClick={() => navigate(`/?gallery=${state.view.sessionId}`)}><Icon name="gallery-horizontal-end" size={18} />{translate('room', 'openGallery')}</button>
     </div>}
     {podiumOnly && !podium ? null : podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
       {look?.confetti !== false && <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>

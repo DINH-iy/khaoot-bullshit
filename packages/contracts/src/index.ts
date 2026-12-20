@@ -5,6 +5,7 @@ export * from './placeholders.js';
 export * from './rooms.js';
 export * from './before-answers.js';
 export * from './chat.js';
+export * from './gallery.js';
 export * from './authoring.js';
 export * from './live-editing.js';
 export * from './presentation.js';

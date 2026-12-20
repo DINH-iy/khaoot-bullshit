@@ -34,7 +34,6 @@
 .owner-menu > a:hover, .owner-bar .owner-menu > button:hover:not(:disabled), .owner-menu > a[aria-current=page] { background: var(--ui-hover); }
 .owner-bar .owner-menu > button:disabled { opacity: .5; cursor: default; }
 .owner-menu .owner-menu-check { margin-inline-start: auto; color: var(--ui-accent); }
-.owner-menu-head { margin: 6px 0 0; padding: 8px 10px 4px; border-top: 1px solid var(--ui-border-soft); color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 /* Phones: the floating bar at the bottom (board HostPhone). */
 .owner-dock { display: none; }
 @media (max-width: 760px) {

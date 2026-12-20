@@ -5,6 +5,7 @@ import type { Principal } from './gateway.js';
 import { readRoomState } from './reclaim.js';
 import { roomAssert } from './security.js';
 import { klipyKeysForRooms } from '../site/klipy-keys.js';
+import type { ChatPhotoKeeper } from '../gallery/chat-photos.js';
 
 interface Message { public: ChatMessage; audience?: Set<string>; lineup?: string; expires: number; picture?: Buffer }
 interface Chat { messages: Message[]; muted: Set<string> }
@@ -15,7 +16,8 @@ const PICTURES_PER_ROOM = 16; const PICTURE_BYTES = 64 * 1024 * 1024;
 export const isJpeg = (data: Buffer) => data.length > 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
 
 /** Live conversations have a bounded replay for reconnects within the life of this server. */
-export function createRoomChat(client: PrismaClient) {
+/** `photos`: keeps room chat photos with the room's files, for the finished game's gallery. */
+export function createRoomChat(client: PrismaClient, photos?: ChatPhotoKeeper) {
   const rooms = new Map<string, Chat>();
   const klipyKeys = () => klipyKeysForRooms(client);
   async function access(principal: Principal) {
@@ -111,10 +113,12 @@ export function createRoomChat(client: PrismaClient) {
       roomAssert(player, 'FORBIDDEN');
       const now = Date.now();
       roomAssert(chat.messages.filter(message => message.public.from === actor && message.picture && message.expires > now + TTL - 60_000).length < 3, 'RATE_LIMITED');
-      chat.messages.push({ public: { id: randomUUID(), from: actor, name: player.displayName, channel: 'room', text: '', at: new Date(now).toISOString(), picture: { id: randomUUID(), ...size } },
+      const pictureId = randomUUID();
+      chat.messages.push({ public: { id: randomUUID(), from: actor, name: player.displayName, channel: 'room', text: '', at: new Date(now).toISOString(), picture: { id: pictureId, ...size } },
         expires: now + TTL, picture: data });
       chat.messages = chat.messages.slice(-100);
       trimPictures();
+      await photos?.keep(principal.sessionId, actor, pictureId, data);
     },
     /** The KLIPY keys for a player of a room with chat on: the phone searches KLIPY itself (KLIPY's terms). */
     async gifKeys(principal: Principal) {
@@ -147,8 +151,10 @@ export function createRoomChat(client: PrismaClient) {
     /** The host takes a photo out of the chat. */
     async remove(principal: Principal, messageId: string) {
       const { host, chat } = await access(principal);
-      roomAssert(host && chat.messages.some(entry => entry.public.id === messageId && entry.picture), 'FORBIDDEN');
+      const message = chat.messages.find(entry => entry.public.id === messageId && entry.picture);
+      roomAssert(host && message, 'FORBIDDEN');
       chat.messages = chat.messages.filter(entry => entry.public.id !== messageId);
+      if (message.public.picture) await photos?.drop(principal.sessionId, message.public.picture.id);
     },
     async report(principal: Principal, messageId: string) {
       const { actor, chat } = await access(principal);

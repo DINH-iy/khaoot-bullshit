@@ -68,6 +68,8 @@ A browser app for making and hosting your own pub quizzes and party games. A lap
 - A game's author picks its language(s); with several, each player chooses on their phone.
 - Media lives in the app's own library on disk, never in the database. YouTube plays in YouTube's own visible player. Spotify is ruled out (its developer terms forbid games and quizzes). Default music is free CC0 / CC BY music with credits.
 
+- After a game, everyone who played (and the host, also later from My games → Played games) gets its **gallery**: every upload, drawing, written answer, player picture, team sound and room-chat photo with who made it (names also from anonymous rounds), the results, a download per file and *Download all* as one ZIP (owner, 20 December 2026). Room-chat photos are kept with the room's files for it; team and private chat never are.
+
 ### People, roles and admin
 
 - The owner adds people in Admin → People; each gets a personal sign-in link (no passwords). Editors see their own games and games shared with them; the owner sees every game.

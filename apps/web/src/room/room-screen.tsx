@@ -128,10 +128,13 @@ export function RoomScreen() {
   const hostAccess = useHostAccess({ enabled: snapshot?.role === 'host', refreshOnFocus: true });
   const hostHref = hostMenuHref(hostAccess?.role);
   const state = useMemo(() => {
-    if (!snapshot?.view.stage) return snapshot;
+    // The host's phone (Phone as remote) is a host screen that never plays the room's music, clips or sounds: they
+    // stay with the laptop or the shared screen, so it acts as if the shared screen is elsewhere.
+    const shown = snapshot?.remote ? { ...snapshot, displayConnected: true } : snapshot;
+    if (!shown?.view.stage) return shown;
     // A player's phone shows the scene's own phone title, size and colour (phone-look.ts).
-    const localized = localizeStage(snapshot.view.stage, language); const stage = snapshot.role === 'player' ? withPhoneLook(localized) : localized;
-    return stage === snapshot.view.stage ? snapshot : { ...snapshot, view: { ...snapshot.view, stage } };
+    const localized = localizeStage(shown.view.stage, language); const stage = shown.role === 'player' ? withPhoneLook(localized) : localized;
+    return stage === shown.view.stage ? shown : { ...shown, view: { ...shown.view, stage } };
   }, [snapshot, language]);
   const account = useMe();
   // An arcade round: keeps this phone in its lobby and goes back there when the round ends.
@@ -151,14 +154,15 @@ export function RoomScreen() {
   // move over by themselves; a host tab enters it with the owner key.
   const moveTo = (next: string) => { const url = new URL(location.href); url.searchParams.set('room', next); url.hash = ''; history.replaceState(null, '', url); setSessionId(next); };
   // Only the snapshot of the room this screen is in counts (never a stale one from before a move).
-  const nextRoom = state && state.view.sessionId === sessionId ? state.nextRoom : null; const myRole = state?.role;
+  const nextRoom = state && state.view.sessionId === sessionId ? state.nextRoom : null; const myRole = state?.role; const remote = state?.remote === true;
   useEffect(() => {
     if (!nextRoom || !sessionId || !myRole) return; let mounted = true;
-    const follow = myRole === 'host' ? roomApi(`/api/host/rooms/${nextRoom}/enter`, {}).then(() => nextRoom)
+    // The owner's laptop enters with the owner's sign-in; the host's phone follows like a shared screen.
+    const follow = myRole === 'host' && !remote ? roomApi(`/api/host/rooms/${nextRoom}/enter`, {}).then(() => nextRoom)
       : roomApi<{ sessionId: string }>(`/api/rooms/${sessionId}/follow`, { display: myRole === 'display' }).then(result => result.sessionId);
     void follow.then(next => { if (mounted) moveTo(next); }).catch(() => { if (mounted) setError(r('moved')); });
     return () => { mounted = false; };
-  }, [nextRoom, sessionId, myRole]);
+  }, [nextRoom, sessionId, myRole, remote]);
   const roomRoot = useRef<HTMLElement>(null);
   const leaveClosedRoom = () => {
     const target = initial.searchParams.has('bench') ? window.top : window;

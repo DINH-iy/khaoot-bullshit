@@ -44,11 +44,21 @@ async function toRows(client: PrismaClient, people: RowSource[], keys: string | 
   }));
 }
 
-/** One page of people A–Z; `keys` is the room secret when the keys themselves are wanted. */
-export async function peoplePage(client: PrismaClient, query: { search: string; page: number }, keys: string | null) {
+/** Only people with this role (`none`: players only), as SQL for `people`; the id is a value, never SQL. */
+const roleMatches = (role: string) => role === 'all' ? Prisma.sql`TRUE` : role === 'none' ? Prisma.sql`"roleId" IS NULL` : Prisma.sql`"roleId" = ${role}::uuid`;
+/** When a person's phones were last seen (null: no phone signed in), for sorting. */
+const lastSeen = Prisma.sql`(SELECT max(d."lastSeenAt") FROM person_devices d WHERE d."personId" = people.id AND d."revokedAt" IS NULL)`;
+
+/**
+ * One page of people, A–Z or last seen first (never seen last, then A–Z), optionally of one role;
+ * `keys` is the room secret when the keys themselves are wanted.
+ */
+export async function peoplePage(client: PrismaClient, query: { search: string; page: number; sort?: 'name' | 'seen'; role?: string }, keys: string | null) {
+  const where = Prisma.sql`${nameMatches(query.search)} AND ${roleMatches(query.role ?? 'all')}`;
+  const order = query.sort === 'seen' ? Prisma.sql`${lastSeen} DESC NULLS LAST, name, id` : Prisma.sql`name, id`;
   const [ids, [counted]] = await Promise.all([
-    matchingIds(client, query.search, { skip: query.page * PEOPLE_PAGE_SIZE, take: PEOPLE_PAGE_SIZE }),
-    client.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM people WHERE ${nameMatches(query.search)}`,
+    client.$queryRaw<{ id: string }[]>`SELECT id::text AS id FROM people WHERE ${where} ORDER BY ${order} LIMIT ${PEOPLE_PAGE_SIZE} OFFSET ${query.page * PEOPLE_PAGE_SIZE}`.then(rows => rows.map(row => row.id)),
+    client.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM people WHERE ${where}`,
   ]);
   const found = new Map((await client.person.findMany({ where: { id: { in: ids } }, select: rowSelect })).map(person => [person.id, person]));
   const people = ids.map(id => found.get(id)).filter(person => person !== undefined);
@@ -63,14 +73,15 @@ export async function personRow(client: PrismaClient, id: string, keys: string) 
 
 export async function peopleSummary(client: PrismaClient, now = new Date()) {
   const signedIn = { some: { revokedAt: null } };
-  const [people, editors, seenThisWeek, neverSignedIn, phones] = await Promise.all([
+  const [people, editors, seenThisWeek, neverSignedIn, phones, simpleEditor] = await Promise.all([
     client.person.count({ where: active() }),
     client.person.count({ where: { ...active(), roleId: { not: null } } }),
     client.person.count({ where: { ...active(), devices: { some: { revokedAt: null, lastSeenAt: { gt: new Date(now.getTime() - WEEK_MS) } } } } }),
     client.person.count({ where: { ...active(), NOT: { devices: signedIn } } }),
     client.personDevice.count({ where: { revokedAt: null, person: active() } }),
+    client.person.count({ where: { ...active(), roleId: { not: null }, simpleEditor: true } }),
   ]);
-  return { people, editors, seenThisWeek, neverSignedIn, phones };
+  return { people, editors, seenThisWeek, neverSignedIn, phones, simpleEditor };
 }
 
 /** Everyone's totals with their names, worked out in batches. */

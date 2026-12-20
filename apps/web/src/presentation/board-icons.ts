@@ -69,4 +69,6 @@ export const BOARD_ICONS = {
   eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
+  /** Show me in the Guides (board GD_topic): an arrow pointing into a target. */
+  'show-me': 'M14 3a7 7 0 1 1-7 7 M14 13a3 3 0 1 0-3-3 M14 10h.01 M3 21l8-8 M5 13h6v6',
 } as const;

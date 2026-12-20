@@ -9,7 +9,7 @@ import type { HostRole } from './use-host-access.js';
 import { lastEditedGame } from './last-game.js';
 import './owner-nav.css';
 
-export type OwnerSection = 'play' | 'host' | 'games' | 'editor' | 'admin' | 'people' | 'packs' | 'look' | 'gifs' | 'logs' | 'rooms' | 'storage' | 'actions' | 'health' | 'roles';
+export type OwnerSection = 'play' | 'host' | 'games' | 'editor' | 'admin';
 type T = Translate<TextKeyOf<'owner'>>;
 type Text = Parameters<T>[0];
 type Link = { key: OwnerSection; label: Text; href: string; icon: IconName };
@@ -25,21 +25,6 @@ const tabs = (role: HostRole, permissions: readonly string[]): Tab[] => {
     ...(role === 'owner' ? [{ key: 'admin' as const, label: 'admin' as const, href: '/?admin', icon: 'settings' as const, tip: 'adminTip' as const }] : []),
   ];
 };
-// The owner's own pages (until the admin sidebar, step 9.1): in the p. menu.
-const OWNER: Link[] = [
-  { key: 'admin', label: 'feedbackReports', href: '/?admin', icon: 'flag' },
-  { key: 'people', label: 'people', href: '/?admin=people', icon: 'users' },
-  { key: 'roles', label: 'roles', href: '/?admin=roles', icon: 'lock' },
-  { key: 'packs', label: 'packs', href: '/?admin=packs', icon: 'star' },
-  { key: 'look', label: 'joinScreen', href: '/?admin=look', icon: 'info' },
-  { key: 'gifs', label: 'gifKeys', href: '/?admin=gifs', icon: 'image' },
-  { key: 'logs', label: 'deviceLogs', href: '/?admin=logs', icon: 'zap' },
-  { key: 'rooms', label: 'liveRooms', href: '/?admin=rooms', icon: 'tv' },
-  { key: 'storage', label: 'storage', href: '/?admin=storage', icon: 'square' },
-  { key: 'actions', label: 'actionLog', href: '/?admin=actions', icon: 'clock' },
-  { key: 'health', label: 'health', href: '/?admin=health', icon: 'heart' },
-];
-const ADMIN_PAGES = new Set<OwnerSection>(OWNER.map(link => link.key));
 
 /** A small menu that closes on Escape, a click outside or picking an item. */
 function useMenu() {
@@ -72,12 +57,11 @@ export function OwnerNav({ current, role, permissions = [], title, items = [], n
   const menu = useMenu(); const languages = useMenu(); const t = useTexts('owner'); const language = useLanguage();
   if (!role) return null;
   const places = tabs(role, permissions);
-  const here = ADMIN_PAGES.has(current) ? 'admin' : current;
   const tab = (link: Tab, phone: boolean) => {
     const content = <><Icon name={link.icon} size={phone ? 18 : 16} /><span>{t(link.label)}</span></>;
     return link.disabled
       ? <span key={link.key} className="owner-tab disabled" aria-disabled="true" title={t(link.tip)}>{content}</span>
-      : <a key={link.key} className="owner-tab ui-press" href={link.href} title={t(link.tip)} aria-current={link.key === here ? 'page' : undefined}>{content}</a>;
+      : <a key={link.key} className="owner-tab ui-press" href={link.href} title={t(link.tip)} aria-current={link.key === current ? 'page' : undefined}>{content}</a>;
   };
   // The signed-in person's initial (decision 15); O or E while the name is not known.
   const initial = (name?.trim() ? [...name.trim()][0]! : (role === 'owner' ? t('owner') : t('editor')).slice(0, 1)).toUpperCase();
@@ -92,8 +76,6 @@ export function OwnerNav({ current, role, permissions = [], title, items = [], n
           {items.map(item => <button key={item.label} type="button" role="menuitem" disabled={item.disabled} onClick={() => { menu.setOpen(false); item.run(); }}><Icon name={item.icon} size={16} />{item.label}</button>)}
           <button type="button" role="menuitem" onClick={() => { menu.setOpen(false); openPatchNotes(); }}><Icon name="sparkles" size={16} />{t('patchNotes')}</button>
           <button type="button" role="menuitem" {...{ [FEEDBACK_UI]: '' }} onClick={() => { menu.setOpen(false); openFeedback(); }}><Icon name="flag" size={16} />{t('feedback')}</button>
-          {role === 'owner' && <><p className="owner-menu-head">{t('admin')}</p>
-            {OWNER.map(link => <a key={link.key} role="menuitem" href={link.href} aria-current={link.key === current ? 'page' : undefined}><Icon name={link.icon} size={16} />{t(link.label)}</a>)}</>}
         </div>}
       </div>
       <nav className="owner-tabs" aria-label={t('main')}>{places.map(link => tab(link, false))}</nav>

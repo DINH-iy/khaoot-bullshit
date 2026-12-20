@@ -16,7 +16,17 @@ test('the owner sees open rooms and closes one, checks storage, and finds it in 
   await expect(page.getByRole('heading', { name: 'Live rooms', level: 1 })).toBeVisible();
   const room = page.locator('.admin-item').filter({ hasText: `Room ${dashedCode(code)}` });
   await expect(room).toContainText('Waiting to start');
-  expect((await new AxeBuilder({ page }).include('.admin-page').analyze()).violations).toEqual([]);
+  // The admin sidebar (step 9.1): this page marked, the open game counted; Ctrl+K jumps to another page.
+  const side = page.getByRole('complementary', { name: 'Admin' });
+  await expect(side.getByRole('link', { name: /Live rooms/ })).toHaveAttribute('aria-current', 'page');
+  await expect(side.getByRole('link', { name: /Live rooms/ }).locator('.admin-count')).toHaveText(/^[1-9]\d*$/);
+  expect((await new AxeBuilder({ page }).include('.admin-shell').analyze()).violations).toEqual([]);
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('action');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Action log', level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\?admin=actions$/);
+  await page.goBack();
   if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/admin-rooms.png` });
   await room.getByRole('button', { name: 'Close room' }).click();
   await room.getByRole('button', { name: `Yes, close room ${dashedCode(code)}` }).click();

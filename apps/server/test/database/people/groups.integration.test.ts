@@ -103,6 +103,23 @@ describe('the people list', () => {
     expect((await call('GET', '/api/host/people?page=-1', undefined, await ownerCookie())).statusCode).not.toBe(200);
   });
 
+  it('the People page: last seen first (never seen last), one role or players only, and the Simple editor at once', async () => {
+    const tag = randomUUID().slice(0, 6); const cookie = await ownerCookie();
+    const role = (await prisma.accessRole.findFirstOrThrow({ where: { builtIn: true }, select: { id: true } })).id;
+    const add = async (name: string, body: object = {}) => (await call('POST', '/api/host/people', { name: `${name} ${tag}`, ...body }, cookie)).json().data.id as string;
+    const [never, old, recent, maker] = [await add('A never'), await add('B old'), await add('C recent'), await add('D maker', { roleId: role, simpleEditor: true })];
+    const seen = (id: string, at: Date) => prisma.personDevice.create({ data: { personId: id, tokenHash: randomUUID().replaceAll('-', '').padEnd(64, '2'), lastSeenAt: at } });
+    await seen(old, new Date(Date.now() - 86_400_000)); await seen(recent, new Date()); await seen(maker, new Date(Date.now() - 3_600_000));
+    const list = async (query: string) => ((await call('GET', `/api/host/people?search=${tag}&${query}`, undefined, cookie)).json().data as { people: { id: string; simpleEditor: boolean }[]; total: number });
+    expect((await list('sort=seen')).people.map(entry => entry.id)).toEqual([recent, maker, old, never]);
+    expect((await list('sort=name')).people.map(entry => entry.id)).toEqual([never, old, recent, maker]);
+    expect(await list(`role=${role}`)).toMatchObject({ total: 1, people: [{ id: maker, simpleEditor: true }] });
+    expect((await list('role=none')).people.map(entry => entry.id)).toEqual([never, old, recent]);
+    expect((await call('GET', `/api/host/people?role=everyone`, undefined, cookie)).statusCode).not.toBe(200);
+    const summary = (await call('GET', '/api/host/people/summary', undefined, cookie)).json().data as { simpleEditor: number };
+    expect(summary.simpleEditor).toBe(await prisma.person.count({ where: { removedAt: null, roleId: { not: null }, simpleEditor: true } }));
+  });
+
   it('summarises everyone, and one person and their places can be read on their own', async () => {
     const id = await person('Single');
     const summary = (await call('GET', '/api/host/people/summary', undefined, await ownerCookie())).json().data as { people: number; neverSignedIn: number };

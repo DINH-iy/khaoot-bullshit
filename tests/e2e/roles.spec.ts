@@ -14,12 +14,14 @@ test('the owner makes a role, chooses what it may do, and a person with it gets 
   const tag = randomUUID().slice(0, 6); const roleName = `Quizmaster ${tag}`;
 
   await page.goto(`${baseURL}/?admin=roles`);
-  await page.getByLabel('New role').fill(roleName);
-  await page.getByRole('button', { name: 'Add role' }).click();
+  await page.getByRole('button', { name: 'New role' }).click();
+  const make = page.getByRole('dialog', { name: 'New role' });
+  await make.getByLabel('Name').fill(roleName);
+  await make.getByRole('button', { name: 'Make role' }).click();
   const card = page.getByRole('region', { name: `Role ${roleName}` });
   await expect(card).toBeVisible();
-  await card.getByRole('checkbox', { name: /Host real rooms/ }).check();
-  await expect(page.getByRole('region', { name: `Role ${roleName}` }).getByRole('checkbox', { name: /Host real rooms/ })).toBeChecked();
+  await card.getByRole('checkbox', { name: /Host real rooms/ }).click();
+  await expect(page.getByRole('region', { name: `Role ${roleName}` }).getByRole('checkbox', { name: /Host real rooms/ })).toHaveAttribute('aria-checked', 'true');
   expect((await new AxeBuilder({ page }).include('.role-cards').analyze()).violations).toEqual([]);
   if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/roles.png`, fullPage: true });
 
@@ -38,6 +40,7 @@ test('the owner makes a role, chooses what it may do, and a person with it gets 
     // The role cannot be removed while someone has it.
     await page.reload();
     await expect(card).toContainText('1 person');
-    await expect(card.getByRole('button', { name: 'Remove role' })).toBeDisabled();
+    await card.getByRole('button', { name: `More for ${roleName}` }).click();
+    await expect(page.getByRole('menuitem', { name: 'Delete role…' })).toBeDisabled();
   } finally { await context.close(); }
 });

@@ -18,24 +18,26 @@ test('the owner groups people in admin and adds a whole group to a room at once'
   await page.goto(`${baseURL}/?admin=people&tab=groups`);
   await expect(page.getByRole('tab', { name: 'Groups' })).toHaveAttribute('aria-selected', 'true');
   const groupName = `Friday club ${tag}`;
-  await page.getByLabel('Name').fill(groupName);
   await page.getByRole('button', { name: 'Make group' }).click();
-  const group = page.locator('.group-card').filter({ has: page.getByRole('heading', { name: groupName, exact: true }) });
-  await group.getByRole('button', { name: 'Done' }).click();
-  await group.getByRole('button', { name: 'Add people' }).click();
+  const make = page.getByRole('dialog', { name: 'Make a group' });
+  await make.getByLabel('Name').fill(groupName);
+  await make.getByRole('button', { name: 'Make group' }).click();
+  // The new group opens beside the list; ticking someone saves by itself.
+  const group = page.locator('.group-detail');
+  await expect(group.getByRole('heading', { name: groupName, exact: true })).toBeVisible();
+  await group.getByRole('searchbox', { name: 'Search people to add' }).fill(tag);
   const members = page.getByRole('group', { name: `Who is in ${groupName}` });
-  await members.getByRole('searchbox').fill(tag);
-  await members.getByLabel(ann).click(); await expect(members.getByLabel(ann)).toBeChecked();
-  await members.getByLabel(bo).click(); await expect(members.getByLabel(bo)).toBeChecked();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await expect(group).toContainText('2 people');
-  await group.getByRole('button', { name: 'Done' }).click();
-  await expect(group).toContainText(`${ann}, ${bo}`);
+  await members.getByRole('checkbox', { name: ann }).click(); await expect(members.getByRole('checkbox', { name: ann })).toHaveAttribute('aria-checked', 'true');
+  await members.getByRole('checkbox', { name: bo }).click(); await expect(members.getByRole('checkbox', { name: bo })).toHaveAttribute('aria-checked', 'true');
+  await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
+  expect((await new AxeBuilder({ page }).include('.admin-shell').analyze()).violations).toEqual([]);
+  await expect(page.getByRole('navigation', { name: 'Groups' }).getByRole('button', { name: new RegExp(groupName) })).toContainText('2 people');
 
   // In a room: Add people, tick the group, and both are on the list (Cy is not).
   await page.goto(`${baseURL}/?host=1`);
   await openRoomFor(page, 'Timed quiz');
   await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add people who played before', exact: true }).click();
   await page.getByRole('button', { name: 'Add people', exact: true }).click();
   // The room's list is the server's: the tick shows once the room has saved it.
   const groupBox = page.locator('.group-picker').getByLabel(new RegExp(groupName));

@@ -32,6 +32,7 @@ import { followRoom } from './restart.js';
 import { createLiveSignals } from '../minigames/tap-race/live.js';
 import { registerMinigameEvents } from './minigame-events.js';
 import { createRoomChat } from './chat.js';
+import { chatPhotoKeeper } from '../gallery/chat-photos.js';
 import { registerReactions } from './reactions.js';
 import { registerPoolAim } from './pool-aim.js';
 import { breakVotesNeeded, createBreaks } from './breaks.js';
@@ -54,7 +55,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   const minigames = registerMinigameEvents(io, client, live, app.log);
   const poolAim = registerPoolAim();
   const mediaControl = registerMediaControl(io);
-  const reactions = registerReactions(io, client); const chat = createRoomChat(client); const breaks = createBreaks(client, service);
+  const reactions = registerReactions(io, client); const chat = createRoomChat(client, chatPhotoKeeper(client, config.MEDIA_DIR ?? defaultMediaDirectory, () => app.log.warn({ event: 'chat_photo_not_kept' }, 'Chat photo not kept for the gallery'))); const breaks = createBreaks(client, service);
   /** `from`: the HTTP request, or for a socket event its name, the room and who sent it (for the owner's logs). */
   const failure = (error: unknown, from?: FastifyRequest | { where: string; sessionId: string | null; actor: string }): RoomReply<never> => {
     const code = error instanceof RoomError || error instanceof GameError ? error.code : 'GAME_UNAVAILABLE';
@@ -97,7 +98,9 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   // Whether a shared screen of this room is connected to this process: it plays the videos and songs.
   const displayConnected = (id: string) => [...io.sockets.sockets.values()].some(socket => { const peer = socket.data['principal'] as Principal | undefined; return peer?.sessionId === id && peer.role === 'display'; });
   // Whether anything but phones watches the room (the host's or a shared screen). Without one, phones show the round's picture.
-  const screenConnected = (id: string) => [...io.sockets.sockets.values()].some(socket => { const peer = socket.data['principal'] as Principal | undefined; return peer?.sessionId === id && peer.role !== 'player'; });
+  const screenConnected = (id: string) => [...io.sockets.sockets.values()].some(socket => { const peer = socket.data['principal'] as Principal | undefined; return peer?.sessionId === id && peer.role !== 'player' && !peer.remote; });
+  // Whether a phone used as the host's remote is connected (the host's Host phone shows it).
+  const remoteConnected = (id: string) => [...io.sockets.sockets.values()].some(socket => { const peer = socket.data['principal'] as Principal | undefined; return peer?.sessionId === id && peer.remote === true; });
   const hasPresence = (id: string) => Boolean(io.sockets.adapter.rooms.get(`host:${id}`)?.size || io.sockets.adapter.rooms.get(`player:${id}`)?.size);
   const occupiedRooms = () => new Set([...io.sockets.sockets.values()].flatMap(socket => {
     const peer = socket.data['principal'] as Principal;
@@ -166,7 +169,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     return RoomSnapshotSchema.parse({ view: shown, roomCode: session.roomCode, role: principal.role, displayConnected: displayConnected(principal.sessionId), screenConnected: screen, ...(selfId && state.hostPhonePlayerId !== selfId && state.birthdayVote && ['RUNNING', 'PAUSED'].includes(view.status)
         ? { birthdayVote: { voted: state.birthdayVoters.includes(selfId), ready: state.birthdayReady } } : {}),
       ...(questionNumber ? { questionNumber } : {}),
-      hostPhone, ...(principal.role === 'host' ? { hostPhonePlayerId: state.hostPhonePlayerId, ...(state.tryout ? { tryout: true as const } : {}) } : {}), selfPlayerId: principal.actor.role === 'player' ? principal.actor.playerId : null,
+      hostPhone, ...(principal.role === 'host' ? { hostPhonePlayerId: state.hostPhonePlayerId, remoteConnected: remoteConnected(principal.sessionId), ...(principal.remote ? { remote: true as const } : {}), ...(state.tryout ? { tryout: true as const } : {}) } : {}), selfPlayerId: principal.actor.role === 'player' ? principal.actor.playerId : null,
       // A stored look that no longer fits the parts list falls back to the default.
       players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, captainsHint: state.captainsHint, codeOnScreen: state.codeOnScreen, screenButtons: state.screenButtons, saveOnTap: state.saveOnTap, ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, entranceVolume: state.entranceVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
         ...(principal.role === 'host' || hostPhone ? { autoRevealSeconds: state.autoRevealSeconds } : {}) },
@@ -430,6 +433,34 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       return { ok: true, data: { token } };
     } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
   });
+  // The host's own phone as a second host screen (Players → Host phone → Phone as remote): a link of its own, valid as
+  // long as the host's access. Only the owner's laptop makes one; a remote does not hand out more.
+  app.post('/api/rooms/:sessionId/remote', async (request, reply) => {
+    try {
+      requireOrigin(request); const id = sessionId(request); const principal = await gateway.authenticate(id, cookie(request)); roomAssert(principal.role === 'host' && !principal.remote, 'FORBIDDEN');
+      const token = newToken();
+      await client.$transaction(async tx => {
+        await lockRoom(tx, id);
+        const session = await tx.gameSession.findUniqueOrThrow({ where: { id } }); await authorize(tx, session, principal.actor);
+        await tx.roomCredential.create({ data: { sessionId: id, role: 'REMOTE', source: principal.source, tokenHash: tokenHash(token), expiresAt: principal.expiresAt } });
+      });
+      return { ok: true, data: { token } };
+    } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+  });
+  // Stops every remote of the room: their access ends and connected ones are let go.
+  app.post('/api/rooms/:sessionId/remote/stop', async (request, reply) => {
+    try {
+      requireOrigin(request); const id = sessionId(request); const principal = await gateway.authenticate(id, cookie(request)); roomAssert(principal.role === 'host', 'FORBIDDEN');
+      await client.$transaction(async tx => {
+        await lockRoom(tx, id);
+        const session = await tx.gameSession.findUniqueOrThrow({ where: { id } }); await authorize(tx, session, principal.actor);
+        await tx.roomCredential.updateMany({ where: { sessionId: id, role: 'REMOTE', revokedAt: null }, data: { revokedAt: new Date() } });
+        await recordRoomChange(tx, id, 'room.remoteStopped');
+      });
+      io.in(`remote:${id}`).disconnectSockets(true);
+      return { ok: true, data: {} };
+    } catch (error) { return reply.code(403).send(failure(error, reply.request)); }
+  });
   app.post('/api/rooms/:sessionId/birthday-vote', async (request, reply) => {
     try {
       requireOrigin(request); const id = sessionId(request); const principal = await gateway.authenticate(id, cookie(request));
@@ -531,6 +562,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   io.on('connection', socket => {
     const original = socket.data['principal'] as Principal; const id = original.sessionId;
     void socket.join([`session:${id}`, `${original.role}:${id}`, `credential:${original.id}`]);
+    if (original.remote) void socket.join(`remote:${id}`);
     if (original.actor.role === 'player') { void socket.join(`player:${id}:${original.actor.playerId}`); awayAt.delete(`${id}:${original.actor.playerId}`); }
     if (original.role !== 'display') void client.gameSession.updateMany({
       where: { id, idleCloseAt: { not: null } }, data: { idleCloseAt: null },

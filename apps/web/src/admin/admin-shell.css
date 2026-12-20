@@ -1,0 +1,56 @@
+/*
+ * The admin frame (admin-shell.tsx; boards Adm_people … Adm_actions, Adm_roomsDark): sidebar 232 wide on the chrome
+ * colour, rows 30 high, a 56 high header. App chrome: --ui-* tokens only, light and dark.
+ */
+.admin-shell { display: flex; min-height: 100dvh; background: var(--ui-bg); color: var(--ui-text); }
+.admin-side, .admin-top { font: 400 .8125rem/1.3 var(--ui-font); }
+/* Plain buttons only: the shared Button (the header's Add person, Make group…) keeps its own colours. */
+.admin-side button:not(.ui-button), .admin-top button:not(.ui-button) { font: inherit; color: inherit; margin: 0; min-height: 0; box-shadow: none; }
+.admin-side { position: sticky; top: 0; flex: none; display: flex; flex-direction: column; gap: 14px; width: 232px; height: 100dvh; overflow-y: auto; padding: 10px 10px 14px; box-sizing: border-box;
+  background: var(--ui-chrome); border-right: 1px solid var(--ui-border); }
+.admin-shell .admin-brand { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: start; }
+.admin-shell .admin-brand:hover { background: var(--ui-hover); }
+.admin-p, .admin-top-p { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--ui-text); color: var(--ui-bg); font: 700 15px/1 Georgia, serif; }
+.admin-brand-name { flex: 1; font-size: .875rem; font-weight: 650; }
+.admin-brand kbd { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-border);
+  font: 600 .625rem/1 var(--ui-font); color: var(--ui-muted); }
+.admin-group { display: flex; flex-direction: column; gap: 1px; }
+.admin-group-label { padding: 0 8px 4px; font: var(--ui-text-section); letter-spacing: .04em; text-transform: uppercase; color: var(--ui-muted); }
+.admin-nav { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; color: var(--ui-muted); font-size: .8125rem; font-weight: 500; text-decoration: none; }
+.admin-nav > .app-icon { flex: none; width: 18px; }
+.admin-nav:hover { background: var(--ui-hover); color: var(--ui-text); }
+.admin-nav[aria-current=page] { background: var(--ui-soft); color: var(--ui-text); font-weight: 600; }
+.admin-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-count { font-size: .6875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ui-muted); }
+.admin-count.warn { color: var(--ui-warn); } .admin-count.ok { color: var(--ui-ok); }
+.admin-side-gap { flex: 1; }
+.admin-side :is(a, button):focus-visible, .admin-top button:focus-visible { outline: 0; box-shadow: var(--ui-focus-ring); }
+.admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.admin-top { position: sticky; top: 0; z-index: 20; flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px; box-sizing: border-box;
+  background: var(--ui-chrome); border-bottom: 1px solid var(--ui-border); }
+.admin-shell .admin-title { margin: 0; font: 650 1rem/1.25 var(--ui-font); }
+.admin-back { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 8px; border-radius: 8px; color: var(--ui-muted); font-size: .8125rem; font-weight: 600; text-decoration: none; }
+.admin-back:hover { background: var(--ui-hover); color: var(--ui-text); }
+.admin-crumb-gap { color: var(--ui-muted); }
+.admin-top-tabs:not(:empty) { margin-left: 8px; }
+.admin-top-tabs, .admin-top-actions { display: flex; align-items: center; gap: 8px; }
+.admin-top-gap { flex: 1; }
+.admin-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ui-soft); color: var(--ui-muted); font-size: .6875rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-shell .admin-menu-button, .admin-top-p, .admin-scrim { display: none; }
+/* Phones: a slim header (menu, p., title); the sidebar slides in from the left as a sheet. */
+@media (max-width: 760px) {
+  .admin-top { flex-wrap: wrap; gap: 0 10px; height: auto; min-height: 56px; padding: 6px 12px 6px 6px; }
+  .admin-top-tabs:not(:empty) { order: 9; flex-basis: 100%; margin: 4px 0 2px 6px; }
+  .admin-top-actions .ui-button .ui-ell { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-top-actions .ui-button { width: var(--ui-control); padding: 0; }
+  .admin-shell .admin-menu-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ui-text); cursor: pointer; }
+  .admin-top-p { display: grid; }
+  .admin-brand kbd { display: none; }
+  .admin-shell .admin-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; }
+  .admin-side { position: fixed; z-index: 90; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); height: auto; box-shadow: 0 14px 36px var(--ui-shadow-far);
+    translate: -100% 0; visibility: hidden; transition: translate var(--ui-dur-pop) var(--ui-ease), visibility 0s linear var(--ui-dur-pop); }
+  .admin-side.open { translate: 0 0; visibility: visible; transition: translate var(--ui-dur-pop) var(--ui-ease), visibility 0s; }
+  .admin-nav { height: 40px; font-size: .875rem; }
+  .admin-scrim { display: block; position: fixed; inset: 0; z-index: 85; background: var(--ui-scrim); animation: ui-fade 170ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) { .admin-side { transition: none !important; } .admin-scrim { animation: none; } }

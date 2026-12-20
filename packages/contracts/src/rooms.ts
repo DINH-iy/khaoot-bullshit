@@ -128,7 +128,9 @@ export const RoomSnapshotSchema = z.object({
   birthdayVote: z.object({ voted: z.boolean(), ready: z.boolean() }).strict().optional(),
   // “Question 4 of 12” for the shared screen, when the game shows it (`count` once the way to the end is certain).
   questionNumber: z.object({ number: z.number().int().min(1), count: z.number().int().min(1).optional() }).strict().optional(),
-  hostPhone: z.boolean().optional(), hostPhonePlayerId: GameIdSchema.nullable().optional(),
+  hostPhone: z.boolean().optional(), hostPhonePlayerId: GameIdSchema.nullable().optional(), remoteConnected: z.boolean().optional(),
+  // This host screen is the host's phone (Phone as remote): it follows the room like a shared screen and plays no media.
+  remote: z.literal(true).optional(),
   players: z.array(z.object({ id: GameIdSchema, displayName: z.string().min(1).max(40), connected: z.boolean(), look: PlayerLookSchema, canBan: z.boolean().optional() }).strict()),
   settings: z.object({ reclaimApproval: z.boolean(), showScores: z.boolean(), reactions: z.boolean(), soundboard: z.boolean().optional(), eventSounds: z.boolean().optional(), chat: z.boolean().optional(), captainsHint: z.boolean().optional(), codeOnScreen: z.boolean().optional(), screenButtons: z.boolean().optional(), autoClose: z.boolean(), autoCloseSeconds: z.number().int(), breakVotes: z.boolean(), breakPercent: z.number().int(), reactionLimit: z.number().int(), reactionChoices: z.array(z.number().int()), sideGames: z.boolean(), chips: z.boolean(), openInvites: z.number().int(), confirmLooks: z.boolean(), quickTimeSeconds: z.number().int(), getReadySeconds: z.number().int().optional(), music: z.boolean(), musicVolume: z.number().int(), entranceVolume: z.number().int().min(0).max(100).optional(), signup: z.boolean(), testBench: z.boolean(), autoRevealSeconds: AutoRevealSecondsSchema.nullable().optional(),
     // A tap on an answer saves it (absent on older servers: off).

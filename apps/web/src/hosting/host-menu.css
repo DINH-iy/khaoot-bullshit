@@ -338,3 +338,7 @@ a.games-problem:hover em { text-decoration: none; translate: 2px 0; transition: 
 .host-card-activity { display: flex; align-items: center; gap: 8px; min-height: 20px; color: var(--ui-muted); font-weight: 500; }
 .host-card-editors { display: inline-flex; margin-left: auto; }
 .host-panel-body > .host-card-activity { margin: 0; }
+
+/* My games → Played games: finished games whose files are still kept, as list rows. */
+.played-list { display: flex; flex-direction: column; gap: 4px; min-width: min(520px, 100%); }
+.played-note { margin: 8px 0; color: var(--ui-muted); font-size: .875rem; }

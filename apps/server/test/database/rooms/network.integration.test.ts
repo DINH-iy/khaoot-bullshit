@@ -223,6 +223,40 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     expect((await sync(display, f.sessionId)).role).toBe('display'); expect((await sync(host, f.sessionId)).role).toBe('host');
     await expect(emit(display, 'room.command', { formatVersion: 1, sessionId: f.sessionId, type: 'session.start', commandId: randomUUID(), expectedRevision: 1 })).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
+  it('makes the host\'s phone a second host screen without a seat, which only the owner\'s screen hands out and can stop', async () => {
+    const f = await room(); const path = `/api/rooms/${f.sessionId}`; const ada = await player(f, 'Ada');
+    const phone = await socketFor(f.sessionId, ada.cookie);
+    // Only the host makes a remote link.
+    expect((await api(`${path}/remote`, {}, ada.cookie)).statusCode).toBe(403);
+    const token = (await api(`${path}/remote`, {}, f.cookie)).json().data.token as string;
+    const remoteCookie = extractCookie(await api(`${path}/claim`, { token }));
+    expect(remoteCookie.startsWith(`${cookieName(f.sessionId)}=`)).toBe(true);
+    const remote = await socketFor(f.sessionId, remoteCookie);
+    const seen = await sync(remote, f.sessionId);
+    expect(seen).toMatchObject({ role: 'host', remote: true, selfPlayerId: null, hostPhone: false });
+    // No seat: the room still has one player, and the phone is no screen (alone with it, phones show the round's picture).
+    expect(seen.players.map(entry => entry.displayName)).toEqual(['Ada']);
+    expect((await sync(phone, f.sessionId)).screenConnected).toBe(false);
+    const host = await socketFor(f.sessionId, f.cookie);
+    const laptop = await sync(host, f.sessionId);
+    expect(laptop).toMatchObject({ remoteConnected: true }); expect(laptop.remote).toBeUndefined();
+    // Everything the host does: start, moderate a player, any room setting, close answers (and its receipt).
+    const stageRunId = (await hostCommand(remote, f.sessionId, 'session.start')).stageRunId!;
+    await hostCommand(remote, f.sessionId, 'player.moderate', { playerId: seen.players[0]!.id, displayName: 'Bea' });
+    expect((await sync(phone, f.sessionId)).players[0]!.displayName).toBe('Bea');
+    expect((await api(`${path}/settings`, { showScores: false }, remoteCookie)).statusCode).toBe(200);
+    const closed = await hostCommand(remote, f.sessionId, 'stage.close', { stageRunId });
+    expect((await emit<{ receipt: CommandReceipt }>(remote, 'room.receipt', { commandId: closed.commandId })).receipt).toEqual(closed);
+    // It plays no part: it cannot answer.
+    await expect(emit(remote, 'room.command', answer(f.sessionId, stageRunId))).rejects.toBeTruthy();
+    // A remote does not hand out more remotes.
+    expect((await api(`${path}/remote`, {}, remoteCookie)).statusCode).toBe(403);
+    // Stop remote: its access ends and it is let go.
+    const gone = socketEvent(remote, 'disconnect');
+    expect((await api(`${path}/remote/stop`, {}, f.cookie)).statusCode).toBe(200); await gone;
+    await expect(socketFor(f.sessionId, remoteCookie)).rejects.toMatchObject({ message: 'Room access denied' });
+    expect((await sync(host, f.sessionId)).remoteConnected).toBe(false);
+  });
   it('lets an assigned phone play and operate rounds, and keeps the birthday vote private', async () => {
     const f = await room(); const path = `/api/rooms/${f.sessionId}`;
     const host = await socketFor(f.sessionId, f.cookie);

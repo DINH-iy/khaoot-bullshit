@@ -3,6 +3,7 @@ import { DraftSchema, type DefinitionIssue, type HostMenu } from '@party/contrac
 import { newId, roomApi } from '../room/api.js';
 import { translate, useTexts } from '../i18n/texts.js';
 import { HostDialog } from './host-dialog.js';
+import { PlayedGames } from '../game-gallery/played-games.js';
 import { ImportGame } from './import-game.js';
 import { FullGuide } from './full-guide.js';
 import { forgetEditedGame } from '../owner/last-game.js';
@@ -64,7 +65,7 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
   const [problems, setProblems] = useState<Record<string, DefinitionIssue[] | 'loading'>>({});
   const [removing, setRemoving] = useState<Game | null>(null); const [restoring, setRestoring] = useState<BuiltIn | null>(null);
   // Making a game and importing one open in a dialog, so the list stays the page.
-  const [dialog, setDialog] = useState<'new' | 'import' | null>(null); const [guiding, setGuiding] = useState(false);
+  const [dialog, setDialog] = useState<'new' | 'import' | 'played' | null>(null); const [guiding, setGuiding] = useState(false);
   const [query, setQuery] = useState('');
   // What each person may do follows their role (and the game's role for them); the server checks it again.
   const make = menu.role === 'owner' || Boolean(menu.permissions?.includes('games.make'));
@@ -154,9 +155,10 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
   return <section id="my-games" className={`games-page${menu.myGames.length + menu.games.length > 12 ? '' : ' few'}`} aria-labelledby="my-games-heading">
     <div className="games-head">
       <span className="games-title"><h1 id="my-games-heading">{t('yourGames')}</h1><span>{g('subtitle')}</span></span>
-      {make && <span className="games-tools">
-        <button type="button" className="games-import ui-press" onClick={() => setDialog('import')}><Icon name="download" size={15} />{t('importOpen')}</button>
-        <button type="button" className="games-new ui-press" onClick={() => setDialog('new')}><Icon name="plus" size={15} />{t('newGame')}<kbd aria-hidden="true">N</kbd></button>
+      {(make || openRoom) && <span className="games-tools">
+        {openRoom && <button type="button" className="games-import ui-press" onClick={() => setDialog('played')}><Icon name="gallery-horizontal-end" size={15} />{t('playedGames')}</button>}
+        {make && <><button type="button" className="games-import ui-press" onClick={() => setDialog('import')}><Icon name="download" size={15} />{t('importOpen')}</button>
+        <button type="button" className="games-new ui-press" onClick={() => setDialog('new')}><Icon name="plus" size={15} />{t('newGame')}<kbd aria-hidden="true">N</kbd></button></>}
       </span>}
     </div>
     <div className="games-bar">
@@ -204,6 +206,7 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
     {restoring && <Dialog title={t('restoreAsk')} onClose={() => setRestoring(null)} width={440} danger
       primary={{ label: t('yesRestore'), onClick: () => { const game = restoring; setRestoring(null); onRestoreBuiltIn?.(game.key); } }}
       secondary={{ label: t('keepMine'), onClick: () => setRestoring(null) }}>{null}</Dialog>}
+    {dialog === 'played' && <HostDialog id="played-heading" title={t('playedGames')} onClose={() => setDialog(null)}><PlayedGames /></HostDialog>}
     {dialog === 'import' && <HostDialog id="import-heading" title={t('importHeading')} wide onClose={() => setDialog(null)}><ImportGame onGuide={() => setGuiding(true)} /></HostDialog>}
     {guiding && <FullGuide canImport={make} onClose={() => setGuiding(false)} />}
     {dialog === 'new' && <HostDialog id="new-game-heading" title={t('newGame')} onClose={() => setDialog(null)}><form className="new-game" onSubmit={event => { event.preventDefault(); const own = startFrom.startsWith('own:') ? startFrom.slice(4) : null;

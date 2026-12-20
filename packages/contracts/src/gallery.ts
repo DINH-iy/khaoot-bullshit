@@ -1,0 +1,48 @@
+import { z } from 'zod';
+import { GameIdSchema } from './game.js';
+
+const SignedMilliSchema = z.string().regex(/^-?(0|[1-9][0-9]*)$/);
+
+/**
+ * The gallery of a finished game (owner, 20 Dec 2026): everything players made in it, for everyone who played
+ * and for the host, each item with who made it, to look at and download. Files are fetched from the room
+ * (`/api/rooms/<session>/assets/<asset>`) by those who were in it, or from the owner's played games afterwards.
+ */
+export const GALLERY_KINDS = ['image', 'gif', 'video', 'drawing', 'audio', 'text'] as const;
+export const GalleryItemSchema = z.object({
+  id: GameIdSchema, kind: z.enum(GALLERY_KINDS),
+  // The player's name, or the team's for a team answer or a relay drawing.
+  by: z.string().max(200),
+  // The stored file; a relay drawing is its turns, drawn on top of each other in order.
+  assetIds: z.array(GameIdSchema).max(60).optional(),
+  contentType: z.string().max(64).optional(),
+  // A written answer.
+  text: z.string().max(2000).optional(),
+}).strict();
+export type GalleryItem = z.infer<typeof GalleryItemSchema>;
+
+export const GalleryRoundSchema = z.object({
+  number: z.number().int().min(1), title: z.string().max(2000), items: z.array(GalleryItemSchema).max(500),
+}).strict();
+export const GallerySchema = z.object({
+  sessionId: GameIdSchema, title: z.string().max(160), startedAt: z.iso.datetime(), endedAt: z.iso.datetime().nullable(),
+  // Until when the files are kept (the server's clean-up removes them afterwards; the gallery then has no files).
+  keptUntil: z.iso.datetime().nullable(),
+  rounds: z.array(GalleryRoundSchema).max(500),
+  pictures: z.array(GalleryItemSchema).max(500),
+  sounds: z.array(GalleryItemSchema).max(100),
+  chat: z.array(GalleryItemSchema).max(500),
+  results: z.object({
+    players: z.array(z.object({ name: z.string().max(60), place: z.number().int().min(1), amountMilli: SignedMilliSchema }).strict()).max(500),
+    teams: z.array(z.object({ name: z.string().max(60), amountMilli: SignedMilliSchema }).strict()).max(60),
+    awards: z.array(z.object({ title: z.string().max(120), names: z.array(z.string().max(60)).max(500), value: z.string().max(60) }).strict()).max(60),
+  }).strict(),
+}).strict();
+export type Gallery = z.infer<typeof GallerySchema>;
+
+/** The owner's finished games whose files are still kept: My games → Played games. */
+export const PlayedRoomsSchema = z.array(z.object({
+  sessionId: GameIdSchema, title: z.string().max(160), endedAt: z.iso.datetime(), keptUntil: z.iso.datetime(),
+  players: z.number().int().min(0), files: z.number().int().min(0),
+}).strict()).max(200);
+export type PlayedRooms = z.infer<typeof PlayedRoomsSchema>;

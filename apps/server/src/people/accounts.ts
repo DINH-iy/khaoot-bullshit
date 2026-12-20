@@ -15,9 +15,9 @@ export const keyFields = (roomSecret: string) => { const key = newPersonKey(); r
 
 /** A new person with a fresh personal key; NAME_TAKEN when the name is in use. */
 // `roleId`: the person's role (see roles.ts), or null for a player only; `canEdit` follows it (kept for older readers).
-export async function createPerson(db: PrismaClient | Transaction, roomSecret: string, name: string, roleId: string | null = null) {
+export async function createPerson(db: PrismaClient | Transaction, roomSecret: string, name: string, roleId: string | null = null, simpleEditor = false) {
   const { key, data } = keyFields(roomSecret);
-  const person = await db.person.create({ data: { name: name.trim(), nameKey: nameKey(name), roleId, canEdit: roleId !== null, ...data } })
+  const person = await db.person.create({ data: { name: name.trim(), nameKey: nameKey(name), roleId, canEdit: roleId !== null, simpleEditor, ...data } })
     .catch((error: unknown) => { throw nameTaken(error) ? new RoomError('NAME_TAKEN') : error; });
   return { person, key };
 }

@@ -136,7 +136,7 @@ Every game and every style that exists now must keep working and look the way it
 | # | Step | Canvas | Notes |
 |---|---|---|---|
 | 9.1 | ★ Admin sidebar (People / Content / System, counts that need you). | 31–33 | admin/admin-page.tsx, owner-nav |
-| 9.2 | People: list, add a person, key shown once, person page with ★ Simple editor switch, groups, roles, leaderboard. | 31 | admin/people-panel.tsx, person-page.tsx… |
+| 9.2 | People: list, add a person, key shown once, person page with ★ Simple editor switch, groups, roles, leaderboard. | 31 | admin/people/ (people-panel, people-list, person-view, groups, roles, leaderboard) |
 | 9.3 | Content: feedback list + detail, chips & packs, join screen, ★ minigame covers upload. | 32 | admin/feedback-list.tsx, packs-panel.tsx, join-look-panel.tsx |
 | 9.4 | System: live rooms, health (one verdict), device logs, storage + clean up, action log. | 33 | admin/system-panels.tsx, logs-panel.tsx |
 | 9.5 | Patch notes (★ area filters, search, new since your last visit) and Feedback (point at something, sheet on phone). | 09, 10 | patch-notes/, feedback/ |

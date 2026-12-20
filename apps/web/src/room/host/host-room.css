@@ -104,6 +104,8 @@
 .hr-awards-seconds { display: inline-flex; align-items: center; gap: 4px; }
 .hr .hr-awards-seconds .hr-icon { border: 1px solid var(--r-line); background: none; }
 .hr-awards-value { min-width: 4ch; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hr-gallery { margin-top: 8px; font-size: 13px; font-weight: 500; }
+.hr-gallery > svg { color: var(--r-muted); }
 .hr-answered { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; box-sizing: border-box; border-radius: 14px; background: var(--r-card); border: 1px solid var(--r-line); }
 .hr-faces { display: flex; padding-right: 10px; } .hr-faces > * { margin-right: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-card); }
 .hr-answered strong { font-size: 14px; font-weight: 650; white-space: nowrap; }

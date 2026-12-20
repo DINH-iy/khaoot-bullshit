@@ -12,11 +12,11 @@ import { builtInGames } from '../game/templates.js';
 import { createAuthoring } from '../authoring/drafts.js';
 import { listAuthoredGraphs } from '../authoring/graph-library.js';
 import type { EditorLive } from '../authoring/live.js';
-import { lockRoom, makeRoomCode } from '../rooms/gateway.js';
+import { createRoomGateway, lockRoom, makeRoomCode } from '../rooms/gateway.js';
 import { joinToken, newToken, roomAssert, roomCookie, tokenHash } from '../rooms/security.js';
 import { OWNER_COOKIE, type OwnerAccess } from './owner-access.js';
 import { readRoomState } from '../rooms/reclaim.js';
-import { linkNextRoom, replaceRehearsal } from '../rooms/restart.js';
+import { followRoom, linkNextRoom, replaceRehearsal } from '../rooms/restart.js';
 import { closeRoom } from '../rooms/close.js';
 import { minigameTryout } from './minigame-tryout.js';
 import { keepWhoWroteResults } from '../assets/sheets.js';
@@ -182,12 +182,21 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
     try { requireOwner(request); await authoring.restoreBuiltIn((await ownerCreator()).id, builtInKey(request)); return { ok: true, data: {} }; } catch (error) { return fail(reply, error); }
   });
 
+  // The host's phone in this room (Phone as remote), when the request comes from one; else null (the owner's sign-in decides).
+  const gateway = createRoomGateway(client, config);
+  const remoteHost = async (request: FastifyRequest, sessionId: string) => {
+    try { const principal = await gateway.authenticate(sessionId, request.headers.cookie); return principal.role === 'host' && principal.remote ? principal : null; }
+    catch { return null; }
+  };
   // Back to the lobby: the same game again in a fresh room; the old one ends and everyone follows (rooms/restart.ts).
   // The phone of the host makes up the new room's IDs, so a retry opens the same room.
+  // The host's phone (Phone as remote) may do it too, with its room access instead of the owner's sign-in; it gets a
+  // remote's access to the new room (the owner's laptop follows with its own).
   app.post('/api/host/rooms/:sessionId/restart', async (request, reply) => {
     try {
-      const settings = requireOwner(request);
       const id = GameIdSchema.safeParse((request.params as { sessionId?: string }).sessionId); roomAssert(id.success, 'INVALID_COMMAND');
+      const phone = await remoteHost(request, id.data);
+      const settings = phone ? owner.guard(request) : requireOwner(request);
       const body = RestartRoomSchema.safeParse(request.body); roomAssert(body.success, 'INVALID_COMMAND');
       const creator = await ownerCreator();
       const old = await client.gameSession.findUnique({ where: { id: id.data } });
@@ -195,7 +204,10 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
       const next = readRoomState(old.state).nextRoom; roomAssert(next === null || next === body.data.sessionId, 'ROOM_NOT_AVAILABLE');
       const expiresAt = await openRoom(settings.roomSecret, creator.id, old.gameVersionId, body.data.sessionId, body.data.commandId);
       await client.$transaction(tx => linkNextRoom(tx, old.id, body.data.sessionId));
-      reply.header('set-cookie', roomCookie(config, body.data.sessionId, joinToken(settings.roomSecret, body.data.sessionId, `owner:${body.data.commandId}`), expiresAt));
+      if (phone) {
+        const moved = await followRoom(client, config, phone);
+        reply.header('set-cookie', roomCookie(config, moved.sessionId, moved.token, moved.expiresAt));
+      } else reply.header('set-cookie', roomCookie(config, body.data.sessionId, joinToken(settings.roomSecret, body.data.sessionId, `owner:${body.data.commandId}`), expiresAt));
       return { ok: true, data: { sessionId: body.data.sessionId } };
     } catch (error) { return fail(reply, error); }
   });

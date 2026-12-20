@@ -105,6 +105,8 @@ describe('hosting a room from the browser as the local owner', () => {
     const phone = cookieOf(await call('POST', '/api/rooms/join', { roomCode: old.roomCode, joinId: randomUUID(), displayName: 'Ada' }));
     const token = (await call('POST', `/api/rooms/${old.id}/display`, {}, host)).json().data.token as string;
     const screen = cookieOf(await call('POST', `/api/rooms/${old.id}/claim`, { token }));
+    const remoteToken = (await call('POST', `/api/rooms/${old.id}/remote`, {}, host)).json().data.token as string;
+    const remote = cookieOf(await call('POST', `/api/rooms/${old.id}/claim`, { token: remoteToken }));
     const started = await createGameService(prisma).execute({ role: 'host', creatorId: old.hostId }, { formatVersion: 1, type: 'session.start', sessionId: old.id, commandId: randomUUID(), expectedRevision: (await prisma.gameSession.findUniqueOrThrow({ where: { id: old.id } })).revision });
     expect(started.stageRunId).toBeTruthy();
     // Only the owner can do it; a retry with the same IDs opens the same room.
@@ -131,8 +133,29 @@ describe('hosting a room from the browser as the local owner', () => {
     const shown = await call('POST', `/api/rooms/${old.id}/follow`, { display: true }, screen); expect(shown.statusCode).toBe(200);
     expect(String(shown.headers['set-cookie'])).toContain('_display=');
     expect(await prisma.roomCredential.count({ where: { sessionId: restart.sessionId, role: 'DISPLAY' } })).toBe(1);
+    // The host's phone follows as the host's phone, never as a shared screen or a player.
+    const steered = await call('POST', `/api/rooms/${old.id}/follow`, {}, remote); expect(steered.statusCode).toBe(200);
+    expect(String(steered.headers['set-cookie'])).not.toContain('_display=');
+    expect((await call('GET', `/api/rooms/${restart.sessionId}`, undefined, cookieOf(steered))).json().data).toMatchObject({ role: 'host', remote: true, players: [{ displayName: 'Ada' }] });
+    expect(await prisma.roomCredential.count({ where: { sessionId: restart.sessionId, role: 'REMOTE' } })).toBe(1);
     // Without access to the old room, nobody gets into the new one this way.
     expect((await call('POST', `/api/rooms/${old.id}/follow`, {})).statusCode).toBe(400);
+  });
+  it('lets the host\'s phone go back to the lobby without the owner\'s sign-in, and nobody else', async () => {
+    const cookie = await owner();
+    const body = { gameKey: 'timed-quiz', sessionId: randomUUID(), commandId: randomUUID() };
+    const host = cookieOf(await call('POST', '/api/host/rooms', body, cookie));
+    const old = await prisma.gameSession.findUniqueOrThrow({ where: { id: body.sessionId } });
+    const phone = cookieOf(await call('POST', '/api/rooms/join', { roomCode: old.roomCode, joinId: randomUUID(), displayName: 'Ada' }));
+    const token = (await call('POST', `/api/rooms/${old.id}/remote`, {}, host)).json().data.token as string;
+    const remote = cookieOf(await call('POST', `/api/rooms/${old.id}/claim`, { token }));
+    const restart = { sessionId: randomUUID(), commandId: randomUUID() };
+    expect((await call('POST', `/api/host/rooms/${old.id}/restart`, restart, phone)).statusCode).not.toBe(200);
+    const moved = await call('POST', `/api/host/rooms/${old.id}/restart`, restart, remote); expect(moved.statusCode).toBe(200);
+    expect((await call('GET', `/api/rooms/${restart.sessionId}`, undefined, cookieOf(moved))).json().data).toMatchObject({ role: 'host', remote: true, view: { status: 'LOBBY' } });
+    expect((await prisma.gameSession.findUniqueOrThrow({ where: { id: old.id } })).status).toBe('FINISHED');
+    // The owner's laptop still gets into the new room with its own sign-in.
+    expect((await call('POST', `/api/host/rooms/${restart.sessionId}/enter`, {}, cookie)).statusCode).toBe(200);
   });
   it('rehearsing a game again replaces its open rehearsal room: same code, everyone follows, other games untouched', async () => {
     const cookie = await owner();

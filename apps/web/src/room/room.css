@@ -1083,3 +1083,11 @@
 /* The room code in a corner of the shared screen during the game (room setting codeOnScreen). */
 .room-display .code-corner { position: fixed; left: 16px; bottom: 16px; z-index: 20; display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: clamp(14px, 1.4vw, 22px); font-weight: 600; pointer-events: none; }
 .room-display .code-corner strong { color: var(--r-text); font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+/* Players → Host phone: a phone as the host's remote (host-player-list.tsx). */
+.host-remote { display: grid; gap: 6px; margin-block: 4px 12px; font: var(--ui-text-hint); }
+.host-remote-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.host-remote-on { display: inline-flex; align-items: center; gap: 6px; color: var(--ui-ok); font-weight: 600; }
+.host-remote-qr { display: grid; justify-items: center; gap: var(--ui-space-4); }
+.host-remote-qr img { width: min(240px, 70vw); height: auto; border-radius: var(--ui-radius-card); background: #fff; }
+.host-remote-link { display: flex; align-items: center; gap: var(--ui-space-3); margin: 0; color: var(--ui-muted); }
+.host-remote-private { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; color: var(--ui-warn); font: var(--ui-text-hint); text-align: center; }

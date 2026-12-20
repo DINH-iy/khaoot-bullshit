@@ -21,12 +21,30 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 
 ## 2. Not built yet
 
+- *Gallery of a finished game (built 20 Dec, owner's choices: everyone gets everything, a gallery page, also from My games, names shown):* no board. The page (`/?gallery=`), *Played games* in My games, the host's *Open gallery* row under the screen and the phones' *Photos, drawings & more* on the end screen follow DESIGN.md (app tokens on the page and in the host's controls; the phone button in the game's look, as *Auto-play* beside it). Open:
+  - Not seen in a browser yet: *Download all* on a real phone (iOS Safari saves a ZIP through its own sheet; a game with many videos makes a large ZIP in the phone's memory), and the page on the 15 built-in styles' end screens.
+  - The in-app Guides (`apps/web/src/editor/guides/`, not in git yet) have no topic for the gallery.
+  - Texts are English only (the language pass).
+  - Chat photos sent before 20 Dec, and photos that were already taken out of the chat, are not in any gallery.
+- *Admin sidebar (9.1, built 20 Dec; owner's choices: GIF keys under Content, Ctrl/⌘ K quick jump, phone sheet):* compared with `scripts/design/manifests/m31.json` (kept differences in DIFFERENCES.md §31–33). Open:
+  - The other pages' header buttons (*Refresh*…) and content come with 9.3–9.4; *Minigames* (covers) joins the sidebar with 9.3.
+  - Counts refresh on every page change, every 30 s and at once after a change on the People pages; Feedback and Live rooms get that with 9.4.
+  - The phone sheet is not checked on a real phone yet.
+  - Texts are English only (the language pass).
+- *People (9.2, built 20 Dec; owner's choices: the board's list with last seen and a chip per role, a small QR in the key dialog, **More numbers** on the person page and leaderboard, quiet bulk buttons on groups):* compared with `scripts/design/manifests/m31.json` (kept differences in DIFFERENCES.md §31 People). Open:
+  - Not checked by the owner yet; not seen on a real phone.
+  - The leaderboard was compared with a fixed reply (`scripts/design/manifests/fixtures/leaderboard.json`), not with real finished games.
+  - Texts are English only (the language pass).
+- *Guides (page 38, BUILD_PLAN 7.10, built 20 Dec)*: the in-app manual in Help & shortcuts with Show me; compared with `scripts/design/manifests/m38.json` (kept differences in DIFFERENCES.md §38). Open:
+  - Not checked by the owner yet; the 36 topics are a first set written from the user guide. New features need their topic (and Show me target, a `data-guide` name) added in `apps/web/src/editor/guides/guide-book.ts`; `apps/web/test/editor/guides.test.ts` catches lost words and renamed targets.
+  - Texts are English only (the language pass).
+  - Hosting a room and On the phones have no Show me: the editor can't open a room's screens.
 - *Owner's review, 16 Dec (evening), still open:*
   - Pick teams bar (built 16 Dec: Make teams › Set up › Final teams with Before/After steps; Set up skipped when there is nothing to set up): not checked in a real room with the owner yet. Owner, 16 Dec: elected captains stay voted for while the teams are made (as the page-39 boards). Open: the Make teams and Set up headings become editable per scene, on the shared screen and the phone (owner's choice, not built yet).
   - *Your own slide* (built 16 Dec: up to 6 a side, *Your own slide 2*…): not checked in a real room with the owner yet.
   - Step texts (built 16 Dec): the phone canvas shows a step's preview only (its texts are edited on the shared screen's canvas); the boxes on Scoreboard after the reveal sit over the room's scoreboard, not checked in a real room yet; step texts have no translations yet.
   - A text box dragged one notch bigger jumped to a much smaller text: a box whose text was already too big now grows to hold it at its size (a question shrunk to its one line still resizes freely). Not reproduced with the owner's game; check on it.
-  - Look & feel › Fonts (BUILD_PLAN 7.11, built 16 Dec; owner: the kinds of text change everything): Small text now also dresses chips, labels and timers. Open: questions follow Body text (their size), not Headings as on the board; moving them to Headings would change every game's questions, so it waits for the owner. Next: Guides (page 38) once the owner says go.
+  - Look & feel › Fonts (BUILD_PLAN 7.11, built 16 Dec; owner: the kinds of text change everything): Small text now also dresses chips, labels and timers. Open: questions follow Body text (their size), not Headings as on the board; moving them to Headings would change every game's questions, so it waits for the owner. Guides (page 38) built 20 Dec, see below.
 
 **Owner's review of 17 December 2026** (screenshots in the chat). Built 17 Dec: a team round's results on the shared screen list the team points only; a phone stops showing *Eyes on the screen* once a challenge's results show its points; the standing wheel shrinks to the room left under the title; result cards slide like a slideshow; a team's card shows its team's points, big, next to the picture; no captains line on a challenge; the Chips tab is a library (*On this scene* with a red remove, *Add a chip*) with a new `teams` chip, and the points chip has a bin on the canvas. Still open:
 - None of it checked in a real room or on the owner's TV yet, and not compared with a board (no board has the chips library or the team points in columns: they follow DESIGN.md).
@@ -35,7 +53,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 
 **Owner's review of 16 December 2026** (screenshots in the chat). Built 16 Dec. Still open:
 - *Empty space around the canvas:* the canvas keeps the screen's 16:9 shape, so on a wide window it is limited by the height left above the step strip; only the step preview was widened to the canvas. Using the side space would need a smaller strip or a narrower panel (owner to decide).
-- *Page 37 in the Scene editor* (built 16 Dec, waiting for the owner's OK on the side-by-sides from `m37bar.json` and `m37road.json`): the scene bar (SceneBarBoard, SceneBarOverflow) and the scene list's roadmap (SceneRoadmap). Next: Guides (page 38, BUILD_PLAN 7.10).
+- *Page 37 in the Scene editor* (built 16 Dec, waiting for the owner's OK on the side-by-sides from `m37bar.json` and `m37road.json`): the scene bar (SceneBarBoard, SceneBarOverflow) and the scene list's roadmap (SceneRoadmap).
 - *Your own slide* (custom step): edited on the shared screen's canvas only; on the phone canvas it shows its preview (phones show its first text). Its texts have no translations yet.
 
 **Owner's review of 15 December 2026** (38 screenshots in the chat; answers the same night). Order (owner): all fixes first, then the tests, then fix what the tests find. Being built 15–16 Dec; each point is deleted here once built.
@@ -69,7 +87,7 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 - The team boards of page 22 (team banner MgPhoneTeam, team race MgTvTeamPlay, team podium MgTvTeamResult / MgPhoneTeamResult) come with 5.3 (owner's decision, 13 Dec 2026); team games keep their current screens until then.
 - Step 5.3 so far has the phone play of every minigame and the TV boards of Count the dots, Heads or Tails, Hangman, Left or right, Drive the bus, Undercover and Pass the pencil (BUILD_PLAN row 5.3). Still to come: the step games' phone results and waiting screens, the page-22 team boards.
 
-**Steps not started**: 5.2–5.5 minigames · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.5 tryout bar · 9.x admin, patch notes, feedback, and the owner bar.
+**Steps not started**: 5.2–5.5 minigames · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.5 tryout bar · 9.3–9.5 admin pages, patch notes, feedback.
 
 **Owner's review of 13 December 2026** (screenshots in the chat)
 - Music tab: *Play now* only while the game playlist plays (during a scene's own song the playlist waits for it).

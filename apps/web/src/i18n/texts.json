@@ -63,6 +63,657 @@
     "about-player.yours": {
       "en": "This one is about you: sit back and see who knows you"
     },
+    "admin-people.account": {
+      "en": "Account"
+    },
+    "admin-people.addAllFound": {
+      "en": "Add all {count} found"
+    },
+    "admin-people.addEveryone": {
+      "en": "Add everyone"
+    },
+    "admin-people.addNote": {
+      "en": "They get a personal key right after this. Names must be unique (1 to 40 characters)."
+    },
+    "admin-people.addPerson": {
+      "en": "Add person"
+    },
+    "admin-people.addTitle": {
+      "en": "Add a person"
+    },
+    "admin-people.allPeople": {
+      "en": "All people"
+    },
+    "admin-people.boardEmpty": {
+      "en": "No games played by people yet. Once someone with a personal key has finished a game, the leaderboard fills up."
+    },
+    "admin-people.boardFailed": {
+      "en": "The leaderboard could not be loaded. Check that the server is running and try again."
+    },
+    "admin-people.builtInRole": {
+      "en": "A built-in role cannot be deleted."
+    },
+    "admin-people.cancel": {
+      "en": "Cancel"
+    },
+    "admin-people.change": {
+      "en": "Change"
+    },
+    "admin-people.colArcade": {
+      "en": "Arcade wins"
+    },
+    "admin-people.colDuels": {
+      "en": "Duels won"
+    },
+    "admin-people.colEditor": {
+      "en": "Editor"
+    },
+    "admin-people.colGames": {
+      "en": "Games"
+    },
+    "admin-people.colMinigames": {
+      "en": "Minigames"
+    },
+    "admin-people.colName": {
+      "en": "Name"
+    },
+    "admin-people.colPhones": {
+      "en": "Phones"
+    },
+    "admin-people.colPoints": {
+      "en": "Points"
+    },
+    "admin-people.colRight": {
+      "en": "Right %"
+    },
+    "admin-people.colRightCount": {
+      "en": "Right"
+    },
+    "admin-people.colRole": {
+      "en": "Role"
+    },
+    "admin-people.colSeen": {
+      "en": "Last seen"
+    },
+    "admin-people.colTop3": {
+      "en": "Top 3"
+    },
+    "admin-people.colWinRate": {
+      "en": "Win %"
+    },
+    "admin-people.colWins": {
+      "en": "Wins"
+    },
+    "admin-people.colWrong": {
+      "en": "Wrong"
+    },
+    "admin-people.copyKey": {
+      "en": "Copy key"
+    },
+    "admin-people.copyLink": {
+      "en": "Copy link"
+    },
+    "admin-people.delete": {
+      "en": "Delete"
+    },
+    "admin-people.deleteAsk": {
+      "en": "Delete {name}?"
+    },
+    "admin-people.deleteAskSub": {
+      "en": "Their phones are signed out, their key stops working and the name is free again. Past games and chips stay in the history."
+    },
+    "admin-people.deleteGroupAsk": {
+      "en": "Delete the group {name}?"
+    },
+    "admin-people.deleteGroupAskSub": {
+      "en": "The people in it stay; only the group goes."
+    },
+    "admin-people.deletePerson": {
+      "en": "Delete {name}…"
+    },
+    "admin-people.deleteRole": {
+      "en": "Delete role…"
+    },
+    "admin-people.deleteRoleAsk": {
+      "en": "Delete the role {name}?"
+    },
+    "admin-people.deleteRoleAskSub": {
+      "en": "Nobody has this role and no game is shared in it, so nothing else changes."
+    },
+    "admin-people.done": {
+      "en": "Done"
+    },
+    "admin-people.duelLine": {
+      "en": "{won} won · {lost} lost"
+    },
+    "admin-people.duelLineDraws": {
+      "en": "{won} won · {lost} lost · {drawn} draws"
+    },
+    "admin-people.errorGone": {
+      "en": "That is no longer there. Reload the page."
+    },
+    "admin-people.errorGroupFull": {
+      "en": "A group holds at most 500 people. Search for fewer people to add."
+    },
+    "admin-people.errorName": {
+      "en": "Give a name of 1 to 40 characters."
+    },
+    "admin-people.errorNameTaken": {
+      "en": "Someone already has that name. Pick another."
+    },
+    "admin-people.errorNoOwner": {
+      "en": "Owner access is not set up on this server."
+    },
+    "admin-people.errorRoleInUse": {
+      "en": "This role is still in use (or built in), so it cannot be deleted."
+    },
+    "admin-people.errorServer": {
+      "en": "The server could not be reached. Check that it is running and try again."
+    },
+    "admin-people.errorTooMany": {
+      "en": "That is the most there can be."
+    },
+    "admin-people.fewerNumbers": {
+      "en": "Fewer numbers"
+    },
+    "admin-people.filterAll": {
+      "en": "All"
+    },
+    "admin-people.filterLabel": {
+      "en": "Show people with this role"
+    },
+    "admin-people.filterPlayers": {
+      "en": "Players"
+    },
+    "admin-people.full": {
+      "en": "Full"
+    },
+    "admin-people.groups": {
+      "en": "Groups"
+    },
+    "admin-people.groupsIntro": {
+      "en": "Save groups here, then add a whole group at once from a room’s Players menu."
+    },
+    "admin-people.hideKey": {
+      "en": "Hide key"
+    },
+    "admin-people.inTheApp": {
+      "en": "In the app"
+    },
+    "admin-people.keyCopied": {
+      "en": "Key copied"
+    },
+    "admin-people.keyHidden": {
+      "en": "Make a new key to see one"
+    },
+    "admin-people.keyLost": {
+      "en": "Lost it later? Make a new key on {name}’s page; the old one stops working."
+    },
+    "admin-people.keySub": {
+      "en": "Shown once. Give it to {name}, or send the sign-in link."
+    },
+    "admin-people.keyTitle": {
+      "en": "{name}’s personal key"
+    },
+    "admin-people.lastSeenLine": {
+      "en": "last seen {seen}"
+    },
+    "admin-people.leaderboard": {
+      "en": "Leaderboard"
+    },
+    "admin-people.linkCopied": {
+      "en": "Link copied"
+    },
+    "admin-people.loading": {
+      "en": "Loading…"
+    },
+    "admin-people.loadingStats": {
+      "en": "Loading the totals…"
+    },
+    "admin-people.makeGroup": {
+      "en": "Make group"
+    },
+    "admin-people.makeGroupTitle": {
+      "en": "Make a group"
+    },
+    "admin-people.makeNewKey": {
+      "en": "Make a new key"
+    },
+    "admin-people.makeRole": {
+      "en": "Make role"
+    },
+    "admin-people.moreFor": {
+      "en": "More for {name}"
+    },
+    "admin-people.moreNumbers": {
+      "en": "More numbers"
+    },
+    "admin-people.moreToLoad": {
+      "en": "and {count} more · scroll to load"
+    },
+    "admin-people.name": {
+      "en": "Name"
+    },
+    "admin-people.newKey": {
+      "en": "New key…"
+    },
+    "admin-people.newKeyAsk": {
+      "en": "Make a new key for {name}?"
+    },
+    "admin-people.newKeyAskSub": {
+      "en": "The old key and link stop working; phones already signed in stay signed in."
+    },
+    "admin-people.newRole": {
+      "en": "Role of the new person"
+    },
+    "admin-people.newRoleButton": {
+      "en": "New role"
+    },
+    "admin-people.newRoleTitle": {
+      "en": "New role"
+    },
+    "admin-people.noGroups": {
+      "en": "No groups yet. Make one to add many people to a room at once."
+    },
+    "admin-people.noPeopleForGroup": {
+      "en": "No people yet. Add them on the People tab first."
+    },
+    "admin-people.nobodyFound": {
+      "en": "Nobody is called “{query}”."
+    },
+    "admin-people.nobodyWithRole": {
+      "en": "Nobody has this role yet."
+    },
+    "admin-people.nobodyYet": {
+      "en": "No people yet. Add the regulars, so they always join as themselves."
+    },
+    "admin-people.nobodyYetShort": {
+      "en": "Nobody yet"
+    },
+    "admin-people.onSharedGame": {
+      "en": "On a shared game"
+    },
+    "admin-people.peopleMany": {
+      "en": "{count} people"
+    },
+    "admin-people.peopleOne": {
+      "en": "1 person"
+    },
+    "admin-people.peopleTabs": {
+      "en": "People pages"
+    },
+    "admin-people.permAll": {
+      "en": "See and edit every game"
+    },
+    "admin-people.permAllHint": {
+      "en": "Every game, as if they made it."
+    },
+    "admin-people.permCopy": {
+      "en": "Copy"
+    },
+    "admin-people.permCopyHint": {
+      "en": "Make their own copy (also needs Make games)."
+    },
+    "admin-people.permEdit": {
+      "en": "Change"
+    },
+    "admin-people.permEditHint": {
+      "en": "Edit scenes, settings and the look."
+    },
+    "admin-people.permHost": {
+      "en": "Host real rooms"
+    },
+    "admin-people.permHostHint": {
+      "en": "Open, enter and close rooms."
+    },
+    "admin-people.permMake": {
+      "en": "Make games"
+    },
+    "admin-people.permMakeHint": {
+      "en": "Make, import and copy their own games."
+    },
+    "admin-people.permMedia": {
+      "en": "Manage the media library"
+    },
+    "admin-people.permMediaHint": {
+      "en": "Upload, rename, trim and remove media."
+    },
+    "admin-people.permPublish": {
+      "en": "Publish"
+    },
+    "admin-people.permPublishHint": {
+      "en": "Make the draft the version rooms play."
+    },
+    "admin-people.permRehearse": {
+      "en": "Rehearse"
+    },
+    "admin-people.permRehearseApp": {
+      "en": "Test bench and minigame tryout"
+    },
+    "admin-people.permRehearseAppHint": {
+      "en": "Practise with virtual phones."
+    },
+    "admin-people.permRehearseHint": {
+      "en": "Play the draft in a practice room."
+    },
+    "admin-people.permRemove": {
+      "en": "Remove"
+    },
+    "admin-people.permRemoveHint": {
+      "en": "Take the game out of everyone’s list."
+    },
+    "admin-people.permSavePoints": {
+      "en": "Save points"
+    },
+    "admin-people.permSavePointsHint": {
+      "en": "Make save points and go back to one."
+    },
+    "admin-people.permShare": {
+      "en": "Share"
+    },
+    "admin-people.permShareHint": {
+      "en": "Choose who else may work on it, and in which role."
+    },
+    "admin-people.permView": {
+      "en": "Look"
+    },
+    "admin-people.permViewHint": {
+      "en": "Open it in the editor, read only. Without this, the game is hidden."
+    },
+    "admin-people.personalKey": {
+      "en": "Personal key"
+    },
+    "admin-people.phones": {
+      "en": "Phones"
+    },
+    "admin-people.phonesMany": {
+      "en": "{count} phones signed in"
+    },
+    "admin-people.phonesOne": {
+      "en": "1 phone signed in"
+    },
+    "admin-people.placeOf": {
+      "en": "#{place} of {of}"
+    },
+    "admin-people.playerAsk": {
+      "en": "Make {name} a player only?"
+    },
+    "admin-people.playerAskSub": {
+      "en": "They can no longer work on games."
+    },
+    "admin-people.playerOnly": {
+      "en": "Player only"
+    },
+    "admin-people.playerOnlyNote": {
+      "en": "People without a role: they play, and nothing else. Give someone a role on their page."
+    },
+    "admin-people.qrAlt": {
+      "en": "Sign-in QR code for {name}"
+    },
+    "admin-people.qrHint": {
+      "en": "or scan this on their phone"
+    },
+    "admin-people.range": {
+      "en": "{from}–{to} of {total}"
+    },
+    "admin-people.removeEveryone": {
+      "en": "Remove everyone"
+    },
+    "admin-people.removeFound": {
+      "en": "Remove those found"
+    },
+    "admin-people.rename": {
+      "en": "Rename…"
+    },
+    "admin-people.renameShort": {
+      "en": "Rename"
+    },
+    "admin-people.renameTitle": {
+      "en": "Rename {name}"
+    },
+    "admin-people.rivalLine": {
+      "en": "{times}× played · {won} won, {lost} lost"
+    },
+    "admin-people.role": {
+      "en": "Role"
+    },
+    "admin-people.roleAsk": {
+      "en": "Give {name} the role {role}?"
+    },
+    "admin-people.roleAskSub": {
+      "en": "They may do what that role allows (see Roles). It takes effect at once."
+    },
+    "admin-people.roleCard": {
+      "en": "Role {name}"
+    },
+    "admin-people.roleInUse": {
+      "en": "Give its people another role first, and change the games shared in it."
+    },
+    "admin-people.roleOf": {
+      "en": "Role of {name}"
+    },
+    "admin-people.save": {
+      "en": "Save"
+    },
+    "admin-people.savesItself": {
+      "en": "Changes save by themselves"
+    },
+    "admin-people.searchPeople": {
+      "en": "Search people"
+    },
+    "admin-people.searchToAdd": {
+      "en": "Search people to add"
+    },
+    "admin-people.seenDaysAgo": {
+      "en": "{count} days ago"
+    },
+    "admin-people.seenLastMonth": {
+      "en": "last month"
+    },
+    "admin-people.seenLastWeek": {
+      "en": "last week"
+    },
+    "admin-people.seenMonthsAgo": {
+      "en": "{count} months ago"
+    },
+    "admin-people.seenNever": {
+      "en": "never"
+    },
+    "admin-people.seenOnline": {
+      "en": "online"
+    },
+    "admin-people.seenToday": {
+      "en": "today {time}"
+    },
+    "admin-people.seenWeeksAgo": {
+      "en": "{count} weeks ago"
+    },
+    "admin-people.seenYesterday": {
+      "en": "yesterday"
+    },
+    "admin-people.sharedGames": {
+      "en": "Shared games in this role: {count}"
+    },
+    "admin-people.showKey": {
+      "en": "Show key"
+    },
+    "admin-people.signInLink": {
+      "en": "Sign-in link"
+    },
+    "admin-people.signOut": {
+      "en": "Sign out"
+    },
+    "admin-people.signOutAsk": {
+      "en": "Sign out all of {name}’s phones?"
+    },
+    "admin-people.signOutAskSub": {
+      "en": "They join as guests until they sign in with their key again."
+    },
+    "admin-people.signOutPhones": {
+      "en": "Sign out phones…"
+    },
+    "admin-people.signedIn": {
+      "en": "{count} signed in"
+    },
+    "admin-people.simple": {
+      "en": "Simple"
+    },
+    "admin-people.simpleEditor": {
+      "en": "Simple editor"
+    },
+    "admin-people.simpleFor": {
+      "en": "Simple editor for {name}"
+    },
+    "admin-people.simpleHint": {
+      "en": "Fewer choices; extras sit under More options."
+    },
+    "admin-people.sortedBySeen": {
+      "en": "Sorted by last seen"
+    },
+    "admin-people.statAnswers": {
+      "en": "Answers"
+    },
+    "admin-people.statArcadeRounds": {
+      "en": "Arcade rounds"
+    },
+    "admin-people.statArcadeWins": {
+      "en": "Arcade wins"
+    },
+    "admin-people.statBiggestWin": {
+      "en": "Biggest win"
+    },
+    "admin-people.statChips": {
+      "en": "Chips now"
+    },
+    "admin-people.statDraws": {
+      "en": "Draws"
+    },
+    "admin-people.statDuelsLost": {
+      "en": "Duels lost"
+    },
+    "admin-people.statDuelsWon": {
+      "en": "Duels won"
+    },
+    "admin-people.statFavourite": {
+      "en": "Favourite game"
+    },
+    "admin-people.statGames": {
+      "en": "Games played"
+    },
+    "admin-people.statLastGame": {
+      "en": "Last game"
+    },
+    "admin-people.statMinigames": {
+      "en": "Minigames"
+    },
+    "admin-people.statPoints": {
+      "en": "Points"
+    },
+    "admin-people.statRight": {
+      "en": "Right %"
+    },
+    "admin-people.statRightCount": {
+      "en": "Right answers"
+    },
+    "admin-people.statRival": {
+      "en": "Main rival"
+    },
+    "admin-people.statRivalTimes": {
+      "en": "Against the main rival"
+    },
+    "admin-people.statSideRounds": {
+      "en": "Side games"
+    },
+    "admin-people.statTop3": {
+      "en": "Top 3"
+    },
+    "admin-people.statWinRate": {
+      "en": "Win %"
+    },
+    "admin-people.statWins": {
+      "en": "Wins"
+    },
+    "admin-people.statWrong": {
+      "en": "Wrong answers"
+    },
+    "admin-people.stats": {
+      "en": "Stats"
+    },
+    "admin-people.statsNote": {
+      "en": "Finished games with a personal key; practice rooms do not count."
+    },
+    "admin-people.tabGroups": {
+      "en": "Groups"
+    },
+    "admin-people.tabLeaderboard": {
+      "en": "Leaderboard"
+    },
+    "admin-people.tabPeople": {
+      "en": "People"
+    },
+    "admin-people.tilePeople": {
+      "en": "People"
+    },
+    "admin-people.tilePhones": {
+      "en": "Phones signed in"
+    },
+    "admin-people.tileSeenWeek": {
+      "en": "Seen this week"
+    },
+    "admin-people.tileSimple": {
+      "en": "Simple editor on"
+    },
+    "admin-people.titleArcade": {
+      "en": "Arcade king"
+    },
+    "admin-people.titleBrainiac": {
+      "en": "Brainiac"
+    },
+    "admin-people.titleChampion": {
+      "en": "Champion"
+    },
+    "admin-people.titleDuels": {
+      "en": "Duel master"
+    },
+    "admin-people.titleHighRoller": {
+      "en": "High roller"
+    },
+    "admin-people.titleParty": {
+      "en": "Never misses a party"
+    },
+    "admin-people.titleSharpshooter": {
+      "en": "Sharpshooter"
+    },
+    "admin-people.titleWrong": {
+      "en": "Confidently wrong"
+    },
+    "admin-people.titles": {
+      "en": "Titles"
+    },
+    "admin-people.valueChips": {
+      "en": "{value} chips"
+    },
+    "admin-people.valueDuels": {
+      "en": "{value} duels"
+    },
+    "admin-people.valueGames": {
+      "en": "{value} games"
+    },
+    "admin-people.valuePercentRight": {
+      "en": "{value}% right"
+    },
+    "admin-people.valueRight": {
+      "en": "{value} right"
+    },
+    "admin-people.valueWins": {
+      "en": "{value} wins"
+    },
+    "admin-people.valueWrong": {
+      "en": "{value} wrong"
+    },
+    "admin-people.whoIsIn": {
+      "en": "Who is in {name}"
+    },
     "animation-relay.draw": {
       "en": "Your team draws {word}",
       "nl": "Jouw team tekent {word}",
@@ -4743,12 +5394,6 @@
       "de": "Not saved · retrying",
       "ro": "Not saved · retrying"
     },
-    "editor-bar.nothingFound": {
-      "en": "Nothing found for “{query}”.",
-      "nl": "Nothing found for “{query}”.",
-      "de": "Nothing found for “{query}”.",
-      "ro": "Nothing found for “{query}”."
-    },
     "editor-bar.nothingNew": {
       "en": "Nothing new to publish.",
       "nl": "Nothing new to publish.",
@@ -5480,24 +6125,6 @@
       "nl": "How teams are made",
       "de": "How teams are made",
       "ro": "How teams are made"
-    },
-    "editor-bar.toClose": {
-      "en": "Esc to close",
-      "nl": "Esc to close",
-      "de": "Esc to close",
-      "ro": "Esc to close"
-    },
-    "editor-bar.toMove": {
-      "en": "to move",
-      "nl": "to move",
-      "de": "to move",
-      "ro": "to move"
-    },
-    "editor-bar.toRun": {
-      "en": "to run",
-      "nl": "to run",
-      "de": "to run",
-      "ro": "to run"
     },
     "editor-bar.translate": {
       "en": "Translate",
@@ -9150,6 +9777,9 @@
       "de": "Menüs, Listen und Pop-ups",
       "ro": "Meniuri, liste și ferestre"
     },
+    "editor-help.navGuides": {
+      "en": "Guides"
+    },
     "editor-help.navKeys": {
       "en": "Keyboard",
       "nl": "Keyboard",
@@ -9191,6 +9821,9 @@
       "nl": "Basics",
       "de": "Basics",
       "ro": "Basics"
+    },
+    "editor-help.shortGuides": {
+      "en": "Guides"
     },
     "editor-help.shortKeys": {
       "en": "Keys",
@@ -18911,6 +19544,138 @@
       "de": "What you get · {count} scenes",
       "ro": "What you get · {count} scenes"
     },
+    "gallery.all": {
+      "en": "All"
+    },
+    "gallery.awards": {
+      "en": "Awards"
+    },
+    "gallery.back": {
+      "en": "Back"
+    },
+    "gallery.chat": {
+      "en": "Chat photos"
+    },
+    "gallery.closedText": {
+      "en": "Only people who were in this game can open its gallery, while its files are kept."
+    },
+    "gallery.closedTitle": {
+      "en": "This gallery isn’t open to you"
+    },
+    "gallery.downloadAll": {
+      "en": "Download all"
+    },
+    "gallery.downloadFailed": {
+      "en": "The download didn’t work. Try again."
+    },
+    "gallery.downloadOne": {
+      "en": "Download {name}’s file"
+    },
+    "gallery.drawingBy": {
+      "en": "Drawing by {name}"
+    },
+    "gallery.fileMany": {
+      "en": "{count} files"
+    },
+    "gallery.fileOne": {
+      "en": "1 file"
+    },
+    "gallery.keptUntil": {
+      "en": "Files kept until {date}"
+    },
+    "gallery.keptUntilShort": {
+      "en": "kept until {date}"
+    },
+    "gallery.loading": {
+      "en": "Opening the gallery…"
+    },
+    "gallery.name": {
+      "en": "Name"
+    },
+    "gallery.notOverText": {
+      "en": "Everything players made opens here once the game is over."
+    },
+    "gallery.notOverTitle": {
+      "en": "The game isn’t over yet"
+    },
+    "gallery.nothing": {
+      "en": "Nobody uploaded, drew or wrote anything in this game."
+    },
+    "gallery.pictureBy": {
+      "en": "Picture by {name}"
+    },
+    "gallery.pictures": {
+      "en": "Player pictures"
+    },
+    "gallery.place": {
+      "en": "Place"
+    },
+    "gallery.played": {
+      "en": "Played {date}"
+    },
+    "gallery.playedFailed": {
+      "en": "Your played games didn’t load. Try again."
+    },
+    "gallery.playedNone": {
+      "en": "No played games yet. A game shows here once it’s over, while its files are kept."
+    },
+    "gallery.playedTitle": {
+      "en": "Played games"
+    },
+    "gallery.playerMany": {
+      "en": "{count} players"
+    },
+    "gallery.playerOne": {
+      "en": "1 player"
+    },
+    "gallery.players": {
+      "en": "Players"
+    },
+    "gallery.points": {
+      "en": "Points"
+    },
+    "gallery.pointsN": {
+      "en": "{points} pts"
+    },
+    "gallery.preparing": {
+      "en": "Preparing {done} of {total}…"
+    },
+    "gallery.results": {
+      "en": "Results"
+    },
+    "gallery.resultsFile": {
+      "en": "Results file"
+    },
+    "gallery.roundN": {
+      "en": "Round {number}"
+    },
+    "gallery.rounds": {
+      "en": "Rounds"
+    },
+    "gallery.show": {
+      "en": "Show"
+    },
+    "gallery.someMissing": {
+      "en": "{count} files were already removed and are not in the download."
+    },
+    "gallery.soundBy": {
+      "en": "Sound of {name}"
+    },
+    "gallery.sounds": {
+      "en": "Team sounds"
+    },
+    "gallery.teams": {
+      "en": "Teams"
+    },
+    "gallery.title": {
+      "en": "{title}: gallery"
+    },
+    "gallery.videoBy": {
+      "en": "Video by {name}"
+    },
+    "gallery.writtenAnswers": {
+      "en": "Written answers"
+    },
     "game-style-json.apply": {
       "en": "Apply style",
       "nl": "Stijl toepassen",
@@ -20288,6 +21053,813 @@
       "de": "Welche Spieler",
       "ro": "Ce jucători"
     },
+    "guides-ui.backTo": {
+      "en": "Back to {name}"
+    },
+    "guides-ui.backToGuide": {
+      "en": "Back to the guide"
+    },
+    "guides-ui.chapters": {
+      "en": "Chapters"
+    },
+    "guides-ui.close": {
+      "en": "Close"
+    },
+    "guides-ui.found": {
+      "en": "Found in the guides"
+    },
+    "guides-ui.guides": {
+      "en": "Guides"
+    },
+    "guides-ui.homeSub": {
+      "en": "The manual for making games and hosting them. Pick a chapter, or search."
+    },
+    "guides-ui.inChapter": {
+      "en": "In {chapter}"
+    },
+    "guides-ui.notHere": {
+      "en": "This isn’t on the screen right now."
+    },
+    "guides-ui.notHereHint": {
+      "en": "Do the steps before this one first, then try again."
+    },
+    "guides-ui.nothingFound": {
+      "en": "Nothing in the guides for “{query}”."
+    },
+    "guides-ui.picAddAnswer": {
+      "en": "Add answer"
+    },
+    "guides-ui.picBackground": {
+      "en": "Background"
+    },
+    "guides-ui.picChange": {
+      "en": "Change"
+    },
+    "guides-ui.picCorrect": {
+      "en": "Correct"
+    },
+    "guides-ui.picNext": {
+      "en": "Next"
+    },
+    "guides-ui.picOwnSong": {
+      "en": "Its own song"
+    },
+    "guides-ui.picPublish": {
+      "en": "Publish"
+    },
+    "guides-ui.picQuieter": {
+      "en": "Quieter"
+    },
+    "guides-ui.picRehearse": {
+      "en": "Rehearse"
+    },
+    "guides-ui.picSame": {
+      "en": "Same as the game · Drumroll"
+    },
+    "guides-ui.picSilence": {
+      "en": "Silence"
+    },
+    "guides-ui.picSkip": {
+      "en": "Skip"
+    },
+    "guides-ui.related": {
+      "en": "Related"
+    },
+    "guides-ui.search": {
+      "en": "Search the guides, e.g. own song"
+    },
+    "guides-ui.searchShort": {
+      "en": "Search the guides"
+    },
+    "guides-ui.showMe": {
+      "en": "Show me"
+    },
+    "guides-ui.showMeLabel": {
+      "en": "Show me: {step}"
+    },
+    "guides-ui.stepOf": {
+      "en": "Step {number} of {count}"
+    },
+    "guides-ui.stepsAuthors": {
+      "en": "{count} steps · for game authors"
+    },
+    "guides-ui.stepsHosts": {
+      "en": "{count} steps · for hosts"
+    },
+    "guides-ui.stepsPlayers": {
+      "en": "{count} steps · for players"
+    },
+    "guides-ui.topicsCount": {
+      "en": "{count} topics"
+    },
+    "guides.addConnect": {
+      "en": "Add and connect scenes"
+    },
+    "guides.addConnect1": {
+      "en": "Open Flow."
+    },
+    "guides.addConnect2": {
+      "en": "Press Add scene (or A, or right-click the empty map) and pick a scene."
+    },
+    "guides.addConnect3": {
+      "en": "Drag from a scene’s port to another scene to connect them."
+    },
+    "guides.addConnect4": {
+      "en": "Click an arrow to add a scene on it, or to remove the connection."
+    },
+    "guides.addConnect5": {
+      "en": "Select a scene and press Delete to remove it. It asks first."
+    },
+    "guides.answer": {
+      "en": "Answer a question"
+    },
+    "guides.answer1": {
+      "en": "The question is on the shared screen; the phone shows the answers."
+    },
+    "guides.answer2": {
+      "en": "Tap an answer. In most games that is your answer until the round closes; otherwise press Save answer."
+    },
+    "guides.answer3": {
+      "en": "When time runs out, what you had chosen, typed or drawn is sent."
+    },
+    "guides.answer4": {
+      "en": "At the reveal, your phone shows your own result first: right or not, points and place."
+    },
+    "guides.colours": {
+      "en": "Change the colours"
+    },
+    "guides.colours1": {
+      "en": "Open Look, then Colours."
+    },
+    "guides.colours2": {
+      "en": "Click a colour to change it: the shade square, a hex code, or the eyedropper."
+    },
+    "guides.colours3": {
+      "en": "Import a palette from Canva, Figma, Coolors or Adobe, or export yours."
+    },
+    "guides.colours4": {
+      "en": "A warning shows when a text would be hard to read."
+    },
+    "guides.dock": {
+      "en": "The bar at the bottom"
+    },
+    "guides.dock1": {
+      "en": "The dock at the bottom has the menu, the scores, reactions and chat."
+    },
+    "guides.dock2": {
+      "en": "React sends a reaction; Sounds plays one on the shared screen."
+    },
+    "guides.dock3": {
+      "en": "Menu → This phone has sound, effects, vibrate and bigger text."
+    },
+    "guides.dock4": {
+      "en": "Break asks for a smoke break: the game pauses when enough players vote for it."
+    },
+    "guides.dropped": {
+      "en": "When a phone drops out"
+    },
+    "guides.dropped1": {
+      "en": "A phone keeps reconnecting by itself while the room is open."
+    },
+    "guides.dropped2": {
+      "en": "On another phone, open the room and choose Take over my seat."
+    },
+    "guides.dropped3": {
+      "en": "Pick the seat: the score and answers stay with it."
+    },
+    "guides.dropped4": {
+      "en": "Room settings decide whether the host approves it first."
+    },
+    "guides.endScreen": {
+      "en": "The end screen and awards"
+    },
+    "guides.endScreen1": {
+      "en": "Open Game settings, then the end screen and awards."
+    },
+    "guides.endScreen2": {
+      "en": "Set the title over the podium, a picture above it, and what the music does there."
+    },
+    "guides.endScreen3": {
+      "en": "Add awards: statistics, best in one scene, the wooden spoon or the winning team."
+    },
+    "guides.endScreen4": {
+      "en": "On the map, Edit on the dashed end card opens the same place."
+    },
+    "guides.firstGame": {
+      "en": "Make your first game"
+    },
+    "guides.firstGame1": {
+      "en": "Open Flow, the map of the game."
+    },
+    "guides.firstGame2": {
+      "en": "Press Add scene (or A) and pick a round, for example Quiz."
+    },
+    "guides.firstGame3": {
+      "en": "Open the Scene editor: the new scene is in the list on the left."
+    },
+    "guides.firstGame4": {
+      "en": "Click the question on the canvas and type your own."
+    },
+    "guides.firstGame5": {
+      "en": "Type the answers, then mark the right one: hover it and click “Correct?”."
+    },
+    "guides.firstGame6": {
+      "en": "Press Rehearse to play it with a phone or two."
+    },
+    "guides.firstGame7": {
+      "en": "Happy with it? Press Publish. Then open a room for it from the host menu."
+    },
+    "guides.flowMap": {
+      "en": "The map (Flow)"
+    },
+    "guides.flowMapSub": {
+      "en": "Order and routes"
+    },
+    "guides.fonts": {
+      "en": "Change the fonts"
+    },
+    "guides.fonts1": {
+      "en": "Open Look, then Fonts."
+    },
+    "guides.fonts2": {
+      "en": "Pick the look’s two fonts, Titles and Body. Upload a font or paste a Google Fonts link at the bottom of the list."
+    },
+    "guides.fonts3": {
+      "en": "Open Headings, Body text or Small text to change its size, weight and colour."
+    },
+    "guides.fonts4": {
+      "en": "The preview outlines the texts you are changing."
+    },
+    "guides.gameSettings": {
+      "en": "Game settings"
+    },
+    "guides.gameSettingsSub": {
+      "en": "Rooms, awards and languages"
+    },
+    "guides.hostMusic": {
+      "en": "Music in the room"
+    },
+    "guides.hostMusic1": {
+      "en": "Open the Music tab in the host’s controls."
+    },
+    "guides.hostMusic2": {
+      "en": "It shows the song playing now, with back, play or pause, next and the volume."
+    },
+    "guides.hostMusic3": {
+      "en": "Play now on a song of the playlist plays it at once."
+    },
+    "guides.hostMusic4": {
+      "en": "When the browser blocks sound, the music starts on the first tap, click or key."
+    },
+    "guides.hostMusic5": {
+      "en": "Mixer… changes this scene’s mix in this room only."
+    },
+    "guides.hosting": {
+      "en": "Hosting a room"
+    },
+    "guides.hostingSub": {
+      "en": "Run it with Next"
+    },
+    "guides.join": {
+      "en": "Join a room"
+    },
+    "guides.join1": {
+      "en": "Type the room code on the join screen, or scan the QR code."
+    },
+    "guides.join2": {
+      "en": "Type a name, then build a look or keep the one you get."
+    },
+    "guides.join3": {
+      "en": "Phone died? Take over my seat, under Join, gets your place back."
+    },
+    "guides.library": {
+      "en": "The media library"
+    },
+    "guides.library1": {
+      "en": "Open the media library from the p. menu."
+    },
+    "guides.library2": {
+      "en": "Upload pictures, videos or songs: drop them in, or press Upload."
+    },
+    "guides.library3": {
+      "en": "Give a file a folder and tags. Search finds names, credits, folders and #tags."
+    },
+    "guides.library4": {
+      "en": "Each file says which games use it; a file in use can’t be deleted."
+    },
+    "guides.lookFeel": {
+      "en": "Look & feel"
+    },
+    "guides.lookFeelSub": {
+      "en": "Colours and fonts"
+    },
+    "guides.media": {
+      "en": "Pictures & video"
+    },
+    "guides.mediaSub": {
+      "en": "The media library"
+    },
+    "guides.mixer": {
+      "en": "Mix a scene: the mixer"
+    },
+    "guides.mixer1": {
+      "en": "Open the scene’s Music tab and press Mixer…."
+    },
+    "guides.mixer2": {
+      "en": "Each track is a lane: the playlist, the scene’s song and your sound tracks."
+    },
+    "guides.mixer3": {
+      "en": "Add a track puts a sound, such as a drumroll, on the timeline. Drag it to its second."
+    },
+    "guides.mixer4": {
+      "en": "Volume points: + adds one at the playhead, − removes the selected one, drag one to move it."
+    },
+    "guides.mixer5": {
+      "en": "M mutes a track; S plays only that track while you listen."
+    },
+    "guides.mixer6": {
+      "en": "▶ listens from the playhead. Done saves the mix with the game."
+    },
+    "guides.moments": {
+      "en": "Sounds at moments: countdown, reveal…"
+    },
+    "guides.moments1": {
+      "en": "Open the p. menu and choose Music & sounds."
+    },
+    "guides.moments2": {
+      "en": "Find Moment sounds: on the right of the page, or under its Moments tab."
+    },
+    "guides.moments3": {
+      "en": "Each moment names what plays: Change picks another sound, ▶ listens."
+    },
+    "guides.moments4": {
+      "en": "Pick off, a built-in sound, your own file, or one at random from a folder."
+    },
+    "guides.moments5": {
+      "en": "A scene can have its own: its Music tab → Moment sounds."
+    },
+    "guides.moments6": {
+      "en": "Before the scoreboard and Before the end screen stay silent until you choose a sound."
+    },
+    "guides.music": {
+      "en": "Music & sounds"
+    },
+    "guides.musicSub": {
+      "en": "Songs and sounds"
+    },
+    "guides.notes": {
+      "en": "Host notes and translations"
+    },
+    "guides.notes1": {
+      "en": "Open the scene’s Notes tab."
+    },
+    "guides.notes2": {
+      "en": "Host notes show on the host’s screen during rehearsal and play."
+    },
+    "guides.notes3": {
+      "en": "Languages lists every text of the game next to its translation, a tab per language."
+    },
+    "guides.notes4": {
+      "en": "Only missing shows what still needs translating."
+    },
+    "guides.openRoom": {
+      "en": "Open a room"
+    },
+    "guides.openRoom1": {
+      "en": "In the host menu, find the game under Your games and press Open room."
+    },
+    "guides.openRoom2": {
+      "en": "Put the shared screen on a TV or laptop: Shared screen & invite."
+    },
+    "guides.openRoom3": {
+      "en": "Players join with the room code or the QR code."
+    },
+    "guides.openRoom4": {
+      "en": "When everyone is in, press Start the game."
+    },
+    "guides.ownMusic": {
+      "en": "Add your own songs"
+    },
+    "guides.ownMusic1": {
+      "en": "Open the media library from the p. menu."
+    },
+    "guides.ownMusic2": {
+      "en": "Press Upload, or drop MP3, M4A, Ogg, WAV or FLAC files (up to 25 MB each)."
+    },
+    "guides.ownMusic3": {
+      "en": "You can also import audio you may use from YouTube; it is saved as an MP3."
+    },
+    "guides.ownMusic4": {
+      "en": "Give a song a credit: the shared screen names it when the song starts."
+    },
+    "guides.ownMusic5": {
+      "en": "Spotify can’t be used in a game: play it yourself, and switch the game’s music off in the room."
+    },
+    "guides.ownSong": {
+      "en": "Give a scene its own song"
+    },
+    "guides.ownSong1": {
+      "en": "Open the scene in the Scene editor."
+    },
+    "guides.ownSong2": {
+      "en": "Open its Music tab."
+    },
+    "guides.ownSong3": {
+      "en": "Pick “Its own song”."
+    },
+    "guides.ownSong4": {
+      "en": "Choose a song from the library, or a folder to pick one at random."
+    },
+    "guides.ownSong5": {
+      "en": "Turn on Crossfade with the playlist if the playlist should dip under the song."
+    },
+    "guides.ownSong6": {
+      "en": "Press ▶ to listen, or Rehearse to hear it in the game."
+    },
+    "guides.phones": {
+      "en": "On the phones"
+    },
+    "guides.phonesSub": {
+      "en": "What players see and tap"
+    },
+    "guides.picture": {
+      "en": "Add a picture or video to a scene"
+    },
+    "guides.picture1": {
+      "en": "Open the scene in the Scene editor."
+    },
+    "guides.picture2": {
+      "en": "Open its Media tab."
+    },
+    "guides.picture3": {
+      "en": "Choose a picture, video or song from the media library, or upload one there."
+    },
+    "guides.picture4": {
+      "en": "Crop the picture or cut the video, and set its placement and size."
+    },
+    "guides.picture5": {
+      "en": "Pictures show on every screen. A video or song plays on the shared screen only."
+    },
+    "guides.placeholders": {
+      "en": "Names and numbers that fill in by themselves"
+    },
+    "guides.placeholders1": {
+      "en": "Type { in any scene text or answer: a list of placeholders opens."
+    },
+    "guides.placeholders2": {
+      "en": "Pick one, such as {player}, {leader} or {dice}. The room fills it in when the scene opens."
+    },
+    "guides.placeholders3": {
+      "en": "The { } button in a text’s toolbar lists them too, in four groups."
+    },
+    "guides.placeholders4": {
+      "en": "Example, in the canvas tools, shows the scene filled in by a made-up room."
+    },
+    "guides.placeholders5": {
+      "en": "Your own lists go in Game settings → Fields: {fruits} then picks one of them at random."
+    },
+    "guides.playlist": {
+      "en": "Build the game’s playlist"
+    },
+    "guides.playlist1": {
+      "en": "Open the p. menu and choose Music & sounds."
+    },
+    "guides.playlist2": {
+      "en": "Press Add songs from the library and pick the songs you want."
+    },
+    "guides.playlist3": {
+      "en": "Press ▶ on a row to listen. The card on top has back, pause and next."
+    },
+    "guides.playlist4": {
+      "en": "Move a song up with its arrow; the red bin takes it off the list."
+    },
+    "guides.playlist5": {
+      "en": "Under a song’s name, choose what it plays: This song, or Random from a folder."
+    },
+    "guides.playlist6": {
+      "en": "Shuffle, Fade between songs and Autoplay in lobby are the switches under the list."
+    },
+    "guides.publishing": {
+      "en": "Publish your game"
+    },
+    "guides.publishing1": {
+      "en": "Fix the problems first: their count is next to the save state. Click it for the list."
+    },
+    "guides.publishing2": {
+      "en": "Press Publish."
+    },
+    "guides.publishing3": {
+      "en": "Publish makes this draft the version rooms play."
+    },
+    "guides.publishing4": {
+      "en": "Keep changing the draft: rooms play the published version until you publish again."
+    },
+    "guides.question": {
+      "en": "Write a quiz question"
+    },
+    "guides.question1": {
+      "en": "Open the Scene editor and pick the scene in the list on the left."
+    },
+    "guides.question2": {
+      "en": "Click the question on the canvas and type it."
+    },
+    "guides.question3": {
+      "en": "Type the answers and mark the right one with “Correct?”."
+    },
+    "guides.question4": {
+      "en": "The first tab has the rest: how the answers show, what phones show, intro and results screens."
+    },
+    "guides.question5": {
+      "en": "Points sets what a right answer is worth, and extra points for the fastest."
+    },
+    "guides.question6": {
+      "en": "Players & time sets the timer and who plays."
+    },
+    "guides.question7": {
+      "en": "Press T to try the scene in a popup."
+    },
+    "guides.quieter": {
+      "en": "Make a scene quieter or silent"
+    },
+    "guides.quieter1": {
+      "en": "Open the scene in the Scene editor."
+    },
+    "guides.quieter2": {
+      "en": "Open its Music tab."
+    },
+    "guides.quieter3": {
+      "en": "Pick Quieter: the playlist plays at 30% under this scene."
+    },
+    "guides.quieter4": {
+      "en": "Or pick Silence: nothing plays. Moment sounds still play unless you turn them off."
+    },
+    "guides.quieter5": {
+      "en": "Background music puts it back: the playlist keeps going."
+    },
+    "guides.rehearsePublish": {
+      "en": "Rehearse & publish"
+    },
+    "guides.rehearsePublishSub": {
+      "en": "Try it, then go live"
+    },
+    "guides.rehearsing": {
+      "en": "Rehearse your game"
+    },
+    "guides.rehearsing1": {
+      "en": "Press Rehearse in the top bar."
+    },
+    "guides.rehearsing2": {
+      "en": "From the start plays the whole draft; From the selected scene starts where you are."
+    },
+    "guides.rehearsing3": {
+      "en": "Test bench opens the host screen with virtual phones next to it."
+    },
+    "guides.rehearsing4": {
+      "en": "Join on a real phone with the room code to play along."
+    },
+    "guides.rehearsing5": {
+      "en": "Rehearsing again replaces the practice room and keeps its code."
+    },
+    "guides.routes": {
+      "en": "Let players choose a route"
+    },
+    "guides.routes1": {
+      "en": "Add a Party choice scene where the game should split."
+    },
+    "guides.routes2": {
+      "en": "Connect each of its options to the scene its route starts with."
+    },
+    "guides.routes3": {
+      "en": "Routes can join again: connect their last scenes to the same next scene."
+    },
+    "guides.routes4": {
+      "en": "Its Deciding tab sets who picks: everyone, the captains, the host or chance."
+    },
+    "guides.runGame": {
+      "en": "Run the game with Next"
+    },
+    "guides.runGame1": {
+      "en": "The big button always says what is next: start, close the answers, reveal, next."
+    },
+    "guides.runGame2": {
+      "en": "Pressed it too soon? Undo shows for 6 seconds after Close answers, Reveal or Next."
+    },
+    "guides.runGame3": {
+      "en": "Pause, more time and the smoke break are the icon tools next to it."
+    },
+    "guides.runGame4": {
+      "en": "Players → Host phone gives a player’s phone the host controls."
+    },
+    "guides.runGame5": {
+      "en": "Back to lobby starts the same game again with a new code."
+    },
+    "guides.saving": {
+      "en": "Saving, undo and versions"
+    },
+    "guides.saving1": {
+      "en": "Every change saves by itself: the bar says Saved under the game’s name."
+    },
+    "guides.saving2": {
+      "en": "Undo and Redo take back your own last steps, even while others edit too."
+    },
+    "guides.saving3": {
+      "en": "History, the clock next to them, lists your edits, newest first."
+    },
+    "guides.saving4": {
+      "en": "Versions (in the p. menu, or Ctrl or ⌘ + S) keeps a named copy of the whole game."
+    },
+    "guides.saving5": {
+      "en": "Go back to a version from the same list. The game you had is kept as “Before going back”."
+    },
+    "guides.sceneLook": {
+      "en": "Give one scene its own look"
+    },
+    "guides.sceneLook1": {
+      "en": "Open Look."
+    },
+    "guides.sceneLook2": {
+      "en": "Choose the scene under Scene shown, then switch from Whole game to This scene."
+    },
+    "guides.sceneLook3": {
+      "en": "What you change now shows on that scene only; it gets an Own look tag."
+    },
+    "guides.sceneLook4": {
+      "en": "Remove this scene’s own look makes it follow the game’s look again."
+    },
+    "guides.scenes": {
+      "en": "Making scenes"
+    },
+    "guides.scenesSub": {
+      "en": "Questions and answers"
+    },
+    "guides.sets": {
+      "en": "A random song from a folder"
+    },
+    "guides.sets1": {
+      "en": "In the media library, give songs or sounds the same folder."
+    },
+    "guides.sets2": {
+      "en": "Every folder with audio is a sound set: Music & sounds lists them."
+    },
+    "guides.sets3": {
+      "en": "Wherever you pick a song or sound, choose Random from a folder."
+    },
+    "guides.sets4": {
+      "en": "The room picks one, the same on every screen."
+    },
+    "guides.settingsOpen": {
+      "en": "Find the game’s settings"
+    },
+    "guides.settingsOpen1": {
+      "en": "Open the p. menu and choose Game settings."
+    },
+    "guides.settingsOpen2": {
+      "en": "Its parts are on the left: General, Music, Room settings, Host tools and more."
+    },
+    "guides.settingsOpen3": {
+      "en": "Room settings are what every room of this game starts with. The host can still change them."
+    },
+    "guides.settingsOpen4": {
+      "en": "Problems of the whole game show here, with a count on the part."
+    },
+    "guides.sideGames": {
+      "en": "Side games and chips"
+    },
+    "guides.sideGames1": {
+      "en": "While you wait, Menu → Games has the slot machine, blackjack, roulette and more."
+    },
+    "guides.sideGames2": {
+      "en": "Menu → Challenge plays another player: rock paper scissors, chess, pool…"
+    },
+    "guides.sideGames3": {
+      "en": "Chips are play money; the host decides whether they are on."
+    },
+    "guides.sideGames4": {
+      "en": "A side game pauses by itself as soon as a round needs you."
+    },
+    "guides.start": {
+      "en": "Getting started"
+    },
+    "guides.startSub": {
+      "en": "Your first game"
+    },
+    "guides.steps": {
+      "en": "Show something before or after a scene"
+    },
+    "guides.steps1": {
+      "en": "Open the scene in the Scene editor."
+    },
+    "guides.steps2": {
+      "en": "Under the canvas is its bar of steps: before the question, the scene, and after the reveal."
+    },
+    "guides.steps3": {
+      "en": "Press Add a step (or the round +) on a side and pick one, such as Title card or Leader."
+    },
+    "guides.steps4": {
+      "en": "Click a step in the bar to see it on the canvas and change its settings in the panel."
+    },
+    "guides.steps5": {
+      "en": "Your own slide is an empty slide in that side’s look: add text and pictures to it."
+    },
+    "guides.steps6": {
+      "en": "The red Remove step takes a step away again."
+    },
+    "guides.style": {
+      "en": "Pick a style"
+    },
+    "guides.style1": {
+      "en": "Open Look."
+    },
+    "guides.style2": {
+      "en": "Open Style and pick one. Studio is the standard."
+    },
+    "guides.style3": {
+      "en": "Changing a built-in style makes a style of your own; the built-in ones never change."
+    },
+    "guides.style4": {
+      "en": "Save as new style keeps a look for you and your editors."
+    },
+    "guides.teams": {
+      "en": "Play in teams"
+    },
+    "guides.teams1": {
+      "en": "Add a Pick teams scene where the teams should be made."
+    },
+    "guides.teams2": {
+      "en": "In its Make teams step, choose how: at random, by the host, by the players or by skill."
+    },
+    "guides.teams3": {
+      "en": "Later scenes play in these teams. A scene’s Who plays can still say Alone."
+    },
+    "guides.teams4": {
+      "en": "Connect the End teams scene where the game goes back to playing alone."
+    },
+    "guides.tidy": {
+      "en": "Groups and tidying up"
+    },
+    "guides.tidy1": {
+      "en": "Shift-drag across the map to select several scenes."
+    },
+    "guides.tidy2": {
+      "en": "Ctrl or ⌘ + G puts them in a group you can move, rename, colour and fold."
+    },
+    "guides.tidy3": {
+      "en": "Tidy up, at the bottom left, wraps a long game into rows and straightens the arrows."
+    },
+    "guides.tidy4": {
+      "en": "Save as prefab keeps the selected scenes, to add them again in any game."
+    },
+    "guides.tour": {
+      "en": "Find your way in the editor"
+    },
+    "guides.tour1": {
+      "en": "The p. menu at the top left holds the game: its settings, music, versions, the libraries and this help."
+    },
+    "guides.tour2": {
+      "en": "Flow is the map of your game: which scene comes after which."
+    },
+    "guides.tour3": {
+      "en": "Scene is where you write each scene: its question, answers and settings."
+    },
+    "guides.tour4": {
+      "en": "Look is how the whole game looks: its style, colours, fonts and timer."
+    },
+    "guides.tour5": {
+      "en": "Search finds a scene, adds one or runs a command. Ctrl or ⌘ + K opens it too."
+    },
+    "guides.tour6": {
+      "en": "Rehearse plays the game in a practice room with phones; Publish lets real rooms play it."
+    },
+    "guides.translate": {
+      "en": "Translate your game"
+    },
+    "guides.translate1": {
+      "en": "Open Game settings → General."
+    },
+    "guides.translate2": {
+      "en": "Open Languages: every text of the game next to its translation, a tab per language."
+    },
+    "guides.translate3": {
+      "en": "Only missing shows what is left; the copy button copies the original."
+    },
+    "guides.translate4": {
+      "en": "Each phone shows the language its player picked."
+    },
+    "guides.youtube": {
+      "en": "Show a YouTube video"
+    },
+    "guides.youtube1": {
+      "en": "Open the scene’s Media tab."
+    },
+    "guides.youtube2": {
+      "en": "Choose Add media → Add YouTube video and paste the link."
+    },
+    "guides.youtube3": {
+      "en": "Set a start and a stop if you only want part of it."
+    },
+    "guides.youtube4": {
+      "en": "It plays in YouTube’s player on the shared screen."
+    },
     "hangman.ask": {
       "en": "Pick a letter.",
       "nl": "Kies een letter.",
@@ -21371,6 +22943,9 @@
       "de": "finished",
       "ro": "finished"
     },
+    "host-room.galleryLine": {
+      "en": "Everything players uploaded, drew and wrote, to look at and download"
+    },
     "host-room.game": {
       "en": "Game",
       "nl": "Game",
@@ -21799,6 +23374,9 @@
       "nl": "on",
       "de": "on",
       "ro": "on"
+    },
+    "host-room.openGallery": {
+      "en": "Open gallery"
     },
     "host-room.openScreenBar": {
       "en": "Open the screen"
@@ -23626,6 +25204,9 @@
       "nl": "per round",
       "de": "per round",
       "ro": "per round"
+    },
+    "hosting.playedGames": {
+      "en": "Played games"
     },
     "hosting.playerMany": {
       "en": "{count} players",
@@ -25964,6 +27545,36 @@
       "de": "Admin",
       "ro": "Admin"
     },
+    "owner.adminContent": {
+      "en": "Content"
+    },
+    "owner.adminHostMenu": {
+      "en": "Host menu"
+    },
+    "owner.adminLiveCount": {
+      "en": "{count} live"
+    },
+    "owner.adminOpenCount": {
+      "en": "{count} open"
+    },
+    "owner.adminOpenMenu": {
+      "en": "Open the admin menu"
+    },
+    "owner.adminQuickJump": {
+      "en": "Quick jump"
+    },
+    "owner.adminQuickJumpPlaceholder": {
+      "en": "Go to an admin page…"
+    },
+    "owner.adminQuickJumpSearch": {
+      "en": "Search the admin pages"
+    },
+    "owner.adminSendFeedback": {
+      "en": "Send feedback"
+    },
+    "owner.adminSystem": {
+      "en": "System"
+    },
     "owner.adminTip": {
       "en": "People, roles, rooms and logs",
       "nl": "People, roles, rooms and logs",
@@ -26011,12 +27622,6 @@
       "nl": "Feedback",
       "de": "Feedback",
       "ro": "Feedback"
-    },
-    "owner.feedbackReports": {
-      "en": "Feedback reports",
-      "nl": "Feedbackmeldingen",
-      "de": "Feedback-Meldungen",
-      "ro": "Rapoarte de feedback"
     },
     "owner.games": {
       "en": "Games",
@@ -28652,6 +30257,42 @@
       "de": "You guessed {value}",
       "ro": "You guessed {value}"
     },
+    "remote.connected": {
+      "en": "Remote connected"
+    },
+    "remote.copy": {
+      "en": "Copy the remote link"
+    },
+    "remote.done": {
+      "en": "Done"
+    },
+    "remote.failed": {
+      "en": "Could not make a remote link."
+    },
+    "remote.orLink": {
+      "en": "Or open the link on the phone"
+    },
+    "remote.private": {
+      "en": "Keep this to yourself: whoever opens it can run the game."
+    },
+    "remote.qrLabel": {
+      "en": "QR code for the remote link"
+    },
+    "remote.scanSub": {
+      "en": "Scan it with your phone. It becomes a second host screen for this room, with everything the host can do, without joining as a player: no team, no score."
+    },
+    "remote.scanTitle": {
+      "en": "Phone as remote"
+    },
+    "remote.stop": {
+      "en": "Stop remote"
+    },
+    "remote.stopFailed": {
+      "en": "Could not stop the remote."
+    },
+    "remote.use": {
+      "en": "Phone as remote"
+    },
     "replaceScene.action": {
       "en": "Replace scene type",
       "nl": "Scènetype vervangen",
@@ -31012,6 +32653,9 @@
       "nl": "You were the {place} fastest.",
       "de": "You were the {place} fastest.",
       "ro": "You were the {place} fastest."
+    },
+    "room.openGallery": {
+      "en": "Photos, drawings & more"
     },
     "room.orderHint": {
       "en": "Put them in order on your phone.",
@@ -37217,6 +38861,30 @@
       "nl": "Sleep omlaag om te sluiten",
       "de": "Nach unten ziehen zum Schließen",
       "ro": "Trage în jos pentru a închide"
+    },
+    "ui-components.commandNothingFound": {
+      "en": "Nothing found for “{query}”.",
+      "nl": "Nothing found for “{query}”.",
+      "de": "Nothing found for “{query}”.",
+      "ro": "Nothing found for “{query}”."
+    },
+    "ui-components.commandToClose": {
+      "en": "Esc to close",
+      "nl": "Esc to close",
+      "de": "Esc to close",
+      "ro": "Esc to close"
+    },
+    "ui-components.commandToMove": {
+      "en": "to move",
+      "nl": "to move",
+      "de": "to move",
+      "ro": "to move"
+    },
+    "ui-components.commandToRun": {
+      "en": "to run",
+      "nl": "to run",
+      "de": "to run",
+      "ro": "to run"
     },
     "ui-components.copied": {
       "en": "Copied",

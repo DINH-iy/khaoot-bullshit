@@ -586,7 +586,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
       {phone && <div className="flow-modes" role="group" aria-label={t('mapOrList')}>
         <button type="button" className="ui-press" aria-pressed={!phoneMap} onClick={() => setPhoneMap(false)}><Icon name="list-ordered" size={15} />{t('viewList')}</button>
         <button type="button" className="ui-press" aria-pressed={phoneMap} onClick={() => { setPhoneMap(true); requestAnimationFrame(() => fitTo([selected[0] ?? definition.startNodeKey])); }}><Icon name="workflow" size={15} />{t('viewMap')}</button></div>}
-      <button type="button" className="flow-add ui-press" aria-keyshortcuts="A" aria-expanded={Boolean(adding && !adding.from && !adding.onEdge)} disabled={readOnly} onClick={addAnywhere}><Icon size={16} name="plus" />{t('addSceneShort')}<kbd data-key="A" aria-hidden="true" /></button>
+      <button type="button" className="flow-add ui-press" data-guide="flow-add" aria-keyshortcuts="A" aria-expanded={Boolean(adding && !adding.from && !adding.onEdge)} disabled={readOnly} onClick={addAnywhere}><Icon size={16} name="plus" />{t('addSceneShort')}<kbd data-key="A" aria-hidden="true" /></button>
       {readOnly && <span className="flow-hint">{t('viewingShort')}</span>}
     </div>
     {definition.nodes.length > 0 && <p className="flow-count">{summary}</p>}

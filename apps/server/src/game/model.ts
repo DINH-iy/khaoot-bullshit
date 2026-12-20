@@ -30,7 +30,8 @@ export async function authorize(tx: Transaction, session: GameSession, actor: Tr
       requireGame(credential && actor.role === 'player' && credential.playerId === actor.playerId, 'FORBIDDEN');
     } else {
       const credential = await tx.roomCredential.findFirst({ where: { id: proof.id, sessionId: session.id, tokenHash: proof.tokenHash, revokedAt: null, expiresAt: { gt: new Date() } } });
-      requireGame(credential && ((credential.role === 'HOST' && actor.role === 'host') || (credential.role === 'DISPLAY' && actor.role === 'display')), 'FORBIDDEN');
+      // The host's phone (Phone as remote) has room access of its own, with everything the host's access allows.
+      requireGame(credential && (((credential.role === 'HOST' || credential.role === 'REMOTE') && actor.role === 'host') || (credential.role === 'DISPLAY' && actor.role === 'display')), 'FORBIDDEN');
     }
   }
   if (actor.role === 'host') { requireGame(session.hostId === actor.creatorId, 'FORBIDDEN'); return; }

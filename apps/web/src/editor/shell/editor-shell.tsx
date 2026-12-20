@@ -17,6 +17,7 @@ import { FieldLimit } from '../controls/field-limit.js';
 import { readMemory, rememberPlace } from './editor-memory.js';
 import { editingAction, editingLabel, readZoomShortcuts, rememberZoomShortcuts, type ZoomShortcuts } from '../flow/zoom-shortcuts.js';
 import { HelpPanel } from './help-panel.js';
+import { ShowMe } from '../guides/show-me.js';
 import { sceneIcon } from '../controls/icons.js';
 import { pendingClaim, useMe } from '../../people/use-me.js';
 import { chooseTheme, currentTheme } from '../../theme.js';
@@ -98,7 +99,9 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   // The one thing open from the bar: the p. menu, Problems, the command menu, who is editing, Rehearse or Publish.
   const [panel, setPanel] = useState<BarPanel>(null);
   // Coming back opens the same place (K2): the link's view wins, then what was open last time in this browser.
-  const [memory] = useState(() => readMemory(gameId)); const [helping, setHelping] = useState(false); const [theme, setTheme] = useState(currentTheme);
+  const [memory] = useState(() => readMemory(gameId)); const [helping, setHelping] = useState(false);
+  // Show me from the Guides: the step whose place is highlighted (help is closed meanwhile).
+  const [showing, setShowing] = useState<{ topic: string; step: number } | null>(null); const [theme, setTheme] = useState(currentTheme);
   const [view, setViewState] = useState<View>(() => { const wanted = new URLSearchParams(location.search).get('view'); return wanted === 'flow' || wanted === 'scene' || wanted === 'look' ? wanted : memory.view ?? 'flow'; });
   // Your games' “Fix in editor →” and “Share & invite…” open the editor at that scene or panel (`scene`, `panel`).
   const [linked] = useState(() => { const params = new URLSearchParams(location.search); return { scene: params.get('scene'), panel: params.get('panel') }; });
@@ -270,7 +273,9 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   return <PlaceholderFieldsContext.Provider value={fieldNames}><MediaLibraryOpener.Provider value={openAudioLibrary}><div className={`editor${d.readOnly ? ' viewing' : ''}${phone ? ' phone-editor' : ''}`}>
     {phone ? <PhoneBar {...bar} /> : <TopBar {...bar} history={<HistoryPanel steps={d.steps} disabled={d.readOnly} keys={`${undo.kbd} / ${redo.kbd}`} onRestore={d.restore} />} />}
     {panel === 'command' && <CommandMenu commands={commands} onClose={() => setPanel(null)} />}
-    {helping && <HelpPanel zoomShortcuts={zoomShortcuts} onZoomShortcuts={changeZoomShortcuts} onClose={() => setHelping(false)} />}
+    {helping && <HelpPanel zoomShortcuts={zoomShortcuts} onZoomShortcuts={changeZoomShortcuts} onClose={() => setHelping(false)} onShowMe={(topic, step) => { setHelping(false); setPanel(null); setShowing({ topic, step }); }} />}
+    {showing && <ShowMe key={`${showing.topic}-${showing.step}`} topic={showing.topic} step={showing.step} onClose={() => setShowing(null)} onBack={() => { setShowing(null); setHelping(true); }}
+      onScene={kind => { const shown = nodes.find(node => node.key === (selected[0] ?? first)); if (shown?.stages[0]?.kind === kind) return; const fits = sceneOrder(definition).rows.find(row => row.node.stages[0]?.kind === kind); if (fits) setSelected([fits.node.key]); }} />}
     {libraryOpen && <MediaLibraryDialog readOnly={d.readOnly || !allowed.media} onClose={() => setLibraryOpen(false)} />}
     {audioPick && <MediaLibraryDialog onTop only="audio" current={undefined} readOnly={d.readOnly || !allowed.media}
       onPick={item => { setAudioPick(undefined); audioPick.pick(item); }} onClose={() => setAudioPick(undefined)} />}

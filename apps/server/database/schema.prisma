@@ -43,6 +43,8 @@ enum AssetPurpose {
   AVATAR
   // A team's own winning sound, uploaded from a phone while teams are made.
   SOUND
+  // A photo sent to the room's chat, kept with the room's other files for its gallery (team and private chat are never kept).
+  CHAT
 }
 
 enum ScoreKind {
@@ -69,6 +71,8 @@ enum EventAudience {
 enum RoomRole {
   HOST
   DISPLAY
+  // A phone the host uses as a remote: it sees what the shared screen shows and sends only the host phone's commands.
+  REMOTE
 }
 
 enum CredentialSource {

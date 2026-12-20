@@ -55,12 +55,12 @@ export function TopBar(p: BarProps) {
   const index = VIEWS.findIndex(entry => entry.view === p.view);
   const names = p.live.peers.map(peer => peer.name);
   // A tip sits next to its button, not inside it: the button's name stays exactly its label.
-  const tool = (row: BarRow) => <span className="bar-tip-host"><button type="button" className="bar-icon ui-press" aria-label={row.label} disabled={row.disabled} onClick={row.run}><Icon name={row.icon} size={17} /></button>
+  const tool = (row: BarRow) => <span className="bar-tip-host"><button type="button" className="bar-icon ui-press" data-guide={row.key} aria-label={row.label} disabled={row.disabled} onClick={row.run}><Icon name={row.icon} size={17} /></button>
     <span className="bar-tip" aria-hidden="true">{row.label}{row.kbd && <span>{row.kbd}</span>}</span></span>;
   return <header className="editor-header editor-bar">
     <div className="bar-start">
       <span className="bar-anchor bar-tip-host">
-        <button type="button" className="bar-logo ui-press" aria-label={long('gameMenu')} aria-haspopup="menu" aria-expanded={p.panel === 'menu'} onClick={toggle('menu')}>
+        <button type="button" className="bar-logo ui-press" data-guide="menu" aria-label={long('gameMenu')} aria-haspopup="menu" aria-expanded={p.panel === 'menu'} onClick={toggle('menu')}>
           <span className="bar-logo-mark" aria-hidden="true" /><Icon name="chevron-down" size={14} className={`bar-chevron${p.panel === 'menu' ? ' open' : ''}`} />
         </button>
         {p.panel !== 'menu' && <span className="bar-tip start" aria-hidden="true">{t('menuTip')}</span>}
@@ -93,14 +93,14 @@ export function TopBar(p: BarProps) {
 
     <div className="bar-tabs" role="tablist" aria-label={long('editorView')}>
       <span className="bar-tab-pill" aria-hidden="true" style={{ translate: `${index * 100}% 0` }} />
-      {VIEWS.map(entry => <span key={entry.view} className="bar-tip-host" role="presentation"><button type="button" role="tab" className="ui-press" aria-label={long(entry.full)} aria-selected={p.view === entry.view} onClick={() => p.setView(entry.view)}>
+      {VIEWS.map(entry => <span key={entry.view} className="bar-tip-host" role="presentation"><button type="button" role="tab" className="ui-press" data-guide={`view-${entry.view}`} aria-label={long(entry.full)} aria-selected={p.view === entry.view} onClick={() => p.setView(entry.view)}>
         <Icon name={entry.icon} size={16} /><span className="bar-tab-label">{t(entry.short)}</span></button>
         <span className="bar-tip" aria-hidden="true">{long(entry.full)}<span>{t('goThen', { key: entry.key })}</span></span>
       </span>)}
     </div>
 
     <div className="bar-tools">
-      <button type="button" className="bar-search ui-press" aria-label={t('searchLabel')} aria-keyshortcuts="Control+K Meta+K" onClick={toggle('command')}><Icon name="search" size={15} /><span className="bar-search-label">{t('search')}</span><kbd data-key={KEYS.search} aria-hidden="true" /></button>
+      <button type="button" className="bar-search ui-press" data-guide="search" aria-label={t('searchLabel')} aria-keyshortcuts="Control+K Meta+K" onClick={toggle('command')}><Icon name="search" size={15} /><span className="bar-search-label">{t('search')}</span><kbd data-key={KEYS.search} aria-hidden="true" /></button>
       {tool(p.undo)}{tool(p.redo)}{p.history}
       <span className="bar-divider" aria-hidden="true" />
       <span className="bar-anchor bar-tip-host">
@@ -110,13 +110,13 @@ export function TopBar(p: BarProps) {
       </span>
       {(p.rehearse || p.publish) && <span className="bar-divider" aria-hidden="true" />}
       {p.rehearse && <span className="bar-anchor">
-        <button type="button" className="bar-rehearse ui-press" aria-haspopup="menu" aria-expanded={p.panel === 'rehearse'} onClick={toggle('rehearse')}><Icon name="play" size={13} className="bar-filled" />{t('rehearse')}</button>
+        <button type="button" className="bar-rehearse ui-press" data-guide="rehearse" aria-haspopup="menu" aria-expanded={p.panel === 'rehearse'} onClick={toggle('rehearse')}><Icon name="play" size={13} className="bar-filled" />{t('rehearse')}</button>
         {p.panel === 'rehearse' && <Popover label={t('rehearse')} menu shift={-36} width={300} className="bar-rehearse-menu" onClose={close}>
           <p className="bar-popover-intro">{t('rehearseIntro')}</p><MenuRows rows={p.rehearse} onPick={close} />
         </Popover>}
       </span>}
       {p.publish && <span className="bar-anchor">
-        <button type="button" className="bar-publish ui-press" aria-haspopup="dialog" aria-expanded={p.panel === 'publish'}
+        <button type="button" className="bar-publish ui-press" data-guide="publish" aria-haspopup="dialog" aria-expanded={p.panel === 'publish'}
           aria-label={p.problems.length ? t('publishAria', { problems: p.problemCount }) : t('publish')} onClick={toggle('publish')}>
           {t('publish')}{p.problems.length > 0 && <span className="bar-publish-count" aria-hidden="true">{p.problems.length}</span>}</button>
         {p.panel === 'publish' && <Popover label={t('publish')} shift={-32} width={340} className="bar-publish-popover" onClose={close}>

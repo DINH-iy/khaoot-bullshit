@@ -64,7 +64,7 @@ export function MusicPage({ definition, onChange, readOnly, onLibrary, onClose, 
   };
   const folders = [...new Set((songs ?? []).flatMap(song => song.folder ? [song.folder] : []))].sort((a, b) => a.localeCompare(b));
   const playlist = <Playlist definition={definition} onChange={onChange} readOnly={readOnly} songs={songs} failed={library === 'failed'} retry={load} phone={phone} folders={folders} />;
-  const moments = <section className="mp-moments" aria-labelledby={`${title}-moments`}>
+  const moments = <section className="mp-moments" data-guide="moment-sounds" aria-labelledby={`${title}-moments`}>
     <h3 id={`${title}-moments`} className={phone ? 'visually-hidden' : 'mp-label'}>{t('moments')}</h3>
     {room.eventSounds === false && <p className="mp-hint mp-warning" role="status"><Icon name="volume-x" size={14} />{t('momentsOff')}</p>}
     <div className="mixer-sounds"><RoundSoundControls variant="mixer" value={room.eventCues} oldReveal={room.revealSound} disabled={readOnly} onChange={setCues} /></div>
@@ -85,7 +85,7 @@ export function MusicPage({ definition, onChange, readOnly, onLibrary, onClose, 
       </header>
       {/* A tab for each part on every layout (owner, 15 Dec 2026: the moment sounds and their trim cues made one page too long). */}
       <div className="mp-tabs" role="tablist" aria-label={t('title')}>
-        {(['music', 'moments', 'sets'] as const).map(value => <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}>
+        {(['music', 'moments', 'sets'] as const).map(value => <button key={value} type="button" role="tab" data-guide={`mp-tab-${value}`} aria-selected={tab === value} onClick={() => setTab(value)}>
           <Icon name={value === 'music' ? 'music' : value === 'moments' ? 'bell' : 'folder'} size={14} />
           {t(value === 'music' ? 'tabMusic' : value === 'moments' ? 'tabMoments' : 'tabSets')}</button>)}
       </div>
@@ -144,13 +144,13 @@ function Playlist({ definition, onChange, readOnly, songs, failed, retry, phone,
   const shownName = (track: Track) => track.folder ? media('randomSong', { folder: track.folder }) : name(track.id);
   const sub = (track: Track) => track.folder ? t(phone ? 'folderSubShort' : 'folderSub', { count: inFolder(track.folder) }) : songClock(lengths.get(track.id) ?? NaN);
   const count = tracks.length === 1 ? t('playlistOne') : tracks.length ? t('playlistCount', { count: tracks.length }) : t('playlistNone');
-  const addButton = (label: string, withPicker = true) => <span className="song-picker-anchor"><button type="button" className="mp-primary" disabled={readOnly || tracks.length >= PLAYLIST_MAX} aria-expanded={picking} onClick={() => setPicking(!picking)}>
+  const addButton = (label: string, withPicker = true) => <span className="song-picker-anchor"><button type="button" className="mp-primary" data-guide="playlist-add" disabled={readOnly || tracks.length >= PLAYLIST_MAX} aria-expanded={picking} onClick={() => setPicking(!picking)}>
     <Icon name="plus" size={16} />{label}</button>
     {withPicker && picking && <SongPicker taken={tracks.map(track => track.id)} room={PLAYLIST_MAX - tracks.length} onClose={closePicker}
       onAdd={ids => { set([...tracks, ...ids.map(id => ({ id, kind: 'audio' as const }))]); setPicking(false); }}
       onUpload={() => { setPicking(false); setAdding(true); }} />}</span>;
   const mixerSummary = mx('gamePlaylist');
-  const switches = <div className={phone ? 'mp-settings' : 'mp-switches'}>
+  const switches = <div className={phone ? 'mp-settings' : 'mp-switches'} data-guide="playlist-switches">
     <SwitchLabel label={t('shuffle')} on={Boolean(music?.shuffle)} disabled={readOnly || tracks.length < 2} onChange={on => option('shuffle', on)} />
     <SwitchLabel label={media('fadeSongs')} on={Boolean(music?.fade)} disabled={readOnly || tracks.length < 2} onChange={on => option('fade', on)} />
     <SwitchLabel label={t('autoplay')} on={room.lobbyMusicAutoplay ?? true} disabled={readOnly} onChange={setAutoplay} />
@@ -246,7 +246,7 @@ function SoundSets({ definition, songs, failed, retry, folders, phone, onLibrary
   const text = JSON.stringify(definition);
   const used = (folder: string) => text.includes(`"folder":${JSON.stringify(folder)}`);
   const countOf = (folder: string) => { const n = inside(folder).length; return n === 1 ? t('soundsOne') : t('soundsMany', { count: n }); };
-  return <section className="mp-sets-section" aria-labelledby={labelId}>
+  return <section className="mp-sets-section" data-guide="sound-sets" aria-labelledby={labelId}>
     {!phone && <div className="mp-sets-head"><h3 id={labelId} className="mp-label">{songs ? t('setsCount', { count: folders.length }) : t('sets')}</h3><small>{t('setsSub')}</small></div>}
     {phone && <h3 id={labelId} className="visually-hidden">{t('sets')}</h3>}
     {failed ? <div className="mp-state is-failed" role="alert"><Icon name="circle-alert" size={18} /><span>{t('loadFailed')}</span><button type="button" className="mp-button" onClick={retry}>{t('tryAgain')}</button></div>
