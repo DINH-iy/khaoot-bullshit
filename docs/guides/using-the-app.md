@@ -218,7 +218,7 @@ Minigames play on the phones, each with settings, points by place (ties share) a
 - **Count the Dots:** the same pattern on every screen for *Dot viewing time* (5 s), then *Guessing time* (15 s); a fixed count or a random range (standard 20–120); the dots come in mixed sizes, smaller in a dense pattern so they never touch; closest guess wins, earliest breaks ties.
 - **Heads or Tails:** pick a side in secret, and change it as often as you like until the guesses close; the coin flips when guesses close or when the host taps **Flip the coin**.
 - **Roulette:** one European table everywhere (hosted round, arcade, phone side game). Bets on a number, colour, odd/even, halves, dozens or columns (35 to 1, 2 to 1, 1 to 1). In a hosted round players bet their own points up to their score or the minimum stake (100), or make one free pick. The phone shows the points and payouts, chips of 1–100 plus **your own chip** (✎: type any amount up to your points; the phone keeps it for the next tables), the 0 beside six rows of numbers, the outside bets, and the stake with undo and *Lock in bets*. The shared screen spins the wheel beside a panel: *No more bets* until the ball lands, then the number; the game's last numbers; what is on the table (each pick's total and who, winning picks marked); then the results.
-- **Brick Rally:** a brick breaker on 32 × 24 maps; tough bricks take 2–9 hits; Split Ball and Wide Paddle bricks; the **oudje** preset spells "Menno is oud!". Solo in the arcade, as a race in a lobby or scene (the fastest verified clear wins), or as a challenge. Lives are unlimited unless set.
+- **Brick Rally:** a brick breaker on 32 × 24 maps; tough bricks take 2–9 hits; Split Ball and Wide Paddle bricks; the **oudje** preset spells "Menno is oud!". Solo in the arcade (*Play alone*), as a race in a lobby or scene (the fastest verified clear wins), or as a challenge. Lives are unlimited unless set.
 - **Draw the Graph:** players continue the same partial chart; at the reveal every guess draws against the real line (the host can replay, pause or show all lines); lowest average error wins. Charts come from the game's **Graph library**, an [Our World in Data link, CSV or pasted data](../product/graph-data-sources.md), or typed values; preview and practise before saving.
 - **Galgje (Hangman):** every player or team guesses the same word letter by letter; **Guess the word** names the whole word (a wrong guess costs a life). Fewest wrong guesses wins. Your own words or built-in words in English, Dutch, German or Romanian.
 - **Undercover / Mr. White** (3+ players): most share a word, undercover players have a similar one, Mr. White (from 5 players) none. Clues out loud, then a vote; a tie gets one re-vote. A voted-out Mr. White may guess the word. Own pairs or built-in pairs in four languages.
@@ -247,14 +247,18 @@ Players' how-to-play texts can be reworded per game in Look & feel → Texts →
 
 Minigames and head-to-head games with friends, without a host or a game: **Arcade** on the start page (`/?arcade`). It wears the join screen's look.
 
-1. Type your name (a signed-in phone plays as that person) and **Open a lobby**: you are its *leader*. Optionally set a **Lobby password**.
-2. Invite with the link or QR (**Invite players**), or others tap **Join** under *Open lobbies*.
+The page has **Open a lobby**, **Join with a code** (a hosted game's room code, on the join screen), the open lobbies (updated live: the game being played as its cover, **Join**, **Back in** for a lobby you are in, or *Locked*) and two links at the bottom, **Leaderboards** and **Play alone**. The top bar shows who the phone plays as, or **Use my key** to sign in with a personal key.
+
+1. **Open a lobby** opens a sheet: your name (a signed-in phone plays as that person), a lobby name and, optionally, a **Password** (👁 shows it). **Open the lobby**: you are its *leader*.
+2. Invite with the link or QR (**Invite players**), or others tap **Join** under *Open lobbies*. A lobby with a password says only that it needs one until you are in (not who is in it); a wrong password is marked at the field.
 3. **Lobby settings** locks the lobby (members can always come back), sets the password or leaves.
 4. The leader picks a game (**Minigames** or **Head-to-head**), **Alone** or **In teams**, and its **Game settings**; the others see the choice read-only. **Play** sends every phone into the round. Drive the bus and Pass the pencil need teams; a duel picks two players and everyone else votes for the winner.
 5. The leader runs the round from their phone and can **Set up shared screen** for games that use one.
 6. Back in the lobby: the last rounds' top three (swipe back through up to 20) and the lobby's total.
 
-The arcade page has all-time leaderboards (people with a personal key only). If the leader leaves for 45 seconds, the longest-present player leads. An empty lobby closes after 15 minutes. Limits: 40 open lobbies, 24 players a lobby, 10 new lobbies a minute per address. Like hosting, the arcade runs in the test version only, never in production.
+**Play alone** shows every minigame: tap one and it starts at once in a lobby only you are in (locked, not listed); best results count for the leaderboards. Pass the pencil (teams) and Undercover (3 players or more) cannot be played alone; Brick Rally opens its own solo game with custom maps and lives.
+
+**Leaderboards** (`/?arcade=leaderboards`): *Most wins* (rounds and points under each name) and *Best results* per minigame, with each person's face and your own row marked; people with a personal key only. If the leader leaves for 45 seconds, the longest-present player leads. An empty lobby closes after 15 minutes. Limits: 40 open lobbies, 24 players a lobby, 10 new lobbies a minute per address. Like hosting, the arcade runs in the test version only, never in production.
 
 ## 9. Admin
 

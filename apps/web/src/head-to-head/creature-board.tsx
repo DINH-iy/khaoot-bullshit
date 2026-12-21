@@ -7,7 +7,7 @@ export const CREATURE_NAMES = {
   emberwing: 'Emberwing', reedrunner: 'Reedrunner', stormshell: 'Stormshell',
   moonmoth: 'Moonmoth', stonehorn: 'Stonehorn', brambletail: 'Brambletail',
 } as const;
-const ICONS = { emberwing: '🔥', reedrunner: '🌿', stormshell: '🌩️', moonmoth: '🌙', stonehorn: '🪨', brambletail: '🌵' } as const;
+export const CREATURE_ICONS = { emberwing: '🔥', reedrunner: '🌿', stormshell: '🌩️', moonmoth: '🌙', stonehorn: '🪨', brambletail: '🌵' } as const;
 // Each move keeps its colour (board H2H_creature): hits in slate, purple and red, Guard in blue, Mend in green, Switch in grey.
 const MOVE_COLOURS = { jab: '#475569', surge: '#6d28d9', crush: '#b91c1c', guard: '#1d4ed8', mend: '#047857' } as const;
 type Board = Extract<HeadToHeadView['board'], { game: 'creature-duel' }>;
@@ -29,7 +29,7 @@ export function CreatureBoard({ view, board, names, canMove, onMove }: { view: H
       <div className={`creature-row size-${order.length}`}>{order.map(({ creature, index }) => {
         const active = board.active[seat] === index; const name = CREATURE_NAMES[creature.kind]; const share = creature.hp / CREATURE_MAX_HP;
         return <div key={creature.kind} className={`creature-card${active ? ` active ${seat === view.seat ? 'mine' : 'theirs'}` : ''}${creature.hp ? '' : ' fallen'}`}>
-          <span className="creature-card-top"><span className="creature-icon" aria-hidden="true">{ICONS[creature.kind]}</span>{active && board.guards[seat] && <span className="creature-tag">{t('guarding')}</span>}</span>
+          <span className="creature-card-top"><span className="creature-icon" aria-hidden="true">{CREATURE_ICONS[creature.kind]}</span>{active && board.guards[seat] && <span className="creature-tag">{t('guarding')}</span>}</span>
           <strong>{name}</strong>
           <span className="creature-hp" role="meter" aria-label={name} aria-valuemin={0} aria-valuemax={CREATURE_MAX_HP} aria-valuenow={creature.hp}>
             <span style={{ width: `${share * 100}%`, background: share > .5 ? '#22c55e' : share > .25 ? '#fbbf24' : '#ef4444' }} /></span>

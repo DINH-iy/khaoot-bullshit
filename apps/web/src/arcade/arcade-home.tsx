@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ARCADE_PASSWORD_MAX, ARCADE_PASSWORD_MIN, defaultLook, ArcadeLeaderboardSchema, ArcadeListSchema, MINIGAME_KEYS, TEAM_ONLY_MINIGAMES, UNDERCOVER_MIN_PLAYERS,
   type ArcadeLeaderboard, type ArcadeList, type MinigameKey, type PlayerLook } from '@party/contracts';
 import { BrickRallySolo } from '../minigames/brick-rally/solo.js';
@@ -98,16 +98,16 @@ function Lobbies() {
 /** A password field with a button that shows what was typed. */
 export function PasswordField({ label, value, onChange, placeholder, wrong, autoComplete, minLength }: { label: string; value: string; onChange: (value: string) => void;
   placeholder?: string; wrong?: string; autoComplete: string; minLength?: number }) {
-  const t = useTexts('arcade-home'); const [shown, setShown] = useState(false);
-  return <label className="ah-field">{label}
+  const t = useTexts('arcade-home'); const [shown, setShown] = useState(false); const id = useId();
+  return <div className="ah-field"><label htmlFor={id}>{label}</label>
     <span className={wrong ? 'ah-input ah-password wrong' : 'ah-input ah-password'}>
-      <input type={shown ? 'text' : 'password'} autoComplete={autoComplete} minLength={minLength} maxLength={ARCADE_PASSWORD_MAX} placeholder={placeholder}
+      <input id={id} type={shown ? 'text' : 'password'} autoComplete={autoComplete} minLength={minLength} maxLength={ARCADE_PASSWORD_MAX} placeholder={placeholder}
         value={value} aria-invalid={wrong ? true : undefined} onChange={event => onChange(event.target.value)} />
       <button type="button" className="ah-eye" aria-label={shown ? t('hidePassword') : t('showPassword')} aria-pressed={shown} onClick={() => setShown(!shown)}>
         <Icon name={shown ? 'eye-off' : 'eye'} /></button>
     </span>
     {wrong && <span role="alert" className="ah-wrong">{wrong}</span>}
-  </label>;
+  </div>;
 }
 
 /** Opens a lobby (boards Arc_open, Arc_guest): a person plays as themselves, a guest types a name. */

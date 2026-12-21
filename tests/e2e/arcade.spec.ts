@@ -43,11 +43,15 @@ test('an Arcade lobby can require a password, and its leader can remove it', asy
   const friend = await context.newPage();
   try {
     await friend.goto(url);
+    // A lobby with a password does not say who is in it before you join (owner, 21 Dec).
+    await expect(friend.getByText('Needs a password', { exact: true })).toBeVisible();
+    await expect(friend.getByText(/Lobby leader/)).toHaveCount(0);
     await friend.getByLabel('Your name').fill('Friend');
     const key = friend.getByLabel('Lobby password', { exact: true });
     await key.fill('incorrect');
     await friend.getByRole('button', { name: 'Join the lobby' }).click();
-    await expect(friend.getByRole('alert')).toContainText('Enter the correct lobby password');
+    await expect(friend.getByRole('alert')).toContainText('That password is not right. Ask the leader for it.');
+    await expect(key).toHaveAttribute('aria-invalid', 'true');
     await key.fill('game night');
     await friend.getByRole('button', { name: 'Join the lobby' }).click();
     await expect(friend.getByRole('button', { name: 'Players 2' })).toBeVisible();
@@ -71,10 +75,12 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
     await ann.page.goto(`${baseURL}/`);
     // The join screen links to the arcade (at the foot on a phone, in the top bar on a laptop; board JoinPhone / JoinDesktop).
     await ann.page.getByRole('link', { name: 'Arcade', exact: true }).click();
+    await expect(ann.page.getByRole('heading', { name: 'Arcade', level: 1 })).toBeVisible();
     expect((await new AxeBuilder({ page: ann.page }).analyze()).violations).toEqual([]);
     await ann.page.getByRole('button', { name: 'Open a lobby' }).click();
     await ann.page.getByLabel('Your name').fill('Ann');
-    expect((await new AxeBuilder({ page: ann.page }).include('.bottom-sheet').analyze()).violations).toEqual([]);
+    // The sheet on its own (the page's heading is behind it).
+    expect((await new AxeBuilder({ page: ann.page }).include('.bottom-sheet').disableRules(['page-has-heading-one']).analyze()).violations).toEqual([]);
     // A name of its own per run: lobbies of other runs (the other browser project) may still be listed.
     const title = `Ann's lobby ${randomUUID().slice(0, 6)}`;
     await ann.page.getByLabel('Lobby name').fill(title);
@@ -347,4 +353,39 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
     await ann.getByRole('button', { name: 'Show the results' }).click({ timeout: 15_000 });
     await expect(bo.getByText(/The words: /)).toBeVisible();
   } finally { await Promise.all([ann, bo, cy].map(page => page.context().close())); }
+});
+
+test('Play alone starts any minigame in a lobby of one, kept out of the open lobbies; the leaderboards have a page of their own (page 26)', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/?arcade`);
+    // The leaderboards: Most wins and Best results, then back.
+    await page.getByRole('button', { name: 'Leaderboards' }).click();
+    await expect(page).toHaveURL(/\?arcade=leaderboards$/);
+    await expect(page.getByRole('heading', { name: 'Leaderboards', level: 1 })).toBeVisible();
+    await expect(page.getByText(/Only people who play with a personal key are on these/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Most wins' })).toHaveAttribute('aria-pressed', 'true');
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole('button', { name: 'Back to the arcade' }).click();
+    await expect(page.getByRole('heading', { name: 'Arcade', level: 1 })).toBeVisible();
+
+    // Play alone: every minigame; those that need teams or more players cannot be picked.
+    await page.getByRole('button', { name: 'Play alone' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Play alone' });
+    await expect(sheet.getByText('Minigames · 19')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /^Pass the pencil/ })).toBeDisabled();
+    await expect(sheet.getByRole('button', { name: /^Undercover/ })).toBeDisabled();
+    await expect(sheet.getByRole('button', { name: /^Drive the bus/ })).toBeEnabled();
+    expect((await new AxeBuilder({ page }).include('.bottom-sheet').disableRules(['page-has-heading-one']).analyze()).violations).toEqual([]);
+    await sheet.getByRole('button', { name: 'Tap race', exact: true }).click();
+    // Straight into the round's room, as the only player.
+    await expect(page).toHaveURL(/\?room=[0-9a-f-]{36}$/, { timeout: 15_000 });
+    // The lobby behind it is not listed for anyone else.
+    const other = await browser.newContext();
+    try {
+      const lobbies = await (await other.request.get(`${baseURL}/api/arcade`, { headers: { 'x-party-request': '1' } })).json();
+      expect(lobbies.data.lobbies.some((lobby: { title: string }) => lobby.title.endsWith('plays alone'))).toBe(false);
+    } finally { await other.close(); }
+  } finally { await context.close(); }
 });

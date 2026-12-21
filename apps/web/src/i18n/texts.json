@@ -23501,6 +23501,9 @@
       "de": "Schachbrett",
       "ro": "Tablă de șah"
     },
+    "head-to-head.chessMeta": {
+      "en": "Move {move} · {name} to move"
+    },
     "head-to-head.creaturesLeft": {
       "en": "{count} left"
     },
@@ -23564,6 +23567,9 @@
       "de": "Wiederholung ausblenden",
       "ro": "Ascunde reluarea"
     },
+    "head-to-head.hitBy": {
+      "en": "{move}!"
+    },
     "head-to-head.keepPlaying": {
       "en": "Keep playing",
       "nl": "Verder spelen",
@@ -23594,6 +23600,15 @@
     "head-to-head.minusChips": {
       "en": "−{count} chips"
     },
+    "head-to-head.moveN": {
+      "en": "Move {move}"
+    },
+    "head-to-head.moveOf": {
+      "en": "Move {move} of {total}"
+    },
+    "head-to-head.movesTitle": {
+      "en": "Moves"
+    },
     "head-to-head.offerDraw": {
       "en": "Offer a draw"
     },
@@ -23602,6 +23617,12 @@
     },
     "head-to-head.or": {
       "en": " or "
+    },
+    "head-to-head.pickCloses": {
+      "en": "Voting closes when the match starts."
+    },
+    "head-to-head.pickCount": {
+      "en": "{count} picks"
     },
     "head-to-head.pickMove": {
       "en": "Pick a move for {name}"
@@ -23612,11 +23633,17 @@
       "de": "Runde {round}: wähle eins",
       "ro": "Runda {round}: alege unul"
     },
+    "head-to-head.pickWinner": {
+      "en": "Pick the winner"
+    },
     "head-to-head.picked": {
       "en": "picked",
       "nl": "gekozen",
       "de": "gewählt",
       "ro": "a ales"
+    },
+    "head-to-head.pickedWait": {
+      "en": "Picked. Voting closes when the match starts."
     },
     "head-to-head.picks": {
       "en": "rock|paper|scissors",
@@ -23644,6 +23671,9 @@
     },
     "head-to-head.plusChips": {
       "en": "+{count} chips"
+    },
+    "head-to-head.poolNote": {
+      "en": "{name} aims on their phone; everyone watches here."
     },
     "head-to-head.promoteTo": {
       "en": "Promote to",
@@ -23681,6 +23711,18 @@
       "de": "Wiederholung, Zug {move} von {total}: {result}",
       "ro": "Reluare, mutarea {move} din {total}: {result}"
     },
+    "head-to-head.replayResult": {
+      "en": "Replay · {result}"
+    },
+    "head-to-head.roomMatch": {
+      "en": "Room match · {count} picks"
+    },
+    "head-to-head.roomMatchShort": {
+      "en": "Room match"
+    },
+    "head-to-head.roomPicked": {
+      "en": "The room picked"
+    },
     "head-to-head.rpsHow": {
       "en": "Both pick at once · a tie is played again"
     },
@@ -23702,11 +23744,23 @@
       "de": "Stand: {first} {firstWins}, {second} {secondWins}, wer zuerst {target}",
       "ro": "Scor: {first} {firstWins}, {second} {secondWins}, primul la {target}"
     },
+    "head-to-head.screenChip": {
+      "en": "Head-to-head · {game}"
+    },
+    "head-to-head.shotClock": {
+      "en": "Shot clock {seconds} s."
+    },
+    "head-to-head.solids": {
+      "en": "solids"
+    },
     "head-to-head.stakeEach": {
       "en": "{count} chips each"
     },
     "head-to-head.stakesBack": {
       "en": "Stakes back"
+    },
+    "head-to-head.stripes": {
+      "en": "stripes"
     },
     "head-to-head.switchTitle": {
       "en": "Switch"
@@ -23744,6 +23798,9 @@
       "de": "Wieder unentschieden!",
       "ro": "Iar egalitate!"
     },
+    "head-to-head.toMove": {
+      "en": "{name} to move"
+    },
     "head-to-head.took": {
       "en": "{name} took: {pieces}"
     },
@@ -23765,6 +23822,12 @@
     "head-to-head.vs": {
       "en": "vs"
     },
+    "head-to-head.watchAndPick": {
+      "en": "Watch the shared screen · {points} points per correct pick"
+    },
+    "head-to-head.watchHere": {
+      "en": "Watch the shared screen"
+    },
     "head-to-head.watchReplay": {
       "en": "Watch the replay",
       "nl": "Bekijk de herhaling",
@@ -23776,6 +23839,9 @@
       "nl": "witte",
       "de": "weißer",
       "ro": "alb"
+    },
+    "head-to-head.whoWinsPool": {
+      "en": "Who wins this pool match?"
     },
     "head-to-head.wins": {
       "en": "{name} wins!",

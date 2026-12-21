@@ -6,7 +6,7 @@ import type { PoolLive } from './eight-ball/live-aim.js';
 import { Replay } from './replay.js';
 import { PIECES, RPS_ICONS, squaresOf } from './pieces.js';
 import { h, listItem } from './h2h-words.js';
-import { GiveUpSheet, MatchBar, MatchFoot, type Seat } from './match-frame.js';
+import { GiveUpSheet, MatchBar, MatchFoot, TttMark, type Seat } from './match-frame.js';
 import { Icon } from '../presentation/icons.js';
 import type { IconName } from '../presentation/icon-paths.js';
 import './head-to-head.css';
@@ -37,10 +37,6 @@ function RpsBoard({ view, board, names, canMove, onMove }: BoardProps<'rps'>) {
     {!view.outcome && <p className="h2h-hint">{h('rpsHow')}</p>}
   </div>;
 }
-
-/** ✕ and ◯ drawn, so they are as bold as the board's on every phone. */
-const TttMark = ({ seat }: { seat: Seat }) => <svg viewBox="0 0 100 100" aria-hidden="true" className="h2h-ttt-mark">
-  {seat === 0 ? <path d="M30 30 70 70 M70 30 30 70" /> : <circle cx="50" cy="50" r="36" />}</svg>;
 
 // Tic-tac-toe (board H2H_ttt): nine big cells, ✕ in the accent and ◯ in amber; a free cell you may take is outlined.
 function TicTacToeBoard({ view, board, names, canMove, onMove }: BoardProps<'tictactoe'>) {

@@ -101,7 +101,11 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 - Open: *Watch and pick* (H2H_pick) and the shared screen (H2HTv_pool, _chess, _creature, _replay) are the room duel's screens (`room/duel.tsx`), which another session was changing on 21 Dec; `scripts/design/manifests/m24.json` compares them. Pool's upright table with a power bar (H2H_pool) is not built (DIFFERENCES §24).
 - Not seen on a real phone yet; the room duel has no Rematch (a duel is a round of the room).
 
-**Not started**: 8.1–8.3 arcade · 8.5 tryout bar.
+**Arcade home (8.1, built 21 Dec)**
+- The lobby, round and error texts (arcade-lobby.tsx, arcade-round.tsx, arcade-text.ts) are still written in the code, in English: move them to texts.json with 8.2–8.3. The home, leaderboards, join page and Play alone use texts.json.
+- A Play alone lobby stays open (locked, unlisted) for 15 quiet minutes like any lobby and counts toward the 40 open lobbies.
+
+**Not started**: 8.2–8.3 arcade · 8.5 tryout bar.
 
 **Owner's review of 13 December 2026** (screenshots in the chat)
 - Music tab: *Play now* only while the game playlist plays (during a scene's own song the playlist waits for it).

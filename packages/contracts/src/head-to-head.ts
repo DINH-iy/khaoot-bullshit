@@ -100,7 +100,9 @@ export const HeadToHeadViewSchema = z.object({
     z.object({ game: z.literal('tictactoe'), cells: z.array(Seat.nullable()).length(9), line: z.array(z.number().int()).nullable() }).strict(),
     z.object({ game: z.literal('chess'), fen: z.string().max(100), check: z.boolean(), lastMove: z.object({ from: Square, to: Square }).strict().nullable(),
       // The viewer's legal moves when it is their turn (empty otherwise), so a phone needs no chess rules of its own.
-      legal: z.array(z.object({ from: Square, to: Square, promotion: z.boolean() }).strict()), moves: z.number().int().min(0) }).strict(),
+      legal: z.array(z.object({ from: Square, to: Square, promotion: z.boolean() }).strict()), moves: z.number().int().min(0),
+      // The moves so far in chess notation (Nf3, O-O…), for the shared screen's move list.
+      history: z.array(z.string().max(10)).max(1200).optional() }).strict(),
   ]),
 }).strict();
 export type HeadToHeadView = z.infer<typeof HeadToHeadViewSchema>;

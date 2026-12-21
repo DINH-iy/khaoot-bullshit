@@ -16,6 +16,8 @@ type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
 // The game boards (and their replays) load only when a duel is played as a game.
 const HeadToHead = lazy(() => import('../head-to-head/boards.js').then(module => ({ default: module.HeadToHead })));
+const WatchPick = lazy(() => import('../head-to-head/watch-pick.js').then(module => ({ default: module.WatchPick })));
+const ScreenMatch = lazy(() => import('../head-to-head/screen-match.js').then(module => ({ default: module.ScreenMatch })));
 
 /**
  * A duel on every screen. The host picks the pair (unless the scene picked at
@@ -78,6 +80,12 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
   const showBoard = !pool || duelist || Boolean(state.arcade) || !state.screenConnected || state.role !== 'player';
   // While a board game is being played (chess, tic-tac-toe…): the two players as one compact line, so the board fits.
   const boardUp = Boolean(playing) && showBoard && stage.status === 'CLOSED' && !decided && !pool;
+  // A room pool match on a watcher's phone while picks are open (page 24, H2H_pick): two big cards, a tap picks.
+  if (pool && !teamPool && !duelist && state.role === 'player' && stage.status === 'ACTIVE' && !decided && duel.contest.kind === 'game') {
+    const duelistOf = (id: string) => ({ id, name: name(id), look: player(id)?.look, picks: duel.bets.find(entry => entry.playerId === id)?.count ?? 0 });
+    return <Suspense fallback={null}><WatchPick game={duel.contest.game} duelists={[duelistOf(a), duelistOf(b)]} chosen={own} points={duel.betMilli !== '0' ? votePoints : ''}
+      canPick={canBet && !disabled} onPick={id => send('submission.submit', { stageRunId: stage.id, value: { kind: 'bet', playerId: id } })} /></Suspense>;
+  }
   // Bets open, in the boards' layout (SPhone_duel, SPhone_duelist, STv_duel): two big sides with VS, the stakes, one button at the bottom.
   if (quiet && !repicking) {
     const share = (id: string) => total ? Math.round((duel.bets.find(entry => entry.playerId === id)?.count ?? 0) / total * 100) : 50;
@@ -102,6 +110,14 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
       {canBet && <button type="button" className="primary db-submit" disabled={disabled || !choice} onClick={() => { if (choice) send('submission.submit', { stageRunId: stage.id, value: { kind: 'bet', playerId: choice } }); }}>
         {choice ? p('betOn', { name: name(choice) }) : so('pickWinner')}</button>}
     </div>;
+  }
+  // The shared screen while the game is played and after it (page 24: H2HTv_*): the match fills the screen.
+  if (state.role === 'display' && playing && (stage.status === 'CLOSED' || decided) && !teamPool) {
+    const picked = (id: string) => duel.bets.find(entry => entry.playerId === id)?.count ?? 0;
+    return <Suspense fallback={null}><ScreenMatch view={playing} names={[name(a), name(b)]} looks={[player(a)?.look, player(b)?.look]}
+      picks={pool ? [picked(a), picked(b)] : null} result={duel.tie ? p('duelTie') : winner ? t('duel.won', { name: name(winner) }) : null}
+      pool={pool ? <HeadToHead view={playing} names={[name(a), name(b)]} resultElsewhere={decided} titleElsewhere live={{ match: stage.id, seats: [a, b] }} busy onMove={() => undefined} /> : undefined} />
+    </Suspense>;
   }
   return <div className={`duel${poolPlaying ? ' duel-pool-playing' : ''}`} role="region" aria-label={p('duel')}>
     <div className={`duel-vs${boardUp ? ' duel-compact' : ''}`}>{[a, b].map((id, index) => { const bets = duel.bets.find(entry => entry.playerId === id)?.count ?? 0;

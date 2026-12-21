@@ -8,6 +8,10 @@ import { translate } from '../i18n/texts.js';
 // The frame around every head-to-head board (canvas page 24): the game and the two players on top,
 // offering a draw and giving up at the bottom, and the sheet that asks before giving up.
 export type Seat = 0 | 1;
+
+/** ✕ and ◯ drawn, so they are as bold as the boards' on every phone and screen. */
+export const TttMark = ({ seat }: { seat: Seat }) => <svg viewBox="0 0 100 100" aria-hidden="true" className="h2h-ttt-mark">
+  {seat === 0 ? <path d="M30 30 70 70 M70 30 30 70" /> : <circle cx="50" cy="50" r="36" />}</svg>;
 const MARKS = ['✕', '◯'];
 
 /** What stands under a player's name: their colour in chess, their mark in tic-tac-toe, their wins in rock paper scissors. */

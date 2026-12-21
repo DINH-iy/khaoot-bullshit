@@ -31,7 +31,7 @@ export const chess: HeadToHeadRules<'chess', ChessGame> = {
     const mine = viewer !== null && !game.isGameOver() && seatToMove(game) === viewer;
     // One entry per from-to pair; a promotion asks the player which piece.
     const legal = mine ? [...new Map(game.moves({ verbose: true }).map(entry => [`${entry.from}${entry.to}`, { from: entry.from, to: entry.to, promotion: Boolean(entry.promotion) }])).values()] : [];
-    return { game: 'chess', fen: game.fen(), check: game.inCheck(), lastMove: last ? { from: last.from, to: last.to } : null, legal, moves: data.moves.length };
+    return { game: 'chess', fen: game.fen(), check: game.inCheck(), lastMove: last ? { from: last.from, to: last.to } : null, legal, moves: data.moves.length, history: game.history() };
   },
   replay(data) {
     const game = new Chess(); const frames = [{ fen: game.fen(), from: null as string | null, to: null as string | null }];

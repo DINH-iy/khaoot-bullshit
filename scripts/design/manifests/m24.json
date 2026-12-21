@@ -1,6 +1,279 @@
 [
-  {"board": "H2H_chess", "on": "room", "as": "phone", "players": 2, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Chess", "game": "chess", "points": 10, "betPoints": 1, "seconds": 5}]}}, "host": ["click:Start the game", "wait:7000"]},
-  {"board": "H2H_ttt", "on": "room", "as": "phone", "players": 2, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Tic-tac-toe", "game": "tictactoe", "points": 10, "betPoints": 1, "seconds": 5}]}}, "host": ["click:Start the game", "wait:7000"]},
-  {"board": "H2H_rps", "on": "room", "as": "phone", "players": 2, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Rock paper scissors", "game": "rps", "settings": {"firstTo": 2}, "points": 10, "betPoints": 1, "seconds": 5}]}}, "host": ["click:Start the game", "wait:7000"]},
-  {"board": "H2H_pick", "on": "room", "as": "phone", "players": 3, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Pool", "game": "eight-ball", "points": 10, "betPoints": 1, "seconds": 60}]}}, "host": ["click:Start the game", "wait:1500"]}
+ {
+  "board": "H2H_chess",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Chess",
+      "game": "chess",
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 5
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:7000"
+  ]
+ },
+ {
+  "board": "H2H_ttt",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Tic-tac-toe",
+      "game": "tictactoe",
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 5
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:7000"
+  ]
+ },
+ {
+  "board": "H2H_rps",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Rock paper scissors",
+      "game": "rps",
+      "settings": {
+       "firstTo": 2
+      },
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 5
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:7000"
+  ]
+ },
+ {
+  "board": "H2HTv_chess",
+  "on": "room",
+  "as": "tv",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Chess",
+      "game": "chess",
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 5
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:7500"
+  ],
+  "steps": [
+   "o0|css:[aria-label^=\"e2\"]",
+   "o0|css:[aria-label^=\"e4\"]",
+   "o1|css:[aria-label^=\"e2\"]",
+   "o1|css:[aria-label^=\"e4\"]",
+   "o0|css:[aria-label^=\"e7\"]",
+   "o0|css:[aria-label^=\"e5\"]",
+   "o1|css:[aria-label^=\"e7\"]",
+   "o1|css:[aria-label^=\"e5\"]",
+   "o0|css:[aria-label^=\"g1\"]",
+   "o0|css:[aria-label^=\"f3\"]",
+   "o1|css:[aria-label^=\"g1\"]",
+   "o1|css:[aria-label^=\"f3\"]",
+   "o0|css:[aria-label^=\"g8\"]",
+   "o0|css:[aria-label^=\"f6\"]",
+   "o1|css:[aria-label^=\"g8\"]",
+   "o1|css:[aria-label^=\"f6\"]"
+  ],
+  "after": [
+   "wait:800"
+  ]
+ },
+ {
+  "board": "H2HTv_creature",
+  "on": "room",
+  "as": "tv",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Creatures",
+      "game": "creature-duel",
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 5,
+      "settings": {
+       "size": 3
+      }
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:7500"
+  ],
+  "steps": [
+   "o0|eval:document.querySelector('.creature-moves button')?.click()",
+   "o0|wait:400",
+   "o1|eval:document.querySelector('.creature-moves button')?.click()",
+   "o1|wait:400",
+   "o0|eval:document.querySelector('.creature-moves button')?.click()",
+   "o0|wait:400",
+   "o1|eval:document.querySelector('.creature-moves button')?.click()",
+   "o1|wait:400"
+  ],
+  "after": [
+   "wait:800"
+  ]
+ },
+ {
+  "board": "H2HTv_replay",
+  "on": "room",
+  "as": "tv",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Tic-tac-toe",
+      "game": "tictactoe",
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 5
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:7500"
+  ],
+  "steps": [
+   "o0|eval:document.querySelectorAll('.h2h-ttt button')[0]?.click()",
+   "o0|wait:300",
+   "o1|eval:document.querySelectorAll('.h2h-ttt button')[0]?.click()",
+   "o1|wait:300",
+   "o0|eval:document.querySelectorAll('.h2h-ttt button')[1]?.click()",
+   "o0|wait:300",
+   "o1|eval:document.querySelectorAll('.h2h-ttt button')[1]?.click()",
+   "o1|wait:300",
+   "o0|eval:document.querySelectorAll('.h2h-ttt button')[4]?.click()",
+   "o0|wait:300",
+   "o1|eval:document.querySelectorAll('.h2h-ttt button')[4]?.click()",
+   "o1|wait:300",
+   "o0|eval:document.querySelectorAll('.h2h-ttt button')[2]?.click()",
+   "o0|wait:300",
+   "o1|eval:document.querySelectorAll('.h2h-ttt button')[2]?.click()",
+   "o1|wait:300",
+   "o0|eval:document.querySelectorAll('.h2h-ttt button')[8]?.click()",
+   "o0|wait:300",
+   "o1|eval:document.querySelectorAll('.h2h-ttt button')[8]?.click()",
+   "o1|wait:300"
+  ],
+  "after": [
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "H2HTv_pool",
+  "on": "room",
+  "as": "tv",
+  "players": 3,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Pool",
+      "game": "eight-ball",
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 5
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:7500"
+  ]
+ },
+ {
+  "board": "H2H_pick",
+  "on": "room",
+  "as": "phone",
+  "players": 9,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "duel",
+      "type": "duel",
+      "question": "Pool",
+      "game": "eight-ball",
+      "points": 10,
+      "betPoints": 1,
+      "seconds": 60
+     }
+    ]
+   }
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500"
+  ],
+  "steps": [
+   "me|eval:document.querySelector('.h2h-watch-cards button')?.click()",
+   "host|wait:800"
+  ]
+ }
 ]

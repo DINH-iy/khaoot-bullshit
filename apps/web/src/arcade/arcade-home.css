@@ -23,7 +23,7 @@
 .ah-section-head span { font-size: 13px; color: var(--r-muted); }
 .ah-lobbies { display: grid; gap: 14px; }
 .ah-lobbies ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ah-lobbies li { display: flex; align-items: center; gap: 12px; min-height: 64px; margin: 0; padding: 10px 10px 10px 12px; box-sizing: border-box; border-radius: 16px; background: var(--r-surface); }
+.ah-lobbies li { display: flex; align-items: center; gap: 12px; min-height: 84px; margin: 0; padding: 10px 10px 10px 12px; box-sizing: border-box; border-radius: 16px; background: var(--r-surface); }
 .ah .ah-cover { flex: none; width: 58px; height: 42px; border-radius: 10px; overflow: hidden; }
 .ah .ah-cover.none { display: grid; place-items: center; background: var(--r-bg2); color: var(--r-muted); }
 .ah .ah-cover.none .text-icon { width: 20px; height: 20px; }
@@ -51,7 +51,7 @@
   background: var(--r-bg2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r-text) 12%, transparent); color: var(--r-text); font: inherit; font-size: 16px; font-weight: 600; }
 .room.ah .ah-input::placeholder { color: color-mix(in srgb, var(--r-text) 35%, transparent); font-weight: 500; }
 .room.ah .ah-password { display: flex; align-items: center; padding: 0 4px 0 14px; }
-.room.ah .ah-password.wrong { box-shadow: inset 0 0 0 1.5px var(--ah-wrong); }
+.room.ah .ah-password.wrong:not([type=radio]):not([type=checkbox]) { box-shadow: inset 0 0 0 1.5px var(--ah-wrong); }
 .room.ah .ah-password input:not([type=radio]):not([type=checkbox]) { flex: 1; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; outline: none; }
 .room.ah .ah-password:focus-within { outline: 3px solid var(--r-text); outline-offset: 2px; }
 .room.ah .ah-password input::placeholder { color: color-mix(in srgb, var(--r-text) 35%, transparent); font-weight: 500; }
@@ -119,4 +119,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .room.ah .ah-btn, .room.ah .ah-small, .room .ah-solo-game { transition: transform 90ms cubic-bezier(.2, .8, .2, 1); }
   .room.ah .ah-btn:active, .room.ah .ah-small:active, .room .ah-solo-game:active:not(:disabled) { transform: scale(.96); }
+}
+
+/* On a phone the arcade's sheets run edge to edge, as on the boards (Arc_open, Arc_solo): three covers a row keep their names whole. */
+@media (max-width: 560px) {
+  .ah .sheet-backdrop { padding: calc(12px + env(safe-area-inset-top, 0px)) 0 0; }
+  .room.ah .bottom-sheet { width: 100%; border-radius: 24px 24px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .room.ah .sheet-backdrop-roomy .bottom-sheet { max-height: calc(100dvh - 44px - env(safe-area-inset-top, 0px)); }
 }

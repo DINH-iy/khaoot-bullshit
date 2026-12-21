@@ -67,6 +67,10 @@ describe('chess', () => {
     const promoted = playMove(state, 0, { game: 'chess', from: 'h7', to: 'g8', promotion: 'n' });
     expect((matchView(promoted, null).board as typeof board).fen.split('/')[0]).toContain('N');
   });
+  it('lists the moves in chess notation for the shared screen', () => {
+    const state = play(startMatch('chess', {})!, chessMoves(['e2e4', 'e7e5', 'g1f3']));
+    expect((matchView(state, null).board as { history?: string[] }).history).toEqual(['e4', 'e5', 'Nf3']);
+  });
   it('ends in a draw only when the other player accepts an offer', () => {
     const state = play(startMatch('chess', {})!, chessMoves(['e2e4']));
     const offered = answerDraw(state, 1, 'offer');

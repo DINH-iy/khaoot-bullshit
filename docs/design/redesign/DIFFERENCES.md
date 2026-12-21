@@ -667,3 +667,18 @@ Compared with `scripts/design/manifests/m31.json` (Adm_rooms 5.2 %, Adm_health 4
 | *+ Add a pair* | Accent text | A real button with a plus icon | No underlined text buttons. |
 | *Clear all* | — | Clears the dialog; *Save* commits it (also an empty list: the game's words again) | One place that changes the room. |
 | Phone | — | A bottom sheet, columns stacked | The board shows only the desktop. |
+
+## 26 Arcade home (8.1)
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Join with a code | — | Goes to the join screen for a hosted game's room code | Owner's choice (21 Dec): arcade lobbies have no code of their own. |
+| Join, a lobby with a password | Players, leader, game and faces before joining; “Mila set a password…”, “Ask Mila for it.” | *Needs a password*; “The leader set a password…”, “Ask the leader for it.” | Owner's choice (21 Dec): a lobby with a password does not say who is in it until you are. |
+| Faces | Coloured letter circles | The players' own faces | The app's faces everywhere (page 16). |
+| Best results | 0.182 s | 182 ms (each game's own result format) | The same numbers as everywhere else in the app. |
+| Play alone | Drive the bus *Needs teams*; Undercover not shown | Drive the bus can be picked; Undercover *Needs 3 players* | Owner, 12 Dec: Drive the bus can be played alone. Undercover needs three players. |
+| Play alone, Brick Rally | Starts like the others | Opens Brick Rally's own solo game (custom maps, lives) | Its solo game already had them; its times are not on the boards (maps are not comparable). |
+| Play alone, Head-to-head · free play | 8-ball pool | Not here yet | Free play belongs to the tryout bar (8.5). |
+| Sheets on a phone | Grab handle, no line under the head | The shared phone sheet's head (title, ✕, a line), edge to edge | One sheet component in the app; it is closed with ✕ or Esc. |
+| Key chip, signed in | A button | A label (the name with a key) | Nothing to do there yet; signing out lives on the start page. |
+| Bottom | — | The feedback button at the bottom left | It is on every page. |
