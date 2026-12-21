@@ -157,3 +157,19 @@
 .arcade-stepper output { text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 360px) { .arcade-stepper { grid-template-columns: 44px minmax(0, 1fr) 44px; } .arcade-stepper-label { grid-column: 1 / -1; } }
 .arcade-felt { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #0006; vertical-align: middle; }
+
+/* The leader's ☆ Leader pill in the round bar and its menu (board Arc_round). */
+.room .ar-leader .popover-button { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: var(--r-card-strong, var(--r-surface)); color: var(--r-text); font: inherit; font-size: 13px; font-weight: 700; box-shadow: 0 0 0 2px var(--r-accent); }
+.ar-leader .popover-button .text-icon { width: 15px; height: 15px; }
+.room .ar-leader { position: relative; }
+.room .ar-leader .popover-panel { top: calc(100% + 14px); right: -3px; width: 296px; max-width: calc(100vw - 24px); box-sizing: border-box; min-width: 0; gap: 0; padding: 8px; border: 0; border-radius: 18px; box-shadow: 0 24px 60px rgb(0 0 0 / .6); }
+.ar-leader .ar-menu-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px 10px; font-size: 13px; font-weight: 700; color: var(--r-muted); }
+.ar-leader .ar-menu-head .text-icon { width: 14px; height: 14px; }
+.room .ar-leader .popover-panel .ar-item { display: flex; align-items: center; justify-content: flex-start; width: 100%; text-align: left; white-space: nowrap; gap: 12px; height: 48px; min-height: 48px; margin: 0; padding: 0 10px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--r-text); font: inherit; font-size: 15px; font-weight: 600; box-shadow: none; }
+.room .ar-leader .popover-panel .ar-item:hover:not(:disabled) { background: color-mix(in srgb, var(--r-text) 7%, transparent); }
+.ar-leader .ar-item .text-icon { width: 18px; height: 18px; flex: none; margin: 0 2px; }
+.room .ar-leader .popover-panel .ar-stop { color: #f87171; }
+.ar-leader .ar-screen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 10px 8px 44px; }
+.ar-leader .arcade-round-confirm { padding: 12px 10px 6px; }

@@ -203,6 +203,16 @@ describe('arcade lobbies', () => {
     for (const [playerId, option] of [[secondSeat(/^Ann/), 'right'], [secondSeat(/^Bob$/), 'left'], [secondSeat(/^Cleo$/), 'right']] as const) {
       await service.execute({ role: 'player', playerId }, { formatVersion: 1, commandId: randomUUID(), sessionId: second, type: 'minigame.move', stageRunId: secondStage, step: 0, option });
     }
+    // The result page's summary: the lobby, who leads, and each seat's total before this round (this round's
+    // points are added on the phone, so they are counted once). Only a seat in this round may ask.
+    const summaryUrl = `/api/arcade/rounds/${second}/summary`;
+    expect((await call('GET', summaryUrl)).statusCode).toBe(401);
+    expect((await call('GET', summaryUrl, undefined, rooms[1])).statusCode).toBe(401);
+    const summary = (await call('GET', summaryUrl, undefined, again[1])).json().data;
+    expect(summary).toMatchObject({ number: 2, locked: false, protected: false, leaderName: expect.stringMatching(/^Ann/) });
+    expect(summary.members.map((member: { displayName: string }) => member.displayName)).toEqual([expect.stringMatching(/^Ann/), 'Bob', 'Cleo']);
+    const before = (name: RegExp) => summary.totals.find((total: { playerId: string }) => total.playerId === secondSeat(name)).totalMilli;
+    expect([before(/^Ann/), before(/^Bob$/), before(/^Cleo$/)]).toEqual(['10000', '10000', '0']);
     expect((await call('POST', `/api/arcade/rounds/${second}/act`, { action: 'end', stageRunId: null }, again[0])).statusCode).toBe(200);
     const later = await view(lobbyId, bob);
     expect(later.rounds.map((round: { number: number }) => round.number)).toEqual([2, 1]);

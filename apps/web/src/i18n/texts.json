@@ -2253,6 +2253,609 @@
     "arcade-home.yourName": {
       "en": "Your name"
     },
+    "arcade-lobby.allLobbies": {
+      "en": "All lobbies"
+    },
+    "arcade-lobby.alone": {
+      "en": "Alone"
+    },
+    "arcade-lobby.away": {
+      "en": "away"
+    },
+    "arcade-lobby.backToStandard": {
+      "en": "Back to standard"
+    },
+    "arcade-lobby.change": {
+      "en": "Change"
+    },
+    "arcade-lobby.chooseGame": {
+      "en": "Choose a game"
+    },
+    "arcade-lobby.chooseGraph": {
+      "en": "Choose a graph"
+    },
+    "arcade-lobby.closesAfter": {
+      "en": "A lobby closes after 15 minutes without anyone in it."
+    },
+    "arcade-lobby.copyLink": {
+      "en": "Copy link"
+    },
+    "arcade-lobby.done": {
+      "en": "Done"
+    },
+    "arcade-lobby.duel": {
+      "en": "{game} · duel"
+    },
+    "arcade-lobby.duelNeedsTwo": {
+      "en": "A duel needs two players."
+    },
+    "arcade-lobby.endRound": {
+      "en": "End this round"
+    },
+    "arcade-lobby.gameSettings": {
+      "en": "Game settings"
+    },
+    "arcade-lobby.goingIn": {
+      "en": "Going to the round…"
+    },
+    "arcade-lobby.graph": {
+      "en": "Graph"
+    },
+    "arcade-lobby.graphIs": {
+      "en": "Graph: "
+    },
+    "arcade-lobby.graphOne": {
+      "en": "1 graph to draw from"
+    },
+    "arcade-lobby.graphsN": {
+      "en": "{count} graphs to draw from"
+    },
+    "arcade-lobby.headToHead": {
+      "en": "Head-to-head"
+    },
+    "arcade-lobby.headToHeadN": {
+      "en": "Head-to-head · {count}"
+    },
+    "arcade-lobby.howManyTeams": {
+      "en": "How many teams"
+    },
+    "arcade-lobby.inTeams": {
+      "en": "In teams"
+    },
+    "arcade-lobby.invite": {
+      "en": "Invite players"
+    },
+    "arcade-lobby.inviteLink": {
+      "en": "Invite link"
+    },
+    "arcade-lobby.isChoosing": {
+      "en": "{name} is choosing"
+    },
+    "arcade-lobby.latest": {
+      "en": "Latest"
+    },
+    "arcade-lobby.leader": {
+      "en": "Leader"
+    },
+    "arcade-lobby.leave": {
+      "en": "Leave this lobby"
+    },
+    "arcade-lobby.loading": {
+      "en": "Loading…"
+    },
+    "arcade-lobby.lobbySettings": {
+      "en": "Lobby settings"
+    },
+    "arcade-lobby.lock": {
+      "en": "Lock the lobby"
+    },
+    "arcade-lobby.lockButton": {
+      "en": "Lock"
+    },
+    "arcade-lobby.lockedHint": {
+      "en": "Nobody new can join; old players can."
+    },
+    "arcade-lobby.minigames": {
+      "en": "Minigames"
+    },
+    "arcade-lobby.minigamesN": {
+      "en": "Minigames · {count}"
+    },
+    "arcade-lobby.newPassword": {
+      "en": "New password"
+    },
+    "arcade-lobby.newer": {
+      "en": "Newer round"
+    },
+    "arcade-lobby.nextRound": {
+      "en": "Next round"
+    },
+    "arcade-lobby.noPassword": {
+      "en": "No password"
+    },
+    "arcade-lobby.noResults": {
+      "en": "No results."
+    },
+    "arcade-lobby.noTv": {
+      "en": "No TV needed: the phones show the game too."
+    },
+    "arcade-lobby.older": {
+      "en": "Older round"
+    },
+    "arcade-lobby.online": {
+      "en": "Online"
+    },
+    "arcade-lobby.openPasswordSet": {
+      "en": "Open · password set"
+    },
+    "arcade-lobby.password": {
+      "en": "Password"
+    },
+    "arcade-lobby.passwordRemoved": {
+      "en": "Lobby password removed."
+    },
+    "arcade-lobby.passwordSaved": {
+      "en": "Lobby password saved."
+    },
+    "arcade-lobby.play": {
+      "en": "Play"
+    },
+    "arcade-lobby.playGame": {
+      "en": "Play {game}"
+    },
+    "arcade-lobby.players": {
+      "en": "Players"
+    },
+    "arcade-lobby.playersPick": {
+      "en": "Players pick"
+    },
+    "arcade-lobby.playersPickTeams": {
+      "en": "Players pick teams"
+    },
+    "arcade-lobby.playersTitle": {
+      "en": "Players ({count})"
+    },
+    "arcade-lobby.playing": {
+      "en": "Playing"
+    },
+    "arcade-lobby.plus": {
+      "en": "+{points}"
+    },
+    "arcade-lobby.problemArcadeFull": {
+      "en": "There are too many open lobbies right now. Join one, or try again in a few minutes."
+    },
+    "arcade-lobby.problemChanged": {
+      "en": "The round changed just before that. Try again."
+    },
+    "arcade-lobby.problemClosed": {
+      "en": "This lobby has closed."
+    },
+    "arcade-lobby.problemFull": {
+      "en": "This lobby is full."
+    },
+    "arcade-lobby.problemLeader": {
+      "en": "Only the leader can do that."
+    },
+    "arcade-lobby.problemLocked": {
+      "en": "This lobby is locked. Ask its leader to unlock it."
+    },
+    "arcade-lobby.problemNotIn": {
+      "en": "You are not in this lobby (any more). Join it again."
+    },
+    "arcade-lobby.problemOther": {
+      "en": "That did not work. Try again."
+    },
+    "arcade-lobby.problemPassword": {
+      "en": "Enter the correct lobby password to join."
+    },
+    "arcade-lobby.problemPlayers": {
+      "en": "Not enough players to start this round."
+    },
+    "arcade-lobby.problemRoundOn": {
+      "en": "A round is already being played."
+    },
+    "arcade-lobby.problemSlow": {
+      "en": "Slow down a little, then try again."
+    },
+    "arcade-lobby.problemUnavailable": {
+      "en": "The arcade is not available on this server."
+    },
+    "arcade-lobby.pts": {
+      "en": "{count} pts"
+    },
+    "arcade-lobby.random": {
+      "en": "Random"
+    },
+    "arcade-lobby.randomGraph": {
+      "en": "Random from all collections"
+    },
+    "arcade-lobby.randomTeams": {
+      "en": "Random teams"
+    },
+    "arcade-lobby.removePassword": {
+      "en": "Remove"
+    },
+    "arcade-lobby.removePasswordName": {
+      "en": "Remove password"
+    },
+    "arcade-lobby.roundInProgress": {
+      "en": "Round in progress"
+    },
+    "arcade-lobby.roundOf": {
+      "en": "Round {number}: {game}"
+    },
+    "arcade-lobby.roundOn": {
+      "en": "Round {number} is on"
+    },
+    "arcade-lobby.roundOne": {
+      "en": "1 round"
+    },
+    "arcade-lobby.roundsN": {
+      "en": "{count} rounds"
+    },
+    "arcade-lobby.roundsNewest": {
+      "en": "Rounds, newest first"
+    },
+    "arcade-lobby.roundsPlayed": {
+      "en": "Rounds played"
+    },
+    "arcade-lobby.runsLobby": {
+      "en": "{name} runs this lobby: the games, the lock and the password."
+    },
+    "arcade-lobby.savePassword": {
+      "en": "Save"
+    },
+    "arcade-lobby.scanToJoin": {
+      "en": "Scan to join this lobby"
+    },
+    "arcade-lobby.scores": {
+      "en": "Scores"
+    },
+    "arcade-lobby.setsThese": {
+      "en": "{name} sets these"
+    },
+    "arcade-lobby.settingsOf": {
+      "en": "{game} settings"
+    },
+    "arcade-lobby.sharePassword": {
+      "en": "Share the password separately from the invite link."
+    },
+    "arcade-lobby.standard": {
+      "en": "Standard"
+    },
+    "arcade-lobby.startedBefore": {
+      "en": "It started before you came in. You play in the next one."
+    },
+    "arcade-lobby.statusLocked": {
+      "en": "Locked"
+    },
+    "arcade-lobby.statusOpen": {
+      "en": "Open"
+    },
+    "arcade-lobby.statusPassword": {
+      "en": "Open · password"
+    },
+    "arcade-lobby.teamsMade": {
+      "en": "Teams made"
+    },
+    "arcade-lobby.teamsN": {
+      "en": "{count} teams"
+    },
+    "arcade-lobby.teamsNeed": {
+      "en": "{count} teams need at least {count} players."
+    },
+    "arcade-lobby.teamsTag": {
+      "en": "Teams"
+    },
+    "arcade-lobby.theLeader": {
+      "en": "the leader"
+    },
+    "arcade-lobby.theLeaderStart": {
+      "en": "The leader"
+    },
+    "arcade-lobby.totalIn": {
+      "en": "Total in this lobby"
+    },
+    "arcade-lobby.unlockButton": {
+      "en": "Unlock"
+    },
+    "arcade-lobby.unlockFirst": {
+      "en": "Unlock the lobby to accept new players."
+    },
+    "arcade-lobby.waitingFor": {
+      "en": "Waiting for {name} to start"
+    },
+    "arcade-lobby.winOne": {
+      "en": "1 win"
+    },
+    "arcade-lobby.wins": {
+      "en": "{count} wins"
+    },
+    "arcade-lobby.youName": {
+      "en": "{name} (you)"
+    },
+    "arcade-round.backToLobby": {
+      "en": "Back to the lobby"
+    },
+    "arcade-round.endNow": {
+      "en": "End now and count the results"
+    },
+    "arcade-round.goNow": {
+      "en": "Go now"
+    },
+    "arcade-round.keepPlaying": {
+      "en": "Keep playing"
+    },
+    "arcade-round.leader": {
+      "en": "Leader"
+    },
+    "arcade-round.leaderTools": {
+      "en": "Leader tools"
+    },
+    "arcade-round.locked": {
+      "en": "Locked"
+    },
+    "arcade-round.noResult": {
+      "en": "No result"
+    },
+    "arcade-round.open": {
+      "en": "Open"
+    },
+    "arcade-round.openPassword": {
+      "en": "Open · password"
+    },
+    "arcade-round.players": {
+      "en": "{count} players"
+    },
+    "arcade-round.pointOne": {
+      "en": "{points} point"
+    },
+    "arcade-round.points": {
+      "en": "{points} points"
+    },
+    "arcade-round.results": {
+      "en": "Round results"
+    },
+    "arcade-round.roundGame": {
+      "en": "Round {number} · {game}"
+    },
+    "arcade-round.roundOver": {
+      "en": "Round over"
+    },
+    "arcade-round.screenCopy": {
+      "en": "Copy link"
+    },
+    "arcade-round.screenMaking": {
+      "en": "Making a link…"
+    },
+    "arcade-round.screenOpen": {
+      "en": "Open the screen"
+    },
+    "arcade-round.showScreen": {
+      "en": "Show on a TV or laptop"
+    },
+    "arcade-round.shuffle": {
+      "en": "Shuffle the teams"
+    },
+    "arcade-round.stop": {
+      "en": "Stop the round"
+    },
+    "arcade-round.stopAsk": {
+      "en": "Stop the round for everyone? Nobody gets points."
+    },
+    "arcade-round.stopYes": {
+      "en": "Stop it"
+    },
+    "arcade-round.toLobby": {
+      "en": "Back to the lobby"
+    },
+    "arcade-round.total": {
+      "en": "{points} total"
+    },
+    "arcade-round.waitingFor": {
+      "en": "Waiting for {name} to go back…"
+    },
+    "arcade-round.waitingLeader": {
+      "en": "Waiting for the leader to go back…"
+    },
+    "arcade-round.youCame": {
+      "en": "You came {place}"
+    },
+    "arcade-round.youLead": {
+      "en": "You lead this round"
+    },
+    "arcade-round.youName": {
+      "en": "{name} (you)"
+    },
+    "arcade-settings.arcade": {
+      "en": "Arcade"
+    },
+    "arcade-settings.balls": {
+      "en": "Balls"
+    },
+    "arcade-settings.bestDoor": {
+      "en": "Best door"
+    },
+    "arcade-settings.betFloor": {
+      "en": "Everyone may bet at least"
+    },
+    "arcade-settings.clockVanishes": {
+      "en": "Clock vanishes after"
+    },
+    "arcade-settings.creatures": {
+      "en": "Creatures"
+    },
+    "arcade-settings.cutAt": {
+      "en": "Cut at"
+    },
+    "arcade-settings.doors": {
+      "en": "Doors"
+    },
+    "arcade-settings.dots": {
+      "en": "Dots"
+    },
+    "arcade-settings.dotsShownFor": {
+      "en": "Dots shown for"
+    },
+    "arcade-settings.drawingTime": {
+      "en": "Drawing time"
+    },
+    "arcade-settings.firstTo": {
+      "en": "First to"
+    },
+    "arcade-settings.firstToN": {
+      "en": "First to {count} wins"
+    },
+    "arcade-settings.fixed": {
+      "en": "Fixed"
+    },
+    "arcade-settings.goEarliest": {
+      "en": "GO at the earliest"
+    },
+    "arcade-settings.goLatest": {
+      "en": "GO at the latest"
+    },
+    "arcade-settings.heavy": {
+      "en": "Heavy"
+    },
+    "arcade-settings.higherOrLower": {
+      "en": "Higher or lower"
+    },
+    "arcade-settings.howManyDots": {
+      "en": "How many dots"
+    },
+    "arcade-settings.insideOrOutside": {
+      "en": "Inside or outside"
+    },
+    "arcade-settings.less": {
+      "en": "Less {label}"
+    },
+    "arcade-settings.more": {
+      "en": "More {label}"
+    },
+    "arcade-settings.mrWhite": {
+      "en": "Mr. White"
+    },
+    "arcade-settings.mrWhiteOff": {
+      "en": "Mr. White off"
+    },
+    "arcade-settings.mrWhiteOn": {
+      "en": "Mr. White on"
+    },
+    "arcade-settings.noOther": {
+      "en": "This game has no other settings."
+    },
+    "arcade-settings.noShotClock": {
+      "en": "No shot clock"
+    },
+    "arcade-settings.off": {
+      "en": "Off"
+    },
+    "arcade-settings.on": {
+      "en": "On"
+    },
+    "arcade-settings.one": {
+      "en": "One"
+    },
+    "arcade-settings.ownSettings": {
+      "en": "Own settings"
+    },
+    "arcade-settings.race": {
+      "en": "Race {count} s"
+    },
+    "arcade-settings.raceHint": {
+      "en": "How long everyone taps"
+    },
+    "arcade-settings.raceLength": {
+      "en": "Race length"
+    },
+    "arcade-settings.rainbow": {
+      "en": "Rainbow"
+    },
+    "arcade-settings.rainbowOff": {
+      "en": "Rainbow off"
+    },
+    "arcade-settings.rainbowOn": {
+      "en": "Rainbow on"
+    },
+    "arcade-settings.random": {
+      "en": "Random"
+    },
+    "arcade-settings.real": {
+      "en": "Real"
+    },
+    "arcade-settings.redOrBlack": {
+      "en": "Red or black"
+    },
+    "arcade-settings.roundTime": {
+      "en": "Round time"
+    },
+    "arcade-settings.seconds": {
+      "en": "{count} s"
+    },
+    "arcade-settings.shotClock": {
+      "en": "Shot clock"
+    },
+    "arcade-settings.shotN": {
+      "en": "{count}s"
+    },
+    "arcade-settings.shotSeconds": {
+      "en": "{count} seconds per shot"
+    },
+    "arcade-settings.sips": {
+      "en": "{label}: sips"
+    },
+    "arcade-settings.stopAt": {
+      "en": "Stop at"
+    },
+    "arcade-settings.table": {
+      "en": "Table"
+    },
+    "arcade-settings.tableOf": {
+      "en": "{felt} table"
+    },
+    "arcade-settings.target": {
+      "en": "Target"
+    },
+    "arcade-settings.teamOf3": {
+      "en": "Team of 3"
+    },
+    "arcade-settings.theSuit": {
+      "en": "The suit"
+    },
+    "arcade-settings.timePerClue": {
+      "en": "Time per clue"
+    },
+    "arcade-settings.timePerTurn": {
+      "en": "Time per turn"
+    },
+    "arcade-settings.undercoverN": {
+      "en": "{count} undercover"
+    },
+    "arcade-settings.undercovers": {
+      "en": "Undercover players"
+    },
+    "arcade-settings.votingTime": {
+      "en": "Voting time"
+    },
+    "arcade-settings.wordsDe": {
+      "en": "German words"
+    },
+    "arcade-settings.wordsEn": {
+      "en": "English words"
+    },
+    "arcade-settings.wordsIn": {
+      "en": "Words in"
+    },
+    "arcade-settings.wordsNl": {
+      "en": "Dutch words"
+    },
+    "arcade-settings.wordsRo": {
+      "en": "Romanian words"
+    },
+    "arcade-settings.wrongLetters": {
+      "en": "Wrong letters allowed"
+    },
     "arcade.allLobbies": {
       "en": "All lobbies",
       "nl": "Alle lobby’s",
@@ -23611,6 +24214,9 @@
     },
     "head-to-head.offerDraw": {
       "en": "Offer a draw"
+    },
+    "head-to-head.onePick": {
+      "en": "1 pick"
     },
     "head-to-head.oneWin": {
       "en": "{count} win"

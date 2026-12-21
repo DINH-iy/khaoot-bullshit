@@ -104,7 +104,7 @@ export function ScreenMatch({ view, names, looks, picks, result, pool }: {
   }
   else body = <div className="h2hs-pool"><div className="h2hs-table">{pool}</div>
     {picks && <aside className="h2hs-picks"><h3>{h('roomPicked')}</h3>
-      {([0, 1] as const).map(seat => <div key={seat} className={`h2hs-pick seat-${seat}`}><p><span>{names[seat]}</span><strong>{h('pickCount', { count: picks[seat] })}</strong></p>
+      {([0, 1] as const).map(seat => <div key={seat} className={`h2hs-pick seat-${seat}`}><p><span>{names[seat]}</span><strong>{picks[seat] === 1 ? h('onePick') : h('pickCount', { count: picks[seat] })}</strong></p>
         <span className="h2hs-pick-bar" aria-hidden="true"><span style={{ width: `${picks[0] + picks[1] ? picks[seat] / (picks[0] + picks[1]) * 100 : 0}%` }} /></span></div>)}
       {toMove !== null && <p className="h2hs-note">{board.shotClock ? `${h('shotClock', { seconds: board.shotClock.seconds })} ` : ''}{h('poolNote', { name: names[toMove] })}</p>}
     </aside>}</div>;

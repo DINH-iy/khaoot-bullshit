@@ -2,7 +2,7 @@ import { ARCADE_ROUND_HISTORY, PlayerLookSchema, defaultLook, MINIGAMES, MINIGAM
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { Transaction } from '../game/model.js';
 import { rankValue } from '../minigames/shared/rules.js';
-import { lookOf } from './lobbies.js';
+import { lookOf, present } from './lobbies.js';
 import { payArcadeWins } from '../side-games/earnings.js';
 
 // What a round leaves behind: one row per member who played it, from the
@@ -103,5 +103,26 @@ export async function leaderboard(client: PrismaClient, viewer: string | null = 
     wins: played.filter(row => people.has(row.personId!)).map(row => ({ ...who(row.personId!), wins: wins.find(entry => entry.personId === row.personId)?._count._all ?? 0,
       rounds: row._count._all, pointsMilli: (row._sum.pointsMilli ?? 0n).toString() }))
       .sort((a, b) => b.wins - a.wins || b.rounds - a.rounds).slice(0, 10),
+  };
+}
+
+/**
+ * What a round's result screen shows besides the room's own results: the lobby (title, lock, leader, who is in it),
+ * the round's number and each seat's lobby total from the rounds before this one.
+ */
+export async function roundSummary(client: PrismaClient, sessionId: string, now = new Date()) {
+  const round = await client.arcadeRound.findUnique({ where: { sessionId }, select: { id: true, number: true, lobbyId: true,
+    lobby: { select: { title: true, locked: true, passwordHash: true, leaderId: true } }, seats: { select: { playerId: true, memberId: true } } } });
+  if (!round) return null;
+  const [sums, members] = await Promise.all([
+    client.arcadeResult.groupBy({ by: ['memberId'], where: { round: { lobbyId: round.lobbyId }, roundId: { not: round.id }, memberId: { in: round.seats.map(seat => seat.memberId) } }, _sum: { pointsMilli: true } }),
+    client.arcadeMember.findMany({ where: { lobbyId: round.lobbyId, leftAt: null }, orderBy: { joinedAt: 'asc' }, select: { id: true, displayName: true, look: true, lastSeenAt: true, leftAt: true } }),
+  ]);
+  const before = new Map(sums.map(sum => [sum.memberId, sum._sum.pointsMilli ?? 0n]));
+  return {
+    title: round.lobby.title, locked: round.lobby.locked, protected: Boolean(round.lobby.passwordHash), number: round.number,
+    leaderName: members.find(member => member.id === round.lobby.leaderId)?.displayName ?? null,
+    members: members.filter(member => present(member, now) || round.seats.some(seat => seat.memberId === member.id)).map(member => ({ displayName: member.displayName, look: lookOf(member) })),
+    totals: round.seats.map(seat => ({ playerId: seat.playerId, totalMilli: (before.get(seat.memberId) ?? 0n).toString() })),
   };
 }

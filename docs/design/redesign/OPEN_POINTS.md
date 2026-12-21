@@ -95,17 +95,15 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 - The team boards of page 22 (MgPhoneTeam, MgPhoneTeamResult, MgTvTeamPlay, MgTvTeamResult) were built 21 Dec and compared with `scripts/design/manifests/m22.json` (kept differences in DIFFERENCES.md §22). Not seen in a real room or on a real phone yet; the server's view of a team round now sends `teamResult` (no database test of it yet: the team integration tests were being changed by another session).
 - Step games (Drive the bus, Lucky doors, Left or right, Hangman, Speed run) use the kit's Done moment since 21 Dec (board MgPhoneWait, the side's board under it; *Time's up* when the host closes first). Their phone results have no board of their own: they keep the kit's result without a place where the game has none (Lucky doors, an unsolved Hangman).
 
-**Head-to-head (5.5, phones built 21 Dec)**
-- Built: the page-24 frame on the phone challenges (H2H_rps, _ttt, _chess, _creature, _giveup, _result), compared with `scripts/design/manifests/m24c.json` (it makes the challenges through the room's API on the check copy); *Offer a draw* in chess and *Rematch* for challenges, with server, contract and database tests (`games.test.ts`, `challenges` and `duel` integration tests) and `tests/e2e/head-to-head.spec.ts`. Kept differences in DIFFERENCES.md §24.
-- Fixed on the way: a creature duel challenge with a stake could not be accepted (the chips' database check left `creature-duel` out); migration `20261221220000_creature_duel_stakes`.
-- Open: *Watch and pick* (H2H_pick) and the shared screen (H2HTv_pool, _chess, _creature, _replay) are the room duel's screens (`room/duel.tsx`), which another session was changing on 21 Dec; `scripts/design/manifests/m24.json` compares them. Pool's upright table with a power bar (H2H_pool) is not built (DIFFERENCES §24).
-- Not seen on a real phone yet; the room duel has no Rematch (a duel is a round of the room).
+**Head-to-head (5.5, built 21 Dec)**
+- Pool's upright table with a power bar and spin button (H2H_pool) is not built: the pool game keeps its own controls (DIFFERENCES §24). Redoing them is its own piece.
+- Not seen on a real phone or TV yet; the room duel has no Rematch (a duel is a round of the room).
 
 **Arcade home (8.1, built 21 Dec)**
-- The lobby, round and error texts (arcade-lobby.tsx, arcade-round.tsx, arcade-text.ts) are still written in the code, in English: move them to texts.json with 8.2–8.3. The home, leaderboards, join page and Play alone use texts.json.
+- The leader's big round buttons (*Start (2 of 3 ready)*, *Show the results*, *Play again*, the wait line on games that keep their own result) are still written in arcade-round.tsx, in English. The leader menu and the result page use texts.json.
 - A Play alone lobby stays open (locked, unlisted) for 15 quiet minutes like any lobby and counts toward the 40 open lobbies.
 
-**Not started**: 8.2–8.3 arcade · 8.5 tryout bar.
+**Not started**: 8.5 tryout bar.
 
 **Owner's review of 13 December 2026** (screenshots in the chat)
 - Music tab: *Play now* only while the game playlist plays (during a scene's own song the playlist waits for it).

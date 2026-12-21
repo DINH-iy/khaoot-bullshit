@@ -1,0 +1,179 @@
+/* One arcade lobby and its sheets (page 27: Arc_lead, Arc_leadTeams, Arc_watch, Arc_games, Arc_settings, Arc_invite,
+   Arc_players, Arc_lobbySettings, Arc_scores), on a phone first. The page also carries .ah (arcade-home.css) for the
+   shared sheet and cover-grid rules. Selectors start with .room.al to win over the room's own button and input rules. */
+.room.al { --al-tile: color-mix(in srgb, var(--r-text) 9%, transparent); --al-line: color-mix(in srgb, var(--r-text) 10%, transparent);
+  --al-gold: #fbbf24; --al-bronze: #d97706; --al-plus: #4ade80; --al-danger: color-mix(in srgb, var(--r-bad) 80%, var(--r-text)); }
+
+/* The bar: back, the lobby's name and status, players, invite, settings. */
+.al-bar { flex: none; display: flex; align-items: center; gap: 4px; width: min(560px, 100%); box-sizing: border-box; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 4px 6px; }
+.room.al .al-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--r-text); box-shadow: none; }
+.al-icon .text-icon { width: 22px; height: 22px; }
+.al-name { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.al-name h1 { margin: 0; font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-name p { display: flex; align-items: center; gap: 3px; margin: 0; font-size: 12px; font-weight: 600; color: var(--r-muted); }
+.al-name .text-icon { width: 11px; height: 11px; }
+.room.al .al-people { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; min-height: 40px; margin: 0 4px 0 0; padding: 0 10px 0 4px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--r-text); font: inherit; font-size: 15px; font-weight: 800; box-shadow: none; }
+.al-stack { display: flex; }
+.al-stack > * + * { margin-left: -8px; }
+
+.al-main { flex: 1; width: min(560px, 100%); box-sizing: border-box; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding: 8px 16px calc(104px + env(safe-area-inset-bottom, 0px)); }
+.room.al .al-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--r-surface); }
+.al-kicker { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--r-muted); }
+.al-next-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.al-choosing { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; color: var(--r-muted); }
+.al-choosing .text-icon { width: 13px; height: 13px; }
+.al-meta { margin: 0; font-size: 13px; color: var(--r-muted); }
+
+/* The next round's game: cover, name and line, Change. */
+.room.al .al-game { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; margin: 0; padding: 12px; box-sizing: border-box; border: 0; border-radius: 14px;
+  background: var(--r-bg2); color: var(--r-text); font: inherit; text-align: left; box-shadow: none; }
+.al-game .game-cover { flex: none; width: 84px; border-radius: 10px; }
+.al-game-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.al-game-text strong { font-size: 17px; font-weight: 800; }
+.al-game-text small { font-size: 13px; color: var(--r-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room.al .al-small, .room.al .copy-button { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 36px; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 10px;
+  background: var(--al-tile); color: var(--r-text); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; }
+
+/* Game settings: one outlined row, the summary in the accent once changed. */
+.room.al .al-settings-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 48px; min-height: 48px; margin: 0; padding: 0 14px; box-sizing: border-box; border: 0; border-radius: 14px;
+  background: transparent; box-shadow: inset 0 0 0 1px var(--al-line); color: var(--r-text); font: inherit; font-size: 15px; font-weight: 700; text-align: left; }
+.al-settings-row > span:not(.visually-hidden) { flex: 1; }
+.al-settings-row small { font-size: 14px; font-weight: 600; color: var(--r-muted); }
+.al-settings-row[data-changed] small { color: var(--r-accent); }
+.al-settings-row .text-icon { width: 16px; height: 16px; color: var(--r-muted); }
+
+/* A labelled choice: the label left, the segments right. */
+.al-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.al-row-label { flex: none; font-size: 14px; color: var(--r-muted); white-space: nowrap; }
+.al-seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--r-bg2); }
+.room.al .al-seg button { min-width: 36px; height: 36px; min-height: 36px; margin: 0; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--r-muted);
+  font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; opacity: 1; }
+.room.al .al-seg button[aria-pressed=true] { background: color-mix(in srgb, var(--r-surface) 80%, var(--r-text) 10%); color: var(--r-text); }
+.al-note { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; color: var(--r-muted); }
+.al-note .text-icon { width: 14px; height: 14px; flex: none; }
+.room.al .al-graph { display: flex; align-items: center; gap: 8px; min-width: 0; height: 40px; min-height: 40px; margin: 0; padding: 0 4px 0 12px; border: 0; border-radius: 10px;
+  background: var(--r-bg2); color: var(--r-text); font: inherit; font-size: 14px; box-shadow: none; }
+.al-graph > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-graph.static { margin: 0; padding: 0; background: none; }
+.al-change { font-weight: 700; padding: 0 8px; }
+
+/* The rounds played: one card at a time, swiped. */
+.room.al .al-rounds { gap: 6px; padding: 14px 10px 12px; }
+.al-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.al-track::-webkit-scrollbar { display: none; }
+.al-round { flex: 0 0 100%; scroll-snap-align: start; display: grid; gap: 4px; }
+.al-round-head { display: flex; align-items: center; gap: 8px; padding: 0 6px 6px; }
+.al-round-head h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 800; }
+.al-round-head .text-icon { width: 18px; height: 18px; }
+.al-tag { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--al-tile); font-size: 11px; font-weight: 700; color: var(--r-muted); }
+.al-tag.accent { background: color-mix(in srgb, var(--r-accent) 22%, transparent); color: var(--r-accent); }
+.al-podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.al-podium li { display: flex; align-items: center; gap: 12px; height: 52px; margin: 0; padding: 0 12px; border-radius: 12px; }
+.al-podium li.mine { background: var(--al-tile); }
+.al-place { width: 16px; flex: none; text-align: center; font-size: 16px; font-weight: 800; }
+.al-place.p1 { color: var(--al-gold); }
+.al-place.p3 { color: var(--al-bronze); }
+.al-podium-name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.al-podium-name strong { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-podium-name small { font-size: 13px; color: var(--r-muted); white-space: nowrap; }
+.al-plus { font-size: 16px; font-weight: 800; color: var(--al-plus); font-variant-numeric: tabular-nums; }
+.al-rounds-nav { display: flex; align-items: center; gap: 4px; padding: 4px 6px 0 12px; }
+.room.al .al-arrow { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--r-text); box-shadow: none; }
+.room.al .al-arrow:disabled { color: var(--r-muted); opacity: .5; }
+.al-arrow .text-icon { width: 18px; height: 18px; }
+.al-dots { flex: 1; display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 13px; color: var(--r-muted); }
+.al-dots span { width: 5px; height: 5px; border-radius: 999px; background: var(--r-muted); opacity: .6; }
+.al-dots span.on { width: 16px; background: var(--r-text); opacity: 1; }
+.al-rounds-nav .al-arrow:nth-of-type(2) { margin-right: 22px; }
+
+/* The one action, pinned at the bottom: Play for the leader, a waiting line for everyone else. */
+.al-action { position: fixed; z-index: 5; inset: auto 0 0; display: flex; justify-content: center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.al-action > * { pointer-events: auto; }
+.room.al .al-play { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 54px; min-height: 54px; margin: 0; padding: 0 28px; border: 0; border-radius: 16px;
+  background: var(--r-accent); color: var(--r-accent-ink); font: inherit; font-size: 18px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+.room.al .al-play.quiet { background: var(--r-surface); color: var(--r-text); }
+.room.al .al-play:disabled { opacity: .55; }
+.al-play .text-icon { width: 18px; height: 18px; }
+.al-play .text-icon, .al-play .text-icon * { fill: currentColor; }
+.al-waiting { margin: 0 0 10px; font-size: 16px; font-weight: 600; color: var(--r-muted); }
+
+/* Sheets: the foot's two buttons (Back to standard / Done, Leave / Done). */
+.al-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 8px; }
+.room.al .al-done, .room.al .al-quiet, .room.al .al-leave { display: inline-flex; align-items: center; justify-content: center; height: 44px; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 12px;
+  font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; box-shadow: none; }
+.room.al .al-done { height: 46px; padding: 0 22px; border-radius: 14px; background: var(--r-accent); color: var(--r-accent-ink); font-size: 17px; font-weight: 800; }
+.room.al .al-quiet { background: var(--al-tile); color: var(--r-text); }
+.room.al .al-quiet:disabled { opacity: .5; }
+.room.al .al-leave { background: var(--al-tile); color: var(--al-danger); }
+
+/* The game's settings as steppers: label (and a line under it) left, − value + right. */
+.al .arcade-game-settings { display: grid; gap: 0; }
+.al .arcade-stepper { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 6px 0; box-shadow: inset 0 -1px 0 var(--al-line); }
+.al .arcade-stepper-label { flex: 1; display: grid; gap: 2px; font-size: 16px; font-weight: 700; }
+.al .arcade-stepper-label small { font-size: 12px; font-weight: 500; color: var(--r-muted); }
+.room.al .arcade-stepper button { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--al-tile); color: var(--r-text); box-shadow: none; }
+.al .arcade-stepper output { min-width: 64px; text-align: center; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.al .arcade-game-settings .arcade-segment-row { min-height: 58px; box-shadow: inset 0 -1px 0 var(--al-line); }
+
+/* Players: the face with its online dot, a tag on the right, away players dimmed. */
+.al-members { list-style: none; margin: 0; padding: 0; display: grid; }
+.al-members li { display: flex; align-items: center; gap: 12px; height: 54px; margin: 0; }
+.al-members li.away { opacity: .55; }
+.al-member-face { position: relative; flex: none; display: flex; }
+.al-dot { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 999px; background: #22c55e; box-shadow: 0 0 0 2px var(--r-surface); }
+.al-dot.off { background: var(--r-muted); }
+.al-member-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Scores: the totals as a table, your row lit; under it the shown round. */
+.al-scores { display: grid; gap: 14px; }
+.al-scores section { display: grid; gap: 6px; }
+.al-table { list-style: none; margin: 0 -16px; padding: 0; }
+.al-table li { display: flex; align-items: center; gap: 12px; min-height: 54px; margin: 0; padding: 0 16px; }
+.al-table li + li { box-shadow: inset 0 1px 0 var(--al-line); }
+.al-table li.mine { background: color-mix(in srgb, var(--r-accent) 14%, transparent); }
+.al-row-name { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.al-row-name strong { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-row-name small { font-size: 12px; color: var(--r-muted); }
+.al-row-value { display: grid; justify-items: end; gap: 1px; }
+.al-row-value strong { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.al-row-value small { font-size: 11px; color: var(--r-muted); }
+
+/* Invite: the code on white, the link and the lock as two rows. */
+.al-invite { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.al-qr { display: grid; justify-items: center; gap: 10px; margin: 0; }
+.room.al .al-qr img { box-sizing: border-box; width: 196px; height: 196px; max-width: 100%; padding: 12px; border-radius: 16px; background: #fff; image-rendering: pixelated; }
+.al-qr figcaption { font-size: 13px; color: var(--r-muted); }
+.al-line { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 0 10px 0 14px; border-radius: 14px; background: var(--r-bg2); }
+.al-line > a { min-width: 0; color: var(--r-text); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-line > span { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--r-muted); }
+.al-line .text-icon { width: 16px; height: 16px; }
+
+/* Lobby settings: the lock as a switch card, the password field with its inline action. */
+.al-settings { display: grid; gap: 14px; }
+.room.al .al-switch { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 0; padding: 10px 14px; box-sizing: border-box; border: 0; border-radius: 14px;
+  background: var(--r-bg2); color: var(--r-text); font: inherit; text-align: left; box-shadow: none; }
+.al-switch > span:first-child { flex: 1; display: grid; gap: 2px; }
+.al-switch strong { font-size: 16px; font-weight: 700; }
+.al-switch small { font-size: 13px; color: var(--r-muted); }
+.al-switch-track { flex: none; position: relative; width: 48px; height: 28px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 18%, transparent); }
+.al-switch-track span { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 999px; background: #fff; transition: transform 160ms cubic-bezier(.2, .8, .2, 1); }
+.al-switch[aria-checked=true] .al-switch-track { background: var(--r-accent); }
+.al-switch[aria-checked=true] .al-switch-track span { transform: translateX(20px); }
+.al-password { display: grid; gap: 8px; }
+.al-password label { font-size: 14px; font-weight: 600; color: var(--r-muted); }
+.al-password-field { display: flex; align-items: center; height: 50px; padding: 0 6px 0 14px; border-radius: 12px; background: var(--r-bg2); box-shadow: inset 0 0 0 1px var(--al-line); }
+.al-password-field:focus-within { outline: 3px solid var(--r-text); outline-offset: 2px; }
+.room.al .al-password-field input:not([type=radio]):not([type=checkbox]) { flex: 1; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+  color: var(--r-text); font: inherit; font-size: 16px; font-weight: 600; outline: none; }
+.room.al .al-password-field input::placeholder { color: var(--r-text); letter-spacing: .1em; }
+.room.al .al-inline { height: 38px; min-height: 38px; margin: 0; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--r-accent); font: inherit; font-size: 14px; font-weight: 700; box-shadow: none; }
+.room.al .al-inline.danger { color: var(--al-danger); }
+
+/* The game picker: the cover chosen now is ringed. */
+.room .al-pick[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--r-accent); background: color-mix(in srgb, var(--r-accent) 16%, var(--r-bg2)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .room.al .al-play, .room.al .al-game, .room.al .al-small { transition: transform 90ms cubic-bezier(.2, .8, .2, 1); }
+  .room.al .al-play:active:not(:disabled), .room.al .al-game:active, .room.al .al-small:active { transform: scale(.96); }
+}

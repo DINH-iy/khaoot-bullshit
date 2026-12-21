@@ -29,7 +29,7 @@ export function WatchPick({ game, duelists, chosen, points, canPick, onPick }: {
       <div className="h2h-watch-cards" role="radiogroup" aria-label={h('pickWinner')}>
         {duelists.map(duelist => <button key={duelist.id} type="button" role="radio" aria-checked={chosen === duelist.id} disabled={!canPick} onClick={() => onPick(duelist.id)}>
           {duelist.look ? <Avatar look={duelist.look} size={76} /> : <span className="h2h-avatar big" aria-hidden="true">{duelist.name.trim()[0]?.toLocaleUpperCase()}</span>}
-          <strong>{duelist.name}</strong><small>{h('pickCount', { count: duelist.picks })}</small></button>)}
+          <strong>{duelist.name}</strong><small>{duelist.picks === 1 ? h('onePick') : h('pickCount', { count: duelist.picks })}</small></button>)}
       </div>
       <p className="h2h-hint small">{h(chosen ? 'pickedWait' : 'pickCloses')}</p>
     </div>

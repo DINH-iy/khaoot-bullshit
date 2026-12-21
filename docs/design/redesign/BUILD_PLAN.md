@@ -90,7 +90,7 @@ Every game and every style that exists now must keep working and look the way it
 | 5.2 | Minigame draw: highlight runs over the covers, lands, host can choose it instead. | 22 | room/minigame-draw.tsx |
 | ~~5.3~~ | ~~The 19 minigames on phone + TV, one control pattern each, choices sized to content. ★ Scrambled arrows, ★ all 4 bus cards + Rainbow, ★ pencil tools, ★ team versions (shared runner, door vote).~~ **Done 21 Dec** (with the page-22 team boards). | 23 | minigames/* |
 | ~~5.4~~ | ~~Roulette: the app’s real wheel and table everywhere, ★ your own chip amount.~~ **Done 21 Dec** (the round, side games and the editor's practice share one wheel and table; Mg_roulette, Mg_rouletteCustom and MgTv_roulette compared). | 23 | minigames/red-or-black-roulette |
-| 5.5 | Head-to-head: RPS, tic-tac-toe, chess, creature duel, 8-ball (pool pockets as on the canvas), give up, watch and pick, replay. **Phone boards built 21 Dec** (H2H_rps, _ttt, _chess, _creature, _giveup, _result in the challenges; ★ *Offer a draw* in chess and ★ *Rematch*); open: watch and pick (H2H_pick), the shared screen (H2HTv_*), pool's upright controls. | 24 | head-to-head/ |
+| ~~5.5~~ | ~~Head-to-head: RPS, tic-tac-toe, chess, creature duel, 8-ball (pool pockets as on the canvas), give up, watch and pick, replay.~~ **Built 21 Dec**: phone boards in the challenges (H2H_rps, _ttt, _chess, _creature, _giveup, _result; ★ *Offer a draw* in chess and ★ *Rematch*), watch and pick (H2H_pick) and the shared screen (H2HTv_*) in room duels; pool's upright controls moved to OPEN_POINTS. | 24 | head-to-head/ |
 | 5.6 | ★ **New minigames** (33 ideas): build them one at a time on the game kit, each as its own step with its phone and TV boards. Start with the ones that reuse existing parts (Hangman with the host’s word, Five Letters, Count the Crowd, Memory Grid, Follow the Signal, Share or Snatch, Secret Auction), then the team games (Codebreaker team vs team, Control Room, Split it Evenly, Shadow Match), then the action games (Stack Attack, Flap, Runner, Kart Dash…). | 35 | minigames/<new-game>/ + contracts + server rules |
 
 ## 6. Host
@@ -127,7 +127,7 @@ Every game and every style that exists now must keep working and look the way it
 | # | Step | Canvas | Notes |
 |---|---|---|---|
 | 8.1 | Arcade home (lighter: two actions, open lobbies with covers, two links), open a lobby sheet, join with password, leaderboards. ★ Play alone: any minigame solo. | 26 | arcade/arcade-home.tsx |
-| 8.2 | Arcade lobby: next round card, game picker with covers, game settings sheet, teams, invite, players, lobby settings, scores; player watching. | 27 | arcade/arcade-lobby.tsx |
+| ~~8.2~~ | ~~Arcade lobby: next round card, game picker with covers, game settings sheet, teams, invite, players, lobby settings, scores; player watching.~~ **Built 21 Dec**, compared with `scripts/design/manifests/m27.json`; kept differences in DIFFERENCES §27. | 27 | arcade/arcade-lobby.tsx |
 | 8.3 | Arcade round: leader tools pill, result for leader and players. | 28 | arcade/arcade-round.tsx |
 | 8.4 | Test bench: host frame + phones, phone model, real phones too; ★ no 4-phone cap. | 29 | room/test-bench.tsx |
 | 8.5 | Minigame tryout bar (8-ball options, free play). | 30 | room/tryout/controls.tsx |

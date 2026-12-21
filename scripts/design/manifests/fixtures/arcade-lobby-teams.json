@@ -1,0 +1,467 @@
+{
+ "ok": true,
+ "data": {
+  "id": "3f1c2a9e-7b4d-4e21-9a6f-1c2d3e4f5a61",
+  "title": "Friday arcade",
+  "locked": false,
+  "protected": false,
+  "closed": false,
+  "me": {
+   "memberId": "00000002-1111-4111-8111-111111111112",
+   "leader": true
+  },
+  "members": [
+   {
+    "id": "00000001-1111-4111-8111-111111111111",
+    "displayName": "Mila",
+    "look": {
+     "color": 2,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "connected": true,
+    "leader": true,
+    "playing": false
+   },
+   {
+    "id": "00000002-1111-4111-8111-111111111112",
+    "displayName": "Dinny",
+    "look": {
+     "color": 7,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "connected": true,
+    "leader": false,
+    "playing": false
+   },
+   {
+    "id": "00000003-1111-4111-8111-111111111113",
+    "displayName": "Joris",
+    "look": {
+     "color": 4,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "connected": true,
+    "leader": false,
+    "playing": true
+   },
+   {
+    "id": "00000004-1111-4111-8111-111111111114",
+    "displayName": "Noor",
+    "look": {
+     "color": 5,
+     "body": "round",
+     "eyes": "wink",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "connected": true,
+    "leader": false,
+    "playing": false
+   },
+   {
+    "id": "00000005-1111-4111-8111-111111111115",
+    "displayName": "Eva",
+    "look": {
+     "color": 6,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "connected": true,
+    "leader": false,
+    "playing": false
+   },
+   {
+    "id": "00000006-1111-4111-8111-111111111116",
+    "displayName": "Tom",
+    "look": {
+     "color": 3,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "flat",
+     "hat": "none",
+     "extra": "none"
+    },
+    "connected": false,
+    "leader": false,
+    "playing": false
+   }
+  ],
+  "round": null,
+  "totals": [
+   {
+    "memberId": "00000001-1111-4111-8111-111111111111",
+    "displayName": "Mila",
+    "look": {
+     "color": 2,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "pointsMilli": "14000",
+    "wins": 2,
+    "rounds": 4
+   },
+   {
+    "memberId": "00000002-1111-4111-8111-111111111112",
+    "displayName": "Dinny",
+    "look": {
+     "color": 7,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "pointsMilli": "11000",
+    "wins": 1,
+    "rounds": 4
+   },
+   {
+    "memberId": "00000004-1111-4111-8111-111111111114",
+    "displayName": "Noor",
+    "look": {
+     "color": 5,
+     "body": "round",
+     "eyes": "wink",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "pointsMilli": "9000",
+    "wins": 1,
+    "rounds": 4
+   },
+   {
+    "memberId": "00000003-1111-4111-8111-111111111113",
+    "displayName": "Joris",
+    "look": {
+     "color": 4,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "pointsMilli": "9000",
+    "wins": 0,
+    "rounds": 4
+   },
+   {
+    "memberId": "00000005-1111-4111-8111-111111111115",
+    "displayName": "Eva",
+    "look": {
+     "color": 6,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "pointsMilli": "4000",
+    "wins": 0,
+    "rounds": 4
+   },
+   {
+    "memberId": "00000006-1111-4111-8111-111111111116",
+    "displayName": "Tom",
+    "look": {
+     "color": 3,
+     "body": "round",
+     "eyes": "happy",
+     "mouth": "flat",
+     "hat": "none",
+     "extra": "none"
+    },
+    "pointsMilli": "2000",
+    "wins": 0,
+    "rounds": 4
+   }
+  ],
+  "lastRound": {
+   "number": 3,
+   "game": "reaction",
+   "teams": null,
+   "results": [
+    {
+     "memberId": "00000004-1111-4111-8111-111111111114",
+     "displayName": "Noor",
+     "look": {
+      "color": 5,
+      "body": "round",
+      "eyes": "wink",
+      "mouth": "smile",
+      "hat": "none",
+      "extra": "none"
+     },
+     "place": 1,
+     "value": 210,
+     "pointsMilli": "3000",
+     "totalMilli": "9000"
+    },
+    {
+     "memberId": "00000002-1111-4111-8111-111111111112",
+     "displayName": "Dinny",
+     "look": {
+      "color": 7,
+      "body": "round",
+      "eyes": "happy",
+      "mouth": "smile",
+      "hat": "none",
+      "extra": "none"
+     },
+     "place": 2,
+     "value": 240,
+     "pointsMilli": "2000",
+     "totalMilli": "11000"
+    },
+    {
+     "memberId": "00000003-1111-4111-8111-111111111113",
+     "displayName": "Joris",
+     "look": {
+      "color": 4,
+      "body": "round",
+      "eyes": "happy",
+      "mouth": "smile",
+      "hat": "none",
+      "extra": "none"
+     },
+     "place": 3,
+     "value": 260,
+     "pointsMilli": "1000",
+     "totalMilli": "9000"
+    },
+    {
+     "memberId": "00000001-1111-4111-8111-111111111111",
+     "displayName": "Mila",
+     "look": {
+      "color": 2,
+      "body": "round",
+      "eyes": "happy",
+      "mouth": "smile",
+      "hat": "none",
+      "extra": "none"
+     },
+     "place": 4,
+     "value": 300,
+     "pointsMilli": "0",
+     "totalMilli": "14000"
+    }
+   ]
+  },
+  "rounds": [
+   {
+    "number": 3,
+    "game": "reaction",
+    "teams": null,
+    "results": [
+     {
+      "memberId": "00000004-1111-4111-8111-111111111114",
+      "displayName": "Noor",
+      "look": {
+       "color": 5,
+       "body": "round",
+       "eyes": "wink",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 1,
+      "value": 210,
+      "pointsMilli": "3000",
+      "totalMilli": "9000"
+     },
+     {
+      "memberId": "00000002-1111-4111-8111-111111111112",
+      "displayName": "Dinny",
+      "look": {
+       "color": 7,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 2,
+      "value": 240,
+      "pointsMilli": "2000",
+      "totalMilli": "11000"
+     },
+     {
+      "memberId": "00000003-1111-4111-8111-111111111113",
+      "displayName": "Joris",
+      "look": {
+       "color": 4,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 3,
+      "value": 260,
+      "pointsMilli": "1000",
+      "totalMilli": "9000"
+     },
+     {
+      "memberId": "00000001-1111-4111-8111-111111111111",
+      "displayName": "Mila",
+      "look": {
+       "color": 2,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 4,
+      "value": 300,
+      "pointsMilli": "0",
+      "totalMilli": "14000"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "game": "tap-race",
+    "teams": null,
+    "results": [
+     {
+      "memberId": "00000001-1111-4111-8111-111111111111",
+      "displayName": "Mila",
+      "look": {
+       "color": 2,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 1,
+      "value": 88,
+      "pointsMilli": "3000",
+      "totalMilli": "14000"
+     },
+     {
+      "memberId": "00000002-1111-4111-8111-111111111112",
+      "displayName": "Dinny",
+      "look": {
+       "color": 7,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 2,
+      "value": 80,
+      "pointsMilli": "2000",
+      "totalMilli": "9000"
+     },
+     {
+      "memberId": "00000005-1111-4111-8111-111111111115",
+      "displayName": "Eva",
+      "look": {
+       "color": 6,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 3,
+      "value": 71,
+      "pointsMilli": "1000",
+      "totalMilli": "4000"
+     }
+    ]
+   },
+   {
+    "number": 1,
+    "game": "stop-clock",
+    "teams": null,
+    "results": [
+     {
+      "memberId": "00000001-1111-4111-8111-111111111111",
+      "displayName": "Mila",
+      "look": {
+       "color": 2,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 1,
+      "value": 40,
+      "pointsMilli": "3000",
+      "totalMilli": "11000"
+     },
+     {
+      "memberId": "00000004-1111-4111-8111-111111111114",
+      "displayName": "Noor",
+      "look": {
+       "color": 5,
+       "body": "round",
+       "eyes": "wink",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 2,
+      "value": 90,
+      "pointsMilli": "2000",
+      "totalMilli": "6000"
+     },
+     {
+      "memberId": "00000002-1111-4111-8111-111111111112",
+      "displayName": "Dinny",
+      "look": {
+       "color": 7,
+       "body": "round",
+       "eyes": "happy",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "place": 3,
+      "value": 150,
+      "pointsMilli": "1000",
+      "totalMilli": "7000"
+     }
+    ]
+   }
+  ],
+  "pick": {
+   "game": "tap-race",
+   "teams": {
+    "count": 3,
+    "formation": "random"
+   },
+   "settings": {
+    "tap-race": {
+     "values": {
+      "seconds": 15
+     }
+    }
+   }
+  }
+ }
+}

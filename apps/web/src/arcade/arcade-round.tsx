@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { SHARED_SCREEN_MINIGAMES, type ArcadeAction, type RoomSnapshot } from '@party/contracts';
+import type { ArcadeAction, RoomSnapshot } from '@party/contracts';
+import { useTexts } from '../i18n/texts.js';
 import { newId, roomApi } from '../room/api.js';
 import { navigate } from '../navigation.js';
 import { CopyButton } from '../room/join-qr.js';
@@ -26,7 +27,7 @@ export function useArcadeRound(state: RoomSnapshot | undefined) {
 }
 
 /** Sends one of the leader's steps; shared by the big button and the menu. */
-function useLeaderStep(state: RoomSnapshot) {
+export function useLeaderStep(state: RoomSnapshot) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const act = (action: ArcadeAction) => {
     setBusy(true); setError('');
@@ -67,7 +68,7 @@ export function ArcadeLeaderNext({ state, disabled }: { state: RoomSnapshot; dis
   </div>;
 }
 
-function PlayAgain({ lobbyId, disabled }: { lobbyId: string; disabled: boolean }) {
+export function PlayAgain({ lobbyId, disabled }: { lobbyId: string; disabled: boolean }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   // The room ends and every phone goes through the lobby straight into the new round.
   const again = () => { setBusy(true); setError(''); void roomApi(`/api/arcade/lobbies/${lobbyId}/again`, { roundId: newId() }).catch(cause => { setError(arcadeProblem(cause)); setBusy(false); }); };
@@ -75,45 +76,39 @@ function PlayAgain({ lobbyId, disabled }: { lobbyId: string; disabled: boolean }
     <button type="button" className="ghost arcade-next" disabled={disabled || busy} onClick={again}><Icon name="refresh-cw" /> {busy ? 'Starting…' : 'Play again'}</button></>;
 }
 
+/** Show on a TV or laptop: a link for a screen that watches the round (only a seated player may ask for one). */
 function ArcadeDisplayLink({ sessionId }: { sessionId: string }) {
-  const [url, setUrl] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const create = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const { token } = await roomApi<{ token: string }>(`/api/arcade/rounds/${sessionId}/display`, {});
-      setUrl(`${location.origin}/?room=${sessionId}&display=1#access=${token}`);
-    } catch (cause) { setError(arcadeProblem(cause)); }
-    finally { setBusy(false); }
-  };
-  return <div className="actions">
-    {url ? <><a className="link-button" href={url} target="_blank" rel="noreferrer">Open shared screen</a><CopyButton text={url} label="Copy screen link" /></>
-      : <button type="button" className="ghost" data-keep-open disabled={busy} onClick={() => void create()}><Icon name="tv" /> Set up shared screen</button>}
+  const t = useTexts('arcade-round');
+  const [url, setUrl] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  useEffect(() => {
+    let mounted = true; setBusy(true);
+    void roomApi<{ token: string }>(`/api/arcade/rounds/${sessionId}/display`, {}).then(({ token }) => { if (mounted) setUrl(`${location.origin}/?room=${sessionId}&display=1#access=${token}`); })
+      .catch(cause => { if (mounted) setError(arcadeProblem(cause)); }).finally(() => { if (mounted) setBusy(false); });
+    return () => { mounted = false; };
+  }, [sessionId]);
+  return <div className="ar-screen">
+    {busy && <p className="arcade-round-label">{t('screenMaking')}</p>}
+    {url && <><a className="link-button" href={url} target="_blank" rel="noreferrer">{t('screenOpen')}</a><CopyButton text={url} label={t('screenCopy')} /></>}
     {error && <p role="alert" className="error">{error}</p>}
   </div>;
 }
 
-/** The leader's menu in the round bar (next to the ⓘ): the tools needed now and then. */
+/** The leader's menu in the round bar (board Arc_round): a ☆ Leader pill with the tools needed now and then. */
 export function ArcadeLeaderMenu({ state, disabled }: { state: RoomSnapshot; disabled: boolean }) {
-  const { act, busy, error } = useLeaderStep(state); const [stopping, setStopping] = useState(false);
+  const t = useTexts('arcade-round');
+  const { act, busy, error } = useLeaderStep(state); const [stopping, setStopping] = useState(false); const [screen, setScreen] = useState(false);
   const stage = state.view.stage; const off = disabled || busy;
   const playing = state.view.status === 'RUNNING' && stage?.status === 'ACTIVE' && !stage.teams?.forming && !stage.explain;
-  // A shared screen: a TV button in the round bar, for minigames drawn on a screen and for duels.
-  const screen = Boolean(stage?.duel || (stage?.minigame && SHARED_SCREEN_MINIGAMES.includes(stage.minigame.game)));
-  return <>{screen && <Popover label="Shared screen" icon="tv" className="round-tools round-screen">
-    <p className="arcade-round-label"><Icon name="tv" /> Show this round on a TV or laptop</p>
-    <ArcadeDisplayLink sessionId={state.view.sessionId} />
-  </Popover>}
-  <Popover label="Leader tools" icon="menu" className="round-tools" closeOnAction>
-    <p className="arcade-round-label"><Icon name="star" /> You lead this round</p>
+  return <Popover label={t('leaderTools')} text={<><Icon name="star" />{t('leader')}</>} className="round-tools ar-leader" closeOnAction>
+    <p className="ar-menu-head"><Icon name="star" /> {t('youLead')}</p>
     {error && <p role="alert" className="error">{error}</p>}
-    {stage?.teams?.forming && stage.teams.formation === 'random' && <button type="button" disabled={off} onClick={() => act('shuffle-teams')}><Icon name="refresh-cw" /> Shuffle the teams</button>}
-    {playing && !stage?.duel && <button type="button" disabled={off} onClick={() => act('close')}><Icon name="timer" /> End now and count the results</button>}
-    {!stopping ? <button type="button" className="ghost" data-keep-open disabled={off} onClick={() => setStopping(true)}><Icon name="x" /> Stop the round</button>
+    {stage?.teams?.forming && stage.teams.formation === 'random' && <button type="button" className="ar-item" disabled={off} onClick={() => act('shuffle-teams')}><Icon name="refresh-cw" />{t('shuffle')}</button>}
+    {playing && !stage?.duel && <button type="button" className="ar-item" disabled={off} onClick={() => act('close')}><Icon name="skip-forward" />{t('endNow')}</button>}
+    <button type="button" className="ar-item" data-keep-open aria-expanded={screen} onClick={() => setScreen(!screen)}><Icon name="tv" />{t('showScreen')}</button>
+    {screen && <ArcadeDisplayLink sessionId={state.view.sessionId} />}
+    {!stopping ? <button type="button" className="ar-item ar-stop" data-keep-open disabled={off} onClick={() => setStopping(true)}><Icon name="x" />{t('stop')}</button>
       // Stopping asks first: one tap too many must not end everyone's round.
-      : <div className="arcade-round-confirm" role="group" aria-label="Stop the round"><p>Stop this round for everyone and go back to the lobby?</p>
-        <div className="actions"><button type="button" className="danger" disabled={off} onClick={() => { setStopping(false); act('end'); }}>Yes, stop</button><button type="button" className="ghost" data-keep-open onClick={() => setStopping(false)}>Keep playing</button></div></div>}
-  </Popover></>;
+      : <div className="arcade-round-confirm" role="group" aria-label={t('stop')}><p>{t('stopAsk')}</p>
+        <div className="actions"><button type="button" className="danger" disabled={off} onClick={() => { setStopping(false); act('end'); }}>{t('stopYes')}</button><button type="button" className="ghost" data-keep-open onClick={() => setStopping(false)}>{t('keepPlaying')}</button></div></div>}
+  </Popover>;
 }

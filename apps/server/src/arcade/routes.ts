@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { ArcadeLeaderboardSchema, ArcadeListSchema, ArcadeLobbyViewSchema, ArcadeGraphsSchema, ArcadeLockSchema, ArcadePasswordUpdateSchema, ArcadePickSchema, GameIdSchema, isArcadeGame, type RoomReply } from '@party/contracts';
+import { ArcadeLeaderboardSchema, ArcadeRoundSummarySchema, ArcadeListSchema, ArcadeLobbyViewSchema, ArcadeGraphsSchema, ArcadeLockSchema, ArcadePasswordUpdateSchema, ArcadePickSchema, GameIdSchema, isArcadeGame, type RoomReply } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { GameError } from '../game/errors.js';
@@ -7,7 +7,7 @@ import { personFromCookie } from '../people/identity.js';
 import type { createRoomGateway } from '../rooms/gateway.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert, roomCookie } from '../rooms/security.js';
 import { CONNECTED_MS, createLobbies, ensureLeader, lockLobby, lookOf, memberCookie, present } from './lobbies.js';
-import { leaderboard, lobbyScores } from './results.js';
+import { leaderboard, lobbyScores, roundSummary } from './results.js';
 import type { Rounds } from './rounds.js';
 import { graphLibrary } from '../minigames/draw-the-graph/library.js';
 import { recordProblem } from '../diagnostics/problems.js';
@@ -174,6 +174,16 @@ export function registerArcade(app: FastifyInstance, client: PrismaClient, confi
     try {
       guard(request, 'act', 240); const sessionId = sessionParam(request);
       await rounds.act(await gateway.authenticate(sessionId, request.headers.cookie), request.body); return { ok: true, data: {} };
+    } catch (error) { return fail(reply, error); }
+  });
+
+  // The result screen's lobby, round number and totals: for the players of that round only (its room cookie).
+  app.get('/api/arcade/rounds/:sessionId/summary', async (request, reply) => {
+    try {
+      guard(request, 'view', 1200); const sessionId = sessionParam(request);
+      const principal = await gateway.authenticate(sessionId, request.headers.cookie); roomAssert(principal.role === 'player', 'FORBIDDEN');
+      const summary = await roundSummary(client, sessionId); roomAssert(summary, 'ROOM_NOT_AVAILABLE');
+      return { ok: true, data: ArcadeRoundSummarySchema.parse(summary) };
     } catch (error) { return fail(reply, error); }
   });
 

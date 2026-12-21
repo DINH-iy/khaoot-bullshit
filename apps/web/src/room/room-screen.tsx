@@ -63,6 +63,7 @@ import { useMe } from '../people/use-me.js';
 import { JoinScreen, type JoinProblems } from './join-screen.js';
 import { hostMenuHref, useHostAccess } from '../owner/use-host-access.js';
 import { ArcadeLeaderMenu, ArcadeLeaderNext, useArcadeRound } from '../arcade/arcade-round.js';
+import { ArcadeResult, arcadeResultShown } from '../arcade/arcade-result.js';
 import './room.css';
 import { LookContext, themeClass, useThemeStyle, useBuiltLook, useLook, useMoment, type LookInput } from '../presentation/look.js';
 import { useSiteThemeState } from '../presentation/site-look.js';
@@ -828,6 +829,8 @@ export function RoomScreen() {
           <SavedBar barRef={savedRef} title={memberSaved ?? saved} sub={progressText(stage, t)} /></div>
         // (Once the verdict is on the phone, “your answer is in” has nothing left to say.)
         : verdictPhone ? null
+        // A pick in a room pool match stays lit on its own card (board H2H_pick), so no "saved" panel under it.
+        : role === 'player' && state.view.ownSubmission && stage.duel?.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball' && stage.duel.pick !== 'teams' ? null
         : role === 'player' && state.view.ownSubmission ? <AnswerInScreen barRef={savedRef} title={memberSaved ?? saved} sub={question ? progressText(stage, t) : ''} />
         // The captain has not answered yet: the tiles stay in view, locked, with who is choosing.
         : memberOfCaptain && stage.status === 'ACTIVE' ? (choiceRound && stage.input ? <form className="answer-form q-member" onSubmit={event => event.preventDefault()}>
@@ -999,7 +1002,8 @@ export function RoomScreen() {
           ? { graphic: entranceGraphic(stage)!, replay: stage?.roundIntro?.replay ?? 0 } : undefined}
         onProgress={role === 'display' ? room.sendMusicProgress : setLocalMusic} />}
       {state && <BreakOverlay state={state} host={host} disabled={disabled} onContinue={() => command('session.resume')} />}
-      {state && role === 'player' && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} openGames={openGames} challengeTick={room.challengeTick} canSeeScores={dockScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}
+      {/* The arcade's result page has its own foot (back to the lobby), so no dock there. */}
+      {state && role === 'player' && !arcadeResultShown(state) && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} openGames={openGames} challengeTick={room.challengeTick} canSeeScores={dockScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}
         onBreak={vote => { void roomApi(`/api/rooms/${sessionId}/break`, { vote }).catch(() => setError(r('voteFailed'))); }}
         scores={<Scoreboard state={state} disabled={disabled} send={command} />} />}
       {state && role === 'player' && <PointsCelebration customizable={state.view.phoneEffects === true} roundId={stage?.revealed ? stage.id : null} points={ownPoints ? Number(ownPoints) / 1000 : null} label={ownPoints ? formatPoints(ownPoints) : ''} />}
@@ -1049,6 +1053,8 @@ export function RoomScreen() {
   const pickDialog = draw && picking === stage?.id && <DrawPickDialog options={draw.options} games={draw.games} onClose={() => setPicking(null)}
     onPick={index => { const [type, extra] = draw.pick(index); command(type, extra); }} />;
   if (hostLayout && state) return providers(<>{hostScreen(<>{roomBar}{roundHead}<div className="room-grid"><div className="room-main">{mainContent}</div></div>{screenOverlays}</>)}{overlays}{settingsDialog}{inviteDialog}{playersDialog}{pickDialog}</>);
+  // An arcade round's result of a one-number game: the arcade's own result page (boards Arc_result, Arc_resultWait).
+  if (role === 'player' && state && arcadeResultShown(state)) return providers(<><ArcadeResult state={state} disabled={disabled} className={`${connected ? '' : 'offline '}${lookClass}`} style={lookStyle} />{overlays}</>);
   const page = <main ref={roomRoot} className={`room room-${role}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone ? ' q-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
     {roomBar}
     {state?.hostPhone && role === 'player' && state.view.status !== 'FINISHED' && <div className="host-phone-controls">

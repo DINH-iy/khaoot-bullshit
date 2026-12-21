@@ -123,6 +123,17 @@ export const ArcadeLeaderboardSchema = z.object({
 }).strict();
 export type ArcadeLeaderboard = z.infer<typeof ArcadeLeaderboardSchema>;
 
+/**
+ * A round's result screen (board Arc_result): the lobby it belongs to (as its bar shows it), the round's number and
+ * each seat's lobby total before this round, by the room's player id. Fetched once, when the results show.
+ */
+export const ArcadeRoundSummarySchema = z.object({
+  title: z.string(), locked: z.boolean(), protected: z.boolean(), number: z.number().int().min(1), leaderName: z.string().nullable(),
+  members: z.array(z.object({ displayName: z.string(), look: PlayerLookSchema }).strict()),
+  totals: z.array(z.object({ playerId: GameIdSchema, totalMilli: MilliSchema }).strict()),
+}).strict();
+export type ArcadeRoundSummary = z.infer<typeof ArcadeRoundSummarySchema>;
+
 /** In a round's room: which lobby it belongs to, and whether this phone is the leader who runs it. */
 export const ArcadeLinkSchema = z.object({ lobbyId: GameIdSchema, leader: z.boolean() }).strict();
 export type ArcadeLink = z.infer<typeof ArcadeLinkSchema>;

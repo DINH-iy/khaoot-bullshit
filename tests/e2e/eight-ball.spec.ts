@@ -220,17 +220,21 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await chooseOption(pair.nth(0).getByRole('combobox'), { label: 'Ada' });
     await chooseOption(pair.nth(1).getByRole('combobox'), { label: 'Bo' });
     await host.getByRole('button', { name: 'Open voting' }).click();
-    await cy.getByRole('button', { name: 'Pick Ada' }).click();
+    // A watcher picks on one of two big cards (board H2H_pick); the pick stays lit.
+    await expect(cy.getByText('Who wins this pool match?')).toBeVisible();
+    await cy.getByRole('radio', { name: /^Ada/ }).click();
+    await expect(cy.getByRole('radio', { name: /^Ada/ })).toHaveAttribute('aria-checked', 'true');
     await host.getByRole('button', { name: 'Close voting' }).click();
     const table = (page: typeof ada) => page.getByRole('img', { name: 'Pool table' });
     await expect(table(tv)).toBeInViewport({ ratio: 1 });
-    await expect(tv.getByRole('group', { name: 'Potted balls' })).toContainText('Ada');
+    // The shared screen shows the match full screen (board H2HTv_pool): no ball trays, the room's picks beside the table.
+    await expect(tv.locator('.h2hs-pick.seat-0')).toContainText('1 pick');
     await expect(ada.getByRole('group', { name: 'Potted balls' })).toContainText('Bo');
     await expect(tv.locator('.session-bar')).toHaveCount(0);
     await expect(tv.getByRole('timer')).toBeVisible();
     const tvTable = (await table(tv).boundingBox())!;
     const tvTimer = (await tv.getByRole('timer').boundingBox())!;
-    expect(tvTable.width).toBeGreaterThan(740);
+    expect(tvTable.width).toBeGreaterThan(640); // Two-thirds of the 960 px screen: the picks column sits beside it (board H2HTv_pool).
     expect(tvTimer.y + tvTimer.height).toBeLessThanOrEqual(tvTable.y);
     await expect(table(ada)).toBeInViewport({ ratio: 1 });
     await expect(ada.getByRole('button', { name: 'Shoot' })).toBeInViewport({ ratio: 1 });
@@ -257,7 +261,8 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await expect(table(tv)).toHaveAttribute('data-rolling', 'true');
     for (const page of [host, tv, ada, bo]) await expect(table(page)).toHaveAttribute('data-shot', '1');
     expect(poolNotices).toHaveLength(1);
-    await expect(tv.getByRole('img', { name: 'Ball 13', exact: true })).toBeVisible();
+    await expect(ada.getByRole('img', { name: 'Ball 13', exact: true })).toBeVisible();
+    await expect(table(tv)).toHaveAttribute('data-rolling', 'false'); // The shared screen has no trays: wait for its shot to finish.
     const dropped = await dropFrames.jsonValue();
     expect(dropped.length).toBeGreaterThan(2);
     expect(dropped.at(-1)! - dropped[0]!).toBeGreaterThan(95);
@@ -265,7 +270,7 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await expect(table(ada)).toHaveAttribute('data-shot', '1');
     await bo.getByRole('button', { name: 'Give up', exact: true }).click();
     await bo.getByRole('button', { name: 'Yes, give up' }).click();
-    await expect(tv.locator('.duel-result')).toContainText('Ada');
+    await expect(tv.getByRole('region').filter({ hasText: 'Ada wins the duel!' })).toBeVisible();
     await expect(cy.locator('.duel-result')).toContainText('2');
 
     await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);

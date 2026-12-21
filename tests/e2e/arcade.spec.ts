@@ -10,7 +10,8 @@ if (process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E environme
 async function inviteLink(page: Page) {
   await page.getByRole('button', { name: 'Invite players' }).click();
   const sheet = page.getByRole('dialog', { name: 'Invite players' });
-  const link = (await sheet.getByRole('link').textContent())!;
+  // The link shows without http:// (board Arc_invite); its address is the whole link.
+  const link = (await sheet.getByRole('link').getAttribute('href'))!;
   await sheet.getByRole('button', { name: 'Close' }).click();
   return link;
 }
@@ -57,7 +58,8 @@ test('an Arcade lobby can require a password, and its leader can remove it', asy
     await expect(friend.getByRole('button', { name: 'Players 2' })).toBeVisible();
     await page.getByRole('button', { name: 'Lobby settings' }).click();
     const settings = page.getByRole('dialog', { name: 'Lobby settings' });
-    await expect(settings.getByRole('heading', { name: 'Lobby password · On' })).toBeVisible();
+    // A password set shows as dots in the field (board Arc_lobbySettings).
+    await expect(settings.getByLabel('Password', { exact: true })).toHaveAttribute('placeholder', '••••••');
     await settings.getByRole('button', { name: 'Remove password' }).click();
     await expect(settings.getByRole('status').filter({ hasText: 'Lobby password removed' })).toBeVisible();
     await settings.getByRole('button', { name: 'Close' }).click();
@@ -130,12 +132,12 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
     await ann.page.getByRole('button', { name: 'Play Left or right' }).click();
     const players: Page[] = [ann.page, bo.page, cy.page];
     for (const page of players) await expect(page.getByRole('button', { name: 'Got it!' })).toBeVisible({ timeout: 15_000 });
-    await expect(bo.page.getByRole('button', { name: 'Leader tools' })).toHaveCount(0);
+    await expect(bo.page.getByRole('button', { name: 'Leader', exact: true })).toHaveCount(0);
     for (const page of players) await page.getByRole('button', { name: 'Got it!' }).click();
     await ann.page.getByRole('button', { name: /^Start \(3 of 3 ready\)$/ }).click();
-    // While everyone plays, the leader's tools wait in the ☰ menu of the round bar (the how-to-play head has its own until the round starts).
+    // While everyone plays, the leader's tools wait in the ☆ Leader menu of the round bar (the how-to-play head has its own until the round starts).
     await expect(ann.page.getByRole('region', { name: 'How it works' })).toHaveCount(0);
-    await ann.page.getByRole('button', { name: 'Leader tools' }).click();
+    await ann.page.getByRole('button', { name: 'Leader', exact: true }).click();
     await expect(ann.page.getByRole('button', { name: 'End now and count the results' })).toBeVisible({ timeout: 15_000 });
     await ann.page.keyboard.press('Escape');
     await ann.page.getByRole('button', { name: /Left/ }).click({ timeout: 15_000 });
@@ -157,7 +159,7 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
       // Wait for the lobby: the round page has the phone dock's own Scores button until then.
       await expect(page.getByRole('region', { name: 'Rounds played' })).toBeVisible({ timeout: 15_000 });
       const totals = (await openScores(page)).getByRole('region', { name: 'Total in this lobby' });
-      await expect(totals.getByRole('listitem').first()).toContainText(/(Ann|Bo).*10 points · 1 win · 1 played/);
+      await expect(totals.getByRole('listitem').first()).toContainText(/(Ann|Bo).*10 pts.*1 win/);
     }
     await expect(cy.page.getByRole('dialog', { name: 'Scores' }).getByRole('region', { name: /Round 1: Left or right/ })).toContainText('Cy');
     // Without opening Scores, the lobby shows the round's top three.
@@ -218,11 +220,11 @@ test('Arcade publishes the full game catalog and plays a pool duel and a TV-only
     const displayRoute = `${new URL(friend.url()).origin}/api/arcade/rounds/${new URL(friend.url()).searchParams.get('room')}/display`;
     const denied = await friend.request.post(displayRoute, { headers: { 'x-party-request': '1', origin: baseURL! }, data: {} });
     expect(denied.ok()).toBe(false);
-    // The shared screen is set up from the TV button in the round bar.
-    await leader.getByRole('button', { name: 'Shared screen' }).click();
-    await leader.getByRole('button', { name: 'Set up shared screen' }).click();
+    // The shared screen is set up from the leader's menu in the round bar.
+    await leader.getByRole('button', { name: 'Leader', exact: true }).click();
+    await leader.getByRole('button', { name: 'Show on a TV or laptop' }).click();
     const screen = await tvContext.newPage();
-    await screen.goto((await leader.getByRole('link', { name: 'Open shared screen' }).getAttribute('href'))!);
+    await screen.goto((await leader.getByRole('link', { name: 'Open the screen' }).getAttribute('href'))!);
     await leader.keyboard.press('Escape');
     await friend.getByRole('button', { name: 'Got it!' }).click();
     await leader.getByRole('button', { name: 'Got it!' }).click();
@@ -261,7 +263,7 @@ test('the leader picks a graph from the library, and Play again starts the same 
     for (const page of [ann, bo]) await page.getByRole('button', { name: 'Got it!' }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: /^Start \(2 of 2 ready\)$/ }).click();
     await expect(ann.getByRole('region', { name: 'How it works' })).toHaveCount(0);
-    await ann.getByRole('button', { name: 'Leader tools' }).click();
+    await ann.getByRole('button', { name: 'Leader', exact: true }).click();
     await ann.getByRole('button', { name: 'End now and count the results' }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: 'Show the results' }).click();
 
@@ -290,7 +292,7 @@ test("the leader sets a game's own settings; the others see them read-only", asy
   await expect(sheet.getByRole('group', { name: 'Stop at' }).locator('output')).toHaveText('10.5 s');
   await page.screenshot({ path: 'test-results/arcade-settings-360.png' });
   await sheet.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('button', { name: /^Game settings .*Stop the clock$/ })).toContainText('35 s · own settings');
+  await expect(page.getByRole('button', { name: /^Game settings .*Stop the clock$/ })).toContainText('35 s · Own settings');
   await page.screenshot({ path: 'test-results/arcade-pick-360.png' });
   const url = await inviteLink(page);
   const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 740 } });
@@ -328,7 +330,7 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
     await ann.getByRole('button', { name: /^Start \(3 of 3 ready\)$/ }).click();
     for (const page of [ann, bo, cy]) await page.getByRole('button', { name: 'Letter E', exact: true }).click({ timeout: 15_000 });
     await expect(bo.getByRole('img', { name: /^Gallows: [01] of 7 wrong$/ }).first()).toBeVisible();
-    await ann.getByRole('button', { name: 'Leader tools' }).click();
+    await ann.getByRole('button', { name: 'Leader', exact: true }).click();
     await ann.getByRole('button', { name: 'End now and count the results' }).click();
     await ann.getByRole('button', { name: 'Show the results' }).click();
     await expect(cy.getByText('The word was').first()).toBeVisible();

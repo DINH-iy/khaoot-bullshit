@@ -469,6 +469,13 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | 8-ball pool, phone (H2H_pool) | An upright table with a power bar and spin button under it | The existing pool controls (cue on the side, *Rotate table*, *Spin*, *Shoot*), under the new frame | The pool game has its own aim, power and landscape controls (built and tested earlier); redoing them is their own piece. |
 | Room duels, phone | The page-24 frame (game chip, you vs them) | The room's duel card (Duel · game, the pair) around the board; turn, draw offers, give up and the board are the same | App behaviour: a duel is a round of the room; its card is the round's (page 18). |
 | Chess, phone | No highlight on the last move | Only people watching see the last move outlined; the players get it in the line under the board | As on the boards: the TV board outlines it, the phone board names it. |
+| Watch and pick, phone (H2H_pick) | The page-24 frame alone | The same frame inside the room's duel card, under the room's header and timer | App behaviour: a duel is a round of the room (as above). |
+| Shared screen, chess (H2HTv_chess) | Two clocks next to the players | No clocks | No data: room duels have no chess clock. |
+| Shared screen, creature duel (H2HTv_creature) | “Turn N” at the top; the hit pill with its damage | “X to move”; the pill names the move only | No data: the view has no turn count or damage per hit. |
+| Shared screen, replay (H2HTv_replay) | *win* between the players | *vs*, with the winner's avatar ringed in green | The same versus row as during the match; the ring says who won. |
+| Shared screen, replays | Every game | Chess and tic-tac-toe loop their moves once decided; RPS, creature duel and pool keep the final board | No data: only chess and tic-tac-toe keep their moves in the view. |
+| Shared screen, pool (H2HTv_pool) | The table alone | The table without its pocketed-ball trays and toolbar; the room's picks bars and shot-clock note at the side | The trays repeat the players' line; the picks are the room's. |
+| Host's preview of the shared screen | The TV board | The host's preview keeps the room's duel card | Host screens use the app's own look (owner); the full frame is for the shared screen. |
 
 ## 16 Mixer
 
@@ -682,3 +689,31 @@ Compared with `scripts/design/manifests/m31.json` (Adm_rooms 5.2 %, Adm_health 4
 | Sheets on a phone | Grab handle, no line under the head | The shared phone sheet's head (title, ✕, a line), edge to edge | One sheet component in the app; it is closed with ✕ or Esc. |
 | Key chip, signed in | A button | A label (the name with a key) | Nothing to do there yet; signing out lives on the start page. |
 | Bottom | — | The feedback button at the bottom left | It is on every page. |
+
+## 27 Arcade lobby (8.2)
+
+Compared with `scripts/design/manifests/m27.json` (the lobby from fixtures: leader, in teams, watching, and each sheet). Faces, result formats (210 ms), the status bar, sheets and the feedback button as on page 26.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| *No TV needed* line | Under Tap race | Only under games that use a shared screen | It says the phones show a shared-screen game too; Tap race has no shared screen. |
+| Choose a game | 19 minigames in the board's order | The app's order, then *Head-to-head · 5* under them | The leader can also start a duel from the lobby. |
+| Scores | The lobby's totals only | The totals, then the full results of the round shown in the history | The round's card shows only the top three and you; everyone's result stays one tap away. |
+| Lobby settings, password | *Remove* in the accent | *Remove* in red; typing a new password turns it into *Save* | Remove buttons are red (owner); one field both changes and removes the password. |
+| Lobby settings, someone else | — | “Mila runs this lobby…” instead of the lock and password, with *Leave this lobby* and *Done* | Only the leader changes the lobby. |
+| Invite, someone else | *Lock* next to the status | The status only | Only the leader locks the lobby. |
+| Rounds played | The total under nothing | No lobby total under the +points | The totals are in Scores. |
+
+## 28 Arcade round (8.3)
+
+Compared with `scripts/design/check/arcade-round.mjs` (six phones play Tap race on the check copy; the leader's phone with the menu open and both result pages). Faces as on page 26.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Round screen under the menu | Tap race as drawn on page 28 | Tap race's own phone screen (the minigame kit) | 8.3 builds the leader's menu and the result; the game screens are the minigames' own (step 5). |
+| Leader menu | Three tools | Also *Shuffle the teams* while random teams are made; *End now* only while everyone plays; *Stop the round* asks first | The tools a round needs at that moment; stopping ends everyone's round without points. |
+| Show on a TV or laptop | — | Opens the screen link (*Open the screen*, *Copy link*) inside the menu, for every game | Any round can be watched on a screen. |
+| Result, lobby bar | Players, *Invite players* and *Lobby settings* buttons | The players' faces and count, without the two buttons | Those belong to the lobby; *Back to the lobby* is one tap away. |
+| Result, leader's foot | *Back to the lobby* | *Back to the lobby* and *Play again* | Play again (same game, new values) was already there and stays. |
+| Result, a player who did not play | *left the round*, no points | *No result*; a seated player who played 0 taps shows *0 taps* and +0 | The round knows who played, not why someone did not. |
+| Which games | Tap race | Games with one result per player played alone; team rounds, duels and games with a reveal of their own (the dots, the coin, Hangman's word) keep their own result | Their result shows more than a number. |
