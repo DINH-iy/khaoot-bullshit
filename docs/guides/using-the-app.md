@@ -80,6 +80,8 @@ Each file has its own download button (a drawing downloads as a PNG). **Download
 
 **Open test bench ↗** (Shared screen & invite) shows the host screen with virtual phones beside it (the host screen is the host's own, in the app's colours, from the lobby on), each its own player (past four the phones scroll; each has landscape and reload buttons). *Real phones too* lets real players join. In a practice room, or a room of only bench phones, the bench moves through the game: previous and next question or any question from its list (Shift + ← / →, G then Q), or a scene in the host's running order; a question played again replaces its earlier points.
 
+**Minigame tryout** (Host menu → Minigame Tryout) is the test bench for stock minigames. Its strip under the bar: **Minigame** (every minigame and 8-ball pool), for 8-ball **Balls** (*Arcade*, *Real*, *Slow* or *Custom*), **Start** (left, right or random) and ⚙ *More 8-ball options* (custom ball values, the starting line, a match time for two phones); what is on now; **Replay** (the same game again) and **Play selected** (**Free play** for 8-ball on one phone: just you at the table). The big frame shows the **Shared screen** (what a TV shows) or, with the switch above it, the **Host screen** (remembered in this browser). While the shared screen shows, the host's step a round waits for (*Start the round*, *Start with these teams*) is in the strip; a round ends when its time is up and shows its results by itself.
+
 ## 3. On the phones
 
 - **The dock** is always at the bottom: in the lobby **More · Scores · React · Chat · Sounds**, between rounds **Menu · Scores · React · Chat · Break n/m**, and while the round needs the player only **Menu · React · Break**.
@@ -297,7 +299,7 @@ Phones and screens keep a short log (taps, requests and room commands with their
 
 | What you want to do | Where to go |
 | --- | --- |
-| Quickly play or replay a stock minigame, or practise 8-ball | **Host menu → Minigame Tryout**: the test bench with virtual phones, **Play selected** or **Replay**; 8-ball has **Free play** on one phone. |
+| Quickly play or replay a stock minigame, or practise 8-ball | **Host menu → Minigame Tryout**: the test bench with virtual phones and the shared screen, **Play selected** or **Replay**; 8-ball has **Free play** on one phone. |
 | Test a draft with its own settings and flow | **Editor → Rehearse**: from the start, the selected scene, or the test bench. |
 | Check one scene while editing | **Scene editor → Try this scene** (T). |
 | Play with friends outside a hosted game | **Start page → Arcade**. |

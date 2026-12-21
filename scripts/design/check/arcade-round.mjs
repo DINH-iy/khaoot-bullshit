@@ -40,7 +40,6 @@ try {
   await tap(lead, 12);
   await lead.getByRole('button', { name: 'Leader', exact: true }).click();
   await lead.waitForTimeout(400);
-  if (process.env.DEBUG_MENU) console.log(await lead.evaluate(() => { const p = document.querySelector('.ar-leader .popover-panel'); const b = document.querySelector('.ar-leader .popover-button'); let n = p, chain = []; while (n) { const cs = getComputedStyle(n); if (cs.overflow !== 'visible' || cs.zIndex !== 'auto' || cs.transform !== 'none' || cs.contain !== 'none') chain.push(`${n.className}|${cs.overflow}|z${cs.zIndex}|${cs.transform}|${cs.contain}`); n = n.parentElement; } return JSON.stringify({ expanded: b?.getAttribute('aria-expanded'), rect: p?.getBoundingClientRect(), chain }); }));
   await lead.screenshot({ path: join(work, 'app-Arc_round.png') }); shots.Arc_round = 'app-Arc_round.png';
   await lead.keyboard.press('Escape');
   await Promise.all(all.map((page, index) => tap(page, index ? taps[index] : taps[0] - 12)));

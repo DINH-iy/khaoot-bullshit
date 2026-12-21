@@ -20,8 +20,9 @@
 /* The chosen report. */
 .fb-read { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
 .admin-page .fb-back { display: none; align-self: flex-start; align-items: center; gap: 4px; min-height: 0; margin: 0; padding: 4px 6px 4px 2px; border: 0; border-radius: 6px; background: transparent; color: var(--ui-muted); font: 600 .8125rem/1 var(--ui-font); cursor: pointer; box-shadow: none; }
-.admin-page .fb-title { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: 700 .9375rem/1.35 var(--ui-font); }
+.admin-page .fb-title { display: flex; align-items: flex-start; gap: 8px; min-width: 0; margin: 0; font: 700 .9375rem/1.35 var(--ui-font); overflow-wrap: anywhere; }
 .fb-title .fb-kind { margin-top: -1px; }
+.fb-title > span:last-child { min-width: 0; }
 .fb-meta { margin: -8px 0 0; }
 .fb-details { margin: 0; font-size: .875rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin-page .fb-attachment { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 150px; margin: 0; padding: 0; border: 0; border-radius: 10px; box-shadow: none;
@@ -51,7 +52,8 @@
 /* Narrower: the report under the list; a phone: the list or the report, one at a time. */
 @media (max-width: 1180px) { .fb-grid { grid-template-columns: minmax(0, 1fr) 420px; } }
 @media (max-width: 900px) {
-  .fb-grid { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  /* minmax(0, …): a long title in the list never makes the page wider than the window. */
+  .fb-grid { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
   .fb-list, .fb-detail { overflow: visible; }
   .fb-grid:not(.reading) .fb-detail, .fb-grid.reading .fb-list { display: none; }
   .admin-page .fb-back { display: inline-flex; }

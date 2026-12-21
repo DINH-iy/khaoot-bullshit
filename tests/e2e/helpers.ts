@@ -125,9 +125,11 @@ export async function openRoomFor(page: Page, title: string) {
 }
 
 /** Minigame Tryout: in the owner bar's p. menu on the host page. */
-export async function openTryout(page: Page) {
+/** `frame`: what the big frame shows. A tryout opens on the shared screen; most tests drive the host screen. */
+export async function openTryout(page: Page, frame: 'host' | 'screen' = 'host') {
   await page.getByRole('button', { name: 'Menu: go to another part of party' }).first().click();
   await page.getByRole('menuitem', { name: 'Minigame Tryout', exact: true }).click();
+  if (frame === 'host') await page.getByRole('radiogroup', { name: 'Show in the big frame' }).getByRole('radio', { name: 'Host screen' }).click();
 }
 
 /** Your own games to manage (new, import, publish…): Games in the owner bar (#my-games); editors land there directly. */

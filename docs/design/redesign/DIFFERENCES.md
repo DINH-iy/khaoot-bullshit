@@ -717,3 +717,18 @@ Compared with `scripts/design/check/arcade-round.mjs` (six phones play Tap race 
 | Result, leader's foot | *Back to the lobby* | *Back to the lobby* and *Play again* | Play again (same game, new values) was already there and stays. |
 | Result, a player who did not play | *left the round*, no points | *No result*; a seated player who played 0 taps shows *0 taps* and +0 | The round knows who played, not why someone did not. |
 | Which games | Tap race | Games with one result per player played alone; team rounds, duels and games with a reveal of their own (the dots, the coin, Hangman's word) keep their own result | Their result shows more than a number. |
+
+## 30 Minigame tryout (8.5)
+
+Compared with `scripts/design/check/tryout.mjs` (a tryout on the check copy as its owner: Tap race on 4 phones, 8-ball free play on 1).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Big frame | The shared screen | The shared screen, with a *Shared screen* \| *Host screen* switch above it (remembered) | Owner's choice (21 Dec): the host screen's tools (scores, time, Close answers) stay one click away. |
+| Strip, host's step | — | The step a round waits for (*Start the round*, *Start with these teams*) next to Replay, while the shared screen shows | A tryout round still waits for the host to start it; the TV has no buttons. |
+| Balls | Arcade, Real, Slow | Also *Custom* | 8-ball's own custom ball values stay; they are set under ⚙ *More 8-ball options*. |
+| Start | *Racked* | *Left*, *Right* or *Random* (the side the break is from) | The app's 8-ball start is a side and a starting line; there is no other kind of start. |
+| ⚙ More 8-ball options | — | Custom ball values, the starting line and a match time (two phones) | Options the tryout already had, kept out of the strip. |
+| Two phones, 8-ball | — | *Free play* next to *Play selected* | Free play on one of two phones was there before. |
+| Phone model | *iPhone 15 · 393 × 852* | *iPhone 16 / 15 · 393 × 852* | The app's model list. |
+| Shared screen, 8-ball | The pool TV board (players, the room's picks) | 8-ball's own shared screen; its bottom row is cut off in the 16:9 frame | The duel's shared screen belongs to 5.5 (open point). |

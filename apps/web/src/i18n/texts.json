@@ -41547,6 +41547,105 @@
       "de": "Hoch",
       "ro": "Sus"
     },
+    "tryout.balls": {
+      "en": "Balls"
+    },
+    "tryout.ballsArcade": {
+      "en": "Arcade"
+    },
+    "tryout.ballsCustom": {
+      "en": "Custom"
+    },
+    "tryout.ballsReal": {
+      "en": "Real"
+    },
+    "tryout.ballsSlow": {
+      "en": "Slow"
+    },
+    "tryout.choose": {
+      "en": "Choose a minigame and press Play."
+    },
+    "tryout.clear": {
+      "en": "Clear pending action"
+    },
+    "tryout.closed": {
+      "en": "This rehearsal has closed."
+    },
+    "tryout.connecting": {
+      "en": "Connecting to the rehearsal…"
+    },
+    "tryout.current": {
+      "en": "Current round: {game}"
+    },
+    "tryout.frameSwitch": {
+      "en": "Show in the big frame"
+    },
+    "tryout.freePlay": {
+      "en": "Free play"
+    },
+    "tryout.groupDuels": {
+      "en": "Head-to-head"
+    },
+    "tryout.groupMinigames": {
+      "en": "Minigames"
+    },
+    "tryout.hint": {
+      "en": "Pick any minigame, press Play. Each phone is its own player; Replay runs the same game again."
+    },
+    "tryout.hostShort": {
+      "en": "Host screen"
+    },
+    "tryout.matchTime": {
+      "en": "Match time (seconds)"
+    },
+    "tryout.minigame": {
+      "en": "Minigame"
+    },
+    "tryout.onePhone": {
+      "en": "One phone: free play, just you at the table."
+    },
+    "tryout.opening": {
+      "en": "Opening round…"
+    },
+    "tryout.playSelected": {
+      "en": "Play selected"
+    },
+    "tryout.poolOptions": {
+      "en": "More 8-ball options"
+    },
+    "tryout.region": {
+      "en": "Minigame tryout"
+    },
+    "tryout.replay": {
+      "en": "Replay"
+    },
+    "tryout.retry": {
+      "en": "Retry"
+    },
+    "tryout.screen": {
+      "en": "Shared screen"
+    },
+    "tryout.screenShort": {
+      "en": "Shared screen"
+    },
+    "tryout.screenSub": {
+      "en": "what the TV shows"
+    },
+    "tryout.start": {
+      "en": "Start"
+    },
+    "tryout.title": {
+      "en": "Minigame tryout"
+    },
+    "tryout.unlimited": {
+      "en": "Unlimited"
+    },
+    "tryout.waitingMore": {
+      "en": "Waiting for {count} more players…"
+    },
+    "tryout.waitingOne": {
+      "en": "Waiting for 1 more player…"
+    },
     "tv-lobby.enter": {
       "en": "and enter",
       "nl": "and enter",

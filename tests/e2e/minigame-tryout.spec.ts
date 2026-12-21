@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { MINIGAME_KEYS, SAMPLE_GRAPH_QUESTION, TRYOUT_GAME_KEYS } from '@party/contracts';
-import { openHostFold, dashedCode, openRoomFor, openTryout, startMinigame } from './helpers.js';
+import { chooseOption, openHostFold, dashedCode, openRoomFor, openTryout, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -29,13 +29,15 @@ test('Tryout switches and replays minigames without rejoining the phones or repl
   const picker = panel.getByRole('combobox', { name: 'Minigame' });
   const play = panel.getByRole('button', { name: 'Play selected' });
   const replay = panel.getByRole('button', { name: 'Replay' });
-  await expect(picker.getByRole('option')).toHaveCount(TRYOUT_GAME_KEYS.length);
+  await picker.click();
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(TRYOUT_GAME_KEYS.length);
+  await picker.press('Escape');
   const host = page.frameLocator('iframe[title="Host screen"]');
   const phone = page.frameLocator('iframe[title="Phone of Player 1"]');
   const phoneFrame = page.locator('iframe[title="Phone of Player 1"]');
   const joinedUrl = await phoneFrame.getAttribute('src');
 
-  await picker.selectOption('heads-or-tails');
+  await chooseOption(picker, 'heads-or-tails');
   await play.click();
   await startMinigame(host);
   // The guess can change until the flip, so the phone keeps the coins, Heads marked.
@@ -46,7 +48,7 @@ test('Tryout switches and replays minigames without rejoining the phones or repl
   await startMinigame(host);
   await expect(phone.getByRole('button', { name: 'Heads', exact: true })).toBeEnabled();
 
-  await picker.selectOption('relay-drawing');
+  await chooseOption(picker, 'relay-drawing');
   await play.click();
   await expect(host.getByRole('button', { name: /start.*teams/i })).toBeVisible();
   await expect(phoneFrame).toHaveAttribute('src', joinedUrl!);
@@ -76,6 +78,48 @@ test('the Host menu bar can open a tryout bench directly', async ({ page, baseUR
   await expect(page.getByRole('button', { name: `Return to room ${dashedCode(code)}` })).toBeVisible();
 });
 
+test('a tryout shows the shared screen (boards Tryout_tap, Tryout_pool): the strip starts the round, which shows its results by itself', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await page.evaluate(() => localStorage.setItem('party_bench_phones', '1'));
+  await openTryout(page, 'screen');
+  await expect(page.getByRole('heading', { name: 'Minigame tryout', level: 1 })).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Minigame tryout' });
+  const screen = page.frameLocator('iframe[title="Shared screen"]');
+  const phone = page.frameLocator('iframe[title="Phone of Player 1"]');
+  await expect(page.locator('iframe[title="Host screen"]')).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).include('.bench-tryout').analyze()).violations).toEqual([]);
+
+  await chooseOption(panel.getByRole('combobox', { name: 'Minigame' }), 'tap-race');
+  await panel.getByRole('button', { name: 'Play selected' }).click();
+  await expect(panel.getByText('Current round: Tap race')).toBeVisible();
+  // The host's step waits in the strip while the frame shows the TV.
+  await panel.getByRole('button', { name: 'Start the round' }).click();
+  await expect(panel.getByRole('button', { name: 'Start the round' })).toHaveCount(0);
+  await expect(screen.getByText('Minigame · Tap race').first()).toBeVisible();
+  const pad = phone.locator('.mg-tap-race .mg-pad').first();
+  await expect(pad).toBeVisible({ timeout: 15_000 });
+  for (let tap = 0; tap < 5; tap++) await pad.click();
+  // Time is up: the round closes and reveals by itself (no Close answers in a tryout).
+  await expect(phone.locator('.mg-personal-result')).toBeVisible({ timeout: 30_000 });
+
+  // 8-ball on one phone is free play; the balls and the start are in the strip.
+  await chooseOption(panel.getByRole('combobox', { name: 'Minigame' }), 'eight-ball');
+  await expect(panel.getByText('One phone: free play, just you at the table.')).toBeVisible();
+  await expect(panel.getByRole('radio', { name: 'Arcade' })).toHaveAttribute('aria-checked', 'true');
+  await panel.getByRole('radio', { name: 'Real' }).click();
+  await panel.getByRole('button', { name: 'Free play' }).click();
+  await expect(screen.getByRole('img', { name: 'Pool table' })).toBeVisible();
+
+  // The switch brings the host screen back, and the bench remembers it.
+  await page.getByRole('radiogroup', { name: 'Show in the big frame' }).getByRole('radio', { name: 'Host screen' }).click();
+  await expect(page.frameLocator('iframe[title="Host screen"]').getByRole('img', { name: 'Pool table' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('iframe[title="Host screen"]')).toBeVisible();
+});
+
 test('every hosted minigame opens and reveals a compact phone result in the bench', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
   test.setTimeout(120_000);
@@ -102,16 +146,19 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     underMenu: Math.max(0, Math.ceil(node.getBoundingClientRect().bottom - document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top)),
   });
   for (const game of MINIGAME_KEYS) {
-    const name = await picker.locator(`option[value="${game}"]`).textContent();
+    await picker.click();
+    // The option's text, without the ✓ the chosen one has.
+    const name = (await page.getByRole('listbox').locator(`[role=option][data-value="${game}"]`).textContent())!.replace('✓', '').trim();
+    await picker.press('Escape');
     const selected = panel.getByText(`Current round: ${name}`, { exact: true });
     const stale = panel.getByRole('status').filter({ hasText: 'The room changed just before your action arrived' });
     const play = panel.getByRole('button', { name: 'Play selected' });
-    await picker.selectOption(game);
+    await chooseOption(picker, game);
     await play.click();
     // The embedded host and the outer picker receive the reveal update separately.
     await expect(selected.or(stale).first()).toBeVisible();
     if (!await selected.isVisible()) {
-      await picker.selectOption(game);
+      await chooseOption(picker, game);
       await play.click();
     }
     await expect(selected).toBeVisible();
@@ -152,7 +199,7 @@ test('8-ball pool starts at the table and can be rotated and replayed in place',
   const host = page.frameLocator('iframe[title="Host screen"]');
   const first = page.frameLocator('iframe[title="Phone of Player 1"]');
   const second = page.frameLocator('iframe[title="Phone of Player 2"]');
-  await picker.selectOption('eight-ball');
+  await chooseOption(picker, 'eight-ball');
   await play.click();
   await expect(panel.getByText('Current round: 8-ball pool')).toBeVisible();
   const table = (frame: typeof host) => frame.getByRole('img', { name: 'Pool table' });
@@ -183,8 +230,10 @@ test('8-ball free play lets one phone shoot for both sides in landscape', async 
   await page.evaluate(() => localStorage.setItem('party_bench_phones', '1'));
   await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
-  await panel.getByRole('combobox', { name: 'Minigame' }).selectOption('eight-ball');
-  await panel.getByRole('combobox', { name: 'Ball behavior' }).selectOption('custom');
+  await chooseOption(panel.getByRole('combobox', { name: 'Minigame' }), 'eight-ball');
+  // The balls are picked in the strip; a custom ball's values are under More 8-ball options.
+  await panel.getByRole('radio', { name: 'Custom' }).click();
+  await panel.getByRole('button', { name: 'More 8-ball options' }).click();
   const resistance = panel.getByRole('spinbutton', { name: 'Rolling resistance' });
   await resistance.fill('0.025');
   await resistance.press('Tab');
@@ -224,7 +273,7 @@ test('8-ball free play lets one phone shoot for both sides in landscape', async 
   await expect(hostTable).toHaveAttribute('data-shot', '0');
   await expect(phone.getByRole('button', { name: 'Shoot', exact: true })).toBeEnabled();
   await expect(phone.getByRole('button', { name: 'Aim assist' })).toHaveAttribute('aria-pressed', 'false');
-  await panel.getByLabel('Starting side').selectOption('right');
+  await chooseOption(panel.getByRole('combobox', { name: 'Starting side' }), 'right');
   await panel.getByRole('button', { name: 'Replay' }).click();
   await expect(phone.getByRole('slider', { name: 'Aim' })).toHaveAttribute('aria-valuenow', '180');
 });
@@ -235,7 +284,7 @@ test('Galgje: the phone guesses letters of a hidden word; the host screen sees o
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
-  await panel.getByRole('combobox', { name: 'Minigame' }).selectOption('hangman');
+  await chooseOption(panel.getByRole('combobox', { name: 'Minigame' }), 'hangman');
   await panel.getByRole('button', { name: 'Play selected' }).click();
   const phone = page.frameLocator('iframe[title="Phone of Player 1"]');
   const host = page.frameLocator('iframe[title="Host screen"]');
@@ -271,7 +320,7 @@ test('Undercover: three phones each see their own word, give clues in turn and v
   // The third phone joins by itself before the game is dealt.
   await expect(page.frameLocator('iframe[title="Host screen"]').getByText('3 players', { exact: false }).first()).toBeVisible({ timeout: 15_000 }).catch(() => page.waitForTimeout(3000));
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
-  await panel.getByRole('combobox', { name: 'Minigame' }).selectOption('undercover');
+  await chooseOption(panel.getByRole('combobox', { name: 'Minigame' }), 'undercover');
   await panel.getByRole('button', { name: 'Play selected' }).click();
   const phones = [1, 2, 3].map(number => page.frameLocator(`iframe[title="Phone of Player ${number}"]`));
   const host = page.frameLocator('iframe[title="Host screen"]');

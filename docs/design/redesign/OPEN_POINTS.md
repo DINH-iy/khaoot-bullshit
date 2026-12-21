@@ -103,7 +103,9 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 - The leader's big round buttons (*Start (2 of 3 ready)*, *Show the results*, *Play again*, the wait line on games that keep their own result) are still written in arcade-round.tsx, in English. The leader menu and the result page use texts.json.
 - A Play alone lobby stays open (locked, unlisted) for 15 quiet minutes like any lobby and counts toward the 40 open lobbies.
 
-**Not started**: 8.5 tryout bar.
+**Minigame tryout (8.5, built 22 Dec)**
+- 8-ball's shared screen does not fit a 16:9 frame (1440 × 810): its bottom row (Side A, Side B) is cut off. Seen in the tryout; the editor's game preview uses the same size.
+- The bench's own texts (Test bench, Host screen, Back to host menu…) are still written in test-bench.tsx, in English; the tryout's strip and frame use texts.json.
 
 **Owner's review of 13 December 2026** (screenshots in the chat)
 - Music tab: *Play now* only while the game playlist plays (during a scene's own song the playlist waits for it).
