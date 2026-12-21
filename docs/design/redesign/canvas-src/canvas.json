@@ -2,33 +2,6 @@
  "v": 3,
  "attachments": {},
  "boards": {
-  "TM_final.dc.html": {
-   "h": 936,
-   "is_interactive": true,
-   "page": "teams",
-   "title": "3 · Final teams · shared screen, phones, host",
-   "w": 3780,
-   "x": 0,
-   "y": 3118
-  },
-  "TM_make.dc.html": {
-   "h": 1862,
-   "is_interactive": true,
-   "page": "teams",
-   "title": "1 · Make teams: players pick, drawn teams, captain vote · shared screen, phones, host",
-   "w": 4400,
-   "x": 0,
-   "y": 0
-  },
-  "TM_setup.dc.html": {
-   "h": 936,
-   "is_interactive": true,
-   "page": "teams",
-   "title": "2 · Set up: name, colour, captain, celebration · shared screen, phones, host",
-   "w": 3780,
-   "x": 0,
-   "y": 2022
-  },
   "Arc_best.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -3880,21 +3853,12 @@
    "page": "music",
    "is_interactive": true
   },
-  "MU_picker.dc.html": {
+  "MU_library.dc.html": {
    "x": 0,
    "y": 4304,
    "w": 6310,
-   "h": 936,
-   "title": "4 · Library picker (Add a track, From the library…) · desktop + phone",
-   "page": "music",
-   "is_interactive": true
-  },
-  "MU_library.dc.html": {
-   "x": 0,
-   "y": 5400,
-   "w": 4830,
-   "h": 936,
-   "title": "5 · Media library · desktop + phone",
+   "h": 1992,
+   "title": "4–5 · Media library and the library picker · desktop + phone",
    "page": "music",
    "is_interactive": true
   },
@@ -4051,57 +4015,21 @@
    "page": "steps",
    "is_interactive": true
   },
-  "GD_home.dc.html": {
+  "GD_topic.dc.html": {
    "x": 0,
    "y": 0,
-   "w": 1440,
+   "w": 4400,
    "h": 936,
-   "title": "Help · Guides home: chapters on the left, search and chapter cards",
-   "page": "guides",
-   "is_interactive": true
-  },
-  "GD_topic.dc.html": {
-   "x": 1540,
-   "y": 0,
-   "w": 1440,
-   "h": 936,
-   "title": "Help · Guides · a topic: Give a scene its own song",
+   "title": "Help · Guides: home, a topic, dark",
    "page": "guides",
    "is_interactive": true
   },
   "GD_show.dc.html": {
    "x": 0,
-   "y": 1060,
-   "w": 2920,
-   "h": 936,
-   "title": "Show me: the target pulses, the rest is dimmed (panel card · top bar)",
-   "page": "guides",
-   "is_interactive": true
-  },
-  "GD_topicDark.dc.html": {
-   "x": 3080,
-   "y": 0,
-   "w": 1440,
-   "h": 936,
-   "title": "Dark · Help · Guides · the same topic",
-   "page": "guides",
-   "is_interactive": true
-  },
-  "GD_phone.dc.html": {
-   "x": 3080,
-   "y": 1060,
-   "w": 1680,
-   "h": 880,
-   "title": "Phone · Help sheet: Guides list → topic → Show me",
-   "page": "guides",
-   "is_interactive": true
-  },
-  "GD_pics.dc.html": {
-   "x": 0,
-   "y": 2100,
+   "y": 1100,
    "w": 3880,
-   "h": 676,
-   "title": "Guide pictures · light and dark",
+   "h": 2692,
+   "title": "Show me on desktop and phone, Guides on the phone, and the guide pictures",
    "page": "guides",
    "is_interactive": true
   },
@@ -4139,6 +4067,42 @@
    "h": 936,
    "title": "Fonts · the look’s two fonts, then headings, body text and small text",
    "page": "look",
+   "is_interactive": true
+  },
+  "TM_make.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 4400,
+   "h": 1862,
+   "title": "1 · Make teams: players pick, drawn teams, captain vote · shared screen, phones, host",
+   "page": "teams",
+   "is_interactive": true
+  },
+  "TM_setup.dc.html": {
+   "x": 0,
+   "y": 2022,
+   "w": 3780,
+   "h": 936,
+   "title": "2 · Set up: name, colour, captain, celebration · shared screen, phones, host",
+   "page": "teams",
+   "is_interactive": true
+  },
+  "TM_final.dc.html": {
+   "x": 0,
+   "y": 3118,
+   "w": 3780,
+   "h": 936,
+   "title": "3 · Final teams · shared screen, phones, host",
+   "page": "teams",
+   "is_interactive": true
+  },
+  "HT_tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 4400,
+   "h": 2912,
+   "title": "Host room · the round’s own tools in a Round tab (judging, categories, photos, answers, checks, duel)",
+   "page": "hosttools",
    "is_interactive": true
   }
  },
@@ -4241,7 +4205,11 @@
   "gdTitle",
   "gdNote",
   "srNote",
-  "fontsNote"
+  "fontsNote",
+  "tmTitle",
+  "tmNote",
+  "htTitle",
+  "htNote"
  ],
  "notes": {
   "addsTitle": {
@@ -5215,8 +5183,8 @@
    "page": "guides"
   },
   "gdNote": {
-   "x": 4920,
-   "y": 2100,
+   "x": 3080,
+   "y": 1100,
    "w": 760,
    "fill": "yellow",
    "page": "guides",
@@ -5237,6 +5205,38 @@
    "fill": "yellow",
    "page": "look",
    "text": "FONTS SECTION (LookFonts, used on desktop and phone)\n• The look’s fonts: two pickers, Titles and Body, each showing “Aa” in that font. The list grows from the picker, shows a sample per font, and ends with Upload a font… / Google Fonts link… (added fonts are marked).\n• Kinds of text: Headings, Body text, Small text as cards. Each card shows a live sample on the look’s background and a one-line summary (font · size · weight · colour). Only one card is open at a time.\n• Open card: Font (“the look’s title/body font” or a fixed one), Size as a − 100% + stepper, Weight as Regular / Bold / Heavy, Colour as the look’s swatches (the first one follows the look and shows a link mark) plus any colour and the hex, In capitals for headings, and Back to the look. A changed kind gets a “Changed” chip.\n• While a card is open, the stage outlines the text it changes, with a small label.\n• Replaces the old font grids, the overall text size slider and the separate Add a font box."
+  },
+  "tmTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "39 · Pick teams · Make teams › Set up › Final teams (on every screen)",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "teams"
+  },
+  "tmNote": {
+   "x": 4560,
+   "y": 0,
+   "w": 760,
+   "fill": "yellow",
+   "page": "teams",
+   "text": "HOW IT FITS THE APP (Pick teams scene, three steps)\n1 MAKE TEAMS: the teams are drawn (random / by skill), made by the host (drag a player, or click one then a team; “Put Fleur here”), or players pick on their phones (big tiles in the team colour, full teams dim). Unplaced players wait in “Not in a team (sits out unless placed)”. Captains: assigned, or elected: each team votes on its phones and the shared screen shows who leads; the host can still make someone captain.\n2 SET UP (skipped when the scene lets teams choose nothing): each team picks its name and colour (the captain when it has one, else anyone in it). Colours another team has are locked. Everyone can pick the team’s celebration: emoji, cheer, a soundboard sound or its own sound. The shared screen shows each team live, with Ready or “… is choosing”. The host can rename or recolour any team and “Name the rest for them”.\n3 FINAL TEAMS: the teams as they are on every screen; each phone shows “You’re in …” with its team and captain, and whether the captain answers. The host starts the next scene.\n• The three steps show as a small stepper on the shared screen, the phone head (“Set up · 2 of 3”) and the host bar, the same as Make teams › Set up › Final teams in the editor.\n• Game look on the shared screen and phones; app colours for the host. Text on a team colour uses dark or white ink, whichever reads."
+  },
+  "htTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "40 · Host round tools · everything a round asks of the host, in one place",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "hosttools"
+  },
+  "htNote": {
+   "x": 4560,
+   "y": 0,
+   "w": 780,
+   "fill": "yellow",
+   "page": "hosttools",
+   "text": "ONE PLACE FOR THE ROUND’S OWN TOOLS\n• The host room’s right column gets a first tab, Round, with a dot while the round needs the host. It opens by itself when a round has a tool (judging, categories, photos, answers, answer checks, duel) and steps back to Scores when the round is done. Today these panels sit under the screen and push the controls down.\n• Every tool has the same head: icon, name, progress (“4 of 9 judged”, “3 of 8 shown”) and a thin progress bar, then the rows, then a footer with one quiet action.\n• Judging: one row per player or team. Judged rows show what they got (“+10 · 1st”); the row being judged opens with the place chips (1st · 10, 2nd · 6, 3rd · 3), the points field and Give. Categories: a chip per category on each row, tap to give, tap again to take back; the legend shows which are given.\n• Photos / drawings / uploads one by one: the shown item is a card (by whom, Name on screen, Skip, Hide from the room, points when the round gives them); all items as numbered tiles below (✓ shown, ring = on screen, dimmed = skipped; click a tile to jump). ← → and the 4 of 9 control in the toolbar move through them; the big button says Next photo.\n• Writing answers: the list with Show, Name and Skip / Bring back per answer; the one on screen is outlined.\n• Check the answers: All / Wrong / Right filter; Count as correct, Not correct, and Undo on what you overruled.\n• Duel: the pair with Change the pair, two big “… wins” buttons, the bets so far, It’s a tie.\n• Phone host: the same tools in a sheet under the small screen, bigger targets (− 8 + and Give), the big button pinned at the bottom.\nFUNCTIONAL CHANGES: judgments can be changed until the reveal (today final; the scoreboard correction stays for later); “Give the rest 0”; clicking a photo tile jumps to it; Hide from the room for a photo."
   }
  },
  "order": [
@@ -5704,7 +5704,6 @@
   "MU_page.dc.html",
   "MU_scene.dc.html",
   "MU_mixer.dc.html",
-  "MU_picker.dc.html",
   "MU_library.dc.html",
   "ST_parts.dc.html",
   "ST_before.dc.html",
@@ -5723,16 +5722,16 @@
   "NM_row10.dc.html",
   "NM_row11.dc.html",
   "ST_editor.dc.html",
-  "GD_home.dc.html",
   "GD_topic.dc.html",
   "GD_show.dc.html",
-  "GD_topicDark.dc.html",
-  "GD_phone.dc.html",
-  "GD_pics.dc.html",
   "SceneBarBoard.dc.html",
   "SceneRoadmap.dc.html",
   "SceneBarOverflow.dc.html",
-  "LookDesktopFonts.dc.html"
+  "LookDesktopFonts.dc.html",
+  "TM_make.dc.html",
+  "TM_setup.dc.html",
+  "TM_final.dc.html",
+  "HT_tools.dc.html"
  ],
  "pages": [
   {
@@ -5886,6 +5885,14 @@
   {
    "id": "guides",
    "name": "38 Guides (in-app manual)"
+  },
+  {
+   "id": "teams",
+   "name": "39 Pick teams"
+  },
+  {
+   "id": "hosttools",
+   "name": "40 Host round tools"
   }
  ],
  "title": "Party game redesign"

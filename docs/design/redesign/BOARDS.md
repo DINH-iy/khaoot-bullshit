@@ -135,7 +135,6 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Colours · contrast check warns (Bright & playful) | 1440×900 | [LookDesktopColours.jpg](boards/04-look-feel/LookDesktopColours.jpg) | [LookDesktopColours.dc.html](canvas-src/LookDesktopColours.dc.html) |
 | Shapes & background · phone preview (Neon night) | 1440×900 | [LookDesktopNeon.jpg](boards/04-look-feel/LookDesktopNeon.jpg) | [LookDesktopNeon.dc.html](canvas-src/LookDesktopNeon.dc.html) |
 | Timer & sliders (Retro arcade) | 1440×900 | [LookDesktopTimer.jpg](boards/04-look-feel/LookDesktopTimer.jpg) | [LookDesktopTimer.dc.html](canvas-src/LookDesktopTimer.dc.html) |
-| Fonts · the look’s two fonts, then headings, body text and small text | 4890×936 | [LookDesktopFonts.jpg](boards/04-look-feel/LookDesktopFonts.jpg) | [LookDesktopFonts.dc.html](canvas-src/LookDesktopFonts.dc.html) |
 | Dark · Answer marks · results moment (Ocean) | 1440×900 | [LookDesktopMarks.jpg](boards/04-look-feel/LookDesktopMarks.jpg) | [LookDesktopMarks.dc.html](canvas-src/LookDesktopMarks.dc.html) |
 | Texts · own words per moment (Pub quiz) | 1440×900 | [LookDesktopTexts.jpg](boards/04-look-feel/LookDesktopTexts.jpg) | [LookDesktopTexts.dc.html](canvas-src/LookDesktopTexts.dc.html) |
 | Dark · Animations · only this scene (Space) | 1440×900 | [LookDesktopMotion.jpg](boards/04-look-feel/LookDesktopMotion.jpg) | [LookDesktopMotion.dc.html](canvas-src/LookDesktopMotion.dc.html) |
@@ -144,6 +143,7 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Phone · dark · Styles | 390×844 | [LookPhoneStyle.jpg](boards/04-look-feel/LookPhoneStyle.jpg) | [LookPhoneStyle.dc.html](canvas-src/LookPhoneStyle.dc.html) |
 | + Save this look as a style → name it, then it shows under Yours | 1440×900 | [LookDesktopSaveStyle.jpg](boards/04-look-feel/LookDesktopSaveStyle.jpg) | [LookDesktopSaveStyle.dc.html](canvas-src/LookDesktopSaveStyle.dc.html) |
 | + answer colour → a 5th colour, selected for picking | 1440×900 | [LookDesktopAddColour.jpg](boards/04-look-feel/LookDesktopAddColour.jpg) | [LookDesktopAddColour.dc.html](canvas-src/LookDesktopAddColour.dc.html) |
+| Fonts · the look’s two fonts, then headings, body text and small text | 4890×936 | [LookDesktopFonts.jpg](boards/04-look-feel/LookDesktopFonts.jpg) | [LookDesktopFonts.dc.html](canvas-src/LookDesktopFonts.dc.html) |
 
 ## 05 Editor dialogs
 
@@ -655,8 +655,7 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | 1 · Music & sounds (editor menu) · desktop + phone | 7170×936 | [MU_page.jpg](boards/36-music-sounds/MU_page.jpg) | [MU_page.dc.html](canvas-src/MU_page.dc.html) |
 | 2 · Scene’s Music tab (side panel) · desktop + phone | 3220×936 | [MU_scene.jpg](boards/36-music-sounds/MU_scene.jpg) | [MU_scene.dc.html](canvas-src/MU_scene.dc.html) |
 | 3 · Mixer (editor and host room) · desktop + phone | 7790×936 | [MU_mixer.jpg](boards/36-music-sounds/MU_mixer.jpg) | [MU_mixer.dc.html](canvas-src/MU_mixer.dc.html) |
-| 4 · Library picker (Add a track, From the library…) · desktop + phone | 6310×936 | [MU_picker.jpg](boards/36-music-sounds/MU_picker.jpg) | [MU_picker.dc.html](canvas-src/MU_picker.dc.html) |
-| 5 · Media library · desktop + phone | 4830×936 | [MU_library.jpg](boards/36-music-sounds/MU_library.jpg) | [MU_library.dc.html](canvas-src/MU_library.dc.html) |
+| 4–5 · Media library and the library picker · desktop + phone | 6310×1992 | [MU_library.jpg](boards/36-music-sounds/MU_library.jpg) | [MU_library.dc.html](canvas-src/MU_library.dc.html) |
 
 ## 37 Before & after a scene
 
@@ -676,12 +675,8 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 
 | Board | Size | Image | Source |
 |---|---|---|---|
-| Help · Guides home: chapters on the left, search and chapter cards | 1440×936 | [GD_home.jpg](boards/38-guides-in-app-manual/GD_home.jpg) | [GD_home.dc.html](canvas-src/GD_home.dc.html) |
-| Help · Guides · a topic: Give a scene its own song | 1440×936 | [GD_topic.jpg](boards/38-guides-in-app-manual/GD_topic.jpg) | [GD_topic.dc.html](canvas-src/GD_topic.dc.html) |
-| Show me: the target pulses, the rest is dimmed (panel card · top bar) | 2920×936 | [GD_show.jpg](boards/38-guides-in-app-manual/GD_show.jpg) | [GD_show.dc.html](canvas-src/GD_show.dc.html) |
-| Dark · Help · Guides · the same topic | 1440×936 | [GD_topicDark.jpg](boards/38-guides-in-app-manual/GD_topicDark.jpg) | [GD_topicDark.dc.html](canvas-src/GD_topicDark.dc.html) |
-| Phone · Help sheet: Guides list → topic → Show me | 1680×880 | [GD_phone.jpg](boards/38-guides-in-app-manual/GD_phone.jpg) | [GD_phone.dc.html](canvas-src/GD_phone.dc.html) |
-| Guide pictures · light and dark | 3880×676 | [GD_pics.jpg](boards/38-guides-in-app-manual/GD_pics.jpg) | [GD_pics.dc.html](canvas-src/GD_pics.dc.html) |
+| Help · Guides: home, a topic, dark | 4400×936 | [GD_topic.jpg](boards/38-guides-in-app-manual/GD_topic.jpg) | [GD_topic.dc.html](canvas-src/GD_topic.dc.html) |
+| Show me on desktop and phone, Guides on the phone, and the guide pictures | 3880×2692 | [GD_show.jpg](boards/38-guides-in-app-manual/GD_show.jpg) | [GD_show.dc.html](canvas-src/GD_show.dc.html) |
 
 ## 39 Pick teams
 
@@ -691,4 +686,8 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | 2 · Set up: name, colour, captain, celebration · shared screen, phones, host | 3780×936 | [TM_setup.jpg](boards/39-pick-teams/TM_setup.jpg) | [TM_setup.dc.html](canvas-src/TM_setup.dc.html) |
 | 3 · Final teams · shared screen, phones, host | 3780×936 | [TM_final.jpg](boards/39-pick-teams/TM_final.jpg) | [TM_final.dc.html](canvas-src/TM_final.dc.html) |
 
-The three boards share their parts from [TeamsPick.dc.html](canvas-src/TeamsPick.dc.html).
+## 40 Host round tools
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| Host room · the round’s own tools in a Round tab (judging, categories, photos, answers, checks, duel) | 4400×2912 | [HT_tools.jpg](boards/40-host-round-tools/HT_tools.jpg) | [HT_tools.dc.html](canvas-src/HT_tools.dc.html) |
