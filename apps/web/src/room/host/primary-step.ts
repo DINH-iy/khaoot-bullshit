@@ -7,6 +7,7 @@ import { moreAboutCards } from '../about-player.js';
 import { moreLikelyCards } from '../most-likely.js';
 import { judgedAfterReveal, roundWinner } from '../celebration.js';
 import type { HostStep } from './host-room.js';
+import { manualCards, nextCardKey, stepCard } from '../result-cards.js';
 
 type Text<K extends string> = (key: K, values?: Record<string, string | number>) => string;
 export interface StepTexts {
@@ -66,11 +67,13 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
     : running && stage?.status === 'CLOSED' && !stage.revealed && !showOnly && !stage.revealAfterVote && stage.kind !== 'duel' && (stage.kind !== 'route' || stage.route?.decision) ? { kind: stage.kind === 'route' ? 'announce' : 'reveal', label: stage.kind === 'route' ? t('host.announce') : stage.minigame?.game === 'heads-or-tails' ? translate('coin', 'flipNow') : t('host.reveal'), run: () => command('stage.reveal', { stageRunId: stage.id }) }
     // Who wrote this?: after a revealed card, the next card (the scene goes on) until the last.
     : !state.tryout && running && stage?.status === 'CLOSED' && stage.revealed && (moreCards(stage) || moreAboutCards(stage) || moreLikelyCards(stage)) ? { kind: 'next', label: translate('who-wrote', 'nextCard'), run: () => command('stage.advance', { stageRunId: stage.id }) }
+    // Result cards one by one (page 40): the big button shows the next card the room may see (Next photo), then moves on.
+    : !state.tryout && running && stage?.status === 'CLOSED' && stage.revealed && !stage.step && manualCards(stage) && stepCard(stage, stage.resultCards!.index, 1) !== null ? { kind: 'next', label: translate('round-tools', nextCardKey(stage)), run: () => command('stage.nextResult', { stageRunId: stage.id, index: stepCard(stage, stage.resultCards!.index, 1)! }) }
     // A round judged after its reveal: once judged, its winners first (owner, 16 Dec 2026), then Next moves on.
     : !state.tryout && running && stage?.status === 'CLOSED' && stage.revealed && judgedAfterReveal(stage) && !stage.celebrate && !stage.step && roundWinner(stage)?.celebration ? { kind: 'next', label: translate('host-room', 'showWinner'), run: () => command('stage.celebrate', { stageRunId: stage.id }) }
     // Show answers one at a time: the next card first, then on to the next scene.
     : !state.tryout && running && stage?.status === 'ACTIVE' && nextAnswer(stage) !== null ? { kind: 'next', label: translate('answers-scene', 'nextAnswer'), run: () => command('answers.show', { stageRunId: stage.id, index: nextAnswer(stage)! }) }
-    : !state.tryout && running && stage && (stage.status === 'CLOSED' || (stage.status === 'ACTIVE' && showOnly)) && (stage.kind !== 'route' || stage.route?.decision) && (stage.kind !== 'duel' || stage.duel?.winnerId || (poolDuel && stage.revealed)) ? { kind: 'next', label: t('host.next'), run: () => command('stage.advance', { stageRunId: stage.id }) }
+    : !state.tryout && running && stage && (stage.status === 'CLOSED' || (stage.status === 'ACTIVE' && showOnly)) && (stage.kind !== 'route' || stage.route?.decision) && (stage.kind !== 'duel' || stage.duel?.winnerId || stage.duel?.tie || (poolDuel && stage.revealed)) ? { kind: 'next', label: t('host.next'), run: () => command('stage.advance', { stageRunId: stage.id }) }
     : null;
 }
 

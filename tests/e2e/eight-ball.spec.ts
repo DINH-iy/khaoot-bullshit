@@ -207,7 +207,8 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await expect(outgoing.getByRole('button', { name: 'Shoot' })).toBeInViewport({ ratio: 1 });
     await incoming.getByRole('button', { name: 'Give up', exact: true }).click();
     await incoming.getByRole('button', { name: 'Yes, give up' }).click();
-    await expect(outgoing.locator('.h2h-result')).toContainText('Ada');
+    // The challenge's end screen (page 24): Ada, who challenged, sees her win.
+    await expect(outgoing.locator('.h2h-end-title')).toHaveText('You win!');
     // The match is a page inside the challenges: back to the list, then close.
     for (const sheet of [outgoing, incoming]) {
       await sheet.getByRole('button', { name: 'All challenges', exact: true }).click();

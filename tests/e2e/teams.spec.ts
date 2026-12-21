@@ -121,10 +121,13 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await expect(oneVsRest).toContainText('1 of 1');
     await confirmTeams(host);
     await host.getByRole('button', { name: 'Close answers' }).click();
-    const judging = host.getByRole('group', { name: 'Judge teams' });
+    // The Round tab's judging tool (page 40): open Soloist's row, type the points, Give.
+    const judging = host.getByRole('region', { name: 'Give points' });
+    const soloist = judging.locator('.rt-row', { hasText: 'Soloist' });
+    await soloist.locator('.rt-row-who').click();
     await judging.getByLabel('Points for Soloist').fill('30');
-    await judging.getByRole('button', { name: 'Award' }).first().click();
-    await expect(judging).toContainText('Soloist · judged');
+    await soloist.getByRole('button', { name: 'Give', exact: true }).click();
+    await expect(soloist.locator('.rt-chip-ok')).toContainText('+30');
     await host.getByRole('button', { name: 'Reveal results' }).click();
 
     // Players pick new teams themselves.

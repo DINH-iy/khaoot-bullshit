@@ -1,0 +1,47 @@
+{
+ "ok": true,
+ "data": {
+  "lobbies": [
+   {
+    "id": "3f1c2a9e-7b4d-4e21-9a6f-1c2d3e4f5a61",
+    "title": "Friday arcade",
+    "locked": false,
+    "protected": false,
+    "players": 6,
+    "leaderName": "Mila",
+    "playing": "tap-race",
+    "member": false
+   },
+   {
+    "id": "8a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c52",
+    "title": "Pizza & chaos",
+    "locked": false,
+    "protected": false,
+    "players": 3,
+    "leaderName": "Joris",
+    "playing": null,
+    "member": true
+   },
+   {
+    "id": "c4d5e6f7-a8b9-4c0d-9e1f-2a3b4c5d6e73",
+    "title": "Pool hall",
+    "locked": false,
+    "protected": false,
+    "players": 2,
+    "leaderName": "Eva",
+    "playing": "eight-ball",
+    "member": false
+   },
+   {
+    "id": "e6f7a8b9-c0d1-4e2f-8a3b-4c5d6e7f8a94",
+    "title": "Office party",
+    "locked": true,
+    "protected": false,
+    "players": 14,
+    "leaderName": "Sanne",
+    "playing": null,
+    "member": false
+   }
+  ]
+ }
+}

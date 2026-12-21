@@ -1,11 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Server } from 'socket.io';
-import { BrickChallengeClearSchema, ChallengeListSchema, ChallengeMoveSchema, ChallengeSchema, GameIdSchema, NewChallengeSchema, parseHeadToHeadSettings, type HeadToHeadOutcome } from '@party/contracts';
+import { BrickChallengeClearSchema, ChallengeDrawSchema, ChallengeListSchema, ChallengeRematchSchema, ChallengeMoveSchema, ChallengeSchema, GameIdSchema, NewChallengeSchema, parseHeadToHeadSettings, type HeadToHeadOutcome } from '@party/contracts';
 import type { PrismaClient, SideChallenge } from '../generated/prisma/client.js';
 import type { Transaction } from '../game/model.js';
 import { startPoolShotClock } from '../head-to-head/eight-ball/rules.js';
 import { IllegalMove, type Seat as BoardSeat } from '../head-to-head/engine.js';
-import { matchOutcome, matchView, playMove, readMatch, resignMatch, startMatch, type MatchState } from '../head-to-head/match.js';
+import { answerDraw, matchOutcome, matchView, playMove, readMatch, resignMatch, startMatch, type MatchState } from '../head-to-head/match.js';
 import { RoomError, roomAssert } from '../rooms/security.js';
 import { brickRaceOutcome, brickRaceView, newBrickRace, readBrickRace, readyBrickRace, submitBrickRaceClear } from './brick-race.js';
 import { balanceOf, entryFor, lockWallet, startWallet, type Seat } from './wallet.js';
@@ -84,6 +84,20 @@ export function registerChallenges(app: FastifyInstance, client: PrismaClient, a
     return settled;
   };
 
+  /** A new challenge from `seat` to `opponentId`, its game already set up in `state`. */
+  const invite = async (tx: Transaction, seat: Seat, openInvites: number, { challengeId, opponentId, game, stake, state }: { challengeId: string; opponentId: string; game: SideChallenge['game']; stake: number; state: object }) => {
+    // A repeated tap returns the same challenge.
+    const earlier = await tx.sideChallenge.findUnique({ where: { id: challengeId } });
+    if (earlier) { roomAssert(earlier.challengerId === seat.id, 'INVALID_COMMAND'); return earlier; }
+    roomAssert(opponentId !== seat.id, 'INVALID_COMMAND');
+    roomAssert(await tx.sessionPlayer.count({ where: { id: opponentId, sessionId: seat.sessionId, leftAt: null } }) === 1, 'NOT_FOUND');
+    roomAssert(await tx.sideChallenge.count({ where: { sessionId: seat.sessionId, status: { in: OPEN }, OR: [{ challengerId: seat.id, opponentId }, { challengerId: opponentId, opponentId: seat.id }] } }) === 0, 'ALREADY_SUBMITTED');
+    roomAssert(await tx.sideChallenge.count({ where: { sessionId: seat.sessionId, challengerId: seat.id, status: 'INVITED' } }) < openInvites, 'RATE_LIMITED');
+    // Only a stake touches the wallet; a challenge for fun needs no chips at all.
+    if (stake > 0) { await lockWallet(tx, seat); await startWallet(tx, seat); roomAssert((await balanceOf(tx, seat)).balance >= stake, 'NOT_ENOUGH_CHIPS'); }
+    return tx.sideChallenge.create({ data: { id: challengeId, sessionId: seat.sessionId, challengerId: seat.id, opponentId, game, stake, status: 'INVITED', state } });
+  };
+
   app.get(base, async (request, reply) => {
     try {
       const { seat, chips } = await access.seatOf(request);
@@ -107,18 +121,7 @@ export function registerChallenges(app: FastifyInstance, client: PrismaClient, a
       // Without chips a challenge is for fun only: no stake.
       roomAssert(enabled, 'SIDE_GAMES_OFF'); roomAssert(chips || stake === 0, 'CHIPS_OFF'); roomAssert(!paused, 'SIDE_GAMES_PAUSED');
       const match = game === 'brick-rally' ? newBrickRace(settings) : startMatch(game, settings); roomAssert(match, 'INVALID_COMMAND');
-      const row = await client.$transaction(async tx => {
-        // A repeated tap returns the same challenge.
-        const earlier = await tx.sideChallenge.findUnique({ where: { id: challengeId } });
-        if (earlier) { roomAssert(earlier.challengerId === seat.id, 'INVALID_COMMAND'); return earlier; }
-        roomAssert(opponentId !== seat.id, 'INVALID_COMMAND');
-        roomAssert(await tx.sessionPlayer.count({ where: { id: opponentId, sessionId: seat.sessionId, leftAt: null } }) === 1, 'NOT_FOUND');
-        roomAssert(await tx.sideChallenge.count({ where: { sessionId: seat.sessionId, status: { in: OPEN }, OR: [{ challengerId: seat.id, opponentId }, { challengerId: opponentId, opponentId: seat.id }] } }) === 0, 'ALREADY_SUBMITTED');
-        roomAssert(await tx.sideChallenge.count({ where: { sessionId: seat.sessionId, challengerId: seat.id, status: 'INVITED' } }) < openInvites, 'RATE_LIMITED');
-        // Only a stake touches the wallet; a challenge for fun needs no chips at all.
-        if (stake > 0) { await lockWallet(tx, seat); await startWallet(tx, seat); roomAssert((await balanceOf(tx, seat)).balance >= stake, 'NOT_ENOUGH_CHIPS'); }
-        return tx.sideChallenge.create({ data: { id: challengeId, sessionId: seat.sessionId, challengerId: seat.id, opponentId, game, stake, status: 'INVITED', state: match as object } });
-      });
+      const row = await client.$transaction(tx => invite(tx, seat, openInvites, { challengeId, opponentId, game, stake, state: match }));
       notify(row);
       return { ok: true, data: view(row, seat.id) };
     } catch (error) { return access.fail(reply, error); }
@@ -194,6 +197,49 @@ export function registerChallenges(app: FastifyInstance, client: PrismaClient, a
     } catch (error) { return access.fail(reply, error); }
   };
   app.post(`${base}/:challengeId/move`, playOrResign('move'));
+
+  // Chess: offer a draw, or answer the other's offer (accepting ends the game; both stakes go back).
+  app.post(`${base}/:challengeId/draw`, async (request, reply) => {
+    try {
+      const parsed = ChallengeDrawSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
+      const { seat } = await access.seatOf(request);
+      const row = await client.$transaction(async tx => {
+        const row = await locked(tx, idOf(request), seat); roomAssert(row.status === 'PLAYING', 'INVALID_STATE');
+        const match = readMatch(row.state); roomAssert(match, 'INVALID_STATE');
+        let next: MatchState;
+        try { next = answerDraw(match, boardSeat(row, seat.id), parsed.data.answer); }
+        catch (error) { if (error instanceof IllegalMove) throw new RoomError('INVALID_SUBMISSION'); throw error; }
+        const updated = await tx.sideChallenge.update({ where: { id: row.id }, data: { state: next as object } });
+        const outcome = matchOutcome(next);
+        return outcome ? finish(tx, updated, outcome) : updated;
+      });
+      notify(row);
+      return { ok: true, data: view(row, seat.id) };
+    } catch (error) { return access.fail(reply, error); }
+  });
+
+  // After a finished game, either player asks for a rematch: a new invitation to the other,
+  // with the same game, settings and stake (the stake again only goes in when it is accepted).
+  app.post(`${base}/:challengeId/rematch`, async (request, reply) => {
+    try {
+      const parsed = ChallengeRematchSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
+      const { seat, enabled, chips, openInvites, paused } = await access.seatOf(request);
+      roomAssert(enabled, 'SIDE_GAMES_OFF'); roomAssert(!paused, 'SIDE_GAMES_PAUSED');
+      const row = await client.$transaction(async tx => {
+        const done = await locked(tx, idOf(request), seat); roomAssert(done.status === 'FINISHED', 'INVALID_STATE');
+        // Chips switched off since: the rematch is for fun.
+        const stake = chips ? done.stake : 0;
+        let state: object | null;
+        if (done.game === 'brick-rally') { const race = readBrickRace(done.state); state = newBrickRace({ map: race.map, lives: race.lives, timerSeconds: race.timerSeconds }); }
+        else { const match = readMatch(done.state); roomAssert(match, 'INVALID_STATE'); state = startMatch(match.game, match.settings); }
+        roomAssert(state, 'INVALID_STATE');
+        const opponentId = done.challengerId === seat.id ? done.opponentId : done.challengerId;
+        return invite(tx, seat, openInvites, { challengeId: parsed.data.challengeId, opponentId, game: done.game, stake, state });
+      });
+      notify(row);
+      return { ok: true, data: view(row, seat.id) };
+    } catch (error) { return access.fail(reply, error); }
+  });
   app.post(`${base}/:challengeId/resign`, playOrResign('resign'));
 
   const raceCommand = (action: 'ready' | 'clear') => async (request: FastifyRequest, reply: FastifyReply) => {

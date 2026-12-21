@@ -12,7 +12,11 @@ const settings = { NODE_ENV: 'test', LOG_LEVEL: 'silent', ROOM_TOKEN_SECRET: 'c'
 const config = readConfig(settings);
 const headers = { origin: config.PUBLIC_ORIGIN, 'x-party-request': '1' };
 let app: ReturnType<typeof buildApp>;
-beforeAll(async () => { app = buildApp(config, { database: { ...db, close: async () => {} } }); await app.listen({ host: '127.0.0.1', port: 0 }); });
+beforeAll(async () => {
+  // Lobbies of earlier runs (a test database is kept between runs) count as open for 15 quiet minutes, and at most 40 may be open: close them.
+  await prisma.arcadeLobby.updateMany({ where: { closedAt: null }, data: { closedAt: new Date() } });
+  app = buildApp(config, { database: { ...db, close: async () => {} } }); await app.listen({ host: '127.0.0.1', port: 0 });
+});
 afterAll(async () => { await app.close(); await db.close(); });
 const call = (method: 'GET' | 'POST', url: string, body?: unknown, cookie?: string) =>
   app.inject({ method, url, ...(body === undefined ? {} : { payload: body as object }), headers: { ...headers, ...(cookie ? { cookie } : {}) } });
@@ -54,6 +58,24 @@ describe('arcade lobbies', () => {
     expect((await call('POST', `/api/arcade/lobbies/${lobbyId}/lock`, { locked: false }, leader)).statusCode).toBe(200);
     expect((await join(lobbyId, 'Cleo')).statusCode).toBe(200);
     expect((await view(lobbyId, leader)).members).toHaveLength(3);
+  });
+
+  it('plays alone in a lobby nobody else sees or joins: locked, not listed, and its round starts with one player', async () => {
+    // From an address of its own: opening lobbies is limited per address, and the other tests open many.
+    const create = (body: object) => app.inject({ method: 'POST', url: '/api/arcade', payload: body, headers, remoteAddress: '10.0.0.26' });
+    const lobbyId = randomUUID();
+    const created = await create({ lobbyId, displayName: 'Solo', solo: true });
+    expect(created.statusCode).toBe(200); const me = cookieOf(created);
+    expect(await view(lobbyId, me)).toMatchObject({ locked: true, me: { leader: true }, members: [{ displayName: 'Solo' }] });
+    const listed = (await call('GET', '/api/arcade', undefined, me)).json().data.lobbies;
+    expect(listed.some((lobby: { id: string }) => lobby.id === lobbyId)).toBe(false);
+    expect(code(await join(lobbyId, 'Crasher'))).toBe('LOBBY_LOCKED');
+    const roundId = randomUUID();
+    expect((await call('POST', `/api/arcade/lobbies/${lobbyId}/rounds`, { roundId, game: 'tap-race', teams: null }, me)).statusCode).toBe(200);
+    expect((await view(lobbyId, me)).round).toMatchObject({ game: 'tap-race', seated: true });
+    // `solo` is only ever true: anything else is refused.
+    expect((await create({ lobbyId: randomUUID(), displayName: 'Solo', solo: false })).statusCode).toBe(400);
+    expect((await call('POST', `/api/arcade/lobbies/${lobbyId}/round/end`, {}, me)).statusCode).toBe(200);
   });
 
   it('requires a password for new members and lets only the current leader change it', async () => {
@@ -101,6 +123,8 @@ describe('arcade lobbies', () => {
   it('plays a round: every member seated, only the leader runs it, results count once for the lobby and people', async () => {
     const annName = `Ann${randomUUID().slice(0, 8)}`;
     const ann = await person(annName);
+    // The board shows the top ten: the Anns of earlier runs (a test database is kept between runs) leave it, as removed people do.
+    await prisma.$executeRaw`UPDATE people SET "removedAt" = now() WHERE name ~ '^Ann[0-9a-f]{8}$' AND id <> ${ann.id}::uuid AND "removedAt" IS NULL`;
     const lobbyId = randomUUID();
     const leader = cookieOf(await call('POST', '/api/arcade', { lobbyId, displayName: 'ignored' }, ann.cookie));
     const bob = cookieOf(await join(lobbyId, 'Bob')); const cleo = cookieOf(await join(lobbyId, 'Cleo'));
@@ -160,6 +184,12 @@ describe('arcade lobbies', () => {
     const board = (await call('GET', '/api/arcade/leaderboard')).json().data;
     expect(board.wins.find((row: { name: string }) => row.name === annName)).toMatchObject({ wins: 1, rounds: 1, pointsMilli: '10000' });
     expect(board.wins.some((row: { name: string }) => row.name === 'Bob')).toBe(false);
+    // Each row has the person's face; only the signed-in person's own row says it is theirs.
+    expect(board.wins.find((row: { name: string }) => row.name === annName)).toMatchObject({ look: expect.objectContaining({ body: expect.any(String) }) });
+    expect(board.wins.find((row: { name: string }) => row.name === annName).you).toBeUndefined();
+    const own = (await call('GET', '/api/arcade/leaderboard', undefined, ann.cookie)).json().data;
+    expect(own.wins.find((row: { name: string }) => row.name === annName)).toMatchObject({ you: true });
+    expect(own.wins.filter((row: { you?: boolean }) => row.you)).toHaveLength(1);
 
     // A second round: Ann and Cleo win it. The history shows it first, with each player's total so far.
     const second = randomUUID();

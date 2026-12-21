@@ -148,6 +148,17 @@ describe('challenges between players', () => {
     expect((await move(r, 1, id, 5)).statusCode).toBe(409);
   });
 
+  it('take a stake in every head-to-head game, creature duel included', async () => {
+    const r = await room();
+    for (const game of ['rps', 'tictactoe', 'chess', 'creature-duel', 'eight-ball'] as const) {
+      const id = randomUUID();
+      expect((await call('POST', r.base, { challengeId: id, opponentId: r.ids[1], game, stake: 10 }, r.phones[0])).statusCode).toBe(200);
+      expect((await call('POST', `${r.base}/${id}/accept`, {}, r.phones[1])).json().data.status).toBe('PLAYING');
+      expect((await call('POST', `${r.base}/${id}/resign`, {}, r.phones[1])).json().data.status).toBe('FINISHED');
+    }
+    expect(await r.balance(r.phones[0]!)).toBe(START_CHIPS + 50);
+  });
+
   it('give both stakes back on a draw, and refuse a stake someone cannot pay', async () => {
     const r = await room();
     expect((await call('POST', r.base, { challengeId: randomUUID(), opponentId: r.ids[1], game: 'tictactoe', stake: START_CHIPS + 1 }, r.phones[0])).statusCode).toBe(409);
@@ -169,6 +180,43 @@ describe('challenges between players', () => {
     expect((await call('POST', `${r.base}/${playing}/move`, { move: { game: 'chess', from: 'e2', to: 'e4' } }, r.phones[0])).statusCode).toBe(200);
     expect((await call('POST', `${r.base}/${playing}/resign`, {}, r.phones[1])).json().data).toMatchObject({ status: 'FINISHED', view: { outcome: { kind: 'win', seat: 0, reason: 'resigned' } } });
     expect(await r.balance(r.phones[0]!)).toBe(START_CHIPS + 10);
+  });
+
+  it('end a chess game in a draw only when the other player takes the offer, giving both stakes back', async () => {
+    const r = await room(); const id = randomUUID();
+    await call('POST', r.base, { challengeId: id, opponentId: r.ids[1], game: 'chess', stake: 20 }, r.phones[0]);
+    const draw = (phone: number, answer: string) => call('POST', `${r.base}/${id}/draw`, { answer }, r.phones[phone]);
+    expect((await draw(0, 'offer')).statusCode).toBe(409);
+    await call('POST', `${r.base}/${id}/accept`, {}, r.phones[1]);
+    expect((await draw(0, 'offer')).json().data.view).toMatchObject({ drawOffer: 0, outcome: null });
+    expect((await draw(0, 'accept')).statusCode).toBe(400);
+    expect((await draw(2, 'accept')).statusCode).toBe(404);
+    expect((await draw(1, 'decline')).json().data.view.drawOffer).toBeUndefined();
+    await draw(1, 'offer');
+    expect((await draw(0, 'accept')).json().data).toMatchObject({ status: 'FINISHED', view: { outcome: { kind: 'draw', reason: 'agreed' } } });
+    expect(await r.balance(r.phones[0]!)).toBe(START_CHIPS); expect(await r.balance(r.phones[1]!)).toBe(START_CHIPS);
+    // Other games have no draw offers.
+    const other = randomUUID();
+    await call('POST', r.base, { challengeId: other, opponentId: r.ids[2], game: 'tictactoe', stake: 0 }, r.phones[0]);
+    await call('POST', `${r.base}/${other}/accept`, {}, r.phones[2]);
+    expect((await call('POST', `${r.base}/${other}/draw`, { answer: 'offer' }, r.phones[0])).statusCode).toBe(400);
+  });
+
+  it('offer a rematch after a finished game: the same game and stake, from the one who asks', async () => {
+    const r = await room(); const id = randomUUID(); const again = randomUUID();
+    await call('POST', r.base, { challengeId: id, opponentId: r.ids[1], game: 'tictactoe', stake: 30 }, r.phones[0]);
+    expect((await call('POST', `${r.base}/${id}/rematch`, { challengeId: again }, r.phones[1])).statusCode).toBe(409);
+    await call('POST', `${r.base}/${id}/accept`, {}, r.phones[1]);
+    await call('POST', `${r.base}/${id}/resign`, {}, r.phones[0]);
+    expect((await call('POST', `${r.base}/${id}/rematch`, { challengeId: again }, r.phones[2])).statusCode).toBe(404);
+    const rematch = await call('POST', `${r.base}/${id}/rematch`, { challengeId: again }, r.phones[1]);
+    expect(rematch.json().data).toMatchObject({ id: again, game: 'tictactoe', stake: 30, status: 'INVITED', challengerId: r.ids[1], opponentId: r.ids[0], mine: 'challenger' });
+    // A repeated tap is the same rematch; a second one while it is open is refused.
+    expect((await call('POST', `${r.base}/${id}/rematch`, { challengeId: again }, r.phones[1])).json().data.id).toBe(again);
+    expect((await call('POST', `${r.base}/${id}/rematch`, { challengeId: randomUUID() }, r.phones[0])).statusCode).toBe(409);
+    expect((await call('POST', `${r.base}/${again}/accept`, {}, r.phones[0])).json().data).toMatchObject({ status: 'PLAYING', view: { outcome: null } });
+    // Ada lost 30 and put 30 in again; Bo won 30 and put 30 in again.
+    expect(await r.balance(r.phones[0]!)).toBe(START_CHIPS - 60); expect(await r.balance(r.phones[1]!)).toBe(START_CHIPS);
   });
 
   it('wait for an answer only as many at once as the host allows (3 unless changed)', async () => {

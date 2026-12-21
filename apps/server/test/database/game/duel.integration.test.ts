@@ -41,6 +41,31 @@ describe('a duel the host decides', () => {
     expect(await totals(f)).toEqual(['10000', '2000', '1000', '0', '1000']);
   });
 
+  it('can be called a tie: it closes and shows, nobody gets the places, no bet pays, and it cannot be decided again', async () => {
+    const f = await fixture(5, duelGame({ pick: 'host', places: { kind: 'list', pointsMilli: ['10000', '2000'] } }));
+    const stage = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'duel.pick', { stageRunId: stage, playerIds: [f.players[0]!.id, f.players[1]!.id] });
+    await bet(f, 2, stage, 0); await bet(f, 3, stage, 1);
+    // A winner and a tie at once is not a command.
+    await expect(hostCommand(f, 'duel.decide', { stageRunId: stage, winnerId: f.players[0]!.id, tie: true })).rejects.toThrow();
+    await hostCommand(f, 'duel.decide', { stageRunId: stage, tie: true });
+    expect(await totals(f)).toEqual(['0', '0', '0', '0', '0']);
+    const view = await readSessionView(prisma, actor(f, 2), f.sessionId);
+    expect(view.stage).toMatchObject({ status: 'CLOSED', revealed: true, duel: { winnerId: null, tie: true } });
+    await expect(hostCommand(f, 'duel.decide', { stageRunId: stage, winnerId: f.players[0]!.id })).rejects.toThrow('ALREADY_DECIDED');
+    await expect(hostCommand(f, 'duel.decide', { stageRunId: stage, tie: true })).rejects.toThrow('ALREADY_DECIDED');
+    expect(await totals(f)).toEqual(['0', '0', '0', '0', '0']);
+  });
+
+  it('is decided as before by a room that knows nothing of ties: no tie in its view', async () => {
+    const f = await fixture(3, duelGame({ pick: 'host' }));
+    const stage = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'duel.pick', { stageRunId: stage, playerIds: [f.players[0]!.id, f.players[1]!.id] });
+    await hostCommand(f, 'duel.decide', { stageRunId: stage, winnerId: f.players[1]!.id });
+    const duel = (await readSessionView(prisma, f.host, f.sessionId)).stage!.duel!;
+    expect(duel.winnerId).toBe(f.players[1]!.id); expect(duel).not.toHaveProperty('tie');
+  });
+
   it('picks a random pair when the scene says so; the others bet', async () => {
     const f = await fixture(4, duelGame({ pick: 'random' }));
     const stage = (await hostCommand(f, 'session.start')).stageRunId!;
@@ -181,6 +206,24 @@ describe('a duel played as a game', () => {
     expect(JSON.stringify((await readSessionView(prisma, f.host, f.sessionId)).stage!.duel)).not.toContain('scissors');
     await player(f, 1, 'duel.resign', { stageRunId: stage });
     expect(await totals(f)).toEqual(['10000', '0']);
+  });
+
+  it('lets a chess duelist offer a draw: only the other may take it, and the host then settles the duel', async () => {
+    const f = await fixture(3, duelGame({ pick: 'host', contest: { kind: 'game', game: 'chess' } }));
+    const stage = (await hostCommand(f, 'session.start')).stageRunId!;
+    await hostCommand(f, 'duel.pick', { stageRunId: stage, playerIds: [f.players[0]!.id, f.players[1]!.id] });
+    await hostCommand(f, 'stage.close', { stageRunId: stage });
+    const draw = (index: number, answer: string) => player(f, index, 'duel.draw', { stageRunId: stage, answer });
+    await expect(draw(2, 'offer')).rejects.toThrow('INELIGIBLE');
+    await draw(0, 'offer');
+    const offered = (await readSessionView(prisma, actor(f, 1), f.sessionId)).stage!.duel!.contest;
+    expect(offered).toMatchObject({ kind: 'game', view: { drawOffer: 0, outcome: null } });
+    await expect(draw(0, 'accept')).rejects.toThrow('INVALID_SUBMISSION');
+    await draw(1, 'accept');
+    expect((await readSessionView(prisma, actor(f, 2), f.sessionId)).stage!.duel).toMatchObject({ winnerId: null, contest: { view: { outcome: { kind: 'draw', reason: 'agreed' } } } });
+    await expect(player(f, 0, 'duel.move', { stageRunId: stage, move: { game: 'chess', from: 'e2', to: 'e4' } })).rejects.toThrow('INVALID_SUBMISSION');
+    expect(await totals(f)).toEqual(['0', '0', '0']);
+    await hostCommand(f, 'duel.decide', { stageRunId: stage, tie: true });
   });
 
   it('refuses a duel whose game settings do not fit', () => {

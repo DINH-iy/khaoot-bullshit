@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader } from '../ui/loader.js';
 import { ARCADE_PASSWORD_MIN, ARCADE_PASSWORD_MAX, ARCADE_MAX_TEAMS, ArcadeLobbyViewSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, SHARED_SCREEN_MINIGAMES, SOLO_MINIGAMES, TEAM_MINIGAMES, isHeadToHeadKey, isMinigameKey, type ArcadeGame, type ArcadeGameSettings, type ArcadeLobbyView, type ArcadePick, type ArcadeTeams, type GraphLibraryEntry, ArcadeGraphsSchema } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
 import { isUnavailablePageError, navigate, replaceWithHome } from '../navigation.js';
 import { CopyButton, useQr } from '../room/join-qr.js';
 import { Avatar } from '../players/avatar.js';
-import { savedLook } from '../players/look-builder.js';
-import { useMe } from '../people/use-me.js';
 import { gameName, gameDescription } from '../presentation/game-names.js';
 import { Icon } from '../presentation/icons.js';
 import { GameSymbol } from '../presentation/game-symbol.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { useSiteLookFrame } from '../presentation/site-look.js';
-import { rememberName } from './arcade-home.js';
+import { ArcadeJoinPage } from './arcade-join.js';
 import { arcadeProblem, arcadeResult, points } from './arcade-text.js';
 import { ArcadeGameSettingsFields, arcadeSettingsSummary, hasArcadeSettings } from './game-settings.js';
 
@@ -59,11 +56,7 @@ export function ArcadeLobby({ lobbyId }: { lobbyId: string }) {
   const close = () => setSheet(null);
 
   if (gone) return null;
-  if (!lobby || !lobby.me) return <main className={`room arcade ${frame.className}`} style={frame.style}>
-    <header className="room-bar"><div className="room-id"><p className="brand">party<span>.</span></p><p className="room-game">Arcade{lobby ? ` · ${lobby.title}` : ''}</p></div>
-      <a className="arcade-nav-button" href="/?arcade">All lobbies</a></header>
-    <div className="arcade-page">{error && <p role="alert" className="join-error">{error}</p>}
-      {lobby ? <JoinLobby lobby={lobby} onJoined={refresh} /> : <Loader label="Opening the lobby…" />}</div></main>;
+  if (!lobby || !lobby.me) return <ArcadeJoinPage lobby={lobby} error={error} onJoined={refresh} />;
 
   const me = lobby.me; const leader = lobby.members.find(member => member.leader);
   const rounds = lobby.rounds.length ? lobby.rounds : lobby.lastRound ? [lobby.lastRound] : [];
@@ -303,32 +296,6 @@ function InviteCard({ url, locked, protected: needsPassword }: { url: string; lo
     {needsPassword && <p className="arcade-meta">Share the password separately from the invite link.</p>}
     {image && <img src={image.src} width={image.pixels} height={image.pixels} alt="Scan to join this lobby" />}
     <a href={url}>{url}</a><div className="copy-row"><CopyButton text={url} label="Copy link" /></div></section>;
-}
-
-function JoinLobby({ lobby, onJoined }: { lobby: ArcadeLobbyView; onJoined: () => void }) {
-  const account = useMe(); const [name, setName] = useState(() => { try { return localStorage.getItem('party_arcade_name') ?? ''; } catch { return ''; } });
-  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [password, setPassword] = useState('');
-  const join = async (event: React.FormEvent) => {
-    event.preventDefault(); if (!account.person && !name.trim()) { setError('Type your name first.'); return; }
-    setBusy(true); setError('');
-    try {
-      if (!account.person) rememberName(name.trim()); const look = savedLook();
-      await roomApi(`/api/arcade/lobbies/${lobby.id}/join`, { displayName: account.person?.name ?? name.trim(), ...(password ? { password } : {}), ...(look ? { look } : {}) }); onJoined();
-    } catch (cause) { setError(arcadeProblem(cause)); } finally { setBusy(false); }
-  };
-  return <section className="join-card arcade-join" aria-labelledby="join-lobby-heading">
-    <h1 id="join-lobby-heading">{lobby.title}</h1>
-    <p className="arcade-meta">{lobby.protected ? 'Password-protected lobby' : <>{lobby.members.length} {lobby.members.length === 1 ? 'player' : 'players'}: {lobby.members.map(member => member.displayName).join(', ') || 'nobody yet'}</>}</p>
-    {error && <p role="alert" className="join-error">{error}</p>}
-    {lobby.locked && <p>This lobby is locked: only players who were in it can come back.</p>}
-    <form className="join-form" onSubmit={event => { void join(event); }}>
-      {account.person ? <p className="person-badge">Playing as <strong>{account.person.name}</strong></p>
-        : <label>Your name<input autoComplete="nickname" maxLength={40} value={name} onChange={event => setName(event.target.value)} /></label>}
-      {lobby.protected && <label>Lobby password<input type="password" autoComplete="current-password" maxLength={ARCADE_PASSWORD_MAX}
-        value={password} onChange={event => setPassword(event.target.value)} /></label>}
-      <button className="primary big" disabled={busy}>{busy ? 'Joining…' : 'Join the lobby'}</button>
-    </form>
-  </section>;
 }
 
 function LobbyPassword({ lobby, onChanged }: { lobby: ArcadeLobbyView; onChanged: () => void }) {

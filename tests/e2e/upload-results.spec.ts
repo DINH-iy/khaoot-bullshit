@@ -48,9 +48,11 @@ test('a picture round shows each phone its own upload first, with its points and
   const { ada, bob, close } = await pictureRound(host, browser, baseURL!, { maxPoints: 10 }, ['Ada', 'Bob']);
   try {
     // The host gives Ada 10 points; each phone shows its own picture big, its points and its place (as RPhone_right).
-    const judge = host.getByRole('group', { name: 'Judge players' });
+    // The Round tab's uploads tool (page 40): pick Ada's tile, type the points, Enter gives them.
+    const judge = host.locator('.rt-tool');
+    await judge.getByRole('button', { name: /^\d+: Ada$/ }).click();
     await judge.getByLabel('Points for Ada').fill('10');
-    await judge.getByRole('button', { name: 'Award' }).first().click();
+    await judge.getByLabel('Points for Ada').press('Enter');
     const mine = ada.locator('.r-upload');
     await expect(mine.getByRole('img', { name: 'Your picture' })).toBeVisible();
     await expect(mine.locator('.r-verdict-points')).toHaveText('+10');

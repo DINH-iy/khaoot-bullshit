@@ -1,7 +1,7 @@
 import { useTexts } from '../i18n/texts.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BRICK_PRESETS, CHALLENGE_GAMES, ChallengeSchema, HEAD_TO_HEAD_DEFAULTS, type BrickRaceSettings, type Challenge, type ChallengeGame, type HeadToHeadMove, type HeadToHeadSettings } from '@party/contracts';
+import { BRICK_PRESETS, CHALLENGE_GAMES, ChallengeSchema, HEAD_TO_HEAD_DEFAULTS, type BrickRaceSettings, type Challenge, type ChallengeGame, type DrawAnswer, type HeadToHeadMove, type HeadToHeadSettings } from '@party/contracts';
 import { newId } from '../room/api.js';
 import { chips, sideApi, isMyTurn, st } from './side-api.js';
 import { rich } from '../i18n/rich.js';
@@ -71,13 +71,18 @@ export function Challenges({ sessionId, selfId, players, state, withChips, offse
   if (current) {
     const names: [string, string] = [name(current.challengerId), name(current.opponentId)];
     return sheet(<div ref={viewStart} className="challenges challenge-match">
-      {current.stake > 0 && <p className="hint">{st('atStake', { amount: chips(current.stake), total: chips(current.stake * 2) })}</p>}
+      {/* The stake stands next to the game's name (page 24); brick rally keeps it here. */}
+      {current.stake > 0 && current.status === 'PLAYING' && current.game === 'brick-rally' && <p className="hint">{st('atStake', { amount: chips(current.stake), total: chips(current.stake * 2) })}</p>}
       {error && <p role="alert" className="error">{error}</p>}
       <Suspense fallback={<p role="status">{st('openingGame')}</p>}>
         {current.game === 'brick-rally' ? <BrickChallenge key={current.id} view={current.view} names={names} offset={offset} busy={busy}
           onReady={() => act(`/challenges/${current.id}/ready`)} onClear={brickTrace => act(`/challenges/${current.id}/clear`, { brickTrace })}
           onResign={() => act(`/challenges/${current.id}/resign`)} onDeadline={state.refresh} />
-        : <HeadToHead view={current.view} names={names} live={{ match: current.id, seats: [current.challengerId, current.opponentId] }} busy={busy} onMove={(move: HeadToHeadMove) => act(`/challenges/${current.id}/move`, { move })} onResign={() => act(`/challenges/${current.id}/resign`)} />}
+        : <HeadToHead view={current.view} names={names} live={{ match: current.id, seats: [current.challengerId, current.opponentId] }} busy={busy} stake={current.stake}
+          onMove={(move: HeadToHeadMove) => act(`/challenges/${current.id}/move`, { move })} onResign={() => act(`/challenges/${current.id}/resign`)}
+          onDraw={(answer: DrawAnswer) => act(`/challenges/${current.id}/draw`, { answer })}
+          /* A rematch is a new invitation to the other player: back to the list, where it waits for their answer. */
+          onRematch={current.status === 'FINISHED' ? () => act(`/challenges/${current.id}/rematch`, { challengeId: newId() }, () => setOpen(null)) : undefined} />}
       </Suspense>
     </div>);
   }

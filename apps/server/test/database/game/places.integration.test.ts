@@ -63,7 +63,7 @@ describe('points by place', () => {
     await hostCommand(f, 'stage.judge', { stageRunId: stage, playerId: f.players[1]!.id, amountMilli: '5000' });
     expect(await totals(f)).toEqual(['10000', '5000']);
   });
-  it('let the host give points on a writing, upload or drawing round once its answers are shown: within the limit, once per player', async () => {
+  it('let the host give points on a writing, upload or drawing round once its answers are shown: within the limit, changeable while it is on', async () => {
     const open = (scoring: object) => parseDefinition({ formatVersion: 1, title: 'Jokes', startNodeKey: 'w', edges: [], nodes: [{ key: 'w', stages: [{ key: 'main', kind: 'collect', prompt: 'Your best joke', durationMs: null,
       input: { kind: 'text', maxLength: 240 }, scoring }] }] });
     const f = await fixture(2, open({ kind: 'judged', maxAwardMilli: '8000' })); const stage = (await hostCommand(f, 'session.start')).stageRunId!;
@@ -74,9 +74,11 @@ describe('points by place', () => {
     await hostCommand(f, 'stage.reveal', { stageRunId: stage });
     expect((await readSessionView(prisma, f.host, f.sessionId)).stage!.challenge).toEqual({ maxAwardMilli: '8000', placesMilli: null, judgedPlayerIds: [], judgedTeamIds: [] });
     await expect(hostCommand(f, 'stage.judge', { stageRunId: stage, playerId: f.players[0]!.id, amountMilli: '8001' })).rejects.toThrow('INVALID_SUBMISSION');
+    await hostCommand(f, 'stage.judge', { stageRunId: stage, playerId: f.players[0]!.id, amountMilli: '1000' });
+    // Judged after its reveal, the round's judgment can still change while it is on screen (page 40).
     await hostCommand(f, 'stage.judge', { stageRunId: stage, playerId: f.players[0]!.id, amountMilli: '8000' });
-    await expect(hostCommand(f, 'stage.judge', { stageRunId: stage, playerId: f.players[0]!.id, amountMilli: '1000' })).rejects.toThrow('ALREADY_JUDGED');
     expect(await totals(f)).toEqual(['8000', '0']);
+    expect((await readSessionView(prisma, f.host, f.sessionId)).stage!.challenge!.given).toEqual([{ playerId: f.players[0]!.id, amountMilli: '8000' }]);
     // Shown at once: the round is already revealed.
     const phone = await readSessionView(prisma, actor(f, 1), f.sessionId);
     expect(phone.standings).toContainEqual({ playerId: f.players[0]!.id, amountMilli: '8000' });

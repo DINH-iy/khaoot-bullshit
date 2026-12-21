@@ -1,0 +1,734 @@
+{
+ "ok": true,
+ "data": {
+  "wins": [
+   {
+    "name": "Mila",
+    "look": {
+     "color": 0,
+     "body": "round",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "wins": 18,
+    "rounds": 41,
+    "pointsMilli": "212000"
+   },
+   {
+    "name": "Dinny",
+    "look": {
+     "color": 1,
+     "body": "cat",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "you": true,
+    "wins": 15,
+    "rounds": 37,
+    "pointsMilli": "190000"
+   },
+   {
+    "name": "Joris",
+    "look": {
+     "color": 2,
+     "body": "robot",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "wins": 11,
+    "rounds": 30,
+    "pointsMilli": "151000"
+   },
+   {
+    "name": "Noor",
+    "look": {
+     "color": 3,
+     "body": "square",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "wins": 8,
+    "rounds": 22,
+    "pointsMilli": "104000"
+   },
+   {
+    "name": "Eva",
+    "look": {
+     "color": 4,
+     "body": "blob",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "wins": 6,
+    "rounds": 25,
+    "pointsMilli": "98000"
+   },
+   {
+    "name": "Tom",
+    "look": {
+     "color": 5,
+     "body": "ghost",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "wins": 3,
+    "rounds": 12,
+    "pointsMilli": "51000"
+   },
+   {
+    "name": "Sanne",
+    "look": {
+     "color": 6,
+     "body": "bear",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "wins": 2,
+    "rounds": 9,
+    "pointsMilli": "40000"
+   },
+   {
+    "name": "Bram",
+    "look": {
+     "color": 7,
+     "body": "alien",
+     "eyes": "dots",
+     "mouth": "smile",
+     "hat": "none",
+     "extra": "none"
+    },
+    "wins": 1,
+    "rounds": 6,
+    "pointsMilli": "22000"
+   }
+  ],
+  "best": [
+   {
+    "game": "reaction",
+    "rows": [
+     {
+      "name": "Noor",
+      "look": {
+       "color": 0,
+       "body": "round",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 182
+     },
+     {
+      "name": "Dinny",
+      "look": {
+       "color": 1,
+       "body": "cat",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "you": true,
+      "value": 197
+     },
+     {
+      "name": "Joris",
+      "look": {
+       "color": 2,
+       "body": "robot",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 204
+     },
+     {
+      "name": "Mila",
+      "look": {
+       "color": 3,
+       "body": "square",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 219
+     },
+     {
+      "name": "Eva",
+      "look": {
+       "color": 4,
+       "body": "blob",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 231
+     },
+     {
+      "name": "Tom",
+      "look": {
+       "color": 5,
+       "body": "ghost",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 240
+     },
+     {
+      "name": "Sanne",
+      "look": {
+       "color": 6,
+       "body": "bear",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 255
+     },
+     {
+      "name": "Bram",
+      "look": {
+       "color": 7,
+       "body": "alien",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 262
+     }
+    ]
+   },
+   {
+    "game": "tap-race",
+    "rows": [
+     {
+      "name": "Noor",
+      "look": {
+       "color": 0,
+       "body": "round",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 182
+     },
+     {
+      "name": "Dinny",
+      "look": {
+       "color": 1,
+       "body": "cat",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "you": true,
+      "value": 197
+     },
+     {
+      "name": "Joris",
+      "look": {
+       "color": 2,
+       "body": "robot",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 204
+     },
+     {
+      "name": "Mila",
+      "look": {
+       "color": 3,
+       "body": "square",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 219
+     },
+     {
+      "name": "Eva",
+      "look": {
+       "color": 4,
+       "body": "blob",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 231
+     },
+     {
+      "name": "Tom",
+      "look": {
+       "color": 5,
+       "body": "ghost",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 240
+     },
+     {
+      "name": "Sanne",
+      "look": {
+       "color": 6,
+       "body": "bear",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 255
+     },
+     {
+      "name": "Bram",
+      "look": {
+       "color": 7,
+       "body": "alien",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 262
+     }
+    ]
+   },
+   {
+    "game": "stop-clock",
+    "rows": [
+     {
+      "name": "Noor",
+      "look": {
+       "color": 0,
+       "body": "round",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 182
+     },
+     {
+      "name": "Dinny",
+      "look": {
+       "color": 1,
+       "body": "cat",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "you": true,
+      "value": 197
+     },
+     {
+      "name": "Joris",
+      "look": {
+       "color": 2,
+       "body": "robot",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 204
+     },
+     {
+      "name": "Mila",
+      "look": {
+       "color": 3,
+       "body": "square",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 219
+     },
+     {
+      "name": "Eva",
+      "look": {
+       "color": 4,
+       "body": "blob",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 231
+     },
+     {
+      "name": "Tom",
+      "look": {
+       "color": 5,
+       "body": "ghost",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 240
+     },
+     {
+      "name": "Sanne",
+      "look": {
+       "color": 6,
+       "body": "bear",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 255
+     },
+     {
+      "name": "Bram",
+      "look": {
+       "color": 7,
+       "body": "alien",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 262
+     }
+    ]
+   },
+   {
+    "game": "perfect-circle",
+    "rows": [
+     {
+      "name": "Noor",
+      "look": {
+       "color": 0,
+       "body": "round",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 182
+     },
+     {
+      "name": "Dinny",
+      "look": {
+       "color": 1,
+       "body": "cat",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "you": true,
+      "value": 197
+     },
+     {
+      "name": "Joris",
+      "look": {
+       "color": 2,
+       "body": "robot",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 204
+     },
+     {
+      "name": "Mila",
+      "look": {
+       "color": 3,
+       "body": "square",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 219
+     },
+     {
+      "name": "Eva",
+      "look": {
+       "color": 4,
+       "body": "blob",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 231
+     },
+     {
+      "name": "Tom",
+      "look": {
+       "color": 5,
+       "body": "ghost",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 240
+     },
+     {
+      "name": "Sanne",
+      "look": {
+       "color": 6,
+       "body": "bear",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 255
+     },
+     {
+      "name": "Bram",
+      "look": {
+       "color": 7,
+       "body": "alien",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 262
+     }
+    ]
+   },
+   {
+    "game": "match-the-angle",
+    "rows": [
+     {
+      "name": "Noor",
+      "look": {
+       "color": 0,
+       "body": "round",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 182
+     },
+     {
+      "name": "Dinny",
+      "look": {
+       "color": 1,
+       "body": "cat",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "you": true,
+      "value": 197
+     },
+     {
+      "name": "Joris",
+      "look": {
+       "color": 2,
+       "body": "robot",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 204
+     },
+     {
+      "name": "Mila",
+      "look": {
+       "color": 3,
+       "body": "square",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 219
+     },
+     {
+      "name": "Eva",
+      "look": {
+       "color": 4,
+       "body": "blob",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 231
+     },
+     {
+      "name": "Tom",
+      "look": {
+       "color": 5,
+       "body": "ghost",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 240
+     },
+     {
+      "name": "Sanne",
+      "look": {
+       "color": 6,
+       "body": "bear",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 255
+     },
+     {
+      "name": "Bram",
+      "look": {
+       "color": 7,
+       "body": "alien",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 262
+     }
+    ]
+   },
+   {
+    "game": "brick-rally",
+    "rows": [
+     {
+      "name": "Noor",
+      "look": {
+       "color": 0,
+       "body": "round",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 182
+     },
+     {
+      "name": "Dinny",
+      "look": {
+       "color": 1,
+       "body": "cat",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "you": true,
+      "value": 197
+     },
+     {
+      "name": "Joris",
+      "look": {
+       "color": 2,
+       "body": "robot",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 204
+     },
+     {
+      "name": "Mila",
+      "look": {
+       "color": 3,
+       "body": "square",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 219
+     },
+     {
+      "name": "Eva",
+      "look": {
+       "color": 4,
+       "body": "blob",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 231
+     },
+     {
+      "name": "Tom",
+      "look": {
+       "color": 5,
+       "body": "ghost",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 240
+     },
+     {
+      "name": "Sanne",
+      "look": {
+       "color": 6,
+       "body": "bear",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 255
+     },
+     {
+      "name": "Bram",
+      "look": {
+       "color": 7,
+       "body": "alien",
+       "eyes": "dots",
+       "mouth": "smile",
+       "hat": "none",
+       "extra": "none"
+      },
+      "value": 262
+     }
+    ]
+   }
+  ]
+ }
+}

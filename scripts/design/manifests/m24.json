@@ -1,0 +1,6 @@
+[
+  {"board": "H2H_chess", "on": "room", "as": "phone", "players": 2, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Chess", "game": "chess", "points": 10, "betPoints": 1, "seconds": 5}]}}, "host": ["click:Start the game", "wait:7000"]},
+  {"board": "H2H_ttt", "on": "room", "as": "phone", "players": 2, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Tic-tac-toe", "game": "tictactoe", "points": 10, "betPoints": 1, "seconds": 5}]}}, "host": ["click:Start the game", "wait:7000"]},
+  {"board": "H2H_rps", "on": "room", "as": "phone", "players": 2, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Rock paper scissors", "game": "rps", "settings": {"firstTo": 2}, "points": 10, "betPoints": 1, "seconds": 5}]}}, "host": ["click:Start the game", "wait:7000"]},
+  {"board": "H2H_pick", "on": "room", "as": "phone", "players": 3, "make": {"text": {"title": "Friday Night Chaos", "scenes": [{"id": "duel", "type": "duel", "question": "Pool", "game": "eight-ball", "points": 10, "betPoints": 1, "seconds": 60}]}}, "host": ["click:Start the game", "wait:1500"]}
+]

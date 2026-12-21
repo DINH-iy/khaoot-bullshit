@@ -13,6 +13,7 @@ import { GraphReplayControls } from '../minigames/draw-the-graph/replay-controls
 import { MinigamePhoneResult } from '../minigames/shared/phone-result.js';
 import { MinigameResults } from '../minigames/shared/shared-result.js';
 import { MinigamePodium } from '../minigames/shared/frame/screen-frame.js';
+import { MinigameTeamPodium, teamScored } from '../minigames/shared/frame/team-frame.js';
 import { minigameResult } from '../minigames/shared/result-label.js';
 // Minigames whose result is one number (taps, ms, a time): the shared screen shows the kit's podium.
 const PODIUM_GAMES = new Set<string>(['tap-race', 'reaction', 'clap-beat', 'speed-run', 'brick-rally', 'stop-clock']);
@@ -27,6 +28,7 @@ import { defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
 import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 import { LookText } from '../presentation/look-text.js';
+import { cardMarks, roomStage } from './result-cards.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
@@ -90,7 +92,8 @@ function pointsGained(reveal: NonNullable<Stage['reveal']>, playerId: string | n
   return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : '';
 }
 
-export type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | 'writtenBy'; name: string; playerId?: string | null | undefined; text?: string | undefined; meta: string };
+/** `unnamed`: the host left this card's maker off the screen (page 40, “Name on screen”). */
+export type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | 'writtenBy'; name: string; playerId?: string | null | undefined; text?: string | undefined; meta: string; unnamed?: boolean };
 /**
  * Shared screen, results one card at a time (board RTv_cards): the answer large on the left, who made it and what it
  * earned on the right, a dot per card under it.
@@ -111,9 +114,9 @@ export function ResultCardBoard({ state, stage, entries, offset, title }: { stat
     const look = shown.playerId ? state.players.find(player => player.id === shown.playerId)?.look ?? defaultLook(shown.playerId) : null;
     return <div className="card-board-main" key={shown.key} data-slide={phase} aria-hidden={phase === 'leaving' || undefined}>
       <div className={`card-board-picture${shown.text !== undefined ? ' is-text' : ''}`}>{shown.content}</div>
-      <div className="card-board-by"><span className="card-board-label">{r(shown.by)}</span>
-        <span className="card-board-name">{look && <Avatar look={look} size={56} />}<strong>{shown.name}</strong></span>
-        {shown.meta && <span className="card-board-meta">{shown.meta}</span>}</div>
+      {(!shown.unnamed || shown.meta) && <div className="card-board-by">{!shown.unnamed && <><span className="card-board-label">{r(shown.by)}</span>
+        <span className="card-board-name">{look && <Avatar look={look} size={56} />}<strong>{shown.name}</strong></span></>}
+        {shown.meta && <span className="card-board-meta">{shown.meta}</span>}</div>}
     </div>;
   };
   const leaving = slide.leaving !== null && slide.leaving !== index ? entries[slide.leaving] : undefined;
@@ -126,14 +129,14 @@ export function ResultCardBoard({ state, stage, entries, offset, title }: { stat
 }
 
 /** Shared screen, every upload or drawing at once: a gallery of pictures, each with who made it (and its points) under it. */
-export function GalleryBoard({ state, title, tiles }: { state: RoomSnapshot; title: string; tiles: { key: string; name: string; playerId?: string | null | undefined; meta: string; content: ReactNode }[] }) {
+export function GalleryBoard({ state, title, tiles }: { state: RoomSnapshot; title: string; tiles: { key: string; name: string; playerId?: string | null | undefined; meta: string; content: ReactNode; unnamed?: boolean }[] }) {
   const columns = tiles.length <= 1 ? 1 : tiles.length <= 4 ? 2 : tiles.length <= 9 ? 3 : 4;
   return <div className="card-board gallery-board" role="region" aria-label={p('roundResults')}>
     <div className="q-screen-head"><p className="q-screen-chip">{title}</p></div>
     <ul className="gallery-board-grid" style={{ '--gallery-columns': columns } as React.CSSProperties}>{tiles.map(tile => {
       const look = tile.playerId ? state.players.find(player => player.id === tile.playerId)?.look ?? defaultLook(tile.playerId) : null;
       return <li key={tile.key}><div className="card-board-picture">{tile.content}</div>
-        <span className="gallery-board-by">{look && <Avatar look={look} size={36} />}<strong>{tile.name}</strong>{tile.meta && <b>{tile.meta}</b>}</span></li>; })}</ul>
+        {(!tile.unnamed || tile.meta) && <span className="gallery-board-by">{!tile.unnamed && <>{look && <Avatar look={look} size={36} />}<strong>{tile.name}</strong></>}{tile.meta && <b>{tile.meta}</b>}</span>}</li>; })}</ul>
   </div>;
 }
 
@@ -169,8 +172,10 @@ function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled }: {
 }
 
 /** `board`: the shared screen shows a revealed question in the redesign's layout (reveal-stage.tsx) instead of the list of rows. */
-export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback, disabled = false, board = false, cardTitle }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; disabled?: boolean; board?: boolean; cardTitle?: string }) {
+export function StageResults({ state, stage: given, offset = 0, onNext, onGraphPlayback, disabled = false, board = false, cardTitle }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; disabled?: boolean; board?: boolean; cardTitle?: string }) {
   const t = useText();
+  // The host's copy of the screen shows the result cards as the room gets them (page 40: skipped and hidden ones left out).
+  const stage = state.role === 'host' ? roomStage(given) : given;
   const reveal = stage.reveal; if (!reveal) return null;
   const answer = reveal.answer; const input = stage.input;
   const saved = voteChoices(savedVote(state));
@@ -181,8 +186,12 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
     const label = p('roundResults');
     if (state.role === 'player') return <MinigamePhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
     // The game kit's result on the shared screen (board MgTvResult): a podium and places 4–9, for games whose result is one number.
+    const settings = (stage.minigame?.settings ?? MINIGAMES[answer.game].defaults) as MinigameSettings;
+    const format = (value: number | null) => value === null ? '—' : answer.game === 'tap-race' ? translate('minigame-kit', 'tapsN', { count: value }) : minigameResult(answer.game, value, settings, true);
+    // In teams (board MgTvTeamResult): the teams on steps, each with its score and what each member got.
+    if (board && PODIUM_GAMES.has(answer.game) && teamScored(stage) && answer.entries.some(entry => !entry.playerId && entry.teamId && entry.place !== null))
+      return <section className="results-card mg-results-board" aria-label={label}><MinigameTeamPodium stage={stage} answer={answer} format={format} /></section>;
     if (board && PODIUM_GAMES.has(answer.game) && !stage.teams && answer.entries.some(entry => entry.playerId && entry.place !== null)) {
-      const settings = (stage.minigame?.settings ?? MINIGAMES[answer.game].defaults) as MinigameSettings;
       return <section className="results-card mg-results-board" aria-label={label}><MinigamePodium state={state} stage={stage} answer={answer}
         format={value => value === null ? '—' : answer.game === 'tap-race' ? translate('minigame-kit', 'tapsN', { count: value }) : minigameResult(answer.game, value, settings)} /></section>;
     }
@@ -194,24 +203,25 @@ export function StageResults({ state, stage, offset = 0, onNext, onGraphPlayback
   }
   if (board && answer?.kind === 'choice') return <RevealTiles state={state} stage={stage} answer={answer} />;
   if (board && answer?.kind === 'number' && answer.answer !== null) return <NumberReveal state={state} stage={stage} answer={answer} board />;
+  const unnamed = cardMarks(stage).unnamed;
   if (board && stage.resultCards && answer && (answer.kind === 'drawing' || answer.kind === 'media' || answer.kind === 'vote')) {
     const gained = (playerId: string | null | undefined, teamId?: string | null) => pointsGained(reveal, playerId, teamId);
     const votes = (count: number) => translate('room', count === 1 ? 'votesOne' : 'votesN', { count });
     const entries: CardEntry[] = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
-        return { key: entry.assetId, by: 'drawnBy' as const, name, playerId: entry.playerId, meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
-      : answer.kind === 'media' ? answer.entries.map(entry => ({ key: entry.assetId, by: 'sentBy' as const, name: nameOf(state, entry.playerId), playerId: entry.playerId, meta: gained(entry.playerId),
+        return { key: entry.assetId, by: 'drawnBy' as const, name, playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
+      : answer.kind === 'media' ? answer.entries.map(entry => ({ key: entry.assetId, by: 'sentBy' as const, name: nameOf(state, entry.playerId), playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId),
         content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }))
       : answer.entries.flatMap(row => { const found = stage.ballot?.find(candidate => candidate.submissionId === row.submissionId); if (!found) return [];
         const name = row.teamId ? teamName(state, row.teamId) : row.playerId ? nameOf(state, row.playerId) : p('formerPlayer'); const kind = found.content.kind;
-        return [{ key: row.submissionId, by: kind === 'text' ? 'writtenBy' as const : kind === 'drawing' ? 'drawnBy' as const : 'sentBy' as const, name, playerId: row.playerId, ...(kind === 'text' ? { text: found.content.text } : {}),
+        return [{ key: row.submissionId, by: kind === 'text' ? 'writtenBy' as const : kind === 'drawing' ? 'drawnBy' as const : 'sentBy' as const, name, playerId: row.playerId, unnamed: unnamed.has(row.submissionId), ...(kind === 'text' ? { text: found.content.text } : {}),
           meta: [gained(row.playerId, row.teamId), stage.voteMode === 'ranked' ? '' : votes(row.votes)].filter(Boolean).join(' · '), content: <BallotContent sessionId={state.view.sessionId} entry={found} label={p('entryFrom', { name })} /> }]; });
     if (entries.length) return <ResultCardBoard state={state} stage={stage} entries={entries} offset={offset} title={cardTitle ?? ''} />;
   }
   if (board && answer && (answer.kind === 'drawing' || answer.kind === 'media') && answer.entries.length) {
     const gained = (playerId: string | null | undefined, teamId?: string | null) => pointsGained(reveal, playerId, teamId);
     const tiles = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
-        return { key: entry.assetId, name, playerId: entry.playerId, meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
-      : answer.entries.map(entry => ({ key: entry.assetId, name: nameOf(state, entry.playerId), playerId: entry.playerId, meta: gained(entry.playerId),
+        return { key: entry.assetId, name, playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
+      : answer.entries.map(entry => ({ key: entry.assetId, name: nameOf(state, entry.playerId), playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId),
         content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }));
     return <GalleryBoard state={state} title={cardTitle ?? ''} tiles={tiles} />;
   }

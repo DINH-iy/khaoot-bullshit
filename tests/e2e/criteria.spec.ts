@@ -37,12 +37,13 @@ test('the host gives each judging criterion to its winners, ties included, and t
     await expect(host.getByRole('list', { name: 'Judging categories' }).first()).toContainText('Smaak · 10 points');
     await host.getByRole('button', { name: 'Close answers' }).click();
 
-    const panel = host.getByRole('group', { name: 'Judging categories' });
-    await expect(panel.getByRole('list', { name: 'Judging categories' })).toContainText('Smaak · 10 points');
+    // The Round tab's categories tool (page 40).
+    const panel = host.getByRole('region', { name: 'Judging categories' });
+    await expect(panel.getByRole('list', { name: 'Judging categories' })).toContainText('Smaak · 10');
     // Free points are not offered next to the criteria.
-    await expect(host.getByRole('group', { name: 'Judge players' })).toHaveCount(0);
+    await expect(host.getByRole('region', { name: 'Give points' })).toHaveCount(0);
     // One row per player, a toggle per category on it (board HostRoomClosed's lists).
-    const chip = (player: string, criterion: string) => panel.getByRole('group', { name: `Categories for ${player}` }).getByRole('button', { name: criterion, exact: true });
+    const chip = (player: string, criterion: string) => panel.getByRole('group', { name: `Categories for ${player}` }).getByRole('button', { name: new RegExp(`^${criterion} · `) });
     await chip('Ada', 'Naam').click();
     await expect(chip('Ada', 'Naam')).toHaveAttribute('aria-pressed', 'true');
     // A tie on Smaak; Presentatie first given to Bo, then taken back.

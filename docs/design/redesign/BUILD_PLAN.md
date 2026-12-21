@@ -88,9 +88,9 @@ Every game and every style that exists now must keep working and look the way it
 |---|---|---|---|
 | 5.1 | **Game kit frame**: How to play → Ready → 3-2-1 → Play → Done → Result; paused; header with cover; team banner; TV intro, live race (9, 40), podium. | 22 | minigames/shared |
 | 5.2 | Minigame draw: highlight runs over the covers, lands, host can choose it instead. | 22 | room/minigame-draw.tsx |
-| 5.3 | The 19 minigames on phone + TV, one control pattern each, choices sized to content. ★ Scrambled arrows, ★ all 4 bus cards + Rainbow, ★ pencil tools, ★ team versions (shared runner, door vote). | 23 | minigames/* |
-| 5.4 | Roulette: the app’s real wheel and table everywhere, ★ your own chip amount. | 23 | minigames/red-or-black-roulette |
-| 5.5 | Head-to-head: RPS, tic-tac-toe, chess, creature duel, 8-ball (pool pockets as on the canvas), give up, watch and pick, replay. | 24 | head-to-head/ |
+| ~~5.3~~ | ~~The 19 minigames on phone + TV, one control pattern each, choices sized to content. ★ Scrambled arrows, ★ all 4 bus cards + Rainbow, ★ pencil tools, ★ team versions (shared runner, door vote).~~ **Done 21 Dec** (with the page-22 team boards). | 23 | minigames/* |
+| ~~5.4~~ | ~~Roulette: the app’s real wheel and table everywhere, ★ your own chip amount.~~ **Done 21 Dec** (the round, side games and the editor's practice share one wheel and table; Mg_roulette, Mg_rouletteCustom and MgTv_roulette compared). | 23 | minigames/red-or-black-roulette |
+| 5.5 | Head-to-head: RPS, tic-tac-toe, chess, creature duel, 8-ball (pool pockets as on the canvas), give up, watch and pick, replay. **Phone boards built 21 Dec** (H2H_rps, _ttt, _chess, _creature, _giveup, _result in the challenges; ★ *Offer a draw* in chess and ★ *Rematch*); open: watch and pick (H2H_pick), the shared screen (H2HTv_*), pool's upright controls. | 24 | head-to-head/ |
 | 5.6 | ★ **New minigames** (33 ideas): build them one at a time on the game kit, each as its own step with its phone and TV boards. Start with the ones that reuse existing parts (Hangman with the host’s word, Five Letters, Count the Crowd, Memory Grid, Follow the Signal, Share or Snatch, Secret Auction), then the team games (Codebreaker team vs team, Control Room, Split it Evenly, Shadow Match), then the action games (Stack Attack, Flap, Runner, Kart Dash…). | 35 | minigames/<new-game>/ + contracts + server rules |
 
 ## 6. Host
@@ -102,7 +102,7 @@ Every game and every style that exists now must keep working and look the way it
 | 6.3 | Host controls: one big next step, time tools, Pause, Back to the lobby (asks first), ★ Undo toasts, slow connection “not confirmed yet”; host on a phone. | 16 | room-screen.tsx |
 | 6.4 | ★ Room settings in 6 short tabs (During the game, Sounds & music, Host tools, While waiting, Joining & invite, This room), desktop + phone. | 16 | room-extras/room-settings.tsx |
 | 6.5 | ★ **One mixer**: tracks under each other with volume, Mute, Solo; clips with volume points (+ / −); split, join, move, zoom; scene moments on the timeline; round sounds tab. Opens from the Music tab. Boards: page 36 (MU_mixer); shared music parts on MU_parts. | 16, 36 | presentation/track-sequence.tsx grows into the mixer; audio-controls.tsx |
-| 6.6 | Your words for this room (Hangman words, Undercover pairs). | 16 | room-extras/room-words.tsx |
+| ~~6.6~~ | ~~Your words for this room (Hangman words, Undercover pairs).~~ **Done 21 Dec.** | 16 | room-extras/room-words.tsx |
 
 ## 7. Editor
 
@@ -120,7 +120,7 @@ Every game and every style that exists now must keep working and look the way it
 | 7.10 | ★ Guides (page 38): fifth part of Help & shortcuts; chapters, search, topics with steps; “Show me” highlight with scrim cut-out, pulsing ring and bubble (targets named with data-guide); GuidePic drawings from tokens; phone sheet. | 05, 38 | help dialog, a guide registry, highlight overlay |
 | 7.11 | Look & feel › Fonts (LookDesktopFonts, page 04): the look’s two fonts as pickers with samples; Headings / Body text / Small text cards with live sample, font, size stepper, weight, colour (follows the look or fixed), In capitals, Back to the look; the stage outlines the kind being edited. | 04 | look fonts section |
 | 7.12 | ★ Pick teams in the room (page 39): Make teams (players pick / drawn / host drags; captains assigned or elected with votes), Set up (name, colour with taken ones locked, celebration), Final teams; shared screen, phones and host, with the three-step stepper on each. | 18, 39 | room/teams.tsx, host/primary-step.ts |
-| 7.13 | ★ Host round tools (page 40): a Round tab in the host room’s right column for judging (points, places, categories), photos/drawings one by one with a tile grid, writing answers, answer checks and the duel; same tools in a sheet on the host phone. | 16, 40 | room-screen.tsx hostPanels, results.tsx JudgePanel, show-answers.tsx, answer-checks.tsx, duel.tsx, host/host-room.tsx |
+| ~~7.13~~ | ~~★ Host round tools (page 40): a Round tab in the host room’s right column for judging (points, places, categories), photos/drawings one by one with a tile grid, writing answers, answer checks and the duel; same tools in a sheet on the host phone.~~ **Done 21 Dec.** | 16, 40 | room-screen.tsx hostPanels, results.tsx JudgePanel, show-answers.tsx, answer-checks.tsx, duel.tsx, host/host-room.tsx |
 
 ## 8. Arcade, test bench, tryout
 

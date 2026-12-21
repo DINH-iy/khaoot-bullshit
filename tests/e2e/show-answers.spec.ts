@@ -58,11 +58,11 @@ test('Show answers: one card at a time, the host shows a name, skips a card, and
     await expect(board.getByRole('status')).toHaveText('1 of 2');
     await expect(ada.getByText('Knock knock')).toBeVisible();
     await screen.screenshot({ path: test.info().outputPath('screen-card.png') });
-    const list = host.getByRole('region', { name: 'Answers on screen' });
+    const list = host.locator('.rt');
     await list.getByRole('button', { name: 'Show the name on answer 1' }).click();
     await expect(board).toContainText('Ada');
     await expect(bo.getByText('Ada', { exact: true }).first()).toBeVisible();
-    await host.locator('.answers-host').screenshot({ path: test.info().outputPath('host-list.png') });
+    await list.screenshot({ path: test.info().outputPath('host-list.png') });
     await ada.screenshot({ path: test.info().outputPath('phone-card.png') });
 
     // The big button moves on to the next card; skipping it takes it off every screen and back to the first.

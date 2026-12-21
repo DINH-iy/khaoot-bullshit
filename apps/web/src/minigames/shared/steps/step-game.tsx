@@ -6,6 +6,7 @@ import { minigameResult } from '../result-label.js';
 import { useText } from '../../../presentation/look.js';
 import { useServerNow } from '../clock.js';
 import { STEP_RENDERERS } from './renderers.js';
+import { MinigameDone } from '../frame/phone-frame.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 export type SendMove = (step: number, option: string, decide?: boolean) => void;
@@ -70,7 +71,8 @@ function canMove(state: RoomSnapshot, stage: Stage, side: StepSideView, decides:
 }
 
 /** A step game on a phone: the side's board, the question and its options, and in a team vote the split and the time left. */
-export function StepPhone({ state, stage, offset, canPlay, disabled, onMove }: { state: RoomSnapshot; stage: Stage; offset: number; canPlay: boolean; disabled: boolean; onMove: SendMove }) {
+export function StepPhone({ state, stage, offset, canPlay, disabled, onMove, framed = false }: { state: RoomSnapshot; stage: Stage; offset: number; canPlay: boolean; disabled: boolean; onMove: SendMove;
+  /** In the game kit's frame (room screens): done, or closed by the host, is the kit's Done moment (board MgPhoneWait). */ framed?: boolean }) {
   const t = useText(); const c = useTexts('controls'); const minigame = stage.minigame!; const steps = minigame.steps; const game = minigame.game as MinigameKey;
   const renderer = STEP_RENDERERS[game]!; const settings = minigame.settings as MinigameSettings; const me = state.selfPlayerId;
   const side = steps?.sides.find(entry => entry.playerId === me || (entry.teamId !== null && stage.teams?.teams.find(team => team.teamId === entry.teamId)?.memberIds.includes(me ?? '')));
@@ -85,6 +87,12 @@ export function StepPhone({ state, stage, offset, canPlay, disabled, onMove }: {
   // With no screen watching, the phone also shows how the other sides are doing, as the screen would.
   const others = !state.screenConnected && steps.sides.length > 1
     ? <StepSides state={state} game={game} settings={settings} sides={steps.sides.filter(entry => entry !== side)} now={now} compact /> : null;
+  // The kit's Done (board MgPhoneWait): “Done!” with the side's result, its board under it, who is still playing;
+  // closed before this side finished: “Time's up”.
+  if (framed && (!side.options || stage.status === 'CLOSED')) return <div className={`step-phone step-${game}`}>
+    <MinigameDone state={state} stage={stage} late={Boolean(side.options)} result={!side.options && side.result !== null ? minigameResult(game, side.result, settings) : null}
+      detail={!side.options && side.result === null && game !== 'speed-run' ? c('saved') : undefined}>
+      {side.teamId && <p className="step-team-title">{side.name}</p>}{renderer.board?.(side, settings, true)}</MinigameDone>{others}</div>;
   if (!side.options) return <div className={`step-phone step-${game}`}>{head}
     <p className="mg-big" role="status">{side.result !== null ? minigameResult(game, side.result, settings) : game === 'speed-run' ? minigameResult(game, null, settings) : c('saved')}</p><p>{t('minigame.played')}</p>{others}</div>;
   if (!canPlay || !minigame.startsAt) return <div className={`step-phone step-${game}`}>{head}<p className="wait-note">{t(howToPlayKey(game))}</p>{others}</div>;

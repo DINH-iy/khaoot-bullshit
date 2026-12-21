@@ -41,20 +41,28 @@ test('the host counts a wrong answer as correct after the reveal, and the player
     await host.getByRole('button', { name: 'Reveal results' }).click();
 
     // "Sidney" was meant as Sydney… and the question was disputed: the host counts Ben's answer as correct.
-    await host.getByText('Check the answers (2)').click();
-    const checks = host.locator('.answer-checks');
-    await expect(checks.locator('.answer-check', { hasText: 'Ben' })).toContainText('✗ wrong');
-    await checks.getByRole('button', { name: 'Count as correct: Ben' }).click();
-    await expect(checks.locator('.answer-check', { hasText: 'Ben' })).toContainText('✓ counted as correct by you');
+    // The Round tab opens on its own with the checks (page 40).
+    await expect(host.getByRole('tab', { name: /^Round/ })).toHaveAttribute('aria-selected', 'true');
+    const checks = host.getByRole('region', { name: 'Check the answers' });
+    const benRow = checks.locator('.rt-check', { hasText: 'Ben' });
+    await expect(benRow.locator('.rt-verdict')).toHaveClass(/is-wrong/);
+    await checks.getByRole('group', { name: 'Check the answers' }).getByRole('button', { name: 'Wrong 1' }).click();
+    await expect(checks.locator('.rt-check')).toHaveCount(1);
+    await checks.getByRole('button', { name: 'Count the answer from Ben as correct' }).click();
+    // Counted as correct, Ben leaves the Wrong list; All shows him again.
+    await expect(checks.locator('.rt-check')).toHaveCount(0);
+    await checks.getByRole('group', { name: 'Check the answers' }).getByRole('button', { name: /^All/ }).click();
+    await expect(benRow.locator('.rt-verdict')).toHaveClass(/is-right/);
+    await expect(benRow).toContainText('counted by you');
     await expect(ben.getByText('The host counted your answer as correct.')).toBeVisible();
     // The phone's verdict follows the host: wrong became right, with the points.
     await expect(ben.locator('.r-verdict-title')).toHaveText('Correct!');
     await expect(ben.locator('.r-verdict-points')).toHaveText('+10');
-    expect((await new AxeBuilder({ page: host }).include('.answer-checks').analyze()).violations).toEqual([]);
+    expect((await new AxeBuilder({ page: host }).include('.rt-tool').analyze()).violations).toEqual([]);
     if (process.env['TEAM_SHOTS']) { await checks.screenshot({ path: `${process.env['TEAM_SHOTS']}/answer-checks.png` }); await ben.screenshot({ path: `${process.env['TEAM_SHOTS']}/phone-verdict.png` }); }
     // Undo: back to the round's own scoring.
-    await checks.getByRole('button', { name: 'Undo: Ben' }).click();
-    await expect(checks.locator('.answer-check', { hasText: 'Ben' })).toContainText('✗ wrong');
+    await checks.getByRole('button', { name: 'Undo your change for Ben' }).click();
+    await expect(benRow.locator('.rt-verdict')).toHaveClass(/is-wrong/);
     await expect(ben.getByText('The host counted your answer as correct.')).toHaveCount(0);
     await expect(ben.locator('.r-verdict-title')).toHaveText('Not this time');
     await expect(ben.locator('.r-verdict-points')).toHaveText('+0');

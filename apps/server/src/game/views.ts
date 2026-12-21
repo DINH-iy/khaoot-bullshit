@@ -12,6 +12,8 @@ import { answersView } from './show/answers.js';
 import { whoWroteReveal, whoWroteView } from './show/who-wrote.js';
 import { aboutPlayerReveal, aboutPlayerView } from './show/about-player.js';
 import { mostLikelyReveal, mostLikelyView } from './show/most-likely.js';
+import { readCardMarks, roomCards } from './result-cards.js';
+import { currentJudgments } from './scoring/judgments.js';
 import { isVoteSource, resultCardsMode, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
@@ -106,7 +108,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const lastScored = await tx.stageRun.findFirst({ where: { sessionId: session.id, revealedAt: { not: null }, scores: { some: { recipientPlayerId: { not: null } } } }, orderBy: { revealedAt: 'desc' }, select: { id: true } });
       const lastAwards = lastScored ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: lastScored.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
       const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
-      const judged = current && stageEntry && judging(stageEntry) ? await tx.stageJudgment.findMany({ where: { stageRunId: current.id }, select: { playerId: true }, orderBy: { playerId: 'asc' } }) : [];
+      const judged = current && stageEntry && judging(stageEntry) ? await currentJudgments(tx, current.id) : [];
       const revealed = Boolean(current?.revealedAt);
       // A revealed minigame: the viewer's best ever in it (the phone's result shows it).
       const ownBest = revealed && viewer && entry?.stage.kind === 'minigame' && session.mode === 'LIVE'
@@ -187,6 +189,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(rules.tiebreak === 'faster' ? { tiebreak: 'faster' as const } : {}),
         ...(!rules.scoring && MINIGAMES[rules.game].better !== 'none' && rules.game !== 'relay-drawing' ? { placesMilli: (stageEntry ? stagePlaces(stageEntry) : null) ?? rules.placementMilli } : {}),
         ...(rules.scoring ? { scoring: rules.scoring } : {}),
+        ...(context ? { teamResult: rules.teamResult } : {}),
         ...(run?.angleTarget === undefined ? {} : { angleTarget: run.angleTarget }),
         ...(graphChart ? { graph: { chart: graphChart, ...(ownGraphHue === undefined ? {} : { hue: ownGraphHue }) } } : {}),
         ...(dotRun ? { dots: { guessAt: dotRun.guessAt, ...(showPattern ? { pattern: dotRun.pattern } : {}) } } : {}),
@@ -231,6 +234,18 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const aboutPlayerAnswer = aboutPlayer && revealed && entry?.stage.kind === 'aboutplayer' ? await aboutPlayerReveal(tx, current!, entry.stage) : null;
       const mostLikely = current && entry?.stage.kind === 'mostlikely' ? mostLikelyView(current) : null;
       const mostLikelyAnswer = mostLikely && revealed ? await mostLikelyReveal(tx, current!) : null;
+      // The host (not a phone with host controls) sees every result card with its marks; the room only the cards it may see (page 40).
+      const fullHost = actor.data.role === 'host' && !actor.data.actingPlayerId;
+      const cardMode = current && entry ? resultCardsMode(entry.stage, current.presentation) : undefined;
+      const marks = readCardMarks(current?.presentation);
+      const anyMarks = marks.skipped.length + marks.hidden.length + marks.unnamed.length > 0;
+      const fullAnswer = voteAnswer ?? minigameAnswer ?? whoWroteAnswer ?? aboutPlayerAnswer ?? mostLikelyAnswer ?? answer;
+      const cardIndex = (current?.presentation as { resultCardIndex?: number } | null)?.resultCardIndex ?? 0;
+      const roomShare = !fullHost && fullAnswer && (fullAnswer.kind === 'media' || fullAnswer.kind === 'drawing' || fullAnswer.kind === 'vote')
+        ? roomCards((fullAnswer as { entries: ({ assetId: string } | { submissionId: string })[] }).entries, marks, cardMode === 'manual', cardIndex) : null;
+      const shownAnswer = roomShare ? { ...fullAnswer, entries: roomShare.entries } : fullAnswer;
+      const cardsView = cardMode !== undefined && current?.revealedAt ? { mode: cardMode, revealedAt: (current.presentation as { resultCardsFrom?: string }).resultCardsFrom ?? current.revealedAt.toISOString(), index: roomShare ? roomShare.index : cardIndex } : null;
+      const marksView = !current?.revealedAt ? null : fullHost ? anyMarks ? marks : null : marks.unnamed.length ? { unnamed: marks.unnamed } : null;
       const view = SessionViewSchema.parse({ formatVersion: 1, sessionId: session.id, revision: session.revision, status: session.status, title: definition.title,
         stage: current && entry ? { id: current.id, nodeKey: current.nodeKey, stageKey: current.stageKey, kind: entry.stage.kind, prompt: entry.stage.prompt, translations: entry.stage.translations,
           input: entry.stage.kind === 'collect' ? publicInput(entry.stage.input, `${current.id}:${actorKey(actor.data)}`)
@@ -249,7 +264,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),
           submittedCount: submissions.length, eligibleCount: choice ? choice.voterCount : eligible?.success ? eligible.data.playerIds.length : 0,
           // The host's judging: a challenge, or a writing, upload or drawing round with host points.
-          challenge: judging(entry.stage) ? { maxAwardMilli: judging(entry.stage)!.maxAwardMilli, placesMilli: stagePlaces(entry.stage), judgedPlayerIds: judged.map(row => row.playerId), judgedTeamIds: [...new Set(judged.map(row => context?.teamOf.get(row.playerId)).filter(id => id !== undefined))], ...(criteriaView ? { criteria: criteriaView } : {}) } : null,
+          challenge: judging(entry.stage) ? { maxAwardMilli: judging(entry.stage)!.maxAwardMilli, placesMilli: stagePlaces(entry.stage), judgedPlayerIds: judged.map(row => row.playerId), judgedTeamIds: [...new Set(judged.map(row => context?.teamOf.get(row.playerId)).filter(id => id !== undefined))], ...(criteriaView ? { criteria: criteriaView } : {}),
+            ...(fullHost && judged.length ? { given: judged.map(row => ({ playerId: row.playerId, amountMilli: row.amountMilli.toString() })) } : {}) } : null,
           teams, route: choice ? { ...choice.view, ...(choice.view.method === 'draw' ? { games: routeGames(definition, current.nodeKey, choice.view.options) } : {}) } : null,
           ...(draw ? { minigameDraw: draw } : {}),
           explain: current.status === 'ACTIVE' && readExplain(current.presentation) && !(draw && !draw.drawn) ? introView(entry.stage, readExplain(current.presentation)!.readyIds, readExplain(current.presentation)!.auto) : null,
@@ -281,12 +297,12 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           info: entry.stage.kind === 'info' ? { title: entry.stage.title } : null, scoreboard: entry.stage.kind === 'scoreboard' ? { show: entry.stage.show, ...(entry.stage.round ? { round: true as const } : {}) } : null,
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),
-          ballot, ...(shownAnswers ? { answers: shownAnswers } : {}), ...(whoWrote ? { whoWrote } : {}), ...(aboutPlayer ? { aboutPlayer } : {}), ...(mostLikely ? { mostLikely } : {}), ...(entry.stage.kind === 'vote' ? { voteMode: entry.stage.voteMode ?? 'single', voteLimit: entry.stage.voteMode && entry.stage.voteMode !== 'single' ? entry.stage.voteLimit ?? 3 : 1 } : {}),
+          ballot: ballot && !fullHost && marks.hidden.length ? ballot.filter(entry => !marks.hidden.includes(entry.submissionId)) : ballot, ...(shownAnswers ? { answers: shownAnswers } : {}), ...(whoWrote ? { whoWrote } : {}), ...(aboutPlayer ? { aboutPlayer } : {}), ...(mostLikely ? { mostLikely } : {}), ...(entry.stage.kind === 'vote' ? { voteMode: entry.stage.voteMode ?? 'single', voteLimit: entry.stage.voteMode && entry.stage.voteMode !== 'single' ? entry.stage.voteLimit ?? 3 : 1 } : {}),
           ...(current.revealedAt && (current.presentation as { celebrate?: unknown } | null)?.celebrate === true ? { celebrate: true as const } : {}),
-          ...((cards => cards !== undefined && current.revealedAt ? { resultCards: { mode: cards, revealedAt: (current.presentation as { resultCardsFrom?: string }).resultCardsFrom ?? current.revealedAt.toISOString(), index: (current.presentation as { resultCardIndex?: number }).resultCardIndex ?? 0 } } : {})(resultCardsMode(entry.stage, current.presentation))), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
+          ...(cardsView ? { resultCards: cardsView } : {}), ...(marksView ? { resultMarks: marksView } : {}), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
           ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
-          revealed, reveal: revealed ? { answer: voteAnswer ?? minigameAnswer ?? whoWroteAnswer ?? aboutPlayerAnswer ?? mostLikelyAnswer ?? answer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
+          revealed, reveal: revealed ? { answer: shownAnswer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             teamAwards: teamAwards.map(row => ({ teamId: row.recipientTeamId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             ...(checkable(entry.stage) ? { verdicts: await publicVerdicts(tx, session.id, current.id), ...(actor.data.role === 'host' && !actor.data.actingPlayerId ? { answers: await hostAnswers(tx, session.id, current.id, entry.stage) } : {}) } : {}) } : null } : null,
         serverTime: clock().toISOString(),

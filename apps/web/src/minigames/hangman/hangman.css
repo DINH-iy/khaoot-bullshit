@@ -45,10 +45,10 @@
 .room .hangman-key.is-found { background: color-mix(in srgb, #22c55e 22%, transparent); }
 .room .hangman-key.is-wrong { background: color-mix(in srgb, #ef4444 22%, transparent); }
 .room .step-hangman .hangman-word-open { width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: 14px; background: var(--r-surface-2, rgb(255 255 255 / .08)); font-weight: 700; }
-/* Board MgTv_hangman: the word's length, then a card per side in three columns. */
+/* Board MgTv_hangman: the word's length, then a card per side in three columns, the cards filling the stage. */
 .hangman-screen { display: flex; flex-direction: column; gap: calc(20 * var(--qu, 1px)); width: 100%; flex: 1; min-height: 0; }
 .hangman-screen-note { margin: 0; text-align: center; font-size: calc(22 * var(--qf, 1px)); color: var(--r-muted); }
-.hangman-cards { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(calc(64 * var(--qu, 1px)), calc(112 * var(--qu, 1px))); align-content: center; gap: calc(12 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
+.hangman-cards { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(calc(64 * var(--qu, 1px)), 1fr); align-content: stretch; min-height: 0; gap: calc(12 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
 .hangman-cards[data-count="1"] { grid-template-columns: minmax(0, calc(420 * var(--qu, 1px))); justify-content: center; }
 .hangman-cards[data-count="2"], .hangman-cards[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hangman-card { display: flex; align-items: center; gap: calc(14 * var(--qu, 1px)); min-width: 0; padding: 0 calc(18 * var(--qu, 1px)); border-radius: calc(18 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); }

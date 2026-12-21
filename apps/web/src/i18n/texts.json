@@ -2037,12 +2037,6 @@
     "answers-scene.drawing": {
       "en": "Drawing"
     },
-    "answers-scene.hostTitle": {
-      "en": "Answers on screen"
-    },
-    "answers-scene.named": {
-      "en": "name shown"
-    },
     "answers-scene.nextAnswer": {
       "en": "Next answer"
     },
@@ -2064,12 +2058,6 @@
     "answers-scene.showN": {
       "en": "Show answer {number}"
     },
-    "answers-scene.showName": {
-      "en": "Show name"
-    },
-    "answers-scene.showNameN": {
-      "en": "Show the name on answer {number}"
-    },
     "answers-scene.skip": {
       "en": "Skip"
     },
@@ -2084,6 +2072,186 @@
     },
     "answers-scene.whoWrote": {
       "en": "Who wrote this?"
+    },
+    "arcade-home.aloneHint": {
+      "en": "Any game, just you. Best results still count."
+    },
+    "arcade-home.aloneTitle": {
+      "en": "{name} plays alone"
+    },
+    "arcade-home.arcade": {
+      "en": "Arcade"
+    },
+    "arcade-home.back": {
+      "en": "Back to the arcade"
+    },
+    "arcade-home.backIn": {
+      "en": "Back in"
+    },
+    "arcade-home.bestResults": {
+      "en": "Best results"
+    },
+    "arcade-home.hidePassword": {
+      "en": "Hide the password"
+    },
+    "arcade-home.join": {
+      "en": "Join"
+    },
+    "arcade-home.joinCode": {
+      "en": "Join with a code"
+    },
+    "arcade-home.joinTheLobby": {
+      "en": "Join the lobby"
+    },
+    "arcade-home.joining": {
+      "en": "Joining…"
+    },
+    "arcade-home.key": {
+      "en": "Key"
+    },
+    "arcade-home.lead": {
+      "en": "Minigames with friends, no host needed."
+    },
+    "arcade-home.leaderboards": {
+      "en": "Leaderboards"
+    },
+    "arcade-home.ledBy": {
+      "en": "led by {name}"
+    },
+    "arcade-home.live": {
+      "en": "updates live"
+    },
+    "arcade-home.loadingBoards": {
+      "en": "Loading the leaderboards…"
+    },
+    "arcade-home.loadingLobbies": {
+      "en": "Loading lobbies…"
+    },
+    "arcade-home.lobbyExample": {
+      "en": "For example: Friday arcade"
+    },
+    "arcade-home.lobbyName": {
+      "en": "Lobby name"
+    },
+    "arcade-home.lobbyOf": {
+      "en": "{name}’s lobby"
+    },
+    "arcade-home.lobbyPassword": {
+      "en": "Lobby password"
+    },
+    "arcade-home.locked": {
+      "en": "Locked"
+    },
+    "arcade-home.lockedJoin": {
+      "en": "This lobby is locked: only players who were in it can come back."
+    },
+    "arcade-home.minigame": {
+      "en": "Minigame"
+    },
+    "arcade-home.minigames": {
+      "en": "Minigames · {count}"
+    },
+    "arcade-home.more": {
+      "en": "More of the arcade"
+    },
+    "arcade-home.mostWins": {
+      "en": "Most wins"
+    },
+    "arcade-home.needsPassword": {
+      "en": "Needs a password"
+    },
+    "arcade-home.needsPlayers": {
+      "en": "Needs {count} players"
+    },
+    "arcade-home.needsTeams": {
+      "en": "Needs teams"
+    },
+    "arcade-home.noLobbies": {
+      "en": "No open lobbies right now. Open one!"
+    },
+    "arcade-home.noPassword": {
+      "en": "None: anyone with the link"
+    },
+    "arcade-home.noResults": {
+      "en": "No results yet."
+    },
+    "arcade-home.notOnBoards": {
+      "en": "Only people who play with a personal key are on these. Use your key to be on them."
+    },
+    "arcade-home.onBoards": {
+      "en": "You’re on these because you play with your key."
+    },
+    "arcade-home.openLobbies": {
+      "en": "Open lobbies"
+    },
+    "arcade-home.openLobby": {
+      "en": "Open a lobby"
+    },
+    "arcade-home.openTheLobby": {
+      "en": "Open the lobby"
+    },
+    "arcade-home.opening": {
+      "en": "Opening…"
+    },
+    "arcade-home.openingLobby": {
+      "en": "Opening the lobby…"
+    },
+    "arcade-home.password": {
+      "en": "password"
+    },
+    "arcade-home.passwordFoot": {
+      "en": "The leader set a password. The link alone is not enough."
+    },
+    "arcade-home.passwordLabel": {
+      "en": "Password"
+    },
+    "arcade-home.playAlone": {
+      "en": "Play alone"
+    },
+    "arcade-home.playerOne": {
+      "en": "1 player"
+    },
+    "arcade-home.players": {
+      "en": "{count} players"
+    },
+    "arcade-home.playing": {
+      "en": "playing {game}"
+    },
+    "arcade-home.playingAs": {
+      "en": "Playing as"
+    },
+    "arcade-home.playingAsName": {
+      "en": "Playing as {name}"
+    },
+    "arcade-home.roundsPoints": {
+      "en": "{rounds} rounds · {points} pts"
+    },
+    "arcade-home.showPassword": {
+      "en": "Show the password"
+    },
+    "arcade-home.typeName": {
+      "en": "Type your name first."
+    },
+    "arcade-home.useKey": {
+      "en": "Use my key"
+    },
+    "arcade-home.winOne": {
+      "en": "1 win"
+    },
+    "arcade-home.wins": {
+      "en": "{count} wins"
+    },
+    "arcade-home.wrongPassword": {
+      "en": "That password is not right. Ask the leader for it."
+    },
+    "arcade-home.you": {
+      "en": "You"
+    },
+    "arcade-home.youName": {
+      "en": "{name} (you)"
+    },
+    "arcade-home.yourName": {
+      "en": "Your name"
     },
     "arcade.allLobbies": {
       "en": "All lobbies",
@@ -5724,6 +5892,9 @@
       "de": "Braun",
       "ro": "Maro"
     },
+    "drawing.clearShort": {
+      "en": "Clear"
+    },
     "drawing.darkGreen": {
       "en": "Dark green",
       "nl": "Donkergroen",
@@ -8281,7 +8452,7 @@
       "en": "The host shows each name"
     },
     "editor-fields.answersNamesHostHint": {
-      "en": "Hidden at first: “Who wrote this?” until the host taps Show name."
+      "en": "Hidden at first: “Who wrote this?” until the host taps Name in the Round tab."
     },
     "editor-fields.answersNamesShown": {
       "en": "Always shown"
@@ -23285,6 +23456,12 @@
       "de": "unentschieden",
       "ro": "egalitate"
     },
+    "head-to-head.acceptDraw": {
+      "en": "Accept the draw"
+    },
+    "head-to-head.beats": {
+      "en": "beats {pick}"
+    },
     "head-to-head.black": {
       "en": "black",
       "nl": "zwarte",
@@ -23315,11 +23492,17 @@
       "de": "Schach!",
       "ro": "Șah!"
     },
+    "head-to-head.checkmateIn": {
+      "en": "Checkmate in {count} moves"
+    },
     "head-to-head.chessBoard": {
       "en": "Chess board",
       "nl": "Schaakbord",
       "de": "Schachbrett",
       "ro": "Tablă de șah"
+    },
+    "head-to-head.creaturesLeft": {
+      "en": "{count} left"
     },
     "head-to-head.draw": {
       "en": "A draw!",
@@ -23327,11 +23510,23 @@
       "de": "Unentschieden!",
       "ro": "Remiză!"
     },
+    "head-to-head.drawAgreed": {
+      "en": "Draw agreed"
+    },
+    "head-to-head.drawOfferFrom": {
+      "en": "{name} offers a draw"
+    },
+    "head-to-head.drawOffered": {
+      "en": "Draw offered · take back"
+    },
     "head-to-head.empty": {
       "en": "empty",
       "nl": "leeg",
       "de": "leer",
       "ro": "gol"
+    },
+    "head-to-head.finished": {
+      "en": "Finished"
     },
     "head-to-head.firstTo": {
       "en": "first to {target}",
@@ -23345,11 +23540,23 @@
       "de": "{name} hat aufgegeben.",
       "ro": "{name} a renunțat."
     },
+    "head-to-head.gaveUpShort": {
+      "en": "{name} gave up"
+    },
     "head-to-head.giveUp": {
       "en": "Give up",
       "nl": "Opgeven",
       "de": "Aufgeben",
       "ro": "Abandonează"
+    },
+    "head-to-head.giveUpAgainst": {
+      "en": "Give up against {name}?"
+    },
+    "head-to-head.giveUpNoStake": {
+      "en": "{name} wins the match. You can’t undo this."
+    },
+    "head-to-head.giveUpStake": {
+      "en": "{name} wins the match and the {count} chips. You can’t undo this."
     },
     "head-to-head.hideReplay": {
       "en": "Hide the replay",
@@ -23363,6 +23570,9 @@
       "de": "Weiterspielen",
       "ro": "Joc mai departe"
     },
+    "head-to-head.lastMove": {
+      "en": "last move {from}–{to}"
+    },
     "head-to-head.lastRound": {
       "en": "Last round",
       "nl": "Vorige ronde",
@@ -23374,6 +23584,27 @@
       "nl": "Vorige ronde: {firstPick} tegen {secondPick}, {result}",
       "de": "Letzte Runde: {firstPick} gegen {secondPick}, {result}",
       "ro": "Runda trecută: {firstPick} contra {secondPick}, {result}"
+    },
+    "head-to-head.lastRoundLine": {
+      "en": "Last round: {first} against {second} · {result}"
+    },
+    "head-to-head.manyWins": {
+      "en": "{count} wins"
+    },
+    "head-to-head.minusChips": {
+      "en": "−{count} chips"
+    },
+    "head-to-head.offerDraw": {
+      "en": "Offer a draw"
+    },
+    "head-to-head.oneWin": {
+      "en": "{count} win"
+    },
+    "head-to-head.or": {
+      "en": " or "
+    },
+    "head-to-head.pickMove": {
+      "en": "Pick a move for {name}"
     },
     "head-to-head.pickOne": {
       "en": "Round {round}: pick one",
@@ -23399,11 +23630,20 @@
       "de": "{color} {piece}",
       "ro": "{piece} {color}"
     },
+    "head-to-head.pieceSelected": {
+      "en": "{piece} selected · tap a dot to move"
+    },
     "head-to-head.pieces": {
       "en": "king|queen|rook|bishop|knight|pawn",
       "nl": "koning|dame|toren|loper|paard|pion",
       "de": "König|Dame|Turm|Läufer|Springer|Bauer",
       "ro": "rege|regină|turn|nebun|cal|pion"
+    },
+    "head-to-head.playOn": {
+      "en": "Play on"
+    },
+    "head-to-head.plusChips": {
+      "en": "+{count} chips"
     },
     "head-to-head.promoteTo": {
       "en": "Promote to",
@@ -23417,11 +23657,17 @@
       "de": "Wird aufgenommen…",
       "ro": "Se înregistrează…"
     },
+    "head-to-head.rematch": {
+      "en": "Rematch"
+    },
     "head-to-head.replay": {
       "en": "Replay",
       "nl": "Herhaling",
       "de": "Wiederholung",
       "ro": "Reluare"
+    },
+    "head-to-head.replayCount": {
+      "en": "{move} / {total}"
     },
     "head-to-head.replayGone": {
       "en": "The replay disappears when the room ends.",
@@ -23434,6 +23680,9 @@
       "nl": "Herhaling, zet {move} van {total}: {result}",
       "de": "Wiederholung, Zug {move} von {total}: {result}",
       "ro": "Reluare, mutarea {move} din {total}: {result}"
+    },
+    "head-to-head.rpsHow": {
+      "en": "Both pick at once · a tie is played again"
     },
     "head-to-head.saveVideo": {
       "en": "Save as video",
@@ -23453,11 +23702,29 @@
       "de": "Stand: {first} {firstWins}, {second} {secondWins}, wer zuerst {target}",
       "ro": "Scor: {first} {firstWins}, {second} {secondWins}, primul la {target}"
     },
+    "head-to-head.stakeEach": {
+      "en": "{count} chips each"
+    },
+    "head-to-head.stakesBack": {
+      "en": "Stakes back"
+    },
+    "head-to-head.switchTitle": {
+      "en": "Switch"
+    },
+    "head-to-head.switchTo": {
+      "en": "to {name}"
+    },
+    "head-to-head.tapPiece": {
+      "en": "Tap a piece to move it"
+    },
     "head-to-head.theirMove": {
       "en": "{name}’s move",
       "nl": "{name} is aan zet",
       "de": "{name} ist am Zug",
       "ro": "E rândul lui {name}"
+    },
+    "head-to-head.theirTeam": {
+      "en": "{name}’s team"
     },
     "head-to-head.thinking": {
       "en": "thinking…",
@@ -23477,17 +23744,26 @@
       "de": "Wieder unentschieden!",
       "ro": "Iar egalitate!"
     },
+    "head-to-head.took": {
+      "en": "{name} took: {pieces}"
+    },
     "head-to-head.ttt": {
       "en": "Tic-tac-toe: {first} ✕, {second} ◯",
       "nl": "Boter, kaas en eieren: {first} ✕, {second} ◯",
       "de": "Tic-Tac-Toe: {first} ✕, {second} ◯",
       "ro": "X și 0: {first} ✕, {second} ◯"
     },
+    "head-to-head.tttHow": {
+      "en": "You are {mark} · three in a row wins"
+    },
     "head-to-head.versus": {
       "en": "{first} vs {second}",
       "nl": "{first} tegen {second}",
       "de": "{first} gegen {second}",
       "ro": "{first} contra {second}"
+    },
+    "head-to-head.vs": {
+      "en": "vs"
     },
     "head-to-head.watchReplay": {
       "en": "Watch the replay",
@@ -23519,6 +23795,9 @@
       "de": "{name} gewinnt die Runde",
       "ro": "{name} câștigă runda"
     },
+    "head-to-head.wonIt": {
+      "en": "{name} won it"
+    },
     "head-to-head.yesGiveUp": {
       "en": "Yes, give up",
       "nl": "Ja, opgeven",
@@ -23531,11 +23810,23 @@
       "de": " (du)",
       "ro": " (tu)"
     },
+    "head-to-head.youLabel": {
+      "en": "You"
+    },
     "head-to-head.youPicked": {
       "en": "You picked {pick}. Waiting for {name}…",
       "nl": "Je koos {pick}. Wachten op {name}…",
       "de": "Du hast {pick} gewählt. Warten auf {name}…",
       "ro": "Ai ales {pick}. Se așteaptă {name}…"
+    },
+    "head-to-head.youTook": {
+      "en": "You took: {pieces}"
+    },
+    "head-to-head.youWin": {
+      "en": "You win!"
+    },
+    "head-to-head.youWonIt": {
+      "en": "you won it"
     },
     "head-to-head.yourMove": {
       "en": "Your move",
@@ -23548,6 +23839,9 @@
       "nl": "Jouw keuze",
       "de": "Deine Wahl",
       "ro": "Alegerea ta"
+    },
+    "head-to-head.yourTeam": {
+      "en": "Your team"
     },
     "host-games-table.actions": {
       "en": "Actions",
@@ -24821,6 +25115,9 @@
       "de": "Room",
       "ro": "Room"
     },
+    "host-room.roundNeedsYou": {
+      "en": "The round needs you"
+    },
     "host-room.roundTools": {
       "en": "Round tools",
       "nl": "Round tools",
@@ -25066,6 +25363,9 @@
       "nl": "Players",
       "de": "Players",
       "ro": "Players"
+    },
+    "host-room.tabRound": {
+      "en": "Round"
     },
     "host-room.tabScores": {
       "en": "Scores",
@@ -27884,6 +28184,93 @@
     "minigame-kit.tapsOnly": {
       "en": "taps"
     },
+    "minigame-kit.teamAheadOf": {
+      "en": "Ahead of {team}"
+    },
+    "minigame-kit.teamAverageLabel": {
+      "en": "Team average"
+    },
+    "minigame-kit.teamAvg": {
+      "en": "avg {value}"
+    },
+    "minigame-kit.teamBehind": {
+      "en": "Behind {team}"
+    },
+    "minigame-kit.teamBest": {
+      "en": "best {value}"
+    },
+    "minigame-kit.teamBestIn": {
+      "en": "Best in your team"
+    },
+    "minigame-kit.teamBestLabel": {
+      "en": "Team best"
+    },
+    "minigame-kit.teamEach": {
+      "en": "for each of you · {result}"
+    },
+    "minigame-kit.teamGapAverage": {
+      "en": "{gap} avg"
+    },
+    "minigame-kit.teamGapBest": {
+      "en": "{gap} best"
+    },
+    "minigame-kit.teamGapTotal": {
+      "en": "{gap}"
+    },
+    "minigame-kit.teamLongAverage": {
+      "en": "team average {value}"
+    },
+    "minigame-kit.teamLongBest": {
+      "en": "team best {value}"
+    },
+    "minigame-kit.teamLongTotal": {
+      "en": "team total {value}"
+    },
+    "minigame-kit.teamPlaceOf": {
+      "en": "{team}: place {place}"
+    },
+    "minigame-kit.teamPlayFor": {
+      "en": "You play for {team}"
+    },
+    "minigame-kit.teamPointsEach": {
+      "en": "{points} each"
+    },
+    "minigame-kit.teamRuleAverage": {
+      "en": "Team score = your average"
+    },
+    "minigame-kit.teamRuleBest": {
+      "en": "Team score = your best player"
+    },
+    "minigame-kit.teamRuleTotal": {
+      "en": "Team score = all of you together"
+    },
+    "minigame-kit.teamScreenAverage": {
+      "en": "Team score = the average of its players’ taps"
+    },
+    "minigame-kit.teamScreenBest": {
+      "en": "Team score = its best player’s taps"
+    },
+    "minigame-kit.teamScreenTotal": {
+      "en": "Team score = all its players’ taps together"
+    },
+    "minigame-kit.teamTotal": {
+      "en": "total {value}"
+    },
+    "minigame-kit.teamTotalLabel": {
+      "en": "Team total"
+    },
+    "minigame-kit.teamWin": {
+      "en": "{team} win!"
+    },
+    "minigame-kit.teamYourTaps": {
+      "en": "Your taps"
+    },
+    "minigame-kit.teamYours": {
+      "en": "Your result"
+    },
+    "minigame-kit.teamsLabel": {
+      "en": "Teams"
+    },
     "minigame-kit.thumb": {
       "en": "Keep your thumb near the button"
     },
@@ -30310,6 +30697,15 @@
       "nl": "Duel",
       "de": "Duell",
       "ro": "Duel"
+    },
+    "play.duelTie": {
+      "en": "It’s a tie!"
+    },
+    "play.duelTieBet": {
+      "en": "A tie: no bet pays this time."
+    },
+    "play.duelTieCall": {
+      "en": "It’s a tie"
     },
     "play.electHint": {
       "en": "Each team votes for its captain; you can still make someone captain.",
@@ -33296,71 +33692,95 @@
       "de": "Room settings",
       "ro": "Room settings"
     },
-    "room-words.clear": {
-      "en": "Use the game’s words again",
-      "nl": "Weer de woorden van het spel gebruiken",
-      "de": "Wieder die Wörter des Spiels nutzen",
-      "ro": "Folosește din nou cuvintele jocului"
+    "room-words.addPair": {
+      "en": "Add a pair"
     },
-    "room-words.cleared": {
-      "en": "The game’s own words are used again.",
-      "nl": "De eigen woorden van het spel worden weer gebruikt.",
-      "de": "Die eigenen Wörter des Spiels werden wieder genutzt.",
-      "ro": "Se folosesc din nou cuvintele jocului."
+    "room-words.addWord": {
+      "en": "Add a Hangman word"
+    },
+    "room-words.clearAll": {
+      "en": "Clear all"
+    },
+    "room-words.close": {
+      "en": "Close"
+    },
+    "room-words.edit": {
+      "en": "Edit…"
     },
     "room-words.failed": {
-      "en": "Your words could not be saved. Try again.",
-      "nl": "Je woorden konden niet bewaard worden. Probeer het opnieuw.",
-      "de": "Deine Wörter konnten nicht gespeichert werden. Versuche es erneut.",
-      "ro": "Cuvintele nu au putut fi salvate. Încearcă din nou."
+      "en": "Your words could not be saved. Try again."
     },
-    "room-words.hint": {
-      "en": "The next Galgje or Undercover round uses these instead of the game’s own words. Only you see them; a round already playing keeps its word.",
-      "nl": "De volgende ronde Galgje of Undercover gebruikt deze in plaats van de woorden van het spel. Alleen jij ziet ze; een ronde die al loopt houdt haar woord.",
-      "de": "Die nächste Runde Galgenmännchen oder Undercover nutzt diese statt der Wörter des Spiels. Nur du siehst sie; eine laufende Runde behält ihr Wort.",
-      "ro": "Următoarea rundă de Spânzurătoarea sau Undercover le folosește în locul cuvintelor jocului. Doar tu le vezi; o rundă în desfășurare își păstrează cuvântul."
+    "room-words.gameWords": {
+      "en": "The game’s own words play."
     },
     "room-words.inUse": {
-      "en": "Galgje {words} · Undercover {pairs}",
-      "nl": "Galgje {words} · Undercover {pairs}",
-      "de": "Galgenmännchen {words} · Undercover {pairs}",
-      "ro": "Spânzurătoarea {words} · Undercover {pairs}"
+      "en": "In use: {words} Hangman words · {pairs} Undercover pairs"
+    },
+    "room-words.inUseNext": {
+      "en": "In use next round"
+    },
+    "room-words.more": {
+      "en": "Your words…"
+    },
+    "room-words.notAWord": {
+      "en": "letters only"
+    },
+    "room-words.pairFirst": {
+      "en": "Pair {number}: the first word"
+    },
+    "room-words.pairSecond": {
+      "en": "Pair {number}: the second word"
+    },
+    "room-words.pairSkippedMany": {
+      "en": "{count} pairs skipped: two different words needed"
+    },
+    "room-words.pairSkippedOne": {
+      "en": "1 pair skipped: two different words needed"
     },
     "room-words.pairs": {
-      "en": "Undercover: one pair per line, the civilians’ word first (koffie, thee)",
-      "nl": "Undercover: één paar per regel, eerst het woord van de burgers (koffie, thee)",
-      "de": "Undercover: ein Paar pro Zeile, zuerst das Wort der Bürger (Kaffee, Tee)",
-      "ro": "Undercover: o pereche pe rând, întâi cuvântul civililor (cafea, ceai)"
+      "en": "Undercover pairs"
+    },
+    "room-words.pairsHint": {
+      "en": "Most players get the first word, the undercover gets the second."
+    },
+    "room-words.removePair": {
+      "en": "Remove pair {number}"
+    },
+    "room-words.removeWord": {
+      "en": "Remove {word}"
     },
     "room-words.save": {
-      "en": "Save my words",
-      "nl": "Mijn woorden bewaren",
-      "de": "Meine Wörter speichern",
-      "ro": "Salvează cuvintele mele"
+      "en": "Save"
     },
-    "room-words.saved": {
-      "en": "Saved. The next round uses your words.",
-      "nl": "Bewaard. De volgende ronde gebruikt jouw woorden.",
-      "de": "Gespeichert. Die nächste Runde nutzt deine Wörter.",
-      "ro": "Salvat. Următoarea rundă folosește cuvintele tale."
+    "room-words.skippedMany": {
+      "en": "{count} words skipped: {reason}"
     },
-    "room-words.skipped": {
-      "en": "Left out: {count} (check the letters, or the comma in a pair).",
-      "nl": "Weggelaten: {count} (controleer de letters, of de komma in een paar).",
-      "de": "Weggelassen: {count} (prüfe die Buchstaben oder das Komma in einem Paar).",
-      "ro": "Omise: {count} (verifică literele sau virgula dintr-o pereche)."
+    "room-words.skippedOne": {
+      "en": "1 word skipped: {reason}"
+    },
+    "room-words.sub": {
+      "en": "Only you see them; a round already playing keeps its word."
     },
     "room-words.title": {
-      "en": "Your words (Galgje, Undercover)",
-      "nl": "Je eigen woorden (Galgje, Undercover)",
-      "de": "Deine Wörter (Galgenmännchen, Undercover)",
-      "ro": "Cuvintele tale (Spânzurătoarea, Undercover)"
+      "en": "Your words for this room"
+    },
+    "room-words.tooLong": {
+      "en": "too long"
+    },
+    "room-words.tooShort": {
+      "en": "too short"
+    },
+    "room-words.typeWord": {
+      "en": "Type a word, Enter"
+    },
+    "room-words.vs": {
+      "en": "vs"
     },
     "room-words.words": {
-      "en": "Galgje: one word or short phrase per line",
-      "nl": "Galgje: één woord of korte zin per regel",
-      "de": "Galgenmännchen: ein Wort oder kurzer Satz pro Zeile",
-      "ro": "Spânzurătoarea: un cuvânt sau o expresie scurtă pe rând"
+      "en": "Hangman words"
+    },
+    "room-words.wordsHint": {
+      "en": "2 to 30 letters. Each round picks one at random."
     },
     "room.aboutRound": {
       "en": "About this round",
@@ -35164,6 +35584,282 @@
       "nl": "Write your answer and send it before the time runs out.",
       "de": "Write your answer and send it before the time runs out.",
       "ro": "Write your answer and send it before the time runs out."
+    },
+    "round-tools.allAtOnce": {
+      "en": "All at once"
+    },
+    "round-tools.answers": {
+      "en": "Answers"
+    },
+    "round-tools.answersFoot": {
+      "en": "The room only sees what you show."
+    },
+    "round-tools.betsOf": {
+      "en": "Bets · {count} of {total} in"
+    },
+    "round-tools.betsSplit": {
+      "en": "{first} on {firstName} · {second} on {secondName}"
+    },
+    "round-tools.bringBack": {
+      "en": "Bring back"
+    },
+    "round-tools.bringBackN": {
+      "en": "Bring back answer {number}"
+    },
+    "round-tools.bringBackShort": {
+      "en": "Bring back"
+    },
+    "round-tools.byName": {
+      "en": "by {name}"
+    },
+    "round-tools.cardsFoot": {
+      "en": "Skipped ones never reach the screen; bring one back from its tile."
+    },
+    "round-tools.cardsFootPhotos": {
+      "en": "Skipped photos never reach the screen; bring one back from its tile."
+    },
+    "round-tools.categories": {
+      "en": "Judging categories"
+    },
+    "round-tools.categoriesFoot": {
+      "en": "A category with two winners: each gets the full points."
+    },
+    "round-tools.categoriesFor": {
+      "en": "Categories for {name}"
+    },
+    "round-tools.categoriesGiven": {
+      "en": "{done} of {total} given"
+    },
+    "round-tools.categoriesNotePlayers": {
+      "en": "Tap a category on a player to give its points; tap again to take them back."
+    },
+    "round-tools.categoriesNoteTeams": {
+      "en": "Tap a category on a team to give its points; tap again to take them back."
+    },
+    "round-tools.categoryPoints": {
+      "en": "{name} · {points}"
+    },
+    "round-tools.change": {
+      "en": "Change"
+    },
+    "round-tools.changeFor": {
+      "en": "Change the points for {name}"
+    },
+    "round-tools.changePair": {
+      "en": "Change the pair"
+    },
+    "round-tools.changeUntilReveal": {
+      "en": "“Change” works until you reveal."
+    },
+    "round-tools.changeWhileOn": {
+      "en": "“Change” works while this round is on."
+    },
+    "round-tools.checks": {
+      "en": "Check the answers"
+    },
+    "round-tools.checksNote": {
+      "en": "Overrule the round on one answer. Its points, the totals and the awards follow."
+    },
+    "round-tools.countCorrect": {
+      "en": "Count as correct"
+    },
+    "round-tools.countCorrectFor": {
+      "en": "Count the answer from {name} as correct"
+    },
+    "round-tools.countedByYou": {
+      "en": "counted by you"
+    },
+    "round-tools.drawings": {
+      "en": "Drawings"
+    },
+    "round-tools.duel": {
+      "en": "Duel"
+    },
+    "round-tools.duelBetsIn": {
+      "en": "Bets are in"
+    },
+    "round-tools.duelBetting": {
+      "en": "The room is betting"
+    },
+    "round-tools.duelPick": {
+      "en": "Pick the pair"
+    },
+    "round-tools.filterAll": {
+      "en": "All {count}"
+    },
+    "round-tools.filterRight": {
+      "en": "Right {count}"
+    },
+    "round-tools.filterWrong": {
+      "en": "Wrong {count}"
+    },
+    "round-tools.give": {
+      "en": "Give"
+    },
+    "round-tools.givePoints": {
+      "en": "Give points"
+    },
+    "round-tools.giveRestZero": {
+      "en": "Give the rest 0"
+    },
+    "round-tools.hidden": {
+      "en": "Hidden from the room"
+    },
+    "round-tools.hideFromRoom": {
+      "en": "Hide from the room"
+    },
+    "round-tools.hintCards": {
+      "en": "← → move through the {things}."
+    },
+    "round-tools.hintCardsPoints": {
+      "en": "← → move through the {things}. Points you give show up on the scoreboard after the last one."
+    },
+    "round-tools.judgeNote": {
+      "en": "Tap a place, or type the points (0 to {max}). Ties are fine."
+    },
+    "round-tools.judgeNoteTyped": {
+      "en": "Type the points (0 to {max})."
+    },
+    "round-tools.judgedOf": {
+      "en": "{done} of {total} judged"
+    },
+    "round-tools.judgedShort": {
+      "en": "Judged"
+    },
+    "round-tools.less": {
+      "en": "Less"
+    },
+    "round-tools.more": {
+      "en": "More"
+    },
+    "round-tools.nameN": {
+      "en": "Show the name on answer {number}"
+    },
+    "round-tools.nameOnScreen": {
+      "en": "Name on screen"
+    },
+    "round-tools.nameShort": {
+      "en": "Name"
+    },
+    "round-tools.nextDrawing": {
+      "en": "Next drawing"
+    },
+    "round-tools.nextPhoto": {
+      "en": "Next photo"
+    },
+    "round-tools.nextUpload": {
+      "en": "Next upload"
+    },
+    "round-tools.nextVotedAnswer": {
+      "en": "Next answer"
+    },
+    "round-tools.notCorrect": {
+      "en": "Not correct"
+    },
+    "round-tools.notCorrectFor": {
+      "en": "Count the answer from {name} as not correct"
+    },
+    "round-tools.notJudged": {
+      "en": "Not judged"
+    },
+    "round-tools.notShownYet": {
+      "en": "Not shown yet"
+    },
+    "round-tools.nothing": {
+      "en": "Nothing to do for this round. Its tools show up here when it needs you."
+    },
+    "round-tools.onScreenOf": {
+      "en": "On screen · {current} of {total}"
+    },
+    "round-tools.oneByOne": {
+      "en": "One by one"
+    },
+    "round-tools.photos": {
+      "en": "Photos"
+    },
+    "round-tools.pickedOf": {
+      "en": "Picked · {current} of {total}"
+    },
+    "round-tools.placeChip": {
+      "en": "{place} · {points}"
+    },
+    "round-tools.placeFor": {
+      "en": "{place} place for {name}"
+    },
+    "round-tools.pointsFor": {
+      "en": "Points for {name}"
+    },
+    "round-tools.pointsRange": {
+      "en": "0 to {max}"
+    },
+    "round-tools.rejectedByYou": {
+      "en": "rejected by you"
+    },
+    "round-tools.showHow": {
+      "en": "Show them"
+    },
+    "round-tools.showInRoom": {
+      "en": "Show in the room again"
+    },
+    "round-tools.showN": {
+      "en": "Show answer {number}"
+    },
+    "round-tools.showShort": {
+      "en": "Show"
+    },
+    "round-tools.shownOf": {
+      "en": "{count} of {total} shown"
+    },
+    "round-tools.skipN": {
+      "en": "Skip answer {number}"
+    },
+    "round-tools.skipShort": {
+      "en": "Skip"
+    },
+    "round-tools.skipThis": {
+      "en": "Skip this one"
+    },
+    "round-tools.skipped": {
+      "en": "Skipped"
+    },
+    "round-tools.tie": {
+      "en": "It’s a tie"
+    },
+    "round-tools.tieNote": {
+      "en": "Nobody gets the winner’s points and no bet pays."
+    },
+    "round-tools.tileLabel": {
+      "en": "{number}: {name}"
+    },
+    "round-tools.undo": {
+      "en": "Undo"
+    },
+    "round-tools.undoFor": {
+      "en": "Undo your change for {name}"
+    },
+    "round-tools.uploads": {
+      "en": "Uploads"
+    },
+    "round-tools.vs": {
+      "en": "vs"
+    },
+    "round-tools.whereOnScreen": {
+      "en": "on screen"
+    },
+    "round-tools.whereShown": {
+      "en": "shown"
+    },
+    "round-tools.whereShownNamed": {
+      "en": "shown with the name"
+    },
+    "round-tools.whereSkipped": {
+      "en": "skipped"
+    },
+    "round-tools.whoWon": {
+      "en": "Who won?"
+    },
+    "round-tools.wins": {
+      "en": "{name} wins"
     },
     "roundControls.autoHelp": {
       "en": "0 reveals as soon as results are ready.",

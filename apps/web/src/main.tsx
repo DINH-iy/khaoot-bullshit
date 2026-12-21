@@ -56,7 +56,7 @@ function App() {
     || (params.has('gallery') && !gallery)
     || (room !== null && !GameIdSchema.safeParse(room).success)
     || (room === null && bench !== null && !benchId)
-    || (arcade !== null && arcade !== '' && !GameIdSchema.safeParse(arcade).success)
+    || (arcade !== null && arcade !== '' && arcade !== 'leaderboards' && !GameIdSchema.safeParse(arcade).success)
     || (admin !== null && !adminSection(address));
   useEffect(() => { if (invalid) replaceWithHome(); }, [invalid]);
   // An arcade lobby stays the log's place while its rounds are played; elsewhere there is none.

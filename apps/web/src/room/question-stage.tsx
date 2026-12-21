@@ -24,7 +24,7 @@ export const isQuestionStage = (stage: Stage | null | undefined, showingScene: b
 export const captainRound = (stage: Stage) => Boolean(stage.teams && !stage.teams.forming && stage.teams.answers === 'captain');
 
 /** A duel while bets are open (boards SPhone_duel, SPhone_duelist, STv_duel); pool and the games themselves keep their own screens. */
-export const bettingDuel = (stage: Stage) => Boolean(stage.kind === 'duel' && stage.duel?.duelistIds && !stage.duel.winnerId && stage.status === 'ACTIVE' && !stage.duel.practicePlayerId
+export const bettingDuel = (stage: Stage) => Boolean(stage.kind === 'duel' && stage.duel?.duelistIds && !stage.duel.winnerId && !stage.duel.tie && stage.status === 'ACTIVE' && !stage.duel.practicePlayerId
   && stage.duel.pick !== 'teams' && !(stage.duel.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball'));
 
 /** The count in the head: “7 of 9 answered”, “6 of 9 voted”, or for a duel “8 bets placed”. */

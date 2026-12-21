@@ -26,16 +26,16 @@ async function openScores(page: Page) {
 
 test('an Arcade lobby can require a password, and its leader can remove it', async ({ browser, page, baseURL }) => {
   await page.goto('/?arcade');
-  const codeLink = page.getByRole('link', { name: 'Join a game with a code' });
-  await expect(codeLink).toHaveCSS('text-decoration-line', 'none');
-  await codeLink.click();
+  // Join with a code: a hosted game's room code, on the join screen (owner, 21 Dec).
+  await page.getByRole('button', { name: 'Join with a code' }).click();
   await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
   await page.goto('/?arcade');
+  await page.getByRole('button', { name: 'Open a lobby' }).click();
   await page.getByLabel('Your name').fill('Lobby leader');
   const title = `Password lobby ${randomUUID().slice(0, 6)}`;
-  await page.getByLabel('Lobby name (optional)').fill(title);
-  await page.getByLabel('Lobby password (optional)').fill('game night');
-  await page.getByRole('button', { name: 'Open a lobby' }).click();
+  await page.getByLabel('Lobby name').fill(title);
+  await page.getByLabel('Password', { exact: true }).fill('game night');
+  await page.getByRole('button', { name: 'Open the lobby' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   const url = await inviteLink(page);
   expect(url).toMatch(/\?arcade=[a-f0-9-]{36}$/);
@@ -71,12 +71,14 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
     await ann.page.goto(`${baseURL}/`);
     // The join screen links to the arcade (at the foot on a phone, in the top bar on a laptop; board JoinPhone / JoinDesktop).
     await ann.page.getByRole('link', { name: 'Arcade', exact: true }).click();
-    await ann.page.getByLabel('Your name').fill('Ann');
     expect((await new AxeBuilder({ page: ann.page }).analyze()).violations).toEqual([]);
+    await ann.page.getByRole('button', { name: 'Open a lobby' }).click();
+    await ann.page.getByLabel('Your name').fill('Ann');
+    expect((await new AxeBuilder({ page: ann.page }).include('.bottom-sheet').analyze()).violations).toEqual([]);
     // A name of its own per run: lobbies of other runs (the other browser project) may still be listed.
     const title = `Ann's lobby ${randomUUID().slice(0, 6)}`;
-    await ann.page.getByLabel('Lobby name (optional)').fill(title);
-    await ann.page.getByRole('button', { name: 'Open a lobby' }).click();
+    await ann.page.getByLabel('Lobby name').fill(title);
+    await ann.page.getByRole('button', { name: 'Open the lobby' }).click();
     await expect(ann.page.getByRole('heading', { name: title })).toBeVisible();
     const link = await inviteLink(ann.page);
     expect(link).toMatch(/\/\?arcade=[0-9a-f-]{36}$/);
@@ -104,7 +106,7 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
     await lockSwitch();
     await cy.page.goto(`${baseURL}/?arcade`);
     const card = cy.page.getByRole('listitem').filter({ hasText: title });
-    await expect(card).toContainText('locked');
+    await expect(card).toContainText('Locked');
     await expect(card.getByRole('button')).toHaveCount(0);
     await expect(ann.page.getByText('Locked', { exact: true })).toBeVisible();
     await lockSwitch();
@@ -182,8 +184,8 @@ test('Arcade publishes the full game catalog and plays a pool duel and a TV-only
   try {
     const friend = await guest.newPage();
     await leader.goto('/?arcade');
-    await leader.getByLabel('Your name').fill('Alex');
-    await leader.getByRole('button', { name: 'Open a lobby' }).click();
+    await leader.getByRole('button', { name: 'Open a lobby' }).click(); await leader.getByLabel('Your name').fill('Alex');
+    await leader.getByRole('button', { name: 'Open the lobby' }).click();
     await friend.goto(await inviteLink(leader));
     await friend.getByLabel('Your name').fill('Jo');
     await friend.getByRole('button', { name: 'Join the lobby' }).click();
@@ -236,8 +238,8 @@ test('the leader picks a graph from the library, and Play again starts the same 
   const phone = async () => (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
   const ann = await phone(); const bo = await phone();
   try {
-    await ann.goto(`${baseURL}/?arcade`); await ann.getByLabel('Your name').fill('Ann');
-    await ann.getByRole('button', { name: 'Open a lobby' }).click();
+    await ann.goto(`${baseURL}/?arcade`); await ann.getByRole('button', { name: 'Open a lobby' }).click(); await ann.getByLabel('Your name').fill('Ann');
+    await ann.getByRole('button', { name: 'Open the lobby' }).click();
     await bo.goto(await inviteLink(ann)); await bo.getByLabel('Your name').fill('Bo'); await bo.getByRole('button', { name: 'Join the lobby' }).click();
     await expect(ann.getByRole('button', { name: 'Players 2' })).toBeVisible({ timeout: 10_000 });
 
@@ -272,8 +274,8 @@ test('the leader picks a graph from the library, and Play again starts the same 
 test("the leader sets a game's own settings; the others see them read-only", async ({ browser, page, baseURL }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/?arcade');
-  await page.getByLabel('Your name').fill('Setter');
-  await page.getByRole('button', { name: 'Open a lobby' }).click();
+  await page.getByRole('button', { name: 'Open a lobby' }).click(); await page.getByLabel('Your name').fill('Setter');
+  await page.getByRole('button', { name: 'Open the lobby' }).click();
   await pickGame(page, 'Stop the clock');
   await page.getByRole('button', { name: /^Game settings .*Stop the clock$/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Stop the clock settings' });
@@ -307,8 +309,8 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
   const phone = async () => (await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
   const [ann, bo, cy] = [await phone(), await phone(), await phone()] as [Page, Page, Page];
   try {
-    await ann.goto('/?arcade'); await ann.getByLabel('Your name').fill('Ann');
-    await ann.getByRole('button', { name: 'Open a lobby' }).click();
+    await ann.goto('/?arcade'); await ann.getByRole('button', { name: 'Open a lobby' }).click(); await ann.getByLabel('Your name').fill('Ann');
+    await ann.getByRole('button', { name: 'Open the lobby' }).click();
     const link = await inviteLink(ann);
     for (const [page, name] of [[bo, 'Bo'], [cy, 'Cy']] as const) { await page.goto(link); await page.getByLabel('Your name').fill(name); await page.getByRole('button', { name: 'Join the lobby' }).click(); }
     await expect(ann.getByRole('button', { name: 'Players 3' })).toBeVisible({ timeout: 10_000 });

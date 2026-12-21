@@ -2,7 +2,7 @@ import { PartyExtrasSchema, TeamCelebrationSchema } from './party-extras.js';
 import { TeamColorSchema } from './team-colors.js';
 import { PhoneMenuIconsSchema } from './phone-menu.js';
 import { z } from 'zod';
-import { HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHeadViewSchema } from './head-to-head.js';
+import { DrawAnswerSchema, HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHeadViewSchema } from './head-to-head.js';
 import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
 import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, type MinigameKey } from './minigames/shared/catalog.js';
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
@@ -95,6 +95,8 @@ export const SHOWN_ANSWER_LAYOUTS = ['one', 'all'] as const;
 export const SHOWN_ANSWER_NAMES = ['shown', 'hidden', 'host'] as const;
 export const MAX_ANSWER_SOURCES = 8;
 export const MAX_SHOWN_ANSWERS = 800;
+/** The most result cards a round can step through (uploads, drawings or voted answers); a click on a tile names its place. */
+export const MAX_RESULT_CARDS = 800;
 // Who wrote this? (see WhoWroteSchema): at most this many cards, each its own run.
 export const MAX_WHO_WROTE_CARDS = 100;
 // Quiz about a player: options per card (the person's own answer and up to this many minus one others).
@@ -347,7 +349,16 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('stage.replayGraphic'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   // The next result card, or with `back` the one before (owner, 16 Dec 2026: back and forward through the cards).
-  z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional() }).strict(),
+  // `index` (page 40): straight to that card (a click on its tile); `back` and `index` are not sent together.
+  z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional(), index: z.number().int().min(0).max(MAX_RESULT_CARDS - 1).optional() }).strict()
+    .refine(command => !(command.back && command.index !== undefined), 'Back or a card, not both'),
+  // One result card (page 40; `cardId`: the upload's or drawing's asset, or the voted answer's submission): `skipped` leaves it
+  // out of the one-by-one show, `hidden` takes it away from the room (screen and phones, also all at once), `named: false`
+  // shows it without its maker's name. Each can be set back. `index`: in the one-by-one show, the card to show next in the
+  // same step (Skip this one moves on; a skipped tile brought back is shown).
+  z.object({ ...hostEnvelope, type: z.literal('stage.resultCard'), stageRunId: GameIdSchema, cardId: GameIdSchema, skipped: z.boolean().optional(), hidden: z.boolean().optional(), named: z.boolean().optional(),
+    index: z.number().int().min(0).max(MAX_RESULT_CARDS - 1).optional() }).strict()
+    .refine(command => command.skipped !== undefined || command.hidden !== undefined || command.named !== undefined, 'Choose what to change'),
   // The host shows a revealed upload, drawing or vote round's results one by one or all at once (overrides the scene's setting).
   z.object({ ...hostEnvelope, type: z.literal('stage.resultCards'), stageRunId: GameIdSchema, show: z.enum(['one', 'all']) }).strict(),
   // Show answers: which card is shown (one at a time), and per card: skip it (or bring it back) or show who wrote it.
@@ -404,6 +415,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('teams.celebration'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11), celebration: TeamCelebrationSchema.nullable() }).strict(),
   // In a team round the host judges each team.
   z.object({ ...hostEnvelope, type: z.literal('stage.judgeTeam'), stageRunId: GameIdSchema, teamId: GameIdSchema, amountMilli: AwardMilliSchema }).strict(),
+  // Give the rest 0 (page 40): every player (or team) not judged yet gets 0 points.
+  z.object({ ...hostEnvelope, type: z.literal('stage.judgeRest'), stageRunId: GameIdSchema }).strict(),
   // A judging criterion's winners (players, or teams in a team round; several: tied, each gets its points). Sent again
   // with others, or none, it replaces the earlier choice: those points are taken back.
   z.object({ ...hostEnvelope, type: z.literal('stage.criterion'), stageRunId: GameIdSchema, criterionKey: GameKeySchema, playerIds: z.array(GameIdSchema).max(100), teamIds: z.array(GameIdSchema).max(24) }).strict(),
@@ -436,10 +449,14 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // A duel: the host picks the two duelists (when the scene lets the host pick, or again before anyone bets),
   // and later the winner, which pays the winner, the loser's place and every right bet at once.
   z.object({ ...hostEnvelope, type: z.literal('duel.pick'), stageRunId: GameIdSchema, playerIds: z.tuple([GameIdSchema, GameIdSchema]) }).strict(),
-  z.object({ ...hostEnvelope, type: z.literal('duel.decide'), stageRunId: GameIdSchema, winnerId: GameIdSchema }).strict(),
+  // The host names the winner, or calls a tie (page 40; owner, 21 Dec 2026: nobody gets the places, no bet pays).
+  z.object({ ...hostEnvelope, type: z.literal('duel.decide'), stageRunId: GameIdSchema, winnerId: GameIdSchema.optional(), tie: z.literal(true).optional() }).strict()
+    .refine(command => (command.winnerId === undefined) !== (command.tie === undefined), 'Name a winner or a tie, not both.'),
   // A duel played as a head-to-head game: the duelists' moves (once betting has closed), or giving up.
   z.object({ ...envelope, type: z.literal('duel.move'), stageRunId: GameIdSchema, move: HeadToHeadMoveSchema }).strict(),
   z.object({ ...envelope, type: z.literal('duel.resign'), stageRunId: GameIdSchema }).strict(),
+  // Chess: offering a draw, or answering the other duelist's offer.
+  z.object({ ...envelope, type: z.literal('duel.draw'), stageRunId: GameIdSchema, answer: DrawAnswerSchema }).strict(),
   // One turn of a relay drawing (Pass the pencil): the strokes this player added in turn `turn`.
   z.object({ ...envelope, type: z.literal('minigame.part'), stageRunId: GameIdSchema, turn: z.number().int().min(0).max(63), assetId: GameIdSchema }).strict(),
   // A team step game (Drive the bus…): a move for the team's step `step`. Applied at once, or in a team vote a member's vote;
@@ -461,7 +478,7 @@ export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
 export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign', 'duel.draw'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),
@@ -609,6 +626,8 @@ export const PublicDuelSchema = z.object({
   teamIds: z.tuple([GameIdSchema, GameIdSchema]).optional(),
   bets: z.array(z.object({ playerId: GameIdSchema, count: z.number().int().min(0) }).strict()),
   placesMilli: z.array(AwardMilliSchema), betMilli: AwardMilliSchema, winnerId: GameIdSchema.nullable(),
+  // The host called it a tie: no winner, nobody gets the places and no bet pays.
+  tie: z.literal(true).optional(),
   // How the duel is won: the host names the winner, or a head-to-head game on the duelists' phones (its board as this viewer sees it).
   contest: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('host') }).strict(),
@@ -684,7 +703,9 @@ export const PublicStageSchema = z.object({
   part: z.object({ index: z.number().int().min(1), count: z.number().int().min(2) }).strict().optional(),
   // `placesMilli`: points for 1st, 2nd… when the challenge pays by place (the host picks each player's place).
   // `criteria`: the round's judging criteria and who won each (the host sees them as given; others once revealed).
+  // `given` (the host only, page 40): what each judged player got, for “+10 · 1st” on the host's rows.
   challenge: z.object({ maxAwardMilli: AwardMilliSchema, placesMilli: z.array(AwardMilliSchema).nullable(), judgedPlayerIds: z.array(GameIdSchema), judgedTeamIds: z.array(GameIdSchema),
+    given: z.array(z.object({ playerId: GameIdSchema, amountMilli: AwardMilliSchema }).strict()).optional(),
     criteria: z.array(z.object({ key: GameKeySchema, name: z.string(), awardMilli: AwardMilliSchema, playerIds: z.array(GameIdSchema), teamIds: z.array(GameIdSchema) }).strict()).optional() }).strict().nullable(),
   teams: StageTeamsSchema.nullable(),
   // Shown before the round starts, until the host continues: the scene's own text (null: the minigame's standard
@@ -733,7 +754,11 @@ export const PublicStageSchema = z.object({
   countdownUntil: z.string().datetime().optional(),
   voteMode: VotingModeSchema.optional(), voteLimit: z.number().int().min(1).max(MAX_BALLOT_SELECTIONS).optional(),
   graphPlayback: GraphPlaybackSchema.optional(),
+  // `index`: the card on show among the cards this screen gets (the room never gets skipped or hidden ones, page 40).
   resultCards: z.object({ mode: ResultCardsSchema, revealedAt: z.string().datetime(), index: z.number().int().min(0) }).strict().optional(),
+  // The host's marks per result card (page 40, stage.resultCard), one by one or all at once: `skipped` and `hidden` reach
+  // the host only (the room never gets those cards), `unnamed` everyone. Absent without marks and in older views.
+  resultMarks: z.object({ skipped: z.array(GameIdSchema).optional(), hidden: z.array(GameIdSchema).optional(), unnamed: z.array(GameIdSchema) }).strict().optional(),
   // A Pick teams scene's own words on the shared screen (TeamScreenSchema).
   teamScreen: TeamScreenSchema.optional(),
   // The host showed the round's winning team (stage.celebrate): the screens play its celebration.

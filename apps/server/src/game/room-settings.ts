@@ -1,5 +1,7 @@
-import { GAME_LOCKED_SETTINGS, type MinigameKey, type MinigameSettings } from '@party/contracts';
-import type { GameDefinition } from './definition.js';
+import { GAME_LOCKED_SETTINGS, type MinigameKey, type MinigameSettings, type WordGame } from '@party/contracts';
+import type { PrismaClient } from '../generated/prisma/client.js';
+import { GameDefinitionSchema, type GameDefinition } from './definition.js';
+import { allStages } from './graph.js';
 
 // A game's own room settings (`room` in its definition): the values a new room of it starts with,
 // and which of them the host can no longer change once the game has started.
@@ -20,6 +22,24 @@ export function startingRoomSettings(definition: Pick<GameDefinition, 'room'>) {
 /** The settings the host cannot change now: none in the lobby, the game's locks from the start on. */
 export const lockedRoomSettings = (state: { gameLocks: readonly LockedSetting[] }, status: string): LockedSetting[] =>
   status === 'LOBBY' ? [] : [...state.gameLocks];
+
+/** Which word games the game can play (a minigame scene, or one a minigame draw can land on): the host's *Your words* is offered for these only. */
+export function wordGamesOf(definition: GameDefinition): WordGame[] {
+  const games = new Set<string>();
+  for (const { stage } of allStages(definition)) if (stage.kind === 'minigame') { games.add(stage.game); for (const entry of stage.draw ?? []) games.add(entry.game); }
+  return (['hangman', 'undercover'] as const).filter(game => games.has(game));
+}
+// A room's game version never changes, so its word games are read once per room.
+const wordGamesBySession = new Map<string, WordGame[]>();
+export async function readWordGames(client: PrismaClient, sessionId: string): Promise<WordGame[]> {
+  const known = wordGamesBySession.get(sessionId); if (known) return known;
+  const session = await client.gameSession.findUnique({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
+  const parsed = session ? GameDefinitionSchema.safeParse(session.gameVersion.definition) : null;
+  const games = parsed?.success ? wordGamesOf(parsed.data) : [];
+  if (wordGamesBySession.size >= 1000) wordGamesBySession.clear();
+  wordGamesBySession.set(sessionId, games);
+  return games;
+}
 
 /**
  * A minigame's settings with the host's own words for this room (stored with the room's state, rooms/reclaim.ts):

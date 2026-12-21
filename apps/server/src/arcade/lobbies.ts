@@ -79,7 +79,9 @@ export function createLobbies(client: PrismaClient) {
       await client.$transaction(async tx => {
         await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended('arcade-open', 0))::text AS locked`;
         roomAssert(await tx.arcadeLobby.count({ where: openWhere(now) }) < MAX_OPEN_LOBBIES, 'ARCADE_FULL');
-        await tx.arcadeLobby.create({ data: { id: lobbyId, title: parsed.data.title ?? `${name}'s lobby`, passwordHash, createdAt: now, lastActiveAt: now } });
+        // Played alone: locked from the start, so nobody else can join it, and left out of the open lobbies.
+        const solo = parsed.data.solo === true;
+        await tx.arcadeLobby.create({ data: { id: lobbyId, title: parsed.data.title ?? `${name}'s lobby`, passwordHash, createdAt: now, lastActiveAt: now, ...(solo ? { solo, locked: true } : {}) } });
         const look = partsOnly(parsed.data.look) ?? partsOnly(person?.look);
         const member = await tx.arcadeMember.create({ data: { lobbyId, tokenHash: tokenHash(token), displayName: name, personId: person?.id ?? null, joinedAt: now, lastSeenAt: now, ...(look ? { look } : {}) } });
         await tx.arcadeLobby.update({ where: { id: lobbyId }, data: { leaderId: member.id } });

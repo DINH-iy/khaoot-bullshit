@@ -79,7 +79,7 @@ export function registerArcade(app: FastifyInstance, client: PrismaClient, confi
   app.get('/api/arcade', async (request, reply) => {
     try {
       guard(request, 'list', 600); const now = new Date();
-      const found = await client.arcadeLobby.findMany({ where: lobbies.openWhere(now), orderBy: { createdAt: 'desc' }, take: 40, include: {
+      const found = await client.arcadeLobby.findMany({ where: { ...lobbies.openWhere(now), solo: false }, orderBy: { createdAt: 'desc' }, take: 40, include: {
         members: { where: { leftAt: null }, select: { id: true, displayName: true, lastSeenAt: true, leftAt: true } }, rounds: { where: { endedAt: null }, select: { game: true } } } });
       const mine = await Promise.all(found.map(lobby => lobbies.memberOf(lobby.id, request.headers.cookie)));
       return { ok: true, data: ArcadeListSchema.parse({ lobbies: found.map((lobby, index) => ({ id: lobby.id, title: lobby.title, locked: lobby.locked, protected: Boolean(lobby.passwordHash),
@@ -88,7 +88,7 @@ export function registerArcade(app: FastifyInstance, client: PrismaClient, confi
     } catch (error) { return fail(reply, error); }
   });
   app.get('/api/arcade/leaderboard', async (request, reply) => {
-    try { guard(request, 'list', 600); return { ok: true, data: ArcadeLeaderboardSchema.parse(await leaderboard(client)) }; } catch (error) { return fail(reply, error); }
+    try { guard(request, 'list', 600); return { ok: true, data: ArcadeLeaderboardSchema.parse(await leaderboard(client, (await signedIn(request))?.id ?? null)) }; } catch (error) { return fail(reply, error); }
   });
   app.post('/api/arcade', async (request, reply) => {
     try {

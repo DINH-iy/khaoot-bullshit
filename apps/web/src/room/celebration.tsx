@@ -106,12 +106,13 @@ export const judgedAfterReveal = (stage: Stage | null | undefined) => Boolean(st
  * The winning team's celebration: on the screen that plays the room's sound (the shared screen, or the host's without one)
  * with its sound, and on the winning team's own phones without sound. Once per round and once at the end.
  */
-export function TeamCelebrationShow({ state, playsSound }: { state: RoomSnapshot; playsSound: boolean }) {
+export function TeamCelebrationShow({ state, playsSound, held = false }: { state: RoomSnapshot; playsSound: boolean;
+  /** The drumroll before the end screen (or a scoreboard) is still playing: the winner waits for it, so it is not given away. */ held?: boolean }) {
   const c = useTexts('celebration'); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<Winner | null>(null);
   // A round judged after its reveal waits for the host's *Show the winner* (stage.celebrate, owner 16 Dec 2026): its team
   // points come in while the host is still giving them, and the room must not move on under the celebration.
   const stage = state.view.stage; const round = roundWinner(stage);
-  const winner = gameWinner(state) ?? (judgedAfterReveal(stage) && !stage?.celebrate ? null : round);
+  const winner = held ? null : gameWinner(state) ?? (judgedAfterReveal(stage) && !stage?.celebrate ? null : round);
   const forMe = state.role !== 'player' ? playsSound : Boolean(winner && state.selfPlayerId && winner.memberIds.includes(state.selfPlayerId));
   useEffect(() => {
     if (!winner?.celebration || !forMe || shown.current.has(winner.key)) return;

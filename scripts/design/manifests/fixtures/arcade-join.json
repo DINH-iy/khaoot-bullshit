@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "data": {
+  "id": "3f1c2a9e-7b4d-4e21-9a6f-1c2d3e4f5a61",
+  "title": "Friday arcade",
+  "locked": false,
+  "protected": true,
+  "closed": false,
+  "me": null,
+  "members": [],
+  "round": null,
+  "totals": [],
+  "lastRound": null,
+  "rounds": []
+ }
+}

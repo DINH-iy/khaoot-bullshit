@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useRef, type ReactNode } from '
 import type { z } from 'zod';
 import { MinigameDone } from './frame/phone-frame.js';
 import { MinigameRace } from './frame/screen-frame.js';
+import { MinigameTeamRace, teamScored } from './frame/team-frame.js';
 import { translate as kitText } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import type { Stroke } from '@party/contracts';
@@ -61,6 +62,8 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
     // In the kit's frame: Done with what this phone did, or "Time's up" when it did nothing (board MgPhoneWait).
     if (framed && !waitsForFlip && !isStepMinigame(minigame.game) && minigame.game !== 'relay-drawing' && minigame.game !== 'undercover')
       return <MinigameDone state={state} stage={stage} result={own?.success ? framedResult(own.data) : null} />;
+    // A step game's Done shows the side's own board (the cards, the door, the word) under it.
+    if (framed && isStepMinigame(minigame.game)) return <StepPhone state={state} stage={stage} offset={offset} canPlay={canPlay} disabled framed onMove={onMove} />;
     return <p className="mg-paused" role="status">{waitsForFlip ? translate('coin', 'waitFlip') : t('progress.locked')}</p>;
   }
   const settings = minigame.settings as MinigameSettings;
@@ -70,7 +73,7 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   if (minigame.game === 'undercover') return state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p>
     : <UndercoverTable state={state} stage={stage} offset={offset} disabled={disabled} onAct={onUndercover} />;
   // A step game (Drive the bus, Lucky doors, Left or right…): the shared step frame with the game's own drawing.
-  if (isStepMinigame(minigame.game)) return state.role === 'player' ? <StepPhone state={state} stage={stage} offset={offset} canPlay={canPlay} disabled={disabled} onMove={onMove} />
+  if (isStepMinigame(minigame.game)) return state.role === 'player' ? <StepPhone state={state} stage={stage} offset={offset} canPlay={canPlay} disabled={disabled} onMove={onMove} framed={framed} />
     : <StepScreen state={state} stage={stage} offset={offset} />;
   // Heads or Tails: a guess can change until the guesses close, so the coins stay with the pick marked.
   const changeable = minigame.game === 'heads-or-tails' && stage.status === 'ACTIVE';
@@ -147,7 +150,8 @@ function ScreenView({ state, minigame, offset, progress, framed }: { state: Room
             <span className="dot-screen-left" role="timer">{Math.max(1, Math.ceil((Date.parse(minigame.dots.guessAt) - now) / 1000))}</span></DotBoard></div></div>
         : <p className="mg-sub" role="status">{c('dotGuessNow')}</p>)
       : minigame.game === 'heads-or-tails' && left !== null ? <CoinScreen stage={state.view.stage} />
-      : minigame.game === 'tap-race' && minigame.startsAt ? (framed ? <MinigameRace state={state} progress={progress} unit="taps" /> : <RaceBars state={state} progress={progress} />)
+      : minigame.game === 'tap-race' && minigame.startsAt ? (framed ? (teamScored(state.view.stage) ? <MinigameTeamRace state={state} stage={state.view.stage} progress={progress} />
+        : <MinigameRace state={state} progress={progress} unit="taps" />) : <RaceBars state={state} progress={progress} />)
       : minigame.game === 'lucky-doors' ? <p className="mg-sub">{t('minigame.pickDoor')} · {(minigame.settings as MinigameSettings<'lucky-doors'>).doorsMilli.map(formatPoints).join(' · ')}</p> : null}
   </div>;
 }

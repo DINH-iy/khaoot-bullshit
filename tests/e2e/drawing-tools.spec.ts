@@ -97,11 +97,12 @@ test('every drawing has the full toolbox with an eraser, and the host can give p
     // The host shows the drawings, then gives points under them; everyone sees them at once.
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
-    const judge = host.getByRole('group', { name: 'Judge players' });
-    await expect(judge).toBeVisible();
+    // The Round tab's drawings tool (page 40): pick Ada's tile, type the points, Enter gives them.
+    const judge = host.getByRole('region', { name: 'Drawings' });
+    await judge.getByRole('button', { name: /^\d+: Ada$/ }).click();
     await judge.getByLabel('Points for Ada').fill('10');
-    await judge.getByRole('button', { name: 'Award' }).first().click();
-    await expect(judge.getByText('Ada', { exact: false }).first()).toBeVisible();
+    await judge.getByLabel('Points for Ada').press('Enter');
+    await expect(judge.getByLabel('Points for Ada')).toHaveValue('10');
     await expect(host.getByRole('region', { name: 'Round results' })).toContainText('10');
     await shoot(host, '3-host-judging');
 

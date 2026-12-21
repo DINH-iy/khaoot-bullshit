@@ -1,4 +1,4 @@
-import { ARCADE_ROUND_HISTORY, MINIGAMES, MINIGAME_KEYS, isArcadeGame, isMinigameKey, type ArcadeGame, type MinigameKey, type SessionView } from '@party/contracts';
+import { ARCADE_ROUND_HISTORY, PlayerLookSchema, defaultLook, MINIGAMES, MINIGAME_KEYS, isArcadeGame, isMinigameKey, type ArcadeGame, type MinigameKey, type SessionView } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { Transaction } from '../game/model.js';
 import { rankValue } from '../minigames/shared/rules.js';
@@ -84,20 +84,23 @@ export async function lobbyScores(client: PrismaClient, lobbyId: string) {
 }
 
 /** All-time leaderboards for people: the ten best results per minigame (played alone), and the most wins. */
-export async function leaderboard(client: PrismaClient) {
+export async function leaderboard(client: PrismaClient, viewer: string | null = null) {
   const best = await client.arcadeResult.groupBy({ by: ['game', 'personId'], where: { personId: { not: null }, bestKey: { not: null } }, _min: { bestKey: true } });
   const wins = await client.arcadeResult.groupBy({ by: ['personId'], where: { personId: { not: null }, place: 1 }, _count: { _all: true } });
   const played = await client.arcadeResult.groupBy({ by: ['personId'], where: { personId: { not: null } }, _count: { _all: true }, _sum: { pointsMilli: true } });
   const ids = [...new Set([...best, ...played].map(row => row.personId!))];
-  const people = new Map((await client.person.findMany({ where: { id: { in: ids }, removedAt: null }, select: { id: true, name: true } })).map(person => [person.id, person.name]));
+  const people = new Map((await client.person.findMany({ where: { id: { in: ids }, removedAt: null }, select: { id: true, name: true, look: true } })).map(person => [person.id, person]));
+  // Who a row is: the name, the person's own face (character parts only) and whether it is the viewer.
+  const who = (personId: string) => { const person = people.get(personId)!; const look = PlayerLookSchema.safeParse(person.look);
+    return { name: person.name, look: look.success ? (({ picture: _picture, ...parts }) => parts)(look.data) : defaultLook(person.id), ...(personId === viewer ? { you: true as const } : {}) }; };
   // The value shown: the key itself (ms; for Stop the clock, ms off the target), or turned back for higher-is-better games (taps, roundness).
   const shown = (game: MinigameKey, key: number) => MINIGAMES[game].better === 'higher' ? -key : key;
   return {
     best: MINIGAME_KEYS.filter(game => MINIGAMES[game].better !== 'none').map(game => ({ game, rows: best
       .filter(row => row.game === game && row._min.bestKey !== null && people.has(row.personId!))
       .sort((a, b) => a._min.bestKey! - b._min.bestKey!).slice(0, 10)
-      .map(row => ({ name: people.get(row.personId!)!, value: shown(game, row._min.bestKey!) })) })).filter(entry => entry.rows.length),
-    wins: played.filter(row => people.has(row.personId!)).map(row => ({ name: people.get(row.personId!)!, wins: wins.find(entry => entry.personId === row.personId)?._count._all ?? 0,
+      .map(row => ({ ...who(row.personId!), value: shown(game, row._min.bestKey!) })) })).filter(entry => entry.rows.length),
+    wins: played.filter(row => people.has(row.personId!)).map(row => ({ ...who(row.personId!), wins: wins.find(entry => entry.personId === row.personId)?._count._all ?? 0,
       rounds: row._count._all, pointsMilli: (row._sum.pointsMilli ?? 0n).toString() }))
       .sort((a, b) => b.wins - a.wins || b.rounds - a.rounds).slice(0, 10),
   };

@@ -742,7 +742,7 @@
     "host": [
       "click:Start the game",
       "wait:1500",
-      "click:Start round with these teams",
+      "click:Next: Final teams",
       "wait:1500",
       "click:Next",
       "wait:1500",
@@ -790,7 +790,7 @@
     "host": [
       "click:Start the game",
       "wait:1500",
-      "click:Start round with these teams",
+      "click:Next: Final teams",
       "wait:1500",
       "click:Next",
       "wait:1500",

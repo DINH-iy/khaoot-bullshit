@@ -1,0 +1,30 @@
+import type { RoomSnapshot } from '@party/contracts';
+import { useTexts } from '../../../i18n/texts.js';
+import type { RoundTool } from './which-tool.js';
+import { CriteriaTool, JudgeTool } from './judge-tool.js';
+import { CardsTool } from './cards-tool.js';
+import { AnswersTool } from './answers-tool.js';
+import { ChecksTool } from './checks-tool.js';
+import { DuelTool } from './duel-tool.js';
+import './round-tools.css';
+
+type Send = (type: string, extra?: Record<string, unknown>) => void;
+
+/**
+ * The Round tab (canvas page 40): the round's own tool, in the host room's right column (and on the host's phone in a
+ * sheet under the screen). Before page 40 these panels sat under the screen and pushed the controls down. A round's
+ * tool works while the room runs; paused, it waits.
+ */
+export function RoundTab({ state, tool, disabled, send }: { state: RoomSnapshot; tool: RoundTool | null; disabled: boolean; send: Send }) {
+  const t = useTexts('round-tools'); const stage = state.view.stage;
+  if (!tool || !stage) return <p className="hr-empty">{t('nothing')}</p>;
+  const props = { state, stage, disabled: disabled || state.view.status !== 'RUNNING', send };
+  return <div className="rt" key={tool.key}>
+    {tool.kind === 'judge' && <JudgeTool {...props} />}
+    {tool.kind === 'criteria' && <CriteriaTool {...props} />}
+    {tool.kind === 'cards' && <CardsTool {...props} />}
+    {tool.kind === 'answers' && <AnswersTool {...props} />}
+    {tool.kind === 'checks' && <ChecksTool {...props} />}
+    {tool.kind === 'duel' && <DuelTool {...props} />}
+  </div>;
+}

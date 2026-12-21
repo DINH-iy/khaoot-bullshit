@@ -520,12 +520,17 @@ model StageJudgment {
   commandId   String   @db.Uuid
   amountMilli BigInt
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  /// A changed judgment (page 40: until the reveal) is a new row naming the one it replaces; rows are never edited.
+  /// The first judgment of a player in a round is unique (partial index stage_judgments_first_once in the migration).
+  replacesId  String?  @unique @db.Uuid
 
-  stage   StageRun      @relation(fields: [sessionId, stageRunId], references: [sessionId, id], onDelete: Restrict)
-  player  SessionPlayer @relation(fields: [sessionId, playerId], references: [sessionId, id], onDelete: Restrict)
-  command GameCommand   @relation(fields: [sessionId, commandId], references: [sessionId, id], onDelete: Restrict)
+  stage      StageRun       @relation(fields: [sessionId, stageRunId], references: [sessionId, id], onDelete: Restrict)
+  player     SessionPlayer  @relation(fields: [sessionId, playerId], references: [sessionId, id], onDelete: Restrict)
+  command    GameCommand    @relation(fields: [sessionId, commandId], references: [sessionId, id], onDelete: Restrict)
+  replaces   StageJudgment? @relation("JudgmentChange", fields: [replacesId], references: [id], onDelete: Restrict)
+  replacedBy StageJudgment? @relation("JudgmentChange")
 
-  @@unique([stageRunId, playerId])
+  @@index([stageRunId, playerId])
   @@index([sessionId, commandId])
   @@map("stage_judgments")
 }
@@ -923,6 +928,8 @@ model ArcadeLobby {
   closedAt     DateTime? @db.Timestamptz(3)
   // The leader's choice for the next round so far ({ game, teams }), shown read-only to everyone else.
   pick         Json?     @db.JsonB
+  // Play alone: only its opener is in it (locked), and it is not listed under the open lobbies.
+  solo         Boolean   @default(false)
 
   members ArcadeMember[]
   rounds  ArcadeRound[]

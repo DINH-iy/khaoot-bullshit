@@ -119,7 +119,7 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
           <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), ...(tiles ? {} : { background: DRAWING_COLORS[ink] }) }} />{(namedSizes || tiles) && <b className="size-name">{d(WIDTH_NAMES[index]!)}</b>}</button>)}
           <button type="button" className="drawing-eraser" aria-pressed={erasing} disabled={disabled} title={d('eraser')} onClick={() => setErasing(!erasing)}><Icon name="eraser" size={18} /><span className="tool-label">{d('eraser')}</span></button></div>
         <div className="drawing-actions"><button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.undo')} onClick={undo}><Icon name="undo-2" size={18} /><span className="tool-label">{t('drawing.undo')}</span></button>
-          <button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.clear')} onClick={clear}><Icon name="rotate-ccw" size={18} /><span className="tool-label">{t('drawing.clear')}</span></button></div>
+          <button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.clear')} onClick={clear}><Icon name="rotate-ccw" size={18} /><span className="tool-label">{tiles ? d('clearShort') : t('drawing.clear')}</span></button></div>
       </div>
     </div>}
   </div>;

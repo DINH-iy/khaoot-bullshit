@@ -38,7 +38,9 @@ export const ArcadeTeamsSchema = z.object({ count: z.number().int().min(2).max(A
 export type ArcadeTeams = z.infer<typeof ArcadeTeamsSchema>;
 
 // Requests. Ids are made by the browser, so a retried request is the same lobby or round.
-export const CreateArcadeSchema = z.object({ lobbyId: GameIdSchema, title: z.string().trim().min(1).max(60).optional(), displayName: NameSchema, look: PlayerLookSchema.optional(), password: PasswordSchema.optional() }).strict();
+// `solo`: Play alone. A lobby only its opener is in: locked, and not listed under the open lobbies.
+export const CreateArcadeSchema = z.object({ lobbyId: GameIdSchema, title: z.string().trim().min(1).max(60).optional(), displayName: NameSchema, look: PlayerLookSchema.optional(), password: PasswordSchema.optional(),
+  solo: z.literal(true).optional() }).strict();
 export const JoinArcadeSchema = z.object({ displayName: NameSchema, look: PlayerLookSchema.optional(), password: z.string().max(ARCADE_PASSWORD_MAX).optional() }).strict();
 export const ArcadePasswordUpdateSchema = z.object({ password: PasswordSchema.nullable() }).strict();
 export const ArcadeLockSchema = z.object({ locked: z.boolean() }).strict();
@@ -113,9 +115,11 @@ export const ArcadeLobbyViewSchema = z.object({
 export type ArcadeLobbyView = z.infer<typeof ArcadeLobbyViewSchema>;
 
 /** All-time leaderboards, for people (personal keys) only: the best result per minigame (played alone) and wins over all. */
+// `look`: the person's own face; `you`: the person signed in on this browser.
+const BoardPersonSchema = { name: z.string(), look: PlayerLookSchema, you: z.literal(true).optional() };
 export const ArcadeLeaderboardSchema = z.object({
-  best: z.array(z.object({ game: MinigameKeySchema, rows: z.array(z.object({ name: z.string(), value: z.number().int() }).strict()) }).strict()),
-  wins: z.array(z.object({ name: z.string(), wins: z.number().int().min(0), rounds: z.number().int().min(0), pointsMilli: MilliSchema }).strict()),
+  best: z.array(z.object({ game: MinigameKeySchema, rows: z.array(z.object({ ...BoardPersonSchema, value: z.number().int() }).strict()) }).strict()),
+  wins: z.array(z.object({ ...BoardPersonSchema, wins: z.number().int().min(0), rounds: z.number().int().min(0), pointsMilli: MilliSchema }).strict()),
 }).strict();
 export type ArcadeLeaderboard = z.infer<typeof ArcadeLeaderboardSchema>;
 

@@ -151,6 +151,8 @@ export const RoomSnapshotSchema = z.object({
   nameRequests: z.array(z.object({ requestId: GameIdSchema, personId: GameIdSchema, requestedAt: z.string().datetime() }).strict()).optional(),
   // Host only: the host's own words for Galgje and Undercover in this room (absent for everyone else).
   ownWords: z.object({ words: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])) }).strict().optional(),
+  // Host only: the word games this game can play; *Your words for this room* is offered only when there is one (owner, 21 Dec 2026).
+  wordGames: z.array(z.enum(['hangman', 'undercover'])).optional(),
   // Host only, when the game plays answers given before the game (Who wrote this?): what the host uploaded, without the answers.
   // `file`: the spreadsheet they came from; `fromGame`: the one the game's scene comes with (the room has none of its own).
   beforeAnswers: z.object({ count: z.number().int().min(0), names: z.array(z.string()).max(300), questions: z.array(z.string()).max(300),
@@ -233,6 +235,7 @@ export const ReactionSchema = z.object({ reaction: z.number().int().min(0).max(R
  */
 export const RoomWordsSchema = z.object({ words: z.array(HangmanWordSchema).max(200), pairs: z.array(UndercoverPairSchema).max(100) }).strict();
 export type RoomWords = z.output<typeof RoomWordsSchema>;
+export type WordGame = 'hangman' | 'undercover';
 export type RoomSnapshot = z.infer<typeof RoomSnapshotSchema>;
 import { MediaKindSchema } from './game.js';
 import { GameSummarySchema } from './authoring.js';

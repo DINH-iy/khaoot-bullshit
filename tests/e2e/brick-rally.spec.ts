@@ -11,7 +11,9 @@ test('Brick Rally solo plays and remembers a custom map on a narrow phone', asyn
     }
   });
   await page.goto('/?arcade');
-  const open = page.getByRole('button', { name: 'Play Brick Rally solo' });
+  // Play alone › Brick Rally opens its own solo game (custom maps, lives).
+  await page.getByRole('button', { name: 'Play alone' }).click();
+  const open = page.getByRole('dialog', { name: 'Play alone' }).getByRole('button', { name: 'Brick Rally' });
   await open.click();
   const solo = page.getByRole('dialog', { name: 'Brick Rally' });
   await expect(solo.getByText('Custom map')).toBeVisible();
@@ -45,8 +47,8 @@ test('Arcade players get the same custom Brick Rally map and verified times', as
   test.skip(test.info().project.name !== 'desktop-chrome', 'Two phone contexts are created for this race.');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?arcade');
-  await page.getByLabel('Your name').fill('Paddle one');
-  await page.getByRole('button', { name: 'Open a lobby' }).click();
+  await page.getByRole('button', { name: 'Open a lobby' }).click(); await page.getByLabel('Your name').fill('Paddle one');
+  await page.getByRole('button', { name: 'Open the lobby' }).click();
   await page.getByRole('button', { name: /Change$/ }).click();
   await page.getByRole('dialog', { name: 'Choose a game' }).getByRole('button', { name: 'Brick Rally', exact: true }).click();
   await page.getByRole('button', { name: /^Game settings .*Brick Rally$/ }).click();

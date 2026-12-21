@@ -14,6 +14,11 @@ import { HostBar } from './host-bar.js';
 import { AwardControls } from './award-controls.js';
 import './host-room.css';
 import { openFeedback } from '../../feedback/open-feedback.js';
+import { usePhone } from '../../ui/use-phone.js';
+import { cardsWord, stepCard } from '../result-cards.js';
+import { roundTool } from './round/which-tool.js';
+import { RoundTab } from './round/round-tab.js';
+import { offersRoomWords, RoomWordsDialog } from '../../room-extras/room-words.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -45,7 +50,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
 }) {
   const t = useTexts('host-room');
   const status = state.view.status; const running = status === 'RUNNING'; const paused = status === 'PAUSED';
-  const [askLobby, setAskLobby] = useState(false); const [timeSignal, setTimeSignal] = useState(0);
+  const [askLobby, setAskLobby] = useState(false); const [timeSignal, setTimeSignal] = useState(0); const [wordsOpen, setWordsOpen] = useState(false);
   // *Reveal straight away*: close the answers, then reveal as soon as the room says they are closed.
   const [revealAfter, setRevealAfter] = useState<string | null>(null);
   useEffect(() => {
@@ -71,7 +76,13 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     ? () => send('stage.stepBack', { stageRunId: stage.id }) : null;
   // Result cards one at a time, the host clicking on (owner, 16 Dec 2026): their own back and forward, not the big Next.
   const cardTotal = stage ? resultCardCount(stage) : 0;
-  const cardNav = running && stage?.revealed && stage.resultCards?.mode === 'manual' && cardTotal > 1 && !stage.step ? { index: stage.resultCards.index, total: cardTotal } : null;
+  // ‹ 4 of 9 › (page 40): the arrows go to the next card the room may see, past skipped and hidden ones.
+  const cardNav = running && stage?.revealed && stage.resultCards?.mode === 'manual' && cardTotal > 1 && !stage.step
+    ? { index: stage.resultCards.index, total: cardTotal, back: stepCard(stage, stage.resultCards.index, -1), on: stepCard(stage, stage.resultCards.index, 1) } : null;
+  const toCard = (index: number | null) => { if (index !== null && stage) send('stage.nextResult', { stageRunId: stage.id, index }); };
+  // The round's own tool (page 40): in the Round tab, or on a phone in a sheet under the screen.
+  const tool = roundTool(state, stage); const phone = usePhone(760);
+  const roundPanel = <RoundTab state={state} tool={tool} disabled={disabled} send={send} />;
   const secondary = stepping && stage && running ? { label: translate('scene-step', 'skipSteps'), icon: 'skip-forward' as const, run: () => send('stage.skipSteps', { stageRunId: stage.id }) }
     : skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
     // A round graphic: the host plays its entrance again on every screen (owner, 16 Dec 2026).
@@ -99,14 +110,17 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     ...(running && stage && state.view.wheel.current && !wheelOpen ? [{ key: 'wheel-clear', label: t('clearWheelNote'), icon: 'eraser' as const, run: () => send('wheel.clear', { stageRunId: stage.id }) }] : []),
     ...(onScores && !scoresShown ? [{ key: 'scores', label: t('showScoresNow'), icon: 'trophy' as const, run: () => onScores(true) }] : []),
     ...(running ? [{ key: 'break', label: t('callBreak'), icon: 'cigarette' as const, run: onBreak }] : []),
+    // Your words for this room (board Rm_words): only when the game can play Hangman or Undercover (owner, 21 Dec 2026).
+    ...(offersRoomWords(state) ? [{ key: 'words', label: translate('room-words', 'more'), icon: 'type' as const, run: () => setWordsOpen(true) }] : []),
     ...(onLobby ? [{ key: 'lobby', label: t('backToLobby'), icon: 'log-in' as const, run: () => setAskLobby(true), separated: true }] : []),
     // On a phone the edge tab would lie over the round: Feedback is here instead.
     { key: 'feedback', label: t('feedback'), icon: 'flag' as const, run: openFeedback, separated: !onLobby },
   ];
 
   // Keys while hosting (DESIGN.md §5): P pause, C close, R reveal, → next, S skip, T set the time, + add time.
-  const keys = useRef({ pause, step, skip, timed, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled });
-  keys.current = { pause, step, skip, timed, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled };
+  const cardBack = cardNav && cardNav.back !== null ? () => toCard(cardNav.back) : null;
+  const keys = useRef({ pause, step, skip, timed, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled });
+  keys.current = { pause, step, skip, timed, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -119,6 +133,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       else if (key === 'c' && k.step?.kind === 'close') go(k.step.run);
       else if (key === 'r' && k.step?.kind === 'reveal') go(k.step.run);
       else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'next') go(k.step.run);
+      // ← the card before, while the host shows result cards one by one (page 40); → is the big button (Next photo).
+      else if (key === 'arrowleft' && k.cardBack) go(k.cardBack);
       else if (key === 's' && k.skip) go(k.skip);
       else if (key === 't' && k.timed) go(() => setTimeSignal(Date.now()));
       else if ((key === '+' || key === '=') && k.timed && remaining !== null) go(k.add);
@@ -128,7 +144,10 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
 
   const heading = headingFor(state, stage, t);
   const kicker = stage ? [now ? rowName(now, t) : state.view.title, stage.part ? t('partOf', { part: stage.part.index, count: stage.part.count }).toLowerCase() : null].filter(Boolean).join(' · ') : state.view.title;
-  const hint = (stage && state.view.status !== 'PAUSED' ? stepHint(stage, (key, values) => translate('scene-step', key, values)) : null) ?? hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
+  const hint = (stage && state.view.status !== 'PAUSED' ? stepHint(stage, (key, values) => translate('scene-step', key, values)) : null)
+    // Result cards one by one (board HT_tools · Photos): how to move through them, and when a judged round's points show.
+    ?? (cardNav && stage && state.view.status !== 'PAUSED' ? translate('round-tools', stage.challenge && stage.kind === 'collect' ? 'hintCardsPoints' : 'hintCards', { things: translate('round-tools', cardsWord(stage)).toLowerCase() }) : null)
+    ?? hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
   // “Connected · playing”, “Paused” (board HostRoomLobby), “Slow connection · retrying” (board HostRoomRetry).
   const connText = !connection.ok ? t('offline') : connection.slow || unconfirmed ? t('slow') : paused ? t('paused') : `${t('connected')} · ${t(status === 'FINISHED' ? 'finished' : 'playing')}`;
   const connTone = !connection.ok || connection.slow || unconfirmed ? 'warn' : 'ok';
@@ -143,13 +162,13 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       <span className="hr-pop-title">{t('roundTools')}</span><span className="hr-menu-label">{t('timeLeft')}</span>
       <span className="hr-time-chips">{[['+10 s', { kind: 'add', ms: 10_000 }], ['+30 s', { kind: 'add', ms: 30_000 }], ['+1 min', { kind: 'add', ms: 60_000 }], ['0:30', { kind: 'set', ms: 30_000 }]].map(([text, change]) =>
         <button key={text as string} type="button" disabled={disabled} onClick={() => onTimer(change as TimerChange)}>{text as string}</button>)}</span></> : undefined} />
-    <span className="hr-grow" />
     {cardNav && <div className="hr-cards" role="group" aria-label={translate('roundControls', 'cardNumber', { current: cardNav.index + 1, total: cardNav.total })}>
-      <button type="button" className="hr-button hr-icon-button" disabled={disabled || cardNav.index === 0} aria-label={translate('roundControls', 'prevCard')} title={translate('roundControls', 'prevCard')}
-        onClick={() => send('stage.nextResult', { stageRunId: stage!.id, back: true })}><Icon name="chevron-left" size={18} /></button>
+      <button type="button" className="hr-icon-button" disabled={disabled || cardNav.back === null} aria-label={translate('roundControls', 'prevCard')} title={translate('roundControls', 'prevCard')}
+        onClick={() => toCard(cardNav.back)}><Icon name="chevron-left" size={18} /></button>
       <span className="hr-cards-count">{translate('roundControls', 'cardNumber', { current: cardNav.index + 1, total: cardNav.total })}</span>
-      <button type="button" className="hr-button hr-icon-button" disabled={disabled || cardNav.index + 1 >= cardNav.total} aria-label={translate('roundControls', 'nextCard')} title={translate('roundControls', 'nextCard')}
-        onClick={() => send('stage.nextResult', { stageRunId: stage!.id })}><Icon name="chevron-right" size={18} /></button></div>}
+      <button type="button" className="hr-icon-button" disabled={disabled || cardNav.on === null} aria-label={translate('roundControls', 'nextCard')} title={translate('roundControls', 'nextCard')}
+        onClick={() => toCard(cardNav.on)}><Icon name="chevron-right" size={18} /></button></div>}
+    <span className="hr-grow" />
     {backStep && <button type="button" className="hr-button hr-secondary is-step-back" disabled={disabled} onClick={backStep}><Icon name="chevron-left" size={16} />{translate('scene-step', 'stepBack')}</button>}
     {secondary && <button type="button" className={`hr-button hr-secondary${step?.kind === 'draw' ? ' is-draw-pick' : ''}${stepping ? ' is-step-skip' : ''}`} disabled={disabled} onClick={secondary.run}>{'icon' in secondary && <Icon name={secondary.icon} size={16} />}{secondary.label}</button>}
     {primaryButton}
@@ -169,6 +188,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
           <span className="hr-same"><Icon name="monitor" size={14} />{t('sameScreen')}</span>
         </div>
         <ScreenFrame className={screenClass} style={screenStyle}>{screen}</ScreenFrame>
+        {/* The host's phone (board HT_tools · Phone): the round's tool in a sheet under the small screen. */}
+        {phone && tool && <div className="hr-round-sheet">{roundPanel}</div>}
         {/* A scene with steps keeps its roadmap the whole scene (owner, 15 Dec 2026: it went away after Next), small next to who answered. */}
         {stage && (stepping || (stage.kind === 'teams' && stage.teams)) ? <HostStepList stage={stage} /> : <>{stage && hasSceneSteps(stage) && <HostStepList stage={stage} compact />}{answered}</>}
         {state.view.status === 'FINISHED' && <AwardControls state={state} clockOffset={clockOffset} onSaved={onSaved} onError={onError} />}
@@ -178,8 +199,10 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
         <div className="hr-desk-tools">{tools}<p className="hr-hint">{hint}</p></div>
         {stage?.hostNotes && <details className="hr-notes" key={stage.id} open><summary>{t('notes')}<Icon name="chevron-down" size={14} /></summary><p tabIndex={0}>{stage.hostNotes}</p></details>}
         {panels}
+        {wordsOpen && <RoomWordsDialog state={state} sessionId={state.view.sessionId} onClose={() => setWordsOpen(false)} />}
       </div>
-      <HostTabs state={state} disabled={disabled} send={send} onError={onError} onSaved={onSaved} music={music} onAllSettings={onSettings} top={requests} />
+      <HostTabs state={state} disabled={disabled} send={send} onError={onError} onSaved={onSaved} music={music} onAllSettings={onSettings} top={requests}
+        round={phone ? undefined : { tool, panel: roundPanel }} />
     </div>
     <div className="hr-dock">{tools}</div>
     <div className="hr-toasts">{toasts}</div>

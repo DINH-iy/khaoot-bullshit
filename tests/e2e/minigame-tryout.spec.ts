@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { MINIGAME_KEYS, SAMPLE_GRAPH_QUESTION, TRYOUT_GAME_KEYS } from '@party/contracts';
 import { openHostFold, dashedCode, openRoomFor, openTryout, startMinigame } from './helpers.js';
 
@@ -301,19 +302,53 @@ test('Undercover: three phones each see their own word, give clues in turn and v
   await expect(phones[2]!.getByText(/The (civilians|impostors) win!/)).toBeVisible();
 });
 
-test('the host types their own Galgje words and Undercover pairs in Room settings; lines that cannot be played are left out and said so', async ({ page, baseURL }) => {
+test('the host keeps own Hangman words and Undercover pairs for the room in a dialog (board Rm_words), only for a game that plays them', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  // A quiz plays neither: no Your words (owner, 21 Dec 2026).
   await openRoomFor(page, 'Timed quiz');
   await openHostFold(page, 'Room settings', 'Host tools');
-  await page.getByText('Your words (Galgje, Undercover)').click();
-  await page.getByLabel('Galgje: one word or short phrase per line').fill('q\nquiz');
-  await page.getByLabel(/^Undercover: one pair per line/).fill('zon, maan\nonly one');
-  await page.getByRole('button', { name: 'Save my words' }).click();
-  // "q" is too short to play and "only one" has no second word: both are left out, and said so.
-  await expect(page.getByText('Saved. The next round uses your words. Left out: 2', { exact: false })).toBeVisible();
-  await expect(page.getByText('Galgje 1 · Undercover 1', { exact: false })).toBeVisible();
+  await expect(page.getByText('Your words for this room')).toHaveCount(0);
+  // A game with Hangman and Undercover.
+  const headers = { 'x-party-request': '1', origin: baseURL! }; const games = `${baseURL}/api/host/games`;
+  const gameId = randomUUID(); const roomId = randomUUID();
+  const text = JSON.stringify({ title: `Words ${gameId.slice(0, 6)}`, scenes: [
+    { id: 'guess', type: 'minigame', question: 'Guess the word', game: 'hangman', next: 'odd' }, { id: 'odd', type: 'minigame', question: 'Who is odd?', game: 'undercover' }] });
+  expect((await page.request.post(`${games}/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
+  const draft = (await (await page.request.get(`${games}/${gameId}`, { headers })).json()).data;
+  expect((await page.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: draft.revision } })).ok()).toBe(true);
+  expect((await page.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await page.goto(`${baseURL}/?room=${roomId}`);
+  await openHostFold(page, 'Room settings', 'Host tools');
+  const row = page.locator('.room-row', { hasText: 'Your words for this room' });
+  await expect(row).toContainText('The game’s own words play.');
+  await row.getByRole('button', { name: 'Edit…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Your words for this room' });
+  const words = dialog.getByRole('list', { name: 'Hangman words' }).getByRole('listitem');
+  const field = dialog.getByRole('textbox', { name: 'Add a Hangman word' });
+  // Typed with commas, each word becomes a chip; one that cannot be played is skipped and said so.
+  await field.fill('pizza, karaoke,');
+  await expect(words).toHaveCount(2);
+  await field.fill('q'); await field.press('Enter');
+  await expect(dialog).toContainText('1 word skipped: too short');
+  await dialog.getByRole('button', { name: 'Remove karaoke' }).click();
+  await field.fill('quiz'); await field.press('Enter');
+  await expect(words).toHaveText(['pizza', 'quiz']);
+  await dialog.getByLabel('Pair 1: the first word').fill('zon'); await dialog.getByLabel('Pair 1: the second word').fill('maan');
+  await dialog.getByRole('button', { name: 'Add a pair' }).click();
+  await dialog.getByLabel('Pair 2: the first word').fill('only');
+  await expect(dialog).toContainText('1 pair skipped: two different words needed');
+  expect((await new AxeBuilder({ page }).include('.rw-dialog').analyze()).violations).toEqual([]);
   if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/room-words.png` });
-  await expect(page.getByRole('button', { name: 'Use the game’s words again' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(row).toContainText('In use: 2 Hangman words · 1 Undercover pairs');
+  // Open again: the saved words, in use next round; Clear all and Save go back to the game's own.
+  await row.getByRole('button', { name: 'Edit…' }).click();
+  await expect(words).toHaveText(['pizza', 'quiz']);
+  await expect(dialog).toContainText('In use next round');
+  await dialog.getByRole('button', { name: 'Clear all' }).click();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(row).toContainText('The game’s own words play.');
 });

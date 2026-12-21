@@ -82,19 +82,26 @@ describe('durable game commands', () => {
     await hostCommand(f, 'stage.reveal', { stageRunId });
     expect((await readSessionView(prisma, actor, f.sessionId)).standings).toEqual([{ playerId: actor.playerId, amountMilli: '10000' }]);
   });
-  it('records zero/nonzero judgments once and completes a prepared game without duplicate scoring', async () => {
+  it('records zero/nonzero judgments, changeable until the reveal as new rows, and completes a prepared game without duplicate scoring', async () => {
     const f = await fixture(); let stageRunId = await start(f);
     await hostCommand(f, 'stage.close', { stageRunId });
     stageRunId = (await hostCommand(f, 'stage.advance', { stageRunId })).stageRunId!;
     await hostCommand(f, 'stage.close', { stageRunId });
     await hostCommand(f, 'stage.judge', { stageRunId, playerId: f.players[0]!.id, amountMilli: '0' });
-    await expect(hostCommand(f, 'stage.judge', { stageRunId, playerId: f.players[0]!.id, amountMilli: '1000' })).rejects.toMatchObject({ code: 'ALREADY_JUDGED' });
+    // Page 40: changed before the reveal, as a new row naming the one it replaces (rows are never edited).
+    await hostCommand(f, 'stage.judge', { stageRunId, playerId: f.players[0]!.id, amountMilli: '1000' });
     await expect(hostCommand(f, 'stage.judge', { stageRunId, playerId: f.players[1]!.id, amountMilli: '50001' })).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
     await hostCommand(f, 'stage.judge', { stageRunId, playerId: f.players[1]!.id, amountMilli: '50000' });
-    expect(await prisma.stageJudgment.count({ where: { stageRunId } })).toBe(2);
+    const rows = await prisma.stageJudgment.findMany({ where: { stageRunId }, orderBy: { createdAt: 'asc' } });
+    expect(rows.map(row => [row.playerId, row.amountMilli])).toEqual([[f.players[0]!.id, 0n], [f.players[0]!.id, 1000n], [f.players[1]!.id, 50000n]]);
+    expect(rows[1]!.replacesId).toBe(rows[0]!.id);
+    // Only one first judgment per player: a second unlinked row is refused by the database.
+    await expect(prisma.stageJudgment.create({ data: { sessionId: f.sessionId, stageRunId, playerId: f.players[1]!.id, commandId: rows[2]!.commandId, amountMilli: 1n } })).rejects.toThrow();
     const judgment = await prisma.stageJudgment.findFirstOrThrow({ where: { stageRunId } });
     await expect(prisma.stageJudgment.update({ where: { id: judgment.id }, data: { amountMilli: 1n } })).rejects.toThrow();
-    expect(await prisma.scoreEntry.count({ where: { stageRunId } })).toBe(1);
+    expect(await prisma.scoreEntry.count({ where: { stageRunId } })).toBe(2);
+    await hostCommand(f, 'stage.reveal', { stageRunId });
+    await expect(hostCommand(f, 'stage.judge', { stageRunId, playerId: f.players[0]!.id, amountMilli: '2000' })).rejects.toMatchObject({ code: 'ALREADY_JUDGED' });
     stageRunId = (await hostCommand(f, 'stage.advance', { stageRunId })).stageRunId!;
     const result = await service.execute({ role: 'player', playerId: f.players[0]!.id }, { formatVersion: 1, type: 'submission.submit', commandId: randomUUID(), sessionId: f.sessionId, stageRunId, value: { kind: 'text', text: 'The dog ate my calendar.' } });
     expect(result.submissionId).toBeTruthy();

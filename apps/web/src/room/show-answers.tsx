@@ -9,7 +9,6 @@ import { BallotContent } from './vote.js';
 import { teamName } from './teams.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-type Send = (type: string, extra?: Record<string, unknown>) => void;
 type Card = ShownAnswers['entries'][number];
 const a = (key: TextKeyOf<'answers-scene'>, values?: Record<string, string | number>) => translate('answers-scene', key, values);
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
@@ -71,33 +70,6 @@ export function AnswersBoard({ state, stage, board }: { state: RoomSnapshot; sta
     </div>
     {answers.total <= MAX_DOTS && <div className="card-board-dots" aria-hidden="true">{Array.from({ length: answers.total }, (_, at) => <span key={at} data-state={at === answers.index ? 'now' : at < answers.index ? 'seen' : undefined} />)}</div>}
   </div>;
-}
-
-/**
- * The host's list of every card (app colours): which one is on screen, and per card Show (one at a time), Show name
- * (when the host names them) and Skip or Bring back. Moving on to the next card is the big button (Next answer).
- */
-export function AnswersHostPanel({ state, stage, disabled, send }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send }) {
-  const answers = stage.answers; if (!answers) return null;
-  const one = answers.layout === 'one';
-  const previous = one ? answers.entries.findLastIndex((card, at) => at < answers.index && !card.skipped) : -1;
-  const preview = (card: Card) => card.content.kind === 'text' ? card.content.text : a(card.content.kind === 'drawing' ? 'drawing' : card.content.mediaKind === 'video' ? 'video' : 'picture');
-  return <section className="answers-host" aria-label={a('hostTitle')}>
-    <div className="answers-host-head"><h3>{a('hostTitle')}</h3>
-      {one && <button type="button" className="small-button with-icon" disabled={disabled || previous < 0} onClick={() => send('answers.show', { stageRunId: stage.id, index: previous })}><Icon name="chevron-left" size={16} />{a('previous')}</button>}</div>
-    {!answers.entries.length ? <p>{a('none')}</p> : <ol className="plain-list answers-host-list">{answers.entries.map((card, at) => {
-      const name = nameOf(state, card); const now = one && at === answers.index;
-      return <li key={card.submissionId} aria-current={now || undefined} data-skipped={card.skipped || undefined}>
-        <span className="answers-host-num" aria-hidden="true">{at + 1}</span>
-        <span className="answers-host-text"><span className="answers-host-answer">{preview(card)}</span>
-          <span className="answers-host-meta">{[name, now ? a('onScreen') : null, card.skipped ? a('skipped') : null, answers.names === 'host' && card.named ? a('named') : null].filter(Boolean).join(' · ')}</span></span>
-        <span className="answers-host-actions">
-          {one && !now && !card.skipped && <button type="button" className="small-button" disabled={disabled} aria-label={a('showN', { number: at + 1 })} onClick={() => send('answers.show', { stageRunId: stage.id, index: at })}>{a('show')}</button>}
-          {answers.names === 'host' && !card.named && !card.skipped && <button type="button" className="small-button" disabled={disabled} aria-label={a('showNameN', { number: at + 1 })} onClick={() => send('answers.card', { stageRunId: stage.id, submissionId: card.submissionId, named: true })}>{a('showName')}</button>}
-          <button type="button" className="small-button" disabled={disabled} aria-label={a(card.skipped ? 'bringBackN' : 'skipN', { number: at + 1 })}
-            onClick={() => send('answers.card', { stageRunId: stage.id, submissionId: card.submissionId, skipped: !card.skipped })}>{a(card.skipped ? 'bringBack' : 'skip')}</button></span>
-      </li>; })}</ol>}
-  </section>;
 }
 
 /** The host's next card (one at a time): the card after the one shown that is not skipped, or null at the last. */

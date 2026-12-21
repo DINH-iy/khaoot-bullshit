@@ -70,3 +70,68 @@ export function useScoreHold(state: RoomSnapshot | null | undefined): boolean {
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return held !== null && held === key;
 }
+
+/** The sound at a round's reveal: the scene's own choice, else the game's, else the room's reveal sound (as EventSounds plays it). */
+export function revealCue(state: RoomSnapshot): EventCueChoice | undefined {
+  const mine = state.view.music?.scene.cues?.reveal;
+  if (mine !== undefined && mine !== 'default') return mine;
+  const revealSound = state.settings.revealSound ?? 'soft';
+  return state.settings.eventCues?.reveal ?? (revealSound === 'soft' ? 'default' : revealSound);
+}
+
+/** How long a revealed round waits for its sound (owner, 21 Dec 2026: a reveal waits for its sound, as a scoreboard does). */
+export function revealHoldSeconds(state: RoomSnapshot): number {
+  return state.settings.eventSounds === false || state.view.status !== 'RUNNING' ? 0 : holdSeconds(revealCue(state));
+}
+
+const later = (time: string, ms: number) => new Date(Date.parse(time) + ms).toISOString();
+/**
+ * A revealed round's own clocks (result cards on a timer, the dots counting up) start once its sound has built up, on
+ * every screen alike, also on one that opened after the reveal: the first card is not cut short by the wait.
+ */
+export function afterRevealSound(state: RoomSnapshot): RoomSnapshot {
+  const stage = state.view.stage; const ms = stage?.revealed ? revealHoldSeconds(state) * 1000 : 0;
+  if (!stage || ms <= 0) return state;
+  const answer = stage.reveal?.answer;
+  const cards = stage.resultCards ? { ...stage.resultCards, revealedAt: later(stage.resultCards.revealedAt, ms) } : stage.resultCards;
+  const dots = answer?.kind === 'minigame' && answer.dotReveal ? { ...answer, dotReveal: { ...answer.dotReveal, startedAt: later(answer.dotReveal.startedAt, ms) } } : answer;
+  if (cards === stage.resultCards && dots === answer) return state;
+  const reveal = stage.reveal && dots !== answer ? { ...stage.reveal, answer: dots! } : stage.reveal;
+  return { ...state, view: { ...state.view, stage: { ...stage, ...(cards ? { resultCards: cards } : {}), reveal } } };
+}
+
+/** Whether this screen shows what the room shows: the shared screen, the phones, and the host's screen when there is no shared screen. */
+const showsTheRoom = (state: RoomSnapshot) => state.role !== 'host' || (!state.displayConnected && !state.remote);
+
+/**
+ * While a round's reveal sound builds up (a drumroll before the answer), this screen keeps showing the room as it was just
+ * before the reveal: the answer, the points, the standings and a winning team's celebration come in on its crash, all at once
+ * and on every screen alike. Worked out as the screen draws, so nothing shows the revealed round for a moment first. Only a
+ * reveal this screen watches waits; the host's own screen (with a shared screen elsewhere) shows it at once.
+ */
+export type RevealTrack = { before: RoomSnapshot | null; decided: string | null; until: number };
+/** One look at the room as this screen draws it (it keeps what it has seen in `track`): what to show, and whether a reveal waits. */
+export function revealHoldAt(track: RevealTrack, snapshot: RoomSnapshot | null | undefined, now: number): { shown: RoomSnapshot | null | undefined; held: boolean; wait: number } {
+  const stage = snapshot?.view.stage;
+  if (snapshot && stage && !stage.revealed) { track.before = snapshot; if (track.decided === stage.id) track.decided = null; }
+  else if (snapshot && stage?.revealed && track.decided !== stage.id) {
+    // Seen unrevealed a moment ago: this screen watched the reveal happen.
+    const watched = track.before?.view.stage?.id === stage.id; const seconds = revealHoldSeconds(snapshot);
+    track.decided = stage.id; track.until = watched && seconds > 0 && showsTheRoom(snapshot) ? now + seconds * 1000 : 0;
+  }
+  const held = Boolean(stage?.revealed && track.decided === stage.id && track.before?.view.stage?.id === stage.id && now < track.until && snapshot?.view.status === 'RUNNING');
+  return { shown: held ? track.before : snapshot, held, wait: held ? track.until - now : 0 };
+}
+
+export function useRevealHold(snapshot: RoomSnapshot | null | undefined): { shown: RoomSnapshot | null | undefined; held: boolean } {
+  const track = useRef<RevealTrack>({ before: null, decided: null, until: 0 });
+  const [, wake] = useState(0);
+  const { shown, held, wait } = revealHoldAt(track.current, snapshot, Date.now());
+  const stageId = snapshot?.view.stage?.id;
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = setTimeout(() => wake(count => count + 1), wait + 10);
+    return () => clearTimeout(timer);
+  }, [held, stageId]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { shown, held };
+}

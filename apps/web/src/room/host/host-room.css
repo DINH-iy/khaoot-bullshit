@@ -57,7 +57,7 @@
 .hr .hr-settings-button .app-icon { display: none; }
 .hr-phone-only { display: none; }
 
-.hr-body { display: grid; grid-template-columns: 264px minmax(0, 1fr) 360px; min-height: 0; }
+.hr-body { display: grid; grid-template-columns: 264px minmax(0, 1fr) 380px; min-height: 0; }
 
 /* Running order */
 .hr-order { display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; background: var(--r-surface); border-right: 1px solid var(--r-line); overflow: auto; }
@@ -159,7 +159,10 @@
 /* The room's tabs on the right. */
 .hr-side { display: flex; flex-direction: column; min-height: 0; background: var(--r-card); border-left: 1px solid var(--r-line); }
 .hr-side > :not(.hr-tabs, .hr-tab-panel) { margin: 12px 12px 0; }
-.hr-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin: 12px 12px 0; padding: 3px; border-radius: 10px; background: var(--r-card-strong); }
+.hr-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; margin: 14px 14px 0; padding: 3px; border-radius: 10px; background: var(--r-card-strong); }
+.hr-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+/* The Round tab's dot (page 40): the round waits on the host. */
+.hr-tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--r-accent); }
 .hr-tabs button { height: 30px; border: 0; border-radius: 8px; background: none; color: var(--r-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .hr-tabs button[aria-selected="true"] { background: var(--r-surface); color: var(--r-text); box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 0 0 1px var(--r-line); }
 .hr-tab-panel { flex: 1; overflow: auto; padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 8px; }
@@ -389,11 +392,11 @@
 @media (prefers-reduced-motion: no-preference) { .hr-steps li { transition: background-color 180ms ease-out, color 180ms ease-out; } }
 .hr-steps li.is-skipped .hr-step-name { text-decoration: line-through; opacity: .55; }
 /* Result cards one at a time (owner, 16 Dec 2026): back and forward next to the tools, not the big Next. */
-.hr-cards { display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 4px; border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-card); }
-.hr .hr-cards .hr-icon-button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; background: none; }
+.hr-cards { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--r-line); border-radius: 10px; background: var(--r-card); }
+.hr .hr-cards .hr-icon-button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; }
 .hr .hr-cards .hr-icon-button:hover:not(:disabled) { background: var(--r-card-strong); }
 .hr .hr-cards .hr-icon-button:disabled { opacity: .35; }
-.hr-cards-count { min-width: 5ch; padding: 0 4px; text-align: center; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.hr-cards-count { min-width: 64px; text-align: center; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hr-dock .hr-cards { grid-column: 1 / -1; justify-content: space-between; }
 /* The round graphic's own sound (owner, 16 Dec 2026): its name, song or effects, a mute and its volume. */
 .hmp-graphic { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--r-line); border-radius: 14px; }

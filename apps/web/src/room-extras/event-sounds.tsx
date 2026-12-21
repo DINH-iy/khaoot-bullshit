@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { COUNTDOWN_SOUND_SECONDS, countdownTicks, type EventCueSettings, type RoomSnapshot } from '@party/contracts';
 import { playEventCue } from './sounds.js';
 import { unlockSound } from './celebrate.js';
-import { finaleCue, holdSeconds, scoreboardKey, scoresCue } from './score-hold.js';
+import { finaleCue, holdSeconds, revealCue, scoreboardKey, scoresCue } from './score-hold.js';
 import { dipMusic } from './music-dip.js';
 /** How long the winner's standard fanfare lasts, and how long the music stays low after the end screen's sounds. */
 const WINNER_SECONDS = 2; const DIP_AFTER_SECONDS = 1;
@@ -17,15 +17,13 @@ const WINNER_SECONDS = 2; const DIP_AFTER_SECONDS = 1;
  */
 export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: number }) {
   const stage = state.view.stage; const on = state.settings.eventSounds !== false;
-  const revealSound = state.settings.revealSound ?? 'soft';
   const own = state.view.music?.scene.cues; const folders = state.view.music?.folders;
   const pick = (moment: keyof EventCueSettings) => { const mine = own?.[moment]; return mine !== undefined && mine !== 'default' ? mine : state.settings.eventCues?.[moment]; };
   const cues: EventCueSettings = { open: pick('open'), tick: pick('tick'), end: pick('end'), winner: pick('winner') };
   const finale = finaleCue(state);
   const winnerLater = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(winnerLater.current), []);
-  const ownReveal = own?.reveal !== undefined && own.reveal !== 'default' ? own.reveal : undefined;
-  const reveal = ownReveal ?? state.settings.eventCues?.reveal ?? (revealSound === 'soft' ? 'default' : revealSound);
+  const reveal = revealCue(state);
   const folderList = useRef(folders); folderList.current = folders;
   const seen = useRef<{ stage?: string | undefined; status?: string | undefined; revealed?: boolean; game?: string | undefined; ticked: Set<string> }>({ ticked: new Set() });
   // The first click or key here (or on the test bench around this screen) prepares the sound, so the first cue is ready.

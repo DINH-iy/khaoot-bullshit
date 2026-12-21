@@ -1,0 +1,122 @@
+/* The arcade's front page, leaderboards and join page (page 26: Arc_home, Arc_open, Arc_guest, Arc_boards, Arc_best, Arc_join), on a phone first.
+   Selectors start with .room.ah to win over the room's own button and input rules. */
+.room.ah { min-height: 100dvh; display: flex; flex-direction: column; }
+.ah-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; padding: calc(env(safe-area-inset-top, 0px)) 12px 0 16px; width: min(560px, 100%); box-sizing: border-box; margin: 0 auto; }
+.ah-bar .brand { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -.02em; }
+.ah-bar-name { flex: 1; margin: 0; font-size: 15px; font-weight: 600; color: var(--r-muted); }
+.room.ah .ah-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--r-text) 9%, transparent); color: var(--r-text); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; }
+.ah-chip .text-icon { width: 15px; height: 15px; }
+
+.ah-page { flex: 1; width: min(560px, 100%); box-sizing: border-box; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding: 6px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.ah-head { display: grid; gap: 4px; padding: 4px 2px 2px; }
+.ah-head h1 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; }
+.ah-head p { margin: 0; font-size: 15px; color: var(--r-muted); }
+.ah-actions { display: flex; gap: 8px; }
+.room.ah .ah-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; min-height: 48px; margin: 0; padding: 0 20px; border: 0; border-radius: 14px;
+  background: var(--r-accent); color: var(--r-accent-ink); font: inherit; font-size: 16px; font-weight: 800; white-space: nowrap; box-shadow: none; }
+.room.ah .ah-btn.quiet { background: var(--r-surface); color: var(--r-text); }
+.room.ah .ah-btn:disabled { opacity: .6; }
+
+.ah-section-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px 0; }
+.ah-section-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.ah-section-head span { font-size: 13px; color: var(--r-muted); }
+.ah-lobbies { display: grid; gap: 14px; }
+.ah-lobbies ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ah-lobbies li { display: flex; align-items: center; gap: 12px; min-height: 64px; margin: 0; padding: 10px 10px 10px 12px; box-sizing: border-box; border-radius: 16px; background: var(--r-surface); }
+.ah .ah-cover { flex: none; width: 58px; height: 42px; border-radius: 10px; overflow: hidden; }
+.ah .ah-cover.none { display: grid; place-items: center; background: var(--r-bg2); color: var(--r-muted); }
+.ah .ah-cover.none .text-icon { width: 20px; height: 20px; }
+.ah-lobby-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ah-lobby-text strong, .ah-lobby-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ah-lobby-text strong { font-size: 15px; font-weight: 700; }
+.ah-lobby-text small { font-size: 13px; color: var(--r-muted); }
+.room.ah .ah-small { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 36px; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 10px;
+  background: var(--r-accent); color: var(--r-accent-ink); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; }
+.room.ah .ah-small.back { background: var(--r-text); color: var(--r-bg2); }
+.ah-badge { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 9%, transparent);
+  font-size: 11px; font-weight: 700; color: var(--r-muted); }
+.ah-badge .text-icon { width: 11px; height: 11px; }
+.ah-empty { margin: 0; color: var(--r-muted); }
+.ah-links { margin-top: auto; display: flex; justify-content: center; gap: 8px; }
+.room.ah .ah-link { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--r-muted); font: inherit; font-size: 14px; font-weight: 700; box-shadow: none; }
+.room.ah .ah-link:hover { background: color-mix(in srgb, var(--r-text) 9%, transparent); color: var(--r-text); }
+.ah-link .text-icon { width: 15px; height: 15px; }
+
+/* Forms: the open sheet and the join card. */
+.ah-form { display: grid; gap: 14px; }
+.ah-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--r-muted); }
+.room.ah .ah-input:not([type=radio]):not([type=checkbox]), .room.ah .ah-input { box-sizing: border-box; width: 100%; height: 46px; min-height: 46px; margin: 0; padding: 0 14px; border: 0; border-radius: 12px;
+  background: var(--r-bg2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r-text) 12%, transparent); color: var(--r-text); font: inherit; font-size: 16px; font-weight: 600; }
+.room.ah .ah-input::placeholder { color: color-mix(in srgb, var(--r-text) 35%, transparent); font-weight: 500; }
+.room.ah .ah-password { display: flex; align-items: center; padding: 0 4px 0 14px; }
+.room.ah .ah-password.wrong { box-shadow: inset 0 0 0 1.5px var(--ah-wrong); }
+.room.ah .ah-password input:not([type=radio]):not([type=checkbox]) { flex: 1; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; outline: none; }
+.room.ah .ah-password:focus-within { outline: 3px solid var(--r-text); outline-offset: 2px; }
+.room.ah .ah-password input::placeholder { color: color-mix(in srgb, var(--r-text) 35%, transparent); font-weight: 500; }
+.room.ah .ah-eye { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--r-muted); box-shadow: none; }
+.ah-eye .text-icon { width: 16px; height: 16px; }
+.ah { --ah-wrong: color-mix(in srgb, var(--r-bad) 88%, var(--r-text)); }
+.ah-wrong { font-size: 13px; font-weight: 600; color: var(--ah-wrong); }
+.ah-as { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; }
+.ah-as > span:not(.ah-badge) { flex: 1; }
+.room.ah .ah-submit { justify-self: end; }
+
+/* Leaderboards. */
+.ah-boards-head { display: flex; align-items: center; gap: 4px; margin-left: -10px; padding-top: 4px; }
+.ah-boards-head h1 { margin: 0; font-size: 24px; font-weight: 900; }
+.room.ah .ah-back { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--r-text); box-shadow: none; }
+.ah-back .text-icon { width: 22px; height: 22px; }
+.ah-note { display: flex; align-items: center; gap: 4px; margin: -6px 0 0; font-size: 13px; color: var(--r-muted); }
+.ah-note .text-icon { width: 13px; height: 13px; flex: none; }
+.ah-seg { align-self: flex-start; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--r-bg2); }
+.room.ah .ah-seg button { height: 36px; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--r-muted); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; }
+.room.ah .ah-seg button[aria-pressed=true] { background: color-mix(in srgb, var(--r-surface) 80%, var(--r-text) 8%); color: var(--r-text); box-shadow: 0 1px 2px rgb(0 0 0 / .3); }
+.ah-games { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+.ah-games::-webkit-scrollbar { display: none; }
+.room.ah .ah-games button { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; min-height: 36px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px;
+  background: var(--r-surface); color: var(--r-text); font: inherit; font-size: 14px; font-weight: 700; box-shadow: none; }
+.room.ah .ah-games button[aria-pressed=true] { background: var(--r-text); color: var(--r-bg2); }
+.ah-games .text-icon { width: 15px; height: 15px; }
+.ah-board { list-style: none; margin: 0; padding: 6px 0; border-radius: 20px; background: var(--r-surface); overflow: hidden; }
+.ah-board li { display: flex; align-items: center; gap: 12px; height: 56px; margin: 0; padding: 0 14px; }
+.ah-board li + li { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--r-text) 7%, transparent); }
+.ah-board li.you { background: color-mix(in srgb, var(--r-accent) 14%, transparent); }
+.ah-place { width: 22px; text-align: center; font-size: 15px; font-weight: 800; color: var(--r-muted); }
+.ah-place.p1 { color: #fbbf24; }
+.ah-place.p2 { color: #cbd5e1; }
+.ah-place.p3 { color: #d97706; }
+.ah-board-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ah-board-name strong { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ah-board-name small { font-size: 12px; color: var(--r-muted); }
+.ah-board-value { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Play alone: every minigame as a cover. */
+.ah-solo { display: grid; gap: 10px; }
+.ah-solo-hint { margin: 0; font-size: 13px; color: var(--r-muted); }
+.ah-solo-label { margin: 0; font-size: 13px; font-weight: 600; color: var(--r-muted); }
+.ah-solo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.room .ah-solo-game { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0; margin: 0; padding: 4px 4px 6px; border: 0; border-radius: 14px; background: var(--r-bg2);
+  color: var(--r-text); font: inherit; text-align: left; box-shadow: none; }
+.room .ah-solo-game:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--r-accent); }
+.room .ah-solo-game:disabled { opacity: .4; cursor: default; }
+.ah-solo-game .game-cover { border-radius: 10px; }
+.ah-solo-name { padding: 0 4px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ah-solo-game small { padding: 0 4px; margin-top: -4px; font-size: 10px; font-weight: 700; color: var(--r-muted); }
+
+/* Joining a lobby. */
+.ah-join { justify-content: center; gap: 18px; }
+.ah-join-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.ah-join-icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 22px; background: var(--r-surface); }
+.ah-join-icon .text-icon { width: 36px; height: 36px; }
+.ah-join-head h1 { margin: 0; font-size: 26px; font-weight: 900; }
+.ah-join-head p { margin: 0; font-size: 14px; color: var(--r-muted); }
+.ah-join-card { padding: 16px; border-radius: 20px; background: var(--r-surface); gap: 12px; }
+.room.ah .ah-join-button { justify-self: start; }
+.ah-join-foot { margin: 0; text-align: center; font-size: 13px; color: var(--r-muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .room.ah .ah-btn, .room.ah .ah-small, .room .ah-solo-game { transition: transform 90ms cubic-bezier(.2, .8, .2, 1); }
+  .room.ah .ah-btn:active, .room.ah .ah-small:active, .room .ah-solo-game:active:not(:disabled) { transform: scale(.96); }
+}

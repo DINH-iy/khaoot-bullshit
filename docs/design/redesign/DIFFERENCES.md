@@ -420,6 +420,9 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Arcade | The Ready moment | The leader's *Start* stays until the arcade is redone (8.3) | App behaviour: the arcade has its own start. |
 | Minigame draw, host phone (Rm_drawHost) | The phone's cards with *Choose it myself* and *Draw a game* under them | The host room: the shared screen's draw in its preview, *Choose it myself* next to *More* and *Draw a game* as the big button; *Choose it myself* opens the covers to pick from | App behaviour: the host keeps one host room on every round (6.3), in the app's colours. |
 | Minigame draw, shared screen | “Round 6 of 12” top right | The round only in a numbered round | Content: the board's round is a sample. |
+| Team round, phone (MgPhoneTeam) | The big count centred, “taps · you’re 2nd right now” | Tap race's own play screen (board Mg_tap: the count left, your place right, the bars of the players around you) under the team banner | App behaviour: the phone keeps the game's own play screen in a team round; the banner adds the team's place. |
+| Team round, phone and shared screen | A team emoji (🦈) in its colour | The team's celebration emoji, or its first letter, in its colour | No data: a team only has an emoji when a celebration with one is set. |
+| Team round, which games | Tap race | Every minigame whose team score combines the members' results (the scene's *Team result*); a captain's round, Drive the bus, Pass the pencil and Undercover keep their own team screens; the live team race is Tap race's (the only game whose progress is sent live) | App behaviour: the other games have their own team pictures (the bus rows, the drawings). |
 | Minigame draw, before the draw | — (the boards show the shuffle and the result) | The cards with “A draw decides which game you play.” on the screen, “The host draws soon.” on phones | No board: the waiting moment is not drawn. |
 
 ## 23 The minigames
@@ -440,7 +443,7 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Brick rally (Mg_brick) | The field's shape and bricks | The scene's map | Content: the map is the author's. |
 | Perfect circle (Mg_circle) | A tall drawing area | A square pad | A tall pad would stretch the circle and its score. |
 | Draw the graph (Mg_graph, MgTv_graph) | Chart on the dark surface | The light chart | The chart (graph-chart) is shared with the editor's Graph Library and the result; restyling it is its own piece. The TV board shows the results moment, which is the existing result screen. |
-| Pass the pencil (Mg_relay) | A prompt word line; “Send” only at the end | Title *Add to the drawing*, the Send button in the head, 4 sizes and *Start over* | No data for a prompt in a plain relay; Send and the sizes are the existing controls. |
+| Pass the pencil (Mg_relay) | A prompt word line; “Send” only at the end | Title *Add to the drawing*, the Send button in the head, 4 sizes (*Huge* too) and *Clear* | No data for a prompt in a plain relay; Send and the sizes are the existing controls. |
 | Undercover (Mg_undercover) | The word shown, “Hold to hide” | Hidden until tapped | Kept for now so a neighbour cannot read along (asked the owner, 14 Dec). |
 | Undercover (Mg_undercover, MgTv_undercover) | Clues under the players (“cheese”) | No clue lines | No data: clues are said out loud; the app does not record them. |
 | Heads or Tails (MgTv_coin) | “Flipping…” with 5 Heads, 4 Tails | During play the coin with “? ”, and “3 of 9 guessed” | The board shows the flip; while phones can still change their guess, the counts per side stay secret so nobody follows the crowd. |
@@ -448,8 +451,24 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Roulette (Mg_roulette, Mg_rouletteCustom) | Lock in at the very bottom | Lock in above the phone dock | The dock is on every phone screen of a room (as for every game). |
 | Roulette (MgTv_roulette) | “2nd 12” on the table | “13–24” | The table's own name for the dozen, the same word as on the phone's square. |
 | Roulette (MgTv_roulette) | Only the spin | After the ball lands: the number in the panel, the winning picks marked, and the results list under *On the table* | The round's outcome has to show somewhere; the board draws only the spin. The first spin of a game has no last numbers. |
+| Hangman (MgTv_hangman) | 9 cards in 3 rows | The cards fill the stage whatever the count (4 players: 2 rows of 2, taller cards) | Content: the board shows 9 players. |
 | Pass the pencil (MgTv_relay) | “Draw: a haunted house” as the title | The turn and seconds left over the columns | No data: a plain relay has no prompt word (the animation version has its own screen). |
 | Drive the bus (MgTv_bus) | One bus for all teams | **Each team its own** (default): a row of cards per team; **One bus for all**: the board | Owner, 14 Dec 2026: both, as a scene setting (*Cards*). With one bus a card turns once every team has guessed it, so no team sees it early. |
+
+## 24 Head-to-head
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Challenges, phone (every H2H board) | The game's chip line at the very top | The challenges page keeps its bar above it (back to *All challenges*, *Challenges*, your chips) | App behaviour: the match is a page inside the challenges; the bar is the way back. |
+| Chess, phone (H2H_chess, H2H_giveup) | A clock (“12:04”, “white · 11:58”) | No clocks; the chips each put in, right of the game's name | No data: challenges have no chess clock. |
+| Tic-tac-toe, rock paper scissors, creature duel, phone | No *Give up* | *Give up* at the bottom, as in chess | Kept: every game can be given up (a stake goes to the other player); the board only draws it for chess. |
+| Rock paper scissors, phone (H2H_rps) | Line icons in “Last round: ✊ against ✌” | The picks as emoji in that line | The picks are the game's own symbols (the replay and video draw them too); the three big buttons use the line icons. |
+| Creature duel, phone (H2H_creature) | Emoji on the move tiles (👊 💥 🛡️ 🔁) | The move's name and what it does, no emoji | DESIGN.md: emoji are content, never UI icons. The creatures keep theirs. |
+| Creature duel, phone | One *Switch* tile | The same tile; with two creatures standing it opens a choice between them | The board's tile names two creatures: a tap has to say which. |
+| You win, phone (H2H_result) | The replay as a short strip of the board | The whole replay frame (the board and its caption), in a card of the same width | A strip would cut off most of the board; the frame is also the saved video. |
+| 8-ball pool, phone (H2H_pool) | An upright table with a power bar and spin button under it | The existing pool controls (cue on the side, *Rotate table*, *Spin*, *Shoot*), under the new frame | The pool game has its own aim, power and landscape controls (built and tested earlier); redoing them is their own piece. |
+| Room duels, phone | The page-24 frame (game chip, you vs them) | The room's duel card (Duel · game, the pair) around the board; turn, draw offers, give up and the board are the same | App behaviour: a duel is a round of the room; its card is the round's (page 18). |
+| Chess, phone | No highlight on the last move | Only people watching see the last move outlined; the players get it in the line under the board | As on the boards: the TV board outlines it, the phone board names it. |
 
 ## 16 Mixer
 
@@ -621,3 +640,30 @@ Compared with `scripts/design/manifests/m31.json` (Adm_rooms 5.2 %, Adm_health 4
 | Phone, Set up celebration | Six emoji and + | The same; the chosen emoji always shows, + types any other, and *Our celebration* (the sheet) still lists all twelve | Same as the board. |
 | Phone, Final teams | The band and the captain line only | The same, under the round bar's team flag with (i) (who is in the team, the captain) | App behaviour: the flag and its details are the team's place on every phone screen from the final teams on. |
 | Other languages | — | *Next: Set up*, *Next: Final teams* and the step names (*Make teams*, *Set up*, *Final teams*) are English until translated | Redesign texts are English first (owner). |
+
+## 40 Host round tools
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Right column | 380 wide (page 16 had 360) | 380 | Page 40 is the newer board; the tools need the room. Page 16's other screens are 380 wide now too. |
+| Running order, scene head, screen | The board's game (Friday Night Chaos with nine scenes), *Living Sculpture · Challenge · the host judges* | The game being played; the head and the screen as page 16 and the round's own boards build them | Only the Round tab is this page's; the rest is the host room as built for page 16 and the rounds' own pages. |
+| Round tab | A small accent bar under the chosen tab | The tab row of page 16 (the chosen tab lifted on white), plus the dot while the round needs the host | One tab style in the host room. |
+| Judging, team faces | Coloured letter circles | The players' own faces; a team's first letter on a grey square | The app's faces everywhere (page 16). |
+| Photos, phone sheet | Name switch, a strip of tiles, the places, *Skip this one* | The same, plus *Hide from the room* next to Skip | Otherwise the host's phone could not hide a photo. |
+| Photos, points | The places and a short field (—) on the card | The same; typing points and Enter gives them (no Give button on the card) | As the board, which has no Give there. |
+| Host phone, bottom | ‹ and *Next photo* | The host phone's dock of page 16 (tabs, time, More, ‹ 4 of 9 ›) with *Next photo* | The dock is page 16's; the sheet sits above it. |
+| Checks, rows | *Not correct* / *Count as correct* only | The same, and *Undo* on an answer the host overruled | As the board's Sam row. |
+
+## 16 Your words (6.6)
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Behind the dialog | The board's game (Music Mayhem, question 4 of 8) | The host room of the game being played, as page 16 builds it | Only the dialog is this board's. |
+| How it opens | Not shown | A row in **Room settings → Host tools** (*Edit…*) and *Your words…* in the host room's More menu | Owner's choice (21 Dec). |
+| Which columns | Hangman and Undercover side by side | Only the columns for the word games the game can play; one column fills the dialog | Owner's choice: the panel shows only for a game with Hangman or Undercover. |
+| Hangman hint | “3 to 12 letters. Picked at random, never twice.” | “2 to 30 letters. Each round picks one at random.” | The app's rule is 2–30 letters, and a word may come again. |
+| *In use next round* | Always next to the heading | Only once words are saved | Before that the game's own words play. |
+| Remove ✕ | Grey | Red | Remove buttons are red (owner rule). |
+| *+ Add a pair* | Accent text | A real button with a plus icon | No underlined text buttons. |
+| *Clear all* | — | Clears the dialog; *Save* commits it (also an empty list: the game's words again) | One place that changes the room. |
+| Phone | — | A bottom sheet, columns stacked | The board shows only the desktop. |

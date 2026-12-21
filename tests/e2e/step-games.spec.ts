@@ -53,7 +53,8 @@ test('Bar games: teams drive the bus by voting on each guess, then everyone pick
     // Each guessed card is turned on the phone (and only then).
     await expect(ada.locator('.bus-cards.big .bus-card:not(.down), .bus-table .bus-card:not(.down)')).toHaveCount(round + 1);
   }
-  for (const phone of phones) await expect(phone.getByRole('status').filter({ hasText: /\d+ sips? in total|\d+ sips?$/ }).first()).toBeVisible();
+  // The game kit's Done (board MgPhoneWait): “Done! 7 sips”, the team's cards, who is still playing.
+  for (const phone of phones) await expect(phone.locator('.mg-done-title')).toHaveText(/^Done! \d+ sips?$/);
   // The shared screen (here: the host) shows a row of cards per team (board MgTv_bus, each team its own bus).
   await expect(host.locator('.bus-screen > li')).toHaveCount(2);
   await expect(host.locator('.bus-screen > li.is-done')).toHaveCount(2);

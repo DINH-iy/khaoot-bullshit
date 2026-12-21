@@ -164,3 +164,16 @@
 .room.kit-screen .roulette-stage .roulette-display { width: calc(630 * var(--qu, 1px)); margin: 0; }
 .room.kit-screen .roulette-side { width: auto; gap: calc(10 * var(--qu, 1px)); }
 .room.kit-screen .roulette-no-more, .room.kit-screen .roulette-side-title .roulette-result { font-size: calc(22 * var(--qf, 1px)); }
+/* The results under the panel (after the ball lands): one compact line per player, as the table's rows: the ✓ or ×,
+   the name, the stake and the points (the wide results card's layout would squash in the narrow panel). */
+.room .round-results .roulette-side section > h3 { margin: 6px 0 0; color: var(--r-muted); font-size: calc(14 * var(--qf, 1px)); font-weight: 600; }
+.room .round-results .roulette-side .mg-podium { display: grid; gap: calc(8 * var(--qu, 1px)); margin: calc(8 * var(--qu, 1px)) 0 0; padding: 0; list-style: none; }
+.room .round-results .roulette-side .mg-podium li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto auto; align-items: center; gap: calc(10 * var(--qu, 1px));
+  min-height: calc(40 * var(--qu, 1px)); padding: 0 calc(14 * var(--qu, 1px)); border: 0; border-radius: calc(10 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); box-shadow: none; font-size: calc(16 * var(--qf, 1px)); }
+.room .round-results .roulette-side .mg-podium li > * { grid-area: auto; margin: 0; }
+.room .round-results .roulette-side .mg-result-name { display: flex; align-items: center; gap: calc(8 * var(--qu, 1px)); min-width: 0; }
+.room .round-results .roulette-side .mg-result-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room .round-results .roulette-side .mg-result-name .avatar { flex: none; width: calc(24 * var(--qu, 1px)) !important; height: calc(24 * var(--qu, 1px)) !important; }
+.room .round-results .roulette-side .mg-result-measurement { color: var(--r-muted); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.room .round-results .roulette-side .mg-result-points { font-size: calc(16 * var(--qf, 1px)); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.room .round-results .roulette-side section, .room .round-results .roulette-side .mg-podium { align-self: stretch; width: 100%; max-width: none; }

@@ -6,7 +6,7 @@ Cleaned up 9 December 2026 (the per-board working list was merged in here). The 
 
 ## 1. Decisions for the owner
 
-None open. The owner answered all 19 on 11 December 2026; the lasting rules are in BUILD_PLAN.md (*Owner's decisions*), the work they started is in the sections below.
+None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 December; the lasting rules are in BUILD_PLAN.md (*Owner's decisions*), the work they started is in the sections below.
 
 **To build from the 11 December answers**
 - **Studio games of 8–9 December: publish them.** The migration `20261211120000_studio_boards_look` (11 Dec) moves their drafts to flat tiles, the boards' marks and the boards' green and red; published versions stay as they were, so each such game shows *unpublished changes* until the owner publishes it. Run `migrate deploy` on the hosted database with the next upgrade (the dev database had no such games).
@@ -92,10 +92,16 @@ None open. The owner answered all 19 on 11 December 2026; the lasting rules are 
 - `network.spec.ts` › *the join form keeps the code readable…*: once in a full run (desktop-chrome) the click on the second code box typed into the first; it passed 3 of 3 alone (11 Dec). Flaky, cause not found.
 
 **Game kit (5.1, built 13 Dec)**
-- The team boards of page 22 (team banner MgPhoneTeam, team race MgTvTeamPlay, team podium MgTvTeamResult / MgPhoneTeamResult) come with 5.3 (owner's decision, 13 Dec 2026); team games keep their current screens until then.
-- Step 5.3 so far has the phone play of every minigame and the TV boards of Count the dots, Heads or Tails, Hangman, Left or right, Drive the bus, Undercover and Pass the pencil (BUILD_PLAN row 5.3). Still to come: the step games' phone results and waiting screens, the page-22 team boards.
+- The team boards of page 22 (MgPhoneTeam, MgPhoneTeamResult, MgTvTeamPlay, MgTvTeamResult) were built 21 Dec and compared with `scripts/design/manifests/m22.json` (kept differences in DIFFERENCES.md §22). Not seen in a real room or on a real phone yet; the server's view of a team round now sends `teamResult` (no database test of it yet: the team integration tests were being changed by another session).
+- Step games (Drive the bus, Lucky doors, Left or right, Hangman, Speed run) use the kit's Done moment since 21 Dec (board MgPhoneWait, the side's board under it; *Time's up* when the host closes first). Their phone results have no board of their own: they keep the kit's result without a place where the game has none (Lucky doors, an unsolved Hangman).
 
-**Steps not finished**: 5.3 minigames (under way, see *Game kit* above). **Not started**: 5.4 roulette · 5.5 head-to-head · 6.6 *Your words* as its own panel (Rm_words) · 8.1–8.3 arcade · 8.5 tryout bar.
+**Head-to-head (5.5, phones built 21 Dec)**
+- Built: the page-24 frame on the phone challenges (H2H_rps, _ttt, _chess, _creature, _giveup, _result), compared with `scripts/design/manifests/m24c.json` (it makes the challenges through the room's API on the check copy); *Offer a draw* in chess and *Rematch* for challenges, with server, contract and database tests (`games.test.ts`, `challenges` and `duel` integration tests) and `tests/e2e/head-to-head.spec.ts`. Kept differences in DIFFERENCES.md §24.
+- Fixed on the way: a creature duel challenge with a stake could not be accepted (the chips' database check left `creature-duel` out); migration `20261221220000_creature_duel_stakes`.
+- Open: *Watch and pick* (H2H_pick) and the shared screen (H2HTv_pool, _chess, _creature, _replay) are the room duel's screens (`room/duel.tsx`), which another session was changing on 21 Dec; `scripts/design/manifests/m24.json` compares them. Pool's upright table with a power bar (H2H_pool) is not built (DIFFERENCES §24).
+- Not seen on a real phone yet; the room duel has no Rematch (a duel is a round of the room).
+
+**Not started**: 8.1–8.3 arcade · 8.5 tryout bar.
 
 **Owner's review of 13 December 2026** (screenshots in the chat)
 - Music tab: *Play now* only while the game playlist plays (during a scene's own song the playlist waits for it).
@@ -138,10 +144,12 @@ Not checked at all: a real phone; the team game, minigames, drawing and picture 
 **Failing**
 - `editor.spec` › *scenes can be duplicated…*: dragging the question's corner up makes it taller instead of shorter (354 high, expected under 90). Fails the same on the last commit (checked 16 Dec), so it is older than the captains line and media-box work.
 - `host-controls.spec` › *Undo takes back…* and *a step the server…*: the host's *Answers closed* / *Not confirmed yet…* toasts are not found (host screens, not the canvas or the phones).
-- `step-games.spec` › *Bar games…*: on the phone the head line repeats the round's title (“Minigame · Left or right? No talking!”) next to the heading. `minigame-draw.spec`: the practice room's draw cards are not found. `team-colors.spec` › *the author renames teams…*: *Team 1* matches three fields in the editor. (Seen 13 Dec; not from the team screens.)
+- `minigame-draw.spec`: the practice room's draw cards are not found. `team-colors.spec` › *the author renames teams…*: *Team 1* matches three fields in the editor. (Seen 13 Dec; not from the team screens.)
 - `timer-clock.spec` › *the timer can…*: after time is up the host has *Reveal results*, not *Next*, so the test waits for *Next*.
 - `remaining-feedback.spec` › *editor practice plays a draft minigame* on android-chrome: the editor's phone layout shows a scene switcher, so the *Minigame Pick a prize* button is not found. (Seen 14 Dec, after the game kit; all other minigame specs touched by 5.1 pass.)
 - `scene-media.spec` › *background playlist advances…*: once (14 Dec) the next song had not started within 10 s after *Restart track*; it passed 2 of 2 right after. Flaky.
+- `criteria.spec` › *the host gives each judging criterion…*: at the end, Ada's phone has no *Judging categories* list in view (it sits folded under her own points). Fails the same on the last commit (checked 21 Dec); the host's part (page 40's categories tool) passes.
+- `teams.spec` › *the host adjusts proposed teams…*: axe finds the host's step names (`hr-step-name`, #808082 on white) under 4.5:1, caught mid colour transition. Fails the same on the last commit (checked 21 Dec).
 - `languages.spec` › *the editor's frame in Dutch*: the Help dialog's tabs and headings are English only since it was rebuilt (the test expects “Sneltoetsen”): with the language pass.
 
 **Not run since the latest changes**: the other minigame files, roles; the phone project ran only question-stage, round-extras and connection-states (10 Dec).

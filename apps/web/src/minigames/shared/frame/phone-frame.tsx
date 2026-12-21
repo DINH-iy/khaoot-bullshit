@@ -16,7 +16,8 @@ import './frame.css';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
 /** The head: cover and name left; “How to play”, the time left or “Results” right; the time bar while playing. */
-export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools }: { stage: Stage; moment: Moment; remaining: number | null; tools?: ReactNode }) {
+export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, banner }: { stage: Stage; moment: Moment; remaining: number | null; tools?: ReactNode;
+  /** A team round (board MgPhoneTeam): who you play for, between the name and the time bar. */ banner?: ReactNode }) {
   const k = useTexts('minigame-kit'); const game = stage.minigame!.game as MinigameKey;
   // Stop the clock is about guessing the time: it never shows how much is left.
   const remaining = game === 'stop-clock' ? null : clockLeft;
@@ -29,6 +30,7 @@ export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools }
       {right && <p className={`mg-head-right${running && remaining <= 3000 ? ' is-ending' : ''}`}>{running ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{right}</span> : right}</p>}
       {tools}
     </div>
+    {banner}
     {share !== null && <span className={`mg-timebar${remaining !== null && remaining <= 3000 ? ' is-ending' : ''}`} role="progressbar" aria-label={k('timeLeft')}
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}><span style={{ width: `${share * 100}%` }} /></span>}
   </div>;
@@ -70,14 +72,15 @@ export function MinigameCount({ left, screen = false, game }: { left: number; sc
 }
 
 /** Done, waiting for the others: your result, and who is done (faces) and who is still playing (dashed rings). */
-export function MinigameDone({ state, stage, result, detail, children }: { state: RoomSnapshot; stage: Stage; result: ReactNode | null; detail?: ReactNode; children?: ReactNode }) {
+export function MinigameDone({ state, stage, result, detail, children, late }: { state: RoomSnapshot; stage: Stage; result: ReactNode | null; detail?: ReactNode; children?: ReactNode;
+  /** Time ran out before this phone finished (a step game says so itself: its moves are not one answer). */ late?: boolean }) {
   const k = useTexts('minigame-kit');
   const done = new Set(stage.answeredIds ?? []); const total = stage.eligibleCount || state.players.length;
   const count = stage.answeredIds ? done.size : stage.submittedCount;
   const everyone = [...state.players].sort((a, b) => Number(done.has(b.id)) - Number(done.has(a.id))).slice(0, 9);
-  const timeUp = stage.status === 'CLOSED' && !state.view.ownSubmission;
+  const timeUp = late ?? (stage.status === 'CLOSED' && !state.view.ownSubmission);
   return <div className="mg-done-moment" role="status">
-    <span className={`mg-done-mark${timeUp ? ' is-late' : ''}`} aria-hidden="true"><Icon name={timeUp ? 'clock' : 'check'} /></span>
+    <span className={`mg-done-mark${timeUp ? ' is-late' : ''}`} aria-hidden="true"><Icon name={timeUp ? 'clock' : 'check'} size={46} /></span>
     <p className="mg-done-title">{timeUp ? k('timeUp') : result ? k('done', { result: '' }).trim() : k('doneNoResult')}{!timeUp && result ? <> {result}</> : null}</p>
     {detail && <p className="mg-done-detail">{detail}</p>}
     {children}

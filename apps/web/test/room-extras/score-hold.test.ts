@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EventCueSettingsSchema, type RoomSnapshot } from '@party/contracts';
-import { holdKey, holdSeconds, MAX_HOLD_SECONDS, scoreboardKey, scoresCue, UNKNOWN_HOLD_SECONDS, finaleCue } from '../../src/room-extras/score-hold.js';
+import { afterRevealSound, holdKey, holdSeconds, MAX_HOLD_SECONDS, revealCue, revealHoldAt, type RevealTrack, scoreboardKey, scoresCue, UNKNOWN_HOLD_SECONDS, finaleCue } from '../../src/room-extras/score-hold.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 const stage = (fields: Partial<Stage>) => ({ id: 'run-1', kind: 'collect', status: 'ACTIVE', ...fields }) as Stage;
@@ -54,5 +54,50 @@ describe('a sound before the end screen', () => {
     expect(holdSeconds(finaleCue(ended({ finale: roll })))).toBe(2.5);
     expect(finaleCue(ended({ finale: roll }, { finale: 'drumroll' }))).toBe('drumroll');
     expect(finaleCue(ended({ finale: roll }, { finale: 'default' }))).toEqual(roll);
+  });
+});
+
+// The owner (21 Dec 2026): a reveal waits for its sound, as a scoreboard does, so a drumroll does not play over the answer.
+describe('a sound before the reveal', () => {
+  const at = (revealed: boolean, fields: Record<string, unknown> = {}) => ({
+    role: 'display', displayConnected: true, settings: { eventCues: { reveal: 'drumroll' } },
+    view: { status: 'RUNNING', music: null, stage: { id: 'run-1', kind: 'collect', status: 'CLOSED', revealed, reveal: revealed ? { answer: { kind: 'text' } } : null } }, ...fields,
+  }) as unknown as RoomSnapshot;
+  const track = (): RevealTrack => ({ before: null, decided: null, until: 0 });
+
+  it("follows the scene's own choice, then the game's, then the room's reveal sound", () => {
+    expect(revealCue(room({ reveal: 'drumroll' }, { reveal: 'off' }))).toBe('off');
+    expect(revealCue(room({ reveal: 'drumroll' }, { reveal: 'default' }))).toBe('drumroll');
+    expect(revealCue({ settings: { revealSound: 'percussion' }, view: { music: null } } as unknown as RoomSnapshot)).toBe('percussion');
+    expect(revealCue({ settings: {}, view: { music: null } } as unknown as RoomSnapshot)).toBe('default');
+  });
+  it('keeps showing the round as it was until the drumroll has built up, then the reveal', () => {
+    const seen = track(); const before = at(false); const after = at(true);
+    expect(revealHoldAt(seen, before, 0)).toMatchObject({ shown: before, held: false });
+    expect(revealHoldAt(seen, after, 100)).toMatchObject({ shown: before, held: true, wait: 1550 });
+    expect(revealHoldAt(seen, after, 1000)).toMatchObject({ shown: before, held: true });
+    expect(revealHoldAt(seen, after, 1700)).toMatchObject({ shown: after, held: false });
+  });
+  it('shows a reveal at once when the screen opened on it, the sound is silent, or sounds are off', () => {
+    expect(revealHoldAt(track(), at(true), 0).held).toBe(false);
+    for (const settings of [{ eventCues: { reveal: 'off' } }, { eventCues: { reveal: 'drumroll' }, eventSounds: false }, {}]) {
+      const seen = track(); revealHoldAt(seen, at(false, { settings }), 0);
+      expect(revealHoldAt(seen, at(true, { settings }), 10).held).toBe(false);
+    }
+  });
+  it("does not hold the host's own screen when the shared screen is elsewhere, but does when the host's screen is the room's", () => {
+    const host = (displayConnected: boolean) => { const seen = track(); revealHoldAt(seen, at(false, { role: 'host', displayConnected }), 0); return revealHoldAt(seen, at(true, { role: 'host', displayConnected }), 10).held; };
+    expect(host(true)).toBe(false);
+    expect(host(false)).toBe(true);
+  });
+  it('lets go as soon as the host moves on to the next scene', () => {
+    const seen = track(); revealHoldAt(seen, at(false), 0); revealHoldAt(seen, at(true), 10);
+    const next = { ...at(false), view: { ...at(false).view, stage: { ...at(false).view.stage!, id: 'run-2' } } } as RoomSnapshot;
+    expect(revealHoldAt(seen, next, 20)).toMatchObject({ shown: next, held: false });
+  });
+  it("starts the result cards' timer after the sound on every screen, so the first card is not cut short", () => {
+    const cards = at(true); (cards.view.stage as { resultCards?: unknown }).resultCards = { mode: 5, revealedAt: '2026-12-21T20:00:00.000Z', index: 0 };
+    expect(afterRevealSound(cards).view.stage?.resultCards?.revealedAt).toBe('2026-12-21T20:00:01.550Z');
+    const waiting = at(false); expect(afterRevealSound(waiting)).toBe(waiting);
   });
 });

@@ -9,7 +9,7 @@ import { withRoomWords } from './room-settings.js';
 import { cardsChoosable, resultCardsMode, drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { earned, revealAwards } from './scoring/place-awards.js';
 import { keepPick, sendPicks } from './picks.js';
-import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel } from './duel.js';
+import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel, tieDuel } from './duel.js';
 import { matchOutcome } from '../head-to-head/match.js';
 import { judgeResult, readMinigameRun, startMinigame, type MinigameRun } from '../minigames/shared/rules.js';
 import { CLOCK_SLACK_MS, NO_FAIRNESS } from '../minigames/shared/fairness.js';
@@ -34,6 +34,8 @@ import { recordBests, type BestScope } from '../minigames/shared/bests.js';
 import { everyoneReady, explainsFirst, nextStep, READY_MS, readExplain, readStep, readyFirst, stepsOf, withReady, withStep, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
+import { markCard, readCardMarks } from './result-cards.js';
+import { currentJudgments, judgmentOpen, takeBack } from './scoring/judgments.js';
 import { replacedPoints, requireBenchRoom } from './bench-jump.js';
 import { followedTeams, formingCommand, gameLineupForRound, pickedLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
 
@@ -41,7 +43,8 @@ export interface Effect {
   stageRunId: string | null;
   submissionId: string | null;
   awards?: Award[];
-  judgments?: { playerId: string; amountMilli: bigint; stageRunId: string }[];
+  // `replacesId`: a changed judgment names the one it replaces (page 40).
+  judgments?: { playerId: string; amountMilli: bigint; stageRunId: string; replacesId?: string }[];
   decision?: RouteDecisionEffect | null;
   // The host's verdict on one answer, saved with this command.
   verdict?: { submissionId: string; correct: boolean | null };
@@ -538,18 +541,19 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // Naming the winner closes the betting, pays out and shows the result, in one step.
     requireGame(entry.stage.kind === 'duel', 'INVALID_STATE');
     const duel = readDuel(stage.presentation);
-    const decided = await decideDuel(tx, stage, entry.stage, command.winnerId,
-      entry.stage.contest?.kind === 'game' && entry.stage.contest.game === 'eight-ball' ? pickTimedPoolWinner(duel, command.winnerId) : duel);
+    const decided = command.winnerId === undefined ? { duel: tieDuel(entry.stage, duel), awards: [] }
+      : await decideDuel(tx, stage, entry.stage, command.winnerId,
+        entry.stage.contest?.kind === 'game' && entry.stage.contest.game === 'eight-ball' ? pickTimedPoolWinner(duel, command.winnerId) : duel);
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), duel: decided.duel as object },
       ...(stage.status === 'ACTIVE' ? { status: 'CLOSED', closedAt: now, deadlineAt: null, pausedRemainingMs: null } : {}) } });
     await reveal(tx, { ...stage, status: 'CLOSED' }, now, { definition, mode: session.mode });
     return { ...empty, stageRunId: stage.id, awards: decided.awards };
   }
-  if (command.type === 'duel.move' || command.type === 'duel.resign') {
+  if (command.type === 'duel.move' || command.type === 'duel.resign' || command.type === 'duel.draw') {
     // A duelist plays the duel's game (after betting has closed). A win names the winner and pays out at once; a draw in Arcade ends the round.
     requireGame(actor.role === 'player' && entry.stage.kind === 'duel', 'INVALID_STATE');
     requireGame(stage.status !== 'CLOSED' || !stage.deadlineAt || now < stage.deadlineAt, 'TOO_LATE');
-    const played = duelPlay(stage, actor.playerId, command.type === 'duel.move' ? { move: command.move } : { resign: true });
+    const played = duelPlay(stage, actor.playerId, command.type === 'duel.move' ? { move: command.move } : command.type === 'duel.draw' ? { draw: command.answer } : { resign: true });
     if (!played.winnerId) {
       await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), duel: played.duel as object } } });
       const match = played.duel.match;
@@ -814,9 +818,28 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const index = typeof presentation['resultCardIndex'] === 'number' ? presentation['resultCardIndex'] : 0;
     const source = VotePresentationSchema.safeParse(stage.presentation);
     const total = await tx.submission.count({ where: { stageRunId: source.success ? source.data.sourceStageRunId : stage.id, slotKey: 'answer' } });
-    const to = command.back ? index - 1 : index + 1;
+    // A click on a tile (page 40) goes straight to that card; the arrows step one back or on.
+    const to = command.index ?? (command.back ? index - 1 : index + 1);
     requireGame(to >= 0 && to < total, 'INVALID_STATE');
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardIndex: to } as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (command.type === 'stage.resultCard') {
+    // Skip, hide or name one card of a revealed upload, drawing or vote round, while the round is on.
+    requireGame(stage.revealedAt && cardsChoosable(entry.stage), 'INVALID_STATE');
+    const source = VotePresentationSchema.safeParse(stage.presentation);
+    const known = entry.stage.kind === 'vote'
+      ? await tx.submission.count({ where: { id: command.cardId, stageRunId: source.success ? source.data.sourceStageRunId : stage.id, slotKey: 'answer' } })
+      : await tx.asset.count({ where: { id: command.cardId, stageRunId: stage.id, submissionId: { not: null } } });
+    requireGame(known === 1, 'INVALID_COMMAND');
+    const presentation = stage.presentation as Record<string, unknown> | null;
+    if (command.index !== undefined) {
+      requireGame(resultCardsMode(entry.stage, stage.presentation) === 'manual', 'INVALID_STATE');
+      const total = await tx.submission.count({ where: { stageRunId: source.success ? source.data.sourceStageRunId : stage.id, slotKey: 'answer' } });
+      requireGame(command.index < total, 'INVALID_STATE');
+    }
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardMarks: markCard(readCardMarks(presentation), command.cardId, command),
+      ...(command.index !== undefined ? { resultCardIndex: command.index } : {}) } as object } });
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.reveal' || command.type === 'stage.autoReveal') {
@@ -832,7 +855,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
         !isShowOnly(entry.stage) && entry.stage.kind !== 'teams' && !readExplain(stage.presentation) && !hostFlips(entry.stage), 'INVALID_STATE');
       if (entry.stage.kind === 'challenge') {
         const eligible = EligibilitySchema.parse(stage.eligibility).playerIds;
-        requireGame(await tx.stageJudgment.count({ where: { stageRunId: stage.id, playerId: { in: eligible } } }) === eligible.length, 'INVALID_STATE');
+        requireGame((await currentJudgments(tx, stage.id)).filter(row => eligible.includes(row.playerId)).length === eligible.length, 'INVALID_STATE');
       }
     }
     const revealed = await reveal(tx, stage, now, { definition, mode: session.mode });
@@ -887,9 +910,24 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(members.length, 'INELIGIBLE');
     const amountMilli = BigInt(command.amountMilli);
     requireGame(amountMilli <= limit, 'INVALID_SUBMISSION');
-    requireGame(await tx.stageJudgment.count({ where: { stageRunId: stage.id, playerId: { in: members } } }) === 0, 'ALREADY_JUDGED');
-    return { ...empty, stageRunId: stage.id, judgments: members.map(playerId => ({ playerId, amountMilli, stageRunId: stage.id })),
-      awards: route({ amountMilli, stageRunId: stage.id, awardKey: `judgment:${stage.id}:team:${command.teamId}`, reason: 'Host judgment' }, { teamId: command.teamId }, context) };
+    // Judged before: changed (page 40) while the judgment can still change; its earlier points are taken back.
+    const earlier = new Map((await currentJudgments(tx, stage.id)).filter(row => members.includes(row.playerId)).map(row => [row.playerId, row.id]));
+    const before = earlier.size > 0;
+    requireGame(!before || judgmentOpen(stage, entry.stage), 'ALREADY_JUDGED');
+    const awardKey = `judgment:${stage.id}:team:${command.teamId}`;
+    // A changed judgment's points get their own key (the first one's is taken in the ledger).
+    return { ...empty, stageRunId: stage.id, judgments: members.map(playerId => ({ playerId, amountMilli, stageRunId: stage.id, ...(earlier.has(playerId) ? { replacesId: earlier.get(playerId)! } : {}) })),
+      awards: [...(before ? await takeBack(tx, stage.id, awardKey, command.commandId) : []), ...route({ amountMilli, stageRunId: stage.id, awardKey: before ? `${awardKey}:${command.commandId}` : awardKey, reason: 'Host judgment' }, { teamId: command.teamId }, context)] };
+  }
+  if (command.type === 'stage.judgeRest') {
+    // Give the rest 0 (page 40): every player or team not judged yet, judged 0 (no points, so nothing in the ledger).
+    requireGame(stage.status === 'CLOSED' && judgeLimit(entry.stage) !== null && !stageCriteria(entry.stage), 'INVALID_STATE');
+    const judged = new Set((await currentJudgments(tx, stage.id)).map(row => row.playerId));
+    const rest = context
+      ? [...context.members.values()].map(members => members.filter(id => eligible.data.playerIds.includes(id))).filter(members => members.length && !members.some(id => judged.has(id))).flat()
+      : eligible.data.playerIds.filter(id => !judged.has(id));
+    requireGame(rest.length, 'INVALID_STATE');
+    return { ...empty, stageRunId: stage.id, judgments: rest.map(playerId => ({ playerId, amountMilli: 0n, stageRunId: stage.id })) };
   }
   if (command.type === 'stage.criterion') {
     // A criterion's winners, once the round is closed (an open round: once its answers are shown). Choosing again
@@ -918,10 +956,11 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(eligible.data.playerIds.includes(command.playerId), 'INELIGIBLE');
     const amountMilli = BigInt(command.amountMilli);
     requireGame(amountMilli <= limit, 'INVALID_SUBMISSION');
-    const prior = await tx.stageJudgment.findUnique({ where: { stageRunId_playerId: { stageRunId: stage.id, playerId: command.playerId } } });
-    requireGame(!prior, 'ALREADY_JUDGED');
-    return { ...empty, stageRunId: stage.id, judgments: [{ playerId: command.playerId, amountMilli, stageRunId: stage.id }],
-      awards: route({ amountMilli, stageRunId: stage.id, awardKey: `judgment:${stage.id}:${command.playerId}`, reason: 'Host judgment' }, { playerId: command.playerId }, null) };
+    const prior = (await currentJudgments(tx, stage.id)).find(row => row.playerId === command.playerId);
+    requireGame(!prior || judgmentOpen(stage, entry.stage), 'ALREADY_JUDGED');
+    const awardKey = `judgment:${stage.id}:${command.playerId}`;
+    return { ...empty, stageRunId: stage.id, judgments: [{ playerId: command.playerId, amountMilli, stageRunId: stage.id, ...(prior ? { replacesId: prior.id } : {}) }],
+      awards: [...(prior ? await takeBack(tx, stage.id, awardKey, command.commandId) : []), ...route({ amountMilli, stageRunId: stage.id, awardKey: prior ? `${awardKey}:${command.commandId}` : awardKey, reason: 'Host judgment' }, { playerId: command.playerId }, null)] };
   }
   if (command.type === 'minigame.part') {
     // One turn of Pass the pencil: only the team's drawer for that turn, during (or just after) that turn.

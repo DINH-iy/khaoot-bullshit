@@ -1,0 +1,177 @@
+/*
+ * The host's round tools (canvas page 40, board HT_tools): the Round tab in the host room's right column, and on the
+ * host's phone a sheet under the screen. Sizes and spacing are the board's; colours are the app's (the host room's
+ * --r-* point at the --ui-* tokens): board --panel → --r-card, --soft → --r-card-strong, --border → --r-line.
+ */
+.rt { display: flex; flex-direction: column; flex: 1; min-height: 100%; margin-top: -4px; }
+.rt-tool { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+/* The room's own button look (.room button, room.css) does not apply here; same weight, so this file must load after room.css. */
+.rt button { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; font-weight: inherit; color: inherit; }
+.rt-head { display: flex; flex-direction: column; gap: 6px; }
+.rt-head-line { display: flex; align-items: center; gap: 8px; }
+.rt-head-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.rt-head-title { flex: 1; margin: 0; font-size: 15px; font-weight: 700; }
+.rt-head-meta, .rt-total { font-size: 12px; font-weight: 600; color: var(--r-muted); font-variant-numeric: tabular-nums; }
+.rt-bar { display: block; height: 4px; border-radius: 2px; background: var(--r-card-strong); overflow: hidden; }
+.rt-bar > span { display: block; height: 100%; border-radius: 2px; background: var(--r-accent); }
+.rt-note, .rt-sub, .rt-empty { margin: 0; font-size: 12px; line-height: 1.45; color: var(--r-muted); }
+.rt-body { display: flex; flex-direction: column; gap: 10px; }
+.rt-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ui-border-soft); }
+.rt-foot p { flex: 1; margin: 0; font-size: 12px; line-height: 1.4; color: var(--r-muted); }
+.rt-caps { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--r-muted); }
+.rt-grow { flex: 1; }
+
+/* Buttons and chips (the board's .btn and .chip). */
+.rt .rt-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.rt .rt-chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 9px; box-sizing: border-box; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.rt .rt-chip-line { background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); }
+.rt .rt-chip-quiet { color: var(--r-muted); }
+.rt .rt-chip-soft { background: var(--r-card-strong); color: var(--r-muted); }
+.rt .rt-chip-ok { background: color-mix(in srgb, var(--ui-ok) 12%, transparent); color: color-mix(in srgb, var(--ui-ok) 62%, var(--r-text)); }
+.rt .rt-chip-accent { background: var(--r-accent); color: var(--ui-on-accent); }
+.rt span.rt-not-judged { color: var(--r-muted); box-shadow: inset 0 0 0 1px var(--r-line); }
+.rt :is(.rt-button, .rt-chip, .rt-tile, .rt-winner, .rt-seg button):hover:not(:disabled) { background-color: var(--ui-hover); }
+.rt :is(.rt-chip-accent, .rt-toggle[aria-pressed="true"]):hover:not(:disabled) { background: var(--ui-accent-hover); }
+.rt button:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .rt :is(.rt-button, .rt-chip, .rt-tile, .rt-winner, .rt-step, .rt-seg button) { transition: transform 100ms cubic-bezier(.2,.8,.2,1), background-color 150ms ease-out; }
+  .rt :is(.rt-button, .rt-chip, .rt-tile, .rt-winner, .rt-step):active:not(:disabled) { transform: scale(.97); }
+  .rt-bar > span { transition: width 400ms cubic-bezier(.2,.8,.2,1); }
+}
+
+/* Segments: One by one | All at once; All | Wrong | Right. */
+.rt-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--r-card-strong); }
+.rt .rt-seg button { flex: 1; display: grid; place-items: center; height: 28px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--r-muted); white-space: nowrap; }
+.rt .rt-seg button[aria-pressed="true"] { background: var(--r-card); color: var(--r-text); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+
+/* Rows (judging, answers, checks): one line each; the open or on-screen one outlined. */
+.rt-rows, .rt-cards, .rt-legend, .rt-tiles { margin: 0; padding: 0; list-style: none; }
+.rt-rows { display: flex; flex-direction: column; gap: 4px; }
+.rt-row { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 11px; }
+.rt-row[data-open] { background: var(--r-card); box-shadow: 0 0 0 1px var(--r-accent), 0 4px 14px rgb(0 0 0 / .06); }
+.rt-row[data-faded] { opacity: .5; }
+.rt-row-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rt .rt-row-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; border-radius: 8px; }
+.rt-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.rt-row-chevron { display: none; color: var(--r-muted); }
+.rt-team-face { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--r-muted); color: #fff; font-size: 12px; font-weight: 800; }
+
+/* Points: the places as chips, the points to type, Give (− and + only on the host's phone). */
+.rt-points { display: flex; align-items: center; gap: 6px; padding-left: 40px; }
+.rt-places { display: flex; gap: 6px; }
+.rt .rt-places .rt-chip { background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); }
+.rt-give { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.rt .rt-step { display: none; }
+.rt input.rt-field:not([type=radio]):not([type=checkbox]) { width: 46px; min-height: 0; border: 0; height: 28px; min-height: 0; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 8px; background: var(--r-card); box-shadow: inset 0 0 0 2px var(--r-accent); color: var(--r-text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rt input.rt-field:not([type=radio]):not([type=checkbox])::placeholder { color: var(--r-muted); }
+
+/* Judging categories: the legend, then a card per player or team with a chip per category. */
+.rt-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-cards { display: flex; flex-direction: column; gap: 10px; }
+.rt-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--r-card); box-shadow: 0 0 0 1px var(--r-line); }
+.rt-card .rt-row-name { font-weight: 650; }
+.rt-toggles { display: flex; gap: 6px; }
+.rt .rt-toggle { flex: 1; min-width: 0; background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); }
+.rt .rt-toggle > span { overflow: hidden; text-overflow: ellipsis; }
+.rt .rt-toggle[aria-pressed="true"] { background: var(--r-accent); color: var(--ui-on-accent); box-shadow: none; }
+
+/* Photos, drawings and uploads: the card on screen, then every card as a numbered tile. */
+.rt-now { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--r-card); box-shadow: 0 0 0 1px var(--r-accent); }
+.rt-now-line { display: flex; gap: 10px; }
+.rt-now-pic { flex: none; display: grid; place-items: center; width: 120px; height: 72px; border-radius: 8px; overflow: hidden; background: var(--r-card-strong); }
+.rt-now-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rt-now-text .rt-caps { color: var(--ui-accent-text); }
+.rt-now-who { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; font-weight: 650; }
+.rt-now-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-switch-line { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; cursor: pointer; }
+.rt .rt-switch { position: relative; flex: none; width: 28px; height: 16px; border-radius: 8px; background: var(--ui-border-strong); }
+.rt .rt-switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left 180ms cubic-bezier(.2,.8,.2,1); }
+.rt .rt-switch[aria-checked="true"] { background: var(--r-accent); } .rt .rt-switch[aria-checked="true"]::after { left: 14px; }
+.rt-now-points { display: flex; align-items: center; gap: 6px; }
+.rt-now-points-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--r-muted); }
+.rt-now-points .rt-points { padding: 0; }
+.rt-now-points input.rt-field:not([type=radio]):not([type=checkbox]) { box-shadow: inset 0 0 0 1px var(--r-line); }
+.rt-now-points input.rt-field:not([type=radio]):not([type=checkbox]):focus { box-shadow: inset 0 0 0 2px var(--r-accent); }
+.rt-now-actions { display: flex; gap: 6px; } .rt-now-actions .rt-button { flex: 1; }
+.rt-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rt .rt-tile { position: relative; display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 4px; box-sizing: border-box; border-radius: 10px; background: var(--r-card); box-shadow: 0 0 0 1px var(--r-line); cursor: pointer; text-align: left; }
+.rt .rt-tile[aria-current] { box-shadow: 0 0 0 2px var(--r-accent); }
+.rt .rt-tile[data-faded] { opacity: .45; }
+.rt-tile-pic { position: relative; display: grid; place-items: center; height: 58px; border-radius: 7px; overflow: hidden; background: var(--r-card-strong); }
+:is(.rt-tile-pic, .rt-now-pic) > :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+:is(.rt-tile-pic, .rt-now-pic) :is(svg, canvas) { max-width: 100%; max-height: 100%; }
+.rt-thumb-text { padding: 4px 6px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 10px; font-weight: 600; line-height: 1.3; text-align: center; }
+.rt-tile-number { position: absolute; left: 4px; top: 4px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 5px; background: rgb(0 0 0 / .55); color: #fff; font-size: 10px; font-weight: 700; }
+.rt-tile-seen { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #16A34A; color: #fff; }
+.rt-tile-seen.is-hidden { background: rgb(0 0 0 / .55); }
+.rt-tile-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; color: var(--r-muted); }
+.rt-tile-by[data-now] { color: var(--ui-accent-text); }
+
+/* Writing answers and checks. */
+.rt-answer { padding: 8px 8px 8px 10px; }
+.rt-num { width: 16px; flex: none; font-size: 12px; font-weight: 700; color: var(--r-muted); text-align: right; }
+.rt-answer-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rt-answer-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.rt-answer-text .rt-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-answer-name { font-size: 13px; font-weight: 650; }
+.rt-check[data-overruled] { background: var(--ui-accent-soft); }
+.rt-verdict { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; font-weight: 600; }
+.rt-verdict.is-right { color: color-mix(in srgb, var(--ui-ok) 62%, var(--r-text)); } .rt-verdict.is-wrong { color: color-mix(in srgb, var(--ui-danger) 80%, var(--r-text)); }
+.rt-verdict-note { font-weight: 500; color: var(--r-muted); white-space: nowrap; }
+
+/* The duel. */
+.rt-pair { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--r-card); box-shadow: 0 0 0 1px var(--r-line); }
+.rt-pair-name { font-size: 14px; font-weight: 650; }
+.rt-vs { font-size: 12px; font-weight: 700; color: var(--r-muted); }
+.rt-winners { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rt .rt-winner { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 10px; border-radius: 14px; background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); cursor: pointer; }
+.rt-winner > span { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; }
+.rt-winner > span > svg { color: #CA8A04; }
+.rt-bets { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--r-card-strong); }
+.rt-bets-title { font-size: 13px; font-weight: 600; }
+.rt-bets-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+.rt-bets-bar > span:first-child { background: #3B82F6; } .rt-bets-bar > span:last-child { flex: 1; background: #EC4899; }
+.rt .duel-pick { display: flex; flex-direction: column; gap: 10px; }
+
+/* The host's phone (board HT_tools · Phone): the tool in a sheet under the small screen, bigger targets. */
+.hr-round-sheet { display: none; }
+@media (max-width: 760px) {
+  .hr-round-sheet { display: flex; flex-direction: column; order: 2; margin: 0 -14px; padding: 8px 10px 16px; border-radius: 20px 20px 0 0; background: var(--r-card); box-shadow: 0 -8px 30px rgb(0 0 0 / .12); }
+  .hr-round-sheet::before { content: ""; align-self: center; width: 40px; height: 5px; margin-bottom: 10px; border-radius: 3px; background: var(--r-line); }
+  .hr-round-sheet .rt { margin: 0; }
+  .hr-round-sheet .rt-head { padding: 0 6px; }
+  .hr-round-sheet :is(.rt-head-icon, .rt-bar, .rt-note, .rt-foot) { display: none; }
+  .hr-round-sheet .rt-head-title { font-size: 17px; }
+  .hr-round-sheet .rt-row { padding: 10px; border-radius: 12px; }
+  .hr-round-sheet .rt-row-name { font-size: 15px; }
+  .hr-round-sheet .rt-chip { height: 30px; }
+  .hr-round-sheet :is(.rt-change, .rt-not-judged) { display: none; }
+  .hr-round-sheet .rt-row-chevron { display: block; }
+  .hr-round-sheet .rt-points { flex-direction: column; align-items: stretch; padding: 0; }
+  .hr-round-sheet .rt-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hr-round-sheet .rt-places .rt-chip { height: 40px; font-size: 13px; }
+  .hr-round-sheet .rt-give { margin: 0; }
+  .hr-round-sheet .rt-step { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--r-line); }
+  .hr-round-sheet input.rt-field:not([type=radio]):not([type=checkbox]) { flex: 1; height: 44px; border-radius: 10px; font-size: 18px; font-weight: 700; text-align: center; }
+  .hr-round-sheet .rt-chip-accent { height: 44px; padding: 0 18px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+  .hr-round-sheet .rt-button { height: 44px; }
+  /* The photos sheet (board HT_tools · Phone · photos): who is on screen with the name switch, the tiles in a strip, the places, Skip. */
+  .hr-round-sheet .rt-now { display: contents; }
+  .hr-round-sheet .rt-now-line { order: 1; } .hr-round-sheet .rt-tiles { order: 2; } .hr-round-sheet .rt-now-points { order: 3; } .hr-round-sheet .rt-now-actions { order: 4; }
+  .hr-round-sheet .rt-tool:has(.rt-now) .rt-seg, .hr-round-sheet .rt-now-points .rt-give { display: none; }
+  .hr-round-sheet .rt-now-points .rt-points { flex: 1; }
+  .hr-round-sheet .rt-now-pic, .hr-round-sheet .rt-now .rt-caps { display: none; }
+  .hr-round-sheet .rt-now-text { flex-direction: row; align-items: center; gap: 10px; }
+  .hr-round-sheet .rt-now-who { flex: 1; font-size: 15px; }
+  .hr-round-sheet .rt-now-points-label { display: none; }
+  .hr-round-sheet .rt-switch { width: 36px; height: 22px; border-radius: 11px; } .hr-round-sheet .rt-switch::after { width: 16px; height: 16px; top: 3px; left: 3px; } .hr-round-sheet .rt-switch[aria-checked="true"]::after { left: 17px; }
+  .hr-round-sheet .rt-tiles { display: flex; gap: 8px; overflow-x: auto; }
+  .hr-round-sheet .rt-tiles > li { flex: none; }
+  .hr-round-sheet .rt-tile { width: 64px; padding: 0; box-shadow: none; } .hr-round-sheet .rt-tile[aria-current] { box-shadow: 0 0 0 2px var(--r-accent); }
+  .hr-round-sheet .rt-tile-pic { height: 48px; border-radius: 8px; } .hr-round-sheet .rt-tile-by, .hr-round-sheet .rt-tile-seen { display: none; }
+  .hr-round-sheet .rt-winner { padding: 18px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .rt .rt-switch::after { transition: none; } }
+/* Lists in the tool keep the board's own spacing (no margins from the room's list styles). */
+.rt :is(.rt-rows, .rt-cards, .rt-tiles, .rt-legend) > li { margin: 0; }
+.rt :is(.rt-answer-name, .rt-answer-words, .rt-row-name) { line-height: 1.3; } .rt :is(.rt-verdict, .rt-sub) { line-height: 1.3; }

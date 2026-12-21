@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HeadToHeadViewSchema, type HeadToHeadMove } from '@party/contracts';
 import { IllegalMove } from '../../src/head-to-head/engine.js';
-import { matchOutcome, matchView, playMove, resignMatch, startMatch, type MatchState } from '../../src/head-to-head/match.js';
+import { answerDraw, matchOutcome, matchView, playMove, readMatch, resignMatch, startMatch, type MatchState } from '../../src/head-to-head/match.js';
 
 const play = (state: MatchState, moves: [0 | 1, HeadToHeadMove][]) => moves.reduce((current, [seat, move]) => playMove(current, seat, move), state);
 const chessMoves = (uci: string[]) => uci.map((move, index) => [index % 2 as 0 | 1, { game: 'chess', from: move.slice(0, 2), to: move.slice(2, 4), ...(move[4] ? { promotion: move[4] } : {}) } as HeadToHeadMove] as [0 | 1, HeadToHeadMove]);
@@ -66,6 +66,28 @@ describe('chess', () => {
     expect(board.legal.filter(move => move.from === 'h7')).toEqual([{ from: 'h7', to: 'g8', promotion: true }]);
     const promoted = playMove(state, 0, { game: 'chess', from: 'h7', to: 'g8', promotion: 'n' });
     expect((matchView(promoted, null).board as typeof board).fen.split('/')[0]).toContain('N');
+  });
+  it('ends in a draw only when the other player accepts an offer', () => {
+    const state = play(startMatch('chess', {})!, chessMoves(['e2e4']));
+    const offered = answerDraw(state, 1, 'offer');
+    expect(matchView(offered, 0).drawOffer).toBe(1);
+    expect(() => answerDraw(offered, 1, 'accept')).toThrow('Your own offer');
+    expect(() => answerDraw(offered, 0, 'offer')).toThrow('already offered');
+    expect(matchOutcome(answerDraw(offered, 0, 'decline'))).toBeNull();
+    expect(matchView(answerDraw(offered, 0, 'decline'), 0).drawOffer).toBeUndefined();
+    const agreed = answerDraw(offered, 0, 'accept');
+    expect(matchOutcome(agreed)).toEqual({ kind: 'draw', reason: 'agreed' });
+    expect(() => playMove(agreed, 0, { game: 'chess', from: 'd2', to: 'd4' })).toThrow('The game is over');
+    expect(HeadToHeadViewSchema.safeParse(matchView(agreed, 0)).success).toBe(true);
+  });
+  it('lets an offer lapse when a move is played, and keeps other games without offers', () => {
+    const offered = answerDraw(startMatch('chess', {})!, 0, 'offer');
+    expect(playMove(offered, 0, { game: 'chess', from: 'e2', to: 'e4' }).drawOffer).toBeUndefined();
+    expect(() => answerDraw(startMatch('tictactoe', {})!, 0, 'offer')).toThrow('no draw offers');
+    expect(() => answerDraw(startMatch('chess', {})!, 0, 'accept')).toThrow('No draw is offered');
+  });
+  it('reads matches stored before draw offers', () => {
+    expect(readMatch({ game: 'chess', settings: {}, data: { moves: [] }, resigned: null })).not.toBeNull();
   });
 });
 

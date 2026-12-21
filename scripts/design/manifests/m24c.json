@@ -1,0 +1,339 @@
+[
+ {
+  "board": "H2H_chess",
+  "name": "H2H_chess",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Warm-up?",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": 0
+     }
+    ]
+   }
+  },
+  "host": [],
+  "steps": [
+   "host|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const x=\"/api/rooms/\"+id+\"/side/challenges\";await fetch(\"/api/rooms/\"+id+\"/settings\",{method:\"POST\",headers:H,body:JSON.stringify({chips:true})}).then(r=>r.text()).then(t=>{if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"chips \"+t.slice(0,200))});})()",
+   "me|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const s=(await(await fetch(\"/api/rooms/\"+id,{headers:H})).json()).data;const other=(s.players||s.view.players).find(p=>p.id!==s.selfPlayerId).id;const r=await fetch(base,{method:\"POST\",headers:H,body:JSON.stringify({challengeId:crypto.randomUUID(),opponentId:other,game:\"chess\",stake:50})});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];const r=await fetch(base+\"/\"+c.id+\"/accept\",{method:\"POST\",headers:H,body:\"{}\"});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"accept \"+t.slice(0,200));})()",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"e2\", \"to\": \"e4\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"e7\", \"to\": \"e5\"}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"g1\", \"to\": \"f3\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"g8\", \"to\": \"f6\"}})});})()",
+   "o0|wait:250",
+   "me|eval:location.reload()",
+   "me|wait:2500",
+   "me|click:Menu",
+   "me|wait:400",
+   "me|click:Challenge",
+   "me|wait:900",
+   "me|click:Open",
+   "me|wait:1200",
+   "me|css:[aria-label^=\"f3\"]"
+  ]
+ },
+ {
+  "board": "H2H_giveup",
+  "name": "H2H_giveup",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Warm-up?",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": 0
+     }
+    ]
+   }
+  },
+  "host": [],
+  "steps": [
+   "host|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const x=\"/api/rooms/\"+id+\"/side/challenges\";await fetch(\"/api/rooms/\"+id+\"/settings\",{method:\"POST\",headers:H,body:JSON.stringify({chips:true})}).then(r=>r.text()).then(t=>{if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"chips \"+t.slice(0,200))});})()",
+   "me|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const s=(await(await fetch(\"/api/rooms/\"+id,{headers:H})).json()).data;const other=(s.players||s.view.players).find(p=>p.id!==s.selfPlayerId).id;const r=await fetch(base,{method:\"POST\",headers:H,body:JSON.stringify({challengeId:crypto.randomUUID(),opponentId:other,game:\"chess\",stake:50})});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];const r=await fetch(base+\"/\"+c.id+\"/accept\",{method:\"POST\",headers:H,body:\"{}\"});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"accept \"+t.slice(0,200));})()",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"e2\", \"to\": \"e4\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"e7\", \"to\": \"e5\"}})});})()",
+   "o0|wait:250",
+   "me|eval:location.reload()",
+   "me|wait:2500",
+   "me|click:Menu",
+   "me|wait:400",
+   "me|click:Challenge",
+   "me|wait:900",
+   "me|click:Open",
+   "me|wait:1200",
+   "me|click:Give up"
+  ]
+ },
+ {
+  "board": "H2H_ttt",
+  "name": "H2H_ttt",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Warm-up?",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": 0
+     }
+    ]
+   }
+  },
+  "host": [],
+  "steps": [
+   "host|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const x=\"/api/rooms/\"+id+\"/side/challenges\";await fetch(\"/api/rooms/\"+id+\"/settings\",{method:\"POST\",headers:H,body:JSON.stringify({chips:true})}).then(r=>r.text()).then(t=>{if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"chips \"+t.slice(0,200))});})()",
+   "me|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const s=(await(await fetch(\"/api/rooms/\"+id,{headers:H})).json()).data;const other=(s.players||s.view.players).find(p=>p.id!==s.selfPlayerId).id;const r=await fetch(base,{method:\"POST\",headers:H,body:JSON.stringify({challengeId:crypto.randomUUID(),opponentId:other,game:\"tictactoe\",stake:50})});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];const r=await fetch(base+\"/\"+c.id+\"/accept\",{method:\"POST\",headers:H,body:\"{}\"});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"accept \"+t.slice(0,200));})()",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 0}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 2}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 4}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 6}})});})()",
+   "o0|wait:250",
+   "me|eval:location.reload()",
+   "me|wait:2500",
+   "me|click:Menu",
+   "me|wait:400",
+   "me|click:Challenge",
+   "me|wait:900",
+   "me|click:Open",
+   "me|wait:1200"
+  ]
+ },
+ {
+  "board": "H2H_rps",
+  "name": "H2H_rps",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Warm-up?",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": 0
+     }
+    ]
+   }
+  },
+  "host": [],
+  "steps": [
+   "host|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const x=\"/api/rooms/\"+id+\"/side/challenges\";await fetch(\"/api/rooms/\"+id+\"/settings\",{method:\"POST\",headers:H,body:JSON.stringify({chips:true})}).then(r=>r.text()).then(t=>{if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"chips \"+t.slice(0,200))});})()",
+   "me|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const s=(await(await fetch(\"/api/rooms/\"+id,{headers:H})).json()).data;const other=(s.players||s.view.players).find(p=>p.id!==s.selfPlayerId).id;const r=await fetch(base,{method:\"POST\",headers:H,body:JSON.stringify({challengeId:crypto.randomUUID(),opponentId:other,game:\"rps\",stake:50,settings:{firstTo:2}})});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];const r=await fetch(base+\"/\"+c.id+\"/accept\",{method:\"POST\",headers:H,body:\"{}\"});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"accept \"+t.slice(0,200));})()",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"rps\", \"pick\": \"rock\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"rps\", \"pick\": \"scissors\"}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"rps\", \"pick\": \"rock\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"rps\", \"pick\": \"paper\"}})});})()",
+   "o0|wait:250",
+   "me|eval:location.reload()",
+   "me|wait:2500",
+   "me|click:Menu",
+   "me|wait:400",
+   "me|click:Challenge",
+   "me|wait:900",
+   "me|click:Open",
+   "me|wait:1200"
+  ]
+ },
+ {
+  "board": "H2H_result",
+  "name": "H2H_result",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Warm-up?",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": 0
+     }
+    ]
+   }
+  },
+  "host": [],
+  "steps": [
+   "host|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const x=\"/api/rooms/\"+id+\"/side/challenges\";await fetch(\"/api/rooms/\"+id+\"/settings\",{method:\"POST\",headers:H,body:JSON.stringify({chips:true})}).then(r=>r.text()).then(t=>{if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"chips \"+t.slice(0,200))});})()",
+   "me|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const s=(await(await fetch(\"/api/rooms/\"+id,{headers:H})).json()).data;const other=(s.players||s.view.players).find(p=>p.id!==s.selfPlayerId).id;const r=await fetch(base,{method:\"POST\",headers:H,body:JSON.stringify({challengeId:crypto.randomUUID(),opponentId:other,game:\"chess\",stake:50})});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];const r=await fetch(base+\"/\"+c.id+\"/accept\",{method:\"POST\",headers:H,body:\"{}\"});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"accept \"+t.slice(0,200));})()",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"e2\", \"to\": \"e4\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"e7\", \"to\": \"e5\"}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"f1\", \"to\": \"c4\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"b8\", \"to\": \"c6\"}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"d1\", \"to\": \"h5\"}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"g8\", \"to\": \"f6\"}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"chess\", \"from\": \"h5\", \"to\": \"f7\"}})});})()",
+   "me|wait:250",
+   "me|eval:location.reload()",
+   "me|wait:2500",
+   "me|click:Menu",
+   "me|wait:400",
+   "me|click:Challenge",
+   "me|wait:900",
+   "me|click:Result and replay",
+   "me|wait:1500"
+  ]
+ },
+ {
+  "board": "H2H_creature",
+  "name": "H2H_creature",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Warm-up?",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": 0
+     }
+    ]
+   }
+  },
+  "host": [],
+  "steps": [
+   "host|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const x=\"/api/rooms/\"+id+\"/side/challenges\";await fetch(\"/api/rooms/\"+id+\"/settings\",{method:\"POST\",headers:H,body:JSON.stringify({chips:true})}).then(r=>r.text()).then(t=>{if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"chips \"+t.slice(0,200))});})()",
+   "me|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const s=(await(await fetch(\"/api/rooms/\"+id,{headers:H})).json()).data;const other=(s.players||s.view.players).find(p=>p.id!==s.selfPlayerId).id;const r=await fetch(base,{method:\"POST\",headers:H,body:JSON.stringify({challengeId:crypto.randomUUID(),opponentId:other,game:\"creature-duel\",stake:0,settings:{size:3}})});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];const r=await fetch(base+\"/\"+c.id+\"/accept\",{method:\"POST\",headers:H,body:\"{}\"});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"accept \"+t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{game:\"creature-duel\",pick:\"jab\"}})});})()",
+   "o0|wait:300",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"creature-duel\", \"pick\": \"jab\"}})});})()",
+   "o0|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 0}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 2}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 4}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 6}})});})()",
+   "o0|wait:250",
+   "me|eval:location.reload()",
+   "me|wait:2500",
+   "me|click:Menu",
+   "me|wait:400",
+   "me|click:Challenge",
+   "me|wait:900",
+   "me|click:Open",
+   "me|wait:1200"
+  ]
+ },
+ {
+  "board": "H2H_pool",
+  "name": "H2H_pool",
+  "on": "room",
+  "as": "phone",
+  "players": 2,
+  "make": {
+   "text": {
+    "title": "Friday Night Chaos",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Warm-up?",
+      "answers": [
+       "Yes",
+       "No"
+      ],
+      "correct": 0
+     }
+    ]
+   }
+  },
+  "host": [],
+  "steps": [
+   "host|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const x=\"/api/rooms/\"+id+\"/side/challenges\";await fetch(\"/api/rooms/\"+id+\"/settings\",{method:\"POST\",headers:H,body:JSON.stringify({chips:true})}).then(r=>r.text()).then(t=>{if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"chips \"+t.slice(0,200))});})()",
+   "me|wait:300",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const s=(await(await fetch(\"/api/rooms/\"+id,{headers:H})).json()).data;const other=(s.players||s.view.players).find(p=>p.id!==s.selfPlayerId).id;const r=await fetch(base,{method:\"POST\",headers:H,body:JSON.stringify({challengeId:crypto.randomUUID(),opponentId:other,game:\"eight-ball\",stake:50})});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(t.slice(0,200));})()",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];const r=await fetch(base+\"/\"+c.id+\"/accept\",{method:\"POST\",headers:H,body:\"{}\"});const t=await r.text();if(!t.includes(\"\\\"ok\\\":true\"))throw new Error(\"accept \"+t.slice(0,200));})()",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 0}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 2}})});})()",
+   "o0|wait:250",
+   "me|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 4}})});})()",
+   "me|wait:250",
+   "o0|eval:(async()=>{const id=new URLSearchParams(location.search).get(\"room\");const H={\"x-party-request\":\"1\",\"content-type\":\"application/json\"};const base=\"/api/rooms/\"+id+\"/side/challenges\";const list=(await(await fetch(base,{headers:H})).json()).data.challenges;const c=list[0];await fetch(base+\"/\"+c.id+\"/move\",{method:\"POST\",headers:H,body:JSON.stringify({move:{\"game\": \"tictactoe\", \"cell\": 6}})});})()",
+   "o0|wait:250",
+   "me|eval:location.reload()",
+   "me|wait:2500",
+   "me|click:Menu",
+   "me|wait:400",
+   "me|click:Challenge",
+   "me|wait:900",
+   "me|click:Open",
+   "me|wait:1200"
+  ]
+ }
+]

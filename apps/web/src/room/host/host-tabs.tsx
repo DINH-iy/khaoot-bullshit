@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { formatRoomCode, type MusicProgress, type RoomSnapshot } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
@@ -7,22 +7,35 @@ import { roomApi } from '../api.js';
 import { Scoreboard } from '../results.js';
 import { GraphicSoundRow, HostMusicPanel } from '../host-music-controls.js';
 import { PlayerTools } from '../host-player-list.js';
+import type { RoundTool } from './round/which-tool.js';
 
 type Send = (type: string, extra?: Record<string, unknown>) => void;
-export type HostTab = 'scores' | 'players' | 'music' | 'settings';
-const TABS = [['scores', 'tabScores'], ['players', 'tabPlayers'], ['music', 'tabMusic'], ['settings', 'tabSettings']] as const;
+export type HostTab = 'round' | 'scores' | 'players' | 'music' | 'settings';
+const TABS = [['round', 'tabRound'], ['scores', 'tabScores'], ['players', 'tabPlayers'], ['music', 'tabMusic'], ['settings', 'tabSettings']] as const;
 
-/** The four tabs on the right of the host's screen (boards HostRoom, …Closed, …Revealed, …Time); under the stage on a phone. */
-export function HostTabs({ state, disabled, send, onError, onSaved, music, onAllSettings, top }: {
+/**
+ * The tabs on the right of the host's screen (boards HostRoom, …Closed, …Revealed, …Time, HT_tools); under the stage on
+ * a phone. Round (page 40) comes first: the round's own tool, with a dot while the round waits on the host. It opens by
+ * itself when a round brings a tool and steps back to Scores when the round no longer has one. `round` absent (the
+ * host's phone, which shows the tool in a sheet under the screen): no Round tab.
+ */
+export function HostTabs({ state, disabled, send, onError, onSaved, music, onAllSettings, top, round }: {
   state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void; onSaved: () => void; music: MusicProgress | null | undefined; onAllSettings: () => void; top?: ReactNode;
+  round?: { tool: RoundTool | null; panel: ReactNode } | undefined;
 }) {
   const t = useTexts('host-room');
-  const [tab, setTab] = useState<HostTab>('scores');
+  const tool = round?.tool ?? null;
+  const [tab, setTab] = useState<HostTab>(tool ? 'round' : 'scores');
+  useEffect(() => { if (tool) setTab('round'); }, [tool?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!tool) setTab(current => current === 'round' ? 'scores' : current); }, [tool]);
+  const tabs = TABS.filter(([key]) => key !== 'round' || round);
   return <aside className="hr-side" aria-label={t('roomTabs')}>
     {top}
-    <div className="hr-tabs" role="tablist" aria-label={t('roomTabs')}>{TABS.map(([key, label]) =>
-      <button key={key} type="button" role="tab" id={`hr-tab-${key}`} aria-controls="hr-tab-panel" aria-selected={tab === key} onClick={() => setTab(key)}>{t(label)}</button>)}</div>
+    <div className="hr-tabs" role="tablist" aria-label={t('roomTabs')}>{tabs.map(([key, label]) =>
+      <button key={key} type="button" role="tab" id={`hr-tab-${key}`} aria-controls="hr-tab-panel" aria-selected={tab === key} onClick={() => setTab(key)}>{t(label)}
+        {key === 'round' && tool?.needsHost && <><span className="hr-tab-dot" aria-hidden="true" /><span className="visually-hidden">{t('roundNeedsYou')}</span></>}</button>)}</div>
     <div key={tab} className="hr-tab-panel" id="hr-tab-panel" role="tabpanel" aria-labelledby={`hr-tab-${tab}`}>
+      {tab === 'round' && round?.panel}
       {tab === 'scores' && <>
         <p className="hr-tab-head"><span>{t('scoresAfter')}</span><span>{t('scoresSeen', { state: t(state.settings.showScores ? 'on' : 'off') })}</span></p>
         {state.view.standings.length || state.players.length ? <div className="hr-scores"><Scoreboard state={state} disabled={disabled} send={send} compact /></div> : <p className="hr-empty">{t('noScores')}</p>}

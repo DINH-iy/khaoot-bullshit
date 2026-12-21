@@ -1,0 +1,74 @@
+/*
+ * Your words for this room (board Rm_words, page 16): a dialog over the host's screen in the app's colours. Sizes are
+ * the board's. Inputs repeat the room's own input selector weight (.room input:not(…):not(…), room.css) to replace it.
+ */
+.rw-dialog::backdrop { background: var(--ui-scrim, rgb(24 24 27 / .25)); }
+/* A closed <dialog> stays hidden. */
+.rw-dialog:not([open]) { display: none; }
+.rw-dialog { width: min(680px, calc(100% - 40px)); max-width: none; max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; display: flex; flex-direction: column; border-radius: 16px; background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 24px 70px rgb(0 0 0 / .3); overflow: hidden; outline: none; font-family: var(--ui-font, inherit); }
+.rw-dialog :is(h2, p) { margin: 0; }
+.rw-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--ui-border-soft); }
+.rw-head-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+.rw-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rw-head-text h2 { font-size: 16px; font-weight: 650; }
+.rw-head-text > span { font-size: 12px; color: var(--ui-muted); }
+.rw-dialog .rw-icon { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); }
+.rw-dialog .rw-icon:hover { background: var(--ui-hover); color: var(--ui-text); }
+
+.rw-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 18px 20px; overflow: auto; }
+.rw-body.is-single { grid-template-columns: 1fr; }
+.rw-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rw-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; }
+.rw-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: color-mix(in srgb, var(--ui-ok) 15%, transparent); color: color-mix(in srgb, var(--ui-ok) 62%, var(--ui-text)); font-size: 11px; font-weight: 650; }
+.rw-hint { font-size: 12px; line-height: 1.4; color: var(--ui-muted); }
+
+/* Hangman words: chips, then the field to type the next one. */
+.rw-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; min-height: 110px; box-sizing: border-box; align-content: flex-start; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--ui-border-soft); cursor: text; }
+.rw-chips:focus-within { box-shadow: inset 0 0 0 2px var(--ui-accent); }
+.rw-chip-list { display: contents; margin: 0; padding: 0; list-style: none; }
+.rw-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 10px; border-radius: 7px; background: var(--ui-soft); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.rw-dialog .rw-remove { display: grid; place-items: center; flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: none; color: color-mix(in srgb, var(--ui-danger) 78%, var(--ui-text)); }
+.rw-dialog .rw-remove:hover { background: color-mix(in srgb, var(--ui-danger) 12%, transparent); }
+.rw-dialog input.rw-type:not([type=radio]):not([type=checkbox]) { flex: 1; min-width: 120px; width: auto; height: 28px; min-height: 0; padding: 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; color: var(--ui-text); font-size: 13px; }
+.rw-dialog input.rw-type::placeholder { color: var(--ui-muted); }
+
+/* Undercover pairs: two fields with “vs”, a remove each; Add a pair under them. */
+.rw-pairs { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.rw-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.rw-dialog .rw-pair input:not([type=radio]):not([type=checkbox]) { width: 100%; height: 32px; min-height: 0; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border-soft); color: var(--ui-text); font-size: 13px; }
+.rw-dialog .rw-pair input:not([type=radio]):not([type=checkbox]):focus { outline: none; box-shadow: inset 0 0 0 2px var(--ui-accent); }
+.rw-vs { font-size: 12px; color: var(--ui-muted); }
+.rw-dialog .rw-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 28px; min-height: 0; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; color: var(--ui-accent-text); font-size: 13px; font-weight: 600; }
+.rw-dialog .rw-add:hover { background: var(--ui-accent-soft); }
+
+.rw-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--ui-border-soft); background: color-mix(in srgb, var(--ui-soft) 30%, var(--ui-panel)); }
+.rw-grow { flex: 1; }
+.rw-note { font-size: 12px; color: var(--ui-muted); text-align: right; } .rw-note.is-error { color: color-mix(in srgb, var(--ui-danger) 78%, var(--ui-text)); }
+.rw-dialog .rw-clear { height: 32px; min-height: 0; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: color-mix(in srgb, var(--ui-danger) 78%, var(--ui-text)); font-size: 13px; font-weight: 600; }
+.rw-dialog .rw-clear:hover { background: color-mix(in srgb, var(--ui-danger) 10%, transparent); }
+.rw-dialog .rw-save { height: 32px; min-height: 0; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ui-accent); color: var(--ui-on-accent); font-size: 13px; font-weight: 600; }
+.rw-dialog .rw-save:hover:not(:disabled) { background: var(--ui-accent-hover); }
+.rw-dialog button:disabled { opacity: .5; }
+@media (prefers-reduced-motion: no-preference) {
+  .rw-dialog::backdrop { animation: rw-fade var(--ui-dur-scrim, 180ms) ease-out; }
+  .rw-dialog { animation: rw-pop var(--ui-dur-pop, 200ms) var(--ui-ease-out, cubic-bezier(.2,.8,.2,1)); }
+  .rw-dialog :is(.rw-save, .rw-clear, .rw-add, .rw-remove, .rw-icon):active:not(:disabled) { transform: scale(.97); }
+}
+@keyframes rw-fade { from { opacity: 0; } }
+@keyframes rw-pop { from { opacity: 0; transform: scale(.97); } }
+
+/* On a phone: a sheet from the bottom, one column, bigger targets. */
+@media (max-width: 640px) {
+  .rw-dialog { width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  .rw-body { grid-template-columns: 1fr; }
+  .rw-dialog .rw-pair input:not([type=radio]):not([type=checkbox]) { height: 44px; font-size: 16px; }
+  .rw-dialog input.rw-type:not([type=radio]):not([type=checkbox]) { height: 36px; font-size: 16px; }
+  .rw-dialog .rw-remove { width: 32px; height: 32px; }
+  .rw-dialog :is(.rw-save, .rw-clear, .rw-add) { height: 44px; }
+  @media (prefers-reduced-motion: no-preference) { .rw-dialog { animation: rw-sheet var(--ui-dur-sheet, 260ms) var(--ui-ease-sheet, cubic-bezier(.2,.8,.2,1)); } }
+}
+@keyframes rw-sheet { from { transform: translateY(100%); } }
+/* No margins from the room's list styles. */
+.rw-dialog li { margin: 0; }
+.rw-dialog .rw-chip .rw-remove { width: 16px; height: 16px; border-radius: 4px; }
+@media (max-width: 640px) { .rw-dialog .rw-chip .rw-remove { width: 28px; height: 28px; } }

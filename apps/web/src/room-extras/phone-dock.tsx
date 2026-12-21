@@ -240,7 +240,7 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
       </section>}
     </BottomSheet>}
     {sheet === 'mic' && <BottomSheet title={x('micTitle')} onClose={close} leadingAction={back}><MicrophoneTest /></BottomSheet>}
-    {sheet === 'scores' && <BottomSheet title={x('dockScores')} onClose={close} leadingAction={back}>{lobby && !state.view.standings?.length ? <p className="sheet-note">{d('scoresLater')}</p> : scores}</BottomSheet>}
+    {sheet === 'scores' && canSeeScores && <BottomSheet title={x('dockScores')} onClose={close} leadingAction={back}>{lobby && !state.view.standings?.length ? <p className="sheet-note">{d('scoresLater')}</p> : scores}</BottomSheet>}
     {sheet === 'players' && <BottomSheet title={t('players.title', { count: state.players.length })} onClose={close} leadingAction={back}>
       {/* Board DockPlayers: search (from the host list's size on), each player with team · points and Challenge. */}
       {searchable && <label className="sheet-search"><Icon name="search" size={16} /><input type="search" value={playerQuery} placeholder={d('findPlayer')} aria-label={d('findPlayer')}

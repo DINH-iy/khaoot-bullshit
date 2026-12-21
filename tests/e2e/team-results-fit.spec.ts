@@ -36,9 +36,10 @@ test('a challenge judged for 12 teams shows every team’s points on a wide shar
   // The host's step button closes the challenge; every team is judged, then the results are revealed.
   const step = page.locator('.hr-primary:visible').first();
   for (let move = 0; move < 4 && !(await page.getByLabel(/^Points for /).first().isVisible()); move++) { await step.click(); await page.waitForTimeout(500); }
-  const fields = page.getByLabel(/^Points for /);
-  await expect(fields).toHaveCount(12);
-  for (let at = 0; at < 12; at++) { const field = fields.first(); await field.fill(String(10 - (at % 10))); await field.locator('..').getByRole('button', { name: 'Award' }).click(); await expect(fields).toHaveCount(11 - at); }
+  // The Round tab's judging tool (page 40) opens the next team still to judge after each Give.
+  const judging = page.getByRole('region', { name: 'Give points' });
+  await expect(judging.locator('.rt-row')).toHaveCount(12);
+  for (let at = 0; at < 12; at++) { await judging.getByLabel(/^Points for /).fill(String(10 - (at % 10))); await judging.locator('.rt-row[data-open]').getByRole('button', { name: 'Give', exact: true }).click(); await expect(judging.locator('.rt-chip-ok')).toHaveCount(at + 1); }
   await page.getByRole('button', { name: 'Reveal results' }).click();
   const rows = screen.locator('.team-awards > li');
   await expect(rows).toHaveCount(12);

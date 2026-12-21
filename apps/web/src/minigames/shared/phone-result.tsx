@@ -21,6 +21,7 @@ import { STEP_RENDERERS } from './steps/renderers.js';
 import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
 import { minigameResult, tenths } from './result-label.js';
 import { MinigameResults } from './shared-result.js';
+import { teamScored, useTeamResult } from './frame/team-frame.js';
 import './phone-result.css';
 import './frame/frame.css';
 
@@ -57,6 +58,9 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
   const screenless = !state.screenConnected;
   // …and everyone's standings under this phone's own result, as the screen would show them.
   const everyone = screenless && <MinigameResults state={state} stage={stage} reveal={reveal} answer={answer} offset={offset} standingsOnly />;
+  // In teams (board MgPhoneTeamResult): the team's outcome first, then your part in it.
+  const inTeam = useTeamResult(state, stage, answer, reading => reading === null ? '—' : game === 'tap-race' ? kit('tapsN', { count: reading }) : minigameResult(game, reading, settings, true));
+  const teamResult = teamScored(stage) ? inTeam : null;
   if (answer.dotCount !== undefined) {
     const result = <><DotPhoneResult count={answer.dotCount} guess={own?.dotGuess} points={points} label={text('results.title')} />{everyone}</>;
     return answer.dotReveal ? <DotReveal pattern={answer.dotReveal.pattern} startedAt={answer.dotReveal.startedAt} offset={offset}
@@ -152,8 +156,9 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
   const placed = place != null && game !== 'heads-or-tails' && game !== 'red-or-black-roulette' && game !== 'majority';
   const head = <div className="mg-kit-result">
     {placed && place <= 3 && <span className="mg-kit-medal" aria-hidden="true">{['🥇', '🥈', '🥉'][place - 1]}</span>}
-    {placed && <p className="mg-kit-place">{teamEntry ? t('teamPlace', { place }) : kit('place', { place })}</p>}
+    {placed && <p className="mg-kit-place">{teamResult ? teamResult.title : teamEntry ? t('teamPlace', { place }) : kit('place', { place })}</p>}
     <p className={`mg-kit-points${total > 0 ? '' : ' is-zero'}`}>{signed}</p>
+    {teamResult && <p className="mg-kit-sub">{teamResult.sub}</p>}
   </div>;
   // Who is just ahead of you (and by how much in a tap race), and your best ever in this game (people with an account).
   const ahead = own && !teamEntry && own.place && own.place > 1 ? answer.entries.find(row => row.playerId && row.place === own.place! - 1) : undefined;
@@ -162,7 +167,7 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
     ...(aheadName && ahead?.value != null && own?.value != null ? [[kit('behind', { name: aheadName }), game === 'tap-race' ? kit('tapsN', { count: Math.abs(ahead.value - own.value) }) : minigameResult(game, ahead.value, settings)] satisfies ResultFact] : []),
     ...(state.view.ownBest !== undefined ? [[kit('bestEver'), game === 'tap-race' ? String(state.view.ownBest) : minigameResult(game, state.view.ownBest, settings)] satisfies ResultFact] : []),
   ];
-  const allFacts = [...facts, ...extra];
+  const allFacts = teamResult ? teamResult.facts : [...facts, ...extra];
   const outcome = <>
     {allFacts.length > 0 && <ResultFacts facts={allFacts} />}
     {note ? <p className="mg-personal-note">{note}</p> : !entry && <p className="mg-personal-note">{t('noPlay')}</p>}

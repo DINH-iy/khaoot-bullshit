@@ -96,6 +96,8 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     expect((await sync(host, f.sessionId)).ownWords).toEqual({ words: ['molen'], pairs: [['zon', 'maan']] });
     const phoneView = await sync(one, f.sessionId);
     expect(phoneView.ownWords).toBeUndefined(); expect(JSON.stringify(phoneView)).not.toMatch(/molen|maan/);
+    // Which word games the game plays (the host's Your words is offered for those only): the host's to know, not the phones'.
+    expect((await sync(host, f.sessionId)).wordGames).toEqual([]); expect(phoneView.wordGames).toBeUndefined();
   });
 
   it('keeps moderation and closing host-only and bans a linked account in this room only', async () => {

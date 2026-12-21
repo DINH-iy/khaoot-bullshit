@@ -7,7 +7,7 @@ import { currentTheme, schemeStyle } from '../theme.js';
 import { PoolAimContext } from '../head-to-head/eight-ball/live-aim.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { testSeat } from './test-seat.js';
-import { isSharedPrediction, answerMark, choiceLayout, screenTileColumns, cleanRoomCode, formatRoomCode, GameCommandSchema, GameIdSchema, PLAYER_COMMANDS, type MediaStatus, ROOM_CODE_LENGTH, RoomLookSchema, type MusicProgress, type TextKey } from '@party/contracts';
+import { isSharedPrediction, answerMark, choiceLayout, screenTileColumns, cleanRoomCode, formatRoomCode, GameCommandSchema, GameIdSchema, PLAYER_COMMANDS, type MediaStatus, ROOM_CODE_LENGTH, RoomLookSchema, type MusicProgress, type RoomSnapshot, type TextKey } from '@party/contracts';
 import { newId, roomApi } from './api.js';
 import { useRoom } from './use-room.js';
 import { isUnavailablePageError } from '../navigation.js';
@@ -16,7 +16,7 @@ import { HostInviteCard, HostLobbyChecks } from './host-lobby.js';
 import { StageTimer, useRemaining } from './stage-timer.js';
 import { RoundBackdropLayer, RoundCard, RoundIntro, useRoundCard } from './round-card.js';
 import { SceneStepCard, scoreboardStep, StepChips } from './scene-step.js';
-import { useScoreHold } from '../room-extras/score-hold.js';
+import { afterRevealSound, useRevealHold, useScoreHold } from '../room-extras/score-hold.js';
 import { ConnectionMenu, FloatingScores, HostDialog, Popover, RoundBar } from './room-chrome.js';
 import { Icon } from '../presentation/icons.js';
 import { AnswerInput, draftValue, emptyDraft } from './answer-input.js';
@@ -37,10 +37,11 @@ import { RouteChoice } from './route-choice.js';
 import { drawChoice, DrawPickDialog, MinigameDraw } from './minigame-draw.js';
 import { StageActionSlot } from './stage-action.js';
 import { ExplainPanel } from './explain-panel.js';
-import { DuelHostControls, DuelPanel } from './duel.js';
+import { DuelPanel } from './duel.js';
 import { MinigameStage } from '../minigames/shared/minigame-stage.js';
 import { MinigameMoment, useMinigameMoment } from '../minigames/shared/frame/minigame-frame.js';
 import { MinigamePhoneHead } from '../minigames/shared/frame/phone-frame.js';
+import { MinigameTeamBanner, teamScored } from '../minigames/shared/frame/team-frame.js';
 import { MinigameScreenHead } from '../minigames/shared/frame/screen-frame.js';
 import { gameName } from '../presentation/game-names.js';
 import { isDefaultGraphQuestion } from '../minigames/draw-the-graph/graph-question.js';
@@ -98,7 +99,7 @@ import { pointsReveal, quizReveal } from './reveal-stage.js';
 import { HostRoom } from './host/host-room.js';
 import { canSkip, hostPrimaryStep, showsOnly } from './host/primary-step.js';
 import { onSceneStep } from './host/step-list.js';
-import { AnswersBoard, AnswersHostPanel } from './show-answers.js';
+import { AnswersBoard } from './show-answers.js';
 import { WhoWroteBoard, WhoWrotePhone } from './who-wrote.js';
 import { AboutPlayerBoard, AboutPlayerPhone } from './about-player.js';
 import { MostLikelyBoard, MostLikelyPhone } from './most-likely.js';
@@ -127,15 +128,21 @@ export function RoomScreen() {
   const snapshot = room.snapshot;
   const hostAccess = useHostAccess({ enabled: snapshot?.role === 'host', refreshOnFocus: true });
   const hostHref = hostMenuHref(hostAccess?.role);
-  const state = useMemo(() => {
+  // A reveal waits for its sound (a drumroll before the answer): the screen shows the room as it was until then (score-hold.ts).
+  const revealHold = useRevealHold(snapshot);
+  const present = (from: RoomSnapshot | null | undefined) => {
+    if (!from) return undefined;
     // The host's phone (Phone as remote) is a host screen that never plays the room's music, clips or sounds: they
     // stay with the laptop or the shared screen, so it acts as if the shared screen is elsewhere.
-    const shown = snapshot?.remote ? { ...snapshot, displayConnected: true } : snapshot;
-    if (!shown?.view.stage) return shown;
+    const shown = afterRevealSound(from.remote ? { ...from, displayConnected: true } : from);
+    if (!shown.view.stage) return shown;
     // A player's phone shows the scene's own phone title, size and colour (phone-look.ts).
     const localized = localizeStage(shown.view.stage, language); const stage = shown.role === 'player' ? withPhoneLook(localized) : localized;
     return stage === shown.view.stage ? shown : { ...shown, view: { ...shown.view, stage } };
-  }, [snapshot, language]);
+  };
+  const state = useMemo(() => present(revealHold.shown), [revealHold.shown, language]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The room's sounds follow the room as it is (the reveal's own sound plays as the reveal happens).
+  const liveState = useMemo(() => revealHold.held ? present(snapshot) : state, [revealHold.held, snapshot, state]); // eslint-disable-line react-hooks/exhaustive-deps
   const account = useMe();
   // An arcade round: keeps this phone in its lobby and goes back there when the round ends.
   useArcadeRound(state);
@@ -240,7 +247,7 @@ export function RoomScreen() {
   const graphText = useTexts('draw-the-graph');
   const poolText = useTexts('hosted-pool'); const playText = useTexts('play');
   const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
-  const stage = state?.view.stage; const disabled = room.saving || Boolean(room.pending) || room.connection !== 'Connected';
+  const stage = state?.view.stage; const disabled = room.saving || Boolean(room.pending) || room.connection !== 'Connected' || revealHold.held;
   // Closing a spin returns a dedicated wheel scene to its idle view. On a
   // challenge the overlay must instead give way to the task underneath.
   const wheel = state?.view.wheel;
@@ -481,6 +488,8 @@ export function RoomScreen() {
   // Scores: the host always; phones and the shared screen when the host allows it, and always at a scoreboard scene and the end.
   const scoreMoment = state?.view.status === 'FINISHED' || (stage?.kind === 'scoreboard' && stage.status === 'ACTIVE') || scoresNow;
   const canSeeScores = Boolean(state && (host || state.settings.showScores || scoreMoment));
+  // The dock's scores wait for a drumroll too (the end screen's, a scoreboard's): only what the room already showed stays one tap away.
+  const dockScores = scoresHeld ? Boolean(state?.view.status !== 'FINISHED' && state?.settings.showScores) : canSeeScores;
   const scoreBubbles = scoreMoment && canSeeScores && (state?.view.status === 'FINISHED' || stage?.scoreboard?.show !== 'teams');
   const ownPoints = role === 'player' && stage?.revealed && state ? stage.reveal?.awards.find(award => award.playerId === state.selfPlayerId)?.amountMilli ?? null : null;
   const nextAlso = canSkip(state, primary, t('host.next'));
@@ -605,7 +614,9 @@ export function RoomScreen() {
           team={myTeam && myTeamColor ? { name: myTeam.name, color: myTeamColor, captain: myTeam.captainId === state.selfPlayerId } : undefined}
           tools={leaderTools} onAbout={() => setAboutOpen(stage.id)} />
         : mgPhone && mgMoment === 'draw' ? null
-        : mgPhone && mgMoment ? <MinigamePhoneHead stage={stage} moment={mgMoment} remaining={remaining} tools={leaderTools} />
+        : mgPhone && mgMoment ? <MinigamePhoneHead stage={stage} moment={mgMoment} remaining={remaining} tools={leaderTools}
+            banner={teamScored(stage) && (mgMoment === 'play' || mgMoment === 'done' || mgMoment === 'result') ? <MinigameTeamBanner stage={stage} selfId={state.selfPlayerId}
+              progress={mgMoment === 'play' && room.progress?.stageRunId === stage.id ? room.progress.counts : undefined} /> : undefined} />
         : explainPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{questionLabel(stage, state.view.title)}</p>
             <p className="q-head-time">{translate('social', 'beforeStart')}</p>{leaderTools}</div></div>
         : teamPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : translate('social', 'teamsRound')}</p>
@@ -735,7 +746,8 @@ export function RoomScreen() {
       {stage.teams && <div ref={teamMomentRef}>
         <TeamForming state={state} stage={stage} disabled={disabled} send={command} asScreen={hostLayout} />
         {(role !== 'host' || hostLayout) && <TeamRevealOverlay state={state} stage={stage} />}
-        {!boardScreen && !teamScreen && !teamPhone && <TeamSummary state={state} stage={stage} />}
+        {/* In the game kit's frame the minigame shows its teams itself (team race, the bus's rows, the pencil's columns). */}
+        {!boardScreen && !teamScreen && !teamPhone && !mgScreen && <TeamSummary state={state} stage={stage} />}
       </div>}
       {/* How it works as a scene's last step before the question keeps the side chip and step dots (page 37, note 7). */}
       {explainScreen && stage.sceneSteps && <div className="st st-chips-over is-screen"><StepChips stage={stage} screen fallback={state.view.title} sideOnly /></div>}
@@ -898,12 +910,7 @@ export function RoomScreen() {
     {(stage.youtube || (stage.media && stage.media.kind !== 'image')) && running
       && <ClipControls stage={stage} status={clipHere ? localClipStatus : room.mediaStatus} disabled={disabled}
         onControl={action => { if (clipHere) setLocalClip({ stageRunId: stage.id, action, id: Date.now() }); else room.sendMediaControl(stage.id, action); }} />}
-    {stage.kind === 'answers' && running && <AnswersHostPanel state={state} stage={stage} disabled={disabled} send={command} />}
-    {stage.kind === 'duel' && running && <DuelHostControls key={stage.id} state={state} stage={stage} disabled={disabled} send={command} />}
-    {stage.kind === 'challenge' && stage.status === 'CLOSED' && !stage.revealed && running && <JudgePanel state={state} stage={stage} disabled={disabled} send={command} />}
-    {running && <ResultShowPick stage={stage} disabled={disabled} send={command} />}
-    {stage.revealed && <AnswerChecks state={state} stage={stage} disabled={disabled} send={command} />}
-    {stage.kind === 'collect' && stage.challenge && stage.revealed && running && <JudgePanel state={state} stage={stage} disabled={disabled} send={command} />}
+    {/* Judging, result cards, answers, checks and the duel are the Round tab's tools (page 40: host/round/). */}
     {poolDuel && running && stage.status === 'CLOSED' && !stage.revealed && <button type="button" className="hr-button" disabled={disabled} onClick={() => {
       if (confirm(poolText('confirmSkip'))) command('stage.advance', { stageRunId: stage.id });
     }}>{poolText('skip')}</button>}
@@ -992,7 +999,7 @@ export function RoomScreen() {
           ? { graphic: entranceGraphic(stage)!, replay: stage?.roundIntro?.replay ?? 0 } : undefined}
         onProgress={role === 'display' ? room.sendMusicProgress : setLocalMusic} />}
       {state && <BreakOverlay state={state} host={host} disabled={disabled} onContinue={() => command('session.resume')} />}
-      {state && role === 'player' && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} openGames={openGames} challengeTick={room.challengeTick} canSeeScores={canSeeScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}
+      {state && role === 'player' && <PhoneDock key={`${state.view.sessionId}:${state.selfPlayerId}`} state={state} openGames={openGames} challengeTick={room.challengeTick} canSeeScores={dockScores} onChangeLook={() => setEditingLook(true)} onReact={room.sendReaction} onSound={room.sendSound} soundUntil={room.soundUntil} offset={room.clockOffset}
         onBreak={vote => { void roomApi(`/api/rooms/${sessionId}/break`, { vote }).catch(() => setError(r('voteFailed'))); }}
         scores={<Scoreboard state={state} disabled={disabled} send={command} />} />}
       {state && role === 'player' && <PointsCelebration customizable={state.view.phoneEffects === true} roundId={stage?.revealed ? stage.id : null} points={ownPoints ? Number(ownPoints) / 1000 : null} label={ownPoints ? formatPoints(ownPoints) : ''} />}
@@ -1000,16 +1007,16 @@ export function RoomScreen() {
       {state && role !== 'player' && !hostLayout && state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
       {/* The soundboard plays where the room's sound plays: the shared screen, or the host's screen without one. */}
       {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <SoundPlayer state={state} event={room.soundEvent} />}
-      {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <EventSounds state={state} offset={room.clockOffset} />}
+      {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <EventSounds state={liveState ?? state} offset={room.clockOffset} />}
       {/* A winning team's celebration: with its sound where the room's sound plays, and on that team's phones. */}
-      {state && !hostLayout && <TeamCelebrationShow state={state} playsSound={role === 'display' || (role === 'host' && !state.displayConnected)} />}
+      {state && !hostLayout && <TeamCelebrationShow state={state} playsSound={role === 'display' || (role === 'host' && !state.displayConnected)} held={scoresHeld} />}
   </>;
   // What the shared screen shows over its stage, drawn inside the host's frame too.
   const screenOverlays = state && <>
     <WheelOverlay cues={wheelCues(state.settings.eventCues, state.view.music?.scene.cues)} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && !state.displayConnected} phone={false} />
     <WheelBadge wheel={state.view.wheel} />
     {state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
-    <TeamCelebrationShow state={state} playsSound={!state.displayConnected} />
+    <TeamCelebrationShow state={state} playsSound={!state.displayConnected} held={scoresHeld} />
   </>;
   const hostScreen = (screen: React.ReactNode) => state && <HostRoom rootRef={roomRoot} className={`room room-host hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}
     state={state} stage={stage} remaining={stage && stage.status === 'ACTIVE' ? remaining : null} disabled={disabled} connection={{ ok: connected, slow: slowConnection(room.samples) }}

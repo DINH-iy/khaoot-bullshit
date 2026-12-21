@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
-import { placePoints, SubmissionValueSchema, type HeadToHeadMove } from '@party/contracts';
+import { placePoints, SubmissionValueSchema, type DrawAnswer, type HeadToHeadMove } from '@party/contracts';
 import type { StageRun } from '../generated/prisma/client.js';
 import type { StageDefinition } from './definition.js';
 import { GameError, requireGame } from './errors.js';
@@ -8,7 +8,7 @@ import type { Award } from './teams/teams.js';
 import type { Transaction } from './model.js';
 import { IllegalMove, type Seat } from '../head-to-head/engine.js';
 import { finishPoolOnTime, poolTimedOut, settlePoolTie } from '../head-to-head/eight-ball/rules.js';
-import { matchOutcome, MatchStateSchema, matchView, playMove, resignMatch, startMatch, type MatchState } from '../head-to-head/match.js';
+import { answerDraw, matchOutcome, MatchStateSchema, matchView, playMove, resignMatch, startMatch, type MatchState } from '../head-to-head/match.js';
 
 // A duel: two players face off while everyone else bets on the winner. How it is
 // won is the scene's contest: the host names the winner (a real-life contest:
@@ -19,7 +19,7 @@ import { matchOutcome, MatchStateSchema, matchView, playMove, resignMatch, start
 // shows the result. Who duels, the match and the winner live in the stage run's
 // presentation, so a restart changes nothing; bets are submissions, one per player.
 export type DuelStage = Extract<StageDefinition, { kind: 'duel' }>;
-const DuelStateSchema = z.object({ a: z.uuid().nullable(), b: z.uuid().nullable(), winnerId: z.uuid().nullable(), match: MatchStateSchema.nullable().optional(),
+const DuelStateSchema = z.object({ a: z.uuid().nullable(), b: z.uuid().nullable(), winnerId: z.uuid().nullable(), tie: z.literal(true).optional(), match: MatchStateSchema.nullable().optional(),
   teamIds: z.tuple([z.uuid(), z.uuid()]).optional(), practicePlayerId: z.uuid().optional() }).strict();
 export type DuelState = z.infer<typeof DuelStateSchema>;
 
@@ -91,7 +91,7 @@ export function openTeamPool(stage: DuelStage, present: string[], members: reado
 
 /** The host picks (or changes) the pair: only before anyone has bet and before a winner, and only players in the room. */
 export async function pickDuelists(tx: Transaction, stage: StageRun, definition: DuelStage, playerIds: [string, string], present: string[]): Promise<{ duel: DuelState; eligible: string[] }> {
-  const duel = readDuel(stage.presentation); requireGame(definition.pick !== 'teams' && duel && !duel.winnerId && stage.status === 'ACTIVE', 'INVALID_STATE');
+  const duel = readDuel(stage.presentation); requireGame(definition.pick !== 'teams' && duel && !duel.winnerId && !duel.tie && stage.status === 'ACTIVE', 'INVALID_STATE');
   const [a, b] = playerIds;
   requireGame(a !== b && present.includes(a) && present.includes(b), 'INELIGIBLE');
   requireGame(await tx.submission.count({ where: { stageRunId: stage.id, slotKey: 'answer' } }) === 0, 'ALREADY_SUBMITTED');
@@ -108,7 +108,7 @@ export function checkBet(stage: StageRun, playerId: string): void {
 export async function decideDuel(tx: Transaction, stage: StageRun, definition: DuelStage, winnerId: string, duel: DuelState | null = readDuel(stage.presentation)): Promise<{ duel: DuelState; awards: Award[] }> {
   const pair = duelists(duel);
   requireGame(duel && pair, 'INVALID_STATE');
-  if (duel.winnerId) throw new GameError('ALREADY_DECIDED');
+  if (duel.winnerId || duel.tie) throw new GameError('ALREADY_DECIDED');
   requireGame(pair.includes(winnerId), 'INVALID_COMMAND');
   const loserId = pair.find(id => id !== winnerId)!;
   const rules = duelRules(definition);
@@ -132,19 +132,32 @@ export async function decideDuel(tx: Transaction, stage: StageRun, definition: D
 }
 
 /**
+ * The host calls a tie (page 40; owner, 21 Dec 2026): the duel is decided without a winner. Nobody gets the places and
+ * no bet pays (a bet costs nothing, so every bet simply comes to nothing). Not for a team match, which a game decides.
+ */
+export function tieDuel(definition: DuelStage, duel: DuelState | null): DuelState {
+  requireGame(duel && duelists(duel) && definition.pick !== 'teams', 'INVALID_STATE');
+  if (duel.winnerId || duel.tie) throw new GameError('ALREADY_DECIDED');
+  const pool = definition.contest?.kind === 'game' && definition.contest.game === 'eight-ball';
+  // Eight-ball names its own winner; the host only settles a tie on time.
+  requireGame(!pool || poolTie(duel), 'INVALID_STATE');
+  return { ...duel, tie: true };
+}
+
+/**
  * A duelist's move (or resignation) in a game contest: allowed once betting has
  * closed and until there is a winner. Returns the new state and, when the game
  * has a winner, who it is; a draw leaves the winner to the host.
  */
-export function duelPlay(stage: StageRun, playerId: string, action: { move: HeadToHeadMove } | { resign: true }): { duel: DuelState; winnerId: string | null } {
+export function duelPlay(stage: StageRun, playerId: string, action: { move: HeadToHeadMove } | { resign: true } | { draw: DrawAnswer }): { duel: DuelState; winnerId: string | null } {
   const duel = readDuel(stage.presentation); const pair = duelists(duel);
-  requireGame(duel && duel.match && !duel.winnerId && stage.status === 'CLOSED', 'INVALID_STATE');
+  requireGame(duel && duel.match && !duel.winnerId && !duel.tie && stage.status === 'CLOSED', 'INVALID_STATE');
   const practice = duel.practicePlayerId;
   if (practice) requireGame(practice === playerId && 'move' in action, 'INELIGIBLE');
   const seat = practice ? practiceSeat(duel.match) : pair?.indexOf(playerId);
   requireGame(seat === 0 || seat === 1, 'INELIGIBLE');
   let match: MatchState;
-  try { match = 'resign' in action ? resignMatch(duel.match, seat) : playMove(duel.match, seat, action.move); }
+  try { match = 'resign' in action ? resignMatch(duel.match, seat) : 'draw' in action ? answerDraw(duel.match, seat, action.draw) : playMove(duel.match, seat, action.move); }
   catch (error) { if (error instanceof IllegalMove) throw new GameError('INVALID_SUBMISSION'); throw error; }
   const outcome = matchOutcome(match);
   return { duel: { ...duel, match }, winnerId: outcome?.kind === 'win' ? pair?.[outcome.seat] ?? null : null };
@@ -162,5 +175,5 @@ export async function duelView(tx: Transaction, stage: StageRun, definition: Due
   return { duelistIds: pair, pick: rules.pick, ...(practice ? { practicePlayerId: practice } : {}), ...(poolTie(duel) ? { poolTie: true as const } : {}), ...(duel?.teamIds ? { teamIds: duel.teamIds } : {}),
     bets: pair && rules.pick !== 'teams' ? pair.map(playerId => ({ playerId, count: count(playerId) })) : [],
     placesMilli: practice ? [] : pool ? rules.placesMilli.slice(0, 1) : rules.placesMilli, betMilli: practice || rules.pick === 'teams' ? '0' : rules.betMilli,
-    winnerId: duel?.winnerId ?? null, contest };
+    winnerId: duel?.winnerId ?? null, ...(duel?.tie ? { tie: true as const } : {}), contest };
 }

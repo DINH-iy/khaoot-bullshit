@@ -64,7 +64,8 @@ export type HeadToHeadMove = z.infer<typeof HeadToHeadMoveSchema>;
 const Seat = z.union([z.literal(0), z.literal(1)]);
 export const HeadToHeadOutcomeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('win'), seat: Seat, reason: z.enum(['played', 'resigned']) }).strict(),
-  z.object({ kind: z.literal('draw') }).strict(),
+  // `agreed`: one player offered a draw and the other took it (chess only).
+  z.object({ kind: z.literal('draw'), reason: z.literal('agreed').optional() }).strict(),
 ]);
 export type HeadToHeadOutcome = z.infer<typeof HeadToHeadOutcomeSchema>;
 /**
@@ -88,6 +89,8 @@ export const HeadToHeadViewSchema = z.object({
   game: HeadToHeadKeySchema, seat: Seat.nullable(), turn: z.union([Seat, z.literal('both')]).nullable(), outcome: HeadToHeadOutcomeSchema.nullable(),
   // Once the game is over: the whole game, to play back.
   replay: HeadToHeadReplaySchema.nullable(),
+  // Chess: the seat that offers a draw, until the other answers or either moves.
+  drawOffer: Seat.optional(),
   board: z.discriminatedUnion('game', [
     PoolBoardSchema,
     CreatureFrame.extend({ game: z.literal('creature-duel'), moves: z.array(CreatureMove).max(3), guards: z.tuple([z.boolean(), z.boolean()]) }).strict(),
@@ -101,6 +104,11 @@ export const HeadToHeadViewSchema = z.object({
   ]),
 }).strict();
 export type HeadToHeadView = z.infer<typeof HeadToHeadViewSchema>;
+/** The games where a player may offer a draw. */
+export const DRAW_OFFER_GAMES: readonly HeadToHeadKey[] = ['chess'];
+/** Offering a draw, or answering the other player's offer. */
+export const DrawAnswerSchema = z.enum(['offer', 'accept', 'decline']);
+export type DrawAnswer = z.infer<typeof DrawAnswerSchema>;
 
 // Challenges on the phones: one player challenges another in the same room to a
 // head-to-head game, optionally for a stake in chips (each puts it in; the winner
@@ -114,6 +122,10 @@ export const NewChallengeSchema = z.object({
   stake: z.number().int().min(0).max(MAX_CHALLENGE_STAKE), settings: z.record(z.string(), z.json()).optional(),
 }).strict();
 export const ChallengeMoveSchema = z.object({ move: HeadToHeadMoveSchema }).strict();
+/** Offering a draw in a challenge, or answering the other player's offer. */
+export const ChallengeDrawSchema = z.strictObject({ answer: DrawAnswerSchema });
+/** The same game again after a finished one: same game, settings and stake, the one who asks now challenges. */
+export const ChallengeRematchSchema = z.strictObject({ challengeId: z.uuid() });
 export const BrickChallengeClearSchema = z.strictObject({ brickTrace: BrickTraceSchema });
 const BrickChallengeTime = z.number().int().positive().nullable();
 export const BrickChallengeViewSchema = z.strictObject({

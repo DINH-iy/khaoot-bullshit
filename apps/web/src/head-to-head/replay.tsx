@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { HeadToHeadReplay } from '@party/contracts';
 import { paintPool, POOL_CANVAS_HEIGHT, POOL_CANVAS_WIDTH } from './eight-ball/table.js';
 import { CREATURE_NAMES } from './creature-board.js';
 import { sharpContext } from '../presentation/sharp-canvas.js';
+import { Icon } from '../presentation/icons.js';
 import { h } from './h2h-words.js';
 import { PIECES, RPS_ICONS, squaresOf } from './pieces.js';
 
@@ -69,7 +70,12 @@ function draw(ctx: CanvasRenderingContext2D, replay: HeadToHeadReplay, index: nu
 /** The first video format this browser can record, or null (then there is no save button). */
 const videoType = () => typeof MediaRecorder === 'undefined' ? null : ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(type => MediaRecorder.isTypeSupported(type)) ?? null;
 
-export function Replay({ replay, names, result }: { replay: HeadToHeadReplay; names: [string, string]; result: string }) {
+/**
+ * The replay on a card (board H2H_result): the game played back on a canvas, play, the progress and the move count.
+ * `children` gets the save action (null when this browser cannot record a video) to put where the screen wants it.
+ */
+export function Replay({ replay, names, result, children }: { replay: HeadToHeadReplay; names: [string, string]; result: string;
+  children?: (save: { run: () => void; busy: boolean } | null) => ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null); const total = frameCount(replay);
   const [index, setIndex] = useState(total - 1); const [playing, setPlaying] = useState(false); const [saving, setSaving] = useState(''); const type = videoType();
   useEffect(() => { const ctx = canvas.current ? sharpContext(canvas.current, SIZE, SIZE + 40) : null; if (ctx) draw(ctx, replay, index, names, result); }, [replay, index, names, result]);
@@ -94,13 +100,17 @@ export function Replay({ replay, names, result }: { replay: HeadToHeadReplay; na
     setIndex(0); setPlaying(true); recorder.start();
     setTimeout(() => { recorder.stop(); }, total * FRAME_MS + 600);
   };
-  return <div className="h2h-replay">
-    <canvas ref={canvas} width={SIZE} height={SIZE + 40} role="img" aria-label={h('replayLabel', { move: index + 1, total, result })} />
-    <div className="actions">
-      <button type="button" className="small-button" disabled={playing} onClick={play}>▶ {h('replay')}</button>
-      {type && <button type="button" className="small-button" disabled={playing} onClick={save}>{h('saveVideo')}</button>}
+  return <>
+    <div className="h2h-replay">
+      <canvas ref={canvas} width={SIZE} height={SIZE + 40} role="img" aria-label={h('replayLabel', { move: index + 1, total, result })} />
+      <div className="h2h-replay-bar">
+        <button type="button" className="h2h-replay-play" disabled={playing} aria-label={h('replay')} onClick={play}><Icon name="play" size={18} /></button>
+        <span className="h2h-replay-track" aria-hidden="true"><span style={{ width: `${total > 1 ? index / (total - 1) * 100 : 100}%` }} /></span>
+        <span className="h2h-replay-count">{h('replayCount', { move: index + 1, total })}</span>
+      </div>
     </div>
     {saving && <p className="hint" role="status">{saving}</p>}
-    <p className="hint">{h('replayGone')}</p>
-  </div>;
+    <p className="h2h-replay-gone">{h('replayGone')}</p>
+    {children?.(type ? { run: save, busy: playing } : null)}
+  </>;
 }

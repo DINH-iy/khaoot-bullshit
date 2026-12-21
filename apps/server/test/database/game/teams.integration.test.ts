@@ -413,19 +413,26 @@ describe('team rounds', () => {
     await close(f, solo);
     expect((await prisma.scoreEntry.findMany({ where: { stageRunId: solo } })).map(entry => [entry.recipientPlayerId, entry.recipientTeamId])).toEqual([[f.players[0]!.id, null]]);
 
-    // Team challenges are judged per team, once, with a decision recorded for every member.
+    // Team challenges are judged per team, with a decision recorded for every member; changeable until the reveal (page 40).
     const challenge = (await hostCommand(f, 'stage.advance', { stageRunId: solo })).stageRunId!;
     await hostCommand(f, 'stage.close', { stageRunId: challenge });
     const [red, blue] = (await hostView(f)).stage!.teams!.teams;
     await expect(hostCommand(f, 'stage.judge', { stageRunId: challenge, playerId: f.players[0]!.id, amountMilli: '1000' })).rejects.toMatchObject({ code: 'INVALID_STATE' });
     await hostCommand(f, 'stage.judgeTeam', { stageRunId: challenge, teamId: red!.teamId, amountMilli: '20000' });
     await hostCommand(f, 'stage.judgeTeam', { stageRunId: challenge, teamId: blue!.teamId, amountMilli: '0' });
-    await expect(hostCommand(f, 'stage.judgeTeam', { stageRunId: challenge, teamId: red!.teamId, amountMilli: '5000' })).rejects.toMatchObject({ code: 'ALREADY_JUDGED' });
     expect(await prisma.stageJudgment.count({ where: { stageRunId: challenge } })).toBe(5);
     expect((await hostView(f)).stage!.challenge!.judgedTeamIds.sort()).toEqual([red!.teamId, blue!.teamId].sort());
     const entries = await prisma.scoreEntry.findMany({ where: { stageRunId: challenge } });
     expect(entries.filter(entry => entry.recipientTeamId).map(entry => entry.amountMilli)).toEqual([20000n]);
     expect(entries.filter(entry => entry.recipientPlayerId).map(entry => entry.recipientPlayerId).sort()).toEqual([...red!.memberIds].sort());
+    // Red judged again: its 20 taken back (team and members), 5 given; a new row per member names the one it replaces.
+    await hostCommand(f, 'stage.judgeTeam', { stageRunId: challenge, teamId: red!.teamId, amountMilli: '5000' });
+    expect(await prisma.stageJudgment.count({ where: { stageRunId: challenge } })).toBe(5 + red!.memberIds.length);
+    const sum = async (where: object) => (await prisma.scoreEntry.aggregate({ where: { stageRunId: challenge, ...where }, _sum: { amountMilli: true } }))._sum.amountMilli;
+    expect(await sum({ recipientTeamId: red!.teamId })).toBe(5000n);
+    for (const id of red!.memberIds) expect(await sum({ recipientPlayerId: id })).toBe(5000n);
+    await hostCommand(f, 'stage.reveal', { stageRunId: challenge });
+    await expect(hostCommand(f, 'stage.judgeTeam', { stageRunId: challenge, teamId: red!.teamId, amountMilli: '1000' })).rejects.toMatchObject({ code: 'ALREADY_JUDGED' });
   });
 
   it.each([

@@ -297,6 +297,8 @@ export const PublicMinigameSchema = z.object({
   tiebreak: z.literal('faster').optional(),
   // Points by closeness instead of by place (said under "how to play").
   scoring: MinigameScoringSchema.optional(),
+  // A team round: how the members' results make the team's (boards MgTvTeamPlay, MgPhoneTeam: “Team score = the average…”).
+  teamResult: z.enum(['best', 'average', 'total']).optional(),
   // Points by place (1st, 2nd, 3rd…, in thousandths) for the intro's chip (game kit); absent for games scored otherwise.
   placesMilli: z.array(z.string().regex(/^\d{1,15}$/)).max(12).optional(),
   angleTarget: AngleSchema.optional(),
