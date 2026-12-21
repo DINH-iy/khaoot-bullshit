@@ -162,6 +162,25 @@ Reasons used below:
 | Look builder › Photo | A sample photo | The character, until there is a photo | No data. |
 | Look builder on a laptop | — | A 440-wide column over the room | The board is phone only. |
 
+## 09 Patch notes · 10 Feedback (9.5)
+
+Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %, PatchDesktopHost 66 %, PatchPhone 27 %, PatchEmpty 11 %; commit notes replaced by an empty list, last visit 27 Nov). The high numbers are the content: the boards show shortened notes and a plain grey page; the app shows the real notes over the join screen. Feedback was checked by eye on the join screen (laptop and phone): its boards are drawn over a host room.
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Patch notes, notes | Short sample sentences | The real notes, in full (Sunday 29 November has 10) | The notes are what changed; they are not shortened for the page. |
+| Patch notes, parts | Every note has one | Written before the note (“Host: …”, by hand for every note so far), or else guessed from its words; “All: …” for a note about no one part (shown under All, without a badge) | Owner's choice (21 Dec 2026): both. |
+| Patch notes, first visit | “2 new days since your last visit” | “Every change, newest first”, nothing marked New; after that “N new days…” or “Nothing new since your last visit” | App behaviour: the last visit is kept in this browser; a first visit has nothing to compare with. |
+| Patch notes, Players badge | Not drawn | Green | The board draws Editor, Host and Games only. |
+| Feedback, button | Bottom left on every screen | The same, but hidden where the screen already has Feedback: the owner bar, the editor, a phone in a room (its menu) and the host's phone; never on the shared screen | Kept: those screens have their own way in, and the button would cover a round's answers or the room would see it. |
+| Feedback, About | One thing with Change | Up to five, each with **Change** and a red ✕, then **Point at another thing** | Owner's choice (21 Dec 2026). |
+| Feedback, name | No name field; “No names or answers are sent” | An optional **Your name** (remembered on this device); the thank-you says “No answers are sent” | Owner's choice (21 Dec 2026): the admin list shows who sent a report. |
+| Feedback, Change | Purple text | A small ghost button in the same purple | DESIGN.md: no text links as buttons. |
+| Feedback, sent | Check, thanks, Send another / Done | The same, with the report's id under the text | Kept: testers quote it when they ask about a report. |
+| Feedback, footer | “Goes to the organiser” | The same; hovering it says what is sent with a report | Kept from the earlier form's note, shortened. |
+| Feedback, picker | A ring and a dark label | The same; on a phone no label (a finger covers it) | DESIGN.md §8. |
+| Join screen phone | No board | The round button sits above the foot links (Host a game · Arcade · What's new) | It would cover *Host a game*. |
+
 ## 11 Loading & errors
 
 | Where | The board | The app | Why |
@@ -496,6 +515,55 @@ Compared with `scripts/design/manifests/m31.json` (Adm_people, Adm_person, Adm_p
 | Roles | Game maker, Host, Player only | Also the built-in **Editor** and **Viewer** (cannot be deleted) | App behaviour: every server starts with these two. |
 | New key dialog | No QR | A 72 px QR code with “or scan this on their phone” | Owner's choice (20 Dec 2026): scanning is the quickest way to sign a phone in. |
 | Phone | No board | Tiles 2 × 2; the list keeps name and last seen; the person page stacks Account over Stats; groups list over members (2 columns); role cards one per row; leaderboard titles 2 × 2 with the table scrolling sideways | DESIGN.md §8 (compact phone screens). |
+
+## 32 Content: feedback, chips & packs, join screen, minigame covers (9.3)
+
+Compared with `scripts/design/manifests/m31.json` (Adm_feedback 8.3 %, Adm_packs 7.8 %, Adm_join 24 %, Adm_covers 36 %) on the check copy filled by `npm run design:check -- content`. Adm_join's difference is mostly the phone (below); Adm_covers' is the cover drawings' own pixels and a few pixels of grid (the drawn covers are step 1.5's).
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Feedback, filter | Open shows every report | **Open** hides Done and Won’t do; **Done** and **Everything** next to it; a second filter All · Problems · Ideas (minigame ideas count as ideas) | Owner's choice (20 Dec 2026): the board's look with today's statuses kept. |
+| Feedback, list meta | “Mila · iPhone 14 · …” | The phone (“iPhone”, “Android”) or, on a computer, the browser (“Chrome”), from its browser line; no model | No data: browsers do not say the model. |
+| Feedback, attachment | “screenshot.png · View attachment” | “Picture · View attachment” (or Video) | No data: the file's name is not kept. |
+| Feedback, detail | Status, device log, Copy, Delete | The same, then the report's kind (a dropdown), what the reporter pointed at, your note and the report's id | Owner's choice (20 Dec 2026): kept from the earlier list, under the board's rows. |
+| Feedback, bulk | Not drawn | Quiet **Copy N as text** and **Mark N as done** by the filters (marking asks first) | Owner's choice (20 Dec 2026): kept from the earlier list. |
+| Feedback, device log | “Open the 2 min before” | The same when the phone sent its last two minutes with the report; otherwise “None sent” | App behaviour: reports sent before 20 Dec, and from phones that could not send it, have none. |
+| Chips & packs, amounts | Start with · Per round played · Daily bonus | Start with · Per round played, then **More amounts** (per point, 1st / 2nd / 3rd place, minigame won, arcade win) and **Save amounts** (only after a change) | Owner's choice (20 Dec 2026): the server has no daily bonus; the other six amounts stay. |
+| Chips & packs, cards per pack | Editable | Shown, not editable (4) | App behaviour: every pack holds 4 cards. |
+| Chips & packs, chance | A chance per card | Worked out: the rarity's chance shared by that rarity's cards, read-only; the rarity chances, sale, god packs and removing a set are in **Set settings** | Owner's choice (20 Dec 2026): the server draws by rarity. |
+| Join screen, logo | A drawn party popper | The emoji 🎉 (or the owner's picture) | Owner's choice (20 Dec 2026): an emoji or a picture. |
+| Join screen, form | Picture, logo, line, Save | The same, then **More style options** (the editor's full style controls, in a second card); **Save** only after a change; **Remove** is the red button | Owner's choice (20 Dec 2026); DESIGN.md (remove buttons are red, no text links). |
+| Join screen, preview | A plain phone, caption only | The shared phone frame with the **Phone model** picker (iPhone 14 by default, taller than the board's) | AGENTS.md: every phone preview has the model picker. |
+| Join screen, preview | White Join button | The look's own accent | The preview shows the saved look; the board's is a mock. |
+| Join screen, picture | Shown as is | A thin veil of the look's own background colour over it (35 %) | DESIGN.md (contrast): the look's grey texts stay readable on a bright picture. |
+| Covers, Use default cover | Plain text | A ghost button | DESIGN.md: no text links as buttons. It is not red: the picture stays in the media library. |
+| Covers, focus | Not drawn | Dragging the big picture (or the arrow keys) moves what stays in view; a hint shows on hover | FEATURES.md (“drag to pick what stays in view”). |
+| Phone | No board | Feedback: the list, a report opens over it with **All reports** back; Chips & packs: sets over cards; Join screen: the form over the phone; Covers: the chosen cover's panel over the covers (two a row), choosing one scrolls up to it | DESIGN.md §8 (compact phone screens). |
+
+## 33 System: live rooms, health, device logs, storage, action log (9.4)
+
+Compared with `scripts/design/manifests/m31.json` (Adm_rooms 5.2 %, Adm_health 4.5 %, Adm_logs 6.8 %, Adm_storage 5.8 %, Adm_actions 6.9 %, Adm_roomsDark 5.0 %). These pages show live server state, so the comparison uses fixed replies in `scripts/design/manifests/fixtures/system-*.json` and a stopped clock (`clock:` in the manifest). The rest of the difference is the sidebar's real counts (§31–33).
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Live rooms, tabs | *Live* lists games, rehearsals and arcade rounds | *Live* lists games only (the sidebar's count); *Practice* holds rehearsals and the tryout; *Arcade*; *Everything* lists all. The comparison opens *Everything* | App behaviour: *Live* matches the sidebar's “3”, which counts games only (9.1). |
+| Live rooms, second line | “Music Mayhem · question 4 of 8” | “Round 4” | No data: the list does not read each game's scenes. The other lines are the board's (“Lobby · waiting to start”, “Paused by the host”, “Arcade · Tap race”, “Test bench · 3 phones”). |
+| Live rooms, Host | A name on every row | “You” for your own games; the editor's name on their practice room; “Name (leader)” for an arcade round | No data: you host every game, and people have no host name of their own. |
+| Live rooms, Open as host | On every row | Only on your own games | App behaviour: the server lets you enter only your own rooms as host (security). |
+| Live rooms, Close room… | Red text | A red ghost button that asks first (“Close room KX7-Q2M?”) | DESIGN.md: no text links; remove buttons are red. |
+| Health, cards | Six cards | The same six, and a card opens its numbers below the cards, with *View live rooms*, *Retry failed updates*, *Clear old updates* (asks first, red) or *Open device logs*, *Mark as reviewed* | App behaviour: the numbers and the fixes from before 9.4 stay (owner, 21 Dec 2026: measure the board's numbers). |
+| Health, Rooms and updates | “room updates waiting to be cleared” | “room updates not sent yet”: updates to connected rooms, to retry and old ones of finished rooms together | App behaviour: one number for all three; the card says which in its numbers. |
+| Health, the machine | No card | Free disk, memory and processor load are in *Server*'s numbers, and count for its verdict | App behaviour: a full disk on the Pi must still show. |
+| Device logs, lines | One line per event | One line per log (a device's report, or a server error), with its level, who, room and what; a line opens the log underneath | Owner's choice (21 Dec 2026). |
+| Device logs, level | ERROR, WARN, INFO | ERROR: a server error or a device's problem; WARN: sent with feedback, or with reconnects (its line says how many); INFO: a finished game | App behaviour: what a log says about itself. |
+| Device logs, Who | “Mila · iPhone”, “TV · Chrome” | The same, from the seat's name and the browser line; “Host”, “TV” or “Server” when there is no player | Same words as the feedback list (9.3). |
+| Device logs, colours | #DC2626, #D97706 | #C81E1E and #A14A07 (light) | DESIGN.md (contrast): 4.5 : 1 also on an opened line's grey. |
+| Storage, total | “used on this server” | The same, and “· 41 GB free of 64 GB on the disk” when the server can read it | App behaviour: the free disk was on this page before 9.4. The comparison's fixture has none. |
+| Storage, Clean up | “Old room updates, finished practice rooms and unused uploads older than 30 days. 410 MB can go.” | “Files of rooms that ended over N days ago, unused uploads and old room updates of finished rooms. 410 MB can go.” and that it also runs every 10 minutes; what it removed shows after | Owner's choice (21 Dec 2026): files and old updates, practice rooms stay (their scores are history). |
+| Action log, tag | Health reviews tagged Content | Health and Storage lines tagged System (only under *Everything*) | App behaviour: the board's own “Ran the clean-up … System”. |
+| Action log, who | A name for every line | “You” for the owner | No data: the owner has no person name. |
+| Action log, search | None | None (the old page's search is gone) | The board. |
+| Phone | No board | Tables become stacked lines; Health one card a row, the verdict's button under it; Clean up's button full width; buttons 44 high | DESIGN.md §8 (compact phone screens), tokens (`--ui-control-phone`). |
 
 ## 37 Steps before and after a scene
 

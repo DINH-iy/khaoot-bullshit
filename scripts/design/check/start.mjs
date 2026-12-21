@@ -24,7 +24,7 @@ const stop = async () => {
   for (const kid of kids) kid.kill('SIGTERM');
   await new Promise(done => setTimeout(done, 800));
   await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`).catch(() => {}); await admin.end();
-  await rm(media, { recursive: true, force: true }); await rm(join(work, 'check.pid'), { force: true });
+  await rm(media, { recursive: true, force: true }); await rm(join(work, 'check.pid'), { force: true }); await rm(join(work, 'check.db'), { force: true });
   process.exit(0);
 };
 process.on('SIGTERM', stop); process.on('SIGINT', stop);
@@ -33,4 +33,6 @@ if (migrated.status !== 0) { console.error('migrate failed'); await stop(); }
 kids.push(spawn(process.execPath, ['--import', 'tsx', '--watch', 'src/index.ts'], { cwd: join(root, 'apps/server'), env, stdio: 'inherit' }));
 kids.push(spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), '--config', join(import.meta.dirname, 'vite.config.mjs')], { cwd: join(root, 'apps/web'), env, stdio: 'inherit' }));
 await writeFile(join(work, 'check.pid'), String(process.pid));
+// Which database this run uses: a copy that failed to start can leave another design_check_* database behind.
+await writeFile(join(work, 'check.db'), name);
 console.log('check copy starting: server 3003, web 5175. Next: npm run design:check -- setup');

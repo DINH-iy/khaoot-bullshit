@@ -1,0 +1,6 @@
+[
+ {"board": "PatchDesktop", "on": "page", "path": "/", "pre": ["fixture:**/patch-notes/commits.json|empty-list.json"], "do": ["eval:localStorage.setItem('party:patch-notes-seen', '2026-11-27')", "click:What’s new", "wait:500"]},
+ {"board": "PatchDesktopHost", "on": "page", "path": "/", "pre": ["fixture:**/patch-notes/commits.json|empty-list.json"], "do": ["eval:localStorage.setItem('party:patch-notes-seen', '2026-11-27')", "click:What’s new", "wait:300", "click:Host", "wait:400"]},
+ {"board": "PatchPhone", "on": "page", "path": "/", "pre": ["fixture:**/patch-notes/commits.json|empty-list.json"], "do": ["eval:localStorage.setItem('party:patch-notes-seen', '2026-11-27')", "click:What’s new", "wait:600"]},
+ {"board": "PatchEmpty", "on": "page", "path": "/", "pre": ["fixture:**/patch-notes/commits.json|empty-list.json"], "do": ["eval:localStorage.setItem('party:patch-notes-seen', '2026-11-27')", "click:What’s new", "wait:400", "css:.patch-notes-dialog[open] .pn-search input", "type:karaoke", "wait:300"]}
+]

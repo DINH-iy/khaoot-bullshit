@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ROOM_CODE_LENGTH } from '@party/contracts';
+import { ROOM_CODE_LENGTH, type SiteLook } from '@party/contracts';
 import { roomApi } from './api.js';
 import { Icon } from '../presentation/icons.js';
 import { CodeBoxes } from './code-boxes.js';
@@ -33,9 +33,10 @@ function roomLine(room: JoinRoomInfo) {
  * only asks for a name. A wrong code or a taken name is said under its own field. The rest (a personal key,
  * taking over your seat, hosting, the arcade, patch notes) sits quietly below.
  * The screen wears the site's look, or the room's look once the code is known: layout only, never colours.
+ * Before a room's look applies, the site's picture, logo and welcome line show (Admin → Join screen).
  */
 export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, onJoin, onReclaim, style, className, room, roomMissing, fromLink,
-  fieldProblems, onFieldEdited, person, linked, onForget, onKey, returnFocus, signup, makeAccount, setMakeAccount, expected, onPicked }: {
+  fieldProblems, onFieldEdited, person, linked, onForget, onKey, returnFocus, signup, makeAccount, setMakeAccount, expected, onPicked, site }: {
   roomCode: string; setRoomCode: (value: string) => void; name: string; setName: (value: string) => void; busy: boolean; error: string; onJoin: () => void; onReclaim: () => void;
   style: React.CSSProperties; className: string;
   // The room the code belongs to (null while unknown), whether no open room has it, and whether it came from a QR link.
@@ -48,6 +49,8 @@ export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, 
   returnFocus: 'key' | 'seat' | null;
   // People in the room: whether a guest may make an account here, and the people the host added (pick your name).
   signup: boolean; makeAccount: boolean; setMakeAccount: (value: boolean) => void; expected: { id: string; name: string }[]; onPicked: (name: string) => void;
+  // The site's picture, logo and welcome line: only while no room's look applies.
+  site?: SiteLook | undefined;
 }) {
   const t = useText(); const language = useLanguage();
   const access = useHostAccess({ enabled: person !== undefined, identity: person ?? null, refreshOnFocus: true });
@@ -84,7 +87,7 @@ export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, 
   const line = room && codeComplete ? roomLine(room) : null; const started = Boolean(room?.started);
   // A game that wrote its own join heading keeps it, also from a QR code; otherwise the scanned room is named.
   const ownTitle = t('join.title') !== standardText('join.title', language);
-  const heading = asking ? r('almostIn') : scanned && !ownTitle ? r('joiningRoom', { title: room.title }) : t('join.title');
+  const heading = asking ? r('almostIn') : scanned && !ownTitle ? r('joiningRoom', { title: room.title }) : site?.welcome ?? t('join.title');
   const intro = asking ? r('askingIntro', { name: asking }) : scanned ? r('fromQr') : r('joinIntro');
   // The same three links: in the top bar on a laptop, at the bottom of a phone (only one of the two shows).
   const links = (place: 'top' | 'foot') => {
@@ -93,7 +96,8 @@ export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, 
     const news = <PatchNotesButton key="news" label={r('whatsNew')} className="join-news" />;
     return place === 'top' ? [news, arcade, host] : [host, arcade, news];
   };
-  return <main className={`room room-join join-page${asking ? ' join-asking' : ''} ${className}`} style={style}>
+  const backdrop = site?.backgroundId ? { ...style, ...siteBackground(site.backgroundId) } : style;
+  return <main className={`room room-join join-page${asking ? ' join-asking' : ''}${backdrop !== style ? ' join-backdrop' : ''} ${className}`} style={backdrop}>
     <header className="join-top">
       <p className="join-brand"><span className="join-brand-mark" aria-hidden="true">p.</span>Party</p>
       <nav className="join-top-links" aria-label={r('moreOptions')}>{links('top')}</nav>
@@ -106,6 +110,7 @@ export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, 
         <span className="join-person-text"><strong>{r('playingAs', { name: person.name })}</strong><small>{r('comesAlong')}</small></span>
         <button type="button" className="join-text-button" onClick={onForget}>{r('notYou', { name: person.name })}</button>
       </div>}
+      {!asking && <SiteLogo site={site} />}
       <div className="join-head">
         <h1 id="join-heading">{heading}</h1>
         <p className="join-intro">{intro}</p>
@@ -147,4 +152,18 @@ export function JoinScreen({ roomCode, setRoomCode, name, setName, busy, error, 
     </section>
     {!asking && <nav className="join-foot" aria-label={r('moreOptions')}>{links('foot')}</nav>}
   </main>;
+}
+
+/**
+ * The site's background picture, under a thin veil of the look's own background colour so its muted texts stay
+ * readable on a bright picture (a light look gets a light veil).
+ */
+export const siteBackground = (id: string): React.CSSProperties => ({
+  backgroundImage: `linear-gradient(color-mix(in srgb, var(--r-bg2) 35%, transparent), color-mix(in srgb, var(--r-bg2) 35%, transparent)), url(/api/media/${id})`,
+  backgroundSize: 'cover', backgroundPosition: 'center' });
+
+/** The site's logo above the heading (Admin → Join screen): its picture, or else its emoji; nothing when neither is set. */
+export function SiteLogo({ site }: { site: SiteLook | undefined }) {
+  if (site?.logoId) return <img className="join-logo" src={`/api/media/${site.logoId}`} alt="" />;
+  return site?.logoEmoji ? <span className="join-logo emoji" aria-hidden="true">{site.logoEmoji}</span> : null;
 }

@@ -14,11 +14,15 @@ const LIST_LIMIT = 500;
 const MAX_ATTACHMENTS = 80;
 const attachmentMetadata = { attachment: { select: { contentType: true } } } as const;
 
-const toItem = (row: FeedbackRow & { attachment: { contentType: string } | null }): FeedbackItem => ({
+const toItem = (row: FeedbackRow & { attachment: { contentType: string } | null }, logs: ReadonlySet<string> = new Set()): FeedbackItem => ({
   id: row.id, kind: row.kind.toLowerCase() as FeedbackItem['kind'], status: row.status.toLowerCase() as FeedbackItem['status'],
   title: row.title, details: row.details, reporterName: row.reporterName, context: row.context as FeedbackItem['context'],
   ownerNote: row.ownerNote, attachmentType: row.attachment ? FeedbackAttachmentTypeSchema.parse(row.attachment.contentType) : null, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
+  hasLog: logs.has(row.id),
 });
+/** Which of these reports came with a device log (stored under the report's own id). */
+const withLogs = async (client: PrismaClient, ids: string[]) =>
+  new Set((await client.deviceLog.findMany({ where: { id: { in: ids }, reason: 'feedback' }, select: { id: true } })).map(row => row.id));
 const upper = <T extends string>(value: T) => value.toUpperCase() as Uppercase<T>;
 
 export function registerFeedbackRoutes(app: FastifyInstance, client: PrismaClient, config: Config, owner: OwnerAccess) {
@@ -78,7 +82,8 @@ export function registerFeedbackRoutes(app: FastifyInstance, client: PrismaClien
     try {
       owner.requireOwner(request);
       const rows = await client.feedbackItem.findMany({ orderBy: { createdAt: 'desc' }, take: LIST_LIMIT, include: attachmentMetadata });
-      return { ok: true, data: FeedbackListSchema.parse({ items: rows.map(toItem) }) };
+      const logs = await withLogs(client, rows.map(row => row.id));
+      return { ok: true, data: FeedbackListSchema.parse({ items: rows.map(row => toItem(row, logs)) }) };
     } catch (error) { return owner.fail(reply, error); }
   });
   app.put('/api/host/feedback/:id', async (request, reply) => {
@@ -90,7 +95,7 @@ export function registerFeedbackRoutes(app: FastifyInstance, client: PrismaClien
         ...(kind ? { kind: upper(kind) } : {}), ...(status ? { status: upper(status) } : {}), ...(ownerNote !== undefined ? { ownerNote: ownerNote || null } : {}),
       } });
       roomAssert(changed.count === 1, 'NOT_FOUND');
-      return { ok: true, data: toItem(await client.feedbackItem.findUniqueOrThrow({ where: { id }, include: attachmentMetadata })) };
+      return { ok: true, data: toItem(await client.feedbackItem.findUniqueOrThrow({ where: { id }, include: attachmentMetadata }), await withLogs(client, [id])) };
     } catch (error) { return owner.fail(reply, error); }
   });
   // Everything the owner's filters show becomes Done in one statement; ids that are gone or already done are skipped.

@@ -1,11 +1,9 @@
 // Fills the check copy with the people board Adm_people shows: names, roles, Simple editor, phones and when each was last seen.
 import { chromium } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
-import pg from 'pg';
-import { loadLocalEnvironment, testDatabaseUrl } from '../../database/environment.mjs';
 import { base, headers, statePath } from './paths.mjs';
+import { checkDatabase } from './db.mjs';
 
-loadLocalEnvironment();
 const browser = await chromium.launch(); const page = await (await browser.newContext({ storageState: statePath })).newPage();
 const call = async (path, data) => (await (data === undefined ? page.request.get(base + path, { headers }) : page.request.post(base + path, { headers, data }))).json();
 const roles = (await call('/api/host/roles')).data.roles;
@@ -17,10 +15,7 @@ const people = [['Mila', maker, false, 3, 60_000], ['Noor', maker, false, 2, 2 *
   ['Sam', host, false, 1, 120_000], ['Eva', null, false, 1, 8 * DAY], ['Tom', null, false, 0, 15 * DAY], ['Daan', host, true, 1, 40 * DAY], ['Lisa', null, false, 0, 45 * DAY], ['Ahmed', maker, false, 1, 70 * DAY]];
 for (let index = 0; index < 32; index++) people.push([`Guest ${index + 1}`, null, false, index % 3 === 0 ? 1 : 0, index % 3 === 0 ? (80 + index) * DAY : 0]);
 const listed = (await call('/api/host/people?search=')).data?.people ?? [];
-const admin = new pg.Client({ connectionString: testDatabaseUrl(process.env.TEST_DATABASE_URL) }); await admin.connect();
-const name = (await admin.query(`SELECT datname FROM pg_database WHERE datname LIKE 'design_check_%' ORDER BY oid DESC LIMIT 1`)).rows[0]?.datname; await admin.end();
-const target = new URL(testDatabaseUrl(process.env.TEST_DATABASE_URL)); target.pathname = `/${name}`;
-const db = new pg.Client({ connectionString: target.toString() }); await db.connect();
+const db = await checkDatabase();
 for (const [person, roleId, simpleEditor, phones, ago] of people) {
   if (listed.some(found => found.name === person)) continue;
   const made = await call('/api/host/people', { name: person, roleId, simpleEditor });

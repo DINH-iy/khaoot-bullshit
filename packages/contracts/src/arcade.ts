@@ -14,6 +14,16 @@ import { GraphLibraryEntrySchema, GraphLibraryIdSchema } from './minigames/draw-
 const MinigameKeySchema = z.enum(MINIGAME_KEYS as [MinigameKey, ...MinigameKey[]]);
 export type ArcadeGame = MinigameKey | HeadToHeadKey;
 export const ArcadeGameSchema = z.enum([...HEAD_TO_HEAD_KEYS, ...MINIGAME_KEYS] as const);
+/**
+ * The owner's picture as a game's cover (Admin › Minigames, board Adm_covers): a media library picture and the point
+ * that stays in view when it is cut to 16:10 (0–100 % across and down). A game without one keeps its drawn cover.
+ */
+export const MinigameCoverSchema = z.object({ mediaId: z.uuid(), x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).strict();
+export type MinigameCover = z.infer<typeof MinigameCoverSchema>;
+export const MinigameCoversSchema = z.partialRecord(ArcadeGameSchema, MinigameCoverSchema);
+export type MinigameCovers = z.infer<typeof MinigameCoversSchema>;
+/** Setting one game's cover; null goes back to the drawn one. */
+export const SetMinigameCoverSchema = z.object({ game: ArcadeGameSchema, cover: MinigameCoverSchema.nullable() }).strict();
 export const isArcadeGame = (value: unknown): value is ArcadeGame => typeof value === 'string' && (isMinigameKey(value) || isHeadToHeadKey(value));
 export const ARCADE_PASSWORD_MIN = 4;
 export const ARCADE_PASSWORD_MAX = 64;

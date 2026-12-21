@@ -23,5 +23,10 @@ export function seenWords(iso: string | null, now = new Date()): Seen {
   if (days < 60) return { key: 'seenLastMonth', online: false };
   return { key: 'seenMonthsAgo', vars: { count: Math.floor(days / 30) }, online: false };
 }
+/** When something happened, in the same words (a feedback report: “today 21:14”, “yesterday”…; never “online”). */
+export function whenWords(iso: string, now = new Date()): Seen {
+  const seen = seenWords(iso, now);
+  return seen.online ? { key: 'seenToday', vars: { time: clock.format(new Date(iso)) }, online: false } : seen;
+}
 /** The whole moment, for a tooltip. */
 export const fullMoment = (iso: string) => full.format(new Date(iso));

@@ -1,0 +1,45 @@
+/* Admin › Minigames (covers-page.tsx, board Adm_covers): the covers in four columns, the chosen one's panel on the right (380 wide). */
+.cv-page { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.cv-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cv-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cv-where { margin: 0; font-size: .8125rem; color: var(--ui-muted); }
+.cv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.admin-page button.cv-tile { display: flex; flex-direction: column; gap: 8px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 6px 6px 8px; border: 0; border-radius: 10px;
+  background: var(--ui-panel); box-shadow: 0 0 0 1px var(--ui-border); color: var(--ui-text); text-align: left; cursor: pointer; transition: box-shadow 150ms ease-out; }
+.admin-page button.cv-tile:hover { box-shadow: 0 0 0 1px var(--ui-border-strong, var(--ui-muted)); }
+.admin-page button.cv-tile.on { box-shadow: 0 0 0 2px var(--ui-accent); }
+.cv-tile .game-cover { width: 100%; border-radius: 6px; }
+.cv-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; padding: 0 2px; }
+.cv-tile-name { font-size: .875rem; font-weight: 600; }
+.cv-own, .cv-badge { flex: none; padding: 2px 7px; border-radius: 6px; background: var(--ui-accent-soft, #ede9fe); color: var(--ui-accent); font-size: .6875rem; font-weight: 600; }
+.cv-badge:not(.own) { background: var(--ui-subtle, #f4f4f5); color: var(--ui-muted); }
+.cv-none { margin: 24px 0; }
+.ad-card.cv-detail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.cv-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cv-detail-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.cv-detail .cv-big { width: 100%; border-radius: 6px; }
+.cv-focus { position: relative; border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
+.cv-focus:active { cursor: grabbing; }
+.cv-focus:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.cv-focus-hint { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 6px; background: rgb(0 0 0 / .6);
+  color: #fff; font-size: .6875rem; font-weight: 600; opacity: 0; transition: opacity 150ms ease-out; pointer-events: none; }
+.cv-focus:is(:hover, :focus-visible) .cv-focus-hint { opacity: 1; }
+.cv-drop { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 62px; padding: 8px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--ui-border);
+  background: var(--ui-subtle, #f4f4f5); color: var(--ui-muted); font-size: .875rem; }
+.cv-drop.over { box-shadow: inset 0 0 0 2px var(--ui-accent); color: var(--ui-text); }
+.cv-drop .ui-button { color: var(--ui-accent); font-weight: 600; }
+.cv-hint { margin: -4px 0 0; font-size: .75rem; color: var(--ui-muted); line-height: 1.4; }
+.cv-detail h3.ad-lbl { margin: 0; }
+.cv-places { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.cv-places figure { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.cv-places figcaption { font-size: .75rem; color: var(--ui-muted); }
+.cv-small { width: 110px; border-radius: 4px; }
+.cv-chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; margin-top: 17px; padding: 0 12px 0 4px; border-radius: 999px; background: #1c1b28; color: #fff; font-size: .8125rem; font-weight: 600; }
+.cv-chip .cv-chip-cover { width: 40px; height: 25px; border-radius: 12px 6px 6px 12px; }
+.cv-buttons { display: flex; justify-content: space-between; gap: 10px; }
+@media (max-width: 1200px) { .cv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .cv-page { grid-template-columns: minmax(0, 1fr); }
+  .cv-page .cv-detail { position: static; order: -1; }
+  .cv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

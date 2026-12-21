@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { PickedElement } from '@party/contracts';
-import { describeElement, FEEDBACK_UI } from './describe-element.js';
+import { describeElement, elementWords, FEEDBACK_UI, screenName } from './describe-element.js';
+import { Icon } from '../presentation/icons.js';
+import { useTexts } from '../i18n/texts.js';
 
 const BLOCKED = ['pointerdown', 'mousedown', 'mouseup', 'touchend', 'click', 'dblclick', 'contextmenu', 'submit'] as const;
 /** A press that moved further than this was a scroll, not a pick. */
@@ -10,14 +12,16 @@ const ours = (target: EventTarget | null) => target instanceof Element && target
 /**
  * "Point at something": while active, the next click or tap picks the element
  * under it instead of using it. Listeners sit on window in the capture phase,
- * so the app never sees those clicks (no button presses, no drawing).
+ * so the app never sees those clicks (no button presses, no drawing). Boards FbPicking and FbPhonePicking: a dark
+ * bar (at the top on a laptop, at the bottom on a phone) and the thing under the pointer ringed, with its name.
  */
 export function ElementPicker({ onPick, onCancel }: { onPick: (element: PickedElement) => void; onCancel: () => void }) {
-  const [hover, setHover] = useState<{ rect: DOMRect; source: string | null }>();
+  const t = useTexts('feedback-panel');
+  const [hover, setHover] = useState<{ rect: DOMRect; words: string }>();
   useEffect(() => {
     const show = (target: EventTarget | null) => {
       if (!(target instanceof Element) || ours(target)) { setHover(undefined); return; }
-      setHover({ rect: target.getBoundingClientRect(), source: target.closest('[data-src]')?.getAttribute('data-src') ?? null });
+      setHover({ rect: target.getBoundingClientRect(), words: elementWords(describeElement(target), screenName()) });
     };
     const move = (event: PointerEvent) => show(document.elementFromPoint(event.clientX, event.clientY));
     const block = (event: Event) => { if (ours(event.target)) return; event.preventDefault(); event.stopImmediatePropagation(); };
@@ -69,11 +73,11 @@ export function ElementPicker({ onPick, onCancel }: { onPick: (element: PickedEl
   }, [onPick, onCancel]);
   return <>
     <div className="feedback-picker-bar" role="status" {...{ [FEEDBACK_UI]: '' }}>
-      <span>Tap or click the thing you mean</span>
-      <button type="button" onClick={onCancel}>Cancel</button>
+      <Icon name="pointer" size={16} /><span className="fbk-pick-wide">{t('pickWide')}</span><span className="fbk-pick-narrow">{t('pickNarrow')}</span>
+      <button type="button" onClick={onCancel}><span className="fbk-pick-wide">{t('pickCancelWide')}</span><span className="fbk-pick-narrow">{t('pickCancel')}</span></button>
     </div>
     {hover && <div className="feedback-picker-box" aria-hidden="true" style={{ left: hover.rect.left, top: hover.rect.top, width: hover.rect.width, height: hover.rect.height }}>
-      {hover.source && <span>{hover.source}</span>}
+      <span className={hover.rect.top < 40 ? 'below' : ''}>{hover.words}</span>
     </div>}
   </>;
 }

@@ -35,20 +35,23 @@ test('a phone sends its log by itself when the server fails, without what was ty
     if (process.env['ADMIN_SCREENSHOTS']) await owner.emulateMedia({ colorScheme: 'dark' });
     await owner.goto(`${baseURL}/?admin=logs`);
     await expect(owner.getByRole('heading', { name: 'Device logs', level: 1 })).toBeVisible();
-    await owner.getByRole('searchbox', { name: 'Search' }).fill('0f0f0f0f');
-    const item = owner.locator('.admin-item').first();
-    await expect(item).toContainText('GAME_UNAVAILABLE');
-    await item.getByRole('button', { name: 'Show' }).click();
+    await owner.getByRole('searchbox', { name: 'Person, room code or text' }).fill('0f0f0f0f');
+    const item = owner.getByRole('listitem').filter({ hasText: 'GAME_UNAVAILABLE' }).first();
+    // The board's line: time, level, who, room, what.
+    const line = item.getByRole('button', { name: /GAME_UNAVAILABLE/ });
+    await expect(line).toContainText('ERROR');
+    await line.click();
+    await expect(line).toHaveAttribute('aria-expanded', 'true');
     const timeline = item.getByRole('table', { name: /What happened on the device/ });
     await expect(timeline.getByRole('row').filter({ hasText: 'POST /api/rooms/join' }).first()).toHaveClass(/log-bad/);
     await expect(timeline).not.toContainText('Secret Sam');
     for (const width of [1320, 390]) {
       await owner.setViewportSize({ width, height: 960 });
-      for (const name of ['Refresh', 'Hide', 'Copy as text']) {
+      for (const name of ['Copy as text', 'Copy this log']) {
         const button = owner.getByRole('button', { name, exact: true }).first();
         await expect(button).toBeVisible();
-        expect((await button.boundingBox())!.height).toBe(44);
-        expect((await button.locator('svg').boundingBox())!.width).toBeLessThanOrEqual(16);
+        // 44 for a finger on a phone; on a laptop the board's 32 (Copy as text) and the small 28 (inside a log).
+        expect((await button.boundingBox())!.height).toBe(width < 600 ? 44 : name === 'Copy as text' ? 32 : 28);
       }
       expect(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (process.env['ADMIN_SCREENSHOTS']) await owner.screenshot({ path: join(process.env['ADMIN_SCREENSHOTS'], `device-logs-${width}.png`), fullPage: true });

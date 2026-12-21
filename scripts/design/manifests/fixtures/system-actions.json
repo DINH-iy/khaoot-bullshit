@@ -1,0 +1,95 @@
+{
+ "ok": true,
+ "data": {
+  "actions": [
+   {
+    "id": "00000000-0000-4000-8000-0000000010c8",
+    "at": "2026-12-21T20:20:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "person.simple_editor_on",
+    "subject": "Oma Riet"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010c9",
+    "at": "2026-12-21T20:02:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "person.role",
+    "subject": "Daan → Host"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010ca",
+    "at": "2026-12-21T19:41:00.000Z",
+    "actor": "Noor",
+    "byOwner": false,
+    "action": "game.published",
+    "subject": "Movie night"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010cb",
+    "at": "2026-12-21T19:15:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "room.closed",
+    "subject": "P3K-8VB"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010cc",
+    "at": "2026-12-21T18:58:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "person.new_key",
+    "subject": "Tom"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010cd",
+    "at": "2026-12-20T20:15:00.000Z",
+    "actor": "Joris",
+    "byOwner": false,
+    "action": "game.shared",
+    "subject": "Family quiz → Noor"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010ce",
+    "at": "2026-12-20T19:15:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "health.review-problems",
+    "subject": "3 marked done"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010cf",
+    "at": "2026-12-19T20:15:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "storage.cleanup",
+    "subject": "410 MB"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010d0",
+    "at": "2026-12-18T20:15:00.000Z",
+    "actor": "Noor",
+    "byOwner": false,
+    "action": "media.removed",
+    "subject": "old-intro.mp3"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010d1",
+    "at": "2026-12-13T20:15:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "role.added",
+    "subject": "Host"
+   },
+   {
+    "id": "00000000-0000-4000-8000-0000000010d2",
+    "at": "2026-12-12T20:15:00.000Z",
+    "actor": "Mila",
+    "byOwner": false,
+    "action": "person.added",
+    "subject": "Oma Riet"
+   }
+  ]
+ }
+}

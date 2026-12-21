@@ -18,5 +18,7 @@ describe('admin sidebar pages', () => {
     expect(ADMIN_GROUPS.map(group => group.key)).toEqual(['people', 'content', 'system']);
     expect(new Set(ADMIN_SECTIONS).size).toBe(ADMIN_SECTIONS.length);
     expect(ADMIN_GROUPS.find(group => group.key === 'content')!.items.map(item => item.key)).toContain('gifs');
+    // Board Adm_covers' order: Feedback, Chips & packs, Minigames, Join screen.
+    expect(ADMIN_GROUPS.find(group => group.key === 'content')!.items.map(item => item.key).slice(0, 4)).toEqual(['feedback', 'packs', 'minigames', 'look']);
   });
 });

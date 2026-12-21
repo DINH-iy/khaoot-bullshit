@@ -1,73 +1,111 @@
-/* Feedback tool of the test version: own neutral styling, above every game overlay. */
-.feedback-tab { position: fixed; right: 0; top: 42%; z-index: 1000; min-height: 0; padding: 10px 7px; border: 0; border-radius: 10px 0 0 10px;
-  writing-mode: vertical-rl; transform: rotate(180deg); font-size: .8rem; font-weight: 700; letter-spacing: .04em;
-  background: #2a1d5c; color: #fff; opacity: .8; box-shadow: 0 4px 14px rgb(0 0 0 / .25); transition: opacity .15s; }
-.feedback-tab:hover, .feedback-tab:focus-visible { opacity: 1; }
+/* Feedback of the test version (canvas page 10: FbButton, FbPicking, FbPanel, FbIdea, FbSent; FbPhone… on a phone).
+   App colours (the ui tokens), above every game overlay. */
 
-@media (max-width: 650px) {
-  body:has(.sheet-backdrop-roomy) .feedback-tab {
-    top: auto; right: 16px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    min-height: 44px; padding: 8px 12px; border-radius: 8px;
-    writing-mode: horizontal-tb; transform: none;
-  }
+/* The button: a dark pill at the bottom left; a round icon on a phone. */
+.feedback-tab { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1000; display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; min-height: 0; margin: 0; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: #18181b; color: #fff;
+  font: 600 .875rem/1 var(--ui-font); box-shadow: 0 4px 14px rgb(0 0 0 / .22); cursor: pointer; opacity: .92; transition: opacity 150ms ease-out, transform 100ms var(--ui-ease); }
+.feedback-tab:hover, .feedback-tab:focus-visible { opacity: 1; }
+.feedback-tab:active { transform: scale(.97); }
+.feedback-tab:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .feedback-tab { width: 40px; height: 40px; padding: 0; justify-content: center; background: rgb(39 39 44 / .92); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 4px 14px rgb(0 0 0 / .25); }
+  .feedback-tab span { display: none; }
 }
 
+/* The panel: a 400 wide card at the top right; a sheet from the bottom on a phone. */
+.fbk-scrim { display: none; }
+.feedback-panel { position: fixed; top: 72px; right: 16px; z-index: 1001; box-sizing: border-box; display: flex; flex-direction: column; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 88px);
+  margin: 0; padding: 0; overflow: hidden; border-radius: var(--ui-radius-dialog); background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border), var(--ui-shadow);
+  font: 400 .875rem/1.45 var(--ui-font); text-align: start; }
+.fbk-handle { display: none; }
+.fbk-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 16px 4px 20px; }
+.fbk-head h2 { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--ui-text); }
+.feedback-panel button.fbk-close { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ui-muted); cursor: pointer; }
+.feedback-panel button.fbk-close:hover { background: var(--ui-hover); color: var(--ui-text); }
+.feedback-panel form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.fbk-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 14px; }
+.fbk-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.fbk-kinds label { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 64px; border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--ui-border-strong); color: var(--ui-text); font-size: .8125rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease-out; }
+.fbk-kinds label:hover { background: var(--ui-hover); }
+.fbk-kinds label.chosen { background: var(--ui-accent-soft); box-shadow: inset 0 0 0 2px var(--ui-accent); }
+.fbk-kinds input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fbk-kinds label:has(input:focus-visible) { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.fbk-field { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.fbk-field > span:first-child { font-size: .8125rem; font-weight: 600; color: var(--ui-text); }
+.fbk-field small { font-weight: 400; color: var(--ui-muted); }
+.feedback-panel .fbk-field :is(input, textarea) { box-sizing: border-box; width: 100%; min-height: 0; margin: 0; padding: 9px 13px; border: 0; border-radius: 8px; background: var(--ui-panel);
+  box-shadow: inset 0 0 0 1px var(--ui-border-strong); color: var(--ui-text); font: 400 .875rem/1.45 var(--ui-font); }
+.feedback-panel .fbk-field input { height: 40px; }
+.feedback-panel .fbk-field textarea { height: 104px; resize: vertical; }
+.feedback-panel .fbk-field :is(input, textarea)::placeholder { color: var(--ui-muted); opacity: 1; }
+.feedback-panel .fbk-field :is(input, textarea):focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--ui-accent); }
+.fbk-about, .fbk-file { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 6px 0 12px; border-radius: 8px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: .8125rem; font-weight: 600; }
+.fbk-file { background: var(--ui-soft); color: var(--ui-text); }
+.fbk-about-words { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feedback-panel button.fbk-link { flex: none; height: 30px; min-height: 0; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--ui-accent-text); font: 600 .8125rem var(--ui-font); cursor: pointer; }
+.feedback-panel button.fbk-link:hover { background: color-mix(in srgb, var(--ui-accent) 12%, transparent); }
+.feedback-panel button.fbk-remove { flex: none; display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ui-danger); cursor: pointer; }
+.feedback-panel button.fbk-remove:hover { background: color-mix(in srgb, var(--ui-danger) 12%, transparent); }
+.feedback-panel button.fbk-dashed { display: flex; align-items: center; gap: 8px; width: 100%; height: 42px; min-height: 0; margin: 0; padding: 0 12px; border: 1px dashed var(--ui-border-strong); border-radius: 8px;
+  background: transparent; color: var(--ui-text); font: 600 .8125rem var(--ui-font); text-align: start; cursor: pointer; }
+.feedback-panel button.fbk-dashed:hover { background: var(--ui-hover); }
+.feedback-panel button.fbk-dashed svg { color: var(--ui-muted); }
+.fbk-dashed small { margin-left: auto; color: var(--ui-muted); font-size: .6875rem; font-weight: 400; }
+.fbk-error { margin: 0; color: var(--ui-danger); font-size: .8125rem; }
+.fbk-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px 14px; box-shadow: inset 0 1px 0 var(--ui-border); }
+.fbk-foot > span { color: var(--ui-muted); font-size: .75rem; }
+.fbk-sent { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 22px 20px 26px; text-align: center; }
+.fbk-sent-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: light-dark(#dcfce7, rgb(34 197 94 / .16)); color: var(--ui-ok); }
+.fbk-sent-title { margin: 20px 0 6px; font-size: 1.0625rem; font-weight: 700; }
+.fbk-sent-text { margin: 0; color: var(--ui-muted); font-size: .8125rem; }
+.fbk-sent-id { margin: 8px 0 0; color: var(--ui-muted); font-size: .6875rem; overflow-wrap: anywhere; }
+.fbk-sent-id code { font-size: .6875rem; }
+.fbk-sent-buttons { display: flex; gap: 8px; margin-top: 16px; }
+@media (max-width: 600px) {
+  .fbk-scrim { display: block; position: fixed; inset: 0; z-index: 1001; background: var(--ui-scrim); }
+  .feedback-panel { top: auto; right: 0; bottom: 0; left: 0; width: 100%; max-height: calc(100dvh - 48px); border-radius: var(--ui-radius-sheet) var(--ui-radius-sheet) 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .fbk-handle { display: block; flex: none; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--ui-border-strong); }
+  .fbk-head { padding-top: 10px; }
+  .fbk-kinds label { height: 64px; }
+  .feedback-panel .fbk-field input { height: 44px; }
+  .fbk-foot .ui-button { height: 48px; padding: 0 22px; font-size: 1rem; }
+  .fbk-foot .ui-kbd { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feedback-panel { animation: fbk-in 180ms var(--ui-ease) both; }
+  @media (max-width: 600px) { .feedback-panel { animation: fbk-up 320ms var(--ui-ease-sheet) both; } }
+}
+@keyframes fbk-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@keyframes fbk-up { from { transform: translateY(100%); } }
 
-.feedback-panel { position: fixed; right: 12px; bottom: 12px; z-index: 1001; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
-  margin: 0; padding: 18px; border-radius: 18px; border: 1px solid light-dark(#ddd6f3, #3a3550); background: light-dark(#fff, #1e1c28); color: light-dark(#202020, #f4f4f4);
-  box-shadow: 0 18px 50px rgb(0 0 0 / .35); font-family: system-ui, sans-serif; text-align: start; }
-.feedback-panel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.feedback-panel h2 { margin: 0; font-size: 1.2rem; }
-.feedback-panel form { display: grid; gap: 14px; }
-.feedback-panel label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
-.feedback-panel small { font-weight: 400; opacity: .7; }
-.feedback-panel input:not([type=radio]), .feedback-panel textarea { width: 100%; min-height: 44px; padding: 10px; border-radius: 9px; border: 1px solid light-dark(#8a8a8a, #888); background: light-dark(#fff, #14131b); color: inherit; font: inherit; font-weight: 400; }
-.feedback-panel textarea { min-height: 90px; resize: vertical; }
-.feedback-panel button { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 0; background: #6d3fd6; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.feedback-panel button.danger { background: transparent; color: light-dark(#9d1717, #ffb4b4); border: 1px solid currentColor; font-weight: 600; }
-.feedback-panel button.quiet { background: light-dark(#f1edfb, #2c2840); color: inherit; font-weight: 600; }
-.feedback-panel button:disabled { opacity: .55; cursor: default; }
-.feedback-panel .feedback-close { min-width: 44px; padding: 0; background: transparent; color: inherit; font-size: 1.6rem; line-height: 1; }
-.feedback-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
-.feedback-kinds legend { padding: 0 0 6px; font-weight: 600; font-size: .95rem; }
-.feedback-kinds label { position: relative; display: block; padding: 8px 12px; border-radius: 999px; border: 2px solid light-dark(#e3def2, #3a3550); font-size: .88rem; cursor: pointer; }
-.feedback-kinds label.chosen { border-color: #6d3fd6; background: light-dark(#f1edfb, #2c2840); }
-.feedback-kinds input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.feedback-kinds label:has(input:focus-visible) { outline: 3px solid #6d3fd6; outline-offset: 2px; }
-.feedback-elements { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: light-dark(#f7f5fc, #25222f); }
-.feedback-elements p { margin: 0; font-size: .9rem; }
-.feedback-elements ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.feedback-elements li { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; font-size: .85rem; }
-.feedback-elements li span { display: grid; min-width: 0; } .feedback-elements li strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.feedback-elements li > button { flex: none; width: auto; }
-.feedback-elements code { font-size: .75rem; opacity: .75; overflow-wrap: anywhere; }
-.feedback-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.feedback-note { margin: 0; font-size: .78rem; opacity: .7; line-height: 1.4; }
-.feedback-sent p { margin: 0 0 14px; }
-.feedback-report-id { font-size: .85rem; overflow-wrap: anywhere; }
-
-.feedback-picker-bar { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 1002; display: flex; gap: 12px; align-items: center;
-  padding: 8px 8px 8px 16px; border-radius: 999px; background: #2a1d5c; color: #fff; font: 600 .95rem system-ui, sans-serif; box-shadow: 0 10px 30px rgb(0 0 0 / .35); white-space: nowrap; }
-.feedback-picker-bar button { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 0; background: #ffcf4a; color: #2a1d00; font: inherit; cursor: pointer; }
-.feedback-picker-box { position: fixed; z-index: 1001; pointer-events: none; border: 2px solid #ff3d7f; border-radius: 4px; background: rgb(255 61 127 / .12); }
-.feedback-picker-box span { position: absolute; left: -2px; bottom: 100%; max-width: 80vw; padding: 2px 6px; border-radius: 4px 4px 0 0; background: #ff3d7f; color: #fff; font: 600 .72rem ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Pointing at something: the bar (top middle; at the bottom on a phone) and the thing under the pointer, ringed and named. */
+.feedback-picker-bar { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 1002; display: flex; gap: 10px; align-items: center;
+  height: 44px; padding: 0 6px 0 16px; box-sizing: border-box; border-radius: 999px; background: #18181b; color: #fff; font: 600 .9375rem var(--ui-font); box-shadow: 0 10px 30px rgb(0 0 0 / .35); white-space: nowrap; }
+.feedback-picker-bar button { height: 32px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: #3f3f46; color: #fff; font: 600 .8125rem var(--ui-font); cursor: pointer; }
+.feedback-picker-bar button:hover { background: #52525b; }
+.fbk-pick-narrow { display: none; }
+.feedback-picker-box { position: fixed; z-index: 1001; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 2px var(--ui-accent), 0 0 0 6px color-mix(in srgb, var(--ui-accent) 22%, transparent); }
+.feedback-picker-box span { position: absolute; right: 0; bottom: calc(100% + 8px); max-width: 80vw; padding: 5px 10px; border-radius: 6px; background: #18181b; color: #fff;
+  font: 600 .8125rem var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feedback-picker-box span.below { top: calc(100% + 8px); bottom: auto; }
+@media (max-width: 600px) {
+  .feedback-picker-bar { top: auto; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+  .fbk-pick-wide { display: none; } .fbk-pick-narrow { display: inline; }
+  .feedback-picker-box span { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .feedback-tab { transition: none; } }
-/* Pages with the owner bar have Feedback in the bar instead of the edge tab. */
+
+/* Where the button stays away. Pages with the owner bar have Feedback in the bar. */
 body:has(.owner-bar) .feedback-tab { display: none; }
-
-.feedback-file { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 6px; }
-.feedback-file span { min-width: 0; overflow-wrap: anywhere; }
-.feedback-file button { flex: none; width: auto; }
-/* On a phone's join screen the tab sat over the Join button: it goes to the bottom corner there, clear of the form. */
-@media (max-width: 700px) { body:has(.join-page) .feedback-tab { top: auto; bottom: 64px; } }
-/* The full-page steps (personal key, seat) have their buttons at the bottom: the tab goes up into the empty end of their Back bar. */
-@media (max-width: 700px) { body:has(.entry-page) .feedback-tab { top: 0; bottom: auto; } }
-/* In the editor the tab would cover panels and sheets: Feedback is in the p. menu there. Any open sheet or dialog hides it too. */
+/* On a phone's join screen its links (Host a game · Arcade · What's new) are at the bottom: the button sits above them. */
+@media (max-width: 600px) { body:has(.join-page) .feedback-tab { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); } }
+/* The full-page steps (personal key, seat) have their buttons at the bottom: on a phone the button goes to the top right of their Back bar. */
+@media (max-width: 700px) { body:has(.entry-page) .feedback-tab { top: 4px; right: 8px; bottom: auto; left: auto; } }
+/* In the editor the button would cover panels and sheets: Feedback is in the p. menu there. Any open sheet or dialog hides it too. */
 body:has(.editor) .feedback-tab, body:has(.bar-sheet-scrim, .ui-scrim, .host-dialog-backdrop) .feedback-tab { display: none; }
-
-/* Never on the shared screen (the room sees it), and not on a phone in a room: its Menu has Feedback instead,
-   and the tab would lie over the right edge of a round's answers. */
+/* Never on the shared screen (the room sees it), and not on a phone in a room: its Menu has Feedback instead. */
 body:has(main.room-display) .feedback-tab, body:has(main.room-player) .feedback-tab { display: none; }
-
-/* The host's phone in a room has Feedback in its More menu; the tab would lie over the round's edge. */
+/* The host's phone in a room has Feedback in its More menu. */
 @media (max-width: 700px) { body:has(.room-host) .feedback-tab { display: none; } }

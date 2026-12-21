@@ -317,6 +317,10 @@
 .join-page .join-language .language-picker-globe { left: 12px; width: 13px; height: 13px; }
 /* As on the board: the globe and EN, without an arrow (the list still opens from the button). */
 .join-page .join-language .ed-dropdown > svg { display: none; }
+/* The site's logo (Admin → Join screen) above the heading, and its background picture behind everything. */
+.join-page .join-logo { display: block; width: calc(56px * var(--j)); height: calc(56px * var(--j)); object-fit: contain; }
+.join-page .join-logo.emoji { width: auto; font-size: calc(44px * var(--j)); line-height: 1.2; }
+.join-page.join-backdrop { background-color: var(--r-bg1, #000); }
 /* Heading and its line. */
 .join-page .join-head { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
 .join-page .join-head h1 { margin: 0; font-size: calc(30px * var(--j)); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }

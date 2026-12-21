@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../../src/app.js';
 import { readConfig } from '../../../src/config.js';
-import { pruneLogs } from '../../../src/diagnostics/device-logs.js';
+import { LOG_RETENTION_DAYS, pruneLogs } from '../../../src/diagnostics/device-logs.js';
 import { db, prisma } from '../game-fixture.js';
 
 const ownerToken = 'f'.repeat(43);
@@ -60,14 +60,14 @@ describe('device logs and server problems', () => {
     expect((await call('GET', '/api/host/logs', undefined, { cookie: `party_owner=${'x'.repeat(43)}` })).statusCode).toBe(401);
     const cookie = await ownerCookie();
     const items = (await call('GET', '/api/host/logs', undefined, { cookie })).json().data.items;
-    expect(items[0]).toMatchObject({ id: body.id, reason: 'game_over', source: 'device' }); expect(items[0].events).toBeUndefined();
+    expect(items[0]).toMatchObject({ id: body.id, reason: 'game_over', source: 'device', reconnects: 1, userAgent: 'Test' }); expect(items[0].events).toBeUndefined();
     expect((await call('GET', `/api/host/logs/${randomUUID()}`, undefined, { cookie })).statusCode).toBe(404);
   });
 
-  it('deletes logs older than a week', async () => {
+  it('deletes logs older than 30 days (owner, 15 Dec 2026)', async () => {
     const old = deviceLog(); const recent = deviceLog();
     await call('POST', '/api/diagnostics', old); await call('POST', '/api/diagnostics', recent);
-    await prisma.deviceLog.update({ where: { id: old.id }, data: { createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000) } });
+    await prisma.deviceLog.update({ where: { id: old.id }, data: { createdAt: new Date(Date.now() - (LOG_RETENTION_DAYS + 1) * 24 * 60 * 60 * 1000) } });
     expect(await pruneLogs(prisma)).toBeGreaterThanOrEqual(1);
     expect(await prisma.deviceLog.findUnique({ where: { id: old.id } })).toBeNull();
     expect(await prisma.deviceLog.findUnique({ where: { id: recent.id } })).not.toBeNull();

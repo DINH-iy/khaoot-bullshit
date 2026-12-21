@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "data": {
+  "parts": {
+   "library": 2040109465,
+   "history": 671088640,
+   "uploads": 398458880,
+   "logs": 188743680,
+   "database": 104857600
+  },
+  "libraryFiles": 312,
+  "uploadFiles": 1840,
+  "canGo": {
+   "files": 214,
+   "bytes": 429916160,
+   "updates": 0
+  },
+  "disk": null,
+  "retentionDays": 30
+ }
+}

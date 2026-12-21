@@ -4,7 +4,7 @@
 //   setup [built-in key]  signs in as owner and makes the main check game (a copy of Friday Night Chaos by default)
 //   types | ed | empty    more check games: one scene of every type · Speed run, Brick Rally, 8-ball · an empty game
 //   media | studio        fills the media library · puts the main game in the Studio look
-//   people                the people, roles and phones the admin People boards show
+//   people | content      what the admin People / Content boards show (people, roles, phones · feedback reports)
 //   prep-bench [Board]    rehearsal rooms for the test bench boards (writes m8x.json in .local/design-check)
 //   presets | pair | crop | strip   before | after sheets and crops (see each file's first line)
 // Then compare: npm run design:compare -- <manifest.json> [Board…]
@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { work } from './paths.mjs';
 
-const scripts = { start: 'start.mjs', setup: 'setup.mjs', types: 'build-types.mjs', ed: 'build-ed.mjs', empty: 'make-empty.mjs', media: 'media-fill.mjs', studio: 'studio.mjs', people: 'people-fill.mjs',
+const scripts = { start: 'start.mjs', setup: 'setup.mjs', types: 'build-types.mjs', ed: 'build-ed.mjs', empty: 'make-empty.mjs', media: 'media-fill.mjs', studio: 'studio.mjs', people: 'people-fill.mjs', content: 'content-fill.mjs',
   'prep-bench': 'prep-bench.mjs', presets: 'presets-sheet.mjs', pair: 'pair.mjs', crop: 'crop.mjs', strip: 'strip.mjs' };
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'stop') {

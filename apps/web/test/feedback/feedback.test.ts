@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { FeedbackItem } from '@party/contracts';
 import { tagSource } from '../../tooling/source-tags.js';
 import { safePage } from '../../src/feedback/describe-element.js';
-import { feedbackText } from '../../src/admin/feedback-text.js';
+import { feedbackText } from '../../src/admin/feedback/feedback-text.js';
 
 describe('source tags for pointed-at elements', () => {
   it('tags plain elements with component, file and line, and leaves components and generics alone', () => {

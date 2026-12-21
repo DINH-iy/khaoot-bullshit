@@ -323,7 +323,17 @@ export function mergePresentationTexts(game?: Presentation, scene?: Presentation
  * The site's own look (Admin → Join screen): the screen where players type a room code and their name, before
  * they are in a room. Rooms and their scenes keep the look of their game.
  */
-export const SiteLookSchema = z.object({ theme: ThemeSchema.optional() }).strict();
+export const SITE_WELCOME_MAX = 60;
+/**
+ * Beyond the theme (step 9.3, board Adm_join): a background picture and a logo picture (media library files, by id),
+ * the logo's emoji when there is no logo picture, and the welcome line that replaces “Join a game”. Each is shown
+ * only before a room's look applies; nothing set keeps the join screen as it was.
+ */
+export const SiteLookSchema = z.object({
+  theme: ThemeSchema.optional(),
+  backgroundId: z.uuid().optional(), logoId: z.uuid().optional(), logoEmoji: z.string().trim().min(1).max(16).optional(),
+  welcome: z.string().trim().min(1).max(SITE_WELCOME_MAX).optional(),
+}).strict();
 export type SiteLook = z.infer<typeof SiteLookSchema>;
 
 /** A portable snapshot of the Look & feel layers, keyed by scene and part. */

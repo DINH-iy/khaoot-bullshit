@@ -23,6 +23,8 @@
 .admin-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-count { font-size: .6875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ui-muted); }
 .admin-count.warn { color: var(--ui-warn); } .admin-count.ok { color: var(--ui-ok); }
+/* On the current page's grey row the warning orange is a shade darker, to keep 4.5:1. */
+.admin-nav[aria-current=page] .admin-count.warn { color: light-dark(#9a4508, var(--ui-warn)); }
 .admin-side-gap { flex: 1; }
 .admin-side :is(a, button):focus-visible, .admin-top button:focus-visible { outline: 0; box-shadow: var(--ui-focus-ring); }
 .admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }

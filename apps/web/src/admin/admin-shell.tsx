@@ -13,7 +13,7 @@ import './admin-shell.css';
 
 type T = Translate<TextKeyOf<'owner'>>;
 const LABELS = {
-  people: 'people', roles: 'roles', feedback: 'feedback', packs: 'packs', look: 'joinScreen', gifs: 'gifKeys',
+  people: 'people', roles: 'roles', feedback: 'feedback', packs: 'packs', minigames: 'minigames', look: 'joinScreen', gifs: 'gifKeys',
   rooms: 'liveRooms', health: 'health', logs: 'deviceLogs', storage: 'storage', actions: 'actionLog',
 } as const satisfies Record<AdminSection, TextKeyOf<'owner'>>;
 const GROUPS = { people: 'people', content: 'adminContent', system: 'adminSystem' } as const satisfies Record<AdminGroup, TextKeyOf<'owner'>>;

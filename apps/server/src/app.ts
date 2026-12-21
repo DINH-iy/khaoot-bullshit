@@ -23,6 +23,7 @@ import { registerAdminRoutes } from './admin/routes.js';
 import { registerSideGames } from './side-games/routes.js';
 import { registerPackAdminRoutes } from './side-games/pack-admin-routes.js';
 import { registerSiteLook } from './site/look.js';
+import { registerMinigameCovers } from './site/covers.js';
 import { registerKlipyKeys } from './site/klipy-keys.js';
 import { registerArcade } from './arcade/routes.js';
 import { createLobbies } from './arcade/lobbies.js';
@@ -162,10 +163,11 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     if (config.ROOM_TOKEN_SECRET) registerGalleryRoutes(app, options.database.client, config, owner);
     registerPackAdminRoutes(app, options.database.client, config, owner);
     registerSiteLook(app, options.database.client, owner);
+    registerMinigameCovers(app, options.database.client, owner);
     registerKlipyKeys(app, options.database.client, owner);
     registerMediaLibrary(app, options.database.client, config, owner);
     registerAdminRoutes(app, options.database.client, config, owner, { metrics, database: options.database,
-      connections: () => rooms?.io.engine.clientsCount ?? 0, connectedRoomIds: rooms?.connectedRoomIds ?? (() => []) });
+      connections: () => rooms?.io.engine.clientsCount ?? 0, connectedRoomIds: rooms?.connectedRoomIds ?? (() => []), reconnects: rooms?.reconnectsLastHour ?? (() => 0) });
     if (rooms) registerSideGames(app, options.database.client, config, rooms.gateway, rooms.io);
     if (rooms) { const lobbies = createLobbies(options.database.client); registerArcade(app, options.database.client, config, rooms.gateway, createRounds(options.database.client, config, rooms.service, lobbies), lobbies); }
   }

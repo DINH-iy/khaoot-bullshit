@@ -109,8 +109,9 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await saved(page);
 
   await page.goto('/?admin=look');
+  await page.getByRole('button', { name: 'More style options', exact: true }).click();
   await page.getByRole('button', { name: 'Space', exact: true }).click();
-  await expect(page.locator('.join-look-preview .room.motion-starlight')).toBeVisible();
+  await expect(page.locator('.jn-preview .room.motion-starlight')).toBeVisible();
 });
 
 test('the Flow editor moves, connects, adds and edits scenes, snapping everything into place, and saves', async ({ page, baseURL }) => {

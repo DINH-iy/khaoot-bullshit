@@ -31,11 +31,17 @@ const ROLE_NAMES: Record<string, string> = { host: 'Host screen', display: 'Shar
 /** Room codes, lobby names and player names for a page of logs, looked up now (the log itself stores only ids). */
 async function summaries(client: PrismaClient, rows: SummaryRow[]): Promise<LogSummary[]> {
   const ids = <K extends 'sessionId' | 'lobbyId' | 'playerId'>(key: K) => [...new Set(rows.map(row => row[key]).filter((id): id is string => Boolean(id)))];
-  const [rooms, lobbies, players] = await Promise.all([
+  const deviceIds = rows.filter(row => row.source !== 'SERVER').map(row => row.id);
+  const [rooms, lobbies, players, devices] = await Promise.all([
     client.gameSession.findMany({ where: { id: { in: ids('sessionId') } }, select: { id: true, roomCode: true } }),
     client.arcadeLobby.findMany({ where: { id: { in: ids('lobbyId') } }, select: { id: true, title: true } }),
     client.sessionPlayer.findMany({ where: { id: { in: ids('playerId') } }, select: { id: true, sessionId: true, displayName: true } }),
+    // Only these two of a device log's details: its events stay in the database until one log is opened.
+    deviceIds.length ? client.$queryRaw<{ id: string; reconnects: number | null; agent: string | null }[]>`SELECT id::text,
+      CASE WHEN jsonb_typeof(details->'stats'->'reconnects') = 'number' THEN (details->'stats'->>'reconnects')::int END AS reconnects,
+      left(details->'device'->>'userAgent', 400) AS agent FROM device_logs WHERE id = ANY(${deviceIds}::uuid[])` : [],
   ]);
+  const device = new Map(devices.map(row => [row.id, row]));
   const roomCode = new Map(rooms.map(room => [room.id, room.roomCode])); const lobbyName = new Map(lobbies.map(lobby => [lobby.id, lobby.title]));
   const player = new Map(players.map(seat => [seat.id, seat]));
   return rows.map(row => {
@@ -47,6 +53,7 @@ async function summaries(client: PrismaClient, rows: SummaryRow[]): Promise<LogS
       id: row.id, source: row.source === 'SERVER' ? 'server' : 'device', reason: row.reason, summary: row.summary,
       sessionId: row.sessionId, lobbyId: row.lobbyId, place: [lobby && `Arcade ${lobby}`, code && `Room ${formatRoomCode(code)}`].filter(Boolean).join(' · ') || null,
       who: `${ROLE_NAMES[row.role] ?? 'Device'}${name}`, requestId: row.requestId, createdAt: row.createdAt.toISOString(),
+      reconnects: Math.max(0, device.get(row.id)?.reconnects ?? 0), userAgent: device.get(row.id)?.agent ?? null,
     };
   });
 }

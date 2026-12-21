@@ -14,8 +14,10 @@ test('the owner sees open rooms and closes one, checks storage, and finds it in 
 
   await page.goto(`${baseURL}/?admin=rooms`);
   await expect(page.getByRole('heading', { name: 'Live rooms', level: 1 })).toBeVisible();
-  const room = page.locator('.admin-item').filter({ hasText: `Room ${dashedCode(code)}` });
+  const room = page.getByRole('row').filter({ hasText: dashedCode(code) });
   await expect(room).toContainText('Waiting to start');
+  await expect(room).toContainText('Lobby · waiting to start');
+  await expect(room.getByRole('button', { name: 'Open as host' })).toBeVisible();
   // The admin sidebar (step 9.1): this page marked, the open game counted; Ctrl+K jumps to another page.
   const side = page.getByRole('complementary', { name: 'Admin' });
   await expect(side.getByRole('link', { name: /Live rooms/ })).toHaveAttribute('aria-current', 'page');
@@ -28,26 +30,34 @@ test('the owner sees open rooms and closes one, checks storage, and finds it in 
   await expect(page).toHaveURL(/\?admin=actions$/);
   await page.goBack();
   if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/admin-rooms.png` });
-  await room.getByRole('button', { name: 'Close room' }).click();
-  await room.getByRole('button', { name: `Yes, close room ${dashedCode(code)}` }).click();
-  await expect(page.locator('.admin-item').filter({ hasText: `Room ${dashedCode(code)}` })).toHaveCount(0);
+  await room.getByRole('button', { name: 'Close room…' }).click();
+  const ask = page.getByRole('dialog', { name: `Close room ${dashedCode(code)}?` });
+  await ask.getByRole('button', { name: 'Close room', exact: true }).click();
+  await expect(page.getByRole('row').filter({ hasText: dashedCode(code) })).toHaveCount(0);
 
   await page.goto(`${baseURL}/?admin=storage`);
-  await expect(page.getByText('Players\' uploads', { exact: true })).toBeVisible();
+  await expect(page.getByText('used on this server')).toBeVisible();
+  for (const part of ['Media library', 'Room history', 'Uploads from players', 'Device logs', 'Database']) await expect(page.getByRole('listitem').filter({ hasText: part })).toBeVisible();
   await page.getByRole('button', { name: 'Clean up now' }).click();
-  await expect(page.getByRole('status').filter({ hasText: /Removed|Nothing to clean up/ })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /Removed|Cleared|Nothing needed cleaning/ })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.admin-page').analyze()).violations).toEqual([]);
   if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/admin-storage.png` });
 
   await page.goto(`${baseURL}/?admin=health`);
-  await expect(page.getByRole('heading', { name: 'Database', level: 2 })).toContainText(/OK|Worth a look/);
-  await expect(page.locator('.health-part').filter({ hasText: 'Database' })).toContainText('Reachableyes');
+  // One verdict, then six cards; a card opens its numbers.
+  await expect(page.getByRole('button', { name: 'Check again' })).toBeVisible();
+  const database = page.getByRole('button', { name: /^Database/ });
+  await expect(database).toContainText(/ok|worth a look/);
+  await expect(page.locator('.sy-check')).toHaveCount(6);
+  await database.click();
+  await expect(page.getByRole('region', { name: 'Details: Database' })).toContainText('Reachableyes');
   expect((await new AxeBuilder({ page }).include('.admin-page').analyze()).violations).toEqual([]);
   if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/admin-health.png`, fullPage: true });
 
   await page.goto(`${baseURL}/?admin=actions`);
-  await page.getByLabel('Search').fill(code);
-  await expect(page.locator('.action-log li').first()).toContainText('Closed a room');
+  await page.getByRole('group', { name: 'Which changes' }).getByRole('button', { name: 'Rooms' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: code }).first()).toContainText('Closed a room');
+  await expect(page.getByText('Kept for 90 days')).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.admin-page').analyze()).violations).toEqual([]);
-  if (process.env['TEAM_SHOTS']) { await page.getByLabel('Search').fill(''); await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/admin-actions.png` }); }
+  if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/admin-actions.png` });
 });

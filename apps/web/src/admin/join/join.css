@@ -1,0 +1,36 @@
+/* Admin → Join screen (join-page.tsx, board Adm_join): the form card on the left (420 wide), the phone preview in the
+   middle of the rest. More style options opens the editor's style controls in a second card under the form. */
+.jn-page { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 24px; align-items: start; }
+.jn-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ad-card.jn-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.jn-card h2.ad-lbl { margin: 4px 0 0; }
+.jn-intro { margin: 0; font-size: .8125rem; color: var(--ui-muted); }
+.jn-picture { position: relative; display: flex; align-items: flex-end; height: 170px; padding: 10px; box-sizing: border-box; border-radius: 10px;
+  background: var(--ui-subtle, #f4f4f5) center / cover no-repeat; }
+.jn-picture.empty { align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px var(--ui-border); background-image: none; color: var(--ui-muted); font-size: .8125rem; text-align: center; }
+.jn-picture-name { padding: 3px 7px; border-radius: 6px; background: rgb(0 0 0 / .6); color: #fff; font-size: .75rem; font-weight: 600; }
+.jn-buttons, .jn-logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.jn-logo-row .jn-logo-tile { flex: none; box-sizing: border-box; width: 44px; max-width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--ui-subtle, #f4f4f5);
+  text-align: center; font-size: 1.5rem; object-fit: contain; }
+input.jn-logo-tile:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--ui-accent); }
+.jn-welcome { margin-top: 4px; }
+.jn-welcome input { box-shadow: inset 0 0 0 1px var(--ui-border); }
+.jn-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.ad-card.jn-style { padding: 12px 16px 16px; }
+.jn-preview { position: sticky; top: 16px; min-width: 0; }
+.jn-preview > .phone { width: 100%; max-width: 320px; margin: 0 auto; }
+/* The preview: the board's phone, in the site's look. */
+.room.jn-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; width: 100%; height: 100%; min-height: 0; padding: 24px; box-sizing: border-box; text-align: center; }
+.jn-screen .join-logo { width: 64px; height: 64px; object-fit: contain; }
+.jn-screen .join-logo.emoji { width: auto; height: auto; font-size: 52px; line-height: 1.1; }
+.room.jn-screen .jn-screen-title { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.jn-screen-code { display: flex; align-items: center; gap: 6px; }
+.jn-box { display: grid; place-items: center; width: 30px; height: 42px; border-radius: min(8px, var(--r-radius, 8px)); background: color-mix(in srgb, var(--r-text) 18%, transparent); font-size: 18px; font-weight: 700; }
+.jn-dash { font-weight: 700; }
+.jn-screen-join { padding: 12px 22px; border-radius: min(12px, var(--r-radius, 12px)); background: var(--r-accent); color: var(--r-accent-ink); font-weight: 700; font-size: 17px; }
+@media (max-width: 900px) {
+  .jn-page { grid-template-columns: minmax(0, 1fr); }
+  .jn-preview { position: static; }
+  /* Under the form the page scrolls: the phone is not squeezed into what is left of the window. */
+  .jn-preview > .phone { --phone-max-h: 560px !important; }
+}

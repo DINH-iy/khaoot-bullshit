@@ -246,13 +246,13 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       return { ok: true, data: item(await client.gameMedia.findUniqueOrThrow({ where: { id }, omit: { answers: true } })) };
     } catch (error) { return owner.fail(reply, error); }
   });
-  // Keep files used by drafts, current published games or a running room's cues. Fonts in saved looks
-  // and scene prefabs are also kept.
+  // Keep files used by drafts, current published games, a running room's cues or the site's settings (join screen,
+  // minigame covers). Fonts in saved looks and scene prefabs are also kept.
   const removeItem = (id: string, font: boolean) => client.$transaction(async tx => {
     await lockMediaLibrary(tx);
     const row = await tx.gameMedia.findFirst({ where: { id, removedAt: null, kind: font ? 'FONT' : { not: 'FONT' } } }); roomAssert(row, 'NOT_FOUND');
     const pattern = `%"${id}"%`;
-    const [drafts, versions, prefabs, styles, rooms] = await Promise.all([
+    const [drafts, versions, prefabs, styles, rooms, site] = await Promise.all([
       tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_drafts WHERE definition::text LIKE ${pattern}`,
       tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_versions v WHERE v.definition::text LIKE ${pattern}
         AND v.number = (SELECT max(w.number) FROM game_versions w WHERE w."gameId" = v."gameId")`,
@@ -260,8 +260,10 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       font ? tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM theme_styles WHERE theme::text LIKE ${pattern}` : [],
       row.kind === 'AUDIO' ? tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM game_sessions
         WHERE status IN ('LOBBY', 'RUNNING', 'PAUSED') AND (state->'eventCues')::text LIKE ${pattern}` : [],
+      // The site's own settings: the join screen's picture and logo, a minigame's cover.
+      tx.$queryRaw<{ count: bigint }[]>`SELECT count(*)::bigint AS count FROM site_settings WHERE value::text LIKE ${pattern}`,
     ]);
-    roomAssert([drafts, versions, prefabs, styles, rooms].every(rows => Number(rows[0]?.count ?? 0) === 0), 'MEDIA_IN_USE');
+    roomAssert([drafts, versions, prefabs, styles, rooms, site].every(rows => Number(rows[0]?.count ?? 0) === 0), 'MEDIA_IN_USE');
     // The file goes first: a row marked removed never points at a file that still exists.
     await removeStored(directory, LIBRARY_FOLDER, id);
     await tx.gameMedia.update({ where: { id }, data: { removedAt: new Date() } });

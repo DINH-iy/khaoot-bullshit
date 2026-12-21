@@ -70,6 +70,8 @@ export const FeedbackItemSchema = z.object({
   context: FeedbackContextSchema,
   ownerNote: z.string().nullable(),
   attachmentType: FeedbackAttachmentTypeSchema.nullable().optional(),
+  /** The reporter's device sent its last two minutes along (a device log with the report's id). */
+  hasLog: z.boolean().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 }).strict();

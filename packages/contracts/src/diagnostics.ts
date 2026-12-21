@@ -39,7 +39,10 @@ export const DeviceStatsSchema = z.object({
 }).strict();
 export type DeviceStats = z.infer<typeof DeviceStatsSchema>;
 
-export const DEVICE_LOG_REASONS = ['problem', 'game_over'] as const;
+// `feedback`: sent with a feedback report (same id as the report), the last two minutes only.
+export const DEVICE_LOG_REASONS = ['problem', 'game_over', 'feedback'] as const;
+/** How far back a feedback report's device log reaches. */
+export const FEEDBACK_LOG_MS = 2 * 60_000;
 export const DeviceLogReasonSchema = z.enum(DEVICE_LOG_REASONS);
 export type DeviceLogReason = z.infer<typeof DeviceLogReasonSchema>;
 
@@ -93,6 +96,9 @@ export const LogSummarySchema = z.object({
   who: z.string(),
   requestId: z.string().nullable(),
   createdAt: z.string(),
+  /** From the device's own numbers (board Adm_logs): its reconnects and browser, for the device name. */
+  reconnects: z.number().int().nonnegative(),
+  userAgent: z.string().nullable(),
 }).strict();
 export type LogSummary = z.infer<typeof LogSummarySchema>;
 export const LogListSchema = z.object({ items: z.array(LogSummarySchema) }).strict();

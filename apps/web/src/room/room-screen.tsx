@@ -406,7 +406,7 @@ export function RoomScreen() {
     room={joinLook ? { title: joinLook.title, players: joinLook.players, started: Boolean(joinLook.started) } : null} roomMissing={roomLook?.code === roomCode && Boolean(roomLook.missing)}
     fromLink={linkCode.length === ROOM_CODE_LENGTH && roomCode === linkCode} fieldProblems={fieldProblems} onFieldEdited={field => setFieldProblems(({ [field]: _gone, ...rest }) => rest)} setRoomCode={setRoomCode} name={name} setName={setName} busy={busy} error={error} onJoin={() => { void join(); }} onReclaim={() => { setError(''); setReturnFocus(null); setReclaiming(true); }}
     person={account.person} linked={account.linked} onForget={() => { void account.forget().catch(() => setError(r('signOutFailed'))); }} onKey={() => { setError(''); setReturnFocus(null); setKeyPage(true); }} returnFocus={returnFocus}
-    signup={Boolean(joinLook?.signup)} makeAccount={makeAccount} setMakeAccount={setMakeAccount} expected={joinLook?.expected ?? []} onPicked={picked => { void account.refresh().then(() => join(picked)); }} /></LookContext.Provider>;
+    site={joinLook ? undefined : siteLook?.site} signup={Boolean(joinLook?.signup)} makeAccount={makeAccount} setMakeAccount={setMakeAccount} expected={joinLook?.expected ?? []} onPicked={picked => { void account.refresh().then(() => join(picked)); }} /></LookContext.Provider>;
 
   const sorted = [...room.samples].sort((a, b) => a - b); const p95 = sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)];
   const seconds = Number(timerSeconds); const validSeconds = Number.isInteger(seconds) && seconds >= 1 && seconds <= 3600;

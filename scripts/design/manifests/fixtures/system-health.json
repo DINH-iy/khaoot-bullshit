@@ -1,0 +1,82 @@
+{
+ "ok": true,
+ "data": {
+  "checkedAt": "2026-12-21T20:14:40.000Z",
+  "version": "1.0.0",
+  "level": "check",
+  "uptimeSeconds": 1040400,
+  "parts": [
+   {
+    "key": "server",
+    "level": "ok",
+    "value": 0.9998,
+    "facts": [
+     {
+      "label": "Running for",
+      "value": "12 days"
+     }
+    ]
+   },
+   {
+    "key": "database",
+    "level": "ok",
+    "value": 4,
+    "facts": [
+     {
+      "label": "Reachable",
+      "value": "yes"
+     }
+    ]
+   },
+   {
+    "key": "answers",
+    "level": "ok",
+    "value": 38,
+    "facts": [
+     {
+      "label": "Answers, last hour",
+      "value": "4210"
+     }
+    ]
+   },
+   {
+    "key": "rooms",
+    "level": "check",
+    "value": 1240,
+    "facts": [
+     {
+      "label": "Old updates from finished rooms",
+      "value": "1240"
+     }
+    ]
+   },
+   {
+    "key": "reconnects",
+    "level": "ok",
+    "value": 14,
+    "facts": [
+     {
+      "label": "Reconnects, last hour",
+      "value": "14"
+     }
+    ]
+   },
+   {
+    "key": "errors",
+    "level": "ok",
+    "value": 0,
+    "facts": [
+     {
+      "label": "Unreviewed server errors, last 24 hours",
+      "value": "0"
+     }
+    ]
+   }
+  ],
+  "recovery": {
+   "retryable": 0,
+   "obsolete": 1240,
+   "unreviewed": 0
+  }
+ }
+}

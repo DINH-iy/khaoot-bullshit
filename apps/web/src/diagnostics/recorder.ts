@@ -1,4 +1,4 @@
-import type { DeviceEvent, DeviceLogReason, NewDeviceLog } from '@party/contracts';
+import { FEEDBACK_LOG_MS, type DeviceEvent, type DeviceLogReason, type NewDeviceLog } from '@party/contracts';
 import { screenName } from '../feedback/describe-element.js';
 import { DeviceLog, UNEXPECTED_CODES } from './device-log.js';
 
@@ -61,9 +61,15 @@ export function sendGameOver(sessionId: string) {
   void deliver(build('game_over', `Game over${timing}${stats.reconnects ? ` · ${stats.reconnects} reconnects` : ''}`));
 }
 
-function build(reason: DeviceLogReason, summary: string): NewDeviceLog {
+/** Sends the last two minutes along with a feedback report, under the report's id, so the owner can see what led up to it. */
+export function sendFeedbackLog(feedbackId: string) {
+  const report = build('feedback', 'Sent with a feedback report', feedbackId);
+  void deliver({ ...report, events: report.events.filter(event => event.at >= Date.now() - FEEDBACK_LOG_MS) });
+}
+
+function build(reason: DeviceLogReason, summary: string, id: string = crypto.randomUUID()): NewDeviceLog {
   return {
-    id: crypto.randomUUID(), reason, summary: summary.slice(0, 300),
+    id, reason, summary: summary.slice(0, 300),
     sessionId: place.sessionId, lobbyId: place.lobbyId, playerId: place.playerId,
     device: { id: device(), role: place.role, userAgent: navigator.userAgent.slice(0, 300), viewport: { width: innerWidth, height: innerHeight } },
     stats: deviceLog.stats(), events: deviceLog.list(),

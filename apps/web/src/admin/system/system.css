@@ -1,0 +1,129 @@
+/* Admin › System (step 9.4; boards Adm_rooms, Adm_health, Adm_logs, Adm_storage, Adm_actions, Adm_roomsDark). */
+.sy-page { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sy-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sy-right { margin-left: auto; }
+.sy-grow { flex: 1; min-width: 0; }
+.sy-two { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sy-empty { margin: 0; padding: 18px 14px; }
+.sy-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-page .ui-button.sy-danger { color: var(--ui-danger); }
+.admin-page .ui-button.sy-danger:hover { background: color-mix(in srgb, var(--ui-danger) 10%, transparent); }
+
+/* Live rooms: the board's columns. */
+.sy-table { overflow: hidden; }
+.sy-rooms .ad-row { min-height: 52px; }
+.sy-code { width: 100px; flex: none; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.ad-row .sy-code { font-size: .875rem; }
+.sy-title { font-weight: 600; }
+.sy-host { width: 130px; flex: none; }
+.sy-state { width: 120px; flex: none; display: flex; align-items: center; gap: 6px; }
+.sy-players { width: 80px; flex: none; }
+.sy-open { width: 90px; flex: none; }
+.sy-acts { width: 210px; flex: none; display: flex; justify-content: flex-end; gap: 6px; }
+.ad-dot.tone-waiting { background: #3b82f6; }
+.ad-dot.tone-paused { background: var(--ui-warn); }
+.ad-dot.tone-arcade { background: #8b5cf6; }
+.ad-dot.tone-muted { background: var(--ui-muted); }
+
+/* Health: the verdict, then three cards a row. (`section.` outranks admin-ui's `section.ad-card { padding: 0 }`.) */
+section.sy-verdict { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.sy-verdict strong { font-size: .9375rem; font-weight: 650; }
+.sy-verdict.level-check { box-shadow: 0 0 0 1px var(--ui-border), inset 4px 0 0 var(--ui-warn); }
+.sy-verdict.level-problem { box-shadow: 0 0 0 1px var(--ui-border), inset 4px 0 0 var(--ui-danger); }
+.sy-verdict.level-ok { box-shadow: 0 0 0 1px var(--ui-border), inset 4px 0 0 var(--ui-ok); }
+.sy-verdict.level-check > svg { color: var(--ui-warn); }
+.sy-verdict.level-problem > svg { color: var(--ui-danger); }
+.sy-verdict.level-ok > svg { color: var(--ui-ok); }
+.sy-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.admin-page button.sy-check { display: flex; flex-direction: column; align-items: stretch; gap: 8px; height: auto; min-height: 0; margin: 0; padding: 14px 16px; border: 0;
+  background: var(--ui-panel); color: var(--ui-text); font: inherit; text-align: left; cursor: pointer; transition: box-shadow var(--ui-dur-hover) var(--ui-ease-out); }
+.admin-page button.sy-check:hover { box-shadow: 0 0 0 1px var(--ui-border-strong); }
+.admin-page button.sy-check.on { box-shadow: 0 0 0 2px var(--ui-accent); }
+.admin-page button.sy-check:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ui-accent), 0 0 0 4px var(--ui-accent-soft); }
+.sy-check-head { display: flex; align-items: center; gap: 8px; }
+.sy-check-name { font-weight: 600; }
+.sy-check.level-check .ad-dot { background: var(--ui-warn); }
+.sy-check.level-problem .ad-dot { background: var(--ui-danger); }
+.sy-check-value { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+section.sy-details { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; }
+.sy-details dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 18px; margin: 0; }
+.sy-details dt { font-size: .75rem; color: var(--ui-muted); }
+.sy-details dd { margin: 2px 0 0; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Device logs: monospaced lines, 34 high; a line opens its log underneath. */
+.sy-logs { overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.admin-page button.ad-row.sy-log { min-height: 34px; height: auto; gap: 14px; font-family: inherit; font-size: .75rem; }
+.sy-log-time { width: 70px; flex: none; font-variant-numeric: tabular-nums; }
+.sy-log-level { width: 54px; flex: none; font-weight: 700; }
+.sy-log-level.level-error { color: light-dark(#c81e1e, var(--ui-danger)); } /* 4.5:1 also on an opened line's grey */
+.sy-log-level.level-warn { color: light-dark(#a14a07, var(--ui-warn)); }
+.sy-log-level.level-info { color: var(--ui-muted); }
+.sy-log-who { width: 110px; flex: none; }
+.sy-log-room { width: 70px; flex: none; }
+.sy-log-item:has(> .sy-log-detail) { background: var(--ui-bg); }
+.sy-log-detail p { margin: 0; }
+.sy-log-detail { display: flex; flex-direction: column; gap: 12px; padding: 14px; font-family: var(--ui-font); box-shadow: inset 0 -1px 0 var(--ui-border-soft); }
+.sy-log-server p { margin: 0; }
+.sy-log-server pre { margin: 6px 0 0; padding: 10px; overflow-x: auto; border-radius: 8px; background: var(--ui-soft); font-size: .75rem; }
+.sy-log-related h3 { margin: 0 0 6px; }
+.sy-log-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sy-log-stats li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; }
+.sy-log-agent { margin: 0; overflow-wrap: anywhere; }
+.sy-timeline-wrap { overflow-x: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--ui-border); background: var(--ui-panel); }
+.sy-timeline { width: 100%; border-collapse: collapse; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .75rem; }
+.sy-timeline caption { padding: 8px 10px; text-align: left; font-family: var(--ui-font); font-size: .75rem; color: var(--ui-muted); }
+.sy-timeline th, .sy-timeline td { padding: 5px 10px; text-align: left; white-space: nowrap; box-shadow: inset 0 -1px 0 var(--ui-border-soft); }
+.sy-timeline th { font-family: var(--ui-font); font-weight: 600; color: var(--ui-muted); }
+.sy-timeline .num { text-align: right; }
+.sy-timeline .log-bad td { color: var(--ui-danger); font-weight: 600; }
+
+/* Storage: the total, one bar in five parts, and the clean-up. */
+section.sy-store { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
+.sy-store-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 0; }
+.sy-store-total strong { font-size: 1.625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sy-store-bar { display: flex; height: 12px; overflow: hidden; border-radius: 6px; background: var(--ui-soft); }
+.sy-store-bar span { flex-basis: 0; }
+.sy-store-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: .8125rem; }
+.sy-store-legend li { display: flex; align-items: center; gap: 6px; }
+.part-library { background: var(--ui-accent); }
+.part-history { background: #3b82f6; }
+.part-uploads { background: #14b8a6; }
+.part-logs { background: #f59e0b; }
+.part-database { background: #94a3b8; }
+section.sy-clean { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.sy-clean strong { font-weight: 600; }
+.sy-clean-done { margin-top: 4px; font-size: .8125rem; font-weight: 600; color: var(--ui-text); }
+
+/* Action log: when, who, what, and the kind as a tag. */
+.sy-actions-list { margin: 0; padding: 0; overflow: hidden; list-style: none; }
+.sy-actions-list li.ad-row { min-height: 46px; margin: 0; padding-block: 0; line-height: 1.4; }
+.sy-action-when { width: 110px; flex: none; font-variant-numeric: tabular-nums; }
+.sy-action-who { width: 90px; flex: none; font-weight: 600; }
+.sy-action b { font-weight: 700; }
+
+/* Narrow windows and phones: the tables become stacked lines, the cards one column. */
+@media (max-width: 1100px) {
+  .sy-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sy-host, .sy-open { display: none; }
+}
+@media (max-width: 760px) {
+  /* A finger's size on a phone (tokens: --ui-control-phone). */
+  .sy-page .ui-button { min-height: var(--ui-control-phone); }
+  .sy-checks, .sy-log-stats { grid-template-columns: minmax(0, 1fr); }
+  .sy-rooms .ad-th { display: none; }
+  .sy-rooms .ad-row { flex-wrap: wrap; gap: 4px 12px; padding: 10px 14px; }
+  .sy-rooms .sy-grow { flex-basis: calc(100% - 112px); }
+  .sy-rooms .sy-state { width: auto; }
+  .sy-rooms .sy-players { width: auto; }
+  .sy-rooms .sy-acts { width: 100%; justify-content: flex-start; }
+  .admin-page button.ad-row.sy-log { flex-wrap: wrap; gap: 2px 10px; padding: 8px 14px; }
+  .sy-log .sy-grow { flex-basis: 100%; white-space: normal; }
+  section.sy-clean { flex-direction: column; align-items: stretch; }
+  section.sy-verdict { flex-wrap: wrap; }
+  section.sy-verdict .sy-grow { flex-basis: calc(100% - 40px); }
+  .sy-action-when { width: auto; }
+  .sy-actions-list li.ad-row { flex-wrap: wrap; gap: 4px 8px; padding: 10px 14px; }
+  .sy-action .ad-badge { margin-left: auto; }
+  .sy-action .sy-grow { flex-basis: 100%; white-space: normal; order: 5; }
+  .sy-bar .ad-search { width: 100% !important; }
+}

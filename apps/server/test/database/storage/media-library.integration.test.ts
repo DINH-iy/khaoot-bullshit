@@ -201,6 +201,41 @@ describe('the media library', () => {
     expect((await json('GET', '/api/host/media')).json().data.items.some((entry: { id: string }) => entry.id === id)).toBe(false);
   });
 
+  it('keeps a picture the join screen uses until it is taken off there', async () => {
+    const id = (await upload(Buffer.concat([png, randomBytes(16)]), 'party-night.png')).json().data.id;
+    const before = (await json('GET', '/api/host/site-look')).json().data;
+    try {
+      expect((await json('POST', '/api/host/site-look', { ...before, backgroundId: id, welcome: 'Ready to party?' })).statusCode).toBe(200);
+      // Every visitor reads it before a code is typed.
+      expect((await app.inject({ method: 'GET', url: '/api/site/look' })).json().data).toMatchObject({ backgroundId: id, welcome: 'Ready to party?' });
+      expect((await json('POST', `/api/host/media/${id}/remove`, {})).json().error.code).toBe('MEDIA_IN_USE');
+      expect((await json('POST', '/api/host/site-look', before)).statusCode).toBe(200);
+      expect((await json('POST', `/api/host/media/${id}/remove`, {})).statusCode).toBe(200);
+    } finally { await json('POST', '/api/host/site-look', before); }
+  });
+
+  it('sets minigame covers for the owner only, one game at a time, and keeps their pictures while used', async () => {
+    const first = (await upload(Buffer.concat([png, randomBytes(16)]), 'tap.png')).json().data.id;
+    const second = (await upload(Buffer.concat([png, randomBytes(16)]), 'reaction.png')).json().data.id;
+    const font = (await uploadFont(newFont(), 'Not a cover.ttf')).json().data.id;
+    const set = (body: object, cookie?: string) => json('POST', '/api/host/minigame-covers', body, cookie);
+    try {
+      expect((await set({ game: 'tap-race', cover: { mediaId: first, x: 50, y: 50 } }, '')).statusCode).toBe(401);
+      expect((await set({ game: 'tap-race', cover: { mediaId: font, x: 50, y: 50 } })).json().error.code).toBe('NOT_FOUND');
+      expect((await set({ game: 'not-a-game', cover: null })).json().error.code).toBe('INVALID_COMMAND');
+      expect((await set({ game: 'tap-race', cover: { mediaId: first, x: 101, y: 50 } })).json().error.code).toBe('INVALID_COMMAND');
+      // Two games' covers, set at the same moment, both stay.
+      await Promise.all([set({ game: 'tap-race', cover: { mediaId: first, x: 20, y: 80 } }), set({ game: 'reaction', cover: { mediaId: second, x: 50, y: 50 } })]);
+      // Every screen and phone reads them, signed in or not.
+      expect((await app.inject({ method: 'GET', url: '/api/site/covers' })).json().data).toEqual({
+        'tap-race': { mediaId: first, x: 20, y: 80 }, reaction: { mediaId: second, x: 50, y: 50 } });
+      expect((await json('POST', `/api/host/media/${first}/remove`, {})).json().error.code).toBe('MEDIA_IN_USE');
+      // Back to the drawn cover: the other game keeps its picture, and the first picture may go.
+      expect((await set({ game: 'tap-race', cover: null })).json().data).toEqual({ reaction: { mediaId: second, x: 50, y: 50 } });
+      expect((await json('POST', `/api/host/media/${first}/remove`, {})).statusCode).toBe(200);
+    } finally { await set({ game: 'tap-race', cover: null }); await set({ game: 'reaction', cover: null }); }
+  });
+
   it('removes a font only once no game draft, latest version, prefab or saved style uses it', async () => {
     const font = (await uploadFont(newFont(), 'Removable.ttf')).json().data as { id: string; name: string };
     const picture = (await upload(png, 'not a font.png')).json().data.id;

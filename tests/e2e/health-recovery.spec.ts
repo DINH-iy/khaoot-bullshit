@@ -37,7 +37,8 @@ test('Health can retry active updates, clear old finished-room updates and revie
     await log(report, 'problem');
     await log(finishedLog, 'game_over');
     await page.getByRole('button', { name: 'Check again' }).click();
-    const rooms = page.locator('.health-part').filter({ has: page.getByRole('heading', { name: /Rooms and updates/ }) });
+    await page.getByRole('button', { name: /^Rooms and updates/ }).click();
+    const rooms = page.getByRole('region', { name: 'Details: Rooms and updates' });
     await expect(rooms.getByText('Old updates from finished rooms')).toBeVisible();
     const retry = rooms.getByRole('button', { name: 'Retry failed updates' });
     await expect(retry).toBeVisible();
@@ -50,14 +51,15 @@ test('Health can retry active updates, clear old finished-room updates and revie
     expect((await db.query('SELECT attempts FROM outbox_events WHERE id = $1', [pending])).rows[0].attempts).toBe(0);
 
     await rooms.getByRole('button', { name: 'Clear old updates', exact: true }).click();
-    await rooms.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('dialog', { name: 'Clear old room updates?' }).getByRole('button', { name: 'Cancel' }).click();
     expect((await db.query('SELECT id FROM outbox_events WHERE id = $1', [obsolete])).rowCount).toBe(1);
     await rooms.getByRole('button', { name: 'Clear old updates', exact: true }).click();
-    await rooms.getByRole('button', { name: 'Clear old updates now' }).click();
+    await page.getByRole('dialog', { name: 'Clear old room updates?' }).getByRole('button', { name: 'Clear them' }).click();
     await expect(page.getByText(/Cleared 1 old updates?/)).toBeVisible();
     expect((await db.query('SELECT id FROM outbox_events WHERE id = ANY($1::uuid[])', [[pending, obsolete, recent]])).rows.map(row => row.id).sort()).toEqual([pending, recent].sort());
 
-    const review = page.getByRole('button', { name: 'Mark reports as reviewed' });
+    await page.getByRole('button', { name: /^Server errors/ }).click();
+    const review = page.getByRole('region', { name: 'Details: Server errors' }).getByRole('button', { name: 'Mark as reviewed' });
     await expect(review).toBeEnabled();
     await log(newerReport, 'problem');
     await review.click();
@@ -66,7 +68,7 @@ test('Health can retry active updates, clear old finished-room updates and revie
     expect(rows.find(row => row.id === report).reviewedAt).toBeInstanceOf(Date);
     expect(rows.find(row => row.id === finishedLog).reviewedAt).toBeNull();
     expect(rows.find(row => row.id === newerReport).reviewedAt).toBeNull();
-    await page.getByRole('link', { name: 'Open device logs' }).click();
+    await page.getByRole('button', { name: 'Open device logs' }).click();
     await expect(page.getByRole('heading', { name: 'Device logs', level: 1 })).toBeVisible();
   } finally { await db.end(); }
 });

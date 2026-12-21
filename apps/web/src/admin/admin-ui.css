@@ -2,6 +2,8 @@
 .ad-card { margin: 0; border: 0; background: var(--ui-panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--ui-border); }
 /* The app's plain <section> style (style.css) gives padding; admin cards set their own. */
 section.ad-card { padding: 0; }
+/* Dropdowns on admin pages are the boards' 32 high control (the shared one is 44, a phone's size). */
+.admin-page .ed-dropdown { height: 32px; min-height: 32px; padding: 0 10px; border-radius: 8px; border-color: var(--ui-border); background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
 .ad-sub { font-size: .75rem; color: var(--ui-muted); }
 .ad-lbl { font: var(--ui-text-section); letter-spacing: .04em; text-transform: uppercase; color: var(--ui-muted); }
 .ad-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ui-soft); color: var(--ui-muted); font-size: .6875rem; font-weight: 600; white-space: nowrap; }

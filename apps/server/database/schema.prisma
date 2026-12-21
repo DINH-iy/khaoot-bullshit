@@ -1101,6 +1101,17 @@ model DeviceLog {
 
 /// Admin → Action log: what the owner and editors changed (people, games, rooms, clean-ups), newest first.
 /// Only ever added to; `actorPersonId` null is the owner. Names are copied, so the log reads the same after a rename.
+/// One run of the server, from its start to the last minute it was seen: Admin → Health's uptime over 30 days.
+/// Rows whose last minute is over 31 days old are deleted at start.
+model ServerRun {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  startedAt  DateTime @db.Timestamptz(3)
+  lastSeenAt DateTime @db.Timestamptz(3)
+
+  @@index([lastSeenAt])
+  @@map("server_runs")
+}
+
 model AdminAction {
   id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   createdAt     DateTime @default(now()) @db.Timestamptz(3)

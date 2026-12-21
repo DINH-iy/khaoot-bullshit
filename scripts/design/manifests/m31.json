@@ -8,12 +8,14 @@
  {"board": "Adm_newKey", "on": "page", "path": "/?admin=people", "do": ["click:Add person", "wait:300", "css:.ui-dialog input", "type:Fleur", "css:.ui-dialog-foot button:last-child", "wait:800"]},
  {"board": "Adm_roles", "on": "page", "path": "/?admin=roles"},
  {"board": "Adm_feedback", "on": "page", "path": "/?admin"},
- {"board": "Adm_packs", "on": "page", "path": "/?admin=packs"},
+ {"board": "Adm_packs", "on": "page", "path": "/?admin=packs", "do": ["text:Party Beasts", "wait:400"]},
+ {"board": "Adm_join", "on": "page", "path": "/?admin=look", "do": ["wait:600"]},
+ {"board": "Adm_covers", "on": "page", "path": "/?admin=minigames", "do": ["wait:600"]},
  {"board": "Adm_join", "on": "page", "path": "/?admin=look"},
- {"board": "Adm_rooms", "on": "page", "path": "/?admin=rooms"},
- {"board": "Adm_health", "on": "page", "path": "/?admin=health"},
- {"board": "Adm_logs", "on": "page", "path": "/?admin=logs"},
- {"board": "Adm_storage", "on": "page", "path": "/?admin=storage"},
- {"board": "Adm_actions", "on": "page", "path": "/?admin=actions"},
- {"board": "Adm_roomsDark", "on": "page", "path": "/?admin=rooms", "dark": true}
+ {"board": "Adm_rooms", "on": "page", "path": "/?admin=rooms", "pre": ["clock:2026-12-21T20:15:00Z", "fixture:**/api/host/admin/rooms|system-rooms.json"], "do": ["wait:600", "click:Everything", "wait:300"]},
+ {"board": "Adm_health", "on": "page", "path": "/?admin=health", "pre": ["clock:2026-12-21T20:15:00Z", "fixture:**/api/host/admin/health|system-health.json"], "do": ["wait:600"]},
+ {"board": "Adm_logs", "on": "page", "path": "/?admin=logs", "pre": ["clock:2026-12-21T20:15:00Z", "fixture:**/api/host/logs|system-logs.json"], "do": ["wait:600"]},
+ {"board": "Adm_storage", "on": "page", "path": "/?admin=storage", "pre": ["clock:2026-12-21T20:15:00Z", "fixture:**/api/host/admin/storage|system-storage.json"], "do": ["wait:600"]},
+ {"board": "Adm_actions", "on": "page", "path": "/?admin=actions", "pre": ["clock:2026-12-21T20:15:00Z", "fixture:**/api/host/admin/actions|system-actions.json"], "do": ["wait:600"]},
+ {"board": "Adm_roomsDark", "on": "page", "path": "/?admin=rooms", "dark": true, "pre": ["clock:2026-12-21T20:15:00Z", "fixture:**/api/host/admin/rooms|system-rooms.json"], "do": ["wait:600", "click:Everything", "wait:300"]}
 ]

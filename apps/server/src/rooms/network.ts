@@ -42,6 +42,7 @@ import { clientAddress } from '../http/client-address.js';
 import { decideDueVotes } from '../minigames/shared/steps/engine.js';
 import { arcadeLink } from '../arcade/link.js';
 import { recordProblem } from '../diagnostics/problems.js';
+import { LastHour } from '../diagnostics/last-hour.js';
 
 export function registerRoomNetworking(app: FastifyInstance, client: PrismaClient, config: Config, verifier?: TokenVerifier) {
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter();
@@ -559,8 +560,18 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       roomAssert(peers < 3, 'RATE_LIMITED'); socket.data['principal'] = principal;
     })().then(() => next()).catch(error => { const safe = failure(error, { where: 'room.connect', sessionId: null, actor: 'unknown' }); const denied = new Error('Room access denied'); Object.assign(denied, { data: safe.ok ? undefined : safe.error }); next(denied); });
   });
+  // Admin → Health's reconnects: a device (its room key) that connects again within the hour. A page reload counts too.
+  const lastSeen = new Map<string, number>(); const reconnects = new LastHour();
+  const noteConnect = (credential: string) => {
+    const now = Date.now(); const before = lastSeen.get(credential);
+    if (before !== undefined && now - before < 3_600_000) reconnects.add();
+    lastSeen.delete(credential); lastSeen.set(credential, now);
+    // Oldest first (insertion order): bounded, so a busy night never grows it without end.
+    for (const [key, at] of lastSeen) { if (lastSeen.size <= 20_000 && now - at < 3_600_000) break; lastSeen.delete(key); }
+  };
   io.on('connection', socket => {
     const original = socket.data['principal'] as Principal; const id = original.sessionId;
+    noteConnect(original.id);
     void socket.join([`session:${id}`, `${original.role}:${id}`, `credential:${original.id}`]);
     if (original.remote) void socket.join(`remote:${id}`);
     if (original.actor.role === 'player') { void socket.join(`player:${id}:${original.actor.playerId}`); awayAt.delete(`${id}:${original.actor.playerId}`); }
@@ -690,5 +701,5 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     if (running.length) app.log.info({ event: 'rooms_recovered', count: running.length }, 'Recovered rooms paused for host review');
   });
   app.addHook('preClose', async () => { shuttingDown = true; clearInterval(ticker); clearInterval(timeoutTicker); clearInterval(idleTicker); minigames.close(); await publishTask; await closeTask; await idleTask; await io.close(); });
-  return { io, gateway, snapshot, service, connectedRoomIds };
+  return { io, gateway, snapshot, service, connectedRoomIds, reconnectsLastHour: () => reconnects.count() };
 }

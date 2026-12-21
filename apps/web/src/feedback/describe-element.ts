@@ -62,3 +62,15 @@ export function describeElement(element: Element): PickedElement {
 export function pageContext(elements: PickedElement[]): FeedbackContext {
   return { page: safePage(location.href), screen: screenName(), viewport: { width: innerWidth, height: innerHeight }, userAgent: navigator.userAgent.slice(0, 300), elements };
 }
+
+const KIND_WORDS: Record<string, string> = { button: 'button', a: 'link', input: 'field', textarea: 'field', select: 'list', img: 'picture', video: 'video', canvas: 'drawing' };
+/**
+ * A picked thing in words (boards FbPanel, FbPicking: “Close answers button · host screen”): its label or text,
+ * what kind of thing it is, and the screen. Never what was typed (describeElement leaves that out).
+ */
+export function elementWords(element: PickedElement, screen: string): string {
+  const name = clip(element.label || element.text, 48) || `<${element.tag}>`;
+  const kind = KIND_WORDS[element.tag];
+  const named = kind && !name.toLowerCase().includes(kind) ? `${name} ${kind}` : name;
+  return screen && screen !== 'unknown' ? `${named} · ${screen}` : named;
+}

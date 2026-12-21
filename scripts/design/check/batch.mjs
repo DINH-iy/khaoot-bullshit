@@ -30,6 +30,8 @@ async function act(page, action) {
   else if (kind === 'hover') await page.locator(arg).first().hover({ timeout: 6000 });
   else if (kind === 'type') await page.keyboard.type(arg, { delay: 25 });
   else if (kind === 'eval') await page.evaluate(arg);
+  // `clock:<ISO time>`: the page's clock stands still at that moment (boards whose fixture times say “42 min”, “today 21:20”).
+  else if (kind === 'clock') await page.clock.setFixedTime(new Date(arg));
   // `drag:<selector>|dx|dy`: presses on the element and moves by dx, dy without letting go (a board caught mid-drag).
   else if (kind === 'drag') { const [selector, dx, dy] = arg.split('|'); const box = await page.locator(selector).first().boundingBox({ timeout: 6000 });
     const x = box.x + box.width / 2, y = box.y + box.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + Number(dx), y + Number(dy), { steps: 6 }); }

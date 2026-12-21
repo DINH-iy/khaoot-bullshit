@@ -1,4 +1,3 @@
-import { chooseOption } from './helpers.js';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -13,33 +12,37 @@ test('a tester points at a button and reports it; the owner finds it with its fi
   await expect(page.getByRole('link', { name: /Arcade/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Feedback' }).click();
-  const panel = page.getByRole('dialog', { name: 'Feedback' });
+  // “Send feedback” while writing, “Feedback” once sent (boards FbPanel, FbSent).
+  const panel = page.getByRole('dialog', { name: /feedback/i });
   await expect(panel).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.feedback-panel').analyze()).violations).toEqual([]);
-  await panel.getByRole('radio', { name: 'Something is broken' }).check();
+  await panel.getByRole('radio', { name: 'Broken' }).check();
+  // Send stays off until the title says something.
+  await expect(panel.getByRole('button', { name: /^Send/ })).toBeDisabled();
   await panel.getByLabel('What went wrong?').fill(title);
-  await panel.getByLabel(/Tell us more/).fill('Took a while after tapping.');
+  await panel.getByLabel('Details').fill('Took a while after tapping.');
 
   // Pointing picks the element instead of pressing it: the Arcade link is not followed. (Join stays disabled
   // until a real room code is typed, so the link is the join screen's control to point at.)
-  await panel.getByRole('button', { name: 'Point at something' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Tap or click the thing you mean' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Point at something on the screen' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /what it’s about/ })).toBeVisible();
   const before = page.url();
   await page.getByRole('link', { name: 'Arcade', exact: true }).filter({ visible: true }).click();
   await expect(panel).toBeVisible();
   expect(page.url()).toBe(before);
+  // The pointed thing in words (board FbPanel's About row); its file and line go with the report.
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(panel.getByRole('listitem')).toContainText('JoinScreen@room/join-screen.tsx');
-  const remove = panel.getByRole('button', { name: 'Remove pointed element 1' });
+  await expect(panel.locator('.fbk-about')).toContainText('Arcade link · join screen');
+  const remove = panel.getByRole('button', { name: 'Remove pointed thing 1' });
   expect((await remove.boundingBox())!.width).toBeLessThan(120);
-  await panel.getByLabel(/Image or short video/).setInputFiles({
+  await panel.getByLabel('Add a screenshot or video').setInputFiles({
     name: 'join-issue.png', mimeType: 'image/png',
     buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'),
   });
   await expect(panel.getByText('join-issue.png')).toBeVisible();
   await panel.getByLabel(/Your name/).fill('Tester Tess');
-  await panel.getByRole('button', { name: 'Send' }).click();
-  await expect(panel.getByRole('status')).toContainText('Thank you');
+  await panel.getByRole('button', { name: /^Send/ }).click();
+  await expect(panel.getByRole('status')).toContainText('Thanks! It’s in the inbox.');
   const receipt = panel.getByRole('status').locator('code');
   await expect(receipt).toHaveText(/^[a-f0-9-]{36}$/i);
   const reportId = (await receipt.innerText()).trim();
@@ -67,7 +70,7 @@ test('a tester points at a button and reports it; the owner finds it with its fi
     for (const track of stream.getTracks()) track.stop();
     return [...new Uint8Array(await new Blob(pieces).arrayBuffer())];
   });
-  await panel.getByLabel(/Image or short video/).setInputFiles({ name: 'issue.webm', mimeType: 'video/webm', buffer: Buffer.from(video) });
+  await panel.getByLabel('Add a screenshot or video').setInputFiles({ name: 'issue.webm', mimeType: 'video/webm', buffer: Buffer.from(video) });
   await panel.getByRole('button', { name: 'Send' }).click();
   await expect(receipt).toHaveText(/^[a-f0-9-]{36}$/i);
   await expect(receipt).not.toHaveText(reportId);
@@ -85,32 +88,44 @@ test('a tester points at a button and reports it; the owner finds it with its fi
     });
     expect(claim.ok()).toBe(true);
     await owner.goto(`${baseURL}/?admin`);
-    await owner.getByRole('searchbox', { name: 'Search' }).fill(reportId.toUpperCase());
-    await expect(owner.locator('.admin-item')).toHaveCount(1);
-    const item = owner.getByRole('listitem').filter({ has: owner.getByRole('heading', { name: title }) });
-    await expect(item.locator('.admin-report-id code')).toHaveText(reportId);
-    await expect(item).toContainText('Tester Tess');
-    await expect(item).toContainText('join screen');
-    await expect(item).toContainText(/JoinScreen in apps\/web\/src\/room\/join-screen\.tsx:\d+/);
-    expect((await new AxeBuilder({ page: owner }).analyze()).violations).toEqual([]);
-    await item.getByRole('button', { name: 'View attachment' }).click();
-    const preview = item.getByRole('img', { name: 'Feedback attachment' });
+    await owner.getByRole('searchbox', { name: 'Search reports' }).fill(reportId.toUpperCase());
+    const list = owner.getByRole('region', { name: 'Reports' });
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    // A laptop shows the first report beside the list (board Adm_feedback); a phone opens it from the list.
+    await list.getByRole('button', { name: new RegExp(title.replace(/[()]/g, '\\$&')) }).click();
+    const detail = owner.getByRole('region', { name: title });
+    await expect(detail.getByRole('heading', { name: title })).toBeVisible();
+    await expect(detail.locator('.fb-id code')).toHaveText(reportId);
+    await expect(detail).toContainText('Tester Tess');
+    await expect(detail).toContainText('join screen');
+    await expect(detail).toContainText(/JoinScreen in apps\/web\/src\/room\/join-screen\.tsx:\d+/);
+    // The phone sent its last two minutes with the report: the button opens them in Device logs.
+    await expect(detail.getByRole('button', { name: 'Open the 2 min before' })).toBeVisible();
+    await owner.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
+    expect((await new AxeBuilder({ page: owner }).include('.admin-shell').analyze()).violations).toEqual([]);
+    await detail.getByRole('button', { name: /View attachment/ }).click();
+    const preview = detail.getByRole('img', { name: 'Picture' });
     await expect.poll(() => preview.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(1);
-    await item.getByRole('button', { name: 'Hide attachment' }).click();
     await ownerContext.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await item.getByRole('button', { name: 'Copy as text' }).click();
-    await expect(item.getByRole('button', { name: 'Copied' })).toBeVisible();
+    await detail.getByRole('button', { name: 'Copy as text' }).click();
+    await expect(detail.getByRole('button', { name: 'Copied' })).toBeVisible();
     expect(await owner.evaluate(() => navigator.clipboard.readText())).toContain(`Report ID: ${reportId}`);
-    await chooseOption(item.getByLabel(`Status of ${title}`), 'done');
-    await expect(item).toHaveCount(0);
+    await detail.getByRole('group', { name: `Status of ${title}` }).getByRole('button', { name: 'Done', exact: true }).click();
+    // Done leaves the Open list; Done shows it again, with its status.
+    await expect(list.getByRole('listitem')).toHaveCount(0);
     await owner.reload();
-    await chooseOption(owner.locator('.admin-filters').getByRole('combobox'), 'done');
-    await owner.getByRole('searchbox', { name: 'Search' }).fill(reportId);
-    await expect(item.getByLabel(`Status of ${title}`)).toHaveAttribute('value', 'done');
-    await expect(item.locator('.admin-report-id code')).toHaveText(reportId);
-    await chooseOption(owner.locator('.admin-filters').getByRole('combobox'), 'open');
-    await owner.getByRole('searchbox', { name: 'Search' }).fill(clipTitle);
-    await owner.getByRole('button', { name: 'View attachment' }).click();
-    await expect.poll(() => owner.locator('video[aria-label="Feedback video"]').evaluate(video => (video as HTMLVideoElement).videoWidth)).toBe(32);
+    await owner.getByRole('group', { name: 'Which reports' }).getByRole('button', { name: 'Done', exact: true }).click();
+    await owner.getByRole('searchbox', { name: 'Search reports' }).fill(reportId);
+    await list.getByRole('button', { name: new RegExp(title.replace(/[()]/g, '\\$&')) }).click();
+    await expect(owner.getByRole('group', { name: `Status of ${title}` }).getByRole('button', { name: 'Done', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await owner.getByRole('button', { name: 'Open the 2 min before' }).click();
+    await expect(owner).toHaveURL(new RegExp(`admin=logs&log=${reportId}`));
+    // That one log, opened: a report with feedback is a warning line.
+    await expect(owner.locator('.sy-log[aria-expanded=true]')).toContainText('WARN');
+    await owner.goto(`${baseURL}/?admin`);
+    await owner.getByRole('searchbox', { name: 'Search reports' }).fill(clipTitle);
+    await list.getByRole('button', { name: new RegExp(clipTitle.replace(/[()]/g, '\\$&')) }).click();
+    await owner.getByRole('button', { name: /View attachment/ }).click();
+    await expect.poll(() => owner.locator('video[aria-label="Video"]').evaluate(video => (video as HTMLVideoElement).videoWidth)).toBe(32);
   } finally { await ownerContext.close(); }
 });

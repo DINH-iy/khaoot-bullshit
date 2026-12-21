@@ -63,6 +63,633 @@
     "about-player.yours": {
       "en": "This one is about you: sit back and see who knows you"
     },
+    "admin-covers.all": {
+      "en": "All {count}"
+    },
+    "admin-covers.chooseFile": {
+      "en": "choose a file"
+    },
+    "admin-covers.default": {
+      "en": "Default"
+    },
+    "admin-covers.defaultBadge": {
+      "en": "Default"
+    },
+    "admin-covers.defaultSaved": {
+      "en": "{name} has its default cover again."
+    },
+    "admin-covers.detail": {
+      "en": "Cover of {name}"
+    },
+    "admin-covers.dragHint": {
+      "en": "Drag to choose what stays in view"
+    },
+    "admin-covers.dragLabel": {
+      "en": "Move the picture to choose what stays in view: drag it, or use the arrow keys. Now {x}% across, {y}% down."
+    },
+    "admin-covers.drop": {
+      "en": "Drop a picture here or"
+    },
+    "admin-covers.errorSave": {
+      "en": "That did not work. Try again."
+    },
+    "admin-covers.errorSignedOut": {
+      "en": "This browser is not signed in as the owner. Open your private owner link once in this browser."
+    },
+    "admin-covers.focusSaved": {
+      "en": "Saved what stays in view."
+    },
+    "admin-covers.gamePicker": {
+      "en": "Game picker"
+    },
+    "admin-covers.hint": {
+      "en": "16:10, at least 640 × 400. JPG, PNG or GIF. You can drag it to choose what stays in view."
+    },
+    "admin-covers.noneDefault": {
+      "en": "Every game has your own picture."
+    },
+    "admin-covers.noneOwn": {
+      "en": "No game has your own picture yet. Choose a game and drop a picture on it."
+    },
+    "admin-covers.notAPicture": {
+      "en": "That file is not a picture. Use a JPG, PNG or GIF."
+    },
+    "admin-covers.own": {
+      "en": "Your pictures"
+    },
+    "admin-covers.replace": {
+      "en": "Replace picture"
+    },
+    "admin-covers.roundHeader": {
+      "en": "Round header"
+    },
+    "admin-covers.saved": {
+      "en": "{name} has your picture now."
+    },
+    "admin-covers.show": {
+      "en": "Show covers"
+    },
+    "admin-covers.title": {
+      "en": "Minigame covers"
+    },
+    "admin-covers.tooLarge": {
+      "en": "That picture is too large."
+    },
+    "admin-covers.tooSmall": {
+      "en": "That picture is too small: it needs at least 640 × 400."
+    },
+    "admin-covers.uploading": {
+      "en": "Uploading…"
+    },
+    "admin-covers.useDefault": {
+      "en": "Use default cover"
+    },
+    "admin-covers.where": {
+      "en": "Covers show in game pickers, the lobby, round headers and the shared-screen intro."
+    },
+    "admin-covers.whereShows": {
+      "en": "Where it shows"
+    },
+    "admin-covers.yourPicture": {
+      "en": "Your picture"
+    },
+    "admin-feedback.allReports": {
+      "en": "All reports"
+    },
+    "admin-feedback.attachedPicture": {
+      "en": "Picture"
+    },
+    "admin-feedback.attachedVideo": {
+      "en": "Video"
+    },
+    "admin-feedback.attachment": {
+      "en": "attachment"
+    },
+    "admin-feedback.attachmentFailed": {
+      "en": "The attachment did not load. Try again later."
+    },
+    "admin-feedback.attachmentLoading": {
+      "en": "Loading the attachment…"
+    },
+    "admin-feedback.copied": {
+      "en": "Copied"
+    },
+    "admin-feedback.copyBlocked": {
+      "en": "Copying is blocked in this browser. Select the text instead."
+    },
+    "admin-feedback.copyShown": {
+      "en": "Copy {count} as text"
+    },
+    "admin-feedback.copyText": {
+      "en": "Copy as text"
+    },
+    "admin-feedback.delete": {
+      "en": "Delete…"
+    },
+    "admin-feedback.deleteAction": {
+      "en": "Delete"
+    },
+    "admin-feedback.deleteAsk": {
+      "en": "Delete “{title}”?"
+    },
+    "admin-feedback.deleteAskSub": {
+      "en": "It goes for good, with its attachment and device log."
+    },
+    "admin-feedback.deviceLog": {
+      "en": "Device log"
+    },
+    "admin-feedback.download": {
+      "en": "Download"
+    },
+    "admin-feedback.empty": {
+      "en": "Nothing yet. Reports come in through the Feedback tab on the right of every page."
+    },
+    "admin-feedback.emptyFilter": {
+      "en": "No reports with these filters."
+    },
+    "admin-feedback.errorServer": {
+      "en": "The server could not be reached. Check that it is running and try again."
+    },
+    "admin-feedback.errorSignedOut": {
+      "en": "This browser is not signed in as the owner. Open your private owner link once in this browser."
+    },
+    "admin-feedback.filterAll": {
+      "en": "Everything"
+    },
+    "admin-feedback.filterDone": {
+      "en": "Done"
+    },
+    "admin-feedback.filterOpen": {
+      "en": "Open"
+    },
+    "admin-feedback.inside": {
+      "en": "inside {path}"
+    },
+    "admin-feedback.kind": {
+      "en": "Kind"
+    },
+    "admin-feedback.kindAll": {
+      "en": "All"
+    },
+    "admin-feedback.kindBug": {
+      "en": "Problem"
+    },
+    "admin-feedback.kindFeature": {
+      "en": "Idea"
+    },
+    "admin-feedback.kindFilter": {
+      "en": "Kind"
+    },
+    "admin-feedback.kindIdeas": {
+      "en": "Ideas"
+    },
+    "admin-feedback.kindMinigame": {
+      "en": "Minigame idea"
+    },
+    "admin-feedback.kindOf": {
+      "en": "Kind of {title}"
+    },
+    "admin-feedback.kindProblems": {
+      "en": "Problems"
+    },
+    "admin-feedback.loading": {
+      "en": "Loading feedback…"
+    },
+    "admin-feedback.markAction": {
+      "en": "Mark as done"
+    },
+    "admin-feedback.markAsk": {
+      "en": "Mark {count} reports as done?"
+    },
+    "admin-feedback.markAskOne": {
+      "en": "Mark this report as done?"
+    },
+    "admin-feedback.markAskSub": {
+      "en": "The reports the filters show now. You can open them again one by one."
+    },
+    "admin-feedback.markShown": {
+      "en": "Mark {count} as done"
+    },
+    "admin-feedback.noLog": {
+      "en": "None sent"
+    },
+    "admin-feedback.noSource": {
+      "en": "No place in the code (outside the tagged app)"
+    },
+    "admin-feedback.note": {
+      "en": "Your note"
+    },
+    "admin-feedback.notePlaceholder": {
+      "en": "Only you see this"
+    },
+    "admin-feedback.openLog": {
+      "en": "Open the 2 min before"
+    },
+    "admin-feedback.pickReport": {
+      "en": "Pick a report to read it."
+    },
+    "admin-feedback.pointedAt": {
+      "en": "Pointed at"
+    },
+    "admin-feedback.refresh": {
+      "en": "Refresh"
+    },
+    "admin-feedback.reportId": {
+      "en": "Report ID"
+    },
+    "admin-feedback.reports": {
+      "en": "Reports"
+    },
+    "admin-feedback.search": {
+      "en": "Search reports"
+    },
+    "admin-feedback.someone": {
+      "en": "Someone"
+    },
+    "admin-feedback.status": {
+      "en": "Status"
+    },
+    "admin-feedback.statusDeclined": {
+      "en": "Won’t do"
+    },
+    "admin-feedback.statusDone": {
+      "en": "Done"
+    },
+    "admin-feedback.statusFilter": {
+      "en": "Which reports"
+    },
+    "admin-feedback.statusInProgress": {
+      "en": "In progress"
+    },
+    "admin-feedback.statusNew": {
+      "en": "New"
+    },
+    "admin-feedback.statusOf": {
+      "en": "Status of {title}"
+    },
+    "admin-feedback.statusPlanned": {
+      "en": "Planned"
+    },
+    "admin-feedback.viewAttachment": {
+      "en": "View attachment"
+    },
+    "admin-join.anotherLogo": {
+      "en": "Another picture"
+    },
+    "admin-join.background": {
+      "en": "Background picture"
+    },
+    "admin-join.backgroundAlt": {
+      "en": "The background picture"
+    },
+    "admin-join.chooseAnother": {
+      "en": "Choose another picture"
+    },
+    "admin-join.choosePicture": {
+      "en": "Choose a picture"
+    },
+    "admin-join.errorSave": {
+      "en": "That did not work. Try again."
+    },
+    "admin-join.errorSignedOut": {
+      "en": "This browser is not signed in as the owner. Open your private owner link once in this browser."
+    },
+    "admin-join.fewerStyle": {
+      "en": "Fewer style options"
+    },
+    "admin-join.form": {
+      "en": "Join screen settings"
+    },
+    "admin-join.intro": {
+      "en": "What people see on the start page before they type a code."
+    },
+    "admin-join.join": {
+      "en": "Join"
+    },
+    "admin-join.loading": {
+      "en": "Loading…"
+    },
+    "admin-join.logo": {
+      "en": "Logo"
+    },
+    "admin-join.logoAlt": {
+      "en": "The logo"
+    },
+    "admin-join.logoEmoji": {
+      "en": "Logo emoji (empty: no logo)"
+    },
+    "admin-join.moreStyle": {
+      "en": "More style options"
+    },
+    "admin-join.noBackground": {
+      "en": "No picture: the style's own background shows."
+    },
+    "admin-join.notAPicture": {
+      "en": "That file is not a picture. Use a JPG, PNG, GIF or WebP."
+    },
+    "admin-join.pictureLine": {
+      "en": "{name} · {width} × {height}"
+    },
+    "admin-join.pictureSize": {
+      "en": "{width} × {height}"
+    },
+    "admin-join.preview": {
+      "en": "Preview on a phone"
+    },
+    "admin-join.remove": {
+      "en": "Remove"
+    },
+    "admin-join.removeLogo": {
+      "en": "Remove picture"
+    },
+    "admin-join.save": {
+      "en": "Save"
+    },
+    "admin-join.saved": {
+      "en": "Saved: players see it now."
+    },
+    "admin-join.styleTitle": {
+      "en": "Join screen style"
+    },
+    "admin-join.tooLarge": {
+      "en": "That picture is too large."
+    },
+    "admin-join.undo": {
+      "en": "Undo changes"
+    },
+    "admin-join.uploading": {
+      "en": "Uploading…"
+    },
+    "admin-join.usePicture": {
+      "en": "Use a picture instead of the emoji"
+    },
+    "admin-join.welcome": {
+      "en": "Welcome line"
+    },
+    "admin-packs.active": {
+      "en": "Active"
+    },
+    "admin-packs.addCard": {
+      "en": "Add this item"
+    },
+    "admin-packs.addCardTitle": {
+      "en": "New card in {name}"
+    },
+    "admin-packs.amountsNote": {
+      "en": "Chips for taking part go to everyone who did not place. Changes count from the next game."
+    },
+    "admin-packs.amountsSaved": {
+      "en": "Chip amounts saved."
+    },
+    "admin-packs.arcadeWon": {
+      "en": "Arcade win"
+    },
+    "admin-packs.cancel": {
+      "en": "Cancel"
+    },
+    "admin-packs.card": {
+      "en": "Card"
+    },
+    "admin-packs.cardAdded": {
+      "en": "{name} added."
+    },
+    "admin-packs.cardRemoved": {
+      "en": "{name} is no longer in packs."
+    },
+    "admin-packs.cardSaved": {
+      "en": "{name} saved."
+    },
+    "admin-packs.cardsIn": {
+      "en": "Cards in {name}"
+    },
+    "admin-packs.cardsPerPack": {
+      "en": "Cards per pack"
+    },
+    "admin-packs.chance": {
+      "en": "Chance"
+    },
+    "admin-packs.chancesOff": {
+      "en": "The chances add up to {total}%; they need to make 100%."
+    },
+    "admin-packs.chancesOk": {
+      "en": "Chances add up to 100%"
+    },
+    "admin-packs.chips": {
+      "en": "Chips"
+    },
+    "admin-packs.choosePicture": {
+      "en": "Choose a picture"
+    },
+    "admin-packs.editCard": {
+      "en": "Edit…"
+    },
+    "admin-packs.editCardTitle": {
+      "en": "Edit {name}"
+    },
+    "admin-packs.emoji": {
+      "en": "Emoji"
+    },
+    "admin-packs.errorSave": {
+      "en": "That did not work. Check the values and try again."
+    },
+    "admin-packs.errorSignedOut": {
+      "en": "This browser is not signed in as the owner. Open your private owner link once in this browser."
+    },
+    "admin-packs.fewerAmounts": {
+      "en": "Fewer amounts"
+    },
+    "admin-packs.flavor": {
+      "en": "Line on the card"
+    },
+    "admin-packs.flavorPlaceholder": {
+      "en": "A line players read on the card"
+    },
+    "admin-packs.godPack": {
+      "en": "God pack: 1 in"
+    },
+    "admin-packs.godPackHint": {
+      "en": "A god pack holds only epic and legendary cards. 0 means never."
+    },
+    "admin-packs.hidden": {
+      "en": "Hidden"
+    },
+    "admin-packs.loading": {
+      "en": "Loading chips and packs…"
+    },
+    "admin-packs.minigameWon": {
+      "en": "Minigame won"
+    },
+    "admin-packs.missingRarity": {
+      "en": "No {rarities} cards yet: those draws give the nearest rarity"
+    },
+    "admin-packs.moreAmounts": {
+      "en": "More amounts"
+    },
+    "admin-packs.moreFor": {
+      "en": "More for {name}"
+    },
+    "admin-packs.name": {
+      "en": "Name"
+    },
+    "admin-packs.newSet": {
+      "en": "New set"
+    },
+    "admin-packs.newSetName": {
+      "en": "New set"
+    },
+    "admin-packs.noCards": {
+      "en": "No cards yet. Add the first one below."
+    },
+    "admin-packs.noSets": {
+      "en": "No pack sets yet. Make one with New set."
+    },
+    "admin-packs.notAPicture": {
+      "en": "That file is not a picture this browser can open. Try a PNG or JPG."
+    },
+    "admin-packs.nowActive": {
+      "en": "Players see {name} now."
+    },
+    "admin-packs.nowHidden": {
+      "en": "{name} is hidden from players."
+    },
+    "admin-packs.onSale": {
+      "en": "On sale"
+    },
+    "admin-packs.onSaleHint": {
+      "en": "Packs cost less while it is on."
+    },
+    "admin-packs.onSaleShort": {
+      "en": "{percent}% off"
+    },
+    "admin-packs.or": {
+      "en": "or"
+    },
+    "admin-packs.otherPicture": {
+      "en": "Another picture"
+    },
+    "admin-packs.perPoint": {
+      "en": "Per point"
+    },
+    "admin-packs.perRound": {
+      "en": "Per round played"
+    },
+    "admin-packs.picture": {
+      "en": "Picture"
+    },
+    "admin-packs.pictureLater": {
+      "en": "Add a picture once the card is saved."
+    },
+    "admin-packs.pictureOf": {
+      "en": "Picture of {name}"
+    },
+    "admin-packs.pictureRemoved": {
+      "en": "{name} shows its emoji again."
+    },
+    "admin-packs.pictureSaved": {
+      "en": "Picture of {name} saved."
+    },
+    "admin-packs.place1": {
+      "en": "1st place"
+    },
+    "admin-packs.place2": {
+      "en": "2nd place"
+    },
+    "admin-packs.place3": {
+      "en": "3rd place"
+    },
+    "admin-packs.price": {
+      "en": "Price"
+    },
+    "admin-packs.priceSaved": {
+      "en": "Price of {name} saved."
+    },
+    "admin-packs.rarity": {
+      "en": "Rarity"
+    },
+    "admin-packs.rarityChances": {
+      "en": "Chance of each rarity"
+    },
+    "admin-packs.rarityCommon": {
+      "en": "Common"
+    },
+    "admin-packs.rarityEpic": {
+      "en": "Epic"
+    },
+    "admin-packs.rarityLegendary": {
+      "en": "Legendary"
+    },
+    "admin-packs.rarityRare": {
+      "en": "Rare"
+    },
+    "admin-packs.remove": {
+      "en": "Remove"
+    },
+    "admin-packs.removeCard": {
+      "en": "Remove from packs…"
+    },
+    "admin-packs.removeCardAsk": {
+      "en": "Remove {name} from packs?"
+    },
+    "admin-packs.removeCardAskSub": {
+      "en": "Whoever has it keeps it in their collection."
+    },
+    "admin-packs.removePicture": {
+      "en": "Remove picture"
+    },
+    "admin-packs.removeSet": {
+      "en": "Remove this set…"
+    },
+    "admin-packs.removeSetAsk": {
+      "en": "Remove {name}?"
+    },
+    "admin-packs.removeSetAskSub": {
+      "en": "Its packs are no longer sold. Collections keep their cards."
+    },
+    "admin-packs.salePercent": {
+      "en": "Sale"
+    },
+    "admin-packs.save": {
+      "en": "Save"
+    },
+    "admin-packs.saveAmounts": {
+      "en": "Save amounts"
+    },
+    "admin-packs.setAdded": {
+      "en": "Set added: hidden until you make it active."
+    },
+    "admin-packs.setLine": {
+      "en": "{cards} cards · {price} chips"
+    },
+    "admin-packs.setRemoved": {
+      "en": "{name} removed."
+    },
+    "admin-packs.setSaved": {
+      "en": "{name} saved."
+    },
+    "admin-packs.setSettings": {
+      "en": "Set settings"
+    },
+    "admin-packs.sets": {
+      "en": "Pack sets"
+    },
+    "admin-packs.settingsOf": {
+      "en": "Settings of {name}"
+    },
+    "admin-packs.startWith": {
+      "en": "Start with"
+    },
+    "admin-packs.stateOf": {
+      "en": "Who sees {name}"
+    },
+    "admin-packs.thisCard": {
+      "en": "this card"
+    },
+    "admin-packs.undo": {
+      "en": "Undo"
+    },
+    "admin-packs.usePicture": {
+      "en": "Use a picture"
+    },
     "admin-people.account": {
       "en": "Account"
     },
@@ -713,6 +1340,546 @@
     },
     "admin-people.whoIsIn": {
       "en": "Who is in {name}"
+    },
+    "admin-system.act_feedback_deleted": {
+      "en": "Deleted feedback"
+    },
+    "admin-system.act_font_removed": {
+      "en": "Removed a font"
+    },
+    "admin-system.act_game_published": {
+      "en": "Published a game"
+    },
+    "admin-system.act_game_removed": {
+      "en": "Removed a game"
+    },
+    "admin-system.act_game_shared": {
+      "en": "Shared a game"
+    },
+    "admin-system.act_health_clear_finished_updates": {
+      "en": "Cleared old room updates"
+    },
+    "admin-system.act_health_retry_updates": {
+      "en": "Retried room updates"
+    },
+    "admin-system.act_health_review_problems": {
+      "en": "Reviewed problem reports"
+    },
+    "admin-system.act_media_removed": {
+      "en": "Removed from the media library"
+    },
+    "admin-system.act_person_added": {
+      "en": "Added a person"
+    },
+    "admin-system.act_person_editor_off": {
+      "en": "Took editor rights away from"
+    },
+    "admin-system.act_person_editor_on": {
+      "en": "Gave editor rights to"
+    },
+    "admin-system.act_person_new_key": {
+      "en": "Made a new personal key for"
+    },
+    "admin-system.act_person_removed": {
+      "en": "Removed a person"
+    },
+    "admin-system.act_person_renamed": {
+      "en": "Renamed a person"
+    },
+    "admin-system.act_person_role": {
+      "en": "Gave a person a role:"
+    },
+    "admin-system.act_person_signed_out": {
+      "en": "Signed out"
+    },
+    "admin-system.act_person_simple_editor_off": {
+      "en": "Turned off the Simple editor for"
+    },
+    "admin-system.act_person_simple_editor_on": {
+      "en": "Turned on the Simple editor for"
+    },
+    "admin-system.act_role_added": {
+      "en": "Added a role"
+    },
+    "admin-system.act_role_changed": {
+      "en": "Changed a role"
+    },
+    "admin-system.act_role_removed": {
+      "en": "Removed a role"
+    },
+    "admin-system.act_room_closed": {
+      "en": "Closed a room"
+    },
+    "admin-system.act_storage_cleanup": {
+      "en": "Ran the clean-up"
+    },
+    "admin-system.actionTabs": {
+      "en": "Which changes"
+    },
+    "admin-system.allFine": {
+      "en": "all {total} checks are fine"
+    },
+    "admin-system.areaSystem": {
+      "en": "System"
+    },
+    "admin-system.canGo": {
+      "en": "{size} can go."
+    },
+    "admin-system.canGoUpdates": {
+      "en": "{size} and {count} old room updates can go."
+    },
+    "admin-system.checkAgain": {
+      "en": "Check again"
+    },
+    "admin-system.checkedAgo": {
+      "en": "Checked {time}"
+    },
+    "admin-system.checkedMinutes": {
+      "en": "{count} min ago"
+    },
+    "admin-system.checkedNow": {
+      "en": "just now"
+    },
+    "admin-system.checkedSeconds": {
+      "en": "{count} s ago"
+    },
+    "admin-system.checking": {
+      "en": "Checking…"
+    },
+    "admin-system.cleanUp": {
+      "en": "Clean up"
+    },
+    "admin-system.cleanUpAuto": {
+      "en": "It also runs by itself every 10 minutes. Scores, answers and the media library are never touched."
+    },
+    "admin-system.cleanUpNow": {
+      "en": "Clean up now"
+    },
+    "admin-system.cleanUpSub": {
+      "en": "Files of rooms that ended over {days} days ago, unused uploads and old room updates of finished rooms."
+    },
+    "admin-system.cleanedFiles": {
+      "en": "Removed {count} files ({size})."
+    },
+    "admin-system.cleanedNothing": {
+      "en": "Nothing needed cleaning."
+    },
+    "admin-system.cleanedUpdates": {
+      "en": "Cleared {count} old room updates."
+    },
+    "admin-system.cleaning": {
+      "en": "Cleaning up…"
+    },
+    "admin-system.clearAction": {
+      "en": "Clear them"
+    },
+    "admin-system.clearAsk": {
+      "en": "Clear old room updates?"
+    },
+    "admin-system.clearAskSub": {
+      "en": "Removes up to 500 undelivered updates over a day old from finished rooms nobody is connected to. Room history and scores stay."
+    },
+    "admin-system.clearUpdates": {
+      "en": "Clear old updates"
+    },
+    "admin-system.cleared": {
+      "en": "Cleared {count} old updates."
+    },
+    "admin-system.closeAction": {
+      "en": "Close room"
+    },
+    "admin-system.closeAsk": {
+      "en": "Close room {code}?"
+    },
+    "admin-system.closeAskSub": {
+      "en": "It ends for everyone in it, like a finished game. Its answers and scores stay."
+    },
+    "admin-system.closeRoom": {
+      "en": "Close room…"
+    },
+    "admin-system.colAnswer": {
+      "en": "Answer"
+    },
+    "admin-system.colGame": {
+      "en": "Game"
+    },
+    "admin-system.colHost": {
+      "en": "Host"
+    },
+    "admin-system.colKind": {
+      "en": "Kind"
+    },
+    "admin-system.colOpenFor": {
+      "en": "Open for"
+    },
+    "admin-system.colPlayers": {
+      "en": "Players"
+    },
+    "admin-system.colRoom": {
+      "en": "Room"
+    },
+    "admin-system.colScreen": {
+      "en": "Screen"
+    },
+    "admin-system.colState": {
+      "en": "State"
+    },
+    "admin-system.colTime": {
+      "en": "Time"
+    },
+    "admin-system.colTook": {
+      "en": "Took"
+    },
+    "admin-system.colWhat": {
+      "en": "What"
+    },
+    "admin-system.copied": {
+      "en": "Copied"
+    },
+    "admin-system.copyBlocked": {
+      "en": "Copying is blocked here"
+    },
+    "admin-system.copyLog": {
+      "en": "Copy this log"
+    },
+    "admin-system.copyText": {
+      "en": "Copy as text"
+    },
+    "admin-system.detailsOf": {
+      "en": "Details: {name}"
+    },
+    "admin-system.diskFree": {
+      "en": "{free} free of {total} on the disk"
+    },
+    "admin-system.durationDay": {
+      "en": "1 day"
+    },
+    "admin-system.durationDays": {
+      "en": "{count} days"
+    },
+    "admin-system.durationHours": {
+      "en": "{count} h"
+    },
+    "admin-system.durationMinutes": {
+      "en": "{count} min"
+    },
+    "admin-system.healthCheck": {
+      "en": "Running, but something is worth a look."
+    },
+    "admin-system.healthOk": {
+      "en": "Everything looks fine."
+    },
+    "admin-system.healthProblem": {
+      "en": "Something does not work."
+    },
+    "admin-system.keptDays": {
+      "en": "Kept for {count} days"
+    },
+    "admin-system.leader": {
+      "en": "{name} (leader)"
+    },
+    "admin-system.levelCheck": {
+      "en": "worth a look"
+    },
+    "admin-system.levelOk": {
+      "en": "ok"
+    },
+    "admin-system.levelProblem": {
+      "en": "problem"
+    },
+    "admin-system.lineArcade": {
+      "en": "Arcade · {game}"
+    },
+    "admin-system.lineBench": {
+      "en": "Test bench · {count} phones"
+    },
+    "admin-system.lineBenchOne": {
+      "en": "Test bench · 1 phone"
+    },
+    "admin-system.lineLobby": {
+      "en": "Lobby · waiting to start"
+    },
+    "admin-system.linePaused": {
+      "en": "Paused by the host"
+    },
+    "admin-system.linePlaying": {
+      "en": "Playing"
+    },
+    "admin-system.linePractice": {
+      "en": "Practice room"
+    },
+    "admin-system.lineRound": {
+      "en": "Round {number}"
+    },
+    "admin-system.lineTryout": {
+      "en": "Trying a minigame"
+    },
+    "admin-system.loading": {
+      "en": "Loading…"
+    },
+    "admin-system.logAskedBy": {
+      "en": "{where} · asked by {actor}"
+    },
+    "admin-system.logDevice": {
+      "en": "Device"
+    },
+    "admin-system.logEverything": {
+      "en": "Everything"
+    },
+    "admin-system.logFilter": {
+      "en": "Show"
+    },
+    "admin-system.logHost": {
+      "en": "Host"
+    },
+    "admin-system.logList": {
+      "en": "Device logs, newest first"
+    },
+    "admin-system.logLoadFailed": {
+      "en": "Could not load this log."
+    },
+    "admin-system.logNearby": {
+      "en": "On the server around this time"
+    },
+    "admin-system.logProblems": {
+      "en": "Problems"
+    },
+    "admin-system.logReconnects": {
+      "en": "Reconnects"
+    },
+    "admin-system.logSearch": {
+      "en": "Person, room code or text"
+    },
+    "admin-system.logServer": {
+      "en": "Server"
+    },
+    "admin-system.logTv": {
+      "en": "TV"
+    },
+    "admin-system.markReviewed": {
+      "en": "Mark as reviewed"
+    },
+    "admin-system.needAttention": {
+      "en": "{count} of {total} checks needs attention"
+    },
+    "admin-system.needAttentionMany": {
+      "en": "{count} of {total} checks need attention"
+    },
+    "admin-system.noActions": {
+      "en": "Nothing has been changed yet."
+    },
+    "admin-system.noActionsHere": {
+      "en": "Nothing of this kind was changed."
+    },
+    "admin-system.noLogs": {
+      "en": "Nothing yet. That is good news."
+    },
+    "admin-system.noLogsHere": {
+      "en": "Nothing with this filter."
+    },
+    "admin-system.noRooms": {
+      "en": "No open rooms right now."
+    },
+    "admin-system.noRoomsHere": {
+      "en": "No rooms of this kind are open right now."
+    },
+    "admin-system.noteAnswerTime": {
+      "en": "answer time"
+    },
+    "admin-system.noteDay": {
+      "en": "last 24 h"
+    },
+    "admin-system.noteMedian": {
+      "en": "median, last hour"
+    },
+    "admin-system.noteReconnectsHigh": {
+      "en": "last hour · more than usual"
+    },
+    "admin-system.noteReconnectsOk": {
+      "en": "last hour · normal"
+    },
+    "admin-system.noteUp": {
+      "en": "up {time}"
+    },
+    "admin-system.noteWaiting": {
+      "en": "room updates not sent yet"
+    },
+    "admin-system.nothingToClean": {
+      "en": "Nothing to clean up right now."
+    },
+    "admin-system.openAsHost": {
+      "en": "Open as host"
+    },
+    "admin-system.openForDays": {
+      "en": "{count} d"
+    },
+    "admin-system.openForHours": {
+      "en": "{hours} h {minutes}"
+    },
+    "admin-system.openForMinutes": {
+      "en": "{count} min"
+    },
+    "admin-system.openForNow": {
+      "en": "just now"
+    },
+    "admin-system.openLogs": {
+      "en": "Open device logs"
+    },
+    "admin-system.partAnswers": {
+      "en": "Server answers"
+    },
+    "admin-system.partDatabase": {
+      "en": "Database"
+    },
+    "admin-system.partDatabase2": {
+      "en": "Database"
+    },
+    "admin-system.partErrors": {
+      "en": "Server errors"
+    },
+    "admin-system.partHistory": {
+      "en": "Room history"
+    },
+    "admin-system.partLibrary": {
+      "en": "Media library"
+    },
+    "admin-system.partLogs": {
+      "en": "Device logs"
+    },
+    "admin-system.partReconnects": {
+      "en": "Reconnects"
+    },
+    "admin-system.partRooms": {
+      "en": "Rooms and updates"
+    },
+    "admin-system.partServer": {
+      "en": "Server"
+    },
+    "admin-system.partUploads": {
+      "en": "Uploads from players"
+    },
+    "admin-system.queued": {
+      "en": "Queued {count} updates for another try."
+    },
+    "admin-system.reconnectsSummary": {
+      "en": "{summary} · {count} reconnects"
+    },
+    "admin-system.refresh": {
+      "en": "Refresh"
+    },
+    "admin-system.retryUpdates": {
+      "en": "Retry failed updates"
+    },
+    "admin-system.reviewed": {
+      "en": "Marked {count} reports as reviewed."
+    },
+    "admin-system.roomsTabs": {
+      "en": "Which rooms"
+    },
+    "admin-system.roomsUpdates": {
+      "en": "Updates every 5 s"
+    },
+    "admin-system.signedOut": {
+      "en": "You are signed out. Sign in again with your owner key."
+    },
+    "admin-system.statAnswers": {
+      "en": "Server answers"
+    },
+    "admin-system.statAnswersNote": {
+      "en": "typical · slowest {max} · {count} in all"
+    },
+    "admin-system.statBusy": {
+      "en": "Page busy"
+    },
+    "admin-system.statBusyNote": {
+      "en": "times · longest {max}"
+    },
+    "admin-system.statConnection": {
+      "en": "Connection check"
+    },
+    "admin-system.statConnectionNote": {
+      "en": "typical round trip · slowest {max}"
+    },
+    "admin-system.statNone": {
+      "en": "none"
+    },
+    "admin-system.statNotInRoom": {
+      "en": "not in a room"
+    },
+    "admin-system.statNotMeasured": {
+      "en": "not measured on this browser"
+    },
+    "admin-system.statReconnects": {
+      "en": "Reconnects"
+    },
+    "admin-system.stateArcade": {
+      "en": "Arcade round"
+    },
+    "admin-system.stateFinished": {
+      "en": "Finished"
+    },
+    "admin-system.statePaused": {
+      "en": "Paused"
+    },
+    "admin-system.statePlaying": {
+      "en": "Playing"
+    },
+    "admin-system.stateRehearsal": {
+      "en": "Rehearsal"
+    },
+    "admin-system.stateTryout": {
+      "en": "Minigame tryout"
+    },
+    "admin-system.stateWaiting": {
+      "en": "Waiting to start"
+    },
+    "admin-system.storageParts": {
+      "en": "What the space is used for"
+    },
+    "admin-system.tabAll": {
+      "en": "Everything"
+    },
+    "admin-system.tabArcade": {
+      "en": "Arcade"
+    },
+    "admin-system.tabContent": {
+      "en": "Content"
+    },
+    "admin-system.tabGames": {
+      "en": "Games"
+    },
+    "admin-system.tabLive": {
+      "en": "Live"
+    },
+    "admin-system.tabPeople": {
+      "en": "People"
+    },
+    "admin-system.tabPractice": {
+      "en": "Practice"
+    },
+    "admin-system.tabRooms": {
+      "en": "Rooms"
+    },
+    "admin-system.timeline": {
+      "en": "What happened on the device, oldest first"
+    },
+    "admin-system.timelineRegion": {
+      "en": "Device timeline"
+    },
+    "admin-system.unknown": {
+      "en": "—"
+    },
+    "admin-system.unreachable": {
+      "en": "The server could not be reached. Check that it is running and try again."
+    },
+    "admin-system.usedOnServer": {
+      "en": "used on this server"
+    },
+    "admin-system.viewRooms": {
+      "en": "View live rooms"
+    },
+    "admin-system.you": {
+      "en": "You"
     },
     "animation-relay.draw": {
       "en": "Your team draws {word}",
@@ -19244,6 +20411,144 @@
     "end-screen.titlePlaceholder": {
       "en": "Winners of {title}"
     },
+    "feedback-panel.about": {
+      "en": "About"
+    },
+    "feedback-panel.again": {
+      "en": "Send another"
+    },
+    "feedback-panel.attach": {
+      "en": "Add a screenshot or video"
+    },
+    "feedback-panel.attachSizes": {
+      "en": "2 MB / 5 MB"
+    },
+    "feedback-panel.button": {
+      "en": "Feedback"
+    },
+    "feedback-panel.change": {
+      "en": "Change"
+    },
+    "feedback-panel.changeOne": {
+      "en": "Change pointed thing {index}"
+    },
+    "feedback-panel.close": {
+      "en": "Close feedback"
+    },
+    "feedback-panel.details": {
+      "en": "Details"
+    },
+    "feedback-panel.detailsBug": {
+      "en": "What did you do, what did you expect, and what happened instead?"
+    },
+    "feedback-panel.detailsIdea": {
+      "en": "How would it work? Why would it make the game better?"
+    },
+    "feedback-panel.detailsMinigame": {
+      "en": "How do you play it? Alone, 1 against 1, or in teams? How do you win?"
+    },
+    "feedback-panel.done": {
+      "en": "Done"
+    },
+    "feedback-panel.goesTo": {
+      "en": "Goes to the organiser"
+    },
+    "feedback-panel.kind": {
+      "en": "What is it?"
+    },
+    "feedback-panel.kindBug": {
+      "en": "Broken"
+    },
+    "feedback-panel.kindIdea": {
+      "en": "Idea"
+    },
+    "feedback-panel.kindMinigame": {
+      "en": "Minigame"
+    },
+    "feedback-panel.name": {
+      "en": "Your name"
+    },
+    "feedback-panel.optional": {
+      "en": "(optional)"
+    },
+    "feedback-panel.pickCancel": {
+      "en": "Cancel"
+    },
+    "feedback-panel.pickCancelWide": {
+      "en": "Esc to cancel"
+    },
+    "feedback-panel.pickNarrow": {
+      "en": "Tap what it’s about"
+    },
+    "feedback-panel.pickWide": {
+      "en": "Point at what it’s about"
+    },
+    "feedback-panel.point": {
+      "en": "Point at something on the screen"
+    },
+    "feedback-panel.pointAnother": {
+      "en": "Point at another thing"
+    },
+    "feedback-panel.problemFull": {
+      "en": "The inbox is full for now. Tell the organiser directly."
+    },
+    "feedback-panel.problemInvalid": {
+      "en": "Check the title and the attachment, then try again."
+    },
+    "feedback-panel.problemRate": {
+      "en": "Many reports were sent from here just now. Wait a minute and try again."
+    },
+    "feedback-panel.problemSend": {
+      "en": "It could not be sent. Check the connection and try again."
+    },
+    "feedback-panel.problemSize": {
+      "en": "Pictures can be up to 2 MB and videos up to 5 MB."
+    },
+    "feedback-panel.problemType": {
+      "en": "Choose a PNG, JPEG, WebP, MP4, WebM or MOV file."
+    },
+    "feedback-panel.removeFile": {
+      "en": "Remove the attachment"
+    },
+    "feedback-panel.removeOne": {
+      "en": "Remove pointed thing {index}"
+    },
+    "feedback-panel.reportId": {
+      "en": "Report ID"
+    },
+    "feedback-panel.send": {
+      "en": "Send"
+    },
+    "feedback-panel.sending": {
+      "en": "Sending…"
+    },
+    "feedback-panel.sentTitle": {
+      "en": "Feedback"
+    },
+    "feedback-panel.sentWith": {
+      "en": "Sent with it: this page’s address (without keys), the screen, its size and the browser, and this device’s last two minutes. Never what you typed into the game."
+    },
+    "feedback-panel.thanks": {
+      "en": "Thanks! It’s in the inbox."
+    },
+    "feedback-panel.thanksText": {
+      "en": "We included what you pointed at and which screen you were on. No answers are sent."
+    },
+    "feedback-panel.title": {
+      "en": "Send feedback"
+    },
+    "feedback-panel.titleBug": {
+      "en": "What went wrong?"
+    },
+    "feedback-panel.titleIdea": {
+      "en": "What would you like?"
+    },
+    "feedback-panel.titleMinigame": {
+      "en": "Name of the minigame"
+    },
+    "feedback-panel.titlePlaceholder": {
+      "en": "In a few words"
+    },
     "flow-group-colours.amber": {
       "en": "Amber",
       "nl": "Amber",
@@ -27707,6 +29012,9 @@
       "de": "Hauptmenü",
       "ro": "Principal"
     },
+    "owner.minigames": {
+      "en": "Minigames"
+    },
     "owner.owner": {
       "en": "Owner",
       "nl": "Eigenaar",
@@ -27922,6 +29230,69 @@
       "nl": "Reacties & geluiden",
       "de": "Reaktionen & Töne",
       "ro": "Reacții și sunete"
+    },
+    "patch-notes.areaAll": {
+      "en": "All"
+    },
+    "patch-notes.areaEditor": {
+      "en": "Editor"
+    },
+    "patch-notes.areaGames": {
+      "en": "Games"
+    },
+    "patch-notes.areaHost": {
+      "en": "Host"
+    },
+    "patch-notes.areaPlayers": {
+      "en": "Players"
+    },
+    "patch-notes.areas": {
+      "en": "Show changes for"
+    },
+    "patch-notes.changes": {
+      "en": "{count} changes"
+    },
+    "patch-notes.changesOne": {
+      "en": "1 change"
+    },
+    "patch-notes.close": {
+      "en": "Close"
+    },
+    "patch-notes.history": {
+      "en": "Update history"
+    },
+    "patch-notes.new": {
+      "en": "New"
+    },
+    "patch-notes.noArea": {
+      "en": "No changes for this part in these days."
+    },
+    "patch-notes.noMatch": {
+      "en": "Nothing matches “{search}”. Try another word."
+    },
+    "patch-notes.older": {
+      "en": "Show older updates"
+    },
+    "patch-notes.search": {
+      "en": "Search the updates"
+    },
+    "patch-notes.seenBefore": {
+      "en": "Seen before"
+    },
+    "patch-notes.subFirst": {
+      "en": "Every change, newest first"
+    },
+    "patch-notes.subNew": {
+      "en": "{count} new days since your last visit"
+    },
+    "patch-notes.subNewOne": {
+      "en": "1 new day since your last visit"
+    },
+    "patch-notes.subNothing": {
+      "en": "Nothing new since your last visit"
+    },
+    "patch-notes.title": {
+      "en": "What’s new"
     },
     "people-pages.range": {
       "en": "{from}–{to} of {total}",
